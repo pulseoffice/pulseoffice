@@ -8,11 +8,6 @@ public sealed class ConstantFormulas
     {
         if (formula is null) return false;
         var body = formula.TrimStart('=').Trim();
-        return value.Kind switch
-        {
-            ValueKind.Error => string.Equals(body, value.ErrorText, StringComparison.OrdinalIgnoreCase),
-            ValueKind.Boolean => string.Equals(body, value.AsBoolean() ? "TRUE()" : "FALSE()", StringComparison.OrdinalIgnoreCase),
-            _ => false,
-        };
+        return value.Kind == ValueKind.Error && string.Equals(body, value.ErrorText, StringComparison.OrdinalIgnoreCase);
     }
 }

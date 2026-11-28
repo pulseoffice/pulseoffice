@@ -95,6 +95,7 @@ internal static class ObjectsAndScriptingComposition
                 provider.GetRequiredService<PulseOffice.Scripting.IScriptExecutionPermissions>()));
         services.AddSingleton<Sheets.UI.Scripting.LedgerScriptHost>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
+        services.TryAddSingleton<PulseOffice.Scripting.IScriptFileReader, PulseOffice.Scripting.ScriptFileReader>();
         services.AddSingleton<PulseOffice.Scripting.IMacroFingerprints, PulseOffice.Scripting.Sha256MacroFingerprints>();
         services.AddSingleton<PulseOffice.Scripting.IMacroWriteGrants>(provider => new PulseOffice.Scripting.FileMacroWriteGrants(
             provider.GetRequiredService<IUserDataPaths>().Configuration("macro-file-permissions.json"),
@@ -118,6 +119,13 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<Sheets.UI.Scripting.ValidationFacade>();
         services.AddSingleton<Sheets.UI.Scripting.FilterFacade>();
         services.AddSingleton<Sheets.UI.Scripting.ScenarioFacade>();
+        services.AddSingleton<Sheets.UI.Scripting.BookFacade>();
+        services.AddSingleton<Sheets.UI.Scripting.CellsFacade>();
+        services.AddSingleton<Sheets.UI.Scripting.ObjectsFacade>();
+        services.AddSingleton<Sheets.UI.Scripting.CommentsFacade>();
+        services.AddSingleton<PulseOffice.Scripting.IScriptValueFormatter, PulseOffice.Scripting.MeasurementScriptFormatter>();
+        services.AddSingleton<PulseOffice.Scripting.IScriptValueFormatter, Sheets.UI.Scripting.LedgerScriptFormatter>();
+        services.TryAddSingleton<PulseOffice.Scripting.IScriptModelDescription, PulseOffice.Scripting.ScriptModelDescription>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptGlobals, Sheets.UI.Scripting.ScriptGlobals>();
         services.AddSingleton<PulseOffice.Scripting.IModuleScriptGlobals>(provider => provider.GetRequiredService<Sheets.UI.Scripting.IScriptGlobals>());
         services.AddSingleton<Scripting.Editor.IScriptDocumentation, Scripting.Editor.ScriptDocumentation>();

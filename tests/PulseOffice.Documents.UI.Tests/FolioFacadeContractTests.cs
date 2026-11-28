@@ -17,6 +17,14 @@ public sealed class FolioFacadeContractTests
             Assert.Equal("The document is read-only.", Assert.Throws<InvalidOperationException>(write).Message);
             Scene.ReadOnly = false;
         }
+
+        public void AddShape()
+        {
+            var shape = new PulseOffice.Drawing.Shapes.ShapeObject { Id = "forma", Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle, Text = "dentro" };
+            var item = new PulseOffice.Documents.Objects.AnchoredObject("o1", new PulseOffice.Documents.Objects.ParagraphAnchor(First.Id),
+                new PulseOffice.Documents.Objects.EmbeddedContent(shape), new PulseOffice.Foundation.Units.DocumentSize(PulseOffice.Foundation.Units.Twip.FromCentimeters(4), PulseOffice.Foundation.Units.Twip.FromCentimeters(2)));
+            Scene.Editor.Change(() => Scene.Editor.Services.Editor.InsertObject(Scene.Document, Scene.History, item, new PulseOffice.Documents.Editing.DocumentPosition(First.Id, 0)));
+        }
     }
 
     private readonly IReadOnlyDictionary<string, Action<Fixture>> Cases = new Dictionary<string, Action<Fixture>>
@@ -258,6 +266,198 @@ public sealed class FolioFacadeContractTests
             Assert.True(f.Doc.RejectAll() > 0);
             Assert.Equal(0, f.Doc.ChangeCount);
             Assert.Equal(string.Empty, f.Doc.Text);
+        },
+        ["CommentCount"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            f.Doc.AddComment(1, 0, 5, "nota");
+            Assert.Equal(1, f.Doc.CommentCount);
+        },
+        ["NoteCount"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            f.Doc.InsertNote("footnote", "piede");
+            Assert.Equal(1, f.Doc.NoteCount);
+        },
+        ["ObjectCount"] = f =>
+        {
+            f.AddShape();
+            Assert.Equal(1, f.Doc.ObjectCount);
+        },
+        ["ParagraphInfo"] = f =>
+        {
+            f.Doc.AppendParagraph("grassetto");
+            f.Doc.Bold(1, true);
+            using var info = System.Text.Json.JsonDocument.Parse(f.Doc.ParagraphInfo(1));
+            Assert.True(info.RootElement.GetProperty("runs")[0].GetProperty("bold").GetBoolean());
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.ParagraphInfo(4));
+        },
+        ["TableInfo"] = f =>
+        {
+            f.Doc.InsertTable(2, 3);
+            f.Doc.SetCell(1, 2, 3, "ultima");
+            using var info = System.Text.Json.JsonDocument.Parse(f.Doc.TableInfo(1));
+            Assert.Equal(3, info.RootElement.GetProperty("columns").GetInt32());
+            Assert.Equal("ultima", info.RootElement.GetProperty("cells")[1][2].GetProperty("text").GetString());
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.TableInfo(2));
+        },
+        ["Objects"] = f =>
+        {
+            f.AddShape();
+            using var objects = System.Text.Json.JsonDocument.Parse(f.Doc.Objects());
+            var item = Assert.Single(objects.RootElement.EnumerateArray());
+            Assert.Equal("shape", item.GetProperty("content").GetProperty("type").GetString());
+            Assert.Equal("dentro", item.GetProperty("content").GetProperty("text").GetString());
+            Assert.Equal(4, item.GetProperty("widthCm").GetDouble(), 2);
+        },
+        ["Comments"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            var id = f.Doc.AddComment(1, 1, 3, "nota");
+            f.Doc.ReplyComment(id, "risposta");
+            using var comments = System.Text.Json.JsonDocument.Parse(f.Doc.Comments());
+            var all = comments.RootElement.EnumerateArray().ToList();
+            Assert.Equal(2, all.Count);
+            Assert.Equal(1, all[0].GetProperty("paragraph").GetInt32());
+            Assert.Equal(id, all[1].GetProperty("replyTo").GetString());
+        },
+        ["Notes"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            f.Doc.InsertNote("endnote", "chiusura");
+            using var notes = System.Text.Json.JsonDocument.Parse(f.Doc.Notes());
+            Assert.Equal("Endnote", notes.RootElement.GetProperty("notes")[0].GetProperty("kind").GetString());
+            Assert.Contains("chiusura", notes.RootElement.GetProperty("notes")[0].GetProperty("text").GetString());
+        },
+        ["Changes"] = f =>
+        {
+            f.Doc.SetTrackChanges(true);
+            f.Doc.InsertText("nuovo");
+            using var changes = System.Text.Json.JsonDocument.Parse(f.Doc.Changes());
+            var change = Assert.Single(changes.RootElement.EnumerateArray());
+            Assert.Equal("Insertion", change.GetProperty("kind").GetString());
+            Assert.Equal("nuovo", change.GetProperty("text").GetString());
+        },
+        ["Fields"] = f =>
+        {
+            f.Doc.InsertField("page");
+            Assert.Contains("PageNumber", f.Doc.Fields());
+        },
+        ["Hyperlinks"] = f => Assert.Equal("[]", f.Doc.Hyperlinks()),
+        ["ContentControls"] = f => Assert.Equal("[]", f.Doc.ContentControls()),
+        ["PageStyles"] = f =>
+        {
+            using var styles = System.Text.Json.JsonDocument.Parse(f.Doc.PageStyles());
+            Assert.Contains(styles.RootElement.EnumerateArray(), style => style.GetProperty("initial").GetBoolean());
+        },
+        ["Sections"] = f => Assert.Equal("[]", f.Doc.Sections()),
+        ["StyleInfo"] = f =>
+        {
+            Assert.Contains("Heading 1", f.Doc.StyleInfo("paragraph", ""));
+            using var heading = System.Text.Json.JsonDocument.Parse(f.Doc.StyleInfo("paragraph", "Heading 1"));
+            Assert.Equal("Heading 1", heading.RootElement.GetProperty("name").GetString());
+            Assert.Throws<ArgumentException>(() => f.Doc.StyleInfo("nessuna", ""));
+            Assert.Throws<ArgumentException>(() => f.Doc.StyleInfo("paragraph", "Inesistente"));
+        },
+        ["DocumentInfo"] = f =>
+        {
+            using var info = System.Text.Json.JsonDocument.Parse(f.Doc.DocumentInfo());
+            Assert.Equal("None", info.RootElement.GetProperty("protection").GetString());
+        },
+        ["AddComment"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            Assert.NotEmpty(f.Doc.AddComment(1, 0, 4, "nota"));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.AddComment(1, 0, 40, "nota"));
+            Assert.Throws<ArgumentException>(() => f.Doc.AddComment(1, 0, 1, " "));
+            f.ReadOnly(() => f.Doc.AddComment(1, 0, 1, "x"));
+        },
+        ["ReplyComment"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            var id = f.Doc.AddComment(1, 0, 4, "nota");
+            Assert.True(f.Doc.ReplyComment(id, "ok"));
+            Assert.Equal(2, f.Doc.CommentCount);
+            Assert.Throws<ArgumentException>(() => f.Doc.ReplyComment("nessuno", "ok"));
+        },
+        ["EditComment"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            var id = f.Doc.AddComment(1, 0, 4, "nota");
+            Assert.True(f.Doc.EditComment(id, "cambiata"));
+            Assert.Contains("cambiata", f.Doc.Comments());
+            f.ReadOnly(() => f.Doc.EditComment(id, "x"));
+        },
+        ["ResolveComment"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            var id = f.Doc.AddComment(1, 0, 4, "nota");
+            Assert.True(f.Doc.ResolveComment(id, true));
+            Assert.True(f.Scene.Document.Comments.Find(id)!.Resolved);
+        },
+        ["DeleteComment"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            var id = f.Doc.AddComment(1, 0, 4, "nota");
+            Assert.True(f.Doc.DeleteComment(id));
+            Assert.Equal(0, f.Doc.CommentCount);
+            f.Scene.History.Undo();
+            Assert.Equal(1, f.Doc.CommentCount);
+        },
+        ["InsertNote"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            Assert.True(f.Doc.InsertNote("footnote", "piede"));
+            Assert.Throws<ArgumentException>(() => f.Doc.InsertNote("margine", "x"));
+            f.ReadOnly(() => f.Doc.InsertNote("footnote", "x"));
+        },
+        ["DeleteNote"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            f.Doc.InsertNote("footnote", "piede");
+            Assert.True(f.Doc.DeleteNote(1));
+            Assert.Equal(0, f.Doc.NoteCount);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.DeleteNote(1));
+        },
+        ["AcceptChange"] = f =>
+        {
+            f.Doc.SetTrackChanges(true);
+            f.Doc.InsertText("nuovo");
+            Assert.True(f.Doc.AcceptChange(1));
+            Assert.Equal(0, f.Doc.ChangeCount);
+            Assert.Equal("nuovo", f.Doc.Text);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.AcceptChange(1));
+        },
+        ["RejectChange"] = f =>
+        {
+            f.Doc.SetTrackChanges(true);
+            f.Doc.InsertText("nuovo");
+            f.ReadOnly(() => f.Doc.RejectChange(1));
+            Assert.True(f.Doc.RejectChange(1));
+            Assert.Equal(string.Empty, f.Doc.Text);
+        },
+        ["DeleteObject"] = f =>
+        {
+            f.AddShape();
+            Assert.True(f.Doc.DeleteObject(1));
+            Assert.Equal(0, f.Doc.ObjectCount);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.DeleteObject(1));
+        },
+        ["PlaceObject"] = f =>
+        {
+            f.AddShape();
+            Assert.True(f.Doc.PlaceObject(1, 1, 2, 6, 3));
+            var item = f.Scene.Document.Objects.All[0];
+            Assert.Equal(PulseOffice.Foundation.Units.Twip.FromCentimeters(6), item.Size.Width);
+            Assert.Equal(PulseOffice.Foundation.Units.Twip.FromCentimeters(2), item.Placement.Y);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.PlaceObject(1, 0, 0, -1, 3));
+        },
+        ["SetObjectWrap"] = f =>
+        {
+            f.AddShape();
+            Assert.True(f.Doc.SetObjectWrap(1, "TopAndBottom"));
+            Assert.Equal(PulseOffice.Documents.Objects.WrapMode.TopAndBottom, f.Scene.Document.Objects.All[0].Wrap);
+            Assert.Throws<ArgumentException>(() => f.Doc.SetObjectWrap(1, "Diagonal"));
         },
     };
 

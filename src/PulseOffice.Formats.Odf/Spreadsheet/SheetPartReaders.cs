@@ -98,6 +98,14 @@ internal sealed class AltTextPartReader(OdfAltTextMapper altText) : IOdsSheetPar
     }
 }
 
+internal sealed class ObjectNamePartReader(SheetObjectNames names) : IOdsSheetPartReader
+{
+    public void Read(XElement table, Worksheet sheet, OdsReadContext context)
+    {
+        for (var i = 0; i < sheet.Objects.Count; i++) sheet.Objects[i] = names.Restore(sheet.Objects[i]);
+    }
+}
+
 internal sealed class AspectLockPartReader(OdfAspectLockMapper locks) : IOdsSheetPartReader
 {
     public void Read(XElement table, Worksheet sheet, OdsReadContext context)

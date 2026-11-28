@@ -9,8 +9,9 @@ public sealed class PlacedObjectIndex
     private readonly Dictionary<string, string> _links = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _tips = new(StringComparer.Ordinal);
 
-    public PlacedObjectIndex(IEnumerable<PlacedObject> objects)
+    public PlacedObjectIndex(IReadOnlyCollection<PlacedObject> objects)
     {
+        VisibleNames = new SheetObjectNames().Visible(objects);
         foreach (var placed in objects)
         {
             _byId.TryAdd(placed.Id, placed);
@@ -20,6 +21,8 @@ public sealed class PlacedObjectIndex
     }
 
     public EmbeddedObject? Content(string id) => _byId.TryGetValue(id, out var placed) ? placed.Content : null;
+
+    public IReadOnlyDictionary<string, string> VisibleNames { get; }
 
     public IReadOnlyDictionary<string, string> Links => _links;
 

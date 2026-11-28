@@ -111,6 +111,8 @@ public sealed class SheetDuplicator : ISheetDuplicator
         {
             TabColorHex = source.TabColorHex,
             RightToLeft = source.RightToLeft,
+            Zoom = source.Zoom,
+            ShowGridLines = source.ShowGridLines,
             PageStyleName = source.PageStyleName,
             PrintTitleRows = source.PrintTitleRows,
             PrintTitleColumns = source.PrintTitleColumns,

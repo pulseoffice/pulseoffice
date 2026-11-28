@@ -70,4 +70,8 @@ tools/uiprobe/topmost
 
 .claude/worktrees/
 .worktrees/
+/tmp/
 __pycache__
+
+## Direct tests: generated documents and run outputs
+/tmp/

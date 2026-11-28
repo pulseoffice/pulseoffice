@@ -33,9 +33,12 @@ public sealed record FolioScriptServices(
     IDocumentSearch Search,
     IRevisionResolver Revisions,
     IFolioFieldRefresh Fields,
-    IDocumentStatisticsCounter Statistics);
+    IDocumentStatisticsCounter Statistics,
+    FolioContentReader Reader,
+    PulseOffice.Documents.Commenting.ICommentEditing CommentEditing,
+    IRevisionAuthor Author);
 
-public sealed class FolioFacade(IScriptDispatcher dispatcher, IActiveFolioContext context, FolioScriptServices services)
+public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFolioContext context, FolioScriptServices services)
     : ScriptFacade(dispatcher)
 {
     private const int MaximumTableRows = 1000;
@@ -474,8 +477,36 @@ public sealed class FolioScriptApi : IScriptApiSection
             new("InsertField", "boolean", "InsertField(kind)", ["kind:fieldKind"]),
             new("UpdateFields", "boolean", "UpdateFields()", []),
             new("SetTrackChanges", "boolean", "SetTrackChanges(on)", ["on:flag"], OutsideHistory: true),
-            new("AcceptAll", "number", "AcceptAll()", []),
-            new("RejectAll", "number", "RejectAll()", []),
+            new("AcceptAll", "number", "AcceptAll()", [], Destructive: true),
+            new("RejectAll", "number", "RejectAll()", [], Destructive: true),
+            new("CommentCount", "number", "CommentCount: number", []),
+            new("NoteCount", "number", "NoteCount: number", []),
+            new("ObjectCount", "number", "ObjectCount: number", []),
+            new("ParagraphInfo", "string", "ParagraphInfo(paragraph)", ["paragraph:paragraphNumber"], Reads: true, Diagnostic: true),
+            new("TableInfo", "string", "TableInfo(table)", ["table:tableNumber"], Reads: true, Diagnostic: true),
+            new("Objects", "string", "Objects()", [], Reads: true),
+            new("Comments", "string", "Comments()", [], Reads: true),
+            new("Notes", "string", "Notes()", [], Reads: true),
+            new("Changes", "string", "Changes()", [], Reads: true),
+            new("Fields", "string", "Fields()", [], Reads: true),
+            new("Hyperlinks", "string", "Hyperlinks()", [], Reads: true),
+            new("ContentControls", "string", "ContentControls()", [], Reads: true),
+            new("PageStyles", "string", "PageStyles()", [], Reads: true),
+            new("Sections", "string", "Sections()", [], Reads: true),
+            new("StyleInfo", "string", "StyleInfo(family, name)", ["family:styleFamily", "name:styleName"], Reads: true, Diagnostic: true),
+            new("DocumentInfo", "string", "DocumentInfo()", [], Reads: true, Diagnostic: true),
+            new("AddComment", "string", "AddComment(paragraph, start, end, text)", ["paragraph:paragraphNumber", "start:offset", "end:offset", "text:commentText"]),
+            new("ReplyComment", "boolean", "ReplyComment(id, text)", ["id:commentId", "text:commentText"]),
+            new("EditComment", "boolean", "EditComment(id, text)", ["id:commentId", "text:commentText"]),
+            new("ResolveComment", "boolean", "ResolveComment(id, resolved)", ["id:commentId", "resolved:flag"]),
+            new("DeleteComment", "boolean", "DeleteComment(id)", ["id:commentId"]),
+            new("InsertNote", "boolean", "InsertNote(kind, text)", ["kind:noteKind", "text:noteText"]),
+            new("DeleteNote", "boolean", "DeleteNote(note)", ["note:noteNumber"]),
+            new("AcceptChange", "boolean", "AcceptChange(change)", ["change:changeNumber"]),
+            new("RejectChange", "boolean", "RejectChange(change)", ["change:changeNumber"]),
+            new("DeleteObject", "boolean", "DeleteObject(object)", ["object:objectNumber"]),
+            new("PlaceObject", "boolean", "PlaceObject(object, xCm, yCm, widthCm, heightCm)", ["object:objectNumber", "xCm:centimetres", "yCm:centimetres", "widthCm:centimetres", "heightCm:centimetres"]),
+            new("SetObjectWrap", "boolean", "SetObjectWrap(object, wrap)", ["object:objectNumber", "wrap:wrapMode"]),
         ]),
     ];
 }

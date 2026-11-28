@@ -133,14 +133,14 @@ public sealed class IntegrationFunctions : IFunctionProvider
 
             var inputs = new List<(SheetCell Cell, CellValue Value)>
             {
-                (rowInput, r.Context.GetCellValue(null, Address(r, 2))),
+                (rowInput, Replacement(r, 2)),
             };
 
             if (r.Has(3) && r.Has(4))
             {
                 if (Cell(r, 3) is not { } columnInput) return CellValue.FromError(CellError.Reference);
 
-                inputs.Add((columnInput, r.Context.GetCellValue(null, Address(r, 4))));
+                inputs.Add((columnInput, Replacement(r, 4)));
             }
 
             return r.Context.EvaluateWith(formula, inputs);
@@ -204,10 +204,12 @@ public sealed class IntegrationFunctions : IFunctionProvider
         return sheet < 0 ? null : new SheetCell(sheet, reference.Range.Start);
     }
 
-    private static CellAddress Address(ArgumentReader r, int index) =>
-        r.Raw(index) is RangeValue reference
-            ? reference.Range.Start
-            : r.Context.CurrentCell.Address;
+    private static CellValue Replacement(ArgumentReader r, int index) => r.Raw(index) switch
+    {
+        RangeValue reference => r.Context.GetCellValue(reference.SheetName, reference.Range.Start),
+        ScalarValue scalar => scalar.Value,
+        _ => CellValue.FromError(CellError.Value),
+    };
 
     private static int Channel(double value) =>
         (int)Math.Clamp(Math.Round(value), 0, 255);

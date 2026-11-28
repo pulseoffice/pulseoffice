@@ -548,7 +548,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         };
 
         foreach (var item in items.OrderByDescending(item => item.IsApiSymbol).ThenBy(item => item.Label, StringComparer.Ordinal))
-            window.CompletionList.CompletionData.Add(new ScriptCompletionData(item));
+            window.CompletionList.CompletionData.Add(new ScriptCompletionData(item, _texts.GetValueOrDefault("diagnostic") ?? string.Empty));
 
         window.Closed += (_, _) => _completion = null;
 

@@ -97,6 +97,28 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
              "columnFields:fieldNames", "valueFields:fieldNames", "aggregation:aggregation"]),
         ("Refresh", "number", "Refresh()", []),
         ("Remove", "boolean", "Remove(name)", ["name:pivotName"]),
+        ("Describe", "json", "Describe(name)", ["name:pivotName"]),
+        ("SetFieldArea", "boolean", "SetFieldArea(name, field, area, position)",
+            ["name:pivotName", "field:pivotField", "area:pivotArea", "position:pivotPosition"]),
+        ("SetValueFunction", "boolean", "SetValueFunction(name, field, aggregation)",
+            ["name:pivotName", "field:pivotValueField", "aggregation:aggregation"]),
+        ("SetShowValuesAs", "boolean", "SetShowValuesAs(name, field, mode, baseField)",
+            ["name:pivotName", "field:pivotValueField", "mode:pivotShowValuesAs", "baseField:pivotBaseField"]),
+        ("AddCalculatedField", "boolean", "AddCalculatedField(name, field, formula)",
+            ["name:pivotName", "field:pivotCalculatedName", "formula:pivotFormula"]),
+        ("SetLayout", "boolean", "SetLayout(name, layout, repeatLabels)",
+            ["name:pivotName", "layout:pivotLayout", "repeatLabels:pivotRepeatLabels"]),
+        ("SetGrandTotals", "boolean", "SetGrandTotals(name, rows, columns)",
+            ["name:pivotName", "rows:pivotGrandRows", "columns:pivotGrandColumns"]),
+        ("SetSubtotals", "boolean", "SetSubtotals(name, field, on)",
+            ["name:pivotName", "field:pivotAxisField", "on:flag"]),
+        ("SortField", "boolean", "SortField(name, field, descending, byValueField)",
+            ["name:pivotName", "field:pivotAxisField", "descending:sortDescending", "byValueField:pivotSortValueField"]),
+        ("FilterField", "boolean", "FilterField(name, field, hiddenItems)",
+            ["name:pivotName", "field:pivotFilterField", "hiddenItems:pivotHiddenItems"]),
+        ("SetTopFilter", "boolean", "SetTopFilter(name, field, count, valueField, fromBottom)",
+            ["name:pivotName", "field:pivotAxisField", "count:pivotTopCount", "valueField:pivotValueField", "fromBottom:pivotFromBottom"]),
+        ("RefreshPivot", "boolean", "RefreshPivot(name)", ["name:pivotName"]),
     ];
 
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] PrintMembers =
@@ -121,6 +143,7 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("PageCount", "number", "PageCount: number", []),
         ("Printers", "string[]", "Printers: string[]", []),
         ("ExportPdf", "boolean", "ExportPdf(path)", ["path:pdfPath"]),
+        ("Describe", "json", "Describe()", []),
     ];
 
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] RuleMembers =
@@ -136,6 +159,8 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("AddFormula", "boolean", "AddFormula(reference, formula, backgroundHex)",
             ["reference:range", "formula:ruleFormula", "backgroundHex:hex"]),
         ("Clear", "number", "Clear(reference)", ["reference:range"]),
+        ("List", "json", "List()", []),
+        ("Remove", "boolean", "Remove(index)", ["index:ruleIndex"]),
     ];
 
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] ValidationMembers =
@@ -157,6 +182,8 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("Message", "boolean", "Message(reference, title, message)",
             ["reference:range", "title:inputTitle", "message:inputMessage"]),
         ("Clear", "number", "Clear(reference)", ["reference:range"]),
+        ("List", "json", "List()", []),
+        ("Remove", "boolean", "Remove(index)", ["index:validationIndex"]),
     ];
 
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] FilterMembers =
@@ -172,6 +199,7 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("ClearColumn", "number", "ClearColumn(column)", ["column:filterColumn"]),
         ("ClearAll", "void", "ClearAll()", []),
         ("Values", "string[]", "Values(column)", ["column:filterColumn"]),
+        ("State", "json", "State()", []),
     ];
 
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] ScenarioMembers =
@@ -183,7 +211,91 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("Apply", "boolean", "Apply(name)", ["name:scenarioName"]),
         ("Remove", "boolean", "Remove(name)", ["name:scenarioName"]),
         ("RangeOf", "string", "RangeOf(name)", ["name:scenarioName"]),
+        ("List", "json", "List()", []),
+        ("Rename", "boolean", "Rename(name, newName)", ["name:scenarioName", "newName:scenarioNewName"]),
+        ("SetComment", "boolean", "SetComment(name, comment)", ["name:scenarioName", "comment:scenarioComment"]),
+        ("SetCell", "boolean", "SetCell(name, reference, value)", ["name:scenarioName", "reference:cell", "value:scenarioValue"]),
+        ("Update", "boolean", "Update(name)", ["name:scenarioName"]),
+        ("Cells", "json", "Cells(name)", ["name:scenarioName"]),
     ];
+
+    private static readonly (string Member, string Type, string Signature, string[] Parameters)[] BookMembers =
+    [
+        ("Describe", "json", "Describe()", []),
+        ("Names", "json", "Names()", []),
+        ("Tables", "json", "Tables()", []),
+        ("Connections", "json", "Connections()", []),
+        ("RemoveName", "boolean", "RemoveName(name)", ["name:definedName"]),
+        ("SetSheetHidden", "boolean", "SetSheetHidden(name, hidden)", ["name:sheetName", "hidden:flag"]),
+        ("SetTabColor", "boolean", "SetTabColor(name, hex)", ["name:sheetName", "hex:optionalHex"]),
+        ("DefineTable", "boolean", "DefineTable(name, reference, hasHeader)", ["name:tableName", "reference:range", "hasHeader:hasHeader"]),
+        ("RemoveTable", "boolean", "RemoveTable(name)", ["name:tableName"]),
+    ];
+
+    private static readonly (string Member, string Type, string Signature, string[] Parameters)[] CellsMembers =
+    [
+        ("Sheet", "json", "Sheet()", []),
+        ("Info", "json", "Info(reference)", ["reference:cell"]),
+        ("Rows", "json", "Rows(first, count)", ["first:row", "count:count"]),
+        ("Columns", "json", "Columns(first, count)", ["first:column", "count:count"]),
+        ("Sparklines", "json", "Sparklines()", []),
+        ("SetHyperlink", "boolean", "SetHyperlink(reference, url, tip)", ["reference:cell", "url:hyperlinkUrl", "tip:hyperlinkTip"]),
+        ("HideColumns", "boolean", "HideColumns(column, count)", ["column:column", "count:count"]),
+        ("ShowColumns", "boolean", "ShowColumns(column, count)", ["column:column", "count:count"]),
+        ("GroupRows", "boolean", "GroupRows(first, last)", ["first:row", "last:lastRow"]),
+        ("GroupColumns", "boolean", "GroupColumns(first, last)", ["first:column", "last:lastColumn"]),
+        ("Ungroup", "number", "Ungroup()", []),
+        ("AddSparkline", "boolean", "AddSparkline(location, source, kind)", ["location:cell", "source:range", "kind:sparklineKind"]),
+        ("RemoveSparklines", "number", "RemoveSparklines(reference)", ["reference:range"]),
+    ];
+
+    private static readonly (string Member, string Type, string Signature, string[] Parameters)[] ObjectsMembers =
+    [
+        ("List", "json", "List()", []),
+        ("Describe", "json", "Describe(id)", ["id:objectId"]),
+        ("Move", "boolean", "Move(id, anchor)", ["id:objectId", "anchor:anchorCell"]),
+        ("Resize", "boolean", "Resize(id, widthMm, heightMm)", ["id:objectId", "widthMm:millimetres", "heightMm:millimetres"]),
+        ("Rename", "boolean", "Rename(id, name)", ["id:objectId", "name:objectName"]),
+        ("SetChartType", "boolean", "SetChartType(id, kind)", ["id:objectId", "kind:chartKind"]),
+        ("SetChartTitle", "boolean", "SetChartTitle(id, title)", ["id:objectId", "title:chartTitle"]),
+        ("SetAxisTitles", "boolean", "SetAxisTitles(id, categoryTitle, valueTitle)", ["id:objectId", "categoryTitle:chartTitle", "valueTitle:chartTitle"]),
+        ("SetLegend", "boolean", "SetLegend(id, position)", ["id:objectId", "position:legendPosition"]),
+        ("SetDataLabels", "boolean", "SetDataLabels(id, on)", ["id:objectId", "on:flag"]),
+        ("SetGridLines", "boolean", "SetGridLines(id, on)", ["id:objectId", "on:flag"]),
+        ("SetChartSource", "boolean", "SetChartSource(id, reference)", ["id:objectId", "reference:range"]),
+        ("SetShapeText", "boolean", "SetShapeText(id, text)", ["id:objectId", "text:shapeText"]),
+        ("SetShapeFill", "boolean", "SetShapeFill(id, hex)", ["id:objectId", "hex:optionalHex"]),
+        ("SetShapeLine", "boolean", "SetShapeLine(id, hex, widthPt)", ["id:objectId", "hex:hex", "widthPt:lineWidth"]),
+        ("SetShapeRotation", "boolean", "SetShapeRotation(id, degrees)", ["id:objectId", "degrees:degrees"]),
+        ("Remove", "boolean", "Remove(id)", ["id:objectId"]),
+        ("AddControl", "string", "AddControl(kind, anchor)", ["kind:controlKind", "anchor:anchorCell"]),
+        ("SetControlLabel", "boolean", "SetControlLabel(id, label)", ["id:objectId", "label:controlLabel"]),
+        ("SetControlLink", "boolean", "SetControlLink(id, linkedCell, sourceRange)", ["id:objectId", "linkedCell:controlLinkedCell", "sourceRange:controlSourceRange"]),
+        ("SetControlItems", "boolean", "SetControlItems(id, items)", ["id:objectId", "items:controlItems"]),
+        ("SetControlValue", "boolean", "SetControlValue(id, value)", ["id:objectId", "value:controlValue"]),
+        ("SetControlChecked", "boolean", "SetControlChecked(id, state)", ["id:objectId", "state:controlCheckState"]),
+        ("SetControlEnabled", "boolean", "SetControlEnabled(id, enabled)", ["id:objectId", "enabled:flag"]),
+        ("SetBounds", "boolean", "SetBounds(id, anchor, widthMm, heightMm)", ["id:objectId", "anchor:anchorCell", "widthMm:millimetres", "heightMm:millimetres"]),
+    ];
+
+    private static readonly (string Member, string Type, string Signature, string[] Parameters)[] CommentsMembers =
+    [
+        ("Count", "number", "Count: number", []),
+        ("List", "json", "List()", []),
+        ("Thread", "json", "Thread(reference)", ["reference:cell"]),
+        ("Add", "boolean", "Add(reference, text)", ["reference:cell", "text:commentText"]),
+        ("Reply", "boolean", "Reply(reference, text)", ["reference:cell", "text:commentText"]),
+        ("Resolve", "boolean", "Resolve(reference, resolved)", ["reference:cell", "resolved:flag"]),
+        ("Show", "boolean", "Show(reference, visible)", ["reference:cell", "visible:flag"]),
+        ("Remove", "boolean", "Remove(reference)", ["reference:cell"]),
+        ("RemoveAll", "number", "RemoveAll()", []),
+    ];
+
+    private static readonly IReadOnlySet<string> Destructive = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "doc.RemoveSheet", "sheet.Clear", "sheet.DeleteRows", "sheet.DeleteColumns", "sheet.Replace",
+        "rules.Clear", "validation.Clear", "cells.RemoveSparklines", "comments.RemoveAll",
+    };
 
     public IEnumerable<PulseOffice.Scripting.Editor.ApiRootSpec> Roots =>
     [
@@ -195,10 +307,18 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         Root("validation", "Validation", ValidationMembers),
         Root("filter", "Filter", FilterMembers),
         Root("scenarios", "Scenarios", ScenarioMembers),
+        Root("book", "Book", BookMembers),
+        Root("cells", "Cells", CellsMembers),
+        Root("objects", "Objects", ObjectsMembers),
+        Root("comments", "Comments", CommentsMembers),
     ];
 
     private PulseOffice.Scripting.Editor.ApiRootSpec Root(
         string name, string type, IEnumerable<(string Member, string Type, string Signature, string[] Parameters)> members) =>
         new(ModuleKind.Sheets, name, type,
-            [.. members.Select(member => new PulseOffice.Scripting.Editor.ApiMemberSpec(member.Member, member.Type, member.Signature, member.Parameters))]);
+            [.. members.Select(member => new PulseOffice.Scripting.Editor.ApiMemberSpec(
+                member.Member, member.Type, member.Signature, member.Parameters,
+                Reads: member.Type == "json" || member.Member == "Describe",
+                Destructive: Destructive.Contains($"{name}.{member.Member}"),
+                Diagnostic: member.Member == "Describe"))]);
 }

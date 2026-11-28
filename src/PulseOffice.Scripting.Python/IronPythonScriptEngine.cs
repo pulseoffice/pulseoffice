@@ -42,6 +42,60 @@ public sealed class IronPythonScriptEngine : IScriptEngine
         }
     }
 
+    private const string ArrayArgumentsSource = """
+        import System
+
+        def convert(value, kind):
+            if isinstance(value, (list, tuple)) and kind.IsArray:
+                element = kind.GetElementType()
+                items = System.Array.CreateInstance(element, len(value))
+                for index, item in enumerate(value):
+                    items[index] = convert(item, element)
+                return items
+            return value
+
+        class ArrayArguments(object):
+            def __init__(self, target):
+                object.__setattr__(self, '_target', target)
+                object.__setattr__(self, '_methods', {})
+                for method in target.GetType().GetMethods():
+                    object.__getattribute__(self, '_methods').setdefault(method.Name, []).append(method)
+
+            def __getattr__(self, name):
+                target = object.__getattribute__(self, '_target')
+                member = getattr(target, name)
+                methods = object.__getattribute__(self, '_methods').get(name)
+                if not methods or not any(parameter.ParameterType.IsArray for method in methods for parameter in method.GetParameters()):
+                    return member
+                def kind(index):
+                    for method in methods:
+                        parameters = method.GetParameters()
+                        if index < len(parameters) and parameters[index].ParameterType.IsArray:
+                            return parameters[index].ParameterType
+                    return None
+                def call(*arguments):
+                    return member(*[convert(argument, kind(index)) if kind(index) is not None else argument for index, argument in enumerate(arguments)])
+                return call
+
+            def __setattr__(self, name, value):
+                setattr(object.__getattribute__(self, '_target'), name, value)
+
+            def __dir__(self):
+                return dir(object.__getattribute__(self, '_target'))
+        """;
+
+    private static Func<object, object> ArrayArguments(Microsoft.Scripting.Hosting.ScriptEngine engine)
+    {
+        var scope = engine.CreateScope();
+        engine.CreateScriptSourceFromString(ArrayArgumentsSource, SourceCodeKind.Statements).Execute(scope);
+        var type = scope.GetVariable("ArrayArguments");
+        return target => engine.Operations.Invoke(type, target);
+    }
+
+    private static bool TakesArrays(object? value) =>
+        value is not null and not string and not System.Collections.IEnumerable && !value.GetType().IsPrimitive
+        && value.GetType().GetMethods().Any(method => method.GetParameters().Any(parameter => parameter.ParameterType.IsArray));
+
     public async Task<ScriptResult> ExecuteAsync(
         string source, ScriptContext context, CancellationToken ct = default)
     {
@@ -80,7 +134,9 @@ public sealed class IronPythonScriptEngine : IScriptEngine
 
             var scope = engine.CreateScope();
 
-            foreach (var (name, value) in context.Globals) scope.SetVariable(name, value);
+            var wrap = ArrayArguments(engine);
+            foreach (var (name, value) in context.Globals)
+                scope.SetVariable(name, TakesArrays(value) ? wrap(value) : value);
 
             try
             {

@@ -58,7 +58,7 @@ public interface IAgentScriptCatalog
     PulseOffice.Scripting.ScriptApiCatalog Catalog { get; }
 }
 
-public enum AgentConfirmationKind { Overwrite, Irreversible, FileAccess, DocumentQueries }
+public enum AgentConfirmationKind { Overwrite, Irreversible, FileAccess, DocumentQueries, Destructive }
 
 public sealed record AgentConfirmationNeed(AgentConfirmationKind Kind, string Subject)
 {

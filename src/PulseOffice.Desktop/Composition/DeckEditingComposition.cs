@@ -83,6 +83,7 @@ internal static class DeckEditingComposition
             provider.GetRequiredService<PulseOffice.UI.Controls.Text.ITypingAutoCorrection>()));
         services.AddSingleton<PulseOffice.Presentations.ISlideTextHyphenation, PulseOffice.Presentations.SlideTextHyphenation>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckFileInsertion, PulseOffice.Presentations.UI.DeckFileInsertion>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IDeckImagePlacement, PulseOffice.Presentations.UI.DeckImagePlacement>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckEditCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckTextInsertion, PulseOffice.Presentations.UI.DeckTextInsertion>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFieldCommands>();
@@ -119,6 +120,10 @@ internal static class DeckEditingComposition
             new PulseOffice.Presentations.UI.SlideRenderer(s.GetRequiredService<PulseOffice.UI.Controls.Shapes.IDrawingObjectRenderer>(), s.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), s.GetRequiredService<PulseOffice.UI.Controls.Shapes.IShapeBrushes>())));
         services.AddSingleton<PulseOffice.Presentations.UI.DeckClipboardCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.DeckScriptHost>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckScriptArguments, PulseOffice.Presentations.UI.Scripting.DeckScriptArguments>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckMasterEditing, PulseOffice.Presentations.UI.Scripting.DeckMasterEditing>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckTableEditing, PulseOffice.Presentations.UI.Scripting.DeckTableEditing>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckScriptInsertion, PulseOffice.Presentations.UI.Scripting.DeckScriptInsertion>();
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.DeckFacade>();
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.DeckScriptGlobals>();
         services.AddSingleton<PulseOffice.Scripting.IModuleScriptGlobals>(provider => provider.GetRequiredService<PulseOffice.Presentations.UI.Scripting.DeckScriptGlobals>());

@@ -225,6 +225,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<FolioViewCommandServices>();
         services.AddSingleton<FolioViewCommands>();
         services.AddSingleton<Scripting.FolioScriptHost>();
+        services.AddSingleton<Scripting.FolioContentReader>();
         services.AddSingleton<Scripting.FolioScriptServices>();
         services.AddSingleton<Scripting.FolioFacade>();
         services.AddSingleton<Scripting.FolioScriptGlobals>();

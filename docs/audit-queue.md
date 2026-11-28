@@ -4,6 +4,10 @@ Open items reported by audit rounds, waiting for the next cycle (user rule, 2026
 the round that fixes it is joined and the join run is green.
 
 ## Deck
+- Agent table description now counts the header row of Deck tables (rows, cells, merges, SetTableCell row 1 is the
+  header); other agent clients that relied on the old data-only numbering were not reviewed.
+- PPTX: a filled rectangle autoshape with text and a `p:style` (no `txBox`) is read as a shape; a filled rectangle
+  with text and no style is still read as a text box with a backdrop.
 - Find (336): a notes match is selected in the notes box, but the other notes matches have no background
   highlight; whole words, regular expressions, table cell selection and notes replacement not tried live. (331, 336)
 - The iterated reveal, the pause countdown and the last-slide sound cut extension have not been seen live or opened in
@@ -192,6 +196,12 @@ the round that fixes it is joined and the join run is green.
   ("Art. 1Definizioni") in both formats; after reading a dynamic-spacing ODT header, the spacing/height split is not
   kept on the next save. (Folio render diff)
 
+- Agent/macro API completion, still open after the 2026-11-28 passes: macro smoke tests exist only for the Deck family
+  (one per API family in JavaScript and Python is required); no editors for Ledger form controls; no full pivot editing
+  (calculated fields, layout); Deck masters/layouts and table structure editing; inserting images, charts or media from
+  the agent (needs a file path under the files level); the direct-test generator does not write Deck slide backgrounds,
+  media trim/loop/fades/video, kiosk mode, pen colour or footer dates yet.
+
 ## Shell and formats
 - The Windows path of the private file spool has not run on a real Windows. (192)
 - Shell (314): the notification history is application-wide by decision. (314)
@@ -222,6 +232,21 @@ the round that fixes it is joined and the join run is green.
   appearance after the user types new characters may lack them. Not opened in an external viewer. (254)
 
 ## Ledger
+- Direct tests (2026-11-28): the XLSX `functions` document compares the formula text of CEILING.MATH and FLOOR.MATH
+  (read back as CEILING and FLOOR), although the coverage notes say the CEILING and FLOOR family is exempt from the text
+  comparison; either the exemption is missing in the generator or checker, or the XLSX reader should keep the `.MATH`
+  names.
+- Direct tests (2026-11-28): the XLSX pivot written by the converter stores `location ref="A3:F8"` for a table whose
+  cells start at A1, so GETPIVOTDATA references above the stored location; the lookup now falls back to the sheet's only
+  pivot, but a sheet with several pivots and such a shifted location still gives #REF!. Consider correcting the
+  location from the cells when reading.
+- Sheet zoom and grid lines are per-sheet model state now but not part of the undo history and not marked as a
+  modification when changed from the view, as before; check whether a zoom change should mark the document modified.
+- Object names: Ledger objects take their name from `draw:name`/`cNvPr name` when it does not look generated, and the
+  name is written as the visible name when unique on the sheet; the rename command, macros and the agent were not
+  rechecked live with names read from foreign files.
+- `ReaderCapsRound14Tests.Molte_tabelle_DOCX_larghe_...` runs out of memory under the runner's recorded-peak cap
+  (1–1.2 GB) and passes with 3 GB: the recorded peak in the test cache is too low for it.
 - Find and replace (331, 336): values found through the displayed text are replaced in the stored text, so a match on
   formatting characters (thousands separator, currency) replaces nothing; the find highlights ignore the selection
   restriction (336); text in drawn
@@ -292,3 +317,21 @@ the round that fixes it is joined and the join run is green.
   shades) were not each reviewed for high contrast. The theme does not follow the operating system's
   own high-contrast setting. The cell edit is translated to the new formula separators on a language switch only for
   formulas; plain entries keep the text as typed. Not run live. (220)
+
+## Direct-test coverage (2026-11-28)
+- Ledger ODS: a sound embedded in a sheet as `draw:frame/draw:plugin` inside `table:shapes` is dropped on reading (the
+  sheet's objects list only the shapes); found by `ledger.objects.media` in the `drawings` category. XLSX media are not
+  generated either.
+- Ledger XLSX: shared-workbook revisions (`xl/revisions/`) are not read, so tracked changes are checked in ODS only.
+- Generator, still open for Ledger: dimension lines, fontwork, QR codes, fields in shape text, freeform and polygon
+  shapes, lists in shape text, hyphenation, view settings stored in the document settings, pivot calculated fields and
+  pivot charts.
+- Generator, still open for Folio and Deck after the 2026-11-28 coverage pass (emphasis and motion-path animations with
+  triggers and delays, a sound, custom shows, loop, slide footers and numbers, text-box alignment, comment replies and
+  resolved state, document protection, change recording, line spacing, shape wrap and rotation and macro modules are now
+  generated and checked; none of these new checks has been run against PulseOffice yet, since direct tests are started
+  only by the user): Deck slide backgrounds (the agent now reads them with `deck_deck_Background` and the checker verifies
+  `background_details`, but the generator does not write them yet), media trim, loop, fades and video, kiosk mode and
+  pen colour, footer dates (run formatting inside drawn shapes is now described by the agent as `content.paragraphs`
+  and checked); Folio and
+  Deck macros are ODF only (OOXML cannot carry them, a declared loss), as are Folio field and bookmark protection.

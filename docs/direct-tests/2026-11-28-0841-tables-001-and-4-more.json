@@ -1,0 +1,778 @@
+{
+ "run": "2026-11-28 08:41",
+ "run_folder": "tmp/direct-test-runs/2026-11-28-084150",
+ "selection": {
+  "groups": [
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/sections-hidden/odp/sections-hidden-001.odp",
+   "deck/shapes-text/pptx/shapes-text-001.pptx",
+   "deck/tables/pptx/tables-001.pptx",
+   "deck/text-formatting/odp/text-formatting-001.odp",
+   "deck/transitions-animations/pptx/transitions-animations-001.pptx"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 5,
+  "documents_passed": 5,
+  "checks_decided": 332,
+  "checks_passed": 332,
+  "checks_unverifiable": 22,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 5,
+     "passed": 5
+    }
+   },
+   "category": {
+    "sections-hidden": {
+     "documents": 1,
+     "passed": 1
+    },
+    "shapes-text": {
+     "documents": 1,
+     "passed": 1
+    },
+    "tables": {
+     "documents": 1,
+     "passed": 1
+    },
+    "text-formatting": {
+     "documents": 1,
+     "passed": 1
+    },
+    "transitions-animations": {
+     "documents": 1,
+     "passed": 1
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 2,
+     "passed": 2
+    },
+    "pptx": {
+     "documents": 3,
+     "passed": 3
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"Wald Brücke 69007\" formatting",
+   "expected": "slide=1, bold=false, size=14",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"meeting harbor 14169\" formatting",
+   "expected": "slide=1, bold=false, size=20",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"motor informe 28461\" formatting",
+   "expected": "slide=1, bold=false, size=20",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"planeta ventana 14085\" formatting",
+   "expected": "slide=1, bold=false, size=12",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"forêt élève 66126\" formatting",
+   "expected": "slide=1, bold=false, size=12",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"morning harbor 20382\" formatting",
+   "expected": "slide=2, bold=false, size=18",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"caffè montagna 6437\" formatting",
+   "expected": "slide=2, bold=false, size=20",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"rynek las 82469\" formatting",
+   "expected": "slide=3, bold=false, size=28",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"summary budget 51154\" formatting",
+   "expected": "slide=3, bold=false, size=18",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"oficina motor 73114\" formatting",
+   "expected": "slide=3, bold=true, size=14",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"equilibrio oficina 25199\" formatting",
+   "expected": "slide=3, bold=false, size=24",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx",
+   "manifest": "tmp/test-documents/deck/shapes-text/pptx/shapes-text-001.pptx.json",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "seed": 575971177,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category shapes-text --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/shapes-text/pptx/shapes-text-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/slide-03.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__shapes-text__pptx__shapes-text-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"relazione argento 82728\" formatting",
+   "expected": "slide=1, bold=true, size=20",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"Fluss Brücke 9319\" formatting",
+   "expected": "slide=1, bold=false, size=18",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"kwartał list 85997\" formatting",
+   "expected": "slide=2, bold=false, size=14",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"ufficio ufficio 72784\" formatting",
+   "expected": "slide=2, bold=false, size=18",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"port łódź 30081\" formatting",
+   "expected": "slide=2, bold=false, size=14",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"lantern letter 54072\" formatting",
+   "expected": "slide=3, bold=true, size=12",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"historia crecimiento 58788\" formatting",
+   "expected": "slide=4, bold=true, size=24",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"signal trimestre 54981\" formatting",
+   "expected": "slide=5, bold=false, size=18",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"pianeta relazione 2646\" formatting",
+   "expected": "slide=5, bold=false, size=12",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"journey growth 75502\" formatting",
+   "expected": "slide=5, bold=false, size=20",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "deck.runs.formatting",
+   "check": "run \"crystal quarter 78338\" formatting",
+   "expected": "slide=5, bold=true, size=28",
+   "actual": "the text sits in a drawn shape, whose run formatting the agent does not describe",
+   "location": "",
+   "likely_area": "reader/format",
+   "document": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "manifest": "tmp/test-documents/deck/transitions-animations/pptx/transitions-animations-001.pptx.json",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "seed": 783926423,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category transitions-animations --format pptx --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-01.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-02.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-03.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-04.png",
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/slide-05.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-084150/pulseoffice/deck__transitions-animations__pptx__transitions-animations-001.pptx/app-output.log"
+  }
+ ],
+ "documents": [
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-001.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16
+    }
+   }
+  },
+  {
+   "file": "deck/shapes-text/pptx/shapes-text-001.pptx",
+   "group": "deck",
+   "category": "shapes-text",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.3
+    }
+   }
+  },
+  {
+   "file": "deck/tables/pptx/tables-001.pptx",
+   "group": "deck",
+   "category": "tables",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18
+    }
+   }
+  },
+  {
+   "file": "deck/text-formatting/odp/text-formatting-001.odp",
+   "group": "deck",
+   "category": "text-formatting",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.3
+    }
+   }
+  },
+  {
+   "file": "deck/transitions-animations/pptx/transitions-animations-001.pptx",
+   "group": "deck",
+   "category": "transitions-animations",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.1
+    }
+   }
+  }
+ ]
+}

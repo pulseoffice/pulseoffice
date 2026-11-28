@@ -116,10 +116,13 @@ internal sealed class ShapeClassifier
         var preset = shape.ShapeProperties?.GetFirstChild<D.PresetGeometry>()?.Preset?.InnerText;
         if (preset is not null and not "rect") return ShapeClass.Shape;
         if (preset is null && shape.ShapeProperties?.GetFirstChild<D.CustomGeometry>() is not null && !HasText(shape)) return Painted(shape) || shape.ShapeStyle?.LineReference?.Index?.Value is > 0 ? ShapeClass.Freeform : ShapeClass.Skip;
-        if (Painted(shape)) return HasText(shape) ? ShapeClass.Text : ShapeClass.Shape;
+        if (Painted(shape)) return HasText(shape) && !IsStyledAutoShape(shape) ? ShapeClass.Text : ShapeClass.Shape;
 
         return shape.TextBody is not null ? ShapeClass.Text : ShapeClass.Skip;
     }
+
+    private bool IsStyledAutoShape(P.Shape shape) =>
+        shape.NonVisualShapeProperties?.NonVisualShapeDrawingProperties?.TextBox?.Value != true && shape.ShapeStyle is not null;
 
     private bool HasText(P.Shape shape) =>
         shape.TextBody?.Descendants<D.Text>().Any(text => !string.IsNullOrWhiteSpace(text.Text)) == true;

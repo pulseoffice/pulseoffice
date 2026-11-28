@@ -17,7 +17,7 @@ public sealed class DeckFacadeWithoutDeckTests
         public T Write<T>(Func<T> write) => write();
     }
 
-    private readonly DeckFacade _facade = new(new DirectDispatcher(), new ActiveDeckContext());
+    private readonly DeckFacade _facade = new DeckFacadeFactory().Create(new DirectDispatcher(), new ActiveDeckContext(), new PulseOffice.Scripting.ScriptExecutionPermissions());
 
     [Fact]
     public void ReadingASlideWithoutAPresentationSaysNoneIsOpen()

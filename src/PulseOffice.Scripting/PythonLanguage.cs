@@ -22,15 +22,20 @@ public sealed class PythonLanguage
 
         if (site.Kind == CompletionSiteKind.None) return [];
         if (site.Kind == CompletionSiteKind.Member)
-            return [.. api.Complete(site.Path, module).Select(symbol =>
-                new CompletionItem(symbol.Name, CompletionKind.Property, symbol.Signature))];
+            return [.. api.Complete(site.Path, module).Select(ToCompletion)];
 
         var items = api.Complete(string.Empty, module)
-            .Select(symbol => new CompletionItem(symbol.Name, CompletionKind.Property, symbol.Signature))
+            .Select(ToCompletion)
             .ToList();
 
         items.AddRange(Keywords.Select(keyword => new CompletionItem(keyword, CompletionKind.Keyword)));
 
         return items;
     }
+
+    private static CompletionItem ToCompletion(ApiSymbol symbol) =>
+        new(symbol.Name,
+            symbol.Kind == ApiSymbolKind.Method ? CompletionKind.Method : symbol.Kind == ApiSymbolKind.Class ? CompletionKind.Class : CompletionKind.Property,
+            symbol.Signature ?? symbol.TypeName, symbol.Documentation)
+        { IsApiSymbol = true, IsDiagnostic = symbol.IsDiagnostic };
 }

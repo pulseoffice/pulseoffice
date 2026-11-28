@@ -49,7 +49,7 @@ session expired or PulseOffice restarted, the bridge replays the client's last `
 retries the request once. The same program acts as a test client
 (`pulse-mcp tools`, `pulse-mcp call <tool> '<JSON arguments>' [--image file.png]`).
 
-## The tools (139 with the three modules)
+## The tools (298 with the three modules)
 
 1. **Documents**: `list_documents`, `activate_document`, `create_document` (folio, ledger, deck), `open_document`,
    `save_document`, `save_document_as` (the extension chooses the format between native and Office; an unknown extension is rejected), `export_document` (`.pdf` or the module's formats).
@@ -68,6 +68,125 @@ retries the request once. The same program acts as a test client
    with neighbouring ones, even when it contains a single operation.
    Ledger's facades respect sheet and structure protection like the interface does (`IScriptProtection`):
    a locked cell, a format or a row on a protected sheet give the agent an error.
+   **Full Ledger readers and editors** (2026-11-28, 55 tools): every Ledger feature can be read, and most edited, through
+   the generated tools. Readers return JSON (API type `json`: JSON text for macros, which `JSON.parse` it; the agent
+   receives it parsed) produced by the shared `IScriptModelDescription` (`PulseOffice.Scripting`), a reflective walker
+   over the model records with pluggable `IScriptValueFormatter`s (lengths in millimetres, cell addresses and ranges in
+   A1, cell values as JSON values); it skips back references, delegates, streams and every property whose name carries
+   a password, hash, salt, secret, credential, token, connection string or private key, gives binary content only as a
+   byte count, and caps depth, collection size and total nodes. Families: `book` (`Describe` with sheets, protection,
+   calculation settings and date epoch, properties, names, tables, pivots, external data, macro names, tracked changes,
+   page and named styles; `Names`, `Tables`, `Connections`; `RemoveName`, `SetSheetHidden`, `SetTabColor`,
+   `DefineTable`, `RemoveTable`), `cells` (`Sheet` with visibility, tab colour, zoom, grid lines, frozen panes,
+   protection, merges, outline groups, scenarios, bindings and events; `Info` of a cell with value, formula, number
+   format code, full style, merge, comment thread, hyperlink and validation; `Rows`/`Columns` with sizes and hidden
+   state, 1-based, at most 1000 at once; `Sparklines`; `SetHyperlink` refusing script links, `HideColumns`,
+   `ShowColumns`, `GroupRows`, `GroupColumns`, `Ungroup`, `AddSparkline`, `RemoveSparklines`), `objects` (`List` with
+   chart type and series count, `Describe` with every property of a chart, shape, image or control plus the chart's
+   resolved data; `Move`, `Resize`, `Rename`, `SetChartType`, `SetChartTitle`, `SetAxisTitles`, `SetLegend`,
+   `SetDataLabels`, `SetGridLines`, `SetChartSource`, `SetShapeText`, `SetShapeFill`, `SetShapeLine`,
+   `SetShapeRotation`, `Remove`), `comments` (`Count`, `List`, `Thread`, `Add`, `Reply`, `Resolve`, `Show`, `Remove`,
+   `RemoveAll`), and `rules.List`/`rules.Remove`, `validation.List`/`validation.Remove` (1-based indexes),
+   `pivot.Describe`, `filter.State` (autofilter, advanced filter, sort, table filters) and `page.Describe` (page style,
+   print ranges, repeated titles, manual breaks). **Safety classification**: Ledger uses the same `ApiMemberSpec.Reads` and `Destructive` flags as Folio and Deck
+   (below): every `json` reader is `Reads`, and the bulk operations are `Destructive`, so the user confirms them in the
+   modal first (`RemoveSheet`, `Clear` of a range, `DeleteRows`, `DeleteColumns`, `Replace` across the sheet,
+   `rules.Clear`, `validation.Clear`, `cells.RemoveSparklines`, `comments.RemoveAll`). Single removals and overwrites
+   (a name, a table, a pivot, an object, a comment, one rule or validation, writing a cell) stay ordinary undoable edits,
+   like Folio's single deletions. All of them are single undoable «Agente: …» steps (sheet edits through
+   `IScriptSheetEdits` snapshots, workbook edits through paired undo actions) and respect sheet, object and structure
+   protection.
+   **Form controls, pivot and scenario editors** (2026-11-28, 24 tools more). `objects.AddControl` (any
+   `FormControlKind`, named and sized like the Insert › Form controls commands), `SetControlLabel`, `SetControlLink`
+   (linked cell and source range, optionally sheet-qualified), `SetControlItems` (list and combo boxes),
+   `SetControlValue` (a number clamped to the control's range, a list item, or text), `SetControlChecked`,
+   `SetControlEnabled` and `SetBounds` (anchor and size in one step); deletion is `objects.Remove`. Setting a value
+   changes the control's stored value only; the linked cell is written when the user operates the control. Pivot
+   editing reuses the edit dialog's model (`PivotLayoutModel` seeded from the definition, `PivotTableOptions`, then
+   `IPivotCoordinator.Apply` inside one workbook checkpoint), so value-field retargeting of sorts and Top N filters
+   behaves as in the dialog: `pivot.SetFieldArea` (add, move or remove a field among rows, columns, values and filters;
+   `Unused` removes it, calculated fields included), `SetValueFunction`, `SetShowValuesAs` (with base field),
+   `AddCalculatedField` (formula checked by `IPivotFormulas`), `SetLayout`, `SetGrandTotals`, `SetSubtotals`,
+   `SortField` (labels or a value field), `FilterField` (hidden items), `SetTopFilter` and `RefreshPivot`; a protected
+   destination sheet refuses them. Scenarios: `scenarios.Rename`, `SetComment`, `SetCell` (value or formula stored
+   for one cell of the range), `Update` (recapture) and the reader `Cells`; `Apply` shows a scenario and `Remove`
+   deletes it. Each is one undoable step, refused on read-only documents and protected sheets.
+   Not covered yet: creating pivots from external sources, date and number grouping and value number formats of pivot
+   fields, editing per-series chart formats, axes scales and per-point formats, and image insertion (it needs a path,
+   so the files level).
+   **Folio and Deck read every feature and edit it** (2026-11-28, 49 tools more). Readers return compact JSON text,
+   numbered from 1 like the rest of the API, lengths in centimetres, spacing in points and times in milliseconds;
+   embedded objects (charts with type and series, images with crop and tone, shapes with text, tables with cells and
+   merges) are described by the shared `IContentDescriber` (`PulseOffice.Exchange.Description`), so Folio and Deck
+   describe the same object in the same way. Folio readers: `ParagraphInfo` (style, alignment, spacing, list level,
+   breaks, runs with their formatting, fields and hyperlinks), `TableInfo` (column widths, header rows, every cell
+   with text, spans, shading, borders, formula), `Objects` (anchor, wrap, position, size, content), `Comments` (author,
+   date, replies, resolved, paragraph range), `Notes` (footnotes and endnotes with numbering settings), `Changes`
+   (kind, author, text, the insertion a deletion lies in), `Fields`, `Hyperlinks`, `ContentControls`, `PageStyles`
+   (orientation, margins, columns and separator, first, odd and even headers and footers), `Sections`, `StyleInfo`
+   (every style of a family with its parent, or one style's inheritance chain), `DocumentInfo` (properties,
+   protection, change tracking, macros); `CommentCount`, `NoteCount` and `ObjectCount` join the properties. Folio
+   editors: `AddComment`, `ReplyComment`, `EditComment`, `ResolveComment`, `DeleteComment`, `InsertNote`,
+   `DeleteNote`, `AcceptChange`, `RejectChange`, `DeleteObject`, `PlaceObject`, `SetObjectWrap`. Deck readers:
+   `SlideInfo` (layout, master, hidden, section, counts), `Shapes` (every element in z-order with geometry, full text
+   with paragraph and run formatting, and object content: chart type and series, table cells, image crop and tone,
+   media trim, loop, autoplay and fades), `Transition`, `Animations` (shape, category, preset id, trigger, delay,
+   duration, repeat, native format), `Comments`, `Masters` (layouts with their placeholders), `Sections`,
+   `ShowSettings` (show kind, range, custom shows, slide size, first number, headers and footers). Deck editors:
+   `MoveSlide`, `DuplicateSlide`, `SetLayout`, `RenameSlide`, `SetSection`, `SetShapeText`, `PlaceShape`,
+   `DeleteShape`, `SetTableCell`, `SetTransition`, `SetAdvance`, `AddAnimation`, `RemoveAnimation`,
+   `ClearAnimations`, `AddComment`, `DeleteComment`. Each editor goes through the module's own history actions, so it
+   is one undoable step and respects read-only documents and Folio's edit guard.
+   **Classification** is declared in the API metadata, not inferred from names: `ApiMemberSpec.Reads` makes a member a
+   read tool whatever its name, and `ApiMemberSpec.Destructive` marks bulk removals (`AcceptAll`, `RejectAll`,
+   `ClearAnimations`): the tool still is one undoable step, but the user confirms it first in the modal
+   (`AgentConfirmationKind.Destructive`, which says it can be undone as one step) and the MCP annotations flag it as
+   destructive. Single deletions (a comment, a note, an object, a shape, a slide) are ordinary undoable edits.
+   **Diagnostic members** (2026-11-28): `ApiMemberSpec.Diagnostic` / `ApiSymbol.IsDiagnostic` mark whole-structure
+   inspection readers (Ledger `Describe` of book, page, rules, validation, pivots and objects; Folio `ParagraphInfo`,
+   `TableInfo`, `StyleInfo`, `DocumentInfo`; Deck `SlideInfo`). They are always read tools (guarded by
+   `ScriptApiCatalogTests.Every_diagnostic_member_is_read_only`); in the macro editor they carry a translated
+   "Diagnostic" label, complete after the ordinary members in JavaScript and Python, and their help says they are for
+   inspection and may return large output. Every member has a generated example (`ApiSymbol.Example`) shown in the
+   editor's help. The full reference, one section per module and family with the diagnostic members apart, is
+   [macro-api.md](macro-api.md), generated by `MacroApiReference` and kept in sync by
+   `ScriptApiCatalogTests.The_macro_api_reference_matches_the_catalog`.
+   **Gap pass** (2026-11-28, 3 tools more): `deck.Background` (fill kind, colour, opacity, gradient, image and its
+   mode, master background and objects shown) and `deck.SetBackgroundColor` (solid colour or none, one undo step);
+   `scenarios.List` (name, comment, range, stored cells and formulas). The shared describer now gives drawn shapes their
+   `paragraphs` with alignment, list level and run formatting (bold, italic, underline, strike, size, colour, font,
+   link), so Deck and Ledger shape text is readable run by run, and describes form controls (kind, name, label, linked
+   cell, source range, items, value, selection, bounds). The direct-test Deck checker verifies `background_details`
+   with `deck_deck_Background`; the generator does not write slide backgrounds yet.
+   **Deck masters, tables and files** (2026-11-28, 28 tools more). Masters and layouts, named by id or name (an empty
+   master means the first; a layout may also be named by its kind): `RenameMaster`, `RenameLayout`, `DuplicateLayout`
+   (returns the copy's id), `DeleteLayout` and `DeleteMaster` (refused while slides use them; standard layouts and the
+   first master always stay), `DeleteUnusedLayouts` and `DeleteUnusedMasters` (`Destructive`, one transaction),
+   `ApplyLayout` (a layout of any master), `SetPlaceholderText` and `SetPlaceholderFormat` (the seed paragraph of a
+   layout placeholder: bold, italic, size, colour, alignment), `SetMasterBackground` (solid colour or none) and
+   `SetLayoutBackground` (theme colour role or the master's). Table structure and look, rows numbered as `Shapes`
+   describes them (header row first): `InsertTableRows`, `DeleteTableRows`, `InsertTableColumns`, `DeleteTableColumns`
+   (through the shared `ITableStructure`), `MergeTableCells` (replaces overlapped merges), `SplitTableCell`,
+   `SetTableCellRuns` (a JSON array of runs with bold, italic, underline, strikethrough, colour, font and size; a line
+   break starts a paragraph), `SetTableCellFill`, `SetTableCellBorders`, `SetTableCellMargins`,
+   `SetTableCellDirection`, `SetTableStyle` (a preset key or name, through `IDeckTableLooks`) and `SetTableBanding`
+   (through `IDeckTableStyleOptions`). Files, at the **files level** (the parameter is named `path`, so
+   `ScriptMemberAccess` classifies them as file tools and the user confirms them): `InsertImage`, `InsertChart` (a
+   csv, tsv or txt file: header line, categories in the first column, one numeric column per series, decimal point)
+   and `InsertMedia`, each returning the new shape number. The file is read by the shared `IScriptFileReader`
+   (`PulseOffice.Scripting`): it demands `FileSystemRead` (granted only to the agent's files level, never to sandboxed
+   macros), accepts only absolute paths to existing regular files (no links) with the kind's extensions and a size
+   cap; images are placed by `IDeckImagePlacement` (shared with the view's own insertion) and media by
+   `IDeckFileInsertion.PlaceMedia`. Every editor is one undo step and refuses read-only presentations.
+   Not covered yet: master and layout objects other than placeholders, gradient or image backgrounds of masters,
+   linked (not embedded) images and media.
+   **Two describers, two layers**: `IScriptModelDescription` (`PulseOffice.Scripting`) is a generic reflective walker
+   with pluggable formatters, used by Ledger, whose readers expose whole model records (cells, styles, pivots, page
+   setup) where a hand-written shape per record would not keep up with the model; `IContentDescriber`
+   (`PulseOffice.Exchange.Description`) gives a curated, stable shape for the cross-app objects (`EmbeddedObject`: charts,
+   images, shapes, tables) and rich text, so Folio and Deck describe the same object identically. Exchange does not
+   reference Scripting and the outputs differ by design (filtered reflection versus a fixed contract), so they are kept
+   separate.
 3. **Commands**: `list_commands` (enabled in the context, with id, title, description, category, module, required
    permission and whether it will ask for confirmation; search by words) and `run_command` by id, executed by `CommandExecutor` as a
    user choice. Since the twenty-fifth round `CommandExecutor.ExecuteAsync` returns a `CommandOutcome`
@@ -95,7 +214,8 @@ retries the request once. The same program acts as a test client
   explains where to raise it. For commands `AgentCommandPolicy` decides: those of the File menu or that export, print, send,
   open or save require the file level; options, macros, security, passwords and signatures never
   belong to the agent (it cannot raise its own permissions). For macro members `ScriptMemberAccess` decides: properties and
-  readers are read, members with a path are file, the rest edit.
+  readers (members declared `Reads` in the metadata, plus the historical reader names) are read, members with a path
+  are file, the rest edit; members declared `Destructive` are confirmed first.
 - **Visible confirmation** in a modal with backdrop (`ChoicePromptView` in the modal service) for what ⌘Z does not bring
   back: overwriting a file (save, save as, export onto an existing file), commands that delete, close,
   send, share or print, those that leave the undo history (`CommandDefinition.OutsideHistory`: protecting, recording

@@ -16,7 +16,8 @@ public sealed class PrintFacade(
     IPrintServiceProvider printers,
     IScriptSheetEdits edits,
     PulseOffice.Platform.IAtomicFileWriter atomic,
-    PulseOffice.Scripting.IScriptExecutionPermissions permissions) : ScriptFacade(dispatcher)
+    PulseOffice.Scripting.IScriptExecutionPermissions permissions,
+    PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
 {
     public string[] Papers => Read<string[]>(() =>
         [.. papers.All.Select(paper => paper.Id)]);
@@ -255,4 +256,19 @@ public sealed class PrintFacade(
             : null;
 
     private string Name() => Sheet()?.Name ?? "Ledger";
+
+    public string Describe() => Read(() =>
+    {
+        if (context.Workbook is not { } workbook) return "null";
+        var sheet = workbook.Sheets[context.SheetIndex];
+        return new System.Text.Json.Nodes.JsonObject
+        {
+            ["PageStyle"] = description.Describe(workbook.PageStyles.For(sheet)),
+            ["PrintRanges"] = description.Describe(sheet.PrintRanges),
+            ["TitleRows"] = description.Describe(sheet.PrintTitleRows),
+            ["TitleColumns"] = description.Describe(sheet.PrintTitleColumns),
+            ["RowBreaks"] = description.Describe(sheet.RowBreaks.Select(row => row + 1).ToList()),
+            ["ColumnBreaks"] = description.Describe(sheet.ColumnBreaks.Select(column => column + 1).ToList()),
+        }.ToJsonString();
+    });
 }

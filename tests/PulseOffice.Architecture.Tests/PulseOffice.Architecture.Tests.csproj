@@ -37,6 +37,7 @@
     <ProjectReference Include="../../src/PulseOffice.UI.Commands/PulseOffice.UI.Commands.csproj" />
     <ProjectReference Include="../../src/PulseOffice.UI.Controls/PulseOffice.UI.Controls.csproj" />
     <ProjectReference Include="../../src/PulseOffice.Shell/PulseOffice.Shell.csproj" />
+    <ProjectReference Include="../../src/PulseOffice.Scripting.JavaScript/PulseOffice.Scripting.JavaScript.csproj" />
     <ProjectReference Include="../../src/PulseOffice.Sheets.UI/PulseOffice.Sheets.UI.csproj" />
     <ProjectReference Include="../../src/PulseOffice.Documents.UI/PulseOffice.Documents.UI.csproj" />
     <ProjectReference Include="../../src/PulseOffice.Presentations.UI/PulseOffice.Presentations.UI.csproj" />

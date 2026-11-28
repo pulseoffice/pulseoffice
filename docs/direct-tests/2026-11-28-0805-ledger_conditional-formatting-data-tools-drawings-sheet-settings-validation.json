@@ -1,0 +1,495 @@
+{
+ "run": "2026-11-28 08:05",
+ "run_folder": "tmp/direct-test-runs/2026-11-28-080527",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": [
+   "conditional-formatting",
+   "data-tools",
+   "drawings",
+   "sheet-settings",
+   "validation"
+  ],
+  "formats": null,
+  "documents": null
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 5,
+  "checks_decided": 242,
+  "checks_passed": 235,
+  "checks_unverifiable": 4,
+  "document_pass_rate": 50.0,
+  "check_pass_rate": 97.1,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 10,
+     "passed": 5
+    }
+   },
+   "category": {
+    "conditional-formatting": {
+     "documents": 2,
+     "passed": 0
+    },
+    "data-tools": {
+     "documents": 2,
+     "passed": 2
+    },
+    "drawings": {
+     "documents": 2,
+     "passed": 0
+    },
+    "sheet-settings": {
+     "documents": 2,
+     "passed": 2
+    },
+    "validation": {
+     "documents": 2,
+     "passed": 1
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 5,
+     "passed": 2
+    },
+    "xlsx": {
+     "documents": 5,
+     "passed": 3
+    }
+   }
+  }
+ },
+ "failures": [
+  {
+   "status": "fail",
+   "check_id": "ledger.conditional.formula",
+   "check": "conditional format rule of kind formula at Data!D2:D32",
+   "expected": "MOD(D2",
+   "actual": "419",
+   "location": "Data!D2:D32",
+   "likely_area": "reader/format",
+   "document": "tmp/dt-cov2/ledger/conditional-formatting/ods/conditional-formatting-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/conditional-formatting/ods/conditional-formatting-001.ods.json",
+   "group": "ledger",
+   "category": "conditional-formatting",
+   "format": "ods",
+   "seed": 1333548707,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category conditional-formatting --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/conditional-formatting/ods/conditional-formatting-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__ods__conditional-formatting-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__ods__conditional-formatting-001.ods/sheet-01.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__ods__conditional-formatting-001.ods/sheet-02.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__ods__conditional-formatting-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__ods__conditional-formatting-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__ods__conditional-formatting-001.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.conditional.formula",
+   "check": "conditional format rule of kind formula at Data!E2:E35",
+   "expected": "MOD(E2",
+   "actual": "497 | 5",
+   "location": "Data!E2:E35",
+   "likely_area": "reader/format",
+   "document": "tmp/dt-cov2/ledger/conditional-formatting/xlsx/conditional-formatting-001.xlsx",
+   "manifest": "tmp/dt-cov2/ledger/conditional-formatting/xlsx/conditional-formatting-001.xlsx.json",
+   "group": "ledger",
+   "category": "conditional-formatting",
+   "format": "xlsx",
+   "seed": 826351212,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category conditional-formatting --format xlsx --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/conditional-formatting/xlsx/conditional-formatting-001.xlsx --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__xlsx__conditional-formatting-001.xlsx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__xlsx__conditional-formatting-001.xlsx/sheet-01.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__xlsx__conditional-formatting-001.xlsx/sheet-02.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__xlsx__conditional-formatting-001.xlsx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__xlsx__conditional-formatting-001.xlsx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__conditional-formatting__xlsx__conditional-formatting-001.xlsx/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.objects.rotation",
+   "check": "shape rotation at Drawings",
+   "expected": "30",
+   "actual": "30.000012857270406",
+   "location": "Drawings",
+   "likely_area": "reader/format (drawing objects)",
+   "document": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "seed": 3343409057,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/ods/drawings-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.objects.order",
+   "check": "z-order: the first object drawn at Drawings",
+   "expected": "Back",
+   "actual": "null",
+   "location": "Drawings",
+   "likely_area": "reader/format (drawing objects)",
+   "document": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "seed": 3343409057,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/ods/drawings-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.objects.media",
+   "check": "embedded sound at Drawings",
+   "expected": "Media",
+   "actual": "Shape | Shape | Shape | ShapeGroup | Shape | Shape",
+   "location": "Drawings",
+   "likely_area": "reader/format (drawing objects)",
+   "document": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "seed": 3343409057,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/ods/drawings-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.objects.order",
+   "check": "z-order: the first object drawn at Drawings",
+   "expected": "Back",
+   "actual": "null",
+   "location": "Drawings",
+   "likely_area": "reader/format (drawing objects)",
+   "document": "tmp/dt-cov2/ledger/drawings/xlsx/drawings-001.xlsx",
+   "manifest": "tmp/dt-cov2/ledger/drawings/xlsx/drawings-001.xlsx.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "xlsx",
+   "seed": 3754380105,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format xlsx --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/xlsx/drawings-001.xlsx --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.validation.whole",
+   "check": "validation rule of kind WholeNumber at Form!B4",
+   "expected": "35",
+   "actual": "35;218",
+   "location": "Form!B4",
+   "likely_area": "reader/format",
+   "document": "tmp/dt-cov2/ledger/validation/ods/validation-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/validation/ods/validation-001.ods.json",
+   "group": "ledger",
+   "category": "validation",
+   "format": "ods",
+   "seed": 2111539901,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category validation --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/validation/ods/validation-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__validation__ods__validation-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__validation__ods__validation-001.ods/sheet-01.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__validation__ods__validation-001.ods/sheet-02.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__validation__ods__validation-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__validation__ods__validation-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__validation__ods__validation-001.ods/app-output.log"
+  }
+ ],
+ "unverifiable": [
+  {
+   "status": "unverifiable",
+   "check_id": "ledger.objects.group",
+   "check": "shape group at Drawings",
+   "expected": "Group",
+   "actual": "ledger_objects_List gives no [Name=Group].Type",
+   "location": "Drawings",
+   "likely_area": "agent reader",
+   "document": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "seed": 3343409057,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/ods/drawings-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "ledger.objects.connector",
+   "check": "connector at Drawings",
+   "expected": "Connector",
+   "actual": "ledger_objects_List gives no [Name=Link].Type",
+   "location": "Drawings",
+   "likely_area": "agent reader",
+   "document": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "seed": 3343409057,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/ods/drawings-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "ledger.objects.group",
+   "check": "shape group at Drawings",
+   "expected": "Group",
+   "actual": "ledger_objects_List gives no [Name=Group].Type",
+   "location": "Drawings",
+   "likely_area": "agent reader",
+   "document": "tmp/dt-cov2/ledger/drawings/xlsx/drawings-001.xlsx",
+   "manifest": "tmp/dt-cov2/ledger/drawings/xlsx/drawings-001.xlsx.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "xlsx",
+   "seed": 3754380105,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format xlsx --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/xlsx/drawings-001.xlsx --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/app-output.log"
+  },
+  {
+   "status": "unverifiable",
+   "check_id": "ledger.objects.connector",
+   "check": "connector at Drawings",
+   "expected": "Connector",
+   "actual": "ledger_objects_List gives no [Name=Link].Type",
+   "location": "Drawings",
+   "likely_area": "agent reader",
+   "document": "tmp/dt-cov2/ledger/drawings/xlsx/drawings-001.xlsx",
+   "manifest": "tmp/dt-cov2/ledger/drawings/xlsx/drawings-001.xlsx.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "xlsx",
+   "seed": 3754380105,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format xlsx --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/xlsx/drawings-001.xlsx --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-080527/pulseoffice/ledger__drawings__xlsx__drawings-001.xlsx/app-output.log"
+  }
+ ],
+ "documents": [
+  {
+   "file": "ledger/conditional-formatting/ods/conditional-formatting-001.ods",
+   "group": "ledger",
+   "category": "conditional-formatting",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 11.1
+    }
+   }
+  },
+  {
+   "file": "ledger/conditional-formatting/xlsx/conditional-formatting-001.xlsx",
+   "group": "ledger",
+   "category": "conditional-formatting",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 11.2
+    }
+   }
+  },
+  {
+   "file": "ledger/data-tools/ods/data-tools-001.ods",
+   "group": "ledger",
+   "category": "data-tools",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.2
+    }
+   }
+  },
+  {
+   "file": "ledger/data-tools/xlsx/data-tools-001.xlsx",
+   "group": "ledger",
+   "category": "data-tools",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.2
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-001.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 9.6
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/xlsx/drawings-001.xlsx",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 9.6
+    }
+   }
+  },
+  {
+   "file": "ledger/sheet-settings/ods/sheet-settings-001.ods",
+   "group": "ledger",
+   "category": "sheet-settings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.2
+    }
+   }
+  },
+  {
+   "file": "ledger/sheet-settings/xlsx/sheet-settings-001.xlsx",
+   "group": "ledger",
+   "category": "sheet-settings",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.4
+    }
+   }
+  },
+  {
+   "file": "ledger/validation/ods/validation-001.ods",
+   "group": "ledger",
+   "category": "validation",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 10.8
+    }
+   }
+  },
+  {
+   "file": "ledger/validation/xlsx/validation-001.xlsx",
+   "group": "ledger",
+   "category": "validation",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.8
+    }
+   }
+  }
+ ]
+}

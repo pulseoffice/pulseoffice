@@ -146,7 +146,7 @@ public class OdsTenthAuditTests
 
         Assert.Equal(CellError.DivideByZero, back[A("A1")].Value.Error);
         Assert.Null(back[A("A1")].Formula);
-        Assert.Null(back[A("A2")].Formula);
+        Assert.Equal("=TRUE()", back[A("A2")].Formula);
         Assert.True(back[A("A2")].Value.AsBoolean());
     }
 

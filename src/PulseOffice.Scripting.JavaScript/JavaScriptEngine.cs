@@ -190,7 +190,7 @@ public sealed class JavaScriptEngine : IScriptEngine
 
     private static CompletionItem ToCompletion(ApiSymbol symbol) =>
         new(symbol.Name, MapKind(symbol.Kind), symbol.Signature ?? symbol.TypeName, symbol.Documentation)
-        { IsApiSymbol = true };
+        { IsApiSymbol = true, IsDiagnostic = symbol.IsDiagnostic };
 
     private static CompletionKind MapKind(ApiSymbolKind kind) => kind switch
     {

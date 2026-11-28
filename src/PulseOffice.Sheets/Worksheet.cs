@@ -126,6 +126,10 @@ public sealed class Worksheet
 
     public FrozenPanes Frozen { get; set; } = FrozenPanes.None;
 
+    public double Zoom { get; set; } = 1;
+
+    public bool ShowGridLines { get; set; } = true;
+
     public List<TraceArrow> TraceArrows { get; } = [];
 
     public List<OutlineGroup> RowGroups { get; } = [];

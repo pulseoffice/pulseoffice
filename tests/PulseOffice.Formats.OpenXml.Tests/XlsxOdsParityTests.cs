@@ -337,6 +337,25 @@ public sealed class XlsxOdsParityTests
     }
 
     [Fact]
+    public void Object_names_cross_both_formats_and_names_in_files_are_read()
+    {
+        byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        var workbook = Workbook.CreateDefault();
+        var size = new DocumentSize(Twip.FromCentimeters(2), Twip.FromCentimeters(2));
+        workbook.Sheets[0].Objects.Add(new PlacedObject { Id = "0123456789abcdef0123456789abcdef", Anchor = new CellAddress(1, 1), Size = size, Content = new ShapeObject { Id = "s", Shape = ShapeKind.Rectangle, Name = "Budget box" } });
+        workbook.Sheets[0].Objects.Add(new PlacedObject { Id = "fedcba9876543210fedcba9876543210", Anchor = new CellAddress(5, 1), Size = size, Content = new PulseOffice.Drawing.Assets.RasterImageObject { Id = "p", Data = png, MediaType = "image/png", PixelWidth = 1, PixelHeight = 1, Name = "Logo" }, ZOrder = 1 });
+        workbook.Sheets[0].Objects.Add(new PlacedObject { Id = "00000000000000000000000000000001", Anchor = new CellAddress(9, 1), Size = size, Content = new ShapeObject { Id = "u", Shape = ShapeKind.Ellipse }, ZOrder = 2 });
+
+        foreach (var read in new[] { ThroughOds(workbook), ThroughXlsx(workbook), ThroughOds(ThroughXlsx(workbook)) })
+        {
+            var names = read.Sheets[0].Objects.Select(placed => placed.Content.Name).ToList();
+            Assert.Contains("Budget box", names);
+            Assert.Contains("Logo", names);
+            Assert.Contains(null, names);
+        }
+    }
+
+    [Fact]
     public void LeImmaginiCollegateENeiGruppiAttraversanoEntrambiIFormati()
     {
         byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
@@ -421,6 +440,38 @@ public sealed class XlsxOdsParityTests
         {
             Assert.Equal(new FrozenPanes(2, 1), read.Sheets[0].Frozen);
             Assert.Equal(FrozenPanes.None, read.Sheets[1].Frozen);
+        }
+    }
+
+    [Fact]
+    public void Boolean_function_formulas_keep_their_formula_in_both_formats()
+    {
+        var workbook = Workbook.CreateDefault();
+        workbook.Sheets[0][new CellAddress(0, 0)] = new Cell { Formula = "=TRUE()", Value = CellValue.True };
+        workbook.Sheets[0][new CellAddress(1, 0)] = new Cell { Formula = "=FALSE()", Value = CellValue.False };
+
+        foreach (var read in new[] { ThroughOds(workbook), ThroughXlsx(workbook) })
+        {
+            Assert.Equal("=TRUE()", read.Sheets[0][new CellAddress(0, 0)].Formula);
+            Assert.Equal("=FALSE()", read.Sheets[0][new CellAddress(1, 0)].Formula);
+            Assert.True(read.Sheets[0][new CellAddress(0, 0)].Value.AsBoolean());
+        }
+    }
+
+    [Fact]
+    public void Sheet_zoom_and_hidden_grid_lines_cross_both_formats()
+    {
+        var workbook = Workbook.CreateDefault();
+        workbook.Sheets[0].Zoom = 1.25;
+        workbook.Sheets[0].ShowGridLines = false;
+        workbook.AddSheet("Plain");
+
+        foreach (var read in new[] { ThroughOds(workbook), ThroughXlsx(workbook), ThroughXlsx(ThroughOds(workbook)) })
+        {
+            Assert.Equal(1.25, read.Sheets[0].Zoom, 3);
+            Assert.False(read.Sheets[0].ShowGridLines);
+            Assert.Equal(1, read.Sheets[1].Zoom, 3);
+            Assert.True(read.Sheets[1].ShowGridLines);
         }
     }
 

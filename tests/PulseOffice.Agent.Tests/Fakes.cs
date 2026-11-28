@@ -175,7 +175,21 @@ public sealed class FakeSheet(PulseOffice.Scripting.IScriptExecutionPermissions 
 
     public bool Tracking { get; private set; }
 
+    public string Inspect(string reference) => $"{{\"Reference\":\"{reference}\",\"Value\":{Read(reference).Length}}}";
+
+    public bool Erase(string reference) => _cells.Remove(reference);
+
     public bool SetTracking(bool on) => Tracking = on;
+
+    public bool Cleared { get; private set; }
+
+    public string Outline() => "[]";
+
+    public int ClearAll()
+    {
+        Cleared = true;
+        return 1;
+    }
 
     public bool ExportPdf(string path)
     {
@@ -228,6 +242,10 @@ internal sealed class FakeCatalog : IAgentScriptCatalog
                 Member("ExportPdf", ApiSymbolKind.Method, "path"),
                 Member("Log", ApiSymbolKind.Method, "message"),
                 Member("SetTracking", ApiSymbolKind.Method, "on") with { IsOutsideHistory = true },
+                Member("Inspect", ApiSymbolKind.Method, "reference") with { TypeName = "json", IsReadOnly = true },
+                Member("Erase", ApiSymbolKind.Method, "reference") with { TypeName = "boolean", IsDestructive = true },
+                Member("Outline", ApiSymbolKind.Method) with { IsReadOnly = true, TypeName = "string" },
+                Member("ClearAll", ApiSymbolKind.Method) with { IsDestructive = true, TypeName = "number" },
             ],
         });
         catalog.Register(new ApiSymbol { Name = "app", Kind = ApiSymbolKind.Class, QualifiedName = "app", Module = ModuleKind.Shell });

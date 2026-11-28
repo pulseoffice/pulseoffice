@@ -96,6 +96,8 @@ public sealed record CompletionItem(
     string? InsertText = null)
 {
     public bool IsApiSymbol { get; init; }
+
+    public bool IsDiagnostic { get; init; }
 }
 
 public interface IModuleScriptGlobals

@@ -62,6 +62,8 @@ with a command:
 | `sign` | Writes and signs `SHA256SUMS` for the built packages of the current version, without publishing |
 | `update-key` | Creates, once, the key that signs update checksums; the public key goes in `src/PulseOffice.Updates/Trust/` |
 | `release [--notes FILE] [--draft] [--prerelease] [--force]` | Publishes a GitHub release `vX.Y.Z` with the packages of the current version attached |
+| `direct generate [args]` | Manual direct tests: writes the test documents under `tmp/test-documents` (`tools/direct-tests/generate.py`) |
+| `direct run [args]` | Manual direct tests: opens them in PulseOffice and two other office suites on virtual displays and writes the results under `docs/direct-tests/` (`tools/direct-tests/run.py`; asks for group and category unless `--all` or `--group` is given). See [docs/direct-tests.md](docs/direct-tests.md) |
 
 Output goes to `artifacts/` (not versioned).
 

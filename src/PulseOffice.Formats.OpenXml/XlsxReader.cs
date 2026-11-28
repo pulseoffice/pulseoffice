@@ -86,6 +86,8 @@ public sealed class XlsxReader
                     sheet.OutlineSummary = new PulseOffice.Sheets.OutlineSummary(outline.SummaryBelow?.Value ?? true, outline.SummaryRight?.Value ?? true);
                 var view = content.GetFirstChild<SheetViews>()?.GetFirstChild<SheetView>();
                 sheet.RightToLeft = view?.RightToLeft?.Value == true;
+                if (view?.ZoomScale?.Value is > 0 and var zoom) sheet.Zoom = M.Clamp(zoom / 100.0, 0.1, 4);
+                sheet.ShowGridLines = view?.ShowGridLines?.Value ?? true;
                 if (view?.GetFirstChild<Pane>() is { } pane && pane.State?.Value is { } paneState
                     && (paneState == PaneStateValues.Frozen || paneState == PaneStateValues.FrozenSplit))
                     sheet.Frozen = new PulseOffice.Sheets.FrozenPanes(

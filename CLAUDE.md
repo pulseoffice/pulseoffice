@@ -22,6 +22,9 @@ never as a code base.
 | [docs/folio-plan.md](docs/folio-plan.md) | **Folio's plan towards parity with the reference word processors and Word: thirteen blocks, risk first** |
 | [docs/ux-plan.md](docs/ux-plan.md) | **UX plan: the 298 surveyed surfaces, the shared components to do first and seven parallel blocks** |
 | [docs/agent-plan.md](docs/agent-plan.md) | **PulseOffice controllable by an AI agent: MCP server done; how to connect Claude Code and Claude Desktop** |
+| [docs/direct-tests.md](docs/direct-tests.md) | **Manual direct tests: generated documents opened in PulseOffice and two other suites on virtual displays; results in `docs/direct-tests/`, one line per run in `docs/direct-test-worklog.md`** |
+| [docs/direct-tests-coverage.md](docs/direct-tests-coverage.md) | Direct-test coverage per module: every file-based feature and command, its generator category, manifest field, checker and status |
+| [docs/macro-api.md](docs/macro-api.md) | **Macro and agent API reference, generated from the catalog (diagnostic members apart); a test fails when it drifts** |
 | [docs/design-patterns.md](docs/design-patterns.md) | Design patterns used across the code base |
 | [docs/refactoring-plan.md](docs/refactoring-plan.md) | Refactoring plan |
 | [README.md](README.md) | **Public description of the app and of `pulse-cmd.py`: keep it current and short** |
@@ -110,6 +113,11 @@ The rules below apply to every build and test run, by hand or by agents:
   `dotnet build-server shutdown` after the build.
 - **Test processes use the workstation GC and give memory back**: `DOTNET_gcServer=0`, `DOTNET_GCConserveMemory=7`,
   `DOTNET_TieredPGO=0`.
+- **Direct tests are manual only** (user rule, 2026-11-28): `./pulse-cmd.py direct generate` and `./pulse-cmd.py direct
+  run` ([docs/direct-tests.md](docs/direct-tests.md)) are started only when the user asks, never by agents or the audit
+  cycle on their own. `tests/PulseOffice.DirectTests` carries `<DirectTests>true</DirectTests>`, is not in
+  `PulseOffice.slnx`, and `tools/run-tests.py` never selects it (not by `--changed`, `--files`, `--classes`, fragments
+  nor a full run); CI does not build it.
 - **At most two agents at a time**, never nested (except the audit cycle below, which uses four), and never two app builds or two full test runs in parallel; live
   tests with `tools/uiprobe-linux` use one virtual display per agent.
 

@@ -3,7 +3,7 @@ using PulseOffice.Localization;
 
 namespace PulseOffice.Scripting.Editor;
 
-public sealed record ApiMemberSpec(string Member, string Type, string Signature, string[] Parameters, bool OutsideHistory = false);
+public sealed record ApiMemberSpec(string Member, string Type, string Signature, string[] Parameters, bool OutsideHistory = false, bool Reads = false, bool Destructive = false, bool Diagnostic = false);
 
 public sealed record ApiRootSpec(ModuleKind Module, string Name, string Type, IReadOnlyList<ApiMemberSpec> Members);
 
@@ -84,7 +84,16 @@ public sealed class ApiRootFactory(ITextCatalog texts)
         Title = texts[$"api.{type}.{member.Member}.title"],
         Parameters = [.. member.Parameters.Select(Parameter)],
         IsOutsideHistory = member.OutsideHistory,
+        IsReadOnly = member.Reads,
+        IsDestructive = member.Destructive,
+        IsDiagnostic = member.Diagnostic,
+        Example = Example(root, member),
     };
+
+    private static string Example(ApiRootSpec root, ApiMemberSpec member) =>
+        member.Signature.Contains('(')
+            ? $"{root.Name}.{member.Member}({string.Join(", ", member.Parameters.Select(parameter => parameter.Split(':', 2)[0]))})"
+            : $"{root.Name}.{member.Member}";
 
     private ApiParameter Parameter(string parameter)
     {

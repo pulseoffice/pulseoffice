@@ -33,11 +33,20 @@ public sealed class ScriptFacadeTests
                 .AddSingleton<PulseOffice.Sheets.Engine.Operations.IValidationPlacement, PulseOffice.Sheets.Engine.Operations.ValidationPlacement>()
                 .AddSingleton<ISheetEditGuard, SheetEditGuard>()
         .AddSingleton<IScriptOutput, NullOutput>()
+        .AddSingleton<IScriptValueFormatter, MeasurementScriptFormatter>()
+        .AddSingleton<IScriptValueFormatter, LedgerScriptFormatter>()
+        .AddSingleton<IScriptModelDescription, ScriptModelDescription>()
+        .AddSingleton<Engine.Operations.IDefinedNameRules, Engine.Operations.DefinedNameRules>()
+        .AddSingleton<PulseOffice.Foundation.Identity.IUserIdentity, PulseOffice.Foundation.Identity.SystemUserIdentity>()
+        .AddSingleton<Engine.Operations.IChartDataExtractor>(new Engine.Operations.ChartDataExtractor(
+            new Engine.Operations.CanonicalSeriesNames(), new Engine.Operations.RawChartCellText(), new SelectionWorkArea()))
         .AddSingleton<PulseOffice.Sheets.Formatting.INumberFormatter>(new PulseOffice.Sheets.Formatting.NumberFormatter(
             System.Globalization.CultureInfo.GetCultureInfo("it-IT"), serial => new DateTime(1899, 12, 30).AddDays(serial)))
         .AddSingleton<PulseOffice.Sheets.Formatting.ICellPresenter, PulseOffice.Sheets.Formatting.CellPresenter>()
         .AddSingleton<PulseOffice.Localization.ITextCatalog>(_texts)
         .AddSingleton<IActiveSheetContext>(_context)
+        .AddSingleton<PulseOffice.Document.Forms.IFormControlCatalog, PulseOffice.Document.Forms.FormControlCatalog>()
+        .AddSingleton<PulseOffice.UI.Controls.Forms.IFormControlNaming, PulseOffice.UI.Controls.Forms.FormControlNaming>()
         .AddSingleton<IScriptDispatcher>(new ReadOnlyGuardedDispatcher(new DirectDispatcher(), () => _readOnly));
 
     private readonly PulseOffice.Localization.TextCatalog _texts = new(PulseOffice.Localization.UiLanguage.English);
@@ -144,6 +153,23 @@ public sealed class ScriptFacadeTests
         Assert.Throws<ArgumentOutOfRangeException>(() => sheet.AddShape("Rectangle", "B2", 1e12, 20));
         Assert.Throws<ArgumentOutOfRangeException>(() => sheet.AddShape("Rectangle", "B2", 20, double.PositiveInfinity));
         Assert.Empty(Sheet.Objects);
+    }
+
+    [Fact]
+    public void Scenario_list_reports_name_comment_range_and_stored_cells()
+    {
+        var sheet = Create<SheetFacade>();
+        var scenarios = Create<ScenarioFacade>();
+        sheet.Write("A1", 1.0);
+        sheet.Write("A2", 2.0);
+        scenarios.Capture("Base", "A1:A2", "first");
+
+        using var list = System.Text.Json.JsonDocument.Parse(scenarios.List());
+        var item = Assert.Single(list.RootElement.EnumerateArray());
+        Assert.Equal("Base", item.GetProperty("name").GetString());
+        Assert.Equal("first", item.GetProperty("comment").GetString());
+        Assert.Equal("A1:A2", item.GetProperty("range").GetString()!.Replace("$", string.Empty));
+        Assert.Equal(2, item.GetProperty("cells").GetInt32());
     }
 
     [Fact]
@@ -313,6 +339,136 @@ public sealed class ScriptFacadeTests
         Assert.NotEmpty(Sheet.Merges.All);
         _history.Undo();
         Assert.Empty(Sheet.Merges.All);
+    }
+
+    [Fact]
+    public void Agent_readers_describe_a_cell_with_style_comment_link_and_merge()
+    {
+        var sheet = Create<SheetFacade>();
+        var cells = Create<CellsFacade>();
+        sheet.Write("A1", 12.5);
+        sheet.Bold("A1");
+        sheet.Comment("A1", "check");
+        Assert.True(cells.SetHyperlink("A1", "https://example.org", "tip"));
+        sheet.Merge("A1:B1");
+
+        var info = System.Text.Json.Nodes.JsonNode.Parse(cells.Info("A1"))!;
+
+        Assert.Equal(12.5, info["Value"]!.GetValue<double>());
+        Assert.True(info["Style"]!["Font"]!["Bold"]!.GetValue<bool>());
+        Assert.Equal("check", info["Comment"]!["Text"]!.GetValue<string>());
+        Assert.Equal("https://example.org", info["Hyperlink"]!.GetValue<string>());
+        Assert.Equal("A1:B1", info["MergedRange"]!.GetValue<string>());
+        Assert.Throws<ArgumentException>(() => cells.SetHyperlink("A2", "javascript:alert(1)"));
+    }
+
+    [Fact]
+    public void Agent_rows_are_one_based_in_millimetres_and_hiding_columns_undoes()
+    {
+        var sheet = Create<SheetFacade>();
+        var cells = Create<CellsFacade>();
+        sheet.RowHeight(2, 10);
+        var rows = System.Text.Json.Nodes.JsonNode.Parse(cells.Rows(2, 1))!.AsArray();
+        Assert.Equal(2, rows[0]!["Row"]!.GetValue<int>());
+        Assert.Equal(10, rows[0]!["Millimetres"]!.GetValue<double>(), 0);
+
+        Assert.True(cells.HideColumns(3));
+        Assert.True(Sheet.Layout.IsColumnHidden(2));
+        _history.Undo();
+        Assert.False(Sheet.Layout.IsColumnHidden(2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => cells.Rows(0, 1));
+    }
+
+    [Fact]
+    public void Agent_charts_are_listed_with_type_and_series_and_their_edits_undo()
+    {
+        var sheet = Create<SheetFacade>();
+        var objects = Create<ObjectsFacade>();
+        sheet.WriteRange("A1", [["", "North", "South"], ["Q1", 1.0, 2.0], ["Q2", 3.0, 4.0]]);
+        var id = sheet.AddChart("A1:C3", "Column", "E2");
+
+        var listed = System.Text.Json.Nodes.JsonNode.Parse(objects.List())!.AsArray().Single()!;
+        Assert.Equal("Column", listed["ChartType"]!.GetValue<string>());
+        Assert.Equal(2, listed["SeriesCount"]!.GetValue<int>());
+
+        Assert.True(objects.SetChartType(id, "pie"));
+        Assert.True(objects.SetChartTitle(id, "Sales"));
+        var described = System.Text.Json.Nodes.JsonNode.Parse(objects.Describe(id))!;
+        Assert.Equal("Pie", described["Content"]!["Type"]!.GetValue<string>());
+        Assert.Equal("Sales", described["Content"]!["ChartTitle"]!.GetValue<string>());
+
+        _history.Undo();
+        _history.Undo();
+        Assert.Equal(PulseOffice.Charts.ChartType.Column, ((PulseOffice.Charts.ChartDefinition)Sheet.Objects.Single().Content).Type);
+        Assert.True(objects.Remove(id));
+        Assert.Empty(Sheet.Objects);
+        _history.Undo();
+        Assert.Single(Sheet.Objects);
+        Assert.Throws<ArgumentException>(() => objects.SetShapeText(id, "x"));
+    }
+
+    [Fact]
+    public void Agent_comment_threads_are_read_replied_and_removed_in_undoable_steps()
+    {
+        var comments = Create<CommentsFacade>();
+        Assert.True(comments.Add("B2", "first"));
+        Assert.True(comments.Reply("B2", "second"));
+        Assert.True(comments.Resolve("B2", true));
+
+        var thread = System.Text.Json.Nodes.JsonNode.Parse(comments.Thread("B2"))!;
+        Assert.Equal("second", thread["Replies"]![0]!["Text"]!.GetValue<string>());
+        Assert.True(thread["IsResolved"]!.GetValue<bool>());
+        Assert.Equal("null", comments.Thread("C3"));
+
+        Assert.Equal(1, comments.RemoveAll());
+        Assert.Equal(0, comments.Count);
+        _history.Undo();
+        Assert.Equal(1, comments.Count);
+        Assert.Throws<ArgumentException>(() => comments.Reply("C3", "nothing to reply to"));
+    }
+
+    [Fact]
+    public void Agent_workbook_reader_hides_password_hashes_and_book_edits_undo()
+    {
+        var book = Create<BookFacade>();
+        _workbook.Protection = new WorkbookProtection { Structure = false, PasswordHash = "secret-hash" };
+        Sheet.Protection = new SheetProtection { IsEnabled = false, PasswordHash = "other-hash" };
+
+        var described = book.Describe();
+        Assert.DoesNotContain("secret-hash", described, StringComparison.Ordinal);
+        Assert.Contains("DateEpoch", described, StringComparison.Ordinal);
+        Assert.DoesNotContain("other-hash", Create<CellsFacade>().Sheet(), StringComparison.Ordinal);
+
+        Assert.Throws<InvalidOperationException>(() => book.SetSheetHidden(Sheet.Name, true));
+        Assert.True(book.DefineTable("Sales", "A1:C4"));
+        Assert.Equal(1, _workbook.DatabaseRanges.Count);
+        Assert.True(book.RemoveTable("Sales"));
+        Assert.Equal(0, _workbook.DatabaseRanges.Count);
+        _history.Undo();
+        Assert.Equal(1, _workbook.DatabaseRanges.Count);
+        Assert.True(book.SetTabColor(Sheet.Name, "#ff0000"));
+        Assert.Equal("#FF0000", Sheet.TabColorHex);
+    }
+
+    [Fact]
+    public void Agent_conditional_formats_and_validations_are_listed_by_index_and_removed()
+    {
+        var rules = Create<FormatRuleFacade>();
+        var validation = Create<ValidationFacade>();
+        rules.AddDataBar("A1:A5", "#2563EB", "#DC2626", true);
+        validation.AddWholeNumber("B1:B5", 1, 10, "stop");
+
+        var listed = System.Text.Json.Nodes.JsonNode.Parse(rules.List())!.AsArray();
+        Assert.Equal(1, listed.Single()!["Index"]!.GetValue<int>());
+        Assert.Contains("B1:B5", validation.List(), StringComparison.Ordinal);
+
+        Assert.True(rules.Remove(1));
+        Assert.Empty(Sheet.ConditionalRules);
+        _history.Undo();
+        Assert.Single(Sheet.ConditionalRules);
+        Assert.Throws<ArgumentOutOfRangeException>(() => validation.Remove(2));
+        Assert.True(validation.Remove(1));
+        Assert.Empty(Sheet.Validations);
     }
 
     private sealed class DirectDispatcher : IScriptDispatcher

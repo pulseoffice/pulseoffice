@@ -48,6 +48,8 @@ public sealed class WorkbookCopier : IWorkbookCopier
         copy.TabColorHex = source.TabColorHex;
         copy.RightToLeft = source.RightToLeft;
         copy.Frozen = source.Frozen;
+        copy.Zoom = source.Zoom;
+        copy.ShowGridLines = source.ShowGridLines;
         copy.PageStyleName = source.PageStyleName;
         copy.PrintTitleRows = source.PrintTitleRows;
         copy.PrintTitleColumns = source.PrintTitleColumns;

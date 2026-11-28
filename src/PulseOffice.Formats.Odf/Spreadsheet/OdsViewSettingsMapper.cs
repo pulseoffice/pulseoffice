@@ -11,7 +11,7 @@ public sealed class OdsViewSettingsMapper
 
     public IReadOnlyList<XElement> Build(Workbook workbook)
     {
-        var frozen = workbook.Sheets.Where(sheet => sheet.Frozen.IsFrozen).ToList();
+        var frozen = workbook.Sheets.Where(sheet => sheet.Frozen.IsFrozen || HasViewSettings(sheet)).ToList();
         if (frozen.Count == 0) return [];
 
         return
@@ -39,8 +39,15 @@ public sealed class OdsViewSettingsMapper
             sheet.Frozen = new FrozenPanes(
                 Math.Clamp(rows, 0, Sheets.Addressing.CellAddress.MaxRows - 1),
                 Math.Clamp(columns, 0, Sheets.Addressing.CellAddress.MaxColumns - 1));
+            if (Item(entry, "ZoomValue") is not null && Value(entry, "ZoomValue") is > 0 and var percent) sheet.Zoom = Math.Clamp(percent / 100.0, 0.1, 4);
+            if (Item(entry, "ShowGrid") is { } grid) sheet.ShowGridLines = !string.Equals(grid.Value.Trim(), "false", StringComparison.OrdinalIgnoreCase);
         }
     }
+
+    private bool HasViewSettings(Worksheet sheet) => Math.Abs(sheet.Zoom - 1) > 0.001 || !sheet.ShowGridLines;
+
+    private XElement? Item(XElement entry, string name) =>
+        entry.Elements(_config + "config-item").FirstOrDefault(item => (string?)item.Attribute(_config + "name") == name);
 
     private XElement Table(Worksheet sheet)
     {
@@ -54,14 +61,17 @@ public sealed class OdsViewSettingsMapper
             Item("PositionLeft", "int", "0"),
             Item("PositionRight", "int", Text(columns)),
             Item("PositionTop", "int", "0"),
-            Item("PositionBottom", "int", Text(rows)));
+            Item("PositionBottom", "int", Text(rows)),
+            Item("ZoomType", "short", "0"),
+            Item("ZoomValue", "int", Text((int)Math.Round(sheet.Zoom * 100))),
+            Item("ShowGrid", "boolean", sheet.ShowGridLines ? "true" : "false"));
     }
 
     private XElement Item(string name, string type, string value) =>
         new(_config + "config-item", new XAttribute(_config + "name", name), new XAttribute(_config + "type", type), value);
 
     private int Value(XElement entry, string name) =>
-        int.TryParse(entry.Elements(_config + "config-item").FirstOrDefault(item => (string?)item.Attribute(_config + "name") == name)?.Value,
+        int.TryParse(Item(entry, name)?.Value,
             NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : 0;
 
     private string Text(int value) => value.ToString(CultureInfo.InvariantCulture);

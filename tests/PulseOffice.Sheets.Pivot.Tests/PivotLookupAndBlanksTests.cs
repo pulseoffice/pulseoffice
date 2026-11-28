@@ -71,6 +71,17 @@ public class PivotLookupAndBlanksTests
     }
 
     [Fact]
+    public void Get_pivot_data_finds_the_only_pivot_of_the_sheet_when_the_reference_lies_above_its_location()
+    {
+        var workbook = Data(["Nord", "Vite", 100], ["Nord", "Dado", 30], ["Sud", "Vite", 20], ["Sud", "Dado", 70]);
+        workbook.Pivots.Add(Definition(4, Field("Regione", 0, PivotArea.Row), Field("Prodotto", 1, PivotArea.Column),
+            Field("Importo", 2, PivotArea.Value)) with { Destination = new CellAddress(2, 0) });
+        var lookup = new PivotDataLookup(workbook, Engine, new PivotLabels("Totale", "{0}"));
+
+        Assert.Equal(130, lookup.Lookup(1, CellAddress.First, "Somma - Importo", [("Regione", "Nord")])?.AsNumber());
+    }
+
+    [Fact]
     public void GetPivotDataTrovaIlCampoInternoSenzaQuelloEsternoEIlNomeDellaMisura()
     {
         var workbook = Data(["Nord", "Vite", 100], ["Nord", "Dado", 30], ["Sud", "Vite", 20], ["Sud", "Dado", 70]);

@@ -36,6 +36,14 @@ public sealed record ApiSymbol
 
     public bool IsOutsideHistory { get; init; }
 
+    public bool IsDestructive { get; init; }
+
+    public bool IsDiagnostic { get; init; }
+
+    public string? Example { get; init; }
+
+    public bool ReturnsJson => string.Equals(TypeName, "json", StringComparison.Ordinal);
+
     public string? SinceVersion { get; init; }
 
     public string? ObsoleteReplacement { get; init; }
@@ -72,7 +80,7 @@ public sealed class ScriptApiCatalog
     public IEnumerable<ApiSymbol> Complete(string prefixPath, ModuleKind module)
     {
         if (string.IsNullOrEmpty(prefixPath)) return RootsFor(module);
-        return Resolve(prefixPath, module)?.Members ?? [];
+        return Resolve(prefixPath, module)?.Members.OrderBy(member => member.IsDiagnostic) ?? Enumerable.Empty<ApiSymbol>();
     }
 
     public IReadOnlySet<string> AllSymbolNames(ModuleKind module)

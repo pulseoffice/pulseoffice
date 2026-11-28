@@ -3,7 +3,7 @@ using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class ValidationFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, PulseOffice.Sheets.Engine.Operations.IValidationPlacement placement) : ScriptFacade(dispatcher)
+public sealed class ValidationFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, PulseOffice.Sheets.Engine.Operations.IValidationPlacement placement, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
 {
     public int Count => Read(() => Sheet()?.Validations.Count ?? 0);
 
@@ -152,4 +152,28 @@ public sealed class ValidationFacade(IScriptDispatcher dispatcher, IActiveSheetC
 
     private Worksheet? Sheet() =>
         context.Workbook is { } workbook ? workbook.Sheets[context.SheetIndex] : null;
+
+    public string List() => Read(() =>
+        context.Workbook is { } workbook
+            ? new System.Text.Json.Nodes.JsonArray([.. workbook.Sheets[context.SheetIndex].Validations.Select((validation, index) => Indexed(validation, index))]).ToJsonString()
+            : "[]");
+
+    public bool Remove(int index) => Write(() => edits.Record("Validation", () =>
+    {
+        if (context.Workbook is not { } workbook) return false;
+        var validations = workbook.Sheets[context.SheetIndex].Validations;
+        if (index < 1 || index > validations.Count)
+            throw new ArgumentOutOfRangeException(nameof(index), index, $"Validations go from 1 to {validations.Count}.");
+        protection.Format();
+        validations.RemoveAt(index - 1);
+        context.RequestRefresh();
+        return true;
+    }, done => done));
+
+    private System.Text.Json.Nodes.JsonNode Indexed(DataValidation validation, int index)
+    {
+        var node = description.Describe(validation) as System.Text.Json.Nodes.JsonObject ?? [];
+        node["Index"] = index + 1;
+        return node;
+    }
 }

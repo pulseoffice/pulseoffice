@@ -16,10 +16,13 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/PulseOffice.Presentations.UI/PulseOffice.Presentations.UI.csproj" />
+    <ProjectReference Include="../../src/PulseOffice.Scripting.JavaScript/PulseOffice.Scripting.JavaScript.csproj" />
+    <ProjectReference Include="../../src/PulseOffice.Scripting.Python/PulseOffice.Scripting.Python.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Include="../Shared/UiThreadSession.cs" Link="Shared/UiThreadSession.cs" />
+    <Compile Include="../Shared/MacroSmoke.cs" Link="Shared/MacroSmoke.cs" />
     <Compile Include="../Shared/DialogAdmissionHarness.cs" Link="Shared/DialogAdmissionHarness.cs" />
   </ItemGroup>
 

@@ -199,8 +199,15 @@ internal sealed class SheetViewSection : WorksheetSection
 {
     public override void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context)
     {
-        if (!sheet.RightToLeft && !sheet.Frozen.IsFrozen) return;
-        var view = new SheetView { WorkbookViewId = 0, RightToLeft = sheet.RightToLeft ? true : null };
+        var zoomed = Math.Abs(sheet.Zoom - 1) > 0.001;
+        if (!sheet.RightToLeft && !sheet.Frozen.IsFrozen && !zoomed && sheet.ShowGridLines) return;
+        var view = new SheetView
+        {
+            WorkbookViewId = 0,
+            RightToLeft = sheet.RightToLeft ? true : null,
+            ShowGridLines = sheet.ShowGridLines ? null : false,
+            ZoomScale = zoomed ? (uint)Math.Round(sheet.Zoom * 100) : null,
+        };
         if (sheet.Frozen.IsFrozen)
         {
             var (rows, columns) = (sheet.Frozen.Rows, sheet.Frozen.Columns);

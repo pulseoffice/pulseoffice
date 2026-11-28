@@ -15,7 +15,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckObjectInsertion(DeckViewState state, IDeckViewHost host, PulseOffice.UI.Controls.Objects.IRasterImageFiles images, PulseOffice.Drawing.Assets.IImageExtents extents, Panel modeHost)
+internal sealed class DeckObjectInsertion(DeckViewState state, IDeckViewHost host, IDeckImagePlacement placement, Panel modeHost)
 {
     private readonly DeckViewState _state = state;
     private readonly IDeckViewHost _host = host;
@@ -23,57 +23,16 @@ internal sealed class DeckObjectInsertion(DeckViewState state, IDeckViewHost hos
     private readonly DeckActions _actions = state.Actions;
     private readonly ITextCatalog _texts = state.Texts;
     private readonly DesignTokens.Metrics _metrics = state.Metrics;
-    private readonly PulseOffice.UI.Controls.Objects.IRasterImageFiles _images = images;
+    private readonly IDeckImagePlacement _placement = placement;
     private readonly Panel _modeHost = modeHost;
     private Control? _openPrompt;
 
     public bool InsertImageBytes(byte[] data, string name, string? linkPath = null)
     {
-        if (_state.Current is not { } slide || _images.PixelSize(data) is not var (pw, ph)) return false;
-
-        var largest = new PulseOffice.Foundation.Units.DocumentSize(
-            new PulseOffice.Foundation.Units.Twip(Math.Min(PulseOffice.Foundation.Units.Twip.FromCentimeters(24).Value, _deck.Size.Width.Value)), _deck.Size.Height);
-        var natural = extents.Natural(pw, ph > 0 && pw > 0 ? ph : (int)Math.Round(Math.Max(1, pw) * 0.66), new PulseOffice.Drawing.Assets.ImageBounds(largest, PulseOffice.Foundation.Units.Twip.FromCentimeters(4)));
-        var (w, h) = (natural.Width, natural.Height);
-        var x = new PulseOffice.Foundation.Units.Twip((_deck.Size.Width.Value - w.Value) / 2);
-        var y = new PulseOffice.Foundation.Units.Twip((_deck.Size.Height.Value - h.Value) / 2);
-
-        var id = Guid.NewGuid().ToString("N");
-        PulseOffice.Document.Embedding.EmbeddedObject image = linkPath is null && IsSvg(name)
-            ? new PulseOffice.Drawing.Assets.VectorGraphicObject
-            {
-                Id = id,
-                NaturalSize = new PulseOffice.Foundation.Units.DocumentSize(w, h),
-                Asset = new PulseOffice.Drawing.Assets.VectorAsset
-                {
-                    Id = id,
-                    Name = Path.GetFileNameWithoutExtension(name),
-                    SourceKind = PulseOffice.Drawing.Assets.VectorSourceKind.InlineSvg,
-                    SvgContent = System.Text.Encoding.UTF8.GetString(data),
-                },
-            }
-            : new PulseOffice.Drawing.Assets.RasterImageObject
-            {
-                Id = id,
-                Data = data,
-                MediaType = _images.MediaTypeOf(name),
-                LinkPath = linkPath,
-                PixelWidth = pw,
-                PixelHeight = ph,
-                NaturalSize = new PulseOffice.Foundation.Units.DocumentSize(w, h),
-            };
-
-        _actions.InsertObject(slide, new ObjectElement
-        {
-            Id = image.Id,
-            Bounds = new PulseOffice.Foundation.Units.DocumentRect(x, y, w, h),
-            ZOrder = slide.Elements.Count,
-            Content = image,
-        });
+        if (_state.Current is not { } slide || _placement.Element(_deck, slide, data, name, linkPath) is not { } element) return false;
+        _actions.InsertObject(slide, element);
         return true;
     }
-
-    private bool IsSvg(string name) => string.Equals(Path.GetExtension(name), ".svg", StringComparison.OrdinalIgnoreCase);
 
     public System.Threading.Tasks.Task InsertFormulaAsync()
     {

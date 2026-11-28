@@ -233,6 +233,33 @@ public sealed class ScriptPermissionTests
     }
 
     [Fact]
+    public void A_member_flagged_as_a_reader_is_a_read_tool_whatever_its_name()
+    {
+        var harness = new Harness();
+        var outline = harness.Catalog.Find("ledger_sheet_Outline")!;
+        Assert.Equal(AgentAccessLevel.Read, outline.Access);
+        Assert.True(outline.Annotations.ReadOnly);
+    }
+
+    [Fact]
+    public async Task A_destructive_member_is_confirmed_and_stays_one_undoable_step()
+    {
+        var harness = new Harness();
+        harness.Workspace.Add(ModuleKind.Sheets, "Conti");
+        harness.Confirmation.Answer = false;
+
+        await harness.CallAsync("ledger_sheet_ClearAll");
+
+        Assert.Equal(AgentConfirmationKind.Destructive, Assert.Single(harness.Confirmation.Asked).Kind);
+        Assert.False(harness.Sheet.Cleared);
+        Assert.Contains("one undoable step", harness.Catalog.Find("ledger_sheet_ClearAll")!.Description, StringComparison.Ordinal);
+
+        harness.Confirmation.Answer = true;
+        await harness.CallAsync("ledger_sheet_ClearAll");
+        Assert.True(harness.Sheet.Cleared);
+    }
+
+    [Fact]
     public async Task A_huge_argument_does_not_flood_the_confirmation_the_user_reads()
     {
         var harness = new Harness();

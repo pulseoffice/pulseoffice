@@ -50,7 +50,10 @@ TESTS_OUT (default artifacts/test-runs/<timestamp>), TESTS_CACHE (default artifa
 
 A test project can cap its chunks with <TestClassesPerChunk> in its .csproj (the command sweeps use 1: each shard class
 is its own chunk even before the cache knows its time). The command sweeps are selected by --changed and --files only
-through SweepRule; --sweeps forces them."""
+through SweepRule; --sweeps forces them.
+
+A test project with <DirectTests>true</DirectTests> (tests/PulseOffice.DirectTests, the manual direct tests started by
+tools/direct-tests/run.py) is never selected: not by --changed, --files, --classes, fragments nor a full run."""
 
 
 class ProjectGraph:
@@ -59,7 +62,8 @@ class ProjectGraph:
         self.projects = [path.resolve() for root in ("src", "tests") for path in (repo / root).rglob("*.csproj")
                          if not {"bin", "obj"} & set(path.relative_to(repo).parts)]
         self.tests = sorted((project for project in self.projects
-                             if project.parent.parent == (repo / "tests").resolve() and project.stem.endswith(".Tests")),
+                             if project.parent.parent == (repo / "tests").resolve() and project.stem.endswith(".Tests")
+                             and not self.is_direct(project)),
                             key=lambda project: project.stem)
         self.dependants = {project: set() for project in self.projects}
         self.linked = {}
@@ -71,6 +75,15 @@ class ProjectGraph:
             for include in self._items(project, "Compile") + self._items(project, "Content") + self._items(project, "None"):
                 if "*" not in include and ".." in include:
                     self.linked.setdefault(self._resolve(project, include), set()).add(project)
+
+    @staticmethod
+    def is_direct(project):
+        try:
+            tree = ET.parse(project)
+        except ET.ParseError:
+            return False
+        return any(element.tag.split("}")[-1] == "DirectTests" and (element.text or "").strip().lower() == "true"
+                   for element in tree.iter())
 
     @staticmethod
     def _items(project, tag):

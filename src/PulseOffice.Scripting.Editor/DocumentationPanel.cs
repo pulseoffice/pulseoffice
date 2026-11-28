@@ -105,6 +105,33 @@ public sealed class DocumentationPanel : UserControl
                 Margin = new Thickness(0, _metrics.SpacingSmall / 2, 0, 0),
             }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
+        if (topic.IsDiagnostic)
+            _body.Children.Add(new TextBlock
+            {
+                Text = $"{_texts.GetValueOrDefault("diagnostic")}: {_texts.GetValueOrDefault("diagnostic.note")}",
+                FontSize = _metrics.FontSizeSmall,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, _metrics.SpacingSmall / 2, 0, 0),
+            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+
+        if (topic.Example.Length > 0)
+        {
+            _body.Children.Add(new TextBlock
+            {
+                Text = _texts.GetValueOrDefault("example") ?? string.Empty,
+                FontSize = _metrics.FontSizeSmall,
+                FontWeight = FontWeight.SemiBold,
+                Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0),
+            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            _body.Children.Add(new TextBlock
+            {
+                Text = topic.Example,
+                FontFamily = Mono,
+                FontSize = _metrics.FontSizeSmall + 1,
+                TextWrapping = TextWrapping.Wrap,
+            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }
+
         if (topic.Parameters.Count == 0) return;
 
         _body.Children.Add(new TextBlock

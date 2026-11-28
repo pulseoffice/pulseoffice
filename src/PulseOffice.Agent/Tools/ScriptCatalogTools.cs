@@ -33,7 +33,7 @@ public sealed class ScriptMemberAccess : IScriptMemberAccess
     {
         ArgumentNullException.ThrowIfNull(member);
         if (member.Parameters.Any(parameter => parameter.Name.Contains("path", StringComparison.OrdinalIgnoreCase))) return AgentAccessLevel.Files;
-        return member.Kind == ApiSymbolKind.Property || _readers.Contains(member.Name) ? AgentAccessLevel.Read : AgentAccessLevel.Edit;
+        return member.Kind == ApiSymbolKind.Property || member.IsReadOnly || _readers.Contains(member.Name) ? AgentAccessLevel.Read : AgentAccessLevel.Edit;
     }
 }
 
@@ -70,15 +70,28 @@ public sealed class ScriptCatalogToolSource(
 
 public sealed class ScriptToolRunner(IAgentWorkspace workspace, IAgentScripts scripts)
 {
-    public async Task<AgentToolResult> RunAsync(ModuleKind module, string? document, string? undoLabel, string source, bool returnsValue, AgentAccessLevel access, CancellationToken ct)
+    public async Task<AgentToolResult> RunAsync(ModuleKind module, string? document, string? undoLabel, string source, bool returnsValue, AgentAccessLevel access, CancellationToken ct, bool returnsJson = false)
     {
         var outcome = await workspace.WithDocumentAsync(
             new AgentTarget(document, module), undoLabel,
             (_, token) => scripts.RunAsync(module, source, access, token), ct).ConfigureAwait(true);
 
         if (!outcome.Succeeded) return AgentToolResult.Failure(outcome.Error ?? "The call failed.");
+        if (returnsJson && outcome.Value is string json) return AgentToolResult.Json(Parsed(json));
         if (outcome.Value is null) return returnsValue ? AgentToolResult.Json(null) : AgentToolResult.Text("Done.");
         return AgentToolResult.Json(JsonSerializer.SerializeToNode(outcome.Value, _json));
+    }
+
+    private static JsonNode? Parsed(string json)
+    {
+        try
+        {
+            return JsonNode.Parse(json);
+        }
+        catch (JsonException)
+        {
+            return JsonValue.Create(json);
+        }
     }
 
     private readonly JsonSerializerOptions _json = new() { NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals };
@@ -123,12 +136,14 @@ internal sealed class ScriptMethodTool(
         $"{Brand}: {method.Signature ?? method.Name}. {method.Documentation}".Trim() +
         (access == AgentAccessLevel.Read ? string.Empty
             : method.IsOutsideHistory ? " Not an undoable step: the user confirms it first."
+            : method.IsDestructive ? " Removes or discards content in bulk: the user confirms it first; it is still one undoable step, marked as made by the agent."
             : " One undoable step, marked as made by the agent.") +
+        (method.ReturnsJson ? " Returns a JSON object." : string.Empty) +
         " Same API as the macros of " + Brand + " ('" + root.Name + "' object).";
 
     public override AgentAccessLevel Access => access;
 
-    public override AgentToolAnnotations Annotations => new(access == AgentAccessLevel.Read, access == AgentAccessLevel.Files);
+    public override AgentToolAnnotations Annotations => new(access == AgentAccessLevel.Read, access == AgentAccessLevel.Files || (access != AgentAccessLevel.Read && method.IsDestructive));
 
     public override JsonObject InputSchema()
     {
@@ -144,7 +159,9 @@ internal sealed class ScriptMethodTool(
             ? new AgentConfirmationNeed(AgentConfirmationKind.FileAccess, Subject(arguments))
             : method.IsOutsideHistory
                 ? new AgentConfirmationNeed(AgentConfirmationKind.Irreversible, Subject(arguments))
-                : null);
+                : method.IsDestructive && access != AgentAccessLevel.Read
+                    ? new AgentConfirmationNeed(AgentConfirmationKind.Destructive, Subject(arguments))
+                    : null);
 
     private string Subject(AgentArguments arguments) => $"{root.Name}.{method.Name} {arguments.Values.ToJsonString()}";
 
@@ -152,7 +169,7 @@ internal sealed class ScriptMethodTool(
     {
         var result = await runner.RunAsync(
             module, arguments.OptionalText("document"), access == AgentAccessLevel.Read ? null : Title,
-            new ScriptCallSource().Call(root.Name, method.Name, method.Parameters, arguments), method.TypeName is not (null or "void"), access, ct).ConfigureAwait(true);
+            new ScriptCallSource().Call(root.Name, method.Name, method.Parameters, arguments), method.TypeName is not (null or "void"), access, ct, method.ReturnsJson).ConfigureAwait(true);
         return result.IsError && result.Content is [AgentText { Text: var error }] && method.Signature is { } signature
             ? AgentToolResult.Failure(string.Join(" ", [error, $"Expected {signature}.", .. method.Parameters.Select(parameter => $"{parameter.Name}: {parameter.Documentation ?? parameter.TypeName}")]))
             : result;

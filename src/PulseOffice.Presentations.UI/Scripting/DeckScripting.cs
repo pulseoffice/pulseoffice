@@ -22,7 +22,11 @@ public sealed class DeckScriptHost(PulseOffice.Exchange.IObjectExchange exchange
     public Task PasteValues() => operations.RunAsync("command.deck.clipboard.paste.title", () => exchange.PasteAsync(ModuleKind.Presentations, PulseOffice.Exchange.ExchangePasteMode.UnformattedText));
 }
 
-public sealed class DeckFacade(IScriptDispatcher dispatcher, IActiveDeckContext context) : ScriptFacade(dispatcher)
+public sealed partial class DeckFacade(IScriptDispatcher dispatcher, IActiveDeckContext context, PulseOffice.Exchange.Description.IContentDescriber describer, PulseOffice.Foundation.Identity.IUserIdentity identity,
+    IDeckScriptArguments arguments,
+    IDeckMasterEditing masters,
+    IDeckTableEditing tables,
+    IDeckScriptInsertion insertions) : ScriptFacade(dispatcher)
 {
     public string Name => Read(() => Target()?.Deck.FileName ?? string.Empty);
 
@@ -127,7 +131,7 @@ public sealed class DeckFacade(IScriptDispatcher dispatcher, IActiveDeckContext 
                 $"There is no slide {Number(number)}: the presentation has {count} slides, numbered from 1.");
     }
 
-    private string Number(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private string Number(double value) => arguments.Number(value);
 
     private string Text(double number, Func<Slide, PlaceholderRole> role) =>
         Read(() => Existing(number) is var slide && slide.Placeholder(role(slide)) is { } placeholder ? placeholder.Text.PlainText : string.Empty);
@@ -172,6 +176,61 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("Notes", "string", "Notes(slide)", ["slide:slideNumber"]),
             new("SetNotes", "boolean", "SetNotes(slide, text)", ["slide:slideNumber", "text:slideNotes"]),
             new("Hide", "boolean", "Hide(slide, hidden)", ["slide:slideNumber", "hidden:flag"]),
+            new("SlideInfo", "string", "SlideInfo(slide)", ["slide:slideNumber"], Reads: true, Diagnostic: true),
+            new("Shapes", "string", "Shapes(slide)", ["slide:slideNumber"], Reads: true),
+            new("Transition", "string", "Transition(slide)", ["slide:slideNumber"], Reads: true),
+            new("Background", "string", "Background(slide)", ["slide:slideNumber"], Reads: true),
+            new("Animations", "string", "Animations(slide)", ["slide:slideNumber"], Reads: true),
+            new("Comments", "string", "Comments(slide)", ["slide:slideNumber"], Reads: true),
+            new("Groups", "string", "Groups(slide)", ["slide:slideNumber"], Reads: true),
+            new("Masters", "string", "Masters()", [], Reads: true),
+            new("Sections", "string", "Sections()", [], Reads: true),
+            new("ShowSettings", "string", "ShowSettings()", [], Reads: true),
+            new("MoveSlide", "boolean", "MoveSlide(slide, to)", ["slide:slideNumber", "to:slideNumber"]),
+            new("DuplicateSlide", "number", "DuplicateSlide(slide)", ["slide:slideNumber"]),
+            new("SetLayout", "boolean", "SetLayout(slide, layout)", ["slide:slideNumber", "layout:slideLayout"]),
+            new("RenameSlide", "boolean", "RenameSlide(slide, name)", ["slide:slideNumber", "name:slideName"]),
+            new("SetSection", "boolean", "SetSection(slide, name)", ["slide:slideNumber", "name:sectionName"]),
+            new("SetShapeText", "boolean", "SetShapeText(slide, shape, text)", ["slide:slideNumber", "shape:shapeNumber", "text:shapeText"]),
+            new("PlaceShape", "boolean", "PlaceShape(slide, shape, xCm, yCm, widthCm, heightCm)", ["slide:slideNumber", "shape:shapeNumber", "xCm:centimetres", "yCm:centimetres", "widthCm:centimetres", "heightCm:centimetres"]),
+            new("DeleteShape", "boolean", "DeleteShape(slide, shape)", ["slide:slideNumber", "shape:shapeNumber"]),
+            new("SetTableCell", "boolean", "SetTableCell(slide, shape, row, column, text)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "text:cellText"]),
+            new("SetTransition", "boolean", "SetTransition(slide, kind, direction, durationMs)", ["slide:slideNumber", "kind:transitionKind", "direction:transitionDirection", "durationMs:milliseconds"]),
+            new("SetBackgroundColor", "boolean", "SetBackgroundColor(slide, hex)", ["slide:slideNumber", "hex:optionalHex"]),
+            new("SetAdvance", "boolean", "SetAdvance(slide, mode, afterMs)", ["slide:slideNumber", "mode:advanceMode", "afterMs:milliseconds"]),
+            new("AddAnimation", "number", "AddAnimation(slide, shape, category, preset, trigger, delayMs, durationMs)", ["slide:slideNumber", "shape:shapeNumber", "category:animationCategory", "preset:animationPreset", "trigger:animationTrigger", "delayMs:milliseconds", "durationMs:milliseconds"]),
+            new("RemoveAnimation", "boolean", "RemoveAnimation(slide, animation)", ["slide:slideNumber", "animation:animationNumber"]),
+            new("ClearAnimations", "number", "ClearAnimations(slide)", ["slide:slideNumber"], Destructive: true),
+            new("AddComment", "boolean", "AddComment(slide, text)", ["slide:slideNumber", "text:commentText"]),
+            new("DeleteComment", "boolean", "DeleteComment(slide, comment)", ["slide:slideNumber", "comment:commentNumber"]),
+            new("RenameMaster", "boolean", "RenameMaster(master, name)", ["master:masterName", "name:masterNewName"]),
+            new("RenameLayout", "boolean", "RenameLayout(master, layout, name)", ["master:masterName", "layout:layoutName", "name:layoutNewName"]),
+            new("DuplicateLayout", "string", "DuplicateLayout(master, layout, name)", ["master:masterName", "layout:layoutName", "name:layoutCopyName"]),
+            new("DeleteLayout", "boolean", "DeleteLayout(master, layout)", ["master:masterName", "layout:layoutName"]),
+            new("DeleteUnusedLayouts", "number", "DeleteUnusedLayouts()", [], Destructive: true),
+            new("DeleteMaster", "boolean", "DeleteMaster(master)", ["master:masterName"]),
+            new("DeleteUnusedMasters", "number", "DeleteUnusedMasters()", [], Destructive: true),
+            new("ApplyLayout", "boolean", "ApplyLayout(slide, master, layout)", ["slide:slideNumber", "master:masterName", "layout:layoutName"]),
+            new("SetPlaceholderText", "boolean", "SetPlaceholderText(master, layout, role, text)", ["master:masterName", "layout:layoutName", "role:placeholderRole", "text:placeholderText"]),
+            new("SetPlaceholderFormat", "boolean", "SetPlaceholderFormat(master, layout, role, bold, italic, sizePt, hex, align)", ["master:masterName", "layout:layoutName", "role:placeholderRole", "bold:bold", "italic:italic", "sizePt:points", "hex:optionalHex", "align:textAlign"]),
+            new("SetMasterBackground", "boolean", "SetMasterBackground(master, hex)", ["master:masterName", "hex:optionalHex"]),
+            new("SetLayoutBackground", "boolean", "SetLayoutBackground(master, layout, role)", ["master:masterName", "layout:layoutName", "role:colorRole"]),
+            new("InsertTableRows", "boolean", "InsertTableRows(slide, shape, row, count)", ["slide:slideNumber", "shape:shapeNumber", "row:tableInsertRow", "count:lineCount"]),
+            new("DeleteTableRows", "boolean", "DeleteTableRows(slide, shape, row, count)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "count:lineCount"]),
+            new("InsertTableColumns", "boolean", "InsertTableColumns(slide, shape, column, count)", ["slide:slideNumber", "shape:shapeNumber", "column:tableInsertColumn", "count:lineCount"]),
+            new("DeleteTableColumns", "boolean", "DeleteTableColumns(slide, shape, column, count)", ["slide:slideNumber", "shape:shapeNumber", "column:columnNumber", "count:lineCount"]),
+            new("MergeTableCells", "boolean", "MergeTableCells(slide, shape, row, column, lastRow, lastColumn)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "lastRow:lastRow", "lastColumn:lastColumn"]),
+            new("SplitTableCell", "boolean", "SplitTableCell(slide, shape, row, column)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber"]),
+            new("SetTableCellRuns", "boolean", "SetTableCellRuns(slide, shape, row, column, runs)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "runs:tableRuns"]),
+            new("SetTableCellFill", "boolean", "SetTableCellFill(slide, shape, row, column, lastRow, lastColumn, hex)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "lastRow:lastRow", "lastColumn:lastColumn", "hex:optionalHex"]),
+            new("SetTableCellBorders", "boolean", "SetTableCellBorders(slide, shape, row, column, lastRow, lastColumn, hex, widthPt)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "lastRow:lastRow", "lastColumn:lastColumn", "hex:optionalHex", "widthPt:lineWidth"]),
+            new("SetTableCellMargins", "boolean", "SetTableCellMargins(slide, shape, row, column, lastRow, lastColumn, leftPt, rightPt, topPt, bottomPt)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "lastRow:lastRow", "lastColumn:lastColumn", "leftPt:cellMargin", "rightPt:cellMargin", "topPt:cellMargin", "bottomPt:cellMargin"]),
+            new("SetTableCellDirection", "boolean", "SetTableCellDirection(slide, shape, row, column, lastRow, lastColumn, direction)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "lastRow:lastRow", "lastColumn:lastColumn", "direction:cellDirection"]),
+            new("SetTableStyle", "boolean", "SetTableStyle(slide, shape, style)", ["slide:slideNumber", "shape:shapeNumber", "style:tableStyle"]),
+            new("SetTableBanding", "boolean", "SetTableBanding(slide, shape, headerRow, bandedRows, bandedColumns, firstColumn, lastColumn, totalRow)", ["slide:slideNumber", "shape:shapeNumber", "headerRow:tableHeaderRow", "bandedRows:tableBandedRows", "bandedColumns:tableBandedColumns", "firstColumn:tableFirstColumn", "lastColumn:tableLastColumn", "totalRow:tableTotalRow"]),
+            new("InsertImage", "number", "InsertImage(slide, path)", ["slide:slideNumber", "path:imagePath"]),
+            new("InsertChart", "number", "InsertChart(slide, path, kind)", ["slide:slideNumber", "path:chartDataPath", "kind:chartKind"]),
+            new("InsertMedia", "number", "InsertMedia(slide, path)", ["slide:slideNumber", "path:mediaPath"]),
         ]),
     ];
 }

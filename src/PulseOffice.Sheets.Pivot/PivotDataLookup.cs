@@ -144,11 +144,13 @@ public sealed class PivotDataLookup : IPivotDataSource
 
     private PivotDefinition? Containing(string sheetName, CellAddress target)
     {
-        var candidates = _workbook.Pivots
-            .Where(pivot => string.Equals(pivot.DestinationSheet, sheetName, StringComparison.OrdinalIgnoreCase)
-                            && pivot.Destination.Row <= target.Row
-                            && pivot.Destination.Column <= target.Column)
+        var onSheet = _workbook.Pivots
+            .Where(pivot => string.Equals(pivot.DestinationSheet, sheetName, StringComparison.OrdinalIgnoreCase))
             .ToList();
+        var candidates = onSheet
+            .Where(pivot => pivot.Destination.Row <= target.Row && pivot.Destination.Column <= target.Column)
+            .ToList();
+        if (candidates.Count == 0 && onSheet.Count == 1) return onSheet[0];
 
         return candidates.FirstOrDefault(pivot => pivot.OutputRange is { } output && output.Contains(target))
             ?? candidates

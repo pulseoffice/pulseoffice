@@ -14519,3 +14519,18 @@ Treemap, sunburst, histogram, Pareto, box plot, waterfall and funnel are now wri
   registry cannot apply are reported in the status bar instead of dropped; Ctrl/Cmd+N creates a blank document of the
   module in use; Find is Ctrl+F and Replace Ctrl+Shift+H in all three modules. Open items queued with (337).
   Log: docs/deep-audit/round-337-shortcuts.md.
+
+## Macro smoke tests per API family (2026-11-28)
+
+One shared harness, `tests/Shared/MacroSmoke.cs` (linked into the Ledger, Folio and Deck UI test projects), runs a macro
+in JavaScript and in Python against an in-memory document inside one history transaction, then checks that it left
+exactly one undo step (or none, for `app` and `files`). `LedgerMacroSmokeTests` covers `doc`, `sheet`, `pivot`, `page`,
+`rules`, `validation`, `filter`, `scenarios`, `book`, `cells`, `objects` and `comments`; `FolioMacroSmokeTests` covers
+`doc`, `app` and `files`; `DeckMacroSmokeTests` covers `deck`. Each macro calls one writer and feeds one reader's result
+to a writer, and the test checks the model before and after the undo.
+
+Defect found: IronPython did not turn a Python list into a .NET array, so every member with a `string[]` parameter
+(`pivot.Create`, `validation.AddList`, `filter.ByValues` and the rest) failed from Python with "expected Array[str],
+got list". `IronPythonScriptEngine` now wraps every global whose type has array parameters in a small Python proxy that
+converts lists and tuples (nested ones too) to the parameter's array type and passes properties through. Regression test:
+`ScriptEngineTests.A_python_list_reaches_an_array_parameter_and_properties_still_set`.

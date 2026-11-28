@@ -1,0 +1,121 @@
+{
+ "run": "2026-11-28 08:40",
+ "run_folder": "tmp/direct-test-runs/2026-11-28-084031",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "ledger/cell-formatting/ods/cell-formatting-001.ods",
+   "ledger/functions/ods/functions-001.ods",
+   "ledger/objects/ods/objects-001.ods",
+   "ledger/pivot/xlsx/pivot-001.xlsx"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 4,
+  "documents_passed": 4,
+  "checks_decided": 978,
+  "checks_passed": 978,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 4,
+     "passed": 4
+    }
+   },
+   "category": {
+    "cell-formatting": {
+     "documents": 1,
+     "passed": 1
+    },
+    "functions": {
+     "documents": 1,
+     "passed": 1
+    },
+    "objects": {
+     "documents": 1,
+     "passed": 1
+    },
+    "pivot": {
+     "documents": 1,
+     "passed": 1
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 3,
+     "passed": 3
+    },
+    "xlsx": {
+     "documents": 1,
+     "passed": 1
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/cell-formatting/ods/cell-formatting-001.ods",
+   "group": "ledger",
+   "category": "cell-formatting",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.8
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/ods/functions-001.ods",
+   "group": "ledger",
+   "category": "functions",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18
+    }
+   }
+  },
+  {
+   "file": "ledger/objects/ods/objects-001.ods",
+   "group": "ledger",
+   "category": "objects",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "ledger/pivot/xlsx/pivot-001.xlsx",
+   "group": "ledger",
+   "category": "pivot",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.7
+    }
+   }
+  }
+ ]
+}

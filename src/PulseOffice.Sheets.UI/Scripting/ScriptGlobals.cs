@@ -20,6 +20,10 @@ public sealed class ScriptGlobals(
     ValidationFacade validation,
     FilterFacade filter,
     ScenarioFacade scenarios,
+    BookFacade book,
+    CellsFacade cells,
+    ObjectsFacade objects,
+    CommentsFacade comments,
     PulseOffice.Scripting.ScriptFilesFacade files) : IScriptGlobals
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Sheets;
@@ -37,6 +41,10 @@ public sealed class ScriptGlobals(
         ["validation"] = validation,
         ["filter"] = filter,
         ["scenarios"] = scenarios,
+        ["book"] = book,
+        ["cells"] = cells,
+        ["objects"] = objects,
+        ["comments"] = comments,
         ["files"] = files,
     };
 }

@@ -169,7 +169,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
             new DeckSectionHeaders(actions, texts, _state.Metrics), stripLayout);
-        _insertion = new DeckObjectInsertion(_state, this, images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents(), _modeHost);
+        _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), _modeHost);
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _text.Attach();

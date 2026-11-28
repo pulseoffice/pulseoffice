@@ -7,7 +7,7 @@ using PulseOffice.Sheets.Styling;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class FormatRuleFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, IScriptReferences references, IScriptColors palette, IScriptProtection protection) : ScriptFacade(dispatcher)
+public sealed class FormatRuleFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, IScriptReferences references, IScriptColors palette, IScriptProtection protection, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
 {
     public int Count => Read(() => Sheet()?.ConditionalRules.Count ?? 0);
 
@@ -191,4 +191,31 @@ public sealed class FormatRuleFacade(IScriptDispatcher dispatcher, IActiveSheetC
 
     private Worksheet? Sheet() =>
         context.Workbook is { } workbook ? workbook.Sheets[context.SheetIndex] : null;
+
+    public string List() => Read(() =>
+        Sheet() is { } sheet
+            ? new System.Text.Json.Nodes.JsonArray([.. sheet.ConditionalRules.Select((rule, index) => Indexed(rule, index))]).ToJsonString()
+            : "[]");
+
+    public bool Remove(int index) => Write(() =>
+    {
+        protection.Format();
+        if (Sheet() is not { } sheet) return false;
+        if (index < 1 || index > sheet.ConditionalRules.Count)
+            throw new ArgumentOutOfRangeException(nameof(index), index, $"Rules go from 1 to {sheet.ConditionalRules.Count}.");
+
+        var before = sheet.ConditionalRules.ToList();
+        sheet.ConditionalRules.RemoveAt(index - 1);
+        var after = sheet.ConditionalRules.ToList();
+        context.History?.Push(new DelegateAction("ConditionalRules", redo: () => Restore(sheet, after), undo: () => Restore(sheet, before)));
+        context.RequestRefresh();
+        return true;
+    });
+
+    private System.Text.Json.Nodes.JsonNode Indexed(ConditionalRule rule, int index)
+    {
+        var node = description.Describe(rule) as System.Text.Json.Nodes.JsonObject ?? [];
+        node["Index"] = index + 1;
+        return node;
+    }
 }

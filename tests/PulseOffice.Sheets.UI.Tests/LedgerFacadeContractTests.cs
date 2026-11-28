@@ -118,6 +118,9 @@ public sealed class LedgerFacadeContractTests
                 .AddSingleton<IPivotEngine, PivotEngine>()
                 .AddSingleton<IPivotRenderer, PivotRenderer>()
                 .AddSingleton<IPivotCoordinator, PivotCoordinator>()
+                .AddSingleton<IPivotSources, PivotSources>()
+                .AddSingleton<PulseOffice.Document.Forms.IFormControlCatalog, PulseOffice.Document.Forms.FormControlCatalog>()
+                .AddSingleton<PulseOffice.UI.Controls.Forms.IFormControlNaming, PulseOffice.UI.Controls.Forms.FormControlNaming>()
                 .AddSingleton<PulseOffice.Foundation.Pages.IPaperCatalog, PulseOffice.Foundation.Pages.PaperCatalog>()
                 .AddSingleton<IPrintServiceProvider, NoPrinters>()
                 .AddSingleton<IAtomicFileWriter, AtomicFileWriter>()
@@ -129,6 +132,10 @@ public sealed class LedgerFacadeContractTests
                 .AddSingleton<IScriptReferences, ScriptReferences>()
                 .AddSingleton<IScriptColors, ScriptColors>()
                 .AddSingleton<IScriptProtection, ScriptProtection>()
+                .AddSingleton<IChartDataExtractor>(new ChartDataExtractor(new CanonicalSeriesNames(), new RawChartCellText(), new SelectionWorkArea()))
+                .AddSingleton<IScriptValueFormatter, MeasurementScriptFormatter>()
+                .AddSingleton<IScriptValueFormatter, LedgerScriptFormatter>()
+                .AddSingleton<IScriptModelDescription, ScriptModelDescription>()
                 .AddSingleton<PulseOffice.Sheets.Engine.Operations.IValidationPlacement, PulseOffice.Sheets.Engine.Operations.ValidationPlacement>()
                 .AddSingleton<ISheetEditGuard, SheetEditGuard>()
                 .AddSingleton<IWorksheetTabPolicy, WorksheetTabPolicy>()
@@ -175,6 +182,54 @@ public sealed class LedgerFacadeContractTests
             Validation = Create<ValidationFacade>();
             Filter = Create<FilterFacade>();
             Scenarios = Create<ScenarioFacade>();
+            Book = Create<BookFacade>();
+            Cells = Create<CellsFacade>();
+            Objects = Create<ObjectsFacade>();
+            Comments = Create<CommentsFacade>();
+        }
+
+        public BookFacade Book { get; }
+
+        public CellsFacade Cells { get; }
+
+        public ObjectsFacade Objects { get; }
+
+        public CommentsFacade Comments { get; }
+
+        public string Chart()
+        {
+            Table();
+            var id = Sheet.AddChart("A1:C4", "Column", "E2");
+            History.Clear();
+            return id;
+        }
+
+        public PivotDefinition Pivot1() => Workbook.Pivots.Single();
+
+        public PivotField Field(string label) => Pivot1().Fields.Single(field => field.Label == label);
+
+        public void SalesPivot()
+        {
+            Table();
+            Pivot.Create("Sales", "A1:C4", "F1", ["Region"], [], ["Amount"]);
+            History.Clear();
+        }
+
+        public string Control(string kind)
+        {
+            var id = Objects.AddControl(kind, "E2");
+            History.Clear();
+            return id;
+        }
+
+        public PulseOffice.Document.Forms.FormControlObject ControlOf(string id) =>
+            (PulseOffice.Document.Forms.FormControlObject)First.Objects.Single(placed => placed.Id == id).Content;
+
+        public string Shape()
+        {
+            var id = Sheet.AddShape("Rectangle", "E2", 40, 20);
+            History.Clear();
+            return id;
         }
 
         public PulseOffice.Scripting.ScriptExecutionPermissions Permissions { get; } = new();
@@ -249,6 +304,8 @@ public sealed class LedgerFacadeContractTests
 
         private T Create<T>() => ActivatorUtilities.CreateInstance<T>(_provider);
     }
+
+    private static System.Text.Json.Nodes.JsonNode J(string json) => System.Text.Json.Nodes.JsonNode.Parse(json)!;
 
     private static CellAddress At(string a1) => CellAddress.TryParseA1(a1, out var address) ? address : throw new ArgumentException(a1);
 
@@ -1070,6 +1127,583 @@ public sealed class LedgerFacadeContractTests
             f.Scenarios.Capture("Base", "C2:C4");
             Assert.Equal("C2:C4", f.Scenarios.RangeOf("Base").Replace("$", string.Empty));
             f.Invalid(() => f.Scenarios.RangeOf("Missing"), "no scenario");
+        },
+        ["scenarios.List"] = f =>
+        {
+            Assert.Empty(J(f.Scenarios.List()).AsArray());
+            f.Table();
+            f.Scenarios.Capture("Base", "C2:C4", "note");
+            var item = J(f.Scenarios.List())[0]!;
+            Assert.Equal("Base", item["name"]!.GetValue<string>());
+            Assert.Equal("note", item["comment"]!.GetValue<string>());
+            Assert.Equal(3, item["cells"]!.GetValue<int>());
+        },
+        ["rules.List"] = f =>
+        {
+            f.Rules.AddDataBar("A1:A4");
+            Assert.Equal(1, J(f.Rules.List())[0]!["Index"]!.GetValue<int>());
+        },
+        ["rules.Remove"] = f =>
+        {
+            f.Rules.AddDataBar("A1:A4");
+            f.Invalid(() => f.Rules.Remove(2));
+            Assert.True(f.Rules.Remove(1));
+            Assert.Empty(f.First.ConditionalRules);
+            f.Undoable();
+        },
+        ["validation.List"] = f =>
+        {
+            f.Validation.AddWholeNumber("C2:C4", 0, 9);
+            Assert.Equal("C2:C4", J(f.Validation.List())[0]!["Range"]!.GetValue<string>());
+        },
+        ["validation.Remove"] = f =>
+        {
+            f.Validation.AddWholeNumber("C2:C4", 0, 9);
+            f.Invalid(() => f.Validation.Remove(0));
+            Assert.True(f.Validation.Remove(1));
+            Assert.Empty(f.First.Validations);
+            f.Undoable();
+        },
+        ["pivot.Describe"] = f =>
+        {
+            f.Table();
+            f.Pivot.Create("P", "A1:C4", "H1", ["Region"], [], ["Amount"]);
+            Assert.Equal("P", J(f.Pivot.Describe("P"))["Name"]!.GetValue<string>());
+            f.Invalid(() => f.Pivot.Describe("Missing"));
+        },
+        ["pivot.SetFieldArea"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SetFieldArea("Sales", "Product", "Column"));
+            Assert.Equal(PivotArea.Column, f.Field("Product").Area);
+            f.Undoable();
+            Assert.True(f.Pivot.SetFieldArea("Sales", "Product", "Row", 1));
+            Assert.Equal(0, f.Field("Product").AreaOrder);
+            Assert.True(f.Pivot.SetFieldArea("Sales", "Product", "Unused"));
+            Assert.DoesNotContain(f.Pivot1().Fields, field => field.Label == "Product");
+            Assert.False(f.Pivot.SetFieldArea("Sales", "Product", "Unused"));
+            f.Invalid(() => f.Pivot.SetFieldArea("Sales", "Colour", "Row"), "Region");
+            f.Invalid(() => f.Pivot.SetFieldArea("Sales", "Product", "Side"));
+            f.Invalid(() => f.Pivot.SetFieldArea("Sales", "Amount", "Unused"), "value field");
+            f.Invalid(() => f.Pivot.SetFieldArea("Nope", "Product", "Row"), "Sales");
+            f.Refused(() => f.Pivot.SetFieldArea("Sales", "Product", "Row"));
+            f.First.Protection = new SheetProtection { IsEnabled = true };
+            Assert.Throws<InvalidOperationException>(() => f.Pivot.SetFieldArea("Sales", "Product", "Row"));
+        },
+        ["pivot.SetValueFunction"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SetValueFunction("Sales", "Amount", "Average"));
+            Assert.Equal(PivotAggregation.Average, f.Field("Amount").Aggregation);
+            f.History.Undo();
+            Assert.Equal(PivotAggregation.Sum, f.Field("Amount").Aggregation);
+            f.Invalid(() => f.Pivot.SetValueFunction("Sales", "Region", "Sum"), "not a value field");
+            f.Invalid(() => f.Pivot.SetValueFunction("Sales", "Amount", "Banana"));
+        },
+        ["pivot.SetShowValuesAs"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SetShowValuesAs("Sales", "Amount", "PercentOfTotal"));
+            Assert.Equal(ValueDisplayMode.PercentOfTotal, f.Field("Amount").DisplayMode);
+            Assert.True(f.Pivot.SetShowValuesAs("Sales", "Amount", "DifferenceFrom", "Region"));
+            Assert.Equal("Region", f.Field("Amount").BaseField);
+            f.Invalid(() => f.Pivot.SetShowValuesAs("Sales", "Amount", "RunningTotal"), "baseField");
+            f.Undoable();
+        },
+        ["pivot.AddCalculatedField"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.AddCalculatedField("Sales", "Double", "Amount*2"));
+            Assert.Equal("=Amount*2", f.Field("Double").Formula);
+            Assert.Equal(PivotArea.Value, f.Field("Double").Area);
+            f.Invalid(() => f.Pivot.AddCalculatedField("Sales", "Double", "Amount*3"), "already");
+            f.Invalid(() => f.Pivot.AddCalculatedField("Sales", "Bad", "Colour+"), "formula");
+            Assert.True(f.Pivot.SetFieldArea("Sales", "Double", "Unused"));
+            Assert.DoesNotContain(f.Pivot1().Fields, field => field.Label == "Double");
+            f.Undoable();
+        },
+        ["pivot.SetLayout"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SetLayout("Sales", "Tabular", true));
+            Assert.Equal(PivotLayout.Tabular, f.Pivot1().Layout);
+            Assert.True(f.Pivot1().RepeatItemLabels);
+            Assert.False(f.Pivot.SetLayout("Sales", "Tabular", true));
+            f.Invalid(() => f.Pivot.SetLayout("Sales", "Spiral", false));
+        },
+        ["pivot.SetGrandTotals"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SetGrandTotals("Sales", false, true));
+            Assert.False(f.Pivot1().ShowGrandTotalRows);
+            Assert.True(f.Pivot1().ShowGrandTotalColumns);
+            f.Undoable();
+        },
+        ["pivot.SetSubtotals"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SetSubtotals("Sales", "Region", false));
+            Assert.False(f.Field("Region").ShowSubtotals);
+            f.Invalid(() => f.Pivot.SetSubtotals("Sales", "Amount", false), "row or column");
+        },
+        ["pivot.SortField"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SortField("Sales", "Region", true));
+            Assert.True(f.Field("Region").SortDescending);
+            Assert.True(f.Pivot.SortField("Sales", "Region", false, "Amount"));
+            Assert.Equal(0, f.Field("Region").SortByValue);
+            f.Invalid(() => f.Pivot.SortField("Sales", "Region", false, "Product"), "not a value field");
+        },
+        ["pivot.FilterField"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.FilterField("Sales", "Region", ["South"]));
+            Assert.Equal(["South"], f.Field("Region").ExcludedValues);
+            Assert.True(f.Pivot.FilterField("Sales", "Region", []));
+            Assert.Empty(f.Field("Region").ExcludedValues);
+        },
+        ["pivot.SetTopFilter"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.SetTopFilter("Sales", "Region", 1, "Amount", false));
+            Assert.Equal(new PivotTopFilter(1, 0), f.Field("Region").TopFilter);
+            Assert.True(f.Pivot.SetTopFilter("Sales", "Region", 0, "Amount", false));
+            Assert.Null(f.Field("Region").TopFilter);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Pivot.SetTopFilter("Sales", "Region", -1, "Amount", false));
+        },
+        ["pivot.RefreshPivot"] = f =>
+        {
+            f.SalesPivot();
+            f.Sheet.Write("C2", 100.0);
+            Assert.True(f.Pivot.RefreshPivot("Sales"));
+            f.Undoable();
+            f.Invalid(() => f.Pivot.RefreshPivot("Missing"));
+            f.Refused(() => f.Pivot.RefreshPivot("Sales"));
+        },
+        ["scenarios.Rename"] = f =>
+        {
+            f.Table();
+            f.Scenarios.Capture("Base", "C2:C4");
+            f.Scenarios.Capture("High", "C2:C4");
+            f.History.Clear();
+            Assert.True(f.Scenarios.Rename("Base", "Low"));
+            Assert.Equal(["Low", "High"], f.Scenarios.Names);
+            f.Undoable();
+            f.Invalid(() => f.Scenarios.Rename("Low", "high"), "already");
+            f.Invalid(() => f.Scenarios.Rename("Low", " "), "empty");
+            f.Invalid(() => f.Scenarios.Rename("Missing", "X"), "Low");
+            f.Refused(() => f.Scenarios.Rename("Low", "Other"));
+        },
+        ["scenarios.SetComment"] = f =>
+        {
+            f.Table();
+            f.Scenarios.Capture("Base", "C2:C4");
+            Assert.True(f.Scenarios.SetComment("Base", "note"));
+            Assert.Equal("note", f.First.Scenarios[0].Comment);
+            Assert.False(f.Scenarios.SetComment("Base", "note"));
+            f.First.Protection = new SheetProtection { IsEnabled = true };
+            Assert.Throws<InvalidOperationException>(() => f.Scenarios.SetComment("Base", "other"));
+        },
+        ["scenarios.SetCell"] = f =>
+        {
+            f.Table();
+            f.Scenarios.Capture("Base", "C2:C4");
+            f.History.Clear();
+            Assert.True(f.Scenarios.SetCell("Base", "C3", "42"));
+            Assert.Equal(CellValue.Number(42), f.First.Scenarios[0].Values[At("C3")]);
+            Assert.Equal("20", Text(f.First, "C3"));
+            Assert.True(f.Scenarios.SetCell("Base", "C4", "=C2*2"));
+            Assert.Equal("=C2*2", f.First.Scenarios[0].Formulas[At("C4")]);
+            f.History.Undo();
+            Assert.False(f.First.Scenarios[0].Formulas.ContainsKey(At("C4")));
+            f.Invalid(() => f.Scenarios.SetCell("Base", "A1", "1"), "outside");
+        },
+        ["scenarios.Update"] = f =>
+        {
+            f.Table();
+            f.Scenarios.Capture("Base", "C2:C4", "note");
+            f.Sheet.Write("C2", 99.0);
+            Assert.True(f.Scenarios.Update("Base"));
+            Assert.Equal(CellValue.Number(99), f.First.Scenarios[0].Values[At("C2")]);
+            Assert.Equal("note", f.First.Scenarios[0].Comment);
+            Assert.False(f.Scenarios.Update("Base"));
+        },
+        ["scenarios.Cells"] = f =>
+        {
+            f.Table();
+            f.Scenarios.Capture("Base", "C2:C4");
+            var cells = J(f.Scenarios.Cells("Base")).AsArray();
+            Assert.Equal(3, cells.Count);
+            Assert.Equal("C2", cells[0]!["cell"]!.GetValue<string>());
+            f.Invalid(() => f.Scenarios.Cells("Missing"));
+        },
+        ["filter.State"] = f =>
+        {
+            f.Table();
+            f.Filter.Activate("A1:C4");
+            Assert.Equal("A1:C4", J(f.Filter.State())["AutoFilter"]!["Range"]!.GetValue<string>());
+        },
+        ["page.Describe"] = f =>
+        {
+            f.Page.PrintArea("A1:B2");
+            Assert.Equal("A1:B2", J(f.Page.Describe())["PrintRanges"]![0]!.GetValue<string>());
+        },
+        ["book.Describe"] = f =>
+        {
+            f.Workbook.Protection = new WorkbookProtection { PasswordHash = "hidden-hash" };
+            var described = f.Book.Describe();
+            Assert.Equal(2, J(described)["Sheets"]!.AsArray().Count);
+            Assert.DoesNotContain("hidden-hash", described, StringComparison.Ordinal);
+        },
+        ["book.Names"] = f =>
+        {
+            f.Doc.DefineName("Total", "$A$1");
+            Assert.Equal("Total", J(f.Book.Names())[0]!["Name"]!.GetValue<string>());
+        },
+        ["book.Tables"] = f =>
+        {
+            f.Book.DefineTable("Sales", "A1:C4");
+            Assert.Equal("Sales", J(f.Book.Tables())[0]!["Name"]!.GetValue<string>());
+        },
+        ["book.Connections"] = f => Assert.NotNull(J(f.Book.Connections())["QueryBindings"]),
+        ["book.RemoveName"] = f =>
+        {
+            f.Doc.DefineName("Total", "$A$1");
+            Assert.False(f.Book.RemoveName("Missing"));
+            Assert.True(f.Book.RemoveName("Total"));
+            Assert.Empty(f.Workbook.DefinedNames);
+            f.History.Undo();
+            Assert.Single(f.Workbook.DefinedNames);
+        },
+        ["book.SetSheetHidden"] = f =>
+        {
+            Assert.True(f.Book.SetSheetHidden("Second", true));
+            Assert.True(f.Workbook.Sheets[1].IsHidden);
+            Assert.Throws<InvalidOperationException>(() => f.Book.SetSheetHidden(f.First.Name, true));
+            f.Invalid(() => f.Book.SetSheetHidden("Missing", true));
+            f.Undoable();
+        },
+        ["book.SetTabColor"] = f =>
+        {
+            Assert.True(f.Book.SetTabColor("Second", "#00ff00"));
+            Assert.Equal("#00FF00", f.Workbook.Sheets[1].TabColorHex);
+            f.Invalid(() => f.Book.SetTabColor("Second", "green"));
+            f.Refused(() => f.Book.SetTabColor("Second", ""));
+        },
+        ["book.DefineTable"] = f =>
+        {
+            f.Invalid(() => f.Book.DefineTable("1 bad", "A1:B2"));
+            Assert.True(f.Book.DefineTable("Sales", "A1:C4"));
+            Assert.Equal(1, f.Workbook.DatabaseRanges.Count);
+            f.Undoable();
+        },
+        ["book.RemoveTable"] = f =>
+        {
+            f.Book.DefineTable("Sales", "A1:C4");
+            Assert.False(f.Book.RemoveTable("Missing"));
+            Assert.True(f.Book.RemoveTable("Sales"));
+            Assert.Equal(0, f.Workbook.DatabaseRanges.Count);
+        },
+        ["cells.Sheet"] = f => Assert.Equal(f.First.Name, J(f.Cells.Sheet())["Name"]!.GetValue<string>()),
+        ["cells.Info"] = f =>
+        {
+            f.Table();
+            Assert.Equal("Region", J(f.Cells.Info("A1"))["Value"]!.GetValue<string>());
+            f.Invalid(() => f.Cells.Info("nowhere"));
+        },
+        ["cells.Rows"] = f =>
+        {
+            Assert.Equal(3, J(f.Cells.Rows(1, 3)).AsArray().Count);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Cells.Rows(1, 5000));
+        },
+        ["cells.Columns"] = f =>
+        {
+            Assert.Equal(2, J(f.Cells.Columns(2, 1))[0]!["Column"]!.GetValue<int>());
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Cells.Columns(0, 1));
+        },
+        ["cells.Sparklines"] = f =>
+        {
+            f.Table();
+            f.Cells.AddSparkline("D2", "C2:C4");
+            Assert.Single(J(f.Cells.Sparklines()).AsArray());
+        },
+        ["cells.SetHyperlink"] = f =>
+        {
+            Assert.True(f.Cells.SetHyperlink("A1", "https://example.org"));
+            Assert.Equal("https://example.org", f.First[At("A1")].Hyperlink);
+            f.Invalid(() => f.Cells.SetHyperlink("A1", "javascript:x"));
+            f.Undoable();
+        },
+        ["cells.HideColumns"] = f =>
+        {
+            Assert.True(f.Cells.HideColumns(2, 2));
+            Assert.True(f.First.Layout.IsColumnHidden(2));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Cells.HideColumns(0));
+        },
+        ["cells.ShowColumns"] = f =>
+        {
+            f.First.Layout.HideColumns(1, 1);
+            Assert.True(f.Cells.ShowColumns(2));
+            Assert.False(f.First.Layout.IsColumnHidden(1));
+        },
+        ["cells.GroupRows"] = f =>
+        {
+            Assert.True(f.Cells.GroupRows(2, 4));
+            Assert.Equal(1, f.First.RowGroups.Single().First);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Cells.GroupRows(4, 2));
+        },
+        ["cells.GroupColumns"] = f =>
+        {
+            Assert.True(f.Cells.GroupColumns(1, 2));
+            Assert.Single(f.First.ColumnGroups);
+        },
+        ["cells.Ungroup"] = f =>
+        {
+            f.Cells.GroupRows(2, 4);
+            Assert.Equal(1, f.Cells.Ungroup());
+            Assert.Empty(f.First.RowGroups);
+            f.Undoable();
+        },
+        ["cells.AddSparkline"] = f =>
+        {
+            f.Invalid(() => f.Cells.AddSparkline("D2", "C2:C4", "Pie"));
+            Assert.True(f.Cells.AddSparkline("D2", "C2:C4", "column"));
+            Assert.Equal(SparklineKind.Column, f.First.Sparklines.Groups.Single().Kind);
+        },
+        ["cells.RemoveSparklines"] = f =>
+        {
+            f.Cells.AddSparkline("D2", "C2:C4");
+            Assert.Equal(1, f.Cells.RemoveSparklines("D1:D9"));
+            Assert.Equal(0, f.First.Sparklines.Count);
+        },
+        ["objects.List"] = f =>
+        {
+            var id = f.Chart();
+            var listed = J(f.Objects.List())[0]!;
+            Assert.Equal(id, listed["Id"]!.GetValue<string>());
+            Assert.Equal(2, listed["SeriesCount"]!.GetValue<int>());
+        },
+        ["objects.Describe"] = f =>
+        {
+            var id = f.Chart();
+            Assert.Equal("Column", J(f.Objects.Describe(id))["Content"]!["Type"]!.GetValue<string>());
+            f.Invalid(() => f.Objects.Describe("missing"));
+        },
+        ["objects.Move"] = f =>
+        {
+            var id = f.Shape();
+            Assert.True(f.Objects.Move(id, "H8"));
+            Assert.Equal(At("H8"), f.First.Objects.Single().Anchor);
+            f.Undoable();
+        },
+        ["objects.Resize"] = f =>
+        {
+            var id = f.Shape();
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Objects.Resize(id, 0, 10));
+            Assert.True(f.Objects.Resize(id, 50, 30));
+        },
+        ["objects.Rename"] = f =>
+        {
+            var id = f.Shape();
+            Assert.True(f.Objects.Rename(id, "Box"));
+            Assert.Equal("Box", f.First.Objects.Single().Content.Name);
+        },
+        ["objects.SetChartType"] = f =>
+        {
+            var id = f.Chart();
+            f.Invalid(() => f.Objects.SetChartType(id, "Sphere"));
+            Assert.True(f.Objects.SetChartType(id, "Line"));
+            f.Undoable();
+        },
+        ["objects.SetChartTitle"] = f =>
+        {
+            var id = f.Chart();
+            Assert.True(f.Objects.SetChartTitle(id, "Sales"));
+            f.Invalid(() => f.Objects.SetChartTitle(f.Shape(), "x"));
+        },
+        ["objects.SetAxisTitles"] = f => Assert.True(f.Objects.SetAxisTitles(f.Chart(), "Region", "Amount")),
+        ["objects.SetLegend"] = f =>
+        {
+            var id = f.Chart();
+            Assert.True(f.Objects.SetLegend(id, "bottom"));
+            f.Invalid(() => f.Objects.SetLegend(id, "middle"));
+        },
+        ["objects.SetDataLabels"] = f => Assert.True(f.Objects.SetDataLabels(f.Chart(), true)),
+        ["objects.SetGridLines"] = f => Assert.True(f.Objects.SetGridLines(f.Chart(), false)),
+        ["objects.SetChartSource"] = f =>
+        {
+            var id = f.Chart();
+            Assert.True(f.Objects.SetChartSource(id, "A1:B4"));
+            f.Invalid(() => f.Objects.SetChartSource(id, "nowhere"));
+        },
+        ["objects.SetShapeText"] = f =>
+        {
+            var id = f.Shape();
+            Assert.True(f.Objects.SetShapeText(id, "Hello"));
+            Assert.Equal("Hello", ((PulseOffice.Drawing.Shapes.ShapeObject)f.First.Objects.Single().Content).Text);
+        },
+        ["objects.SetShapeFill"] = f =>
+        {
+            var id = f.Shape();
+            Assert.True(f.Objects.SetShapeFill(id, "#112233"));
+            f.Invalid(() => f.Objects.SetShapeFill(id, "blue"));
+        },
+        ["objects.SetShapeLine"] = f =>
+        {
+            var id = f.Shape();
+            Assert.True(f.Objects.SetShapeLine(id, "#112233", 2));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Objects.SetShapeLine(id, "#112233", -1));
+        },
+        ["objects.SetShapeRotation"] = f =>
+        {
+            var id = f.Shape();
+            Assert.True(f.Objects.SetShapeRotation(id, -90));
+            Assert.Equal(270, ((PulseOffice.Drawing.Shapes.ShapeObject)f.First.Objects.Single().Content).RotationDegrees);
+        },
+        ["objects.Remove"] = f =>
+        {
+            var id = f.Shape();
+            f.First.Protection = new SheetProtection { IsEnabled = true };
+            Assert.Throws<InvalidOperationException>(() => f.Objects.Remove(id));
+            f.First.Protection = SheetProtection.None;
+            Assert.True(f.Objects.Remove(id));
+            Assert.Empty(f.First.Objects);
+            f.Undoable();
+        },
+        ["objects.AddControl"] = f =>
+        {
+            var id = f.Objects.AddControl("CheckBox", "B2");
+            Assert.Equal(PulseOffice.Document.Forms.FormControlKind.CheckBox, f.ControlOf(id).ControlKind);
+            Assert.Equal(At("B2"), f.First.Objects.Single().Anchor);
+            f.History.Undo();
+            Assert.Empty(f.First.Objects);
+            f.Invalid(() => f.Objects.AddControl("Lever", "B2"), "CheckBox");
+            f.Refused(() => f.Objects.AddControl("CheckBox", "B2"));
+            f.First.Protection = new SheetProtection { IsEnabled = true };
+            Assert.Throws<InvalidOperationException>(() => f.Objects.AddControl("CheckBox", "B2"));
+        },
+        ["objects.SetControlLabel"] = f =>
+        {
+            var id = f.Control("PushButton");
+            Assert.True(f.Objects.SetControlLabel(id, "Go"));
+            Assert.Equal("Go", f.ControlOf(id).Properties.Label);
+            f.Undoable();
+            f.Invalid(() => f.Objects.SetControlLabel(f.Shape(), "Go"), "not a form control");
+        },
+        ["objects.SetControlLink"] = f =>
+        {
+            var id = f.Control("ListBox");
+            Assert.True(f.Objects.SetControlLink(id, "B1", "Second.A1:A3"));
+            Assert.Equal("B1", f.ControlOf(id).Properties.LinkedCell);
+            Assert.Equal("Second.A1:A3", f.ControlOf(id).Properties.SourceRange);
+            Assert.True(f.Objects.SetControlLink(id, "", ""));
+            Assert.Null(f.ControlOf(id).Properties.LinkedCell);
+            f.Invalid(() => f.Objects.SetControlLink(id, "B1:B2", ""), "cell");
+        },
+        ["objects.SetControlItems"] = f =>
+        {
+            var id = f.Control("ComboBox");
+            Assert.True(f.Objects.SetControlItems(id, ["Red", "Blue"]));
+            Assert.Equal(["Red", "Blue"], f.ControlOf(id).Properties.Items);
+            f.Invalid(() => f.Objects.SetControlItems(f.Control("CheckBox"), ["x"]), "only list boxes");
+        },
+        ["objects.SetControlValue"] = f =>
+        {
+            var list = f.Control("ListBox");
+            f.Objects.SetControlItems(list, ["Red", "Blue"]);
+            Assert.True(f.Objects.SetControlValue(list, "Blue"));
+            Assert.Equal([1], f.ControlOf(list).Properties.Value.SelectedIndices);
+            f.Invalid(() => f.Objects.SetControlValue(list, "Green"), "Red");
+            var spin = f.Control("SpinButton");
+            Assert.True(f.Objects.SetControlValue(spin, "500"));
+            Assert.Equal(100, f.ControlOf(spin).Properties.Value.Number);
+            f.Invalid(() => f.Objects.SetControlValue(spin, "many"), "number");
+            var box = f.Control("TextBox");
+            Assert.True(f.Objects.SetControlValue(box, "hello"));
+            Assert.Equal("hello", f.ControlOf(box).Properties.Value.Text);
+        },
+        ["objects.SetControlChecked"] = f =>
+        {
+            var id = f.Control("CheckBox");
+            Assert.True(f.Objects.SetControlChecked(id, "Checked"));
+            Assert.Equal(PulseOffice.Document.Forms.CheckState.Checked, f.ControlOf(id).Properties.Value.Checked);
+            f.Invalid(() => f.Objects.SetControlChecked(id, "Indeterminate"), "two states");
+            f.Invalid(() => f.Objects.SetControlChecked(f.Control("TextBox"), "Checked"), "only check boxes");
+        },
+        ["objects.SetControlEnabled"] = f =>
+        {
+            var id = f.Control("PushButton");
+            Assert.True(f.Objects.SetControlEnabled(id, false));
+            Assert.False(f.ControlOf(id).Properties.Enabled);
+            Assert.False(f.Objects.SetControlEnabled(id, false));
+            f.Refused(() => f.Objects.SetControlEnabled(id, true));
+        },
+        ["objects.SetBounds"] = f =>
+        {
+            var id = f.Control("PushButton");
+            Assert.True(f.Objects.SetBounds(id, "C5", 30, 10));
+            var placed = f.First.Objects.Single();
+            Assert.Equal(At("C5"), placed.Anchor);
+            Assert.Equal(30, placed.Size.Width.ToCentimeters() * 10, 1);
+            f.History.Undo();
+            Assert.Equal(At("E2"), f.First.Objects.Single().Anchor);
+            f.Invalid(() => f.Objects.SetBounds(id, "C5", 0, 10));
+        },
+        ["comments.Count"] = f =>
+        {
+            f.Comments.Add("A1", "note");
+            Assert.Equal(1, f.Comments.Count);
+        },
+        ["comments.List"] = f =>
+        {
+            f.Comments.Add("B2", "note");
+            Assert.Equal("B2", J(f.Comments.List())[0]!["Reference"]!.GetValue<string>());
+        },
+        ["comments.Thread"] = f =>
+        {
+            f.Comments.Add("B2", "note");
+            Assert.Equal("note", J(f.Comments.Thread("B2"))["Text"]!.GetValue<string>());
+        },
+        ["comments.Add"] = f =>
+        {
+            f.Invalid(() => f.Comments.Add("A1", ""));
+            Assert.True(f.Comments.Add("A1", "note"));
+            Assert.Equal("Test", f.First.Comments[At("A1")].Author);
+            f.Refused(() => f.Comments.Add("A2", "x"));
+        },
+        ["comments.Reply"] = f =>
+        {
+            f.Comments.Add("A1", "note");
+            Assert.True(f.Comments.Reply("A1", "answer"));
+            Assert.Single(f.First.Comments[At("A1")].Replies);
+            f.Invalid(() => f.Comments.Reply("B9", "x"));
+        },
+        ["comments.Resolve"] = f =>
+        {
+            f.Comments.Add("A1", "note");
+            Assert.True(f.Comments.Resolve("A1", true));
+            Assert.False(f.Comments.Resolve("A1", true));
+        },
+        ["comments.Show"] = f =>
+        {
+            f.Comments.Add("A1", "note");
+            Assert.True(f.Comments.Show("A1", true));
+            Assert.True(f.First.Comments[At("A1")].IsAlwaysVisible);
+        },
+        ["comments.Remove"] = f =>
+        {
+            f.Comments.Add("A1", "note");
+            Assert.True(f.Comments.Remove("A1"));
+            Assert.False(f.Comments.Remove("A1"));
+            f.Undoable();
+        },
+        ["comments.RemoveAll"] = f =>
+        {
+            f.Comments.Add("A1", "a");
+            f.Comments.Add("B1", "b");
+            Assert.Equal(2, f.Comments.RemoveAll());
+            Assert.Empty(f.First.Comments);
         },
     };
 

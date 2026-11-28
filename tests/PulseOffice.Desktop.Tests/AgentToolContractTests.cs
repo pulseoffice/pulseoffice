@@ -90,6 +90,14 @@ public sealed class AgentToolContractTests : IDisposable
             return JsonNode.Parse(text.Split('\n')[^1])!;
         }
 
+        public AgentTool Tool(string name) => _catalog.Find(name)!;
+
+        public async Task<System.Text.Json.JsonElement> Reads(string tool, JsonObject? arguments = null)
+        {
+            using var parsed = System.Text.Json.JsonDocument.Parse((await Works(tool, arguments)).GetValue<string>());
+            return parsed.RootElement.Clone();
+        }
+
         public async Task<string> Create(string module) => (await Works("create_document", new JsonObject { ["module"] = module }))["id"]!.GetValue<string>();
     }
 
@@ -245,5 +253,28 @@ public sealed class AgentToolContractTests : IDisposable
         Assert.False(bold.Error, bold.Text);
         Assert.Contains("disabled", await agent.Fails("run_command", new JsonObject { ["id"] = "shell.edit.redo" }), StringComparison.Ordinal);
         Assert.Contains("did not run", await agent.Fails("run_command", new JsonObject { ["id"] = "ledger.trace.precedents" }), StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public Task Folio_e_Deck_si_leggono_e_si_modificano_tutti_e_le_azioni_in_blocco_chiedono_conferma() => Run(async agent =>
+    {
+        await agent.Create("folio");
+        Assert.Equal(AgentAccessLevel.Read, agent.Tool("folio_doc_Comments").Access);
+        Assert.Equal(AgentAccessLevel.Edit, agent.Tool("folio_doc_AddComment").Access);
+        var destructive = await agent.Tool("folio_doc_AcceptAll").ConfirmationAsync(new AgentArguments([]), CancellationToken.None);
+        Assert.Equal(AgentConfirmationKind.Destructive, destructive!.Kind);
+        Assert.Null(await agent.Tool("folio_doc_AcceptChange").ConfirmationAsync(new AgentArguments([]), CancellationToken.None));
+        await agent.Works("folio_doc_AppendParagraph", new JsonObject { ["text"] = "testo" });
+        await agent.Works("folio_doc_AddComment", new JsonObject { ["paragraph"] = 1, ["start"] = 0, ["end"] = 5, ["text"] = "nota" });
+        Assert.Equal("nota", (await agent.Reads("folio_doc_Comments"))[0].GetProperty("text").GetString());
+        await agent.Fails("folio_doc_AddComment", new JsonObject { ["paragraph"] = 9, ["start"] = 0, ["end"] = 5, ["text"] = "nota" });
+
+        await agent.Create("deck");
+        Assert.Equal(AgentAccessLevel.Read, agent.Tool("deck_deck_Shapes").Access);
+        Assert.Equal(AgentConfirmationKind.Destructive, (await agent.Tool("deck_deck_ClearAnimations").ConfirmationAsync(new AgentArguments([]), CancellationToken.None))!.Kind);
+        await agent.Works("deck_deck_SetTransition", new JsonObject { ["slide"] = 1, ["kind"] = "Fade", ["direction"] = "", ["durationMs"] = 700 });
+        Assert.Equal(700, (await agent.Reads("deck_deck_Transition", new JsonObject { ["slide"] = 1 })).GetProperty("durationMs").GetInt32());
+        Assert.NotEmpty((await agent.Reads("deck_deck_Shapes", new JsonObject { ["slide"] = 1 })).EnumerateArray());
+        await agent.Fails("deck_deck_SetTransition", new JsonObject { ["slide"] = 1, ["kind"] = "Spin", ["direction"] = "", ["durationMs"] = 700 });
     });
 }

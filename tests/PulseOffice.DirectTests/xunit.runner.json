@@ -1,0 +1,6 @@
+{
+  "parallelizeTestCollections": false,
+  "parallelizeAssembly": false,
+  "maxParallelThreads": 1,
+  "longRunningTestSeconds": 60
+}

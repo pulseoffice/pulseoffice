@@ -1,6 +1,7 @@
 using System.Reflection;
 using PulseOffice.Localization;
 using PulseOffice.Presentations.UI.Scripting;
+using PulseOffice.Scripting;
 using PulseOffice.Scripting.Editor;
 using PulseOffice.Scripting.Editor.Facades;
 using PulseOffice.Sheets.UI;
@@ -22,6 +23,10 @@ public sealed class ScriptApiCatalogTests
         ["validation"] = typeof(PulseOffice.Sheets.UI.Scripting.ValidationFacade),
         ["filter"] = typeof(PulseOffice.Sheets.UI.Scripting.FilterFacade),
         ["scenarios"] = typeof(PulseOffice.Sheets.UI.Scripting.ScenarioFacade),
+        ["book"] = typeof(PulseOffice.Sheets.UI.Scripting.BookFacade),
+        ["cells"] = typeof(PulseOffice.Sheets.UI.Scripting.CellsFacade),
+        ["objects"] = typeof(PulseOffice.Sheets.UI.Scripting.ObjectsFacade),
+        ["comments"] = typeof(PulseOffice.Sheets.UI.Scripting.CommentsFacade),
         ["files"] = typeof(PulseOffice.Scripting.ScriptFilesFacade),
     };
 
@@ -146,5 +151,88 @@ public sealed class ScriptApiCatalogTests
         Assert.NotEqual(searched, Text("SetCell"));
         Assert.Equal(texts["api.param.paragraphText"], Text("AppendParagraph"));
         Assert.Equal(texts["api.param.replacement"], doc.Members.Single(m => m.Name == "Replace").Parameters.Single(p => p.Name == "replacement").Documentation);
+    }
+
+    private static ScriptApiCatalog Catalog(UiLanguage language) =>
+        new ScriptApiProvider(
+            [new ShellScriptApi(), new SheetScriptApi(), new DeckScriptApi(), new PulseOffice.Documents.UI.Scripting.FolioScriptApi()],
+            new TextCatalog(language)).Catalog;
+
+    [Fact]
+    public void Every_diagnostic_member_is_read_only()
+    {
+        var writing = Roots().SelectMany(root => root.Members.Where(member => member.Diagnostic && !member.Reads)
+            .Select(member => $"{root.Name}.{member.Member}")).ToList();
+
+        Assert.Empty(writing);
+        Assert.Contains(Roots(), root => root.Members.Any(member => member.Diagnostic));
+    }
+
+    [Theory]
+    [InlineData(UiLanguage.English)]
+    [InlineData(UiLanguage.Italian)]
+    [InlineData(UiLanguage.German)]
+    [InlineData(UiLanguage.Spanish)]
+    [InlineData(UiLanguage.French)]
+    public void Every_member_is_documented_with_parameters_and_an_example(UiLanguage language)
+    {
+        var problems = Catalog(language).Roots.SelectMany(root => root.Members.SelectMany(member =>
+        {
+            var name = $"{root.Module}:{root.Name}.{member.Name}";
+            var missing = new List<string>();
+            if (string.IsNullOrWhiteSpace(member.Documentation) || member.Documentation.StartsWith("api.", StringComparison.Ordinal)) missing.Add($"{name} description");
+            if (string.IsNullOrWhiteSpace(member.Example)) missing.Add($"{name} example");
+            if (string.IsNullOrWhiteSpace(member.TypeName)) missing.Add($"{name} return type");
+            missing.AddRange(member.Parameters.Where(parameter => string.IsNullOrWhiteSpace(parameter.Documentation) || parameter.Documentation.StartsWith("api.", StringComparison.Ordinal))
+                .Select(parameter => $"{name}({parameter.Name})"));
+            return missing;
+        })).ToList();
+
+        Assert.Empty(problems);
+        var texts = new TextCatalog(language);
+        Assert.False(string.IsNullOrWhiteSpace(texts["macro.diagnostic"]));
+        Assert.False(string.IsNullOrWhiteSpace(texts["macro.diagnostic.note"]));
+        Assert.False(string.IsNullOrWhiteSpace(texts["macro.example"]));
+    }
+
+    [Fact]
+    public void Every_member_completes_in_javascript_and_python_with_diagnostics_last()
+    {
+        var catalog = Catalog(UiLanguage.English);
+        var javascript = new PulseOffice.Scripting.JavaScript.JavaScriptEngine();
+        var python = new PulseOffice.Scripting.PythonLanguage();
+        var problems = new List<string>();
+        foreach (var root in catalog.Roots.Where(root => !root.IsAlias))
+        {
+            var module = root.Module == PulseOffice.Foundation.Modules.ModuleKind.Shell ? PulseOffice.Foundation.Modules.ModuleKind.Sheets : root.Module;
+            var source = root.Name + ".";
+            var position = new PulseOffice.Scripting.ScriptPosition(1, source.Length + 1);
+            foreach (var (language, items) in new[]
+            {
+                ("javascript", javascript.Complete(source, position, catalog, module)),
+                ("python", python.Complete(source, position, catalog, module)),
+            })
+            {
+                var labels = items.Select(item => item.Label).ToList();
+                problems.AddRange(root.Members.Where(member => !labels.Contains(member.Name)).Select(member => $"{language}:{root.Name}.{member.Name}"));
+                var firstDiagnostic = items.ToList().FindIndex(item => item.IsDiagnostic);
+                if (firstDiagnostic >= 0 && items.Skip(firstDiagnostic).Any(item => !item.IsDiagnostic)) problems.Add($"{language}:{root.Name} order");
+                if (items.Any(item => string.IsNullOrEmpty(item.Documentation))) problems.Add($"{language}:{root.Name} documentation");
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void The_macro_api_reference_matches_the_catalog()
+    {
+        var expected = new MacroApiReference().Markdown(Catalog(UiLanguage.English));
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "PulseOffice.slnx"))) directory = directory.Parent;
+        var path = Path.Combine(directory?.FullName ?? throw new DirectoryNotFoundException("PulseOffice.slnx"), "docs", "macro-api.md");
+        if (Environment.GetEnvironmentVariable("PULSEOFFICE_WRITE_MACRO_API") == "1") File.WriteAllText(path, expected);
+
+        Assert.Equal(expected, File.Exists(path) ? File.ReadAllText(path) : string.Empty);
     }
 }

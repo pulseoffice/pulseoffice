@@ -11,7 +11,10 @@ public sealed class PivotFacade(
     PulseOffice.Localization.ITextCatalog texts,
     PulseOffice.Sheets.Engine.Operations.IWorkbookCheckpoints checkpoints,
     IScriptReferences references,
-    IScriptProtection protection) : ScriptFacade(dispatcher)
+    IScriptProtection protection,
+    PulseOffice.Scripting.IScriptModelDescription description,
+    IPivotSources sources,
+    IPivotFormulas formulas) : ScriptFacade(dispatcher)
 {
     private PivotLabels Labels => new(texts["pivot.grandTotal"], texts["pivot.subtotal"], texts["pivot.blank"]);
 
@@ -166,4 +169,177 @@ public sealed class PivotFacade(
     private bool Contains(string[]? names, string header) =>
         names is not null && names.Any(name =>
             string.Equals(name, header, StringComparison.CurrentCultureIgnoreCase));
+
+    public string Describe(string name) => Read(() =>
+        context.Workbook?.Pivots.FirstOrDefault(pivot => string.Equals(pivot.Name, name, StringComparison.OrdinalIgnoreCase)) is { } found
+            ? description.Json(found)
+            : throw new ArgumentException($"There is no pivot table '{name}'.", nameof(name)));
+    public bool SetFieldArea(string name, string field, string area, int position = 0) => Edit(name, "PivotFieldArea", (_, model) =>
+    {
+        var column = Column(model, field);
+        var target = Parse<PivotArea>(area, nameof(area));
+        if (model.IsCalculated(column) && target is not (PivotArea.Value or PivotArea.Unused))
+            throw new ArgumentException($"The calculated field '{field}' can only be a value field or be removed (Unused).", nameof(area));
+        if (position < 0) throw new ArgumentOutOfRangeException(nameof(position), position, "Give a position from 1, or 0 for the end.");
+        model.Place(column, target, position == 0 ? int.MaxValue : position - 1);
+    });
+
+    public bool SetValueFunction(string name, string field, string aggregation) => Edit(name, "PivotValueFunction", (_, model) =>
+    {
+        var column = ValueColumn(model, field);
+        model.Aggregate(column, Parse<PivotAggregation>(aggregation, nameof(aggregation)));
+    });
+
+    public bool SetShowValuesAs(string name, string field, string mode, string baseField = "") => Edit(name, "PivotShowValuesAs", (_, model) =>
+    {
+        var column = ValueColumn(model, field);
+        var display = Parse<ValueDisplayMode>(mode, nameof(mode));
+        var basis = string.IsNullOrWhiteSpace(baseField) ? null : model.NameOf(Column(model, baseField));
+        if (basis is null && NeedsBase(display))
+            throw new ArgumentException($"'{display}' compares with a base field: give baseField.", nameof(baseField));
+        model.Configure(column, current => current with { DisplayMode = display, BaseField = NeedsBase(display) ? basis : null });
+    });
+
+    public bool AddCalculatedField(string name, string field, string formula) => Edit(name, "PivotCalculatedField", (definition, model) =>
+    {
+        var label = (field ?? string.Empty).Trim();
+        if (label.Length == 0 || definition.Fields.Any(existing => string.Equals(existing.Label, label, StringComparison.CurrentCultureIgnoreCase))
+            || model.NameTaken(label, -1))
+            throw new ArgumentException($"The field name '{field}' is empty or already used by this pivot table.", nameof(field));
+        var text = (formula ?? string.Empty).Trim();
+        var compiled = formulas.Compile(text, model.Columns);
+        if (!compiled.IsValid || compiled.Columns.Count == 0)
+            throw new ArgumentException($"'{formula}' is not a formula over the source fields {string.Join(", ", model.Columns)}.", nameof(formula));
+        return definition with
+        {
+            Fields =
+            [
+                .. definition.Fields,
+                new PivotField
+                {
+                    SourceName = label,
+                    SourceColumnIndex = -1,
+                    Formula = text.StartsWith('=') ? text : "=" + text,
+                    Area = PivotArea.Value,
+                    AreaOrder = definition.In(PivotArea.Value).Select(value => value.AreaOrder).DefaultIfEmpty(-1).Max() + 1,
+                },
+            ],
+        };
+    });
+
+    public bool SetLayout(string name, string layout, bool repeatLabels) => Edit(name, "PivotLayout", (_, model) =>
+        model.Options = model.Options with { Layout = Parse<PivotLayout>(layout, nameof(layout)), RepeatLabels = repeatLabels });
+
+    public bool SetGrandTotals(string name, bool rows, bool columns) => Edit(name, "PivotGrandTotals", (_, model) =>
+        model.Options = model.Options with { GrandTotalRows = rows, GrandTotalColumns = columns });
+
+    public bool SetSubtotals(string name, string field, bool on) => Edit(name, "PivotSubtotals", (_, model) =>
+        model.Configure(AxisColumn(model, field), current => current with { ShowSubtotals = on }));
+
+    public bool SortField(string name, string field, bool descending, string byValueField = "") => Edit(name, "PivotSort", (_, model) =>
+    {
+        var column = AxisColumn(model, field);
+        int? measure = string.IsNullOrWhiteSpace(byValueField) ? null : ValuePosition(model, byValueField);
+        model.Configure(column, current => current with { SortDescending = descending, SortByValue = measure });
+    });
+
+    public bool FilterField(string name, string field, string[] hiddenItems) => Edit(name, "PivotFilter", (_, model) =>
+    {
+        var column = AxisColumn(model, field, allowFilter: true);
+        model.Configure(column, current => current with { ExcludedValues = [.. (hiddenItems ?? []).Distinct(StringComparer.Ordinal)] });
+    });
+
+    public bool SetTopFilter(string name, string field, int count, string valueField, bool fromBottom) => Edit(name, "PivotTopFilter", (_, model) =>
+    {
+        var column = AxisColumn(model, field);
+        if (count < 0) throw new ArgumentOutOfRangeException(nameof(count), count, "Give a count from 1, or 0 to show every item.");
+        PivotTopFilter? top = count == 0 ? null : new PivotTopFilter(count, ValuePosition(model, valueField), fromBottom);
+        model.Configure(column, current => current with { TopFilter = top });
+    });
+
+    public bool RefreshPivot(string name) => Write(() => Checkpointed("Pivot", () =>
+    {
+        if (context.Workbook is not { } workbook) return false;
+        var current = Existing(workbook, name);
+        Editable(workbook, current, "refreshing a pivot table");
+        var applied = coordinator.Apply(workbook, current, Labels);
+        if (!applied.Succeeded) throw new InvalidOperationException($"The pivot table '{current.Name}' could not be refreshed: {string.Join(" ", applied.Diagnostics.Select(diagnostic => diagnostic.Message))}");
+        context.RequestRefresh();
+        return true;
+    }, done => done));
+
+    private bool Edit(string name, string label, Action<PivotDefinition, PivotLayoutModel> change) =>
+        Edit(name, label, (definition, model) =>
+        {
+            change(definition, model);
+            return model.Options.ApplyTo(definition with { Fields = model.Fields() });
+        });
+
+    private bool Edit(string name, string label, Func<PivotDefinition, PivotLayoutModel, PivotDefinition> change) => Write(() => Checkpointed(label, () =>
+    {
+        if (context.Workbook is not { } workbook) return false;
+        var current = Existing(workbook, name);
+        Editable(workbook, current, "editing a pivot table");
+        var source = sources.Open(workbook, current)
+            ?? throw new InvalidOperationException($"The source of the pivot table '{current.Name}' cannot be read.");
+
+        var updated = change(current, new PivotLayoutModel(source.Headers, current));
+        if (updated.Fields.SequenceEqual(current.Fields) && updated with { Fields = current.Fields } == current) return false;
+        if (!updated.IsValid) throw new ArgumentException("A pivot table needs at least one value field.", nameof(name));
+
+        var applied = coordinator.Apply(workbook, updated, Labels);
+        if (!applied.Succeeded) throw new InvalidOperationException($"The pivot table '{current.Name}' could not be placed: {string.Join(" ", applied.Diagnostics.Select(diagnostic => diagnostic.Message))}");
+
+        context.RequestRefresh();
+        return true;
+    }, done => done));
+
+    private PivotDefinition Existing(Workbook workbook, string name) =>
+        workbook.Pivots.FirstOrDefault(pivot => string.Equals(pivot.Name, name, StringComparison.CurrentCultureIgnoreCase) || pivot.Id == name)
+        ?? throw new ArgumentException(
+            $"There is no pivot table '{name}': the pivot tables are {string.Join(", ", workbook.Pivots.Select(pivot => pivot.Name))}.", nameof(name));
+
+    private void Editable(Workbook workbook, PivotDefinition definition, string action)
+    {
+        if (workbook.FindSheet(definition.DestinationSheet)?.Protection.IsEnabled == true)
+            throw new InvalidOperationException($"The sheet '{definition.DestinationSheet}' is protected: {action} is not allowed. Unprotect the sheet first.");
+    }
+
+    private int Column(PivotLayoutModel model, string field)
+    {
+        var names = new List<string>();
+        for (var column = 0; column < model.Columns.Count || model.IsCalculated(column); column++)
+        {
+            if (string.Equals(model.NameOf(column), field, StringComparison.CurrentCultureIgnoreCase)) return column;
+            names.Add(model.NameOf(column));
+        }
+        throw new ArgumentException($"The pivot table has no field '{field}': its fields are {string.Join(", ", names)}.", nameof(field));
+    }
+
+    private int ValueColumn(PivotLayoutModel model, string field)
+    {
+        var column = Column(model, field);
+        return model.AreaOf(column) == PivotArea.Value
+            ? column
+            : throw new ArgumentException($"'{field}' is not a value field of this pivot table: place it with SetFieldArea first.", nameof(field));
+    }
+
+    private int AxisColumn(PivotLayoutModel model, string field, bool allowFilter = false)
+    {
+        var column = Column(model, field);
+        return model.AreaOf(column) is PivotArea.Row or PivotArea.Column || (allowFilter && model.AreaOf(column) == PivotArea.Filter)
+            ? column
+            : throw new ArgumentException($"'{field}' is not a {(allowFilter ? "row, column or filter" : "row or column")} field of this pivot table.", nameof(field));
+    }
+
+    private int ValuePosition(PivotLayoutModel model, string field) =>
+        model.In(PivotArea.Value).ToList().IndexOf(ValueColumn(model, field));
+
+    private bool NeedsBase(ValueDisplayMode mode) => mode is ValueDisplayMode.DifferenceFrom or ValueDisplayMode.PercentDifferenceFrom
+        or ValueDisplayMode.RunningTotal or ValueDisplayMode.PercentRunningTotal or ValueDisplayMode.PercentOfParent;
+
+    private T Parse<T>(string text, string parameter) where T : struct, Enum =>
+        Enum.TryParse<T>(text, ignoreCase: true, out var value) && Enum.IsDefined(value)
+            ? value
+            : throw new ArgumentException($"'{text}' is not valid: use one of {string.Join(", ", Enum.GetNames<T>())}.", parameter);
 }

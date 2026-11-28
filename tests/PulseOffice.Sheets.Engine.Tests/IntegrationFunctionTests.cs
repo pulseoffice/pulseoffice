@@ -204,6 +204,26 @@ public class IntegrationFunctionTests(EngineFixture fixture) : IClassFixture<Eng
     }
 
     [Fact]
+    public void Multiple_operations_take_a_literal_replacement_and_inputs_on_another_sheet()
+    {
+        var workbook = Workbook.CreateDefault();
+        workbook.AddSheet("Data");
+        var engine = fixture.CreateEngine(workbook);
+        Assert.True(CellAddress.TryParseA1("U1", out var u1));
+        Assert.True(CellAddress.TryParseA1("U2", out var u2));
+        engine.SetValue(new SheetCell(1, u2), CellValue.Number(1));
+        engine.SetFormula(new SheetCell(1, u1), "=U2*2");
+
+        engine.SetFormula(At("A1"), "=MULTIPLE.OPERATIONS(Data.U1;Data.U2;4)");
+        engine.SetFormula(At("A2"), "=MULTIPLE.OPERATIONS(Data.U1;Data.U2;B2)");
+        engine.SetValue(At("B2"), CellValue.Number(6));
+
+        Assert.Equal(8, engine.GetValue(At("A1")).AsNumber());
+        Assert.Equal(12, engine.GetValue(At("A2")).AsNumber());
+        Assert.Equal(2, engine.GetValue(new SheetCell(1, u1)).AsNumber());
+    }
+
+    [Fact]
     public void GoalseekTrovaIlValoreCercato()
     {
         var (_, engine) = fixture.CreateWorkbook();

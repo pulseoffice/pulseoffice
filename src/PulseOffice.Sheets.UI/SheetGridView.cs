@@ -133,6 +133,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
             if (Math.Abs(clamped - Viewport.Zoom) < 0.001) return;
 
             Viewport.Zoom = clamped;
+            if (CurrentSheet() is { } sheet) sheet.Zoom = clamped;
             ZoomChanged?.Invoke(this, clamped);
             InvalidateVisual();
         }
@@ -151,9 +152,21 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         {
             Viewport.SheetIndex = value;
             Viewport.ApplyFrozenPanes();
+            ApplySheetView();
             InvalidateVisual();
         }
     }
+
+    public void ApplySheetView()
+    {
+        if (CurrentSheet() is not { } sheet) return;
+        Options.ShowGridLines = sheet.ShowGridLines;
+        Zoom = sheet.Zoom;
+        InvalidateVisual();
+    }
+
+    private Worksheet? CurrentSheet() =>
+        Viewport.SheetIndex >= 0 && Viewport.SheetIndex < _engine.Workbook.Sheets.Count ? _engine.Workbook.Sheets[Viewport.SheetIndex] : null;
 
     public bool ShowHeaders
     {
@@ -176,7 +189,12 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public bool ShowGridLines
     {
         get => Options.ShowGridLines;
-        set { Options.ShowGridLines = value; InvalidateVisual(); }
+        set
+        {
+            Options.ShowGridLines = value;
+            if (CurrentSheet() is { } sheet) sheet.ShowGridLines = value;
+            InvalidateVisual();
+        }
     }
 
     public bool HighlightValues

@@ -353,6 +353,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                     altText.WriteByName(shapes, pagePlaced.Content);
                     _aspectLocks.WriteByName(shapes, pagePlaced.Content);
                     _objectLinks.Wrap(shapes, pagePlaced.Links, pagePlaced.Tips);
+                    Rename(shapes, pagePlaced);
                 }
                 table.Add(shapes);
             }
@@ -645,8 +646,17 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                 altText.WriteByName(row, placed.Content);
                 _aspectLocks.WriteByName(row, placed.Content);
                 _objectLinks.Wrap(row, placed.Links, placed.Tips);
+                Rename(row, placed);
             }
             return row;
+        }
+
+        private void Rename(XElement container, PlacedObjectIndex placed)
+        {
+            if (placed.VisibleNames.Count == 0) return;
+            foreach (var node in container.Descendants())
+                if ((string?)node.Attribute(Namespaces.Draw + "name") is { } id && placed.VisibleNames.TryGetValue(id, out var name))
+                    node.SetAttributeValue(Namespaces.Draw + "name", name);
         }
     }
 

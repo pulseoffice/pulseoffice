@@ -667,6 +667,19 @@ class GitHubRelease:
         self.console.step(f"Released {tag}")
 
 
+class DirectTests:
+    SCRIPTS = {"generate": "generate.py", "run": "run.py"}
+
+    def __init__(self, console):
+        self.console = console
+
+    def run(self, action, arguments):
+        script = ROOT / "tools" / "direct-tests" / self.SCRIPTS[action]
+        if not script.exists():
+            self.console.fail(f"{script.relative_to(ROOT)} does not exist in this checkout")
+        return subprocess.call([sys.executable, str(script), *arguments], cwd=ROOT)
+
+
 class PulseCommand:
     def __init__(self):
         self.console = Console()
@@ -708,15 +721,23 @@ class PulseCommand:
         release.add_argument("--draft", action="store_true")
         release.add_argument("--prerelease", action="store_true")
         release.add_argument("--force", action="store_true", help="answer yes to every confirmation and take the defaults")
+        direct = commands.add_parser("direct", help="manual direct tests: generate the documents, then open them in the apps",
+                                     description="Manual direct tests (docs/direct-tests.md). Every argument after the "
+                                                 "subcommand goes to the script unchanged; pass --help after it for its options.")
+        direct.add_argument("action", choices=["generate", "run"],
+                            help="generate: tools/direct-tests/generate.py; run: tools/direct-tests/run.py")
+        direct.add_argument("rest", nargs=argparse.REMAINDER, help="arguments for the script")
         return parser
 
     def run(self, argv):
+        if argv[:1] == ["direct"] and len(argv) > 1 and argv[1] in DirectTests.SCRIPTS:
+            return DirectTests(self.console).run(argv[1], argv[2:])
         arguments = self.parser().parse_args(argv)
         if arguments.command is None:
             return self.menu()
         self.console.automatic = getattr(arguments, "force", False)
         handler = getattr(self, f"command_{arguments.command.replace('-', '_')}")
-        handler(arguments)
+        return handler(arguments)
 
     def menu(self):
         print(f"{APP_NAME} — version {self.version.current()}")
@@ -759,6 +780,9 @@ class PulseCommand:
         self.mac.build(version, ["arm64", "x64"], not skip_notarize)
         self.windows.build(version, ["x64"])
         self.appimage.build(version, ["x86_64", "aarch64"])
+
+    def command_direct(self, arguments):
+        return DirectTests(self.console).run(arguments.action, arguments.rest)
 
     def command_version(self, arguments):
         print(self.version.current())
@@ -803,7 +827,7 @@ class PulseCommand:
 
 if __name__ == "__main__":
     try:
-        PulseCommand().run(sys.argv[1:])
+        sys.exit(PulseCommand().run(sys.argv[1:]) or 0)
     except KeyboardInterrupt:
         print("\nInterrupted.")
         sys.exit(130)

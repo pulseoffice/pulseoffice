@@ -129,7 +129,7 @@ internal sealed class TextStyleTable(OdfValues values, OdfLanguageCodec language
 
         return new SpanProperties(
             (string?)text?.Attribute(Fo + "font-size") is { } size && !size.EndsWith('%') ? _sizes.Bounded(values.Points(size)) : null,
-            (string?)text?.Attribute(Style + "font-name"),
+            (string?)text?.Attribute(Style + "font-name") ?? faces.Unquoted((string?)text?.Attribute(Fo + "font-family")),
             (string?)text?.Attribute(Fo + "font-weight") == "bold",
             (string?)text?.Attribute(Fo + "font-style") == "italic",
             (string?)text?.Attribute(Style + "text-underline-style") is { } underline && underline != "none",

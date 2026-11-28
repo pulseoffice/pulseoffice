@@ -4,7 +4,7 @@ using PulseOffice.Sheets.Engine.Operations;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class FilterFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, ISheetFilter filter, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, ISheetRangeFilters rangeFilters) : ScriptFacade(dispatcher)
+public sealed class FilterFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, ISheetFilter filter, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, ISheetRangeFilters rangeFilters, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
 {
     public bool IsActive => Read(() => Sheet()?.AutoFilter.IsActive ?? false);
 
@@ -114,4 +114,17 @@ public sealed class FilterFacade(IScriptDispatcher dispatcher, IActiveSheetConte
 
     private Worksheet? Sheet() =>
         context.Workbook is { } workbook ? workbook.Sheets[context.SheetIndex] : null;
+
+    public string State() => Read(() =>
+    {
+        if (context.Workbook is not { } workbook) return "null";
+        var sheet = workbook.Sheets[context.SheetIndex];
+        return new System.Text.Json.Nodes.JsonObject
+        {
+            ["AutoFilter"] = description.Describe(sheet.AutoFilter),
+            ["AdvancedFilter"] = description.Describe(sheet.RangeFilter),
+            ["RangeSort"] = description.Describe(sheet.RangeSort),
+            ["TableFilters"] = description.Describe(workbook.DatabaseRanges.All.Where(table => table.SheetIndex == context.SheetIndex).ToList()),
+        }.ToJsonString();
+    });
 }

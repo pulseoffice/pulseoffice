@@ -18,6 +18,8 @@ public sealed class XlsxDrawingMapper
     private readonly XlsxVectorMapper _vectors;
     private readonly XlsxImageMapper _images;
 
+    private readonly SheetObjectNames _names = new();
+
     public XlsxDrawingMapper(XlsxChartMapper charts, XlsxShapeMapper shapes, XlsxVectorMapper vectors, XlsxImageMapper images)
     {
         _images = images;
@@ -69,6 +71,9 @@ public sealed class XlsxDrawingMapper
         _altText.WriteByName(drawingsPart.WorksheetDrawing, index.Content);
         _aspect.MarkByName(drawingsPart.WorksheetDrawing, index.Content);
         _links.Write(drawingsPart, sheet.Objects);
+        if (index.VisibleNames.Count > 0)
+            foreach (var properties in drawingsPart.WorksheetDrawing.Descendants<Xdr.NonVisualDrawingProperties>())
+                if (properties.Name?.Value is { } id && index.VisibleNames.TryGetValue(id, out var name)) properties.Name = name;
         drawingsPart.WorksheetDrawing.Save();
 
         part.Worksheet!.AppendChild(new DocumentFormat.OpenXml.Spreadsheet.Drawing
@@ -104,7 +109,7 @@ public sealed class XlsxDrawingMapper
                 _images.ReadImages(drawings, layout),
             }.SelectMany(objects => objects).Select(placed => described.TryGetValue(placed.Id, out var text)
                 ? placed with { Content = text.ApplyTo(placed.Content) }
-                : placed).Select(placed => locked.Contains(placed.Id) || placed.Content is PulseOffice.Drawing.Assets.VectorGraphicObject ? placed with { Content = placed.Content.WithAspectLock(locked.Contains(placed.Id)) } : placed).Select(placed => links.TryGetValue(placed.Id, out var link) ? placed with { Hyperlink = link, HyperlinkTip = tips.GetValueOrDefault(placed.Id) } : placed),
+                : placed).Select(placed => locked.Contains(placed.Id) || placed.Content is PulseOffice.Drawing.Assets.VectorGraphicObject ? placed with { Content = placed.Content.WithAspectLock(locked.Contains(placed.Id)) } : placed).Select(placed => links.TryGetValue(placed.Id, out var link) ? placed with { Hyperlink = link, HyperlinkTip = tips.GetValueOrDefault(placed.Id) } : placed).Select(_names.Restore),
         ];
     }
 }

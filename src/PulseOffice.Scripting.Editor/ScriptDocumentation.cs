@@ -10,7 +10,12 @@ public sealed record DocumentationTopic(
     string Summary,
     IReadOnlyList<DocumentationParameter> Parameters,
     string Insert,
-    string Group);
+    string Group)
+{
+    public string Example { get; init; } = string.Empty;
+
+    public bool IsDiagnostic { get; init; }
+}
 
 public interface IScriptDocumentation
 {
@@ -35,7 +40,7 @@ public sealed class ScriptDocumentation(IScriptApiProvider api) : IScriptDocumen
                 root.Name,
                 root.Name));
 
-            foreach (var member in root.Members)
+            foreach (var member in root.Members.OrderBy(member => member.IsDiagnostic))
                 topics.Add(new DocumentationTopic(
                     $"{root.Name}.{member.Name}",
                     member.Signature ?? member.Name,
@@ -45,7 +50,11 @@ public sealed class ScriptDocumentation(IScriptApiProvider api) : IScriptDocumen
                     member.Kind == ApiSymbolKind.Method
                         ? $"{root.Name}.{member.Name}("
                         : $"{root.Name}.{member.Name}",
-                    root.Name));
+                    root.Name)
+                {
+                    Example = member.Example ?? string.Empty,
+                    IsDiagnostic = member.IsDiagnostic,
+                });
         }
 
         return topics;

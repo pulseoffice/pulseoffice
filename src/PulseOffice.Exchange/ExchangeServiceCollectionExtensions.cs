@@ -12,6 +12,7 @@ public static class ExchangeServiceCollectionExtensions
         services.TryAddSingleton<IExchangeSerializer, JsonExchangeSerializer>();
         services.TryAddSingleton<ICellGridConversions, CellGridConversions>();
         services.TryAddSingleton<IObjectExchange, ObjectExchange>();
+        services.TryAddSingleton<Description.IContentDescriber, Description.ContentDescriber>();
         return services;
     }
 }

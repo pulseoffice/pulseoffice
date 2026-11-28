@@ -90,6 +90,31 @@ public class ScriptEngineTests
         Assert.Contains(raccolto, text => text.Contains("42", StringComparison.Ordinal));
     }
 
+    public sealed class ArrayTaker
+    {
+        public string Mode { get; set; } = string.Empty;
+
+        public string Join(string[] values, string separator = ",") => string.Join(separator, values);
+
+        public int Rows(object[][] rows) => rows.Length;
+    }
+
+    [Fact]
+    public async Task A_python_list_reaches_an_array_parameter_and_properties_still_set()
+    {
+        var taker = new ArrayTaker();
+        var raccolto = new List<string>();
+
+        var result = await new IronPythonScriptEngine().ExecuteAsync(
+            "taker.Mode = 'set'\nprint(taker.Join(['a', 'b']) + taker.Join(('c', 'd'), '-') + str(taker.Rows([[1, 'x'], []])) + taker.Mode)",
+            Contesto(raccolto.Add, new Dictionary<string, object> { ["taker"] = taker }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.Succeeded, string.Join("; ", result.Diagnostics.Select(d => d.Message)));
+        Assert.Contains(raccolto, text => text.Contains("a,bc-d2set", StringComparison.Ordinal));
+        Assert.Equal("set", taker.Mode);
+    }
+
     [Fact]
     public async Task LAnnullamentoDellUtenteNonSiPresentaComeTempoScaduto()
     {

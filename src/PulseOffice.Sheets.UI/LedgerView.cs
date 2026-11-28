@@ -265,6 +265,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _grid.ZoomChanged += (_, zoom) => ShowZoom(zoom);
         _grid.ViewportMoved += (_, _) => _editing.AnnounceInputMessage();
+        _grid.ApplySheetView();
         ShowZoom(_grid.Zoom);
 
         Content = new LedgerViewLayout(_metrics).Build(_editing.NameBox, _editing.FormulaBox, _sheetTabs, _grid, _overlay);

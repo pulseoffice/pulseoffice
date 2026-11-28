@@ -54,6 +54,7 @@ public sealed class OdsReader
             new AltTextPartReader(new OdfAltTextMapper()),
             new AspectLockPartReader(new OdfAspectLockMapper()),
             new ObjectLinkPartReader(_objectLinks),
+            new ObjectNamePartReader(new SheetObjectNames()),
             new CommentPartReader(cells, paragraphs),
             new MergePartReader(cells, rows),
             new ArrayFormulaPartReader(cells, rows),

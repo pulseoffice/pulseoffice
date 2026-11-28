@@ -1,0 +1,169 @@
+{
+ "run": "2026-11-28 08:10",
+ "run_folder": "tmp/direct-test-runs/2026-11-28-081002",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": [
+   "conditional-formatting",
+   "drawings",
+   "validation"
+  ],
+  "formats": null,
+  "documents": null
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 6,
+  "documents_passed": 5,
+  "checks_decided": 132,
+  "checks_passed": 131,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 83.3,
+  "check_pass_rate": 99.2,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 6,
+     "passed": 5
+    }
+   },
+   "category": {
+    "conditional-formatting": {
+     "documents": 2,
+     "passed": 2
+    },
+    "drawings": {
+     "documents": 2,
+     "passed": 1
+    },
+    "validation": {
+     "documents": 2,
+     "passed": 2
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 3,
+     "passed": 2
+    },
+    "xlsx": {
+     "documents": 3,
+     "passed": 3
+    }
+   }
+  }
+ },
+ "failures": [
+  {
+   "status": "fail",
+   "check_id": "ledger.objects.media",
+   "check": "embedded sound at Drawings",
+   "expected": "Media",
+   "actual": "Shape | Shape | Shape | ShapeGroup | Shape | Shape",
+   "location": "Drawings",
+   "likely_area": "reader/format (drawing objects)",
+   "document": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods",
+   "manifest": "tmp/dt-cov2/ledger/drawings/ods/drawings-001.ods.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "seed": 3343409057,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format ods --count 1 --index 1 --out tmp/dt-cov2",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/ods/drawings-001.ods --documents tmp/dt-cov2",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-28-081002/pulseoffice/ledger__drawings__ods__drawings-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-28-081002/pulseoffice/ledger__drawings__ods__drawings-001.ods/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-28-081002/pulseoffice/ledger__drawings__ods__drawings-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-28-081002/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-pulseoffice-20261128.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-28-081002/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-output.log"
+  }
+ ],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/conditional-formatting/ods/conditional-formatting-001.ods",
+   "group": "ledger",
+   "category": "conditional-formatting",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.8
+    }
+   }
+  },
+  {
+   "file": "ledger/conditional-formatting/xlsx/conditional-formatting-001.xlsx",
+   "group": "ledger",
+   "category": "conditional-formatting",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.9
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-001.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 9.5
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/xlsx/drawings-001.xlsx",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "ledger/validation/ods/validation-001.ods",
+   "group": "ledger",
+   "category": "validation",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.7
+    }
+   }
+  },
+  {
+   "file": "ledger/validation/xlsx/validation-001.xlsx",
+   "group": "ledger",
+   "category": "validation",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.8
+    }
+   }
+  }
+ ]
+}
