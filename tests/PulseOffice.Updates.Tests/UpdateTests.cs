@@ -84,11 +84,23 @@ public sealed class PackageChoiceTests
     }
 
     [Theory]
-    [InlineData(Architecture.X64, "PulseOffice-1.0.0-linux-x86_64.AppImage")]
-    [InlineData(Architecture.Arm64, "PulseOffice-1.0.0-linux-aarch64.AppImage")]
+    [InlineData(Architecture.X64, "PulseOffice-1.0.0-x86_64.AppImage")]
+    [InlineData(Architecture.Arm64, "PulseOffice-1.0.0-aarch64.AppImage")]
     public void Linux_updates_the_appimage_of_its_architecture(Architecture architecture, string expected) =>
         Assert.Equal(expected, new UpdatePackageChoice(new FixedHostSystem(HostSystemKind.Linux, architecture: architecture))
             .Choose(Release(expected, "SHA256SUMS", "SHA256SUMS.sig"))?.Asset.Name);
+
+    [Theory]
+    [InlineData(Architecture.X64, "x86_64")]
+    [InlineData(Architecture.Arm64, "aarch64")]
+    public void Linux_prefers_the_new_appimage_name_and_falls_back_to_the_linux_name(Architecture architecture, string suffix)
+    {
+        var choice = new UpdatePackageChoice(new FixedHostSystem(HostSystemKind.Linux, architecture: architecture));
+        var current = $"PulseOffice-1.0.0-{suffix}.AppImage";
+        var legacy = $"PulseOffice-1.0.0-linux-{suffix}.AppImage";
+        Assert.Equal(current, choice.Choose(Release(legacy, current, current + ".zsync", "SHA256SUMS"))?.Asset.Name);
+        Assert.Equal(legacy, choice.Choose(Release(legacy, "SHA256SUMS"))?.Asset.Name);
+    }
 
     [Fact]
     public void Without_checksums_there_is_no_package() =>

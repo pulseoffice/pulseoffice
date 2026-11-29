@@ -32,16 +32,26 @@ public sealed class UpdatePackageChoice(IHostSystem host) : IUpdatePackageChoice
         {
             HostSystemKind.MacOS => $"{Product}-{version}-macos-{architecture}.dmg",
             HostSystemKind.Windows => $"{Product}-{version}-windows-{architecture}-setup.exe",
-            HostSystemKind.Linux => $"{Product}-{version}-linux-{(architecture == "arm64" ? "aarch64" : "x86_64")}.AppImage",
+            HostSystemKind.Linux => $"{Product}-{version}-{LinuxArchitecture(architecture)}.AppImage",
             _ => null,
         };
     }
 
+    private IEnumerable<string> PackageNames(ReleaseVersion version)
+    {
+        if (PackageName(version) is not { } name) yield break;
+        yield return name;
+        if (host.Kind == HostSystemKind.Linux)
+            yield return name.Replace($"{Product}-{version}-", $"{Product}-{version}-linux-", StringComparison.Ordinal);
+    }
+
+    private static string LinuxArchitecture(string architecture) => architecture == "arm64" ? "aarch64" : "x86_64";
+
     public UpdatePackage? Choose(ReleaseInfo release)
     {
         ArgumentNullException.ThrowIfNull(release);
-        if (PackageName(release.Version) is not { } name) return null;
-        if (release.Asset(name) is not { } asset || release.Asset(ChecksumsName) is not { } checksums) return null;
+        var asset = PackageNames(release.Version).Select(release.Asset).FirstOrDefault(found => found is not null);
+        if (asset is null || release.Asset(ChecksumsName) is not { } checksums) return null;
         return new UpdatePackage(asset, checksums, release.Asset(SignatureName));
     }
 }

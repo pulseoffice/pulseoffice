@@ -14534,3 +14534,14 @@ Defect found: IronPython did not turn a Python list into a .NET array, so every 
 got list". `IronPythonScriptEngine` now wraps every global whose type has array parameters in a small Python proxy that
 converts lists and tuples (nested ones too) to the parameter's array type and passes properties through. Regression test:
 `ScriptEngineTests.A_python_list_reaches_an_array_parameter_and_properties_still_set`.
+
+## AppImage names and zsync updates (2026-11-29)
+
+After the AppImageHub check: the Linux images are now `PulseOffice-<ver>-x86_64.AppImage` and
+`PulseOffice-<ver>-aarch64.AppImage` (no "linux" in the name), built with appimagetool
+`-u 'gh-releases-zsync|pulseoffice|pulseoffice|latest|PulseOffice-*-<arch>.AppImage.zsync'` (the Docker build installs
+`zsync` for `zsyncmake` and fails when the `.zsync` is missing). `pulse-cmd.py` release, sign and the GitHub workflow pick
+up the `.zsync` files and list them in `SHA256SUMS`. Transition: 0.13.0's updater looks only for the exact
+`PulseOffice-<ver>-linux-<arch>.AppImage` asset, so the packager also writes a copy under that name, published and
+checksummed with the rest; it can be dropped one or two releases after 0.14.0. `UpdatePackageChoice` prefers the new name
+and falls back to the old one. The launcher's `PulseOffice*.AppImage` search already matches both names.

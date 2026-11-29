@@ -82,7 +82,9 @@ What each target needs:
   system's ICU library (`libicu`), present on desktop distributions. The AppDir carries AppStream metadata
   (`usr/share/metainfo/io.pulseoffice.PulseOffice.metainfo.xml`, from `packaging/linux/`, with the version and build
   date filled in) and the desktop entry in `usr/share/applications`; check the template with
-  `appstreamcli validate --no-net`.
+  `appstreamcli validate --no-net`. The images are named `PulseOffice-<version>-x86_64.AppImage` and `-aarch64.AppImage`, carry
+  GitHub-releases zsync update information and come with a `.zsync` file each; a copy under the old
+  `-linux-<arch>` name is published for the updater of 0.13.0 and earlier.
 
 The macOS disk image is laid out by `dmgbuild` (`pip install dmgbuild`), which writes the Finder layout without
 driving Finder. Credentials can also come from the environment: `PULSE_MAC_IDENTITY`, `PULSE_NOTARY_KEY` (App Store

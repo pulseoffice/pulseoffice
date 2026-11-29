@@ -159,6 +159,18 @@ public sealed class AppImageDesktopIntegrationTests : IDisposable
     }
 
     [Fact]
+    public void The_launcher_finds_an_image_with_the_name_without_linux()
+    {
+        var (integration, _, image) = Build();
+        integration.Integrate();
+        var applications = Directory.CreateDirectory(Path.Combine(_home, "Applications")).FullName;
+        var renamed = Path.Combine(applications, "PulseOffice-0.14.0-x86_64.AppImage");
+        File.Move(image, renamed);
+
+        Assert.Equal($"launched {renamed} report.odt", Launch());
+    }
+
+    [Fact]
     public void The_launcher_never_runs_a_downloaded_image_that_is_not_executable()
     {
         var (integration, _, image) = Build();

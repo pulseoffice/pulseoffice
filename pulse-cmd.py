@@ -20,6 +20,8 @@ PACKAGING = ROOT / "packaging"
 
 APP_NAME = "PulseOffice"
 APP_ID = "io.pulseoffice.PulseOffice"
+GITHUB_OWNER = "pulseoffice"
+GITHUB_REPOSITORY = "pulseoffice"
 EXECUTABLE = "PulseOffice"
 PUBLISHER = "PulseOffice"
 LICENSE_ID = "GPL-3.0-only"
@@ -458,6 +460,7 @@ class WindowsPackager:
 class AppImagePackager:
     IMAGES = {"x86_64": "amd64/debian:bookworm-slim", "aarch64": "arm64v8/debian:bookworm-slim"}
     TOOL = "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-{arch}.AppImage"
+    LEGACY_NAME = "{name}-{version}-linux-{architecture}.AppImage"
     MIME_TYPES = (
         "application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;"
         "application/vnd.oasis.opendocument.presentation;"
@@ -478,23 +481,28 @@ class AppImagePackager:
             platform = "linux/amd64" if architecture == "x86_64" else "linux/arm64"
             published = self.publisher.publish(runtime, version)
             workspace = self.app_dir(published, version, architecture)
-            image = f"{APP_NAME}-{version}-linux-{architecture}.AppImage"
+            image = f"{APP_NAME}-{version}-{architecture}.AppImage"
+            update_information = f"gh-releases-zsync|{GITHUB_OWNER}|{GITHUB_REPOSITORY}|latest|{APP_NAME}-*-{architecture}.AppImage.zsync"
             self.console.step(f"AppImage ({architecture}) inside Docker ({self.IMAGES[architecture]})")
             tool = self.TOOL.format(arch=architecture)
             commands = " && ".join([
                 "apt-get update -qq",
-                "apt-get install -y -qq --no-install-recommends ca-certificates curl file desktop-file-utils >/dev/null",
+                "apt-get install -y -qq --no-install-recommends ca-certificates curl file desktop-file-utils zsync >/dev/null",
                 f"curl -fsSL -o /tmp/appimagetool {tool}",
                 "chmod +x /tmp/appimagetool",
                 "printf '\\0\\0\\0' | dd of=/tmp/appimagetool bs=1 seek=8 conv=notrunc status=none",
-                f"ARCH={architecture} APPIMAGE_EXTRACT_AND_RUN=1 /tmp/appimagetool --no-appstream /work/AppDir /out/{image}",
+                f"ARCH={architecture} APPIMAGE_EXTRACT_AND_RUN=1 /tmp/appimagetool --no-appstream -u '{update_information}' /work/AppDir /out/{image}",
+                f"test -s /out/{image}.zsync",
             ])
             self.shell.run([
                 "docker", "run", "--rm", "--platform", platform,
                 "-v", f"{workspace}:/work", "-v", f"{ARTIFACTS}:/out",
                 self.IMAGES[architecture], "bash", "-c", commands,
             ])
-            self.console.step(f"Ready: {ARTIFACTS / image}")
+            legacy = ARTIFACTS / self.LEGACY_NAME.format(name=APP_NAME, version=version, architecture=architecture)
+            shutil.copyfile(ARTIFACTS / image, legacy)
+            legacy.chmod(0o755)
+            self.console.step(f"Ready: {ARTIFACTS / image}, {ARTIFACTS / image}.zsync and {legacy.name}")
 
     def app_dir(self, published, version, architecture):
         workspace = ARTIFACTS / "appimage" / architecture
@@ -632,7 +640,8 @@ class UpdateSigning:
 
 
 class GitHubRelease:
-    PATTERNS = ("{name}-{version}-macos-*.dmg", "{name}-{version}-windows-*-setup.exe", "{name}-{version}-linux-*.AppImage")
+    PATTERNS = ("{name}-{version}-macos-*.dmg", "{name}-{version}-windows-*-setup.exe", "{name}-{version}-*.AppImage",
+                "{name}-{version}-*.AppImage.zsync")
 
     def __init__(self, shell, console, git, signing):
         self.shell = shell
