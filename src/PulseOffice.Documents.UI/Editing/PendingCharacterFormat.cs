@@ -8,17 +8,22 @@ public sealed class PendingCharacterFormat
     private CharacterProperties? _properties;
     private DocumentPosition? _at;
 
-    public void Toggle(CharacterToggle toggle, bool on, DocumentPosition at)
+    public void Toggle(CharacterToggle toggle, bool on, DocumentPosition at) =>
+        Merge(toggle switch
+        {
+            CharacterToggle.Bold => new CharacterProperties { Bold = on },
+            CharacterToggle.Italic => new CharacterProperties { Italic = on },
+            _ => new CharacterProperties { Underline = on },
+        }, at);
+
+    public void Merge(CharacterProperties properties, DocumentPosition at)
     {
         var current = _at == at ? _properties ?? CharacterProperties.None : CharacterProperties.None;
-        _properties = toggle switch
-        {
-            CharacterToggle.Bold => current with { Bold = on },
-            CharacterToggle.Italic => current with { Italic = on },
-            _ => current with { Underline = on },
-        };
+        _properties = properties.Over(current);
         _at = at;
     }
+
+    public CharacterProperties? At(DocumentPosition at) => _at == at ? _properties : null;
 
     public bool? State(CharacterToggle toggle, DocumentPosition at) => _at != at || _properties is not { } properties
         ? null

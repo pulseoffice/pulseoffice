@@ -51,7 +51,10 @@ modifiers() {
 start() {
   mkdir -p "$STATE"
   if running app; then echo "already running (pid $(cat "$STATE/app.pid"))"; return; fi
-  if [[ "${1:-}" == "--build" ]]; then dotnet build "$REPO/src/PulseOffice.Desktop" -v q -nologo; fi
+  if [[ "${1:-}" == "--build" ]]; then
+    MSBUILDDISABLENODEREUSE=1 flock /tmp/claude-1000/pulseoffice-heavy.lock dotnet build "$REPO/src/PulseOffice.Desktop" -v q -nologo -m:2 -nodeReuse:false -p:UseSharedCompilation=false
+    dotnet build-server shutdown >/dev/null 2>&1 || true
+  fi
 
   local data
   data="${UIPROBE_DATA:-$(mktemp -d "${TMPDIR:-/tmp}/uiprobe-data.XXXXXX")}"

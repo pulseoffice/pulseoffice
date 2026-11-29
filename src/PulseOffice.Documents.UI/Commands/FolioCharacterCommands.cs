@@ -60,7 +60,7 @@ public sealed class FolioCharacterCommands(IActiveFolioContext context, ITextCas
         }, editor =>
         {
             var on = !effect.Read(editor.EffectiveRun());
-            editor.Apply((documents, range) => documents.SetCharacter(editor.Document, editor.History, range, effect.Write(on)), editor.CharacterRange());
+            editor.Format(effect.Write(on));
         });
 
     private CommandDefinition Case((string Id, TextCaseKind Kind) entry) =>
@@ -70,7 +70,7 @@ public sealed class FolioCharacterCommands(IActiveFolioContext context, ITextCas
     private void Resize(FolioEditor editor, double step)
     {
         var size = Math.Clamp((editor.EffectiveRun().FontSize ?? 12) + step, 2, 999);
-        editor.Apply((documents, range) => documents.SetCharacter(editor.Document, editor.History, range, new CharacterProperties { FontSize = size }), editor.CharacterRange());
+        editor.Format(new CharacterProperties { FontSize = size });
     }
 
     private sealed record CharacterEffect(string Id, string? Gesture, Func<TextRun, bool> Read, Func<bool, CharacterProperties> Write);

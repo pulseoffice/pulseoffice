@@ -35,7 +35,8 @@ public sealed record FolioEditingServices(
     PulseOffice.Text.Rich.ITextCultures Cultures,
     IMoveDisplayOptions Moves,
     IFolioLayoutTextSelection Notices,
-    IShapeStorySizes ShapeSizes);
+    IShapeStorySizes ShapeSizes,
+    IDirectFormatting Direct);
 
 public sealed record FolioControlServices(
     PulseOffice.Documents.Controls.IContentControlCatalog Catalog,

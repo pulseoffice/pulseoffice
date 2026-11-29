@@ -14545,3 +14545,20 @@ up the `.zsync` files and list them in `SHA256SUMS`. Transition: 0.13.0's update
 `PulseOffice-<ver>-linux-<arch>.AppImage` asset, so the packager also writes a copy under that name, published and
 checksummed with the rest; it can be dropped one or two releases after 0.14.0. `UpdatePackageChoice` prefers the new name
 and falls back to the old one. The launcher's `PulseOffice*.AppImage` search already matches both names.
+
+## Issue #4: Folio font and size at a caret (2026-11-29)
+
+Report (Windows 10, English interface, 0.14.1): in a new Folio document, choosing a font or a size from the ribbon boxes
+did "nothing at all". Reproduced on Linux on a virtual display: with text selected, the font list, the size presets and a
+typed size confirmed with Enter all work; with only a caret (the normal state of a new, empty document, or a caret after
+a space or at the end of a paragraph) nothing happened. The commands applied `SetCharacter` to `CharacterRange()`, which
+at a caret is the word under it: empty there, so no change, the boxes kept showing the old values and the text typed
+next kept the old format. Only bold, italic and underline had a pending format for the next typed text.
+
+Fix: `PendingCharacterFormat` now holds any `CharacterProperties` (`Merge`; the toggles are merges), and
+`FolioEditor.Format(properties)` applies to the selection or the word under the caret, or, when that range is empty,
+merges into the pending format at the caret. Font family, size, grow/shrink and the character effects go through it.
+`EffectiveRun()` overlays the pending format at the caret (through `IDirectFormatting`, now in `FolioEditingServices`),
+so the ribbon boxes and checked states show what will be typed. Nothing in the path depends on the operating system, so
+the same cause explains the Windows report. Tests: `FolioRibbonFontTests` (selection; caret in a new document, boxes
+and typed text; caret after a space) and `RibbonNumberBoxTests` (typed size and Enter invoke the command).

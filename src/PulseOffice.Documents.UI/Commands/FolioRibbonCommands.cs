@@ -217,8 +217,7 @@ public sealed class FolioRibbonCommands(
 
     private Task Character(CharacterProperties properties)
     {
-        if (Editor is { } editor)
-            editor.Apply((documents, range) => documents.SetCharacter(editor.Document, editor.History, range, properties), editor.CharacterRange());
+        Editor?.Format(properties);
         return Task.CompletedTask;
     }
 

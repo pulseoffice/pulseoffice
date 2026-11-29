@@ -602,6 +602,17 @@ public sealed class FolioEditor : IDisposable
     public bool IsOn(CharacterToggle toggle) =>
         (HasSelection ? null : _pending.State(toggle, Caret)) ?? IsOn(toggle, HasSelection ? Selection : DocumentRange.At(Caret));
 
+    public bool Format(CharacterProperties properties)
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+        var range = CharacterRange();
+        if (!range.IsCollapsed) return Apply((documents, target) => documents.SetCharacter(Document, History, target, properties), range);
+        if (RefusesEdit(range)) return false;
+        _pending.Merge(properties, Caret);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
     public DocumentRange CharacterRange() => HasSelection ? Selection : WordAt(Caret);
 
     public DocumentRange ParagraphRange() => HasSelection ? Selection : DocumentRange.At(Caret);
@@ -662,7 +673,10 @@ public sealed class FolioEditor : IDisposable
             at += run.Text.Length;
             if (offset <= at) break;
         }
-        return _services.Styles.EffectiveRun(Document.Styles, content, chosen);
+        var effective = _services.Styles.EffectiveRun(Document.Styles, content, chosen);
+        if (HasSelection || _pending.At(Caret) is not { } pending) return effective;
+        var direct = _services.Direct;
+        return direct.Apply(effective, pending.Over(direct.Run(effective)));
     }
 
     public PulseOffice.Text.Rich.TextParagraph EffectiveParagraph() =>
