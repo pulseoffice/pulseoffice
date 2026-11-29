@@ -127,7 +127,7 @@ internal sealed class ImageReader(OdfDeckShapeMapper shapes, OdfAltTextMapper al
     protected override string Kind => "img";
 
     protected override IEnumerable<XElement> Candidates(XElement page) =>
-        FramesWith(page, Draw + "image").Where(frame => frame.Element(Draw + "plugin") is null && frame.Element(Draw + "object-ole") is null);
+        FramesWith(page, Draw + "image").Where(frame => frame.Element(Draw + "plugin") is null && frame.Element(Draw + "object-ole") is null && frame.Element(OdfPackage.Namespaces.Table + "table") is null);
 
     protected override ObjectElement? ReadOne(XElement node, string id, OdpReadContext context) =>
         shapes.ReadImage(node, id, context.ReadBytes, context.Styles.Drawings);

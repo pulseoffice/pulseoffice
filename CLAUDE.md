@@ -368,7 +368,9 @@ Central package management in `Directory.Packages.props`: **versions are never w
     pointing to the launcher, the icon and the file types (`update-desktop-database`, `xdg-mime`, best effort). The
     launcher starts the registered image, otherwise the newest `PulseOffice*.AppImage` in the usual folders, otherwise
     asks with `zenity` or `kdialog` (texts in the five languages from `LANG`) and lets the user pick the file, otherwise
-    shows a `notify-send` notice, otherwise does nothing. When the app starts from another place than the registered one
+    shows a `notify-send` notice, otherwise does nothing. The first-start and relocation prompts appear only in a desktop
+    session (`IDesktopIntegration.IsDesktopSession`: a non-empty `XDG_CURRENT_DESKTOP`), so a plain Xvfb or CI run goes
+    straight to the main window (2026-11-29). When the app starts from another place than the registered one
     it offers to move itself to `~/Applications` (or leaves it, updating the menu; "don't ask again" makes it silent).
     Help › Show in Applications Menu adds or removes the integration; the command exists only when running from an
     AppImage.

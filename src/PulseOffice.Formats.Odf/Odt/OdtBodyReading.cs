@@ -560,7 +560,7 @@ internal sealed class OdtNoteReader(OdtVocabulary vocabulary) : OdtXml
     }
 }
 
-internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, OdfImageTypes images, OdfImageMapCodec imageMaps, OdtDrawingReader drawings, OdtContours contours, OdfSignatureLineCodec signatures) : OdtXml
+internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, OdfImageTypes images, OdfImageMapCodec imageMaps, OdtDrawingReader drawings, OdtContours contours, OdfSignatureLineCodec signatures, PulseOffice.Drawing.Assets.ImageHeader header) : OdtXml
 {
     private readonly OdfImageClip _clip = new(measure);
     private readonly OdfImageTone _tones = new();
@@ -745,13 +745,14 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
                 ? new DocumentSize(new Twip(w), new Twip(h))
                 : (DocumentSize?)null;
             if (!external && drawings.Vector(image, data!, title, description, context) is { } vector) return new EmbeddedContent(vector);
+            var pixels = data is null ? null : header.Size(data);
             var raster = new RasterImageObject
             {
                 Id = (string?)image.Attribute(Pt + "object-id") ?? context.Document.NextId("img"),
                 Data = data ?? [],
                 MediaType = (string?)image.Attribute(Draw + "mime-type") is { Length: > 0 } mime && mime.StartsWith("image/", StringComparison.Ordinal) ? mime : images.MediaTypeOf(href),
-                PixelWidth = measure.Integer((string?)image.Attribute(Pt + "pixel-width")) ?? 0,
-                PixelHeight = measure.Integer((string?)image.Attribute(Pt + "pixel-height")) ?? 0,
+                PixelWidth = measure.Integer((string?)image.Attribute(Pt + "pixel-width")) ?? pixels?.Width ?? 0,
+                PixelHeight = measure.Integer((string?)image.Attribute(Pt + "pixel-height")) ?? pixels?.Height ?? 0,
                 LinkPath = external ? new LinkedFiles().ToPath(new LinkedFiles().FromPackageHref(href)) : null,
                 Name = (string?)image.Attribute(Pt + "object-name"),
                 Title = title,

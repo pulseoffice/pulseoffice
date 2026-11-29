@@ -73,13 +73,15 @@ public sealed class OdfImageMapper(SignatureLineImage signatureImages, VectorFal
 
         var placed = new List<PlacedObject>();
         var ordinal = 0;
+        var frames = _frames.In(table).ToList();
+        var unordered = _units.AfterOrdered(table.Elements(Namespaces.Table + "shapes").Elements().Concat(frames.Select(item => item.Frame)));
 
-        foreach (var (frame, anchor) in _frames.In(table))
+        foreach (var (frame, anchor) in frames)
         {
             if (frame.Element(Namespaces.Draw + "object") is not null || frame.Element(Namespaces.Draw + "object-ole") is not null) continue;
             if (Preferred(frame, package) is not var (href, bytes))
             {
-                if (_linked.Read(frame) is { } linked) placed.Add(Linked(frame, anchor, linked, ++ordinal, placed.Count));
+                if (_linked.Read(frame) is { } linked) placed.Add(Linked(frame, anchor, linked, ++ordinal, unordered + placed.Count));
                 continue;
             }
 
@@ -98,7 +100,7 @@ public sealed class OdfImageMapper(SignatureLineImage signatureImages, VectorFal
                     OffsetX = position.X,
                     OffsetY = position.Y,
                     Size = size,
-                    ZOrder = _units.Order(frame) is var signatureOrder and >= 0 ? signatureOrder : placed.Count,
+                    ZOrder = _units.Order(frame) is var signatureOrder and >= 0 ? signatureOrder : unordered + placed.Count,
                 });
                 continue;
             }
@@ -133,7 +135,7 @@ public sealed class OdfImageMapper(SignatureLineImage signatureImages, VectorFal
                 OffsetX = position.X,
                 OffsetY = position.Y,
                 Size = size,
-                ZOrder = _units.Order(frame) is var order and >= 0 ? order : placed.Count,
+                ZOrder = _units.Order(frame) is var order and >= 0 ? order : unordered + placed.Count,
             });
         }
         return placed;

@@ -17,6 +17,9 @@ internal sealed class OdfDrawUnits
 
     public int Order(XElement element) =>
         int.TryParse((string?)element.Attribute(Namespaces.Draw + "z-index"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var order) ? order : -1;
+
+    public int AfterOrdered(IEnumerable<XElement> elements) =>
+        elements.Select(Order).DefaultIfEmpty(-1).Max() + 1;
 }
 
 internal readonly record struct DrawPosition(Twip X, Twip Y, double Degrees);

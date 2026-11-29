@@ -27,6 +27,8 @@ public interface IDesktopIntegration
 {
     bool IsAvailable { get; }
 
+    bool IsDesktopSession { get; }
+
     bool IsIntegrated { get; }
 
     string? CurrentImage { get; }
@@ -49,6 +51,8 @@ public interface IDesktopIntegration
 public sealed class UnavailableDesktopIntegration : IDesktopIntegration
 {
     public bool IsAvailable => false;
+
+    public bool IsDesktopSession => false;
 
     public bool IsIntegrated => false;
 

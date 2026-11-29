@@ -1,0 +1,189 @@
+{
+ "run": "2026-11-29 08:29",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-082904",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "ledger/functions/xlsx/functions-004.xlsx",
+   "ledger/functions/xlsx/functions-005.xlsx",
+   "ledger/functions/xlsx/functions-006.xlsx",
+   "ledger/functions/xlsx/functions-007.xlsx",
+   "ledger/functions/xlsx/functions-008.xlsx",
+   "ledger/functions/xlsx/functions-009.xlsx",
+   "ledger/functions/xlsx/functions-010.xlsx",
+   "ledger/functions/xlsx/functions-011.xlsx",
+   "ledger/functions/xlsx/functions-012.xlsx",
+   "ledger/functions/xlsx/functions-013.xlsx"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 8620,
+  "checks_passed": 8620,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "functions": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "format": {
+    "xlsx": {
+     "documents": 10,
+     "passed": 10
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/functions/xlsx/functions-004.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.4
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-005.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.4
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-006.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.5
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-007.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.3
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-008.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.3
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-009.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.1
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-010.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.6
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-011.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.5
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-012.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.5
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-013.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 26.9
+    }
+   }
+  }
+ ]
+}

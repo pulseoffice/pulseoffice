@@ -1,0 +1,206 @@
+{
+ "run": "2026-11-29 08:37",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-083732",
+ "selection": {
+  "groups": [
+   "deck",
+   "cross"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "cross/edge-cases/ods/edge-cases-004.ods",
+   "cross/edge-cases/ods/edge-cases-010.ods",
+   "cross/edge-cases/ods/edge-cases-016.ods",
+   "cross/edge-cases/xlsx/edge-cases-004.xlsx",
+   "cross/edge-cases/xlsx/edge-cases-010.xlsx",
+   "cross/edge-cases/xlsx/edge-cases-016.xlsx",
+   "deck/layouts-masters/odp/layouts-masters-001.odp",
+   "deck/layouts-masters/odp/layouts-masters-002.odp",
+   "deck/layouts-masters/odp/layouts-masters-003.odp",
+   "deck/layouts-masters/odp/layouts-masters-004.odp"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 595,
+  "checks_passed": 595,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "cross": {
+     "documents": 6,
+     "passed": 6
+    },
+    "deck": {
+     "documents": 4,
+     "passed": 4
+    }
+   },
+   "category": {
+    "edge-cases": {
+     "documents": 6,
+     "passed": 6
+    },
+    "layouts-masters": {
+     "documents": 4,
+     "passed": 4
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 4,
+     "passed": 4
+    },
+    "ods": {
+     "documents": 3,
+     "passed": 3
+    },
+    "xlsx": {
+     "documents": 3,
+     "passed": 3
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "cross/edge-cases/ods/edge-cases-004.ods",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.2
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/ods/edge-cases-010.ods",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.2
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/ods/edge-cases-016.ods",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.4
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/xlsx/edge-cases-004.xlsx",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.4
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/xlsx/edge-cases-010.xlsx",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.4
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/xlsx/edge-cases-016.xlsx",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-001.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.4
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-002.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.7
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-003.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.6
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-004.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 19.1
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,197 @@
+{
+ "run": "2026-11-29 08:15",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-081539",
+ "selection": {
+  "groups": [
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/sections-hidden/pptx/sections-hidden-014.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-015.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-016.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-017.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-018.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-019.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-020.pptx",
+   "deck/tables/odp/tables-001.odp",
+   "deck/tables/odp/tables-002.odp",
+   "deck/tables/odp/tables-003.odp"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 624,
+  "checks_passed": 624,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "sections-hidden": {
+     "documents": 7,
+     "passed": 7
+    },
+    "tables": {
+     "documents": 3,
+     "passed": 3
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 3,
+     "passed": 3
+    },
+    "pptx": {
+     "documents": 7,
+     "passed": 7
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-014.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.3
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-015.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.9
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-016.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.7
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-017.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-018.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-019.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-020.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.6
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-001.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.9
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-002.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.5
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-003.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.9
+    }
+   }
+  }
+ ]
+}

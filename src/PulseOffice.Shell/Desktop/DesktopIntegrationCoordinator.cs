@@ -92,7 +92,7 @@ public sealed class DesktopIntegrationCoordinator(
 
     public async Task CheckAsync(CancellationToken ct = default)
     {
-        if (!integration.IsAvailable) return;
+        if (!integration.IsAvailable || !integration.IsDesktopSession) return;
         var stored = preferences.Load();
 
         if (!integration.IsIntegrated)

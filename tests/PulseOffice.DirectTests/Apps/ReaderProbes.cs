@@ -203,11 +203,27 @@ public sealed class ReaderProbeVerifier(IJsonPathReader paths) : IReaderProbeVer
             case "atleast":
                 return Number(actual) is { } low && Number(expected) is { } floor && low >= floor;
         }
+        if (expected.ValueKind is JsonValueKind.Array or JsonValueKind.Object)
+            return Structured(actual) is { } structure && JsonNode.DeepEquals(JsonNode.Parse(expected.GetRawText()), structure);
         if (expected.ValueKind == JsonValueKind.Number)
             return Number(actual) is { } number && Math.Abs(number - expected.GetDouble()) <= (tolerance ?? 1e-9 * Math.Max(1, Math.Abs(expected.GetDouble())));
         if (expected.ValueKind is JsonValueKind.True or JsonValueKind.False)
             return string.Equals(got, wanted, StringComparison.OrdinalIgnoreCase);
         return string.Equals(got, wanted, StringComparison.Ordinal);
+    }
+
+    private static JsonNode? Structured(JsonElement value)
+    {
+        if (value.ValueKind is JsonValueKind.Array or JsonValueKind.Object) return JsonNode.Parse(value.GetRawText());
+        if (value.ValueKind != JsonValueKind.String) return null;
+        try
+        {
+            return JsonNode.Parse(value.GetString() ?? "");
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static double? Number(JsonElement value) => value.ValueKind switch

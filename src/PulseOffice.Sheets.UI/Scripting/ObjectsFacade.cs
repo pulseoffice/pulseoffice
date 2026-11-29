@@ -21,13 +21,16 @@ public sealed class ObjectsFacade(
     IScriptModelDescription description,
     IChartDataExtractor charts,
     IFormControlCatalog controls,
-    PulseOffice.UI.Controls.Forms.IFormControlNaming naming) : ScriptFacade(dispatcher)
+    PulseOffice.UI.Controls.Forms.IFormControlNaming naming,
+    IObjectOrdering? ordering = null) : ScriptFacade(dispatcher)
 {
+    private readonly IObjectOrdering _ordering = ordering ?? new ObjectOrdering();
+
     public string List() => Read(() =>
     {
         if (context.Workbook is not { } workbook) return "[]";
         var list = new JsonArray();
-        foreach (var placed in workbook.Sheets[context.SheetIndex].Objects)
+        foreach (var placed in _ordering.Drawn(workbook.Sheets[context.SheetIndex]))
         {
             var node = new JsonObject
             {

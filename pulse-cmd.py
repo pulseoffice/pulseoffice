@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import datetime
 import getpass
 import os
 import plistlib
@@ -511,7 +512,8 @@ class AppImagePackager:
             exec "$here/usr/lib/{EXECUTABLE.lower()}/{EXECUTABLE}" "$@"
             """), encoding="utf-8")
         app_run.chmod(0o755)
-        (app_dir / f"{APP_ID}.desktop").write_text(textwrap.dedent(f"""\
+        desktop_entry = app_dir / f"{APP_ID}.desktop"
+        desktop_entry.write_text(textwrap.dedent(f"""\
             [Desktop Entry]
             Type=Application
             Name={APP_NAME}
@@ -525,6 +527,14 @@ class AppImagePackager:
             StartupWMClass={APP_NAME}
             X-AppImage-Version={version}
             """), encoding="utf-8")
+        applications = app_dir / "usr" / "share" / "applications"
+        applications.mkdir(parents=True)
+        shutil.copy(desktop_entry, applications / desktop_entry.name)
+        metainfo = app_dir / "usr" / "share" / "metainfo"
+        metainfo.mkdir(parents=True)
+        template = (PACKAGING / "linux" / f"{APP_ID}.metainfo.xml").read_text(encoding="utf-8")
+        (metainfo / f"{APP_ID}.metainfo.xml").write_text(
+            template.replace("@VERSION@", version).replace("@DATE@", datetime.date.today().isoformat()), encoding="utf-8")
         icon = PACKAGING / "icon.png"
         shutil.copy(icon, app_dir / f"{APP_ID}.png")
         shutil.copy(icon, app_dir / ".DirIcon")

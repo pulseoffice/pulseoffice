@@ -1849,7 +1849,9 @@ def generate(ctx):
                 texts.append(v)
     scripts = None
     if ctx.category == "macros-scripts":
-        scripts = len(book.basic) + len(book.python) if fmt == "ods" else None
+        scripts = len(book.python) if fmt == "ods" else None
+        if fmt == "ods" and book.basic:
+            notes += " Basic modules are discarded on opening by design (declared loss ODF041): only the Python scripts are counted."
         if fmt == "xlsx":
             notes += " XLSX cannot carry generated macros (VBA projects cannot be produced by the libraries): only content preservation is checked."
     comments = getattr(book, "comment_count", None)

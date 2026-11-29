@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -133,7 +134,7 @@ public sealed class LedgerContentVerifier(IReaderProbeVerifier probes) : Content
     {
         null or "" => true,
         "combo" => actual.Contains("Line", StringComparison.OrdinalIgnoreCase) && actual.Contains("Column", StringComparison.OrdinalIgnoreCase),
-        "stock" => actual.StartsWith("Stock", StringComparison.OrdinalIgnoreCase),
+        "stock" => actual.StartsWith("Stock", StringComparison.OrdinalIgnoreCase) || actual.Equals("Candlestick", StringComparison.OrdinalIgnoreCase),
         "column" => actual.Contains("Column", StringComparison.OrdinalIgnoreCase) && !actual.Contains("Line", StringComparison.OrdinalIgnoreCase),
         "line" => actual.Contains("Line", StringComparison.OrdinalIgnoreCase) && !actual.Contains("Column", StringComparison.OrdinalIgnoreCase) && !actual.StartsWith("Scatter", StringComparison.OrdinalIgnoreCase),
         "pie" => actual.Contains("Pie", StringComparison.OrdinalIgnoreCase),
@@ -141,7 +142,7 @@ public sealed class LedgerContentVerifier(IReaderProbeVerifier probes) : Content
     };
 
     private static string Formula(string formula) =>
-        new string(formula.TrimStart('=').Where(character => !char.IsWhiteSpace(character) && character != '$').Select(character => character switch { ';' => ',', '!' => '.', _ => character }).ToArray()).ToUpperInvariant();
+        new string(Regex.Replace(formula.TrimStart('='), @"'([\p{L}\p{N}_]+)'(?=[!.])", "$1").Where(character => !char.IsWhiteSpace(character) && character != '$').Select(character => character switch { ';' => ',', '!' => '.', _ => character }).ToArray()).ToUpperInvariant();
 
     private static string Show(JsonElement value) => value.ValueKind switch
     {

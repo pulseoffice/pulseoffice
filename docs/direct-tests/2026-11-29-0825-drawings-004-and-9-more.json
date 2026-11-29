@@ -1,0 +1,189 @@
+{
+ "run": "2026-11-29 08:25",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-082519",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "ledger/drawings/ods/drawings-004.ods",
+   "ledger/drawings/ods/drawings-005.ods",
+   "ledger/drawings/ods/drawings-006.ods",
+   "ledger/drawings/ods/drawings-007.ods",
+   "ledger/drawings/ods/drawings-008.ods",
+   "ledger/drawings/ods/drawings-009.ods",
+   "ledger/drawings/ods/drawings-010.ods",
+   "ledger/drawings/ods/drawings-011.ods",
+   "ledger/drawings/ods/drawings-012.ods",
+   "ledger/drawings/ods/drawings-013.ods"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 200,
+  "checks_passed": 200,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "drawings": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 10,
+     "passed": 10
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/drawings/ods/drawings-004.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.8
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-005.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.6
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-006.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-007.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.9
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-008.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.1
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-009.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.1
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-010.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-011.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.8
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-012.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.4
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-013.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.1
+    }
+   }
+  }
+ ]
+}

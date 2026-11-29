@@ -6,7 +6,8 @@ each selected app. PulseOffice's verdict decides: its content is read through it
 the document's manifest, and its screens are captured and checked. The other two apps are recorded for information.
 
 Without --all or --group the script asks for the group and then, optionally, the category. When standard input is not
-a terminal, --all or --group is required.
+a terminal, --all or --group is required. --failed reruns only the documents that failed in an earlier run (the most
+recent results JSON, or the one given) and never asks; --list prints the selection and exits.
 
 Results: tmp/direct-test-runs/<timestamp>/ (screenshots, logs, per-document JSON) and
 docs/direct-tests/<YYYY-MM-DD-HHMM>-<selection>.md, with one line appended to docs/direct-test-worklog.md.
@@ -104,6 +105,37 @@ class Catalog:
         return limited
 
 
+class FailedRun:
+    def __init__(self, results_folder):
+        self.results_folder = results_folder
+
+    def latest(self):
+        stamped = re.compile(r"^\d{4}-\d{2}-\d{2}-\d{4}-.+\.json$")
+        found = sorted(path for path in self.results_folder.glob("*.json") if stamped.match(path.name) and "-analysis-" not in path.name)
+        if not found:
+            raise SystemExit(f"run.py: no results of a run under {self.results_folder}")
+        return found[-1]
+
+    def load(self, given, default_documents):
+        path = self.latest() if given == "latest" else Path(given).resolve()
+        try:
+            record = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError) as error:
+            raise SystemExit(f"run.py: cannot read {path}: {error}")
+        recorded = record.get("documents_folder")
+        documents = (REPO / recorded).resolve() if recorded else default_documents
+        files = []
+        for failure in record.get("failures", []):
+            document = (REPO / failure["document"]).resolve()
+            try:
+                key = document.relative_to(documents).as_posix()
+            except ValueError:
+                key = failure["document"]
+            if key not in files:
+                files.append(key)
+        return path, documents, files
+
+
 class Prompter:
     def choose(self, title, options, default_label):
         print(f"\n{title}")
@@ -127,6 +159,13 @@ class Selection:
         self.formats = set(arguments.format.split(",")) if arguments.format else None
         available = catalog.groups()
         self.files = catalog.resolve(arguments.document, documents) if arguments.document else None
+        if self.files is not None and arguments.failed is not None:
+            groups = set(arguments.group.split(",")) if arguments.group else None
+            categories = set(arguments.category.split(",")) if arguments.category else None
+            self.files = {key: manifest for key, manifest in self.files.items()
+                          if (groups is None or manifest["group"] in groups)
+                          and (categories is None or manifest["category"] in categories)
+                          and (self.formats is None or manifest["format"] in self.formats)}
         if self.files is not None:
             self.groups = [group for group in available if any(manifest["group"] == group for manifest in self.files.values())]
             return
@@ -476,6 +515,7 @@ class Report:
         return {
             "run": f"{self.started:%Y-%m-%d %H:%M}",
             "run_folder": str(self.run_folder.relative_to(REPO)),
+            "documents_folder": self.findings.relative(self.findings.documents),
             "selection": {"groups": self.selection.groups,
                           "categories": sorted(self.selection.categories) if self.selection.categories else None,
                           "formats": sorted(self.selection.formats) if self.selection.formats else None,
@@ -551,6 +591,11 @@ def parse(argv):
     parser.add_argument("--document", action="append",
                         help="run only this generated document (path of the document or its manifest, absolute, relative "
                              "to the current folder or to the documents folder); repeat or separate with commas for several")
+    parser.add_argument("--failed", nargs="?", const="latest", metavar="RESULTS_JSON",
+                        help="rerun only the documents with at least one failed check in a run: the most recent "
+                             "docs/direct-tests/<stamp>-<selection>.json, or the given one; combines with --group, "
+                             "--category and --format, and never asks")
+    parser.add_argument("--list", action="store_true", help="print the selected documents and exit without running")
     parser.add_argument("--no-build", action="store_true", help="use the existing Debug build")
     parser.add_argument("--document-seconds", type=int, default=180, help="hard time limit per document and app (default 180)")
     return parser.parse_args(argv)
@@ -568,6 +613,15 @@ def check_requirements(apps):
 def main(argv):
     arguments = parse(argv)
     documents = arguments.documents.resolve()
+    if arguments.failed is not None:
+        if arguments.document:
+            raise SystemExit("run.py: --failed and --document cannot be combined")
+        source, documents, failed = FailedRun(RESULTS_DOCS).load(arguments.failed, documents)
+        print(f"Failed documents of {source.relative_to(REPO) if source.is_relative_to(REPO) else source}: {len(failed)}")
+        if not failed:
+            print("Nothing failed in that run; nothing to rerun.")
+            return 0
+        arguments.document = [",".join(failed)]
     if not documents.exists():
         raise SystemExit(f"run.py: {documents} does not exist: run './pulse-cmd.py direct generate' first")
     apps = []
@@ -586,7 +640,15 @@ def main(argv):
     else:
         manifests = catalog.select(selection.groups, selection.categories, selection.formats, arguments.limit)
     if not manifests:
+        if arguments.failed is not None:
+            print("No failed document matches the filters; nothing to rerun.")
+            return 0
         raise SystemExit("run.py: the selection holds no documents")
+    if arguments.list:
+        for manifest in manifests:
+            print(manifest["file"])
+        print(f"{len(manifests)} document(s) under {documents}")
+        return 0
     check_requirements(apps)
     started = datetime.datetime.now()
     run_folder = RUNS / f"{started:%Y-%m-%d-%H%M%S}"

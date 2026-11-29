@@ -466,7 +466,7 @@ def write_pptx(deck, path):
     from pptx.chart.data import CategoryChartData, XyChartData
     from pptx.dml.color import RGBColor
     from pptx.enum.chart import XL_CHART_TYPE
-    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.shapes import MSO_SHAPE, PP_PLACEHOLDER
     from pptx.util import Cm, Pt
     prs = Presentation()
     prs.slide_width, prs.slide_height = Cm(deck.size[0]), Cm(deck.size[1])
@@ -475,7 +475,8 @@ def write_pptx(deck, path):
     comment_parts = []
     for s in deck.slides:
         slide = prs.slides.add_slide(prs.slide_layouts[s.layout])
-        body = [p for p in slide.placeholders if p.placeholder_format.idx != 0 and p.has_text_frame]
+        body = [p for p in slide.placeholders if p.placeholder_format.idx != 0 and p.has_text_frame
+                and p.placeholder_format.type != PP_PLACEHOLDER.PICTURE]
         if s.title and slide.shapes.title is not None:
             slide.shapes.title.text = s.title
         elif s.title:

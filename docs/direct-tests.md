@@ -33,6 +33,8 @@ Every argument after `generate` or `run` is passed to the script unchanged and t
 | `--no-build` | use the existing Debug build |
 | `--document-seconds S` | hard time limit per document and app (default 180) |
 | `--document PATH[,PATH…]` | only these generated documents (document or manifest path, absolute, relative to the current folder or to the documents folder); repeatable; overrides the group, category, format and limit selection |
+| `--failed [RESULTS_JSON]` | rerun only the documents with at least one failed check in an earlier run: without a value the most recent `docs/direct-tests/<stamp>-<selection>.json` (analysis files are ignored), otherwise the given file; the documents folder recorded in that file is used (else the default); combines with `--group`, `--category`, `--format`, `--apps` and `--no-build`, never asks, and exits 0 when nothing failed |
+| `--list` | print the selected documents and exit without building or running |
 
 Interactive selection: without `--all` and without `--group`, `run` lists the groups found under `tmp/test-documents`
 plus `all`, then (if `--category` is not given) the categories of the chosen group plus `all / none`; Enter takes the

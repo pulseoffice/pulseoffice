@@ -1,0 +1,189 @@
+{
+ "run": "2026-11-29 08:18",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-081828",
+ "selection": {
+  "groups": [
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/tables/odp/tables-004.odp",
+   "deck/tables/odp/tables-005.odp",
+   "deck/tables/odp/tables-006.odp",
+   "deck/tables/odp/tables-007.odp",
+   "deck/tables/odp/tables-008.odp",
+   "deck/tables/odp/tables-009.odp",
+   "deck/tables/odp/tables-010.odp",
+   "deck/tables/odp/tables-011.odp",
+   "deck/tables/odp/tables-012.odp",
+   "deck/tables/odp/tables-013.odp"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 365,
+  "checks_passed": 365,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "tables": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 10,
+     "passed": 10
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "deck/tables/odp/tables-004.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.6
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-005.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.6
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-006.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.6
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-007.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.9
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-008.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.1
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-009.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 14
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-010.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.1
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-011.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.9
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-012.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 14
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-013.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.8
+    }
+   }
+  }
+ ]
+}

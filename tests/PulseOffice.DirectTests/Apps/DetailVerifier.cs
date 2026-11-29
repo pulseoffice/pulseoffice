@@ -55,10 +55,10 @@ public abstract class DetailVerifier : IDetailVerifier
         if (!same) mismatches.Add($"{name} {Format(expected)} != {Format(actual)}");
     }
 
-    protected void NumberField(List<string> mismatches, JsonElement expected, string expectedName, JsonElement actual, string actualName, double tolerance)
+    protected void NumberField(List<string> mismatches, JsonElement expected, string expectedName, JsonElement actual, string actualName, double tolerance, double? absent = null)
     {
         if (Number(expected, expectedName) is not { } wanted) return;
-        var found = Number(actual, actualName);
+        var found = Number(actual, actualName) ?? absent;
         Field(mismatches, actualName, found is { } value && Math.Abs(value - wanted) <= tolerance, wanted, found);
     }
 

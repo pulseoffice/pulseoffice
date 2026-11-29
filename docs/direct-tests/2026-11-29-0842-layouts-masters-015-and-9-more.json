@@ -1,0 +1,226 @@
+{
+ "run": "2026-11-29 08:42",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-084228",
+ "selection": {
+  "groups": [
+   "ledger",
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/layouts-masters/odp/layouts-masters-015.odp",
+   "deck/layouts-masters/odp/layouts-masters-016.odp",
+   "deck/layouts-masters/odp/layouts-masters-017.odp",
+   "deck/layouts-masters/odp/layouts-masters-018.odp",
+   "deck/layouts-masters/odp/layouts-masters-019.odp",
+   "deck/layouts-masters/odp/layouts-masters-020.odp",
+   "ledger/macros-scripts/ods/macros-scripts-001.ods",
+   "ledger/macros-scripts/ods/macros-scripts-002.ods",
+   "ledger/macros-scripts/ods/macros-scripts-003.ods",
+   "ledger/macros-scripts/ods/macros-scripts-004.ods"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 9,
+  "checks_decided": 414,
+  "checks_passed": 413,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 90.0,
+  "check_pass_rate": 99.8,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 6,
+     "passed": 5
+    },
+    "ledger": {
+     "documents": 4,
+     "passed": 4
+    }
+   },
+   "category": {
+    "layouts-masters": {
+     "documents": 6,
+     "passed": 5
+    },
+    "macros-scripts": {
+     "documents": 4,
+     "passed": 4
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 6,
+     "passed": 5
+    },
+    "ods": {
+     "documents": 4,
+     "passed": 4
+    }
+   }
+  }
+ },
+ "failures": [
+  {
+   "status": "fail",
+   "check_id": "app.app.started.with.its.agent.server",
+   "check": "app started with its agent server",
+   "expected": "agent answering within 90 s",
+   "actual": "app exited with code 1",
+   "location": "",
+   "likely_area": "app start-up and window handling",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-019.odp",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-019.odp.json",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "seed": 1051092092,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category layouts-masters --format odp --count 19 --index 19 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/layouts-masters/odp/layouts-masters-019.odp --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-084228/pulseoffice/deck__layouts-masters__odp__layouts-masters-019.odp",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-084228/pulseoffice/deck__layouts-masters__odp__layouts-masters-019.odp/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-084228/pulseoffice/deck__layouts-masters__odp__layouts-masters-019.odp/app-output.log"
+  }
+ ],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-015.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 19.8
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-016.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.1
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-017.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.3
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-018.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.7
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-019.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": false,
+     "passed": false,
+     "seconds": 90
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-020.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.4
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-001.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.9
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-002.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-003.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.8
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-004.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.6
+    }
+   }
+  }
+ ]
+}

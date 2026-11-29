@@ -1,0 +1,284 @@
+{
+ "run": "2026-11-29 08:47",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-084758",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "ledger/macros-scripts/ods/macros-scripts-015.ods",
+   "ledger/macros-scripts/ods/macros-scripts-016.ods",
+   "ledger/macros-scripts/ods/macros-scripts-017.ods",
+   "ledger/macros-scripts/ods/macros-scripts-018.ods",
+   "ledger/macros-scripts/ods/macros-scripts-019.ods",
+   "ledger/macros-scripts/ods/macros-scripts-020.ods"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 6,
+  "documents_passed": 2,
+  "checks_decided": 52,
+  "checks_passed": 46,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 33.3,
+  "check_pass_rate": 88.5,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 6,
+     "passed": 2
+    }
+   },
+   "category": {
+    "macros-scripts": {
+     "documents": 6,
+     "passed": 2
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 6,
+     "passed": 2
+    }
+   }
+  }
+ },
+ "failures": [
+  {
+   "status": "fail",
+   "check_id": "app.run.completed",
+   "check": "run completed",
+   "expected": "no exception",
+   "actual": "HttpRequestException: An error occurred while sending the request.",
+   "location": "",
+   "likely_area": "app start-up and window handling",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-016.ods",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-016.ods.json",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "seed": 913538734,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category macros-scripts --format ods --count 16 --index 16 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/macros-scripts/ods/macros-scripts-016.ods --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-016.ods/01-opened.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-016.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-016.ods/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-016.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.screenshot.of.sheet",
+   "check": "screenshot of sheet \"Macros\"",
+   "expected": "captured",
+   "actual": "capture failed",
+   "location": "",
+   "likely_area": "rendering",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-017.ods",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-017.ods.json",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "seed": 2944020244,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category macros-scripts --format ods --count 17 --index 17 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/macros-scripts/ods/macros-scripts-017.ods --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods/01-opened.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "app.app.still.running.after.the.checks",
+   "check": "app still running after the checks",
+   "expected": "running",
+   "actual": "exited with code 1",
+   "location": "",
+   "likely_area": "app start-up and window handling",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-017.ods",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-017.ods.json",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "seed": 2944020244,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category macros-scripts --format ods --count 17 --index 17 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/macros-scripts/ods/macros-scripts-017.ods --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods/01-opened.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-017.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "ledger.screenshot.of.sheet",
+   "check": "screenshot of sheet \"Macros\"",
+   "expected": "captured",
+   "actual": "capture failed",
+   "location": "",
+   "likely_area": "rendering",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-018.ods",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-018.ods.json",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "seed": 3632078722,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category macros-scripts --format ods --count 18 --index 18 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/macros-scripts/ods/macros-scripts-018.ods --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods/01-opened.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "app.app.still.running.after.the.checks",
+   "check": "app still running after the checks",
+   "expected": "running",
+   "actual": "exited with code 1",
+   "location": "",
+   "likely_area": "app start-up and window handling",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-018.ods",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-018.ods.json",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "seed": 3632078722,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category macros-scripts --format ods --count 18 --index 18 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/macros-scripts/ods/macros-scripts-018.ods --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods/01-opened.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-018.ods/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "app.run.completed",
+   "check": "run completed",
+   "expected": "no exception",
+   "actual": "HttpRequestException: An error occurred while sending the request.",
+   "location": "",
+   "likely_area": "app start-up and window handling",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-019.ods",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/ledger/macros-scripts/ods/macros-scripts-019.ods.json",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "seed": 1220674067,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category macros-scripts --format ods --count 19 --index 19 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/macros-scripts/ods/macros-scripts-019.ods --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-019.ods/01-opened.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-019.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-019.ods/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-084758/pulseoffice/ledger__macros-scripts__ods__macros-scripts-019.ods/app-output.log"
+  }
+ ],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-015.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-016.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 7.9
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-017.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 9.8
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-018.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 9.9
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-019.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 9.5
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-020.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.9
+    }
+   }
+  }
+ ]
+}

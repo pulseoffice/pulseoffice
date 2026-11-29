@@ -200,6 +200,21 @@ public sealed class AppImageDesktopIntegrationTests : IDisposable
         Assert.Contains(expected, entry);
     }
 
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("  ", false)]
+    [InlineData("GNOME", true)]
+    public void A_desktop_session_needs_a_current_desktop(string? desktop, bool expected)
+    {
+        var values = new Dictionary<string, string> { ["HOME"] = _home };
+        if (desktop is not null) values["XDG_CURRENT_DESKTOP"] = desktop;
+        var integration = new AppImageDesktopIntegration(new Location(Path.Combine(_home, "x.AppImage")), new Environment(values),
+            new NoProcesses(), new AppImageLauncherScript());
+
+        Assert.Equal(expected, integration.IsDesktopSession);
+    }
+
     [Fact]
     public void A_data_folder_with_a_line_break_is_refused()
     {
@@ -223,6 +238,8 @@ public sealed class DesktopIntegrationCoordinatorTests(HeadlessDesktopSession he
     private sealed class FakeIntegration : IDesktopIntegration
     {
         public bool IsAvailable { get; init; } = true;
+
+        public bool IsDesktopSession { get; init; } = true;
 
         public bool IsIntegrated { get; set; }
 
@@ -325,6 +342,18 @@ public sealed class DesktopIntegrationCoordinatorTests(HeadlessDesktopSession he
         await coordinator.CheckAsync(TestContext.Current.CancellationToken);
         Assert.Equal(1, dialogs.Shown);
         Assert.Equal(3, integration.Registrations);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Nothing_is_asked_outside_a_desktop_session() => Session.Dispatch(async () =>
+    {
+        var integration = new FakeIntegration { IsDesktopSession = false, IsIntegrated = true, RegisteredImage = "/elsewhere" };
+        var (coordinator, dialogs, _) = Build(integration);
+        await coordinator.CheckAsync(TestContext.Current.CancellationToken);
+        integration.IsIntegrated = false;
+        await coordinator.CheckAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(0, dialogs.Shown);
+        Assert.Equal(0, integration.Registrations);
     }, CancellationToken.None);
 
     [Fact]

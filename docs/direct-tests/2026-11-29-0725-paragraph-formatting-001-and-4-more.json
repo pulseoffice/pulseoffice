@@ -1,0 +1,140 @@
+{
+ "run": "2026-11-29 07:25",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-072559",
+ "selection": {
+  "groups": [
+   "folio",
+   "cross"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "cross/edge-cases/odt/edge-cases-001.odt",
+   "folio/fields-toc/odt/fields-toc-001.odt",
+   "folio/images-shapes/odt/images-shapes-002.odt",
+   "folio/paragraph-formatting/docx/paragraph-formatting-001.docx",
+   "folio/paragraph-formatting/odt/paragraph-formatting-019.odt"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 5,
+  "documents_passed": 5,
+  "checks_decided": 134,
+  "checks_passed": 134,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "cross": {
+     "documents": 1,
+     "passed": 1
+    },
+    "folio": {
+     "documents": 4,
+     "passed": 4
+    }
+   },
+   "category": {
+    "edge-cases": {
+     "documents": 1,
+     "passed": 1
+    },
+    "fields-toc": {
+     "documents": 1,
+     "passed": 1
+    },
+    "images-shapes": {
+     "documents": 1,
+     "passed": 1
+    },
+    "paragraph-formatting": {
+     "documents": 2,
+     "passed": 2
+    }
+   },
+   "format": {
+    "docx": {
+     "documents": 1,
+     "passed": 1
+    },
+    "odt": {
+     "documents": 4,
+     "passed": 4
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "cross/edge-cases/odt/edge-cases-001.odt",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.9
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-001.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.5
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-002.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.4
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-001.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.7
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/odt/paragraph-formatting-019.odt",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.5
+    }
+   }
+  }
+ ]
+}

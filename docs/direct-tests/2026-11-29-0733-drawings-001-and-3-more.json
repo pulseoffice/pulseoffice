@@ -1,0 +1,157 @@
+{
+ "run": "2026-11-29 07:33",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-073327",
+ "selection": {
+  "groups": [
+   "ledger",
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/sections-hidden/odp/sections-hidden-002.odp",
+   "deck/tables/odp/tables-003.odp",
+   "ledger/drawings/ods/drawings-001.ods",
+   "ledger/functions/xlsx/functions-001.xlsx"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 4,
+  "documents_passed": 3,
+  "checks_decided": 991,
+  "checks_passed": 990,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 75.0,
+  "check_pass_rate": 99.9,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 2,
+     "passed": 2
+    },
+    "ledger": {
+     "documents": 2,
+     "passed": 1
+    }
+   },
+   "category": {
+    "drawings": {
+     "documents": 1,
+     "passed": 0
+    },
+    "functions": {
+     "documents": 1,
+     "passed": 1
+    },
+    "sections-hidden": {
+     "documents": 1,
+     "passed": 1
+    },
+    "tables": {
+     "documents": 1,
+     "passed": 1
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 2,
+     "passed": 2
+    },
+    "ods": {
+     "documents": 1,
+     "passed": 0
+    },
+    "xlsx": {
+     "documents": 1,
+     "passed": 1
+    }
+   }
+  }
+ },
+ "failures": [
+  {
+   "status": "fail",
+   "check_id": "ledger.objects.order",
+   "check": "z-order: the first object drawn at Drawings",
+   "expected": "Back",
+   "actual": "image1",
+   "location": "Drawings",
+   "likely_area": "reader/format (drawing objects)",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/test-documents/ledger/drawings/ods/drawings-001.ods",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/test-documents/ledger/drawings/ods/drawings-001.ods.json",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "seed": 3343409057,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group ledger --category drawings --format ods --count 1 --index 1",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document ledger/drawings/ods/drawings-001.ods --documents /home/emessina/Sviluppo/pulseoffice/tmp/test-documents",
+   "screenshots": [
+    "tmp/direct-test-runs/2026-11-29-073327/pulseoffice/ledger__drawings__ods__drawings-001.ods/01-opened.png",
+    "tmp/direct-test-runs/2026-11-29-073327/pulseoffice/ledger__drawings__ods__drawings-001.ods/sheet-01.png"
+   ],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-073327/pulseoffice/ledger__drawings__ods__drawings-001.ods",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-073327/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-073327/pulseoffice/ledger__drawings__ods__drawings-001.ods/app-output.log"
+  }
+ ],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-002.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.4
+    }
+   }
+  },
+  {
+   "file": "deck/tables/odp/tables-003.odp",
+   "group": "deck",
+   "category": "tables",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.9
+    }
+   }
+  },
+  {
+   "file": "ledger/drawings/ods/drawings-001.ods",
+   "group": "ledger",
+   "category": "drawings",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 10.6
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-001.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.6
+    }
+   }
+  }
+ ]
+}

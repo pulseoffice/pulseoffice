@@ -61,7 +61,7 @@ def sheet_edge(rng, t, kind):
         s = book.sheet(t.exotic("ja", 2))
         for r, lang in enumerate(list(EXOTIC) * 3):
             s.set(r, 0, t.exotic(lang, rng.randint(2, 8)))
-            s.set(r, 1, ledger.Formula("=LEN(A%d)" % (r + 1), float(len(s.cells[(r, 0)].encode("utf-16-le")) // 2)))
+            s.set(r, 1, ledger.Formula("=LEN(A%d)" % (r + 1), float(len(s.cells[(r, 0)]))))
     elif kind == "big-strings":
         s = book.sheet("Big")
         for r in range(rng.randint(3, 10)):

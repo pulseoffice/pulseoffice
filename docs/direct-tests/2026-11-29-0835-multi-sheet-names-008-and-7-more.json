@@ -1,0 +1,161 @@
+{
+ "run": "2026-11-29 08:35",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-083518",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "ledger/multi-sheet-names/ods/multi-sheet-names-008.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-010.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-011.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-012.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-015.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-016.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-018.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-020.ods"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 8,
+  "documents_passed": 8,
+  "checks_decided": 656,
+  "checks_passed": 656,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 8,
+     "passed": 8
+    }
+   },
+   "category": {
+    "multi-sheet-names": {
+     "documents": 8,
+     "passed": 8
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 8,
+     "passed": 8
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-008.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.7
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-010.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-011.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.7
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-012.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.6
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-015.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.6
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-016.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.4
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-018.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.5
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-020.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.6
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+ "run": "2026-11-29 08:09",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-080952",
+ "selection": {
+  "groups": [
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/sections-hidden/odp/sections-hidden-014.odp",
+   "deck/sections-hidden/odp/sections-hidden-015.odp",
+   "deck/sections-hidden/odp/sections-hidden-016.odp",
+   "deck/sections-hidden/odp/sections-hidden-017.odp",
+   "deck/sections-hidden/odp/sections-hidden-018.odp",
+   "deck/sections-hidden/odp/sections-hidden-019.odp",
+   "deck/sections-hidden/odp/sections-hidden-020.odp",
+   "deck/sections-hidden/pptx/sections-hidden-001.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-002.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-003.pptx"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 689,
+  "checks_passed": 689,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "sections-hidden": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 7,
+     "passed": 7
+    },
+    "pptx": {
+     "documents": 3,
+     "passed": 3
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-014.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.3
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-015.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.1
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-016.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.1
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-017.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.4
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-018.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.5
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-019.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.4
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-020.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.5
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-001.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.9
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-002.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-003.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.5
+    }
+   }
+  }
+ ]
+}

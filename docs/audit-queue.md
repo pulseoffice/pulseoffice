@@ -319,9 +319,12 @@ the round that fixes it is joined and the join run is green.
   formulas; plain entries keep the text as typed. Not run live. (220)
 
 ## Direct-test coverage (2026-11-28)
-- Ledger ODS: a sound embedded in a sheet as `draw:frame/draw:plugin` inside `table:shapes` is dropped on reading (the
-  sheet's objects list only the shapes); found by `ledger.objects.media` in the `drawings` category. XLSX media are not
-  generated either.
+- Ledger XLSX: embedded sounds and files in sheets (`PackagedObject`) are read and written in ODS since 2026-11-29 but
+  not in XLSX (declared XLSX246); map them to OLE packages or media relationships in the drawing part.
+- Deck ODP/PPTX tables: rows whose fixed height is smaller than their text are drawn at that height and clip the text;
+  other suites grow the row to fit (seen in `deck/tables`, 2026-11-29).
+- Ledger LEN counts code points (as the reference suite does in ODS); Excel counts UTF-16 units, so emoji give other
+  values in XLSX files computed by Excel. Decide whether XLSX workbooks should follow Excel (2026-11-29).
 - Ledger XLSX: shared-workbook revisions (`xl/revisions/`) are not read, so tracked changes are checked in ODS only.
 - Generator, still open for Ledger: dimension lines, fontwork, QR codes, fields in shape text, freeform and polygon
   shapes, lists in shape text, hyphenation, view settings stored in the document settings, pivot calculated fields and

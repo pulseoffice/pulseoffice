@@ -178,7 +178,6 @@ public sealed class DeckContentVerifier(IDetailVerifier details, IReaderProbeVer
     {
         var properties = await agent.JsonAsync("deck_deck_properties").ConfigureAwait(false);
         var count = properties.GetProperty("SlideCount").GetInt32();
-        if (expect.Slides is { } slides) run.Check("slides", count == slides, slides, count, "deck.slides.count");
         var readable = new List<string>();
         var withNotes = 0;
         var families = new List<string?>();
@@ -217,6 +216,11 @@ public sealed class DeckContentVerifier(IDetailVerifier details, IReaderProbeVer
             animations += (await agent.JsonAsync("deck_deck_Animations", arguments.DeepClone().AsObject()).ConfigureAwait(false)).GetArrayLength();
         }
         var all = Squeeze(string.Join(' ', readable));
+        if (expect.Slides is { } slides)
+        {
+            var blankStarter = slides == 0 && count == 1 && families.Count == 0 && all.Length == 0;
+            run.Check(blankStarter ? "slides (an empty deck opens on one blank slide)" : "slides", count == slides || blankStarter, slides, count, "deck.slides.count");
+        }
         foreach (var text in expect.Texts ?? [])
             run.Check($"text \"{text}\"", all.Contains(Squeeze(text), StringComparison.Ordinal), "present", all.Contains(Squeeze(text), StringComparison.Ordinal) ? "found in a shape, table or notes" : "not in any shape, table cell or notes", "deck.texts.find", text);
         if (expect.Notes is { } notesExpected) run.Check("slides with speaker notes", withNotes == notesExpected, notesExpected, withNotes, "deck.notes.count");

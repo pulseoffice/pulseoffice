@@ -1,0 +1,189 @@
+{
+ "run": "2026-11-29 08:12",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-081243",
+ "selection": {
+  "groups": [
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/sections-hidden/pptx/sections-hidden-004.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-005.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-006.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-007.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-008.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-009.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-010.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-011.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-012.pptx",
+   "deck/sections-hidden/pptx/sections-hidden-013.pptx"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 759,
+  "checks_passed": 759,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "sections-hidden": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "format": {
+    "pptx": {
+     "documents": 10,
+     "passed": 10
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-004.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-005.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-006.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-007.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.9
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-008.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-009.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 14
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-010.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.2
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-011.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-012.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/pptx/sections-hidden-013.pptx",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.9
+    }
+   }
+  }
+ ]
+}

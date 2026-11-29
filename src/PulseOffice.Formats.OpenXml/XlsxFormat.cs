@@ -133,6 +133,10 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
             losses.Add(Diagnostic.Warning("XLSX245", $"The workbook counts dates from {text}: Excel knows only the 1900 and 1904 date systems, so XLSX writes the dates in the 1900 system and formulas that use date serial numbers directly give other results. ODS keeps the null date.").With(text));
         }
 
+        var packaged = workbook.Sheets.SelectMany(sheet => sheet.Objects).Count(placed => placed.Content is PulseOffice.Document.Embedding.PackagedObject);
+        if (packaged > 0)
+            losses.Add(Diagnostic.Warning("XLSX246", $"{packaged} embedded files or media objects are kept only in ODS: XLSX does not write packaged objects in sheets yet, so they are left out.").With(packaged));
+
         var derived = workbook.NamedStyles.All.Count(style => !style.IsBuiltIn && style.Parent is not null
             && !string.Equals(style.Parent, "Default", StringComparison.OrdinalIgnoreCase) && workbook.NamedStyles.Find(style.Parent) is not null);
         if (derived > 0)

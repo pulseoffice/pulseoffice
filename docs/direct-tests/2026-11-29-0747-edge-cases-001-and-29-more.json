@@ -1,0 +1,494 @@
+{
+ "run": "2026-11-29 07:47",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-074759",
+ "selection": {
+  "groups": [
+   "deck",
+   "cross"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "cross/edge-cases/odp/edge-cases-001.odp",
+   "cross/edge-cases/odp/edge-cases-007.odp",
+   "cross/edge-cases/odp/edge-cases-013.odp",
+   "cross/edge-cases/odp/edge-cases-019.odp",
+   "cross/edge-cases/pptx/edge-cases-001.pptx",
+   "cross/edge-cases/pptx/edge-cases-007.pptx",
+   "cross/edge-cases/pptx/edge-cases-013.pptx",
+   "cross/edge-cases/pptx/edge-cases-019.pptx",
+   "cross/embedded-objects/odp/embedded-objects-003.odp",
+   "cross/embedded-objects/odp/embedded-objects-004.odp",
+   "cross/embedded-objects/odp/embedded-objects-005.odp",
+   "cross/embedded-objects/odp/embedded-objects-006.odp",
+   "cross/embedded-objects/odp/embedded-objects-007.odp",
+   "cross/embedded-objects/odp/embedded-objects-009.odp",
+   "cross/embedded-objects/odp/embedded-objects-010.odp",
+   "cross/embedded-objects/odp/embedded-objects-012.odp",
+   "cross/embedded-objects/odp/embedded-objects-013.odp",
+   "cross/embedded-objects/odp/embedded-objects-015.odp",
+   "cross/embedded-objects/odp/embedded-objects-018.odp",
+   "cross/embedded-objects/odp/embedded-objects-019.odp",
+   "cross/embedded-objects/ods/embedded-objects-009.ods",
+   "cross/embedded-objects/ods/embedded-objects-013.ods",
+   "cross/embedded-objects/ods/embedded-objects-016.ods",
+   "cross/embedded-objects/ods/embedded-objects-019.ods",
+   "cross/embedded-objects/xlsx/embedded-objects-006.xlsx",
+   "cross/embedded-objects/xlsx/embedded-objects-009.xlsx",
+   "cross/embedded-objects/xlsx/embedded-objects-019.xlsx",
+   "deck/sections-hidden/odp/sections-hidden-001.odp",
+   "deck/sections-hidden/odp/sections-hidden-002.odp",
+   "deck/sections-hidden/odp/sections-hidden-003.odp"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 30,
+  "documents_passed": 30,
+  "checks_decided": 849,
+  "checks_passed": 849,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "cross": {
+     "documents": 27,
+     "passed": 27
+    },
+    "deck": {
+     "documents": 3,
+     "passed": 3
+    }
+   },
+   "category": {
+    "edge-cases": {
+     "documents": 8,
+     "passed": 8
+    },
+    "embedded-objects": {
+     "documents": 19,
+     "passed": 19
+    },
+    "sections-hidden": {
+     "documents": 3,
+     "passed": 3
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 19,
+     "passed": 19
+    },
+    "ods": {
+     "documents": 4,
+     "passed": 4
+    },
+    "pptx": {
+     "documents": 4,
+     "passed": 4
+    },
+    "xlsx": {
+     "documents": 3,
+     "passed": 3
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "cross/edge-cases/odp/edge-cases-001.odp",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.1
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/odp/edge-cases-007.odp",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/odp/edge-cases-013.odp",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.2
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/odp/edge-cases-019.odp",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/pptx/edge-cases-001.pptx",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.3
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/pptx/edge-cases-007.pptx",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.2
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/pptx/edge-cases-013.pptx",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.2
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/pptx/edge-cases-019.pptx",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "pptx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.5
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-003.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.8
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-004.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.9
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-005.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.6
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-006.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.5
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-007.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.3
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-009.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.6
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-010.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.3
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-012.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.6
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-013.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-015.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.2
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-018.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.6
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/odp/embedded-objects-019.odp",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.8
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/ods/embedded-objects-009.ods",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.4
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/ods/embedded-objects-013.ods",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.2
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/ods/embedded-objects-016.ods",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.1
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/ods/embedded-objects-019.ods",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.8
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/xlsx/embedded-objects-006.xlsx",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.1
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/xlsx/embedded-objects-009.xlsx",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "cross/embedded-objects/xlsx/embedded-objects-019.xlsx",
+   "group": "cross",
+   "category": "embedded-objects",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-001.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 15.5
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-002.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.3
+    }
+   }
+  },
+  {
+   "file": "deck/sections-hidden/odp/sections-hidden-003.odp",
+   "group": "deck",
+   "category": "sections-hidden",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.3
+    }
+   }
+  }
+ ]
+}

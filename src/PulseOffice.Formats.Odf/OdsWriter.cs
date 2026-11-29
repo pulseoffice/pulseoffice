@@ -94,6 +94,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
         private readonly OdfFormControlMapper _forms = new();
         private readonly OdfFormulaMapper _formulas = new();
         private readonly OdfImageMapper _images = new(signatureImages, vectors);
+        private readonly OdsPackagedObjects _packaged = new();
         private readonly OdfSheetMetadataMapper _metadata = new();
         private readonly OdfLayoutMapper _layout = new();
         private readonly OdfTableStyleMapper _tableStyles = new();
@@ -114,6 +115,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             new FrameSource(Shapes.BuildFrames),
             new FrameSource(FormulaFrames),
             new FrameSource(_images.BuildFrames),
+            new FrameSource(_packaged.BuildFrames),
             new FrameSource(_forms.BuildFrames),
         ]);
 
@@ -124,7 +126,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
 
         private readonly List<(string Path, XDocument Content)> _formulaObjects = [];
 
-        public IReadOnlyList<(string Path, string MediaType, byte[] Content)> Pictures => _images.Pictures;
+        public IReadOnlyList<(string Path, string MediaType, byte[] Content)> Pictures => [.. _images.Pictures, .. _packaged.Files];
 
         private IReadOnlyDictionary<CellAddress, List<XElement>> FormulaFrames(Worksheet sheet)
         {

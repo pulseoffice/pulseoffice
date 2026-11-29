@@ -11,6 +11,7 @@ namespace PulseOffice.Formats.Odf;
 public sealed class OdfMacroMapper
 {
     private const string Folder = "Scripts/pulseoffice/";
+    private const string PythonFolder = "Scripts/python/";
     private static readonly XNamespace Signed = "urn:pulseoffice:macro-signature";
 
     public IReadOnlyList<(string Path, string MediaType)> Write(OdfPackage package, IMacroLibrary macros, MacroSignature? signature = null)
@@ -61,6 +62,7 @@ public sealed class OdfMacroMapper
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(macros);
 
+        ReadPythonScripts(package, macros);
         if (package.ReadXml($"{Folder}index.xml") is not { } index) return null;
 
         foreach (var module in index.Descendants(Namespaces.Script + "module"))
@@ -79,6 +81,18 @@ public sealed class OdfMacroMapper
         }
 
         return index.Root?.Element(Signed + "signature") is { } element ? SignatureFrom(element) : null;
+    }
+
+    private void ReadPythonScripts(OdfPackage package, IMacroLibrary macros)
+    {
+        if (package.ReadXml("META-INF/manifest.xml") is not { } manifest) return;
+        foreach (var entry in manifest.Descendants(Namespaces.Manifest + "file-entry"))
+        {
+            var path = (string?)entry.Attribute(Namespaces.Manifest + "full-path");
+            if (path is null || !path.StartsWith(PythonFolder, StringComparison.Ordinal) || !path.EndsWith(".py", StringComparison.OrdinalIgnoreCase)) continue;
+            if (package.ReadBytes(path) is not { } bytes) continue;
+            macros.Store(new DocumentMacro(Path.GetFileNameWithoutExtension(path), MacroLanguage.Python, Encoding.UTF8.GetString(bytes)));
+        }
     }
 
     public Diagnostic? BasicLoss(OdfPackage package)

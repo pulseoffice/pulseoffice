@@ -28,6 +28,8 @@ public sealed class AppImageDesktopIntegration(
                                             | UnixFileMode.GroupRead | UnixFileMode.GroupExecute
                                             | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
 
+    public bool IsDesktopSession => !string.IsNullOrWhiteSpace(environment.Get("XDG_CURRENT_DESKTOP"));
+
     private string Home => environment.Get("HOME") is { Length: > 0 } home ? home : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     private string DataHome => environment.Get("XDG_DATA_HOME") is { Length: > 0 } data && Path.IsPathFullyQualified(data)

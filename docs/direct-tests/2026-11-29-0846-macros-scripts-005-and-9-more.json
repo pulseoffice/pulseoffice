@@ -1,0 +1,189 @@
+{
+ "run": "2026-11-29 08:46",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-084612",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "ledger/macros-scripts/ods/macros-scripts-005.ods",
+   "ledger/macros-scripts/ods/macros-scripts-006.ods",
+   "ledger/macros-scripts/ods/macros-scripts-007.ods",
+   "ledger/macros-scripts/ods/macros-scripts-008.ods",
+   "ledger/macros-scripts/ods/macros-scripts-009.ods",
+   "ledger/macros-scripts/ods/macros-scripts-010.ods",
+   "ledger/macros-scripts/ods/macros-scripts-011.ods",
+   "ledger/macros-scripts/ods/macros-scripts-012.ods",
+   "ledger/macros-scripts/ods/macros-scripts-013.ods",
+   "ledger/macros-scripts/ods/macros-scripts-014.ods"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 110,
+  "checks_passed": 110,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "macros-scripts": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 10,
+     "passed": 10
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-005.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.4
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-006.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-007.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.5
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-008.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 14.4
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-009.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.5
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-010.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.4
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-011.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.8
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-012.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.6
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-013.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "ledger/macros-scripts/ods/macros-scripts-014.ods",
+   "group": "ledger",
+   "category": "macros-scripts",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  }
+ ]
+}

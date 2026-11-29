@@ -1,0 +1,259 @@
+{
+ "run": "2026-11-29 08:39",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-083946",
+ "selection": {
+  "groups": [
+   "deck"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "deck/layouts-masters/odp/layouts-masters-005.odp",
+   "deck/layouts-masters/odp/layouts-masters-006.odp",
+   "deck/layouts-masters/odp/layouts-masters-007.odp",
+   "deck/layouts-masters/odp/layouts-masters-008.odp",
+   "deck/layouts-masters/odp/layouts-masters-009.odp",
+   "deck/layouts-masters/odp/layouts-masters-010.odp",
+   "deck/layouts-masters/odp/layouts-masters-011.odp",
+   "deck/layouts-masters/odp/layouts-masters-012.odp",
+   "deck/layouts-masters/odp/layouts-masters-013.odp",
+   "deck/layouts-masters/odp/layouts-masters-014.odp"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 8,
+  "checks_decided": 613,
+  "checks_passed": 610,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 80.0,
+  "check_pass_rate": 99.5,
+  "per": {
+   "group": {
+    "deck": {
+     "documents": 10,
+     "passed": 8
+    }
+   },
+   "category": {
+    "layouts-masters": {
+     "documents": 10,
+     "passed": 8
+    }
+   },
+   "format": {
+    "odp": {
+     "documents": 10,
+     "passed": 8
+    }
+   }
+  }
+ },
+ "failures": [
+  {
+   "status": "fail",
+   "check_id": "app.run.completed",
+   "check": "run completed",
+   "expected": "no exception",
+   "actual": "HttpRequestException: Connection refused (127.0.0.1:42563)",
+   "location": "",
+   "likely_area": "app start-up and window handling",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-010.odp",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-010.odp.json",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "seed": 3382861771,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category layouts-masters --format odp --count 10 --index 10 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/layouts-masters/odp/layouts-masters-010.odp --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-010.odp",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-010.odp/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-010.odp/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "deck.screenshot.of.opened.view",
+   "check": "screenshot of opened view",
+   "expected": "captured",
+   "actual": "capture failed",
+   "location": "",
+   "likely_area": "rendering",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-012.odp",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-012.odp.json",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "seed": 1199234264,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category layouts-masters --format odp --count 12 --index 12 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/layouts-masters/odp/layouts-masters-012.odp --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-012.odp",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-012.odp/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-012.odp/app-output.log"
+  },
+  {
+   "status": "fail",
+   "check_id": "app.run.completed",
+   "check": "run completed",
+   "expected": "no exception",
+   "actual": "HttpRequestException: Connection refused (127.0.0.1:35357)",
+   "location": "",
+   "likely_area": "app start-up and window handling",
+   "document": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-012.odp",
+   "manifest": "/home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck/deck/layouts-masters/odp/layouts-masters-012.odp.json",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "seed": 1199234264,
+   "regenerate": "./pulse-cmd.py direct generate --seed 1 --group deck --category layouts-masters --format odp --count 12 --index 12 --out /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "rerun": "./pulse-cmd.py direct run --apps pulseoffice --document deck/layouts-masters/odp/layouts-masters-012.odp --documents /home/emessina/Sviluppo/pulseoffice/tmp/direct-regen-ledger-deck",
+   "screenshots": [],
+   "screenshot_folder": "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-012.odp",
+   "pulseoffice_log": [
+    "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-012.odp/app-pulseoffice-20261129.log"
+   ],
+   "app_output": "tmp/direct-test-runs/2026-11-29-083946/pulseoffice/deck__layouts-masters__odp__layouts-masters-012.odp/app-output.log"
+  }
+ ],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-005.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.1
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-006.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.8
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-007.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.9
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-008.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.9
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-009.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 19.6
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-010.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": false,
+     "passed": false,
+     "seconds": 3.1
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-011.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 19
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-012.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": false,
+     "seconds": 6.9
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-013.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 19.3
+    }
+   }
+  },
+  {
+   "file": "deck/layouts-masters/odp/layouts-masters-014.odp",
+   "group": "deck",
+   "category": "layouts-masters",
+   "format": "odp",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 19.5
+    }
+   }
+  }
+ ]
+}

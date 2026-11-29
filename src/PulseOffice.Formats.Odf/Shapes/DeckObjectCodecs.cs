@@ -571,22 +571,24 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
         var formats = new List<TableCellFormat>();
         var looks = new List<TableCellFormat>();
         var texts = new List<TableCellText>();
-        TableCellLook? LookOf(XElement cell) =>
-            (string?)cell.Attribute(Table + "style-name") is { } name && styles.CellStyles?.GetValueOrDefault(name) is { } style ? _looks.Read(style) : null;
-        CellVerticalAlign? AlignOf(XElement cell) =>
-            (string?)cell.Attribute(Table + "style-name") is { } styleName && cellAligns.TryGetValue(styleName, out var found) ? found : null;
-        TableCellFormat Laid(TableCellFormat format, XElement cell) =>
-            _layout.Read(format, (string?)cell.Attribute(Table + "style-name") is { } styleName ? styles.CellStyles?.GetValueOrDefault(styleName) : null);
+        string? StyleOf(XElement cell, XElement row) =>
+            (string?)cell.Attribute(Table + "style-name") ?? (string?)row.Attribute(Table + "default-cell-style-name");
+        TableCellLook? LookOf(XElement cell, XElement row) =>
+            StyleOf(cell, row) is { } name && styles.CellStyles?.GetValueOrDefault(name) is { } style ? _looks.Read(style) : null;
+        CellVerticalAlign? AlignOf(XElement cell, XElement row) =>
+            StyleOf(cell, row) is { } styleName && cellAligns.TryGetValue(styleName, out var found) ? found : null;
+        TableCellFormat Laid(TableCellFormat format, XElement cell, XElement row) =>
+            _layout.Read(format, StyleOf(cell, row) is { } styleName ? styles.CellStyles?.GetValueOrDefault(styleName) : null);
         if (header)
             foreach (var (cell, column) in ExpandedCells(rows[0]).Select((element, index) => (element, index)))
             {
                 if (cell.Name == Table + "table-cell" && Spans(cell) is var (rowSpan, columnSpan) && (columnSpan > 1 || rowSpan > 1))
                     merges.Add(new TableMerge(TableCellFormat.HeaderRow, column, rowSpan, columnSpan));
                 if (cell.Name == Table + "table-cell" && _runs.Read(cell, TableCellFormat.HeaderRow, column, styles.TextStyles) is { } headerText) texts.Add(headerText);
-                var align = AlignOf(cell);
-                var laid = Laid(new TableCellFormat(TableCellFormat.HeaderRow, column, align ?? CellVerticalAlign.Top), cell);
+                var align = AlignOf(cell, rows[0]);
+                var laid = Laid(new TableCellFormat(TableCellFormat.HeaderRow, column, align ?? CellVerticalAlign.Top), cell, rows[0]);
                 if (align is not null || laid.HasLayout) formats.Add(laid);
-                if (LookOf(cell) is { } look) looks.Add(laid with { Look = look });
+                if (LookOf(cell, rows[0]) is { } look) looks.Add(laid with { Look = look });
             }
 
         foreach (var (rowElement, row) in rows.Skip(header ? 1 : 0).Select((element, index) => (element, index)))
@@ -601,10 +603,10 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
                     if (_runs.Read(cell, row, column, styles.TextStyles) is { } richText) texts.Add(richText);
                     var (rowSpan, columnSpan) = Spans(cell);
                     if (columnSpan > 1 || rowSpan > 1) merges.Add(new TableMerge(row, column, rowSpan, columnSpan));
-                    var align = AlignOf(cell);
-                    var laid = Laid(new TableCellFormat(row, column, align ?? CellVerticalAlign.Top), cell);
+                    var align = AlignOf(cell, rowElement);
+                    var laid = Laid(new TableCellFormat(row, column, align ?? CellVerticalAlign.Top), cell, rowElement);
                     if (align is not null || laid.HasLayout) formats.Add(laid);
-                    if (LookOf(cell) is { } look) looks.Add(laid with { Look = look });
+                    if (LookOf(cell, rowElement) is { } look) looks.Add(laid with { Look = look });
                 }
                 else
                 {

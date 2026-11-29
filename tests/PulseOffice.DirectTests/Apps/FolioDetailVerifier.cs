@@ -47,15 +47,15 @@ public sealed class FolioDetailVerifier : DetailVerifier
         {
             var text = Text(wanted, "text") ?? "";
             var name = $"paragraph \"{text}\"";
-            var found = read.FirstOrDefault(paragraph => Squeeze(Text(paragraph, "text")) == Squeeze(text));
-            if (found.ValueKind == JsonValueKind.Undefined) found = read.FirstOrDefault(paragraph => Contains(Text(paragraph, "text"), text));
-            if (found.ValueKind == JsonValueKind.Undefined)
+            var candidates = read.Where(paragraph => Squeeze(Text(paragraph, "text")) == Squeeze(text)).ToList();
+            if (candidates.Count == 0) candidates = read.Where(paragraph => Contains(Text(paragraph, "text"), text)).ToList();
+            if (candidates.Count == 0)
             {
                 if (complete) run.Check(name, false, Describe(wanted), "no paragraph contains the text", Id("paragraphs", "formatting"));
                 else run.Unverifiable(name, Describe(wanted), $"only the first {MaximumParagraphs} of {count} paragraphs are read", Id("paragraphs", "formatting"));
                 continue;
             }
-            var mismatches = ParagraphMismatches(wanted, found);
+            var (found, mismatches) = candidates.Select(paragraph => (paragraph, ParagraphMismatches(wanted, paragraph))).OrderBy(pair => pair.Item2.Count).First();
             run.Check(name, mismatches.Count == 0, Describe(wanted), mismatches.Count == 0 ? "matches paragraph " + Text(found, "number") : string.Join("; ", mismatches), Id("paragraphs", "formatting"), "paragraph " + Text(found, "number"));
         }
         var all = read.SelectMany(paragraph => paragraph.TryGetProperty("runs", out var items) ? items.EnumerateArray().Select(item => ("paragraph " + Text(paragraph, "number"), item)) : []).ToList();
@@ -68,10 +68,10 @@ public sealed class FolioDetailVerifier : DetailVerifier
         if (Number(wanted, "outline_level") is { } level && !StyleKey(Text(found, "style")).Replace(" ", "", StringComparison.Ordinal).EndsWith("heading" + level, StringComparison.Ordinal))
             NumberField(mismatches, wanted, "outline_level", found, "outlineLevel", 0);
         NumberField(mismatches, wanted, "list_level", found, "listLevel", 0);
-        NumberField(mismatches, wanted, "space_before_pt", found, "spaceBeforePt", PointTolerance);
-        NumberField(mismatches, wanted, "space_after_pt", found, "spaceAfterPt", PointTolerance);
-        NumberField(mismatches, wanted, "margin_start_pt", found, "marginStartPt", PointTolerance);
-        NumberField(mismatches, wanted, "indent_pt", found, "indentPt", PointTolerance);
+        NumberField(mismatches, wanted, "space_before_pt", found, "spaceBeforePt", PointTolerance, 0);
+        NumberField(mismatches, wanted, "space_after_pt", found, "spaceAfterPt", PointTolerance, 0);
+        NumberField(mismatches, wanted, "margin_start_pt", found, "marginStartPt", PointTolerance, 0);
+        NumberField(mismatches, wanted, "indent_pt", found, "indentPt", PointTolerance, 0);
         NumberField(mismatches, wanted, "line_spacing", found, "lineSpacing", LineSpacingTolerance);
         TextField(mismatches, wanted, "align", found, "align");
         TextField(mismatches, wanted, "direction", found, "direction");

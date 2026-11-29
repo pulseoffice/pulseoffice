@@ -33,6 +33,7 @@ public sealed class OdsReader
         var rows = new TableRows();
         var cells = new TableCells();
         var images = new OdfImageMapper();
+        var packaged = new OdsPackagedObjects();
         var formulas = new OdfFormulaMapper();
         var paragraphs = new OdfParagraphText();
 
@@ -42,6 +43,7 @@ public sealed class OdsReader
         [
             new ConditionalPartReader(new OdfConditionalMapper()),
             new ObjectPartReader((table, context) => images.ReadImages(table, context.Package, context.Content)),
+            new ObjectPartReader((table, context) => packaged.Read(table, context.Package)),
             new ObjectPartReader((table, context) =>
             {
                 _fillImages.Inline(context.Content, context.Package.ReadBytes);

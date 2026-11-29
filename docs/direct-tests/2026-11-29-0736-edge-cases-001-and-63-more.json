@@ -1,0 +1,966 @@
+{
+ "run": "2026-11-29 07:36",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-073628",
+ "selection": {
+  "groups": [
+   "folio",
+   "cross"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "cross/edge-cases/odt/edge-cases-001.odt",
+   "cross/edge-cases/odt/edge-cases-006.odt",
+   "cross/edge-cases/odt/edge-cases-011.odt",
+   "cross/edge-cases/odt/edge-cases-016.odt",
+   "folio/fields-toc/odt/fields-toc-001.odt",
+   "folio/fields-toc/odt/fields-toc-002.odt",
+   "folio/fields-toc/odt/fields-toc-003.odt",
+   "folio/fields-toc/odt/fields-toc-004.odt",
+   "folio/fields-toc/odt/fields-toc-005.odt",
+   "folio/fields-toc/odt/fields-toc-006.odt",
+   "folio/fields-toc/odt/fields-toc-007.odt",
+   "folio/fields-toc/odt/fields-toc-008.odt",
+   "folio/fields-toc/odt/fields-toc-009.odt",
+   "folio/fields-toc/odt/fields-toc-010.odt",
+   "folio/fields-toc/odt/fields-toc-011.odt",
+   "folio/fields-toc/odt/fields-toc-012.odt",
+   "folio/fields-toc/odt/fields-toc-013.odt",
+   "folio/fields-toc/odt/fields-toc-014.odt",
+   "folio/fields-toc/odt/fields-toc-015.odt",
+   "folio/fields-toc/odt/fields-toc-016.odt",
+   "folio/fields-toc/odt/fields-toc-017.odt",
+   "folio/fields-toc/odt/fields-toc-018.odt",
+   "folio/fields-toc/odt/fields-toc-019.odt",
+   "folio/fields-toc/odt/fields-toc-020.odt",
+   "folio/images-shapes/odt/images-shapes-001.odt",
+   "folio/images-shapes/odt/images-shapes-002.odt",
+   "folio/images-shapes/odt/images-shapes-003.odt",
+   "folio/images-shapes/odt/images-shapes-004.odt",
+   "folio/images-shapes/odt/images-shapes-005.odt",
+   "folio/images-shapes/odt/images-shapes-006.odt",
+   "folio/images-shapes/odt/images-shapes-007.odt",
+   "folio/images-shapes/odt/images-shapes-008.odt",
+   "folio/images-shapes/odt/images-shapes-009.odt",
+   "folio/images-shapes/odt/images-shapes-011.odt",
+   "folio/images-shapes/odt/images-shapes-012.odt",
+   "folio/images-shapes/odt/images-shapes-013.odt",
+   "folio/images-shapes/odt/images-shapes-014.odt",
+   "folio/images-shapes/odt/images-shapes-015.odt",
+   "folio/images-shapes/odt/images-shapes-016.odt",
+   "folio/images-shapes/odt/images-shapes-017.odt",
+   "folio/images-shapes/odt/images-shapes-018.odt",
+   "folio/images-shapes/odt/images-shapes-019.odt",
+   "folio/images-shapes/odt/images-shapes-020.odt",
+   "folio/paragraph-formatting/docx/paragraph-formatting-001.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-002.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-003.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-004.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-005.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-006.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-007.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-008.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-009.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-010.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-011.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-012.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-013.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-014.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-015.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-016.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-017.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-018.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-019.docx",
+   "folio/paragraph-formatting/docx/paragraph-formatting-020.docx",
+   "folio/paragraph-formatting/odt/paragraph-formatting-019.odt"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 64,
+  "documents_passed": 64,
+  "checks_decided": 2310,
+  "checks_passed": 2310,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "cross": {
+     "documents": 4,
+     "passed": 4
+    },
+    "folio": {
+     "documents": 60,
+     "passed": 60
+    }
+   },
+   "category": {
+    "edge-cases": {
+     "documents": 4,
+     "passed": 4
+    },
+    "fields-toc": {
+     "documents": 20,
+     "passed": 20
+    },
+    "images-shapes": {
+     "documents": 19,
+     "passed": 19
+    },
+    "paragraph-formatting": {
+     "documents": 21,
+     "passed": 21
+    }
+   },
+   "format": {
+    "docx": {
+     "documents": 20,
+     "passed": 20
+    },
+    "odt": {
+     "documents": 44,
+     "passed": 44
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "cross/edge-cases/odt/edge-cases-001.odt",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.9
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/odt/edge-cases-006.odt",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.9
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/odt/edge-cases-011.odt",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 8.9
+    }
+   }
+  },
+  {
+   "file": "cross/edge-cases/odt/edge-cases-016.odt",
+   "group": "cross",
+   "category": "edge-cases",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.2
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-001.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.2
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-002.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.4
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-003.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.6
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-004.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.1
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-005.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.3
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-006.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.7
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-007.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.6
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-008.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.1
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-009.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-010.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.2
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-011.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.1
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-012.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.2
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-013.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-014.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-015.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.2
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-016.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.3
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-017.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-018.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.1
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-019.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.2
+    }
+   }
+  },
+  {
+   "file": "folio/fields-toc/odt/fields-toc-020.odt",
+   "group": "folio",
+   "category": "fields-toc",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.1
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-001.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.2
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-002.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.1
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-003.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.2
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-004.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-005.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.2
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-006.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.1
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-007.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-008.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.1
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-009.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.1
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-011.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.3
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-012.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.2
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-013.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-014.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.2
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-015.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.2
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-016.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.2
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-017.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.1
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-018.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.3
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-019.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.4
+    }
+   }
+  },
+  {
+   "file": "folio/images-shapes/odt/images-shapes-020.odt",
+   "group": "folio",
+   "category": "images-shapes",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.2
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-001.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.5
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-002.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.6
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-003.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 14.6
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-004.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.9
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-005.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-006.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.6
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-007.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.6
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-008.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.7
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-009.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.8
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-010.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.9
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-011.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.7
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-012.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.8
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-013.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.5
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-014.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 12.5
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-015.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.5
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-016.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 10.5
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-017.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.5
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-018.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 13.8
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-019.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 11.8
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/docx/paragraph-formatting-020.docx",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "docx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.7
+    }
+   }
+  },
+  {
+   "file": "folio/paragraph-formatting/odt/paragraph-formatting-019.odt",
+   "group": "folio",
+   "category": "paragraph-formatting",
+   "format": "odt",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 9.1
+    }
+   }
+  }
+ ]
+}

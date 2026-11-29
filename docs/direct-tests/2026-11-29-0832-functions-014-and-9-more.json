@@ -1,0 +1,197 @@
+{
+ "run": "2026-11-29 08:32",
+ "run_folder": "tmp/direct-test-runs/2026-11-29-083218",
+ "selection": {
+  "groups": [
+   "ledger"
+  ],
+  "categories": null,
+  "formats": null,
+  "documents": [
+   "ledger/functions/xlsx/functions-014.xlsx",
+   "ledger/functions/xlsx/functions-015.xlsx",
+   "ledger/functions/xlsx/functions-016.xlsx",
+   "ledger/functions/xlsx/functions-017.xlsx",
+   "ledger/functions/xlsx/functions-018.xlsx",
+   "ledger/functions/xlsx/functions-019.xlsx",
+   "ledger/functions/xlsx/functions-020.xlsx",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-001.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-003.ods",
+   "ledger/multi-sheet-names/ods/multi-sheet-names-006.ods"
+  ]
+ },
+ "apps": [
+  "pulseoffice"
+ ],
+ "summary": {
+  "documents": 10,
+  "documents_passed": 10,
+  "checks_decided": 6241,
+  "checks_passed": 6241,
+  "checks_unverifiable": 0,
+  "document_pass_rate": 100.0,
+  "check_pass_rate": 100.0,
+  "per": {
+   "group": {
+    "ledger": {
+     "documents": 10,
+     "passed": 10
+    }
+   },
+   "category": {
+    "functions": {
+     "documents": 7,
+     "passed": 7
+    },
+    "multi-sheet-names": {
+     "documents": 3,
+     "passed": 3
+    }
+   },
+   "format": {
+    "ods": {
+     "documents": 3,
+     "passed": 3
+    },
+    "xlsx": {
+     "documents": 7,
+     "passed": 7
+    }
+   }
+  }
+ },
+ "failures": [],
+ "unverifiable": [],
+ "documents": [
+  {
+   "file": "ledger/functions/xlsx/functions-014.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 19.4
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-015.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.8
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-016.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.2
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-017.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.1
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-018.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 18.4
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-019.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "file": "ledger/functions/xlsx/functions-020.xlsx",
+   "group": "ledger",
+   "category": "functions",
+   "format": "xlsx",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 17.9
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-001.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.5
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-003.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.6
+    }
+   }
+  },
+  {
+   "file": "ledger/multi-sheet-names/ods/multi-sheet-names-006.ods",
+   "group": "ledger",
+   "category": "multi-sheet-names",
+   "format": "ods",
+   "apps": {
+    "pulseoffice": {
+     "opened": true,
+     "passed": true,
+     "seconds": 16.4
+    }
+   }
+  }
+ ]
+}

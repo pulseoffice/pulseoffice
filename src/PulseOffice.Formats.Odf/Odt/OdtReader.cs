@@ -35,7 +35,7 @@ public sealed class OdtReader : ITextDocumentReader
         var frames = new OdtFrameCodec(measure);
         var columns = new OdtColumnsCodec(measure);
         var lookup = new OdtStyleLookup(characters, paragraphCodec);
-        var objects = new OdtObjectReader(measure, frames, new OdfImageTypes(), new OdfImageMapCodec(), new OdtDrawingReader(new PulseOffice.Documents.Objects.GroupStories()), new OdtContours(measure), new OdfSignatureLineCodec(new SignatureLineImage()));
+        var objects = new OdtObjectReader(measure, frames, new OdfImageTypes(), new OdfImageMapCodec(), new OdtDrawingReader(new PulseOffice.Documents.Objects.GroupStories()), new OdtContours(measure), new OdfSignatureLineCodec(new SignatureLineImage()), new PulseOffice.Drawing.Assets.ImageHeader());
         var inline = new OdtInlineReader(lookup, new OdtFieldTable(new OdtPreservedFields(new PreservedFieldTable(), new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText()), new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText(), new OdtDatePictures()), direct, new OdtCommentReader(), new OdtNoteReader(vocabulary), objects,
             new OdtContentControls(new PulseOffice.Documents.Controls.ContentControlLockTokens()),
             new OdtLegacyFormFields(new PulseOffice.Documents.Controls.LegacyFormFieldConverter()));
@@ -259,6 +259,8 @@ internal sealed class OdtDocumentReader(
         context ??= Prepare(document, package, stylesRoot, contentFonts, contentAutomatic, blocks);
         if (unnamedBody) context.Losses.Add(OdtReadLosses.UnnamedBody);
         document.Body.Replace(bodyBlocks);
+        if (document.Body.Count == 0)
+            document.Body.Add(new ParagraphBlock(document.NextId("p"), string.Empty, DefaultStyleNames.Standard));
         Finish(document, context);
         controls.Join(document);
         threads.Settle(document);

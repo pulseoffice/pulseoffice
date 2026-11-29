@@ -380,6 +380,18 @@ public sealed class ScriptFacadeTests
     }
 
     [Fact]
+    public void Objects_are_listed_in_drawing_order()
+    {
+        var objects = Create<ObjectsFacade>();
+        foreach (var (id, order) in new[] { ("Front", 1), ("Back", 0) })
+            Sheet.Objects.Add(new PlacedObject { Id = id, ZOrder = order, Anchor = new PulseOffice.Sheets.Addressing.CellAddress(0, 0), Content = new PulseOffice.Drawing.Shapes.ShapeObject { Id = id, Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle } });
+
+        var listed = System.Text.Json.Nodes.JsonNode.Parse(objects.List())!.AsArray();
+
+        Assert.Equal(["Back", "Front"], listed.Select(node => node!["Id"]!.GetValue<string>()));
+    }
+
+    [Fact]
     public void Agent_charts_are_listed_with_type_and_series_and_their_edits_undo()
     {
         var sheet = Create<SheetFacade>();
