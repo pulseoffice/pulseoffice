@@ -491,7 +491,8 @@ class AppImagePackager:
                 f"curl -fsSL -o /tmp/appimagetool {tool}",
                 "chmod +x /tmp/appimagetool",
                 "printf '\\0\\0\\0' | dd of=/tmp/appimagetool bs=1 seek=8 conv=notrunc status=none",
-                f"ARCH={architecture} APPIMAGE_EXTRACT_AND_RUN=1 /tmp/appimagetool --no-appstream -u '{update_information}' /work/AppDir /out/{image}",
+                "cd /out",
+                f"ARCH={architecture} APPIMAGE_EXTRACT_AND_RUN=1 /tmp/appimagetool --no-appstream -u '{update_information}' /work/AppDir {image}",
                 f"test -s /out/{image}.zsync",
             ])
             self.shell.run([
