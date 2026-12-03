@@ -11,7 +11,8 @@ public sealed record ShowMediaOptions(
     Func<MediaElement, Task<MediaSession?>> Open,
     Func<MediaElement, Task> Fallback,
     ITextCatalog Texts,
-    Func<string, bool, Task<MediaSession?>>? OpenSound = null);
+    Func<string, bool, Task<MediaSession?>>? OpenSound = null,
+    Action<MediaElement, Exception>? Failed = null);
 
 public sealed class ShowMediaStage
 {
@@ -64,10 +65,10 @@ public sealed class ShowMediaStage
         }
 
         var generation = _generation;
-        var session = await options.Open(media).ConfigureAwait(true);
+        var session = await Opened(options, media).ConfigureAwait(true);
         if (session is null)
         {
-            if (fallback) await options.Fallback(media).ConfigureAwait(true);
+            if (fallback) await FallBack(options, media).ConfigureAwait(true);
             return;
         }
 
@@ -82,6 +83,30 @@ public sealed class ShowMediaStage
         Layer.Children.Add(view);
         Place(media, view);
         session.Start();
+    }
+
+    private static async Task<MediaSession?> Opened(ShowMediaOptions options, MediaElement media)
+    {
+        try
+        {
+            return await options.Open(media).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    private static async Task FallBack(ShowMediaOptions options, MediaElement media)
+    {
+        try
+        {
+            await options.Fallback(media).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            options.Failed?.Invoke(media, ex);
+        }
     }
 
     public bool PlaySound(string? path, bool loop)
@@ -109,7 +134,16 @@ public sealed class ShowMediaStage
 
     private async Task StartSoundAsync(Func<string, bool, Task<MediaSession?>> open, string path, bool loop, int generation)
     {
-        var session = await open(path, loop).ConfigureAwait(true);
+        MediaSession? session;
+        try
+        {
+            session = await open(path, loop).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return;
+        }
+
         if (session is null) return;
         if (generation != _soundGeneration)
         {

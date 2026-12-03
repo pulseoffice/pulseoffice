@@ -3,7 +3,7 @@ using PulseOffice.Localization;
 
 namespace PulseOffice.Scripting.Editor;
 
-public sealed record ApiMemberSpec(string Member, string Type, string Signature, string[] Parameters, bool OutsideHistory = false, bool Reads = false, bool Destructive = false, bool Diagnostic = false);
+public sealed record ApiMemberSpec(string Member, string Type, string Signature, string[] Parameters, bool OutsideHistory = false, bool Reads = false, bool Destructive = false, bool Diagnostic = false, bool ReadsFiles = false);
 
 public sealed record ApiRootSpec(ModuleKind Module, string Name, string Type, IReadOnlyList<ApiMemberSpec> Members);
 
@@ -87,6 +87,7 @@ public sealed class ApiRootFactory(ITextCatalog texts)
         IsReadOnly = member.Reads,
         IsDestructive = member.Destructive,
         IsDiagnostic = member.Diagnostic,
+        ReadsFiles = member.ReadsFiles,
         Example = Example(root, member),
     };
 

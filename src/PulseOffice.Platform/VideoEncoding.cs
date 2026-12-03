@@ -97,6 +97,7 @@ public sealed class FfmpegVideoEncoder(IExecutableLocator executables, IFfmpegEn
             RedirectStandardInput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
+            CreateNoWindow = true,
         };
 
         var size = string.Create(CultureInfo.InvariantCulture, $"{fitted.Width}x{fitted.Height}");

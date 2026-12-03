@@ -206,8 +206,11 @@ retries the request once. The same program acts as a test client
 
 - **Off by default**: it is turned on from Settings › AI agent (`agent.enabled`); turning it off closes the
   server and the sessions.
-- **Local only, with an access code**: 24 random bytes in `config/agent/access-code` inside the app's data
-  folder, permissions 0600, constant-time comparison, regenerable from the section (regenerating it disconnects the clients). It
+- **Local only, with an access code**: 24 random bytes in `agent/access-code` inside the app's configuration
+  folder (`UserDataPaths.ConfigurationDirectory`): `~/Library/Application Support/PulseOffice/agent/` on macOS,
+  `$XDG_CONFIG_HOME/PulseOffice/agent/` (default `~/.config/PulseOffice/agent/`) on Linux,
+  `%APPDATA%\PulseOffice\agent\` on Windows, and `$PULSEOFFICE_DATA_HOME/config/agent/` when that variable is set;
+  owner-only permissions (0600, an owner-only ACL on Windows), constant-time comparison, regenerable from the section (regenerating it disconnects the clients). It
   does not go into the keychain: the choice can be revisited with the user.
 - **Permissions by level** (`agent.level`): *Read only*, *Read and edit*, *Edit, files and network*. Every tool
   declares its level; `tools/list` shows only the permitted ones and `tools/call` rejects the others with a message that
@@ -215,7 +218,8 @@ retries the request once. The same program acts as a test client
   open or save require the file level; options, macros, security, passwords and signatures never
   belong to the agent (it cannot raise its own permissions). For macro members `ScriptMemberAccess` decides: properties and
   readers (members declared `Reads` in the metadata, plus the historical reader names) are read, members with a path
-  are file, the rest edit; members declared `Destructive` are confirmed first.
+  are file, the rest edit; members declared `Destructive` are confirmed first. File members declared `ReadsFiles`
+  (inserting an image, chart data or media from a file) are confirmed as reading a file, the others as writing to disk.
 - **Visible confirmation** in a modal with backdrop (`ChoicePromptView` in the modal service) for what ⌘Z does not bring
   back: overwriting a file (save, save as, export onto an existing file), commands that delete, close,
   send, share or print, those that leave the undo history (`CommandDefinition.OutsideHistory`: protecting, recording
@@ -226,7 +230,7 @@ retries the request once. The same program acts as a test client
 - **Visible indicator**: in the status bar, shared by the three modules, «○ Agente: in attesa» with the server on and
   «● Agente collegato: <client>» with an open session; the settings section shows state, address and client.
 - **Operations log**: every call (done, failed, not permitted, declined) goes into the app log in
-  English and into `config/agent/operations.jsonl`; the last six are shown in the settings section.
+  English and into `agent/operations.jsonl` in the same configuration folder; the last six are shown in the settings section.
 
 ## Connecting a client
 

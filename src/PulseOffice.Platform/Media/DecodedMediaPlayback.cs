@@ -62,6 +62,7 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
     private readonly Stopwatch _clock = new();
     private readonly MediaTimeline _timeline = new();
     private string? _path;
+    private string? _spilled;
     private TimeSpan _origin;
     private CancellationTokenSource? _run;
     private Timer? _ticker;
@@ -100,15 +101,26 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
     public async Task<bool> OpenAsync(MediaSource source, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(source);
-        _path = source switch
+        try
         {
-            FileMediaSource file => file.Path,
-            StreamMediaSource stream => await Spill(stream, ct).ConfigureAwait(false),
-            _ => null,
-        };
-        if (_path is null || !File.Exists(_path)) return false;
-        Info = await decoder.ProbeAsync(_path, ct).ConfigureAwait(false);
-        return Info is { } info && info.Duration > TimeSpan.Zero && (info.HasAudio || info.HasVideo);
+            _path = source switch
+            {
+                FileMediaSource file => file.Path,
+                StreamMediaSource stream => await Spill(stream, ct).ConfigureAwait(false),
+                _ => null,
+            };
+            if (_path is null || !File.Exists(_path)) return false;
+            Info = await decoder.ProbeAsync(_path, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogWarning("Media could not be opened: {Reason}: {Message}", ex.GetType().Name, ex.Message);
+            Info = null;
+        }
+
+        if (Info is { } info && info.Duration > TimeSpan.Zero && (info.HasAudio || info.HasVideo)) return true;
+        logger.LogWarning("Media decoder refused {Extension}", Path.GetExtension(_path ?? string.Empty));
+        return false;
     }
 
     public void Play()
@@ -168,12 +180,29 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
             _ticker?.Dispose();
             _ticker = null;
         }
+
+        if (_spilled is { } folder) DeleteSpilled(folder);
+        _spilled = null;
+    }
+
+    private void DeleteSpilled(string folder)
+    {
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogDebug("Media copy kept until exit: {Reason}", ex.GetType().Name);
+        }
     }
 
     private async Task<string> Spill(StreamMediaSource source, CancellationToken ct)
     {
         var extension = source.Extension.StartsWith('.') ? source.Extension : $".{source.Extension}";
-        var path = Path.Combine(temporary.NewFolder("media-"), $"media{extension}");
+        var folder = temporary.NewFolder("media-");
+        _spilled = folder;
+        var path = Path.Combine(folder, $"media{extension}");
         await using var file = File.Create(path);
         await source.Content.CopyToAsync(file, ct).ConfigureAwait(false);
         return path;
@@ -235,7 +264,7 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
                 if (!ct.IsCancellationRequested) Interlocked.CompareExchange(ref _audible, output, null);
             }
         }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogWarning("Media audio stopped: {Reason}", ex.GetType().Name);
         }
@@ -258,7 +287,7 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
                 if (!ct.IsCancellationRequested) FrameReady?.Invoke(this, frame);
             }
         }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogWarning("Media video stopped: {Reason}", ex.GetType().Name);
         }

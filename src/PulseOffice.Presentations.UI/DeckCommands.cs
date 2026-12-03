@@ -272,6 +272,7 @@ public sealed class DeckCommands(
         var owner = deckContext.Target is { } active && ReferenceEquals(active.Deck, deck) ? active : null;
         var documentPath = workspace.Documents.FirstOrDefault(document => ReferenceEquals(document.Model, deck))?.Path;
         var renderer = new SlideRenderer(objectRenderer, texts);
+        var copies = mediaSessions.NewCopies();
         var window = new PresentationWindow(deck, scheduler, renderer,
             new PresentationOptions(startIndex, deck.Setup.Loops, withPresenter)
             {
@@ -294,12 +295,15 @@ public sealed class DeckCommands(
                         owner.Actions.ChangeControl(slide, control);
                 },
                 Media = new ShowMediaOptions(
-                    element => mediaSessions.OpenAsync(element, documentPath),
+                    element => mediaSessions.OpenAsync(element, documentPath, copies),
                     element => media.PlayAsync(element, documentPath),
                     texts,
                     (path, loop) => deck.Sounds.Find(path) is { } sound
-                        ? mediaSessions.OpenSoundAsync(sound, loop)
-                        : Task.FromResult<MediaSession?>(null)),
+                        ? mediaSessions.OpenSoundAsync(sound, loop, copies)
+                        : Task.FromResult<MediaSession?>(null),
+                    (element, _) => status.Report(string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                        texts["deck.media.openFailed"], string.IsNullOrWhiteSpace(element.FileName) ? element.Id : element.FileName),
+                        NotificationSeverity.Warning)),
             });
 
         if (withPresenter)
@@ -320,6 +324,7 @@ public sealed class DeckCommands(
         window.Closed += (_, _) =>
         {
             workspace.DocumentClosed -= EndWithDocument;
+            copies.Dispose();
             if (ReferenceEquals(remote.Target, target)) remote.Target = null;
         };
 

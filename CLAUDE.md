@@ -275,9 +275,10 @@ Central package management in `Directory.Packages.props`: **versions are never w
     Docker with `appimagetool`; replaced the Flatpak bundle on 2026-11-08 because its sandbox hides `lp`, `ffmpeg` and
     `secret-tool` and cannot update itself; named `PulseOffice-<ver>-<arch>.AppImage` since 0.14.0, without "linux", and
     built with appimagetool `-u gh-releases-zsync|pulseoffice|pulseoffice|latest|PulseOffice-*-<arch>.AppImage.zsync`, so
-    each image carries update information and ships with its `.zsync`; for a transition each image is also published
-    under the old `PulseOffice-<ver>-linux-<arch>.AppImage` name, the only one 0.13.0 and earlier look for, and listed in
-    `SHA256SUMS` with the `.zsync` files; the alias is dropped once those installs have updated, and the updater accepts both names), and publishes a GitHub release with the packages (`release`, via `gh`,
+    each image carries update information and ships with its `.zsync`, both listed in `SHA256SUMS`; the copy under the old
+    `PulseOffice-<ver>-linux-<arch>.AppImage` name, published for 0.14.0–0.14.2 so that 0.13.0 and earlier could update,
+    was dropped on 2026-12-03 (user decision): those installs must download a new image by hand once, and the updater
+    still accepts both names), and publishes a GitHub release with the packages (`release`, via `gh`,
     confirmation before publishing). Icon in `packaging/` (`icon.svg` source, `icon.png`, `icon.ico`). The same packages are built by GitHub Actions
     (`.github/workflows/packages.yml`, 2026-11-13): a `v*` tag yields a **draft** release; credentials come from the
     `release` environment's secrets, and the dmg is laid out by `dmgbuild` rather than by scripting Finder. `bump <part> --push`
@@ -363,21 +364,15 @@ Central package management in `Directory.Packages.props`: **versions are never w
     runs outside an installed app only point to the download page. `pulse-cmd.py update-key` creates the signing key (private key outside the repository, passphrase asked
     by openssl); `release` writes and signs `SHA256SUMS` and uploads both files.
 
-30. **Linux desktop integration for the AppImage** (user decisions, 2026-11-10): `IDesktopIntegration` (Platform;
-    `AppImageDesktopIntegration` in Platform.Linux, `IAppImageLocation` tracks the running image and is shared with the
-    updater). On the first start from an AppImage, `DesktopIntegrationCoordinator` (Shell) asks, with the shared
-    `ChoicePromptView`, whether to add PulseOffice to the applications menu, by default moving it to `~/Applications`;
-    "don't ask again" is remembered in `desktop-integration.json`. Integration writes, for the current user only, a
-    launcher script (`~/.local/share/PulseOffice/launch`), the path it starts (`appimage-path`), the `.desktop` entry
-    pointing to the launcher, the icon and the file types (`update-desktop-database`, `xdg-mime`, best effort). The
-    launcher starts the registered image, otherwise the newest `PulseOffice*.AppImage` in the usual folders, otherwise
-    asks with `zenity` or `kdialog` (texts in the five languages from `LANG`) and lets the user pick the file, otherwise
-    shows a `notify-send` notice, otherwise does nothing. The first-start and relocation prompts appear only in a desktop
-    session (`IDesktopIntegration.IsDesktopSession`: a non-empty `XDG_CURRENT_DESKTOP`), so a plain Xvfb or CI run goes
-    straight to the main window (2026-11-29). When the app starts from another place than the registered one
-    it offers to move itself to `~/Applications` (or leaves it, updating the menu; "don't ask again" makes it silent).
-    Help › Show in Applications Menu adds or removes the integration; the command exists only when running from an
-    AppImage.
+30. **No Linux desktop integration in the app** (user decision, 2026-12-03; it replaced the 2026-11-10 integration):
+    the app no longer adds itself to the applications menu, moves itself to `~/Applications` or writes launchers,
+    `.desktop` entries, icons or file types, because that conflicts with the tools users run to integrate AppImages
+    (AppImageLauncher, Gear Lever and the like). The image still ships its own `.desktop` entry, icon and AppStream
+    metainfo, which those tools read; `IAppImageLocation` stays for the updater.
+    On Linux a one-time background cleanup after the main window opens (`ILegacyDesktopIntegrationCleanup`,
+    `LinuxLegacyDesktopIntegrationCleanup`) removes only what older versions wrote (launcher recognised by its text,
+    `appimage-path`, the `.desktop` entry whose `Exec` is that launcher and its icon, `desktop-integration.json`),
+    never an AppImage or a foreign entry, and records `legacy-desktop-integration-cleaned` in the settings folder.
 
 31. **In-app media player for the slide show** (round 193, 2026-11-18): `IMediaPlayback` in `PulseOffice.Platform.Media`
     (open, play, pause, seek, live volume, position events, BGRA frames, platform audio). Trim, loop, mute and fades are
@@ -464,9 +459,13 @@ native macOS menu, modal service, settings schema.
 - **Agent on Windows and Linux**: server and client tested only on macOS; the owner-only ACL of `WindowsPrivateFiles`
   (`PulseOffice.Platform`, access code and operation log) has not run on a real Windows.
 - **Layouts in PPTX exported by other office suites**: some suites write only a few OOXML layout types (`tx`, `obj`, `objAndTx`, `txAndTwoObj`, `blank`), so from such a PPTX some layouts come back approximated. It is their exporter; in ODP the round trip is exact.
-- **Printing on Windows**: `WindowsPrintService` chooses the printer (list from `Win32_Printer`, verb `printto`)
-  and declares capabilities (no duplex or native copies: copies and collation are obtained by repeating the
-  pages in the PDF). Written but **not tested** on a real Windows.
+- **Printing on Windows** (2026-12-03): the shell `printto` verb on the PDF failed on a stock Windows 11 (Edge, the
+  default PDF app, has no print verb). `WindowsPrintService` now sends the imposed pages through `IPrintSpooler`
+  (`GdiPrintSpooler`, Platform: `CreateDC` on the chosen or default printer, `DEVMODE` paper and orientation per page,
+  `StartDoc`/`StartPage`/`StretchDIBits`/`EndPage`/`EndDoc`, failures logged as PRN006–PRN016); pages are rendered by
+  `PrintPageRasterizer` (UI.Controls, the preview's Avalonia page canvas) at the printer's DPI capped at 300. Copies,
+  collation and page range stay in the portable imposition (no native copies, no duplex declared); the shell verb remains
+  only when no page source is given. Written but **not yet verified** on a real Windows printer.
 - **mp4 video export on Windows (Media Foundation via Vortice)**: written and wired, but **not
   verified** on a real Windows. macOS (VideoToolbox) and Linux (ffmpeg, encoder chosen by `IFfmpegEncoderChoice`
   among libx264, libopenh264 and mpeg4; verified on Fedora 2026-11-13) are verified. To be tested as soon as a Windows
@@ -480,8 +479,11 @@ native macOS menu, modal service, settings schema.
   native call, the runtime starts once per process (changing it requires a restart). Virtual environments and
   package installation (pip/uv) are not there yet.
 - **Slide show media player on Windows and macOS** (round 193): the Media Foundation/waveOut and AVFoundation/AudioQueue
-  backends are written but not verified on a real Windows or Mac; media start on click only (no auto-start setting in
-  the model yet).
+  backends are written; on a real Windows 11 (2026-12-03) Media Foundation failed on the duration attribute (a wrapped
+  PROPVARIANT, now unwrapped by `MediaDurationValue`) and the failure was an unobserved task, so neither the player nor
+  the system-player fallback ran. Every decoder exception is now a failed open that falls back, and embedded media are
+  copied once per show (`ShowMediaCopies`). The fixed Windows path and the macOS backends are **not yet verified** on a
+  real machine; media start on click only (no auto-start setting in the model yet).
 - **Avalonia 12 developer tools**: `AvaloniaUI.DiagnosticsSupport` hooked into Debug builds (F12);
   the tools window is an external program (`avdt`, AvaloniaUI Developer Tools) that requires an Avalonia
   account: not installed here, so F12 has not been tried live.

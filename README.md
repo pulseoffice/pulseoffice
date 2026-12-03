@@ -30,8 +30,6 @@ Developed with the help of AI (<a href="https://claude.com/claude-code">Claude C
 - **Security**: digital signatures (ODF, OOXML, PDF), password and OpenPGP encryption, sheet and document protection.
 - **Automatic updates**: checks GitHub once a day, downloads and verifies signed packages, installs on restart (macOS,
   Windows and Linux AppImage).
-- **Linux desktop integration**: on first start in a desktop session the AppImage offers to add itself to the applications menu, with icon
-  and file types, and to move into `~/Applications`; the menu entry still finds it if it is moved.
 - **Five interface languages**: English, Italian, German, Spanish, French.
 
 Built with .NET 10 and Avalonia 12.
@@ -83,8 +81,8 @@ What each target needs:
   (`usr/share/metainfo/io.pulseoffice.PulseOffice.metainfo.xml`, from `packaging/linux/`, with the version and build
   date filled in) and the desktop entry in `usr/share/applications`; check the template with
   `appstreamcli validate --no-net`. The images are named `PulseOffice-<version>-x86_64.AppImage` and `-aarch64.AppImage`, carry
-  GitHub-releases zsync update information and come with a `.zsync` file each; a copy under the old
-  `-linux-<arch>` name is published for the updater of 0.13.0 and earlier.
+  GitHub-releases zsync update information and come with a `.zsync` file each. Installs of 0.13.0 and earlier
+  look only for the old `-linux-<arch>` name, which is no longer published: they must download a new image by hand once.
 
 The macOS disk image is laid out by `dmgbuild` (`pip install dmgbuild`), which writes the Finder layout without
 driving Finder. Credentials can also come from the environment: `PULSE_MAC_IDENTITY`, `PULSE_NOTARY_KEY` (App Store

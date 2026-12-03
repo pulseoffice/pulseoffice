@@ -14562,3 +14562,98 @@ merges into the pending format at the caret. Font family, size, grow/shrink and 
 so the ribbon boxes and checked states show what will be typed. Nothing in the path depends on the operating system, so
 the same cause explains the Windows report. Tests: `FolioRibbonFontTests` (selection; caret in a new document, boxes
 and typed text; caret after a space) and `RibbonNumberBoxTests` (typed size and Enter invoke the command).
+
+## No console window flashes on Windows (2026-12-03)
+
+Seen on a real Windows 11: opening the print settings or printing showed a command prompt for a moment. `ExternalProcess`
+started its commands (the PowerShell printer listing, WIA scanning, the secret vault, other tools) with
+`UseShellExecute = false` but without `CreateNoWindow`, so Windows opened a console for each. `ExternalProcess`,
+`VideoEncoding`, `ShellOpening` and the update installers now set `CreateNoWindow = true`, and the shell `print`/`printto`
+verb starts its handler hidden. `SourceRulesTests.Processes_started_without_the_shell_hide_their_console_window` fails for
+any `ProcessStartInfo` with `UseShellExecute = false` that does not set `CreateNoWindow = true`.
+
+## Windows 11 report: files opening read-only, exit, agent wording (2026-12-03)
+
+Seen on a real Windows 11 with 0.14.2.
+
+- **Every file opened read-only** (serious). `ModuleDocumentService.OpenStreamAsync` kept the `File.OpenRead` stream
+  (share mode read only) open through decoding, `workspace.Open` and `DocumentOpened`, where `ReadOnlyOnOpen` asks
+  `FileWriteAccess.CanWrite`, which opens the file for writing; Windows refused it because of our own handle, so every
+  document was marked read-only. Reading is now a separate step (`BufferAsync`) whose stream is closed before decoding
+  starts, for the open dialog, the path, recents and `ReadAsync` alike, and documents are read with
+  `FileShare.ReadWrite | FileShare.Delete` (also the corrected-name path of the file dialog). The lock file, autosave
+  and recovery write their own files and hold no handle on the document. Tests in `ModuleDocumentServiceTests`: the
+  read stream is already disposed when `DocumentOpened` fires (portable: a stream that records its disposal), and the
+  file is writable to `FileWriteAccess` from inside `DocumentOpened`.
+- **Exit threw `ObjectDisposedException`**: the `Exit` handler flushed settings, discarded the recovery session and
+  disposed the service provider, and a second `Exit` during `TryShutdown` reached the disposed provider. `ApplicationExit`
+  now runs once (the provider is taken atomically), flushes the settings stores and discards the session before
+  disposing. Test: `ApplicationExitTests`.
+- **Agent asked to "write to disk" to insert media**: `ScriptMemberAccess` treats every member with a path as a file
+  member. Catalog metadata now says which members only read a file (`ApiMemberSpec.ReadsFiles`, `ApiSymbol.ReadsFiles`:
+  Deck `InsertImage`, `InsertChart`, `InsertMedia`); they are confirmed with the new kind `FileRead`
+  (`agent.confirm.fileread` in the five languages) and are not annotated destructive. They still need the files level,
+  and the script still runs with file read and write permission. Test in `AgentReaderAndDestructiveToolTests`.
+- **`ledger_sheet_Read` returned null on a reopened read-only .ods while `ledger_sheet_Number` returned 84**: not
+  reproduced. The facade reads formula results of a read-only document correctly (new test in `ScriptFacadeTests`); the
+  only paths that return null are no bound workbook in the focused window's sheet context, which points at the per-window
+  context not yet attached to the reopened view when the first calls arrived. To be checked again on Windows once the
+  read-only defect above is gone.
+- **Docs**: `docs/agent-plan.md` gives the real per-system folder of the agent's access code and operation log.
+## Windows slide show media and native Windows printing (2026-12-03)
+
+Seen on a real Windows 11 (build 26300) with 0.14.2.
+
+**Media.** Clicking an embedded video or sound in the slide show did nothing, without a message. The log held an
+unobserved `InvalidCastException`: `MediaFoundationMediaDecoder.Probe` passed the `PROPVARIANT` returned for the
+presentation duration (a `SharpGen.Runtime.Win32.Variant`) straight to `Convert.ToInt64`. The exception escaped
+`Guarded` (which caught only a few types), faulted `ShowMediaStage.StartAsync`, and the click handler discarded the task,
+so the system-player fallback never ran. Fixes: the variant is unwrapped and converted by `MediaDurationValue` (100 ns
+units, unsigned or signed); `Guarded` in the Media Foundation and AVFoundation decoders and the waveOut and AudioQueue
+factories turns every exception except cancellation and out-of-memory into a failed open; a Media Foundation reader that
+fails after `MFStartup` shuts it down; `DecodedMediaPlayback.OpenAsync` logs and refuses on any failure, its pumps log
+every failure, and it deletes its spilled copy when disposed; `ShowMediaSessions` logs failures and, during a show,
+reads embedded media and sounds from `ShowMediaCopies` (one file per medium per show, deleted when the show window
+closes) instead of a new copy per click; `ShowMediaStage` treats an exception in the open as a refusal (fallback) and an
+exception in the fallback is reported in the status bar through `ShowMediaOptions.Failed`. Tests:
+`WindowsMediaFailureTests`.
+
+**Printing.** Printing failed with "Print failed" and nothing in the log: `WindowsPrintService` used the shell
+`printto` verb on the exported PDF, and Edge, the default PDF application, registers no print verb. Windows now prints
+natively: `ShellPrintCommands` passes the imposed document as an `IPrintPageSource` (`PrintPageRasterizer` renders each
+page with the preview's Avalonia page canvas into a BGRA bitmap on the UI thread), and `GdiPrintSpooler` spools it with
+GDI on a worker thread: the printer's `DEVMODE` gets paper size and orientation per page (`PrintPaperChoice`: standard
+DMPAPER codes within 2 mm, otherwise a user size), the raster is made at the printer's DPI capped at 300 and stretched
+over the whole sheet from the physical offset (`PrintPagePlacement`). Copies, collation and page range remain in
+`PrintImposition`, so the declared capabilities do not change (no native copies or duplex). Every failure is logged with
+its code (PRN005 shell verb, PRN006–PRN016 spooler steps with the Win32 reason). Tests: `WindowsNativePrintTests`
+(placement, paper choice, the service routes pages to the spooler). The GDI path and the media fixes still need a run on
+a real Windows.
+
+## Linux desktop integration removed (2026-12-03)
+
+User decision: the AppImage no longer integrates itself with the desktop, because that conflicts with the tools that
+integrate AppImages (AppImageLauncher, Gear Lever). Removed from the app: the first-start and relocation prompts, the
+move to `~/Applications`, the launcher script, `appimage-path`, `.desktop`, icon and file-type writing, the
+`desktop-integration.json` preferences, the Help › Show in Applications Menu command (`shell.help.desktopMenu`) and
+its texts in the five languages. `IAppImageLocation` (now in `AppImageLocation.cs`, without the relocation hook) still
+serves the AppImage updater. The image keeps its own `.desktop` entry, icon and AppStream metainfo. The implementing
+source files and `DesktopIntegrationTests` are excluded from compilation and await deletion by the user. Files written
+by older versions in users' home folders are removed once by the cleanup below.
+
+## One-time cleanup of the legacy desktop integration (2026-12-03)
+
+User decision: on Linux, any run (AppImage or not), the app removes once what older versions' desktop integration left.
+`ILegacyDesktopIntegrationCleanup` (Platform; `NoLegacyDesktopIntegrationCleanup` elsewhere) is chosen through
+`IHostSystem` by `LegacyDesktopIntegrationCleanupProvider` and started in the background when the main window opens.
+`LinuxLegacyDesktopIntegrationCleanup` (Platform.Linux) works under `$XDG_DATA_HOME` or `~/.local/share` and removes
+the launcher `PulseOffice/launch` only when its text is the old generated script (shebang, `config='` line and the
+English "cannot be found" message), `PulseOffice/appimage-path`, `applications/io.pulseoffice.PulseOffice.desktop`
+only when its `Exec` line is exactly the old one pointing to that launcher (entries written by AppImage integrators
+are left alone) and, with it, the 256x256 icon, plus `desktop-integration.json` in the settings folder and the
+`PulseOffice` data folder when empty. AppImages are never touched. After removing the entry it runs
+`update-desktop-database` and `gtk-update-icon-cache` through `IExternalProcess`, failures only logged. `xdg-mime`
+defaults are not reset: `mimeapps.list` entries naming a missing `.desktop` are ignored by desktops. Completion, even
+when nothing was found, is recorded by `legacy-desktop-integration-cleaned` in the settings folder; nothing throws,
+removals are logged at Information, failures at Warning. Tests: `LegacyDesktopIntegrationCleanupTests` (temporary
+home: removal, foreign entry kept, foreign launcher kept, runs once and with missing folders).

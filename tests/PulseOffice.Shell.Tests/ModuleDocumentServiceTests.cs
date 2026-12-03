@@ -70,7 +70,9 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         public string? Target { get; set; }
 
-        public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) => Task.FromResult<ChosenFile?>(null);
+        public ChosenFile? Chosen { get; set; }
+
+        public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) => Task.FromResult(Chosen);
 
         public Task<ChosenFile?> SaveFileAsync(string title, string suggestedName, IReadOnlyList<FileFilter> filters, CancellationToken ct = default)
         {
@@ -172,6 +174,17 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         protected override void Loaded(Probe model) => model.Loaded = true;
     }
 
+    private sealed class WatchedStream(byte[] content) : MemoryStream(content)
+    {
+        public bool Closed { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            Closed = true;
+            base.Dispose(disposing);
+        }
+    }
+
     private ProbeService Service(long maximumBytes = 1L << 30)
     {
         var texts = new FakeTextCatalog();
@@ -184,6 +197,32 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
     private OpenDocument Untitled(string title) =>
         new(ModuleKind.Sheets, title, new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { Model = new Probe { Text = "dati" } };
+
+    [Fact]
+    public async Task The_read_handle_is_closed_before_the_opened_document_is_announced()
+    {
+        var stream = new WatchedStream(Encoding.UTF8.GetBytes("dati"));
+        _dialogs.Chosen = new ChosenFile(Path.Combine(_folder, "aperto.ods"), "aperto.ods") { OpenRead = _ => Task.FromResult<Stream>(stream), OpenWrite = _ => throw new InvalidOperationException() };
+        bool? closedWhenAnnounced = null;
+        _workspace.DocumentOpened += (_, _) => closedWhenAnnounced = stream.Closed;
+
+        await Service().OpenAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(closedWhenAnnounced);
+    }
+
+    [Fact]
+    public async Task Opening_from_a_path_leaves_the_file_writable_while_the_document_is_announced()
+    {
+        var path = Path.Combine(_folder, "scrivibile.ods");
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        bool? writable = null;
+        _workspace.DocumentOpened += (_, _) => writable = new FileWriteAccess().CanWrite(path);
+
+        await Service().OpenAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.True(writable);
+    }
 
     [Fact]
     public async Task Opening_an_encrypted_template_as_new_goes_through_the_password_gate()

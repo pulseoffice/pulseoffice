@@ -228,9 +228,9 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("SetTableCellDirection", "boolean", "SetTableCellDirection(slide, shape, row, column, lastRow, lastColumn, direction)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "lastRow:lastRow", "lastColumn:lastColumn", "direction:cellDirection"]),
             new("SetTableStyle", "boolean", "SetTableStyle(slide, shape, style)", ["slide:slideNumber", "shape:shapeNumber", "style:tableStyle"]),
             new("SetTableBanding", "boolean", "SetTableBanding(slide, shape, headerRow, bandedRows, bandedColumns, firstColumn, lastColumn, totalRow)", ["slide:slideNumber", "shape:shapeNumber", "headerRow:tableHeaderRow", "bandedRows:tableBandedRows", "bandedColumns:tableBandedColumns", "firstColumn:tableFirstColumn", "lastColumn:tableLastColumn", "totalRow:tableTotalRow"]),
-            new("InsertImage", "number", "InsertImage(slide, path)", ["slide:slideNumber", "path:imagePath"]),
-            new("InsertChart", "number", "InsertChart(slide, path, kind)", ["slide:slideNumber", "path:chartDataPath", "kind:chartKind"]),
-            new("InsertMedia", "number", "InsertMedia(slide, path)", ["slide:slideNumber", "path:mediaPath"]),
+            new("InsertImage", "number", "InsertImage(slide, path)", ["slide:slideNumber", "path:imagePath"], ReadsFiles: true),
+            new("InsertChart", "number", "InsertChart(slide, path, kind)", ["slide:slideNumber", "path:chartDataPath", "kind:chartKind"], ReadsFiles: true),
+            new("InsertMedia", "number", "InsertMedia(slide, path)", ["slide:slideNumber", "path:mediaPath"], ReadsFiles: true),
         ]),
     ];
 }

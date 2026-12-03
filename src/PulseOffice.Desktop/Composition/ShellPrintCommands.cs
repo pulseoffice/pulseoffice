@@ -31,6 +31,7 @@ public sealed class ShellPrintCommands(
     IAtomicFileWriter atomic,
     IDiagnosticTexts diagnostics,
     IPaperCatalog papers,
+    PulseOffice.UI.Controls.Printing.IPrintPageRasterizer rasterizer,
     ILogger<ShellPrintCommands> logger)
 {
 
@@ -254,7 +255,11 @@ public sealed class ShellPrintCommands(
                 _ => PrintSides.OneSided,
             },
             JobName = name,
+            Pages = rasterizer.Pages(imposed),
         }, ct).ConfigureAwait(true);
+
+        if (!printed.Succeeded)
+            logger.LogWarning("Print job {Name} failed: {Reason}", name, printed.Diagnostics.Count > 0 ? printed.Diagnostics[0].Message : "unknown");
 
         status.Report(printed.Succeeded
             ? texts.Format("status.print.sent", choice.Options.Copies)

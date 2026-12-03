@@ -116,6 +116,20 @@ public sealed class ScriptFacadeTests
     }
 
     [Fact]
+    public void Read_shows_formula_results_of_a_read_only_document()
+    {
+        var sheet = Create<SheetFacade>();
+        sheet.Write("B1", 42.0);
+        sheet.SetFormula("A1", "=B1*2");
+        sheet.SetFormula("A2", "=\"x\"&B1");
+        _readOnly = true;
+
+        Assert.Equal("84", sheet.Read("A1"));
+        Assert.Equal("x42", sheet.Read("A2"));
+        Assert.Equal(84, sheet.Number("A1"));
+    }
+
+    [Fact]
     public void UnRiferimentoNonValidoDaErroreInveceDiNonFareNulla()
     {
         var sheet = Create<SheetFacade>();

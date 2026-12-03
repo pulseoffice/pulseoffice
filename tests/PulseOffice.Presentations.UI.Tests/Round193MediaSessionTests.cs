@@ -63,6 +63,15 @@ public sealed class Round193MediaSessionTests
         public IMediaPlayback Create() => playback;
     }
 
+    private sealed class UnusedTemporaryFiles : ITemporaryFiles
+    {
+        public string NewFolder(string prefix) => throw new InvalidOperationException(prefix);
+    }
+
+    private static ShowMediaSessions Sessions(IMediaPlaybackFactory factory, ITemporaryFiles? temporary = null) =>
+        new(new DeckMediaFiles(new ExecutableFileTypes(), new NetworkSharePaths()), factory, new MediaVolumeCurve(),
+            temporary ?? new UnusedTemporaryFiles(), Microsoft.Extensions.Logging.Abstractions.NullLogger<ShowMediaSessions>.Instance);
+
     private static TimeSpan S(double seconds) => TimeSpan.FromSeconds(seconds);
 
     private static (MediaSession Session, FakePlayback Playback) Session(MediaPlaybackSettings settings)
@@ -165,8 +174,7 @@ public sealed class Round193MediaSessionTests
     public async Task The_show_opens_an_embedded_medium_with_its_options_in_the_built_in_player()
     {
         var playback = new FakePlayback(Ten);
-        var sessions = new ShowMediaSessions(
-            new DeckMediaFiles(new ExecutableFileTypes(), new NetworkSharePaths()), new Factory(playback), new MediaVolumeCurve());
+        var sessions = Sessions(new Factory(playback));
         var media = new MediaElement
         {
             Id = "m",
@@ -191,8 +199,7 @@ public sealed class Round193MediaSessionTests
     public async Task Round274_the_show_opens_an_embedded_transition_sound_with_its_loop()
     {
         var playback = new FakePlayback(Ten);
-        var sessions = new ShowMediaSessions(
-            new DeckMediaFiles(new ExecutableFileTypes(), new NetworkSharePaths()), new Factory(playback), new MediaVolumeCurve());
+        var sessions = Sessions(new Factory(playback));
 
         using var session = await sessions.OpenSoundAsync(new EmbeddedSound("Media/chime.ogg", "audio/ogg", [1, 2]), loop: true);
 
@@ -203,18 +210,16 @@ public sealed class Round193MediaSessionTests
 
     [Fact]
     public async Task Round274_an_empty_sound_opens_nothing() =>
-        Assert.Null(await new ShowMediaSessions(new DeckMediaFiles(new ExecutableFileTypes(), new NetworkSharePaths()),
-            new Factory(new FakePlayback(Ten)), new MediaVolumeCurve()).OpenSoundAsync(new EmbeddedSound("a.wav", "audio/wav", []), loop: false));
+        Assert.Null(await Sessions(new Factory(new FakePlayback(Ten))).OpenSoundAsync(new EmbeddedSound("a.wav", "audio/wav", []), loop: false));
 
     [Fact]
     public async Task Without_a_backend_or_a_readable_medium_the_show_falls_back_to_the_system_player()
     {
         var media = new MediaElement { Id = "m", Kind = MediaKind.Video, Data = [1], MimeType = "video/mp4" };
-        var files = new DeckMediaFiles(new ExecutableFileTypes(), new NetworkSharePaths());
         var refused = new FakePlayback(Ten, opens: false);
 
-        Assert.Null(await new ShowMediaSessions(files, new Factory(new FakePlayback(Ten), available: false), new MediaVolumeCurve()).OpenAsync(media, null));
-        Assert.Null(await new ShowMediaSessions(files, new Factory(refused), new MediaVolumeCurve()).OpenAsync(media, null));
+        Assert.Null(await Sessions(new Factory(new FakePlayback(Ten), available: false)).OpenAsync(media, null));
+        Assert.Null(await Sessions(new Factory(refused)).OpenAsync(media, null));
         Assert.True(refused.Disposed);
     }
 }

@@ -40,6 +40,8 @@ public sealed record ApiSymbol
 
     public bool IsDiagnostic { get; init; }
 
+    public bool ReadsFiles { get; init; }
+
     public string? Example { get; init; }
 
     public bool ReturnsJson => string.Equals(TypeName, "json", StringComparison.Ordinal);

@@ -338,3 +338,15 @@ the round that fixes it is joined and the join run is green.
   pen colour, footer dates (run formatting inside drawn shapes is now described by the agent as `content.paragraphs`
   and checked); Folio and
   Deck macros are ODF only (OOXML cannot carry them, a declared loss), as are Folio field and bookmark protection.
+
+## From the Windows 11 VM re-test (2026-12-03)
+
+- Printer list on Windows starts a hidden PowerShell (`Get-CimInstance Win32_Printer`) on every print dialog: query printers natively (EnumPrinters) instead.
+- `DecodedMediaPlayback` logs `Media audio stopped: ObjectDisposedException` after repeated clicks on a sound: the audio output is disposed while its thread still writes (waveOut path).
+- Session temp folders (`%TEMP%\pulseoffice-<user>\session-*`) left by dead processes are not cleaned at the next start.
+- The print dialog footer still says copies are made by repeating pages and that Windows printing is untested; update it now that native printing works.
+- Agent confirmation dialog shows "⌘Z" on Windows and Linux, and shows paths JSON-escaped (`C:\\Users\\…`).
+- Italian close prompt: "Restano altri 1 documenti" (plural agreement for one document).
+- Folio's Open dialog defaults its file filter to "Presentazione OpenDocument" instead of text documents.
+- Slide show: once a video has played, its frame covers an audio icon on the same slide, which can no longer be clicked.
+- Non-ReadyToRun first start on Windows takes about 2 minutes in JIT inside `ServiceConfiguration.Register` (the released ReadyToRun build is fine after Defender's first scan); consider lazy registration.

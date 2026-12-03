@@ -60,7 +60,7 @@ public sealed class Round174ReloadTemplateTests
         workspace.Open(document);
         var router = new Router();
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));
-        var commands = new ShellCommands(status, null!, null!, null!, new PulseOffice.Shell.Desktop.DesktopIntegrationCoordinator(new PulseOffice.Platform.UnavailableDesktopIntegration(), null!, null!, null!, null!, null!), workspace, null!, null!, null!, router,
+        var commands = new ShellCommands(status, null!, null!, null!, workspace, null!, null!, null!, router,
             new DocumentFileServices([]), null!, null!, () => new Allowing(), new TextCatalog(UiLanguage.English), new PulseOffice.Platform.RuntimeHostSystem());
 
         await commands.GetCommands().Single(command => command.Id.Value == "shell.file.reload")

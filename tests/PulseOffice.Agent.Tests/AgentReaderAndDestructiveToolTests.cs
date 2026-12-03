@@ -48,4 +48,19 @@ public sealed class AgentReaderAndDestructiveToolTests
         Assert.Equal(["Write title", "Erase title"], harness.Workspace.UndoSteps);
         Assert.Equal(AgentConfirmationKind.Destructive, Assert.Single(harness.Confirmation.Asked).Kind);
     }
+
+    [Fact]
+    public async Task A_member_that_reads_a_file_asks_to_read_and_one_that_writes_asks_to_write()
+    {
+        var harness = new Harness();
+        var reader = harness.Catalog.Find("ledger_sheet_ImportPicture")!;
+        var writer = harness.Catalog.Find("ledger_sheet_ExportPdf")!;
+        var arguments = new AgentArguments(new JsonObject { ["path"] = "/tmp/x" });
+
+        Assert.Equal(AgentAccessLevel.Files, reader.Access);
+        Assert.False(reader.Annotations.Destructive);
+        Assert.True(writer.Annotations.Destructive);
+        Assert.Equal(AgentConfirmationKind.FileRead, (await reader.ConfirmationAsync(arguments, CancellationToken.None))!.Kind);
+        Assert.Equal(AgentConfirmationKind.FileAccess, (await writer.ConfirmationAsync(arguments, CancellationToken.None))!.Kind);
+    }
 }

@@ -240,6 +240,7 @@ internal sealed class FakeCatalog : IAgentScriptCatalog
                 Member("Write", ApiSymbolKind.Method, "reference", "value"),
                 Member("WriteRange", ApiSymbolKind.Method, "reference", "values"),
                 Member("ExportPdf", ApiSymbolKind.Method, "path"),
+                Member("ImportPicture", ApiSymbolKind.Method, "path") with { ReadsFiles = true },
                 Member("Log", ApiSymbolKind.Method, "message"),
                 Member("SetTracking", ApiSymbolKind.Method, "on") with { IsOutsideHistory = true },
                 Member("Inspect", ApiSymbolKind.Method, "reference") with { TypeName = "json", IsReadOnly = true },

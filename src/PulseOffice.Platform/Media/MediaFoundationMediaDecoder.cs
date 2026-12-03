@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Runtime.InteropServices;
 using Vortice.MediaFoundation;
 
@@ -8,6 +7,8 @@ public sealed class MediaFoundationMediaDecoder : IMediaDecoder
 {
     private static readonly Guid MajorTypeVideo = new("73646976-0000-0010-8000-00AA00389B71");
     private static readonly Guid MajorTypeAudio = new("73647561-0000-0010-8000-00AA00389B71");
+
+    private readonly MediaDurationValue _durations = new();
 
     public bool IsAvailable => OperatingSystem.IsWindows();
 
@@ -31,7 +32,16 @@ public sealed class MediaFoundationMediaDecoder : IMediaDecoder
             type.Set(MediaTypeAttributeKeys.AudioBitsPerSample, 16u);
             type.Set(MediaTypeAttributeKeys.AudioBlockAlignment, (uint)(format.Channels * 2));
             type.Set(MediaTypeAttributeKeys.AudioAvgBytesPerSecond, (uint)format.BytesPerSecond);
-            reader.Use(type, start);
+            try
+            {
+                reader.Use(type, start);
+            }
+            catch
+            {
+                reader.Dispose();
+                throw;
+            }
+
             return new AudioStream(reader);
         });
     }
@@ -45,17 +55,25 @@ public sealed class MediaFoundationMediaDecoder : IMediaDecoder
             using var type = MediaFactory.MFCreateMediaType();
             type.Set(MediaTypeAttributeKeys.MajorType, MajorTypeVideo);
             type.Set(MediaTypeAttributeKeys.Subtype, VideoFormatGuids.Rgb32);
-            reader.Use(type, start);
+            try
+            {
+                reader.Use(type, start);
+            }
+            catch
+            {
+                reader.Dispose();
+                throw;
+            }
+
             return new VideoStream(reader, info.Width, info.Height, start);
         });
     }
 
-    private static MediaInfo? Probe(string path)
+    private MediaInfo? Probe(string path)
     {
         using var reader = new Reader(path, SourceReaderIndex.AllStreams, false);
-        var duration = TimeSpan.FromTicks(Convert.ToInt64(
-            reader.Source.GetPresentationAttribute(SourceReaderIndex.MediaSource, PresentationDescriptionAttributeKeys.Duration),
-            CultureInfo.InvariantCulture));
+        var attribute = reader.Source.GetPresentationAttribute(SourceReaderIndex.MediaSource, PresentationDescriptionAttributeKeys.Duration);
+        var duration = _durations.FromHundredNanoseconds(attribute is SharpGen.Runtime.Win32.Variant variant ? variant.Value : attribute);
         var hasAudio = reader.Has(SourceReaderIndex.FirstAudioStream);
         var size = reader.FrameSize();
         return duration > TimeSpan.Zero
@@ -69,8 +87,7 @@ public sealed class MediaFoundationMediaDecoder : IMediaDecoder
         {
             return action();
         }
-        catch (Exception ex) when (ex is DllNotFoundException or SharpGen.Runtime.SharpGenException or COMException
-            or EntryPointNotFoundException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
             return null;
         }
@@ -84,9 +101,17 @@ public sealed class MediaFoundationMediaDecoder : IMediaDecoder
         {
             MediaFactory.MFStartup(false);
             _stream = stream;
-            using var attributes = MediaFactory.MFCreateAttributes(1);
-            if (videoProcessing) attributes.Set(SourceReaderAttributeKeys.EnableVideoProcessing, 1u);
-            Source = MediaFactory.MFCreateSourceReaderFromURL(path, attributes);
+            try
+            {
+                using var attributes = MediaFactory.MFCreateAttributes(1);
+                if (videoProcessing) attributes.Set(SourceReaderAttributeKeys.EnableVideoProcessing, 1u);
+                Source = MediaFactory.MFCreateSourceReaderFromURL(path, attributes);
+            }
+            catch
+            {
+                MediaFactory.MFShutdown();
+                throw;
+            }
         }
 
         public IMFSourceReader Source { get; }

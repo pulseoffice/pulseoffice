@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Extensions.Logging;
 using PulseOffice.Foundation.Diagnostics;
 
 namespace PulseOffice.Platform;
@@ -29,6 +30,8 @@ public sealed record PrintRequest
     public bool Collate { get; init; } = true;
 
     public string JobName { get; init; } = "PulseOffice";
+
+    public IPrintPageSource? Pages { get; init; }
 }
 
 public interface IPrintService
@@ -45,12 +48,12 @@ public interface IPrintServiceProvider
     IPrintService Current { get; }
 }
 
-public sealed class PrintServiceProvider(IHostSystem host, IExternalProcess processes) : IPrintServiceProvider
+public sealed class PrintServiceProvider(IHostSystem host, IExternalProcess processes, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintServiceProvider
 {
     private IPrintService? _current;
 
     public IPrintService Current => _current ??= host.IsWindows
-        ? new WindowsPrintService(processes)
+        ? new WindowsPrintService(processes, spooler, logger)
         : new CupsPrintService(processes);
 }
 
@@ -129,7 +132,7 @@ public sealed class CupsPrintService(IExternalProcess processes) : IPrintService
     }
 }
 
-public sealed class WindowsPrintService(IExternalProcess processes) : IPrintService
+public sealed class WindowsPrintService(IExternalProcess processes, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintService
 {
     private const string ListingScript =
         "Get-CimInstance Win32_Printer | ForEach-Object { $_.Name + [char]9 + $_.Default }";
@@ -159,9 +162,11 @@ public sealed class WindowsPrintService(IExternalProcess processes) : IPrintServ
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        if (request.Pages is { } pages && spooler.IsAvailable) return spooler.PrintAsync(request.PrinterId, request.JobName, pages, ct);
+
         try
         {
-            var start = new ProcessStartInfo(request.FilePath) { UseShellExecute = true, Verb = "print" };
+            var start = new ProcessStartInfo(request.FilePath) { UseShellExecute = true, Verb = "print", WindowStyle = ProcessWindowStyle.Hidden, CreateNoWindow = true };
             if (!string.IsNullOrEmpty(request.PrinterId))
             {
                 start.Verb = "printto";
@@ -172,6 +177,7 @@ public sealed class WindowsPrintService(IExternalProcess processes) : IPrintServ
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
+            logger.LogWarning("Printing through the PDF application failed (PRN005): {Reason}", ex.Message);
             return Task.FromResult(OperationResult<bool>.Fail(Diagnostic.Error("PRN005", ex.Message).With(ex.Message)));
         }
     }

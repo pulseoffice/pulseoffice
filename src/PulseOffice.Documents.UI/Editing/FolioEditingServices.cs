@@ -36,7 +36,29 @@ public sealed record FolioEditingServices(
     IMoveDisplayOptions Moves,
     IFolioLayoutTextSelection Notices,
     IShapeStorySizes ShapeSizes,
-    IDirectFormatting Direct);
+    IDirectFormatting Direct)
+{
+    public IReadOnlyList<PulseOffice.Text.Rich.TextRun> EffectiveRuns(TextDocument document, DocumentRange range)
+    {
+        var runs = new List<PulseOffice.Text.Rich.TextRun>();
+        foreach (var paragraph in Order.Between(document, range.Start, range.End))
+        {
+            var content = paragraph.Content;
+            var from = paragraph.Id == range.Start.ParagraphId ? range.Start.Offset : 0;
+            var to = paragraph.Id == range.End.ParagraphId ? range.End.Offset : paragraph.Length;
+            var position = 0;
+            var source = content.Runs.Count == 0 ? [new PulseOffice.Text.Rich.TextRun(content.Text)] : content.Runs;
+            foreach (var run in source)
+            {
+                var end = position + run.Text.Length;
+                var touches = from == to ? from >= position && from <= end : end > from && position < to;
+                if (touches) runs.Add(Styles.EffectiveRun(document.Styles, content, run));
+                position = end;
+            }
+        }
+        return runs;
+    }
+}
 
 public sealed record FolioControlServices(
     PulseOffice.Documents.Controls.IContentControlCatalog Catalog,

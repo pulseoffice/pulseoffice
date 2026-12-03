@@ -58,7 +58,7 @@ public sealed class SystemShellLaunch : IShellLaunch
 
             var executable = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "open" : "xdg-open";
 
-            var info = new ProcessStartInfo(executable) { UseShellExecute = false };
+            var info = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true };
             info.ArgumentList.Add(target);
 
             using var process = Process.Start(info);

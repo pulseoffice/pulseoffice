@@ -709,23 +709,7 @@ public sealed class FolioEditor : IDisposable
 
     private bool IsOn(CharacterToggle toggle, DocumentRange range)
     {
-        var paragraphs = _services.Order.Between(Document, range.Start, range.End);
-        var runs = new List<PulseOffice.Text.Rich.TextRun>();
-        foreach (var paragraph in paragraphs)
-        {
-            var content = paragraph.Content;
-            var from = paragraph.Id == range.Start.ParagraphId ? range.Start.Offset : 0;
-            var to = paragraph.Id == range.End.ParagraphId ? range.End.Offset : paragraph.Length;
-            var position = 0;
-            var source = content.Runs.Count == 0 ? [new PulseOffice.Text.Rich.TextRun(content.Text)] : content.Runs;
-            foreach (var run in source)
-            {
-                var end = position + run.Text.Length;
-                var touches = from == to ? from >= position && from <= end : end > from && position < to;
-                if (touches) runs.Add(_services.Styles.EffectiveRun(Document.Styles, content, run));
-                position = end;
-            }
-        }
+        var runs = _services.EffectiveRuns(Document, range);
         return runs.Count > 0 && runs.All(run => toggle switch
         {
             CharacterToggle.Bold => run.Bold,

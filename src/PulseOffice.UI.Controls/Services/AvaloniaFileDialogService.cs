@@ -71,7 +71,7 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, ISaveNam
 
         return new ChosenFile(corrected, Path.GetFileName(corrected))
         {
-            OpenRead = _ => Task.FromResult<Stream>(File.OpenRead(corrected)),
+            OpenRead = _ => Task.FromResult<Stream>(new FileStream(corrected, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)),
             OpenWrite = _ => Task.FromResult<Stream>(File.Create(corrected)),
             Handle = chosen.Handle,
         };

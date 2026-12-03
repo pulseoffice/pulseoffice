@@ -55,7 +55,7 @@ public sealed class AppImageUpdateInstaller(IAppImageLocation location, int proc
         var script = Path.Combine(Path.GetTempPath(), $"pulseoffice-update-{Guid.NewGuid():N}.sh");
         File.WriteAllText(script, SwapScript.Replace("\r\n", "\n", StringComparison.Ordinal) + "\n");
 
-        var start = new ProcessStartInfo("/bin/sh") { UseShellExecute = false };
+        var start = new ProcessStartInfo("/bin/sh") { UseShellExecute = false, CreateNoWindow = true };
         foreach (var argument in new[] { script, processId.ToString(CultureInfo.InvariantCulture), current, staged.StagedPath })
             start.ArgumentList.Add(argument);
         using var _ = Process.Start(start) ?? throw new InvalidOperationException("The update helper could not start.");

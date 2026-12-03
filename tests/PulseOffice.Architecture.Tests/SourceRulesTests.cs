@@ -108,6 +108,25 @@ public sealed class SourceRulesTests
     }
 
     [Fact]
+    public void Processes_started_without_the_shell_hide_their_console_window()
+    {
+        var found = Parsed.Value
+            .SelectMany(file => file.Root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
+                .Where(creation => creation.Type.ToString().EndsWith("ProcessStartInfo", StringComparison.Ordinal))
+                .Where(creation => Assigned(creation, "UseShellExecute") == "false" && Assigned(creation, "CreateNoWindow") != "true")
+                .Select(creation => Where(file.Path, creation.GetLocation())))
+            .ToList();
+
+        Assert.True(found.Count == 0, string.Join(";", found));
+    }
+
+    private static string? Assigned(ObjectCreationExpressionSyntax creation, string property) =>
+        creation.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>()
+            .Where(assignment => assignment.Left.ToString() == property)
+            .Select(assignment => assignment.Right.ToString())
+            .FirstOrDefault();
+
+    [Fact]
     public void I_messaggi_di_log_sono_in_inglese_e_senza_dati_sensibili()
     {
         var found = new List<string>();

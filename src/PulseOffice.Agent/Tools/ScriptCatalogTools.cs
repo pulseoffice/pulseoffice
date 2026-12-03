@@ -143,7 +143,7 @@ internal sealed class ScriptMethodTool(
 
     public override AgentAccessLevel Access => access;
 
-    public override AgentToolAnnotations Annotations => new(access == AgentAccessLevel.Read, access == AgentAccessLevel.Files || (access != AgentAccessLevel.Read && method.IsDestructive));
+    public override AgentToolAnnotations Annotations => new(access == AgentAccessLevel.Read, (access == AgentAccessLevel.Files && !method.ReadsFiles) || (access != AgentAccessLevel.Read && method.IsDestructive));
 
     public override JsonObject InputSchema()
     {
@@ -156,7 +156,7 @@ internal sealed class ScriptMethodTool(
 
     public override Task<AgentConfirmationNeed?> ConfirmationAsync(AgentArguments arguments, CancellationToken ct) =>
         Task.FromResult(access == AgentAccessLevel.Files
-            ? new AgentConfirmationNeed(AgentConfirmationKind.FileAccess, Subject(arguments))
+            ? new AgentConfirmationNeed(method.ReadsFiles ? AgentConfirmationKind.FileRead : AgentConfirmationKind.FileAccess, Subject(arguments))
             : method.IsOutsideHistory
                 ? new AgentConfirmationNeed(AgentConfirmationKind.Irreversible, Subject(arguments))
                 : method.IsDestructive && access != AgentAccessLevel.Read

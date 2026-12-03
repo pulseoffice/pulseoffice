@@ -26,4 +26,5 @@
   <ItemGroup>
     <Compile Include="../Shared/UiThreadSession.cs" Link="Shared/UiThreadSession.cs" />
   </ItemGroup>
+
 </Project>

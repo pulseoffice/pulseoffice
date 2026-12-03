@@ -111,6 +111,7 @@ public sealed class Round225HardCodedColourTests
         ["PulseOffice.UI.Controls/Preview/PagePreview.cs"] = 6,
         ["PulseOffice.UI.Controls/Printing/AvaloniaPageCanvas.cs"] = 4,
         ["PulseOffice.UI.Controls/Printing/DrawingReplay.cs"] = 1,
+        ["PulseOffice.UI.Controls/Printing/PrintPageRasterizer.cs"] = 1,
         ["PulseOffice.UI.Controls/Printing/PrintPagesView.cs"] = 3,
         ["PulseOffice.UI.Controls/Prompts/ZoomView.cs"] = 6,
         ["PulseOffice.UI.Controls/Ribbon/ChoiceSlot.cs"] = 5,

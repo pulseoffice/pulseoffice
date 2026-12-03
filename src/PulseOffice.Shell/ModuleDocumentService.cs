@@ -86,16 +86,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         ArgumentException.ThrowIfNullOrEmpty(path);
         try
         {
-            await using var file = File.OpenRead(path);
-            var buffered = await context.Buffers.ReadAsync(file, ct).ConfigureAwait(true);
-            if (buffered.Value is null)
-            {
-                Fail("status.open.failed", buffered.Diagnostics);
-                return null;
-            }
-
-            using var buffer = buffered.Value;
-            return (await DecodeAsync(buffer, path, Path.GetFileName(path), ct).ConfigureAwait(true))?.Result.Value;
+            if (await BufferAsync(_ => Task.FromResult(OpenShared(path)), ct).ConfigureAwait(true) is not { } buffer) return null;
+            using (buffer)
+                return (await DecodeAsync(buffer, path, Path.GetFileName(path), ct).ConfigureAwait(true))?.Result.Value;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -123,7 +116,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             return;
         }
 
-        await OpenStreamAsync(_ => Task.FromResult<Stream>(File.OpenRead(path)), path, Path.GetFileName(path), ct).ConfigureAwait(true);
+        await OpenStreamAsync(_ => Task.FromResult(OpenShared(path)), path, Path.GetFileName(path), ct).ConfigureAwait(true);
     }
 
     public async Task OpenAsync(CancellationToken ct = default)
@@ -219,16 +212,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         var activity = context.Status.BeginActivity(context.Texts.Format("status.opening", name));
         try
         {
-            await using var stream = await open(ct).ConfigureAwait(true);
-            var buffered = await context.Buffers.ReadAsync(stream, ct).ConfigureAwait(true);
-            if (buffered.Value is null)
-            {
-                Fail("status.open.failed", buffered.Diagnostics);
-                return;
-            }
-
-            using var buffer = buffered.Value;
-            await LoadAsync(buffer, path, name, ct).ConfigureAwait(true);
+            if (await BufferAsync(open, ct).ConfigureAwait(true) is not { } buffer) return;
+            using (buffer)
+                await LoadAsync(buffer, path, name, ct).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -239,6 +225,17 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             context.Status.EndActivity(activity);
         }
     }
+
+    private async Task<MemoryStream?> BufferAsync(Func<CancellationToken, Task<Stream>> open, CancellationToken ct)
+    {
+        await using var stream = await open(ct).ConfigureAwait(true);
+        var buffered = await context.Buffers.ReadAsync(stream, ct).ConfigureAwait(true);
+        if (buffered.Value is null) Fail("status.open.failed", buffered.Diagnostics);
+        return buffered.Value;
+    }
+
+    private static Stream OpenShared(string path) =>
+        new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     private sealed record Decoded(OperationResult<TModel> Result, PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection);
 

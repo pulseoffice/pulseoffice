@@ -87,7 +87,7 @@ public sealed partial class MacUpdateInstaller(IExternalProcess processes, strin
         var script = Path.Combine(Path.GetTempPath(), $"pulseoffice-update-{Guid.NewGuid():N}.sh");
         File.WriteAllText(script, SwapScript.Replace("\r\n", "\n", StringComparison.Ordinal) + "\n");
 
-        var start = new ProcessStartInfo("/usr/bin/nohup") { UseShellExecute = false };
+        var start = new ProcessStartInfo("/usr/bin/nohup") { UseShellExecute = false, CreateNoWindow = true };
         foreach (var argument in new[] { "/bin/sh", script, processId.ToString(System.Globalization.CultureInfo.InvariantCulture), current, staged.StagedPath })
             start.ArgumentList.Add(argument);
         start.RedirectStandardOutput = true;

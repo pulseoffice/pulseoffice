@@ -17,7 +17,7 @@ public sealed class AudioQueueOutputFactory : IAudioOutputFactory
             output.Dispose();
             return null;
         }
-        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
             return null;
         }

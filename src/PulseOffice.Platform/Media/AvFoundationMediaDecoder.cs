@@ -95,7 +95,7 @@ public sealed class AvFoundationMediaDecoder : IMediaDecoder
         {
             return action();
         }
-        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or MarshalDirectiveException)
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
             return null;
         }

@@ -15,9 +15,7 @@ public sealed class Round136UpdateInstallerTests : IDisposable
 
     private sealed class Location(string path) : IAppImageLocation
     {
-        public string? Current { get; private set; } = path;
-
-        public void MovedTo(string moved) => Current = moved;
+        public string? Current { get; } = path;
     }
 
     [Fact]

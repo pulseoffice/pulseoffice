@@ -125,6 +125,7 @@ public partial class App : Application
             window.Opened += async (_, _) =>
             {
                 logger.LogInformation("Main window opened");
+                _ = Task.Run(() => _services.GetRequiredService<PulseOffice.Platform.ILegacyDesktopIntegrationCleanup>().RunOnceAsync());
                 try
                 {
                     await recovery.OfferPendingAsync();
@@ -134,14 +135,6 @@ public partial class App : Application
                     logger.LogError(ex, "Recovery offer failed");
                 }
                 await arrivals.OpenStartupAsync();
-                try
-                {
-                    await _services.GetRequiredService<PulseOffice.Shell.Desktop.IDesktopIntegrationCoordinator>().CheckAsync();
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException)
-                {
-                    logger.LogWarning(ex, "Desktop integration check failed");
-                }
                 try
                 {
                     await _services.GetRequiredService<PulseOffice.Shell.Updates.IUpdateCoordinator>().CheckInBackgroundAsync();
@@ -160,29 +153,13 @@ public partial class App : Application
             desktop.ShutdownRequested += (_, args) => quit.Intercept(args, shutDown);
 
             desktop.MainWindow = window;
+            var exit = new ApplicationExit(_services);
             desktop.Exit += (_, _) =>
             {
                 _closing = true;
-                FlushSettings();
-                _services.GetRequiredService<IDocumentRecovery>().DiscardSession();
-                DisposeServices();
+                exit.Run();
             };
         }
-    }
-
-    private void DisposeServices()
-    {
-        if (_services is not { } services) return;
-
-        services.DisposeAsync().AsTask().GetAwaiter().GetResult();
-    }
-
-    private void FlushSettings()
-    {
-        if (_services is null) return;
-
-        foreach (var store in _services.GetServices<ISettingsStore>().OfType<JsonSettingsStore>())
-            store.Flush();
     }
 
     private void ReportMissingTexts(CommandRegistry registry)

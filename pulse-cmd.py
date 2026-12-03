@@ -460,7 +460,6 @@ class WindowsPackager:
 class AppImagePackager:
     IMAGES = {"x86_64": "amd64/debian:bookworm-slim", "aarch64": "arm64v8/debian:bookworm-slim"}
     TOOL = "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-{arch}.AppImage"
-    LEGACY_NAME = "{name}-{version}-linux-{architecture}.AppImage"
     MIME_TYPES = (
         "application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;"
         "application/vnd.oasis.opendocument.presentation;"
@@ -500,10 +499,7 @@ class AppImagePackager:
                 "-v", f"{workspace}:/work", "-v", f"{ARTIFACTS}:/out",
                 self.IMAGES[architecture], "bash", "-c", commands,
             ])
-            legacy = ARTIFACTS / self.LEGACY_NAME.format(name=APP_NAME, version=version, architecture=architecture)
-            shutil.copyfile(ARTIFACTS / image, legacy)
-            legacy.chmod(0o755)
-            self.console.step(f"Ready: {ARTIFACTS / image}, {ARTIFACTS / image}.zsync and {legacy.name}")
+            self.console.step(f"Ready: {ARTIFACTS / image} and {ARTIFACTS / image}.zsync")
 
     def app_dir(self, published, version, architecture):
         workspace = ARTIFACTS / "appimage" / architecture

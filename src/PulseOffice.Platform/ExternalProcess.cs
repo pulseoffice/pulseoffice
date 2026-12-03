@@ -39,6 +39,7 @@ public sealed class ExternalProcess : IExternalProcess
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
+            CreateNoWindow = true,
         };
 
         if (environment is not null)
