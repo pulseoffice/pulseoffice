@@ -240,7 +240,6 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
     private void StopStreams()
     {
         _run?.Cancel();
-        _run?.Dispose();
         _run = null;
         Volatile.Write(ref _audible, null);
         _output?.Dispose();
@@ -264,6 +263,10 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
                 if (!ct.IsCancellationRequested) Interlocked.CompareExchange(ref _audible, output, null);
             }
         }
+        catch (ObjectDisposedException) when (ct.IsCancellationRequested)
+        {
+            logger.LogDebug("Media audio output closed while stopping");
+        }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogWarning("Media audio stopped: {Reason}", ex.GetType().Name);
@@ -286,6 +289,10 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
                 if (wait > TimeSpan.Zero && ct.WaitHandle.WaitOne(wait)) return;
                 if (!ct.IsCancellationRequested) FrameReady?.Invoke(this, frame);
             }
+        }
+        catch (ObjectDisposedException) when (ct.IsCancellationRequested)
+        {
+            logger.LogDebug("Media video stream closed while stopping");
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

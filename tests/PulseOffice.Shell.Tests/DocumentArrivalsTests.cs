@@ -98,13 +98,15 @@ public sealed class DocumentArrivalsStartupTests : IDisposable
 
 public sealed class DocumentOpenRouterTests
 {
-    private sealed class Opener : IWorkspaceOpener
+    private sealed class Opener(PulseOffice.Foundation.Modules.ModuleKind module = PulseOffice.Foundation.Modules.ModuleKind.Sheets) : IWorkspaceOpener
     {
+        public PulseOffice.Foundation.Modules.ModuleKind Module => module;
+
         public int Opened { get; private set; }
 
         public int OpenedAsNew { get; private set; }
 
-        public IReadOnlyList<PulseOffice.Platform.FileFilter> ReadableFilters => [];
+        public IReadOnlyList<PulseOffice.Platform.FileFilter> ReadableFilters => [new(module.ToString(), [".x"])];
 
         public bool Handles(string path) => true;
 
@@ -155,11 +157,35 @@ public sealed class DocumentOpenRouterTests
 
     private sealed class NoDialogs : PulseOffice.Platform.IFileDialogService
     {
-        public Task<PulseOffice.Platform.ChosenFile?> OpenFileAsync(string title, IReadOnlyList<PulseOffice.Platform.FileFilter> filters, CancellationToken ct = default) =>
-            Task.FromResult<PulseOffice.Platform.ChosenFile?>(null);
+        public IReadOnlyList<PulseOffice.Platform.FileFilter> Offered { get; private set; } = [];
+
+        public Task<PulseOffice.Platform.ChosenFile?> OpenFileAsync(string title, IReadOnlyList<PulseOffice.Platform.FileFilter> filters, CancellationToken ct = default)
+        {
+            Offered = filters;
+            return Task.FromResult<PulseOffice.Platform.ChosenFile?>(null);
+        }
 
         public Task<PulseOffice.Platform.ChosenFile?> SaveFileAsync(string title, string suggestedName, IReadOnlyList<PulseOffice.Platform.FileFilter> filters, CancellationToken ct = default) =>
             Task.FromResult<PulseOffice.Platform.ChosenFile?>(null);
+    }
+
+    [Theory]
+    [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Documents, "Documents")]
+    [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Sheets, "Sheets")]
+    [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Presentations, "Presentations")]
+    [InlineData(null, "Documents")]
+    public async Task The_open_dialog_first_offers_the_files_of_the_module_in_use(PulseOffice.Foundation.Modules.ModuleKind? active, string expected)
+    {
+        var workspace = new DocumentWorkspace();
+        if (active is { } module)
+            workspace.Open(new OpenDocument(module, "doc", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()));
+        var dialogs = new NoDialogs();
+        Opener[] openers = [new(PulseOffice.Foundation.Modules.ModuleKind.Presentations), new(PulseOffice.Foundation.Modules.ModuleKind.Sheets), new(PulseOffice.Foundation.Modules.ModuleKind.Documents)];
+        var router = new DocumentOpenRouter(openers, dialogs, new FakeTextCatalog(), workspace, new Templates(), new PulseOffice.Platform.RuntimeHostSystem());
+
+        await router.OpenDialogAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, dialogs.Offered[0].Name);
     }
 
     [Fact]
@@ -183,6 +209,8 @@ public sealed class DocumentOpenRouterTests
 
     private sealed class SlowOpener : IWorkspaceOpener
     {
+        public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Sheets;
+
         public TaskCompletionSource Release { get; } = new();
 
         public int Opened { get; private set; }

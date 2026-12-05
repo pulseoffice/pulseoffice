@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.Platform;
 
@@ -5,6 +6,8 @@ namespace PulseOffice.Shell;
 
 public interface IWorkspaceOpener
 {
+    ModuleKind Module { get; }
+
     IReadOnlyList<FileFilter> ReadableFilters { get; }
 
     bool Handles(string path);
@@ -89,7 +92,7 @@ public sealed class DocumentOpenRouter(
 
     public async Task OpenDialogAsync(CancellationToken ct = default)
     {
-        var filters = _openers.SelectMany(o => o.ReadableFilters).ToList();
+        var filters = OpenersInDialogOrder().SelectMany(o => o.ReadableFilters).ToList();
 
         var file = await dialogs.OpenFileAsync(texts["dialog.open.title"], filters, ct).ConfigureAwait(true);
         if (file is null) return;
@@ -99,6 +102,19 @@ public sealed class DocumentOpenRouter(
         await using (file.ConfigureAwait(true))
             await RouteAsync(path, ct).ConfigureAwait(true);
     }
+
+    private IEnumerable<IWorkspaceOpener> OpenersInDialogOrder()
+    {
+        var current = workspace.Active?.Module ?? ModuleKind.Documents;
+        return _openers.OrderBy(opener => opener.Module == current ? 0 : 1).ThenBy(opener => DialogRank(opener.Module));
+    }
+
+    private static int DialogRank(ModuleKind module) => module switch
+    {
+        ModuleKind.Documents => 0,
+        ModuleKind.Sheets => 1,
+        _ => 2,
+    };
 
     private StringComparison PathComparison => host.PathComparison;
 

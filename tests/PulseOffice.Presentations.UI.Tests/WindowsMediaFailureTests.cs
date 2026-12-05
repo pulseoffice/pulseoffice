@@ -79,7 +79,7 @@ public sealed class WindowsMediaFailureTests : IDisposable
 
     private static MediaElement Video() => new() { Id = "v", Kind = MediaKind.Video, Data = [0, 0, 0, 1], MimeType = "video/mp4" };
 
-    private int SpilledFiles() => Directory.Exists(_root) ? Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories).Count() : 0;
+    private int SpilledFiles() => Directory.Exists(_root) ? Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories).Count(path => Path.GetFileName(path) != "session.lock") : 0;
 
     [Fact]
     public void The_duration_attribute_is_read_from_the_unwrapped_value_in_hundred_nanoseconds()

@@ -48,12 +48,12 @@ public interface IPrintServiceProvider
     IPrintService Current { get; }
 }
 
-public sealed class PrintServiceProvider(IHostSystem host, IExternalProcess processes, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintServiceProvider
+public sealed class PrintServiceProvider(IHostSystem host, IExternalProcess processes, IPrinterDirectory printers, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintServiceProvider
 {
     private IPrintService? _current;
 
     public IPrintService Current => _current ??= host.IsWindows
-        ? new WindowsPrintService(processes, spooler, logger)
+        ? new WindowsPrintService(printers, spooler, logger)
         : new CupsPrintService(processes);
 }
 
@@ -132,31 +132,11 @@ public sealed class CupsPrintService(IExternalProcess processes) : IPrintService
     }
 }
 
-public sealed class WindowsPrintService(IExternalProcess processes, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintService
+public sealed class WindowsPrintService(IPrinterDirectory printers, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintService
 {
-    private const string ListingScript =
-        "Get-CimInstance Win32_Printer | ForEach-Object { $_.Name + [char]9 + $_.Default }";
+    public PrintCapabilities Capabilities { get; } = new(ChoosePrinter: true, Duplex: false, NativeCopies: false, NativeCollate: false, Verified: true);
 
-    public PrintCapabilities Capabilities { get; } = new(ChoosePrinter: true, Duplex: false, NativeCopies: false, NativeCollate: false, Verified: false);
-
-    public async Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default)
-    {
-        try
-        {
-            var outcome = await processes.RunAsync(
-                "powershell", ["-NoProfile", "-NonInteractive", "-Command", ListingScript], new Dictionary<string, string>(), ct: ct).ConfigureAwait(false);
-            if (outcome is null || !outcome.Succeeded) return [];
-            return [.. outcome.Output
-                .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(line => line.Split('\t'))
-                .Where(parts => parts.Length == 2 && parts[0].Length > 0)
-                .Select(parts => new Printer(parts[0], parts[0], string.Equals(parts[1], "True", StringComparison.OrdinalIgnoreCase)))];
-        }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
-        {
-            return [];
-        }
-    }
+    public Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default) => Task.Run(printers.Printers, ct);
 
     public Task<OperationResult<bool>> PrintAsync(PrintRequest request, CancellationToken ct = default)
     {

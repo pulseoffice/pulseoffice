@@ -87,6 +87,7 @@ internal static class PrintingAndCloudComposition
         services.AddSingleton<IHeaderFooterFields>(_ =>
             new HeaderFooterFields(System.Globalization.CultureInfo.CurrentCulture));
         services.AddSingleton<IPrintSpooler, GdiPrintSpooler>();
+        services.AddSingleton<IPrinterDirectory, WinspoolPrinterDirectory>();
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPrintPageRasterizer, PulseOffice.UI.Controls.Printing.PrintPageRasterizer>();
         services.AddSingleton<IPrintServiceProvider, PrintServiceProvider>();
         services.AddSingleton<IPageRangeParser, PageRangeParser>();

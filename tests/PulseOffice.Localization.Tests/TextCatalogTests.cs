@@ -135,4 +135,33 @@ public class TextCatalogTests
 
         Assert.Equal("⟦nessuna.chiave⟧", catalog.Format("nessuna.chiave", ulong.MaxValue));
     }
+
+    [Theory]
+    [InlineData(UiLanguage.English)]
+    [InlineData(UiLanguage.Italian)]
+    [InlineData(UiLanguage.German)]
+    [InlineData(UiLanguage.Spanish)]
+    [InlineData(UiLanguage.French)]
+    public void Close_prompt_has_a_singular_for_one_remaining_document_and_agent_confirmation_names_no_mac_shortcut(UiLanguage language)
+    {
+        var catalog = new TextCatalog(language);
+
+        Assert.DoesNotContain("{1}", catalog["close.unsaved.oneOfTwo"], StringComparison.Ordinal);
+        Assert.DoesNotContain("1 ", catalog.Format("close.unsaved.oneOfTwo", "A"), StringComparison.Ordinal);
+        Assert.DoesNotContain("⌘", catalog["agent.confirm.explanation"], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(UiLanguage.English)]
+    [InlineData(UiLanguage.Italian)]
+    [InlineData(UiLanguage.German)]
+    [InlineData(UiLanguage.Spanish)]
+    [InlineData(UiLanguage.French)]
+    public void Explanations_name_the_undo_command_not_the_mac_shortcut(UiLanguage language)
+    {
+        var catalog = new TextCatalog(language);
+
+        foreach (var key in new[] { "imageColor.explanation", "redact.explanation", "colorReplacer.hint" })
+            Assert.DoesNotContain("⌘", catalog[key], StringComparison.Ordinal);
+    }
 }

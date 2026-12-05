@@ -116,7 +116,7 @@ public sealed class PresentationWindow : Window
         _front = NewCanvas();
         _back = NewCanvas();
         _back.IsVisible = false;
-        _media = new ShowMediaStage(options.Media, _front.BoundsOf);
+        _media = new ShowMediaStage(options.Media, _front.BoundsOf, _front.ElementAt);
         _front.SizeChanged += (_, _) => _media.Relayout();
 
         _stage = new Panel

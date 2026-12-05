@@ -120,9 +120,12 @@ public sealed class UnsavedChangesGuard(
         var others = remaining.Skip(1).ToList();
 
         var view = new ChoicePromptView(
-            several
-                ? texts.Format("close.unsaved.oneOfMany", document.Title, others.Count)
-                : texts.Format("close.unsaved.one", document.Title),
+            others.Count switch
+            {
+                0 => texts.Format("close.unsaved.one", document.Title),
+                1 => texts.Format("close.unsaved.oneOfTwo", document.Title),
+                _ => texts.Format("close.unsaved.oneOfMany", document.Title, others.Count),
+            },
             texts[savable ? "close.unsaved.explanation" : "close.unsaved.unsavable"],
             Choices(savable, several, others.Any(item => Saver(item) is not null)),
             texts);

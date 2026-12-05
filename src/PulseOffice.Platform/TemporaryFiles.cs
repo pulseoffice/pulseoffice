@@ -8,10 +8,12 @@ public interface ITemporaryFiles
 public sealed class TemporaryFiles : ITemporaryFiles, IDisposable
 {
     private const UnixFileMode OwnerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
-    private static readonly TimeSpan Stale = TimeSpan.FromDays(1);
+    private const string LockName = "session.lock";
 
     private readonly string _root;
     private readonly string _session;
+    private readonly Lock _gate = new();
+    private FileStream? _lock;
 
     public TemporaryFiles() : this(Path.Combine(Path.GetTempPath(), $"pulseoffice-{Environment.UserName}"))
     {
@@ -21,18 +23,45 @@ public sealed class TemporaryFiles : ITemporaryFiles, IDisposable
     {
         _root = Private(root);
         _session = Path.Combine(_root, $"session-{Environment.ProcessId}-{Guid.NewGuid():N}");
-        Sweep();
+        Cleanup = Task.Run(SweepQuietly);
     }
+
+    public Task Cleanup { get; }
 
     public string NewFolder(string prefix)
     {
         CreatePrivate(_session);
+        HoldLock();
         var folder = Path.Combine(_session, $"{prefix}{Guid.NewGuid():N}");
         CreatePrivate(folder);
         return folder;
     }
 
-    public void Dispose() => Delete(_session);
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _lock?.Dispose();
+            _lock = null;
+        }
+
+        Delete(_session);
+    }
+
+    private void HoldLock()
+    {
+        lock (_gate)
+        {
+            if (_lock is not null) return;
+            try
+            {
+                _lock = new FileStream(Path.Combine(_session, LockName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+    }
 
     private string Private(string root)
     {
@@ -68,13 +97,33 @@ public sealed class TemporaryFiles : ITemporaryFiles, IDisposable
         else Directory.CreateDirectory(folder, OwnerOnly);
     }
 
-    private void Sweep()
+    private void SweepQuietly()
     {
-        if (!Directory.Exists(_root)) return;
+        try
+        {
+            if (!Directory.Exists(_root)) return;
+            foreach (var folder in Directory.EnumerateDirectories(_root, "session-*"))
+                if (!string.Equals(folder, _session, StringComparison.Ordinal) && !LockHeld(folder) && !OwnerAlive(folder))
+                    Delete(folder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+        }
+    }
 
-        foreach (var folder in Directory.EnumerateDirectories(_root, "session-*"))
-            if (DateTime.UtcNow - Directory.GetLastWriteTimeUtc(folder) > Stale && !OwnerAlive(folder))
-                Delete(folder);
+    private bool LockHeld(string folder)
+    {
+        var path = Path.Combine(folder, LockName);
+        if (!File.Exists(path)) return false;
+        try
+        {
+            using var probe = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            return false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
     }
 
     private bool OwnerAlive(string folder)

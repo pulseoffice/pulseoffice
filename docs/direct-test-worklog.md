@@ -37,3 +37,4 @@ One line per run of the manual direct tests (`./pulse-cmd.py direct run`, see [d
 - 2026-11-29 08:47, macros-scripts-015-and-5-more: PulseOffice documents 2/6 (33.3%), checks 46/52 (88.5%); [results](direct-tests/2026-11-29-0847-macros-scripts-015-and-5-more.md)
 - 2026-11-29 08:49, layouts-masters-010-and-6-more: PulseOffice documents 1/7 (14.3%), checks 171/179 (95.5%); [results](direct-tests/2026-11-29-0849-layouts-masters-010-and-6-more.md)
 - 2026-11-29 08:57, layouts-masters-010-and-6-more: PulseOffice documents 7/7 (100.0%), checks 270/270 (100.0%); [results](direct-tests/2026-11-29-0857-layouts-masters-010-and-6-more.md)
+- 2026-12-04 18:24, folio-ledger-deck-cross: PulseOffice documents 1920/1920 (100.0%), checks 118874/118874 (100.0%); [results](direct-tests/2026-12-04-1824-folio-ledger-deck-cross.md)

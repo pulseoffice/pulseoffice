@@ -99,9 +99,12 @@ public sealed class MediaView : UserControl, IDisposable
         _bitmap = null;
     }
 
+    public Func<PointerPressedEventArgs, bool>? PassesPress { get; set; }
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        if (!e.Handled && !_bar.IsPointerOver && PassesPress?.Invoke(e) == true) return;
         if (!e.Handled && !_bar.IsPointerOver)
         {
             _session.Toggle();

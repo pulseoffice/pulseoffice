@@ -18,6 +18,7 @@ public sealed class ShowMediaStage
 {
     private readonly ShowMediaOptions? _options;
     private readonly Func<SlideElement, Rect> _bounds;
+    private readonly Func<Point, SlideElement?>? _elementAt;
     private readonly Dictionary<string, (MediaElement Element, MediaView View)> _playing = new(StringComparer.Ordinal);
     private readonly MediaAutoPlay _autoPlay = new();
     private readonly ITransitionSoundCues _cues;
@@ -26,13 +27,14 @@ public sealed class ShowMediaStage
     private int _soundGeneration;
     private MediaSession? _sound;
 
-    public ShowMediaStage(ShowMediaOptions? options, Func<SlideElement, Rect> bounds)
-        : this(options, bounds, new TransitionSoundCues())
+    public ShowMediaStage(ShowMediaOptions? options, Func<SlideElement, Rect> bounds, Func<Point, SlideElement?>? elementAt = null)
+        : this(options, bounds, new TransitionSoundCues(), elementAt)
     {
     }
 
-    public ShowMediaStage(ShowMediaOptions? options, Func<SlideElement, Rect> bounds, ITransitionSoundCues cues)
+    public ShowMediaStage(ShowMediaOptions? options, Func<SlideElement, Rect> bounds, ITransitionSoundCues cues, Func<Point, SlideElement?>? elementAt = null)
     {
+        _elementAt = elementAt;
         ArgumentNullException.ThrowIfNull(cues);
         _cues = cues;
         ArgumentNullException.ThrowIfNull(bounds);
@@ -79,6 +81,7 @@ public sealed class ShowMediaStage
         }
 
         var view = new MediaView(session, options.Texts, media.Kind == MediaKind.Video && session.Playback.Info is { HasVideo: true });
+        view.PassesPress = press => Yields(media, press.GetPosition(Layer));
         _playing[media.Id] = (media, view);
         Layer.Children.Add(view);
         Place(media, view);
@@ -154,6 +157,9 @@ public sealed class ShowMediaStage
         _sound = session;
         session.Start();
     }
+
+    public bool Yields(MediaElement media, Point point) =>
+        _elementAt?.Invoke(point) is { } top && !string.Equals(top.Id, media.Id, StringComparison.Ordinal);
 
     public void Relayout()
     {

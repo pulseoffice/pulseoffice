@@ -137,7 +137,7 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
         var footer = new DialogFooter(density)
             .WithCancel(texts["print.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["print.confirm"], Confirm, out _confirm, primary: true);
-        if (!request.Capabilities.Verified) footer = footer.WithNote(texts["print.unverified"]);
+        if (!request.Capabilities.NativeCopies) footer = footer.WithNote(texts["print.renderedPages"]);
         Footer = footer;
 
         foreach (var box in new[] { _collate, _reverse, _borders, _brochure, _comments, _graphics, _black })

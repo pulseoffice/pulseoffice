@@ -275,6 +275,19 @@ public sealed class ScriptPermissionTests
     }
 
     [Fact]
+    public async Task The_confirmation_shows_a_windows_path_as_written_not_json_escaped()
+    {
+        var harness = new Harness();
+        harness.Workspace.Add(ModuleKind.Sheets, "Conti");
+        harness.Confirmation.Answer = false;
+
+        await harness.CallAsync("ledger_sheet_ExportPdf", new JsonObject { ["path"] = @"C:\Users\Ada\conti.pdf" });
+
+        var asked = Assert.Single(harness.Confirmation.Asked);
+        Assert.Contains(@"path: C:\Users\Ada\conti.pdf", asked.Subject, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Al_livello_file_l_agente_esporta_e_lo_script_vede_il_permesso_di_scrittura()
     {
         var harness = new Harness();

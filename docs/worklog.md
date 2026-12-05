@@ -14657,3 +14657,47 @@ defaults are not reset: `mimeapps.list` entries naming a missing `.desktop` are 
 when nothing was found, is recorded by `legacy-desktop-integration-cleaned` in the settings folder; nothing throws,
 removals are logged at Information, failures at Warning. Tests: `LegacyDesktopIntegrationCleanupTests` (temporary
 home: removal, foreign entry kept, foreign launcher kept, runs once and with missing folders).
+
+### Windows 11 VM re-test: agent confirmation, close prompt plural, Open dialog filter (2026-12-05)
+
+- Agent confirmation: the Italian `agent.confirm.explanation` named the macOS undo glyph; it now says only that the
+  action cannot be undone, as the other four languages already did. The subject of catalog-tool confirmations is no
+  longer the arguments' JSON (`C:\\Users\\…`) but `name: value` pairs with string values shown as written
+  (`ScriptCatalogTool.Subject`).
+- Close prompt: with one other unsaved document left, `UnsavedChangesGuard` uses the new singular key
+  `close.unsaved.oneOfTwo` (five languages) instead of "{1} more documents".
+- Open dialog: `IWorkspaceOpener` now names its `Module`; `DocumentOpenRouter.OpenDialogAsync` puts the filters of the
+  active document's module first (Folio, then Ledger, then Deck when nothing is open), so the dialog's default filter
+  follows the module in use instead of the registration order (Deck first).
+- Slow non-ReadyToRun first start on Windows inside `ServiceConfiguration.Register`: investigated, no code change.
+  `Register` is 40 lines calling per-area `Add*` methods; the largest (`AddFolioUI`, `AddDocumentsModel`,
+  `AddDeckEditing`) are 165–245 lines of registrations whose factories are lambdas JIT-compiled only when resolved, so
+  method JIT there costs milliseconds. What `Register` does at once is load nearly every app assembly (each `Add*`
+  names types from dozens of projects); on a first, non-ReadyToRun start every assembly is loaded, scanned by the
+  antivirus and its type metadata resolved, which is where the time goes. Splitting the methods would not help; lazy
+  registration per module would, but is a larger change left queued.
+- Tests: `ToolTests.The_confirmation_shows_a_windows_path_as_written_not_json_escaped`,
+  `TextCatalogTests.Close_prompt_has_a_singular_…` (five languages),
+  `DocumentOpenRouterTests.The_open_dialog_first_offers_the_files_of_the_module_in_use`.
+
+### 2026-12-05 — No ⌘Z in interface texts
+
+The image colour, redaction and colour replacer explanations named the macOS shortcut ⌘Z on every system; in all five
+languages they now name the Undo command instead. `TextCatalogTests.Explanations_name_the_undo_command_not_the_mac_shortcut`
+guards the three keys.
+## Windows 11 VM re-test follow-ups (2026-12-05)
+
+Five items from the 2026-12-03 Windows 11 re-test, written without a Windows machine and covered by portable tests.
+Printers on Windows are listed natively by `WinspoolPrinterDirectory` (`IPrinterDirectory`, Platform: `EnumPrintersW`
+level 4 for local and connected printers, `GetDefaultPrinterW` for the default, failures logged as PRN017 and an empty
+list returned), so the print dialog no longer starts a hidden PowerShell. The print dialog note now appears when the
+service has no native copies and says that pages are sent already rendered, copies and collation are arranged by the
+app and two-sided printing is not available (`print.renderedPages`, five languages; Windows capabilities now marked
+verified). `DecodedMediaPlayback` no longer disposes the run's cancellation source under the pumps, and an
+`ObjectDisposedException` from an audio output or video stream closed while stopping is logged at Debug, not as a
+warning. `TemporaryFiles` holds an exclusive `session.lock` in its session folder and sweeps in the background at
+start every `session-*` folder whose lock is free and whose process is gone, at any age (before, only folders older than a
+day). In the slide show a playing `MediaView` lets a press pass to the window when another slide element is stacked
+above the medium at that point (`ShowMediaStage.Yields`, using `SlideView.ElementAt`), so an audio icon over a video
+stays clickable; the video picture still draws over it. Tests: `MediaAudioStopTests`, `ShowMediaStageStackingTests`,
+`TemporaryFilesTests`, `WindowsNativePrintTests`.

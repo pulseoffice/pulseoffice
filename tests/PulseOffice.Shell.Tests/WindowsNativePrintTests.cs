@@ -10,10 +10,9 @@ public sealed class WindowsNativePrintTests
     private const double A4Width = 595.28;
     private const double A4Height = 841.89;
 
-    private sealed class NoProcesses : IExternalProcess
+    private sealed class FixedPrinters(params Printer[] printers) : IPrinterDirectory
     {
-        public Task<ProcessOutcome?> RunAsync(string executable, IReadOnlyList<string> arguments, IReadOnlyDictionary<string, string>? environment = null,
-            string? input = null, CancellationToken ct = default) => throw new InvalidOperationException(executable);
+        public IReadOnlyList<Printer> Printers() => printers;
     }
 
     private sealed class Pages : IPrintPageSource
@@ -63,10 +62,21 @@ public sealed class WindowsNativePrintTests
     }
 
     [Fact]
+    public async Task Windows_lists_printers_from_the_native_directory_without_a_process()
+    {
+        var office = new Printer("Office", "Office", true);
+        var service = new WindowsPrintService(new FixedPrinters(office), new RecordingSpooler(available: true), NullLogger<WindowsPrintService>.Instance);
+
+        var printers = await service.PrintersAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(office, Assert.Single(printers));
+    }
+
+    [Fact]
     public async Task Windows_prints_the_rendered_pages_through_the_spooler_without_a_pdf_application()
     {
         var spooler = new RecordingSpooler(available: true);
-        var service = new WindowsPrintService(new NoProcesses(), spooler, NullLogger<WindowsPrintService>.Instance);
+        var service = new WindowsPrintService(new FixedPrinters(), spooler, NullLogger<WindowsPrintService>.Instance);
         var pages = new Pages();
 
         var result = await service.PrintAsync(new PrintRequest { FilePath = "unused.pdf", PrinterId = "Office", JobName = "Report", Pages = pages },

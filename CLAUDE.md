@@ -465,7 +465,8 @@ native macOS menu, modal service, settings schema.
   `StartDoc`/`StartPage`/`StretchDIBits`/`EndPage`/`EndDoc`, failures logged as PRN006–PRN016); pages are rendered by
   `PrintPageRasterizer` (UI.Controls, the preview's Avalonia page canvas) at the printer's DPI capped at 300. Copies,
   collation and page range stay in the portable imposition (no native copies, no duplex declared); the shell verb remains
-  only when no page source is given. Written but **not yet verified** on a real Windows printer.
+  only when no page source is given. Printers are listed natively (`WinspoolPrinterDirectory`: `EnumPrintersW` level 4 +
+  `GetDefaultPrinterW`, failures logged as PRN017), no PowerShell. Written but **not yet verified** on a real Windows printer.
 - **mp4 video export on Windows (Media Foundation via Vortice)**: written and wired, but **not
   verified** on a real Windows. macOS (VideoToolbox) and Linux (ffmpeg, encoder chosen by `IFfmpegEncoderChoice`
   among libx264, libopenh264 and mpeg4; verified on Fedora 2026-11-13) are verified. To be tested as soon as a Windows

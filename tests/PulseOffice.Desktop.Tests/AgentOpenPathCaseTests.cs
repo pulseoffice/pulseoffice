@@ -19,6 +19,8 @@ public class AgentOpenPathCaseTests
 
     private sealed class Opener(IDocumentWorkspace workspace, string storedPath) : IWorkspaceOpener
     {
+        public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Sheets;
+
         public IReadOnlyList<FileFilter> ReadableFilters => [];
 
         public bool Handles(string path) => path.EndsWith(".ods", StringComparison.OrdinalIgnoreCase);

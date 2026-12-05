@@ -28,20 +28,27 @@ public class TemporaryFilesTests
     }
 
     [Fact]
-    public void LeSessioniVecchieSiCancellanoAllAvvio()
+    public async Task Sessions_of_dead_processes_are_cleaned_at_start_whatever_their_age()
     {
         var root = Directory.CreateTempSubdirectory("qo-temp-test-").FullName;
 
         try
         {
-            var old = Directory.CreateDirectory(Path.Combine(root, "session-2147483647-vecchia")).FullName;
-            Directory.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddDays(-3));
-            var recent = Directory.CreateDirectory(Path.Combine(root, "session-2-recente")).FullName;
+            var dead = Directory.CreateDirectory(Path.Combine(root, "session-2147483647-dead")).FullName;
+            File.WriteAllText(Path.Combine(dead, "session.lock"), string.Empty);
+            var legacy = Directory.CreateDirectory(Path.Combine(root, "session-2147483646-legacy")).FullName;
+            var locked = Directory.CreateDirectory(Path.Combine(root, "session-2147483645-locked")).FullName;
+            using var held = new FileStream(Path.Combine(locked, "session.lock"), FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+            var alive = Directory.CreateDirectory(Path.Combine(root, $"session-{Environment.ProcessId}-alive")).FullName;
+            File.WriteAllText(Path.Combine(alive, "open.pdf"), "x");
 
             using var files = new TemporaryFiles(root);
+            await files.Cleanup.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
-            Assert.False(Directory.Exists(old));
-            Assert.True(Directory.Exists(recent));
+            Assert.False(Directory.Exists(dead));
+            Assert.False(Directory.Exists(legacy));
+            Assert.True(Directory.Exists(locked));
+            Assert.True(File.Exists(Path.Combine(alive, "open.pdf")));
         }
         finally
         {
@@ -50,19 +57,19 @@ public class TemporaryFilesTests
     }
 
     [Fact]
-    public void LaSessioneVecchiaDiUnIstanzaAncoraVivaNonSiCancella()
+    public async Task A_live_session_holds_its_lock_against_another_instance()
     {
         var root = Directory.CreateTempSubdirectory("qo-temp-test-").FullName;
 
         try
         {
-            var alive = Directory.CreateDirectory(Path.Combine(root, $"session-{Environment.ProcessId}-lunga")).FullName;
-            File.WriteAllText(Path.Combine(alive, "aperto.pdf"), "x");
-            Directory.SetLastWriteTimeUtc(alive, DateTime.UtcNow.AddDays(-3));
+            using var first = new TemporaryFiles(root);
+            var folder = first.NewFolder("print-");
 
-            using var files = new TemporaryFiles(root);
+            using var second = new TemporaryFiles(root);
+            await second.Cleanup.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
-            Assert.True(File.Exists(Path.Combine(alive, "aperto.pdf")));
+            Assert.True(Directory.Exists(folder));
         }
         finally
         {

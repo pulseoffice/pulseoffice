@@ -163,7 +163,11 @@ internal sealed class ScriptMethodTool(
                     ? new AgentConfirmationNeed(AgentConfirmationKind.Destructive, Subject(arguments))
                     : null);
 
-    private string Subject(AgentArguments arguments) => $"{root.Name}.{method.Name} {arguments.Values.ToJsonString()}";
+    private string Subject(AgentArguments arguments) =>
+        $"{root.Name}.{method.Name} {string.Join(", ", arguments.Values.Select(pair => $"{pair.Key}: {Readable(pair.Value)}"))}";
+
+    private static string Readable(JsonNode? value) =>
+        value is JsonValue text && text.TryGetValue<string>(out var plain) ? plain : value?.ToJsonString() ?? "null";
 
     public override async Task<AgentToolResult> InvokeAsync(AgentArguments arguments, CancellationToken ct)
     {
