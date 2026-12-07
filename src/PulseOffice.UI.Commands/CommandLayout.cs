@@ -13,6 +13,8 @@ public interface ICommandLayout
     int RootRank(string root);
 
     IReadOnlyList<string> UnusedRules(IEnumerable<string> commandIds);
+
+    int PathRank(string path) => int.MaxValue;
 }
 
 public sealed class CommandLayout(IReadOnlyList<(string Match, string Path)> rules, IReadOnlyList<string>? roots = null)
@@ -49,6 +51,16 @@ public sealed class CommandLayout(IReadOnlyList<(string Match, string Path)> rul
                 return index;
 
         return Matched(commandId) ?? int.MaxValue;
+    }
+
+    public int PathRank(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        for (var index = 0; index < rules.Count; index++)
+            if (string.Equals(rules[index].Path, path, StringComparison.Ordinal)
+                || rules[index].Path.StartsWith(path + "/", StringComparison.Ordinal))
+                return index;
+        return int.MaxValue;
     }
 
     public IReadOnlyList<string> Rules => [.. rules.Select(rule => rule.Match)];

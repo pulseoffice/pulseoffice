@@ -156,7 +156,7 @@ public sealed class WrapSegments(PageFlowOptions options) : IWrapSegments
                 WrapMode.Optimal => extent.Left - columnLeft >= right - extent.Right ? new WrapSegment(extent.Left, right) : new WrapSegment(columnLeft, extent.Right),
                 _ => extent,
             };
-            if (blocked is { } cut) free = [.. free.SelectMany(segment => Subtract(segment, cut))];
+            if (blocked is { } cut) free = [.. free.SelectMany(segment => Subtract(segment, cut)).Where(segment => Wide(segment, cut, obstacle.Mode))];
         }
         return [.. free.Where(segment => segment.Width >= options.MinimumWrapWidth).Select(segment => new WrapSegment(segment.Left - columnLeft, segment.Right - columnLeft))];
     }
@@ -188,6 +188,11 @@ public sealed class WrapSegments(PageFlowOptions options) : IWrapSegments
         if (double.IsInfinity(left)) return null;
         return new WrapSegment(left - spread.Left.ToPoints(), right + spread.Right.ToPoints());
     }
+
+    private bool Wide(WrapSegment segment, WrapSegment cut, WrapMode mode) =>
+        mode is not (WrapMode.Parallel or WrapMode.Optimal)
+        || segment.Width >= options.MinimumSideGapWidth
+        || (segment.Right < cut.Left - 0.01 || segment.Left > cut.Right + 0.01);
 
     private IEnumerable<WrapSegment> Subtract(WrapSegment segment, WrapSegment cut)
     {

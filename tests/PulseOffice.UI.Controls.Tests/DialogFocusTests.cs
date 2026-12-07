@@ -79,6 +79,27 @@ public sealed class DialogFocusTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task Escape_on_an_open_dropdown_closes_only_the_dropdown() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var combo = new ComboBox { ItemsSource = new[] { "One", "Two", "Three" }, SelectedIndex = 0 };
+        ((Panel)scene.Inside.Parent!).Children.Add(combo);
+        Pump(scene.Window);
+        combo.Focus();
+        combo.IsDropDownOpen = true;
+        Pump(scene.Window);
+        (combo.ContainerFromIndex(1) as ComboBoxItem)!.Focus();
+        Pump(scene.Window);
+
+        scene.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Pump(scene.Window);
+
+        Assert.True(scene.Host.IsDialogOpen);
+        Assert.False(scene.Result.IsCompleted);
+        scene.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Esc_chiude_la_modale_anche_se_il_fuoco_si_e_perso() => Session.Dispatch(() =>
     {
         var scene = Open();

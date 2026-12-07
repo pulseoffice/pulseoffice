@@ -113,16 +113,17 @@ public sealed class FolioContentReader(IBlockTree tree, PulseOffice.Exchange.Des
         }).ToList());
     }
 
-    public string Fields(IEnumerable<ParagraphBlock> paragraphs) => Json(paragraphs
-        .SelectMany(paragraph => paragraph.Content.Runs)
-        .Where(run => run.Field != TextFieldKind.None)
-        .Select(run => new Dictionary<string, object?>
+    public string Fields(IEnumerable<FolioStoryParagraph> paragraphs) => Json(paragraphs
+        .SelectMany(paragraph => paragraph.Paragraph.Content.Runs.Select(run => (paragraph.Story, Run: run)))
+        .Where(entry => entry.Run.Field != TextFieldKind.None)
+        .Select(entry => new Dictionary<string, object?>
         {
-            ["kind"] = run.Field.ToString(),
-            ["argument"] = run.FieldArgument,
-            ["result"] = run.Text,
-            ["format"] = run.FieldDetail?.Format,
-            ["fixed"] = run.FieldDetail?.Fixed,
+            ["story"] = entry.Story,
+            ["kind"] = entry.Run.Field.ToString(),
+            ["argument"] = entry.Run.FieldArgument,
+            ["result"] = entry.Run.Text,
+            ["format"] = entry.Run.FieldDetail?.Format,
+            ["fixed"] = entry.Run.FieldDetail?.Fixed,
         }).ToList());
 
     public string Hyperlinks(IEnumerable<ParagraphBlock> paragraphs) => Json(paragraphs

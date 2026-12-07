@@ -17,6 +17,7 @@ public sealed class DialogFooter : UserControl
     private readonly DesignTokens.Metrics _metrics;
     private readonly StackPanel _left;
     private readonly StackPanel _right;
+    private readonly StackPanel _notes;
 
     public DialogFooter(InterfaceDensity density = InterfaceDensity.Compact)
     {
@@ -36,12 +37,21 @@ public sealed class DialogFooter : UserControl
             HorizontalAlignment = HorizontalAlignment.Right,
         };
 
+        _notes = new StackPanel
+        {
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(_metrics.SpacingMedium, 0),
+        };
+
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
 
         Grid.SetColumn(_left, 0);
+        Grid.SetColumn(_notes, 1);
         Grid.SetColumn(_right, 2);
 
         layout.Children.Add(_left);
+        layout.Children.Add(_notes);
         layout.Children.Add(_right);
 
         Content = layout;
@@ -80,7 +90,7 @@ public sealed class DialogFooter : UserControl
             VerticalAlignment = VerticalAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _left.Children.Add(block);
+        _notes.Children.Add(block);
 
         return this;
     }

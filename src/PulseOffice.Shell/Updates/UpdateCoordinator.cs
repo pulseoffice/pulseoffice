@@ -18,7 +18,8 @@ public sealed class UpdateCoordinator(
     IUpdateService updates,
     IInstalledVersion installed,
     IDialogService dialogs,
-    INotificationCenter notifications,
+    IStatusBarService notifications,
+    IReleaseNotesParser releaseNotes,
     IShellOpener opener,
     ITextCatalog texts,
     Func<IShellPresenter> presenter,
@@ -30,15 +31,27 @@ public sealed class UpdateCoordinator(
 
     public async Task CheckInBackgroundAsync(CancellationToken ct = default)
     {
+        ReportStagedOutcome();
         if (!updates.AutomaticCheckIsDue) return;
         var check = await updates.CheckAsync(ct).ConfigureAwait(true);
         if (!check.IsNewer || check.Release is not { } release || updates.IsSkipped(release.Version)) return;
 
         _pending = check;
-        notifications.Post(new Notification(
+        notifications.Report(new Notification(
             texts.Format("updates.notification", release.Version.ToString()),
             NotificationSeverity.Success,
             new CommandNotificationAction(CommandId, "updates.notification.action")));
+    }
+
+    private void ReportStagedOutcome()
+    {
+        if (updates.TakeStagedOutcome() is not { } outcome) return;
+        notifications.Report(outcome.Kind == StagedUpdateKind.Installed
+            ? new Notification(texts.Format("updates.installed", outcome.Expected.ToString()), NotificationSeverity.Success)
+            : new Notification(
+                texts.Format("updates.notInstalled", outcome.Expected.ToString(), installed.Current.ToString()),
+                NotificationSeverity.Warning,
+                new CommandNotificationAction(CommandId, "updates.notInstalled.action")));
     }
 
     public async Task CheckNowAsync(CancellationToken ct = default)
@@ -49,10 +62,10 @@ public sealed class UpdateCoordinator(
         switch (check.Kind)
         {
             case UpdateCheckKind.UpToDate:
-                notifications.Post(new Notification(texts.Format("updates.upToDate", installed.Current.ToString()), NotificationSeverity.Success));
+                notifications.Report(new Notification(texts.Format("updates.upToDate", installed.Current.ToString()), NotificationSeverity.Success));
                 return;
             case UpdateCheckKind.Failed:
-                notifications.Post(new Notification(texts["updates.checkFailed"], NotificationSeverity.Warning));
+                notifications.Report(new Notification(texts["updates.checkFailed"], NotificationSeverity.Warning));
                 return;
         }
 
@@ -62,7 +75,7 @@ public sealed class UpdateCoordinator(
 
     private async Task OfferAsync(UpdateCheck check, ReleaseInfo release, CancellationToken ct)
     {
-        var offer = new UpdateOffer(release.Version.ToString(), installed.Current.ToString(), release.Notes, check.Kind == UpdateCheckKind.Installable);
+        var offer = new UpdateOffer(release.Version.ToString(), installed.Current.ToString(), releaseNotes.Parse(release.Notes), check.Kind == UpdateCheckKind.Installable);
         var view = new UpdateOfferView(offer, texts, (progress, token) => InstallAsync(check, progress, token));
         var choice = await dialogs.ShowAsync<object>(view,
             new DialogOptions { TitleKey = "updates.offer.title", PreferredWidth = 560 }, ct).ConfigureAwait(true);

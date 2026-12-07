@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PulseOffice.Desktop.Composition;
+using PulseOffice.Desktop.Startup;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Settings;
 using PulseOffice.Sheets.UI;
@@ -23,143 +24,218 @@ public partial class App : Application
 
     public ILoggerFactory? LoggerFactory { get; set; }
 
+    public PulseOffice.Platform.IInstanceArrivalSink? InstanceArrivals { get; set; }
+
     public PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable FontMappings { get; set; } = new();
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
+    public IStartupLaunch Launch { get; set; } =
+        new ImmediateStartupLaunch(Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, System.Diagnostics.Stopwatch.GetTimestamp());
+
+    private readonly TaskCompletionSource<PulseOffice.Shell.IDocumentArrivals> _arrivalsReady =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public override void OnFrameworkInitializationCompleted()
+    {
+        base.OnFrameworkInitializationCompleted();
+        if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop) return;
+
+        if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
+            activation.Activated += async (_, args) =>
+            {
+                if (args is not FileActivatedEventArgs files) return;
+                var arrivals = await _arrivalsReady.Task;
+                await arrivals.OpenAsync(files.Files.Select(file => file.TryGetLocalPath()));
+            };
+
+        var progress = Launch.Begin(this);
+        var composing = ComposeAsync(desktop, progress);
+        if (Launch.Stepped) Avalonia.Threading.Dispatcher.UIThread.Post(async () => await composing);
+        else composing.GetAwaiter().GetResult();
+    }
+
+    private async Task ComposeAsync(IClassicDesktopStyleApplicationLifetime desktop, IStartupProgress progress)
     {
         try
         {
-            Compose();
+            progress.Enter(StartupStep.Services);
+            await Launch.YieldAsync();
+            _services = Launch.Stepped ? await Task.Run(BuildServices) : BuildServices();
+            progress.Enter(StartupStep.Settings);
+            await Launch.YieldAsync();
+            ComposeSettings();
+            var composition = new ShellComposition(_services);
+            var registry = composition.Start();
+            foreach (var stage in composition.Stages)
+            {
+                progress.Enter(stage.Step);
+                await Launch.YieldAsync();
+                stage.Register(registry);
+            }
+            StartServices(registry);
+            progress.Enter(StartupStep.MainWindow);
+            await Launch.YieldAsync();
+            var window = ComposeMainWindow(desktop, registry);
+            progress.Enter(StartupStep.FirstFrame);
+            await Launch.YieldAsync();
+            desktop.MainWindow = window;
+            WatchFirstFrame(window, progress);
+            if (Launch.Stepped) window.Show();
         }
         catch (Exception ex)
         {
-            PulseOffice.Diagnostics.LogConfiguration.WriteCrash(
-                ex, "App.OnFrameworkInitializationCompleted", terminating: true);
+            Fail(ex, progress);
             throw;
         }
-
-        base.OnFrameworkInitializationCompleted();
     }
 
-    private void Compose()
+    private static void Fail(Exception ex, IStartupProgress progress)
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        PulseOffice.Diagnostics.LogConfiguration.WriteCrash(
+            ex, "App.OnFrameworkInitializationCompleted", terminating: true);
+        progress.Abandon();
+    }
+
+    private static void WatchFirstFrame(Avalonia.Controls.Window window, IStartupProgress progress)
+    {
+        window.Opened += (_, _) => window.RequestAnimationFrame(_ => window.RequestAnimationFrame(_ =>
         {
-            _services = ServiceConfiguration.Build(
-                this, LoggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, FontMappings);
+            progress.Finish();
+            window.Activate();
+        }));
+    }
 
-            ApplyThemeFromSettings(_services);
+    private ServiceProvider BuildServices()
+    {
+        var services = ServiceConfiguration.Register(
+            this, LoggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, FontMappings);
+        Launch.Contribute(services);
+        return services.BuildServiceProvider(ServiceConfiguration.ProviderOptions);
+    }
 
-            _ = _services.GetRequiredService<LanguageCoordinator>();
-            _ = _services.GetRequiredService<PulseOffice.UI.Controls.Services.IAutoCorrectPreferences>();
+    private void ComposeSettings()
+    {
+        var services = _services!;
+        ApplyThemeFromSettings(services);
+        _ = services.GetRequiredService<LanguageCoordinator>();
+        _ = services.GetRequiredService<PulseOffice.UI.Controls.Services.IAutoCorrectPreferences>();
+    }
 
-            var registry = new ShellComposition(_services).Compose();
-            _services.GetRequiredService<PulseOffice.Shell.SignatureStatusIndicator>().Start();
-            _services.GetRequiredService<PulseOffice.Shell.FormDesignModeOnOpen>().Start();
-            _services.GetRequiredService<PulseOffice.Shell.ReadOnlyOnOpen>().Start();
-            _ = _services.GetRequiredService<DocumentFontRegistrar>();
-            _services.GetRequiredService<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>().Start();
-            _ = _services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IFontActivation>().WarmUpAsync();
+    private void StartServices(CommandRegistry registry)
+    {
+        var services = _services!;
+        services.GetRequiredService<PulseOffice.Shell.SignatureStatusIndicator>().Start();
+        services.GetRequiredService<PulseOffice.Shell.FormDesignModeOnOpen>().Start();
+        services.GetRequiredService<PulseOffice.Shell.ReadOnlyOnOpen>().Start();
+        _ = services.GetRequiredService<DocumentFontRegistrar>();
+        services.GetRequiredService<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>().Start();
+        _ = services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IFontActivation>().WarmUpAsync();
 
-            var customized = _services.GetRequiredService<PulseOffice.UI.Commands.Shortcuts.IShortcutCustomization>().ApplySaved();
-            if (customized > 0)
-                _services.GetRequiredService<ILoggerFactory>().CreateLogger<App>().LogInformation("Custom shortcuts applied: {Count}", customized);
+        var customized = services.GetRequiredService<PulseOffice.UI.Commands.Shortcuts.IShortcutCustomization>().ApplySaved();
+        if (customized > 0)
+            services.GetRequiredService<ILoggerFactory>().CreateLogger<App>().LogInformation("Custom shortcuts applied: {Count}", customized);
 
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => ReportMissingTexts(registry), Avalonia.Threading.DispatcherPriority.Background);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => ReportMissingTexts(registry), Avalonia.Threading.DispatcherPriority.Background);
+    }
 
-            var recent = new RecentDocumentsCoordinator(
-                _services.GetRequiredService<IRecentDocuments>(),
-                registry,
-                path => _services.GetRequiredService<PulseOffice.Shell.IDocumentOpenRouter>().OpenAsync(path),
-                _services.GetRequiredService<PulseOffice.Shell.IMissingRecentPrompt>(),
-                new PulseOffice.Shell.RecentFileProbe(),
-                () => _services.GetRequiredService<PulseOffice.Shell.IDocumentWorkspace>().Active?.Path);
+    private ShellWindow ComposeMainWindow(IClassicDesktopStyleApplicationLifetime desktop, CommandRegistry registry)
+    {
+        var services = _services!;
+        var recent = new RecentDocumentsCoordinator(
+            services.GetRequiredService<IRecentDocuments>(),
+            registry,
+            path => services.GetRequiredService<PulseOffice.Shell.IDocumentOpenRouter>().OpenAsync(path),
+            services.GetRequiredService<PulseOffice.Shell.IMissingRecentPrompt>(),
+            new PulseOffice.Shell.RecentFileProbe(),
+            () => services.GetRequiredService<PulseOffice.Shell.IDocumentWorkspace>().Active?.Path);
 
-            var window = _services.GetRequiredService<ShellWindow>();
-            var windows = _services.GetRequiredService<IShellWindowHost>();
+        var window = services.GetRequiredService<ShellWindow>();
+        var windows = services.GetRequiredService<IShellWindowHost>();
 
-            void RefreshWindows()
-            {
-                if (_closing) return;
-                foreach (var shown in windows.Windows.OfType<ShellWindow>()) shown.RefreshSurfaces();
-            }
+        void RefreshWindows()
+        {
+            if (_closing) return;
+            foreach (var shown in windows.Windows.OfType<ShellWindow>()) shown.RefreshSurfaces();
+        }
 
-            recent.CommandsChanged += (_, _) => RefreshWindows();
-            registry.BindingsChanged += (_, _) => RefreshWindows();
-            _services.GetRequiredService<PulseOffice.Shell.CommandExecutor>().Executed += (_, _) =>
+        recent.CommandsChanged += (_, _) => RefreshWindows();
+        registry.BindingsChanged += (_, _) => RefreshWindows();
+        services.GetRequiredService<PulseOffice.Shell.CommandExecutor>().Executed += (_, _) =>
+        {
+            if (_closing) return;
+            Avalonia.Threading.Dispatcher.UIThread.Post(RefreshWindows);
+        };
+
+        services.GetRequiredService<PulseOffice.Presentations.UI.IActiveDeckContext>().Changed +=
+            (_, _) =>
             {
                 if (_closing) return;
                 Avalonia.Threading.Dispatcher.UIThread.Post(RefreshWindows);
             };
 
-            _services.GetRequiredService<PulseOffice.Presentations.UI.IActiveDeckContext>().Changed +=
-                (_, _) =>
-                {
-                    if (_closing) return;
-                    Avalonia.Threading.Dispatcher.UIThread.Post(RefreshWindows);
-                };
+        window.UpdateForContext(new CommandContext(
+            ModuleKind.Shell, SelectionKind.None, DocumentState.None));
 
-            window.UpdateForContext(new CommandContext(
-                ModuleKind.Shell, SelectionKind.None, DocumentState.None));
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
 
-            var logger = _services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
+        _ = services.GetRequiredService<AutosaveCoordinator>();
+        services.GetRequiredService<PulseOffice.Agent.UI.IAgentStatusIndicator>().Start();
+        services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
+        services.GetRequiredService<IInterfaceFaultGuard>().Attach(Avalonia.Threading.Dispatcher.UIThread);
+        var recovery = services.GetRequiredService<RecoveryCoordinator>();
 
-            _ = _services.GetRequiredService<AutosaveCoordinator>();
-            _services.GetRequiredService<PulseOffice.Agent.UI.IAgentStatusIndicator>().Start();
-            _services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
-            _services.GetRequiredService<IInterfaceFaultGuard>().Attach(Avalonia.Threading.Dispatcher.UIThread);
-            var recovery = _services.GetRequiredService<RecoveryCoordinator>();
-
-            logger.LogInformation("Registered commands: {Count}", registry.All.Count);
-            var arrivals = _services.GetRequiredService<PulseOffice.Shell.IDocumentArrivals>();
-            _services.GetRequiredService<IShellWindowWiring>().Attach(window);
-            arrivals.ExpectStartup(desktop.Args ?? []);
-            if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
-                activation.Activated += async (_, args) =>
-                {
-                    if (args is FileActivatedEventArgs files)
-                        await arrivals.OpenAsync(files.Files.Select(file => file.TryGetLocalPath()));
-                };
-            window.Opened += async (_, _) =>
+        logger.LogInformation("Registered commands: {Count}", registry.All.Count);
+        var arrivals = services.GetRequiredService<PulseOffice.Shell.IDocumentArrivals>();
+        services.GetRequiredService<IShellWindowWiring>().Attach(window);
+        arrivals.ExpectStartup(desktop.Args ?? []);
+        _arrivalsReady.TrySetResult(arrivals);
+        InstanceArrivals?.Attach(arguments => Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+        {
+            if (_closing) return;
+            await arrivals.OpenAsync(arguments);
+            var target = desktop.MainWindow ?? window;
+            if (target.WindowState == Avalonia.Controls.WindowState.Minimized)
+                target.WindowState = Avalonia.Controls.WindowState.Normal;
+            target.Activate();
+        }));
+        window.Opened += async (_, _) =>
+        {
+            logger.LogInformation("Main window opened");
+            _ = Task.Run(() => services.GetRequiredService<PulseOffice.Platform.ILegacyDesktopIntegrationCleanup>().RunOnceAsync());
+            try
             {
-                logger.LogInformation("Main window opened");
-                _ = Task.Run(() => _services.GetRequiredService<PulseOffice.Platform.ILegacyDesktopIntegrationCleanup>().RunOnceAsync());
-                try
-                {
-                    await recovery.OfferPendingAsync();
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException)
-                {
-                    logger.LogError(ex, "Recovery offer failed");
-                }
-                await arrivals.OpenStartupAsync();
-                try
-                {
-                    await _services.GetRequiredService<PulseOffice.Shell.Updates.IUpdateCoordinator>().CheckInBackgroundAsync();
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException)
-                {
-                    logger.LogWarning(ex, "Background update check failed");
-                }
-            };
-
-            _services.GetRequiredService<WindowPlacementCoordinator>().Attach(window);
-
-            var quit = _services.GetRequiredService<QuitCoordinator>();
-            var shutDown = new LifetimeQuitTarget(desktop);
-
-            desktop.ShutdownRequested += (_, args) => quit.Intercept(args, shutDown);
-
-            desktop.MainWindow = window;
-            var exit = new ApplicationExit(_services);
-            desktop.Exit += (_, _) =>
+                await recovery.OfferPendingAsync();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                _closing = true;
-                exit.Run();
-            };
-        }
+                logger.LogError(ex, "Recovery offer failed");
+            }
+            await arrivals.OpenStartupAsync();
+            try
+            {
+                await services.GetRequiredService<PulseOffice.Shell.Updates.IUpdateCoordinator>().CheckInBackgroundAsync();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "Background update check failed");
+            }
+        };
+
+        services.GetRequiredService<WindowPlacementCoordinator>().Attach(window);
+
+        var quit = services.GetRequiredService<QuitCoordinator>();
+        var shutDown = new LifetimeQuitTarget(desktop);
+
+        desktop.ShutdownRequested += (_, args) => quit.Intercept(args, shutDown);
+
+        var exit = new ApplicationExit(services);
+        desktop.Exit += (_, _) =>
+        {
+            _closing = true;
+            exit.Run();
+        };
+        return window;
     }
 
     private void ReportMissingTexts(CommandRegistry registry)
@@ -169,7 +245,7 @@ public partial class App : Application
         var logger = _services!.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
 
         var missingTitles = registry.All
-            .Where(command => !texts.Contains(command.TitleKey))
+            .Where(command => command.TitleOverride is null && !texts.Contains(command.TitleKey))
             .Select(command => command.Id.Value)
             .Order()
             .ToList();

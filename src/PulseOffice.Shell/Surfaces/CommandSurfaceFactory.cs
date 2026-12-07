@@ -51,15 +51,18 @@ public sealed class CommandSurfaceFactory(
         return menu.Items.Count == 0 ? null : menu;
     }
 
-    public bool Open(string root, Control host, Action? closed = null) => Show(root, host, null, closed);
+    public bool Open(string root, Control host, Action? closed = null, IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice>? leading = null) =>
+        Show(root, host, null, closed, leading ?? []);
 
-    public bool OpenAt(string root, Control host, Avalonia.Rect anchor, Action? closed = null) => Show(root, host, anchor, closed);
+    public bool OpenAt(string root, Control host, Avalonia.Rect anchor, Action? closed = null, IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice>? leading = null) =>
+        Show(root, host, anchor, closed, leading ?? []);
 
-    private bool Show(string root, Control host, Avalonia.Rect? anchor, Action? closed)
+    private bool Show(string root, Control host, Avalonia.Rect? anchor, Action? closed, IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice> leading)
     {
         ArgumentNullException.ThrowIfNull(host);
 
         if (Blocked?.Invoke() == true || Build(root) is not { } menu) return false;
+        Lead(menu, leading);
 
         if (anchor is { } rect)
         {
@@ -79,6 +82,19 @@ public sealed class CommandSurfaceFactory(
         if (anchor is not null)
             Avalonia.Threading.Dispatcher.UIThread.Post(() => FirstItem(menu)?.Focus(NavigationMethod.Directional), Avalonia.Threading.DispatcherPriority.Loaded);
         return true;
+    }
+
+    private void Lead(ContextMenu menu, IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice> leading)
+    {
+        if (leading.Count == 0) return;
+        menu.Items.Insert(0, new Separator());
+        for (var index = leading.Count - 1; index >= 0; index--)
+        {
+            var choice = leading[index];
+            var item = new MenuItem { Header = choice.Title, FontWeight = Avalonia.Media.FontWeight.SemiBold };
+            item.Click += (_, _) => choice.Run();
+            menu.Items.Insert(0, item);
+        }
     }
 
     private MenuItem? FirstItem(ContextMenu menu) =>

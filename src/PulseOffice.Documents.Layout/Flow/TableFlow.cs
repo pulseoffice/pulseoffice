@@ -74,6 +74,7 @@ internal sealed class TableFlow(PaginationRun run, ITableComposer tables, PageSt
             {
                 var heights = Heights(placement, _row, end);
                 var height = heights.Sum();
+                if (item.Story == StoryKind.Body) run.ClearObstacles(placement.Offset + placement.Width, height);
                 var grouped = (end - _row > 1 || _carry.Count > 0) && GroupSplittable(placement, _row, end);
                 if (height + RowNotes(placement, _row, end) <= run.Available + Epsilon || free && !grouped && !Splittable(placement, item, _row, end))
                 {

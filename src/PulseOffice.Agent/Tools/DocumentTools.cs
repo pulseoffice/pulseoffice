@@ -10,7 +10,7 @@ public sealed class DocumentToolSource(IAgentWorkspace workspace, IAgentModuleNa
         new ListDocumentsTool(workspace, modules),
         new ActivateDocumentTool(workspace, modules),
         new CreateDocumentTool(workspace, modules),
-        new OpenDocumentTool(workspace, modules),
+        new OpenDocumentTool(workspace, modules, files),
         new SaveDocumentTool(workspace, modules, new AgentDocumentChoice(workspace)),
         new SaveDocumentAsTool(workspace, modules, new AgentOverwriteCheck(files), new AgentDocumentChoice(workspace)),
         new ExportDocumentTool(workspace, new AgentOverwriteCheck(files), new AgentDocumentChoice(workspace)),
@@ -108,12 +108,12 @@ internal sealed class CreateDocumentTool(IAgentWorkspace workspace, IAgentModule
     }
 }
 
-internal sealed class OpenDocumentTool(IAgentWorkspace workspace, IAgentModuleNames modules) : AgentTool
+internal sealed class OpenDocumentTool(IAgentWorkspace workspace, IAgentModuleNames modules, IAgentFileSystem files) : AgentTool
 {
     public override string Name => "open_document";
 
     public override string Description =>
-        "Opens a file (ODF, OOXML and the other formats PulseOffice reads) from an absolute path. " +
+        "Opens a file (ODF, OOXML and the other formats PulseOffice reads) from an absolute path. The user is asked to confirm reading the file. " +
         "Delimited text (.csv, .tsv, .txt) opens with the options detected from the file, without asking the user; the csv_* parameters override them.";
 
     public override AgentAccessLevel Access => AgentAccessLevel.Files;
@@ -127,6 +127,12 @@ internal sealed class OpenDocumentTool(IAgentWorkspace workspace, IAgentModuleNa
         .String("csv_language", "Culture for numbers and dates in delimited text, for example en-US or it-IT.")
         .String("csv_skip_rows", "Number of leading lines of delimited text to skip.")
         .Build();
+
+    public override Task<AgentConfirmationNeed?> ConfirmationAsync(AgentArguments arguments, CancellationToken ct)
+    {
+        var path = new AgentPaths().Absolute(arguments.Text("path"));
+        return Task.FromResult(files.Exists(path) ? new AgentConfirmationNeed(AgentConfirmationKind.FileRead, path) : null);
+    }
 
     public override async Task<AgentToolResult> InvokeAsync(AgentArguments arguments, CancellationToken ct)
     {

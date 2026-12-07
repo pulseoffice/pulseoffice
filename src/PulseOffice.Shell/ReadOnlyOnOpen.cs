@@ -4,24 +4,31 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Shell;
 
-public interface IFileWriteAccess
+public enum FileWriteBlock
 {
-    bool CanWrite(string path);
+    None,
+    NotWritable,
+    InUse,
 }
 
-public sealed class FileWriteAccess : IFileWriteAccess
+public interface IFileWriteAccess
 {
-    public bool CanWrite(string path)
+    FileWriteBlock Blocker(string path);
+}
+
+public sealed class FileWriteAccess(IFileFailureClassifier failures) : IFileWriteAccess
+{
+    public FileWriteBlock Blocker(string path)
     {
         try
         {
-            if ((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0) return false;
+            if ((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0) return FileWriteBlock.NotWritable;
             using var probe = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
-            return true;
+            return FileWriteBlock.None;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return false;
+            return failures.Classify(ex) == FileFailureKind.InUse ? FileWriteBlock.InUse : FileWriteBlock.NotWritable;
         }
     }
 }
@@ -57,10 +64,10 @@ public sealed class ReadOnlyOnOpen(
             return;
         }
 
-        if (!access.CanWrite(path))
-        {
-            document.IsReadOnly = true;
-            status.Report(texts.Format("status.open.readOnlyFile", name), NotificationSeverity.Warning);
-        }
+        var blocker = access.Blocker(path);
+        if (blocker == FileWriteBlock.None) return;
+
+        document.IsReadOnly = true;
+        status.Report(texts.Format(blocker == FileWriteBlock.InUse ? "status.open.inUseReadOnly" : "status.open.readOnlyFile", name), NotificationSeverity.Warning);
     }
 }

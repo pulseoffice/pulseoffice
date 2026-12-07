@@ -63,6 +63,7 @@ public static class DocumentsServiceCollectionExtensions
         services.TryAddSingleton<Fields.IMergeRecipients, Fields.MergeRecipients>();
         services.TryAddSingleton<Fields.IMergeSelectionText, Fields.MergeSelectionText>();
         services.AddSingleton<Fields.IFieldUpdater, Fields.FieldUpdater>();
+        services.AddSingleton<Fields.IFileNameFields, Fields.FileNameFields>();
         services.AddSingleton<Fields.IFieldEditing, Fields.FieldEditing>();
         services.AddSingleton<Fields.IReferenceTargets, Fields.ReferenceTargets>();
         services.AddSingleton<Indexes.IIndexScope, Indexes.IndexScope>();

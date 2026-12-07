@@ -13,7 +13,7 @@ namespace PulseOffice.Formats.OpenXml.Tests;
 
 public sealed class DocxVmlTextBoxShapeTests
 {
-    private const string Namespaces = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:v=\"urn:schemas-microsoft-com:vml\"";
+    private const string Namespaces = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\"";
 
     private readonly DocxComposer _composer = new(new DirectFormatting(), new DefaultStyleSheetFactory());
 
@@ -74,5 +74,32 @@ public sealed class DocxVmlTextBoxShapeTests
         using var stream = Package("<v:shape style=\"width:120pt;height:60pt\" filled=\"f\" stroked=\"f\"><v:textbox><w:txbxContent><w:p><w:r><w:t>Solo testo</w:t></w:r></w:p></w:txbxContent></v:textbox></v:shape>");
         var item = Assert.Single(Read(stream).Objects.All);
         Assert.IsType<TextBoxContent>(item.Content);
+    }
+
+    [Fact]
+    public void UnaBandaVmlCentrataSullaPaginaSiLeggeConPosizioneAvvolgimentoETestoUnaSolaVolta()
+    {
+        using var stream = Package("<v:rect style=\"position:absolute;margin-left:0;margin-top:0;width:531.75pt;height:42.45pt;z-index:5;mso-wrap-distance-top:7.2pt;mso-position-horizontal:center;mso-position-horizontal-relative:page;mso-position-vertical:top;mso-position-vertical-relative:page\" fillcolor=\"#9bbb59\" stroked=\"f\">"
+            + "<v:textbox><w:txbxContent><w:p><w:r><w:t>Banda</w:t></w:r></w:p></w:txbxContent></v:textbox><w10:wrap type=\"square\" anchorx=\"page\" anchory=\"page\"/></v:rect>");
+        var item = Assert.Single(Read(stream).Objects.All);
+        var content = Assert.IsType<EmbeddedContent>(item.Content);
+        Assert.Null(Assert.IsType<ShapeObject>(content.Value).Text);
+        Assert.Equal("Banda", Assert.IsType<ParagraphBlock>(content.Story![0]).Text);
+        var placement = Assert.IsType<ObjectPlacement>(item.Placement);
+        Assert.Equal(HorizontalRelation.Page, placement.Horizontal);
+        Assert.Equal(VerticalRelation.Page, placement.Vertical);
+        Assert.Equal(ObjectAlignment.Center, placement.HorizontalAlign);
+        Assert.Equal(ObjectAlignment.Start, placement.VerticalAlign);
+        Assert.Equal(WrapMode.Parallel, item.Wrap);
+        Assert.Equal(PulseOffice.Foundation.Units.Twip.FromPoints(7.2), item.WrapSpacing.Top);
+    }
+
+    [Fact]
+    public void UnaFormaVmlAssolutaSenzaAvvolgimentoStaDavantiAlTesto()
+    {
+        using var stream = Package("<v:rect style=\"position:absolute;width:50pt;height:20pt;z-index:-3\" fillcolor=\"red\"/>");
+        var item = Assert.Single(Read(stream).Objects.All);
+        Assert.Equal(WrapMode.Through, item.Wrap);
+        Assert.True(item.InBackground);
     }
 }

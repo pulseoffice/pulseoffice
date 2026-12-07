@@ -253,6 +253,27 @@ public sealed class ServiceTests : IDisposable
         Assert.True(service.AutomaticCheckIsDue);
     }
 
+    [Theory]
+    [InlineData("0.2.0", StagedUpdateKind.NotInstalled)]
+    [InlineData("0.1.0", StagedUpdateKind.Installed)]
+    public void A_staged_update_is_judged_once_against_the_running_version(string staged, StagedUpdateKind expected)
+    {
+        var (service, _) = Build(Release("0.2.0"));
+        new JsonUpdateStateStore(new FixedPaths(_home)).Save(new UpdateState(null, null, staged));
+
+        Assert.Equal(expected, service.TakeStagedOutcome()?.Kind);
+        Assert.Null(service.TakeStagedOutcome());
+    }
+
+    [Fact]
+    public async Task Installing_after_exit_remembers_the_staged_version()
+    {
+        var (service, _) = Build(Release("0.2.0"));
+        await service.InstallAfterExitAsync(new VerifiedPackage(new ReleaseVersion(0, 2, 0), Path.Combine(_home, "p.dmg")), TestContext.Current.CancellationToken);
+
+        Assert.Equal(StagedUpdateKind.NotInstalled, service.TakeStagedOutcome()?.Kind);
+    }
+
     [Fact]
     public void Turning_the_setting_off_stops_automatic_checks() =>
         Assert.False(Build(Release("0.2.0"), automatic: false).Service.AutomaticCheckIsDue);

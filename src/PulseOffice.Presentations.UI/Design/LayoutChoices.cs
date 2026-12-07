@@ -72,7 +72,7 @@ public sealed class LayoutPreviews(ISlideRenderer renderer, ISlideFactory slides
     {
         ArgumentNullException.ThrowIfNull(layout);
         var slide = slides.Create("layout-preview", layout);
-        return new Themes.ThemePreview(renderer, slide, size, theme, master) { Width = width, Height = height };
+        return new Themes.ThemePreview(renderer, slide, size, theme, master) { Width = width, Height = height, OutlinesPlaceholders = true };
     }
 }
 

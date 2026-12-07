@@ -19,6 +19,7 @@ public sealed class PptxWriter : IPresentationWriter
     private readonly PptxFidelityRules _fidelity;
     private readonly PptxPrintMasters _print = new();
     private readonly IReadOnlyList<IPptxPresentationPartWriter> _parts;
+    private readonly IOoxmlMediaPartPlacement _mediaPlacement;
 
     public PptxWriter()
         : this(PptxFlavour.Presentation)
@@ -43,6 +44,7 @@ public sealed class PptxWriter : IPresentationWriter
         ArgumentNullException.ThrowIfNull(rasterizer);
         _flavour = flavour;
         Format = flavour.Format;
+        _mediaPlacement = new OoxmlMediaPartPlacement();
 
         var targets = new SlideTargetResolver();
         _fidelity = new PptxFidelityRules(targets, new DrawingML.DrawingNumberSchemes());
@@ -90,7 +92,11 @@ public sealed class PptxWriter : IPresentationWriter
 
         try
         {
-            WritePackage(deck, stream);
+            using var buffer = new MemoryStream();
+            WritePackage(deck, buffer);
+            _mediaPlacement.Place(buffer, "ppt/media");
+            buffer.Position = 0;
+            buffer.CopyTo(stream);
             return OperationResult<bool>.Ok(true);
         }
         catch (Exception ex) when (ex is IOException or OpenXmlPackageException or InvalidOperationException or ArgumentException)

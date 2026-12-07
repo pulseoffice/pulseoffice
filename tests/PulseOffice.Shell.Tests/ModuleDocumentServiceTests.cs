@@ -192,7 +192,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity()));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts)));
     }
 
     private OpenDocument Untitled(string title) =>
@@ -217,7 +217,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var path = Path.Combine(_folder, "scrivibile.ods");
         await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
         bool? writable = null;
-        _workspace.DocumentOpened += (_, _) => writable = new FileWriteAccess().CanWrite(path);
+        _workspace.DocumentOpened += (_, _) => writable = new FileWriteAccess(new FileFailureClassifier()).Blocker(path) == FileWriteBlock.None;
 
         await Service().OpenAsync(path, TestContext.Current.CancellationToken);
 

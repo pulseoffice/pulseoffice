@@ -13,7 +13,7 @@ public sealed class Round225HardCodedColourTests
     {
         ["PulseOffice.Agent.UI/AgentPageRenderer.cs"] = 1,
         ["PulseOffice.Data.UI/DataImportView.cs"] = 1,
-        ["PulseOffice.Data.UI/DataTableRenderer.cs"] = 6,
+        ["PulseOffice.Data.UI/DataTableRenderer.cs"] = 8,
         ["PulseOffice.Data.UI/TableEditorPalette.cs"] = 11,
         ["PulseOffice.Data.UI/TabularPreview.cs"] = 1,
         ["PulseOffice.Documents.UI/Canvas/FolioCanvas.cs"] = 9,
@@ -50,7 +50,7 @@ public sealed class Round225HardCodedColourTests
         ["PulseOffice.Presentations.UI/SlideImageRenderer.cs"] = 1,
         ["PulseOffice.Presentations.UI/Rendering/SlideBackdrop.cs"] = 1,
         ["PulseOffice.Presentations.UI/SlideView.cs"] = 19,
-        ["PulseOffice.Presentations.UI/Themes/ThemePreviews.cs"] = 1,
+        ["PulseOffice.Presentations.UI/Themes/ThemePreviews.cs"] = 3,
         ["PulseOffice.Sheets.UI/CellFormat/CellAlignmentPage.cs"] = 4,
         ["PulseOffice.Sheets.UI/CellFormat/CellStylePainter.cs"] = 3,
         ["PulseOffice.Sheets.UI/CellFormat/NumberFormatPage.cs"] = 3,

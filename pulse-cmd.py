@@ -26,6 +26,31 @@ EXECUTABLE = "PulseOffice"
 PUBLISHER = "PulseOffice"
 LICENSE_ID = "GPL-3.0-only"
 LICENSE_FILE = ROOT / "LICENSE"
+DOCUMENT_TYPES = (
+    ("odt", "application/vnd.oasis.opendocument.text", "Text document", "org.oasis-open.opendocument.text"),
+    ("ott", "application/vnd.oasis.opendocument.text-template", "Text document template", "org.oasis-open.opendocument.text-template"),
+    ("fodt", "application/vnd.oasis.opendocument.text-flat-xml", "Flat text document", None),
+    ("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Word document", "org.openxmlformats.wordprocessingml.document"),
+    ("docm", "application/vnd.ms-word.document.macroEnabled.12", "Word macro-enabled document", "org.openxmlformats.wordprocessingml.document.macroenabled"),
+    ("dotx", "application/vnd.openxmlformats-officedocument.wordprocessingml.template", "Word template", "org.openxmlformats.wordprocessingml.template"),
+    ("dotm", "application/vnd.ms-word.template.macroEnabled.12", "Word macro-enabled template", None),
+    ("rtf", "application/rtf", "Rich text document", "public.rtf"),
+    ("ods", "application/vnd.oasis.opendocument.spreadsheet", "Spreadsheet", "org.oasis-open.opendocument.spreadsheet"),
+    ("ots", "application/vnd.oasis.opendocument.spreadsheet-template", "Spreadsheet template", "org.oasis-open.opendocument.spreadsheet-template"),
+    ("fods", "application/vnd.oasis.opendocument.spreadsheet-flat-xml", "Flat spreadsheet", None),
+    ("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Excel workbook", "org.openxmlformats.spreadsheetml.sheet"),
+    ("xlsm", "application/vnd.ms-excel.sheet.macroEnabled.12", "Excel macro-enabled workbook", "org.openxmlformats.spreadsheetml.sheet.macroenabled"),
+    ("xltx", "application/vnd.openxmlformats-officedocument.spreadsheetml.template", "Excel template", "org.openxmlformats.spreadsheetml.template"),
+    ("xltm", "application/vnd.ms-excel.template.macroEnabled.12", "Excel macro-enabled template", None),
+    ("csv", "text/csv", "Comma-separated values", "public.comma-separated-values-text"),
+    ("odp", "application/vnd.oasis.opendocument.presentation", "Presentation", "org.oasis-open.opendocument.presentation"),
+    ("otp", "application/vnd.oasis.opendocument.presentation-template", "Presentation template", "org.oasis-open.opendocument.presentation-template"),
+    ("fodp", "application/vnd.oasis.opendocument.presentation-flat-xml", "Flat presentation", None),
+    ("pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "PowerPoint presentation", "org.openxmlformats.presentationml.presentation"),
+    ("pptm", "application/vnd.ms-powerpoint.presentation.macroEnabled.12", "PowerPoint macro-enabled presentation", "org.openxmlformats.presentationml.presentation.macroenabled"),
+    ("potx", "application/vnd.openxmlformats-officedocument.presentationml.template", "PowerPoint template", "org.openxmlformats.presentationml.template"),
+    ("potm", "application/vnd.ms-powerpoint.template.macroEnabled.12", "PowerPoint macro-enabled template", None),
+)
 
 
 class Console:
@@ -237,10 +262,28 @@ class MacPackager:
         }
         if icon:
             info["CFBundleIconFile"] = icon
+        info["CFBundleDocumentTypes"] = self.document_types(icon)
         with (bundle / "Contents" / "Info.plist").open("wb") as handle:
             plistlib.dump(info, handle)
         (macos / EXECUTABLE).chmod(0o755)
         return bundle
+
+    def document_types(self, icon):
+        types = []
+        for extension, mime, description, uti in DOCUMENT_TYPES:
+            entry = {
+                "CFBundleTypeName": description,
+                "CFBundleTypeRole": "Editor",
+                "LSHandlerRank": "Alternate",
+                "CFBundleTypeExtensions": [extension],
+                "CFBundleTypeMIMETypes": [mime],
+            }
+            if uti:
+                entry["LSItemContentTypes"] = [uti]
+            if icon:
+                entry["CFBundleTypeIconFile"] = icon
+            types.append(entry)
+        return types
 
     def icon(self, resources):
         source = PACKAGING / "icon.png"
@@ -438,6 +481,8 @@ class WindowsPackager:
               WriteRegStr HKLM "{registry}" "UninstallString" '"$INSTDIR\\Uninstall.exe"'
               WriteRegDWORD HKLM "{registry}" "NoModify" 1
               WriteRegDWORD HKLM "{registry}" "NoRepair" 1
+            {self.associations()}
+              System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
             SectionEnd
             Function un.onInit
               !insertmacro MUI_UNGETLANGUAGE
@@ -449,6 +494,8 @@ class WindowsPackager:
               RMDir /r "$INSTDIR"
               DeleteRegKey HKLM "{registry}"
               DeleteRegKey HKLM "Software\\{APP_NAME}"
+            {self.dissociations()}
+              System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
             SectionEnd
             """)
         path = ARTIFACTS / "windows" / f"installer-{architecture}.nsi"
@@ -457,16 +504,50 @@ class WindowsPackager:
         return path
 
 
+    def prog_id(self, extension):
+        return f"{APP_NAME}.{extension}"
+
+    def associations(self):
+        application = f"Software\\Classes\\Applications\\{EXECUTABLE}.exe"
+        capabilities = f"Software\\{APP_NAME}\\Capabilities"
+        lines = [
+            f'WriteRegStr HKLM "{application}" "FriendlyAppName" "{APP_NAME}"',
+            f'WriteRegStr HKLM "{application}\\shell\\open\\command" "" \'"$INSTDIR\\{EXECUTABLE}.exe" "%1"\'',
+            f'WriteRegStr HKLM "{capabilities}" "ApplicationName" "{APP_NAME}"',
+            f'WriteRegStr HKLM "{capabilities}" "ApplicationDescription" "Documents, spreadsheets and presentations"',
+            f'WriteRegStr HKLM "Software\\RegisteredApplications" "{APP_NAME}" "{capabilities}"',
+        ]
+        for extension, mime, description, _ in DOCUMENT_TYPES:
+            prog_id = self.prog_id(extension)
+            key = f"Software\\Classes\\{prog_id}"
+            lines += [
+                f'WriteRegStr HKLM "{key}" "" "{description}"',
+                f'WriteRegStr HKLM "{key}\\DefaultIcon" "" "$INSTDIR\\{EXECUTABLE}.exe,0"',
+                f'WriteRegStr HKLM "{key}\\shell\\open\\command" "" \'"$INSTDIR\\{EXECUTABLE}.exe" "%1"\'',
+                f'WriteRegStr HKLM "Software\\Classes\\.{extension}\\OpenWithProgids" "{prog_id}" ""',
+                f'WriteRegStr HKLM "{application}\\SupportedTypes" ".{extension}" ""',
+                f'WriteRegStr HKLM "{capabilities}\\FileAssociations" ".{extension}" "{prog_id}"',
+            ]
+        return "\n              ".join(lines)
+
+    def dissociations(self):
+        lines = [
+            f'DeleteRegKey HKLM "Software\\Classes\\Applications\\{EXECUTABLE}.exe"',
+            f'DeleteRegValue HKLM "Software\\RegisteredApplications" "{APP_NAME}"',
+        ]
+        for extension, _, _, _ in DOCUMENT_TYPES:
+            prog_id = self.prog_id(extension)
+            lines += [
+                f'DeleteRegValue HKLM "Software\\Classes\\.{extension}\\OpenWithProgids" "{prog_id}"',
+                f'DeleteRegKey HKLM "Software\\Classes\\{prog_id}"',
+            ]
+        return "\n              ".join(lines)
+
+
 class AppImagePackager:
     IMAGES = {"x86_64": "amd64/debian:bookworm-slim", "aarch64": "arm64v8/debian:bookworm-slim"}
     TOOL = "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-{arch}.AppImage"
-    MIME_TYPES = (
-        "application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;"
-        "application/vnd.oasis.opendocument.presentation;"
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document;"
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;"
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation;application/rtf;text/csv;"
-    )
+    MIME_TYPES = "".join(f"{mime};" for _, mime, _, _ in DOCUMENT_TYPES)
 
     def __init__(self, shell, console, publisher):
         self.shell = shell

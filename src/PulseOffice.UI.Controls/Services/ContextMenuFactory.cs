@@ -6,10 +6,12 @@ public interface IContextMenuFactory
 {
     ContextMenu? Build(string root);
 
-    bool Open(string root, Control host, Action? closed = null);
+    bool Open(string root, Control host, Action? closed = null, IReadOnlyList<ContextMenuChoice>? leading = null);
 
-    bool OpenAt(string root, Control host, Avalonia.Rect anchor, Action? closed = null);
+    bool OpenAt(string root, Control host, Avalonia.Rect anchor, Action? closed = null, IReadOnlyList<ContextMenuChoice>? leading = null);
 }
+
+public sealed record ContextMenuChoice(string Title, Action Run);
 
 public interface IContextMenuKey
 {

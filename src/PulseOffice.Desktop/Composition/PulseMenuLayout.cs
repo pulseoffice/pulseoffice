@@ -50,7 +50,6 @@ public static class PulseMenuLayout
         ("deck.rehearse", "view/present"),
         ("deck.slideshow.remote", "view/present"),
         ("deck.setupShow", "view/present"),
-        ("deck.export.", "file/export"),
         ("deck.slide.add", "slide/manage"),
         ("deck.slide.duplicate", "slide/manage"),
         ("deck.slide.delete", "slide/manage"),
@@ -250,6 +249,7 @@ public static class PulseMenuLayout
         ("folio.file.exportEpubDirect", "file/export"),
         ("folio.file.exportXhtml", "file/export"),
         ("shell.file.webPreview", "file/export"),
+        ("deck.export.", "file/export"),
         ("shell.file.sendMail", "file/send"),
         ("shell.file.sendMailAsOdf", "file/send"),
         ("shell.file.sendMailAsOffice", "file/send"),
@@ -346,6 +346,7 @@ public static class PulseMenuLayout
 
         ("ledger.chart.gallery", "insert/chart"),
         ("ledger.chart.edit", "insert/chart"),
+        ("ledger.chart.moveToNewSheet", "insert/chart"),
         ("ledger.chart.delete", "insert/chart"),
         ("ledger.chart.", "insert/chart"),
         ("ledger.sparkline.insert", "insert/chart"),

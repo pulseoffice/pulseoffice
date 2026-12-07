@@ -13,11 +13,30 @@ public sealed class ShellComposition(IServiceProvider services)
 
     public CommandRegistry Compose()
     {
+        var registry = Start();
+        foreach (var stage in Stages) stage.Register(registry);
+        return registry;
+    }
+
+    public IReadOnlyList<(Startup.StartupStep Step, Action<CommandRegistry> Register)> Stages =>
+    [
+        (Startup.StartupStep.ShellCommands, RegisterShell),
+        (Startup.StartupStep.FolioCommands, RegisterFolio),
+        (Startup.StartupStep.DeckCommands, RegisterDeck),
+        (Startup.StartupStep.LedgerCommands, RegisterLedgerAndPanels),
+    ];
+
+    public CommandRegistry Start()
+    {
         var registry = _services.GetRequiredService<CommandRegistry>();
         registry.Use(CommandSurface.Menu, PulseMenuLayout.Build());
         registry.Use(CommandSurface.Ribbon, PulseRibbonLayout.Build());
         registry.Use(CommandSurface.ContextMenu, PulseContextLayout.Build());
+        return registry;
+    }
 
+    private void RegisterShell(CommandRegistry registry)
+    {
         registry.RegisterRange(_services.GetRequiredService<ShellCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellInterfaceCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellWindowCommands>().GetCommands());
@@ -34,6 +53,10 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<ShellMacroRecorderCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellTemplateCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerCommands>().GetCommands());
+    }
+
+    private void RegisterFolio(CommandRegistry registry)
+    {
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioEditCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioZoomCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioDialogCommands>().GetCommands());
@@ -75,6 +98,10 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioFieldCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioObjectLinkCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioIndexCommands>().GetCommands());
+    }
+
+    private void RegisterDeck(CommandRegistry registry)
+    {
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckEditCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckFieldCommands>().GetCommands());
@@ -118,6 +145,10 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckToolCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckMacroCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckFormCommands>().GetCommands());
+    }
+
+    private void RegisterLedgerAndPanels(CommandRegistry registry)
+    {
         registry.RegisterRange(_services.GetRequiredService<LedgerPrintCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerCompareCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellScannerCommands>().GetCommands());
@@ -218,8 +249,6 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<LedgerToolCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerStyleCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ObjectNudgeCommandSets>().GetCommands());
-
-        return registry;
     }
 
     private void OpenDictionaries(CommandRegistry registry)

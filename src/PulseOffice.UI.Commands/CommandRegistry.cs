@@ -537,7 +537,11 @@ internal sealed class LayoutOrdering(ICommandLayout layout, ModuleKind module) :
     private int Rank(TreeNode node) =>
         node.Command is { } command
             ? layout.RankOf(command.Id.Value, module)
+            : layout.PathRank(PathOf(node)) is var ranked and not int.MaxValue ? ranked
             : node.Children.Count == 0 ? int.MaxValue : node.Children.Min(Rank);
+
+    private string PathOf(TreeNode node) =>
+        node.Key[(node.Key.IndexOf('.') + 1)..].Replace('.', '/');
 }
 
 internal sealed class FixedOrdering(string prefix) : NodeOrdering

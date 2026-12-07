@@ -188,6 +188,8 @@ public abstract class CommandSweepTests : IDisposable
     {
         public bool AutomaticCheckIsDue => false;
 
+        public PulseOffice.Updates.StagedUpdateOutcome? TakeStagedOutcome() => null;
+
         public Uri ReleasesPage { get; } = new("https://example.invalid/releases");
 
         public Task<PulseOffice.Updates.UpdateCheck> CheckAsync(CancellationToken ct) =>

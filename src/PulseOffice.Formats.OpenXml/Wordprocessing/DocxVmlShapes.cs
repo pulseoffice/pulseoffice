@@ -103,13 +103,15 @@ public sealed class DocxVmlShapes(VmlStyle styles, VmlColors colors, IGroupStori
         var style = styles.Parse(Attribute(element, "style"));
         if (Shape(element, style, context, blocks, stories) is not { } shape) return null;
         var rotation = Number(style, "rotation");
+        var story = stories.GetValueOrDefault(shape.Id);
         EmbeddedObject rotated = shape switch
         {
+            ShapeObject plain when story is not null => plain with { RotationDegrees = rotation, Text = null, Runs = null },
             ShapeObject plain => plain with { RotationDegrees = rotation },
             FreeformObject freeform => freeform with { RotationDegrees = rotation },
             _ => shape,
         };
-        return new VmlShapeRead(rotated, stories.GetValueOrDefault(shape.Id), Extent(element));
+        return new VmlShapeRead(rotated, story, Extent(element));
     }
 
     private EmbeddedObject? Shape(OpenXmlElement element, IReadOnlyDictionary<string, string> style, DocxReadContext context, DocxBlockSource blocks, Dictionary<string, BlockContainer> stories)

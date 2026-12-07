@@ -17,8 +17,18 @@ public sealed record UpdateCheck(UpdateCheckKind Kind, ReleaseInfo? Release = nu
     public bool IsNewer => Kind is UpdateCheckKind.Installable or UpdateCheckKind.ManualDownload;
 }
 
+public enum StagedUpdateKind
+{
+    Installed,
+    NotInstalled,
+}
+
+public sealed record StagedUpdateOutcome(StagedUpdateKind Kind, ReleaseVersion Expected);
+
 public interface IUpdateService
 {
+    StagedUpdateOutcome? TakeStagedOutcome();
+
     bool AutomaticCheckIsDue { get; }
 
     Task<UpdateCheck> CheckAsync(CancellationToken ct);
@@ -106,7 +116,24 @@ public sealed class UpdateService(
         ArgumentNullException.ThrowIfNull(package);
         var staged = await installer.StageAsync(package.Path, ct).ConfigureAwait(false);
         installer.InstallAfterExit(staged);
+        Remember(stored => stored with { StagedVersion = package.Version.ToString() });
         logger.LogInformation("Update {Version} staged; it installs when PulseOffice quits", package.Version);
+    }
+
+    public StagedUpdateOutcome? TakeStagedOutcome()
+    {
+        var stored = state.Load().StagedVersion;
+        if (stored is null) return null;
+        Remember(current => current with { StagedVersion = null });
+        if (!ReleaseVersion.TryParse(stored, out var expected)) return null;
+        if (installed.Current >= expected)
+        {
+            logger.LogInformation("Staged update {Version} installed", expected);
+            return new StagedUpdateOutcome(StagedUpdateKind.Installed, expected);
+        }
+
+        logger.LogWarning("Staged update {Expected} did not install; still running {Current}", expected, installed.Current);
+        return new StagedUpdateOutcome(StagedUpdateKind.NotInstalled, expected);
     }
 
     private void Remember(Func<UpdateState, UpdateState> change)

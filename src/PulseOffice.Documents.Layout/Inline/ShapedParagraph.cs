@@ -31,9 +31,12 @@ public sealed record ParagraphFrame(double MarginLeft, double MarginRight, doubl
 
     public double RightEdge => RightToLeft ? MarginLeft : MarginRight;
 
-    public ParagraphFrame Narrowed(double left, double right) => RightToLeft
-        ? this with { MarginLeft = Math.Max(0, MarginLeft - right), MarginRight = Math.Max(0, MarginRight - left) }
-        : this with { MarginLeft = Math.Max(0, MarginLeft - left), MarginRight = Math.Max(0, MarginRight - right) };
+    public ParagraphFrame Narrowed(double left, double right, double startOverhang = 0) => RightToLeft
+        ? this with { MarginLeft = Math.Max(right > 0 ? startOverhang : 0, MarginLeft - right), MarginRight = Math.Max(0, MarginRight - left) }
+        : this with { MarginLeft = Math.Max(left > 0 ? startOverhang : 0, MarginLeft - left), MarginRight = Math.Max(0, MarginRight - right) };
+
+    public double StartOverhang(ShapedLabel? label, int lineIndex) =>
+        lineIndex == 0 ? Math.Max(0, Math.Max(-FirstLineIndent, -(label?.Position ?? 0))) : 0;
 }
 
 public sealed class ShapedParagraph(

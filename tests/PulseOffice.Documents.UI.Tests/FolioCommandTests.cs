@@ -205,7 +205,7 @@ public sealed class FolioCommandTests
         Assert.False(Enabled(scene, "folio.object.delete"));
         scene.Editor.SelectObject("o1");
         Assert.True(Enabled(scene, "folio.object.delete"));
-        Assert.Equal(FolioContextMenus.ObjectRoot, new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), new PulseOffice.UI.Controls.Services.ContextMenuKey()).RootFor(scene.Editor));
+        Assert.Equal(FolioContextMenus.ObjectRoot, new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), new PulseOffice.UI.Controls.Services.ContextMenuKey(), scene.Services.GetRequiredService<IFolioProofing>()).RootFor(scene.Editor));
 
         var bigger = size with { Width = PulseOffice.Foundation.Units.Twip.FromCentimeters(8) };
         Assert.True(scene.Editor.Objects.Resize(bigger));
@@ -372,6 +372,29 @@ public sealed class FolioTableCommandTests
         Assert.Equal(3, table.Cell(0, 1).RowSpan);
         scene.History.Undo();
         Assert.Equal(1, table.Cell(0, 1).RowSpan);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task MergingAVerticalSelectionKeepsCommandStatesAndSelectionValidDuringTheHistoryChange() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        var table = Table(scene, 3, 2);
+        var commands = Commands(scene);
+        scene.Editor.Select(new DocumentPosition(Paragraph(table, 0, 0).Id, 0), new DocumentPosition(Paragraph(table, 2, 0).Id, 0));
+        var refreshes = 0;
+        scene.History.Changed += (_, _) =>
+        {
+            refreshes++;
+            foreach (var command in commands) _ = command.EnabledWhen?.Invoke(Context);
+            _ = scene.Editor.TableAt();
+        };
+
+        commands.Single(command => command.Id.Value == "folio.table.merge").Execute(Context, CancellationToken.None).GetAwaiter().GetResult();
+
+        Assert.True(refreshes > 0);
+        Assert.Equal(3, table.Cell(0, 0).RowSpan);
+        Assert.Equal(Paragraph(table, 0, 0).Id, scene.Editor.Caret.ParagraphId);
+        Assert.NotNull(scene.Editor.TableAt());
     }, CancellationToken.None);
 
     [Fact]

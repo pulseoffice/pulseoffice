@@ -73,4 +73,27 @@ public sealed class Round122QuickSortTests
             CultureInfo.CurrentCulture = saved;
         }
     }
+
+    [Fact]
+    public void A_selected_table_keeps_its_header_row_out_of_the_sort()
+    {
+        var workbook = Table();
+        var selection = new CellRange(CellAddress.First, new CellAddress(3, 1));
+
+        var plan = _planner.Plan(workbook, 0, selection);
+
+        Assert.True(plan!.HasHeader);
+    }
+
+    [Fact]
+    public void A_header_row_with_a_blank_cell_is_still_a_header()
+    {
+        var workbook = Table();
+        workbook.Sheets[0].SetValue(new CellAddress(0, 1), CellValue.Empty);
+        var cursor = new CellAddress(2, 0);
+
+        var plan = _planner.Plan(workbook, 0, new CellRange(cursor, cursor));
+
+        Assert.True(plan!.HasHeader);
+    }
 }

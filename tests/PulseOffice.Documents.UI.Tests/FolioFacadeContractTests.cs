@@ -341,7 +341,12 @@ public sealed class FolioFacadeContractTests
         ["Fields"] = f =>
         {
             f.Doc.InsertField("page");
-            Assert.Contains("PageNumber", f.Doc.Fields());
+            f.Scene.Document.Styles.Page.All.First().Footer.Default.Add(new PulseOffice.Documents.Blocks.ParagraphBlock("footer-field",
+                new PulseOffice.Text.Rich.TextParagraph("nome") { Runs = [new PulseOffice.Text.Rich.TextRun("nome") { Field = PulseOffice.Text.Rich.TextFieldKind.FileName }] }));
+            var fields = f.Doc.Fields();
+            Assert.Contains("PageNumber", fields);
+            Assert.Contains("\"story\":\"footer:", fields);
+            Assert.Contains("FileName", fields);
         },
         ["Hyperlinks"] = f => Assert.Equal("[]", f.Doc.Hyperlinks()),
         ["ContentControls"] = f => Assert.Equal("[]", f.Doc.ContentControls()),

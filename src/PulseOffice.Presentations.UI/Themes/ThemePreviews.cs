@@ -85,6 +85,25 @@ public sealed class ThemePreview(ISlideRenderer renderer, Slide slide, SlideSize
         if (width <= 0 || height <= 0) return;
         var target = new Rect((Bounds.Width - width) / 2, (Bounds.Height - height) / 2, width, height);
         renderer.Render(context, slide, size, target, theme, master, _palette);
+        if (OutlinesPlaceholders) Outline(context, target);
+    }
+
+    public bool OutlinesPlaceholders { get; init; }
+
+    private void Outline(DrawingContext context, Rect target)
+    {
+        var scale = target.Width / size.Width.Value;
+        var pen = new Pen(new SolidColorBrush(Color.FromArgb(0xB0, 0x80, 0x80, 0x80)), 1) { DashStyle = DashStyle.Dash };
+        var fill = new SolidColorBrush(Color.FromArgb(0x18, 0x80, 0x80, 0x80));
+        foreach (var element in slide.Elements.OfType<TextElement>())
+        {
+            var box = new Rect(
+                target.X + element.Bounds.Left.Value * scale,
+                target.Y + element.Bounds.Top.Value * scale,
+                element.Bounds.Width.Value * scale,
+                element.Bounds.Height.Value * scale).Deflate(0.5);
+            if (box.Width > 0 && box.Height > 0) context.DrawRectangle(fill, pen, box);
+        }
     }
 }
 

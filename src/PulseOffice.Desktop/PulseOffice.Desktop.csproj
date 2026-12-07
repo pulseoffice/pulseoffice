@@ -50,6 +50,10 @@
     <ProjectReference Include="../PulseOffice.Text.Spelling.Hunspell/PulseOffice.Text.Spelling.Hunspell.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AvaloniaResource Include="../../packaging/icon.png" Link="Assets/icon.png" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <Compile Remove="DeveloperTools/AbsentDeveloperTools.cs" />
   </ItemGroup>

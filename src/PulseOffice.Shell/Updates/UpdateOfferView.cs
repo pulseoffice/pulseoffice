@@ -8,6 +8,7 @@ using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
+using PulseOffice.Updates;
 
 namespace PulseOffice.Shell.Updates;
 
@@ -19,7 +20,7 @@ public enum UpdateChoice
     OpenPage,
 }
 
-public sealed record UpdateOffer(string Version, string CurrentVersion, string Notes, bool Installable);
+public sealed record UpdateOffer(string Version, string CurrentVersion, IReadOnlyList<ReleaseNotesBlock> Notes, bool Installable);
 
 public delegate Task<string?> UpdateInstallation(IProgress<double> progress, CancellationToken ct);
 
@@ -58,14 +59,13 @@ public sealed class UpdateOfferView : UserControl, IDialogContent, IDialogFooter
 
         layout.Children.Add(Line(texts.Format("updates.offer.current", offer.CurrentVersion), metrics, Palette.Keys.TextSecondary));
 
-        if (offer.Notes.Trim() is { Length: > 0 } notes)
+        if (offer.Notes.Count > 0)
             layout.Children.Add(new Border
             {
                 Child = new ScrollViewer
                 {
                     MaxHeight = 260,
-                    Content = new SelectableTextBlock { Text = notes, TextWrapping = TextWrapping.Wrap, FontSize = metrics.FontSize }
-                        .Themed(SelectableTextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+                    Content = Notes(offer.Notes, metrics),
                 },
                 Padding = new Thickness(metrics.SpacingMedium),
                 CornerRadius = new CornerRadius(metrics.RadiusTight),
@@ -131,6 +131,28 @@ public sealed class UpdateOfferView : UserControl, IDialogContent, IDialogFooter
     {
         _cancel.Cancel();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private static StackPanel Notes(IReadOnlyList<ReleaseNotesBlock> blocks, DesignTokens.Metrics metrics)
+    {
+        var panel = new StackPanel { Spacing = metrics.SpacingSmall };
+        foreach (var block in blocks)
+        {
+            var text = new SelectableTextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = block.Kind == ReleaseNotesBlockKind.Heading ? metrics.FontSize * 1.15 : metrics.FontSize,
+                FontWeight = block.Kind == ReleaseNotesBlockKind.Heading ? FontWeight.SemiBold : FontWeight.Normal,
+                Margin = block.Kind == ReleaseNotesBlockKind.Bullet ? new Thickness(metrics.SpacingMedium, 0, 0, 0) : default,
+                Inlines = [],
+            }.Themed(SelectableTextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+            if (block.Kind == ReleaseNotesBlockKind.Bullet) text.Inlines!.Add(new Avalonia.Controls.Documents.Run("• "));
+            foreach (var span in block.Spans)
+                text.Inlines!.Add(new Avalonia.Controls.Documents.Run(span.Text) { FontWeight = span.Bold ? FontWeight.Bold : text.FontWeight });
+            panel.Children.Add(text);
+        }
+
+        return panel;
     }
 
     private static TextBlock Line(string text, DesignTokens.Metrics metrics, string brush) =>

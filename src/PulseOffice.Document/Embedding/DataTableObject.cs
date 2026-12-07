@@ -159,6 +159,8 @@ public sealed record DataTableObject : EmbeddedObject
 
     public IReadOnlyList<TableCellText> CellTexts { get; init; } = [];
 
+    public IReadOnlyList<TableCellNumber> CellNumbers { get; init; } = [];
+
     public TableLayout Layout { get; init; } = TableLayout.Automatic;
 
     public string? LastError { get; init; }

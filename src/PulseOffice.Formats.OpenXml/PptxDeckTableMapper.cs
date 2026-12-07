@@ -23,6 +23,12 @@ public sealed class PptxDeckTableMapper
 
     private readonly PptxGridTableStyles _grid = new(new TableGridLook());
 
+    private const string NumberUri = "{8C3A1E52-6F0D-4B7A-9C1E-2D5B7A0F4E91}";
+
+    private const string NumberNamespace = "urn:pulseoffice:table";
+
+    private readonly TableNumberColumns _numberColumns = new();
+
     public P.GraphicFrame Build(ObjectElement element, DataTableObject table, uint id) => Build(element, table, id, null);
 
     internal P.GraphicFrame Build(ObjectElement element, DataTableObject table, uint id, string? gridStyleId)
@@ -81,10 +87,13 @@ public sealed class PptxDeckTableMapper
 
         for (var c = 0; c < columns; c++)
         {
-            var text = c < cells.Count ? cells[c]?.ToString() ?? string.Empty : string.Empty;
+            var value = c < cells.Count ? cells[c] : null;
+            var number = rowIndex < 0 ? null : index.Number(rowIndex, c, value);
+            var text = number?.Shown ?? value?.ToString() ?? string.Empty;
             var format = index.Format(rowIndex, c);
             var cell = Cell(text, index.Text(rowIndex, c, text), format?.VerticalAlign ?? CellVerticalAlign.Top, table.Style.OwnLook ? format?.Look ?? TableCellLook.Plain : null);
             if (format is { HasLayout: true }) Laid(cell.TableCellProperties!, format);
+            if (rowIndex >= 0) Valued(cell, value, number);
 
             if (index.Origin(rowIndex, c) is { } origin)
             {
@@ -215,6 +224,33 @@ public sealed class PptxDeckTableMapper
         return border;
     }
 
+    private void Valued(D.TableCell cell, object? value, TableCellNumber? number)
+    {
+        if (value is not (double or float or decimal or int or long or short or byte)) return;
+        var amount = Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
+        if (!double.IsFinite(amount)) return;
+        var element = new OpenXmlUnknownElement("pt", "number", NumberNamespace);
+        element.SetAttribute(new OpenXmlAttribute("value", string.Empty, amount.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+        if (number?.FormatCode is { Length: > 0 } code) element.SetAttribute(new OpenXmlAttribute("format", string.Empty, code));
+        var extension = new D.Extension { Uri = NumberUri };
+        extension.AppendChild(element);
+        cell.Append(new D.ExtensionList(extension));
+    }
+
+    private TableCellNumber? NumberOf(D.TableCell cell, int row, int column)
+    {
+        var element = cell.GetFirstChild<D.ExtensionList>()?.Elements<D.Extension>()
+            .Where(extension => extension.Uri?.Value == NumberUri)
+            .SelectMany(extension => extension.ChildElements)
+            .FirstOrDefault(child => child.LocalName == "number" && child.NamespaceUri == NumberNamespace);
+        if (element is null) return null;
+        var attributes = element.GetAttributes();
+        var raw = attributes.FirstOrDefault(attribute => attribute.LocalName == "value").Value;
+        if (!double.TryParse(raw, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value)) return null;
+        var code = attributes.FirstOrDefault(attribute => attribute.LocalName == "format").Value;
+        return new TableCellNumber(row, column, value, code is { Length: > 0 } ? code : null, CellText(cell));
+    }
+
     private D.RgbColorModelHex Rgb(string hex) => new() { Val = hex.TrimStart('#').ToUpperInvariant() };
 
     public ObjectElement? Read(P.GraphicFrame frame, string id) => Read(frame, id, null);
@@ -250,6 +286,7 @@ public sealed class PptxDeckTableMapper
         var merges = new List<TableMerge>();
         var cellFormats = new List<TableCellFormat>();
         var cellTexts = new List<TableCellText>();
+        var numbers = new List<TableCellNumber>();
         var headerShift = firstRow ? 1 : 0;
         for (var displayed = 0; displayed < rows.Count; displayed++)
         {
@@ -259,6 +296,7 @@ public sealed class PptxDeckTableMapper
             {
                 if (cellElements[c].HorizontalMerge?.Value == true || cellElements[c].VerticalMerge?.Value == true) continue;
                 if (RichText(cellElements[c], r, c) is { } rich) cellTexts.Add(rich);
+                if (r >= 0 && NumberOf(cellElements[c], r, c) is { } number) numbers.Add(number);
                 var colSpan = Math.Clamp(cellElements[c].GridSpan?.Value ?? 1, 1, cellElements.Count - c);
                 var rowSpan = Math.Clamp(cellElements[c].RowSpan?.Value ?? 1, 1, rows.Count - displayed);
                 if (colSpan > 1 || rowSpan > 1) merges.Add(new TableMerge(r, c, rowSpan, colSpan));
@@ -317,7 +355,7 @@ public sealed class PptxDeckTableMapper
             Layout = ReadLayout(tbl, rows),
         };
 
-        return new ObjectElement { Id = id, Bounds = bounds, Content = content };
+        return new ObjectElement { Id = id, Bounds = bounds, Content = _numberColumns.Settled(content, numbers) };
     }
 
     private IEnumerable<D.TableCell> Cells(D.TableRow row) => row.Elements<D.TableCell>().Take(ImportedTableLimits.SlideTableColumns);

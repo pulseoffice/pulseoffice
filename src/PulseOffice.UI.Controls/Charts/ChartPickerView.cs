@@ -84,6 +84,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private int _section;
     private ChartType _type;
     private bool _titleTouched;
+    private bool _titleFollowsType;
 
     public ChartPickerView(ChartPickerRequest request, ChartPickerServices services)
     {
@@ -260,6 +261,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         var settings = _request.Settings;
 
         _title.Text = settings.Title ?? string.Empty;
+        _titleFollowsType = _request.SuggestsTitle || settings.Title == TypeName(settings.Type);
         _title.TextChanged += (_, _) =>
         {
             if (_title.IsFocused) _titleTouched = true;
@@ -588,7 +590,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private void Refresh()
     {
-        if (!_titleTouched && _request.SuggestsTitle && !_title.IsFocused)
+        if (!_titleTouched && _titleFollowsType && !_title.IsFocused)
             _title.Text = TypeName(_type);
 
         _typeName.Text = TypeName(_type);

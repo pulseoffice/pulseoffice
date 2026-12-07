@@ -14701,3 +14701,181 @@ day). In the slide show a playing `MediaView` lets a press pass to the window wh
 above the medium at that point (`ShowMediaStage.Yields`, using `SlideView.ElementAt`), so an audio icon over a video
 stays clickable; the video picture still draws over it. Tests: `MediaAudioStopTests`, `ShowMediaStageStackingTests`,
 `TemporaryFilesTests`, `WindowsNativePrintTests`.
+
+### 2026-12-07 — Realistic usage scenarios
+
+`docs/realistic-scenarios.md` lists hand-run scenarios with the released packages: install, start and update; Folio,
+Ledger and Deck work as a person does it; files and safety; the AI agent; and system-specific checks for Windows (run
+by the coordinator on the VM), Linux (coordinator) and macOS (the user, on a Mac mini). Failures are queued in
+`docs/audit-queue.md` under a section named after the run.
+
+### 2026-12-07 — Folio fixes from the realistic Windows and Linux runs
+
+- Table merge: `EditRecorder.Commit` now raises the document change before pushing the edit, so `FolioEditor` clamps
+  positions that pointed at paragraphs the edit removed before any history listener (ribbon refresh, render) runs; the
+  merge command puts the caret in the merged cell. Before, merging a vertical selection threw `KeyNotFoundException`
+  from enabled-checks and from `TableSelections.Select` during render, and on Linux the canvas stopped repainting.
+- Wrapped pictures: a line composed beside an obstacle keeps its start margin at least as wide as its list label and
+  negative first-line indent overhang (`ParagraphFrame.StartOverhang`), so bullets and hanging text no longer fall under
+  the picture; a body table row starts below any wrapping obstacle it would overlap (`ObjectFlow.Below`).
+- File-name field: `IFileNameFields` sets `TextDocument.FileName` and rewrites every `FileName` field in all stories
+  (headers and footers included) when a document is created, opened or saved under a name, before writing, so ODT and
+  DOCX carry the current name as the cached result.
+- Spelling: five Hunspell dictionaries (en_US, it_IT, de_DE, es_ES, fr_FR, UTF-8, licence files and `NOTICE`) ship in
+  `PulseOffice.Text.Spelling.Hunspell/Data/dictionaries` and are searched after the user and system folders, so every
+  system has the interface languages. Automatic checking is on by default. The Folio context menu leads with up to six
+  corrections for the misspelt word at the caret (`IContextMenuFactory` accepts leading `ContextMenuChoice` items). The
+  spelling dialog now also checks the text before the caret in its starting paragraph, which it skipped, so it said
+  "no errors" for a word typed just before the caret.
+- PDF: a run's characters that share one screen advance (a ligature cluster: zero advance on the other characters) are
+  shown as one group with a single adjustment, instead of each character moving back over the previous one, which
+  made extractors read "Affitto" as "Af iftto".
+- Agent: `folio_doc_Fields` lists header and footer fields with a `story` key (`body`, `header:<page style>:<variant>`,
+  `footer:…`).
+
+Tests: `FolioTableCommandTests`, `WrappedPictureNeighboursTests`, `FileNameFieldsTests`, `BundledDictionariesTests`,
+`FolioSpellingCorrectionsTests`, `PdfLigatureClusterTests`, `FolioFacadeContractTests`. Still open: the stray word on
+the left of a wrapped picture seen on Linux.
+### 2026-12-07 — Realistic-run fixes: Ledger, file errors, print dialog, agent
+
+From the Windows and Linux realistic runs. Ledger quick sort asks `IHeaderRowDetector` for a selected range too, and the
+detector accepts a header row with blank cells (the Sort dialog shares it). `GridViewport.EnsureVisible` scrolls the
+pane back to its start when the target cell lies in the frozen rows or columns (Ctrl+Home, PgUp, name box). Objects
+anchored in the scrolled pane are clipped to it (`GridViewport.ObjectClip`) and hit-tested with the same clip
+(`ShowsObjectAt`), so a chart no longer draws over the frozen rows nor catches clicks there. A chart whose title is
+its kind's default name follows the kind chosen in the chart editor, and quick insertion titles a chart with the kind's
+name. File errors go through `IFileErrorTexts` (Shell): `FileFailureClassifier` tells sharing and lock violations, access
+denied, missing files or folders and full disks apart, and open and save show translated messages naming the file and
+folder, never the temporary file; any other failure keeps the old message. `FileWriteAccess.Blocker` says whether a
+file opened read-only is held by another program (`status.open.inUseReadOnly`) or not writable. `DialogFooter` puts
+notes in its middle column, where they wrap, so the print dialog keeps its Print button; Escape with an open drop-down
+(also when the focus is in the drop-down's popup) closes only the drop-down. The agent's `open_document` asks to
+confirm the file read (`FileRead`); `AddChart`, `AddShape` and `AddControl` throw a clear error instead of returning an
+empty id when no workbook is active. Singular texts `status.opened.warning` and `status.tools.sortedOneLevel`; the
+check for untranslated command titles skips commands with their own title (recent files); help tips wrap their
+summary instead of clipping it. Tests: `Round122QuickSortTests`, `FrozenPaneViewportTests`, `FileErrorTextsTests`,
+`Round290ReadOnlyOnOpenTests`, `DialogFocusTests`, `ToolTests`.
+
+## Installation, updates and file opening (2026-12-07, Windows realistic run items A3 and A4)
+
+- Updates: installing after exit now records the staged version in `update-state.json` (`stagedVersion`). At the next
+  start `IUpdateService.TakeStagedOutcome` compares it with the running version and clears it; the coordinator reports
+  "updated to X" or, when the installer was cancelled or failed (an unanswered UAC prompt on Windows, a failed swap on
+  macOS or Linux), a warning with a "Try again" action that reopens the offer, whose download page covers the manual
+  route. Update notifications went straight to the toast queue and never reached the notification history; they now go
+  through `IStatusBarService.Report`, which records them in the bell and shows the toast. Release notes are parsed by
+  `ReleaseNotesParser` (headings, bullets, bold, links and code markers stripped) and drawn as formatted text.
+- Single instance: `InstanceHandOff` (Platform) with `LocalSocketInstanceTransport`, a Unix domain socket
+  `instance.sock` in the private configuration folder (AF_UNIX also on Windows 10 1803 and later). `Program.Main`
+  first tries to hand its arguments (made absolute) to a running instance and exits when acknowledged; otherwise it
+  listens, buffers arrivals until `App` attaches, and the app opens them through `IDocumentArrivals` and brings its
+  window forward. macOS Finder opens keep arriving through `FileActivatedEventArgs` into the same `IDocumentArrivals`.
+- File types: `pulse-cmd.py` has one `DOCUMENT_TYPES` table (ODF, flat ODF, OOXML with macro and template variants,
+  RTF, CSV). The NSIS installer registers `PulseOffice.<ext>` ProgIDs, `OpenWithProgids`, `Applications\PulseOffice.exe`
+  with `SupportedTypes`, `Capabilities` under `RegisteredApplications`, calls `SHChangeNotify`, never takes over the
+  default, and removes all of it on uninstall; the macOS bundle declares `CFBundleDocumentTypes` (rank Alternate); the
+  AppImage `.desktop` `MimeType` comes from the same table.
+
+Tests: `InstanceHandOffTests` (fake transport and a real local socket), `ReleaseNotesParserTests`, `ServiceTests`
+(staged outcome). Not verified on a real machine: the installer's registry entries and the AF_UNIX socket on Windows,
+the bundle's document types on macOS.
+
+## Realistic-run fixes: Deck media, pasted tables, layouts, chart sheet, File menu (2026-12-07)
+
+- **D6**: PPTX media parts were written by the SDK as `/media/mediadata<ext>` (package root, no dot, absolute targets).
+  `OoxmlMediaPartPlacement` (Formats.OpenXml) now moves every such part after writing to `ppt/media/mediaN.<ext>` with
+  its content type and rewrites every relationship to a relative target (`../media/media1.wav`), as PowerPoint does.
+  Reading follows relationships, so old and new files both open. ODP already wrote `Media/<id>.<ext>`.
+- **C4**: a pasted range keeps its displayed numbers: a column whose numbers are shown with a format (currency,
+  thousands, percent) becomes a text column holding the formatted values, so Deck no longer shows raw numbers. The data
+  table renderer paints an opaque white body under cells without their own fill, so tables stay readable on dark slides
+  whatever the theme. The Windows Folio case was not reproduced on Linux.
+- **D1**: empty "Caption" (`Text`) and "Picture" placeholders now show their prompts, so "Picture with caption" shows its
+  three placeholders; layout gallery thumbnails outline each placeholder.
+- **C3**: `ledger.chart.moveToNewSheet` (Insert > Chart and the object context menu) moves the selected chart onto a new
+  sheet named "Chart" at A1, one undo step; the model has no chart sheets.
+- **File menu**: submenus are ordered by the first rule naming their path (`ICommandLayout.PathRank`), not by the commands
+  a module happens to have; the Deck export rule moved beside the other export rules, so every module's File menu reads
+  new, open, recent, save, remote, export, send, print, document, close.
+- Not done: B8 (no `report12.docx` available to reproduce) and B2 (wrap gap; needs a reproduction).
+Tests: `PptxRoundTripTests`, `RealisticRunTableNumberFormatTests`, `ChartMoveToNewSheetTests`, `CommandLayoutTests`,
+`Round124ExchangeGridTests`.
+
+## Folio realistic-run fixes B8 and B2 (2026-12-07)
+
+- **B8** (`report12.docx`): the coloured header band is a VML `v:rect` with a text box in the first body paragraph,
+  positioned with `mso-position-horizontal:center` relative to the page and `w10:wrap type="square"`. The VML reader
+  ignored the `mso-position-*` relations and alignments, so the band sat at the paragraph's left edge and ran past the
+  page; and a single VML shape carried its text both as shape text and as its text-box story, so the text was painted
+  twice. `DocxVmlPlacement` now maps `mso-position-horizontal/vertical(-relative)`, `margin-left/top`, `z-index` (negative
+  means behind the text), `mso-wrap-distance-*` (default 9 pt on the sides) and `w10:wrap` (absent means in front of the
+  text) for every VML path (shapes, groups, pictures, text boxes); a single VML shape with a story keeps no shape text.
+  `mso-width-percent` is still read as the fixed width written beside it.
+- **B2**: text beside a square-wrapped picture. Two causes: a row was fitted to the free segments of a probe line, and a
+  taller composed row could reach into the picture's wrap bounds; the row is now refitted with its real height
+  (`PaginationRun.Pieces`, shared by the height estimate and the placement). And a narrow gap beside a picture
+  (parallel or optimal wrap) received a stray word: following Word's behaviour, a side gap narrower than
+  `PageFlowOptions.MinimumSideGapWidth` (0.5 in; the threshold is our choice, Word does not document one) is left empty,
+  while gaps with no obstacle on that side keep the 0.5 cm minimum.
+Tests: `DocxVmlTextBoxShapeTests`, `WrapNarrowGapTests`.
+
+### Data tables keep numbers and their number formats (2026-12-07)
+A Ledger range pasted into Deck lost its number formats; the earlier fix turned every formatted numeric column into a
+text column of displayed strings, which broke the rule that numeric columns keep numbers (sortable, chartable,
+editable). Restructured instead: `DataTableObject.CellNumbers` holds `TableCellNumber(Row, Column, Value, FormatCode,
+Shown)`, the format code and the text Ledger rendered for that value. The rendered text is a cache bound to the value
+(`TableCellIndex.Number/Shown` match only while the cell still holds that number), because the number formatter lives
+in the spreadsheet engine and the shared renderer does not reference it; an edited number falls back to the plain
+rendering. Row and column insertion and deletion shift the entries (`TableStructure`). `CellGridConversions.Table`
+keeps numeric columns as `Number` and records the format; `Grid` gives Ledger back the number, its format code and its
+text. `DataTableRenderer` draws the cached text. Formats: ODP cells carry the shown text as paragraphs, the number as
+`office:value-type="float"` + `office:value`, and the code in our `urn:pulseoffice:table` `number-format` attribute;
+PPTX cells carry the shown text and an `a:extLst` entry (`urn:pulseoffice:table` `number` with `value` and `format`).
+Readers settle a column to `Number` when every non-empty body cell carries a number (`TableNumberColumns`), so ODP
+tables from other applications with float cells now read as numbers too. Folio receives pasted ranges as its own
+tables through HTML (displayed text), so it is not affected. Not done: re-rendering an edited number with its format
+code outside Ledger. Tests: `RealisticRunTableNumberFormatTests`, `CellGridConversionsTests`,
+`OdpTableNumberFormatTests`, `PptxTableNumberFormatTests`.
+## Startup splash (2026-12-07)
+
+A splash window with the PulseOffice mark, name, version, a status line and a determinate bar is shown while the app
+composes, and is replaced by the main window once that has drawn its first frames.
+
+- **Order**: logging, single-instance hand-off (a launch that forwards its files exits before any window), display
+  readiness, Avalonia setup (theme styles load in `App.Initialize`), then the splash, then composition in stages.
+- **Stages** (`StartupStep`): services (registration and provider build, run off the UI thread), settings (theme,
+  language, autocorrect, command layouts), shared commands, Folio commands, Deck commands, Ledger commands and side
+  panels (`ShellComposition.Stages`, which `Compose()` still runs in one go for tests and sweeps), main window, first
+  frame. Between stages the composition waits for one splash frame (capped at 100 ms) so the bar repaints.
+- **Bar**: each stage starts at the share of the recorded durations before it (`MeasuredStartupStepWeights.Measured`),
+  so the bar moves by time, not by stage count. Every stage's duration is logged (`Startup step X took N ms`), so the
+  weights can be refreshed from a real run.
+- **Theme and language** come from `settings.json` before services exist (`SettingsFileStartupPreferences`); the
+  splash's `TextCatalog` replaces the app's own registration, so the catalogue is not parsed twice.
+- **Off switch**: `PULSEOFFICE_SPLASH=0` keeps the old synchronous composition; uiprobe uses it unless
+  `UIPROBE_SPLASH=1` and now picks the main window as the first visible window wider than 500 px.
+- **macOS file activation** is subscribed before composition and waits for the document arrivals service, so a file
+  opened from Finder during the splash is not lost.
+
+Measurements (Debug build, Fedora, Xvfb via uiprobe, milliseconds after `Main`; two to three runs each, typical values):
+
+| Phase | Without splash | With splash |
+|---|---|---|
+| Logging ready | 80–130 | 115–120 |
+| Hand-off checked | 105–175 | 157–160 |
+| Avalonia set up | 570–850 | 820–850 |
+| Splash shown | — | 935–1175 |
+| Services | 100–155 | 220 (off the UI thread) |
+| Settings | 50–65 | 50 |
+| Shared commands | 580 | 560 |
+| Folio commands | 95 | 125 |
+| Deck commands | 60 | 75 |
+| Ledger commands and panels | 85 | 90 |
+| Main window | 325–335 | 280 |
+| First frame | 320–330 | 180 |
+| Startup finished | 2220–2610 | 2560–2740 |
+
+The splash costs about 200–300 ms in total (text catalogue, mark, window, frame waits); before it the screen stayed empty
+for the whole 2.2–2.6 s, now it is empty for about 0.9–1.2 s (runtime start and Avalonia's theme loading). Without a
+compositor (Xvfb) the main window is black for one capture before its first paint, as before. Not verified on Windows
+and macOS. Tests: `StartupProgressTests`.

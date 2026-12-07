@@ -63,16 +63,18 @@ public sealed class FolioSpellingCommands(
         var round = new SpellingRound(userWords);
         var story = editor.Services.Order.StoryOf(editor.Document, editor.Caret.ParagraphId).Select(paragraph => paragraph.Id).ToList();
         var first = Math.Max(0, story.IndexOf(editor.Caret.ParagraphId));
-        var order = story.Skip(first).Concat(story.Take(first)).ToList();
+        var start = editor.Caret;
+        var order = story.Skip(first).Concat(story.Take(first)).Select(id => (Id: id, Limit: int.MaxValue)).ToList();
+        if (order.Count > 0 && start.Offset > 0) order.Add((order[0].Id, start.Offset));
         var found = 0;
         for (var index = 0; index < order.Count; index++)
         {
-            var paragraphId = order[index];
-            var cursor = index == 0 ? editor.Caret.Offset : 0;
+            var (paragraphId, limit) = order[index];
+            var cursor = index == 0 ? start.Offset : 0;
             while (editor.ContentOf(paragraphId) is { } content)
             {
                 var mark = proofing.Marks(editor.Document, content, always: true)
-                    .Where(candidate => candidate.Start >= cursor && !round.Ignores(Word(content.Text, candidate)))
+                    .Where(candidate => candidate.Start >= cursor && candidate.Start < limit && !round.Ignores(Word(content.Text, candidate)))
                     .OrderBy(candidate => candidate.Start).FirstOrDefault();
                 if (mark is null) break;
                 var word = Word(content.Text, mark);

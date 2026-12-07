@@ -26,7 +26,7 @@ public sealed partial class FolioFacade
 
     public string Changes() => Read(() => services.Reader.Changes(Open().Document));
 
-    public string Fields() => Read(() => services.Reader.Fields(AllParagraphs()));
+    public string Fields() => Read(() => services.Reader.Fields(StoryParagraphs()));
 
     public string Hyperlinks() => Read(() => services.Reader.Hyperlinks(AllParagraphs()));
 

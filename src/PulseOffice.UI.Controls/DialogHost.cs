@@ -90,6 +90,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         if (_dialogs.Count == 0 || _collapsed is not null || InsideDialog(e.Source)) return;
         if (e.Key == Key.Escape && _dialogs[^1].Options.CanCancelWithEscape)
         {
+            if (HasOpenDropDown(e.Source)) return;
             Close(null);
             e.Handled = true;
         }
@@ -112,12 +113,16 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     }
 
     private bool HasOpenDropDown(object? source) =>
-        source is Visual visual && visual.GetSelfAndVisualAncestors().Any(element => element switch
-        {
-            ComboBox combo => combo.IsDropDownOpen,
-            AutoCompleteBox complete => complete.IsDropDownOpen,
-            _ => false,
-        });
+        source is Visual visual && (visual.GetSelfAndVisualAncestors().Any(IsOpenDropDown)
+            || visual is Avalonia.LogicalTree.ILogical logical && Avalonia.LogicalTree.LogicalExtensions.GetSelfAndLogicalAncestors(logical).Any(IsOpenDropDown))
+        || _dialogs.Count > 0 && _dialogs[^1].Frame is { } frame && frame.GetVisualDescendants().Any(IsOpenDropDown);
+
+    private static bool IsOpenDropDown(object element) => element switch
+    {
+        ComboBox combo => combo.IsDropDownOpen,
+        AutoCompleteBox complete => complete.IsDropDownOpen,
+        _ => false,
+    };
 
     private sealed class DialogEntry(
         Control content,
@@ -555,7 +560,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && _dialogs.Count > 0 && _collapsed is null && _dialogs[^1].Options.CanCancelWithEscape)
+        if (e.Key == Key.Escape && _dialogs.Count > 0 && _collapsed is null && _dialogs[^1].Options.CanCancelWithEscape && !HasOpenDropDown(e.Source))
         {
             Close(null);
             e.Handled = true;

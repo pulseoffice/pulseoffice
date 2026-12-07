@@ -157,7 +157,7 @@ public sealed class ObjectsFacade(
         var at = references.Address(anchor);
         var controlKind = Parse<FormControlKind>(kind, nameof(kind));
         protection.Permitted(sheetProtection => sheetProtection.AllowEditObjects, "adding form controls");
-        if (context.Workbook is not { } workbook) return string.Empty;
+        var workbook = context.Workbook ?? throw new InvalidOperationException("No Ledger workbook is active, so nothing was added: activate the workbook and try again.");
         var sheet = workbook.Sheets[context.SheetIndex];
         var descriptor = controls.Describe(controlKind);
         var name = naming.NextName(controlKind, sheet.Objects.Select(placed => placed.Content).OfType<FormControlObject>().Select(control => control.Properties.Name));

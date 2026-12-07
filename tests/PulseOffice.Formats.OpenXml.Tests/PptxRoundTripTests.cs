@@ -532,6 +532,39 @@ public sealed class PptxRoundTripTests
     }
 
     [Fact]
+    public void MediaIsStoredUnderPptMediaWithItsExtensionAndRelativeTargets()
+    {
+        var deck = Sample();
+        deck.Slides[0].Add(new MediaElement
+        {
+            Id = "m1",
+            Bounds = new PulseOffice.Foundation.Units.DocumentRect(new(0), new(0), new(1000), new(1000)),
+            Kind = MediaKind.Audio,
+            Data = [1, 2, 3, 4],
+            MimeType = "audio/wav",
+        });
+        using var buffer = new MemoryStream();
+        var written = new PptxWriter().Write(deck, buffer);
+        Assert.True(written.Succeeded, string.Join(" | ", written.Diagnostics.Select(diagnostic => diagnostic.Message)));
+
+        buffer.Position = 0;
+        using (var zip = new System.IO.Compression.ZipArchive(buffer, System.IO.Compression.ZipArchiveMode.Read, true))
+        {
+            var names = zip.Entries.Select(entry => entry.FullName).ToList();
+            Assert.Contains("ppt/media/media1.wav", names);
+            Assert.DoesNotContain(names, name => name.StartsWith("media/", StringComparison.Ordinal));
+            var rels = string.Concat(zip.Entries.Where(entry => entry.FullName.EndsWith(".rels", StringComparison.Ordinal))
+                .Select(entry => new StreamReader(entry.Open()).ReadToEnd()));
+            Assert.DoesNotContain("Target=\"/media/", rels);
+            Assert.Contains("Target=\"../media/media1.wav\"", rels);
+        }
+
+        buffer.Position = 0;
+        var back = new PptxReader(_themes, _masters).Read(buffer);
+        Assert.Equal([1, 2, 3, 4], back.Value!.Slides[0].Elements.OfType<MediaElement>().Single().Data);
+    }
+
+    [Fact]
     public void RichRunsSurvive()
     {
         var theme = _themes.Find("Slate")!;

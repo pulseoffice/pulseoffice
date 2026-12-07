@@ -24,7 +24,7 @@ public sealed class UpdateSettings : ISettingsProvider
     ];
 }
 
-public sealed record UpdateState(DateTimeOffset? LastCheck, string? SkippedVersion);
+public sealed record UpdateState(DateTimeOffset? LastCheck, string? SkippedVersion, string? StagedVersion = null);
 
 public interface IUpdateStateStore
 {
@@ -49,7 +49,8 @@ public sealed class JsonUpdateStateStore(IUserDataPaths paths) : IUpdateStateSto
                 && DateTimeOffset.TryParse(check.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var parsed)
                 ? parsed : null;
             var skipped = root.TryGetProperty("skippedVersion", out var skip) && skip.ValueKind == JsonValueKind.String ? skip.GetString() : null;
-            return new UpdateState(last, skipped);
+            var staged = root.TryGetProperty("stagedVersion", out var stage) && stage.ValueKind == JsonValueKind.String ? stage.GetString() : null;
+            return new UpdateState(last, skipped, staged);
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
@@ -66,6 +67,7 @@ public sealed class JsonUpdateStateStore(IUserDataPaths paths) : IUpdateStateSto
         {
             ["lastCheck"] = state.LastCheck?.ToString("O", CultureInfo.InvariantCulture),
             ["skippedVersion"] = state.SkippedVersion,
+            ["stagedVersion"] = state.StagedVersion,
         });
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, json);

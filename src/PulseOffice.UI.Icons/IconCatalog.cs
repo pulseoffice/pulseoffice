@@ -144,6 +144,7 @@ public sealed class IconCatalog : IIconCatalog
         ["ledger.chart.pie"] = new("M12 3a9 9 0 1 0 9 9h-9z M12 3v9h9a9 9 0 0 0-9-9z"),
         ["ledger.chart.doughnut"] = new("M12 3a9 9 0 1 0 9 9h-4.5a4.5 4.5 0 1 1-4.5-4.5z M12 3v4.5a4.5 4.5 0 0 1 4.5 4.5H21a9 9 0 0 0-9-9z"),
         ["ledger.chart.delete"] = new("M4 20h16 M7 20V11 M12 20V7 M16 6l5 5 M21 6l-5 5"),
+        ["ledger.chart.moveToNewSheet"] = new("M3 5h8v8H3z M13 19h8 M17 15l4 4-4 4 M7 13v6h6"),
 
         ["ledger.conditional.greater"] = new("M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.4l6-.8z"),
         ["ledger.conditional.negative"] = new("M12 4v15 M6 13l6 6 6-6"),

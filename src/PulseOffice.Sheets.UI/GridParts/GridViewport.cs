@@ -365,6 +365,17 @@ internal sealed class GridViewport
             GridGeometry.ToPixels(placed.Size.Height));
     }
 
+    public Rect ObjectClip(PlacedObject placed)
+    {
+        var area = GridArea();
+        var left = placed.Anchor.Column >= Geometry.FrozenColumns ? area.X + Geometry.FrozenWidth : area.X;
+        var top = placed.Anchor.Row >= Geometry.FrozenRows ? area.Y + Geometry.FrozenHeight : area.Y;
+        return new Rect(left, top, Math.Max(area.Right - left, 0), Math.Max(area.Bottom - top, 0));
+    }
+
+    public bool ShowsObjectAt(PlacedObject placed, Point point) =>
+        BoundsOf(placed).Contains(point) && ObjectClip(placed).Contains(point);
+
     public double RotationOf(PlacedObject placed) => placed.Content switch
     {
         ShapeObject shape => shape.RotationDegrees,
@@ -408,6 +419,10 @@ internal sealed class GridViewport
             if (bounds.X < Scroll.X + left) Scroll = Scroll.WithX(Math.Max(bounds.X - left, 0));
             else if (bounds.Right > Scroll.X + area.Width) Scroll = Scroll.WithX(Math.Max(bounds.Right - area.Width, 0));
         }
+        else
+        {
+            Scroll = Scroll.WithX(0);
+        }
 
         if (address.Row >= Geometry.FrozenRows)
         {
@@ -415,6 +430,10 @@ internal sealed class GridViewport
 
             if (bounds.Y < Scroll.Y + top) Scroll = Scroll.WithY(Math.Max(bounds.Y - top, 0));
             else if (bounds.Bottom > Scroll.Y + area.Height) Scroll = Scroll.WithY(Math.Max(bounds.Bottom - area.Height, 0));
+        }
+        else
+        {
+            Scroll = Scroll.WithY(0);
         }
     }
 

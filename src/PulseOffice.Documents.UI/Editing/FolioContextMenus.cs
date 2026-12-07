@@ -13,9 +13,11 @@ public interface IFolioContextMenus
     bool IsMenuKey(Avalonia.Input.KeyEventArgs e);
 
     bool OpenAt(FolioEditor editor, Control host, Avalonia.Rect anchor, Action? closed);
+
+    IReadOnlyList<ContextMenuChoice> Corrections(FolioEditor editor);
 }
 
-public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing tables, IContextMenuKey key) : IFolioContextMenus
+public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing tables, IContextMenuKey key, IFolioProofing proofing) : IFolioContextMenus
 {
     public const string TextRoot = "foliotext";
 
@@ -25,9 +27,24 @@ public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing t
 
     public string RootFor(FolioEditor editor) => editor.SelectedObjectId is not null ? ObjectRoot : tables.Locate(editor.Document, editor.Caret.ParagraphId) is null ? TextRoot : CellRoot;
 
-    public bool Open(FolioEditor editor, Control host, Action? closed) => menus.Open(RootFor(editor), host, closed);
+    public bool Open(FolioEditor editor, Control host, Action? closed) => menus.Open(RootFor(editor), host, closed, Corrections(editor));
 
     public bool IsMenuKey(Avalonia.Input.KeyEventArgs e) => key.Matches(e);
 
-    public bool OpenAt(FolioEditor editor, Control host, Avalonia.Rect anchor, Action? closed) => menus.OpenAt(RootFor(editor), host, anchor, closed);
+    public bool OpenAt(FolioEditor editor, Control host, Avalonia.Rect anchor, Action? closed) => menus.OpenAt(RootFor(editor), host, anchor, closed, Corrections(editor));
+
+    public IReadOnlyList<ContextMenuChoice> Corrections(FolioEditor editor)
+    {
+        if (editor.SelectedObjectId is not null || editor.ReadOnly()) return [];
+        var caret = editor.Caret;
+        if (editor.ContentOf(caret.ParagraphId) is not { } content) return [];
+        var mark = proofing.Marks(editor.Document, content, always: true)
+            .FirstOrDefault(candidate => candidate.Start <= caret.Offset && caret.Offset <= candidate.Start + candidate.Length);
+        if (mark is null) return [];
+        var range = DocumentRange.In(caret.ParagraphId, mark.Start, mark.Start + mark.Length);
+        return [.. proofing.Suggestions(mark, content.Text).Take(MaximumCorrections)
+            .Select(suggestion => new ContextMenuChoice(suggestion, () => editor.Replace(range, suggestion)))];
+    }
+
+    private const int MaximumCorrections = 6;
 }

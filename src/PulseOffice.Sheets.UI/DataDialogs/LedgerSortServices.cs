@@ -18,13 +18,14 @@ public sealed class HeaderRowDetector : IHeaderRowDetector
         if (range.RowCount < 2) return false;
 
         var first = Row(sheet, range, range.Start.Row);
-        if (first.Any(value => value.Kind != ValueKind.Text)) return false;
+        if (!first.Any(value => value.Kind == ValueKind.Text) || first.Any(value => value.Kind is not (ValueKind.Text or ValueKind.Empty))) return false;
 
         var below = Enumerable.Range(range.Start.Row + 1, Math.Min(range.RowCount - 1, 20))
             .SelectMany(row => Row(sheet, range, row))
+            .Where(value => value.Kind != ValueKind.Empty)
             .ToList();
         return below.Any(value => value.Kind is ValueKind.Number or ValueKind.Boolean)
-            || !below.Select(value => value.ToString()).Intersect(first.Select(value => value.ToString()), StringComparer.CurrentCultureIgnoreCase).Any();
+            || !below.Select(value => value.ToString()).Intersect(first.Where(value => value.Kind == ValueKind.Text).Select(value => value.ToString()), StringComparer.CurrentCultureIgnoreCase).Any();
     }
 
     private IReadOnlyList<CellValue> Row(Worksheet sheet, CellRange range, int row) =>

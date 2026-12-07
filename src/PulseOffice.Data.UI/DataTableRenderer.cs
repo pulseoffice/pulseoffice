@@ -74,6 +74,7 @@ public sealed class DataTableRenderer : IDataTableRenderer
         }
         var rowHeight = style.HeaderRow ? heights[0] : style.FontSize * 1.9;
         var widths = Widths(table, bounds.Width);
+        context.FillRectangle(Brushes.White, new Rect(bounds.X, bounds.Y, bounds.Width, Math.Min(bounds.Height, heights.Sum())));
         var y = bounds.Y;
 
         if (style.HeaderRow)
@@ -148,16 +149,17 @@ public sealed class DataTableRenderer : IDataTableRenderer
                     _ => rowTop + Math.Max(0, (Math.Min(bodyRowHeight, style.FontSize * 1.9) - textHeight) / 2),
                 };
 
-                var rich = index.Text(r, c, value?.ToString());
+                var shown = index.Shown(r, c, value) ?? Format(value, kind, culture);
+                var rich = index.Text(r, c, index.Shown(r, c, value) ?? value?.ToString());
                 if (index.Format(r, c) is { HasLayout: true } || rich is not null)
                 {
                     var laidOut = index.Format(r, c);
-                    CellText(context, culture, Format(value, kind, culture), text, _box.Inner(new Rect(new Point(xs[c], rowTop), new Point(cellRight, cellBottom)), laidOut?.Margins),
+                    CellText(context, culture, shown, text, _box.Inner(new Rect(new Point(xs[c], rowTop), new Point(cellRight, cellBottom)), laidOut?.Margins),
                         typeface, style.FontSize, TableCellLook.Plain with { Horizontal = kind == DataValueKind.Number ? CellHorizontalAlign.Right : null }, valign,
                         laidOut?.Direction ?? CellTextDirection.Horizontal, rich);
                 }
                 else
-                    Draw(context, culture, Format(value, kind, culture), text,
+                    Draw(context, culture, shown, text,
                         new Point(xs[c] + CellPadding, textY), typeface, style.FontSize,
                         cellRight - xs[c] - CellPadding * 2,
                         alignRight: kind == DataValueKind.Number);
@@ -213,16 +215,17 @@ public sealed class DataTableRenderer : IDataTableRenderer
                 var displayed = row - first;
                 var right = xs[Math.Min(c + (origin?.ColumnSpan ?? 1), columns)];
                 var bottom = tops[Math.Min(displayed + (origin?.RowSpan ?? 1), displayedRows)];
-                var text = row < 0 ? snapshot.Columns[c].Name : c < snapshot.Rows[row].Count ? Format(snapshot.Rows[row][c], snapshot.Columns[c].Kind, culture) : string.Empty;
-                var raw = row < 0 ? snapshot.Columns[c].Name : c < snapshot.Rows[row].Count ? snapshot.Rows[row][c]?.ToString() : null;
+                var value = row >= 0 && c < snapshot.Rows[row].Count ? snapshot.Rows[row][c] : null;
+                var shown = row < 0 ? null : index.Shown(row, c, value);
+                var text = row < 0 ? snapshot.Columns[c].Name : shown ?? (c < snapshot.Rows[row].Count ? Format(value, snapshot.Columns[c].Kind, culture) : string.Empty);
+                var raw = row < 0 ? snapshot.Columns[c].Name : shown ?? value?.ToString();
                 cells.Add((new Rect(new Point(xs[c], tops[displayed]), new Point(right, bottom)),
                     index.Format(row, c), text, snapshot.Columns[c].Kind, index.Text(row, c, raw)));
             }
         }
 
         foreach (var cell in cells)
-            if (cell.Format?.Look?.FillHex is { } fill && Color.TryParse(fill, out var colour))
-                context.FillRectangle(new SolidColorBrush(colour), cell.Area);
+            context.FillRectangle(cell.Format?.Look?.FillHex is { } fill && Color.TryParse(fill, out var colour) ? new SolidColorBrush(colour) : Brushes.White, cell.Area);
 
         foreach (var cell in cells)
         {

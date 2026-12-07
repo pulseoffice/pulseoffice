@@ -330,6 +330,7 @@ Functions: every one of the 432 appears in the `functions` category (GETPIVOTDAT
 | `ledger.cells.insert` | — | — | — | — | not file-based | structure action |
 | `ledger.changes.manage` | — | — | — | — | not file-based | dialog |
 | `ledger.chart.delete` | — | — | — | — | not file-based | editing action |
+| `ledger.chart.moveToNewSheet` | — | — | — | — | not file-based | editing action |
 | `ledger.chart.edit` | — | — | — | — | not file-based | editing action |
 | `ledger.clipboard.copy` | — | — | — | — | not file-based | clipboard action |
 | `ledger.clipboard.cut` | — | — | — | — | not file-based | clipboard action |

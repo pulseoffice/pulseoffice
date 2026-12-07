@@ -86,6 +86,7 @@ public sealed class CellGridConversions : ICellGridConversions
             Style = new DataTableStyle { HeaderRow = true, BandedRows = false, Grid = !formatted, OwnLook = formatted },
             Merges = [.. grid.Merges.Select(merge => new TableMerge(merge.Row + TableCellFormat.HeaderRow, merge.Column, merge.RowSpan, merge.ColumnSpan))],
             CellFormats = formatted ? Formats(grid) : [],
+            CellNumbers = Numbers(grid, kinds),
             NaturalSize = new DocumentSize(Extent(ColumnWidthCm * columns), Extent(RowHeightCm * rows)),
         };
     }
@@ -97,12 +98,13 @@ public sealed class CellGridConversions : ICellGridConversions
         var columns = table.Snapshot.Columns;
         var formats = new Dictionary<(int Row, int Column), TableCellFormat>();
         foreach (var format in table.CellFormats) formats[(format.Row, format.Column)] = format;
+        var index = new TableCellIndex(table);
         var rows = new List<IReadOnlyList<ExchangeCell>>(table.Snapshot.Rows.Count + 1);
         rows.Add([.. columns.Select((column, index) => Described(new ExchangeCell { Kind = column.Name.Length == 0 ? ExchangeCellKind.Empty : ExchangeCellKind.Text, Text = column.Name }, formats.GetValueOrDefault((TableCellFormat.HeaderRow, index))))]);
         for (var row = 0; row < table.Snapshot.Rows.Count; row++)
         {
             var values = table.Snapshot.Rows[row];
-            rows.Add([.. columns.Select((column, index) => Described(Cell(index < values.Count ? values[index] : null, column.Kind, culture), formats.GetValueOrDefault((row, index))))]);
+            rows.Add([.. columns.Select((column, at) => Described(Numbered(Cell(at < values.Count ? values[at] : null, column.Kind, culture), index.Number(row, at, at < values.Count ? values[at] : null)), formats.GetValueOrDefault((row, at))))]);
         }
         var height = rows.Count;
         return new CellRangeContent
@@ -135,6 +137,9 @@ public sealed class CellGridConversions : ICellGridConversions
         },
         _ => new ExchangeCell { Kind = ExchangeCellKind.Text, Text = Convert.ToString(value, culture) ?? string.Empty },
     };
+
+    private ExchangeCell Numbered(ExchangeCell cell, TableCellNumber? number) =>
+        number is null || cell.Kind != ExchangeCellKind.Number ? cell : cell with { Text = number.Shown, NumberFormat = number.FormatCode };
 
     private ExchangeCell Described(ExchangeCell cell, TableCellFormat? format)
     {
@@ -237,6 +242,25 @@ public sealed class CellGridConversions : ICellGridConversions
         var body = Enumerable.Range(1, Math.Max(0, grid.RowCount - 1)).Select(row => grid.At(row, column)).Where(cell => cell.Kind != ExchangeCellKind.Empty).ToList();
         return body.Count > 0 && body.All(cell => cell.Kind == ExchangeCellKind.Number) ? DataValueKind.Number : DataValueKind.Text;
     }
+
+    private List<TableCellNumber> Numbers(CellRangeContent grid, DataValueKind[] kinds)
+    {
+        var numbers = new List<TableCellNumber>();
+        for (var row = 1; row < grid.RowCount; row++)
+            for (var column = 0; column < kinds.Length; column++)
+                if (kinds[column] == DataValueKind.Number && grid.At(row, column) is { Kind: ExchangeCellKind.Number } cell && Displayed(cell))
+                    numbers.Add(new TableCellNumber(row - 1, column, cell.Number, Code(cell.NumberFormat), cell.Text));
+        return numbers;
+    }
+
+    private bool Displayed(ExchangeCell cell) =>
+        cell.Text.Length > 0
+        && (Code(cell.NumberFormat) is not null
+            || cell.Text != cell.Number.ToString("0.########", CultureInfo.InvariantCulture)
+            && cell.Text != cell.Number.ToString("0.########", CultureInfo.CurrentCulture));
+
+    private string? Code(string? format) =>
+        format is { Length: > 0 } code && !code.Equals("General", StringComparison.OrdinalIgnoreCase) ? code : null;
 
     private object? Value(ExchangeCell cell, DataValueKind kind) => cell.Kind switch
     {

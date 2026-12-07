@@ -150,7 +150,7 @@ public sealed class AutoSpellSettings : IAutoSpellSettings
             field = value;
             Changed?.Invoke(this, EventArgs.Empty);
         }
-    }
+    } = true;
 
     public event EventHandler? Changed;
 }

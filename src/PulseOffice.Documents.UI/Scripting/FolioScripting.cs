@@ -28,6 +28,8 @@ public sealed class FolioScriptHost(PulseOffice.Exchange.IObjectExchange exchang
     public Task PasteValues() => operations.RunAsync("command.folio.clipboard.paste.title", () => exchange.PasteAsync(ModuleKind.Documents, PulseOffice.Exchange.ExchangePasteMode.UnformattedText));
 }
 
+public sealed record FolioStoryParagraph(string Story, ParagraphBlock Paragraph);
+
 public sealed record FolioScriptServices(
     IBlockTree Tree,
     IDocumentSearch Search,
@@ -415,6 +417,23 @@ public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFol
 
     private IEnumerable<ParagraphBlock> AllParagraphs() =>
         Editor() is { } editor ? services.Tree.Paragraphs(editor.Document.Body) : [];
+
+    private IEnumerable<FolioStoryParagraph> StoryParagraphs()
+    {
+        if (Editor() is not { } editor) yield break;
+        foreach (var paragraph in services.Tree.Paragraphs(editor.Document.Body)) yield return new FolioStoryParagraph("body", paragraph);
+        foreach (var page in editor.Document.Styles.Page.All)
+        {
+            foreach (var (part, name) in new[] { (page.Header, "header"), (page.Footer, "footer") })
+            {
+                foreach (var (story, variant) in new[] { (part.Default, "default"), (part.First, "first"), (part.Even, "even") })
+                {
+                    if (story is null) continue;
+                    foreach (var paragraph in services.Tree.Paragraphs(story)) yield return new FolioStoryParagraph($"{name}:{page.Name}:{variant}", paragraph);
+                }
+            }
+        }
+    }
 
     private IReadOnlyList<TableBlock> Tables() =>
         Editor() is { } editor ? [.. services.Tree.Blocks(editor.Document.Body).OfType<TableBlock>()] : [];

@@ -6,11 +6,13 @@ public sealed class TableCellIndex
     private readonly Dictionary<(int Row, int Column), TableMerge> _origins = [];
     private readonly Dictionary<(int Row, int Column), TableMerge> _covers = [];
     private readonly Dictionary<(int Row, int Column), TableCellText> _texts = [];
+    private readonly Dictionary<(int Row, int Column), TableCellNumber> _numbers = [];
 
     public TableCellIndex(DataTableObject table)
     {
         foreach (var format in table.CellFormats) _formats.TryAdd((format.Row, format.Column), format);
         foreach (var text in table.CellTexts) _texts.TryAdd((text.Row, text.Column), text);
+        foreach (var number in table.CellNumbers) _numbers.TryAdd((number.Row, number.Column), number);
         var rows = table.Snapshot.Rows.Count;
         var columns = table.Snapshot.Columns.Count;
         foreach (var merge in table.Merges)
@@ -28,6 +30,11 @@ public sealed class TableCellIndex
 
     public TableCellText? Text(int row, int column, string? value) =>
         _texts.GetValueOrDefault((row, column)) is { } text && text.Matches(value) ? text : null;
+
+    public TableCellNumber? Number(int row, int column, object? value) =>
+        _numbers.GetValueOrDefault((row, column)) is { } number && number.Shows(value) ? number : null;
+
+    public string? Shown(int row, int column, object? value) => Number(row, column, value)?.Shown;
 
     public TableMerge? Origin(int row, int column) => _origins.GetValueOrDefault((row, column));
 

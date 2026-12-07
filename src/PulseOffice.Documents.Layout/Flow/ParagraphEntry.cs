@@ -52,7 +52,7 @@ public sealed class ParagraphComposition(ILineBreaker breaker, ILineComposer com
 
     public ComposedLine ComposeLine(ParagraphEntry entry, double columnWidth, double left, double right, int start, int index)
     {
-        var frame = entry.Frame.Narrowed(left, columnWidth - right);
+        var frame = entry.Frame.Narrowed(left, columnWidth - right, entry.Frame.StartOverhang(entry.Shaped.Label, index));
         var width = right - left;
         var span = breaker.BreakLine(entry.Shaped, frame, start, index, width - frame.MarginLeft - frame.MarginRight);
         var request = new CompositionRequest(entry.Block.Id, entry.Shaped, frame, entry.Spacing, width);

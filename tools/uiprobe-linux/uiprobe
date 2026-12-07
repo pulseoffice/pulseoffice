@@ -25,9 +25,16 @@ on_display() { DISPLAY="$DISPLAY_NUMBER" "$@"; }
 
 running() { [[ -f "$STATE/$1.pid" ]] && kill -0 "$(cat "$STATE/$1.pid")" 2>/dev/null; }
 
+main_window() {
+  local id
+  for id in $(on_display xdotool search --onlyvisible --pid "$(cat "$STATE/app.pid")" 2>/dev/null); do
+    if (( $(on_display xdotool getwindowgeometry --shell "$id" 2>/dev/null | sed -n 's/^WIDTH=//p') > 500 )); then echo "$id"; fi
+  done | tail -1
+}
+
 wait_for_window() {
   for _ in $(seq 1 120); do
-    if on_display xdotool search --onlyvisible --pid "$(cat "$STATE/app.pid")" >/dev/null 2>&1; then return 0; fi
+    if [[ -n "$(main_window)" ]]; then return 0; fi
     sleep 0.5
   done
   echo "no PulseOffice window after 60 s" >&2
@@ -36,7 +43,7 @@ wait_for_window() {
 
 focus_window() {
   local window
-  window="$(on_display xdotool search --onlyvisible --pid "$(cat "$STATE/app.pid")" 2>/dev/null | tail -1 || true)"
+  window="$(main_window || true)"
   [[ -n "$window" ]] && on_display xdotool windowfocus --sync "$window" 2>/dev/null || true
 }
 
@@ -68,7 +75,7 @@ start() {
 
   local app="$REPO/src/PulseOffice.Desktop/bin/Debug/net10.0/PulseOffice"
   env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE \
-    DISPLAY="$DISPLAY_NUMBER" PULSEOFFICE_DATA_HOME="$data" XDG_CURRENT_DESKTOP=X-Uiprobe \
+    DISPLAY="$DISPLAY_NUMBER" PULSEOFFICE_DATA_HOME="$data" PULSEOFFICE_SPLASH="${UIPROBE_SPLASH:-0}" XDG_CURRENT_DESKTOP=X-Uiprobe \
     dbus-run-session -- "$app" >"$STATE/app.out" 2>&1 &
   echo $! >"$STATE/session.pid"
 
@@ -82,7 +89,7 @@ start() {
 
   wait_for_window
   local window
-  window="$(on_display xdotool search --onlyvisible --pid "$(cat "$STATE/app.pid")" | tail -1)"
+  window="$(main_window)"
   on_display xdotool windowmove "$window" 0 0 windowsize "$window" "${SIZE%x*}" "${SIZE#*x}" 2>/dev/null || true
   focus_window
   status

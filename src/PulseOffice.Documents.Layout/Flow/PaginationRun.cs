@@ -228,6 +228,12 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
 
     public bool VisitTable(TableItem item) => _tableFlow.Place(item);
 
+    internal void ClearObstacles(double width, double height)
+    {
+        var below = _anchored.Below(ColumnLeft, width, _y, height);
+        if (below > _y) _y = Math.Min(below, Bottom);
+    }
+
     public bool VisitSectionStart(SectionStartItem section)
     {
         if (section.Section.StartsInNextColumn)
@@ -305,25 +311,16 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 y = Math.Max(below, y + 1);
                 continue;
             }
-            var height = 0.0;
-            var last = false;
-            var placed = 0;
-            for (var s = 0; s < segments.Count; s++)
-            {
-                var line = entry.LineIn(width, segments[s].Left, segments[s].Right, offset, index);
-                if (line.Broken && segments.Count > 1 && (s < segments.Count - 1 || placed > 0)) continue;
-                placed++;
-                index++;
-                offset = line.Next;
-                height = Math.Max(height, line.Height);
-                last = line.IsLast;
-                if (line.IsLast || line.Forced || offset >= entry.Shaped.Text.Length) break;
-            }
-            if (placed == 0)
+            var pieces = Pieces(entry, all, left, width, y, probe.Height, segments, offset, index);
+            if (pieces.Count == 0)
             {
                 y += probe.Height;
                 continue;
             }
+            var height = pieces.Max(piece => piece.Line.Height);
+            var last = pieces[^1].Line.IsLast;
+            index += pieces.Count;
+            offset = pieces[^1].Line.Next;
             if (y + height > Bottom + Epsilon) break;
             y += height;
             if (last) break;
@@ -363,19 +360,19 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 }
                 continue;
             }
-            var pieces = new List<(ComposedLine Line, double Left)>();
-            var start = _offset;
-            var index = _line;
-            for (var s = 0; s < segments.Count; s++)
+            var pieces = Pieces(entry, all.Select(obstacle => obstacle.Shape).ToList(), left, width, _y, probe.Height, segments, _offset, _line);
+            if (pieces.Count == 0)
             {
-                var segment = segments[s];
-                var line = entry.LineIn(width, segment.Left, segment.Right, start, index);
-                if (line.Broken && segments.Count > 1 && (s < segments.Count - 1 || pieces.Count > 0)) continue;
-                index++;
-                pieces.Add((line, segment.Left));
-                start = line.Next;
-                if (line.IsLast || line.Forced || start >= entry.Shaped.Text.Length) break;
+                _y += probe.Height;
+                if (_y > Bottom)
+                {
+                    Interrupt(entry, rows, startedHere, wasEmpty || candidates.Count > 0);
+                    return;
+                }
+                continue;
             }
+            var index = _line + pieces.Count;
+            var start = pieces[^1].Line.Next;
             var height = pieces.Max(piece => piece.Line.Height);
             if (_y + height > Bottom + Epsilon && (!_columnEmpty || firstPlaced))
             {
@@ -400,6 +397,39 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 return;
             }
         }
+    }
+
+    private const int RowPasses = 3;
+
+    private List<(ComposedLine Line, double Left)> Pieces(ParagraphEntry entry, IReadOnlyList<WrapObstacle> obstacles, double left, double width, double y, double probeHeight, IReadOnlyList<WrapSegment> segments, int start, int index)
+    {
+        var height = probeHeight;
+        var pieces = Compose(entry, width, segments, start, index);
+        for (var pass = 0; pass < RowPasses && pieces.Count > 0; pass++)
+        {
+            var tallest = pieces.Max(piece => piece.Line.Height);
+            if (tallest <= height + Epsilon) break;
+            height = tallest;
+            segments = _owner.Wrap.Free(obstacles, left, width, y, height);
+            pieces = segments.Count == 0 ? [] : Compose(entry, width, segments, start, index);
+        }
+        return pieces;
+    }
+
+    private List<(ComposedLine Line, double Left)> Compose(ParagraphEntry entry, double width, IReadOnlyList<WrapSegment> segments, int start, int index)
+    {
+        var pieces = new List<(ComposedLine Line, double Left)>();
+        for (var s = 0; s < segments.Count; s++)
+        {
+            var segment = segments[s];
+            var line = entry.LineIn(width, segment.Left, segment.Right, start, index);
+            if (line.Broken && segments.Count > 1 && (s < segments.Count - 1 || pieces.Count > 0)) continue;
+            index++;
+            pieces.Add((line, segment.Left));
+            start = line.Next;
+            if (line.IsLast || line.Forced || start >= entry.Shaped.Text.Length) break;
+        }
+        return pieces;
     }
 
     private void Interrupt(ParagraphEntry entry, List<DynamicRow> rows, bool startedHere, bool anchored)

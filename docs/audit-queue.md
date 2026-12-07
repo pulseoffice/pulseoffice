@@ -342,3 +342,23 @@ the round that fixes it is joined and the join run is green.
 ## From the Windows 11 VM re-test (2026-12-03)
 
 - Non-ReadyToRun first start on Windows takes about 2 minutes in JIT inside `ServiceConfiguration.Register` (the released ReadyToRun build is fine after Defender's first scan); consider lazy registration.
+
+## From the Windows realistic run (2026-12-07, 0.15.1)
+
+Totals: 19 pass, 13 fail (3 partial), 7 skipped (one monitor, no printer, UAC, Windows key). Scenario ids refer to
+[realistic-scenarios.md](realistic-scenarios.md).
+
+- F2: `ledger_sheet_AddChart` on a signed workbook returned an empty result with no chart; `AddChart` now fails with a clear error when no workbook is active, but the signed-workbook case was not reproduced: confirm it on the next run.
+
+## From the Linux realistic run (2026-12-07, 0.15.1 AppImage)
+
+Virtual display, throwaway home. Reproduced from the Windows run: table merge exception (on Linux the UI stops
+repainting and needs a kill), table under a wrapped picture, bullets vanishing beside a picture, quick sort without
+header detection, Ctrl+Home with a frozen row, stale file-name field (here the old name after "save as" DOCX). Not
+reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. Not run yet: A3, C6, C7, E1, D3, GL3.
+
+- Data tables outside Ledger keep the shown text of a formatted number only while the number is unchanged; an edited number is drawn plain. Render it with its format code through an injected number formatter shared with Ledger.
+
+## Requested features (user, 2026-12-07)
+
+- "Work sessions": a new concept the user wants to introduce after the splash screen. Not designed yet: to be discussed with the user before any work starts.

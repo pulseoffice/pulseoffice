@@ -408,8 +408,8 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
             }
             else
             {
-                length = Math.Max(1, StringInfo.GetNextTextElementLength(run.Text, index));
-                if (next < spans.Count && spans[next].Start > index) length = Math.Min(length, spans[next].Start - index);
+                var limit = next < spans.Count && spans[next].Start > index ? spans[next].Start : run.Text.Length;
+                length = Cluster(run, index, limit);
                 var element = run.Text.Substring(index, length);
                 shown = char.IsControl(element[0]) || element == "\u00AD" ? [] : fonts.Show(element, run.Font);
             }
@@ -437,6 +437,21 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
         if (synthetic) _content.Append("0 Tr\n");
         _decorations.Paint(this, new PrintTextSpan(run.X, run.Baseline, run.Width, run.Font, run.Color, run.RotationDegrees));
     }
+
+    private int Cluster(PrintGlyphRun run, int index, int limit)
+    {
+        var length = Element(run, index, limit);
+        while (index + length < limit && !char.IsControl(run.Text[index + length]))
+        {
+            var following = Element(run, index + length, limit);
+            if (run.Advance(index, length) > 0 && run.Advance(index + length, following) != 0) break;
+            length += following;
+        }
+        return length;
+    }
+
+    private int Element(PrintGlyphRun run, int index, int limit) =>
+        Math.Min(Math.Max(1, StringInfo.GetNextTextElementLength(run.Text, index)), limit - index);
 
     private string Select(IPdfFontResource resource, PrintFont font)
     {

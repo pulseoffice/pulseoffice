@@ -53,7 +53,7 @@ public sealed class FolioTableCommands(
         Select("folio.table.selectRow", at => new TableCellRange(at.Range.Top, 0, at.Range.Bottom, at.Table.ColumnCount - 1)),
         Select("folio.table.selectColumn", at => new TableCellRange(0, at.Range.Left, at.Table.Rows.Count - 1, at.Range.Right)),
         Select("folio.table.selectTable", at => editing.Grid.Whole(at.Table)),
-        Table("folio.table.merge", (editor, at) => editing.Cells.Merge(editor.Document, editor.History, at), at => editing.Cells.CanMerge(at)),
+        Table("folio.table.merge", Merge, at => editing.Cells.CanMerge(at)),
         Dialog("folio.table.split", SplitAsync),
         Dialog("folio.table.splitTable", SplitTableAsync, at => at.At.Row > 0),
         Table("folio.table.mergeTable", (editor, at) => editing.Conversion.MergeWithNext(editor.Document, editor.History, at.At), at => editing.Conversion.CanMergeWithNext(at.At)),
@@ -150,6 +150,14 @@ public sealed class FolioTableCommands(
                 Place(editor, result.FirstParagraphId);
             },
         };
+
+    private DocumentEdit Merge(FolioEditor editor, TableSelection at)
+    {
+        var edit = editing.Cells.Merge(editor.Document, editor.History, at);
+        var origin = at.Table.Rows[at.Range.Top].Cells[at.Range.Left].Content.Blocks.OfType<ParagraphBlock>().FirstOrDefault();
+        if (origin is not null) editor.Select(new DocumentPosition(origin.Id, 0), new DocumentPosition(origin.Id, 0));
+        return edit;
+    }
 
     private void Settle(FolioEditor editor)
     {

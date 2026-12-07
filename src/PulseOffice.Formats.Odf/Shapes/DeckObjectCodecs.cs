@@ -464,6 +464,12 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
 
     private readonly OptimalColumnSizing _optimal = new(new PulseOffice.Document.Tables.ColumnWidths());
 
+    private readonly TableNumberColumns _numberColumns = new();
+
+    private static readonly XNamespace Office = OdfPackage.Namespaces.Office;
+
+    private static readonly XNamespace PulseTable = "urn:pulseoffice:table";
+
     private XElement Sized(XElement row, DataTableObject table, string prefix, int displayed, XElement automaticStyles)
     {
         var name = $"{prefix}_r{displayed}";
@@ -571,6 +577,7 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
         var formats = new List<TableCellFormat>();
         var looks = new List<TableCellFormat>();
         var texts = new List<TableCellText>();
+        var numbers = new List<TableCellNumber>();
         string? StyleOf(XElement cell, XElement row) =>
             (string?)cell.Attribute(Table + "style-name") ?? (string?)row.Attribute(Table + "default-cell-style-name");
         TableCellLook? LookOf(XElement cell, XElement row) =>
@@ -599,7 +606,9 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
             {
                 if (cell.Name == Table + "table-cell")
                 {
-                    values.Add(paragraphs.Read(cell));
+                    var shown = paragraphs.Read(cell);
+                    values.Add(shown);
+                    if (NumberOf(cell, row, column, shown) is { } number) numbers.Add(number);
                     if (_runs.Read(cell, row, column, styles.TextStyles) is { } richText) texts.Add(richText);
                     var (rowSpan, columnSpan) = Spans(cell);
                     if (columnSpan > 1 || rowSpan > 1) merges.Add(new TableMerge(row, column, rowSpan, columnSpan));
@@ -621,7 +630,7 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
         {
             Id = id,
             Bounds = Bounds(frame),
-            Content = new DataTableObject
+            Content = _numberColumns.Settled(new DataTableObject
             {
                 Id = id,
                 Query = new DataQuerySource { ConnectionId = string.Empty, Sql = string.Empty },
@@ -642,8 +651,25 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
                 CellFormats = looks.Count > 0 ? looks : formats,
                 CellTexts = texts,
                 Layout = ReadLayout(tableElement, rows, styles),
-            },
+            }, numbers),
         };
+    }
+
+    private TableCellNumber? NumberOf(XElement cell, int row, int column, string shown) =>
+        (string?)cell.Attribute(Office + "value-type") is "float" or "currency" or "percentage"
+        && double.TryParse((string?)cell.Attribute(Office + "value"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+        && double.IsFinite(value)
+            ? new TableCellNumber(row, column, value, (string?)cell.Attribute(PulseTable + "number-format"), shown)
+            : null;
+
+    private void Valued(XElement cell, object? value, TableCellNumber? number)
+    {
+        if (value is not (double or float or decimal or int or long or short or byte)) return;
+        var amount = Convert.ToDouble(value, CultureInfo.InvariantCulture);
+        if (!double.IsFinite(amount)) return;
+        cell.SetAttributeValue(Office + "value-type", "float");
+        cell.SetAttributeValue(Office + "value", amount.ToString("R", CultureInfo.InvariantCulture));
+        if (number?.FormatCode is { Length: > 0 } code) cell.SetAttributeValue(PulseTable + "number-format", code);
     }
 
     private const int MaxRepeat = 1000;
@@ -727,11 +753,14 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
                 continue;
             }
 
-            var text = column < cells.Count ? cells[column]?.ToString() ?? string.Empty : string.Empty;
+            var value = column < cells.Count ? cells[column] : null;
+            var number = row < 0 ? null : index.Number(row, column, value);
+            var text = number?.Shown ?? value?.ToString() ?? string.Empty;
             var cell = new XElement(Table + "table-cell", index.Text(row, column, text) is { } rich
                 ? _runs.Write(rich, $"{prefix}_{(row < 0 ? "h" : row.ToString(System.Globalization.CultureInfo.InvariantCulture))}_{column}", automaticStyles).ToList()
                 : paragraphs.Paragraphs(text));
 
+            if (row >= 0) Valued(cell, value, number);
             var format = index.Format(row, column);
             var align = format?.VerticalAlign ?? CellVerticalAlign.Top;
             if (table.Style.OwnLook)

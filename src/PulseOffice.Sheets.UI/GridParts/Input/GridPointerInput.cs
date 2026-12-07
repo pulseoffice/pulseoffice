@@ -382,7 +382,7 @@ internal sealed class GridPointerInput(
         var drawn = ordering.Drawn(sheet);
 
         for (var index = drawn.Count - 1; index >= 0; index--)
-            if (viewport.BoundsOf(drawn[index]).Contains(point)) return drawn[index];
+            if (viewport.ShowsObjectAt(drawn[index], point)) return drawn[index];
 
         return null;
     }

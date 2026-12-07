@@ -22,7 +22,7 @@ The app is started from the Debug build of `src/PulseOffice.Desktop`; `start --b
 ./uiprobe stop
 ```
 
-Variables: `UIPROBE_DISPLAY` (default `:99`), `UIPROBE_SIZE` (default `1600x1000`), `UIPROBE_STATE` (pid files),
+Variables: `UIPROBE_DISPLAY` (default `:99`), `UIPROBE_SIZE` (default `1600x1000`), `UIPROBE_STATE` (pid files), `UIPROBE_SPLASH` (`1` shows the startup splash; off by default, so the first window found is the main one),
 `UIPROBE_DATA` (reuse a data folder, for instance to restart after a simulated crash; default a new temporary one).
 The app runs with `XDG_CURRENT_DESKTOP` set to a non-GNOME value, so the desktop portal uses its GTK back end and the
 system file chooser appears on the virtual display; focus it with `xdotool windowfocus` before typing a path.

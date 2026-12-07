@@ -23,6 +23,7 @@ never as a code base.
 | [docs/ux-plan.md](docs/ux-plan.md) | **UX plan: the 298 surveyed surfaces, the shared components to do first and seven parallel blocks** |
 | [docs/agent-plan.md](docs/agent-plan.md) | **PulseOffice controllable by an AI agent: MCP server done; how to connect Claude Code and Claude Desktop** |
 | [docs/direct-tests.md](docs/direct-tests.md) | **Manual direct tests: generated documents opened in PulseOffice and two other suites on virtual displays; results in `docs/direct-tests/`, one line per run in `docs/direct-test-worklog.md`** |
+| [docs/realistic-scenarios.md](docs/realistic-scenarios.md) | **Hand-run usage scenarios on real Windows, Linux and macOS with the released packages; failures go to the audit queue** |
 | [docs/direct-tests-coverage.md](docs/direct-tests-coverage.md) | Direct-test coverage per module: every file-based feature and command, its generator category, manifest field, checker and status |
 | [docs/macro-api.md](docs/macro-api.md) | **Macro and agent API reference, generated from the catalog (diagnostic members apart); a test fails when it drifts** |
 | [docs/design-patterns.md](docs/design-patterns.md) | Design patterns used across the code base |
@@ -279,7 +280,10 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `PulseOffice-<ver>-linux-<arch>.AppImage` name, published for 0.14.0–0.14.2 so that 0.13.0 and earlier could update,
     was dropped on 2026-12-03 (user decision): those installs must download a new image by hand once, and the updater
     still accepts both names), and publishes a GitHub release with the packages (`release`, via `gh`,
-    confirmation before publishing). Icon in `packaging/` (`icon.svg` source, `icon.png`, `icon.ico`). The same packages are built by GitHub Actions
+    confirmation before publishing). The document types the packages declare (NSIS ProgIDs and `OpenWithProgids`
+    without taking over defaults, macOS `CFBundleDocumentTypes`, AppImage `MimeType`) come from one `DOCUMENT_TYPES`
+    table in `pulse-cmd.py` (2026-12-07). A second launch hands its file arguments to the running instance over a local
+    socket (`InstanceHandOff`, Platform) and exits. Icon in `packaging/` (`icon.svg` source, `icon.png`, `icon.ico`). The same packages are built by GitHub Actions
     (`.github/workflows/packages.yml`, 2026-11-13): a `v*` tag yields a **draft** release; credentials come from the
     `release` environment's secrets, and the dmg is laid out by `dmgbuild` rather than by scripting Finder. `bump <part> --push`
     commits every pending change with the new version, tags it and pushes both, which starts that workflow.
@@ -361,7 +365,9 @@ Central package management in `Directory.Packages.props`: **versions are never w
     points to the download page. `IUpdateInstaller` (Platform): macOS mounts the dmg, requires the same Developer ID team,
     stages the bundle and swaps it after exit, then reopens; Windows runs the NSIS installer with `/S` after exit (UAC
     prompt) and reopens the app unelevated; Linux replaces the running AppImage (`APPIMAGE`) after exit and reopens it;
-    runs outside an installed app only point to the download page. `pulse-cmd.py update-key` creates the signing key (private key outside the repository, passphrase asked
+    runs outside an installed app only point to the download page. The staged version is remembered (`stagedVersion`)
+    and the next start reports whether it installed; a cancelled or failed install (unanswered UAC prompt) gives a
+    warning with a retry action (2026-12-07). `pulse-cmd.py update-key` creates the signing key (private key outside the repository, passphrase asked
     by openssl); `release` writes and signs `SHA256SUMS` and uploads both files.
 
 30. **No Linux desktop integration in the app** (user decision, 2026-12-03; it replaced the 2026-11-10 integration):
@@ -386,6 +392,23 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `IActiveDeckContext` are facades (`Focused*Context`) over `WindowScopedSlots` (Shell), one plain context per
     `ShellWindowScope`; views attach with their own control as owner, and everything else reads the focused window's
     slot. Log: docs/deep-audit/round-322-window-module-contexts.md.
+
+33. **Bundled spelling dictionaries** (2026-12-07): Hunspell dictionaries for the five interface languages (en_US,
+    it_IT, de_DE, es_ES, fr_FR) ship with the app in `PulseOffice.Text.Spelling.Hunspell/Data/dictionaries` (copied to
+    `dictionaries/` in the output), each with its licence file and a `NOTICE`; all are GPL-3.0 compatible (SCOWL, GPL-3.0,
+    GPL-2.0-or-3.0, GPL/LGPL/MPL tri-licence, MPL-2.0). They are searched after the user and system folders, so system
+    dictionaries win. Windows and macOS have no system Hunspell folders, which left them without spelling.
+
+34. **Startup splash** (2026-12-07): after the single-instance hand-off (a second launch that forwards its files never
+    shows it) and Avalonia's setup, `SplashStartupLaunch` reads only theme and language from `settings.json`, applies the
+    palette and shows `SplashWindow` (borderless, centred, no taskbar entry: mark, name, version, status line, determinate
+    bar). Composition then runs in `StartupStep` stages (services built off the UI thread, settings, shared/Folio/Deck/
+    Ledger commands, main window, first frame), waiting for a splash frame between stages; `WeightedStartupProgress`
+    places each stage on the bar by the durations recorded in `MeasuredStartupStepWeights.Measured` (refresh them from
+    the `Startup step … took` log lines) and logs every stage. The splash closes after the main window's second frame,
+    and closes on a fatal error, which still reaches `WriteCrash`. Its text catalog becomes the app's `ITextCatalog`.
+    `PULSEOFFICE_SPLASH=0` composes synchronously as before (`ImmediateStartupLaunch`); uiprobe sets it unless
+    `UIPROBE_SPLASH=1`; headless tests never build `App`. Log: docs/worklog.md, "Startup splash".
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.

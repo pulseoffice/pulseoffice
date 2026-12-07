@@ -123,7 +123,7 @@ public sealed class HelpTip : UserControl
         ToolTip.SetTip(_more, details);
         ToolTip.SetShowDelay(_more, 150);
 
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), ColumnSpacing = metrics.SpacingSmall };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall, HorizontalAlignment = HorizontalAlignment.Left };
         Grid.SetColumn(_more, 1);
         summary.MaxWidth = 560;
         row.Children.Add(summary);

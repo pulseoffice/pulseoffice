@@ -39,19 +39,20 @@ public sealed class FolioModuleFormats(ITextDocumentFormatRegistry formats) : IM
 public sealed class FolioDocumentService(
     FolioModuleFormats formats,
     DocumentServiceContext context,
-    IFolioDocumentFactory documents) : ModuleDocumentService<TextDocument>(formats, context), IFolioDocumentService
+    IFolioDocumentFactory documents,
+    PulseOffice.Documents.Fields.IFileNameFields fileNames) : ModuleDocumentService<TextDocument>(formats, context), IFolioDocumentService
 {
     public override ModuleKind Module => ModuleKind.Documents;
 
     protected override OpenDocument CreateDocument(TextDocument model, string name)
     {
-        model.FileName = name;
+        fileNames.Name(model, name);
         return documents.CreateFrom(model, name);
     }
 
     protected override void Stamp(TextDocument model, string fileName)
     {
-        model.FileName = fileName;
+        fileNames.Name(model, fileName);
         model.Properties.MarkSaved("PulseOffice", Identity.Name);
     }
 }

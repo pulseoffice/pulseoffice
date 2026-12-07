@@ -128,7 +128,10 @@ public sealed class LedgerToolCommands(
         if (sheet.AutoFilter.Range is { } filtered && filtered.Contains(bounded.Start)) rangeFilters.Refresh(Context, sheet);
         Context.RequestRefresh();
         var lines = choice.LeftToRight ? bounded.ColumnCount : bounded.RowCount;
-        status.Report(texts.Format("status.tools.sorted", lines - (choice.HasHeader ? 1 : 0), keys.Count), NotificationSeverity.Success);
+        var sortedRows = lines - (choice.HasHeader ? 1 : 0);
+        status.Report(keys.Count == 1
+            ? texts.Format("status.tools.sortedOneLevel", sortedRows)
+            : texts.Format("status.tools.sorted", sortedRows, keys.Count), NotificationSeverity.Success);
     }
 
     private IReadOnlyList<string> RowHeaders(Worksheet sheet, CellRange range) =>

@@ -59,7 +59,8 @@ public sealed record DocumentServiceContext(
     IDocumentFontEmbedder FontEmbedder,
     IDocumentPasswordGate Passwords,
     IInterfaceLock Lock,
-    PulseOffice.Foundation.Identity.IUserIdentity Identity);
+    PulseOffice.Foundation.Identity.IUserIdentity Identity,
+    IFileErrorTexts FileErrors);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
     : IWorkspaceOpener, IDocumentFileService
@@ -92,7 +93,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            context.Status.Report(context.Texts.Format("status.open.failed", ex.Message), NotificationSeverity.Error);
+            context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Open), NotificationSeverity.Error);
             return null;
         }
     }
@@ -143,7 +144,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         if (!await context.SignedSave.ConfirmOverwriteAsync(document.Path, ct).ConfigureAwait(true)) return;
 
         var target = document.Path;
-        await GuardedAsync(() => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(target, buffer, ct), document, target, Path.GetFileName(target))).ConfigureAwait(true);
+        await GuardedAsync(target, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(target, buffer, ct), document, target, Path.GetFileName(target))).ConfigureAwait(true);
     }
 
     public Task SaveAsAsync(OpenDocument document, CancellationToken ct = default) =>
@@ -182,7 +183,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             }
             if (!await context.SignedSave.ConfirmOverwriteAsync(file.Path, ct).ConfigureAwait(true)) return false;
 
-            return await GuardedAsync(() => WriteAndReportAsync(writer, model, buffer => context.Files.WriteAsync(file, buffer, ct), document, file.Path, file.Name, adopt)).ConfigureAwait(true);
+            return await GuardedAsync(file.Path, () => WriteAndReportAsync(writer, model, buffer => context.Files.WriteAsync(file, buffer, ct), document, file.Path, file.Name, adopt)).ConfigureAwait(true);
         }
     }
 
@@ -203,7 +204,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
         if (!await context.SignedSave.ConfirmOverwriteAsync(path, ct).ConfigureAwait(true)) return false;
 
-        await GuardedAsync(() => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(path, buffer, ct), document, path, Path.GetFileName(path))).ConfigureAwait(true);
+        await GuardedAsync(path, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(path, buffer, ct), document, path, Path.GetFileName(path))).ConfigureAwait(true);
         return string.Equals(document.Path, path, StringComparison.Ordinal) && !document.IsModified;
     }
 
@@ -218,7 +219,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            context.Status.Report(context.Texts.Format("status.open.failed", ex.Message), NotificationSeverity.Error);
+            context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Open), NotificationSeverity.Error);
         }
         finally
         {
@@ -276,7 +277,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         context.Recent.Remember(path, name);
 
         context.Status.Report(result.HasWarnings
-            ? context.Texts.Format("status.opened.warnings", name, result.Diagnostics.Count)
+            ? result.Diagnostics.Count == 1
+                ? context.Texts.Format("status.opened.warning", name)
+                : context.Texts.Format("status.opened.warnings", name, result.Diagnostics.Count)
             : context.Texts.Format("status.opened", name),
             result.HasWarnings ? NotificationSeverity.Warning : NotificationSeverity.Info);
         Loaded(model);
@@ -347,7 +350,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         return true;
     }
 
-    private async Task<bool> GuardedAsync(Func<Task<bool>> save)
+    private async Task<bool> GuardedAsync(string path, Func<Task<bool>> save)
     {
         try
         {
@@ -355,7 +358,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            context.Status.Report(context.Texts.Format("status.save.failed", ex.Message), NotificationSeverity.Error);
+            context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Save), NotificationSeverity.Error);
             return false;
         }
     }

@@ -89,6 +89,8 @@ public sealed class TextElementPainter(ITextCatalog texts, IRichTextFramePainter
         PlaceholderRole.Title => texts["deck.placeholder.title"],
         PlaceholderRole.Subtitle => texts["deck.placeholder.subtitle"],
         PlaceholderRole.Body => texts["deck.placeholder.body"],
+        PlaceholderRole.Text => texts["deck.placeholder.text"],
+        PlaceholderRole.Picture => texts["deck.placeholder.picture"],
         _ => string.Empty,
     };
 }

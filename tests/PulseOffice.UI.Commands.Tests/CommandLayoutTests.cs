@@ -52,6 +52,25 @@ public class CommandLayoutTests
     }
 
     [Fact]
+    public void Submenus_follow_the_order_of_their_paths_in_the_rules_whatever_commands_a_module_has()
+    {
+        var layout = new CommandLayout(
+        [
+            ("a.pdf", "file/export"),
+            ("a.close", "file/close"),
+            ("a.epub", "file/export"),
+        ],
+        ["file"]);
+
+        var registry = new CommandRegistry(Texts);
+        registry.Use(CommandSurface.Menu, layout);
+        registry.RegisterRange([Command("a.close"), Command("a.epub")]);
+
+        var file = Assert.Single(registry.BuildMenu(Context()));
+        Assert.Equal(["export", "close"], file.Children.Select(node => node.Segment));
+    }
+
+    [Fact]
     public void LaMappaDecideDoveUnComandoCompareNellaRibbon()
     {
         var layout = new CommandLayout([("a.one", "home/clipboard")]);

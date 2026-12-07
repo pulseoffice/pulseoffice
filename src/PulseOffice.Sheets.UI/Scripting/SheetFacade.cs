@@ -438,7 +438,7 @@ public sealed class SheetFacade(
         var data = references.Range(reference);
         var at = references.Address(anchor);
         protection.Unprotected("adding charts");
-        if (Sheet() is not { } sheet) return string.Empty;
+        var sheet = RequiredSheet();
 
         var chartType = Kind<ChartType>(kind, nameof(kind));
 
@@ -475,7 +475,7 @@ public sealed class SheetFacade(
         {
             var at = references.Address(anchor);
             protection.Unprotected("adding shapes");
-            if (Sheet() is not { } sheet) return string.Empty;
+            var sheet = RequiredSheet();
 
             var shapeKind = Kind<ShapeKind>(kind, nameof(kind));
             var width = Positive(widthMm, nameof(widthMm));
@@ -523,6 +523,9 @@ public sealed class SheetFacade(
 
         return true;
     });
+
+    private Worksheet RequiredSheet() =>
+        Sheet() ?? throw new InvalidOperationException("No Ledger workbook is active, so nothing was added: activate the workbook and try again.");
 
     private Worksheet? Sheet() =>
         context.Workbook is { } workbook ? workbook.Sheets[context.SheetIndex] : null;

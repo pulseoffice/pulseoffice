@@ -79,6 +79,24 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
         return _obstacles.Concat(candidates).Any(obstacle => Blocks(obstacle) && obstacle.Rect.Intersects(band));
     }
 
+    public double Below(double left, double width, double top, double height)
+    {
+        var y = top;
+        var moved = true;
+        while (moved)
+        {
+            moved = false;
+            foreach (var obstacle in _obstacles.Where(Blocks))
+            {
+                var rect = obstacle.Rect;
+                if (rect.Right <= left || rect.X >= left + width || rect.Bottom <= y || rect.Y >= y + height) continue;
+                y = rect.Bottom;
+                moved = true;
+            }
+        }
+        return y;
+    }
+
     private Obstacle Obstacle(AnchoredObject item, LayoutRect rect, LayoutRect turned) =>
         new(new WrapObstacle(Spaced(turned, item), item.Wrap) { Outline = outlines.Outline(item, rect), Spread = item.WrapSpacing }, rect)
         {

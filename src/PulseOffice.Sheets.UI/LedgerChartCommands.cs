@@ -73,6 +73,21 @@ public sealed class LedgerChartCommands(
             Execute = (_, ct) => EditChartAsync(ct),
         },
 
+        Prototype("ledger.chart.moveToNewSheet") with
+        {
+            MenuPath = "insert/chart",
+            ContextPaths = ["cell/object"],
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => Context.SelectedObject?.Content is ChartDefinition,
+            Execute = (_, _) =>
+            {
+                MoveChartToNewSheet();
+                return Task.CompletedTask;
+            },
+        },
+
         Prototype("ledger.chart.delete") with
         {
             MenuPath = "insert/chart",
@@ -127,7 +142,7 @@ public sealed class LedgerChartCommands(
         EnabledWhen = _ => formatting.CanFormat,
         Execute = (_, _) =>
         {
-            InsertChart(type, texts[$"command.{id}.title"]);
+            InsertChart(type, texts[$"chart.type.{Lower(type.ToString())}"]);
             return Task.CompletedTask;
         },
     };
@@ -239,6 +254,40 @@ public sealed class LedgerChartCommands(
             undo: () => Apply(previous)));
 
         status.Report(texts["status.chart.updated"]);
+    }
+
+    private void MoveChartToNewSheet()
+    {
+        if (Context.Workbook is not { } workbook) return;
+        if (Context.SelectedObject is not { Content: ChartDefinition } placed) return;
+        var origin = workbook.Sheets[Context.SheetIndex];
+        if (RefusesObjects(origin) || !origin.Objects.Contains(placed)) return;
+
+        var originIndex = Context.SheetIndex;
+        var index = originIndex + 1;
+        var target = new Worksheet(workbook.UniqueSheetName(texts["chart.sheetName"]));
+        var moved = placed with { Anchor = CellAddress.First, OffsetX = default, OffsetY = default };
+
+        void Forward()
+        {
+            origin.Objects.Remove(placed);
+            workbook.InsertSheet(target, index);
+            target.Objects.Add(moved);
+            Context.SelectSheet(index);
+            Context.RequestRefresh();
+        }
+
+        void Backward()
+        {
+            target.Objects.Remove(moved);
+            workbook.RemoveSheet(target);
+            origin.Objects.Add(placed);
+            Context.SelectSheet(originIndex);
+            Context.RequestRefresh();
+        }
+
+        Forward();
+        Context.History?.Push(new Document.Commands.DelegateAction(texts["command.ledger.chart.moveToNewSheet.title"], redo: Forward, undo: Backward));
     }
 
     private string? SeriesReference(Workbook workbook, ChartDefinition chart, string text)

@@ -26,7 +26,7 @@ public sealed class QuickSortPlanner(ISheetRegions regions, IHeaderRowDetector h
             return Planned(database.RangeWithoutTotals, database.HasHeader, cursor, false);
 
         if (!selection.IsSingleCell)
-            return selection.RowCount < 2 ? null : Planned(selection, false, cursor, false);
+            return selection.RowCount < 2 ? null : Planned(selection, headers.LooksLikeHeader(sheet, selection), cursor, false);
 
         var region = regions.CurrentRegion(sheet, cursor);
         return region.RowCount < 2 ? null : Planned(region, headers.LooksLikeHeader(sheet, region), cursor, false);

@@ -12,6 +12,8 @@ public sealed record PageFlowOptions
 
     public double MinimumWrapWidth { get; init; } = 0.5 * 72 / 2.54;
 
+    public double MinimumSideGapWidth { get; init; } = 0.5 * 72;
+
     public int BalanceIterations { get; init; } = 40;
 
     public double BodyReserve { get; init; } = 0.2;

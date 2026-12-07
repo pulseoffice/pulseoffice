@@ -254,8 +254,8 @@ public sealed class EditRecorder(TextDocument document, string description)
     {
         var edit = new DocumentEdit(document, description, _before, _changes);
         if (_changes.Count == 0 && _before.All(memento => memento.IsCurrent())) return edit;
-        history.Push(edit);
         document.Raise(_changes);
+        history.Push(edit);
         return edit;
     }
 

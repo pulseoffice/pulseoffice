@@ -5,7 +5,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 
 namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
-public sealed class DocxVmlReader(VmlStyle styles, DocxSignatureLineCodec signatures, DocxVmlPictures pictures, DocxVmlShapes shapes)
+public sealed class DocxVmlReader(VmlStyle styles, DocxSignatureLineCodec signatures, DocxVmlPictures pictures, DocxVmlShapes shapes, DocxVmlPlacement placement)
 {
     public AnchoredObject? Read(W.Picture picture, DocxReadContext context, DocxBlockSource blocks, string paragraphId)
     {
@@ -26,11 +26,8 @@ public sealed class DocxVmlReader(VmlStyle styles, DocxSignatureLineCodec signat
         var style = styles.Parse(shape?.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == "style").Value);
         var size = new DocumentSize(styles.Length(style, "width") ?? Twip.FromCentimeters(4), styles.Length(style, "height") ?? Twip.FromCentimeters(2));
         var box = new TextBoxContent(new BlockContainer(blocks(content.ChildElements)));
-        var absolute = style.TryGetValue("position", out var position) && position == "absolute";
-        var item = new AnchoredObject(context.Document.NextId("obj"),
-            absolute ? new CharacterAnchor(paragraphId) : new AsCharacterAnchor(paragraphId), box, size);
-        if (absolute)
-            item.Placement = new ObjectPlacement(styles.Length(style, "margin-left") ?? Twip.Zero, styles.Length(style, "margin-top") ?? Twip.Zero);
+        var item = new AnchoredObject(context.Document.NextId("obj"), placement.Anchor(style, paragraphId), box, size);
+        if (shape is not null) placement.Place(item, shape, style, Twip.Zero, Twip.Zero);
         return item;
     }
 
@@ -46,16 +43,10 @@ public sealed class DocxVmlReader(VmlStyle styles, DocxSignatureLineCodec signat
         var size = new DocumentSize(
             styles.Length(style, "width") ?? extent?.Width ?? Twip.FromCentimeters(4),
             styles.Length(style, "height") ?? extent?.Height ?? Twip.FromCentimeters(2));
-        var absolute = style.TryGetValue("position", out var position) && position == "absolute" || extent is not null && !style.ContainsKey("width");
-        var item = new AnchoredObject(read.Value.Id, absolute ? new CharacterAnchor(paragraphId) : new AsCharacterAnchor(paragraphId),
-            new EmbeddedContent(read.Value, read.Story), size);
-        if (absolute)
-        {
-            var offset = style.ContainsKey("width") ? null : extent;
-            item.Placement = new ObjectPlacement(
-                (styles.Length(style, "margin-left") ?? styles.Length(style, "left") ?? Twip.Zero) + (offset?.Left ?? Twip.Zero),
-                (styles.Length(style, "margin-top") ?? styles.Length(style, "top") ?? Twip.Zero) + (offset?.Top ?? Twip.Zero));
-        }
+        if (extent is not null && !style.ContainsKey("width")) style["position"] = "absolute";
+        var item = new AnchoredObject(read.Value.Id, placement.Anchor(style, paragraphId), new EmbeddedContent(read.Value, read.Story), size);
+        var offset = style.ContainsKey("width") ? null : extent;
+        placement.Place(item, element, style, offset?.Left ?? Twip.Zero, offset?.Top ?? Twip.Zero);
         return item;
     }
 
@@ -68,11 +59,8 @@ public sealed class DocxVmlReader(VmlStyle styles, DocxSignatureLineCodec signat
         }
         var style = styles.Parse(root.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == "style").Value);
         var size = new DocumentSize(styles.Length(style, "width") ?? Twip.FromCentimeters(4), styles.Length(style, "height") ?? Twip.FromCentimeters(3));
-        var absolute = style.TryGetValue("position", out var position) && position == "absolute";
-        var item = new AnchoredObject(context.Document.NextId("obj"), absolute ? new CharacterAnchor(paragraphId) : new AsCharacterAnchor(paragraphId),
-            new EmbeddedContent(read.Group, null, read.Stories), size);
-        if (absolute)
-            item.Placement = new ObjectPlacement(styles.Length(style, "margin-left") ?? Twip.Zero, styles.Length(style, "margin-top") ?? Twip.Zero);
+        var item = new AnchoredObject(context.Document.NextId("obj"), placement.Anchor(style, paragraphId), new EmbeddedContent(read.Group, null, read.Stories), size);
+        placement.Place(item, root, style, Twip.Zero, Twip.Zero);
         return item;
     }
 
@@ -84,10 +72,8 @@ public sealed class DocxVmlReader(VmlStyle styles, DocxSignatureLineCodec signat
         var size = new DocumentSize(
             styles.Length(style, "width") ?? Twip.FromCentimeters(4),
             styles.Length(style, "height") ?? Twip.FromCentimeters(3));
-        var absolute = style.TryGetValue("position", out var position) && position == "absolute";
-        var item = new AnchoredObject(image.Id, absolute ? new CharacterAnchor(paragraphId) : new AsCharacterAnchor(paragraphId), new EmbeddedContent(image), size);
-        if (absolute)
-            item.Placement = new ObjectPlacement(styles.Length(style, "margin-left") ?? Twip.Zero, styles.Length(style, "margin-top") ?? Twip.Zero);
+        var item = new AnchoredObject(image.Id, placement.Anchor(style, paragraphId), new EmbeddedContent(image), size);
+        if (shape is not null) placement.Place(item, shape, style, Twip.Zero, Twip.Zero);
         return item;
     }
 }

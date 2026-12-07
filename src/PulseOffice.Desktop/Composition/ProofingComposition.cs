@@ -97,7 +97,8 @@ internal static class ProofingComposition
         services.AddSingleton<PulseOffice.Platform.ISystemDictionaryDirectories>(provider => new PulseOffice.Platform.SystemDictionaryDirectories(provider.GetRequiredService<PulseOffice.Platform.IEnvironmentVariables>(), provider.GetRequiredService<PulseOffice.Platform.IHostSystem>().Family));
         services.AddSingleton<IDictionaryLocations>(provider => new DictionaryLocations(
             paths.Configuration("dictionaries"),
-            provider.GetRequiredService<PulseOffice.Platform.ISystemDictionaryDirectories>()));
+            provider.GetRequiredService<PulseOffice.Platform.ISystemDictionaryDirectories>(),
+            Path.Combine(AppContext.BaseDirectory, "dictionaries")));
         services.AddSingleton<PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges, PulseOffice.Text.Spelling.Dictionaries.DictionaryChanges>();
         services.AddSingleton<PulseOffice.Text.Spelling.Dictionaries.IDictionaryCodes, PulseOffice.Text.Spelling.Dictionaries.DictionaryCodes>();
         services.AddSingleton<PulseOffice.Text.Spelling.Dictionaries.IDictionaryLicenseClassifier, PulseOffice.Text.Spelling.Dictionaries.DictionaryLicenseClassifier>();
