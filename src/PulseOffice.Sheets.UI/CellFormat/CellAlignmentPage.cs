@@ -60,6 +60,17 @@ public sealed class CellAlignmentPage : UserControl
         Wrap = new CheckBox { Content = texts["format.align.wrap"], IsChecked = style.WrapText };
         Wrap.IsCheckedChanged += (_, _) => Update(_style with { WrapText = Wrap.IsChecked == true });
 
+        Direction = new ComboBox
+        {
+            ItemsSource = new[] { texts["format.align.direction.context"], texts["format.align.direction.leftToRight"], texts["format.align.direction.rightToLeft"] },
+            SelectedIndex = (int)style.Direction,
+        };
+        AutomationProperties.SetName(Direction, texts["format.align.direction"]);
+        Direction.SelectionChanged += (_, _) =>
+        {
+            if (Direction.SelectedIndex >= 0) Update(_style with { Direction = (CellTextDirection)Direction.SelectedIndex });
+        };
+
         var layout = new TwoPaneDialogLayout(metrics) { Preview = _preview };
         var position = layout.AddSection(texts["format.align.position"]);
         position.Add(texts["format.align.horizontal"], Horizontal, editorWidth: 240);
@@ -72,6 +83,7 @@ public sealed class CellAlignmentPage : UserControl
 
         var control = layout.AddSection(texts["format.align.textControl"]);
         control.Add(null, Wrap, DialogRowKind.Indented);
+        control.Add(texts["format.align.direction"], Direction, editorWidth: 200);
 
         _preview.Show(style);
         Content = layout;
@@ -88,6 +100,8 @@ public sealed class CellAlignmentPage : UserControl
     public AngleField Rotation { get; }
 
     public CheckBox Wrap { get; }
+
+    public ComboBox Direction { get; }
 
     public CellAlignmentPreview Preview => _preview;
 

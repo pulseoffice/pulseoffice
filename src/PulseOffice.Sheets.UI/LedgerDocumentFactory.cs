@@ -59,7 +59,9 @@ public sealed class LedgerDocumentFactory(
     PulseOffice.UI.Controls.Links.ILinkTips linkTips,
     PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges,
     IValidationAlertPrompt validationAlerts,
-    ILedgerFindHighlights findHighlights) : ILedgerDocumentFactory, IDocumentViewSource
+    ILedgerFindHighlights findHighlights,
+    ISheetFormatBrush formatBrush,
+    ISheetCopyMarquee copyMarquee) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -140,6 +142,7 @@ public sealed class LedgerDocumentFactory(
             CellLinks = cellLinks,
             ValidationAlerts = validationAlerts,
             FindHighlights = findHighlights,
+            CopyMarquee = copyMarquee,
         };
 
         view.ObjectEditRequested += (_, _) =>
@@ -150,6 +153,17 @@ public sealed class LedgerDocumentFactory(
         {
             if (Editable) _ = sheets.RenameAsync();
         };
+        view.PointerSelectionEnded += (_, _) => formatBrush.SelectionEnded();
+        view.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Avalonia.Input.Key.Escape) return;
+            if (formatBrush.IsArmed)
+            {
+                formatBrush.Disarm();
+                e.Handled = true;
+            }
+            copyMarquee.Clear();
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         view.FilterMenuRequested += (_, column) =>
         {
             if (Editable) _ = filterCommands.ShowMenuAsync(column);

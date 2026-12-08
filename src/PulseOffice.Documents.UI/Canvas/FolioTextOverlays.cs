@@ -202,7 +202,7 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
         {
             if (editor.Preedit is not null && group.Key == editor.PreeditAt.ParagraphId) continue;
             if (editor.ContentOf(group.Key) is not { } paragraph) continue;
-            foreach (var mark in services.Proofing.Marks(editor.Document, paragraph))
+            foreach (var mark in services.Proofing.Marks(editor.Document, group.Key, paragraph))
             {
                 foreach (var line in group)
                 {

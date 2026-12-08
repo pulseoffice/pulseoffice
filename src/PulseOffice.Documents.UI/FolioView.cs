@@ -197,7 +197,29 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     public void SetZoom(ViewZoom zoom)
     {
         _canvas.SetZoom(zoom);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => RevealAfterZoom(zoom.Mode == ViewZoomMode.FitWhole), Avalonia.Threading.DispatcherPriority.Loaded);
         Announce();
+    }
+
+    private void RevealCaret()
+    {
+        var before = _scroll.Offset.Y;
+        _canvas.EnsureCaretVisible();
+        var viewport = _scroll.Viewport.Height;
+        if (viewport <= 0 || Math.Abs(_scroll.Offset.Y - before) <= viewport / 2) return;
+        _scroll.Offset = new Vector(_scroll.Offset.X, Math.Max(0, _canvas.CaretRectangle.Top - viewport / 3));
+    }
+
+    private void RevealAfterZoom(bool wholePage)
+    {
+        UpdateLayout();
+        if (wholePage && _canvas.CaretPage() is { } page)
+        {
+            var margin = Math.Max(0, (_scroll.Viewport.Height - page.Slot.Height) / 2);
+            _scroll.Offset = new Vector(_scroll.Offset.X, Math.Max(0, page.Slot.Y - margin));
+            return;
+        }
+        _canvas.EnsureCaretVisible();
     }
 
     public void Perform(TextEditingAction action)
@@ -349,7 +371,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private void OnEditorChanged(object? sender, EventArgs e)
     {
         _canvas.Refresh();
-        _canvas.EnsureCaretVisible();
+        RevealCaret();
         _ime.CaretMoved();
         Announce();
         ShowFieldHelp();

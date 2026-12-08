@@ -53,7 +53,7 @@ public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing t
         if (editor.SelectedObjectId is not null || editor.ReadOnly()) return [];
         var caret = editor.Caret;
         if (editor.ContentOf(caret.ParagraphId) is not { } content) return [];
-        var mark = proofing.Marks(editor.Document, content, always: true)
+        var mark = proofing.Marks(editor.Document, caret.ParagraphId, content, always: true)
             .FirstOrDefault(candidate => candidate.Start <= caret.Offset && caret.Offset <= candidate.Start + candidate.Length);
         if (mark is null) return [];
         var range = DocumentRange.In(caret.ParagraphId, mark.Start, mark.Start + mark.Length);

@@ -26,6 +26,7 @@ public sealed class FolioEditor : IDisposable
     private int? _preeditCursor;
     private DocumentPosition _liveAt;
     private double? _preferredX;
+    private bool _pastControlEnd;
     private bool _dirty;
 
     public FolioEditor(TextDocument document, UndoStack history, FolioEditingServices services, Func<bool> readOnly)
@@ -246,6 +247,7 @@ public sealed class FolioEditor : IDisposable
         _anchor.Position = Clamp(anchor);
         _caret.Position = Clamp(caret);
         _preferredX = null;
+        _pastControlEnd = false;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -282,10 +284,12 @@ public sealed class FolioEditor : IDisposable
             Select(edge, edge);
             return;
         }
+        var from = Caret;
         var target = _services.Navigator.Move(Document, Layout, Caret, motion, _preferredX, pageLines);
         _anchor.Position = extend ? Anchor : target.Position;
         _caret.Position = target.Position;
         _preferredX = target.PreferredX;
+        _pastControlEnd = !extend && (motion is CaretMotion.DocumentEnd or CaretMotion.LineEnd || motion == CaretMotion.Right && from == target.Position) && ControlAt(Caret) is { } span && span.End == Caret;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -329,6 +333,7 @@ public sealed class FolioEditor : IDisposable
     {
         SetPreedit(null, null);
         if (RefusesFilling() || text.Length == 0) return false;
+        if (!HasSelection && _pastControlEnd && Beside(text)) return true;
         if (FillPlaceholder(text)) return true;
         if (!HasSelection && !Typable(Caret, text)) return !_services.Controls.Forms.Restricts(Document) && Beside(text);
         var pending = HasSelection ? null : _pending.Take(Caret);
@@ -458,7 +463,7 @@ public sealed class FolioEditor : IDisposable
     public bool SplitParagraph()
     {
         if (RefusesFilling()) return false;
-        if (!HasSelection && ControlAt(Caret) is { } inside && inside.Control.Kind != PulseOffice.Documents.Controls.ContentControlKind.RichText)
+        if (!HasSelection && !_pastControlEnd && ControlAt(Caret) is { } inside && inside.Control.Kind != PulseOffice.Documents.Controls.ContentControlKind.RichText)
             return inside.Control is { Kind: PulseOffice.Documents.Controls.ContentControlKind.PlainText, MultiLine: true } && Type("\u2028");
         if (_services.Controls.Forms.Restricts(Document)) return false;
         if (_services.Assist.AcceptCompletion(this) || _services.Assist.EndEmptyListItem(this)) return true;

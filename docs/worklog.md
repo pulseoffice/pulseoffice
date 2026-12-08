@@ -15251,3 +15251,57 @@ options, page setup tabs and preview, hyphenation patterns) are in the audit que
 - Spelling panel: a Language button (Folio) sets the word's language and checks it again; the missing-thesaurus notice
   (Folio, Ledger, Deck) carries a Dictionaries action.
 - Queued: Language in Ledger and Deck spelling, a configured thesaurus source.
+
+### GUI battery F6.3 fixes (2026-12-08)
+
+- Folio content control at the end of a document: End, Ctrl+End and a Right arrow that cannot move from a control's
+  end now leave the caret outside the control (`FolioEditor` remembers it until the next selection), so typing goes
+  beside the control and Enter splits the paragraph instead of being swallowed by a plain-text control.
+- Word counts (status bar and Word Count dialog) skip content-control placeholder text (`ICountedText`, Documents).
+- New Label, Check Box and Option Button form controls are as wide as their localized default caption
+  (`IFormControlSizing`, UI.Controls, wired into Folio, Deck and Ledger).
+- Control Properties: decimals, thousands separator and currency are no longer offered for scroll bars and spin
+  buttons.
+- `MolteRevisioniEMoltiCommentiNonRallentanoLaScrittura` asserts exactly 2n+1 changes: the caret starts at the edge
+  of another author's insertion, so typing adds one new insertion and splits nothing.
+
+### GUI battery F7.1–F7.3 fixes (2026-12-08)
+
+- Convert Field to Text first updates the fields of the affected paragraphs with the current layout facts and then
+  converts them, in one undo step, so a page field writes the page it sits on instead of the value cached in the file.
+- Auto-Redact phone numbers: the pattern accepts international and national forms with longer blocks (Italian mobile
+  numbers, German, French, Spanish, US and UK numbers) and excludes ISO and day-month-year dates.
+- Native file pickers lock the interface while open (`LockingFileDialogService`, UI.Controls, wrapping the Avalonia
+  pickers for every module): keys, text input and clicks no longer reach the document, and a second picker requested
+  while one is open is refused.
+- Update Selected Field and Convert Field to Text act on the field under the caret (tests for both commands).
+- Zoom: after a zoom change the caret stays in view, and Fit Page shows the caret's whole page; the shared measure
+  field focuses its box after a slider drag, so Enter confirms the zoom dialog.
+- A jump that scrolls the view by more than half a screen (bookmark, Navigator, search) puts the caret in the upper
+  third of the view.
+- Navigator: the highlight follows the caret's heading, and dragging a chapter shows an accent line where it will drop.
+- The accessibility check's go-to puts the caret at the image's anchor paragraph, so the view scrolls to it.
+- Spelling: content-control edges are word boundaries.
+- Export Directly as EPUB and XHTML suggest the document's file name; the AutoText preview uses the page tokens (dark
+  theme) and its name field is wider; form check boxes reserve room for the glyph, so labels are not clipped.
+- Queued in docs/audit-queue.md: ruler, Navigator tab strip, Draft View button, per-view formatting marks,
+  accessibility fix action, AutoText categories.
+
+### GUI battery L1.1–L1.2 fixes (2026-12-08)
+
+- Fill Series: the filled cells take the first cell's format, so a Date series shows dates, not serial numbers
+  (`ISheetValueWrites.WriteCells` writes values, formulas and own styles in one undo step); AutoFill goes through the
+  fill handle's engine (`ISheetFill`), so text such as "item1" continues.
+- Clone Formatting arms a brush (`ISheetFormatBrush`): the next pointer selection in the grid receives the format,
+  Esc cancels, pressing the button again applies at once.
+- Copy and Cut draw a dashed copy frame on the source range (`ISheetCopyMarquee`, set by `LedgerExchange`); Esc and
+  pasting a cut clear it.
+- Merging cells that hold data asks, in a modal, whether to move the hidden contents into the first cell, keep them
+  or empty them.
+- Format Cells: text direction (context, left to right, right to left: ODS `style:writing-mode` on the paragraph
+  properties, XLSX `alignment/@readingOrder`) and Hide formula (ODS `style:cell-protect` with `formula-hidden`, XLSX
+  `protection/@hidden`); a hidden formula shows an empty formula bar while the sheet is protected. Both cross the two
+  formats (`XlsxOdsParityTests`).
+- Series dialog: the end-value box is wide enough for its placeholder.
+- Queued in docs/audit-queue.md: hide when printing, Asian typography tab, dashed border preview, number format
+  glyph, sidebar tab strip, RTL drawing in the grid.

@@ -574,3 +574,32 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   language and the word is checked again); Ledger and Deck spelling should offer it too (cell or shape text language).
   No thesaurus is bundled: the missing-thesaurus notice now links to the dictionary manager, but the catalog has no
   thesaurus source configured, so one must be added there. The dark-theme margin comment cards have no pixel test.
+- F7.1–F7.3 battery (Windows), still open: the vertical ruler is drawn only beside the caret's page; the Navigator
+  tab strip is clipped (shared side-panel tab strip, same as the F4.1 index panel); Draft View has no ribbon button;
+  Formatting Marks is one global view preference (applies to every open Folio document; decide whether it should be
+  per view). The accessibility check dialog has no fix action ("Add alt text…" for images at least). The AutoText
+  dialog has no categories. Live checks still owed on Windows: the native picker lock, the zoom dialog Enter after
+  a slider drag, Fit Page showing the caret's whole page, the Navigator drop indicator and the upper-third reveal.
+
+## GUI battery L1.3 (Windows, 2026-12-08; docs/gui-battery/2026-12-08-windows-L1.3.md)
+- MAJOR: Sheet Right-To-Left sets the flag (check mark, undo step) but grid, headers and tabs are not mirrored: no grid or tab code reads Worksheet.RightToLeft.
+- Delete sheet asks no confirmation even when the sheet holds data.
+- Duplicate sheet names the copy "Prova12" (UniqueSheetName glues the sheet count); Move or Copy uses "X (2)": use one naming rule.
+- Move or Copy Sheet cannot target another open document.
+- Fill Sheets list: scrolled rows drawn over the filter box and the Select all/None row; names lose their first underscore (mnemonic handling).
+- Tab bar: no drag to reorder, no scroll buttons (tabs beyond the window edge unreachable).
+- Select data area does nothing from an empty cell next to data.
+- Rename error message drawn over the status bar text with no background.
+- Notes: Insert Sheet from File offers no sheet choice; only the active tab highlighted with several sheets selected; Italian plurals "1 fogli selezionati"; Reload moves the tab to the end; status-bar sum counts hidden rows; a formula referencing another file evaluates empty with no warning.
+## GUI battery L1.1 and L1.2 leftovers (2026-12-08)
+
+- Format Cells Protection: "Hide when printing" (ODS `style:print-content="false"`; XLSX has no per-cell
+  equivalent, so it needs an extension or a declared loss) and the print path that skips such cells.
+- Format Cells: Asian typography tab (punctuation and spacing rules), mapped in both formats.
+- Format Cells Borders: the battery saw a solid line in the preview for the dashed style; the shared border painter
+  draws `[3, 2]` dashes, so check on Windows at 100% scale whether the thin pen or overlapping segments hide them.
+- Number format box shows a "12" glyph instead of the current format's name.
+- Sidebar tab strip clipped ("Cronolo…"), shared side panel, same as F4.1/F7.1.
+- Cells with a right-to-left text direction are not yet drawn right-aligned under General alignment in the grid.
+- Clone Formatting: a double-click to keep the brush on for several targets.
+- The copy frame is static dashes, not animated, and is cleared only by Esc or by pasting a cut.

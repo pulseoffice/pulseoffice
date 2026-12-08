@@ -116,7 +116,7 @@ public sealed class FolioFieldCommands(
         {
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Selected(editor).Count > 0,
-        }, editor => editor.Change(() => fields.ToText(editor.Document, editor.History, Selected(editor)))),
+        }, ConvertToText),
         Editing("folio.insert.crossReference") with { Execute = (_, ct) => CrossReferenceAsync(ct) },
         Editing("folio.insert.footnoteDialog") with
         {
@@ -149,6 +149,24 @@ public sealed class FolioFieldCommands(
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.EffectiveRun().Hyperlink is not null,
         }, RemoveLink),
     ];
+
+    private void ConvertToText(FolioEditor editor)
+    {
+        var hits = Selected(editor);
+        using (editor.History.BeginTransaction("field-to-text"))
+        {
+            refresh.UpdateFields(editor, hits.Select(hit => hit.ParagraphId).ToHashSet(StringComparer.Ordinal));
+            var facts = refresh.Facts(editor);
+            editor.Change(() => fields.ToText(editor.Document, editor.History, hits, hit => Shown(hit, facts)));
+        }
+    }
+
+    private string? Shown(FieldHit hit, PulseOffice.Documents.Fields.IFieldLayoutFacts facts) => hit.Run.Field switch
+    {
+        TextFieldKind.PageNumber => facts.PageOf(hit.ParagraphId),
+        TextFieldKind.PageCount => facts.PageCount?.ToString(CultureInfo.InvariantCulture),
+        _ => null,
+    };
 
     private FieldHit? FieldAtCaret(FolioEditor editor)
     {

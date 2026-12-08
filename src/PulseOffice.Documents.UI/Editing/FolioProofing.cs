@@ -54,13 +54,13 @@ public interface IFolioProofing
 
     IReadOnlyList<WordSpan> Mistakes(string text, string? language);
 
-    IReadOnlyList<ProofMark> Marks(TextDocument document, TextParagraph paragraph, bool always = false);
+    IReadOnlyList<ProofMark> Marks(TextDocument document, string paragraphId, TextParagraph paragraph, bool always = false);
 
     IReadOnlyList<string> Suggestions(ProofMark mark, string text);
 }
 
 public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar, ITextLanguageResolver languages, IAutoSpellSettings settings, IUserDictionary words,
-    PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges dictionaries, IFolioLanguages segments) : IFolioProofing
+    PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges dictionaries, IFolioLanguages segments, PulseOffice.Documents.Editing.IStoryCatalog stories) : IFolioProofing
 {
     private const int Capacity = 2048;
 
@@ -95,20 +95,48 @@ public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar
         return grammar.Check(text, tag).FirstOrDefault(issue => issue.Span.Start == mark.Start)?.Suggestions ?? [];
     }
 
-    public IReadOnlyList<ProofMark> Marks(TextDocument document, TextParagraph paragraph, bool always = false)
+    public IReadOnlyList<ProofMark> Marks(TextDocument document, string paragraphId, TextParagraph paragraph, bool always = false)
     {
         if (!settings.Enabled && !always || string.IsNullOrWhiteSpace(paragraph.Text)) return [];
         var marks = new List<ProofMark>();
         var text = paragraph.Text;
+        var breaks = ControlEdges(document, paragraphId);
         foreach (var segment in segments.Segments(document, paragraph))
         {
             if (segment.Language == FolioLanguages.NoProofing || segment.End <= segment.Start) continue;
-            var piece = text[segment.Start..Math.Min(segment.End, text.Length)];
             var language = segment.Language ?? document.Language;
-            marks.AddRange(Mistakes(piece, language).Select(word => new ProofMark(segment.Start + word.Start, word.Length, false, language ?? string.Empty)));
-            marks.AddRange(Grammar(piece, language).Select(issue => new ProofMark(segment.Start + issue.Span.Start, issue.Span.Length, true, language ?? string.Empty) { Rule = issue.Rule }));
+            foreach (var (start, end) in Pieces(segment.Start, Math.Min(segment.End, text.Length), breaks))
+            {
+                var piece = text[start..end];
+                marks.AddRange(Mistakes(piece, language).Select(word => new ProofMark(start + word.Start, word.Length, false, language ?? string.Empty)));
+                marks.AddRange(Grammar(piece, language).Select(issue => new ProofMark(start + issue.Span.Start, issue.Span.Length, true, language ?? string.Empty) { Rule = issue.Rule }));
+            }
         }
         return marks;
+    }
+
+    private IReadOnlyList<int> ControlEdges(TextDocument document, string paragraphId)
+    {
+        try
+        {
+            return [.. stories.Find(document, paragraphId).Paragraph.Marks.OfType<PulseOffice.Documents.Marks.ContentControlMark>().Select(mark => mark.Offset).Distinct().Order()];
+        }
+        catch (KeyNotFoundException)
+        {
+            return [];
+        }
+    }
+
+    private IEnumerable<(int Start, int End)> Pieces(int start, int end, IReadOnlyList<int> breaks)
+    {
+        var from = start;
+        foreach (var at in breaks)
+        {
+            if (at <= from || at >= end) continue;
+            yield return (from, at);
+            from = at;
+        }
+        if (end > from) yield return (from, end);
     }
 
     private IReadOnlyList<GrammarIssue> Grammar(string text, string? language)

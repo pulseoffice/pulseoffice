@@ -13,6 +13,7 @@ namespace PulseOffice.Sheets.UI;
 public sealed class LedgerPartialCommands(
     IActiveSheetContext context,
     ISeriesFill series,
+    ISheetFill fill,
     IStandardFilter standardFilter,
     ISheetRangeFilters rangeFilters,
     IDialogService dialogs,
@@ -66,15 +67,38 @@ public sealed class LedgerPartialCommands(
         };
 
         var sheet = workbook.Sheets[Context.SheetIndex];
-        var plan = series.Plan(sheet, request);
+        var cells = choice.Kind == SeriesKind.AutoFill ? AutoFilled(sheet, request) : Formatted(sheet, request, series.Plan(sheet, request));
 
-        if (plan.Count == 0)
+        if (cells.Count == 0)
         {
             status.Report(texts["series.nothing"], NotificationSeverity.Warning);
             return;
         }
 
-        writes.Write(Context, engine, plan, texts["history.fill.series"]);
+        writes.WriteCells(Context, engine, cells, texts["history.fill.series"]);
+    }
+
+    private static IReadOnlyList<(CellAddress Address, Cell Cell)> Formatted(
+        Worksheet sheet, SeriesRequest request, IReadOnlyList<(CellAddress Address, CellValue Value)> plan)
+    {
+        var first = sheet[request.Range.Start];
+        return [.. plan.Select(entry => (entry.Address, sheet[entry.Address] with
+        {
+            Value = entry.Value,
+            Formula = null,
+            StyleId = first.StyleId,
+            ExplicitStyle = first.ExplicitStyle,
+        }))];
+    }
+
+    private IReadOnlyList<(CellAddress Address, Cell Cell)> AutoFilled(Worksheet sheet, SeriesRequest request)
+    {
+        var range = request.Range;
+        var source = request.ByColumns
+            ? new CellRange(range.Start, new CellAddress(range.Start.Row, range.End.Column))
+            : new CellRange(range.Start, new CellAddress(range.End.Row, range.Start.Column));
+        if (source.Cells().All(address => sheet[address] is { HasFormula: false, Value.Kind: ValueKind.Empty })) return [];
+        return fill.Extend(sheet, source, range, request.ByColumns ? FillDirection.Down : FillDirection.Right);
     }
 
     private async Task MoveAsync(CancellationToken ct)

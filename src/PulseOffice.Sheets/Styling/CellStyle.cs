@@ -6,6 +6,8 @@ public enum CellHorizontalAlignment { General, Left, Center, Right, Justify, Fil
 
 public enum CellVerticalAlignment { Top, Middle, Bottom }
 
+public enum CellTextDirection { Context, LeftToRight, RightToLeft }
+
 public sealed record BorderEdge(BorderStyle Style, string ColorHex, Twip Width)
 {
     public static readonly BorderEdge None = new(BorderStyle.None, "#000000", Twip.Zero);
@@ -74,6 +76,10 @@ public sealed record CellStyle
     public int NumberFormatId { get; init; }
 
     public bool Locked { get; init; } = true;
+
+    public bool HideFormula { get; init; }
+
+    public CellTextDirection Direction { get; init; }
 
     public string? Language { get; init; }
 

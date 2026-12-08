@@ -73,7 +73,7 @@ public sealed class FolioSpellingCommands(
             var cursor = index == 0 ? start.Offset : 0;
             while (editor.ContentOf(paragraphId) is { } content)
             {
-                var mark = proofing.Marks(editor.Document, content, always: true)
+                var mark = proofing.Marks(editor.Document, paragraphId, content, always: true)
                     .Where(candidate => candidate.Start >= cursor && candidate.Start < limit && !round.Ignores(Word(content.Text, candidate)))
                     .OrderBy(candidate => candidate.Start).FirstOrDefault();
                 if (mark is null) break;

@@ -25,6 +25,7 @@ public sealed class FolioObjectInsertCommands(
     PulseOffice.UI.Controls.Objects.IPackagedFilePrompt packages,
     IFormControlCatalog controls,
     IFormControlNaming naming,
+    IFormControlSizing sizing,
     IAssetLibrary assets,
     PulseOffice.UI.Controls.Forms.IFormDesignMode design,
     IDimensionLineTemplate dimensions,
@@ -185,14 +186,16 @@ public sealed class FolioObjectInsertCommands(
         var taken = editor.Document.Objects.All.Select(item => item.Content).OfType<EmbeddedContent>().Select(content => content.Value)
             .OfType<FormControlObject>().Select(control => control.Properties.Name);
         var name = naming.NextName(descriptor.Kind, taken);
+        var properties = controls.Create(descriptor.Kind, name);
+        var size = sizing.InitialSize(descriptor, properties);
         var control = new FormControlObject
         {
             Id = Id(editor),
             ControlKind = descriptor.Kind,
-            NaturalSize = descriptor.DefaultSize,
-            Properties = controls.Create(descriptor.Kind, name),
+            NaturalSize = size,
+            Properties = properties,
         };
-        objects.Insert(editor, new ObjectInsertion(control, descriptor.DefaultSize, ObjectAnchorKind.AsCharacter, WrapMode.None));
+        objects.Insert(editor, new ObjectInsertion(control, size, ObjectAnchorKind.AsCharacter, WrapMode.None));
         design.Set(true);
     }
 }

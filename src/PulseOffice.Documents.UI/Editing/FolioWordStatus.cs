@@ -46,7 +46,7 @@ public sealed class FolioWordStatus : IFolioWordStatus
             return;
         }
         var story = editor.Services.Order.StoryOf(editor.Document, editor.Caret.ParagraphId);
-        var whole = _statistics.Count(story.Select(paragraph => paragraph.Text)).Words;
+        var whole = _statistics.Count(editor.Services.Controls.Counted.Of(editor.Document, story)).Words;
         Segment.IsVisible = true;
         Segment.Text = editor.HasSelection
             ? _texts.Format("folio.words.selected", _statistics.Count(editor.SelectedText().Split('\n')).Words, whole)

@@ -39,6 +39,9 @@ public sealed class XlsxOdsParityTests
             BackgroundHex = "#FDE68A",
         }));
 
+        sheet.SetStyle(new CellAddress(2, 0), workbook.Styles.Intern(CellStyle.Default with { Direction = CellTextDirection.RightToLeft, HideFormula = true }));
+        sheet.SetStyle(new CellAddress(1, 2), workbook.Styles.Intern(CellStyle.Default with { Direction = CellTextDirection.LeftToRight, Locked = false, HideFormula = true }));
+
         sheet.Merges.Add(new CellRange(new CellAddress(4, 0), new CellAddress(4, 2)));
 
         sheet.Scenarios.Add(new Scenario
@@ -504,6 +507,19 @@ public sealed class XlsxOdsParityTests
 
         Assert.Equal(expected, ThroughOds(Everything()).Calculation);
         Assert.Equal(expected with { BooleansAreNumbersInArrays = false }, ThroughXlsx(Everything()).Calculation);
+    }
+
+    [Fact]
+    public void Text_direction_and_hidden_formula_cross_both_formats()
+    {
+        foreach (var read in new[] { ThroughOds(Everything()), ThroughXlsx(Everything()) })
+        {
+            var text = read.Styles.Get(read.Sheets[0].StyleIdAt(new CellAddress(2, 0)));
+            var formula = read.Styles.Get(read.Sheets[0].StyleIdAt(new CellAddress(1, 2)));
+
+            Assert.Equal((CellTextDirection.RightToLeft, true, true), (text.Direction, text.HideFormula, text.Locked));
+            Assert.Equal((CellTextDirection.LeftToRight, true, false), (formula.Direction, formula.HideFormula, formula.Locked));
+        }
     }
 
     [Fact]

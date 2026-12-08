@@ -57,7 +57,8 @@ public sealed record LedgerExchangeServices(
     IWorkbookCheckpoints Checkpoints,
     IExchangeGridSnapshots Grids,
     ICellGridConversions Conversions,
-    IChartErrorValueRefresh ErrorValues);
+    IChartErrorValueRefresh ErrorValues,
+    ISheetCopyMarquee Marquee);
 
 public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExchange
 {
@@ -116,6 +117,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
     {
         if (cut && Refused(workbook, sheet, range)) return null;
         var snapshot = services.Sheets.Copy(sheet, range);
+        services.Marquee.Mark(workbook, sheet, range);
         var grid = services.Ranges.Grid(workbook, sheet, range);
         var package = new ExchangePackage
         {
@@ -185,7 +187,11 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         var target = services.Context.Selection.Start;
         if (package.NativeFrom<LedgerCellsNative>(Module) is { Cut: { Consumed: false } cut } native
             && ReferenceEquals(native.Workbook, workbook) && workbook.IndexOf(cut.Sheet) >= 0)
-            return MoveCells(workbook, sheet, cut, target);
+        {
+            var moved = MoveCells(workbook, sheet, cut, target);
+            if (moved) services.Marquee.Clear();
+            return moved;
+        }
         if (Snapshot(workbook, package, target) is not { } found || found.Snapshot.IsEmpty) return false;
         if (Refused(workbook, sheet, PasteArea(found.Snapshot, target, request))) return false;
         services.Sheets.Paste(found.Snapshot, sheet, target, found.Origin, request with { HistoryLabel = services.Texts["command.ledger.clipboard.paste.title"] }, services.Context.History);

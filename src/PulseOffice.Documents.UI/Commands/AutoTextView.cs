@@ -99,13 +99,13 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
 
         var paper = new Border
         {
-            Background = Brushes.White,
             BorderThickness = new Thickness(1),
             Padding = new Thickness(14, 12),
             Height = 220,
             ClipToBounds = true,
             Child = _preview,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+         .Themed(Border.BackgroundProperty, Palette.Keys.Page);
         AutomationProperties.SetName(paper, texts["folio.fields.preview"]);
 
         var create = new DialogSection(texts["folio.autotext.new"], metrics);
@@ -113,7 +113,8 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
         Grid.SetColumn(_create, 1);
         row.Children.Add(_name);
         row.Children.Add(_create);
-        create.Add(texts["folio.autotext.name"], row, editorWidth: 300);
+        _name.MinWidth = 200;
+        create.Add(texts["folio.autotext.name"], row, editorWidth: 340);
 
         var right = new StackPanel { Spacing = metrics.SpacingMedium, Children = { paper, create } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
@@ -169,7 +170,7 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
         _delete.IsEnabled = name is not null;
         if (name is null || _library.Load(name) is not { } fragment) return;
         foreach (var paragraph in _tree.Paragraphs(fragment.Blocks).Take(12))
-            _preview.Children.Add(new TextBlock { Text = paragraph.Text.Length == 0 ? " " : paragraph.Text, Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap });
+            _preview.Children.Add(new TextBlock { Text = paragraph.Text.Length == 0 ? " " : paragraph.Text, TextWrapping = TextWrapping.Wrap }.Themed(TextBlock.ForegroundProperty, Palette.Keys.PageInk));
     }
 
     private void Finish(AutoTextAction action)

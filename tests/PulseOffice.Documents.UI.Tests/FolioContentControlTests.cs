@@ -48,6 +48,49 @@ public sealed class FolioContentControlTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task UnControlloInFondoAlDocumentoSiLasciaConFineInvioEFrecciaDestra() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Type("abc ");
+        var controls = Controls(scene, new() { ["title"] = "Campo" });
+        Assert.True(controls.InsertAsync(scene.Editor, ContentControlKind.PlainText, CancellationToken.None).GetAwaiter().GetResult());
+        scene.Type("XYZ");
+        Assert.Equal("abc XYZ", scene.Paragraphs[0]);
+        Assert.Equal("XYZ", Inside(scene, Only(scene)));
+        Assert.False(Only(scene).Control.ShowingPlaceholder);
+
+        scene.Press(Avalonia.Input.Key.End, Avalonia.Input.RawInputModifiers.Control);
+        scene.Press(Avalonia.Input.Key.Enter);
+        scene.Type("NEW");
+        Assert.Equal(["abc XYZ", "NEW"], scene.Paragraphs);
+        Assert.Equal("XYZ", Inside(scene, Only(scene)));
+
+        scene.History.Undo();
+        scene.History.Undo();
+        scene.Editor.PlaceCaret(Only(scene).End, false);
+        scene.Press(Avalonia.Input.Key.Right);
+        scene.Type("!");
+        Assert.Equal("abc XYZ!", scene.Paragraphs[0]);
+        Assert.Equal("XYZ", Inside(scene, Only(scene)));
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task IlTestoSegnapostoNonEntraNelConteggioDelleParole() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Type("Nome: ");
+        var controls = Controls(scene, new() { ["title"] = "Nome", ["placeholder"] = "Scrivi qui" });
+        Assert.True(controls.InsertAsync(scene.Editor, ContentControlKind.PlainText, CancellationToken.None).GetAwaiter().GetResult());
+        var counted = scene.Services.GetRequiredService<ICountedText>();
+        var words = scene.Services.GetRequiredService<PulseOffice.Documents.Editing.IDocumentStatisticsCounter>();
+        int Count() => words.Count(counted.Of(scene.Document, scene.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>())).Words;
+
+        Assert.Equal(1, Count());
+        scene.Type("Ada Rossi");
+        Assert.Equal(3, Count());
+    }, CancellationToken.None);
+
+    [Fact]
     public Task IlClicCommutaLaCasellaMaNonInSolaLettura() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene();

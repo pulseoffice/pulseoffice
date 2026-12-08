@@ -6,7 +6,7 @@ using PulseOffice.UI.Controls.Forms;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckFormControlCommands(IActiveDeckContext context, IFormControlCatalog catalog, IFormControlNaming naming) : DeckCommandSet(context)
+public sealed class DeckFormControlCommands(IActiveDeckContext context, IFormControlCatalog catalog, IFormControlNaming naming, IFormControlSizing sizing) : DeckCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() => Enum.GetValues<FormControlKind>().Select(Control);
 
@@ -25,19 +25,21 @@ public sealed class DeckFormControlCommands(IActiveDeckContext context, IFormCon
                 if (Context.Target is { } t && t.CurrentSlide() is { } slide)
                 {
                     var descriptor = catalog.Describe(kind);
+                    var properties = catalog.Create(kind, naming.NextName(kind, t.Deck.Slides
+                        .SelectMany(each => each.Elements).OfType<ObjectElement>()
+                        .Select(each => each.Content).OfType<FormControlObject>()
+                        .Select(each => each.Properties.Name)));
+                    var size = sizing.InitialSize(descriptor, properties);
                     var control = new FormControlObject
                     {
                         Id = Guid.NewGuid().ToString("N"),
                         ControlKind = kind,
-                        NaturalSize = descriptor.DefaultSize,
-                        Properties = catalog.Create(kind, naming.NextName(kind, t.Deck.Slides
-                            .SelectMany(each => each.Elements).OfType<ObjectElement>()
-                            .Select(each => each.Content).OfType<FormControlObject>()
-                            .Select(each => each.Properties.Name))),
+                        NaturalSize = size,
+                        Properties = properties,
                     };
 
-                    var w = descriptor.DefaultSize.Width;
-                    var h = descriptor.DefaultSize.Height;
+                    var w = size.Width;
+                    var h = size.Height;
                     var x = new Twip((t.Deck.Size.Width.Value - w.Value) / 2);
                     var y = new Twip((t.Deck.Size.Height.Value - h.Value) / 2);
 

@@ -27,6 +27,7 @@ public sealed class LedgerFinalCommands(
     PulseOffice.UI.Controls.Themes.IThemePaletteGallery themeGallery,
     CellFormat.FormatCellsServices cellServices,
     INumberFormatCodeEditor codes,
+    ISheetFormatBrush brush,
     PulseOffice.Sheets.Pivot.IPivotSources? pivotSources = null) : LedgerCommandSet(context)
 {
     private readonly PulseOffice.Sheets.Pivot.IPivotSources _pivotSources = pivotSources ?? new PulseOffice.Sheets.Pivot.PivotSources();
@@ -105,12 +106,21 @@ public sealed class LedgerFinalCommands(
         {
             CopiedFormat = workbook.Styles.Get(sheet.StyleIdAt(Context.Selection.Start));
             _copiedFormatCode = workbook.NumberFormats.CodeOf(CopiedFormat.NumberFormatId);
+            brush.Arm(PaintCopied, () => CopiedFormat = null);
             status.Report(texts["paintbrush.copied"]);
             return;
         }
 
-        var copied = CopiedFormat with { NumberFormatId = workbook.NumberFormats.Register(_copiedFormatCode) };
+        if (brush.IsArmed) brush.SelectionEnded();
+        else PaintCopied();
+    }
+
+    private void PaintCopied()
+    {
+        if (CopiedFormat is not { } format) return;
         CopiedFormat = null;
+        if (Context.Workbook is not { } workbook) return;
+        var copied = format with { NumberFormatId = workbook.NumberFormats.Register(_copiedFormatCode) };
         formatting.ApplyToSelection(texts["history.format.paintbrush"], _ => copied);
     }
 

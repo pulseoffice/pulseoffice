@@ -179,6 +179,7 @@ public sealed class FormatCellsView
             Indent = aligned.Indent,
             RotationDegrees = aligned.RotationDegrees,
             WrapText = aligned.WrapText,
+            Direction = aligned.Direction,
         };
         return page;
     }
@@ -214,6 +215,9 @@ public sealed class FormatCellsView
 
         layout.Children.Add(Toggle(_texts["format.protection.locked"], _style.Locked,
             value => _style = _style with { Locked = value }));
+
+        layout.Children.Add(Toggle(_texts["format.protection.hideFormula"], _style.HideFormula,
+            value => _style = _style with { HideFormula = value }));
 
         return layout;
     }

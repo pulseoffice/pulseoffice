@@ -127,6 +127,10 @@ public sealed class FormControlDialogs(
             fields.Add(new NumberField("minimum", texts["form.property.minimum"], range.Minimum));
             fields.Add(new NumberField("maximum", texts["form.property.maximum"], range.Maximum));
             fields.Add(new NumberField("step", texts["form.property.step"], range.Step, 0));
+        }
+
+        if (descriptor.Groups.HasFlag(FormPropertyGroup.Numeric) && !descriptor.Groups.HasFlag(FormPropertyGroup.Scroll))
+        {
             fields.Add(new NumberField("decimals", texts["form.property.decimals"], properties.DecimalPlaces, 0, 10));
             fields.Add(new CheckField("thousands", texts["form.property.thousands"], properties.ThousandsSeparator));
             fields.Add(new TextField("currency", texts["form.property.currency"], properties.CurrencySymbol ?? string.Empty));
@@ -270,6 +274,11 @@ public sealed class FormControlDialogs(
                     descriptor.Groups.HasFlag(FormPropertyGroup.Scroll)
                         ? Number(answers.Data, "page", range.Page)
                         : range.Page),
+            };
+
+        if (descriptor.Groups.HasFlag(FormPropertyGroup.Numeric) && !descriptor.Groups.HasFlag(FormPropertyGroup.Scroll))
+            merged = merged with
+            {
                 DecimalPlaces = (int)Number(answers.Data, "decimals", properties.DecimalPlaces),
                 ThousandsSeparator = answers.Data["thousands"] is true,
                 CurrencySymbol = Text(answers.Data, "currency") is { Length: > 0 } symbol ? symbol : null,

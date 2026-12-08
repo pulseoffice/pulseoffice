@@ -147,6 +147,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<Sheets.UI.CellFormat.SparklineDialogServices>();
         services.AddSingleton<IFormControlCatalog, FormControlCatalog>();
         services.AddSingleton<IFormControlNaming, FormControlNaming>();
+        services.AddSingleton<IFormControlSizing, FormControlSizing>();
         services.AddSingleton<IFormDesignMode, FormDesignMode>();
         services.AddSingleton<PulseOffice.Shell.FormDesignModeOnOpen>();
         services.AddSingleton<PulseOffice.Shell.IFileFailureClassifier, PulseOffice.Shell.FileFailureClassifier>();

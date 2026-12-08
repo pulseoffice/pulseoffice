@@ -16,7 +16,7 @@ public interface IFieldEditing
 
     DocumentEdit Change(TextDocument document, UndoStack history, FieldHit hit, Func<TextRun, TextRun> change);
 
-    DocumentEdit ToText(TextDocument document, UndoStack history, IReadOnlyList<FieldHit> hits);
+    DocumentEdit ToText(TextDocument document, UndoStack history, IReadOnlyList<FieldHit> hits, Func<FieldHit, string?>? shown = null);
 
     IReadOnlyList<FieldHit> Within(TextDocument document, IEnumerable<ParagraphBlock> paragraphs, DocumentRange? range);
 }
@@ -82,16 +82,20 @@ public sealed class FieldEditing(IStoryCatalog stories, IFieldRunRewriter rewrit
         return recorder.Commit(history);
     }
 
-    public DocumentEdit ToText(TextDocument document, UndoStack history, IReadOnlyList<FieldHit> hits)
+    public DocumentEdit ToText(TextDocument document, UndoStack history, IReadOnlyList<FieldHit> hits, Func<FieldHit, string?>? shown = null)
     {
         var recorder = new EditRecorder(document, "field-to-text");
         foreach (var group in hits.GroupBy(hit => hit.ParagraphId))
         {
             var paragraph = stories.Find(document, group.Key).Paragraph;
             recorder.Touch(paragraph);
-            var indexes = group.Select(hit => hit.RunIndex).ToHashSet();
-            var runs = paragraph.Content.Runs.Select((run, i) => indexes.Contains(i) ? run with { Field = TextFieldKind.None, FieldArgument = null, FieldDetail = null } : run).ToList();
-            paragraph.State = paragraph.State with { Content = paragraph.Content.WithRuns(runs) };
+            var before = paragraph.Content.Runs;
+            var texts = group.ToDictionary(hit => hit.RunIndex, hit => shown?.Invoke(hit));
+            var runs = before.Select((run, i) => texts.TryGetValue(i, out var text)
+                ? run with { Text = text ?? run.Text, Field = TextFieldKind.None, FieldArgument = null, FieldDetail = null }
+                : run).ToList();
+            foreach (var textChange in rewriter.Changes(paragraph.Id, before, runs)) recorder.Record(textChange);
+            paragraph.State = rewriter.Rewrite(paragraph.State, runs);
         }
         return recorder.Commit(history);
     }

@@ -43,6 +43,7 @@ internal sealed class OdfNamedStyleLayer(OdfPropertySetPlacement placement)
         Cell(CellStyleProperties.Rotation, Namespaces.Style + "rotation-angle", "0"),
         Cell(CellStyleProperties.Locked, Namespaces.Style + "cell-protect", "protected"),
         new(CellStyleProperties.Indent, ParagraphSet, Namespaces.Fo + "margin-left", "0pt", []),
+        new(CellStyleProperties.Direction, ParagraphSet, Namespaces.Style + "writing-mode", "page", []),
     ];
 
     public CellStyleProperties Declared(XElement style)

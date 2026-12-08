@@ -75,6 +75,7 @@ public sealed class NavigatorPanel : UserControl
     private Point _pressedAt;
     private bool _dragging;
     private bool _refillPending;
+    private ListBoxItem? _indicated;
 
     public NavigatorPanel(INavigatorSource source, IIconCatalog icons, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
     {
@@ -108,6 +109,7 @@ public sealed class NavigatorPanel : UserControl
         {
             if (_list.ItemFromContainer(args.Container) is NavigatorItem entry)
                 args.Container.SetValue(PaddingProperty, new Thickness(_metrics.SpacingMedium + entry.Depth * 14, 4, _metrics.SpacingSmall, 4));
+            if (args.Container is ListBoxItem item && item.BorderBrush is null) item.Themed(BorderBrushProperty, PulseOffice.UI.Theming.AccentService.AccentKey);
         };
         _list.DoubleTapped += (_, _) => GoSelected();
         _list.AddHandler(KeyDownEvent, (_, args) =>
@@ -241,7 +243,7 @@ public sealed class NavigatorPanel : UserControl
     private void Refill()
     {
         var filter = _filter.Text.Trim();
-        var keep = Selected()?.Id ?? _source.Current(_category);
+        var keep = _source.Current(_category) ?? Selected()?.Id;
         List<NavigatorItem> items = [.. _source.Items(_category).Where(entry => filter.Length == 0 || entry.Title.Contains(filter, StringComparison.CurrentCultureIgnoreCase))];
         if (_list.ItemsSource is not IReadOnlyList<NavigatorItem> shown || !shown.SequenceEqual(items)) _list.ItemsSource = items;
         _empty.IsVisible = items.Count == 0;
@@ -286,11 +288,31 @@ public sealed class NavigatorPanel : UserControl
 
     private void OnMoved(object? sender, PointerEventArgs args)
     {
-        if (_dragged is null || _dragging) return;
-        var delta = args.GetPosition(_list) - _pressedAt;
-        if (Math.Abs(delta.Y) < DragThreshold) return;
-        _dragging = true;
-        Cursor = new Cursor(StandardCursorType.DragMove);
+        if (_dragged is null) return;
+        if (!_dragging)
+        {
+            var delta = args.GetPosition(_list) - _pressedAt;
+            if (Math.Abs(delta.Y) < DragThreshold) return;
+            _dragging = true;
+            Cursor = new Cursor(StandardCursorType.DragMove);
+        }
+        Indicate(args);
+    }
+
+    private void Indicate(PointerEventArgs args)
+    {
+        ClearIndicator();
+        if (_dragged is not { } dragged || ItemAt(args) is not { } target || target.Id == dragged.Id) return;
+        if (_list.ContainerFromItem(target) is not ListBoxItem container) return;
+        var above = args.GetPosition(container).Y < container.Bounds.Height / 2;
+        container.BorderThickness = above ? new Thickness(0, 2, 0, 0) : new Thickness(0, 0, 0, 2);
+        _indicated = container;
+    }
+
+    private void ClearIndicator()
+    {
+        _indicated?.ClearValue(BorderThicknessProperty);
+        _indicated = null;
     }
 
     private void OnReleased(object? sender, PointerReleasedEventArgs args)
@@ -300,6 +322,7 @@ public sealed class NavigatorPanel : UserControl
         _dragged = null;
         _dragging = false;
         Cursor = Cursor.Default;
+        ClearIndicator();
         if (dragged is null || !dragging) return;
         var target = ItemAt(args);
         var visible = _list.Items.OfType<NavigatorItem>().ToList();

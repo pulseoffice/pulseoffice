@@ -105,14 +105,23 @@ internal sealed class CellProtectProperty : OdfCellProperty
 {
     public override bool Write(CellStyle style, XElement properties)
     {
-        if (style.Locked) return false;
-        properties.Add(new XAttribute(Namespaces.Style + "cell-protect", "none"));
+        if (style.Locked && !style.HideFormula) return false;
+        properties.Add(new XAttribute(Namespaces.Style + "cell-protect", (style.Locked, style.HideFormula) switch
+        {
+            (true, true) => "protected formula-hidden",
+            (false, true) => "formula-hidden",
+            _ => "none",
+        }));
         return true;
     }
 
     public override CellStyle Read(XElement properties, CellStyle style) =>
         properties.Attribute(Namespaces.Style + "cell-protect")?.Value is { } protect
-            ? style with { Locked = protect.Contains("protected", StringComparison.Ordinal) }
+            ? style with
+            {
+                Locked = protect.Contains("protected", StringComparison.Ordinal),
+                HideFormula = protect.Contains("formula-hidden", StringComparison.Ordinal) || protect == "hidden-and-protected",
+            }
             : style;
 }
 
@@ -314,6 +323,10 @@ internal sealed class OdfCellStyleProperties
         (CellHorizontalAlignment.Left, "start"), (CellHorizontalAlignment.Center, "center"),
         (CellHorizontalAlignment.Right, "end"), (CellHorizontalAlignment.Justify, "justify"),
         (CellHorizontalAlignment.Left, "left"), (CellHorizontalAlignment.Right, "right"));
+
+    public TokenMap<CellTextDirection> Direction { get; } = new(CellTextDirection.Context, "page",
+        (CellTextDirection.LeftToRight, "lr-tb"), (CellTextDirection.RightToLeft, "rl-tb"),
+        (CellTextDirection.LeftToRight, "lr"), (CellTextDirection.RightToLeft, "rl"));
 
     public IReadOnlyList<OdfCellProperty> Cell { get; } =
         [new BackgroundProperty(), new BordersProperty(new BorderPresets()), new WrapProperty(), new VerticalAlignmentProperty(),

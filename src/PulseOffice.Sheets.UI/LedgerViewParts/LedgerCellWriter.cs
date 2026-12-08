@@ -48,7 +48,9 @@ internal sealed class LedgerCellWriter(
     public string Translated(string text, string fromLanguage) =>
         Formulas?.Translate(text, fromLanguage, FormulaLanguage) ?? text;
 
-    public string EditableText(Cell cell, Worksheet sheet, CellAddress address) => cell.HasFormula
+    public string EditableText(Cell cell, Worksheet sheet, CellAddress address) =>
+        cell.HasFormula && sheet.Protection.IsEnabled && workbook.Styles.Get(sheet.StyleIdAt(address)).HideFormula ? string.Empty
+        : cell.HasFormula
         ? Formulas?.ToDisplay(cell.Formula!, FormulaLanguage) ?? cell.Formula!
         : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId));
 

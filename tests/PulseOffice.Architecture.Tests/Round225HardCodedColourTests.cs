@@ -20,7 +20,6 @@ public sealed class Round225HardCodedColourTests
         ["PulseOffice.Documents.UI/Canvas/FolioCommentMargin.cs"] = 4,
         ["PulseOffice.Documents.UI/Canvas/FolioObjectGestures.cs"] = 2,
         ["PulseOffice.Documents.UI/Canvas/FolioTextOverlays.cs"] = 7,
-        ["PulseOffice.Documents.UI/Commands/AutoTextView.cs"] = 2,
         ["PulseOffice.Documents.UI/Commands/EnvelopePreview.cs"] = 4,
         ["PulseOffice.Documents.UI/Commands/FolioObjectDialogs.cs"] = 3,
         ["PulseOffice.Documents.UI/Commands/FolioToolCommands.cs"] = 4,

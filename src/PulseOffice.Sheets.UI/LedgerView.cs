@@ -83,6 +83,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public PulseOffice.UI.Controls.Links.ILinkFollower? Links { get; init; }
 
+    public ISheetCopyMarquee? CopyMarquee
+    {
+        get => _grid.CopyMarquee;
+        init => _grid.CopyMarquee = value;
+    }
+
     public ILedgerFindHighlights? FindHighlights
     {
         get => _grid.FindHighlights;
@@ -464,6 +470,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     public event EventHandler? ObjectEditRequested;
 
     public event EventHandler? SheetRenameRequested;
+
+    public event EventHandler? PointerSelectionEnded
+    {
+        add => _grid.PointerSelectionEnded += value;
+        remove => _grid.PointerSelectionEnded -= value;
+    }
 
     public SheetTabSurface TabSurface => _tabSurface;
 

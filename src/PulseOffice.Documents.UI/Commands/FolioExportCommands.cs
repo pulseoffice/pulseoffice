@@ -56,7 +56,7 @@ public sealed class FolioExportCommands(
         }
 
         if (formats.WriterFor("export." + extension) is not { } writer) return;
-        var name = (properties.Title is { Length: > 0 } title ? title : texts["document.defaultName"]) + "." + extension;
+        var name = SuggestedStem(editor, properties) + "." + extension;
         var chosen = await files.SaveFileAsync(texts["dialog.exportEpub.title"], name, [new FileFilter(writer.Format.DisplayName, [.. writer.Format.Extensions.Select(item => item.TrimStart('.'))])], ct).ConfigureAwait(true);
         if (chosen is null) return;
 
@@ -64,4 +64,9 @@ public sealed class FolioExportCommands(
         status.Report(written.Succeeded ? texts.Format("folio.export.done", chosen.Name) : texts["status.export.failed"],
             written.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
     }
+
+    private string SuggestedStem(FolioEditor editor, PulseOffice.Document.Metadata.DocumentProperties properties) =>
+        Path.GetFileNameWithoutExtension(editor.Document.FileName) is { Length: > 0 } stem ? stem
+        : properties.Title is { Length: > 0 } title ? title
+        : texts["document.defaultName"];
 }

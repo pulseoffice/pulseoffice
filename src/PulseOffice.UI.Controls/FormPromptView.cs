@@ -307,7 +307,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 _fields.Add((field, () => toggle.IsChecked == true));
                 toggle.IsCheckedChanged += (_, _) => Touched();
 
-                return new DialogRow(null, toggle, metrics, DialogRowKind.Indented, editorWidth: Natural(toggle, 360));
+                return new DialogRow(null, toggle, metrics, DialogRowKind.Indented, editorWidth: Math.Min(360, Natural(toggle, 360) + CheckGlyphAllowance));
 
             case CustomFormField custom:
                 var built = custom.Create(_texts, metrics);
@@ -333,6 +333,8 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
         var longest = choice.Options.Count == 0 ? 0 : choice.Options.Max(option => option.Length);
         return Math.Clamp(longest * metrics.FontSize * 0.6 + 48, DialogLayoutMeasures.MinimumEditorWidth, 320);
     }
+
+    private const double CheckGlyphAllowance = 36;
 
     private static double Natural(Control control, double cap)
     {

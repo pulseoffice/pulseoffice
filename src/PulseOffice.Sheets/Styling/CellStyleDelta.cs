@@ -35,6 +35,8 @@ public sealed class CellStyleDelta : ICellStyleDelta
             Indent = Pick(before.Indent, after.Indent, target.Indent),
             NumberFormatId = Pick(before.NumberFormatId, after.NumberFormatId, target.NumberFormatId),
             Locked = Pick(before.Locked, after.Locked, target.Locked),
+            HideFormula = Pick(before.HideFormula, after.HideFormula, target.HideFormula),
+            Direction = Pick(before.Direction, after.Direction, target.Direction),
             Language = Pick(before.Language, after.Language, target.Language),
         };
     }

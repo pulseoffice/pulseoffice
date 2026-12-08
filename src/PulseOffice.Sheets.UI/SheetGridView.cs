@@ -141,6 +141,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<double>? ZoomChanged;
 
+    public event EventHandler? PointerSelectionEnded;
+
     public GridGeometry Geometry => Viewport.Geometry;
 
     public Rect ActiveCellBounds() => Viewport.ToScreen(Viewport.MergedRect(_selection.Active));
@@ -246,6 +248,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         base.OnAttachedToVisualTree(e);
         if (Options.Spelling is { } spelling) spelling.Changed += SpellingChanged;
         if (FindHighlights is { } found) found.Changed += SpellingChanged;
+        if (CopyMarquee is { } marquee) marquee.Changed += SpellingChanged;
         _parts.Drawing.Link();
     }
 
@@ -253,11 +256,26 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     {
         if (Options.Spelling is { } spelling) spelling.Changed -= SpellingChanged;
         if (FindHighlights is { } found) found.Changed -= SpellingChanged;
+        if (CopyMarquee is { } marquee) marquee.Changed -= SpellingChanged;
         _parts.Drawing.Unlink();
         base.OnDetachedFromVisualTree(e);
     }
 
     private void SpellingChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+    public ISheetCopyMarquee? CopyMarquee
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value)) return;
+            var attached = this.IsAttachedToVisualTree();
+            if (attached && field is { } previous) previous.Changed -= SpellingChanged;
+            field = value;
+            if (attached && value is not null) value.Changed += SpellingChanged;
+            InvalidateVisual();
+        }
+    }
 
     public ILedgerFindHighlights? FindHighlights
     {
@@ -407,6 +425,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         }
 
         _parts.Overlay.PaintSelection(context, visible, accent, _parts.Pointer.Gesture);
+        if (CopyMarquee?.RangeOn(_engine.Workbook, Viewport.SheetIndex) is { } copied)
+            _parts.Overlay.PaintCopyFrame(context, copied, accent);
         _parts.Overlay.PaintChoiceButton(context);
     }
 
@@ -435,6 +455,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         base.OnPointerReleased(e);
         _parts.Pointer.Release(e.Timestamp);
         e.Pointer.Capture(null);
+        if (e.InitialPressMouseButton == MouseButton.Left) PointerSelectionEnded?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)

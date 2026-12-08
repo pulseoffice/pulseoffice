@@ -248,7 +248,7 @@ public sealed class FolioReviewTests
             Assert.Equal(paragraphs, source.Comments.Count);
             return watch.Elapsed.TotalMilliseconds;
         }).Min();
-        Assert.InRange(scene.Document.Changes.All.Count, paragraphs * 2, paragraphs * 2 + 1);
+        Assert.Equal(paragraphs * 2 + 1, scene.Document.Changes.All.Count);
         return new ReviewCosts(Median(keys), Median(layouts), Median(renders), panel);
     }
 

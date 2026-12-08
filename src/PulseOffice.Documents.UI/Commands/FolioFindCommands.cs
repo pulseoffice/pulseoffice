@@ -156,7 +156,7 @@ public sealed class FolioFindCommands(
     {
         if (Editor is not { } editor) return;
         var story = editor.Services.Order.StoryOf(editor.Document, editor.Caret.ParagraphId);
-        var whole = statistics.Count(story.Select(paragraph => paragraph.Text));
+        var whole = statistics.Count(editor.Services.Controls.Counted.Of(editor.Document, story));
         var selected = editor.HasSelection ? statistics.Count(editor.SelectedText().Split('\n')) : null;
         StatisticsRow[] rows =
         [

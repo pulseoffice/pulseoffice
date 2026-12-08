@@ -63,6 +63,9 @@ public class LedgerRound7AuditTests
         public void Write(IActiveSheetContext context, Engine.Recalculation.CalculationEngine engine,
             IReadOnlyList<(CellAddress Address, CellValue Value)> values, IReadOnlyList<(CellAddress Address, string Formula)> formulas,
             string description) => Calls++;
+
+        public void WriteCells(IActiveSheetContext context, Engine.Recalculation.CalculationEngine engine,
+            IReadOnlyList<(CellAddress Address, Cell Cell)> cells, string description) => Calls++;
     }
 
     private sealed class FixedSplit(IReadOnlyDictionary<CellAddress, CellValue> values) : Engine.Operations.ITextToColumns

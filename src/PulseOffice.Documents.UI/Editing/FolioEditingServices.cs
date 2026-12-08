@@ -66,7 +66,8 @@ public sealed record FolioControlServices(
     PulseOffice.Documents.Controls.IContentControlEditing Editing,
     PulseOffice.Documents.Controls.IContentControlGuard Guard,
     IContentControlPlaceholders Placeholders,
-    PulseOffice.Documents.Protection.IFormFilling Forms);
+    PulseOffice.Documents.Protection.IFormFilling Forms,
+    PulseOffice.Documents.Controls.ICountedText Counted);
 
 public sealed record FolioTableServices(
     ITableEditing Editing,

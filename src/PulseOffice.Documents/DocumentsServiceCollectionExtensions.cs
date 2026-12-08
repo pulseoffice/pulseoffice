@@ -87,6 +87,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Controls.ILiveContentControlCatalog, Controls.ContentControlCatalog>();
         services.AddSingleton<Controls.IContentControlCatalog>(provider => provider.GetRequiredService<Controls.ILiveContentControlCatalog>());
         services.AddSingleton<Controls.IContentControlEditing, Controls.ContentControlEditing>();
+        services.AddSingleton<Controls.ICountedText, Controls.CountedText>();
         services.AddSingleton<Controls.IContentControlGuard, Controls.ContentControlGuard>();
         services.AddSingleton<Controls.ContentControlLockTokens>();
         services.AddSingleton<Marks.IMarkOrder, Marks.MarkOrder>();

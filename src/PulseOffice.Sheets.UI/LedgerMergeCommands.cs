@@ -1,31 +1,33 @@
 using PulseOffice.Document.Commands;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
+using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Engine.Operations;
+using PulseOffice.Sheets.Engine.Recalculation;
+using PulseOffice.Sheets.Values;
 using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Sheets.UI;
+
+public enum MergeHiddenContent { Move, Keep, Empty }
 
 public sealed class LedgerMergeCommands(
     IActiveSheetContext context,
     ISheetMerge merges,
     ISheetSnapshots snapshots,
-    ITextCatalog texts) : LedgerCommandSet(context)
+    ITextCatalog texts,
+    IDialogService dialogs) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Command("ledger.merge.centre", sheet => merges.CanMerge(sheet, Context.Selection),
-            (workbook, sheet) => merges.Merge(workbook, sheet, Context.Selection, MergeKind.MergeAndCentre)),
-
-        Command("ledger.merge.cells", sheet => merges.CanMerge(sheet, Context.Selection),
-            (workbook, sheet) => merges.Merge(workbook, sheet, Context.Selection, MergeKind.Merge)),
-
-        Command("ledger.merge.split", sheet => merges.CanUnmerge(sheet, Context.Selection),
-            (_, sheet) => merges.Unmerge(sheet, Context.Selection)),
+        Command("ledger.merge.centre", sheet => merges.CanMerge(sheet, Context.Selection), MergeKind.MergeAndCentre),
+        Command("ledger.merge.cells", sheet => merges.CanMerge(sheet, Context.Selection), MergeKind.Merge),
+        Command("ledger.merge.split", sheet => merges.CanUnmerge(sheet, Context.Selection), null),
     ];
 
-    private CommandDefinition Command(
-        string id, Func<Worksheet, bool> applies, Action<Workbook, Worksheet> change) =>
+    private CommandDefinition Command(string id, Func<Worksheet, bool> applies, MergeKind? kind) =>
         Prototype(id) with
         {
             IconKey = id,
@@ -37,25 +39,80 @@ public sealed class LedgerMergeCommands(
             RequiredSelection = SelectionKind.Cell | SelectionKind.CellRange,
             EnabledWhen = _ => Context.Workbook is { } workbook
                 && applies(workbook.Sheets[Context.SheetIndex]),
-            Execute = (_, _) =>
-            {
-                if (Context.Workbook is not { } workbook) return Task.CompletedTask;
-                if (Context.Engine is not { } engine) return Task.CompletedTask;
-
-                var sheetIndex = Context.SheetIndex;
-                var sheet = workbook.Sheets[sheetIndex];
-
-                var before = snapshots.Capture(sheet);
-                change(workbook, sheet);
-                var after = snapshots.Capture(sheet);
-
-                Context.History?.Push(new DelegateAction(
-                    texts[$"command.{id}.title"],
-                    redo: () => snapshots.Restore(engine, sheetIndex, after),
-                    undo: () => snapshots.Restore(engine, sheetIndex, before)));
-
-                Context.RequestRefresh();
-                return Task.CompletedTask;
-            },
+            Execute = (_, ct) => RunAsync(id, kind, ct),
         };
+
+    private async Task RunAsync(string id, MergeKind? kind, CancellationToken ct)
+    {
+        if (Context.Workbook is not { } workbook) return;
+        if (Context.Engine is not { } engine) return;
+
+        var sheetIndex = Context.SheetIndex;
+        var sheet = workbook.Sheets[sheetIndex];
+        var selection = Context.Selection;
+        var hidden = kind is null ? [] : HiddenCells(sheet, sheet.Merges.Expand(selection));
+        var treatment = MergeHiddenContent.Keep;
+        if (hidden.Count > 0)
+        {
+            var answer = await dialogs.ShowAsync<object>(
+                new ChoicePromptView(
+                    texts["merge.hidden.question"],
+                    texts["merge.hidden.explanation"],
+                    [
+                        new PromptChoice(texts["merge.hidden.move"], MergeHiddenContent.Move, IsDefault: true),
+                        new PromptChoice(texts["merge.hidden.keep"], MergeHiddenContent.Keep),
+                        new PromptChoice(texts["merge.hidden.empty"], MergeHiddenContent.Empty),
+                        new PromptChoice(texts["prompt.cancel"], false, IsCancel: true),
+                    ],
+                    texts),
+                new DialogOptions { TitleKey = $"command.{id}.title", PreferredWidth = 480, CanCancelWithEscape = true },
+                ct).ConfigureAwait(true);
+            if (answer is not MergeHiddenContent chosen) return;
+            treatment = chosen;
+        }
+
+        var before = snapshots.Capture(sheet);
+        if (kind is { } merging)
+        {
+            var region = merges.Merge(workbook, sheet, selection, merging);
+            Settle(engine, sheetIndex, sheet, region, hidden, treatment);
+        }
+        else
+        {
+            merges.Unmerge(sheet, selection);
+        }
+
+        var after = snapshots.Capture(sheet);
+
+        Context.History?.Push(new DelegateAction(
+            texts[$"command.{id}.title"],
+            redo: () => snapshots.Restore(engine, sheetIndex, after),
+            undo: () => snapshots.Restore(engine, sheetIndex, before)));
+
+        Context.RequestRefresh();
+    }
+
+    private static List<CellAddress> HiddenCells(Worksheet sheet, CellRange region) =>
+        [.. region.Cells().Where(address => address != region.Start && sheet[address] is var cell && (cell.HasFormula || cell.Value.Kind != ValueKind.Empty))];
+
+    private static void Settle(
+        CalculationEngine engine, int sheetIndex, Worksheet sheet, CellRange region, IReadOnlyList<CellAddress> hidden, MergeHiddenContent treatment)
+    {
+        if (hidden.Count == 0 || treatment == MergeHiddenContent.Keep) return;
+        engine.Batch(() =>
+        {
+            if (treatment == MergeHiddenContent.Move)
+            {
+                var parts = new[] { region.Start }.Concat(hidden)
+                    .Select(address => sheet[address].Value)
+                    .Where(value => value.Kind != ValueKind.Empty)
+                    .Select(value => value.ToString())
+                    .Where(text => text.Length > 0);
+                engine.SetValue(new SheetCell(sheetIndex, region.Start), CellValue.Text(string.Join(' ', parts)));
+            }
+
+            foreach (var address in hidden)
+                engine.SetValue(new SheetCell(sheetIndex, address), CellValue.Empty);
+        });
+    }
 }

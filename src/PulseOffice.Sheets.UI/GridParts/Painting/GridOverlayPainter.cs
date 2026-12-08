@@ -78,6 +78,12 @@ internal sealed class GridOverlayPainter(
         }
     }
 
+    public void PaintCopyFrame(DrawingContext context, CellRange range, IBrush accent)
+    {
+        using (context.PushClip(viewport.GridArea()))
+            context.DrawRectangle(new Pen(accent, 2) { DashStyle = new DashStyle([3, 2], 0) }, viewport.SpanRect(range));
+    }
+
     public void PaintViewAids(DrawingContext context, VisibleRange visible, IBrush lineBrush, IBrush foreground)
     {
         if (viewport.Sheet is not { } sheet) return;

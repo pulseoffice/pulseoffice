@@ -325,7 +325,7 @@ public class LedgerCommandsRound6Tests
             Fake<PulseOffice.Sheets.Styling.ISheetThemeApplier>(), Fake<PulseOffice.Sheets.Pivot.IPivotFormulas>(), Fake<PulseOffice.Sheets.Pivot.IPivotCoordinator>(),
             Fake<Engine.Operations.IWorkbookCheckpoints>(), formatting, Fake<PulseOffice.Sheets.Formatting.IColumnAutoWidth>(),
             Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), Fake<PulseOffice.UI.Controls.Tables.ITableStyleGallery>(),
-            Fake<ILedgerTableLooks>(), Fake<PulseOffice.UI.Controls.Themes.IThemePaletteGallery>(), null!, Fake<INumberFormatCodeEditor>());
+            Fake<ILedgerTableLooks>(), Fake<PulseOffice.UI.Controls.Themes.IThemePaletteGallery>(), null!, Fake<INumberFormatCodeEditor>(), new SheetFormatBrush());
         var paintbrush = commands.GetCommands().Single(command => command.Id.Value == "ledger.format.paintbrush");
 
         await paintbrush.Execute(null!, CancellationToken.None);
@@ -410,7 +410,7 @@ public class LedgerCommandsRound6Tests
                 new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()), new CapturingFormatting(),
                 Fake<PulseOffice.Sheets.Formatting.IColumnAutoWidth>(), new PlainSources(), Fake<Dialogs.ISheetReferenceReader>(),
                 Fake<PulseOffice.UI.Controls.Tables.ITableStyleGallery>(), Fake<ILedgerTableLooks>(),
-                Fake<PulseOffice.UI.Controls.Themes.IThemePaletteGallery>(), null!, Fake<INumberFormatCodeEditor>())
+                Fake<PulseOffice.UI.Controls.Themes.IThemePaletteGallery>(), null!, Fake<INumberFormatCodeEditor>(), new SheetFormatBrush())
             .GetCommands().Single(command => command.Id.Value == "ledger.pivot.calculatedField");
 
     [Fact]

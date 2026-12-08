@@ -11,6 +11,7 @@ public sealed class LedgerFormCommands(
     IActiveSheetContext context,
     IFormControlCatalog catalog,
     IFormControlNaming naming,
+    IFormControlSizing sizing,
     ITextCatalog texts,
     ISheetImageInsertion insertion) : LedgerCommandSet(context)
 {
@@ -47,12 +48,14 @@ public sealed class LedgerFormCommands(
         var sheet = workbook.Sheets[Context.SheetIndex];
         var descriptor = catalog.Describe(kind);
 
+        var properties = catalog.Create(kind, UniqueName(sheet, kind));
+        var size = sizing.InitialSize(descriptor, properties);
         var control = new FormControlObject
         {
             Id = Guid.NewGuid().ToString("N"),
             ControlKind = kind,
-            NaturalSize = descriptor.DefaultSize,
-            Properties = catalog.Create(kind, UniqueName(sheet, kind)),
+            NaturalSize = size,
+            Properties = properties,
         };
 
         insertion.Insert(new PlacedObject
@@ -60,7 +63,7 @@ public sealed class LedgerFormCommands(
             Id = control.Id,
             Content = control,
             Anchor = Context.Selection.Start,
-            Size = descriptor.DefaultSize,
+            Size = size,
         }, texts["history.form.insert"]);
     }
 

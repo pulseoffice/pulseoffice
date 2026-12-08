@@ -89,7 +89,7 @@ public class LedgerProtectionOutsideHistoryTests
             .GetCommands().Single(command => command.Id.Value == "ledger.worksheet.protect");
 
     private static CommandDefinition StructureProtect(Scene scene, object answer) =>
-        new LedgerPartialCommands(scene.Context, Fake<ISeriesFill>(), Fake<Engine.Operations.IStandardFilter>(), Fake<ISheetRangeFilters>(),
+        new LedgerPartialCommands(scene.Context, Fake<ISeriesFill>(), Fake<Engine.Operations.ISheetFill>(), Fake<Engine.Operations.IStandardFilter>(), Fake<ISheetRangeFilters>(),
                 new AnsweringDialogs(answer),
                 Fake<IStatusBarService>(), Texts, Fake<Engine.Operations.ISheetDuplicator>(), Kit(),
                 Fake<DataDialogs.ISeriesPreviewers>(), Fake<ISheetValueWrites>(), new WorksheetTabPolicy())

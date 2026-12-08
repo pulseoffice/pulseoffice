@@ -123,13 +123,26 @@ public sealed class FolioAccessibilityCommands(
                 [new ChoiceField("issue", texts.Format("folio.accessibility.found", issues.Count), labels)], ct, 620).ConfigureAwait(true) is not { } values
             || Editor is not { } current) return;
         var issue = issues[values.Choice("issue", issues.Count)];
-        if (issue.ObjectId is { } id) current.SelectObject(id);
+        if (issue.ObjectId is { } id)
+        {
+            if (AnchorParagraph(current, id) is { } anchor) current.Select(new DocumentPosition(anchor, 0), new DocumentPosition(anchor, 0));
+            current.SelectObject(id);
+        }
         else if (issue.ParagraphId is { } paragraph)
         {
             var at = new DocumentPosition(paragraph, 0);
             current.Select(at, at);
         }
     }
+
+    private string? AnchorParagraph(FolioEditor editor, string objectId) =>
+        editor.Document.Objects.Find(objectId)?.Anchor switch
+        {
+            PulseOffice.Documents.Objects.ParagraphAnchor anchor => anchor.ParagraphId,
+            PulseOffice.Documents.Objects.CharacterAnchor anchor => anchor.ParagraphId,
+            PulseOffice.Documents.Objects.AsCharacterAnchor anchor => anchor.ParagraphId,
+            _ => null,
+        };
 
     private string Describe(AccessibilityIssue issue)
     {

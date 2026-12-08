@@ -209,7 +209,7 @@ internal sealed class AlignmentCodec(SpreadsheetVocabulary vocabulary)
 {
     public Alignment? Build(PulseOffice.Sheets.Styling.CellStyle style) =>
         style.Horizontal != CellHorizontalAlignment.General || style.Vertical != CellVerticalAlignment.Bottom
-        || style.WrapText || style.Indent > 0 || style.RotationDegrees != 0
+        || style.WrapText || style.Indent > 0 || style.RotationDegrees != 0 || style.Direction != CellTextDirection.Context
             ? new Alignment
             {
                 Horizontal = vocabulary.Horizontal.Sdk(style.Horizontal),
@@ -217,6 +217,7 @@ internal sealed class AlignmentCodec(SpreadsheetVocabulary vocabulary)
                 WrapText = style.WrapText,
                 Indent = (uint)style.Indent,
                 TextRotation = style.RotationDegrees != 0 ? TextRotationOf(style.RotationDegrees) : null,
+                ReadingOrder = style.Direction == CellTextDirection.Context ? null : (uint)style.Direction,
             }
             : null;
 
@@ -297,6 +298,13 @@ public sealed class XlsxStyleReader
             Vertical = _vocabulary.Vertical.Model(format.Alignment?.Vertical?.Value),
             RotationDegrees = AlignmentCodec.DegreesOf(format.Alignment?.TextRotation?.Value),
             Locked = format.Protection?.Locked?.Value ?? true,
+            HideFormula = format.Protection?.Hidden?.Value ?? false,
+            Direction = format.Alignment?.ReadingOrder?.Value switch
+            {
+                1 => CellTextDirection.LeftToRight,
+                2 => CellTextDirection.RightToLeft,
+                _ => CellTextDirection.Context,
+            },
         };
     }
 

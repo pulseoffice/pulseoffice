@@ -58,6 +58,8 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Formulas.Editor.IFormulaPrompt, PulseOffice.Formulas.Editor.FormulaPrompt>();
         services.AddSingleton<LedgerGalleryCommands>();
         services.AddSingleton<LedgerFinalCommands>();
+        services.AddSingleton<ISheetFormatBrush, SheetFormatBrush>();
+        services.AddSingleton<ISheetCopyMarquee, SheetCopyMarquee>();
         services.AddSingleton<LedgerSelectionExtraCommands>();
         services.AddSingleton<PulseOffice.Document.Themes.IThemePalettes, PulseOffice.Document.Themes.ThemePalettes>();
         services.AddSingleton<PulseOffice.Sheets.Styling.ISheetThemeApplier, PulseOffice.Sheets.Styling.SheetThemeApplier>();

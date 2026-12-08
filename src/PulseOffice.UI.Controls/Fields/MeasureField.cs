@@ -109,6 +109,7 @@ public sealed class MeasureField : UserControl
                 Focusable = false,
             };
             _slider.ValueChanged += (_, e) => { if (!_syncing) Set(e.NewValue); };
+            _slider.AddHandler(PointerReleasedEvent, (_, _) => _box.Focus(), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
             var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingMedium };
             Grid.SetColumn(_slider, 1);
