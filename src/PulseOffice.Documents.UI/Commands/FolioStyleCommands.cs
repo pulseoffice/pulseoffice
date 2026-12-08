@@ -64,9 +64,14 @@ public sealed class FolioStyleCommands(
         Editing("folio.format.paintbrush") with
         {
             CheckedWhen = _ => Editor?.Brush.Sample is not null,
-            Execute = (_, _) => Run(editor =>
+            AcceptsDoubleClick = true,
+            Execute = (command, _) => Run(editor =>
             {
-                editor.Brush.Arm(editor.Brush.Sample is not null ? null : editor.Services.Brush.Capture(editor.Document, editor.HasSelection ? editor.Selection.Start : editor.Caret));
+                var sticky = command.Argument is DoubleClickInvocation;
+                var sample = editor.Brush.Sample is not null && !sticky
+                    ? null
+                    : editor.Services.Brush.Capture(editor.Document, editor.HasSelection ? editor.Selection.Start : editor.Caret);
+                editor.Brush.Arm(sample, sticky);
                 return Task.CompletedTask;
             }),
         },

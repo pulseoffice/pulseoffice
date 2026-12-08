@@ -31,6 +31,7 @@ public sealed class MacroWriteAccessButton : Button
     };
     private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _tint = new() { Opacity = 0.14, IsHitTestVisible = false };
+    private readonly Func<string?> _name;
     private bool _asking;
 
     protected override Type StyleKeyOverride => typeof(Button);
@@ -40,12 +41,14 @@ public sealed class MacroWriteAccessButton : Button
         IReadOnlyDictionary<string, string> texts,
         Func<ScriptLanguage> language,
         Func<string> source,
+        Func<string?> name,
         Thickness padding)
     {
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _language = language ?? throw new ArgumentNullException(nameof(language));
         _source = source ?? throw new ArgumentNullException(nameof(source));
+        _name = name ?? throw new ArgumentNullException(nameof(name));
 
         Padding = padding;
         MinHeight = 28;
@@ -99,7 +102,7 @@ public sealed class MacroWriteAccessButton : Button
         try
         {
             if (IsGranted) _access.Revoke(_language(), _source());
-            else await _access.GrantAsync(_language(), _source(), CancellationToken.None).ConfigureAwait(true);
+            else await _access.GrantAsync(_language(), _source(), _name(), CancellationToken.None).ConfigureAwait(true);
         }
         finally
         {

@@ -8,7 +8,7 @@ public interface IMacroWriteAccess
 {
     bool IsGranted(ScriptLanguage language, string source);
 
-    Task<bool> GrantAsync(ScriptLanguage language, string source, CancellationToken ct);
+    Task<bool> GrantAsync(ScriptLanguage language, string source, string? macroName, CancellationToken ct);
 
     bool Revoke(ScriptLanguage language, string source);
 }
@@ -22,11 +22,11 @@ public sealed class MacroWriteAccess(
     public bool IsGranted(ScriptLanguage language, string source) =>
         grants.IsGranted(fingerprints.Of(language, source ?? string.Empty));
 
-    public async Task<bool> GrantAsync(ScriptLanguage language, string source, CancellationToken ct)
+    public async Task<bool> GrantAsync(ScriptLanguage language, string source, string? macroName, CancellationToken ct)
     {
         var macro = fingerprints.Of(language, source ?? string.Empty);
         if (grants.IsGranted(macro)) return true;
-        if (!await confirmation.ConfirmAsync(folder.Root, ct).ConfigureAwait(true)) return false;
+        if (!await confirmation.ConfirmAsync(folder.Root, macroName, ct).ConfigureAwait(true)) return false;
 
         return grants.Grant(macro);
     }
@@ -37,15 +37,17 @@ public sealed class MacroWriteAccess(
 
 public interface IMacroWriteConfirmation
 {
-    Task<bool> ConfirmAsync(string folder, CancellationToken ct);
+    Task<bool> ConfirmAsync(string folder, string? macroName, CancellationToken ct);
 }
 
 public sealed class MacroWriteConfirmation(IDialogService dialogs, ITextCatalog texts) : IMacroWriteConfirmation
 {
-    public async Task<bool> ConfirmAsync(string folder, CancellationToken ct)
+    public async Task<bool> ConfirmAsync(string folder, string? macroName, CancellationToken ct)
     {
         var view = new ChoicePromptView(
-            texts["macro.fileWrite.question"],
+            string.IsNullOrWhiteSpace(macroName)
+                ? texts["macro.fileWrite.question"]
+                : texts.Format("macro.fileWrite.question.named", macroName.Trim()),
             texts.Format("macro.fileWrite.explanation", folder),
             [
                 new PromptChoice(texts["macro.fileWrite.accept"], true),

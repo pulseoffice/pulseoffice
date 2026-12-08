@@ -128,6 +128,7 @@ public partial class App : Application
     private void StartServices(CommandRegistry registry)
     {
         var services = _services!;
+        services.GetRequiredService<PulseOffice.UI.Controls.Text.ITextEditingMenuTexts>().Attach(Resources);
         services.GetRequiredService<PulseOffice.Shell.SignatureStatusIndicator>().Start();
         services.GetRequiredService<PulseOffice.Shell.FormDesignModeOnOpen>().Start();
         services.GetRequiredService<PulseOffice.Shell.ReadOnlyOnOpen>().Start();

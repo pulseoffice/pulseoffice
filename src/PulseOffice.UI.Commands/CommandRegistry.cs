@@ -56,6 +56,12 @@ public sealed class CommandRegistry(ITextCatalog texts)
         return command.TitleOverride ?? texts[command.TitleKey];
     }
 
+    public string TitleOf(CommandDefinition command, CommandContext context)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return command.TitleKeyWhen?.Invoke(context) is { Length: > 0 } key ? texts[key] : TitleOf(command);
+    }
+
     public string? MenuTrailOf(CommandDefinition command)
     {
         ArgumentNullException.ThrowIfNull(command);
@@ -78,6 +84,30 @@ public sealed class CommandRegistry(ITextCatalog texts)
     {
         Category = CategoryOf(command),
     };
+
+    public CommandPresentation Present(CommandDefinition command, CommandContext ctx) =>
+        command.IsEnabled(ctx) ? Present(command) : Present(command) with { Unavailable = UnavailableReasonOf(command, ctx) };
+
+    public string UnavailableReasonOf(CommandDefinition command, CommandContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(ctx);
+
+        var missing = command.RequiredState & ~ctx.State;
+        var blocking = command.ForbiddenState & ctx.State;
+        var key = true switch
+        {
+            _ when (missing & DocumentState.DocumentOpen) != 0 => "palette.unavailable.noDocument",
+            _ when (blocking & DocumentState.ReadOnly) != 0 => "palette.unavailable.readOnly",
+            _ when (missing & DocumentState.CanUndo) != 0 => "palette.unavailable.nothingToUndo",
+            _ when (missing & DocumentState.CanRedo) != 0 => "palette.unavailable.nothingToRedo",
+            _ when (missing & (DocumentState.HasSelection | DocumentState.ObjectSelected)) != 0
+                || (command.RequiredSelection != SelectionKind.None && (ctx.Selection & command.RequiredSelection) == 0)
+                => "palette.unavailable.selection",
+            _ => "palette.unavailable.context",
+        };
+        return texts[key];
+    }
 
     public string? CategoryOf(CommandDefinition command)
     {
@@ -211,10 +241,11 @@ public sealed class CommandRegistry(ITextCatalog texts)
             return Applicable(ctx, CommandSurface.Palette);
 
         var terms = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return Applicable(ctx, CommandSurface.Palette)
-            .Select(c => (Command: c, Score: Score(c, query, terms)))
+        return Present(ctx, CommandSurface.Palette)
+            .Select(c => (Command: c, Score: Score(c, query, terms), Enabled: c.IsEnabled(ctx)))
             .Where(x => x.Score > 0)
-            .OrderByDescending(x => x.Score)
+            .OrderByDescending(x => x.Enabled)
+            .ThenByDescending(x => x.Score)
             .ThenBy(x => TitleOf(x.Command), StringComparer.CurrentCultureIgnoreCase)
             .Select(x => x.Command);
     }

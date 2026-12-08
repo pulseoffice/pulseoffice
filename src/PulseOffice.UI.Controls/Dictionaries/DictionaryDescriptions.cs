@@ -25,6 +25,7 @@ public sealed class DictionaryDescriptions(ITextCatalog texts)
         DictionaryStatus.Installed => Palette.Keys.Success,
         DictionaryStatus.UpdateAvailable => Palette.Keys.Warning,
         DictionaryStatus.OnSystem => Palette.Keys.Info,
+        DictionaryStatus.Bundled => Palette.Keys.Success,
         DictionaryStatus.Available => Palette.Keys.TextSecondary,
         _ => Palette.Keys.TextDisabled,
     };
@@ -42,8 +43,13 @@ public sealed class DictionaryDescriptions(ITextCatalog texts)
     {
         try
         {
-            var name = CultureInfo.GetCultureInfo(code).NativeName;
-            return name.Length == 0 || name.Equals(code, StringComparison.OrdinalIgnoreCase) ? code : Capitalised(name);
+            var culture = CultureInfo.GetCultureInfo(code);
+            var native = Known(culture.NativeName, code);
+            var localized = Known(culture.DisplayName, code) ?? native;
+            if (localized is null) return code;
+            return native is null || native.Equals(localized, StringComparison.CurrentCultureIgnoreCase)
+                ? Capitalised(localized)
+                : $"{Capitalised(localized)} ({Capitalised(native)})";
         }
         catch (CultureNotFoundException)
         {
@@ -54,6 +60,9 @@ public sealed class DictionaryDescriptions(ITextCatalog texts)
     public string Size(long bytes) => bytes < 1024 * 1024
         ? texts.Format("dictionaries.size.kb", (bytes / 1024d).ToString("N0", CultureInfo.CurrentCulture))
         : texts.Format("dictionaries.size.mb", (bytes / 1024d / 1024d).ToString("N1", CultureInfo.CurrentCulture));
+
+    private string? Known(string name, string code) =>
+        name.Length == 0 || name.Equals(code, StringComparison.OrdinalIgnoreCase) || name.StartsWith("Unknown", StringComparison.Ordinal) ? null : name;
 
     private string Capitalised(string name) =>
         name.Length == 0 ? name : char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..];

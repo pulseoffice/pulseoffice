@@ -374,7 +374,23 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                     if (style?.Shadow == true) surface.Glyphs(run, x + offset * 1.5, baseline + offset * 1.5, Dark);
                     break;
             }
+            if (style?.Outline == true && style.Relief is not (PulseOffice.Text.Rich.FontRelief.Embossed or PulseOffice.Text.Rich.FontRelief.Engraved))
+            {
+                Hollow(run, x, baseline, ink);
+                return;
+            }
             surface.Glyphs(run, x, baseline, style?.Relief is PulseOffice.Text.Rich.FontRelief.Embossed or PulseOffice.Text.Rich.FontRelief.Engraved ? Paper(ink) : ink);
+        }
+
+        private void Hollow(LayoutGlyphRun run, double x, double baseline, uint ink)
+        {
+            var stroke = Math.Max(0.3, run.Font.Size / 40);
+            for (var step = 0; step < 8; step++)
+            {
+                var angle = step * Math.PI / 4;
+                surface.Glyphs(run, x + stroke * Math.Cos(angle), baseline + stroke * Math.Sin(angle), ink);
+            }
+            surface.Glyphs(run, x, baseline, Light);
         }
 
         private uint Paper(uint ink) => ink == Ink ? 0xFFE6E6E6 : ink;

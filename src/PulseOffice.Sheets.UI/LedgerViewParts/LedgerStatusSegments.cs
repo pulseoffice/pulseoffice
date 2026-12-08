@@ -4,6 +4,8 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
+public enum LedgerEntryMode { Ready, Enter, Edit, Point }
+
 internal sealed class LedgerStatusSegments(
     IStatusBarService status, ITextCatalog texts, SheetSelection selection, ISelectionSummary summary, CalculationEngine engine)
 {
@@ -12,6 +14,8 @@ internal sealed class LedgerStatusSegments(
 
     private readonly StatusSegment _summary = status.Register("ledger.summary", StatusSegmentKind.Contextual);
     private readonly StatusSegment _zoom = status.Register("ledger.zoom", StatusSegmentKind.Contextual);
+    private readonly StatusSegment _mode = status.Register("ledger.mode", StatusSegmentKind.Contextual);
+    private LedgerEntryMode _shownMode;
 
     private bool _listening;
 
@@ -25,6 +29,7 @@ internal sealed class LedgerStatusSegments(
             _listening = true;
         }
         _summary.IsVisible = true;
+        ShowMode(_shownMode);
         if (sheet is not null) UpdateSummary(sheet);
         ShowZoom(zoom);
     }
@@ -38,7 +43,16 @@ internal sealed class LedgerStatusSegments(
         }
         _summary.IsVisible = false;
         _zoom.IsVisible = false;
+        _mode.IsVisible = false;
         _circular.IsVisible = false;
+    }
+
+    public void ShowMode(LedgerEntryMode mode)
+    {
+        _shownMode = mode;
+        _mode.Text = texts["ledger.mode." + mode.ToString().ToLowerInvariant()];
+        _mode.AccessibleName = _mode.Text;
+        _mode.IsVisible = true;
     }
 
     public void ShowZoom(double zoom)

@@ -115,6 +115,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioLinks, FolioLinks>();
         services.AddSingleton<IFolioPageJump, FolioPageJump>();
         services.AddSingleton<IFolioPageStatus, FolioPageStatus>();
+        services.AddSingleton<IFolioWordStatus, FolioWordStatus>();
         services.AddSingleton<FolioNavigatorSource>();
         services.AddSingleton<FolioFieldCatalog>();
         services.AddSingleton<Fields.IFolioFieldInsertion, Fields.FolioFieldInsertion>();
@@ -237,6 +238,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<Scripting.FolioMacroEventsSource>();
         services.AddSingleton<Scripting.FolioMacroCommands>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
+        services.TryAddSingleton<PulseOffice.Document.Forms.IFormControlInteraction, PulseOffice.Document.Forms.FormControlInteraction>();
         services.AddSingleton<Scripting.IFolioFormEvents, Scripting.FolioFormEvents>();
         services.AddSingleton<FolioSpellingCommands>();
         services.AddSingleton<IFolioReviewText, FolioReviewText>();

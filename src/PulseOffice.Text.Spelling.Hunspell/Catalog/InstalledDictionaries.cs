@@ -113,7 +113,10 @@ public sealed class InstalledDictionaries(IDictionaryLocations locations) : IIns
     private string Safe(string code) => new([.. code.Where(character => char.IsAsciiLetterOrDigit(character) || character == '-')]);
 }
 
-public sealed record SystemDictionary(DictionaryPart Part, LanguageTag Language, string Path);
+public sealed record SystemDictionary(DictionaryPart Part, LanguageTag Language, string Path)
+{
+    public bool Bundled { get; init; }
+}
 
 public interface ISystemDictionaryInventory
 {
@@ -133,14 +136,17 @@ public sealed class SystemDictionaryInventory(IDictionaryLocations locations) : 
             MaxRecursionDepth = 4,
         };
 
-        foreach (var folder in locations.SystemFolders)
+        var folders = locations.SystemFolders.Select(folder => (Folder: folder, Bundled: false));
+        if (locations.BundledFolder is { } bundled) folders = folders.Append((bundled, true));
+
+        foreach (var (folder, isBundled) in folders)
         {
             if (!Directory.Exists(folder)) continue;
 
             try
             {
                 foreach (var file in Directory.EnumerateFiles(folder, "*", options))
-                    if (Classify(file) is { } dictionary) found.Add(dictionary);
+                    if (Classify(file) is { } dictionary) found.Add(dictionary with { Bundled = isBundled });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {

@@ -26,11 +26,6 @@ public sealed class TextKeyAction(TextEditingAction action) : FolioKeyAction
     public override void Apply(FolioView view) => view.Perform(action);
 }
 
-public sealed class ToggleKeyAction(CharacterToggle toggle) : FolioKeyAction
-{
-    public override void Apply(FolioView view) => view.Editor.Toggle(toggle);
-}
-
 public sealed class ListLevelKeyAction(IListEditing lists, int delta, Func<FolioEditor, bool> otherwise) : FolioKeyAction
 {
     public override void Apply(FolioView view)
@@ -101,9 +96,6 @@ public sealed class FolioKeyMap : IFolioKeyMap
             Add(Key.Z, primary, new TextKeyAction(TextEditingAction.Undo));
             Add(Key.Z, primary | KeyModifiers.Shift, new TextKeyAction(TextEditingAction.Redo));
             Add(Key.Y, primary, new TextKeyAction(TextEditingAction.Redo));
-            Add(Key.B, primary, new ToggleKeyAction(CharacterToggle.Bold));
-            Add(Key.I, primary, new ToggleKeyAction(CharacterToggle.Italic));
-            Add(Key.U, primary, new ToggleKeyAction(CharacterToggle.Underline));
         }
     }
 

@@ -87,4 +87,20 @@ public sealed class PaletteSearchTests
     [InlineData(false, "Ctrl+Plus", new[] { "Ctrl", "+" })]
     public void La_scorciatoia_si_scompone_in_tasti(bool macOS, string gesture, string[] keys) =>
         Assert.Equal(keys, GestureNotation.ForSystem(macOS).Keys(gesture));
+
+    [Fact]
+    public void A_disabled_command_is_found_after_the_enabled_ones_with_the_reason()
+    {
+        _texts.Add("palette.unavailable.readOnly", "read-only");
+        var registry = Registry(
+            Command("deck.bold", "Grassetto", "neretto") with { ForbiddenState = DocumentState.ReadOnly },
+            Command("deck.boldFont", "Neretto del carattere"));
+        var readOnly = new CommandContext(ModuleKind.Presentations, SelectionKind.None, DocumentState.DocumentOpen | DocumentState.ReadOnly);
+
+        var results = registry.Search("neretto", readOnly).ToList();
+
+        Assert.Equal(["deck.boldFont", "deck.bold"], results.Select(command => command.Id.Value));
+        Assert.Equal("read-only", registry.Present(results[1], readOnly).Unavailable);
+        Assert.True(registry.Present(results[0], readOnly).IsAvailable);
+    }
 }

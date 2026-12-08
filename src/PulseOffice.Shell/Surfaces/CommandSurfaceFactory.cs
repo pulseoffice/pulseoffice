@@ -220,7 +220,7 @@ public sealed class CommandSurfaceFactory(
         {
             var leaf = new MenuItem
             {
-                Header = node.Segment,
+                Header = command.TitleKeyWhen is null ? node.Segment : registry.TitleOf(command, context),
                 InputGesture = ParseGesture(command.DefaultGesture),
                 IsEnabled = Available(command, context),
             };

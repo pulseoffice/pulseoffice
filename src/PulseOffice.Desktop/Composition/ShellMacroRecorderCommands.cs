@@ -49,6 +49,8 @@ public sealed class ShellMacroRecorderCommands(
             MenuPath = "tools/macros",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
+            CheckedWhen = _ => recorder.IsRecording,
+            TitleKeyWhen = _ => recorder.IsRecording ? "macro.recording.stop" : null,
             EnabledWhen = _ => recorder.IsRecording || (workspace.Active?.Model is IMacroDocument && workspace.Active is { IsReadOnly: false }),
             Execute = (_, ct) => ToggleAsync(ct),
         },

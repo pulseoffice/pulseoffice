@@ -82,7 +82,7 @@ public sealed class CommandRecorderTests
     [Fact]
     public void LaMacroRichiamaIComandiInOrdine()
     {
-        var script = new JavaScriptMacroWriter().Write([new CommandId("deck.slide.add"), new CommandId("x\"y")]);
+        var script = new JavaScriptMacroWriter().Write([new CommandStep(new CommandId("deck.slide.add")), new CommandStep(new CommandId("x\"y"))]);
 
         Assert.Equal("app.Run(\"deck.slide.add\");\napp.Run(\"x\\\"y\");\n", script);
     }
@@ -97,5 +97,24 @@ public sealed class CommandRecorderTests
         recorder.Note(Command("ledger.format.bold"));
 
         Assert.Equal(new[] { "ledger.format.bold" }, recorder.Stop().Commands.Select(id => id.Value).ToArray());
+    }
+
+    [Fact]
+    public void Direct_edits_are_recorded_as_script_calls_and_consecutive_typing_is_joined()
+    {
+        var workspace = new DocumentWorkspace();
+        var model = new object();
+        var document = new OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Documents, "testo", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { Model = model };
+        workspace.Open(document);
+        var recorder = new CommandRecorder(new ScriptableCommandPolicy(), workspace);
+
+        recorder.Start();
+        recorder.NoteCall(model, new ScriptCallStep("sheet", "Write", ["A1", 4.5]));
+        recorder.NoteCall(new object(), new ScriptCallStep("sheet", "Write", ["B1", "x"]));
+        recorder.NoteCall(model, new ScriptCallStep("doc", "InsertText", ["Ci"], AppendsText: true));
+        recorder.NoteCall(model, new ScriptCallStep("doc", "InsertText", ["ao\""], AppendsText: true));
+        var recorded = recorder.Stop();
+
+        Assert.Equal("sheet.Write(\"A1\", 4.5);\ndoc.InsertText(\"Ciao\\\"\");\n", new JavaScriptMacroWriter().Write(recorded.Steps));
     }
 }

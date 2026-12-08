@@ -34,7 +34,8 @@ public sealed record FolioViewServices(
     IFolioObjectCycle Cycle,
     IFolioEditRefusals Refusals,
     PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys Nudges,
-    IFolioEditingKeys EditingKeys);
+    IFolioEditingKeys EditingKeys,
+    PulseOffice.Shell.ICommandRecorder? Recorder = null);
 
 public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, IDocumentFocusTarget, ITextEditingTarget, IInlineImeSurface, IActiveContextClaim
 {
@@ -259,7 +260,9 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         e.Handled = true;
         if (string.IsNullOrEmpty(e.Text) || e.Text.All(char.IsControl)) return;
         if (_editor.SelectedObjectId is { } selected && !_editor.Objects.EnterFrame(selected, null)) return;
-        _editor.Type(e.Text);
+        if (!_editor.Type(e.Text)) return;
+        if (_services.Recorder is { IsRecording: true } recorder)
+            recorder.NoteCall(_editor.Document, new PulseOffice.Shell.ScriptCallStep("doc", "InsertText", [e.Text], AppendsText: true));
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
@@ -273,6 +276,12 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         if (_services.Tools.Tool != PulseOffice.UI.Controls.Drawing.DrawingTool.None && e.Key is Key.Escape or Key.Enter)
         {
             if (e.Key == Key.Escape || !_canvas.CompleteDrawing()) _canvas.CancelDrawing();
+            e.Handled = true;
+            return;
+        }
+        if (_editor.Brush.Sample is not null && e.Key == Key.Escape)
+        {
+            _editor.Brush.Arm(null);
             e.Handled = true;
             return;
         }

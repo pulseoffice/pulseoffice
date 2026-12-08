@@ -16,6 +16,12 @@ public sealed class LedgerSelectionCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
+        Select("ledger.select.all", "Ctrl+A", sheet =>
+        {
+            var region = regions.CurrentRegion(sheet, Context.Selection.Start);
+            return Context.Selection.Contains(region.Start) && Context.Selection.Contains(region.End) ? WholeSheet : region;
+        }),
+
         Select("ledger.select.row", "Shift+Space", sheet => new CellRange(
             new CellAddress(Context.Selection.Start.Row, 0),
             new CellAddress(Context.Selection.End.Row, CellAddress.MaxColumns - 1))),
@@ -51,6 +57,9 @@ public sealed class LedgerSelectionCommands(
             },
         },
     ];
+
+    private static readonly CellRange WholeSheet =
+        new(new CellAddress(0, 0), new CellAddress(CellAddress.MaxRows - 1, CellAddress.MaxColumns - 1));
 
     private CommandDefinition Select(string id, string? gesture, Func<Worksheet, CellRange?> range) =>
         Prototype(id) with

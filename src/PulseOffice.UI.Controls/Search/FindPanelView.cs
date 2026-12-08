@@ -63,7 +63,7 @@ public sealed class FindPanelView : UserControl
             Children =
             {
                 _query,
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { previous, next, replace } },
+                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall, Children = { previous, next, replace } },
                 _options,
                 _summary,
             },

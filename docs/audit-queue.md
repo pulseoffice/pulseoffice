@@ -443,3 +443,58 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Windows recheck: formula bar and F2 show 1.5 under an English interface on an Italian system and Enter keeps a
   number; Deck transition pane after a language switch made while another document was shown; Print "Order on the
   sheet" on its own row; Animation dialog available on a slide without animations; French "Paramètres" in the menu.
+
+## From the GUI battery, S5.1 on Windows (2026-12-08)
+
+- Ctrl+H for Replace is not added: on macOS the same chord is Cmd+H (hide the app, reserved), and the command
+  registry has one default gesture per command with no per-system variant. All three modules use Ctrl+Shift+H
+  consistently; adding Ctrl+H on Windows and Linux needs a per-system default-gesture mechanism first.
+- Windows recheck: Ledger Ctrl+A (region, then sheet), palette greyed entries with reason, Italian synonyms
+  ("neretto"), Find panel buttons wrapping in German, key tips under the menu bar and document tabs no longer clipped,
+  Deck Layout gallery key tip clear of the group label.
+
+## From the GUI battery, S5.2 and S5.3 on Windows (2026-12-08)
+
+- Undo and redo dropdowns (multi-step lists on the ribbon/quick access, hover selects a range) are not built: they need
+  a new ribbon split control. The model is ready (`UndoStack.DoneDescriptions`, `UndoneDescriptions`, `Undo(int)`,
+  `Redo(int)`) and the History panel (View → panels) already gives multi-step undo and redo in all three modules.
+- Status bar, still missing: Folio language of the caret paragraph and track-changes indicator; Ledger right-click
+  choice of aggregates (count numbers, min, max); Deck notes toggle; a shared zoom slider with - / + beside the
+  percentage in all three modules. The Ledger mode indicator refreshes on key and pointer release in the view, not on
+  every internal state change.
+- Repeat: other module-local key maps (Ledger grid, Deck stage) were not audited for formatting shortcuts that
+  bypass the command executor the way Folio's Ctrl+B/I/U did.
+- Deck Ctrl+M (new slide) is not added: Cmd+M is minimize on macOS and the registry has one default gesture per
+  command; it needs the per-system default-gesture mechanism queued with Ctrl+H.
+- Windows recheck: Ctrl+I then Repeat, Ctrl+O not repeated, Folio read-only message, Zoom Enter after a swatch,
+  bookmark name after a restore, the new status items and the History panel.
+
+## From the GUI battery, S6.1 to S6.4 on Windows (2026-12-08)
+
+- Spelling context menu: Ignore, Ignore all and AutoCorrect entries are still missing; Add to dictionary is done in
+  Folio only. Ledger cell and shape text and Deck text still offer only suggestions.
+- Dictionaries dialog: a Custom words page (list, search, add, remove) over the user dictionary is not built yet.
+  Bundled dictionaries show their state but no direct licence link (the licences are credited in About).
+- Macro recorder: Deck direct text edits are not recorded yet. Ledger dates are recorded as numbers.
+- No headless tests yet for the macro editor's two-step delete and themed syntax colours (no test project references
+  the macro editor).
+- Windows recheck: sheet events, Deck Run a macro in the show, recorder (cell entry and the Stop label), the text-box
+  menu in Italian, the About links and licence, the bundled dictionary state. The update modal and Skip need a
+  throwaway build with `-p:Version=0.0.1`.
+
+## From the GUI battery, S6.5 and F1.1 on Windows (2026-12-08)
+
+- Folio forms in run mode: check boxes, option buttons, list boxes, spin buttons, scroll bars and push buttons respond;
+  a combo box does not drop its list yet and a text field is not focused for typing (both are only kept from being
+  selected). Recheck on Windows, with Open in Design Mode and Automatic Control Focus on a reopened saved file.
+- Paste Special in Folio lists only the modes `IObjectExchange.Modes` offers for the package, without descriptions:
+  it should list every format the clipboard holds (native, ODF, RTF, HTML, unformatted, image) with one line each.
+- Format > Character in Folio: Borders, Highlighting and Hyperlink tabs, rotation and scaling are missing and the
+  preview is small; check model support first and declare what has no mapping.
+- Full-width conversion turns a space into U+3000, drawn as a missing glyph in Latin fonts: the screen and PDF paths
+  need a font fallback chain for the ideographic space.
+- Outline text is drawn as a ring of ink copies under a white fill: on a coloured page background the fill is white,
+  not the background; a true glyph stroke on screen and a PDF text render mode would be exact.
+- Nested table paste assumes a default cell inset of 11.4 pt when the cell has no padding of its own.
+- Windows recheck: sticky Clone Formatting (double-click on the ribbon brush, Esc), font box first open and
+  "cour" + Enter, nested table and Columns Before widths, case command titles, Tools > Forms submenu in Ledger.

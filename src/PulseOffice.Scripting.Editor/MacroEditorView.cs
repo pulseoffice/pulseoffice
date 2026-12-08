@@ -40,6 +40,9 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
     private IReadOnlyList<DocumentMacro> _stored = [];
     private string? _open;
+    private string? _deleteArmed;
+    private ThemedHighlightingColorizer? _colorizer;
+    private Button? _deleteButton;
     private bool _switching;
 
     private IReadOnlyList<DocumentationTopic> _shown = [];
@@ -158,7 +161,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { bar } };
         if (_writeAccess is not null)
         {
-            _writeButton = new MacroWriteAccessButton(_writeAccess, _texts, () => Engine.Language, () => _editor.Text,
+            _writeButton = new MacroWriteAccessButton(_writeAccess, _texts, () => Engine.Language, () => _editor.Text, () => _name.Text,
                 new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall))
             {
                 VerticalAlignment = VerticalAlignment.Top,
@@ -284,7 +287,11 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
         _macros.Classes.Add("compact");
         _macros.FontSize = _metrics.FontSizeSmall;
-        _macros.SelectionChanged += (_, _) => OpenSelected();
+        _macros.SelectionChanged += (_, _) =>
+        {
+            DisarmDelete();
+            OpenSelected();
+        };
 
         var actions = new Grid
         {
@@ -298,6 +305,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
             Button(_texts["duplicate"], Duplicate),
             Button(_texts["delete"], Delete),
         };
+        _deleteButton = buttons[2];
 
         for (var index = 0; index < buttons.Length; index++)
         {
@@ -458,7 +466,15 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         if (_library is null || _macros.SelectedIndex < 0 || _macros.SelectedIndex >= _stored.Count) return;
 
         var gone = _stored[_macros.SelectedIndex].Name;
+        if (!string.Equals(_deleteArmed, gone, StringComparison.Ordinal))
+        {
+            _deleteArmed = gone;
+            if (_deleteButton is not null) _deleteButton.Content = _texts["deleteConfirm"];
+            _status.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["deleteQuestion"], gone);
+            return;
+        }
 
+        DisarmDelete();
         _library.Remove(gone);
 
         _open = null;
@@ -469,6 +485,12 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
         _status.Text = string.Format(
             System.Globalization.CultureInfo.CurrentCulture, _texts["deleted"], gone);
+    }
+
+    private void DisarmDelete()
+    {
+        _deleteArmed = null;
+        if (_deleteButton is not null) _deleteButton.Content = _texts["delete"];
     }
 
     private string Available(string wanted)
@@ -502,8 +524,12 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         if (Samples.Values.Contains(_editor.Text) && Samples.TryGetValue(Engine.Language, out var sample))
             _editor.Text = sample;
 
-        _editor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinition(
-            Engine.Language == ScriptLanguage.Python ? "Python" : "JavaScript");
+        _editor.SyntaxHighlighting = null;
+        if (_colorizer is not null) _editor.TextArea.TextView.LineTransformers.Remove(_colorizer);
+        _colorizer = new ThemedHighlightingColorizer(
+            HighlightingManager.Instance.GetDefinition(Engine.Language == ScriptLanguage.Python ? "Python" : "JavaScript"),
+            SyntaxBrush);
+        _editor.TextArea.TextView.LineTransformers.Insert(0, _colorizer);
 
         _status.Text = string.Format(
             System.Globalization.CultureInfo.CurrentCulture,
@@ -511,6 +537,15 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
         _writeButton?.Refresh();
     }
+
+    private IBrush? SyntaxBrush(string role) => this.FindResource(role switch
+    {
+        "comment" => Palette.Keys.TextSecondary,
+        "text" => Palette.Keys.Danger,
+        "number" => Palette.Keys.Success,
+        "function" => Palette.Keys.Info,
+        _ => "PulseAccentText",
+    }) as IBrush;
 
     private void OnTextEntered(object? sender, TextInputEventArgs e)
     {

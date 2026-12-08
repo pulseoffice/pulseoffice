@@ -299,12 +299,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         context.Workspace.Open(document);
         context.Recent.Remember(path, name);
 
-        context.Status.Report(result.HasWarnings
-            ? result.Diagnostics.Count == 1
-                ? context.Texts.Format("status.opened.warning", name)
-                : context.Texts.Format("status.opened.warnings", name, result.Diagnostics.Count)
-            : context.Texts.Format("status.opened", name),
-            result.HasWarnings ? NotificationSeverity.Warning : NotificationSeverity.Info);
+        ReportOpened(name, result.HasWarnings ? result.Diagnostics : []);
         Loaded(model);
     }
 
@@ -385,6 +380,25 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             return false;
         }
     }
+
+    private void ReportOpened(string name, IReadOnlyList<Diagnostic> warnings)
+    {
+        if (warnings.Count == 0)
+        {
+            context.Status.Report(context.Texts.Format("status.opened", name), NotificationSeverity.Info);
+            return;
+        }
+
+        foreach (var warning in warnings) context.Log.LogWarning("Opened {Document} with a warning: {Warning}", name, warning.ToString());
+
+        context.Status.Report(warnings.Count == 1
+            ? context.Texts.Format("status.opened.warning", name)
+            : context.Texts.Format("status.opened.warnings", name, warnings.Count), NotificationSeverity.Warning);
+        foreach (var warning in warnings.Take(MaxListedWarnings))
+            context.Status.Report(context.DiagnosticTexts.Describe(warning), NotificationSeverity.Warning);
+    }
+
+    private const int MaxListedWarnings = 10;
 
     private void FailOpen(string name, IReadOnlyList<Diagnostic> diagnostics)
     {

@@ -45,4 +45,13 @@ public sealed class FolioParagraphMotionTests
             Assert.Equal(CaretMotion.ParagraphDown, Assert.IsType<MotionKeyAction>(map.Resolve(Key.Down, modifiers | KeyModifiers.Shift)).Motion);
         }
     }, CancellationToken.None);
+
+    [Fact]
+    public Task CharacterFormatShortcutsAreLeftToTheCommandExecutor() => FolioScene.Session.Dispatch(() =>
+    {
+        var map = new FolioScene().Services.GetRequiredService<IFolioKeyMap>();
+
+        foreach (var key in new[] { Key.B, Key.I, Key.U })
+            Assert.Null(map.Resolve(key, KeyModifiers.Control));
+    }, CancellationToken.None);
 }

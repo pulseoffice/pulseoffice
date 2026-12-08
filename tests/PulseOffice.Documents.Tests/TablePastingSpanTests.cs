@@ -131,4 +131,29 @@ public sealed class TablePastingSpanTests
 
         AssertSound(table);
     }
+
+    [Fact]
+    public void PastedColumnsKeepTheTableWithinItsWidth()
+    {
+        var table = Table();
+        var before = table.Columns.Sum(column => column.Value);
+
+        _pasting.PasteColumns(_f.Document, _f.History, At(table, 0, 0), Fragment(3, 2));
+
+        Assert.Equal(5, table.Columns.Count);
+        Assert.Equal(before, table.Columns.Sum(column => column.Value));
+    }
+
+    [Fact]
+    public void ANestedTableIsScaledToTheCellWidthKeepingProportions()
+    {
+        var fragment = Fragment(1, 4);
+
+        var fitted = _pasting.FittedInto(fragment, Twip.FromPoints(80));
+
+        var columns = fitted.Blocks.Blocks.OfType<TableBlock>().Single().Columns;
+        Assert.Equal(Twip.FromPoints(80).Value, columns.Sum(column => column.Value));
+        Assert.All(columns, column => Assert.Equal(Twip.FromPoints(20).Value, column.Value));
+        Assert.All(fragment.Blocks.Blocks.OfType<TableBlock>().Single().Columns, column => Assert.Equal(Twip.FromPoints(40), column));
+    }
 }

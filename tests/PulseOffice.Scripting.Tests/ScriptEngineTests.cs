@@ -240,4 +240,19 @@ public class PythonOutputDecodingTests
 
         Assert.Equal("ok", IronPythonScriptEngine.Decode(bytes));
     }
+
+    [Fact]
+    public async Task A_failing_macro_reports_the_error_text_beside_its_line()
+    {
+        var result = await new JavaScriptEngine().ExecuteAsync(
+            "var a = 1;\nthrow new Error('boom here');",
+            new ScriptContext { Module = ModuleKind.Sheets, Globals = new Dictionary<string, object>() },
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.Succeeded);
+        var diagnostic = result.Diagnostics[0];
+        Assert.Equal(ScriptMessages.FailureKey, diagnostic.MessageKey);
+        Assert.Equal(2, diagnostic.MessageArguments.Count);
+        Assert.Contains("boom here", Convert.ToString(diagnostic.MessageArguments[1], System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
 }

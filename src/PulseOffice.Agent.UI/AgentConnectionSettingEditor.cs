@@ -23,7 +23,8 @@ public sealed record AgentConnectionServices(
     IAgentPreferences Preferences,
     IAgentClientInstructions Instructions,
     IAgentToolTitles Titles,
-    ISystemClipboardText Clipboard);
+    ISystemClipboardText Clipboard,
+    PulseOffice.Platform.IShellOpener Opener);
 
 public sealed class AgentConnectionSettingEditor(AgentConnectionServices services) : ISettingEditor
 {
@@ -46,6 +47,7 @@ internal sealed class AgentConnectionField : SettingField
     private readonly SelectableTextBlock _address = Monospace();
     private readonly SelectableTextBlock _code = Monospace();
     private readonly SelectableTextBlock _command = Monospace();
+    private readonly SelectableTextBlock _file = Monospace();
     private readonly StackPanel _operations = new() { Spacing = 2 };
     private readonly Control _details;
     private bool _codeShown;
@@ -67,7 +69,7 @@ internal sealed class AgentConnectionField : SettingField
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
-            RowDefinitions = new RowDefinitions("Auto,Auto,Auto"),
+            RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto"),
             ColumnSpacing = metrics.SpacingMedium,
             RowSpacing = metrics.SpacingSmall + 2,
         };
@@ -77,6 +79,8 @@ internal sealed class AgentConnectionField : SettingField
             Buttons(show, Action(context.Text("agent.copy"), () => Copy(_services.Code.Current)), regenerate));
         Place(grid, 2, Label(context.Text("agent.connect")), _command,
             Buttons(Action(context.Text("agent.copy"), () => Copy(Command()))));
+        Place(grid, 3, Label(context.Text("agent.code.file")), _file,
+            Buttons(Action(context.Text("agent.code.openFolder"), OpenCodeFolder)));
 
         var hint = new TextBlock
         {
@@ -132,6 +136,7 @@ internal sealed class AgentConnectionField : SettingField
         _code.Text = _codeShown ? code : new string('•', 12) + code[^4..];
         _command.Text = _codeShown ? Command() : Context.Text("agent.connect.masked");
         _command.FontFamily = _codeShown ? _address.FontFamily : FontFamily.Default;
+        _file.Text = _services.Code.FilePath ?? string.Empty;
 
         _operations.Children.Clear();
         var recent = _services.Log.Recent.Take(ShownOperations).ToList();
@@ -144,6 +149,12 @@ internal sealed class AgentConnectionField : SettingField
 
     private string Command() =>
         _services.Server.Address is { } address ? _services.Instructions.ClaudeCode(address, _services.Code.Current) : string.Empty;
+
+    private void OpenCodeFolder()
+    {
+        if (_services.Code.FilePath is { Length: > 0 } file && System.IO.Path.GetDirectoryName(file) is { Length: > 0 } folder)
+            _services.Opener.OpenFolder(folder);
+    }
 
     private void Copy(string? text)
     {

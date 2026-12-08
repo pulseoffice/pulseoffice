@@ -69,7 +69,7 @@ public sealed class ColorFieldControl : UserControl
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(metrics.RadiusTight),
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
 
         _caption = new TextBlock
         {

@@ -27,7 +27,8 @@ public sealed class DeckCommands(
     Design.ShowSetupServices showSetup,
     ICustomShowEditing customShows,
     PulseOffice.UI.Controls.Links.ILinkTips linkTips,
-    IDeckLinkTips deckLinkTips)
+    IDeckLinkTips deckLinkTips,
+    IDeckShowMacros showMacros)
 {
     private readonly ShowStart _showStart = new();
     private readonly ShowPlaylist _playlists = new();
@@ -289,6 +290,7 @@ public sealed class DeckCommands(
                 LinkTips = linkTips,
                 DeckLinkTips = deckLinkTips,
                 Forms = design.IsDesigning ? null : forms,
+                RunMacro = reference => showMacros.RunAsync(deck, reference),
                 ControlChanged = (slide, element) =>
                 {
                     if (element is ObjectElement control && owner is not null && owner.Deck.IndexOf(slide) >= 0)

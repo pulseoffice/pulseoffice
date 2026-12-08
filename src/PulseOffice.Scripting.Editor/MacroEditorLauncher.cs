@@ -129,6 +129,8 @@ public sealed class MacroEditorLauncher(
         ["delete"] = texts["macro.delete"],
         ["saved"] = texts["macro.saved"],
         ["deleted"] = texts["macro.deleted"],
+        ["deleteConfirm"] = texts["macro.deleteConfirm"],
+        ["deleteQuestion"] = texts["macro.deleteQuestion"],
         ["unnamed"] = texts["macro.unnamed"],
         ["untitled"] = texts["macro.untitled"],
         ["empty"] = texts["macro.empty"],

@@ -93,6 +93,7 @@ internal static class SettingsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditorFactory, PulseOffice.UI.Controls.Settings.SettingEditorFactory>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.SettingsViewServices>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingsDialog, PulseOffice.UI.Controls.Settings.SettingsDialog>();
+        services.AddSingleton<PulseOffice.Shell.About.IAboutLicence, PulseOffice.Shell.About.EmbeddedAboutLicence>();
         services.AddSingleton<PulseOffice.Shell.About.IAboutDialog, PulseOffice.Shell.About.AboutDialog>();
         services.AddSingleton<PulseOffice.Updates.IInstalledVersion, PulseOffice.Updates.EntryAssemblyVersion>();
         services.AddSingleton<PulseOffice.Updates.IUpdateEndpoints, PulseOffice.Updates.GitHubUpdateEndpoints>();

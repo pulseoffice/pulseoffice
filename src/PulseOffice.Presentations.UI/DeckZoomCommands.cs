@@ -13,8 +13,11 @@ namespace PulseOffice.Presentations.UI;
 public sealed class DeckZoomCommands(
     IActiveDeckContext context,
     PulseOffice.UI.Controls.Prompts.IZoomPrompt zoom,
-    IZoomChoice choice) : DeckCommandSet(context)
+    IZoomChoice choice,
+    IDeckSlideStatus? slides = null) : DeckCommandSet(context)
 {
+    public IDeckSlideStatus? Slides => slides;
+
     private static readonly (string Id, double Factor)[] Presets =
     [
         ("deck.zoom.50", 0.5),

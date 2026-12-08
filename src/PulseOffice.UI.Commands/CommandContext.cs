@@ -44,6 +44,8 @@ public enum DocumentState
     ManyObjectsSelected = 1 << 11,
 }
 
+public sealed record DoubleClickInvocation;
+
 public sealed record CommandContext(
     ModuleKind Module,
     SelectionKind Selection,

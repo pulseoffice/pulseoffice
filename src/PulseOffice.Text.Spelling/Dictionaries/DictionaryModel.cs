@@ -23,6 +23,7 @@ public enum DictionaryStatus
     OnSystem,
     Installed,
     UpdateAvailable,
+    Bundled,
 }
 
 public sealed record DictionaryLicense(string Name, string? Spdx, DictionaryFreedom Freedom, string? Url = null)
@@ -74,7 +75,7 @@ public sealed record DictionaryLanguage(string Code, LanguageTag Language, IRead
 
     public bool HasUpdate => Parts.Any(state => state.Status == DictionaryStatus.UpdateAvailable);
 
-    public bool HasInstalled => Parts.Any(state => state.Status is DictionaryStatus.Installed or DictionaryStatus.UpdateAvailable);
+    public bool HasInstalled => Parts.Any(state => state.Status is DictionaryStatus.Installed or DictionaryStatus.UpdateAvailable or DictionaryStatus.Bundled);
 }
 
 public sealed record DictionaryCatalog(IReadOnlyList<DictionaryLanguage> Languages, bool Offline);

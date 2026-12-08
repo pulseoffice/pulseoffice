@@ -153,7 +153,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<PulseOffice.Shell.IFileErrorTexts, PulseOffice.Shell.FileErrorTexts>();
         services.AddSingleton<PulseOffice.Shell.IFileWriteAccess, PulseOffice.Shell.FileWriteAccess>();
         services.AddSingleton<PulseOffice.Shell.ReadOnlyOnOpen>();
-        services.AddSingleton<PulseOffice.Document.Forms.IFormControlInteraction, PulseOffice.Document.Forms.FormControlInteraction>();
+        services.TryAddSingleton<PulseOffice.Document.Forms.IFormControlInteraction, PulseOffice.Document.Forms.FormControlInteraction>();
         services.AddSingleton<PulseOffice.Document.Forms.IOptionGroups, PulseOffice.Document.Forms.OptionGroups>();
         services.AddSingleton<PulseOffice.Sheets.UI.INameBoxResolver, PulseOffice.Sheets.UI.NameBoxResolver>();
         services.AddSingleton<LedgerFormCommands>();
@@ -165,11 +165,14 @@ internal static class LedgerDataComposition
         services.AddSingleton<PulseOffice.UI.Controls.Macros.IMacroTrustPolicy, PulseOffice.UI.Controls.Macros.MacroTrustPolicy>();
         services.AddSingleton<PulseOffice.UI.Controls.Macros.IMacroConsentPrompt, PulseOffice.UI.Controls.Macros.MacroConsentPrompt>();
         services.AddSingleton<PulseOffice.UI.Controls.Macros.IDocumentMacroGate, PulseOffice.UI.Controls.Macros.DocumentMacroGate>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IDocumentMacroRunner, PulseOffice.Scripting.Editor.DocumentMacroRunner>();
         services.AddSingleton<LedgerFormDialogCommands>();
         services.AddSingleton<LedgerMacroEventsSource>();
         services.AddSingleton<PulseOffice.UI.Controls.Drawing.IDrawingToolState, PulseOffice.UI.Controls.Drawing.DrawingToolState>();
         services.AddSingleton<LedgerDrawCommands>();
         services.AddSingleton<IFormEventRunner, FormEventRunner>();
+        services.AddSingleton<ISheetEventRunner, SheetEventRunner>();
+        services.AddSingleton<PulseOffice.UI.Controls.Text.ITextEditingMenuTexts, PulseOffice.UI.Controls.Text.TextEditingMenuTexts>();
 
         return services;
     }

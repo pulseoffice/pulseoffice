@@ -65,6 +65,9 @@ internal static class DeckEditingComposition
             new PulseOffice.UI.Controls.Text.Rich.RichTextLinkHit(),
             new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new PulseOffice.Text.Rich.ListLabels())));
         services.AddSingleton<PulseOffice.Presentations.UI.DeckCommands>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IDeckShowMacros>(provider => new PulseOffice.Presentations.UI.DeckShowMacros(
+            provider.GetRequiredService<PulseOffice.Presentations.UI.Scripting.DeckScriptGlobals>(),
+            provider.GetRequiredService<PulseOffice.Scripting.Editor.IDocumentMacroRunner>()));
         services.AddSingleton<PulseOffice.Text.Rich.IRichTextFormatter, PulseOffice.Text.Rich.RichTextFormatter>();
         services.AddSingleton<PulseOffice.Text.Rich.IRichTextInsertion, PulseOffice.Text.Rich.RichTextInsertion>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckRichTextTransfer, PulseOffice.Presentations.UI.DeckRichTextTransfer>();
@@ -94,6 +97,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.DeckTextDialogs>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckTextDialogCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckTextFrameCommands>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IDeckSlideStatus, PulseOffice.Presentations.UI.DeckSlideStatus>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckZoomCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckSlideSetupCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.ObjectDialogs.DeckObjectDialogCommands>();

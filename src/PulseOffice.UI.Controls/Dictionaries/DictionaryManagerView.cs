@@ -238,9 +238,10 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
     {
         DictionaryStatus.UpdateAvailable => 0,
         DictionaryStatus.Installed => 1,
-        DictionaryStatus.OnSystem => 2,
-        DictionaryStatus.Available => 3,
-        _ => 4,
+        DictionaryStatus.Bundled => 2,
+        DictionaryStatus.OnSystem => 3,
+        DictionaryStatus.Available => 4,
+        _ => 5,
     };
 
     private Button Row(string root, IReadOnlyList<DictionaryLanguage> variants)

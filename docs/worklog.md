@@ -15053,3 +15053,78 @@ them. Deck and Ledger views remember the language they last showed and rebuild o
 transition pane kept the old language if the switch happened while another document was active). The Animation
 dialog is enabled on any slide; Print puts "Order on the sheet" on its own row; French menu "Réglages" became
 "Paramètres". Tests: `InterfaceSpreadsheetLocaleTests`, `DeckMotionTests`, `DeckRound9AuditTests`.
+
+### GUI battery S5.1 fixes (palette, shortcuts, key tips, 2026-12-08)
+
+Ledger gets `ledger.select.all` (Ctrl+A, Edit → Select): the current region first, the whole sheet when the selection
+already covers it; inside a cell editor Ctrl+A still selects the cell text. The palette search now lists commands that
+are present but disabled, after the enabled ones, greyed and with a reason (`CommandRegistry.UnavailableReasonOf`:
+no document, read-only, nothing to undo or redo, needs a selection, not available here); choosing one does nothing.
+Localized keyword keys were added for bold, italic, underline and strikethrough in the three modules and for
+AutoCorrect and Dictionaries, so "neretto" finds Bold in Italian. The Find side panel's buttons wrap instead of being
+clipped. Key tips placed on the adorner layer (menu bar, document tabs) are no longer clipped, and a tall target
+(gallery) gets its tip inside its bottom edge rather than over the group label. Ctrl+H for Replace is queued (reserved
+as Cmd+H on macOS). Tests: `PaletteSearchTests`, `LedgerCommandsAuditA2Tests`.
+
+### GUI battery S5.2 and S5.3 fixes (repeat, status bar, history, 2026-12-08)
+
+Folio's own key map no longer handles Ctrl+B/I/U, so they reach the shell's shortcut dispatcher and the command
+executor, and Repeat follows them. `CommandExecutor.IsRepeatable` excludes commands outside the history and, by
+category (second id segment), file, view, zoom, help, window, export and print commands, so Ctrl+O is never repeated.
+A blocked edit in a read-only Folio document reports "The document is read-only. Use Edit Mode to change it."
+(`EditVerdict.ReadOnlyDocument`, throttled to once per three seconds by `FolioEditRefusals`). The Zoom prompt confirms
+on Enter even when a swatch handled the key; the bookmark prompt suggests a free name (`IBookmarkCatalog.FreeName`).
+Status bar: Folio word count (selection-aware, opens Word count), Ledger mode (Ready, Enter, Edit, Point), Deck
+"Slide n of m · layout". A shared History side panel (`HistoryPanel` over `IHistoryTimeline`, Shell's
+`WorkspaceHistoryTimeline`, command `shell.view.history`) lists the steps of the active document and goes back or
+forward to any of them; `UndoStack` lists its steps and undoes or redoes several at once. The undo/redo ribbon
+dropdowns and the remaining status items are queued. Tests: `RepeatableCommandTests`, `FolioReadOnlyRefusalTests`,
+`BookmarkFreeNameTests`, `ZoomViewTests`, `UndoStackStepsTests`, `HistoryPanelTests`, `FolioParagraphMotionTests`.
+
+### GUI battery S6.1 to S6.4 fixes (macros, spelling, agent, About, 2026-12-08)
+
+A shared `DocumentMacroRunner` (Scripting.Editor) runs a document macro by name through the trust gate and the
+sandbox permissions. Ledger form events and the new sheet events (`SheetEventRunner`, dispatched by
+`LedgerSheetEvents`) use it. The sheet events are activate/deactivate on a sheet switch, content change (coalesced per
+burst), selection change, double click, right click and recalculation, and a macro's own edits never raise them again.
+In the Deck show, the Run a macro interaction runs through it as well (`DeckShowMacros`). The recorder now records
+script calls besides commands: Ledger cell entry becomes `sheet.Write`/`SetFormula`/`Clear`, and Folio typing is
+joined into `doc.InsertText`. The menu item is checked and reads "Stop recording macro" while recording
+(`CommandDefinition.TitleKeyWhen`). Undo and redo tooltips name the step (`DescriptionWhen`).
+
+Smaller fixes:
+- Macro errors show the engine's text.
+- The file-writing grant names the macro.
+- Deleting a macro needs a second click to confirm.
+- The macro editor's syntax colours come from theme tokens.
+- The text-box Cut/Copy/Paste menu is translated (`TextEditingMenuTexts`).
+- Opening warnings are logged and listed one by one.
+- The agent settings page shows the access code file with Open folder.
+- Bundled dictionaries show as bundled.
+- Dictionary language names follow one rule.
+- The spelling panel's buttons wrap.
+- Folio's context menu offers Add to dictionary.
+
+About now shows the GPL-3.0-only licence (View licence shows the embedded LICENSE), the dictionary and autocorrect
+credits, and the website, source and releases links. The rest is queued in docs/audit-queue.md.
+
+Tests: `LedgerSheetEventsTests`, `DeckShowMacrosTests`, `CommandRecorderTests`, `ScriptEngineTests`,
+`ModuleDocumentServiceTests`, `FolioSpellingCorrectionsTests` and the localization and composition classes.
+
+### GUI battery S6.5 and F1.1 fixes (forms, Folio character and table paste, 2026-12-08)
+
+`FolioEditor` was over the 800-line cap: its protection checks moved into `FolioEditGate` (`editor.Gate`), the editor
+keeps thin forwards. Folio form controls now work in run mode: `FolioFormEvents.Activate` takes a `FolioControlPress`
+(relative point and size from `FolioObjectGestures.ControlPress`), applies `IFormControlInteraction.Press` as one undo
+step through `IFolioObjectEditing.ReplaceContents` and then runs the Clicked macro; in run mode a form control is never
+selected. The three Tools > Forms toggles have `CheckedWhen`; Folio gets `folio.form.tabOrder` (Activation Order) over
+the shared dialog; `menu.tools.forms` is always folded into a submenu, so Ledger matches Folio and Deck. The colour
+field swatch has a contrasting border; one Italian wording for Open in design mode; Toggle case and Cycle case have
+distinct titles. Nested table paste scales the table to the cell's content width (`ITablePasting.FittedInto`) and
+Paste as Columns Before keeps the table at its width, both proportionally. Outline text is drawn hollow by
+`PageRenderer` on every surface. A command can accept a ribbon double-click (`AcceptsDoubleClick`, argument
+`DoubleClickInvocation`); Clone Formatting uses it to stay armed (`FolioFormatBrush.Sticky`) until Esc or another click.
+The font picker shows a loading state while it lists fonts and Enter waits for the list before choosing the first
+match. Open items are in the audit queue. Tests: `FolioFormRunModeTests`, `FolioStickyBrushTests`,
+`FolioOutlineTextPaintTests`, `TablePastingSpanTests`.
+

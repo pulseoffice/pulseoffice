@@ -189,7 +189,8 @@ Preconditions: one Folio document open. Platforms: Win, Linux.
 Preconditions: three documents of different modules. Platforms: Win, Linux, Mac.
 
 - [ ] Document tabs visible (setting "Show the document tabs"); click switches module and accent; close button on tab.
-- [ ] Window → Next document / Previous document (and shortcuts) cycle the tabs.
+- [ ] Window → Next document / Previous document (and shortcuts) cycle the tabs. In Folio's text Ctrl+Tab inserts a
+  tab character by design (as in other word processors): click outside the text or use the Window menu there.
 - [ ] Window → Move tab left / Move tab right reorder tabs.
 - [ ] Window → New view → a second view of the same document in its own tab (not a second OS window, by decision);
   each view has its own module context (select a range in Ledger in view 1, ribbon state follows the focused view).
@@ -357,7 +358,8 @@ Preconditions: one document per module. Platforms: Win, Linux, Mac.
   reset all; new shortcut works and survives a restart.
 - [ ] Press Alt → key tips on ribbon tabs, then on commands, including galleries ("{0} options").
 - [ ] Core shortcuts in every module: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S, Ctrl+P, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z,
-  Ctrl+X/C/V, Ctrl+A, Ctrl+F, Ctrl+H, Ctrl+B/I/U, F7 (spelling), F11 / full screen, Ctrl+Tab.
+  Ctrl+X/C/V, Ctrl+A, Ctrl+F, Ctrl+Shift+H (replace), Ctrl+B/I/U, F7 (spelling), F11 / full screen, Ctrl+Tab
+  (in Folio's text Ctrl+Tab inserts a tab character by design, not a defect).
 - [ ] Module shortcuts listed in Help → Shortcut list… → spot-check ten per module.
 
 ### S5.2 Notifications, modals, recovery, unsaved changes, status bar

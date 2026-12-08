@@ -7,8 +7,11 @@ public sealed class FolioNavigationCommands(
     IActiveFolioContext context,
     IFolioPageStatus pages,
     PulseOffice.UI.Controls.Services.IStatusBarService status,
-    PulseOffice.Localization.ITextCatalog texts) : FolioCommandSet(context)
+    PulseOffice.Localization.ITextCatalog texts,
+    IFolioWordStatus? words = null) : FolioCommandSet(context)
 {
+    public IFolioWordStatus? Words => words;
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Viewing("folio.edit.goToPage") with

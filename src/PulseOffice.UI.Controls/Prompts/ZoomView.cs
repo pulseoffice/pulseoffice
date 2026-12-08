@@ -106,7 +106,7 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
             if (e.Key != Key.Enter) return;
             Confirm();
             e.Handled = true;
-        }, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
         Sync(() =>
         {

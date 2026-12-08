@@ -11,6 +11,8 @@ public interface ITablePasting
     DocumentEdit PasteRows(TextDocument document, UndoStack history, TableCellLocation at, DocumentFragment fragment);
 
     DocumentEdit PasteColumns(TextDocument document, UndoStack history, TableCellLocation at, DocumentFragment fragment);
+
+    DocumentFragment FittedInto(DocumentFragment fragment, PulseOffice.Foundation.Units.Twip width);
 }
 
 public sealed class TablePasting(IFragmentAdoption adoption, ITableSpanCutting spans) : ITablePasting
@@ -59,9 +61,35 @@ public sealed class TablePasting(IFragmentAdoption adoption, ITableSpanCutting s
             target.InsertRange(column, cells);
             if (heir is not null) target[column + count] = heir;
         }
+        var total = Total(table.Columns);
         var widths = source.Columns.Count > 0 ? source.Columns : [.. Enumerable.Repeat(table.Columns.FirstOrDefault(), count)];
         table.Columns.InsertRange(Math.Min(at.Column, table.Columns.Count), widths);
+        Scale(table.Columns, total);
         return recorder.Commit(history);
+    }
+
+    public DocumentFragment FittedInto(DocumentFragment fragment, PulseOffice.Foundation.Units.Twip width)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+        if (!HoldsTable(fragment) || width.Value <= 0) return fragment;
+        var blocks = fragment.Blocks.Clone();
+        Scale(blocks.Blocks.OfType<TableBlock>().Single().Columns, width.Value);
+        return new DocumentFragment(blocks, fragment.Styles, fragment.Notes, fragment.Comments, fragment.Objects, fragment.Changes);
+    }
+
+    private static long Total(List<PulseOffice.Foundation.Units.Twip> columns) => columns.Sum(column => (long)column.Value);
+
+    private static void Scale(List<PulseOffice.Foundation.Units.Twip> columns, long limit)
+    {
+        var total = Total(columns);
+        if (limit <= 0 || total <= limit) return;
+        var given = 0L;
+        for (var index = 0; index < columns.Count; index++)
+        {
+            var share = index == columns.Count - 1 ? limit - given : columns[index].Value * limit / total;
+            columns[index] = new PulseOffice.Foundation.Units.Twip((int)share);
+            given += share;
+        }
     }
 
     private TableBlock Source(TextDocument document, EditRecorder recorder, DocumentFragment fragment) =>

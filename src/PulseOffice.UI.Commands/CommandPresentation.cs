@@ -8,6 +8,10 @@ public sealed record CommandPresentation(
     string? Gesture)
 {
     public string? Category { get; init; }
+
+    public string? Unavailable { get; init; }
+
+    public bool IsAvailable => Unavailable is null;
 }
 
 public sealed record CommandPaletteSection(string? Title, IReadOnlyList<CommandPresentation> Items);

@@ -64,7 +64,7 @@ public sealed class RibbonProjection(CommandRegistry registry, IRibbonDisplayMap
         var command = node.Command!;
         var enabled = command.IsEnabled(context);
 
-        return new RibbonItem(command, enabled, node.Segment, registry.DescriptionOf(command))
+        return new RibbonItem(command, enabled, node.Segment, command.DescriptionWhen?.Invoke(context) ?? registry.DescriptionOf(command))
         {
             IsChecked = command.CheckedWhen is { } check ? enabled && check(context) : null,
             Display = displays.DisplayOf(command.Id.Value),

@@ -53,6 +53,8 @@ public sealed class FontPicker : UserControl
     private readonly TextBlock _status = new();
     private readonly Flyout _flyout;
     private IReadOnlyList<FontFamilyInfo> _families = [];
+    private Task _loading = Task.CompletedTask;
+    private bool _listing;
     private CancellationTokenSource? _activation;
 
     public event EventHandler<string>? FamilyChanged;
@@ -99,8 +101,8 @@ public sealed class FontPicker : UserControl
         services.Dismissal.PassThrough(_flyout);
         _flyout.Opened += (_, _) =>
         {
+            _loading = LoadAsync();
             _search.Text = string.Empty;
-            _ = LoadAsync();
             Dispatcher.UIThread.Post(() => _search.Focus(), DispatcherPriority.Input);
         };
 
@@ -187,15 +189,20 @@ public sealed class FontPicker : UserControl
                 args.Handled = true;
                 break;
             case Key.Enter:
-                var query = (_search.Text ?? string.Empty).Trim();
-                var exact = _families.FirstOrDefault(family => string.Equals(family.Family, query, StringComparison.OrdinalIgnoreCase));
-                var first = Rows().FirstOrDefault(row => row.Font is not null)?.Font;
-                if (exact is not null) _ = ChooseAsync(exact);
-                else if (first is not null) _ = ChooseAsync(first);
-                else if (query.Length > 0) Apply(query);
+                _ = EnterAsync((_search.Text ?? string.Empty).Trim());
                 args.Handled = true;
                 break;
         }
+    }
+
+    private async Task EnterAsync(string query)
+    {
+        await _loading.ConfigureAwait(true);
+        var exact = _families.FirstOrDefault(family => string.Equals(family.Family, query, StringComparison.OrdinalIgnoreCase));
+        var first = Rows(query).FirstOrDefault(row => row.Font is not null)?.Font;
+        if (exact is not null) await ChooseAsync(exact).ConfigureAwait(true);
+        else if (first is not null) await ChooseAsync(first).ConfigureAwait(true);
+        else if (query.Length > 0) Apply(query);
     }
 
     private int FirstSelectable(int start, int step)
@@ -208,7 +215,7 @@ public sealed class FontPicker : UserControl
 
     private async Task LoadAsync()
     {
-        if (_families.Count == 0) _status.Text = _services.Descriptions.Texts["font.picker.loading"];
+        _listing = true;
         try
         {
             _families = await _services.Catalog.ListAsync().ConfigureAwait(true);
@@ -217,20 +224,21 @@ public sealed class FontPicker : UserControl
         {
         }
 
+        _listing = false;
         Fill();
     }
 
     private void Fill()
     {
-        var rows = Rows().ToList();
+        var rows = Rows((_search.Text ?? string.Empty).Trim()).ToList();
         _list.ItemsSource = rows;
-        _status.Text = rows.Any(row => row.Font is not null) ? string.Empty : _services.Descriptions.Texts["font.picker.none"];
+        _status.Text = rows.Any(row => row.Font is not null) ? string.Empty
+            : _services.Descriptions.Texts[_listing ? "font.picker.loading" : "font.picker.none"];
     }
 
-    private IEnumerable<PickerRow> Rows()
+    private IEnumerable<PickerRow> Rows(string query)
     {
         var texts = _services.Descriptions.Texts;
-        var query = (_search.Text ?? string.Empty).Trim();
         var byName = _families.ToDictionary(family => family.Family, StringComparer.OrdinalIgnoreCase);
 
         if (query.Length == 0)

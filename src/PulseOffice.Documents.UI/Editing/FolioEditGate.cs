@@ -1,0 +1,57 @@
+using PulseOffice.Documents.Editing;
+using PulseOffice.Documents.Protection;
+
+namespace PulseOffice.Documents.UI.Editing;
+
+public sealed class FolioEditGate(FolioEditor editor, FolioEditingServices services)
+{
+    public event EventHandler<EditVerdict>? Refused;
+
+    public bool Locked() => editor.ReadOnly() || Generated(editor.Anchor.ParagraphId) || Generated(editor.Caret.ParagraphId);
+
+    public bool RefusesEdit() => editor.ReadOnly() ? RefuseReadOnly() : Refuses(Verdict());
+
+    public bool RefusesEdit(string paragraphId) =>
+        editor.ReadOnly() ? RefuseReadOnly() : Refuses(services.Guard.Check(editor.Document, paragraphId));
+
+    public bool DocumentLocked() => editor.ReadOnly() || editor.Document.Protection.Restriction is DocumentRestriction.ReadOnly
+        or DocumentRestriction.Comments or DocumentRestriction.Forms;
+
+    public bool RefusesRange(DocumentRange range)
+    {
+        if (editor.ReadOnly()) return RefuseReadOnly();
+        var verdict = services.Order.Between(editor.Document, range.Start, range.End)
+            .Select(paragraph => services.Guard.Check(editor.Document, paragraph.Id))
+            .FirstOrDefault(candidate => candidate != EditVerdict.Allowed);
+        return Refuses(verdict);
+    }
+
+    public bool RefusesDocumentEdit()
+    {
+        if (editor.ReadOnly()) return RefuseReadOnly();
+        return DocumentLocked() && Refuses(EditVerdict.ProtectedDocument);
+    }
+
+    public EditVerdict Verdict() =>
+        new[] { editor.Anchor.ParagraphId, editor.Caret.ParagraphId }.Select(id => services.Guard.Check(editor.Document, id))
+            .FirstOrDefault(verdict => verdict != EditVerdict.Allowed);
+
+    public bool FillsForm() =>
+        !editor.ReadOnly() && services.Controls.Forms.Fills(editor.Document, editor.HasSelection ? editor.Selection : DocumentRange.At(editor.Caret));
+
+    public bool RefusesFilling() => !FillsForm() && RefusesEdit();
+
+    public bool FormRefuses(DocumentRange range) =>
+        services.Controls.Forms.Restricts(editor.Document) && !services.Controls.Forms.Fills(editor.Document, range);
+
+    private bool Refuses(EditVerdict verdict)
+    {
+        if (verdict == EditVerdict.Allowed) return false;
+        Refused?.Invoke(this, verdict);
+        return true;
+    }
+
+    private bool RefuseReadOnly() => Refuses(EditVerdict.ReadOnlyDocument);
+
+    public bool Generated(string paragraphId) => services.Guard.Check(editor.Document, paragraphId) != EditVerdict.Allowed;
+}

@@ -65,6 +65,10 @@ public sealed record CommandDefinition
 
     public Func<CommandContext, bool>? CheckedWhen { get; init; }
 
+    public Func<CommandContext, string?>? TitleKeyWhen { get; init; }
+
+    public Func<CommandContext, string?>? DescriptionWhen { get; init; }
+
     public RibbonControlSpec? RibbonControl { get; init; }
 
     public bool OutsideHistory { get; init; }
@@ -72,6 +76,8 @@ public sealed record CommandDefinition
     public bool GestureRoutedByView { get; init; }
 
     public bool RunsDocumentQueries { get; init; }
+
+    public bool AcceptsDoubleClick { get; init; }
 
     public required Func<CommandContext, CancellationToken, Task> Execute { get; init; }
 

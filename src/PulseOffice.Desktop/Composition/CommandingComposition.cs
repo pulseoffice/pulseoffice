@@ -119,11 +119,13 @@ internal static class CommandingComposition
             provider.GetService<PulseOffice.UI.Controls.Fonts.IDisplayFonts>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.IFlyoutDismissal>()));
         services.AddSingleton<PulseOffice.UI.Controls.IFlyoutDismissal, PulseOffice.UI.Controls.FlyoutDismissal>();
-        services.AddSingleton<IMenuPlanner>(_ => new MenuPlanner(alwaysFolded: ["menu.file.new", "menu.file.remote", "menu.file.export", "menu.file.send"]));
+        services.AddSingleton<IMenuPlanner>(_ => new MenuPlanner(alwaysFolded: ["menu.file.new", "menu.file.remote", "menu.file.export", "menu.file.send", "menu.tools.forms"]));
         services.AddSingleton<CommandSurfaceFactory>();
         services.AddSingleton<IContextMenuFactory>(s => s.GetRequiredService<CommandSurfaceFactory>());
         services.TryAddSingleton<IContextMenuKey, ContextMenuKey>();
         services.AddSingleton<ShellCommands>();
+        services.AddSingleton<ShellHistoryCommands>();
+        services.AddSingleton<PulseOffice.UI.Controls.History.IHistoryTimeline, PulseOffice.Shell.WorkspaceHistoryTimeline>();
         services.AddSingleton<ShellInterfaceCommands>();
         services.AddSingleton<ShellWindowCommands>();
         services.AddSingleton<IDocumentWindows, DocumentWindows>();

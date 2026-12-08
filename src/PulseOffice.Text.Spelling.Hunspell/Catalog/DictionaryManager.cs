@@ -105,14 +105,17 @@ public sealed class DictionaryManager(
             var package = entry is null
                 ? alternatives.FirstOrDefault()
                 : alternatives.FirstOrDefault(candidate => candidate.SourceId == entry.SourceId && Same(candidate.Code, entry.Code)) ?? alternatives.FirstOrDefault();
-            var onSystem = system.Any(candidate => candidate.Part == part
-                && codes.Normalize(candidate.Language.Canonical) is { } found && scope.Any(target => Same(found, target)));
+            var matching = system.Where(candidate => candidate.Part == part
+                && codes.Normalize(candidate.Language.Canonical) is { } found && scope.Any(target => Same(found, target))).ToList();
+            var onSystem = matching.Any(candidate => !candidate.Bundled);
+            var bundled = matching.Any(candidate => candidate.Bundled);
 
             var status = entry is not null
                 ? package is not null && package.SourceId == entry.SourceId && Same(package.Code, entry.Code) && package.Version != entry.Version
                     ? DictionaryStatus.UpdateAvailable
                     : DictionaryStatus.Installed
                 : onSystem ? DictionaryStatus.OnSystem
+                : bundled ? DictionaryStatus.Bundled
                 : package is not null ? DictionaryStatus.Available
                 : DictionaryStatus.Unavailable;
 

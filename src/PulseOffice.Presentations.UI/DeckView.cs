@@ -490,6 +490,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
         if (_state.Mode != DeckViewMode.Normal) RefreshMode();
         _rulers.Update();
+        Reannounce();
     }
 
     private void RefreshMode()

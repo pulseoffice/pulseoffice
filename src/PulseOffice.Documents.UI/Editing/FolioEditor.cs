@@ -44,6 +44,7 @@ public sealed class FolioEditor : IDisposable
         Cells = new FolioCellCursor(this);
         Objects = new FolioSelectedObject(this);
         Brush = new FolioFormatBrush(this);
+        Gate = new FolioEditGate(this, services);
         services.Assist.Learn(document);
     }
 
@@ -284,62 +285,35 @@ public sealed class FolioEditor : IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public bool Locked() => ReadOnly() || Generated(Anchor.ParagraphId) || Generated(Caret.ParagraphId);
+    public FolioEditGate Gate { get; }
 
-    public event EventHandler<PulseOffice.Documents.Protection.EditVerdict>? Refused;
+    public bool Locked() => Gate.Locked();
 
-    public bool RefusesEdit()
+    public event EventHandler<PulseOffice.Documents.Protection.EditVerdict>? Refused
     {
-        if (ReadOnly()) return true;
-        var verdict = Verdict();
-        if (verdict == PulseOffice.Documents.Protection.EditVerdict.Allowed) return false;
-        Refused?.Invoke(this, verdict);
-        return true;
+        add => Gate.Refused += value;
+        remove => Gate.Refused -= value;
     }
 
-    public bool RefusesEdit(string paragraphId)
-    {
-        if (ReadOnly()) return true;
-        var verdict = _services.Guard.Check(Document, paragraphId);
-        if (verdict == PulseOffice.Documents.Protection.EditVerdict.Allowed) return false;
-        Refused?.Invoke(this, verdict);
-        return true;
-    }
+    public bool RefusesEdit() => Gate.RefusesEdit();
 
-    public bool DocumentLocked() => ReadOnly() || Document.Protection.Restriction is PulseOffice.Documents.Protection.DocumentRestriction.ReadOnly
-        or PulseOffice.Documents.Protection.DocumentRestriction.Comments or PulseOffice.Documents.Protection.DocumentRestriction.Forms;
+    public bool RefusesEdit(string paragraphId) => Gate.RefusesEdit(paragraphId);
+
+    public bool DocumentLocked() => Gate.DocumentLocked();
 
     public bool RefusesEdit(DocumentRange range) => RefusesEdit() || RefusesRange(range);
 
-    public bool RefusesRange(DocumentRange range)
-    {
-        if (ReadOnly()) return true;
-        var verdict = _services.Order.Between(Document, range.Start, range.End).Select(paragraph => _services.Guard.Check(Document, paragraph.Id))
-            .FirstOrDefault(candidate => candidate != PulseOffice.Documents.Protection.EditVerdict.Allowed);
-        if (verdict == PulseOffice.Documents.Protection.EditVerdict.Allowed) return false;
-        Refused?.Invoke(this, verdict);
-        return true;
-    }
+    public bool RefusesRange(DocumentRange range) => Gate.RefusesRange(range);
 
-    public bool RefusesDocumentEdit()
-    {
-        if (ReadOnly()) return true;
-        if (!DocumentLocked()) return false;
-        Refused?.Invoke(this, PulseOffice.Documents.Protection.EditVerdict.ProtectedDocument);
-        return true;
-    }
+    public bool RefusesDocumentEdit() => Gate.RefusesDocumentEdit();
 
-    private bool Generated(string paragraphId) => _services.Guard.Check(Document, paragraphId) != PulseOffice.Documents.Protection.EditVerdict.Allowed;
+    public PulseOffice.Documents.Protection.EditVerdict Verdict() => Gate.Verdict();
 
-    public PulseOffice.Documents.Protection.EditVerdict Verdict() =>
-        new[] { Anchor.ParagraphId, Caret.ParagraphId }.Select(id => _services.Guard.Check(Document, id))
-            .FirstOrDefault(verdict => verdict != PulseOffice.Documents.Protection.EditVerdict.Allowed);
+    private bool FillsForm() => Gate.FillsForm();
 
-    private bool FillsForm() => !ReadOnly() && _services.Controls.Forms.Fills(Document, HasSelection ? Selection : DocumentRange.At(Caret));
+    private bool RefusesFilling() => Gate.RefusesFilling();
 
-    private bool RefusesFilling() => !FillsForm() && RefusesEdit();
-
-    private bool FormRefuses(DocumentRange range) => _services.Controls.Forms.Restricts(Document) && !_services.Controls.Forms.Fills(Document, range);
+    private bool FormRefuses(DocumentRange range) => Gate.FormRefuses(range);
 
     public bool Type(string text) =>
         Insert(text, () => History.BeginTransaction("typing", TypingRun.Of(HasSelection ? Selection.Start : Caret, text)), assisted: true);
@@ -408,7 +382,7 @@ public sealed class FolioEditor : IDisposable
 
     public bool Backspace()
     {
-        if (RefusesFilling() || !HasSelection && Caret.Offset == 0 && Neighbour(Caret.ParagraphId, -1) is { } previous && Generated(previous.Id)) return false;
+        if (RefusesFilling() || !HasSelection && Caret.Offset == 0 && Neighbour(Caret.ParagraphId, -1) is { } previous && Gate.Generated(previous.Id)) return false;
         if (_services.Assist.RemoveNumberAtItemStart(this)) return true;
         using (History.BeginTransaction("delete"))
         {
@@ -445,7 +419,7 @@ public sealed class FolioEditor : IDisposable
 
     public bool DeleteForward()
     {
-        if (RefusesFilling() || !HasSelection && Caret.Offset >= Paragraph(Caret.ParagraphId).Length && Neighbour(Caret.ParagraphId, 1) is { } next && Generated(next.Id)) return false;
+        if (RefusesFilling() || !HasSelection && Caret.Offset >= Paragraph(Caret.ParagraphId).Length && Neighbour(Caret.ParagraphId, 1) is { } next && Gate.Generated(next.Id)) return false;
         using (History.BeginTransaction("delete"))
         {
             var done = DeleteForwardCore();

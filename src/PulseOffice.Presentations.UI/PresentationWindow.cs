@@ -85,6 +85,7 @@ public sealed class PresentationWindow : Window
     private readonly PulseOffice.UI.Controls.Links.ILinkTips? _linkTips;
     private readonly IDeckLinkTips? _deckLinkTips;
     private readonly Action<Slide, SlideElement>? _controlChanged;
+    private readonly Func<string, Task>? _runMacro;
 
     private readonly ShowMediaStage _media;
     private readonly ShowAnnouncer _announcer;
@@ -106,6 +107,7 @@ public sealed class PresentationWindow : Window
         _linkTips = options.LinkTips;
         _deckLinkTips = options.DeckLinkTips;
         _controlChanged = options.ControlChanged;
+        _runMacro = options.RunMacro;
         _penBrush = new SolidColorBrush(ParseColor(options.PenColor));
         _laser.Fill = _penBrush;
         _caption = new ShowCurtainCaption(_endMessage, options.EndOfShowText, options.Texts?["deck.present.pauseCountdown"]);
@@ -577,6 +579,9 @@ public sealed class PresentationWindow : Window
                 return true;
             case InteractionKind.PlaySound:
                 return _media.PlaySound(action.SoundPath, loop: false);
+            case InteractionKind.RunMacro when action.Reference is { Length: > 0 } macro && _runMacro is { } run:
+                _ = run(macro);
+                return true;
             case InteractionKind.Hyperlink:
                 if (action.Reference is { Length: > 1 } local && local[0] == '#')
                 {

@@ -29,6 +29,20 @@ public sealed class UndoStack
     public string? UndoDescription => _done.Count > 0 ? _done[^1].Description : null;
     public string? RedoDescription => _undone.Count > 0 ? _undone[^1].Description : null;
 
+    public IReadOnlyList<string> DoneDescriptions => [.. _done.Select(action => action.Description)];
+
+    public IReadOnlyList<string> UndoneDescriptions => [.. Enumerable.Reverse(_undone).Select(action => action.Description)];
+
+    public void Undo(int steps)
+    {
+        for (var step = 0; step < steps && CanUndo && _transaction is null; step++) Undo();
+    }
+
+    public void Redo(int steps)
+    {
+        for (var step = 0; step < steps && CanRedo && _transaction is null; step++) Redo();
+    }
+
     public event EventHandler? Changed;
 
     public event EventHandler? ChangedOutsideHistory;

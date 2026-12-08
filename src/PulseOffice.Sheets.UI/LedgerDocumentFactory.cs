@@ -37,6 +37,8 @@ public sealed class LedgerDocumentFactory(
     IFormDesignMode design,
     IDrawingToolState tools,
     IFormEventRunner formEvents,
+    ISheetEventRunner sheetEvents,
+    ICommandRecorder recorder,
     ISheetSpelling spelling,
     Text.Spelling.IAutoCorrect autoCorrect,
     Text.Spelling.IAutoCorrectSettings autoCorrectSettings,
@@ -123,6 +125,8 @@ public sealed class LedgerDocumentFactory(
             validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, formBinding: formBinding, linkTips: linkTips, nudges: nudges)
         {
             FormEvents = formEvents,
+            SheetEvents = sheetEvents,
+            Recorder = recorder,
             Fill = fill,
             OptionGroups = optionGroups,
             NameBox = nameBox,

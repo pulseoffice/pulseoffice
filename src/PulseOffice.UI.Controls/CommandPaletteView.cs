@@ -145,7 +145,8 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
         _results.ItemsSource = null;
         _results.ItemsSource = _entries.ToList();
 
-        var first = _entries.FindIndex(entry => entry is CommandPaletteItem);
+        var first = _entries.FindIndex(entry => entry is CommandPaletteItem { Presentation.IsAvailable: true });
+        if (first < 0) first = _entries.FindIndex(entry => entry is CommandPaletteItem);
         _results.SelectedIndex = first;
         if (first >= 0) _results.ScrollIntoView(0);
         _empty.IsVisible = first < 0;
@@ -193,7 +194,8 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
             TextTrimming = TextTrimming.CharacterEllipsis,
         });
 
-        if (command.Path is { Length: > 0 } path)
+        var detail = command.Unavailable ?? command.Path;
+        if (detail is { Length: > 0 } path)
             text.Children.Add(new TextBlock
             {
                 Text = path,
@@ -229,6 +231,12 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
         var name = command.Gesture is { Length: > 0 } shortcut
             ? $"{command.Title} ({_notation.Display(shortcut)})"
             : command.Title;
+        if (!command.IsAvailable)
+        {
+            grid.Opacity = 0.5;
+            name = $"{name}, {command.Unavailable}";
+        }
+
         AutomationProperties.SetName(grid, name);
         if (command.Description is { Length: > 0 } description)
         {
@@ -338,6 +346,6 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
 
     public void Commit()
     {
-        if (Selected is { } command) Completed?.Invoke(this, command.Command);
+        if (Selected is { IsAvailable: true } command) Completed?.Invoke(this, command.Command);
     }
 }

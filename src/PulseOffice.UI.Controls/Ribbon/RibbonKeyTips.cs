@@ -253,6 +253,7 @@ public sealed class RibbonKeyTips
             badge.VerticalAlignment = VerticalAlignment.Bottom;
             badge.Margin = new Thickness(0, 0, 0, -badge.DesiredSize.Height / 2);
             AdornerLayer.SetAdornedElement(badge, target.Anchor);
+            AdornerLayer.SetIsClipEnabled(badge, false);
             adorners.Children.Add(badge);
             return adorners;
         }
@@ -268,7 +269,8 @@ public sealed class RibbonKeyTips
     {
         badge.Measure(Size.Infinity);
         var size = badge.DesiredSize;
-        var anchor = new Point(target.Area.Center.X, target.Area.Bottom);
+        var inside = target.Area.Height > 2 * size.Height ? size.Height / 2 + 1 : 0;
+        var anchor = new Point(target.Area.Center.X, target.Area.Bottom - inside);
         var point = target.Anchor.TranslatePoint(anchor, _layer) ?? anchor;
         var limit = _layer.Bounds.Size;
         var left = Math.Clamp(point.X - size.Width / 2, 0, Math.Max(0, limit.Width - size.Width));

@@ -23,7 +23,13 @@ public sealed class FolioClipboardCommands(
         {
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { InTable: true } editor && !editor.ReadOnly() && tables.HoldsTable(Fragment),
-            Execute = (_, _) => Run(editor => editor.Paste(Fragment!)),
+            Execute = (_, _) => Run(editor =>
+            {
+                if (Fragment is not { } fragment) return;
+                editor.Paste(editor.Tables.Editing.Locate(editor.Document, editor.Caret.ParagraphId) is { } at
+                    ? tables.FittedInto(fragment, ContentWidth(at))
+                    : fragment);
+            }),
         },
         Table("folio.clipboard.pasteRowsBefore", rows: true),
         Table("folio.clipboard.pasteColumnsBefore", rows: false),
@@ -46,6 +52,17 @@ public sealed class FolioClipboardCommands(
                 });
             }),
         };
+
+    private static PulseOffice.Foundation.Units.Twip ContentWidth(PulseOffice.Documents.Editing.TableCellLocation at)
+    {
+        var cell = at.Table.Rows[at.Row].Cells[at.Column];
+        var span = Math.Clamp(cell.ColumnSpan, 1, Math.Max(1, at.Table.Columns.Count - at.Column));
+        var width = at.Table.Columns.Skip(at.Column).Take(span).Sum(column => column.Value);
+        var inset = cell.Padding is { } padding ? padding.Left + padding.Right : DefaultCellInsetPoints;
+        return new PulseOffice.Foundation.Units.Twip(Math.Max(0, width - PulseOffice.Foundation.Units.Twip.FromPoints(inset).Value));
+    }
+
+    private const double DefaultCellInsetPoints = 11.4;
 
     private Task Run(Action<FolioEditor> action)
     {

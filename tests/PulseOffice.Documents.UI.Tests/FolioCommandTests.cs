@@ -205,7 +205,7 @@ public sealed class FolioCommandTests
         Assert.False(Enabled(scene, "folio.object.delete"));
         scene.Editor.SelectObject("o1");
         Assert.True(Enabled(scene, "folio.object.delete"));
-        Assert.Equal(FolioContextMenus.ObjectRoot, new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), new PulseOffice.UI.Controls.Services.ContextMenuKey(), scene.Services.GetRequiredService<IFolioProofing>()).RootFor(scene.Editor));
+        Assert.Equal(FolioContextMenus.ObjectRoot, new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), new PulseOffice.UI.Controls.Services.ContextMenuKey(), scene.Services.GetRequiredService<IFolioProofing>(), null!, null!).RootFor(scene.Editor));
 
         var bigger = size with { Width = PulseOffice.Foundation.Units.Twip.FromCentimeters(8) };
         Assert.True(scene.Editor.Objects.Resize(bigger));

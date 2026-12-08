@@ -59,6 +59,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private readonly LedgerCellWriter _writer;
     private readonly LedgerCellEditing _editing;
     private readonly LedgerObjectEditing _objects;
+    private readonly LedgerSheetEvents _sheetEvents;
     private readonly LedgerCellOperations _operations;
     private readonly LedgerFillOptions _fillOptions;
     private readonly LedgerShapeTextSession _shapeText;
@@ -151,6 +152,18 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         set => _objects.FormEvents = value;
     }
 
+    public ICommandRecorder? Recorder
+    {
+        get => _writer.Recorder;
+        set => _writer.Recorder = value;
+    }
+
+    public ISheetEventRunner? SheetEvents
+    {
+        get => _sheetEvents.Runner;
+        set => _sheetEvents.Runner = value;
+    }
+
     public IRibbonStateNotifier? RibbonState { get; init; }
 
     public PulseOffice.Sheets.Formatting.IRowAutoHeight? RowHeights
@@ -212,6 +225,11 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _overlay = new Canvas { IsHitTestVisible = false };
 
+        _sheetEvents = new LedgerSheetEvents(_workbook, _engine, () => _grid.SheetIndex,
+            action => Avalonia.Threading.Dispatcher.UIThread.Post(action, Avalonia.Threading.DispatcherPriority.Background));
+        _globalLinks.Add((_sheetEvents.Link, _sheetEvents.Unlink));
+
+
         _writer = new LedgerCellWriter(_workbook, _engine, _history, _status, _texts, _workspace, _grid,
             validator, autoCorrect, autoCorrectSettings, spelling);
         _editing = new LedgerCellEditing(_workbook, _engine, _grid, _selection, _overlay, _status, _texts, _writer,
@@ -257,6 +275,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
         _segments = new LedgerStatusSegments(_status, _texts, _selection, new SelectionSummary(), _engine);
+        AddHandler(KeyUpEvent, (_, _) => _segments.ShowMode(_editing.Mode), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, (_, _) => _segments.ShowMode(_editing.Mode), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
         _overlay.Children.Add(_editing.CellEditor);
         _overlay.Children.Add(_editing.AnnotatedRange);
@@ -279,6 +299,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             OnSelectionChanged();
             PublishSelectionContext();
             _referencePick?.SelectionChanged();
+            _sheetEvents.Raise(SheetEventKind.SelectionChanged, _selection.Active);
         };
 
         _grid.ReferenceCommitRequested += (_, _) => _referencePick?.Commit();
@@ -318,7 +339,15 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _grid.Spelling = spelling;
         _grid.ObjectChangeRequested += (_, changes) => _objects.ApplyObjectChanges(changes);
-        _grid.ContextMenuRequested += (_, root) => ShowContextMenu(root);
+        _grid.ContextMenuRequested += (_, root) =>
+        {
+            if (root == "cell") _sheetEvents.Raise(SheetEventKind.RightClicked, _selection.Active);
+            ShowContextMenu(root);
+        };
+        _grid.AddHandler(DoubleTappedEvent, (_, _) =>
+        {
+            if (!_grid.DesignMode) _sheetEvents.Raise(SheetEventKind.DoubleClicked, _selection.Active);
+        }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         _grid.FilterRequested += (_, column) => FilterMenuRequested?.Invoke(this, column);
         _grid.ObjectActivated += (_, _) => ObjectEditRequested?.Invoke(this, EventArgs.Empty);
         _grid.ObjectLinkFollowed += (_, link) => Links?.Follow(link, GoToPlace);
@@ -605,6 +634,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         }
 
         _fillOptions.Hide();
+        _sheetEvents.SheetSwitched(_grid.SheetIndex, index);
         _grid.SheetIndex = index;
         _sheetTabs.Show(_workbook.Sheets, index);
 

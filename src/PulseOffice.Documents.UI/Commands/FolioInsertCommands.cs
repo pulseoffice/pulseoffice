@@ -28,7 +28,8 @@ public sealed class FolioInsertCommands(
     ITextCatalog texts,
     IHyperlinkPrompt hyperlinks,
     IFolioLinks links,
-    PulseOffice.Foundation.Identity.IUserIdentity identity) : FolioCommandSet(context)
+    PulseOffice.Foundation.Identity.IUserIdentity identity,
+    PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, string Text, string? Gesture)> _characters =
     [
@@ -156,11 +157,14 @@ public sealed class FolioInsertCommands(
     private async Task BookmarkAsync(CancellationToken ct)
     {
         if (Editor is not { } editor) return;
-        FormField[] fields = [new TextField("name", texts["folio.bookmark.name"], texts["folio.bookmark.default"])];
+        FormField[] fields = [new TextField("name", texts["folio.bookmark.name"], SuggestedBookmark(editor))];
         if (await forms.AskAsync("command.folio.insert.bookmark.title", "folio.bookmark.explanation", fields, ct).ConfigureAwait(true) is not { } values) return;
         if (values.Text("name").Trim() is not { Length: > 0 } name) return;
         editor.Apply((documents, range) => documents.AddBookmark(editor.Document, editor.History, range, name), editor.Selection);
     }
+
+    private string SuggestedBookmark(FolioEditor editor) =>
+        bookmarks?.FreeName(editor.Document, texts["folio.bookmark.default"]) ?? texts["folio.bookmark.default"];
 
     private async Task CommentAsync(CancellationToken ct)
     {

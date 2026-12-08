@@ -57,7 +57,34 @@ public sealed class FolioMacroCommands(
             EnabledWhen = _ => Editor is { } target && !target.ReadOnly() && Control(target) is not null,
             Execute = (_, ct) => PropertiesAsync(ct),
         },
+        Editing("folio.form.tabOrder") with
+        {
+            Surface = CommandSurface.Advanced,
+            EnabledWhen = _ => Editor is { } target && !target.ReadOnly() && Controls(target).Count > 1,
+            Execute = (_, ct) => TabOrderAsync(ct),
+        },
     ];
+
+    private static IReadOnlyList<(string Id, FormControlObject Control)> Controls(FolioEditor target) =>
+        [.. target.Document.Objects.All
+            .Where(item => item.Content is EmbeddedContent { Value: FormControlObject })
+            .Select(item => (item.Id, (FormControlObject)((EmbeddedContent)item.Content).Value))];
+
+    private async Task TabOrderAsync(CancellationToken ct)
+    {
+        if (Editor is not { } target) return;
+        var controls = Controls(target);
+        var names = await dialogs.TabOrderAsync([.. controls.Select(entry => entry.Control.Properties)],
+            "command.folio.form.tabOrder.title", ct).ConfigureAwait(true);
+        if (names is null || Editor is not { } current || !ReferenceEquals(current, target)) return;
+        var positions = names.Select((name, index) => (name, index)).GroupBy(entry => entry.name, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => new Queue<int>(group.Select(entry => entry.index)), StringComparer.Ordinal);
+        var contents = new Dictionary<string, EmbeddedObject>(StringComparer.Ordinal);
+        foreach (var (id, control) in controls)
+            if (positions.TryGetValue(control.Properties.Name, out var queue) && queue.Count > 0)
+                contents[id] = control with { Properties = control.Properties with { TabIndex = queue.Dequeue() } };
+        objects.ReplaceContents(current, contents);
+    }
 
     private CommandDefinition Macro(string id) =>
         Viewing(id) with
@@ -101,11 +128,15 @@ public sealed class FolioMacroCommands(
 
 public interface IFolioFormEvents
 {
-    bool Activate(FolioEditor editor, string objectId);
+    bool Activate(FolioEditor editor, FolioControlPress press);
 }
+
+public readonly record struct FolioControlPress(string ObjectId, double RelativeX, double RelativeY, double Width, double Height);
 
 public sealed class FolioFormEvents(
     IFormDesignMode design,
+    IFormControlInteraction interaction,
+    IFolioObjectEditing objects,
     FolioScriptGlobals globals,
     IEnumerable<IScriptEngine> engines,
     PulseOffice.UI.Controls.Macros.IDocumentMacroGate gate,
@@ -114,10 +145,11 @@ public sealed class FolioFormEvents(
     PulseOffice.Scripting.Editor.IGuardedMacroRuns runs,
     ILogger<FolioFormEvents> logger) : IFolioFormEvents
 {
-    public bool Activate(FolioEditor editor, string objectId)
+    public bool Activate(FolioEditor editor, FolioControlPress press)
     {
-        if (design.IsDesigning || editor.Document.Objects.Find(objectId) is not { Content: EmbeddedContent { Value: FormControlObject control } }) return false;
-        if (control.Properties.MacroFor(FormControlEvent.Clicked) is not { } name) return false;
+        if (design.IsDesigning || editor.Document.Objects.Find(press.ObjectId) is not { Content: EmbeddedContent { Value: FormControlObject control } }) return false;
+        Press(editor, press, control);
+        if (control.Properties.MacroFor(FormControlEvent.Clicked) is not { } name) return true;
         if (editor.Document.Macros.Find(name) is not { } macro)
         {
             logger.LogWarning("Control {Control} refers to a missing macro: {Macro}", control.Properties.Name, name);
@@ -131,6 +163,15 @@ public sealed class FolioFormEvents(
         }
         _ = RunAsync(editor.Document, macro.Name, editor.History, engine, macro.Source, control.Properties.Name);
         return true;
+    }
+
+    private void Press(FolioEditor editor, FolioControlPress press, FormControlObject control)
+    {
+        if (!interaction.Responds(control.ControlKind) || press.Width <= 0 || press.Height <= 0) return;
+        var changed = interaction.Press(control.ControlKind, control.Properties, press.RelativeX, press.RelativeY,
+            control.Properties.Items.Count, press.Width >= press.Height, press.Height);
+        if (changed is null || changed == control.Properties) return;
+        objects.ReplaceContents(editor, new Dictionary<string, EmbeddedObject> { [press.ObjectId] = control with { Properties = changed } });
     }
 
     private async Task RunAsync(PulseOffice.Security.IMacroSignatureHolder document, string name, UndoStack history, IScriptEngine engine, string source, string control)

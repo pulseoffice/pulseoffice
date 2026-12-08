@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using PulseOffice.Drawing.Assets;
 using PulseOffice.Localization;
+using PulseOffice.Platform;
 using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Shell.About;
@@ -13,8 +14,41 @@ public interface IAboutDialog
     Task ShowAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts) : IAboutDialog
+public interface IAboutLicence
 {
+    string Text();
+}
+
+public sealed class EmbeddedAboutLicence : IAboutLicence
+{
+    public string Text()
+    {
+        using var stream = typeof(EmbeddedAboutLicence).Assembly.GetManifestResourceStream("PulseOffice.LICENSE");
+        if (stream is null) return string.Empty;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+}
+
+public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts, IAboutLicence licence, IShellOpener opener) : IAboutDialog
+{
+    private static readonly AboutCredit[] Components =
+    [
+        new("about.credit.dictionary.en", "SCOWL licence (MIT-like, BSD terms)"),
+        new("about.credit.dictionary.it", "GPL-3.0"),
+        new("about.credit.dictionary.de", "GPL-2.0 or GPL-3.0"),
+        new("about.credit.dictionary.es", "GPL-3.0, LGPL-3.0 or MPL-1.1"),
+        new("about.credit.dictionary.fr", "MPL-2.0"),
+        new("about.credit.autocorrect", "MPL-2.0"),
+    ];
+
+    private static readonly AboutLink[] Links =
+    [
+        new("about.link.website", "https://pulseoffice.github.io/"),
+        new("about.link.repository", "https://github.com/pulseoffice/pulseoffice"),
+        new("about.link.releases", "https://github.com/pulseoffice/pulseoffice/releases"),
+    ];
+
     public AboutFacts Facts()
     {
         var assembly = Assembly.GetEntryAssembly() ?? typeof(AboutDialog).Assembly;
@@ -26,10 +60,14 @@ public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts) : IA
             version,
             RuntimeInformation.FrameworkDescription,
             $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})",
-            [.. AssetCatalog.BundledIcons, .. AssetCatalog.BundledStickers]);
+            [.. AssetCatalog.BundledIcons, .. AssetCatalog.BundledStickers])
+        {
+            Components = Components,
+            Links = Links,
+        };
     }
 
     public Task ShowAsync(CancellationToken cancellationToken = default) =>
-        dialogs.ShowAsync<object>(new AboutView(Facts(), texts),
-            new DialogOptions { TitleKey = "command.shell.help.about.title", PreferredWidth = 520 }, cancellationToken);
+        dialogs.ShowAsync<object>(new AboutView(Facts(), texts, licence.Text, url => opener.OpenUrl(url)),
+            new DialogOptions { TitleKey = "command.shell.help.about.title", PreferredWidth = 560 }, cancellationToken);
 }

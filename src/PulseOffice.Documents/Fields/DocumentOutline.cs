@@ -45,10 +45,21 @@ public interface IBookmarkCatalog
     IReadOnlyList<BookmarkEntry> SequenceTargets(TextDocument document);
 
     string TextOf(TextDocument document, BookmarkEntry bookmark);
+
+    string FreeName(TextDocument document, string stem);
 }
 
 public sealed class BookmarkCatalog(Editing.IStoryCatalog stories) : IBookmarkCatalog
 {
+    public string FreeName(TextDocument document, string stem)
+    {
+        var taken = Bookmarks(document).Select(bookmark => bookmark.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!taken.Contains(stem)) return stem;
+        var index = 1;
+        while (taken.Contains(stem + index.ToString(System.Globalization.CultureInfo.InvariantCulture))) index++;
+        return stem + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     public IReadOnlyList<BookmarkEntry> Bookmarks(TextDocument document)
     {
         var open = new Dictionary<string, (string Paragraph, int Offset)>(StringComparer.Ordinal);

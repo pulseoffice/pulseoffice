@@ -285,6 +285,7 @@ public static class PulseMenuLayout
         ("ledger.data.find", "edit/find"),
         ("ledger.data.findReplace", "edit/find"),
 
+        ("ledger.select.all", "edit/select/range"),
         ("ledger.select.row", "edit/select/range"),
         ("ledger.select.column", "edit/select/range"),
         ("ledger.select.dataArea", "edit/select/range"),
@@ -338,6 +339,7 @@ public static class PulseMenuLayout
         ("ledger.view.navigator", "view/panels"),
         ("shell.view.toolbars", "view/panels"),
         ("shell.view.commandPalette", "view/panels"),
+        ("shell.view.history", "view/panels"),
 
         ("shell.window.", "view/windows"),
 
@@ -866,6 +868,7 @@ public static class PulseMenuLayout
         ("folio.view.boundaries", "view/show"),
         ("folio.view.images", "view/show"),
         ("folio.form.controlProperties", "tools/forms"),
+        ("folio.form.tabOrder", "tools/forms"),
         ("folio.object.group", "format/arrange/group"),
         ("folio.object.ungroup", "format/arrange/group"),
         ("folio.object.enterGroup", "format/arrange/group"),

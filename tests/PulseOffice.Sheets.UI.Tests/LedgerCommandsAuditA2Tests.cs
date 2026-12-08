@@ -188,4 +188,22 @@ public class LedgerCommandsAuditA2Tests
 
         Assert.Equal(before, harness.Workbook.Sheets.Count);
     }
+
+    [Fact]
+    public async Task SelectAllTakesTheCurrentRegionFirstAndThenTheWholeSheet()
+    {
+        var harness = Build(CellRange.Single(A("B2")));
+        var engine = harness.Context.Engine!;
+        engine.SetValue(new SheetCell(0, A("A1")), CellValue.Number(1));
+        engine.SetValue(new SheetCell(0, A("B2")), CellValue.Number(2));
+        var selectAll = new LedgerSelectionCommands(harness.Context, null!, new Engine.Operations.SheetRegions(), Status(), Texts)
+            .GetCommands().Single(command => command.Id.Value == "ledger.select.all");
+
+        Assert.Equal("Ctrl+A", selectAll.DefaultGesture);
+        await selectAll.Execute(Run, CancellationToken.None);
+        Assert.Equal("A1:B2", harness.Selection.ToString());
+
+        await selectAll.Execute(Run, CancellationToken.None);
+        Assert.Equal(new CellRange(new CellAddress(0, 0), new CellAddress(CellAddress.MaxRows - 1, CellAddress.MaxColumns - 1)), harness.Selection);
+    }
 }

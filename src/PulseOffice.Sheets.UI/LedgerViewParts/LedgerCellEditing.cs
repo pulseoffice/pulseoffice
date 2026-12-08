@@ -131,6 +131,12 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public bool IsIdle => !IsEditing && _formulaTarget is null;
 
+    public LedgerEntryMode Mode =>
+        IsIdle ? LedgerEntryMode.Ready
+        : _pointed is not null || IsFormulaBarPointing ? LedgerEntryMode.Point
+        : IsEditing && _enterMode ? LedgerEntryMode.Enter
+        : LedgerEntryMode.Edit;
+
     public INameBoxResolver Resolver { get; set; } = new NameBoxResolver();
 
     public Engine.Operations.IReferenceCycler References { get; set; } = new Engine.Operations.ReferenceCycler();

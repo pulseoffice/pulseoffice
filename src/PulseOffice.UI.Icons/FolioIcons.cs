@@ -109,6 +109,7 @@ public sealed class FolioIcons() : DictionaryIconCatalog(Shapes)
         ("folio.insert.subdocument", "M6 3h8l4 4v14H6z M14 3v4h4 M10 14a2 2 0 0 1 2-2h1 M14 16a2 2 0 0 1-2 2h-1 M11 15h2"),
         ("folio.tools.updateLinks", "M20 11a8 8 0 0 0-14.9-4 M4 4v3h3 M4 13a8 8 0 0 0 14.9 4 M20 20v-3h-3 M10 12h4"),
         ("folio.macro.editor", "M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14"),
+        ("folio.form.tabOrder", "M4 5h6v6H4z M14 5h6v6h-6z M4 13h6v6H4z M14 13h6v6h-6z M10 8h4 M17 11v2 M14 16h-4"),
         ("folio.form.controlProperties", "M4 5h16v6H4z M4 15h7 M4 19h5 M17 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"),
         ("folio.contentControl.insert.richText", "M4 6V4h3 M17 4h3v2 M20 18v2h-3 M7 20H4v-2 M8 9h8 M8 12h8 M8 15h5 M8 9v.01"),
         ("folio.contentControl.insert.plainText", "M4 6V4h3 M17 4h3v2 M20 18v2h-3 M7 20H4v-2 M9 8h6 M12 8v8"),

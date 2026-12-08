@@ -40,7 +40,7 @@ public static class ScriptMessages
     public static ScriptMessage PythonUnavailable() =>
         new("No Python installation is available for CPython macros: install Python, or allow the download of a standalone Python, or choose IronPython in the macro settings.", PythonUnavailableKey);
 
-    public static ScriptMessage Internal(string detail) => new(detail, InternalKey);
+    public static ScriptMessage Internal(string detail) => new(detail, InternalKey, detail);
 
     public static ScriptMessage Recursion() => new("Recursion too deep.", RecursionKey);
 
@@ -52,6 +52,6 @@ public static class ScriptMessages
         new(ScriptDiagnosticSeverity.Error, detail, position, position, code)
         {
             MessageKey = key,
-            MessageArguments = [position.Line],
+            MessageArguments = [position.Line, detail],
         };
 }

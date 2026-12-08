@@ -35,6 +35,16 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
     public FolioObjectLinkTarget? LocateMember(ObjectHit hit, Point point) =>
         services.ObjectLinks.Locate(editor, hit.Box, (point.X - hit.Slot.X) / canvas.Scale, (point.Y - hit.Slot.Y) / canvas.Scale);
 
+    public Scripting.FolioControlPress ControlPress(ObjectHit hit, Point point)
+    {
+        var bounds = hit.Box.Bounds;
+        if (bounds.Width <= 0 || bounds.Height <= 0) return new Scripting.FolioControlPress(hit.Box.ObjectId, 0, 0, 0, 0);
+        var x = (point.X - hit.Slot.X) / canvas.Scale;
+        var y = (point.Y - hit.Slot.Y) / canvas.Scale;
+        return new Scripting.FolioControlPress(hit.Box.ObjectId, (x - bounds.X) / bounds.Width, (y - bounds.Y) / bounds.Height,
+            bounds.Width, bounds.Height * canvas.Scale);
+    }
+
     public ObjectHit? ObjectAt(Point point)
     {
         var layout = editor.DisplayLayout;

@@ -168,6 +168,7 @@ public sealed class ShellCommands(
             Id = new CommandId("shell.edit.undo"),
             MenuPath = "edit",
             DefaultGesture = "Ctrl+Z",
+            DescriptionWhen = _ => workspace.Active?.History.UndoDescription is { Length: > 0 } step ? texts.Format("tooltip.undo.step", step) : null,
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.CanUndo,
             Execute = (_, _) =>
@@ -187,6 +188,7 @@ public sealed class ShellCommands(
         {
             Id = new CommandId("shell.edit.redo"),
             MenuPath = "edit",
+            DescriptionWhen = _ => workspace.Active?.History.RedoDescription is { Length: > 0 } step ? texts.Format("tooltip.redo.step", step) : null,
 
             DefaultGesture = host.IsMacOS ? "Ctrl+Shift+Z" : "Ctrl+Y",
             Surface = CommandSurface.Common,

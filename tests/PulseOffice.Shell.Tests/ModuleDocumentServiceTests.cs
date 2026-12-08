@@ -161,8 +161,12 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         public IModuleWriter<Probe>? NativeWriter => this;
 
-        public OperationResult<Probe> Read(string path, Stream stream) =>
-            OperationResult<Probe>.Ok(new Probe { Text = new StreamReader(stream, Encoding.UTF8).ReadToEnd() });
+        public OperationResult<Probe> Read(string path, Stream stream)
+        {
+            var text = new StreamReader(stream, Encoding.UTF8).ReadToEnd();
+            return OperationResult<Probe>.Ok(new Probe { Text = text },
+                text.StartsWith("warn", StringComparison.Ordinal) ? [Diagnostic.Warning("ODS999", "The macro library was skipped.")] : null);
+        }
 
         public FidelityReport CheckFidelity(Probe model) => new(model.Losses);
 
@@ -336,6 +340,18 @@ public sealed class ModuleDocumentServiceTests : IDisposable
     {
         await Service().SaveAsAsync(Untitled("conti.ods"), TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         Assert.Equal("conti.ods", _dialogs.Suggested);
+    }
+
+    [Fact]
+    public async Task An_opening_warning_is_named_in_the_messages_and_not_only_counted()
+    {
+        var path = Path.Combine(_folder, "macro.ods");
+        await File.WriteAllTextAsync(path, "warn", TestContext.Current.CancellationToken);
+
+        await Service().OpenAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Contains(_history.Entries, entry => entry.Notification.Severity == NotificationSeverity.Warning
+            && entry.Notification.Message.Contains("The macro library was skipped.", StringComparison.Ordinal));
     }
 
     [Fact]

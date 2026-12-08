@@ -19,7 +19,7 @@ public sealed class CommandPaletteSource(CommandRegistry registry, IRecentComman
         ArgumentNullException.ThrowIfNull(context);
 
         if (!string.IsNullOrWhiteSpace(query))
-            return [new CommandPaletteSection(null, [.. registry.Search(query, context).Take(ResultLimit).Select(registry.Present)])];
+            return [new CommandPaletteSection(null, [.. registry.Search(query, context).Take(ResultLimit).Select(command => registry.Present(command, context))])];
 
         var applicable = registry.Applicable(context, CommandSurface.Palette).ToList();
         var available = new Dictionary<string, CommandDefinition>(StringComparer.Ordinal);

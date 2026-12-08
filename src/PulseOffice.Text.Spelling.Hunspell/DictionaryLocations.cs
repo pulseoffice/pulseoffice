@@ -9,6 +9,8 @@ public interface IDictionaryLocations
     IReadOnlyList<string> SystemFolders { get; }
 
     string UserFolder { get; }
+
+    string? BundledFolder => null;
 }
 
 public sealed class DictionaryLocations(string userFolder, ISystemDictionaryDirectories system, string? bundledFolder = null) : IDictionaryLocations
@@ -16,6 +18,8 @@ public sealed class DictionaryLocations(string userFolder, ISystemDictionaryDire
     public string UserFolder { get; } = userFolder;
 
     public IReadOnlyList<string> SystemFolders => system.Directories;
+
+    public string? BundledFolder => bundledFolder;
 
     public IReadOnlyList<string> Folders => bundledFolder is null ? [UserFolder, .. SystemFolders] : [UserFolder, .. SystemFolders, bundledFolder];
 }

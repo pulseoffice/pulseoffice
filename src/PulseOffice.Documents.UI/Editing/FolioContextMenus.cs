@@ -17,7 +17,8 @@ public interface IFolioContextMenus
     IReadOnlyList<ContextMenuChoice> Corrections(FolioEditor editor);
 }
 
-public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing tables, IContextMenuKey key, IFolioProofing proofing) : IFolioContextMenus
+public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing tables, IContextMenuKey key, IFolioProofing proofing,
+    PulseOffice.Text.Spelling.IUserDictionary words, PulseOffice.Localization.ITextCatalog texts) : IFolioContextMenus
 {
     public const string TextRoot = "foliotext";
 
@@ -42,8 +43,11 @@ public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing t
             .FirstOrDefault(candidate => candidate.Start <= caret.Offset && caret.Offset <= candidate.Start + candidate.Length);
         if (mark is null) return [];
         var range = DocumentRange.In(caret.ParagraphId, mark.Start, mark.Start + mark.Length);
-        return [.. proofing.Suggestions(mark, content.Text).Take(MaximumCorrections)
-            .Select(suggestion => new ContextMenuChoice(suggestion, () => editor.Replace(range, suggestion)))];
+        var choices = proofing.Suggestions(mark, content.Text).Take(MaximumCorrections)
+            .Select(suggestion => new ContextMenuChoice(suggestion, () => editor.Replace(range, suggestion))).ToList();
+        if (!mark.Grammar && content.Text.Substring(mark.Start, mark.Length).Trim() is { Length: > 0 } word)
+            choices.Add(new ContextMenuChoice(texts["spelling.prompt.learn"], () => words.Add(word)));
+        return choices;
     }
 
     private const int MaximumCorrections = 6;

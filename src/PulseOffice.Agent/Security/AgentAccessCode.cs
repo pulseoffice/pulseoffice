@@ -8,6 +8,8 @@ public interface IAgentAccessCode
 {
     string Current { get; }
 
+    string? FilePath => null;
+
     string Regenerate();
 
     bool Matches(string? candidate);
@@ -20,6 +22,8 @@ public sealed class FileAgentAccessCode(string path, IPrivateFiles files) : IAge
     private const int Bytes = 24;
     private readonly Lock _gate = new();
     private string? _code;
+
+    public string? FilePath => path;
 
     public event EventHandler? Changed;
 

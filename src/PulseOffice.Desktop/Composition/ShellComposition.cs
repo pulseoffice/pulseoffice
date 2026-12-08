@@ -38,6 +38,7 @@ public sealed class ShellComposition(IServiceProvider services)
     private void RegisterShell(CommandRegistry registry)
     {
         registry.RegisterRange(_services.GetRequiredService<ShellCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<ShellHistoryCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellInterfaceCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellWindowCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellAutoCorrectCommands>().GetCommands());
@@ -187,6 +188,8 @@ public sealed class ShellComposition(IServiceProvider services)
         panel.Register(new PulseOffice.UI.Controls.SidePanelPage(PulseOffice.UI.Controls.Spelling.TextReviewSession.PageKey, () => new PulseOffice.UI.Controls.Spelling.TextReviewPanel(
             _services.GetRequiredService<PulseOffice.UI.Controls.Spelling.ITextReviewSession>(), _services.GetRequiredService<ITextCatalog>(), _services.GetRequiredService<IIconCatalog>(),
             openDictionaries: () => OpenDictionaries(registry))));
+        panel.Register(new PulseOffice.UI.Controls.SidePanelPage(PulseOffice.UI.Controls.History.HistoryPanel.PageKey, () => new PulseOffice.UI.Controls.History.HistoryPanel(
+            _services.GetRequiredService<PulseOffice.UI.Controls.History.IHistoryTimeline>(), _services.GetRequiredService<ITextCatalog>())));
         panel.Register(new PulseOffice.UI.Controls.SidePanelPage("styles", () => new PulseOffice.UI.Controls.StylePanels.StylesPanel(
             styleSources, new PulseOffice.UI.Controls.StylePanels.StylesPanelServices(
                 _services.GetRequiredService<PulseOffice.UI.Controls.StylePanels.IStyleRecents>(),

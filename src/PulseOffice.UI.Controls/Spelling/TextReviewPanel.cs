@@ -348,7 +348,13 @@ public sealed class TextReviewPanel : UserControl
 
     private Button Action(string key, string textKey, Action run, bool primary = false)
     {
-        var button = new Button { Content = _texts[textKey], HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var button = new Button
+        {
+            Content = new TextBlock { Text = _texts[textKey], TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+        };
+        AutomationProperties.SetName(button, _texts[textKey]);
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");
         button.Click += (_, _) => run();
         _actions[key] = button;

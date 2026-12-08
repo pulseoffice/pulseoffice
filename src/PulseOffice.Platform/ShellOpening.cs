@@ -9,6 +9,9 @@ public interface IShellOpener
     OperationResult<bool> OpenUrl(string url);
 
     OperationResult<bool> OpenFile(string path);
+
+    OperationResult<bool> OpenFolder(string path) =>
+        OperationResult<bool>.Fail(Diagnostic.Error("OPEN004", "Folders cannot be opened here."));
 }
 
 public interface IShellLaunch
@@ -38,6 +41,17 @@ public sealed class ShellOpener(IShellLaunch launch) : IShellOpener
         return File.Exists(fullPath)
             ? launch.Launch(fullPath)
             : OperationResult<bool>.Fail(Diagnostic.Error("OPEN002", "The file does not exist."));
+    }
+
+    public OperationResult<bool> OpenFolder(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+
+        var fullPath = Path.GetFullPath(path);
+
+        return Directory.Exists(fullPath)
+            ? launch.Launch(fullPath)
+            : OperationResult<bool>.Fail(Diagnostic.Error("OPEN005", "The folder does not exist."));
     }
 
 }

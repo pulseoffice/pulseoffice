@@ -24,6 +24,7 @@ public sealed class ShellFormCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Forms() is not null,
+            CheckedWhen = _ => design.IsDesigning,
             Execute = (_, _) =>
             {
                 design.Toggle();
@@ -33,15 +34,18 @@ public sealed class ShellFormCommands(
         },
         Setting("shell.form.automaticFocus",
             settings => settings with { AutomaticFocus = !settings.AutomaticFocus },
+            settings => settings.AutomaticFocus,
             settings => settings.AutomaticFocus ? "form.focus.on" : "form.focus.off"),
         Setting("shell.form.openInDesignMode",
             settings => settings with { OpenInDesignMode = !settings.OpenInDesignMode },
+            settings => settings.OpenInDesignMode,
             settings => settings.OpenInDesignMode ? "form.openInDesign.on" : "form.openInDesign.off"),
     ];
 
     private IFormDocument? Forms() => workspace.Active?.Model as IFormDocument;
 
-    private CommandDefinition Setting(string id, Func<FormDocumentSettings, FormDocumentSettings> change, Func<FormDocumentSettings, string> message) =>
+    private CommandDefinition Setting(string id, Func<FormDocumentSettings, FormDocumentSettings> change,
+        Func<FormDocumentSettings, bool> isOn, Func<FormDocumentSettings, string> message) =>
         new()
         {
             Id = new CommandId(id),
@@ -51,6 +55,7 @@ public sealed class ShellFormCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Forms() is not null,
+            CheckedWhen = _ => Forms() is { } forms && isOn(forms.FormSettings),
             Execute = (_, _) =>
             {
                 if (workspace.Active is not { } document || Forms() is not { } forms) return Task.CompletedTask;

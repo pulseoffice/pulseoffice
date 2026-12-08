@@ -378,7 +378,7 @@ public sealed class FolioCanvas : Control
             e.Handled = true;
             return;
         }
-        if (_objectGestures.ObjectAt(point.Position) is { } control && _services.FormEvents.Activate(_editor, control.Box.ObjectId))
+        if (_objectGestures.ObjectAt(point.Position) is { } control && _services.FormEvents.Activate(_editor, _objectGestures.ControlPress(control, point.Position)))
         {
             e.Handled = true;
             return;

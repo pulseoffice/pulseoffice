@@ -39,6 +39,8 @@ internal sealed class LedgerCellWriter(
 
     public IAnnotatedSpanFollowing AnnotatedSpans { get; set; } = new AnnotatedSpanFollowing();
 
+    public PulseOffice.Shell.ICommandRecorder? Recorder { get; set; }
+
     private string FormulaLanguage => texts.Language.ToCode();
 
     public string Language => FormulaLanguage;
@@ -116,10 +118,27 @@ internal sealed class LedgerCellWriter(
         var previous = workbook.Sheets[target.SheetIndex][target.Address];
         Restore(engine, target, content);
         RecordWrite(target, previous, workbook.Sheets[target.SheetIndex][target.Address]);
+        NoteEntry(target, workbook.Sheets[target.SheetIndex][target.Address]);
         grid.Refresh();
 
         var value = engine.GetValue(target);
         if (value.IsError) status.Report($"{target.Address.ToA1()}: {value.ErrorText}");
+    }
+
+    private void NoteEntry(SheetCell target, Cell written)
+    {
+        if (Recorder is not { IsRecording: true } recorder) return;
+        var reference = target.Address.ToA1();
+        var call = written.HasFormula
+            ? new PulseOffice.Shell.ScriptCallStep("sheet", "SetFormula", [reference, written.Formula!])
+            : written.Value.Kind switch
+            {
+                ValueKind.Number => new PulseOffice.Shell.ScriptCallStep("sheet", "Write", [reference, written.Value.AsNumber()]),
+                ValueKind.Boolean => new PulseOffice.Shell.ScriptCallStep("sheet", "Write", [reference, written.Value.AsBoolean()]),
+                ValueKind.Empty => new PulseOffice.Shell.ScriptCallStep("sheet", "Clear", [reference]),
+                _ => new PulseOffice.Shell.ScriptCallStep("sheet", "Write", [reference, written.Value.AsText()]),
+            };
+        recorder.NoteCall(workbook, call);
     }
 
     private Engine.Operations.ValidationOutcome Check(SheetCell target, Cell content)

@@ -21,6 +21,11 @@ public sealed class CommandExecutor(
         "shell.view.commandPalette", "shell.tools.options", "shell.help.shortcuts", "shell.tools.recordMacro",
     };
 
+    private static readonly IReadOnlySet<string> NotRepeatableCategories = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "file", "view", "zoom", "help", "window", "export", "print",
+    };
+
     public CommandDefinition? LastRepeatable { get; private set; }
 
     public event EventHandler<CommandDefinition>? Executed;
@@ -80,12 +85,19 @@ public sealed class CommandExecutor(
             return new CommandOutcome(CommandOutcomeKind.Refused, string.Join(" ", refusals.Select(notification => notification.Message).Distinct()), messages);
         }
 
-        if (!NotRepeatable.Contains(command.Id.Value))
+        if (IsRepeatable(command))
         {
             LastRepeatable = command;
             recorder.Note(command);
         }
 
         return new CommandOutcome(CommandOutcomeKind.Ran, null, messages);
+    }
+
+    public static bool IsRepeatable(CommandDefinition command)
+    {
+        if (command.OutsideHistory || NotRepeatable.Contains(command.Id.Value)) return false;
+        var segments = command.Id.Value.Split('.');
+        return segments.Length < 3 || !NotRepeatableCategories.Contains(segments[1]);
     }
 }

@@ -41,6 +41,7 @@ public sealed class CommandSlot : RibbonSlot
         };
 
         _button.Click += (_, _) => Context.Invoke(Item.Command);
+        if (Item.Command.AcceptsDoubleClick) _button.DoubleTapped += (_, _) => Context.Invoke(Item.Command, new DoubleClickInvocation());
         return _button;
     }
 

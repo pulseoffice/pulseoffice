@@ -12,6 +12,8 @@ public interface ICommandRecorder
 
     void Note(CommandDefinition command);
 
+    void NoteCall(object model, ScriptCallStep call);
+
     event EventHandler? Changed;
 }
 
@@ -47,13 +49,22 @@ public sealed class ScriptableCommandPolicy : IScriptableCommandPolicy
     }
 }
 
-public sealed record RecordedCommands(OpenDocument? Owner, IReadOnlyList<CommandId> Commands);
+public abstract record RecordedStep;
+
+public sealed record CommandStep(CommandId Command) : RecordedStep;
+
+public sealed record ScriptCallStep(string Target, string Method, IReadOnlyList<object> Arguments, bool AppendsText = false) : RecordedStep;
+
+public sealed record RecordedCommands(OpenDocument? Owner, IReadOnlyList<RecordedStep> Steps)
+{
+    public IReadOnlyList<CommandId> Commands => [.. Steps.OfType<CommandStep>().Select(step => step.Command)];
+}
 
 public sealed class CommandRecorder : ICommandRecorder
 {
     private readonly IScriptableCommandPolicy policy;
     private readonly IDocumentWorkspace workspace;
-    private readonly List<CommandId> _recorded = [];
+    private readonly List<RecordedStep> _recorded = [];
     private OpenDocument? _owner;
 
     public CommandRecorder(IScriptableCommandPolicy policy, IDocumentWorkspace workspace)
@@ -97,20 +108,54 @@ public sealed class CommandRecorder : ICommandRecorder
     public void Note(CommandDefinition command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (IsRecording && ReferenceEquals(workspace.Active, _owner) && policy.Allows(command)) _recorded.Add(command.Id);
+        if (IsRecording && ReferenceEquals(workspace.Active, _owner) && policy.Allows(command)) _recorded.Add(new CommandStep(command.Id));
+    }
+
+    public void NoteCall(object model, ScriptCallStep call)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(call);
+        if (!IsRecording || _owner is null || !ReferenceEquals(_owner.Model, model)) return;
+
+        if (call.AppendsText && _recorded.Count > 0 && _recorded[^1] is ScriptCallStep { AppendsText: true } last
+            && last.Target == call.Target && last.Method == call.Method && last.Arguments is [string before] && call.Arguments is [string after])
+        {
+            _recorded[^1] = last with { Arguments = [before + after] };
+            return;
+        }
+
+        _recorded.Add(call);
     }
 }
 
 public interface IMacroScriptWriter
 {
-    string Write(IReadOnlyList<CommandId> commands);
+    string Write(IReadOnlyList<RecordedStep> steps);
 }
 
 public sealed class JavaScriptMacroWriter : IMacroScriptWriter
 {
-    public string Write(IReadOnlyList<CommandId> commands)
+    public string Write(IReadOnlyList<RecordedStep> steps)
     {
-        ArgumentNullException.ThrowIfNull(commands);
-        return string.Concat(commands.Select(command => $"app.Run(\"{command.Value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)}\");\n"));
+        ArgumentNullException.ThrowIfNull(steps);
+        return string.Concat(steps.Select(Line));
     }
+
+    private static string Line(RecordedStep step) => step switch
+    {
+        CommandStep command => $"app.Run({Quoted(command.Command.Value)});\n",
+        ScriptCallStep call => $"{call.Target}.{call.Method}({string.Join(", ", call.Arguments.Select(Literal))});\n",
+        _ => string.Empty,
+    };
+
+    private static string Literal(object value) => value switch
+    {
+        bool flag => flag ? "true" : "false",
+        double number => number.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+        _ => Quoted(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty),
+    };
+
+    private static string Quoted(string value) =>
+        "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)
+            .Replace("\n", "\\n", StringComparison.Ordinal).Replace("\r", "\\r", StringComparison.Ordinal) + "\"";
 }

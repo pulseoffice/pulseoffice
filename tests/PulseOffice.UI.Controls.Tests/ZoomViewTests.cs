@@ -77,4 +77,20 @@ public sealed class ZoomViewTests
         Assert.Equal(3, view.Percentages.Items.Count);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Invio_conferma_anche_dopo_un_campione_che_gestisce_il_tasto() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var (view, window) = Open(new ZoomRequest(100, 25, 400));
+        object? result = null;
+        view.Completed += (_, value) => result = value;
+        view.Percentages.SelectKey("75");
+        var swatch = view.Percentages.Items[view.Percentages.SelectedIndex];
+        swatch.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) => e.Handled = true, Avalonia.Interactivity.RoutingStrategies.Bubble);
+
+        swatch.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Enter, Source = swatch });
+
+        Assert.Equal(ZoomAnswer.At(75), result);
+        window.Close();
+    }, CancellationToken.None);
 }
