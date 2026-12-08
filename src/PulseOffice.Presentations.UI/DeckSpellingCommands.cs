@@ -131,7 +131,7 @@ public sealed class DeckSpellingCommands(
                     "command.deck.spelling.check.title", ct).ConfigureAwait(true);
                 var step = round.Decide(word.Text, answer);
                 if (step.Kind == SpellingStepKind.Stop) return null;
-                if (step.Kind == SpellingStepKind.Recheck) return Math.Max(0, t.Deck.IndexOf(found.Slide));
+                if (step.Kind is SpellingStepKind.Recheck or SpellingStepKind.Language) return Math.Max(0, t.Deck.IndexOf(found.Slide));
                 if (step.Kind == SpellingStepKind.Skip) continue;
                 replacement = step.Replacement;
             }
@@ -147,7 +147,11 @@ public sealed class DeckSpellingCommands(
     private async Task ThesaurusAsync(CancellationToken ct)
     {
         if (Context.Target is not { } t || t.SelectedText()?.Trim() is not { Length: > 0 } word) return;
-        if (thesaurus.For(Language) is not { } book) return;
+        if (thesaurus.For(Language) is not { } book)
+        {
+            status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
+            return;
+        }
         var slide = t.CurrentSlide();
         var selection = t.CommitSelection();
         if (slide is null || selection is null) return;

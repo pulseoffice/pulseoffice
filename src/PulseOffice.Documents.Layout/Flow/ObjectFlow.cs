@@ -123,7 +123,7 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
         var layer = item.InBackground ? ObjectLayer.Behind : item.Wrap == WrapMode.Through ? ObjectLayer.Front : ObjectLayer.Wrapped;
         rect = Grown(item, rect);
         var content = FrameContent(item.Id, rect);
-        _objects.Add(new ObjectBox(item.Id, rect, layer) { Content = content, RotationDegrees = item.RotationDegrees, FlipHorizontal = item.FlipHorizontal, FlipVertical = item.FlipVertical });
+        _objects.Add(new ObjectBox(item.Id, rect, layer) { Content = content, RotationDegrees = item.RotationDegrees, FlipHorizontal = item.FlipHorizontal, FlipVertical = item.FlipVertical, ZOrder = item.ZOrder });
         foreach (var line in content.OfType<LineBox>().Concat(content.OfType<TableBox>().SelectMany(table => table.Lines))) Inline(line);
         if (request.Frame(item.Id) is { } frame)
             foreach (var note in frame.Atoms.SelectMany(atom => atom.Notes).Distinct()) pagination.Footnotes.Reserve(note, pagination.Y);
@@ -189,6 +189,7 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
                 RotationDegrees = item?.RotationDegrees ?? 0,
                 FlipHorizontal = item?.FlipHorizontal ?? false,
                 FlipVertical = item?.FlipVertical ?? false,
+                ZOrder = item?.ZOrder ?? 0,
             });
         }
     }

@@ -191,10 +191,11 @@ public sealed class ObjectPathBuilder : IObjectPathBuilder
                         new Twip(Math.Max(1, (int)Math.Round(width))),
                         new Twip(Math.Max(1, (int)Math.Round(height))));
 
+                    var turn = group.RotationDegrees + child.RotationDegrees;
                     foreach (var path in Build(child.Content, childBounds))
-                        yield return group.RotationDegrees == 0
+                        yield return turn == 0
                             ? path
-                            : path with { RotationDegrees = path.RotationDegrees + group.RotationDegrees };
+                            : path with { RotationDegrees = path.RotationDegrees + turn };
                 }
 
                 break;

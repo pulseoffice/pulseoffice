@@ -31,7 +31,7 @@ public sealed class TableFeatureTests
         _cells = new TableCellEditing(_grid, new TableCellFactory());
         _formatting = new TableFormatting(_grid, new StyleEditing(new StyleReferences(_fixture.Stories, _fixture.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_fixture.Stories, _fixture.Tree)), _fixture.Tree);
         _sorting = new TableSorting(_grid, new TableSorter());
-        _formulas = new TableFormulaEditing(new TableFormulaParser(), _grid, _fixture.Tree, [new CanonicalFormulaSyntax(), new WriterFormulaSyntax()]);
+        _formulas = new TableFormulaEditing(new TableFormulaParser(), _grid, _fixture.Tree, [new CanonicalFormulaSyntax(), new WriterFormulaSyntax()], new CellValueText());
         _conversion = new TableConversion(_fixture.Stories, _fixture.Text, new TableCellFactory(), _fixture.Deletion, new TableSpanCutting());
     }
 

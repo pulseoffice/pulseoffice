@@ -20,6 +20,10 @@ public interface IFolioObjectEditing
 
     bool Replace(FolioEditor editor, Func<EmbeddedObject, EmbeddedObject> change);
 
+    string? StoryText(FolioEditor editor);
+
+    bool ReplaceWithStoryText(FolioEditor editor, Func<EmbeddedObject, EmbeddedObject> change, string text);
+
     bool ReplaceContents(FolioEditor editor, IReadOnlyDictionary<string, EmbeddedObject> contents);
 
     bool Wrap(FolioEditor editor, WrapMode mode);
@@ -75,6 +79,22 @@ public sealed class FolioObjectEditing(
         var next = change(embedded.Value);
         if (Equals(next, embedded.Value)) return false;
         Swap(editor, item, item.CopyAs(item.Id, item.Anchor, embedded.With(next)), "replace-object");
+        return Settle(editor, item.Id);
+    }
+
+    public string? StoryText(FolioEditor editor) =>
+        Selected(editor) is { Content: EmbeddedContent { Story: { Count: > 0 } story } }
+            ? string.Join("\n", story.Blocks.OfType<ParagraphBlock>().Select(paragraph => paragraph.Text))
+            : null;
+
+    public bool ReplaceWithStoryText(FolioEditor editor, Func<EmbeddedObject, EmbeddedObject> change, string text)
+    {
+        if (editor.ReadOnly() || Selected(editor) is not { Content: EmbeddedContent { Story: { } story } embedded } item || editor.Objects.Locked(item)) return false;
+        if (string.Equals(StoryText(editor), text, StringComparison.Ordinal)) return Replace(editor, change);
+        var style = story.Blocks.OfType<ParagraphBlock>().FirstOrDefault()?.Content.StyleName;
+        var rewritten = new BlockContainer(text.Split('\n').Select(line => (Block)new ParagraphBlock(editor.Document.NextId("p"), line.TrimEnd('\r'), style)));
+        var replaced = new EmbeddedContent(change(embedded.Value), rewritten, embedded.MemberStories);
+        Swap(editor, item, item.CopyAs(item.Id, item.Anchor, replaced), "replace-object");
         return Settle(editor, item.Id);
     }
 

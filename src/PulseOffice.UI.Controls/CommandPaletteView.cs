@@ -34,6 +34,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
     private readonly TextBox _query;
     private readonly ListBox _results;
     private readonly TextBlock _empty;
+    private readonly TextBlock _reason;
     private readonly List<CommandPaletteEntry> _entries = [];
 
     public CommandPaletteView(
@@ -79,6 +80,14 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
             IsHitTestVisible = false,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
+        _reason = new TextBlock
+        {
+            FontSize = _metrics.FontSize,
+            TextWrapping = TextWrapping.Wrap,
+            IsVisible = false,
+        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        AutomationProperties.SetLiveSetting(_reason, AutomationLiveSetting.Polite);
+
         var list = new Panel { Height = 380 };
         list.Children.Add(_results);
         list.Children.Add(_empty);
@@ -86,6 +95,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
         var layout = new StackPanel { Spacing = _metrics.SpacingMedium, MinWidth = 560 };
         layout.Children.Add(_query);
         layout.Children.Add(list);
+        layout.Children.Add(_reason);
 
         Content = layout;
 
@@ -131,8 +141,11 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
         _query.Focus();
     }
 
+    public string? Reason => _reason.IsVisible ? _reason.Text : null;
+
     private void Refresh()
     {
+        _reason.IsVisible = false;
         _entries.Clear();
 
         foreach (var section in _sections(Query))
@@ -346,6 +359,13 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
 
     public void Commit()
     {
-        if (Selected is { IsAvailable: true } command) Completed?.Invoke(this, command.Command);
+        if (Selected is not { } command) return;
+        if (command.IsAvailable)
+        {
+            Completed?.Invoke(this, command.Command);
+            return;
+        }
+        _reason.Text = $"{command.Title}: {command.Unavailable}";
+        _reason.IsVisible = true;
     }
 }

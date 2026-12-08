@@ -88,14 +88,37 @@ public sealed class TrackedEditing(
     {
         if (start == end) return edit;
         var map = regions.Map(document);
-        if (map.Regions.Any(region => region.Change is Insertion && map.Covers(region, start, end))) return edit;
+        var covering = map.Regions.Where(region => region.Change is Insertion && map.Covers(region, start, end)).ToList();
+        if (covering.Any(region => region.Change.Author == signature.Author)) return edit;
         var recorder = new EditRecorder(document, "track-insertion");
+        if (covering.FirstOrDefault() is { } foreign)
+        {
+            SplitForeign(document, recorder, map, foreign, start, end);
+            marking.AddInsertion(document, recorder, start, end, signature);
+            recorder.Commit(history);
+            return edit;
+        }
         if (map.Regions.FirstOrDefault(region => region.Change is Insertion && region.Change.Author == signature.Author && region.End == start) is { } adjacent)
             marking.MoveEnd(document, recorder, adjacent.Change.Id, end);
         else
             marking.AddInsertion(document, recorder, start, end, signature);
         recorder.Commit(history);
         return edit;
+    }
+
+    private void SplitForeign(TextDocument document, EditRecorder recorder, ChangeMap map, ChangeRegion foreign, DocumentPosition start, DocumentPosition end)
+    {
+        var tailEnd = foreign.End;
+        var hasHead = map.Compare(foreign.Start, start) < 0;
+        var hasTail = map.Compare(end, tailEnd) < 0;
+        if (!hasHead)
+        {
+            if (hasTail) marking.Span(document, recorder, foreign.Change.Id, end, tailEnd);
+            else marking.Span(document, recorder, foreign.Change.Id, start, start);
+            return;
+        }
+        marking.MoveEnd(document, recorder, foreign.Change.Id, start);
+        if (hasTail) marking.AddInsertion(document, recorder, end, tailEnd, new RevisionSignature(foreign.Change.Author, foreign.Change.Date));
     }
 
     public DocumentEdit Delete(TextDocument document, UndoStack history, DocumentRange range, RevisionSignature signature)

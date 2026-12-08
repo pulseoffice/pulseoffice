@@ -173,11 +173,15 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
     private async Task StyleAsync(int section, CancellationToken ct)
     {
         if (Editor is not { } editor || Content(editor) is not { } content || services.Styling.Editable(content) is not { } editable) return;
+        var storyText = services.Objects.StoryText(editor);
+        if (storyText is not null) editable = editable with { Text = storyText };
         var updated = await services.Dialogs.ShowAsync<StyledOutline>(
             services.Editors.Create(editable, section),
             new DialogOptions { TitleKey = "dialog.shapeEdit.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
         if (updated is null || Editor is not { } current) return;
-        services.Objects.Replace(current, value => services.Styling.Apply(value, updated) ?? value);
+        if (storyText is not null && services.Objects.StoryText(current) is not null)
+            services.Objects.ReplaceWithStoryText(current, value => services.Styling.Apply(value, updated with { Text = (value as ShapeObject)?.Text }) ?? value, updated.Text ?? string.Empty);
+        else services.Objects.Replace(current, value => services.Styling.Apply(value, updated) ?? value);
         if (Math.Abs(updated.RotationDegrees - (services.Objects.Selected(current)?.RotationDegrees ?? 0)) > 0.01)
             services.Objects.Rotate(current, updated.RotationDegrees, relative: false);
     }

@@ -31,7 +31,7 @@ public sealed class FolioObjectHits(IStrokeHit strokes) : IFolioObjectHits
     private IEnumerable<ObjectBox> Hits(PageBox page, double x, double y) =>
         Objects(page)
             .Where(box => x >= box.Bounds.X && x <= box.Bounds.Right && y >= box.Bounds.Y && y <= box.Bounds.Bottom)
-            .OrderBy(box => box.Layer == ObjectLayer.Behind ? 0 : box.Layer == ObjectLayer.Front ? 2 : 1);
+            .OrderBy(box => box.Layer == ObjectLayer.Behind ? 0 : 1).ThenBy(box => box.ZOrder);
 
     private ShapeOutline? Stroke(AnchoredObject item) => item.Content switch
     {

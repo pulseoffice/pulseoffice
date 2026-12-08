@@ -98,6 +98,7 @@ public sealed class CommandRegistry(ITextCatalog texts)
         var key = true switch
         {
             _ when (missing & DocumentState.DocumentOpen) != 0 => "palette.unavailable.noDocument",
+            _ when command.UnavailableReasonKeyWhen?.Invoke(ctx) is { } specific => specific,
             _ when (blocking & DocumentState.ReadOnly) != 0 => "palette.unavailable.readOnly",
             _ when (missing & DocumentState.CanUndo) != 0 => "palette.unavailable.nothingToUndo",
             _ when (missing & DocumentState.CanRedo) != 0 => "palette.unavailable.nothingToRedo",
@@ -407,7 +408,7 @@ public sealed class SearchFolding
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var decomposed = text.Normalize(System.Text.NormalizationForm.FormD);
+        var decomposed = text.Replace("...", "…", StringComparison.Ordinal).Normalize(System.Text.NormalizationForm.FormD);
         var builder = new System.Text.StringBuilder(decomposed.Length);
 
         foreach (var character in decomposed)

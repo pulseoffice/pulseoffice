@@ -19,6 +19,8 @@ public sealed record CommentFinds(
     PulseOffice.Documents.Editing.SearchMatch? Focused,
     IBrush? Accent);
 
+public sealed record CommentInks(Color Surface, Color Sunken, IBrush Text);
+
 public sealed record CommentRange(int From, int To, uint Color, bool Resolved);
 
 public sealed record CommentSheet(IReadOnlyList<CommentAnchor> Anchors, IReadOnlyDictionary<string, uint> Colors)
@@ -36,7 +38,7 @@ public interface IFolioCommentMargin
 
     IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page);
 
-    void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentFinds? finds = null);
+    void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentInks inks, CommentFinds? finds = null);
 }
 
 public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors colors, IFolioViewMarks marks, ILineOffsets geometry, PulseOffice.Documents.UI.Editing.IParagraphOrder order) : IFolioCommentMargin
@@ -133,7 +135,7 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         return result;
     }
 
-    public void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentFinds? finds = null)
+    public void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentInks inks, CommentFinds? finds = null)
     {
         foreach (var balloon in balloons)
         {
@@ -145,13 +147,14 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
             var elbow = new Point(page.Width, balloon.Origin.Y);
             context.DrawLine(pen, balloon.Origin, elbow);
             context.DrawLine(pen, elbow, new Point(balloon.Bounds.X, balloon.Bounds.Y + 8));
-            var fill = new SolidColorBrush(faded ? Color.FromRgb(0xF4, 0xF4, 0xF4) : Color.FromArgb(255, Blend(ink.R), Blend(ink.G), Blend(ink.B)));
+            var fill = new SolidColorBrush(faded ? inks.Sunken : Color.FromArgb(255, Blend(ink.R, inks.Surface.R), Blend(ink.G, inks.Surface.G), Blend(ink.B, inks.Surface.B)));
             context.DrawRectangle(fill, new Pen(stroke, (chosen ? 1.6 : 0.8) / Math.Max(0.1, scale)), new RoundedRect(balloon.Bounds, 4));
             context.DrawRectangle(stroke, null, new Rect(balloon.Bounds.X, balloon.Bounds.Y, 3, balloon.Bounds.Height));
             using var opacity = context.PushOpacity(faded ? 0.6 : 1);
             context.DrawText(balloon.Header, new Point(balloon.Bounds.X + Padding, balloon.Bounds.Y + Padding));
             var bodyOrigin = new Point(balloon.Bounds.X + Padding, balloon.Bounds.Y + Padding + balloon.Header.Height + 2);
             if (finds is not null) PaintFinds(context, balloon, bodyOrigin, finds);
+            balloon.Body.SetForegroundBrush(inks.Text);
             context.DrawText(balloon.Body, bodyOrigin);
         }
     }
@@ -202,7 +205,7 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         return starts;
     }
 
-    private byte Blend(byte channel) => (byte)(channel + (255 - channel) * 0.88);
+    private byte Blend(byte channel, byte surface) => (byte)(channel + (surface - channel) * 0.88);
 
     private FormattedText Text(string text, Typeface typeface, double size, Color color, double width, int lines) =>
         new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, size, new SolidColorBrush(color))

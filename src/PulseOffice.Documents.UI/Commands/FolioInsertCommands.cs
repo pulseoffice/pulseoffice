@@ -176,7 +176,9 @@ public sealed class FolioInsertCommands(
         if (await forms.AskAsync("command.folio.insert.comment.title", "folio.comment.explanation", fields, ct).ConfigureAwait(true) is not { } values) return;
         if (values.Text("text").Trim() is not { Length: > 0 } text) return;
         var author = editor.Document.Properties.Author is { Length: > 0 } known ? known : identity.Name;
-        editor.Apply((documents, range) => documents.AddComment(editor.Document, editor.History, range, author, DateTimeOffset.Now, text), editor.CharacterRange());
+        if (editor.Gate.RefusesComment()) return;
+        var range = editor.CharacterRange();
+        editor.Change(() => editor.Services.Editor.AddComment(editor.Document, editor.History, range, author, DateTimeOffset.Now, text));
     }
 
     private async Task HyperlinkAsync(CancellationToken ct)

@@ -179,6 +179,8 @@ public sealed class FolioIcons() : DictionaryIconCatalog(Shapes)
         ("folio.page.watermark", "M5 3h14v18H5z M8 16l8-8 M9.5 8.5h2 M13 12h2"),
         ("folio.page.header", "M5 3h14v18H5z M5 8h14 M8 5.5h8"),
         ("folio.page.footer", "M5 3h14v18H5z M5 16h14 M8 18.5h8"),
+        ("folio.page.headerFormat", "M5 3h14v18H5z M5 8h14 M8 5.5h5 M14 12l3 3-3 3"),
+        ("folio.page.footerFormat", "M5 3h14v18H5z M5 16h14 M8 18.5h5 M14 6l3 3-3 3"),
         ("folio.styles.panel", "M4 5h16 M4 10h16 M4 15h10 M4 20h10 M17 16l3 3 M20 16l-3 3"),
         ("folio.style.new", "M5 4h9l5 5v11H5z M14 4v5h5 M12 12v6 M9 15h6"),
         ("folio.style.update", "M5 4h9l5 5v11H5z M14 4v5h5 M9 16a3 3 0 1 0 1-2.2 M9 13v1.8h1.8"),

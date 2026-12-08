@@ -24,6 +24,7 @@ public sealed class ReviewPanel : UserControl
     private readonly DesignTokens.Metrics _metrics;
     private readonly PageTabStrip _tabs;
     private readonly PanelChoiceBox _authors;
+    private readonly PanelChoiceBox _dates;
     private readonly PanelSearchBox _filter;
     private readonly ListBox _list = new() { SelectionMode = SelectionMode.Multiple };
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
@@ -37,6 +38,7 @@ public sealed class ReviewPanel : UserControl
     private string? _editing;
     private bool _filling;
     private string? _author;
+    private int _days;
     private bool _refillPending;
 
     public ReviewPanel(IReviewSource source, IIconCatalog icons, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact, IReviewPanelRequests? requests = null, MentionPicker? mentions = null, ITextDecorationFactory? decorations = null)
@@ -56,6 +58,13 @@ public sealed class ReviewPanel : UserControl
         {
             if (_filling) return;
             _author = key.Length == 0 ? null : key[1..];
+            Refill();
+        };
+        _dates = new PanelChoiceBox(icons, _metrics) { Tip = texts["review.panel.date"] };
+        _dates.Chosen += (_, key) =>
+        {
+            if (_filling) return;
+            _days = key.Length == 0 ? 0 : int.Parse(key, CultureInfo.InvariantCulture);
             Refill();
         };
         _filter = new PanelSearchBox(icons, _metrics, texts["review.panel.filter"]);
@@ -114,11 +123,11 @@ public sealed class ReviewPanel : UserControl
 
         var layout = new Grid
         {
-            RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto,Auto,Auto"),
+            RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto,Auto,Auto"),
             RowSpacing = _metrics.SpacingSmall,
             Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
         };
-        Control[] rows = [_tabs, _authors, _filter, frame, _changeButtons, _commentButtons, _replyRow];
+        Control[] rows = [_tabs, _authors, _dates, _filter, frame, _changeButtons, _commentButtons, _replyRow];
         for (var i = 0; i < rows.Length; i++)
         {
             Grid.SetRow(rows[i], i);
@@ -292,16 +301,25 @@ public sealed class ReviewPanel : UserControl
         var all = Source();
         _filling = true;
         var authors = all.Select(item => item.Author).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.CurrentCulture).ToList();
-        if (_author is not null && !authors.Contains(_author)) _author = null;
+        if (_author is not null && !authors.Contains(_author)) authors.Add(_author);
         var choices = new List<PanelChoice> { new(string.Empty, _texts["review.panel.allAuthors"], "panel.author") };
         choices.AddRange(authors.Select(author => new PanelChoice("@" + author, author.Length == 0 ? _texts["review.panel.unknownAuthor"] : author, "panel.author")));
         _authors.Show(choices, _author is null ? string.Empty : "@" + _author);
+        _dates.Show(
+        [
+            new PanelChoice(string.Empty, _texts["review.panel.allDates"], "panel.date"),
+            new PanelChoice("1", _texts["review.panel.today"], "panel.date"),
+            new PanelChoice("7", _texts["review.panel.lastWeek"], "panel.date"),
+            new PanelChoice("30", _texts["review.panel.lastMonth"], "panel.date"),
+        ], _days == 0 ? string.Empty : _days.ToString(CultureInfo.InvariantCulture));
         _filling = false;
 
         var keep = Selected().ToHashSet(StringComparer.Ordinal);
         if (keep.Count == 0 && _source.Current is { } current) keep.Add(current);
         var filter = _filter.Text.Trim();
+        var since = _days == 0 ? DateTimeOffset.MinValue : new DateTimeOffset(DateTime.Today.AddDays(1 - _days));
         List<ReviewItem> items = [.. all.Where(entry => (_author is null || entry.Author == _author)
+            && (_days == 0 || entry.Date >= since)
             && (filter.Length == 0 || entry.Text.Contains(filter, StringComparison.CurrentCultureIgnoreCase) || entry.Author.Contains(filter, StringComparison.CurrentCultureIgnoreCase)))];
         if (_list.ItemsSource is not IReadOnlyList<ReviewItem> shown || !shown.SequenceEqual(items))
         {
@@ -321,7 +339,7 @@ public sealed class ReviewPanel : UserControl
             Text = Header(entry),
             FontSize = _metrics.FontSizeSmall,
             FontWeight = FontWeight.SemiBold,
-            TextTrimming = TextTrimming.CharacterEllipsis,
+            TextWrapping = TextWrapping.Wrap,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var body = new TextBlock
         {

@@ -30,6 +30,8 @@ public interface ITableConversion
 
     bool CanMergeWithNext(TableCellLocation at);
 
+    TableCellLocation? MergeTarget(TableCellLocation at);
+
     DocumentEdit MergeWithNext(TextDocument document, UndoStack history, TableCellLocation at);
 }
 
@@ -136,6 +138,16 @@ public sealed class TableConversion(IStoryCatalog stories, IParagraphText text, 
     }
 
     public bool CanMergeWithNext(TableCellLocation at) => Next(at) is not null;
+
+    public TableCellLocation? MergeTarget(TableCellLocation at)
+    {
+        if (Next(at) is not null) return at;
+        var index = at.Owner.IndexOf(at.Table);
+        var previous = index >= 1 && at.Owner[index - 1] is TableBlock adjacent ? adjacent
+            : index >= 2 && at.Owner[index - 1] is ParagraphBlock { Length: 0 } && at.Owner[index - 2] is TableBlock before ? before
+            : null;
+        return previous is null ? null : new TableCellLocation(previous, 0, 0, at.Owner);
+    }
 
     public DocumentEdit MergeWithNext(TextDocument document, UndoStack history, TableCellLocation at)
     {

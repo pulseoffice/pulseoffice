@@ -8,6 +8,8 @@ public static class PulseContextLayout
 
     private static readonly (string Match, string Path)[] Rules =
     [
+        .. Place("folioheader/region", "folio.page.headerFormat", "folio.insert.field.pageNumber", "folio.insert.field.pageCount"),
+        .. Place("foliofooter/region", "folio.page.footerFormat", "folio.insert.field.pageNumber", "folio.insert.field.pageCount"),
         .. Place("foliolink/link", "folio.hyperlink.open", "folio.insert.hyperlink", "folio.hyperlink.copy", "folio.hyperlink.remove"),
         .. Place("foliolink/clipboard", "folio.clipboard.cut", "folio.clipboard.copy", "folio.clipboard.paste", "folio.edit.selectAll"),
         .. Place("foliolink/format", "folio.format.character", "folio.format.paragraph", "folio.format.clear", "folio.style.paragraph"),

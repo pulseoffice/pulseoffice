@@ -16,6 +16,12 @@ public sealed class FolioEditRefusals(IStatusBarService status, ITextCatalog tex
     {
         if (verdict == EditVerdict.Allowed) return;
         var readOnly = verdict == EditVerdict.ReadOnlyDocument;
-        status.Report(texts[readOnly ? "folio.readOnly.blocked" : "folio.protect.blocked"], readOnly ? NotificationSeverity.Warning : NotificationSeverity.Error);
+        var key = verdict switch
+        {
+            EditVerdict.ReadOnlyDocument => "folio.readOnly.blocked",
+            EditVerdict.ProtectedMarks => "folio.protect.marksBlocked",
+            _ => "folio.protect.blocked",
+        };
+        status.Report(texts[key], readOnly ? NotificationSeverity.Warning : NotificationSeverity.Error);
     }
 }

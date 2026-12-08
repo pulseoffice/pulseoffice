@@ -293,6 +293,8 @@ public sealed class ObjectBox(string objectId, LayoutRect bounds, ObjectLayer la
 
     public bool FlipVertical { get; init; }
 
+    public int ZOrder { get; init; }
+
     public LayoutRect RotatedBounds => RotatedRect.Around(Bounds, RotationDegrees);
 
     public IEnumerable<LineBox> Lines => Content.OfType<LineBox>().Concat(Content.OfType<TableBox>().SelectMany(table => table.Lines));
@@ -306,7 +308,7 @@ public sealed class ObjectBox(string objectId, LayoutRect bounds, ObjectLayer la
         visitor.LeaveObject(this);
     }
 
-    public override LayoutBox Moved(double dx, double dy) => new ObjectBox(ObjectId, Bounds.Offset(dx, dy), Layer) { Content = [.. Content.Select(child => child.Moved(dx, dy))], RotationDegrees = RotationDegrees, FlipHorizontal = FlipHorizontal, FlipVertical = FlipVertical };
+    public override LayoutBox Moved(double dx, double dy) => new ObjectBox(ObjectId, Bounds.Offset(dx, dy), Layer) { Content = [.. Content.Select(child => child.Moved(dx, dy))], RotationDegrees = RotationDegrees, FlipHorizontal = FlipHorizontal, FlipVertical = FlipVertical, ZOrder = ZOrder };
 }
 
 public sealed class AreaBox(AreaKind kind, LayoutRect bounds, IReadOnlyList<LayoutBox> content) : LayoutBox
@@ -498,10 +500,10 @@ public sealed class PageBox(int index, string styleName, double width, double he
             if (Header is not null) children.Add(Header);
             children.AddRange(Columns);
             children.AddRange(Decorations);
-            children.AddRange(Objects.Where(item => item.Layer == ObjectLayer.Behind));
+            children.AddRange(Objects.Where(item => item.Layer == ObjectLayer.Behind).OrderBy(item => item.ZOrder));
             children.AddRange(Lines.Where(line => !inTables.Contains(line)));
             children.AddRange(Tables);
-            children.AddRange(Objects.Where(item => item.Layer != ObjectLayer.Behind));
+            children.AddRange(Objects.Where(item => item.Layer != ObjectLayer.Behind).OrderBy(item => item.ZOrder));
             if (Footnotes is not null) children.Add(Footnotes);
             if (Footer is not null) children.Add(Footer);
             return children;

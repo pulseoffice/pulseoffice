@@ -38,6 +38,7 @@ public sealed class FolioMasterCommands(
             {
                 var created = documents.CreateEmpty();
                 if (created.Model is TextDocument text) text.IsMaster = true;
+                created.SuggestedExtension = ".odm";
                 workspace.Open(created);
                 return Task.CompletedTask;
             },
@@ -50,7 +51,9 @@ public sealed class FolioMasterCommands(
             Execute = (_, _) =>
             {
                 web.Mode = PulseOffice.Documents.UI.Canvas.FolioViewMode.Web;
-                workspace.Open(documents.CreateEmpty());
+                var created = documents.CreateEmpty();
+                created.SuggestedExtension = ".html";
+                workspace.Open(created);
                 return Task.CompletedTask;
             },
         },

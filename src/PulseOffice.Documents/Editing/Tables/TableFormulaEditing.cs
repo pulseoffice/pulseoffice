@@ -19,7 +19,7 @@ public interface ITableFormulaEditing
     string Format(double value, CultureInfo culture);
 }
 
-public sealed class TableFormulaEditing(ITableFormulaParser parser, ITableGrid grid, IBlockTree tree, IEnumerable<ITableFormulaSyntax> syntaxes) : ITableFormulaEditing
+public sealed class TableFormulaEditing(ITableFormulaParser parser, ITableGrid grid, IBlockTree tree, IEnumerable<ITableFormulaSyntax> syntaxes, ICellValueText values) : ITableFormulaEditing
 {
     private readonly ITableFormulaSyntax _canonical = syntaxes.First(syntax => syntax.Name == "canonical");
 
@@ -36,14 +36,19 @@ public sealed class TableFormulaEditing(ITableFormulaParser parser, ITableGrid g
         public double? Value(int r, int c)
         {
             if (r < 0 || r >= table.Rows.Count || c < 0 || c >= table.Rows[r].Cells.Count || r == row && c == column) return null;
-            var text = owner.Text(table.Rows[r].Cells[c]).Trim();
+            var cell = table.Rows[r].Cells[c];
+            var text = owner.Text(cell).Trim();
             if (text.Length == 0) return null;
+            if (owner.Formatted(cell, text, culture) is { } formatted) return formatted;
             if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var value)) return value;
             return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var invariant) ? invariant : null;
         }
     }
 
     private string Text(TableCell cell) => grid.PlainText(cell);
+
+    private double? Formatted(TableCell cell, string text, CultureInfo culture) =>
+        cell.NumberFormat is { } format && values.TryValue(text, format, culture, out var value) ? value : null;
 
     public bool IsValid(string formula) => parser.TryParse(formula, out _);
 
@@ -76,7 +81,7 @@ public sealed class TableFormulaEditing(ITableFormulaParser parser, ITableGrid g
                 {
                     var cell = table.Rows[r].Cells[c];
                     if (cell.Covered || cell.Formula is not { } formula || Evaluate(table, r, c, formula, culture) is not { } value) continue;
-                    var text = Format(value, culture);
+                    var text = cell.NumberFormat is { } format && double.IsFinite(value) ? values.Format(value, format, culture) : Format(value, culture);
                     if (grid.PlainText(cell) == text) continue;
                     var paragraph = tree.Paragraphs(cell.Content).FirstOrDefault();
                     if (paragraph is null) continue;

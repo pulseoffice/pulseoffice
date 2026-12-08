@@ -166,7 +166,7 @@ public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexC
     {
         foreach (var section in Indexes(document).Where(section => sectionId is null || section.Id == sectionId))
         {
-            var fresh = composer.Compose(document, section.Index!, facts, recorder);
+            var fresh = KeepTitle(section, composer.Compose(document, section.Index!, facts, recorder));
             if (Same(section.Content.Blocks, fresh)) continue;
             recorder.Touch(section.Content);
             section.Content.Replace(fresh);
@@ -193,6 +193,13 @@ public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexC
         location.Container.RemoveAt(location.Index);
         if (location.Container.Count == 0) location.Container.Add(new ParagraphBlock(document.NextId("p"), string.Empty, DefaultStyleNames.TextBody));
         return recorder.Commit(history);
+    }
+
+    private IReadOnlyList<Block> KeepTitle(SectionBlock section, IReadOnlyList<Block> fresh)
+    {
+        if (section.Index!.Title.Length > 0 || section.Content.Blocks.FirstOrDefault() is not ParagraphBlock { Length: > 0 } title
+            || title.StyleName != styles.Heading(section.Index)) return fresh;
+        return [title, .. fresh];
     }
 
     private bool Same(IReadOnlyList<Block> current, IReadOnlyList<Block> fresh) =>

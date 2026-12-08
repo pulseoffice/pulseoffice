@@ -162,6 +162,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<IStyleClosure, StyleClosure>();
         services.AddSingleton<IFragmentExtractor, FragmentExtractor>();
         services.AddSingleton<IFragmentRemapper, FragmentRemapper>();
+        services.AddSingleton<IHeaderVariantCopies, HeaderVariantCopies>();
         services.AddSingleton<IStyleMerger, StyleMerger>();
         services.AddSingleton<IFragmentAdoption, FragmentAdoption>();
         services.AddSingleton<IFragmentPaster, FragmentPaster>();

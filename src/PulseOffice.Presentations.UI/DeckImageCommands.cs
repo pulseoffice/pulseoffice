@@ -83,8 +83,9 @@ public sealed class DeckImageCommands(
                     lines.Add(texts.Format("imageCheck.low", index + 1, image.Name ?? image.Id, Math.Round(dpi)));
             }
 
-        var message = lines.Count == 0 ? texts.Format("imageCheck.ok", MinimumDpi) : string.Join("\n", [texts.Format("imageCheck.header", MinimumDpi), .. lines]);
-        await dialogs.ShowAsync<object>(new FormPromptView(message, [], texts),
+        var message = texts.Format(lines.Count == 0 ? "imageCheck.ok" : "imageCheck.header", MinimumDpi);
+        var listed = lines.Select((line, index) => (FormField)new PulseOffice.UI.Controls.Forms.InfoField($"image{index}", string.Empty, line)).ToList();
+        await dialogs.ShowAsync<object>(new FormPromptView(message, listed, texts),
             new DialogOptions { TitleKey = "command.deck.image.sizeCheck.title", PreferredWidth = 520 }, ct).ConfigureAwait(true);
     }
 

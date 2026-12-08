@@ -104,7 +104,7 @@ public sealed class FolioLiveAuditTests
         var scene = new FolioScene();
         scene.Type("Corpo");
         var header = new FolioPageCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), new PulseOffice.Documents.UI.Editing.FolioPageStyles(new PulseOffice.Documents.Blocks.BlockTree()), null!,
-                scene.Services.GetRequiredService<PulseOffice.Documents.Editing.IStyleEditing>(), null!).GetCommands()
+                scene.Services.GetRequiredService<PulseOffice.Documents.Editing.IStyleEditing>(), null!, scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.IFolioHeaderTarget>()).GetCommands()
             .Single(command => command.Id.Value == "folio.page.header");
 
         header.Execute(new CommandContext(ModuleKind.Documents, SelectionKind.None, DocumentState.DocumentOpen), CancellationToken.None).GetAwaiter().GetResult();

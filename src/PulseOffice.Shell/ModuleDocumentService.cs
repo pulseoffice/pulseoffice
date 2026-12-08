@@ -173,6 +173,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
     private string CurrentExtension(OpenDocument? document) =>
         document?.Path is { Length: > 0 } path && formats.WriterFor(path) is not null && Path.GetExtension(path) is { Length: > 1 } extension
             ? extension.ToLowerInvariant()
+            : document?.SuggestedExtension is { } suggested && formats.WriterFor("file" + suggested) is not null ? suggested
             : DefaultExtension;
 
     private string DefaultExtension => context.DefaultFormat.PrefersOfficeOpenXml ? formats.InterchangeExtension : formats.NativeExtension;

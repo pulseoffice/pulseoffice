@@ -351,6 +351,27 @@ public sealed class PageStructureTests
     }
 
     [Fact]
+    public void PageChildrenFollowTheStoredZOrderAcrossAnchorKinds()
+    {
+        var f = new LayoutFixture(width: 200, height: 400);
+        var block = f.Add(Words(6));
+        f.Document.Objects.Add(new AnchoredObject("shape", new PageAnchor(1), new TextBoxContent(new BlockContainer()), new DocumentSize(Twip.FromPoints(40), Twip.FromPoints(30)))
+        {
+            Wrap = WrapMode.Through,
+            ZOrder = 1,
+        });
+        f.Document.Objects.Add(new AnchoredObject("img", new ParagraphAnchor(block.Id), new TextBoxContent(new BlockContainer()), new DocumentSize(Twip.FromPoints(40), Twip.FromPoints(30)))
+        {
+            Wrap = WrapMode.Through,
+            ZOrder = 0,
+        });
+
+        var order = f.Layout().Pages[0].Children.OfType<ObjectBox>().Select(box => box.ObjectId).ToList();
+
+        Assert.Equal(["img", "shape"], order);
+    }
+
+    [Fact]
     public void CursoreEPuntoFunzionanoInIntestazioneCellaENota()
     {
         var f = new LayoutFixture(width: 200, height: 200);

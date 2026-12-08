@@ -15,6 +15,8 @@ public interface IFolioContextMenus
     bool OpenAt(FolioEditor editor, Control host, Avalonia.Rect anchor, Action? closed);
 
     IReadOnlyList<ContextMenuChoice> Corrections(FolioEditor editor);
+
+    bool OpenRegion(bool header, Control host, Avalonia.Rect anchor, IReadOnlyList<ContextMenuChoice> leading);
 }
 
 public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing tables, IContextMenuKey key, IFolioProofing proofing,
@@ -27,6 +29,13 @@ public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing t
     public const string LinkRoot = "foliolink";
 
     public const string ObjectRoot = "folioobject";
+
+    public const string HeaderRoot = "folioheader";
+
+    public const string FooterRoot = "foliofooter";
+
+    public bool OpenRegion(bool header, Control host, Avalonia.Rect anchor, IReadOnlyList<ContextMenuChoice> leading) =>
+        menus.OpenAt(header ? HeaderRoot : FooterRoot, host, anchor, null, leading);
 
     public string RootFor(FolioEditor editor) =>
         editor.SelectedObjectId is not null ? ObjectRoot

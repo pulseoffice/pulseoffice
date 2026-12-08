@@ -140,7 +140,7 @@ public sealed class LedgerSpellingCommands(
             {
                 case SpellingStepKind.Stop:
                     return null;
-                case SpellingStepKind.Recheck:
+                case SpellingStepKind.Recheck or SpellingStepKind.Language:
                     return found.Address;
                 case SpellingStepKind.Skip:
                     continue;
@@ -198,7 +198,7 @@ public sealed class LedgerSpellingCommands(
 
         if (thesaurus.For(language) is not { } book)
         {
-            status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning);
+            status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;
         }
 

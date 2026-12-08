@@ -37,7 +37,7 @@ public sealed class OpenDocument
     }
 
     public OpenDocument CreateWindow(Control view, string title) =>
-        new(Module, title, view, History, _file) { Model = Model };
+        new(Module, title, view, History, _file) { Model = Model, SuggestedExtension = SuggestedExtension };
 
     public ModuleKind Module { get; }
     public Control View { get; }
@@ -45,6 +45,8 @@ public sealed class OpenDocument
     public PulseOffice.Document.Commands.UndoStack History { get; }
 
     public object? Model { get; init; }
+
+    public string? SuggestedExtension { get; set; }
 
     public PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection
     {

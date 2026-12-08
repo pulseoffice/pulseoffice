@@ -25,6 +25,22 @@ public sealed class CellFormatTests
         return table;
     }
 
+    private TableFormulaEditing Formulas() =>
+        new(new TableFormulaParser(), new TableGrid(_f.Tree), _f.Tree, [new CanonicalFormulaSyntax(), new WriterFormulaSyntax()], new CellValueText());
+
+    [Fact]
+    public void A_number_format_applies_to_a_formula_result()
+    {
+        var table = Table("1200", "34", "");
+        var formulas = Formulas();
+        formulas.SetFormula(_f.Document, _f.History, new TableCellLocation(table, 0, 2, _f.Document.Body), "=sum <A1:B1>", _italian);
+
+        new CellNumberFormatting(_f.Editor, new CellValueText(), formulas).Apply(_f.Document, _f.History, table, new TableCellRange(0, 2, 0, 2), new CellNumberFormat(CellValueKind.Currency), _italian);
+
+        Assert.Equal("1.234,00 €", Text(table, 2));
+        Assert.Equal(CellValueKind.Currency, table.Rows[0].Cells[2].NumberFormat?.Kind);
+    }
+
     private string Text(TableBlock table, int column) => ((ParagraphBlock)table.Rows[0].Cells[column].Content.Blocks[0]).Text;
 
     [Theory]
@@ -34,7 +50,7 @@ public sealed class CellFormatTests
     public void IlFormatoRiscriveINumeriESiAnnulla(CellValueKind kind, string typed, string shown)
     {
         var table = Table(typed, "parola");
-        var formatting = new CellNumberFormatting(_f.Editor, new CellValueText());
+        var formatting = new CellNumberFormatting(_f.Editor, new CellValueText(), Formulas());
 
         var changed = formatting.Apply(_f.Document, _f.History, table, new TableCellRange(0, 0, 0, 1), new CellNumberFormat(kind), _italian);
 
@@ -53,7 +69,7 @@ public sealed class CellFormatTests
     public void UnaCellaProtettaNonSiModificaLeAltreSi()
     {
         var table = Table("chiusa", "aperta");
-        new CellNumberFormatting(_f.Editor, new CellValueText()).Protect(_f.Document, _f.History, table, new TableCellRange(0, 0, 0, 0), true);
+        new CellNumberFormatting(_f.Editor, new CellValueText(), Formulas()).Protect(_f.Document, _f.History, table, new TableCellRange(0, 0, 0, 0), true);
         var guard = new EditGuard(new Indexes.GeneratedRegions(_f.Tree), _f.Trails);
 
         Assert.Equal(EditVerdict.ProtectedCell, guard.Check(_f.Document, table.Rows[0].Cells[0].Content.Blocks[0].Id));

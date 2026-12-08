@@ -12,6 +12,7 @@ public enum EditVerdict
     ProtectedDocument,
     ProtectedCell,
     ReadOnlyDocument,
+    ProtectedMarks,
 }
 
 public interface IEditGuard

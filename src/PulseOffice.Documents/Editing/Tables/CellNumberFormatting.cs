@@ -70,7 +70,7 @@ public interface ICellNumberFormatting
     int Protect(TextDocument document, UndoStack history, TableBlock table, TableCellRange range, bool on);
 }
 
-public sealed class CellNumberFormatting(IDocumentEditor editor, ICellValueText values) : ICellNumberFormatting
+public sealed class CellNumberFormatting(IDocumentEditor editor, ICellValueText values, ITableFormulaEditing formulas) : ICellNumberFormatting
 {
     public int Apply(TextDocument document, UndoStack history, TableBlock table, TableCellRange range, CellNumberFormat? format, CultureInfo culture)
     {
@@ -82,6 +82,7 @@ public sealed class CellNumberFormatting(IDocumentEditor editor, ICellValueText 
             recorder.Commit(history);
             foreach (var cell in Cells(table, range))
                 if (Recognise(document, history, cell, culture)) changed++;
+            if (Cells(table, range).Any(cell => cell.Formula is not null) && formulas.Recalculate(document, history, table, culture)) changed++;
         }
         return changed;
     }

@@ -141,12 +141,35 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     public FolioRulers Rulers => _rulers;
 
-    private void AddRegion(FolioCanvas.RegionOffer offer)
+    private void AddRegion(RegionOffer offer)
+    {
+        if (offer.Page >= _editor.Layout.Pages.Count || _editor.RefusesDocumentEdit()) return;
+        if (offer.Existing)
+        {
+            var edit = new PulseOffice.UI.Controls.Services.ContextMenuChoice(_services.Canvas.Texts[offer.Header ? "folio.region.editHeader" : "folio.region.editFooter"], () => EditRegion(offer));
+            var remove = new PulseOffice.UI.Controls.Services.ContextMenuChoice(_services.Canvas.Texts[offer.Header ? "folio.region.removeHeader" : "folio.region.removeFooter"], () => SetRegion(offer, false));
+            _services.Menus.OpenRegion(offer.Header, _canvas, offer.Button, [edit, remove]);
+            return;
+        }
+        SetRegion(offer, true);
+    }
+
+    private void SetRegion(RegionOffer offer, bool enabled)
     {
         if (offer.Page >= _editor.Layout.Pages.Count || _editor.RefusesDocumentEdit()) return;
         var name = _editor.Layout.Pages[offer.Page].StyleName;
         _editor.Change(() => _services.Styles.Change(_editor.Document, _editor.History, _editor.Document.Styles.Page, name,
-            style => (offer.Header ? style.Header : style.Footer).Enabled = true, offer.Header ? "folio.page.header" : "folio.page.footer"));
+            style => (offer.Header ? style.Header : style.Footer).Enabled = enabled, offer.Header ? "folio.page.header" : "folio.page.footer"));
+    }
+
+    private void EditRegion(RegionOffer offer)
+    {
+        if (offer.Page >= _editor.Layout.Pages.Count) return;
+        var page = _editor.Layout.Pages[offer.Page];
+        if ((offer.Header ? page.Header : page.Footer)?.Lines.LastOrDefault() is not { } line) return;
+        var end = new PulseOffice.Documents.Editing.DocumentPosition(line.ParagraphId, line.Line.End);
+        _editor.Select(end, end);
+        FocusDocument();
     }
 
     private void ApplyScrollBars()

@@ -69,6 +69,8 @@ public sealed record CommandDefinition
 
     public Func<CommandContext, string?>? DescriptionWhen { get; init; }
 
+    public Func<CommandContext, string?>? UnavailableReasonKeyWhen { get; init; }
+
     public RibbonControlSpec? RibbonControl { get; init; }
 
     public bool OutsideHistory { get; init; }

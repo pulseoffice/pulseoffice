@@ -40,7 +40,7 @@ public sealed class FolioCommandTests
             .. new FolioCharacterCommands(active, new TextCases()).GetCommands(),
             .. new FolioParagraphCommands(active).GetCommands(),
             .. new FolioTableCommands(active, services.GetRequiredService<FolioTableEditing>(), null!, null!, services.GetRequiredService<IFolioTableLooks>(), new PulseOffice.Document.Tables.TableStylePresets(), null!, null!, null!).GetCommands(),
-            .. new FolioPageCommands(active, new FolioPageStyles(new PulseOffice.Documents.Blocks.BlockTree()), null!, null!, null!).GetCommands(),
+            .. new FolioPageCommands(active, new FolioPageStyles(new PulseOffice.Documents.Blocks.BlockTree()), null!, null!, null!, null!).GetCommands(),
             .. new FolioInsertCommands(active, null!, null!, null!, null!, null!, null!, null!, null!, null!, new PulseOffice.Foundation.Identity.SystemUserIdentity(), null!).GetCommands(),
             .. new FolioFindCommands(active, null!, null!, null!, null!, null!, null!).GetCommands(),
             .. new FolioDialogCommands(active, null!, null!, null!, null!, null!).GetCommands(),

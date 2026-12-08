@@ -90,7 +90,9 @@ public sealed class TableEditing(IStoryCatalog stories, IRangeDeletion deletion)
             table.Rows[row].Cells.Insert(Math.Min(index, table.Rows[row].Cells.Count), cell);
         }
         var width = table.Columns.Count > 0 ? table.Columns[Math.Min(at.Column, table.Columns.Count - 1)] : new Twip(1440);
+        var total = table.Columns.Sum(column => column.Value);
         table.Columns.Insert(Math.Min(index, table.Columns.Count), width);
+        KeepTotalWidth(table.Columns, total);
         return recorder.Commit(history);
     }
 
@@ -175,6 +177,21 @@ public sealed class TableEditing(IStoryCatalog stories, IRangeDeletion deletion)
         if (!at.Owner.Blocks.OfType<ParagraphBlock>().Any())
             at.Owner.Insert(index, new ParagraphBlock(document.NextId("p"), string.Empty));
         return recorder.Commit(history);
+    }
+
+    private void KeepTotalWidth(List<Twip> columns, int total)
+    {
+        var grown = columns.Sum(column => column.Value);
+        if (total <= 0 || grown <= total) return;
+        var assigned = 0;
+        for (var column = 0; column < columns.Count; column++)
+        {
+            var scaled = column == columns.Count - 1
+                ? total - assigned
+                : (int)Math.Round((double)columns[column].Value * total / grown);
+            columns[column] = new Twip(Math.Max(1, scaled));
+            assigned += columns[column].Value;
+        }
     }
 
     private void Discard(TextDocument document, EditRecorder recorder, IEnumerable<TableCell> cells) =>

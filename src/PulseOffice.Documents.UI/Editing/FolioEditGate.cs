@@ -14,6 +14,12 @@ public sealed class FolioEditGate(FolioEditor editor, FolioEditingServices servi
     public bool RefusesEdit(string paragraphId) =>
         editor.ReadOnly() ? RefuseReadOnly() : Refuses(services.Guard.Check(editor.Document, paragraphId));
 
+    public bool RefusesComment() =>
+        editor.ReadOnly() ? RefuseReadOnly() : !services.Guard.CanComment(editor.Document) && Refuses(EditVerdict.ProtectedDocument);
+
+    public bool RefusesShielded(DocumentRange range) =>
+        editor.Shielded(range) && Refuses(FormRefuses(range) || services.Controls.Guard.Protects(editor.Document, range) ? EditVerdict.ProtectedDocument : EditVerdict.ProtectedMarks);
+
     public bool DocumentLocked() => editor.ReadOnly() || editor.Document.Protection.Restriction is DocumentRestriction.ReadOnly
         or DocumentRestriction.Comments or DocumentRestriction.Forms;
 

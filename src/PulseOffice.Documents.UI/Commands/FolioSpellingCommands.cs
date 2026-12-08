@@ -90,12 +90,17 @@ public sealed class FolioSpellingCommands(
                 var answer = await prompt.AskAsync(new SpellingFinding(word, Surrounding(content.Text, mark), proofing.Suggestions(mark, content.Text))
                 {
                     Rule = mark.Rule,
+                    OffersLanguage = true,
                 }, "command.folio.spelling.check.title", ct).ConfigureAwait(true);
                 var step = round.Decide(word, answer);
                 switch (step.Kind)
                 {
                     case SpellingStepKind.Stop:
                         return;
+                    case SpellingStepKind.Language:
+                        await LanguageAsync(LanguageScope.Selection, ct).ConfigureAwait(true);
+                        found--;
+                        continue;
                     case SpellingStepKind.Recheck:
                         found--;
                         continue;
@@ -142,7 +147,7 @@ public sealed class FolioSpellingCommands(
         var language = LanguageTag.Parse(languages.At(editor.Document, content, start));
         if (thesaurus.For(language) is not { } book)
         {
-            status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning);
+            status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;
         }
         var synonyms = book.Lookup(word).SelectMany(meaning => meaning.Synonyms.Select(synonym => (Synonym: synonym, meaning.PartOfSpeech)))

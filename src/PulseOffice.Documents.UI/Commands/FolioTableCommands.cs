@@ -44,7 +44,7 @@ public sealed class FolioTableCommands(
         Table("folio.table.rowBelow", (editor, at) => editing.Tables.InsertRow(editor.Document, editor.History, at.At with { Row = at.Range.Bottom }, true)),
         Table("folio.table.columnLeft", (editor, at) => editing.Tables.InsertColumn(editor.Document, editor.History, at.At with { Column = at.Range.Left }, false)),
         Table("folio.table.columnRight", (editor, at) => editing.Tables.InsertColumn(editor.Document, editor.History, at.At with { Column = at.Range.Right }, true)),
-        Table("folio.table.deleteRow", (editor, at) => editing.Tables.DeleteRow(editor.Document, editor.History, at.At)),
+        Table("folio.table.deleteRow", DeleteRow),
         Table("folio.table.deleteColumn", (editor, at) => editing.Tables.DeleteColumn(editor.Document, editor.History, at.At)),
         Table("folio.table.delete", (editor, at) => editing.Tables.DeleteTable(editor.Document, editor.History, at.At)),
         Dialog("folio.table.insertRows", (editor, at, ct) => InsertAsync(editor, at, true, ct)),
@@ -56,7 +56,8 @@ public sealed class FolioTableCommands(
         Table("folio.table.merge", Merge, at => editing.Cells.CanMerge(at)),
         Dialog("folio.table.split", SplitAsync),
         Dialog("folio.table.splitTable", SplitTableAsync, at => at.At.Row > 0),
-        Table("folio.table.mergeTable", (editor, at) => editing.Conversion.MergeWithNext(editor.Document, editor.History, at.At), at => editing.Conversion.CanMergeWithNext(at.At)),
+        Table("folio.table.mergeTable", (editor, at) => editing.Conversion.MergeWithNext(editor.Document, editor.History, editing.Conversion.MergeTarget(at.At)!), at => editing.Conversion.MergeTarget(at.At) is not null)
+            with { UnavailableReasonKeyWhen = _ => Editor?.TableAt() is { } at && editing.Conversion.MergeTarget(at.At) is null ? "folio.table.mergeTable.noNeighbour" : null },
         Dialog("folio.table.rowHeight", RowHeightAsync),
         Table("folio.table.optimalRowHeight", (editor, at) => editing.Geometry.SetRowHeight(editor.Document, editor.History, at, null, true)),
         Table("folio.table.minimalRowHeight", (editor, at) => editing.Geometry.SetRowHeight(editor.Document, editor.History, at, null, true)),
@@ -150,6 +151,20 @@ public sealed class FolioTableCommands(
                 Place(editor, result.FirstParagraphId);
             },
         };
+
+    private DocumentEdit DeleteRow(FolioEditor editor, TableSelection at)
+    {
+        var table = at.Table;
+        var column = at.At.Column;
+        var edit = editing.Tables.DeleteRow(editor.Document, editor.History, at.At);
+        if (table.Rows.Count == 0 || editing.Tables.LocateRow(editor.Document, table, 0) is null) return edit;
+        var row = Math.Min(at.At.Row, table.Rows.Count - 1);
+        var cells = table.Rows[row].Cells;
+        var cell = cells.Take(Math.Min(column + 1, cells.Count)).LastOrDefault(candidate => !candidate.Covered) ?? cells.FirstOrDefault(candidate => !candidate.Covered);
+        if (cell?.Content.Blocks.OfType<ParagraphBlock>().FirstOrDefault() is { } paragraph)
+            editor.Select(new DocumentPosition(paragraph.Id, 0), new DocumentPosition(paragraph.Id, 0));
+        return edit;
+    }
 
     private DocumentEdit Merge(FolioEditor editor, TableSelection at)
     {

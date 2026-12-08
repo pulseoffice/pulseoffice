@@ -15175,3 +15175,79 @@ preview shows a bookmark's text and uses theme colours. Line numbers sit beside 
 longer repeats the protection heading. Leftovers (hyperlink target frame and new-document kind, visited style, caption
 options, page setup tabs and preview, hyphenation patterns) are in the audit queue. Tests: `BookmarkEditingTests`,
 `FolioBookmarkActionsTests`, `LinkStyleFallbackTests`, `FolioColumnLineNumberTests`.
+
+## Folio GUI battery fixes F3.2 (headers, footers, title page) — 2026-12-08
+
+- Different first page / different odd and even pages: turning them on in the page dialog now gives the header and
+  footer independent First and Even copies of the default content with fresh paragraph ids (`IHeaderVariantCopies`,
+  through the fragment remapper), so each variant is edited separately; the header/footer toggle selects the variant
+  shown on the caret's page (`IFolioHeaderTarget`). Layout already chose the variant; ODT and DOCX round trip covered by
+  `HeaderVariantSeparationTests`.
+- ODT: a same-as-default variant is still written as a copy for other readers, but without `xml:id`; a test checks that
+  no saved ODT carries a duplicate `xml:id`.
+- Title Page offers First Page even when the document lacks it (created from the current style without header and
+  footer, in the same undo step); the numbering restart is off by default.
+- Header/footer tag (View > Show > Header and footer menu): hovering an existing header or footer shows a tag with the
+  page style name; its menu edits, removes, opens the new Header/Footer Format commands and inserts page number or
+  count. The offer logic moved from `FolioCanvas` into `FolioRegionTags` (canvas back under 800 lines).
+- Page dialog centimetre fields are rounded to 0.01 (0.5 cm no longer shows as 0.499).
+## Folio GUI battery fixes F4.1, F4.2, F5.1 (references, mail merge, tables) — 2026-12-08
+
+- Inserting table columns keeps the table width: columns shrink proportionally (`TableEditing.KeepTotalWidth`),
+  `TableColumnWidthTests`.
+- Delete Row leaves the caret on the next row (previous one after the last); Merge Table also works from the lower table
+  (`ITableConversion.MergeTarget`) and, when no neighbour is a table, says so through the new
+  `CommandDefinition.UnavailableReasonKeyWhen` instead of "Select something first".
+- Minimal column width measures the widest unbreakable word.
+- Number formats apply to formula results (recalculation formats with the cell's format; formula operands read
+  formatted values), test in `CellFormatTests`.
+- Customize from the index gallery with the caret in an index of the same kind edits that index; refreshing an index
+  keeps an existing title paragraph when the definition has no title.
+- New master and HTML documents suggest `.odm` and `.html` in the save picker (`OpenDocument.SuggestedExtension`).
+- Merge results, abstracts and presentations from an outline open marked modified, so closing them asks.
+- Data connections: "Connection saved." when there is no password; removing a connection needs a second click.
+- Leftovers queued in docs/audit-queue.md.
+
+## 2026-12-08: GUI battery F5.2 fixes (Folio objects, Windows)
+
+- Z-order: `ObjectBox` carries the object's `ZOrder`; the page draws floating and inline objects in stored order
+  across anchor kinds (background ones first, also by order), hit-testing follows it, and the frame key includes it.
+- Groups: child rotation is honoured by the vector path builder (and a rotated text child takes the raster path); the
+  group box encloses the children's rotated extents; children are stored in z-order; the group keeps wrap, wrap
+  spacing, first-paragraph wrap and background from the first selected object and ungroup gives them back, so
+  Enter/Leave Group no longer changes the text flow.
+- Right-click on an object already in a multi-selection keeps the selection (object menu).
+- Text Attributes shows the text of a story-backed shape and writes a changed text back to the story.
+- Graphic Size Check (Folio and Deck) lists each low-resolution image as a row under the header.
+- Command palette: "..." typed matches the ellipsis; choosing a disabled entry shows its reason in the palette.
+- Queued: the palette dropping the multi-object selection (not reproduced in code).
+
+### F5.2b and F6.1 battery fixes (review, 2026-12-08)
+
+- Compare Document refuses a document with pending tracked changes (status bar reason; the core comparison throws),
+  so it no longer duplicates tracked text that Reject All then left in the body.
+- Text typed inside or at the start of another author's insertion is credited to the typist: the foreign insertion is
+  split around it (`TrackedEditing.MarkInserted`); this covers the "Reject all, undo, type" case of the battery.
+- `AuthorPalette` keeps each author's colour for the session, so accepting or rejecting no longer reshuffles them.
+- Review panel: date filter (any, today, 7 and 30 days), the author filter survives resolving that author's last item,
+  headers wrap instead of being cut ("inside another author's insertion").
+- Queued: rotated shape frame offset, the autoformat count check.
+- Tests: CompareWithPendingChanges, TypingInsideForeignInsertion, StableAuthorColors, with Round162TrackChanges,
+  RevisionTests, Round157Merge and the review panel tests: green.
+
+### F6.2 battery fixes (comments, proofing, protection, 2026-12-08)
+
+- Comments-only protection: Insert Comment no longer goes through the text edit gate (which refused it as protected
+  content); `FolioEditGate.RefusesComment` asks `IEditGuard.CanComment` and the comment is added through `Change`.
+- Edit Comment and Reply open the review panel first and then post the request: the side panel rebuilds its page on
+  every show, so a request taken by the old page was lost and the new page opened on the Changes tab.
+- Protected fields and bookmarks: Backspace, Delete and Cut over them report "Protected fields and bookmarks cannot
+  be deleted" (`EditVerdict.ProtectedMarks`) instead of failing silently.
+- Delete All Comments asks first (modal with veil); undo still restores them.
+- Choosing a reply in the review panel selects its thread's anchor and Promote promotes that reply
+  (`IFolioCommentFocus`).
+- Margin comment cards take their fill, resolved fill and text colour from the theme tokens, so they are dark in the
+  dark theme.
+- Spelling panel: a Language button (Folio) sets the word's language and checks it again; the missing-thesaurus notice
+  (Folio, Ledger, Deck) carries a Dictionaries action.
+- Queued: Language in Ledger and Deck spelling, a configured thesaurus source.

@@ -8,7 +8,7 @@ using PulseOffice.UI.Controls;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageStyles pages, IFolioPageDialog dialog, PulseOffice.Documents.Editing.IStyleEditing styles, ITextCatalog texts)
+public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageStyles pages, IFolioPageDialog dialog, PulseOffice.Documents.Editing.IStyleEditing styles, ITextCatalog texts, IFolioHeaderTarget headers)
     : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, double Centimetres)> _margins =
@@ -49,6 +49,8 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
         Editing("folio.page.borders") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SetupAsync(ct, FolioPageTab.Borders) },
         Editing("folio.page.columnsDialog") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SetupAsync(ct, FolioPageTab.Columns) },
         Editing("folio.page.watermark") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SetupAsync(ct, FolioPageTab.Watermark) },
+        Editing("folio.page.headerFormat") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SetupAsync(ct, FolioPageTab.Header) },
+        Editing("folio.page.footerFormat") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SetupAsync(ct, FolioPageTab.Footer) },
         Region("folio.page.header", style => style.Header, PulseOffice.Documents.Styles.DefaultStyleNames.Header),
         Region("folio.page.footer", style => style.Footer, PulseOffice.Documents.Styles.DefaultStyleNames.Footer),
     ];
@@ -62,7 +64,7 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
                 if (Editor is not { } editor) return Task.CompletedTask;
                 var name = pages.Current(editor).Name;
                 editor.Change(() => styles.Change(editor.Document, editor.History, editor.Document.Styles.Page, name, style => Toggle(editor, region(style), paragraphStyle), id));
-                if (region(pages.Current(editor)) is { Enabled: true } shown && shown.Default.Blocks.OfType<ParagraphBlock>().LastOrDefault() is { } last)
+                if (pages.Current(editor) is var current && region(current) is { Enabled: true } shown && headers.Shown(editor, current, shown).Blocks.OfType<ParagraphBlock>().LastOrDefault() is { } last)
                     editor.Select(new PulseOffice.Documents.Editing.DocumentPosition(last.Id, last.Length), new PulseOffice.Documents.Editing.DocumentPosition(last.Id, last.Length));
                 return Task.CompletedTask;
             },
@@ -71,8 +73,10 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
     private void Toggle(FolioEditor editor, PulseOffice.Documents.Styles.HeaderFooterContent region, string paragraphStyle)
     {
         region.Enabled = !region.Enabled;
-        if (region.Enabled && !region.Default.Blocks.OfType<ParagraphBlock>().Any())
-            region.Default.Add(new ParagraphBlock(editor.Document.NextId("p"), string.Empty, paragraphStyle));
+        if (!region.Enabled) return;
+        foreach (var variant in new[] { region.Default, region.First, region.Even }.OfType<PulseOffice.Documents.Blocks.BlockContainer>())
+            if (!variant.Blocks.OfType<ParagraphBlock>().Any())
+                variant.Add(new ParagraphBlock(editor.Document.NextId("p"), string.Empty, paragraphStyle));
     }
 
     private CommandDefinition Orientation(string id, PageOrientation orientation) =>

@@ -31,6 +31,7 @@ public sealed class DocumentComparison(
 
     public int Compare(TextDocument current, TextDocument original, UndoStack history, RevisionSignature signature)
     {
+        if (current.Changes.All.Count > 0) throw new InvalidOperationException("Compare needs a document without pending tracked changes.");
         var mine = tree.Paragraphs(current.Body).ToList();
         var theirs = tree.Paragraphs(original.Body).ToList();
         var gaps = Gaps(theirs, mine);

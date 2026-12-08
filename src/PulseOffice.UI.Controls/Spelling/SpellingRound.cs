@@ -8,6 +8,7 @@ public enum SpellingStepKind
     Replace,
     Stop,
     Recheck,
+    Language,
 }
 
 public readonly record struct SpellingStep(SpellingStepKind Kind, string Replacement = "");
@@ -29,6 +30,8 @@ public sealed class SpellingRound(IUserDictionary userWords)
                 return new SpellingStep(SpellingStepKind.Stop);
             case SpellingDecision.Recheck:
                 return new SpellingStep(SpellingStepKind.Recheck);
+            case SpellingDecision.Language:
+                return new SpellingStep(SpellingStepKind.Language);
             case SpellingDecision.Ignore:
                 return new SpellingStep(SpellingStepKind.Skip);
             case SpellingDecision.IgnoreAll:

@@ -16,7 +16,9 @@ public sealed class DeckOutlinePresentation(
         var deck = new Presentation { Theme = theme, Master = masters.CreateStandard(theme) };
         builder.Fill(deck, [.. items.Select(item => new OutlineLine(item.Level, item.Text))]);
         if (deck.Slides.Count == 0) return false;
-        workspace.Open(documents.CreateFrom(deck, title));
+        var created = documents.CreateFrom(deck, title);
+        created.MarkModified();
+        workspace.Open(created);
         return true;
     }
 }

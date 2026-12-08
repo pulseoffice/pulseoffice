@@ -13,12 +13,24 @@ public sealed class AuthorPalette : IAuthorPalette
         0xFF008080, 0xFF8C8400, 0xFF35556B, 0xFFD17600,
     ];
 
+    private readonly Dictionary<string, uint> _assigned = new(StringComparer.Ordinal);
+    private readonly Lock _gate = new();
+
     public IReadOnlyDictionary<string, uint> For(IEnumerable<string> authors)
     {
         var colors = new Dictionary<string, uint>(StringComparer.Ordinal);
-        foreach (var author in authors)
+        lock (_gate)
         {
-            if (!colors.ContainsKey(author)) colors[author] = _colors[colors.Count % _colors.Length];
+            foreach (var author in authors)
+            {
+                if (colors.ContainsKey(author)) continue;
+                if (!_assigned.TryGetValue(author, out var color))
+                {
+                    color = _colors[_assigned.Count % _colors.Length];
+                    _assigned[author] = color;
+                }
+                colors[author] = color;
+            }
         }
         return colors;
     }

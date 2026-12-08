@@ -43,7 +43,8 @@ public sealed record FolioCanvasServices(
     PulseOffice.UI.Controls.Shapes.IAdjustHandleChrome Adjusting,
     Editing.IFolioObjectLinks ObjectLinks,
     Editing.IFolioLinkTips LinkTips,
-    Editing.IFolioFindHighlights Found)
+    Editing.IFolioFindHighlights Found,
+    IFolioRegionTags RegionTags)
 {
     public PulseOffice.Documents.Objects.IGroupMemberText GroupText { get; init; } = new PulseOffice.Documents.Objects.GroupMemberText();
 
@@ -134,6 +135,13 @@ public sealed class FolioCanvas : Control
     public ViewZoom Zoom { get; private set; } = ZoomLimits.Pages.At(1);
 
     public double Scale => _arrangement.Scale;
+
+    private CommentInks Inks() => new(Shade(PulseOffice.UI.Theming.Palette.Keys.SurfaceRaised, OnAccent), Shade(PulseOffice.UI.Theming.Palette.Keys.SurfaceSunken, OnAccent),
+        this.FindResource(PulseOffice.UI.Theming.Palette.Keys.TextPrimary) as IBrush ?? Brushes.Black);
+
+    private static readonly Color OnAccent = Color.Parse(PulseOffice.UI.Theming.Palette.OnAccent);
+
+    private Color Shade(string key, Color fallback) => this.FindResource(key) is ISolidColorBrush brush ? brush.Color : fallback;
 
     public bool HasKeyboard
     {
@@ -324,7 +332,7 @@ public sealed class FolioCanvas : Control
             if (sheet is null) continue;
             var balloons = _services.Comments.Place(_editor.Document, sheet, page);
             _balloons[slot.Index] = balloons;
-            _services.Comments.Paint(context, page, balloons, current, Scale,
+            _services.Comments.Paint(context, page, balloons, current, Scale, Inks(),
                 new CommentFinds(_editor.Document, _services.Found.InComments(_editor), _services.Found.Focused(_editor), Accent));
         }
         PaintCaret(context, layout);
@@ -341,7 +349,7 @@ public sealed class FolioCanvas : Control
             PointerPlaced?.Invoke(this, EventArgs.Empty);
             if (_objectGestures.ObjectAt(point.Position) is { } target)
             {
-                _editor.SelectObject(target.Box.ObjectId);
+                if (!_editor.SelectedObjectIds.Contains(target.Box.ObjectId)) _editor.SelectObject(target.Box.ObjectId);
                 MenuRequested?.Invoke(this, EventArgs.Empty);
                 e.Handled = true;
                 return;
@@ -607,31 +615,13 @@ public sealed class FolioCanvas : Control
         Sketch.Paint(context, point => new Point(slot.X + point.X * Scale, slot.Y + point.Y * Scale), Accent ?? Brushes.DodgerBlue);
     }
 
-    public sealed record RegionOffer(int Page, bool Header, Rect Button);
-
     private RegionOffer? _offer;
 
     public event EventHandler<RegionOffer>? RegionRequested;
 
     private void UpdateOffer(Point point)
     {
-        RegionOffer? offer = null;
-        if (_services.ViewLayout.HeaderFooterMenu && _services.ViewLayout.Mode == FolioViewMode.Print && !_editor.DocumentLocked() && _editor.SelectedObjectIds.Count == 0
-            && _arrangement.Pages.FirstOrDefault(slot => slot.Contains(point.X, point.Y)) is { } slot && slot.Index < _editor.DisplayLayout.Pages.Count)
-        {
-            var page = _editor.DisplayLayout.Pages[slot.Index];
-            var y = (point.Y - slot.Y) / Scale;
-            var style = _editor.Document.Styles.Page.Find(page.StyleName);
-            var header = y < page.Content.Y;
-            var footer = y > page.Content.Bottom;
-            if (style is not null && (header && !style.Header.Enabled || footer && !style.Footer.Enabled))
-            {
-                var edge = header ? page.Content.Y : page.Content.Bottom;
-                var x = slot.X + page.Content.X * Scale;
-                var top = slot.Y + edge * Scale - (header ? 26 : -4);
-                offer = new RegionOffer(slot.Index, header, new Rect(x, top, 150, 22));
-            }
-        }
+        var offer = _services.RegionTags.Offer(_editor, _arrangement.Pages, Scale, point);
         if (offer == _offer) return;
         _offer = offer;
         InvalidateVisual();
@@ -640,14 +630,7 @@ public sealed class FolioCanvas : Control
     private void PaintOffer(DrawingContext context)
     {
         if (_offer is not { } offer || offer.Page >= _arrangement.Pages.Count || _editor.SelectedObjectIds.Count > 0) return;
-        var slot = _arrangement.Pages[offer.Page];
-        var accent = Accent ?? Brushes.DodgerBlue;
-        var lineY = offer.Header ? offer.Button.Bottom + 4 : offer.Button.Top - 4;
-        context.DrawLine(new Pen(accent, 1, new DashStyle([4, 3], 0)), new Point(slot.X, lineY), new Point(slot.X + slot.Width, lineY));
-        context.DrawRectangle(accent, null, offer.Button, 11, 11);
-        var label = new FormattedText(_services.Texts[offer.Header ? "folio.region.addHeader" : "folio.region.addFooter"],
-            System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 11, Brushes.White);
-        context.DrawText(label, new Point(offer.Button.X + (offer.Button.Width - label.Width) / 2, offer.Button.Y + (offer.Button.Height - label.Height) / 2));
+        _services.RegionTags.Paint(context, offer, _arrangement.Pages[offer.Page], Accent ?? Brushes.DodgerBlue);
     }
 
     private void UpdateCursor(Point point)

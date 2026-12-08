@@ -63,6 +63,42 @@ public sealed class FolioGroupTests
     });
 
     [Fact]
+    public Task GroupingKeepsChildRotationAndWrapAcrossUngroupAndRegroup() => FolioScene.RunAsync(() =>
+    {
+        var scene = new FolioScene();
+        var objects = scene.Services.GetRequiredService<IFolioObjectEditing>();
+        var first = Shape(scene, 100, 100);
+        objects.Change(scene.Editor, item =>
+        {
+            item.RotationDegrees = 90;
+            item.Wrap = WrapMode.Parallel;
+            item.WrapSpacing = new PulseOffice.Foundation.Units.Margins(Twip.FromPoints(6), Twip.FromPoints(6), Twip.FromPoints(6), Twip.FromPoints(6));
+        });
+        var second = Shape(scene, 200, 180);
+        scene.Editor.SelectObject(first);
+        scene.Editor.ToggleObject(second);
+
+        Run(scene, "folio.object.group");
+
+        var group = Assert.Single(scene.Document.Objects.All);
+        var value = (ShapeGroupObject)((EmbeddedContent)group.Content).Value;
+        Assert.Contains(value.Children, child => child.RotationDegrees == 90);
+        Assert.Equal(95, group.Placement.Y.ToPoints(), 0);
+        Assert.Equal(WrapMode.Parallel, group.Wrap);
+        Assert.Equal(6, group.WrapSpacing.Left.ToPoints(), 0);
+
+        Run(scene, "folio.object.ungroup");
+        Assert.All(scene.Document.Objects.All, item => Assert.Equal(WrapMode.Parallel, item.Wrap));
+        Run(scene, "folio.object.group");
+
+        var again = Assert.Single(scene.Document.Objects.All);
+        Assert.Equal(WrapMode.Parallel, again.Wrap);
+        Assert.Equal(6, again.WrapSpacing.Left.ToPoints(), 0);
+        Assert.Equal(group.Placement.Y.ToPoints(), again.Placement.Y.ToPoints(), 0);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task RaggruppareConIlCursoreNelTestoDiUnaFormaNonPerdeIlCursore() => FolioScene.RunAsync(() =>
     {
         var scene = new FolioScene();

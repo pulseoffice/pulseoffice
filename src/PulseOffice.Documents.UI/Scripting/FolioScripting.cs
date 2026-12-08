@@ -351,6 +351,7 @@ public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFol
         EditVerdict.ProtectedDocument => "the document is protected",
         EditVerdict.ProtectedCell => "it is in a protected table cell",
         EditVerdict.ReadOnlyDocument => "the document is read-only",
+        EditVerdict.ProtectedMarks => "it holds protected fields or bookmarks",
         _ => "it is protected",
     };
 

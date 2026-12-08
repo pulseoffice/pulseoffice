@@ -187,6 +187,7 @@ public sealed class TextReviewPanel : UserControl
             Action("ignore", "spelling.prompt.ignore", () => Spell(SpellingDecision.Ignore, grammar)),
             Action("ignoreAll", "spelling.prompt.ignoreall", () => Spell(SpellingDecision.IgnoreAll, grammar)));
         if (!grammar) ((StackPanel)skip).Children.Add(Action("learn", "spelling.prompt.learn", () => Spell(SpellingDecision.Learn, grammar)));
+        if (finding.OffersLanguage) ((StackPanel)replace).Children.Add(Action("language", "spelling.prompt.language", () => _session.Answer(new SpellingAnswer(SpellingDecision.Language))));
 
         var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*") };
         Grid.SetColumn(skip, 2);

@@ -175,7 +175,9 @@ public sealed class FolioMailMergeCommands(
 
         if (target == MergeTarget.SingleDocument)
         {
-            workspace.Open(documents.CreateFrom(output.Single(template, data, rows), texts.Format("folio.mailMerge.mergedTitle", stem)));
+            var merged = documents.CreateFrom(output.Single(template, data, rows), texts.Format("folio.mailMerge.mergedTitle", stem));
+            merged.MarkModified();
+            workspace.Open(merged);
             status.Report(texts.Format("folio.mailMerge.done", rows.Count), NotificationSeverity.Success);
             return;
         }

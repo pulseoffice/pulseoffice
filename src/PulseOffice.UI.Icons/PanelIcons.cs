@@ -30,6 +30,7 @@ public sealed class PanelIcons() : DictionaryIconCatalog(Shapes)
         ("panel.review.resolve", "M4 5h16v11H9l-4 4v-4H4z M8.5 10.5l2.5 2.5 4.5-4.5"),
         ("panel.review.deleteAuthor", "M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M3 20a6 6 0 0 1 9-5.2 M15 15l5 5 M20 15l-5 5"),
         ("panel.review.deleteAll", "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11l4 6 M14 11l-4 6"),
+        ("panel.date", "M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5"),
         ("panel.author", "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21a8 8 0 0 1 16 0"),
         ("panel.nav.headings", "M5 5v14 M13 5v14 M5 12h8 M17 9l2-1v11"),
         ("panel.nav.tables", "M4 5h16v14H4z M4 10h16 M4 15h16 M10 5v14"),

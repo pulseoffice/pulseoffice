@@ -210,7 +210,7 @@ public sealed class CanvasSurface(IPageCanvas canvas, IEmbeddedRasterizer raster
     {
         PulseOffice.Drawing.Shapes.ShapeObject { Text.Length: > 0 } => rotationDegrees == 0,
         PulseOffice.Drawing.Shapes.ShapeObject or PulseOffice.Drawing.Freeform.FreeformObject or PulseOffice.Drawing.Shapes.ConnectorObject => true,
-        PulseOffice.Drawing.Shapes.ShapeGroupObject group => rotationDegrees == 0 && group.Children.All(child => Vector(child.Content, 0)),
+        PulseOffice.Drawing.Shapes.ShapeGroupObject group => rotationDegrees == 0 && group.Children.All(child => Vector(child.Content, child.RotationDegrees)),
         _ => false,
     };
 

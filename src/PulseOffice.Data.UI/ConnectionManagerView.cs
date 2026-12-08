@@ -53,6 +53,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
     private Border? _warningStrip;
     private string? _editing;
+    private string? _removing;
 
     public event EventHandler<object?>? Completed;
 
@@ -264,6 +265,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         if (_name.Text is not { Length: > 0 } name || _provider.SelectedIndex < 0) return;
 
         var id = _editing ?? _ids.NewId(name, _connections.All.Select(known => known.Id));
+        var secured = _password.Text is { Length: > 0 } || _connections.Find(id)?.CredentialKey is not null;
 
         await _connections.SaveAsync(
             new ConnectionDescriptor
@@ -286,8 +288,8 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         _list.SelectedIndex = _connections.All.ToList().FindIndex(known => known.Id == id);
 
-        _outcome.Text = _secretInFile.IsChecked ?? false
-            ? _texts["data.connections.saved.infile"]
+        _outcome.Text = !secured ? _texts["data.connections.saved.plain"]
+            : _secretInFile.IsChecked ?? false ? _texts["data.connections.saved.infile"]
             : _texts["data.connections.saved"];
     }
 
@@ -299,6 +301,13 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     private async Task RemoveAsync()
     {
         if (Selected() is not { } connection) return;
+        if (_removing != connection.Id)
+        {
+            _removing = connection.Id;
+            _outcome.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.remove.confirm"], connection.DisplayName);
+            return;
+        }
+        _removing = null;
 
         await _connections.RemoveAsync(connection.Id).ConfigureAwait(true);
 

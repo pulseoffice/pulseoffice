@@ -58,7 +58,9 @@ public sealed class FolioSendCommands(IActiveFolioContext context, FolioSendServ
             Report(false);
             return;
         }
-        services.Workspace.Open(services.Documents.CreateFrom(services.Abstracts.Document(lines), services.Texts.Format("folio.abstract.name", Title(editor))));
+        var created = services.Documents.CreateFrom(services.Abstracts.Document(lines), services.Texts.Format("folio.abstract.name", Title(editor)));
+        created.MarkModified();
+        services.Workspace.Open(created);
     }
 
     private string Title(Editing.FolioEditor editor) =>

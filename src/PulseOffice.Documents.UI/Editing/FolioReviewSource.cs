@@ -78,10 +78,13 @@ public sealed class FolioReviewSource : IReviewSource
     private readonly IRevisionAuthor _author;
     private readonly IFolioReviewText _text;
     private readonly ITrackedRows _rows;
+    private readonly IFolioCommentFocus _focus;
 
     public FolioReviewSource(IActiveFolioContext context, IChangeRegions regions, ICommentAnchors anchors, IRevisionResolver resolver, ICommentEditing comments,
-        IAuthorColors colors, IEditGuard guard, IRevisionAuthor author, IFolioReviewText text, ITrackedRows rows)
+        IAuthorColors colors, IEditGuard guard, IRevisionAuthor author, IFolioReviewText text, ITrackedRows rows,
+        IFolioCommentFocus focus)
     {
+        _focus = focus;
         _rows = rows;
         _context = context;
         _regions = regions;
@@ -183,7 +186,16 @@ public sealed class FolioReviewSource : IReviewSource
             editor.Select(new DocumentPosition(paragraphs[0].Id, 0), new DocumentPosition(paragraphs[^1].Id, paragraphs[^1].Length));
             return;
         }
-        if (_anchors.Find(editor.Document, id) is { } anchor) editor.Select(anchor.Start, anchor.End);
+        var root = Root(editor.Document, id);
+        _focus.Reply = root == id ? null : id;
+        if (_anchors.Find(editor.Document, root) is { } anchor) editor.Select(anchor.Start, anchor.End);
+    }
+
+    private static string Root(TextDocument document, string id)
+    {
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        while (document.Comments.Find(id)?.ParentId is { } parent && visited.Add(id)) id = parent;
+        return id;
     }
 
     public void Accept(IReadOnlyList<string> ids) => Resolve(ids, RevisionVerdict.Accept);

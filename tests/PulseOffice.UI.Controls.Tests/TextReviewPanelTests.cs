@@ -30,6 +30,24 @@ public sealed class TextReviewPanelTests
         Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextReviewPanel>().Single();
 
     [Fact]
+    public Task The_spelling_panel_offers_a_language_choice_only_when_the_module_handles_it() => MacroEventsViewTests.Session.Dispatch(async () =>
+    {
+        var (session, _, window) = Open();
+
+        var plain = session.AskAsync(new SpellingFinding("xyz", "A1", []), "command.ledger.spelling.check.title", CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(Shown(window).Actions.ContainsKey("language"));
+        Shown(window).Actions["ignore"].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await plain;
+
+        var offered = session.AskAsync(new SpellingFinding("hello", "Testo", []) { OffersLanguage = true }, "command.folio.spelling.check.title", CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+        Shown(window).Actions["language"].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(SpellingDecision.Language, (await offered).Decision);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Ortografia_nel_pannello_risponde_con_il_suggerimento_scelto_e_continua_senza_ricostruire() => MacroEventsViewTests.Session.Dispatch(async () =>
     {
         var (session, panel, window) = Open();

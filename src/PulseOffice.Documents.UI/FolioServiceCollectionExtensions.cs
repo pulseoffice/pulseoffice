@@ -115,6 +115,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioBookmarkActions, FolioBookmarkActions>();
         services.AddSingleton<IFolioLinks, FolioLinks>();
         services.AddSingleton<IFolioPageJump, FolioPageJump>();
+        services.AddSingleton<IFolioHeaderTarget, FolioHeaderTarget>();
         services.AddSingleton<IFolioPageStatus, FolioPageStatus>();
         services.AddSingleton<IFolioWordStatus, FolioWordStatus>();
         services.AddSingleton<FolioNavigatorSource>();
@@ -154,6 +155,7 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.UI.Controls.Links.ILinkTips, PulseOffice.UI.Controls.Links.LinkTips>();
         services.AddSingleton<IFolioLinkTips, FolioLinkTips>();
         services.AddSingleton<FolioCanvasServices>();
+        services.AddSingleton<Canvas.IFolioRegionTags, Canvas.FolioRegionTags>();
         services.AddSingleton<IFolioEditRefusals, FolioEditRefusals>();
         services.AddTransient<FolioViewServices>();
         services.AddSingleton<Func<FolioViewServices>>(provider => provider.GetRequiredService<FolioViewServices>);
@@ -243,6 +245,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<Scripting.IFolioFormEvents, Scripting.FolioFormEvents>();
         services.AddSingleton<FolioSpellingCommands>();
         services.AddSingleton<IFolioReviewText, FolioReviewText>();
+        services.AddSingleton<IFolioCommentFocus, FolioCommentFocus>();
         services.AddSingleton<FolioReviewSource>();
         services.AddSingleton<FolioTitlePageCommands>();
         services.AddSingleton<FolioListCommands>();

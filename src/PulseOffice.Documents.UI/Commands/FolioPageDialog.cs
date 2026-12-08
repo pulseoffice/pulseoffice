@@ -94,20 +94,20 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
             Previewed(new FormTab(texts["folio.page.tab.page"], texts["folio.page.explanation"],
             [
                 new ChoiceField("size", texts["folio.page.size"], [.. _sizes.Select(entry => texts[$"folio.page.size.{entry.Key}"]), texts["folio.page.size.user"]], size < 0 ? _sizes.Count : size) { Section = format },
-                new NumberField("width", texts["folio.page.width"], style.Size.Width.ToCentimeters(), 1, 300, 0.1) { Unit = Centimetres, Section = format, ShownWhen = Custom },
-                new NumberField("height", texts["folio.page.height"], style.Size.Height.ToCentimeters(), 1, 300, 0.1) { Unit = Centimetres, Section = format, ShownWhen = Custom },
+                new NumberField("width", texts["folio.page.width"], Shown(style.Size.Width), 1, 300, 0.1) { Unit = Centimetres, Section = format, ShownWhen = Custom },
+                new NumberField("height", texts["folio.page.height"], Shown(style.Size.Height), 1, 300, 0.1) { Unit = Centimetres, Section = format, ShownWhen = Custom },
                 new IconChoiceField("orientation", texts["folio.page.orientation"],
                 [
                     new IconChoice("portrait", "page.orientation.portrait", texts["command.folio.page.portrait.title"]),
                     new IconChoice("landscape", "page.orientation.landscape", texts["command.folio.page.landscape.title"]),
                 ], services.Icons, style.Orientation == PageOrientation.Landscape ? 1 : 0) { ShowLabels = true, Section = format },
                 new PageMarginsField("margins", margins,
-                    new PageMargins(style.Margins.Top.ToCentimeters(), style.Margins.Bottom.ToCentimeters(), style.Margins.Left.ToCentimeters(), style.Margins.Right.ToCentimeters())
+                    new PageMargins(Shown(style.Margins.Top), Shown(style.Margins.Bottom), Shown(style.Margins.Left), Shown(style.Margins.Right))
                     {
                         Mirrored = style.Usage == PageUsage.Mirrored,
                     },
                     Centimetres, true, services.Margins) { Section = margins },
-                new NumberField("gutter", texts["folio.page.gutter"], style.Gutter.ToCentimeters(), 0, 10, 0.05) { Unit = Centimetres, Section = margins },
+                new NumberField("gutter", texts["folio.page.gutter"], Shown(style.Gutter), 0, 10, 0.05) { Unit = Centimetres, Section = margins },
                 new ChoiceField("gutterPosition", texts["folio.page.gutter.position"], [texts["folio.page.gutter.left"], texts["folio.page.gutter.top"]], style.GutterAtTop ? 1 : 0) { Section = margins },
                 new ChoiceField("usage", texts["folio.page.usage"], [.. _usages.Select(usage => texts[$"folio.page.usage.{usage.ToString().ToLowerInvariant()}"])], Math.Max(0, Array.IndexOf(_usages, style.Usage))) { Section = layout },
                 new ChoiceField("numbers", texts["folio.page.numbers"], [.. _numbers.Select(item => texts[$"folio.list.format.{item.ToString().ToLowerInvariant()}"])], Math.Max(0, Array.IndexOf(_numbers, style.NumberFormat))) { Section = layout },
@@ -250,8 +250,8 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
         new(title, Texts[$"folio.page.{key}.explanation"],
         [
             new CheckField($"{key}.on", Texts[$"folio.page.{key}.on"], region.Enabled),
-            new NumberField($"{key}.spacing", Texts["folio.page.region.spacing"], region.Spacing.ToCentimeters(), 0, 20, 0.05) { Unit = Centimetres, ShownWhen = values => values.Flag($"{key}.on") },
-            new NumberField($"{key}.height", Texts["folio.page.region.height"], region.MinimumHeight.ToCentimeters(), 0, 20, 0.05) { Unit = Centimetres, ShownWhen = values => values.Flag($"{key}.on") },
+            new NumberField($"{key}.spacing", Texts["folio.page.region.spacing"], Shown(region.Spacing), 0, 20, 0.05) { Unit = Centimetres, ShownWhen = values => values.Flag($"{key}.on") },
+            new NumberField($"{key}.height", Texts["folio.page.region.height"], Shown(region.MinimumHeight), 0, 20, 0.05) { Unit = Centimetres, ShownWhen = values => values.Flag($"{key}.on") },
             .. extra,
         ]);
 
@@ -282,10 +282,12 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
 
     private const double MinimumBody = 1;
 
+    private double Shown(Twip value) => Math.Round(value.ToCentimeters(), 2);
+
     private bool Near(double centimetres, Twip value) => Math.Abs(centimetres - value.ToCentimeters()) < 0.02;
 }
 
-public sealed class FolioPageDialog(IFolioPageTabs tabs, ITabbedForms forms, IStyleEditing styles) : IFolioPageDialog
+public sealed class FolioPageDialog(IFolioPageTabs tabs, ITabbedForms forms, IStyleEditing styles, PulseOffice.Documents.Styles.IHeaderVariantCopies variants) : IFolioPageDialog
 {
     public async Task EditAsync(FolioEditor editor, string styleName, CancellationToken ct, FolioPageTab tab = FolioPageTab.Page)
     {
@@ -293,6 +295,10 @@ public sealed class FolioPageDialog(IFolioPageTabs tabs, ITabbedForms forms, ISt
         if (sheet.Page.Find(styleName) is not { } style) return;
         var others = sheet.Page.All.Where(other => other.Name != styleName).Select(other => other.Name).ToList();
         if (await forms.AskAsync("command.folio.page.setup.title", tabs.Tabs(style, others), ct, (int)tab, 640).ConfigureAwait(true) is not { } values) return;
-        editor.Change(() => styles.Change(editor.Document, editor.History, sheet.Page, styleName, edited => tabs.Write(edited, others, values), "page-style"));
+        editor.Change(() => styles.Change(editor.Document, editor.History, sheet.Page, styleName, edited =>
+        {
+            tabs.Write(edited, others, values);
+            variants.Separate(editor.Document, edited);
+        }, "page-style"));
     }
 }

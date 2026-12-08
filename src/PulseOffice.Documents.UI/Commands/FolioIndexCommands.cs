@@ -161,6 +161,12 @@ public sealed class FolioIndexCommands(
     {
         if (Editor is not { } editor) return;
         if (await gallery.AskAsync(ct).ConfigureAwait(true) is not { } pick || Editor is not { } target) return;
+        if (pick.Customize && Around(target) is { Index: { } current } section && current.Kind == pick.Preset.Kind)
+        {
+            if (await SettingsAsync(target, current, "command.folio.index.edit.title", ct).ConfigureAwait(true) is not { } edited || Editor is not { } owner) return;
+            Change(owner, section, edited);
+            return;
+        }
         var chosen = pick.Preset.Apply(Defaults(pick.Preset.Kind, target));
         if (pick.Customize)
         {
@@ -174,6 +180,11 @@ public sealed class FolioIndexCommands(
     {
         if (Editor is not { } editor || Around(editor) is not { Index: { } current } section) return;
         if (await SettingsAsync(editor, current, "command.folio.index.edit.title", ct).ConfigureAwait(true) is not { } definition) return;
+        Change(editor, section, definition);
+    }
+
+    private void Change(FolioEditor editor, SectionBlock section, IndexDefinition definition)
+    {
         using (editor.History.BeginTransaction("change-index"))
         {
             editor.Change(() => indexes.Change(editor.Document, editor.History, section.Id, definition, refresh.Facts(editor)));

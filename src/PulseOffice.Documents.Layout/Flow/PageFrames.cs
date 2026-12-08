@@ -129,7 +129,7 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
                 body ??= [.. tree.Paragraphs(document.Body).Select(paragraph => paragraph.Id)];
                 if (body.Contains(anchor)) continue;
             }
-            parts.Add($"{item.Id}:{item.Anchor}:{item.Placement}:{item.Size}:{item.RotationDegrees}:{item.Wrap}:{item.InBackground}:{item.WrapContour}:{item.Contour?.GetHashCode()}:{item.WrapFirstParagraph}:{item.FlipHorizontal}:{item.FlipVertical}:{(item.Content as TextBoxContent)?.NextFrameName}");
+            parts.Add($"{item.Id}:{item.Anchor}:{item.Placement}:{item.Size}:{item.RotationDegrees}:{item.Wrap}:{item.InBackground}:{item.WrapContour}:{item.Contour?.GetHashCode()}:{item.WrapFirstParagraph}:{item.FlipHorizontal}:{item.FlipVertical}:{item.ZOrder}:{(item.Content as TextBoxContent)?.NextFrameName}");
             if (item.Content is TextBoxContent { NextFrameName: not null } chained) parts.AddRange(tree.Paragraphs(chained.Content).Select(paragraph => (object)paragraph.Content));
         }
         return new FlowKey("page-frames", parts, string.Empty);

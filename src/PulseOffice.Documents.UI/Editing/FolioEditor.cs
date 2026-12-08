@@ -402,15 +402,15 @@ public sealed class FolioEditor : IDisposable
 
     private bool BackspaceCore()
     {
-        if (HasSelection) return !Shielded(Selection) && Erase();
+        if (HasSelection) return !Gate.RefusesShielded(Selection) && Erase();
         var caret = Caret;
         if (Paragraph(caret.ParagraphId).Marks.OfType<PulseOffice.Documents.Marks.NoteMark>().LastOrDefault(mark => mark.Offset == caret.Offset) is { } note)
-            return !Shielded(DocumentRange.At(caret)) && _services.Editor.RemoveNote(Document, History, note.NoteId) is not null;
+            return !Gate.RefusesShielded(DocumentRange.At(caret)) && _services.Editor.RemoveNote(Document, History, note.NoteId) is not null;
         if (caret.Offset > 0)
         {
             var text = Paragraph(caret.ParagraphId).Text;
             var from = _services.Clusters.Previous(text, caret.Offset);
-            if (Shielded(DocumentRange.In(caret.ParagraphId, from, caret.Offset))) return false;
+            if (Gate.RefusesShielded(DocumentRange.In(caret.ParagraphId, from, caret.Offset))) return false;
             _services.Editor.Delete(Document, History, DocumentRange.In(caret.ParagraphId, from, caret.Offset));
             Collapse();
             return true;
@@ -438,13 +438,13 @@ public sealed class FolioEditor : IDisposable
 
     private bool DeleteForwardCore()
     {
-        if (HasSelection) return !Shielded(Selection) && Erase();
+        if (HasSelection) return !Gate.RefusesShielded(Selection) && Erase();
         var caret = Caret;
         var text = Paragraph(caret.ParagraphId).Text;
         if (caret.Offset < text.Length)
         {
             var to = _services.Clusters.Next(text, caret.Offset);
-            if (Shielded(DocumentRange.In(caret.ParagraphId, caret.Offset, to))) return false;
+            if (Gate.RefusesShielded(DocumentRange.In(caret.ParagraphId, caret.Offset, to))) return false;
             _services.Editor.Delete(Document, History, DocumentRange.In(caret.ParagraphId, caret.Offset, to));
             Collapse();
             return true;
@@ -536,7 +536,7 @@ public sealed class FolioEditor : IDisposable
             Collapse();
             return block;
         }
-        if (!HasSelection || Shielded(Selection)) return null;
+        if (!HasSelection || Gate.RefusesShielded(Selection)) return null;
         var fragment = _services.Clipboard.Cut(Document, History, Selection);
         Collapse();
         return fragment;

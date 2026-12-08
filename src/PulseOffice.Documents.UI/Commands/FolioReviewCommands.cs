@@ -29,8 +29,10 @@ public sealed class FolioReviewCommands(
     ICommentEditing comments,
     IFolioDocumentService files,
     IFileDialogService dialogs,
+    IDialogService prompts,
     ISidePanelHost panel,
     PulseOffice.UI.Controls.Review.IReviewPanelRequests requests,
+    IFolioCommentFocus focus,
     IFolioViewMarks marks,
     IStatusBarService status,
     ITextCatalog texts) : FolioCommandSet(context)
@@ -88,7 +90,7 @@ public sealed class FolioReviewCommands(
             ForbiddenState = DocumentState.ReadOnly,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Document.Comments.All.Count > 0,
-            Execute = (_, _) => Run(editor => DeleteComments(editor, [.. editor.Document.Comments.All.Where(comment => comment.ParentId is null).Select(comment => comment.Id)])),
+            Execute = (_, ct) => DeleteAllAsync(ct),
         },
         Viewing("folio.comment.next") with { EnabledWhen = _ => Editor?.Document.Comments.All.Count > 0, Execute = (_, _) => Run(editor => StepComment(editor, forward: true)) },
         Viewing("folio.comment.previous") with { EnabledWhen = _ => Editor?.Document.Comments.All.Count > 0, Execute = (_, _) => Run(editor => StepComment(editor, forward: false)) },
@@ -212,7 +214,9 @@ public sealed class FolioReviewCommands(
         if (anchors.At(editor.Document, editor.Caret) is not { } anchor) return;
         var replies = editor.Document.Comments.RepliesTo(anchor.Comment.Id).ToList();
         if (replies.Count == 0) return;
-        editor.Change(() => comments.Promote(editor.Document, editor.History, replies[0].Id, anchor.Start));
+        var chosen = replies.FirstOrDefault(reply => reply.Id == focus.Reply) ?? replies[0];
+        focus.Reply = null;
+        editor.Change(() => comments.Promote(editor.Document, editor.History, chosen.Id, anchor.Start));
     }
 
     private int All(FolioEditor editor, RevisionVerdict verdict) =>
@@ -240,6 +244,11 @@ public sealed class FolioReviewCommands(
     private async Task CompareAsync(CancellationToken ct, bool merge)
     {
         if (Editor is not { } editor) return;
+        if (!merge && editor.Document.Changes.All.Count > 0)
+        {
+            status.Report(texts["folio.changes.compare.pending"], NotificationSeverity.Warning);
+            return;
+        }
         var chosen = await dialogs.OpenFileAsync(texts[merge ? "folio.changes.merge.choose" : "folio.changes.compare.choose"], files.ReadableFilters, ct).ConfigureAwait(true);
         if (chosen is null) return;
         var other = await files.ReadAsync(chosen.Path, ct).ConfigureAwait(true);
@@ -327,8 +336,8 @@ public sealed class FolioReviewCommands(
     {
         if (Editor is not { } editor || anchors.At(editor.Document, editor.Caret) is not { } anchor) return Task.CompletedTask;
         var last = editor.Document.Comments.Thread(anchor.Comment.Id).Last();
-        requests.Request(new ReviewPanelRequest(ReviewPanelRequestKind.Reply, last.Id, string.Empty));
         panel.Show(ReviewPage);
+        requests.Request(new ReviewPanelRequest(ReviewPanelRequestKind.Reply, last.Id, string.Empty));
         return Task.CompletedTask;
     }
 
@@ -336,8 +345,8 @@ public sealed class FolioReviewCommands(
     {
         if (Editor is not { } editor || anchors.At(editor.Document, editor.Caret) is not { } anchor) return Task.CompletedTask;
         var current = string.Join("\n", anchor.Comment.Content.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Select(paragraph => paragraph.Text));
-        requests.Request(new ReviewPanelRequest(ReviewPanelRequestKind.Edit, anchor.Comment.Id, current));
         panel.Show(ReviewPage);
+        requests.Request(new ReviewPanelRequest(ReviewPanelRequestKind.Edit, anchor.Comment.Id, current));
         return Task.CompletedTask;
     }
 
@@ -351,6 +360,21 @@ public sealed class FolioReviewCommands(
     {
         if (ids.Count == 0 || !guard.CanComment(editor.Document)) return;
         editor.Change(() => comments.Delete(editor.Document, editor.History, ids));
+    }
+
+    private async Task DeleteAllAsync(CancellationToken ct)
+    {
+        if (Editor is not { } editor) return;
+        var count = editor.Document.Comments.All.Count;
+        var answer = await prompts.ShowAsync<object>(
+            new ChoicePromptView(texts.Format("folio.comment.deleteAll.question", count), texts["folio.comment.deleteAll.explanation"],
+            [
+                new PromptChoice(texts["folio.comment.deleteAll.confirm"], true, IsDefault: true),
+                new PromptChoice(texts["prompt.cancel"], false, IsCancel: true),
+            ], texts),
+            new DialogOptions { TitleKey = "command.folio.comment.deleteAll.title", PreferredWidth = 440 }, ct).ConfigureAwait(true);
+        if (answer is not true || Editor is not { } target) return;
+        DeleteComments(target, [.. target.Document.Comments.All.Where(comment => comment.ParentId is null).Select(comment => comment.Id)]);
     }
 
     private async Task DeleteByAuthorAsync(CancellationToken ct)

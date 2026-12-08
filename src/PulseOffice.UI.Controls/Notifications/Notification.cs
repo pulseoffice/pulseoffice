@@ -34,6 +34,9 @@ public static class NotificationRemedies
     public static CommandNotificationAction EditMode { get; } =
         new("shell.edit.editMode", "notification.action.editMode");
 
+    public static CommandNotificationAction Dictionaries { get; } =
+        new("shell.tools.dictionaries", "notification.action.dictionaries");
+
     public static CommandNotificationAction Save { get; } =
         new("shell.file.save", "notification.action.save");
 }

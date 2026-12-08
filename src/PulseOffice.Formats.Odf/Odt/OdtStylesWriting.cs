@@ -119,7 +119,10 @@ internal sealed class OdtStylesWriter(
     private XElement Variant(XName name, BlockContainer? content, HeaderFooterContent region, bool shown, OdtWriteSession session, IOdtBlockWriter blocks)
     {
         var element = Region(name, content ?? region.Default, region.Enabled && shown, session, blocks);
-        if (content is null) element.Add(new XAttribute(Pt + "same-as-default", "true"));
+        if (content is not null) return element;
+        element.Add(new XAttribute(Pt + "same-as-default", "true"));
+        foreach (var copied in element.Descendants().Where(child => child.Attribute(XNamespace.Xml + "id") is not null).ToList())
+            copied.Attribute(XNamespace.Xml + "id")!.Remove();
         return element;
     }
 

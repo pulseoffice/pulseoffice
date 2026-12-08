@@ -539,3 +539,38 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   Windows whether focus should move to the document.
 - Windows recheck of F2.4/F3.1: bookmarks dialog and navigator menu, link context menu, Ctrl+click on text links, link
   style, column line numbers.
+
+## GUI battery F3.2 leftovers (2026-12-08)
+- Insert page number from the tools adds only to the default header: with a different first page the number appears from page 2; insert into the header variant of the caret's page.
+- DOCX with separate even pages but no even header: show a blank even header as Word does, not the default one.
+- Title Page dialog and the header/footer hover tag have no automated tests.
+
+## GUI battery F4.1, F4.2, F5.1 leftovers (2026-12-08)
+- TOC entries in a file whose Contents styles carry no tab stop show no right-aligned page numbers: the composer should
+  give entries a right tab with dot leader at the text width when the resolved entry style has none.
+- Index Entry panel tab strip clipped ("History…"); Bibliography source dialog twice as tall as its content; Customize
+  dialog lacks Columns and Background tabs.
+- Link tooltips stay over a modal that opened; show "Go to: heading text" instead of the internal reference id.
+- The "accent" class: no usage left in the code base (Index Entry Insert and Find Next already use `dialogPrimary`);
+  recheck the light theme on Windows with a current build.
+- Mail merge: Print output (shared print dialog over the merged result); CSV, ODS and XLSX files as direct sources.
+- Web view is a global mode: make the view mode per document view (new HTML document switches every Folio document).
+- Table Properties: Text flow (break, keep with next, repeat heading, allow row to break) and Columns tabs; the preview
+  does not follow edits.
+- Split Table checkbox label clipped by its focus border; Convert Table to Text shows "Other character" with Tab
+  selected; right-click in empty cell space offers spelling suggestions of the cell's word.
+- Delete Row caret, Merge Table from below, the remove-connection second click and the generated documents marked
+  modified have no Desktop tests yet.
+- F5.2 battery: opening the command palette drops the Folio multi-object selection (Align Top/Middle/Bottom from the
+  palette do nothing); the cause was not found in the editor or the canvas, needs a live repro. The new tests for the
+  palette reason line, Text Attributes on a story-backed shape and the size-check rows are still missing.
+- F5.2b/F6.1 battery: the selection frame and handles of a rotated Folio shape (330 degrees) are drawn offset
+  down-left of the shape on Windows; the frame, the embedded drawing and the page renderer all turn around the same
+  centre in code, so it needs a live repro (likely a drawn shape whose painter adds its own rotation or a box whose
+  bounds differ from the painted area). Apply and Track Changes reported 0 paragraphs: find a document with
+  autoformat candidates and check it. Typing inside another author's insertion now splits it; deletions nested in the
+  tail part still name the head part's id. Review panel date filter and kept author filter have no panel test yet.
+- F6.2 battery: the spelling panel's Language button is offered only by Folio (the word's runs get the chosen
+  language and the word is checked again); Ledger and Deck spelling should offer it too (cell or shape text language).
+  No thesaurus is bundled: the missing-thesaurus notice now links to the dictionary manager, but the catalog has no
+  thesaurus source configured, so one must be added there. The dark-theme margin comment cards have no pixel test.

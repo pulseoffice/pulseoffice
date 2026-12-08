@@ -30,7 +30,7 @@ public sealed class FolioProtectionOutsideHistoryTests
         var services = scene.Services;
         return new FolioReviewCommands(
                 services.GetRequiredService<IActiveFolioContext>(), new AnsweringForms(answer), null!, null!, null!, null!, null!,
-                services.GetRequiredService<IProtectionKeys>(), services.GetRequiredService<IEditGuard>(), null!, null!, null!, null!, null!, null!,
+                services.GetRequiredService<IProtectionKeys>(), services.GetRequiredService<IEditGuard>(), null!, null!, null!, null!, null!, null!, null!, null!,
                 null!, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Controls.Services.IStatusBarService, Silent>(),
                 services.GetRequiredService<PulseOffice.Localization.ITextCatalog>())
             .GetCommands().Single(command => command.Id.Value == id);
