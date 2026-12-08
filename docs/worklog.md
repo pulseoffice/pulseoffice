@@ -14995,3 +14995,61 @@ same path. No other source called the stream: PDF and the indexed locator read s
 
 Tests: `SfntWriterTests` (a font rebuilt from its tables keeps face and table bytes, check sum padding) and
 `FontTableFileTests` (assembly from a real typeface in the headless session, read back by the metrics reader). Still to verify on the Windows VM.
+
+## GUI battery S3.1 fixes: module print options (2026-12-08)
+
+The print dialog had no module-specific options. Modules now describe them through `IDocumentOperations.Print`
+(a `PrintProfile` in `PulseOffice.Printing`: a labelled list of layouts and an optional "include hidden" label) and
+build the pages through `BuildPrintable(document, PrintContent)` (layout, comments, include hidden); the shared
+`PrintPromptView` shows the choice and the hidden check only when a module offers them, and rebuilds the preview when
+they change. Ledger offers all sheets (as before), active sheet (`ISheetPrintDocumentBuilder.BuildActiveSheet`) and
+selection; Deck offers slides, notes pages and the handouts (the same list as PDF export) and hidden slides
+(`IDeckPublisher.BuildPrintable` takes `includeHidden`). Folio keeps its comments check. Gridlines and headings stay in
+Ledger's page setup. Markup, hidden text, Deck outline and the printer properties button are queued.
+Tests: `DeckPrintLayoutTests`, `SheetsUiRootAuditTests.The_print_scope_…`.
+
+## GUI battery S3.2 fixes: PDF export dialog (2026-12-08)
+
+The security section of PDF export had one mismatch message below the permissions repeat field; each repeat field now
+has its own message right below it (`PdfExportView.ShowMismatch`). Disabled text boxes and combo boxes were hard to tell
+from enabled ones in the dark palette: the shared theme now also dims them with opacity 0.55, in both palettes.
+Comment replies were folded into the parent note's text; `PrintNote.Replies` now carries them and the PDF writer emits
+each as its own `/Text` annotation with `/IRT` to the parent and `/RT /R` (PDF 1.5), tagged like the parent.
+Tests: `PdfExportPromptTests.Each_password_mismatch_message_sits_under_its_own_repeat_field`,
+`PdfNavigationTests.Comment_replies_become_annotations_in_reply_to_their_parent`.
+
+## GUI battery S4.1 fixes: settings read by nothing (2026-12-08)
+
+Audit of every declared setting key (shell, user identity, Folio change marks, Ledger links, agent, updates): all were
+read with effect except three. `documents.defaultFormat` now drives the extension and filter offered for a document
+without a file (`IDefaultSaveFormat` in `DocumentServiceContext`: Office Open XML gives the module's interchange
+format), and with Office Open XML as default the keep-format prompt no longer asks for Office files.
+`diagnostics.logLevel` is read from the settings file before the logger starts (`SettingsFileText`, shared with the
+splash preferences) and drives a Serilog level switch (`SwitchedLogDetail`, Diagnostics), applied again live when the
+setting changes; it no longer requires a restart; Debug builds never log less than debug detail.
+`appearance.density` was removed with its texts and queued: no view reads a density. New source rule
+`SettingReaderRuleTests`: every key a settings provider declares must be referenced, by constant or literal, outside
+its declaration (no allow-list).
+Tests: `ModuleDocumentServiceTests.With_office_formats_as_default_…`, `UnattendedSaveFormatTests`,
+`LogDetailSettingTests`, `SettingReaderRuleTests`.
+
+## GUI battery S4.2 fixes: ribbon collapse, view toggles, accent and system theme (2026-12-08)
+
+The ribbon can be collapsed to its tab row: `shell.view.collapseRibbon` (Ctrl+F1, View menu and the View tab, checked
+when collapsed) toggles the persisted `interface.ribbonCollapsed`; a double-click on a ribbon tab and a chevron at the
+right end of the tab row ask for the same command. Collapsed, a click on a tab (or its key tip) opens the groups as a
+light-dismiss overlay under the tabs, closed by any ribbon command (`RibbonView.Collapsed`, `OpenOverlay`;
+`TabStrip.Pressed` hook). The status bar and sidebar toggles now carry a checked state. Tab strips and every
+`ThemedSurface` repaint when the module accent changes (they only did on theme changes, so the sidebar kept the old
+accent). `ThemeService` resolves "Same as system" from the platform colours and applies it again on the platform's
+colour change event.
+Tests: `RibbonCollapseTests`, `ShellViewToggleTests`.
+
+### GUI battery S4.3 fixes (interface languages, 2026-12-08)
+Silent data change: `LedgerDocumentFactory` never passed the injected `ICellEditText` to `LedgerView`, so the formula
+bar and F2 formatted numbers with the system culture (`1,5` under an English interface on an Italian system) and
+Enter stored text. `EditTexts` and `Inputs` are now `required` members of `LedgerView`, so a factory cannot forget
+them. Deck and Ledger views remember the language they last showed and rebuild on reattach when it changed (the
+transition pane kept the old language if the switch happened while another document was active). The Animation
+dialog is enabled on any slide; Print puts "Order on the sheet" on its own row; French menu "Réglages" became
+"Paramètres". Tests: `InterfaceSpreadsheetLocaleTests`, `DeckMotionTests`, `DeckRound9AuditTests`.

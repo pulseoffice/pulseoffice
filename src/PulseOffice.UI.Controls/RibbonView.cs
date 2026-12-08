@@ -1,5 +1,7 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -26,6 +28,12 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
     private readonly RibbonItemFactory _factory;
     private readonly RibbonTabStrip _tabStrip;
     private readonly Border _body;
+    private readonly DockPanel _layout;
+    private readonly Popup _overlay;
+    private readonly Border _overlayFrame;
+    private readonly Button _collapseButton;
+    private readonly PulseOffice.Localization.ITextCatalog _texts;
+    private bool _collapsed;
     private readonly KeyTipAssigner _assigner = new();
     private readonly KeyTipCollector _collector = new();
     private readonly Dictionary<Flyout, Interactive> _popupTops = [];
@@ -34,6 +42,8 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
     private bool _swallowText;
 
     public event EventHandler<RibbonInvocation>? CommandInvoked;
+
+    public event EventHandler? CollapseToggleRequested;
 
     private readonly IRibbonReductionPlanner _planner;
     private RibbonGroupsPanel? _groups;
@@ -45,8 +55,8 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
 
         _metrics = DesignTokens.For(density);
         _planner = services.Planner;
-        _factory = new RibbonItemFactory(new RibbonBuildContext(services, _metrics,
-            invocation => CommandInvoked?.Invoke(this, invocation)));
+        _texts = services.Texts;
+        _factory = new RibbonItemFactory(new RibbonBuildContext(services, _metrics, Invoke));
 
         _tabStrip = new RibbonTabStrip(_metrics)
         {
@@ -54,16 +64,50 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         };
 
         _tabStrip.TabChosen += (_, tab) => Show(tab);
+        _tabStrip.TabPressed += (_, _) => OpenOverlay();
+        _tabStrip.TabDoubleTapped += (_, _) => CollapseToggleRequested?.Invoke(this, EventArgs.Empty);
 
         _body = new Border
         {
             Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall, _metrics.SpacingMedium, 0),
         };
 
-        var layout = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(_tabStrip, Dock.Top);
-        layout.Children.Add(_tabStrip);
-        layout.Children.Add(_body);
+        _collapseButton = new Button
+        {
+            Width = _metrics.ControlHeight,
+            Height = _metrics.ControlHeight,
+            Padding = new Thickness(0),
+            Margin = new Thickness(0, _metrics.SpacingSmall / 2, _metrics.SpacingSmall, 0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        _collapseButton.Click += (_, _) => CollapseToggleRequested?.Invoke(this, EventArgs.Empty);
+        PresentCollapseButton();
+
+        var tabRow = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_collapseButton, Dock.Right);
+        tabRow.Children.Add(_collapseButton);
+        tabRow.Children.Add(_tabStrip);
+
+        _layout = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(tabRow, Dock.Top);
+        _layout.Children.Add(tabRow);
+        _layout.Children.Add(_body);
+
+        _overlayFrame = new Border { BorderThickness = new Thickness(1, 0, 1, 1) };
+        _overlayFrame.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
+        _overlayFrame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        _overlay = new Popup
+        {
+            PlacementTarget = tabRow,
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            IsLightDismissEnabled = true,
+            Child = _overlayFrame,
+        };
+        var layout = new Panel { Children = { _layout, _overlay } };
 
         var tipLayer = new Canvas();
         KeyTips = new RibbonKeyTips(tipLayer, this, _assigner, _metrics);
@@ -124,7 +168,11 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         {
             if (_tabStrip.BoundsOf(index) is not { } bounds) continue;
             var chosen = index;
-            targets.Add(new KeyTipTarget(tabs[index].Title, _tabStrip, bounds, () => _tabStrip.Choose(chosen), OpensLevel: true));
+            targets.Add(new KeyTipTarget(tabs[index].Title, _tabStrip, bounds, () =>
+            {
+                _tabStrip.Choose(chosen);
+                OpenOverlay();
+            }, OpensLevel: true));
         }
         foreach (var region in KeyTipRegions) targets.AddRange(region.KeyTipTargets());
         return targets;
@@ -270,6 +318,54 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
 
     public bool FocusTabs() => _tabStrip.FocusFromKeyboard();
 
+    public bool Collapsed
+    {
+        get => _collapsed;
+        set
+        {
+            if (_collapsed == value) return;
+
+            _collapsed = value;
+            _overlay.IsOpen = false;
+            if (value)
+            {
+                _layout.Children.Remove(_body);
+                _overlayFrame.Child = _body;
+            }
+            else
+            {
+                _overlayFrame.Child = null;
+                _layout.Children.Add(_body);
+            }
+            PresentCollapseButton();
+        }
+    }
+
+    public bool OverlayOpen => _overlay.IsOpen;
+
+    private void PresentCollapseButton()
+    {
+        var path = _collapsed ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6";
+        _collapseButton.Content = new IconView(new IconGeometry(path), _metrics.IconSize - 2)
+            .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary);
+        var tip = _texts[_collapsed ? "ribbon.expand" : "ribbon.collapse"];
+        ToolTip.SetTip(_collapseButton, tip);
+        AutomationProperties.SetName(_collapseButton, tip);
+    }
+
+    private void Invoke(RibbonInvocation invocation)
+    {
+        _overlay.IsOpen = false;
+        CommandInvoked?.Invoke(this, invocation);
+    }
+
+    public void OpenOverlay()
+    {
+        if (!_collapsed || _tabStrip.Current is null) return;
+        _overlayFrame.Width = Math.Max(0, Bounds.Width);
+        _overlay.IsOpen = true;
+    }
+
     public bool Compact
     {
         get => _compact;
@@ -317,6 +413,7 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         }
 
         _tabStrip.Show(model.Tabs, previous);
+        PresentCollapseButton();
     }
 
     private void Show(RibbonTab tab)

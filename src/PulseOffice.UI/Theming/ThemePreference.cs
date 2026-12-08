@@ -30,9 +30,26 @@ public sealed class ThemeService : IThemeService, IDisposable
     {
         _application = application;
         _application.ActualThemeVariantChanged += OnVariantChanged;
+        if (_application.PlatformSettings is { } platform) platform.ColorValuesChanged += OnSystemColorsChanged;
     }
 
-    public void Dispose() => _application.ActualThemeVariantChanged -= OnVariantChanged;
+    public void Dispose()
+    {
+        _application.ActualThemeVariantChanged -= OnVariantChanged;
+        if (_application.PlatformSettings is { } platform) platform.ColorValuesChanged -= OnSystemColorsChanged;
+    }
+
+    private void OnSystemColorsChanged(object? sender, Avalonia.Platform.PlatformColorValues values)
+    {
+        if (Preference != ThemePreference.System) return;
+        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) Apply(ThemePreference.System);
+        else Avalonia.Threading.Dispatcher.UIThread.Post(() => Apply(ThemePreference.System));
+    }
+
+    private ThemeVariant SystemVariant() =>
+        _application.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark
+            ? ThemeVariant.Dark
+            : _application.PlatformSettings is null ? ThemeVariant.Default : ThemeVariant.Light;
 
     private void OnVariantChanged(object? sender, EventArgs e) => ThemeChanged?.Invoke(this, EventArgs.Empty);
 
@@ -56,7 +73,7 @@ public sealed class ThemeService : IThemeService, IDisposable
             ThemePreference.Light => ThemeVariant.Light,
             ThemePreference.Dark => ThemeVariant.Dark,
             ThemePreference.HighContrast => _highContrast,
-            _ => ThemeVariant.Default,
+            _ => SystemVariant(),
         };
 
         ThemeChanged?.Invoke(this, EventArgs.Empty);

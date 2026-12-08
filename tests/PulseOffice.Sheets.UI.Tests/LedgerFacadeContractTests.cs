@@ -51,6 +51,8 @@ public sealed class LedgerFacadeContractTests
         public IPrintableDocument? Build(Workbook workbook, string documentName) => new Printable(workbook.PageStyles.For(workbook.Sheets[0]).Setup);
 
         public IPrintableDocument? BuildRange(string documentName, CellRange range) => Build(documentName);
+
+        public IPrintableDocument? BuildActiveSheet(string documentName) => Build(documentName);
     }
 
     private sealed class Printable(PulseOffice.Foundation.Pages.PageSetup setup) : IPrintableDocument

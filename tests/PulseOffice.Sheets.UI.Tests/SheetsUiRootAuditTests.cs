@@ -109,6 +109,48 @@ public sealed class SheetsUiRootAuditTests
         Assert.Same(other.Versions, operations.Versions(document));
     }
 
+    [Theory]
+    [InlineData(0, "all")]
+    [InlineData(1, "active")]
+    [InlineData(2, "range")]
+    public void The_print_scope_chooses_all_sheets_the_active_sheet_or_the_selection(int layout, string expected)
+    {
+        var provider = new ServiceCollection().AddSheetsEngine().BuildServiceProvider();
+        var workbook = Workbook.CreateDefault();
+        var context = new ActiveSheetContext();
+        context.Attach(Target(workbook, provider.GetRequiredService<PulseOffice.Sheets.Engine.Recalculation.ICalculationEngineFactory>().Create(workbook),
+            new PulseOffice.Document.Commands.UndoStack()));
+        var builder = new RecordingPrintBuilder();
+        var operations = new LedgerDocumentOperations(context, builder, null!, null!, null!, null!, null!, null!,
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English));
+        var document = new PulseOffice.Shell.OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Sheets, "Book",
+            new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { Model = workbook };
+
+        operations.BuildPrintable(document, new PulseOffice.Printing.PrintContent(layout, false, false));
+
+        Assert.Equal(3, operations.Print(document).Layouts.Count);
+        Assert.Equal(expected, builder.Called);
+    }
+
+    private sealed class RecordingPrintBuilder : ISheetPrintDocumentBuilder
+    {
+        public string? Called { get; private set; }
+
+        public PulseOffice.Printing.IPrintableDocument? Build(string documentName) => Record("all");
+
+        public PulseOffice.Printing.IPrintableDocument? Build(Workbook workbook, string documentName) => Record("file");
+
+        public PulseOffice.Printing.IPrintableDocument? BuildRange(string documentName, PulseOffice.Sheets.Addressing.CellRange range) => Record("range");
+
+        public PulseOffice.Printing.IPrintableDocument? BuildActiveSheet(string documentName) => Record("active");
+
+        private PulseOffice.Printing.IPrintableDocument? Record(string call)
+        {
+            Called = call;
+            return null;
+        }
+    }
+
     [Fact]
     public void Un_immagine_acquisita_non_entra_in_un_foglio_protetto()
     {

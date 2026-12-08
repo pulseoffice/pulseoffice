@@ -178,6 +178,17 @@ public sealed class DeckRound9AuditTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task The_animation_dialog_is_available_on_a_slide_without_animations() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        var commands = new DeckMotionCommands(shell.Service<IActiveDeckContext>(), shell.Service<IDeckMotionEditors>(),
+            shell.Service<ITransitionCatalog>(), new ScriptedDialogs(_ => Task.FromResult<object?>(null)), shell.Service<PulseOffice.Localization.ITextCatalog>());
+        var command = commands.GetCommands().Single(each => each.Id == new CommandId("deck.animation.dialog"));
+        Assert.Empty(shell.Target.CurrentSlide()!.Animations);
+        Assert.True(command.EnabledWhen!(null!));
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Show_setup_confirmed_after_switching_document_changes_the_document_it_was_opened_on() => _session.Dispatch(async () =>
     {
         await using var shell = await Open();

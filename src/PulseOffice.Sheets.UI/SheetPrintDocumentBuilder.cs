@@ -11,6 +11,8 @@ public interface ISheetPrintDocumentBuilder
     IPrintableDocument? Build(Workbook workbook, string documentName);
 
     IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range);
+
+    IPrintableDocument? BuildActiveSheet(string documentName);
 }
 
 public sealed class SheetPrintDocumentBuilder(
@@ -29,9 +31,14 @@ public sealed class SheetPrintDocumentBuilder(
     ISheetCommentPrinter comments) : ISheetPrintDocumentBuilder
 {
     public IPrintableDocument? Build(string documentName) =>
-        context.Workbook is { } workbook ? Build(workbook, context.Engine, documentName) : null;
+        context.Workbook is { } workbook ? Build(workbook, context.Engine, documentName, _ => true) : null;
 
-    public IPrintableDocument? Build(Workbook workbook, string documentName) => Build(workbook, null, documentName);
+    public IPrintableDocument? Build(Workbook workbook, string documentName) => Build(workbook, null, documentName, _ => true);
+
+    public IPrintableDocument? BuildActiveSheet(string documentName) =>
+        context.Workbook is { } workbook && context.SheetIndex >= 0 && context.SheetIndex < workbook.Sheets.Count
+            ? Build(workbook, context.Engine, documentName, index => index == context.SheetIndex)
+            : null;
 
     public IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range)
     {
@@ -42,7 +49,7 @@ public sealed class SheetPrintDocumentBuilder(
         return part.PageCount > 0 ? part : null;
     }
 
-    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, string documentName)
+    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, string documentName, Func<int, bool> chosen)
     {
         ArgumentNullException.ThrowIfNull(workbook);
 
@@ -52,7 +59,7 @@ public sealed class SheetPrintDocumentBuilder(
 
         for (var index = 0; index < workbook.Sheets.Count; index++)
         {
-            if (workbook.Sheets[index].IsHidden) continue;
+            if (workbook.Sheets[index].IsHidden || !chosen(index)) continue;
             var startsSection = true;
             foreach (var part in Parts(workbook, engine, index, documentName, images, numbering: numbering))
             {

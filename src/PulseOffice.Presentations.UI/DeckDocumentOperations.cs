@@ -28,27 +28,43 @@ public sealed class DeckDocumentOperations(
                 .Select(paragraph => paragraph.Runs.Count > 0 ? string.Concat(paragraph.Runs.Select(run => run.Text)) : paragraph.Text)
                 .Where(line => line.Length > 0))))];
 
+    private IReadOnlyList<(string Label, DeckExportLayout Layout)> Layouts(Presentation deck) =>
+    [
+        (texts["deck.export.layout.slides"], DeckExportLayout.Slides),
+        (texts["deck.export.layout.notes"], DeckExportLayout.Notes),
+        (texts.Format("deck.export.layout.handoutMaster", deck.Handout.SlidesPerPage), DeckExportLayout.Handout),
+        (texts["deck.export.layout.handout2"], DeckExportLayout.Handout2),
+        (texts["deck.export.layout.handout3"], DeckExportLayout.Handout3),
+        (texts["deck.export.layout.handout4"], DeckExportLayout.Handout4),
+        (texts["deck.export.layout.handout6"], DeckExportLayout.Handout6),
+        (texts["deck.export.layout.handout9"], DeckExportLayout.Handout9),
+    ];
+
+    private string? IncludeHiddenLabel(Presentation deck) =>
+        deck.Slides.Any(slide => slide.Hidden) ? texts["deck.export.includeHidden"] : null;
+
     public PdfExportProfile PdfExport(OpenDocument document)
     {
         if (document.Model is not Presentation { Slides.Count: > 0 } deck)
             return new(HasHeadings: true, LayoutLabel: string.Empty, Layouts: []);
 
-        PdfExportLayout Layout(string label, DeckExportLayout layout) => new(label, includeHidden => publisher.BuildExportable(deck, layout, includeHidden));
-
         return new(HasHeadings: true, LayoutLabel: texts["deck.export.layout"], Layouts:
-        [
-            Layout(texts["deck.export.layout.slides"], DeckExportLayout.Slides),
-            Layout(texts["deck.export.layout.notes"], DeckExportLayout.Notes),
-            Layout(texts.Format("deck.export.layout.handoutMaster", deck.Handout.SlidesPerPage), DeckExportLayout.Handout),
-            Layout(texts["deck.export.layout.handout2"], DeckExportLayout.Handout2),
-            Layout(texts["deck.export.layout.handout3"], DeckExportLayout.Handout3),
-            Layout(texts["deck.export.layout.handout4"], DeckExportLayout.Handout4),
-            Layout(texts["deck.export.layout.handout6"], DeckExportLayout.Handout6),
-            Layout(texts["deck.export.layout.handout9"], DeckExportLayout.Handout9),
-        ])
+            [.. Layouts(deck).Select(entry => new PdfExportLayout(entry.Label, includeHidden => publisher.BuildExportable(deck, entry.Layout, includeHidden)))])
         {
-            IncludeHiddenLabel = deck.Slides.Any(slide => slide.Hidden) ? texts["deck.export.includeHidden"] : null,
+            IncludeHiddenLabel = IncludeHiddenLabel(deck),
         };
+    }
+
+    public PrintProfile Print(OpenDocument document) =>
+        document.Model is Presentation { Slides.Count: > 0 } deck
+            ? new(texts["deck.export.layout"], [.. Layouts(deck).Select(entry => entry.Label)]) { IncludeHiddenLabel = IncludeHiddenLabel(deck) }
+            : new(string.Empty, []);
+
+    public IPrintableDocument? BuildPrintable(OpenDocument document, PrintContent content)
+    {
+        if (document.Model is not Presentation { Slides.Count: > 0 } deck) return null;
+        var layouts = Layouts(deck);
+        return publisher.BuildPrintable(deck, layouts[Math.Clamp(content.Layout, 0, layouts.Count - 1)].Layout, content.IncludeHidden);
     }
 
     public bool InsertImage(OpenDocument document, byte[] data, string name) =>

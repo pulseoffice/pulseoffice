@@ -17,7 +17,7 @@ public sealed class DeckMotionCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("deck.transition.dialog", _ => true, TransitionAsync),
-        Command("deck.animation.dialog", t => t.CurrentSlide()?.Animations.Count > 0, AnimationAsync),
+        Command("deck.animation.dialog", _ => true, AnimationAsync),
         Prototype("deck.transition.gallery") with
         {
             Surface = CommandSurface.Ribbon | CommandSurface.Palette,

@@ -76,6 +76,17 @@ public sealed class LedgerDocumentOperations(
     public IPrintableDocument? BuildRange(OpenDocument document, string reference) =>
         context.HasTarget && Addressing.CellRange.TryParseA1(reference, out var range) ? builder.BuildRange(SuggestedName(document), range) : null;
 
+    public PrintProfile Print(OpenDocument document) =>
+        new(texts["ledger.print.scope"], [texts["ledger.print.scope.all"], texts["ledger.print.scope.active"], texts["ledger.print.scope.selection"]]);
+
+    public IPrintableDocument? BuildPrintable(OpenDocument document, PrintContent content) =>
+        !context.HasTarget ? null : content.Layout switch
+        {
+            1 => builder.BuildActiveSheet(SuggestedName(document)),
+            2 => builder.BuildRange(SuggestedName(document), context.Selection),
+            _ => builder.Build(SuggestedName(document)),
+        };
+
     public PdfExportProfile PdfExport(OpenDocument document) => new(HasHeadings: false, LayoutLabel: string.Empty, Layouts: []);
 
     public PulseOffice.Document.Metadata.DocumentProperties? Properties(OpenDocument document) =>

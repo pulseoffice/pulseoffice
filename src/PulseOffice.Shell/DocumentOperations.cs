@@ -13,6 +13,10 @@ public interface IDocumentOperations
 
     IPrintableDocument? BuildPrintable(OpenDocument document, bool comments) => BuildPrintable(document);
 
+    PrintProfile Print(OpenDocument document) => new(string.Empty, []);
+
+    IPrintableDocument? BuildPrintable(OpenDocument document, PrintContent content) => BuildPrintable(document, content.Comments);
+
     IPrintableDocument? BuildExportable(OpenDocument document, bool comments) => BuildPrintable(document, comments);
 
     IPrintableDocument? PreviewFile(string path) => null;

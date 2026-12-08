@@ -72,6 +72,10 @@ public abstract class TabStrip<TItem> : ThemedSurface
     {
     }
 
+    protected virtual void Pressed(int index, TItem item)
+    {
+    }
+
     protected void Present(IReadOnlyList<TItem> items, int selected)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -239,6 +243,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
         }
 
         if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed) SecondaryPressed(index, _items[index]);
+        else Pressed(index, _items[index]);
         e.Handled = true;
     }
 

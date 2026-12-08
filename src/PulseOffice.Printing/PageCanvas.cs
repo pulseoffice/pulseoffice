@@ -155,7 +155,10 @@ public sealed class PageClipScope(Action? release) : IDisposable
     }
 }
 
-public sealed record PrintNote(string Author, string Text, DateTimeOffset? When = null);
+public sealed record PrintNote(string Author, string Text, DateTimeOffset? When = null)
+{
+    public IReadOnlyList<PrintNote> Replies { get; init; } = [];
+}
 
 public sealed record PrintHeading(int Level, string Title, double TopPoints);
 

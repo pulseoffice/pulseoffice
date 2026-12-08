@@ -16,7 +16,7 @@ public interface IDeckPublisher
 
     ISlideImageRenderer Renderer();
 
-    IPrintableDocument BuildPrintable(Presentation deck, DeckExportLayout layout);
+    IPrintableDocument BuildPrintable(Presentation deck, DeckExportLayout layout, bool includeHidden = false);
 
     IPrintableDocument BuildEverySlide(Presentation deck);
 
@@ -45,8 +45,8 @@ public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCa
     public ISlideImageRenderer Renderer() =>
         new SlideImageRenderer(new SlideRenderer(objectRenderer, texts));
 
-    public IPrintableDocument BuildPrintable(Presentation deck, DeckExportLayout layout) =>
-        Build(deck, layout, Paper(layout), slide => !slide.Hidden);
+    public IPrintableDocument BuildPrintable(Presentation deck, DeckExportLayout layout, bool includeHidden = false) =>
+        Build(deck, layout, Paper(layout), Included(includeHidden));
 
     private static Func<Slide, bool> Included(bool includeHidden) =>
         includeHidden ? _ => true : slide => !slide.Hidden;

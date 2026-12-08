@@ -18,6 +18,8 @@ public sealed record LogOptions
 
     public bool WriteToConsole { get; init; }
 
+    public Serilog.Core.LoggingLevelSwitch? LevelSwitch { get; init; }
+
     public string? Directory { get; init; }
 }
 
@@ -33,8 +35,10 @@ public static class LogConfiguration
         var directory = options.Directory ?? LogPaths.LogDirectory;
         System.IO.Directory.CreateDirectory(directory);
 
-        var configuration = new LoggerConfiguration()
-            .MinimumLevel.Is(options.MinimumLevel)
+        var configuration = new LoggerConfiguration();
+        if (options.LevelSwitch is { } levelSwitch) configuration.MinimumLevel.ControlledBy(levelSwitch);
+        else configuration.MinimumLevel.Is(options.MinimumLevel);
+        configuration
             .Enrich.FromLogContext()
             .Enrich.WithProperty("Version", typeof(LogConfiguration).Assembly.GetName().Version?.ToString() ?? "0.0.0")
             .Enrich.WithProperty("Os", System.Runtime.InteropServices.RuntimeInformation.OSDescription);

@@ -1,0 +1,129 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using PulseOffice.Localization;
+using PulseOffice.Testing;
+using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls.Ribbon;
+using PulseOffice.UI.Icons;
+using Xunit;
+
+namespace PulseOffice.UI.Controls.Tests;
+
+public sealed class RibbonCollapseTests
+{
+    private static UiThreadSession Session => MacroEventsViewTests.Session;
+
+    private sealed record Scene(Window Window, RibbonView Ribbon, RibbonTabStrip Tabs, List<string> Invoked, List<string> Toggles);
+
+    private static RibbonItem Item(string id, string title) =>
+        new(new CommandDefinition { Id = new CommandId(id), Execute = (_, _) => Task.CompletedTask }, true, title, null);
+
+    private static Scene Open()
+    {
+        var services = new RibbonServices(
+            new IconCatalog(), new TextCatalog(UiLanguage.English), null, new RibbonStripLayout(), new RibbonReductionPlanner(),
+            new RibbonSlotCatalog([new CommandSlotFactory()]));
+        var ribbon = new RibbonView(services);
+        var invoked = new List<string>();
+        var toggles = new List<string>();
+        ribbon.CommandInvoked += (_, invocation) => invoked.Add(invocation.CommandId);
+        ribbon.CollapseToggleRequested += (_, _) => toggles.Add("toggle");
+
+        var root = new DockPanel();
+        DockPanel.SetDock(ribbon, Dock.Top);
+        root.Children.Add(ribbon);
+        root.Children.Add(new TextBox());
+        var window = new Window { Width = 800, Height = 400, Content = root };
+        window.Show();
+        ribbon.Update(new RibbonModel(
+        [
+            new RibbonTab("Home", [new RibbonGroup("Clipboard", [Item("test.copy", "Copy")])]),
+            new RibbonTab("Insert", [new RibbonGroup("Tables", [Item("test.table", "Table")])]),
+        ]));
+        Pump(window);
+        return new Scene(window, ribbon, ribbon.GetVisualDescendants().OfType<RibbonTabStrip>().Single(), invoked, toggles);
+    }
+
+    private static void Pump(Window window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void Click(Scene scene, int tab)
+    {
+        var bounds = scene.Tabs.BoundsOf(tab)!.Value;
+        var point = scene.Tabs.TranslatePoint(bounds.Center, scene.Window)!.Value;
+        scene.Window.MouseDown(point, MouseButton.Left);
+        scene.Window.MouseUp(point, MouseButton.Left);
+        Pump(scene.Window);
+    }
+
+    [Fact]
+    public Task A_collapsed_ribbon_shows_only_its_tabs_and_a_tab_opens_the_groups_until_a_command_runs() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var expanded = scene.Ribbon.Bounds.Height;
+
+        scene.Ribbon.Collapsed = true;
+        Pump(scene.Window);
+        Assert.True(scene.Ribbon.Bounds.Height < expanded / 2);
+        Assert.False(scene.Ribbon.OverlayOpen);
+
+        Click(scene, 1);
+        Assert.True(scene.Ribbon.OverlayOpen);
+
+        scene.Window.KeyPress(Key.F10, RawInputModifiers.None, PhysicalKey.F10, null);
+        scene.Window.KeyRelease(Key.F10, RawInputModifiers.None, PhysicalKey.F10, null);
+        Pump(scene.Window);
+        var tip = scene.Ribbon.KeyTips.TipOf("Home")!;
+        foreach (var letter in tip)
+        {
+            scene.Window.KeyPress(Key.A + (letter - 'A'), RawInputModifiers.None, PhysicalKey.None, letter.ToString().ToLowerInvariant());
+            scene.Window.KeyRelease(Key.A + (letter - 'A'), RawInputModifiers.None, PhysicalKey.None, letter.ToString().ToLowerInvariant());
+            Pump(scene.Window);
+        }
+        Assert.True(scene.Ribbon.OverlayOpen);
+        var copy = scene.Ribbon.KeyTips.TipOf("Copy")!;
+        foreach (var letter in copy)
+        {
+            var key = letter is >= '0' and <= '9' ? Key.D0 + (letter - '0') : Key.A + (letter - 'A');
+            scene.Window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, letter.ToString().ToLowerInvariant());
+            scene.Window.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, letter.ToString().ToLowerInvariant());
+            Pump(scene.Window);
+        }
+        Assert.Equal(new[] { "test.copy" }, scene.Invoked);
+        Assert.False(scene.Ribbon.OverlayOpen);
+
+        scene.Ribbon.Collapsed = false;
+        Pump(scene.Window);
+        Assert.Equal(expanded, scene.Ribbon.Bounds.Height);
+        Click(scene, 0);
+        Assert.False(scene.Ribbon.OverlayOpen);
+        scene.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Double_clicking_a_tab_and_the_chevron_ask_to_toggle_the_collapse() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var bounds = scene.Tabs.BoundsOf(0)!.Value;
+        var point = scene.Tabs.TranslatePoint(bounds.Center, scene.Window)!.Value;
+        scene.Window.MouseDown(point, MouseButton.Left);
+        scene.Window.MouseUp(point, MouseButton.Left);
+        scene.Window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+        scene.Window.MouseUp(point, MouseButton.Left);
+        Pump(scene.Window);
+        Assert.Single(scene.Toggles);
+
+        var chevron = scene.Ribbon.GetVisualDescendants().OfType<Button>().Single(button => button.Content is IconView);
+        chevron.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(2, scene.Toggles.Count);
+        scene.Window.Close();
+    }, CancellationToken.None);
+}

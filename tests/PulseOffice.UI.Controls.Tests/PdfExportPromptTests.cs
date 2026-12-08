@@ -1,3 +1,4 @@
+using Avalonia.LogicalTree;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using PulseOffice.Localization;
@@ -83,6 +84,26 @@ public sealed class PdfExportPromptTests
         var options = Assert.IsType<PdfExportChoice>(result).Options;
         Assert.False(options.Forms);
         Assert.False(options.Tagged);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Each_password_mismatch_message_sits_under_its_own_repeat_field() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var texts = new TextCatalog(UiLanguage.English);
+        var view = new PdfExportView(new PdfExportDefaults("t", "a", "s", "k", 1), new PulseOffice.Printing.PageRangeParser(), texts, new AvaloniaPageCanvasFactory(new DefaultDisplayFonts()));
+        view.SetPasswords("open", "opne", "", "");
+        var mismatch = texts["pdf.security.mismatch"];
+        var controls = view.GetLogicalDescendants().OfType<Control>().ToList();
+        var passwords = controls.OfType<TextBox>().Where(box => box.PasswordChar == '\u2022').ToList();
+        var shown = controls.OfType<TextBlock>().Where(block => block.IsVisible && block.Text == mismatch).ToList();
+        var message = Assert.Single(shown);
+        var at = controls.IndexOf(message);
+        Assert.True(controls.IndexOf(passwords[1]) < at && at < controls.IndexOf(passwords[2]));
+
+        view.SetPasswords("open", "open", "perm", "prem");
+        controls = view.GetLogicalDescendants().OfType<Control>().ToList();
+        message = Assert.Single(controls.OfType<TextBlock>(), block => block.IsVisible && block.Text == mismatch);
+        Assert.True(controls.IndexOf(message) > controls.IndexOf(passwords[3]));
     }, CancellationToken.None);
 
     private sealed class DefaultDisplayFonts : PulseOffice.UI.Controls.Fonts.IDisplayFonts

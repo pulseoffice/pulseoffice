@@ -57,4 +57,27 @@ public class InterfaceSpreadsheetLocaleTests
         var italian = new SheetClipboard(Locale(UiLanguage.Italian, "en-US")).FromGrid([["1,5"]]);
         Assert.Equal(CellValue.Number(1.5), italian.Cells[0].Cell.Value);
     }
+    [Theory]
+    [InlineData(1.5, "General", "1.5")]
+    [InlineData(-1234.25, "#,##0.00", "-1234.25")]
+    [InlineData(0.25, "0%", "0.25")]
+    [InlineData(45000.5, "yyyy-mm-dd hh:mm", "03/15/2023 12:00:00")]
+    public void EditTextOnAnEnglishInterfaceOverAnItalianSystemReadsBackAsTheSameNumber(double number, string format, string expected)
+    {
+        var locale = Locale(UiLanguage.English, "it-IT");
+        var edit = new CellEditText(locale, new NumberFormatParser()).Value(CellValue.Number(number), format);
+        Assert.Equal(expected, edit);
+        Assert.Equal(CellValue.Number(number), new CellInputRecognizer(locale).Recognize(edit).Value);
+    }
+
+    [Fact]
+    public void TheLedgerViewCannotBeBuiltWithoutLocaleAwareEditTextAndInput()
+    {
+        var required = typeof(LedgerView).GetProperties()
+            .Where(property => property.GetCustomAttributes(typeof(System.Runtime.CompilerServices.RequiredMemberAttribute), false).Length > 0)
+            .Select(property => property.Name)
+            .ToHashSet();
+        Assert.Contains(nameof(LedgerView.EditTexts), required);
+        Assert.Contains(nameof(LedgerView.Inputs), required);
+    }
 }

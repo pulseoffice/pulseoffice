@@ -213,11 +213,11 @@ public sealed class ShellPrintCommands(
         var service = printing.Current;
         var capabilities = service.Capabilities;
         var targets = capabilities.ChoosePrinter ? await TargetsAsync(service, ct).ConfigureAwait(true) : [];
-        var source = new Dictionary<bool, IPrintableDocument>();
-        IPrintableDocument Build(bool comments)
+        var source = new Dictionary<PrintContent, IPrintableDocument>();
+        IPrintableDocument Build(PrintContent content)
         {
-            if (!source.TryGetValue(comments, out var built))
-                source[comments] = built = active.Operations.BuildPrintable(active.Document, comments) ?? active.Operations.BuildPrintable(active.Document)!;
+            if (!source.TryGetValue(content, out var built))
+                source[content] = built = active.Operations.BuildPrintable(active.Document, content) ?? active.Operations.BuildPrintable(active.Document)!;
             return built;
         }
 
@@ -229,6 +229,7 @@ public sealed class ShellPrintCommands(
                 Papers = papers.All,
                 SupportsComments = active.Operations.SupportsPrintComments(active.Document),
                 InitialComments = active.Operations.PrintCommentsByDefault,
+                Profile = active.Operations.Print(active.Document),
             }, texts, canvases),
             new DialogOptions { TitleKey = "dialog.print.title", PreferredWidth = 860 }, ct)
             .ConfigureAwait(true);
@@ -236,7 +237,7 @@ public sealed class ShellPrintCommands(
         if (choice is null) return;
 
         var toFile = choice.ToFile;
-        var imposed = imposition.Impose(Build(choice.Options.Comments), choice.Options, nativeCopies: !toFile && capabilities.NativeCopies);
+        var imposed = imposition.Impose(Build(choice.Content), choice.Options, nativeCopies: !toFile && capabilities.NativeCopies);
 
         if (toFile)
         {

@@ -24,6 +24,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
     private readonly InterfaceLock _lock = new();
     private readonly NoPasswords _passwords = new();
     private readonly FormatPrompt _formatPrompt = new();
+    private IDefaultSaveFormat _defaultFormat = new FixedDefaultSaveFormat(false);
 
     public void Dispose()
     {
@@ -206,7 +207,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
     }
 
     private OpenDocument Untitled(string title) =>
@@ -318,6 +319,15 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         Assert.True(File.Exists(target));
 
         await Service().SaveAsAsync(document, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        Assert.Equal("XLSX", _dialogs.Filters[0].Name);
+    }
+
+    [Fact]
+    public async Task With_office_formats_as_default_an_untitled_document_is_offered_as_office_open_xml()
+    {
+        _defaultFormat = new FixedDefaultSaveFormat(true);
+        await Service().SaveAsync(Untitled("conti"), TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        Assert.Equal("conti.xlsx", _dialogs.Suggested);
         Assert.Equal("XLSX", _dialogs.Filters[0].Name);
     }
 

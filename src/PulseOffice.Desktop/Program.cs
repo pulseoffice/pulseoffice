@@ -17,9 +17,10 @@ internal static class Program
             .GetCustomAttributes(typeof(System.Reflection.AssemblyConfigurationAttribute), false)
             .OfType<System.Reflection.AssemblyConfigurationAttribute>()
             .Any(attribute => attribute.Configuration == "Debug");
-        var loggerFactory = LogConfiguration.Initialize(debugBuild
-            ? new LogOptions { MinimumLevel = LogEventLevel.Debug, WriteToConsole = true }
-            : new LogOptions());
+        var levelSwitch = new Serilog.Core.LoggingLevelSwitch();
+        var logDetail = new SwitchedLogDetail(levelSwitch, debugBuild ? LogEventLevel.Debug : LogEventLevel.Fatal);
+        logDetail.Apply(new Startup.SettingsFileText(new PulseOffice.Settings.UserDataPaths().SettingsFile).Read(PulseOffice.Shell.ShellSettingKeys.LogLevel));
+        var loggerFactory = LogConfiguration.Initialize(new LogOptions { LevelSwitch = levelSwitch, WriteToConsole = debugBuild });
         LogConfiguration.CaptureUnhandledExceptions();
 
         try
@@ -34,7 +35,7 @@ internal static class Program
             Log.Information("Instance hand-off checked {Elapsed} ms after Main", Since(startedAt));
             if (!DisplayIsReady()) return;
             var launch = Launch(loggerFactory, startedAt);
-            BuildAvaloniaApp(loggerFactory, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(), arrivals, launch)
+            BuildAvaloniaApp(loggerFactory, logDetail, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(), arrivals, launch)
                 .AfterSetup(_ => Log.Information("Avalonia set up {Elapsed} ms after Main", Since(startedAt)))
                 .StartWithClassicDesktopLifetime(args);
         }
@@ -85,13 +86,13 @@ internal static class Program
     private static readonly TimeSpan DisplayWaitTimeout = TimeSpan.FromMinutes(10);
 
     public static AppBuilder BuildAvaloniaApp() => BuildAvaloniaApp(
-        null, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(), null,
+        null, null, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(), null,
         new Startup.ImmediateStartupLaunch(Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, System.Diagnostics.Stopwatch.GetTimestamp()));
 
     private static AppBuilder BuildAvaloniaApp(
-        Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory, PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable fontMappings,
+        Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory, ILogDetail? logDetail, PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable fontMappings,
         IInstanceArrivalSink? instanceArrivals, Startup.IStartupLaunch launch) =>
-        AppBuilder.Configure(() => new App { LoggerFactory = loggerFactory, FontMappings = fontMappings, InstanceArrivals = instanceArrivals, Launch = launch })
+        AppBuilder.Configure(() => new App { LoggerFactory = loggerFactory, LogDetail = logDetail, FontMappings = fontMappings, InstanceArrivals = instanceArrivals, Launch = launch })
             .UsePlatformDetect()
             .WithInterFont()
             .With(new Avalonia.Media.FontManagerOptions { FontFamilyMappings = fontMappings })

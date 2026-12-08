@@ -63,6 +63,7 @@ public sealed record DocumentServiceContext(
     PulseOffice.Foundation.Identity.IUserIdentity Identity,
     IFileErrorTexts FileErrors,
     ISaveFormatPrompt FormatPrompt,
+    IDefaultSaveFormat DefaultFormat,
     ILogger<DocumentServiceContext> Log);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
@@ -172,7 +173,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
     private string CurrentExtension(OpenDocument? document) =>
         document?.Path is { Length: > 0 } path && formats.WriterFor(path) is not null && Path.GetExtension(path) is { Length: > 1 } extension
             ? extension.ToLowerInvariant()
-            : formats.NativeExtension;
+            : DefaultExtension;
+
+    private string DefaultExtension => context.DefaultFormat.PrefersOfficeOpenXml ? formats.InterchangeExtension : formats.NativeExtension;
 
     private async Task<bool> SaveAsAsync(OpenDocument document, string extension, string titleKey, CancellationToken ct, bool adopt = true)
     {

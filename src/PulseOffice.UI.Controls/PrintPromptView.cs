@@ -14,12 +14,15 @@ namespace PulseOffice.UI.Controls;
 
 public sealed record PrintTarget(string Id, string Name, bool IsDefault);
 
-public sealed record PrintChoice(string? PrinterId, bool ToFile, PrintJobOptions Options);
+public sealed record PrintChoice(string? PrinterId, bool ToFile, PrintJobOptions Options)
+{
+    public PrintContent Content { get; init; } = new(0, Options.Comments, false);
+}
 
 public sealed record PrintPromptRequest(
     IReadOnlyList<PrintTarget> Targets,
     PrintCapabilities Capabilities,
-    Func<bool, IPrintableDocument> Source,
+    Func<PrintContent, IPrintableDocument> Source,
     IPrintImposition Imposition,
     IPageRangeParser Ranges)
 {
@@ -32,6 +35,8 @@ public sealed record PrintPromptRequest(
     public bool InitialComments { get; init; }
 
     public IReadOnlyList<PaperSize> Papers { get; init; } = [];
+
+    public PrintProfile Profile { get; init; } = new(string.Empty, []);
 }
 
 public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooterOwner
@@ -55,13 +60,15 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
     private readonly ComboBox _orientation = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _duplex = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _comments = new();
+    private readonly ComboBox _layout = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly CheckBox _hidden = new();
     private readonly CheckBox _graphics = new() { IsChecked = true };
     private readonly CheckBox _black = new();
     private readonly PrintPagesView _sheet;
     private readonly TextBlock _sheetLabel = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Button _confirm;
     private IPrintableDocument? _imposed;
-    private bool? _commentsBuilt;
+    private PrintContent? _contentBuilt;
     private IPrintableDocument? _source;
 
     public event EventHandler<object?>? Completed;
@@ -96,17 +103,23 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
         _orientation.ItemsSource = new[] { texts["print.orientation.automatic"], texts["print.orientation.portrait"], texts["print.orientation.landscape"] };
         _orientation.SelectedIndex = 0;
 
+        _layout.ItemsSource = request.Profile.Layouts;
+        _layout.SelectedIndex = request.Profile.Layouts.Count == 0 ? -1 : Math.Clamp(request.Profile.InitialLayout, 0, request.Profile.Layouts.Count - 1);
+
         var form = new StackPanel { Spacing = metrics.SpacingMedium, MinWidth = 300 };
         form.Children.Add(Section(texts["print.section.printer"], metrics,
             parts.Field(texts["print.printer"], _printer),
             Row(metrics, parts.Field(texts["print.copies"], _copies), Check(_collate, texts["print.collate"]))));
         form.Children.Add(Section(texts["print.section.pages"], metrics,
+            request.Profile.Layouts.Count > 1 ? parts.Field(request.Profile.LayoutLabel, _layout) : new Border(),
+            request.Profile.IncludeHiddenLabel is { } hidden ? Check(_hidden, hidden) : new Border(),
             parts.Field(texts["print.range"], _range), _rangeError,
             parts.Field(texts["print.subset"], _subset),
             Check(_reverse, texts["print.reverse"])));
         form.Children.Add(Section(texts["print.section.layout"], metrics,
             Row(metrics, parts.Field(texts["print.paper"], _paper), parts.Field(texts["print.orientation"], _orientation)),
-            Row(metrics, parts.Field(texts["print.perSheet"], _perSheet), parts.Field(texts["print.order"], _order)),
+            parts.Field(texts["print.perSheet"], _perSheet),
+            parts.Field(texts["print.order"], _order),
             Check(_borders, texts["print.borders"]),
             Check(_brochure, texts["print.brochure"]),
             request.Capabilities.Duplex ? parts.Field(texts["print.duplex"], _duplex) : new Border()));
@@ -140,9 +153,9 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
         if (!request.Capabilities.NativeCopies) footer = footer.WithNote(texts["print.renderedPages"]);
         Footer = footer;
 
-        foreach (var box in new[] { _collate, _reverse, _borders, _brochure, _comments, _graphics, _black })
+        foreach (var box in new[] { _collate, _reverse, _borders, _brochure, _comments, _graphics, _black, _hidden })
             box.IsCheckedChanged += (_, _) => Update();
-        foreach (var combo in new[] { _paper, _orientation, _subset, _perSheet, _order, _duplex, _printer })
+        foreach (var combo in new[] { _paper, _orientation, _subset, _perSheet, _order, _duplex, _printer, _layout })
             combo.SelectionChanged += (_, _) => Update();
         _copies.ValueChanged += (_, _) => Update();
         _range.TextChanged += (_, _) => Update();
@@ -176,10 +189,11 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
         _orientation.IsEnabled = !options.Brochure;
         _duplex.IsEnabled = !options.Brochure;
         _collate.IsEnabled = options.Copies > 1;
-        if (_source is null || _commentsBuilt != options.Comments)
+        var content = ChosenContent(options);
+        if (_source is null || _contentBuilt != content)
         {
-            _source = _request.Source(options.Comments);
-            _commentsBuilt = options.Comments;
+            _source = _request.Source(content);
+            _contentBuilt = content;
         }
         var valid = _request.Ranges.Parse(options.PageRange, _source.PageCount) is { Count: > 0 }
             && _request.Imposition.SelectedPages(_source, options).Count > 0;
@@ -201,8 +215,12 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
     private void Confirm()
     {
         var file = _printer.SelectedIndex >= _request.Targets.Count;
-        Completed?.Invoke(this, new PrintChoice(file ? null : _request.Targets[_printer.SelectedIndex].Id, file, Options()));
+        var options = Options();
+        Completed?.Invoke(this, new PrintChoice(file ? null : _request.Targets[_printer.SelectedIndex].Id, file, options) { Content = ChosenContent(options) });
     }
+
+    private PrintContent ChosenContent(PrintJobOptions options) =>
+        new(Math.Max(0, _layout.SelectedIndex), options.Comments, _request.Profile.IncludeHiddenLabel is not null && _hidden.IsChecked == true);
 
     private string PaperName(PaperSize paper) =>
         _texts.Format("print.paper.size", paper.Id.ToUpperInvariant(), (paper.Size.Width.ToCentimeters() * 10).ToString("0", System.Globalization.CultureInfo.CurrentCulture), (paper.Size.Height.ToCentimeters() * 10).ToString("0", System.Globalization.CultureInfo.CurrentCulture));

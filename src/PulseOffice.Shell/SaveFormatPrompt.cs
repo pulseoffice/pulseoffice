@@ -22,7 +22,8 @@ public sealed class SaveFormatPrompt(
     ISettingsService settings,
     IDocumentFormatFamily families,
     ITextCatalog texts,
-    IUnattendedOpening unattended) : ISaveFormatPrompt
+    IUnattendedOpening unattended,
+    IDefaultSaveFormat defaultFormat) : ISaveFormatPrompt
 {
     private const string OpenDocumentFamily = "ODF";
     private const string KeepAlways = "always";
@@ -33,6 +34,7 @@ public sealed class SaveFormatPrompt(
 
         if (unattended.IsActive) return SaveFormatChoice.KeepCurrent;
         if (families.Of(path) == OpenDocumentFamily) return SaveFormatChoice.KeepCurrent;
+        if (defaultFormat.PrefersOfficeOpenXml) return SaveFormatChoice.KeepCurrent;
         if (!settings.Get<bool>(ShellSettingKeys.AskFormatOnSave)) return SaveFormatChoice.KeepCurrent;
 
         var format = Path.GetExtension(path).TrimStart('.').ToUpperInvariant();

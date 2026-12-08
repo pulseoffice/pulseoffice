@@ -78,15 +78,25 @@ public sealed class PdfNavigationWriter : IPdfNavigationWriter
                 var left = area.Left.ToPoints();
                 var top = pageHeight - area.Top.ToPoints();
                 var rect = FormattableString.Invariant($"[{Number(left)} {Number(top - NoteSize)} {Number(left + NoteSize)} {Number(top)}]");
-                var when = note.When is { } moment ? " /M " + PdfFile.DateString(moment) : string.Empty;
                 var id = file.Reserve();
-                file.WriteObject(id,
-                    $"<< /Type /Annot /Subtype /Text /Rect {rect} /F 4 /Name /Comment /Contents {PdfFile.TextString(note.Text)} " +
-                    $"/T {PdfFile.TextString(note.Author)}{when} /AP << /N {appearance} 0 R >>{tagging?.Note(id, new PrintMarkedNote(area, note))} >>");
+                file.WriteObject(id, NoteAnnotation(rect, note, appearance, string.Empty, tagging?.Note(id, new PrintMarkedNote(area, note))));
                 ids.Add(id);
+                foreach (var reply in note.Replies)
+                {
+                    var replyId = file.Reserve();
+                    file.WriteObject(replyId, NoteAnnotation(rect, reply, appearance, FormattableString.Invariant($" /IRT {id} 0 R /RT /R"), tagging?.Note(replyId, new PrintMarkedNote(area, reply))));
+                    ids.Add(replyId);
+                }
             }
         }
         return ids;
+    }
+
+    private static string NoteAnnotation(string rect, PrintNote note, int appearance, string inReplyTo, string? tagged)
+    {
+        var when = note.When is { } moment ? " /M " + PdfFile.DateString(moment) : string.Empty;
+        return $"<< /Type /Annot /Subtype /Text /Rect {rect} /F 4 /Name /Comment /Contents {PdfFile.TextString(note.Text)} " +
+            $"/T {PdfFile.TextString(note.Author)}{when}{inReplyTo} /AP << /N {appearance} 0 R >>{tagged} >>";
     }
 
     public int? Outline(PdfFile file, IReadOnlyList<PdfHeading> headings)

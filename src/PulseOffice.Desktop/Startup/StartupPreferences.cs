@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PulseOffice.Localization;
 using PulseOffice.UI.Theming;
 
@@ -11,30 +10,14 @@ public interface IStartupPreferencesReader
     StartupPreferences Read();
 }
 
-public sealed class SettingsFileStartupPreferences(string settingsFile, string themeKey, string languageKey) : IStartupPreferencesReader
+public sealed class SettingsFileStartupPreferences(ISettingsFileText settings, string themeKey, string languageKey) : IStartupPreferencesReader
 {
-    public StartupPreferences Read()
+    public SettingsFileStartupPreferences(string settingsFile, string themeKey, string languageKey)
+        : this(new SettingsFileText(settingsFile), themeKey, languageKey)
     {
-        try
-        {
-            if (!File.Exists(settingsFile)) return Defaults;
-            using var stream = File.OpenRead(settingsFile);
-            using var document = JsonDocument.Parse(stream);
-            if (document.RootElement.ValueKind != JsonValueKind.Object) return Defaults;
-            return new StartupPreferences(
-                ThemeOf(Text(document.RootElement, themeKey)),
-                LanguageOf(Text(document.RootElement, languageKey)));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        {
-            return Defaults;
-        }
     }
 
-    private static StartupPreferences Defaults => new(ThemePreference.System, UiLanguage.System);
-
-    private static string? Text(JsonElement root, string key) =>
-        root.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+    public StartupPreferences Read() => new(ThemeOf(settings.Read(themeKey)), LanguageOf(settings.Read(languageKey)));
 
     private static ThemePreference ThemeOf(string? code) => code switch
     {

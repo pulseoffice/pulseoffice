@@ -10,6 +10,7 @@ public sealed class ViewIcons() : DictionaryIconCatalog(Shapes)
         ("shell.view.fullScreen", "M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"),
         ("ledger.view.formulaBar", "M3 4h18v6H3z M6 7h3 M11 7h7 M3 13h18v7H3z"),
         ("shell.view.statusBar", "M3 4h18v12H3z M3 18h18v3H3z"),
+        ("shell.view.collapseRibbon", "M3 4h18v5H3z M8 15l4-4 4 4 M8 20l4-4 4 4"),
         ("ledger.view.sheetTabs", "M3 5h18v10H3z M3 15h5l1 4h4l1-4 M15 15h3l1 4"),
         ("shell.view.toolbars", "M3 4h18v5H3z M6 6.5h.01 M10 6.5h.01 M14 6.5h.01 M3 12h18v8H3z"),
         ("shell.view.sidebar", "M3 4h18v16H3z M15 4v16 M17 9h2 M17 13h2"),

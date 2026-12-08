@@ -18,6 +18,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private readonly Presentation _deck;
     private readonly DeckActions _actions;
     private readonly ITextCatalog _texts;
+    private UiLanguage? _shownLanguage;
     private readonly SlideView _canvas;
     private readonly DeckRulers _rulers;
     private readonly DeckViewOptions _options = new();
@@ -311,6 +312,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _deckContext.Attach(this, _state.Target);
         _drawing.Changed += OnDrawingStateChanged;
         _texts.LanguageChanged += OnLanguageChanged;
+        if (_shownLanguage is { } shown && shown != _texts.Language) OnLanguageChanged(this, EventArgs.Empty);
+        _shownLanguage = _texts.Language;
         _proofing.StartProofing(DictionaryChanges);
         if (FindHighlights is not null) FindHighlights.Changed += OnFindHighlightsChanged;
         ApplyFindHighlights();
@@ -331,6 +334,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        _shownLanguage = _texts.Language;
         _filmstrip.RefreshCaption();
         _inspector.ResetMotion();
     }

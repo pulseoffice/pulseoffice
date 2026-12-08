@@ -67,6 +67,29 @@ public sealed class PdfNavigationTests
         Assert.Contains("/AP << /N", text, StringComparison.Ordinal);
     }
 
+    private sealed class Threaded : IPrintableDocument
+    {
+        public PageSetup Setup { get; } = new() { Paper = new PaperCatalog().Default };
+        public int PageCount => 1;
+
+        public void PaintPage(int index, IPageCanvas canvas) =>
+            canvas.MarkNote(new DocumentRect(Twip.FromPoints(50), Twip.FromPoints(80), Twip.FromPoints(200), Twip.FromPoints(14)),
+                new PrintNote("Anna", "Root") { Replies = [new PrintNote("Bruno", "First"), new PrintNote("Carla", "Second")] });
+    }
+
+    [Fact]
+    public void Comment_replies_become_annotations_in_reply_to_their_parent()
+    {
+        var text = Write(new Threaded(), new PdfExportOptions("Prova", Compress: false));
+
+        var parent = System.Text.RegularExpressions.Regex.Match(text, @"(\d+) 0 obj\s*<< /Type /Annot /Subtype /Text [^\n]*/Contents \(Root\)");
+        Assert.True(parent.Success);
+        var irt = $"/IRT {parent.Groups[1].Value} 0 R /RT /R";
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(text, System.Text.RegularExpressions.Regex.Escape(irt)).Count);
+        Assert.Contains("/Contents (First)", text, StringComparison.Ordinal);
+        Assert.Contains("/T (Carla)", text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void LeOpzioniSpengonoSegnalibriCollegamentiENote()
     {

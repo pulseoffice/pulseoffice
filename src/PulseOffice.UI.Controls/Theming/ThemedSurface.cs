@@ -7,6 +7,15 @@ namespace PulseOffice.UI.Controls.Theming;
 
 public abstract class ThemedSurface : Control
 {
+    protected ThemedSurface()
+    {
+        foreach (var key in AccentKeys)
+            this.GetResourceObservable(key).Subscribe(new Avalonia.Reactive.AnonymousObserver<object?>(_ => InvalidateVisual()));
+    }
+
+    private static readonly string[] AccentKeys =
+        [PulseOffice.UI.Theming.AccentService.AccentKey, PulseOffice.UI.Theming.AccentService.AccentTextKey];
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

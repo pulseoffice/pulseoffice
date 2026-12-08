@@ -24,6 +24,8 @@ public partial class App : Application
 
     public ILoggerFactory? LoggerFactory { get; set; }
 
+    public PulseOffice.Diagnostics.ILogDetail? LogDetail { get; set; }
+
     public PulseOffice.Platform.IInstanceArrivalSink? InstanceArrivals { get; set; }
 
     public PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable FontMappings { get; set; } = new();
@@ -118,6 +120,7 @@ public partial class App : Application
     {
         var services = _services!;
         ApplyThemeFromSettings(services);
+        ApplyLogDetailFromSettings(services);
         _ = services.GetRequiredService<LanguageCoordinator>();
         _ = services.GetRequiredService<PulseOffice.UI.Controls.Services.IAutoCorrectPreferences>();
     }
@@ -320,6 +323,17 @@ public partial class App : Application
             logger.LogWarning(
                 "Menu, ribbon or context groups without a translated title ({Count}): {Keys}",
                 missingStructure.Count, string.Join(", ", missingStructure));
+    }
+
+    private void ApplyLogDetailFromSettings(IServiceProvider services)
+    {
+        if (LogDetail is not { } detail) return;
+        var settings = services.GetRequiredService<ISettingsService>();
+        settings.Changed += (_, e) =>
+        {
+            if (e.Key == ShellSettingKeys.LogLevel) detail.Apply(settings.Get<string>(ShellSettingKeys.LogLevel));
+        };
+        detail.Apply(settings.Get<string>(ShellSettingKeys.LogLevel));
     }
 
     private void ApplyThemeFromSettings(IServiceProvider services)

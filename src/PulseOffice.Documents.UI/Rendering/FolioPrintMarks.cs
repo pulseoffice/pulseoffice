@@ -111,13 +111,12 @@ public sealed class FolioPrintMarks(IDocumentOutline outline, IBookmarkCatalog b
 
     private PrintNote Note(TextDocument document, PulseOffice.Documents.Annotations.Comment comment)
     {
-        var lines = document.Comments.Thread(comment.Id).Select(entry =>
-        {
-            var body = string.Join(" ", entry.Content.Blocks.OfType<ParagraphBlock>().Select(paragraph => paragraph.Text));
-            return entry.Id == comment.Id ? body : entry.Author + ": " + body;
-        });
-        return new PrintNote(comment.Author, string.Join("\n", lines), comment.Date == default ? null : comment.Date);
+        var replies = document.Comments.Thread(comment.Id).Where(entry => entry.Id != comment.Id).Select(entry => Single(entry));
+        return Single(comment) with { Replies = [.. replies] };
     }
+
+    private static PrintNote Single(PulseOffice.Documents.Annotations.Comment comment) =>
+        new(comment.Author, string.Join(" ", comment.Content.Blocks.OfType<ParagraphBlock>().Select(paragraph => paragraph.Text)), comment.Date == default ? null : comment.Date);
 
     private sealed class MarkVisitor(IPageCanvas canvas, FolioMarkIndex index) : ILayoutVisitor
     {

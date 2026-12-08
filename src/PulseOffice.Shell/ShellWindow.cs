@@ -36,6 +36,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private readonly TitleBar _titleBar;
     private readonly StatusBarView _statusBar;
+    public const string RibbonCollapseCommand = "shell.view.collapseRibbon";
+
     private readonly RibbonView _ribbon;
     private readonly DocumentTabsView _documentTabs;
     private readonly Panel _workspaceHost;
@@ -163,6 +165,10 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             if (_workspace.Active is { } active) FocusShownDocument(active);
             if (_surfaces.FindCommand(invocation.CommandId) is { } command)
                 _surfaces.Execute(command, _context with { Argument = invocation.Argument });
+        };
+        _ribbon.CollapseToggleRequested += (_, _) =>
+        {
+            if (_surfaces.FindCommand(RibbonCollapseCommand) is { } command) _surfaces.Execute(command, _context);
         };
         _ribbonState = ribbonState ?? throw new ArgumentNullException(nameof(ribbonState));
         _ribbonState.StateChanged += OnRibbonStateChanged;
@@ -758,6 +764,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             && _settings.Get<bool>(ShellSettingKeys.RibbonVisible);
 
         _ribbon.Compact = mode == "compact";
+        _ribbon.Collapsed = _settings.Get<bool>(ShellSettingKeys.RibbonCollapsed);
         _statusBar.IsVisible = _settings.Get<bool>(ShellSettingKeys.StatusBarVisible);
         _documentTabs.IsVisible = working && _settings.Get<bool>(ShellSettingKeys.DocumentTabsVisible);
     }

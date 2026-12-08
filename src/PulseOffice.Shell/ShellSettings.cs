@@ -6,7 +6,6 @@ namespace PulseOffice.Shell;
 public static class ShellSettingKeys
 {
     public const string Theme = "appearance.theme";
-    public const string Density = "appearance.density";
     public const string Language = "general.language";
     public const string DefaultFormat = "documents.defaultFormat";
     public const string AskFormatOnSave = "documents.askFormatOnSave";
@@ -17,6 +16,7 @@ public static class ShellSettingKeys
     public const string LogLevel = "diagnostics.logLevel";
     public const string WebAccess = "security.webAccess";
     public const string RibbonVisible = "interface.ribbonVisible";
+    public const string RibbonCollapsed = "interface.ribbonCollapsed";
     public const string StatusBarVisible = "interface.statusBarVisible";
     public const string DocumentTabsVisible = "interface.documentTabsVisible";
     public const string InterfaceMode = "interface.mode";
@@ -60,15 +60,6 @@ public sealed class ShellSettings : ISettingsProvider
 
         new()
         {
-            Key = ShellSettingKeys.Density,
-            Kind = SettingKind.Choice,
-            DefaultValue = "compact",
-            Category = "appearance",
-            Choices = [new("compact"), new("comfortable"), new("touch")],
-        },
-
-        new()
-        {
             Key = ShellSettingKeys.InterfaceMode,
             Kind = SettingKind.Choice,
             DefaultValue = "ribbon",
@@ -81,6 +72,14 @@ public sealed class ShellSettings : ISettingsProvider
             Key = ShellSettingKeys.RibbonVisible,
             Kind = SettingKind.Boolean,
             DefaultValue = true,
+            Category = "appearance/interface",
+        },
+
+        new()
+        {
+            Key = ShellSettingKeys.RibbonCollapsed,
+            Kind = SettingKind.Boolean,
+            DefaultValue = false,
             Category = "appearance/interface",
         },
 
@@ -189,7 +188,6 @@ public sealed class ShellSettings : ISettingsProvider
             DefaultValue = "information",
             Category = "diagnostics",
             IsAdvanced = true,
-            RequiresRestart = true,
             Choices = [new("error"), new("warning"), new("information"), new("debug")],
         },
     ];

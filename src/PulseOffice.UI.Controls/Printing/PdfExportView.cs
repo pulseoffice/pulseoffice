@@ -44,7 +44,8 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
     private readonly TextBox _openRepeat = new() { PasswordChar = '•' };
     private readonly TextBox _permissionsPassword = new() { PasswordChar = '•' };
     private readonly TextBox _permissionsRepeat = new() { PasswordChar = '•' };
-    private readonly TextBlock _passwordMessage;
+    private readonly TextBlock _openMismatch;
+    private readonly TextBlock _permissionsMismatch;
     private readonly ComboBox _printing = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _copy = new() { IsChecked = true };
     private readonly CheckBox _changes = new() { IsChecked = true };
@@ -141,11 +142,12 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         security.Add(null, _securityArchive, DialogRowKind.Indented);
         Secure(security, texts["pdf.security.open"], _openPassword);
         Secure(security, texts["pdf.security.openRepeat"], _openRepeat);
+        _openMismatch = MismatchMessage(metrics);
+        security.Add(null, _openMismatch, DialogRowKind.Indented);
         Secure(security, texts["pdf.security.permissions"], _permissionsPassword);
         Secure(security, texts["pdf.security.permissionsRepeat"], _permissionsRepeat);
-        _passwordMessage = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
-            .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
-        security.Add(null, _passwordMessage, DialogRowKind.Indented);
+        _permissionsMismatch = MismatchMessage(metrics);
+        security.Add(null, _permissionsMismatch, DialogRowKind.Indented);
         _printing.ItemsSource = new[] { texts["pdf.security.print.none"], texts["pdf.security.print.low"], texts["pdf.security.print.high"] };
         _printing.SelectedIndex = 2;
         Secure(security, texts["pdf.security.printing"], _printing);
@@ -366,10 +368,8 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
 
         foreach (var control in _securityControls) control.IsEnabled = !archived;
         _securityArchive.IsVisible = archived;
-        _passwordMessage.IsVisible = !matching;
-        _passwordMessage.Text = matching ? string.Empty : _texts["pdf.security.mismatch"];
-        _openRepeat.Classes.Set("invalid", !archived && (_openPassword.Text ?? string.Empty) != (_openRepeat.Text ?? string.Empty));
-        _permissionsRepeat.Classes.Set("invalid", !archived && (_permissionsPassword.Text ?? string.Empty) != (_permissionsRepeat.Text ?? string.Empty));
+        ShowMismatch(_openMismatch, _openRepeat, !archived && (_openPassword.Text ?? string.Empty) != (_openRepeat.Text ?? string.Empty));
+        ShowMismatch(_permissionsMismatch, _permissionsRepeat, !archived && (_permissionsPassword.Text ?? string.Empty) != (_permissionsRepeat.Text ?? string.Empty));
 
         _exported = valid ? pages! : [];
         _shown = Math.Clamp(_shown, 0, Math.Max(0, _exported.Count - 1));
@@ -383,6 +383,17 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         ShowPage();
         return valid && matching;
     }
+
+    private void ShowMismatch(TextBlock message, TextBox repeat, bool mismatched)
+    {
+        message.IsVisible = mismatched;
+        message.Text = mismatched ? _texts["pdf.security.mismatch"] : string.Empty;
+        repeat.Classes.Set("invalid", mismatched);
+    }
+
+    private TextBlock MismatchMessage(DesignTokens.Metrics metrics) =>
+        new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
     private void ShowPage()
     {

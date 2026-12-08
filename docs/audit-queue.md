@@ -403,3 +403,43 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Windows recheck: Properties statistics per module, signature certificate details, password row only for file
   certificates, PDF signing notification with Open, version delete confirmation.
 
+
+## From the GUI battery, S3.1 on Windows (2026-12-08)
+- Folio print options for markup (tracked changes shown or not) and hidden text: Folio's print path reuses the screen
+  layout, so both need a layout built with other view marks; not done in the fix round.
+- Deck outline printing: no outline page builder exists yet (`DeckExportLayout` has slides, notes and handouts only).
+- Printer properties button (the driver's own settings: `DocumentProperties` on Windows, native panel on macOS, CUPS
+  options on Linux): needs a new `IPrintService` capability and a per-system implementation that keeps the returned
+  `DEVMODE` for the job; too large for the fix round.
+- Windows recheck: the new layout choice in the print dialog (Ledger all sheets / active sheet / selection; Deck
+  slides / notes / handouts, include hidden slides).
+- Windows recheck (S3.2): per-field mismatch messages in PDF export security, dimmed disabled fields in the dark
+  theme, comment replies shown as a thread in a PDF viewer.
+
+## From the GUI battery, S4.1 on Windows (2026-12-08)
+- Interface density (Compact / Comfortable / Touch): the setting was read by nothing and was removed from the settings
+  page. Bringing it back needs a shared density service that the shell chrome (title bar, ribbon, tabs, status bar,
+  side panels) and the roughly 115 views that now build `DesignTokens.For(InterfaceDensity.Compact)` read, with a live
+  rebuild or relayout when it changes; too large for the fix round.
+- Windows recheck: default format Office Open XML (new documents offered as docx/xlsx/pptx, no keep-format prompt for
+  Office files), logging detail applied at start and live without restart.
+
+## From the GUI battery, S4.2 on Windows (2026-12-08)
+- Windows recheck: ribbon collapse (Ctrl+F1, double-click on a tab, chevron, View menu, overlay closing after a
+  command, state kept across restarts); status bar and sidebar check marks; sidebar tab accent after a module switch;
+  "Same as system" following a live Windows light/dark switch (the app now listens to the platform colour change
+  itself, but no headless test can raise that event, so it is verified only on a real Windows).
+- A generic test that every toggle command in every module carries a checked state was not written: no uniform way
+  tells a toggle from another command; the new test covers the shell view toggles only.
+
+## From the GUI battery, S4.3 on Windows (2026-12-08)
+- Ledger `AutoInput` still decides "the typed text is a number, no completion" with the system culture; it only
+  suppresses or offers a completion (no data change), so it was left; it should take `ISpreadsheetLocale`.
+- `SheetGridView`, `LedgerView` and `LedgerChartCommands` keep `SystemSpreadsheetLocale` fallbacks for test
+  construction; the app always injects the interface locale, but the fallbacks should go.
+- Ledger error values stay canonical English (`#VALUE!`) in every language, by decision: there is no display
+  localization of errors, and files keep the canonical form.
+- Placeholders of an existing deck keep the language they were created in: they are document content (no change).
+- Windows recheck: formula bar and F2 show 1.5 under an English interface on an Italian system and Enter keeps a
+  number; Deck transition pane after a language switch made while another document was shown; Print "Order on the
+  sheet" on its own row; Animation dialog available on a slide without animations; French "Paramètres" in the menu.

@@ -163,6 +163,33 @@ public sealed class DeckMotionTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task The_transition_pane_follows_a_language_switch_made_while_the_deck_is_not_shown() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        shell.Settle();
+        var workspace = shell.Service<IDocumentWorkspace>();
+        var deck = workspace.Active!;
+        var before = shell.View.TransitionPanelEditor;
+        Assert.NotNull(before);
+
+        await shell.Service<CommandExecutor>().ExecuteAsync(shell.Command("shell.file.new.sheets"), workspace.Context);
+        shell.Settle();
+        var texts = shell.Service<PulseOffice.Localization.ITextCatalog>();
+        var original = texts.Language;
+        texts.Use(original == PulseOffice.Localization.UiLanguage.Spanish ? PulseOffice.Localization.UiLanguage.German : PulseOffice.Localization.UiLanguage.Spanish);
+        try
+        {
+            workspace.Activate(deck);
+            shell.Settle();
+            Assert.NotSame(before, shell.View.TransitionPanelEditor);
+        }
+        finally
+        {
+            texts.Use(original);
+        }
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Il_pannello_laterale_e_la_ribbon_applicano_le_transizioni_con_annulla() => _session.Dispatch(async () =>
     {
         await using var shell = await Open();

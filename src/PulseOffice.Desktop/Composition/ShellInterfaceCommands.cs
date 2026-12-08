@@ -46,12 +46,15 @@ public sealed class ShellInterfaceCommands(
 
         Toggle("shell.view.statusBar", ShellSettingKeys.StatusBarVisible),
 
+        Toggle(ShellWindow.RibbonCollapseCommand, ShellSettingKeys.RibbonCollapsed) with { DefaultGesture = "Ctrl+F1" },
+
         new CommandDefinition
         {
             Id = new CommandId("shell.view.sidebar"),
             MenuPath = "view",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
+            CheckedWhen = _ => panel.IsOpen,
             Execute = (_, _) =>
             {
                 panel.Toggle();
@@ -95,6 +98,7 @@ public sealed class ShellInterfaceCommands(
         Id = new CommandId(id),
         MenuPath = "view",
         Surface = CommandSurface.Advanced,
+        CheckedWhen = _ => settings.Get<bool>(key),
         Execute = (_, _) =>
         {
             settings.Set(key, !settings.Get<bool>(key));

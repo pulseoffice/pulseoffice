@@ -659,6 +659,7 @@
 
   <Style Selector="TextBox:disabled">
     <Setter Property="Foreground" Value="{DynamicResource PulseTextDisabled}" />
+    <Setter Property="Opacity" Value="0.55" />
   </Style>
 
   <Style Selector="ComboBox:disabled /template/ Border#Background">
@@ -672,6 +673,7 @@
 
   <Style Selector="ComboBox:disabled">
     <Setter Property="Foreground" Value="{DynamicResource PulseTextDisabled}" />
+    <Setter Property="Opacity" Value="0.55" />
   </Style>
 
   <Style Selector="ListBox.palette ListBoxItem">

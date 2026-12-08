@@ -121,7 +121,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         init => _writer.Formulas = value;
     }
 
-    public Engine.Operations.ICellEditText EditTexts
+    public required Engine.Operations.ICellEditText EditTexts
     {
         get => _writer.EditTexts;
         init => _writer.EditTexts = value;
@@ -133,7 +133,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         set => _writer.Alerts = value;
     }
 
-    public Engine.Operations.ICellInputRecognizer Inputs
+    public required Engine.Operations.ICellInputRecognizer Inputs
     {
         get => _writer.Inputs;
         init => _writer.Inputs = value;
@@ -380,8 +380,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     {
         base.OnAttachedToVisualTree(e);
         _texts.LanguageChanged += OnLanguageChanged;
-        ShowStatus();
+        if (_shownLanguage is { } shown && shown != _texts.Language) OnLanguageChanged(this, EventArgs.Empty);
+        else ShowStatus();
+        _shownLanguage = _texts.Language;
     }
+
+    private PulseOffice.Localization.UiLanguage? _shownLanguage;
 
     private Engine.Operations.ChartTableLossWatch? _chartTables;
 
@@ -408,6 +412,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        _shownLanguage = _texts.Language;
         ShowStatus();
         if (_editing.IsIdle) OnSelectionChanged();
         else _editing.FollowLanguage();
