@@ -15128,3 +15128,50 @@ The font picker shows a loading state while it lists fonts and Enter waits for t
 match. Open items are in the audit queue. Tests: `FolioFormRunModeTests`, `FolioStickyBrushTests`,
 `FolioOutlineTextPaintTests`, `TablePastingSpanTests`.
 
+
+### GUI battery fixes, Folio F1.2–F2.2 (2026-12-08)
+Comments Format now rewrites every comment run in one undo step, the dialog opens with the current font and size, and
+the comment balloons draw them. The Page Number Wizard marks the alignment as explicit (it was dropped by direct
+formatting), offers a number format (sets the page style's format, stored natively in both formats) and its thumbnails
+show the number. Block selection paints every per-line range of a wrapped paragraph; hit-testing picks the line under
+the pointer before falling back to the column rule. The shared symbol picker gained search (character, U+code, group),
+a subset list, recently used symbols shared by the three modules and a fixed grid size. A Folio formula reopens on
+double-click, from the object context menu or Insert Formula. The dialog host pins a dialog's top edge after it is
+first placed, moving it up only to keep it inside the window. Minor: find field focus, primary find button class,
+Replace All count in the status bar, formatting marks for no-break, zero-width, word-joiner and soft-hyphen characters,
+translated built-in style names. Leftovers are in the audit queue. Tests: `FolioCommentsFormatTests`,
+`FolioPageNumberWizardTests`, `BlockSelectionTests`, `FolioSelectionModeTests`, `SymbolPickerViewTests`,
+`FolioFormulaEditTests`.
+
+### Folio GUI battery fixes F2.3 (shapes, drawing, frames, fontwork) — 2026-12-08
+
+Fontwork is editable after insertion: `IFontworkPrompt.EditAsync` reopens the designer loaded from the object
+(`FontworkDesigner.Load`), and the result replaces it in one undo step; Folio reaches it by double-click
+(`IFolioObjectActivation.ActivateAsync`) and `folio.object.editFontwork` in the object context menu, Deck by double-click
+and `deck.object.editFontwork` (`FontworkEditDialog`), Ledger by double-click and `ledger.object.editFontwork`. Text along
+Path now previews the object's own text and colours. Connectors glue in Folio with the shared `ConnectorObject` endpoints
+and `IConnectorFramer` used by Deck and Ledger: a drawn end over a shape records it (`IConnectorGlue.TargetAt`), and after
+each layout `IConnectorGlue.Settle` reroutes page-placed glued connectors when their shapes move or resize (derived state,
+like shape story sizes). ODT now writes `draw:start-shape`/`draw:end-shape`/glue points for Folio connectors and reads
+`draw:connector` back as a connector instead of a plain line; DOCX keeps the declared loss DOCX002 (connectors not
+written). Connectors and lines are hit near their stroke only (`IStrokeHit`, shared in Drawing), and Folio connector frames
+use a twip margin (they used a 120 point one). Empty text frames show a faint boundary while text boundaries are on,
+shapes inserted at the same anchor cascade by 0.5 cm, and Circle and Wave fontwork spread short text along the path.
+Tests: `FolioFontworkEditTests`, `FontworkGalleryTests`, `FolioConnectorGlueTests`, `FolioEmptyFrameBoundaryTests`,
+`FolioShapeCascadeTests`, `FontworkPathSpreadTests`.
+
+### Folio GUI battery fixes F2.4 and F3.1 (links, bookmarks, page setup) — 2026-12-08
+
+Bookmarks can be renamed and deleted: `IBookmarkEditing` (Documents) renames marks, reference fields and `#name` links in
+one undo step (auto-redaction now uses it too) and deletes both edges; `IFolioBookmarkActions` backs the new
+`folio.edit.bookmarks` dialog (go to, rename, delete, with a reason for every refusal) and the Navigator, whose panel
+gained item actions (`INavigatorSource.ItemActions`/`RunItemAction`, default empty for the other modules) shown as a
+context menu (Go to, Rename…, Delete on bookmarks). Deleting a bookmark refreshes the references to it, which then show
+the missing-reference text. Links: a run with a hyperlink is drawn with the built-in link look even when the document has
+no "Internet link" style; a caret inside a link opens the `foliolink` context menu (open, edit, copy address, remove;
+new `folio.hyperlink.copy`); Ctrl/Cmd+click on text links follows them (only object links did before). The cross-reference
+preview shows a bookmark's text and uses theme colours. Line numbers sit beside the column each line belongs to at a fixed
+8 pt size. Columns More… opens the Columns tab, the preset command is titled "Column Count", and the section dialog no
+longer repeats the protection heading. Leftovers (hyperlink target frame and new-document kind, visited style, caption
+options, page setup tabs and preview, hyphenation patterns) are in the audit queue. Tests: `BookmarkEditingTests`,
+`FolioBookmarkActionsTests`, `LinkStyleFallbackTests`, `FolioColumnLineNumberTests`.

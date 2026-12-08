@@ -8,7 +8,7 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms forms, IEnvelopes envelopes, ITextCatalog texts, PulseOffice.UI.Controls.Services.IDialogService dialogs, PulseOffice.UI.Icons.IIconCatalog? icons = null) : FolioCommandSet(context)
+public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms forms, IEnvelopes envelopes, ITextCatalog texts, PulseOffice.UI.Controls.Services.IDialogService dialogs, PulseOffice.UI.Icons.IIconCatalog? icons = null, StyleCatalog.IFolioStyleNames? names = null) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -56,7 +56,7 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
             new("column", "folio.insert.columnBreak", texts["folio.break.column"]),
             new("page", "folio.insert.pageBreak", texts["folio.break.page"]),
         ];
-        List<string> pageStyles = [texts["folio.break.sameStyle"], .. styles];
+        List<string> pageStyles = [texts["folio.break.sameStyle"], .. styles.Select(name => names?.Title(name) ?? name)];
         FormField[] fields =
         [
             new PulseOffice.UI.Controls.Choices.IconChoiceField("kind", texts["folio.break.kind"], kinds, icons, 2) { ShowLabels = true },

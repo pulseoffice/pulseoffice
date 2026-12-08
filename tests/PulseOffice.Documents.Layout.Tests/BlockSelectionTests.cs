@@ -51,4 +51,38 @@ public sealed class BlockSelectionTests
         Assert.Equal(2, only.Start.Offset);
         Assert.Equal(4, only.End.Offset);
     }
+
+    [Fact]
+    public void Block_gives_every_visual_line_of_a_wrapped_paragraph_its_own_range()
+    {
+        var fixture = new LayoutFixture(width: 400, height: 400, measurer: new ProportionalMeasurer());
+        var paragraph = fixture.Add(string.Join(' ', Enumerable.Repeat("WWWWWWWWWW", 12)));
+        var layout = fixture.Layout();
+        var lines = fixture.Lines(layout);
+        Assert.True(lines.Count >= 2);
+        var advance = lines[0].Line.Runs.First(run => run.SourceLength > 0).Advances[0];
+
+        var ranges = fixture.Queries.Block(layout, 0, lines[0].Left + advance * 0.5, 0, lines[0].Left + advance * 1.5, 400);
+
+        Assert.Equal(lines.Count, ranges.Count);
+        Assert.All(ranges, range => Assert.Equal(paragraph.Id, range.Start.ParagraphId));
+        Assert.Equal(lines.Select(line => line.Line.Start), ranges.Select(range => range.Start.Offset));
+        Assert.All(ranges, range => Assert.Equal(2, range.End.Offset - range.Start.Offset));
+    }
+
+    [Fact]
+    public void A_click_right_of_a_short_last_line_lands_on_that_line()
+    {
+        var fixture = new LayoutFixture(width: 400, height: 400, measurer: new ProportionalMeasurer());
+        var paragraph = fixture.Add(string.Join(' ', Enumerable.Repeat("WWWWWWWWWW", 4)) + " WW");
+        var layout = fixture.Layout();
+        var lines = fixture.Lines(layout);
+        var last = lines[^1];
+        Assert.True(lines.Count >= 2);
+
+        var hit = fixture.Queries.HitTest(layout, 0, 390, last.Top + last.Line.Height / 2);
+
+        Assert.Equal(paragraph.Id, hit!.Value.ParagraphId);
+        Assert.True(hit.Value.Offset >= last.Line.Start);
+    }
 }

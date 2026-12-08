@@ -21,6 +21,8 @@ public sealed record NavigatorItem(string Id, string Title, int Depth)
     public bool Movable { get; init; }
 }
 
+public sealed record NavigatorItemAction(string Key, string Title);
+
 public enum NavigatorMove
 {
     Up,
@@ -46,6 +48,12 @@ public interface INavigatorSource
     bool CanDrop(string category, string id, string? beforeId);
 
     void Drop(string category, string id, string? beforeId);
+
+    IReadOnlyList<NavigatorItemAction> ItemActions(string category, string id) => [];
+
+    void RunItemAction(string category, string id, string action)
+    {
+    }
 
     event EventHandler? Changed;
 }
@@ -109,6 +117,8 @@ public sealed class NavigatorPanel : UserControl
             args.Handled = true;
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _list.SelectionChanged += (_, _) => UpdateButtons();
+        _list.ContextMenu = new ContextMenu();
+        _list.ContextMenu.Opening += (_, args) => args.Cancel = !FillContextMenu(_list.ContextMenu);
         _list.AddHandler(PointerPressedEvent, OnPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _list.AddHandler(PointerMovedEvent, OnMoved, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _list.AddHandler(PointerReleasedEvent, OnReleased, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -185,6 +195,27 @@ public sealed class NavigatorPanel : UserControl
     public void GoSelected()
     {
         if (Selected() is { } item) _source.Go(_category, item.Id);
+    }
+
+    public IReadOnlyList<string> ContextItems()
+    {
+        var menu = new ContextMenu();
+        FillContextMenu(menu);
+        return [.. menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString() ?? string.Empty)];
+    }
+
+    private bool FillContextMenu(ContextMenu menu)
+    {
+        menu.Items.Clear();
+        if (Selected() is not { } selected) return false;
+        var category = _category;
+        foreach (var action in _source.ItemActions(category, selected.Id))
+        {
+            var item = new MenuItem { Header = action.Title };
+            item.Click += (_, _) => _source.RunItemAction(category, selected.Id, action.Key);
+            menu.Items.Add(item);
+        }
+        return menu.Items.Count > 0;
     }
 
     private void OnChanged(object? sender, EventArgs args)

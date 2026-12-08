@@ -24,6 +24,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     private ContentPresenter? _dialogPresenter;
     private Panel? _layer;
     private IDisposable? _sizeSubscription;
+    private IDisposable? _placementSubscription;
+    private bool _pinned;
     private Func<IDialogResultAdmission?>? _admission;
 
     public DialogHost()
@@ -267,6 +269,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         else
         {
             _title = null;
+            _placementSubscription?.Dispose();
+            _placementSubscription = null;
             _sizeSubscription?.Dispose();
             _sizeSubscription = null;
             if (_backdrop is not null)
@@ -316,6 +320,18 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         FitToHost(entry.Frame!, options, metrics.SpacingLarge * 2);
 
         _dialogPresenter.Content = entry.Shell;
+        Unpin();
+        _placementSubscription?.Dispose();
+        var stale = true;
+        _placementSubscription = _dialogPresenter.GetObservable(BoundsProperty).Subscribe(new AnonymousObserver<Rect>(placed =>
+        {
+            if (stale)
+            {
+                stale = false;
+                return;
+            }
+            Pin(placed);
+        }));
 
         _backdrop.IsVisible = true;
         _backdrop.Opacity = 1;
@@ -408,7 +424,31 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     {
         Fit(frame, options, margin, Bounds);
         _sizeSubscription?.Dispose();
-        _sizeSubscription = this.GetObservable(BoundsProperty).Subscribe(new AnonymousObserver<Rect>(bounds => Fit(frame, options, margin, bounds)));
+        _sizeSubscription = this.GetObservable(BoundsProperty).Subscribe(new AnonymousObserver<Rect>(bounds =>
+        {
+            Fit(frame, options, margin, bounds);
+            Unpin();
+        }));
+    }
+
+    public double? PinnedTop => _pinned ? _dialogPresenter?.Margin.Top : null;
+
+    private void Unpin()
+    {
+        if (_dialogPresenter is null) return;
+        _pinned = false;
+        _dialogPresenter.VerticalAlignment = VerticalAlignment.Center;
+        _dialogPresenter.Margin = default;
+    }
+
+    private void Pin(Rect placed)
+    {
+        if (_dialogPresenter is null || placed.Height <= 0 || Bounds.Height <= 0) return;
+        var top = _pinned ? Math.Min(_dialogPresenter.Margin.Top, Math.Max(0, Bounds.Height - placed.Height)) : Math.Max(0, placed.Y);
+        if (_pinned && Math.Abs(top - _dialogPresenter.Margin.Top) < 0.5) return;
+        _pinned = true;
+        _dialogPresenter.VerticalAlignment = VerticalAlignment.Top;
+        _dialogPresenter.Margin = new Thickness(0, top, 0, 0);
     }
 
     private static void Fit(Border frame, DialogOptions options, double margin, Rect bounds)

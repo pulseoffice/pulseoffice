@@ -37,6 +37,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Fields.IFieldCondition, Fields.FieldCondition>();
         services.AddSingleton<Fields.IDocumentOutline, Fields.DocumentOutline>();
         services.AddSingleton<Fields.IBookmarkCatalog, Fields.BookmarkCatalog>();
+        services.AddSingleton<Fields.IBookmarkEditing, Fields.BookmarkEditing>();
         services.TryAddSingleton<Fields.IFieldWords, Fields.InvariantFieldWords>();
         services.AddSingleton<Fields.IFieldRunRewriter, Fields.FieldRunRewriter>();
         services.AddSingleton<Fields.IDocumentReadingOrder, Fields.DocumentReadingOrder>();

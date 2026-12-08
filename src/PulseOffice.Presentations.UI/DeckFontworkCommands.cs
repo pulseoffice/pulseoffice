@@ -55,23 +55,23 @@ public sealed class DeckFontworkCommands(
 
     private async Task AlongPathAsync(CancellationToken ct)
     {
-        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide || t.Selected() is not { } selected) return;
-        var current = selected is ObjectElement { Content: FontworkObject existing } ? existing.Warp : FontworkWarp.ArchUp;
+        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide || t.Selected() is not { } selected || AsFontwork(selected) is not { } current) return;
         if (await prompt.ChooseWarpAsync("command.deck.format.fontwork.title", current, ct).ConfigureAwait(true) is not { } warp) return;
 
-        FontworkObject fontwork = selected switch
-        {
-            ObjectElement { Content: FontworkObject art } => art with { Warp = warp },
-            ObjectElement { Content: ShapeObject shape } => new FontworkObject
-            {
-                Id = shape.Id, Name = shape.Name, Text = shape.Text ?? string.Empty, Warp = warp,
-                Style = shape.Style with { Fill = shape.Style.Fill.IsVisible ? shape.Style.Fill : ShapeFill.Default },
-            },
-            TextElement text => new FontworkObject { Id = text.Id, Text = text.Text.PlainText.Replace('\n', ' '), Warp = warp },
-            _ => throw new InvalidOperationException(),
-        };
-        var replacement = new ObjectElement { Id = selected.Id, Bounds = selected.Bounds, ZOrder = selected.ZOrder, RotationDegrees = selected.RotationDegrees, Content = fontwork };
+        var replacement = new ObjectElement { Id = selected.Id, Bounds = selected.Bounds, ZOrder = selected.ZOrder, RotationDegrees = selected.RotationDegrees, Content = current with { Warp = warp } };
         t.Actions.ReplaceElement(slide, replacement, "command.deck.format.fontwork.title");
         t.Select([replacement]);
     }
+
+    private FontworkObject? AsFontwork(SlideElement selected) => selected switch
+    {
+        ObjectElement { Content: FontworkObject art } => art,
+        ObjectElement { Content: ShapeObject shape } => new FontworkObject
+        {
+            Id = shape.Id, Name = shape.Name, Text = shape.Text ?? string.Empty,
+            Style = shape.Style with { Fill = shape.Style.Fill.IsVisible ? shape.Style.Fill : ShapeFill.Default },
+        },
+        TextElement text => new FontworkObject { Id = text.Id, Text = text.Text.PlainText.Replace('\n', ' ') },
+        _ => null,
+    };
 }

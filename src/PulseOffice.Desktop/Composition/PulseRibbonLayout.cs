@@ -218,6 +218,7 @@ public static class PulseRibbonLayout
         ("folio.object.delete", "object/properties"),
         ("folio.insert.hyperlink", "insert/links"),
         ("folio.insert.bookmark", "insert/links"),
+        ("folio.edit.bookmarks", "insert/links"),
         ("folio.insert.symbol", "insert/text"),
         ("folio.format.dropCap", "insert/text"),
         ("folio.page.header", "insert/headerFooter"),

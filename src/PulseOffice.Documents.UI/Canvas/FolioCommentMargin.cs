@@ -122,7 +122,8 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         {
             var ink = Color.FromUInt32(sheet.Colors.TryGetValue(anchor.Comment.Author, out var found) ? found : 0xFF808080);
             var header = Text(Header(anchor.Comment, document), _bold, 7.5, ink, width - Padding * 2, 1);
-            var body = Text(Body(document, anchor.Comment), _typeface, 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, BodyLines);
+            var lead = Lead(anchor.Comment);
+            var body = Text(Body(document, anchor.Comment), lead?.Font is { Length: > 0 } family ? new Typeface(new FontFamily(family)) : _typeface, lead?.FontSize ?? 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, BodyLines);
             var height = header.Height + body.Height + Padding * 2 + 2;
             var top = Math.Max(origin.Y - 12, bottom + Spacing);
             var bounds = new Rect(page.Width + Gutter, top, width, height);
@@ -224,6 +225,9 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         parts.AddRange(document.Comments.Thread(root.Id).Skip(1).Select(reply => "↳ " + reply.Author + ": " + Plain(reply)));
         return string.Join("\n", parts);
     }
+
+    private static PulseOffice.Text.Rich.TextRun? Lead(Comment comment) =>
+        comment.Content.Blocks.OfType<ParagraphBlock>().SelectMany(paragraph => paragraph.Content.Runs).FirstOrDefault();
 
     private string Plain(Comment comment) => string.Join(" ", comment.Content.Blocks.OfType<ParagraphBlock>().Select(paragraph => paragraph.Text));
 }

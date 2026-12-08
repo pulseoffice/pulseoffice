@@ -151,6 +151,8 @@ public sealed class FolioCanvas : Control
 
     public event EventHandler? MenuRequested;
 
+    public event EventHandler? ObjectActivated;
+
     public void SetZoom(ViewZoom zoom)
     {
         Zoom = zoom;
@@ -397,6 +399,7 @@ public sealed class FolioCanvas : Control
         if (_objectGestures.ObjectAt(point.Position) is { } hit)
         {
             _editor.SelectObject(hit.Box.ObjectId);
+            if (e.ClickCount == 2) ObjectActivated?.Invoke(this, EventArgs.Empty);
             _objectGestures.PointMember(hit, point.Position);
             if (_objectGestures.BeginObjectGesture(point.Position, e.ClickCount)) e.Pointer.Capture(this);
             e.Handled = true;
@@ -431,6 +434,11 @@ public sealed class FolioCanvas : Control
             return;
         }
         if (PositionAt(point.Position) is not { } position) return;
+        if (e.ClickCount == 1 && FollowsLink(e.KeyModifiers) && CharacterAt(point.Position) is { } character && _services.LinkTips.FollowAt(_editor, character))
+        {
+            e.Handled = true;
+            return;
+        }
         if (e.ClickCount == 1 && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && _services.ContentControls.Activate(_editor, position))
         {
             e.Handled = true;

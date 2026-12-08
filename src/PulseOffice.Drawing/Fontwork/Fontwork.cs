@@ -78,8 +78,9 @@ public sealed class FontworkPath
         var total = lengths[^1];
         var used = advances.Sum();
         var scale = used > total ? total / used : 1;
-        var gap = 0.0;
-        var cursor = Math.Max(0, (total - used * scale) / 2);
+        var spread = warp is FontworkWarp.Circle or FontworkWarp.Wave && used < total && advances.Count > 0;
+        var gap = spread ? (total - used) / advances.Count : 0.0;
+        var cursor = spread ? gap / 2 : Math.Max(0, (total - used * scale) / 2);
 
         var result = new List<PathPlacement>(advances.Count);
         foreach (var advance in advances)

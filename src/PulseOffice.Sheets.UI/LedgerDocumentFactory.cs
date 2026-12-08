@@ -144,7 +144,7 @@ public sealed class LedgerDocumentFactory(
 
         view.ObjectEditRequested += (_, _) =>
         {
-            if (Editable) commands.EditSelectedChart();
+            if (Editable) commands.EditSelectedObject();
         };
         view.SheetRenameRequested += (_, _) =>
         {

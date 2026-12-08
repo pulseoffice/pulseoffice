@@ -16,13 +16,17 @@ namespace PulseOffice.Documents.UI.Canvas;
 
 internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices services)
 {
-    public Dictionary<string, (int From, int To)> SelectionMap()
+    public Dictionary<string, List<(int From, int To)>> SelectionMap()
     {
-        var map = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
+        var map = new Dictionary<string, List<(int From, int To)>>(StringComparer.Ordinal);
         if (editor.Preedit is not null) return map;
         if (editor.BlockRanges.Count > 0)
         {
-            foreach (var block in editor.BlockRanges) map[block.Start.ParagraphId] = (block.Start.Offset, block.End.Offset);
+            foreach (var block in editor.BlockRanges)
+            {
+                if (!map.TryGetValue(block.Start.ParagraphId, out var spans)) map[block.Start.ParagraphId] = spans = [];
+                spans.Add((block.Start.Offset, block.End.Offset));
+            }
             return map;
         }
         if (!editor.HasSelection) return map;
@@ -31,27 +35,32 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
         {
             var from = paragraph.Id == range.Start.ParagraphId ? range.Start.Offset : 0;
             var to = paragraph.Id == range.End.ParagraphId ? range.End.Offset : paragraph.Length + 1;
-            map[paragraph.Id] = (from, to);
+            map[paragraph.Id] = [(from, to)];
         }
         return map;
     }
 
-    public void PaintSelection(DrawingContext context, PageBox page, Dictionary<string, (int From, int To)> selection, IBrush? accent)
+    public void PaintSelection(DrawingContext context, PageBox page, Dictionary<string, List<(int From, int To)>> selection, IBrush? accent)
     {
         if (selection.Count == 0) return;
         var brush = SelectionBrush(accent);
+        var block = editor.BlockRanges.Count > 0;
         foreach (var line in page.AllLines)
         {
-            if (!selection.TryGetValue(line.ParagraphId, out var span)) continue;
+            if (!selection.TryGetValue(line.ParagraphId, out var spans)) continue;
             var composed = line.Line;
-            var from = Math.Max(span.From, composed.Start);
-            var to = Math.Min(span.To, composed.End);
-            var tail = span.To > composed.End && composed.IsLast;
-            if (to <= from && !tail) continue;
-            var left = services.Geometry.XOf(line, from);
-            var right = to > from ? services.Geometry.XOf(line, to) : left;
-            if (tail) right += 4;
-            using (Turn(context, page, line)) context.FillRectangle(brush, new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
+            foreach (var span in spans)
+            {
+                if (block && (span.From < composed.Start || span.To > composed.End)) continue;
+                var from = Math.Max(span.From, composed.Start);
+                var to = Math.Min(span.To, composed.End);
+                var tail = span.To > composed.End && composed.IsLast;
+                if (to <= from && !tail) continue;
+                var left = services.Geometry.XOf(line, from);
+                var right = to > from ? services.Geometry.XOf(line, to) : left;
+                if (tail) right += 4;
+                using (Turn(context, page, line)) context.FillRectangle(brush, new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
+            }
         }
     }
 

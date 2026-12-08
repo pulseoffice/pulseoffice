@@ -248,7 +248,7 @@ public sealed class DefaultStyleSheetFactory : IDefaultStyleSheetFactory
     {
         sheet.Character.Add(new CharacterStyle(DefaultStyleNames.Emphasis) { Character = new() { Italic = true } });
         sheet.Character.Add(new CharacterStyle(DefaultStyleNames.StrongEmphasis) { Character = new() { Bold = true } });
-        sheet.Character.Add(new CharacterStyle(DefaultStyleNames.InternetLink) { Character = new() { Color = 0xFF000080, Underline = true } });
+        sheet.Character.Add(new CharacterStyle(DefaultStyleNames.InternetLink) { Character = new CharacterProperties { Color = DefaultLinkCharacter.Color, Underline = true } });
         sheet.Character.Add(new CharacterStyle(DefaultStyleNames.FootnoteSymbol));
         sheet.Character.Add(new CharacterStyle(DefaultStyleNames.EndnoteSymbol));
         sheet.Character.Add(new CharacterStyle(DefaultStyleNames.FootnoteAnchor) { Character = new() { Baseline = TextBaseline.Superscript } });

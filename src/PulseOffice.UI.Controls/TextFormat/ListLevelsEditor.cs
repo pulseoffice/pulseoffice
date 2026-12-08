@@ -211,7 +211,7 @@ public sealed class ListLevelsEditor : UserControl
         var browse = new Button { Content = texts["textFormat.list.symbol"] };
         browse.Click += async (_, _) =>
         {
-            if (await _services.Dialogs.ShowAsync<string>(new SymbolPickerView(texts), new DialogOptions { TitleKey = "textFormat.list.symbol.title", PreferredWidth = 520 }).ConfigureAwait(true) is { Length: > 0 } glyph)
+            if (await _services.Dialogs.ShowAsync<string>(new SymbolPickerView(texts), new DialogOptions { TitleKey = "textFormat.list.symbol.title", PreferredWidth = 900 }).ConfigureAwait(true) is { Length: > 0 } glyph)
                 _bullet.Text = glyph;
         };
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };

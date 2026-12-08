@@ -8,6 +8,9 @@ public static class PulseContextLayout
 
     private static readonly (string Match, string Path)[] Rules =
     [
+        .. Place("foliolink/link", "folio.hyperlink.open", "folio.insert.hyperlink", "folio.hyperlink.copy", "folio.hyperlink.remove"),
+        .. Place("foliolink/clipboard", "folio.clipboard.cut", "folio.clipboard.copy", "folio.clipboard.paste", "folio.edit.selectAll"),
+        .. Place("foliolink/format", "folio.format.character", "folio.format.paragraph", "folio.format.clear", "folio.style.paragraph"),
         .. Place("foliotext/clipboard", "folio.clipboard.cut", "folio.clipboard.copy", "folio.clipboard.paste", "folio.edit.selectAll"),
         .. Place("foliotext/format", "folio.format.character", "folio.format.paragraph", "folio.format.clear", "folio.style.paragraph"),
         .. Place("foliotext/format/paragraph", "folio.paragraph.alignLeft", "folio.paragraph.alignCenter", "folio.paragraph.alignRight", "folio.paragraph.justify",
@@ -29,7 +32,7 @@ public static class PulseContextLayout
             "folio.object.rotateLeft", "folio.object.rotateRight", "folio.object.flipHorizontal", "folio.object.flipVertical"),
         .. Place("folioobject/style", "folio.object.fill", "folio.object.lineColor", "folio.object.area", "folio.object.line"),
         .. Place("folioobject/image", "folio.image.crop", "folio.image.replace", "folio.image.save", "folio.image.color", "folio.image.tone", "folio.image.colorReplacer", "folio.image.imageMap", "folio.image.compress", "folio.image.externalEdit"),
-        .. Place("folioobject/object", "folio.chart.edit", "folio.object.caption", "folio.object.openPackaged", "folio.object.link", "folio.object.unlink", "folio.object.hyperlink", "folio.object.hyperlink.open", "folio.object.hyperlink.remove", "folio.object.properties", "folio.object.originalSize", "folio.object.delete"),
+        .. Place("folioobject/object", "folio.chart.edit", "folio.object.editFormula", "folio.object.editFontwork", "folio.object.caption", "folio.object.openPackaged", "folio.object.link", "folio.object.unlink", "folio.object.hyperlink", "folio.object.hyperlink.open", "folio.object.hyperlink.remove", "folio.object.properties", "folio.object.originalSize", "folio.object.delete"),
         .. Place("object/clipboard",
             "deck.clipboard.cut", "deck.clipboard.copy", "deck.clipboard.paste", "deck.edit.duplicate", "deck.object.delete"),
         .. Place("text/clipboard",
@@ -48,7 +51,7 @@ public static class PulseContextLayout
         .. Place("object/arrange/rotate",
             "deck.object.rotateLeft", "deck.object.rotateRight", "deck.object.flipHorizontal", "deck.object.flipVertical"),
         .. Place("object/format",
-            "deck.object.style", "deck.object.positionSize", "deck.object.altText", "deck.object.mediaOptions", "deck.object.name", "deck.object.hide",
+            "deck.object.style", "deck.object.editFontwork", "deck.object.positionSize", "deck.object.altText", "deck.object.mediaOptions", "deck.object.name", "deck.object.hide",
             "deck.style.new", "deck.style.update", "deck.form.properties", "deck.object.openPackaged", "deck.connector.sites"),
         ("deck.convert.", "object/format/convert"),
         .. Place("object/image",

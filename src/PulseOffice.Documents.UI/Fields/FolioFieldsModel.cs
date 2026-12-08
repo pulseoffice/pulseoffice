@@ -178,8 +178,14 @@ public sealed class FolioFieldsModel
             ReferenceFormats.Number or ReferenceFormats.Chapter => paragraph is not null && facts?.ListLabel(paragraph) is { Length: > 0 } label ? label.Trim() : noteNumber ?? "1",
             ReferenceFormats.Category => title.Split(':', 2)[0].Trim(),
             ReferenceFormats.Value => new string(title.Split(':', 2)[0].Where(char.IsDigit).ToArray()) is { Length: > 0 } digits ? digits : "1",
-            _ => noteNumber ?? title,
+            _ => noteNumber ?? BookmarkText(target) ?? title,
         };
+    }
+
+    private string? BookmarkText(ReferenceTarget target)
+    {
+        if (target.Kind != ReferenceTargetKind.Bookmarks || _services.Bookmarks.Find(_editor.Document, target.Key) is not { } bookmark) return null;
+        return Flat(_services.Bookmarks.TextOf(_editor.Document, bookmark)) is { Length: > 0 } text ? text : null;
     }
 
     public bool ApplyReference(ReferenceTarget target, string format)

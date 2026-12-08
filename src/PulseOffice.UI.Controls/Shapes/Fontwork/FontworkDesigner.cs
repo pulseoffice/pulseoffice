@@ -33,6 +33,20 @@ public sealed class FontworkDesigner
 
     public event EventHandler? Changed;
 
+    public void Load(FontworkObject current)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        _text = current.Text;
+        _fontFamily = current.FontFamily;
+        _warp = current.Warp;
+        _fill = current.Style.Fill.ColorHex;
+        _line = current.Style.Line.IsVisible ? current.Style.Line.ColorHex : string.Empty;
+        _shadow = current.Style.Shadow.Enabled;
+        _bold = current.Bold;
+        _italic = current.Italic;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public IReadOnlyList<FontworkLook> Looks { get; }
 
     public IReadOnlyList<FontworkWarp> Warps { get; } = Enum.GetValues<FontworkWarp>();

@@ -33,7 +33,7 @@ public sealed class PageNumberPositionPainter(IPageSketchLayout layout) : IThumb
     {
         ArgumentNullException.ThrowIfNull(item);
         if (thumbnail is not PagePreview preview) return;
-        var band = new PageSketchBand(2.4, 0.4,
+        var band = new PageSketchBand(4.5, 0.4,
             item.Alignment == PageNumberAlignment.Left ? "1" : null,
             item.Alignment == PageNumberAlignment.Center ? "1" : null,
             item.Alignment == PageNumberAlignment.Right ? "1" : null);
@@ -66,7 +66,7 @@ public sealed class PageNumberPositionGalleries(IPageSketchLayout layout, IGalle
             [.. Positions.Select(position => new ThumbnailGalleryItem<PageNumberPosition>(position, texts[$"page.number.{position.Key}"],
                 texts[position.Top ? "page.number.group.top" : "page.number.group.bottom"]))],
             new PageNumberPositionPainter(layout), navigator,
-            new ThumbnailGalleryOptions { TileWidth = 84, ThumbnailHeight = 92, Columns = 3, AccessibleName = texts["page.number.gallery"] },
+            new ThumbnailGalleryOptions { TileWidth = 116, ThumbnailHeight = 100, Columns = 3, AccessibleName = texts["page.number.gallery"] },
             metrics);
         gallery.Select(initial);
         return gallery;

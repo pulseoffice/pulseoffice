@@ -24,9 +24,14 @@ public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing t
 
     public const string CellRoot = "foliocell";
 
+    public const string LinkRoot = "foliolink";
+
     public const string ObjectRoot = "folioobject";
 
-    public string RootFor(FolioEditor editor) => editor.SelectedObjectId is not null ? ObjectRoot : tables.Locate(editor.Document, editor.Caret.ParagraphId) is null ? TextRoot : CellRoot;
+    public string RootFor(FolioEditor editor) =>
+        editor.SelectedObjectId is not null ? ObjectRoot
+        : editor.EffectiveRun().Hyperlink is { Length: > 0 } ? LinkRoot
+        : tables.Locate(editor.Document, editor.Caret.ParagraphId) is null ? TextRoot : CellRoot;
 
     public bool Open(FolioEditor editor, Control host, Action? closed) => menus.Open(RootFor(editor), host, closed, Corrections(editor));
 

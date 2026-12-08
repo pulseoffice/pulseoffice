@@ -80,7 +80,11 @@ public sealed class FolioEditor : IDisposable
             var stale = _layout is null || _dirty;
             _layout = _layout is null ? _engine.Layout(Document) : _dirty ? _engine.Relayout(Document, _layout) : _layout;
             _dirty = false;
-            if (stale && !ReadOnly()) _services.ShapeSizes.Settle(Document, _layout);
+            if (stale && !ReadOnly())
+            {
+                _services.ShapeSizes.Settle(Document, _layout);
+                if (_services.Connectors.Settle(Document, _layout)) _layout = _engine.Relayout(Document, _layout);
+            }
             return _layout;
         }
     }

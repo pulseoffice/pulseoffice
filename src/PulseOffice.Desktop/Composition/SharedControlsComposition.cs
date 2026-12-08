@@ -109,6 +109,7 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Pages.IMarginPresetCatalog, PulseOffice.UI.Controls.Pages.MarginPresetCatalog>();
         services.AddSingleton<PulseOffice.UI.Controls.Pages.IPageMarginsEditors, PulseOffice.UI.Controls.Pages.PageMarginsEditors>();
         services.AddSingleton<PulseOffice.UI.Controls.Pages.IColumnLayoutEditors, PulseOffice.UI.Controls.Pages.ColumnLayoutEditors>();
+        services.AddSingleton<PulseOffice.UI.Controls.ISymbolRecents, PulseOffice.UI.Controls.SymbolRecents>();
         services.AddSingleton<PulseOffice.UI.Controls.Pages.IPageNumberPositionGalleries, PulseOffice.UI.Controls.Pages.PageNumberPositionGalleries>();
         services.AddSingleton<PulseOffice.UI.Controls.References.IDialogCollapse>(s => s.GetRequiredService<PulseOffice.Shell.FocusedDialogs>());
         services.AddSingleton<PulseOffice.UI.Controls.References.IReferencePickers, PulseOffice.UI.Controls.References.ReferencePickers>();

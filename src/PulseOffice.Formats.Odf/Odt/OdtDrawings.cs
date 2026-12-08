@@ -12,9 +12,9 @@ using PulseOffice.Presentations;
 
 namespace PulseOffice.Formats.Odf.Odt;
 
-internal sealed class OdtDrawingSession(System.Globalization.CultureInfo culture)
+internal sealed class OdtDrawingSession(System.Globalization.CultureInfo culture, Func<string, string?> targets)
 {
-    public OdpWriteSession Deck { get; } = new(new PulseOffice.Presentations.Presentation(), new VectorFallback(), culture);
+    public OdpWriteSession Deck { get; } = new(new PulseOffice.Presentations.Presentation(), new VectorFallback(), culture) { ConnectorTargets = targets };
 
     public List<(string Id, FormControlObject Control)> Controls { get; } = [];
 }
@@ -216,6 +216,8 @@ internal sealed class OdtDrawingReader(IGroupStories groupStories) : OdtXml
             element = _shapes.ReadScene(node, id, context.Drawings);
         else if (node.Name == Draw + "path" || node.Name == Draw + "polygon" || node.Name == Draw + "polyline")
             element = _shapes.ReadPath(node, id, context.Drawings);
+        else if (node.Name == Draw + "connector")
+            element = _shapes.ReadConnector(node, id, context.Drawings);
         else element = _shapes.ReadPrimitive(node, id, context.Drawings);
         if (_literal.Approximated(node)) context.Losses.Add(OdtReadLosses.ApproximatedShapes);
 

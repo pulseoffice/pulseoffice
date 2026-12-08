@@ -35,7 +35,8 @@ public sealed record FolioViewServices(
     IFolioEditRefusals Refusals,
     PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys Nudges,
     IFolioEditingKeys EditingKeys,
-    PulseOffice.Shell.ICommandRecorder? Recorder = null);
+    PulseOffice.Shell.ICommandRecorder? Recorder = null,
+    IFolioObjectActivation? Activation = null);
 
 public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, IDocumentFocusTarget, ITextEditingTarget, IInlineImeSurface, IActiveContextClaim
 {
@@ -101,6 +102,10 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         _canvas.MenuRequested += (_, _) => services.Menus.Open(editor, _canvas, FocusDocument);
         _canvas.RegionRequested += (_, offer) => AddRegion(offer);
         _canvas.DirectCursorRequested += (_, target) => PlaceDirectCursor(target);
+        _canvas.ObjectActivated += async (_, _) =>
+        {
+            if (services.Activation is { } activation) await activation.ActivateAsync(editor, CancellationToken.None).ConfigureAwait(true);
+        };
         _canvas.Drawn += (_, sketch) => services.Drawing.Place(editor, sketch, services.Tools.Connector);
         _sink.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         _sink.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);

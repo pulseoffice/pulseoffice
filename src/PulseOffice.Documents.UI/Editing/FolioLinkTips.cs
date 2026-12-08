@@ -11,11 +11,19 @@ public interface IFolioLinkTips
     string? OfObject(FolioEditor editor, FolioObjectLinkTarget target);
 
     void Show(Control target, string? text);
+
+    bool FollowAt(FolioEditor editor, DocumentPosition position);
 }
 
-public sealed class FolioLinkTips(ILinkTips tips, IFolioObjectLinks links) : IFolioLinkTips
+public sealed class FolioLinkTips(ILinkTips tips, IFolioObjectLinks links, ILinkFollower follower, IFolioNavigation navigation) : IFolioLinkTips
 {
-    public string? At(FolioEditor editor, DocumentPosition position)
+    public string? At(FolioEditor editor, DocumentPosition position) =>
+        RunAt(editor, position) is { } run ? tips.Text(run.Hyperlink, run.HyperlinkTip) : null;
+
+    public bool FollowAt(FolioEditor editor, DocumentPosition position) =>
+        RunAt(editor, position)?.Hyperlink is { Length: > 0 } link && follower.Follow(link, place => navigation.Follow(editor, place));
+
+    private PulseOffice.Text.Rich.TextRun? RunAt(FolioEditor editor, DocumentPosition position)
     {
         ArgumentNullException.ThrowIfNull(editor);
         var paragraph = editor.Services.Stories.Find(editor.Document, position.ParagraphId).Paragraph;
@@ -23,10 +31,9 @@ public sealed class FolioLinkTips(ILinkTips tips, IFolioObjectLinks links) : IFo
         foreach (var run in paragraph.Content.Runs)
         {
             var end = start + run.Text.Length;
-            if (position.Offset >= start && position.Offset < end) return tips.Text(run.Hyperlink, run.HyperlinkTip);
+            if (position.Offset >= start && position.Offset < end) return run;
             start = end;
         }
-
         return null;
     }
 

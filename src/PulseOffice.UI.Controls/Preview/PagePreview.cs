@@ -67,7 +67,7 @@ public sealed class PagePreview : Control
             return;
         }
 
-        var size = Math.Clamp(area.Height * 0.6, 4, 11);
+        var size = Math.Clamp(area.Height * 0.7, 7, 11);
         Text(context, band.Left, area, size, TextAlignment.Left);
         Text(context, band.Center, area, size, TextAlignment.Center);
         Text(context, band.Right, area, size, TextAlignment.Right);

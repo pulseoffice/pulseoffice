@@ -83,4 +83,12 @@ public sealed class ModuleNavigatorSource : INavigatorSource, IModuleNavigatorSo
     {
         if (!Locked) Active?.Drop(category, id, beforeId);
     }
+
+    public IReadOnlyList<NavigatorItemAction> ItemActions(string category, string id) =>
+        Locked || Active is not { } active ? [] : active.ItemActions(category, id);
+
+    public void RunItemAction(string category, string id, string action)
+    {
+        if (!Locked) Active?.RunItemAction(category, id, action);
+    }
 }

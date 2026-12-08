@@ -31,6 +31,16 @@ public sealed class LedgerGalleryCommands(
 
         Insert("ledger.insert.textBox", _ => TextBox()),
         Insert("ledger.insert.fontwork", ct => FontworkAsync(ct)),
+        Prototype("ledger.object.editFontwork") with
+        {
+            MenuPath = "insert/object",
+            ContextPaths = ["cell/object"],
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => Context.SelectedObject?.Content is PulseOffice.Drawing.Fontwork.FontworkObject,
+            Execute = (_, ct) => EditFontworkAsync(ct),
+        },
         Insert("ledger.insert.qrCode", ct => QrAsync(ct)),
         Insert("ledger.insert.formula", ct => FormulaAsync(ct)),
 
@@ -121,6 +131,31 @@ public sealed class LedgerGalleryCommands(
     {
         if (await fontwork.CreateAsync("command.ledger.insert.fontwork.title", ct).ConfigureAwait(true) is { } art)
             Place(art, 12, 4);
+    }
+
+    public bool TryEditSelectedFontwork()
+    {
+        if (Context.SelectedObject?.Content is not PulseOffice.Drawing.Fontwork.FontworkObject) return false;
+        _ = EditFontworkAsync(CancellationToken.None);
+        return true;
+    }
+
+    private async Task EditFontworkAsync(CancellationToken ct)
+    {
+        if (Context.SelectedObject is not { Content: PulseOffice.Drawing.Fontwork.FontworkObject art } placed) return;
+        if (await fontwork.EditAsync("command.ledger.object.editFontwork.title", art, ct).ConfigureAwait(true) is not { } edited || edited == art) return;
+        if (Context.Workbook is not { } book) return;
+        var sheet = book.Sheets[Context.SheetIndex];
+        var index = sheet.Objects.IndexOf(placed);
+        if (index < 0) return;
+        var replacement = placed with { Content = edited };
+        sheet.Objects[index] = replacement;
+        Context.History?.Push(new Document.Commands.DelegateAction(
+            texts["command.ledger.object.editFontwork.title"],
+            redo: () => sheet.Objects[index] = replacement,
+            undo: () => sheet.Objects[index] = placed));
+        Context.SelectObject(replacement);
+        Context.RequestRefresh();
     }
 
     private async Task QrAsync(CancellationToken ct)

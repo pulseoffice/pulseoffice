@@ -11,7 +11,8 @@ namespace PulseOffice.Sheets.UI;
 public sealed class LedgerMiscCommands(
     IActiveSheetContext context,
     IDialogService dialogs,
-    ITextCatalog texts) : LedgerCommandSet(context)
+    ITextCatalog texts,
+    ISymbolRecents? symbols = null) : LedgerCommandSet(context)
 {
     private static readonly (string Id, string Character)[] Marks =
     [
@@ -115,7 +116,7 @@ public sealed class LedgerMiscCommands(
     private async Task SymbolAsync(CancellationToken ct)
     {
         var chosen = await dialogs.ShowAsync<string>(
-            new SymbolPickerView(texts),
+            new SymbolPickerView(texts, symbols),
             new DialogOptions { TitleKey = "command.ledger.insert.symbol.title", PreferredWidth = 900 },
             ct).ConfigureAwait(true);
 

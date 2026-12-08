@@ -58,7 +58,8 @@ internal sealed class OdtWriteSession(TextDocument document)
 
     public int? ImpliedLineNumberStart { get; set; }
 
-    public OdtDrawingSession Drawing { get; } = new(new PulseOffice.Text.Rich.TextCultures(System.Globalization.CultureInfo.InvariantCulture).For(document.Language));
+    public OdtDrawingSession Drawing { get; } = new(new PulseOffice.Text.Rich.TextCultures(System.Globalization.CultureInfo.InvariantCulture).For(document.Language),
+        id => document.Objects.Find(id) is { Content: not PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ConnectorObject } } ? id : null);
 
     public OdtStyleSink ContentStyles { get; } = new(string.Empty);
 

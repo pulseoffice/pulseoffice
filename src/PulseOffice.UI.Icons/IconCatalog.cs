@@ -167,6 +167,7 @@ public sealed class IconCatalog : IIconCatalog
 
         ["shell.file.print"] = new("M7 9V4h10v5 M7 18H5v-6h14v6h-2 M7 14h10v6H7z M17 12.5h.01"),
 
+        ["ledger.object.editFontwork"] = new("M4 16c4-6 12-6 16 0 M13 15l6-6 2 2-6 6h-2z"),
         ["ledger.chart.edit"] = new("M4 19V5 M4 19h16 M8 16v-5 M12 16V8 M16 16v-7 M18 4l2 2-5 5h-2v-2z"),
         ["ledger.style.apply"] = new("M4 5h16v5H4z M4 13h7v6H4z M14 13h6v6h-6z"),
         ["ledger.style.createFromSelection"] = new("M4 5h16v5H4z M4 13h7v6H4z M17 13v6 M14 16h6"),

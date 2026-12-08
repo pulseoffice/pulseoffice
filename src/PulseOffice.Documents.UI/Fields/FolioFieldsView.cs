@@ -402,7 +402,7 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
     private Control PreviewBox(TextBlock text, string caption)
     {
         text.FontSize = _metrics.FontSize + 1;
-        text.Foreground = Brushes.Black;
+        text.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         text.TextWrapping = TextWrapping.Wrap;
         text.MaxHeight = 60;
         text.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -410,13 +410,12 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
         AutomationProperties.SetLiveSetting(text, AutomationLiveSetting.Polite);
         var paper = new Border
         {
-            Background = Brushes.White,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
             MinHeight = 40,
             Child = text,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
         return new StackPanel
         {
             Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0),

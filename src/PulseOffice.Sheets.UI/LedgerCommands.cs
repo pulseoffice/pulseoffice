@@ -10,7 +10,8 @@ public sealed class LedgerCommands(
     LedgerChartCommands charts,
     LedgerShapeCommands shapes,
     LedgerShapeListCommands shapeLists,
-    LedgerShapeColourCommands shapeColours)
+    LedgerShapeColourCommands shapeColours,
+    LedgerGalleryCommands gallery)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -24,5 +25,8 @@ public sealed class LedgerCommands(
         .. shapeColours.GetCommands(),
     ];
 
-    public void EditSelectedChart() => charts.EditSelectedChart();
+    public void EditSelectedObject()
+    {
+        if (!gallery.TryEditSelectedFontwork()) charts.EditSelectedChart();
+    }
 }

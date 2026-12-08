@@ -24,6 +24,7 @@ public sealed class DeckObjectDialogCommands(
     PulseOffice.UI.Controls.Objects.IAltTextPrompt altText,
     ITextCatalog texts,
     PulseOffice.Text.Rich.ITextCultures cultures,
+    IFontworkPrompt fontworks,
     PulseOffice.UI.Icons.IIconCatalog? icons = null) : IDeckObjectEditing
 {
     private IEnumerable<DeckObjectDialog> Dialogs()
@@ -36,6 +37,7 @@ public sealed class DeckObjectDialogCommands(
         yield return new PositionSizeDialog(context, dialogs, texts, icons);
         yield return new AltTextDialog(altText, context, dialogs, texts);
         yield return new MediaOptionsDialog(context, dialogs, texts);
+        yield return new FontworkEditDialog(fontworks, context, dialogs, texts);
         yield return new ChartEditDialog(charts, new InlineChartData(chartSamples, chartFamilies), context, dialogs, texts, cultures);
     }
 

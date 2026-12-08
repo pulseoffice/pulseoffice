@@ -29,7 +29,8 @@ public sealed class FolioObjectInsertCommands(
     PulseOffice.UI.Controls.Forms.IFormDesignMode design,
     IDimensionLineTemplate dimensions,
     IFolioDrawingTools drawing,
-    IShapeChooser shapes) : FolioCommandSet(context)
+    IShapeChooser shapes,
+    IFolioObjectActivation activation) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, IReadOnlyList<ShapeKind> Kinds)> _families =
     [
@@ -51,6 +52,24 @@ public sealed class FolioObjectInsertCommands(
         Asynchronous("folio.insert.chart", ChartAsync),
         Asynchronous("folio.insert.formula", FormulaAsync),
         Asynchronous("folio.insert.fontwork", FontworkAsync),
+        Editing("folio.object.editFormula") with
+        {
+            Surface = CommandSurface.Advanced,
+            EnabledWhen = _ => Editor is { } editor && activation.CanEditFormula(editor),
+            Execute = async (_, ct) =>
+            {
+                if (Editor is { } editor) await activation.EditFormulaAsync(editor, ct).ConfigureAwait(true);
+            },
+        },
+        Editing("folio.object.editFontwork") with
+        {
+            Surface = CommandSurface.Advanced,
+            EnabledWhen = _ => Editor is { } editor && activation.CanEditFontwork(editor),
+            Execute = async (_, ct) =>
+            {
+                if (Editor is { } editor) await activation.EditFontworkAsync(editor, ct).ConfigureAwait(true);
+            },
+        },
         Asynchronous("folio.insert.qrCode", QrAsync) with { Surface = CommandSurface.Advanced },
         Asynchronous("folio.insert.media", ct => PackageAsync(PackagedObjectKind.Media, ct)),
         Asynchronous("folio.insert.object", ct => PackageAsync(PackagedObjectKind.File, ct)) with { Surface = CommandSurface.Advanced },
@@ -121,6 +140,11 @@ public sealed class FolioObjectInsertCommands(
 
     private async Task FormulaAsync(CancellationToken ct)
     {
+        if (Editor is { } selected && activation.CanEditFormula(selected))
+        {
+            await activation.EditFormulaAsync(selected, ct).ConfigureAwait(true);
+            return;
+        }
         if (await formulas.AskAsync(string.Empty, "command.folio.insert.formula.title", ct).ConfigureAwait(true) is not { } expression || Editor is not { } editor) return;
         objects.Insert(editor, new ObjectInsertion(
             new FormulaObject { Id = Id(editor), Expression = expression, NaturalSize = FormulaObject.StandardSize },

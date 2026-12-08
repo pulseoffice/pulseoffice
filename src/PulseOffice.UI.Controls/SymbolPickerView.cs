@@ -1,11 +1,11 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Services;
-using PulseOffice.UI.Controls.Tabs;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
@@ -31,33 +31,51 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
         ("symbol.group.emoji", [(0x1F300, 0x1F5FF), (0x1F600, 0x1F64F), (0x1F680, 0x1F6FF), (0x1F900, 0x1F9FF)]),
     ];
 
-    private readonly WrapPanel _grid;
-    private readonly DesignTokens.Metrics _metrics;
+    private const double GridWidth = 840;
+    private const double GridHeight = 300;
+    private const int Limit = 700;
 
-    public SymbolPickerView(ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    private readonly WrapPanel _grid;
+    private readonly WrapPanel _recent;
+    private readonly TextBlock _code;
+    private readonly ComboBox _subset;
+    private readonly TextBox _search;
+    private readonly DesignTokens.Metrics _metrics;
+    private readonly ITextCatalog _texts;
+    private readonly ISymbolRecents? _recents;
+
+    public SymbolPickerView(ITextCatalog texts, ISymbolRecents? recents = null, InterfaceDensity density = InterfaceDensity.Compact)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
+        _texts = texts;
+        _recents = recents;
         _metrics = DesignTokens.For(density);
 
-        _grid = new WrapPanel { Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0) };
+        _grid = new WrapPanel { Width = GridWidth };
+        _recent = new WrapPanel { Width = GridWidth };
+        _code = new TextBlock { FontSize = _metrics.FontSizeSmall, MinHeight = _metrics.FontSizeSmall * 1.5 }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var strip = new PageTabStrip(_metrics, [.. Categories.Select(category => texts[category.Key])]);
-        strip.SelectionChanged += (_, index) => ShowCategory(Categories[index].Ranges);
-        var tabs = new ScrollViewer
+        _search = new TextBox { PlaceholderText = texts["symbol.search"], MinWidth = 260 };
+        AutomationProperties.SetName(_search, texts["symbol.search"]);
+        _subset = new ComboBox { ItemsSource = Categories.Select(category => texts[category.Key]).ToList(), SelectedIndex = 0, MinWidth = 200 };
+        AutomationProperties.SetName(_subset, texts["symbol.subset"]);
+        _subset.SelectionChanged += (_, _) =>
         {
-            Content = strip,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            if (_subset.SelectedIndex >= 0 && _search.Text is not { Length: > 0 }) ShowCategory(Categories[_subset.SelectedIndex].Ranges);
         };
+        _search.TextChanged += (_, _) => Search(_search.Text ?? string.Empty);
 
         ShowCategory(Categories[0].Ranges);
+        ShowRecent();
 
         var scroll = new ScrollViewer
         {
             Content = _grid,
-            MaxHeight = 300,
+            Height = GridHeight,
+            Width = GridWidth + 24,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
 
         Content = new StackPanel
@@ -71,26 +89,67 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
                     FontSize = _metrics.FontSizeSmall,
                     TextWrapping = TextWrapping.Wrap,
                 }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                tabs,
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = _metrics.SpacingMedium,
+                    Children =
+                    {
+                        _search,
+                        new TextBlock { Text = texts["symbol.subset"], VerticalAlignment = VerticalAlignment.Center },
+                        _subset,
+                    },
+                },
+                new TextBlock { Text = texts["symbol.recent"], FontSize = _metrics.FontSizeSmall, IsVisible = _recent.Children.Count > 0 },
+                _recent,
                 scroll,
+                _code,
             },
         };
 
         Footer = new DialogFooter(density).WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null));
     }
 
+    public IReadOnlyList<string> Shown => [.. _grid.Children.OfType<Button>().Select(button => (string)button.Tag!)];
+
+    public void Search(string query)
+    {
+        var text = query.Trim();
+        if (text.Length == 0)
+        {
+            ShowCategory(Categories[Math.Max(0, _subset.SelectedIndex)].Ranges);
+            return;
+        }
+        _grid.Children.Clear();
+        var hex = text.StartsWith("U+", StringComparison.OrdinalIgnoreCase) ? text[2..] : text;
+        if (hex.Length >= 2 && int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code) && code is >= 0x20 and <= 0x10FFFF && !(code is >= 0xD800 and <= 0xDFFF) && IsPrintable(code))
+            _grid.Children.Add(Cell(char.ConvertFromUtf32(code)));
+        if (new StringInfo(text).LengthInTextElements == 1 && !_grid.Children.OfType<Button>().Any(button => (string)button.Tag! == text))
+            _grid.Children.Add(Cell(text));
+        foreach (var category in Categories.Where(category => _texts[category.Key].Contains(text, StringComparison.CurrentCultureIgnoreCase)))
+            Fill(category.Ranges);
+    }
+
+    private void ShowRecent()
+    {
+        _recent.Children.Clear();
+        foreach (var glyph in _recents?.All ?? []) _recent.Children.Add(Cell(glyph));
+    }
+
     private void ShowCategory((int Start, int End)[] ranges)
     {
         _grid.Children.Clear();
+        Fill(ranges);
+    }
 
-        var count = 0;
+    private void Fill((int Start, int End)[] ranges)
+    {
         foreach (var (start, end) in ranges)
         {
-            for (var code = start; code <= end && count < 700; code++)
+            for (var code = start; code <= end && _grid.Children.Count < Limit; code++)
             {
                 if (!IsPrintable(code)) continue;
                 _grid.Children.Add(Cell(char.ConvertFromUtf32(code)));
-                count++;
             }
         }
     }
@@ -104,6 +163,12 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
             or UnicodeCategory.Surrogate or UnicodeCategory.PrivateUse
             or UnicodeCategory.OtherNotAssigned or UnicodeCategory.LineSeparator
             or UnicodeCategory.ParagraphSeparator or UnicodeCategory.SpaceSeparator);
+    }
+
+    public void Choose(string glyph)
+    {
+        _recents?.Remember(glyph);
+        Completed?.Invoke(this, glyph);
     }
 
     private Button Cell(string glyph)
@@ -124,7 +189,13 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
         };
-        cell.Click += (_, _) => Completed?.Invoke(this, glyph);
+        var name = "U+" + char.ConvertToUtf32(glyph, 0).ToString("X4", CultureInfo.InvariantCulture);
+        cell.Tag = glyph;
+        ToolTip.SetTip(cell, name);
+        AutomationProperties.SetName(cell, glyph + " " + name);
+        cell.PointerEntered += (_, _) => _code.Text = glyph + "  " + name;
+        cell.GotFocus += (_, _) => _code.Text = glyph + "  " + name;
+        cell.Click += (_, _) => Choose(glyph);
         return cell;
     }
 }

@@ -127,6 +127,8 @@ public sealed class LayoutQueries(ILineOffsets offsets, ILayoutReadOnlyText read
 
     private LineBox Nearest(IReadOnlyList<LineBox> lines, double x, double y)
     {
+        var level = lines.Where(line => y >= line.Top && y < line.Top + line.Line.Height).ToList();
+        if (level.Count > 0) return level.MinBy(line => x < line.Left ? line.Left - x : Math.Max(0, x - line.Left - line.Line.Width))!;
         var column = lines.Where(line => x >= line.Left && x <= line.Left + line.Line.Width).ToList();
         var pool = column.Count > 0 ? column : lines;
         var best = pool[0];

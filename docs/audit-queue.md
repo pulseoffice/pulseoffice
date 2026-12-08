@@ -498,3 +498,44 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Nested table paste assumes a default cell inset of 11.4 pt when the cell has no padding of its own.
 - Windows recheck: sticky Clone Formatting (double-click on the ribbon brush, Esc), font box first open and
   "cour" + Enter, nested table and Columns Before widths, case command titles, Tools > Forms submenu in Ledger.
+
+## GUI battery F1.2–F2.2 leftovers (2026-12-08)
+- Symbol picker: font choice (show and insert in a chosen font); recents are kept per session only.
+- Deck formula objects cannot be reopened for editing (Folio and Ledger can).
+- Find and Replace: "Current selection only" and similarity search options.
+- Paragraph dialog: Outline & List tab (outline level, list style, numbering restart); Area and Transparency tabs.
+- Load Styles from Template: confirmation label clipped inside its focus frame.
+- Field Names (Ctrl+F9): labels of neighbouring short fields overlap.
+- Edit Field date format list shows identical samples for different formats.
+- Check: View > Show > Status bar initial checked state; "Pages in section" with a numbering restart.
+- QR and barcode dialog: barcode types, colours, live preview, editing later.
+- Image insert as link (ODF xlink:href external, DOCX r:link) in Folio, Ledger and Deck.
+- Gallery: two collections named the same; Esc in the gallery search should clear first.
+- Windows recheck: block selection on wrapped paragraphs, click right of a short line, page number wizard tiles,
+  dialogs no longer re-centring, find panel focus and light-theme button.
+- Folio connectors in DOCX: write wps connectors with `a:stCxn`/`a:endCxn` instead of the declared loss DOCX002.
+- Folio glued connectors anchored to paragraphs (read from other suites' ODT) are not rerouted; only page-placed ones are.
+- Deck and Ledger hit-test connectors and lines by bounds; reuse `IStrokeHit` there.
+- Windows recheck of F2.3: fontwork editing in the three modules, connector glue and hit test, empty frame boundary.
+
+## GUI battery F2.4 and F3.1 leftovers (2026-12-08)
+- Hyperlink dialog: a "New document" kind and a target frame option (`_blank`/`_self`), which needs a run-level target
+  in the model, ODF `office:target-frame-name` and DOCX `w:tgtFrame`.
+- Visited links: a "Visited Internet Link" style (ODF `text:visited-style-name`, DOCX `FollowedHyperlink`) drawn after
+  following a link; needs per-view visited state. The link style colour does not follow the theme in documents that
+  carry no link style (the built-in navy fallback is used).
+- Caption dialog: numbering format (1, i, A…), separator (":", ".", "–") and include-chapter-number option.
+- Page setup: Layout (mirrored/left/right pages, page numbering format), Area, Footnote (maximum height, separator) and
+  Text grid tabs; the preview ignores margins and the watermark angle and colour.
+- Page setup Columns tab: verify on Windows that widths, spacing and separator show (it uses the shared column layout
+  editor of the section dialog; they appear with two or more columns).
+- Borders and background swatch grid clipped on the right; the watermark colour popup once closed without applying on a
+  swatch click.
+- Sections dialog: uneven checkbox indent, no section indent options.
+- Hyphenation: no hyphenation patterns ship with the app (they are only downloadable from the dictionary catalog), so
+  Windows and macOS report "No hyphenation for this language"; bundle licence-compatible patterns for the five languages.
+- Insert Section with a collapsed caret once did nothing (page-setup-001): not reproduced from the code path, recheck.
+- Navigator: Enter and double-click on a bookmark place the caret and scroll (single click only selects); recheck on
+  Windows whether focus should move to the document.
+- Windows recheck of F2.4/F3.1: bookmarks dialog and navigator menu, link context menu, Ctrl+click on text links, link
+  style, column line numbers.

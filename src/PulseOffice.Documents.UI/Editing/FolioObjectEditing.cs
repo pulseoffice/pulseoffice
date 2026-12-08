@@ -155,9 +155,19 @@ public sealed class FolioObjectEditing(
                 Wrap = insertion.Wrap,
                 ZOrder = editor.Document.Objects.All.Count == 0 ? 0 : editor.Document.Objects.All.Max(other => other.ZOrder) + 1,
             };
+            Cascade(editor.Document, item, at.ParagraphId);
             documents.InsertObject(editor.Document, editor.History, item, at);
         }, "insert-object");
         return inserted && Settle(editor, id);
+    }
+
+    private void Cascade(TextDocument document, AnchoredObject item, string paragraphId)
+    {
+        if (item.Anchor is not (ParagraphAnchor or CharacterAnchor)) return;
+        var step = Twip.FromCentimeters(0.5);
+        var taken = document.Objects.AnchoredTo(paragraphId).Where(other => other.Anchor is ParagraphAnchor or CharacterAnchor).Select(other => other.Placement).ToList();
+        while (taken.Any(other => other.X == item.Placement.X && other.Y == item.Placement.Y && other.Horizontal == item.Placement.Horizontal && other.Vertical == item.Placement.Vertical))
+            item.Placement = item.Placement with { X = new Twip(item.Placement.X.Value + step.Value), Y = new Twip(item.Placement.Y.Value + step.Value) };
     }
 
     private EmbeddedContent Content(FolioEditor editor, EmbeddedObject value) => value is PulseOffice.Drawing.Shapes.ShapeObject { Shape: not PulseOffice.Drawing.Shapes.ShapeKind.Line } shape
@@ -184,6 +194,7 @@ public sealed class FolioObjectEditing(
                 StyleName = DefaultStyleNames.Frame,
                 ZOrder = editor.Document.Objects.All.Count == 0 ? 0 : editor.Document.Objects.All.Max(other => other.ZOrder) + 1,
             };
+            Cascade(editor.Document, item, at.ParagraphId);
             documents.InsertObject(editor.Document, editor.History, item, at);
         }, "insert-frame");
         return inserted && Settle(editor, id);

@@ -38,12 +38,12 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
         {
             RibbonControl = new ChoiceSpec(ColumnChoices, () => Editor is { } editor ? pages.Read(pages.Current(editor)).Columns.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : null)
             {
-                MoreCommandId = "folio.page.setup",
+                MoreCommandId = "folio.page.columnsDialog",
                 Width = 72,
             },
             Execute = (ctx, ct) => ctx.Argument is string key && int.TryParse(key, System.Globalization.CultureInfo.InvariantCulture, out var count)
                 ? Change(geometry => geometry with { Columns = Columns(count) }, "page-columns")
-                : SetupAsync(ct),
+                : SetupAsync(ct, FolioPageTab.Columns),
         },
         Editing("folio.page.setup") with { Execute = (_, ct) => SetupAsync(ct) },
         Editing("folio.page.borders") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SetupAsync(ct, FolioPageTab.Borders) },

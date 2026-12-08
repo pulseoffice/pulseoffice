@@ -53,7 +53,7 @@ public interface IFolioDrawingPlacement
     bool Place(FolioEditor editor, DrawnSketch sketch, ConnectorKind connector);
 }
 
-public sealed class FolioDrawingPlacement(IFolioObjectEditing objects, IPathNormalizer normalizer, IConnectorFramer framer) : IFolioDrawingPlacement
+public sealed class FolioDrawingPlacement(IFolioObjectEditing objects, IPathNormalizer normalizer, IConnectorFramer framer, PulseOffice.Documents.Layout.Flow.IConnectorGlue glue) : IFolioDrawingPlacement
 {
     private const double MinimumSide = 4;
 
@@ -67,7 +67,7 @@ public sealed class FolioDrawingPlacement(IFolioObjectEditing objects, IPathNorm
             var placed = sketch.Tool switch
             {
                 DrawingTool.Frame => Frame(editor, points),
-                DrawingTool.Connector => Connector(editor, points[0], points[^1], connector),
+                DrawingTool.Connector => Connector(editor, sketch.Page, points[0], points[^1], connector),
                 _ => Freeform(editor, sketch),
             };
             if (placed is not { } box) return false;
@@ -100,14 +100,25 @@ public sealed class FolioDrawingPlacement(IFolioObjectEditing objects, IPathNorm
         return objects.InsertTextFrame(editor, Size(box)) ? box : null;
     }
 
-    private PathBounds? Connector(FolioEditor editor, ShapePoint start, ShapePoint end, ConnectorKind kind)
+    private PathBounds? Connector(FolioEditor editor, int page, ShapePoint start, ShapePoint end, ConnectorKind kind)
     {
-        var connector = new ConnectorObject { Id = editor.Document.NextId("o"), Shape = kind };
-        if (framer.Frame(connector, new ConnectorBox(start.X, start.Y, 0, 0), new ConnectorBox(end.X, end.Y, 0, 0)) is not { } framed) return null;
-        var box = Sized(new PathBounds(framed.Left, framed.Top, framed.Width, framed.Height));
+        var layout = editor.Layout;
+        var from = glue.TargetAt(editor.Document, layout, page, start.X, start.Y);
+        var to = glue.TargetAt(editor.Document, layout, page, end.X, end.Y);
+        var connector = new ConnectorObject
+        {
+            Id = editor.Document.NextId("o"),
+            Shape = kind,
+            Start = from is null ? ConnectorEndpoint.Free : new ConnectorEndpoint(from),
+            End = to is null || to == from ? ConnectorEndpoint.Free : new ConnectorEndpoint(to),
+        };
+        if (framer.Frame(connector, Twips(start), Twips(end)) is not { } framed) return null;
+        var box = Sized(new PathBounds(framed.Left / Twip.PerPoint, framed.Top / Twip.PerPoint, framed.Width / Twip.PerPoint, framed.Height / Twip.PerPoint));
         var content = connector with { Path = framed.Path, NaturalSize = Size(box) };
         return objects.Insert(editor, new ObjectInsertion(content, Size(box), ObjectAnchorKind.Paragraph, WrapMode.Through)) ? box : null;
     }
+
+    private ConnectorBox Twips(ShapePoint point) => new(point.X * Twip.PerPoint, point.Y * Twip.PerPoint, 0, 0);
 
     private PathBounds Sized(PathBounds bounds) => bounds with { Width = Math.Max(MinimumSide, bounds.Width), Height = Math.Max(MinimumSide, bounds.Height) };
 

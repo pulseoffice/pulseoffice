@@ -182,14 +182,20 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
         private const uint Boundary = 0xFFC0C4CC;
 
         private const uint Mark = 0xFF3B82C4;
+        private const uint Shade = 0x403B82C4;
 
         private double _barX;
 
+        private const double LineNumberSize = 8;
+
         private LayoutRect _content;
+
+        private IReadOnlyList<AreaBox> _columns = [];
 
         public void VisitPage(PageBox page)
         {
             _content = page.Content;
+            _columns = page.Columns;
             _barX = Math.Max(4, page.Content.X - 14);
             if (marks.Boundaries) surface.Frame(page.Content, Boundary, 0.5);
         }
@@ -228,13 +234,27 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 if (run.Kind != GlyphRunKind.Text) continue;
                 for (var index = 0; index < run.Text.Length && index < run.Advances.Count; index++)
                 {
-                    if (run.Text[index] is ' ' or '\u00A0')
+                    var character = run.Text[index];
+                    var advance = run.Advances[index];
+                    if (character is ' ' or '\u00A0' or '\u202F')
                     {
-                        var centre = x + run.Advances[index] / 2;
-                        var dot = run.Text[index] == ' ' ? 0.9 : 1.4;
+                        var centre = x + advance / 2;
+                        var dot = character == ' ' ? 0.9 : 1.4;
                         surface.Fill(new LayoutRect(centre - dot / 2, middle - dot / 2, dot, dot), Mark);
                     }
-                    x += run.Advances[index];
+                    if (character is '\u00A0' or '\u202F' or '\u2011')
+                        surface.Fill(new LayoutRect(x, line.Baseline - size * 0.8, Math.Max(advance, 1), size), Shade);
+                    else if (character is '\u200B' or '\u2060' or '\uFEFF')
+                    {
+                        surface.Line(x, line.Baseline - size * 0.75, x, line.Baseline, Mark, 0.5);
+                        if (character != '\u200B') surface.Line(x - 1.2, line.Baseline - size * 0.75, x + 1.2, line.Baseline - size * 0.75, Mark, 0.5);
+                    }
+                    else if (character == '\u00AD')
+                    {
+                        surface.Line(x - 1.5, middle, x + 1.5, middle, Mark, 0.5);
+                        surface.Line(x + 1.5, middle, x + 1.5, middle + 1.5, Mark, 0.5);
+                    }
+                    x += advance;
                 }
             }
             var last = line.Line.Runs.LastOrDefault();
@@ -266,13 +286,24 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
         private void LineNumber(LineBox line, int number, PulseOffice.Documents.Styles.LineNumbering numbering)
         {
             var font = line.Line.Runs.FirstOrDefault()?.Font ?? new PulseOffice.Documents.Layout.Measurement.FontKey("Liberation Serif", 10, false, false);
-            var size = Math.Max(6, font.Size * 0.8);
             var text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            var advances = text.Select(_ => size * 0.55).ToList();
+            var advances = text.Select(_ => LineNumberSize * 0.55).ToList();
             var width = advances.Sum();
-            var x = numbering.Side == PulseOffice.Documents.Styles.LineNumberSide.Right ? _content.Right + numbering.Distance : _content.X - numbering.Distance - width;
-            var run = new LayoutGlyphRun(GlyphRunKind.Text, font with { Size = size, Bold = false, Italic = false }, text, 0, 0, 0, advances);
+            var column = ColumnOf(line);
+            var x = numbering.Side == PulseOffice.Documents.Styles.LineNumberSide.Right ? column.Right + numbering.Distance : column.X - numbering.Distance - width;
+            var run = new LayoutGlyphRun(GlyphRunKind.Text, font with { Size = LineNumberSize, Bold = false, Italic = false }, text, 0, 0, 0, advances);
             surface.Glyphs(run, x, line.Baseline, 0xFF6B7280);
+        }
+
+        private LayoutRect ColumnOf(LineBox line)
+        {
+            if (line.Story != StoryKind.Body) return _content;
+            foreach (var area in _columns)
+            {
+                var bounds = area.Bounds;
+                if (line.Left >= bounds.X - 0.5 && line.Left < bounds.Right && line.Top >= bounds.Y - 0.5 && line.Top < bounds.Bottom) return bounds;
+            }
+            return _content;
         }
 
         private void Pilcrow(double x, double baseline, double size)
@@ -469,7 +500,11 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
 
         private void PaintObject(ObjectBox item)
         {
-            if (contents?.Invoke(item.ObjectId) is not { } content) return;
+            if (contents?.Invoke(item.ObjectId) is not { } content)
+            {
+                if (marks.Boundaries && item.Lines.All(line => line.Line.End <= line.Line.Start)) surface.Frame(item.Bounds, Boundary, 0.5);
+                return;
+            }
             if (!marks.Images)
             {
                 surface.Frame(item.Bounds, Boundary, 0.75);

@@ -92,7 +92,7 @@ public sealed class FolioIndexEntryPanel : UserControl
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
 
         _insert = new Button { Content = texts["folio.fields.insert"], HorizontalAlignment = HorizontalAlignment.Right };
-        _insert.Classes.Add("accent");
+        _insert.Classes.Add("dialogPrimary");
         _insert.Click += (_, _) => Insert();
         _entry.TextChanged += (_, _) =>
         {

@@ -311,6 +311,18 @@ public sealed class AnchoredObjectCollection
         Invalidate();
     }
 
+    public bool Exchange(AnchoredObject replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+        var index = _objects.FindIndex(item => item.Id == replacement.Id);
+        if (index < 0) return false;
+        _objects[index].AnchorChanged -= Invalidate;
+        _objects[index] = replacement;
+        replacement.AnchorChanged += Invalidate;
+        Invalidate();
+        return true;
+    }
+
     public bool Remove(string id)
     {
         var removed = _objects.Where(item => item.Id == id).ToList();

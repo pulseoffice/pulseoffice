@@ -49,7 +49,7 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
     {
         var layout = editor.DisplayLayout;
         if (canvas.SlotAt(point) is not { } slot || slot.Index >= layout.Pages.Count) return null;
-        return services.Objects.At(layout.Pages[slot.Index], (point.X - slot.X) / canvas.Scale, (point.Y - slot.Y) / canvas.Scale) is { } box ? new ObjectHit(box, slot) : null;
+        return services.Objects.At(editor.Document, layout.Pages[slot.Index], (point.X - slot.X) / canvas.Scale, (point.Y - slot.Y) / canvas.Scale) is { } box ? new ObjectHit(box, slot) : null;
     }
 
     private sealed record AdjustGesture(PulseOffice.UI.Controls.Shapes.AdjustHandleGrip Grip, PulseOffice.UI.Controls.Shapes.AdjustFrame Frame, PageSlot Slot);

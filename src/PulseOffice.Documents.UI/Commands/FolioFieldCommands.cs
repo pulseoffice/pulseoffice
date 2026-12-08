@@ -9,6 +9,7 @@ using PulseOffice.Platform;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Documents.UI.Commands;
@@ -90,7 +91,8 @@ public sealed class FolioFieldCommands(
     ITabbedForms tabbed,
     IFolioLinks links,
     IFolioFieldsDialog dialog,
-    IStatusBarService status) : FolioCommandSet(context)
+    IStatusBarService status,
+    ISystemClipboardText clipboard) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<string> _numberFormats = ["1", "a", "A", "i", "I"];
 
@@ -134,6 +136,12 @@ public sealed class FolioFieldCommands(
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && editor.EffectiveRun().Hyperlink is not null,
             Execute = (_, _) => OpenLink(),
+        },
+        Viewing("folio.hyperlink.copy") with
+        {
+            Surface = CommandSurface.Advanced,
+            EnabledWhen = _ => Editor is { } editor && editor.EffectiveRun().Hyperlink is not null,
+            Execute = (_, _) => CopyLinkAsync(),
         },
         Action(Editing("folio.hyperlink.remove") with
         {
@@ -342,6 +350,13 @@ public sealed class FolioFieldCommands(
         if (Editor is not { } editor || editor.EffectiveRun().Hyperlink is not { } link) return Task.CompletedTask;
         follower.Follow(link, place => navigation.Follow(editor, place));
         return Task.CompletedTask;
+    }
+
+    private async Task CopyLinkAsync()
+    {
+        if (Editor is not { } editor || editor.EffectiveRun().Hyperlink is not { } link) return;
+        await clipboard.SetTextAsync(link).ConfigureAwait(true);
+        status.Report(texts["folio.hyperlink.copied"], NotificationSeverity.Success);
     }
 
     private void RemoveLink(FolioEditor editor) =>

@@ -184,24 +184,24 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
 
     private async Task FontworkAsync(CancellationToken ct)
     {
-        if (Editor is not { } editor || Content(editor) is not { } content) return;
-        var current = content is FontworkObject art ? art.Warp : FontworkWarp.ArchUp;
+        if (Editor is not { } editor || Content(editor) is not { } content || AsFontwork(content) is not { } current) return;
         if (await services.Fontwork.ChooseWarpAsync("command.folio.object.fontwork.title", current, ct).ConfigureAwait(true) is not { } warp || Editor is not { } target) return;
-        services.Objects.Replace(target, value => value switch
-        {
-            FontworkObject fontwork => fontwork with { Warp = warp },
-            ShapeObject shape => new FontworkObject
-            {
-                Id = shape.Id,
-                Name = shape.Name,
-                NaturalSize = shape.NaturalSize,
-                Text = shape.Text ?? string.Empty,
-                Warp = warp,
-                Style = shape.Style with { Fill = shape.Style.Fill.IsVisible ? shape.Style.Fill : ShapeFill.Default },
-            },
-            _ => value,
-        });
+        services.Objects.Replace(target, value => AsFontwork(value) is { } fontwork ? fontwork with { Warp = warp } : value);
     }
+
+    private FontworkObject? AsFontwork(PulseOffice.Document.Embedding.EmbeddedObject value) => value switch
+    {
+        FontworkObject fontwork => fontwork,
+        ShapeObject shape => new FontworkObject
+        {
+            Id = shape.Id,
+            Name = shape.Name,
+            NaturalSize = shape.NaturalSize,
+            Text = shape.Text ?? string.Empty,
+            Style = shape.Style with { Fill = shape.Style.Fill.IsVisible ? shape.Style.Fill : ShapeFill.Default },
+        },
+        _ => null,
+    };
 
     private async Task SignatureAsync(CancellationToken ct)
     {

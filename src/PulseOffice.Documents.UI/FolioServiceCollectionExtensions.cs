@@ -112,6 +112,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioFieldRefresh, FolioFieldRefresh>();
         services.AddSingleton<PulseOffice.Documents.Fields.IFieldWords, FolioFieldWords>();
         services.AddSingleton<IFolioNavigation, FolioNavigation>();
+        services.AddSingleton<IFolioBookmarkActions, FolioBookmarkActions>();
         services.AddSingleton<IFolioLinks, FolioLinks>();
         services.AddSingleton<IFolioPageJump, FolioPageJump>();
         services.AddSingleton<IFolioPageStatus, FolioPageStatus>();
@@ -262,6 +263,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioContextMenus, FolioContextMenus>();
         services.AddSingleton<IFolioCaretSpeech, FolioCaretSpeech>();
         services.AddSingleton<IFolioObjectCycle, FolioObjectCycle>();
+        services.TryAddSingleton<PulseOffice.Drawing.Shapes.IStrokeHit, PulseOffice.Drawing.Shapes.StrokeHit>();
         services.AddSingleton<IFolioObjectHits, FolioObjectHits>();
         services.AddSingleton<IFolioObjectMover, FolioObjectMover>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Shapes.IDrawingObjectRenderer>(_ => new PulseOffice.UI.Controls.Shapes.DrawingObjectRenderer());
@@ -282,6 +284,7 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IContentFlipping, PulseOffice.Drawing.Shapes.ContentFlipping>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Objects.IImageContourTracer, PulseOffice.UI.Controls.Objects.ImageContourTracer>();
         services.AddSingleton<IFolioObjectEditing, FolioObjectEditing>();
+        services.AddSingleton<IFolioObjectActivation, FolioObjectActivation>();
         services.AddSingleton<IFolioObjectDialogs, FolioObjectDialogs>();
         services.AddSingleton<FolioObjectInsertCommands>();
         services.AddSingleton<FolioImageCommands>();

@@ -93,6 +93,7 @@ public sealed class FolioFindCommands(
         }
         editor.Normalize();
         editor.Select(editor.Caret, editor.Caret);
+        status.Report(texts.Format("folio.find.replaced", found.Count), NotificationSeverity.Info);
         return found.Count;
     }
 

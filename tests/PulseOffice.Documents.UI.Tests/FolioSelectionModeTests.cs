@@ -33,6 +33,24 @@ public sealed class FolioSelectionModeTests
     });
 
     [Fact]
+    public Task BlockRangesOnTwoLinesOfOneParagraphAreAllDeleted() => FolioScene.RunAsync(() =>
+    {
+        var scene = new FolioScene();
+        scene.Type("abcdefghij");
+        var id = scene.Document.Body.Blocks.OfType<ParagraphBlock>().Single().Id;
+        scene.Editor.SelectBlock(
+        [
+            new DocumentRange(new DocumentPosition(id, 1), new DocumentPosition(id, 3)),
+            new DocumentRange(new DocumentPosition(id, 6), new DocumentPosition(id, 8)),
+        ]);
+
+        Assert.Equal("bc\ngh", scene.Editor.SelectedText());
+        Assert.True(scene.Editor.Backspace());
+        Assert.Equal(["adefij"], scene.Paragraphs);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task IlCursoreDirettoAggiungeRigheVuoteERientraInUnSoloPasso() => FolioScene.RunAsync(() =>
     {
         var scene = new FolioScene();

@@ -127,11 +127,16 @@ public sealed class StyleResolver(IStyleChain chain, IDirectFormatting direct) :
     public TextRun EffectiveRun(StyleSheet sheet, TextParagraph paragraph, TextRun run)
     {
         var properties = direct.Run(run)
-            .Over(ResolveCharacterStyle(sheet, CharacterStyleOf(run)))
+            .Over(CharacterStyle(sheet, run))
             .Over(direct.ParagraphCharacter(paragraph))
             .Over(ResolveParagraphStyle(sheet, paragraph.StyleName).Character);
         return direct.Apply(run, properties);
     }
+
+    private CharacterProperties CharacterStyle(StyleSheet sheet, TextRun run) =>
+        CharacterStyleOf(run) is var name && run.StyleName is null && name == DefaultStyleNames.InternetLink && sheet.Character.Find(name) is null
+            ? new CharacterProperties { Color = DefaultLinkCharacter.Color, Underline = true }
+            : ResolveCharacterStyle(sheet, name);
 
     private static string? CharacterStyleOf(TextRun run) =>
         run.StyleName ?? (run.Hyperlink is { Length: > 0 } && run.Field == TextFieldKind.None ? DefaultStyleNames.InternetLink : null);

@@ -87,6 +87,9 @@ public static class LayoutServiceCollectionExtensions
         services.AddSingleton<ILineNumbers, LineNumbers>();
         services.AddTransient<IDocumentLayoutEngine, DocumentLayoutEngine>();
         services.TryAddSingleton<IShapeStorySizes, ShapeStorySizes>();
+        services.TryAddSingleton<PulseOffice.Drawing.Shapes.IConnectorRouter, PulseOffice.Drawing.Shapes.ConnectorRouter>();
+        services.TryAddSingleton<PulseOffice.Drawing.Shapes.IConnectorFramer, PulseOffice.Drawing.Shapes.ConnectorFramer>();
+        services.TryAddSingleton<IConnectorGlue, ConnectorGlue>();
         services.TryAddSingleton<Func<IDocumentLayoutEngine>>(provider => provider.GetRequiredService<IDocumentLayoutEngine>);
         services.AddSingleton<IPrintLayouts, PrintLayouts>();
 

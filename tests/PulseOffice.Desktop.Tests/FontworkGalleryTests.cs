@@ -55,6 +55,25 @@ public sealed class FontworkGalleryTests(HeadlessDesktopSession headless)
     }
 
     [Fact]
+    public void The_designer_loads_an_existing_fontwork_so_rebuilding_it_gives_it_back()
+    {
+        var original = Designer();
+        original.Text = "Hello";
+        original.Warp = FontworkWarp.Circle;
+        original.ChooseLook(1);
+        original.Shadow = false;
+        original.Italic = true;
+        original.FontFamily = "Serif";
+        var art = original.Build("a");
+
+        var reopened = Designer();
+        reopened.Load(art);
+
+        Assert.Equal(art, reopened.Build("a"));
+        Assert.Equal(1, reopened.Look);
+    }
+
+    [Fact]
     public void Il_progettista_rifiuta_il_testo_vuoto_e_ripiega_sul_campione_in_anteprima()
     {
         var designer = Designer();

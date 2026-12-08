@@ -19,11 +19,9 @@ public interface IMetadataRedaction
     MetadataRedactionReport Redact(TextDocument document, UndoStack history, string neutralAuthor, Func<string, string> text);
 }
 
-public sealed class MetadataRedaction(IStoryCatalog stories, IFieldRunRewriter rewriter, IBlockTree tree) : IMetadataRedaction
+public sealed class MetadataRedaction(IStoryCatalog stories, IBookmarkEditing bookmarkEditing, IBlockTree tree) : IMetadataRedaction
 {
     private const string BookmarkPrefix = "Bookmark";
-
-    private const string LinkPrefix = "#";
 
     public MetadataRedactionReport Redact(TextDocument document, UndoStack history, string neutralAuthor, Func<string, string> text)
     {
@@ -109,31 +107,10 @@ public sealed class MetadataRedaction(IStoryCatalog stories, IFieldRunRewriter r
             taken.Add(neutral);
             renamed[name] = neutral;
         }
-        if (renamed.Count == 0) return 0;
-        foreach (var paragraph in paragraphs)
-        {
-            var marks = paragraph.Marks.Select(mark => mark is BookmarkMark bookmark && renamed.TryGetValue(bookmark.Name, out var name) ? bookmark with { Name = name } : mark).ToList();
-            var runs = paragraph.Content.Runs.Select(run => Retarget(run, renamed)).ToList();
-            var marksChanged = !marks.SequenceEqual(paragraph.Marks);
-            var runsChanged = !runs.SequenceEqual(paragraph.Content.Runs);
-            if (!marksChanged && !runsChanged) continue;
-            recorder.Touch(paragraph);
-            var state = runsChanged ? rewriter.Rewrite(paragraph.State, runs) : paragraph.State;
-            paragraph.State = state with { Marks = marks };
-        }
-        return renamed.Count;
+        return bookmarkEditing.Rename(document, recorder, renamed);
     }
 
     private bool Visible(string name) => !name.StartsWith('_');
-
-    private TextRun Retarget(TextRun run, IReadOnlyDictionary<string, string> renamed)
-    {
-        if (run.Field is TextFieldKind.Bookmark or TextFieldKind.Reference && run.FieldArgument is { } argument && renamed.TryGetValue(argument, out var target))
-            run = run with { FieldArgument = target };
-        if (run.Hyperlink is { } link && link.StartsWith(LinkPrefix, StringComparison.Ordinal) && renamed.TryGetValue(link[LinkPrefix.Length..], out var anchor))
-            run = run with { Hyperlink = LinkPrefix + anchor };
-        return run;
-    }
 
     private (int Authors, int Deletions) Changes(TextDocument document, EditRecorder recorder, string neutralAuthor, Func<string, string> text)
     {

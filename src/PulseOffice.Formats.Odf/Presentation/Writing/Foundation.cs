@@ -27,6 +27,8 @@ internal sealed class OdpWriteSession(PulseOffice.Presentations.Presentation dec
 
     public PulseOffice.Presentations.Presentation Deck => deck;
 
+    public Func<string, string?>? ConnectorTargets { get; init; }
+
     public XElement AutomaticStyles { get; } = new(Office + "automatic-styles");
 
     public OdfTableTemplateSink TableTemplates { get; } = new();

@@ -30,7 +30,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
     private string Lead(SectionBlock section, string fallback) =>
         section.Content.Blocks.FirstOrDefault(block => block is ParagraphBlock) is ParagraphBlock paragraph ? paragraph.Id : fallback;
 
-    private IReadOnlyList<FormField> Fields(SectionSettings settings, double textWidth, bool documentCollects, string prefix = "")
+    private IReadOnlyList<FormField> Fields(SectionSettings settings, double textWidth, bool documentCollects, string prefix = "", bool removable = false)
     {
         var columnsTitle = texts["folio.page.tab.columns"];
         var protection = texts["folio.section.group.protection"];
@@ -50,6 +50,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
                 ShownWhen = values => values.Flag(prefix + "protected"),
             },
             new CheckField(prefix + "hidden", texts["folio.section.hidden"], settings.Hidden) { Section = protection },
+            .. (removable ? new FormField[] { new CheckField(prefix + "remove", texts["folio.section.remove"], false) { Section = protection } } : []),
             new CheckField(prefix + "collectEndnotes", texts["folio.section.collectEndnotes"], settings.CollectsEndnotes ?? documentCollects) { Section = texts["folio.section.group.notes"] },
         ];
     }
@@ -89,8 +90,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
             var fields = new List<FormField>();
             if (section.ProtectionKey is not null)
                 fields.Add(new TextField(prefix + "unlock", texts["folio.section.unlockField"], string.Empty) { Secret = true, Section = texts["folio.section.group.unlock"] });
-            fields.AddRange(Fields(new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { CollectsEndnotes = section.CollectsEndnotes }, TextWidth(editor.Document, Lead(section, editor.Caret.ParagraphId)), Collects(editor.Document), prefix));
-            fields.Add(new CheckField(prefix + "remove", texts["folio.section.remove"], false) { Section = texts["folio.section.group.protection"] });
+            fields.AddRange(Fields(new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { CollectsEndnotes = section.CollectsEndnotes }, TextWidth(editor.Document, Lead(section, editor.Caret.ParagraphId)), Collects(editor.Document), prefix, removable: true));
             return new FormTab(section.Name, texts["folio.section.explanation"], fields);
         }).ToList();
         if (await tabbed.AskAsync("command.folio.format.sections.title", tabs, ct, initial).ConfigureAwait(true) is not { } values) return;

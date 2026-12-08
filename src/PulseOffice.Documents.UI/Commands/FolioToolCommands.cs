@@ -121,31 +121,32 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
 
     private async Task CommentsAsync(CancellationToken ct)
     {
-        if (Editor is null) return;
+        if (Editor is not { } current) return;
+        var first = current.Document.Comments.All.SelectMany(comment => comment.Content.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>())
+            .SelectMany(paragraph => paragraph.Content.Runs).FirstOrDefault();
         PulseOffice.UI.Controls.FormField[] fields =
         [
-            new PulseOffice.UI.Controls.FontField("font", services.Texts["folio.comments.font"], "Liberation Sans", services.Views.Fonts),
-            new PulseOffice.UI.Controls.NumberField("size", services.Texts["folio.comments.size"], 9, 5, 72) { Unit = "pt", Presets = [8, 9, 10, 11, 12] },
+            new PulseOffice.UI.Controls.FontField("font", services.Texts["folio.comments.font"], first?.Font ?? "Liberation Sans", services.Views.Fonts),
+            new PulseOffice.UI.Controls.NumberField("size", services.Texts["folio.comments.size"], first?.FontSize ?? 9, 5, 72) { Unit = "pt", Presets = [8, 9, 10, 11, 12] },
         ];
         if (await services.Forms.AskAsync("command.folio.format.comments.title", "folio.comments.explanation", fields, CommentPreview, ct).ConfigureAwait(true) is not { } values
             || Editor is not { } editor) return;
-        var properties = new CharacterProperties
-        {
-            Font = values.Text("font").Trim() is { Length: > 0 } font ? font : null,
-            FontSize = values.Number("size", 9),
-        };
+        var font = values.Text("font").Trim() is { Length: > 0 } chosen ? chosen : null;
+        var size = values.Number("size", 9);
         editor.Change(() =>
         {
-            using (editor.History.BeginTransaction("format-comments"))
-                foreach (var comment in editor.Document.Comments.All)
-                {
-                    var paragraphs = services.Tree.Paragraphs(comment.Content).ToList();
-                    if (paragraphs.Count == 0) continue;
-                    editor.Services.Editor.SetCharacter(editor.Document, editor.History,
-                        new DocumentRange(new DocumentPosition(paragraphs[0].Id, 0), new DocumentPosition(paragraphs[^1].Id, paragraphs[^1].Length)), properties);
-                }
+            var recorder = new EditRecorder(editor.Document, "format-comments");
+            foreach (var paragraph in editor.Document.Comments.All.SelectMany(comment => services.Tree.Paragraphs(comment.Content)))
+            {
+                recorder.Touch(paragraph);
+                paragraph.Content = paragraph.Content with { Runs = paragraph.Content.Runs.Select(run => run with { Font = font ?? run.Font, FontSize = size }).ToList() };
+            }
+            if (recorder.HasChanges) recorder.Commit(editor.History);
         });
     }
+
+    private readonly NumberFormat[] _pageNumberFormats =
+        [NumberFormat.Arabic, NumberFormat.LowerRoman, NumberFormat.UpperRoman, NumberFormat.LowerLetter, NumberFormat.UpperLetter];
 
     private async Task PageNumberAsync(CancellationToken ct)
     {
@@ -155,8 +156,9 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
         [
             new PulseOffice.UI.Controls.Pages.PageNumberPositionField("position", services.Texts["folio.pageNumber.place"], initial, services.PageNumbers),
             new PulseOffice.UI.Controls.CheckField("total", services.Texts["folio.pageNumber.total"]),
+            new PulseOffice.UI.Controls.ChoiceField("format", services.Texts["folio.pageNumber.format"], ["1, 2, 3", "i, ii, iii", "I, II, III", "a, b, c", "A, B, C"]),
         ];
-        if (await services.Forms.AskAsync("command.folio.insert.pageNumberWizard.title", "folio.pageNumber.explanation", fields, ct).ConfigureAwait(true) is not { } values
+        if (await services.Forms.AskAsync("command.folio.insert.pageNumberWizard.title", "folio.pageNumber.explanation", fields, ct, 560).ConfigureAwait(true) is not { } values
             || Editor is not { } editor) return;
         var position = values.TryGetValue("position", out var chosen) && chosen is PulseOffice.UI.Controls.Pages.PageNumberPosition picked ? picked : initial;
         var header = position.Top;
@@ -167,21 +169,26 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
             _ => TextAlign.Center,
         };
         var total = values.Flag("total");
+        var format = _pageNumberFormats[values.Choice("format", _pageNumberFormats.Length)];
         var style = editor.Document.Styles.Page.Find(editor.Layout.Pages.FirstOrDefault()?.StyleName ?? editor.Document.InitialPageStyle) ?? editor.Document.Styles.Page.All[0];
         var inserted = string.Empty;
         using var transaction = editor.History.BeginTransaction("page-number");
         editor.Change(() =>
         {
             var region = header ? style.Header : style.Footer;
-            if (!region.Enabled)
-                services.Styles.Change(editor.Document, editor.History, editor.Document.Styles.Page, style.Name, target => (header ? target.Header : target.Footer).Enabled = true, "page-number");
+            if (!region.Enabled || style.NumberFormat != format)
+                services.Styles.Change(editor.Document, editor.History, editor.Document.Styles.Page, style.Name, target =>
+                {
+                    (header ? target.Header : target.Footer).Enabled = true;
+                    target.NumberFormat = format;
+                }, "page-number");
             var current = editor.Document.Styles.Page.Find(style.Name) ?? style;
             var container = (header ? current.Header : current.Footer).Default;
             TextRun[] runs = total
                 ? [new TextRun("1") { Field = TextFieldKind.PageNumber }, new TextRun(" / "), new TextRun("1") { Field = TextFieldKind.PageCount }]
                 : [new TextRun("1") { Field = TextFieldKind.PageNumber }];
             var paragraph = new PulseOffice.Documents.Blocks.ParagraphBlock(editor.Document.NextId("p"),
-                new TextParagraph(string.Concat(runs.Select(run => run.Text))) { Runs = runs, Align = align, StyleName = header ? DefaultStyleNames.Header : DefaultStyleNames.Footer });
+                new TextParagraph(string.Concat(runs.Select(run => run.Text))) { Runs = runs, Align = align, Explicit = ParagraphOverrides.Align, StyleName = header ? DefaultStyleNames.Header : DefaultStyleNames.Footer });
             var recorder = new EditRecorder(editor.Document, "page-number").Touch(container);
             container.Add(paragraph);
             recorder.Commit(editor.History);

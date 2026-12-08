@@ -42,7 +42,7 @@ public sealed class FindPanelView : UserControl
 
         var previous = new Button { Content = texts["find.previous"] };
         var next = new Button { Content = texts["find.next"] };
-        next.Classes.Add("accent");
+        next.Classes.Add("dialogPrimary");
         var replace = new Button { Content = texts["find.panel.replace"] };
         previous.Click += (_, _) => Go(backwards: true);
         next.Click += (_, _) => Go(backwards: false);
@@ -83,6 +83,11 @@ public sealed class FindPanelView : UserControl
         base.OnAttachedToVisualTree(e);
         Rebuild();
         _query.Focus();
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            _query.Focus();
+            _query.SelectAll();
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

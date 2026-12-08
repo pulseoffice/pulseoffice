@@ -29,7 +29,9 @@ public sealed class FolioInsertCommands(
     IHyperlinkPrompt hyperlinks,
     IFolioLinks links,
     PulseOffice.Foundation.Identity.IUserIdentity identity,
-    PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null) : FolioCommandSet(context)
+    IFolioBookmarkActions bookmarkActions,
+    PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null,
+    ISymbolRecents? symbols = null) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, string Text, string? Gesture)> _characters =
     [
@@ -72,6 +74,7 @@ public sealed class FolioInsertCommands(
         Action(Noting("folio.insert.footnote"), editor => Note(editor, NoteKind.Footnote)),
         Action(Noting("folio.insert.endnote"), editor => Note(editor, NoteKind.Endnote)),
         Editing("folio.insert.bookmark") with { Execute = (_, ct) => BookmarkAsync(ct) },
+        Editing("folio.edit.bookmarks") with { Execute = (_, ct) => Editor is { } editor ? bookmarkActions.ManageAsync(editor, ct) : Task.CompletedTask },
         Editing("folio.insert.comment") with { Execute = (_, ct) => CommentAsync(ct) },
         Editing("folio.insert.hyperlink") with { DefaultGesture = "Ctrl+K", Execute = (_, ct) => HyperlinkAsync(ct) },
     ];
@@ -148,7 +151,7 @@ public sealed class FolioInsertCommands(
     {
         if (Editor is not { } editor) return;
         var glyph = await dialogs.ShowAsync<string>(
-            new SymbolPickerView(texts),
+            new SymbolPickerView(texts, symbols),
             new DialogOptions { TitleKey = "command.folio.insert.symbol.title", PreferredWidth = 900 },
             ct).ConfigureAwait(true);
         if (!string.IsNullOrEmpty(glyph)) editor.Type(glyph);

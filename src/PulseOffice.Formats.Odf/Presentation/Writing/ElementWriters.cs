@@ -228,7 +228,8 @@ internal sealed class ConnectorObjectWriter(OdfDeckShapeMapper shapes, OdfAltTex
             if (placed is ObjectElement { Content.Id: { Length: > 0 } content }) targets.TryAdd(content, placed.Id);
         }
         return shapes.BuildConnector(element, connector, style,
-            id => targets.TryGetValue(id, out var written) && written != element.Id ? written : null);
+            id => targets.TryGetValue(id, out var written) && written != element.Id ? written
+                : slide is null && session.ConnectorTargets?.Invoke(id) is { } external && external != element.Id ? external : null);
     }
 
     private readonly PulseOffice.Presentations.SlideGroupDecomposition _decomposition = new();

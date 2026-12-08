@@ -47,16 +47,18 @@ public sealed class FolioNavigatorSource : INavigatorSource
     private readonly IChapterMoving _chapters;
     private readonly IFolioNavigation _go;
     private readonly ITextCatalog _texts;
+    private readonly IFolioBookmarkActions _bookmarks;
     private readonly DispatcherTimer _settle = new() { Interval = TimeSpan.FromMilliseconds(350) };
     private FolioEditor? _watched;
 
-    public FolioNavigatorSource(IActiveFolioContext context, IDocumentNavigation navigation, IChapterMoving chapters, IFolioNavigation go, ITextCatalog texts)
+    public FolioNavigatorSource(IActiveFolioContext context, IDocumentNavigation navigation, IChapterMoving chapters, IFolioNavigation go, ITextCatalog texts, IFolioBookmarkActions bookmarks)
     {
         _context = context;
         _navigation = navigation;
         _chapters = chapters;
         _go = go;
         _texts = texts;
+        _bookmarks = bookmarks;
         _settle.Tick += (_, _) =>
         {
             _settle.Stop();
@@ -131,6 +133,29 @@ public sealed class FolioNavigatorSource : INavigatorSource
     {
         if (!CanDrop(category, id, beforeId) || Editor is not { } editor) return;
         editor.Change(() => _chapters.Move(editor.Document, editor.History, id, beforeId));
+    }
+
+    public IReadOnlyList<NavigatorItemAction> ItemActions(string category, string id)
+    {
+        if (category != nameof(NavigationCategory.Bookmarks) || Editor is not { } editor) return [];
+        List<NavigatorItemAction> actions = [new("go", _texts["folio.bookmarks.action.go"])];
+        if (!editor.ReadOnly())
+        {
+            actions.Add(new("rename", _texts["folio.bookmarks.action.rename"] + "…"));
+            actions.Add(new("delete", _texts["folio.bookmarks.action.delete"]));
+        }
+        return actions;
+    }
+
+    public void RunItemAction(string category, string id, string action)
+    {
+        if (category != nameof(NavigationCategory.Bookmarks) || Editor is not { } editor) return;
+        _ = action switch
+        {
+            "rename" => _bookmarks.RenameAsync(editor, id, CancellationToken.None),
+            "delete" => Task.FromResult(_bookmarks.Delete(editor, id)),
+            _ => Task.FromResult(_bookmarks.Go(editor, id)),
+        };
     }
 
     private bool Editable(FolioEditor editor, string paragraphId) =>
