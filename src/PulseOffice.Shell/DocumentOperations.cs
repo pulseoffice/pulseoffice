@@ -29,6 +29,8 @@ public interface IDocumentOperations
 
     PulseOffice.Document.Metadata.DocumentProperties? Properties(OpenDocument document);
 
+    IReadOnlyList<DocumentStatistic> Statistics(OpenDocument document) => [];
+
     bool InsertImage(OpenDocument document, byte[] data, string name) => false;
 
     PulseOffice.Security.IMacroSignatureHolder? MacroSigning(OpenDocument document) =>
@@ -53,6 +55,8 @@ public interface IDocumentOperations
     string? OfficeTemplateExtension { get; }
 
 }
+
+public sealed record DocumentStatistic(string LabelKey, long Value);
 
 public sealed record PdfExportLayout(string Label, Func<bool, IPrintableDocument> Build);
 

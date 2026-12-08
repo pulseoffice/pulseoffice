@@ -266,7 +266,7 @@ public static class PulseMenuLayout
         ("shell.file.saveAsTemplate", "file/document"),
         ("shell.file.versions", "file/document"),
         ("shell.file.reload", "file/document"),
-        ("shell.file.share", "file/document"),
+        ("shell.file.share", "file/send"),
         ("shell.edit.editMode", "file/document"),
         ("shell.file.signatures", "file/document/security"),
         ("shell.file.signPdf", "file/document/security"),

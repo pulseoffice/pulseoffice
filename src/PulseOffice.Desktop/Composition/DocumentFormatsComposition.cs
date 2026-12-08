@@ -85,6 +85,7 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<ISaveNameCorrection, SaveNameCorrection>();
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPageImageCapture, PulseOffice.UI.Controls.Printing.PageImageCapture>();
         services.AddSingleton<IDocumentFormatFamily, DocumentFormatFamily>();
+        services.AddSingleton<ISaveFormatPrompt, SaveFormatPrompt>();
         services.AddSingleton<PathExecutableLocator>();
         services.AddSingleton<IExecutableLocator>(s => s.GetRequiredService<PathExecutableLocator>());
         services.AddSingleton<IExecutableResolver>(s => s.GetRequiredService<PathExecutableLocator>());

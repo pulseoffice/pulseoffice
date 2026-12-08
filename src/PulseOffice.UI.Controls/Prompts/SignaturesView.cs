@@ -16,7 +16,7 @@ namespace PulseOffice.UI.Controls.Prompts;
 
 public enum SignatureHealth { Valid, Warning, Broken }
 
-public sealed record SignatureRow(string Signer, string Issuer, DateTimeOffset SignedOn, DateTimeOffset NotAfter, SignatureHealth Health, string StatusText);
+public sealed record SignatureRow(string Signer, string Issuer, DateTimeOffset SignedOn, DateTimeOffset NotAfter, SignatureHealth Health, string StatusText, string Thumbprint = "");
 
 public enum SignatureRequestKind { Sign, RemoveAll }
 
@@ -88,18 +88,18 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
         picker.Children.Add(_file);
         picker.Children.Add(choose);
         var fileRow = sign.Add(texts["signature.fromFile"], picker);
+        var passwordRow = sign.Add(texts["signature.password"], _password);
 
         void Show()
         {
             var installed = _installed.IsChecked == true;
             certificateRow.IsVisible = installed;
             fileRow.IsVisible = !installed;
+            passwordRow.IsVisible = !installed;
         }
 
         _installed.IsCheckedChanged += (_, _) => Show();
         Show();
-
-        sign.Add(texts["signature.password"], _password);
 
         Content = layout;
 
@@ -153,11 +153,47 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
             TextWrapping = TextWrapping.Wrap,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
+        text.Children.Add(Details(row, metrics, texts));
+
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingMedium, Margin = new Thickness(metrics.SpacingSmall) };
         Grid.SetColumn(text, 1);
         grid.Children.Add(badge);
         grid.Children.Add(text);
         AutomationProperties.SetName(grid, $"{row.Signer}: {row.StatusText}");
         return grid;
+    }
+
+    private Expander Details(SignatureRow row, DesignTokens.Metrics metrics, ITextCatalog texts)
+    {
+        var table = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingMedium, RowSpacing = 2 };
+        (string Label, string Value)[] entries =
+        [
+            (texts["signature.detail.subject"], row.Signer),
+            (texts["signature.detail.issuer"], row.Issuer),
+            (texts["signature.detail.signedOn"], row.SignedOn.LocalDateTime.ToString("g", CultureInfo.CurrentCulture)),
+            (texts["signature.detail.validUntil"], row.NotAfter.LocalDateTime.ToString("g", CultureInfo.CurrentCulture)),
+            (texts["signature.detail.thumbprint"], row.Thumbprint.Length > 0 ? row.Thumbprint : texts["properties.unknown"]),
+            (texts["signature.detail.status"], row.StatusText),
+        ];
+        foreach (var (label, value) in entries)
+        {
+            var index = table.RowDefinitions.Count;
+            table.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            var name = new TextBlock { Text = label, FontSize = metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            var content = new SelectableTextBlock { Text = value, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap };
+            Grid.SetRow(name, index);
+            Grid.SetRow(content, index);
+            Grid.SetColumn(content, 1);
+            table.Children.Add(name);
+            table.Children.Add(content);
+        }
+
+        return new Expander
+        {
+            Header = texts["signature.detail.heading"],
+            Content = table,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Margin = new Thickness(0, metrics.SpacingSmall, 0, 0),
+        };
     }
 }

@@ -23,7 +23,8 @@ public sealed class ShellSignatureCommands(
     ISignedDocumentTracker tracker,
     IDialogService dialogs,
     IStatusBarService status,
-    ITextCatalog texts)
+    ITextCatalog texts,
+    IShellOpener opener)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -71,7 +72,7 @@ public sealed class ShellSignatureCommands(
             new PulseOffice.UI.Controls.Prompts.SignaturesView(
                 [.. existing.Select(signature => new PulseOffice.UI.Controls.Prompts.SignatureRow(
                     signature.Signer.Name, signature.Signer.Issuer, signature.SignedOn, signature.Signer.NotAfter,
-                    Health(signature.Status), texts["signature.status." + Lower(signature.Status.ToString())]))],
+                    Health(signature.Status), texts["signature.status." + Lower(signature.Status.ToString())], signature.Signer.Thumbprint))],
                 () => [.. installed.Value.Select(certificate => SignerIdentity.From(certificate).Name)],
                 async () => (await files.OpenFileAsync(texts["signature.fromFile.choose"], [new FileFilter("PKCS #12", ["*.pfx", "*.p12"])], ct).ConfigureAwait(true))?.Path,
                 texts),
@@ -173,7 +174,9 @@ public sealed class ShellSignatureCommands(
                 ? new PdfSignatureAppearance(texts["signPdf.signedBy"], texts["signPdf.date"], texts["signPdf.reason"], texts["signPdf.place"])
                 : null;
             pdf.Sign(chosen.Path, certificate, values["reason"] as string, values["place"] as string, appearance);
-            status.Report(texts.Format("signPdf.done", chosen.Name), NotificationSeverity.Success);
+            var signedPath = chosen.Path;
+            status.Report(texts.Format("signPdf.done", chosen.Name), NotificationSeverity.Success,
+                new CallbackNotificationAction(texts["notification.action.open"], () => opener.OpenFile(signedPath)));
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException)
         {
@@ -241,8 +244,8 @@ public sealed class ShellSignatureCommands(
     private string DescribeMacros(IReadOnlyList<(string Name, string Language, string Source)> macros, MacroSignature? signature) =>
         signature is null
             ? texts["signature.macro.none"]
-            : string.Format(CultureInfo.CurrentCulture, "{0} — {1:g} — {2}",
-                signature.Signer.Name, signature.SignedOn,
+            : texts.Format("signature.macro.signedBy",
+                signature.Signer.Name, signature.SignedOn.ToString("g", CultureInfo.CurrentCulture),
                 texts["signature.status." + Lower(macroSigner.Verify(macros, signature).ToString())]);
 
     private string Describe(IReadOnlyList<DocumentSignature> existing) =>

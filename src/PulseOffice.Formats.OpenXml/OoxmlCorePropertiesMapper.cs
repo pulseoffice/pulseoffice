@@ -64,12 +64,14 @@ internal sealed class BooleanValueCodec : CustomValueCodec
 
 internal sealed class DateValueCodec : CustomValueCodec
 {
+    private readonly CustomPropertyValueText _values = new();
+
     public override CustomPropertyKind Kind => CustomPropertyKind.Date;
 
     public override bool Write(CustomDocumentProperty property, string value)
     {
-        if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var moment)) return false;
-        property.VTFileTime = new VTFileTime(moment.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
+        if (!_values.TryIso(value, out var moment)) return false;
+        property.VTFileTime = new VTFileTime(moment.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
         return true;
     }
 

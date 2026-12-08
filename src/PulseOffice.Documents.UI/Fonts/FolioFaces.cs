@@ -13,11 +13,10 @@ public interface IFolioFaces
     ResolvedFace? Resolve(string family, bool bold, bool italic);
 }
 
-public sealed class PlatformFaces(IRuntimeFonts fonts, IFontMetricsReader reader, IFontSubstitutes substitutes) : IFolioFaces
+public sealed class PlatformFaces(IRuntimeFonts fonts, IFontMetricsReader reader, IFontSubstitutes substitutes, IFontTableFile tableFile) : IFolioFaces
 {
     private readonly ConcurrentDictionary<(string Family, bool Bold, bool Italic), ResolvedFace?> _faces = new();
     private readonly ConcurrentDictionary<GlyphTypeface, Lazy<IReadOnlyList<FontMetricsFace>>> _files = new(ReferenceEqualityComparer.Instance);
-    private readonly Lock _nativeStreams = new();
 
     public ResolvedFace? Resolve(string family, bool bold, bool italic) =>
         _faces.GetOrAdd((family.ToLowerInvariant(), bold, italic), key => Choose(family, key.Bold, key.Italic));
@@ -69,19 +68,7 @@ public sealed class PlatformFaces(IRuntimeFonts fonts, IFontMetricsReader reader
         return bytes.Length == 0 ? [] : reader.Read(bytes);
     }
 
-    private byte[] Bytes(GlyphTypeface glyphs)
-    {
-        lock (_nativeStreams)
-        {
-            if (!glyphs.PlatformTypeface.TryGetStream(out var stream)) return [];
-            using (stream)
-            {
-                using var buffer = new MemoryStream();
-                stream.CopyTo(buffer);
-                return buffer.ToArray();
-            }
-        }
-    }
+    private byte[] Bytes(GlyphTypeface glyphs) => tableFile.Assemble(glyphs.PlatformTypeface);
 }
 
 public sealed class FolioFontLocator(IFolioFaces faces) : IFontFileLocator

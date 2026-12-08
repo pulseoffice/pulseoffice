@@ -44,7 +44,7 @@ public sealed class ShellSignatureCommandsTests
         var history = new NotificationHistory(TimeProvider.System);
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), history);
         var signatures = new Signatures();
-        var commands = new ShellSignatureCommands(workspace, null!, null!, signatures, null!, null!, null!, null!, null!, status, new TextCatalog(UiLanguage.Italian));
+        var commands = new ShellSignatureCommands(workspace, null!, null!, signatures, null!, null!, null!, null!, null!, status, new TextCatalog(UiLanguage.Italian), null!);
 
         await commands.GetCommands().Single(command => command.Id.Value == "shell.file.signatures").Execute(CommandContext.Empty, TestContext.Current.CancellationToken);
 

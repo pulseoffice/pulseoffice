@@ -26,6 +26,7 @@ public sealed class ShellFontCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Fonts() is not null,
+            CheckedWhen = _ => Fonts()?.Fonts.EmbedSystemFonts == true,
             Execute = (_, _) =>
             {
                 if (workspace.Active is not { } document || Fonts() is not { } target) return Task.CompletedTask;

@@ -10,8 +10,7 @@ public sealed class MapiMailComposer : IMailComposer
     private const int MapiDialog = 0x00000008;
     private const int MapiRecipTo = 1;
     private const int MapiRecipCc = 2;
-    private const int MapiSuccess = 0;
-    private const int MapiUserAbort = 1;
+    private readonly MapiOutcome _outcomes = new();
 
     public string DisplayName => "MAPI";
 
@@ -52,13 +51,11 @@ public sealed class MapiMailComposer : IMailComposer
         {
             var code = MapiSendMail(IntPtr.Zero, IntPtr.Zero, message, MapiLogonUi | MapiDialog, 0);
 
-            return Task.FromResult(code is MapiSuccess or MapiUserAbort
-                ? OperationResult<bool>.Ok(true)
-                : OperationResult<bool>.Fail(Diagnostic.Error("MAIL001", $"MAPI error {code}").With($"MAPI error {code}")));
+            return Task.FromResult(_outcomes.Interpret(code));
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
         {
-            return Task.FromResult(OperationResult<bool>.Fail(Diagnostic.Error("MAIL002", ex.Message).With(ex.Message)));
+            return Task.FromResult(_outcomes.NoClient(ex.Message));
         }
         finally
         {
@@ -98,7 +95,7 @@ public sealed class MapiMailComposer : IMailComposer
         Marshal.FreeHGlobal(block);
     }
 
-    [DllImport("mapi32.dll", CharSet = CharSet.Ansi)]
+    [DllImport("mapi32.dll", EntryPoint = "MAPISendMail", CharSet = CharSet.Ansi)]
     private static extern int MapiSendMail(
         IntPtr session, IntPtr window, MapiMessage message, int flags, int reserved);
 
@@ -140,6 +137,25 @@ public sealed class MapiMailComposer : IMailComposer
         public string? Name;
         public IntPtr Type;
     }
+}
+
+public sealed class MapiOutcome
+{
+    private const int Success = 0;
+    private const int UserAbort = 1;
+    private const int Failure = 2;
+    private const int LoginFailure = 3;
+    private const int NotSupported = 26;
+
+    public OperationResult<bool> Interpret(int code) => code switch
+    {
+        Success or UserAbort => OperationResult<bool>.Ok(true),
+        Failure or LoginFailure or NotSupported => NoClient($"MAPI error {code}"),
+        _ => OperationResult<bool>.Fail(Diagnostic.Error("MAIL001", $"MAPI error {code}").With(code)),
+    };
+
+    public OperationResult<bool> NoClient(string detail) =>
+        OperationResult<bool>.Fail(Diagnostic.Error("MAIL003", $"No MAPI mail client: {detail}"));
 }
 
 public sealed class ShellMailComposer : IMailComposer

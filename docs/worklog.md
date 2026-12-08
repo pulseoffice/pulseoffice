@@ -14936,3 +14936,62 @@ Tests: `TitleBarNarrowTests` (no overlap at 736 and 420 px, Esc routing), `Capti
   and the pinned recents show their state.
 
 Queued: the File menu highlight after Ctrl+Alt+PageUp and the per-dialog accent (docs/audit-queue.md).
+
+## GUI battery fixes, S2.2 and S2.3 on Windows (2026-12-08)
+
+- **Keep format prompt**: `documents.askFormatOnSave` is now read. Saving a document whose file is not ODF asks
+  (`ISaveFormatPrompt`, `SaveFormatPrompt` in Shell): keep the current format, use ODF (opens Save As on the native
+  extension), always keep the current format (turns the setting off), or cancel. Five languages.
+- **Save As and Save a Copy** suggest the document's current format and put its filter first.
+- **Reload** asks with its own wording (`reload.unsaved.*`) through `IUnsavedChangesGuard.ConfirmReloadAsync`.
+- **Embed System Fonts** shows its check mark; **Exit** has Ctrl+Q.
+- **File > Export and Send** are always submenus; **Share Document** moved to Send.
+- **MAPI mail**: the P/Invoke names the `MAPISendMail` export; `MapiOutcome` maps the codes, and a missing mail client
+  gives the translated MAIL003 message alone. Italian "non è potuto partire" wording fixed in five diagnostics.
+- **WIA scanning** lists devices first and reports "No scanner connected" (SCAN004); the PowerShell scripts run under a
+  guard that writes only the exception message, so no CLIXML reaches the user.
+- **Export Directly as PDF** writes beside a saved document (picker only for unsaved ones); PDF notifications carry an
+  Open action (`notification.action.open`).
+- **Share** message is neutral ("Document shared"); the browser preview's page title is the document title; the remote
+  storage editor says "Edit archive" for an existing archive and Forget clears the browser header and list.
+
+Tests: `MapiOutcomeTests`, `WiaScannerServiceTests`, three new cases in `ModuleDocumentServiceTests`. Queued: the PDF
+pagination mismatch, Windows rechecks, agent saves and the keep-format prompt (docs/audit-queue.md).
+
+## GUI battery fixes, S2.4 on Windows (2026-12-08)
+
+- **Custom date properties**: `ICustomPropertyValueText` (Document.Metadata) shows dates and numbers in the interface
+  locale and stores them in ISO 8601 / invariant form; the Properties dialog refuses a value that is not a date or a
+  number of its type (translated status message). The ODF meta writer writes `meta:value-type="date"` only for an ISO
+  value (otherwise the property falls back to text), and DOCX/XLSX/PPTX `vt:filetime` accept only ISO values.
+- **Statistics tab**: `IDocumentOperations.Statistics` gives words, characters, paragraphs and pages (Folio), sheets,
+  cells, formulas and objects (Ledger), slides and objects (Deck).
+- **Digital signatures**: each entry has a "Certificate details" expander (issued to, issued by, signed on, valid until,
+  thumbprint, status); the certificate password row shows only for a certificate from a file.
+- **Sign existing PDF** notifies with an Open action.
+- **Password**: the protection prompt has an explicit "Remove the protection" choice.
+- **Versions**: deleting a version asks first.
+- **Macro signature**: the dialog says who signed the macros and when; singular wording for one macro in five languages.
+- **Agent saves**: every mutating MCP agent call runs under the unattended scope, and `SaveFormatPrompt` keeps the
+  current format without a modal while that scope is active.
+
+Tests: `CustomDatePropertyTests`, `UnattendedSaveFormatTests`. Queued: macro signer after reopen, date picker, Windows
+rechecks (docs/audit-queue.md).
+## Folio font bytes without the native font stream (2026-12-08)
+
+On Windows 11 (ReadyToRun, self-contained) opening a Folio document right after start could kill the process with an
+access violation in the runtime, uncatchable. The managed stack ended in the native font stream read that
+`PlatformFaces.Bytes` used to obtain the whole font file (`IPlatformTypeface.TryGetStream`, a Skia stream over the
+Windows font manager). Serialising and caching the reads had not helped, so it is not a race: the native stream itself
+faults while being read (a released typeface or a stream implementation defect on that font manager; not reproducible
+here, so the exact cause stays undetermined).
+
+Fix: no code reads font bytes through that stream any more. `FontTableFile` (`IFontTableFile`, Documents.UI) asks the
+typeface for each known OpenType table through Avalonia's `IFontMemory.TryGetTable` (the same table access Avalonia's
+own text shaping uses), copies them into managed memory and assembles a single-face font with the new `SfntWriter`
+(`ISfntWriter`, Typography), which `FontFileExtractor` now uses too. The metrics reader and PDF embedding see an
+ordinary font file with the tables they need (metrics, cmap, name, kerning, outlines, hinting). Linux and macOS take the
+same path. No other source called the stream: PDF and the indexed locator read system font files with managed IO.
+
+Tests: `SfntWriterTests` (a font rebuilt from its tables keeps face and table bytes, check sum padding) and
+`FontTableFileTests` (assembly from a real typeface in the headless session, read back by the metrics reader). Still to verify on the Windows VM.

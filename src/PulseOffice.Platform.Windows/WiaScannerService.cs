@@ -43,6 +43,13 @@ public sealed class WiaScannerService(IExternalProcess processes) : IScannerServ
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        var devices = await DevicesAsync(ct).ConfigureAwait(false);
+
+        if (!devices.Succeeded) return OperationResult<string>.Fail(devices.Diagnostics[0]);
+
+        if (devices.Value!.Count == 0)
+            return OperationResult<string>.Fail(Diagnostic.Error("SCAN004", "No scanner connected."));
+
         var script = ScanScript(request);
 
         var scan = await RunAsync(script, ct).ConfigureAwait(false);
@@ -79,12 +86,24 @@ public sealed class WiaScannerService(IExternalProcess processes) : IScannerServ
     private static string Quoted(string? value) =>
         "'" + (value ?? string.Empty).Replace("'", "''", StringComparison.Ordinal) + "'";
 
+    private static string Guarded(string script) =>
+        $$"""
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          try {
+          {{script}}
+          } catch {
+            [Console]::Error.WriteLine($_.Exception.Message)
+            exit 1
+          }
+          """;
+
     private async Task<OperationResult<string>> RunAsync(string script, CancellationToken ct)
     {
         try
         {
             var outcome = await processes.RunAsync(
-                "powershell", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script))], ct: ct).ConfigureAwait(false);
+                "powershell", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(Guarded(script)))], ct: ct).ConfigureAwait(false);
             if (outcome is null)
                 return OperationResult<string>.Fail(Diagnostic.Error("SCAN002", "powershell").With("powershell"));
 

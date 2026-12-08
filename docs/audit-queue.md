@@ -382,3 +382,24 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   that deserves its own round.
 - Ctrl+Tab cycling, the read-only and template title markers, the recents icons, the always-folded File > New and
   remote submenus, menu check marks and the template category field need a recheck on Windows.
+
+## From the GUI battery, S2.2 and S2.3 on Windows (2026-12-08)
+- Export Directly as PDF: the battery saw two pages on screen and one in the PDF for a Folio document. Not fixed: not
+  reproducible without the battery file and a Windows run; recheck with the same document.
+- Windows recheck needed for code that cannot run here: MAPI mail (`MAPISendMail` entry point, the "no mail client"
+  message for MAPI codes 2, 3 and 26), WIA scanning (device check before the scan, plain PowerShell errors), and the
+  Ctrl+Q shortcut of Exit.
+
+## From the GUI battery, S2.4 on Windows (2026-12-08)
+- Macro signature after reopening: the dialog now says "The macros are signed by … on …", but the battery saw no
+  signer after reopening. Not investigated further in the fix round: check, per format, that the macro signature is
+  written and read back (ODF carries it; check DOCX and PPTX) with the battery's file.
+- Custom date properties: typed dates are parsed with the interface locale and refused when not a date; a date picker
+  in the custom-properties grid is not there yet (shared `CustomPropertiesField` change).
+- Password removal marks nothing modified because the command saves the document at once; recheck on Windows that the
+  new "Remove the protection" choice is clear enough.
+- Macros have no save API, so only agent saves skip the keep-format prompt; if a macro save is added, run it under the
+  same unattended scope.
+- Windows recheck: Properties statistics per module, signature certificate details, password row only for file
+  certificates, PDF signing notification with Open, version delete confirmation.
+

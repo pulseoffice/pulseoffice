@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Diagnostics;
 using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.Formats.Pdf;
 using PulseOffice.Localization;
@@ -88,9 +89,12 @@ public sealed class ShellSendCommands(
 
         status.Report(result.Succeeded
             ? texts.Format("mail.composed", composer.DisplayName)
-            : texts.Format("mail.failed", diagnostics.Describe(result.Diagnostics[0])),
+            : MailFailure(result.Diagnostics[0]),
             result.Succeeded ? NotificationSeverity.Info : NotificationSeverity.Error);
     }
+
+    private string MailFailure(Diagnostic failure) =>
+        failure.Code == "MAIL003" ? diagnostics.Describe(failure) : texts.Format("mail.failed", diagnostics.Describe(failure));
 
     private async Task BluetoothAsync(CancellationToken ct)
     {
@@ -166,6 +170,20 @@ public sealed class ShellSendCommands(
             ? extension[1..].ToLowerInvariant()
             : null;
 
+    private static string PreviewTitle(IDocumentOperations module, OpenDocument document) =>
+        module.Properties(document)?.Title is { Length: > 0 } title && !string.IsNullOrWhiteSpace(title)
+            ? title
+            : module.SuggestedName(document);
+
+    private static string Titled(string html, string title)
+    {
+        var start = html.IndexOf("<title>", StringComparison.OrdinalIgnoreCase);
+        var end = start < 0 ? -1 : html.IndexOf("</title>", start, StringComparison.OrdinalIgnoreCase);
+        if (end < 0) return html;
+        var content = start + "<title>".Length;
+        return string.Concat(html.AsSpan(0, content), System.Net.WebUtility.HtmlEncode(title), html.AsSpan(end));
+    }
+
     private void Preview()
     {
         if (Active() is not { } active) return;
@@ -180,7 +198,7 @@ public sealed class ShellSendCommands(
 
         try
         {
-            File.WriteAllText(file, html);
+            File.WriteAllText(file, Titled(html, PreviewTitle(active.Operations, active.Document)));
         }
         catch (IOException failure)
         {

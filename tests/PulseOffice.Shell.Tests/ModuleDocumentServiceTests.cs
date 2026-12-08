@@ -23,6 +23,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
     private readonly NotificationHistory _history = new(TimeProvider.System);
     private readonly InterfaceLock _lock = new();
     private readonly NoPasswords _passwords = new();
+    private readonly FormatPrompt _formatPrompt = new();
 
     public void Dispose()
     {
@@ -90,6 +91,19 @@ public sealed class ModuleDocumentServiceTests : IDisposable
     private sealed class NoFonts : IDocumentFontEmbedder
     {
         public Task<FontEmbeddingReport> PrepareAsync(object model, CancellationToken ct = default) => Task.FromResult(FontEmbeddingReport.Nothing);
+    }
+
+    private sealed class FormatPrompt : ISaveFormatPrompt
+    {
+        public SaveFormatChoice Answer { get; set; } = SaveFormatChoice.KeepCurrent;
+
+        public List<string> Asked { get; } = [];
+
+        public Task<SaveFormatChoice> AskAsync(string path, CancellationToken ct = default)
+        {
+            Asked.Add(path);
+            return Task.FromResult(Answer);
+        }
     }
 
     private sealed class Unsigned : ISignedSaveGuard
@@ -192,7 +206,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
     }
 
     private OpenDocument Untitled(string title) =>
@@ -304,7 +318,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         Assert.True(File.Exists(target));
 
         await Service().SaveAsAsync(document, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
-        Assert.Equal("ODS", _dialogs.Filters[0].Name);
+        Assert.Equal("XLSX", _dialogs.Filters[0].Name);
     }
 
     [Fact]
@@ -422,5 +436,51 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         Assert.Equal(_dialogs.Target, document.Path);
         Assert.True(document.IsModified);
+    }
+
+    private async Task<OpenDocument> SavedAs(string name)
+    {
+        var path = Path.Combine(_folder, name);
+        await File.WriteAllTextAsync(path, "vecchio", TestContext.Current.CancellationToken);
+        var document = Untitled(Path.GetFileNameWithoutExtension(name));
+        document.MarkSaved(path, name);
+        return document;
+    }
+
+    [Fact]
+    public async Task Saving_a_foreign_format_asks_and_cancel_writes_nothing()
+    {
+        var document = await SavedAs("conti.xlsx");
+        _formatPrompt.Answer = SaveFormatChoice.Cancel;
+
+        await Service().SaveAsync(document, TestContext.Current.CancellationToken);
+
+        Assert.Equal([document.Path!], _formatPrompt.Asked);
+        Assert.Equal("vecchio", await File.ReadAllTextAsync(document.Path!, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Choosing_the_native_format_on_save_offers_an_ods_name()
+    {
+        var document = await SavedAs("conti.xlsx");
+        _formatPrompt.Answer = SaveFormatChoice.UseNative;
+
+        await Service().SaveAsync(document, TestContext.Current.CancellationToken);
+
+        Assert.Equal("conti.ods", _dialogs.Suggested);
+    }
+
+    [Fact]
+    public async Task Save_as_and_save_a_copy_default_to_the_current_format()
+    {
+        var document = await SavedAs("conti.xlsx");
+        var service = Service();
+
+        await service.SaveAsAsync(document, TestContext.Current.CancellationToken);
+        Assert.Equal("conti.xlsx", _dialogs.Suggested);
+        Assert.Equal("XLSX", _dialogs.Filters[0].Name);
+
+        await service.SaveCopyAsync(document, TestContext.Current.CancellationToken);
+        Assert.Equal("conti.xlsx", _dialogs.Suggested);
     }
 }

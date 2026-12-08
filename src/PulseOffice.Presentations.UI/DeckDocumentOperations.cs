@@ -80,6 +80,15 @@ public sealed class DeckDocumentOperations(
     public PulseOffice.Document.Metadata.DocumentProperties? Properties(OpenDocument document) =>
         (document.Model as Presentation)?.Properties;
 
+    public IReadOnlyList<DocumentStatistic> Statistics(OpenDocument document) =>
+        document.Model is Presentation deck
+            ?
+            [
+                new("properties.stat.slides", deck.Slides.Count),
+                new("properties.stat.objects", deck.Slides.Sum(slide => (long)slide.Elements.Count)),
+            ]
+            : [];
+
     public string NativeExtension => "odp";
 
     public string OfficeExtension => "pptx";

@@ -14,8 +14,24 @@ public sealed class FolioDocumentOperations(
     PulseOffice.Platform.IAtomicFileWriter atomic,
     PulseOffice.Documents.Blocks.IBlockTree tree,
     PulseOffice.Document.Versions.IVersionSequenceComparer comparer,
-    PulseOffice.Localization.ITextCatalog texts) : IDocumentOperations
+    PulseOffice.Localization.ITextCatalog texts,
+    PulseOffice.Documents.Editing.IDocumentStatisticsCounter counter) : IDocumentOperations
 {
+    public IReadOnlyList<DocumentStatistic> Statistics(OpenDocument document)
+    {
+        if (document?.Model is not TextDocument text) return [];
+        var counted = counter.Count(tree.Paragraphs(text.Body).Select(paragraph => paragraph.Text));
+        List<DocumentStatistic> rows =
+        [
+            new("properties.stat.words", counted.Words),
+            new("properties.stat.characters", counted.Characters),
+            new("properties.stat.charactersNoSpaces", counted.CharactersWithoutSpaces),
+            new("properties.stat.paragraphs", counted.Paragraphs),
+        ];
+        if (document.View is FolioView view) rows.Add(new("properties.stat.pages", view.Editor.Layout.Pages.Count));
+        return rows;
+    }
+
     public PulseOffice.Document.Versions.VersionComparison? CompareVersion(OpenDocument document, string path)
     {
         if (document?.Model is not TextDocument current) return null;

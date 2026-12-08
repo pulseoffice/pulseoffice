@@ -1,3 +1,4 @@
+using PulseOffice.Typography.OpenType;
 using PulseOffice.Formats.Intake;
 using PulseOffice.UI.Controls.Zoom;
 using PulseOffice.UI.Controls.Fonts;
@@ -26,6 +27,8 @@ public static class FolioServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton<IFontMetricsReader, FontMetricsReader>(_ => new FontMetricsReader());
         services.TryAddSingleton<IFontSubstitutes, MetricCompatibleSubstitutes>();
+        services.AddSingleton<ISfntWriter, SfntWriter>();
+        services.AddSingleton<IFontTableFile, FontTableFile>();
         services.AddSingleton<IFolioFaces, PlatformFaces>();
         services.AddSingleton<IFontFileLocator, FolioFontLocator>();
         services.AddSingleton<ITextMeasurer>(provider => new OpenTypeMeasurer(

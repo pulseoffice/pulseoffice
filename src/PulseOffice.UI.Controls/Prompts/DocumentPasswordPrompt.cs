@@ -28,7 +28,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
     private const char PathSeparator = ';';
     private static readonly IReadOnlyList<string> KeyExtensions = ["asc", "gpg", "pgp", "key"];
 
-    private enum Method { Password, Recipients }
+    private enum Method { Password, Recipients, Remove }
 
     public async Task<string?> AskAsync(string documentName, bool retry, CancellationToken ct)
     {
@@ -63,6 +63,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
                         new PromptChoice(texts["close.cancel"], false, IsCancel: true),
                         new PromptChoice(texts["encrypt.recipients"], Method.Recipients) { Description = texts["encrypt.recipients.description"], Icon = "users" },
                         new PromptChoice(texts["encrypt.password"], Method.Password, IsDefault: true) { Description = texts["encrypt.password.description"], Icon = "lock" },
+                        new PromptChoice(texts["encrypt.remove"], Method.Remove) { Description = texts["encrypt.remove.description"], Icon = "unlock" },
                     ],
                     texts),
                 new DialogOptions { TitleKey = "password.save.title", PreferredWidth = 480, CanCancelWithEscape = true },
@@ -73,6 +74,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         {
             Method.Password => await AskNewPasswordAsync(documentName, mismatch: false, ct).ConfigureAwait(true),
             Method.Recipients => await AskRecipientsAsync(documentName, problem, ct).ConfigureAwait(true),
+            Method.Remove => new PasswordRequest(null),
             _ => null,
         };
     }

@@ -20,6 +20,9 @@ public interface IUnsavedChangesGuard
     Task<bool> ConfirmCloseAsync(IReadOnlyList<OpenDocument> documents, CancellationToken ct = default);
 
     Task<bool> ConfirmCloseAllAsync(CancellationToken ct = default);
+
+    Task<bool> ConfirmReloadAsync(OpenDocument document, CancellationToken ct = default) =>
+        ConfirmCloseAsync([document], ct);
 }
 
 public sealed class UnsavedChangesGuard(
@@ -39,6 +42,30 @@ public sealed class UnsavedChangesGuard(
 
     public Task<bool> ConfirmCloseAllAsync(CancellationToken ct = default) =>
         ConfirmCloseAsync(workspace.Documents, ct);
+
+    public async Task<bool> ConfirmReloadAsync(OpenDocument document, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        document.CommitPendingEdits();
+        if (!document.IsModified) return true;
+
+        var view = new ChoicePromptView(
+            texts.Format("reload.unsaved.question", document.Title),
+            texts["reload.unsaved.explanation"],
+            [
+                new PromptChoice(texts["reload.unsaved.reload"], true),
+                new PromptChoice(texts["close.cancel"], false, IsDefault: true, IsCancel: true),
+            ],
+            texts);
+
+        var chosen = await dialogs.ShowAsync<object>(
+            view,
+            new DialogOptions { TitleKey = "reload.unsaved.heading", PreferredWidth = 480, CanCancelWithEscape = true },
+            ct).ConfigureAwait(true);
+
+        return chosen is true;
+    }
 
     public async Task<bool> ConfirmCloseAsync(
         IReadOnlyList<OpenDocument> documents, CancellationToken ct = default)

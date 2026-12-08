@@ -62,6 +62,7 @@ public sealed record DocumentServiceContext(
     IInterfaceLock Lock,
     PulseOffice.Foundation.Identity.IUserIdentity Identity,
     IFileErrorTexts FileErrors,
+    ISaveFormatPrompt FormatPrompt,
     ILogger<DocumentServiceContext> Log);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
@@ -143,6 +144,16 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
 
         if (document.Model is not TModel model) return;
+
+        switch (await context.FormatPrompt.AskAsync(document.Path, ct).ConfigureAwait(true))
+        {
+            case SaveFormatChoice.Cancel:
+                return;
+            case SaveFormatChoice.UseNative:
+                await SaveAsAsync(document, formats.NativeExtension, "dialog.save.title", ct).ConfigureAwait(true);
+                return;
+        }
+
         if (!await context.SignedSave.ConfirmOverwriteAsync(document.Path, ct).ConfigureAwait(true)) return;
 
         var target = document.Path;
@@ -150,13 +161,18 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
     }
 
     public Task SaveAsAsync(OpenDocument document, CancellationToken ct = default) =>
-        SaveAsAsync(document, formats.NativeExtension, "dialog.save.title", ct);
+        SaveAsAsync(document, CurrentExtension(document), "dialog.save.title", ct);
 
     public Task SaveInterchangeAsync(OpenDocument document, CancellationToken ct = default) =>
         SaveAsAsync(document, formats.InterchangeExtension, "dialog.save.interchange.title", ct);
 
     public Task<bool> SaveCopyAsync(OpenDocument document, CancellationToken ct = default) =>
-        SaveAsAsync(document, formats.NativeExtension, "dialog.save.copy.title", ct, adopt: false);
+        SaveAsAsync(document, CurrentExtension(document), "dialog.save.copy.title", ct, adopt: false);
+
+    private string CurrentExtension(OpenDocument? document) =>
+        document?.Path is { Length: > 0 } path && formats.WriterFor(path) is not null && Path.GetExtension(path) is { Length: > 1 } extension
+            ? extension.ToLowerInvariant()
+            : formats.NativeExtension;
 
     private async Task<bool> SaveAsAsync(OpenDocument document, string extension, string titleKey, CancellationToken ct, bool adopt = true)
     {

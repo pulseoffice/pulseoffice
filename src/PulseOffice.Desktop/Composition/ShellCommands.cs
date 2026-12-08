@@ -157,7 +157,7 @@ public sealed class ShellCommands(
             Execute = async (_, ct) =>
             {
                 if (workspace.Active is not { Path: { Length: > 0 } path } document) return;
-                if (!await unsaved().ConfirmCloseAsync([document], ct)) return;
+                if (!await unsaved().ConfirmReloadAsync(document, ct)) return;
                 workspace.Close(document);
                 await openRouter.EditAsync(path, ct);
             },

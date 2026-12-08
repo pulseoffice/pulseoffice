@@ -35,7 +35,13 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
         services.Ui.InvokeAsync(() => services.Gate.RunAsync(work, ct));
 
     private Task<T> Editing<T>(Func<Task<T>> work, CancellationToken ct) =>
-        services.Ui.InvokeAsync(() => services.Gate.EditAsync(work, ct));
+        services.Ui.InvokeAsync(() => services.Gate.EditAsync(() => Unattended(work), ct));
+
+    private async Task<T> Unattended<T>(Func<Task<T>> work)
+    {
+        using (services.Unattended.Begin(new Dictionary<string, string>()))
+            return await work().ConfigureAwait(true);
+    }
 
     public Task<IReadOnlyList<AgentDocumentInfo>> DocumentsAsync(CancellationToken ct) =>
         services.Ui.InvokeAsync(() => Task.FromResult<IReadOnlyList<AgentDocumentInfo>>([.. Workspace.Documents.Select(Describe)]));

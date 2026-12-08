@@ -54,6 +54,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
     private Control? _editor;
     private Button? _signInButton;
     private Button? _forgetButton;
+    private readonly TextBlock _editorCaption = new();
     private Border? _hintStrip;
 
     private string _path = "/";
@@ -246,12 +247,10 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
     {
         var layout = new StackPanel { Spacing = _metrics.SpacingMedium };
 
-        var caption = new TextBlock
-        {
-            Text = _texts["remote.newArchive.title"],
-            FontWeight = FontWeight.SemiBold,
-            FontSize = _metrics.FontSize,
-        };
+        var caption = _editorCaption;
+        caption.Text = _texts["remote.newArchive.title"];
+        caption.FontWeight = FontWeight.SemiBold;
+        caption.FontSize = _metrics.FontSize;
 
         _protocol.ItemsSource = Protocols.Select(protocol => _texts[$"remote.protocol.{protocol}"]).ToList();
         _protocol.SelectedIndex = 0;
@@ -298,6 +297,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
     {
         _editing = string.Empty;
         _archives.SelectedIndex = -1;
+        _editorCaption.Text = _texts["remote.newArchive.title"];
 
         _title.Text = string.Empty;
         _url.Text = string.Empty;
@@ -320,6 +320,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         if (Current() is not { } connection) return;
 
         _editing = connection.Name;
+        _editorCaption.Text = _texts["remote.editArchive.title"];
         _title.Text = connection.Name;
         _url.Text = connection.Url;
         _user.Text = connection.User;
@@ -476,6 +477,10 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         }
 
         _editing = null;
+        _path = "/";
+        _place.Text = string.Empty;
+        _listed.Clear();
+        _entries.ItemsSource = Array.Empty<Control>();
         Reload();
         ShowBrowser();
     }

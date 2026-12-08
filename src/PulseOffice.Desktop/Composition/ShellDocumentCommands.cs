@@ -19,7 +19,9 @@ public sealed class ShellDocumentCommands(
     ITextCatalog texts,
     ITabbedForms forms,
     PulseOffice.Foundation.Identity.IUserIdentity identity,
-    PulseOffice.Platform.ITemporaryFiles temporary)
+    PulseOffice.Platform.ITemporaryFiles temporary,
+    ICustomPropertyValueText customValues,
+    IInterfaceCulture culture)
 {
     private readonly SafeFileName _fileNames = new();
     private readonly KeywordListText _keywords = new();
@@ -92,6 +94,19 @@ public sealed class ShellDocumentCommands(
 
         if (chosen is not null && action.Kind == PulseOffice.UI.Controls.Prompts.VersionActionKind.Delete)
         {
+            var confirmed = await dialogs.ShowAsync<object>(
+                new ChoicePromptView(
+                    texts.Format("versions.delete.question", chosen.Name),
+                    texts["versions.delete.explanation"],
+                    [
+                        new PromptChoice(texts["versions.deleteSelected"], true, IsDefault: true),
+                        new PromptChoice(texts["prompt.cancel"], false, IsCancel: true),
+                    ],
+                    texts),
+                new DialogOptions { TitleKey = "command.shell.file.versions.title", PreferredWidth = 460, CanCancelWithEscape = true },
+                ct).ConfigureAwait(true);
+            if (confirmed is not true) return;
+
             var at = versions.IndexOf(chosen.Name);
             versions.Remove(chosen.Name);
             document.History.Push(new DelegateAction(
@@ -219,7 +234,7 @@ public sealed class ShellDocumentCommands(
             new FormTab(texts["properties.tab.custom"], texts["properties.custom.explanation"],
             [
                 new PulseOffice.UI.Controls.Forms.CustomPropertiesField("custom", texts["properties.tab.custom"],
-                    [.. properties.Custom.Select(entry => new PulseOffice.UI.Controls.Forms.CustomPropertyItem(entry.Key, entry.Value, Array.IndexOf(kinds, properties.KindOf(entry.Key))))],
+                    [.. properties.Custom.Select(entry => new PulseOffice.UI.Controls.Forms.CustomPropertyItem(entry.Key, customValues.Display(properties.KindOf(entry.Key), entry.Value, culture.Culture), Array.IndexOf(kinds, properties.KindOf(entry.Key))))],
                     [.. kinds.Select(kind => texts[$"properties.custom.kind.{kind.ToString().ToLowerInvariant()}"])]),
             ]),
             new FormTab(texts["properties.tab.statistics"], string.Empty, [.. Statistics(document, properties)]),
@@ -246,8 +261,15 @@ public sealed class ShellDocumentCommands(
         if (values["custom"] is IEnumerable<PulseOffice.UI.Controls.Forms.CustomPropertyItem> custom)
             foreach (var item in custom)
             {
-                after.Custom[item.Name] = item.Value;
-                if (kinds[Math.Clamp(item.Kind, 0, kinds.Length - 1)] is var kind and not CustomPropertyKind.Text) after.CustomKinds[item.Name] = kind;
+                var kind = kinds[Math.Clamp(item.Kind, 0, kinds.Length - 1)];
+                if (!customValues.TryStore(kind, item.Value, culture.Culture, out var stored))
+                {
+                    status.Report(texts.Format($"properties.custom.invalid.{kind.ToString().ToLowerInvariant()}", item.Name, item.Value), NotificationSeverity.Error);
+                    return;
+                }
+
+                after.Custom[item.Name] = stored;
+                if (kind is not CustomPropertyKind.Text) after.CustomKinds[item.Name] = kind;
             }
 
         after.Keywords.AddRange(_keywords.Split(values["keywords"] as string));
@@ -290,6 +312,9 @@ public sealed class ShellDocumentCommands(
         yield return new PulseOffice.UI.Controls.Forms.InfoField("modifiedBy", texts["properties.modifiedBy"], properties.LastModifiedBy ?? unknown);
         yield return new PulseOffice.UI.Controls.Forms.InfoField("cycles", texts["properties.editingCycles"], properties.EditingCycles.ToString(System.Globalization.CultureInfo.CurrentCulture));
         yield return new PulseOffice.UI.Controls.Forms.InfoField("generator", texts["properties.generator"], properties.Generator ?? unknown);
+        if (operations.For(document) is { } module)
+            foreach (var statistic in module.Statistics(document))
+                yield return new PulseOffice.UI.Controls.Forms.InfoField(statistic.LabelKey, texts[statistic.LabelKey], statistic.Value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
     }
 
     private static string? Text(object value) =>

@@ -10,6 +10,8 @@ public sealed class OdfMetaMapper
     private static readonly XNamespace Meta = OdfPackage.Namespaces.Meta;
     private static readonly XNamespace Dc = OdfPackage.Namespaces.Dc;
 
+    private readonly CustomPropertyValueText _dates = new();
+
     private readonly TokenMap<CustomPropertyKind> _kinds = new(CustomPropertyKind.Text, "string",
         (CustomPropertyKind.Text, "string"), (CustomPropertyKind.Number, "float"),
         (CustomPropertyKind.Boolean, "boolean"), (CustomPropertyKind.Date, "date"));
@@ -98,7 +100,9 @@ public sealed class OdfMetaMapper
     {
         CustomPropertyKind.Number when !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _) => (CustomPropertyKind.Text, value),
         CustomPropertyKind.Boolean => bool.TryParse(value, out var flag) ? (kind, flag ? "true" : "false") : (CustomPropertyKind.Text, value),
-        CustomPropertyKind.Date when !DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out _) => (CustomPropertyKind.Text, value),
+        CustomPropertyKind.Date => _dates.TryIso(value, out var moment)
+            ? (kind, moment.TimeOfDay == TimeSpan.Zero ? moment.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : moment.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture))
+            : (CustomPropertyKind.Text, value),
         _ => (kind, value),
     };
 

@@ -81,6 +81,17 @@ public sealed class LedgerDocumentOperations(
     public PulseOffice.Document.Metadata.DocumentProperties? Properties(OpenDocument document) =>
         WorkbookOf(document)?.Properties;
 
+    public IReadOnlyList<DocumentStatistic> Statistics(OpenDocument document) =>
+        WorkbookOf(document) is { } workbook
+            ?
+            [
+                new("properties.stat.sheets", workbook.Sheets.Count),
+                new("properties.stat.cells", workbook.Sheets.Sum(sheet => (long)sheet.CellCount)),
+                new("properties.stat.formulas", workbook.Sheets.Sum(sheet => (long)sheet.NonEmptyCells().Count(cell => cell.Value.Formula is not null))),
+                new("properties.stat.objects", workbook.Sheets.Sum(sheet => (long)sheet.Objects.Count)),
+            ]
+            : [];
+
     public string NativeExtension => "ods";
 
     public string OfficeExtension => "xlsx";

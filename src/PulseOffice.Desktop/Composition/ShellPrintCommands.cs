@@ -32,6 +32,7 @@ public sealed class ShellPrintCommands(
     IDiagnosticTexts diagnostics,
     IPaperCatalog papers,
     PulseOffice.UI.Controls.Printing.IPrintPageRasterizer rasterizer,
+    IShellOpener opener,
     ILogger<ShellPrintCommands> logger)
 {
 
@@ -159,13 +160,26 @@ public sealed class ShellPrintCommands(
                 printable = profile.Layouts[Math.Clamp(index, 0, profile.Layouts.Count - 1)].Build(choice.IncludeHidden);
         }
 
-        var chosen = await files.SaveFileAsync(texts["dialog.exportPdf.title"], name + ".pdf", [new FileFilter("PDF", ["pdf"])], ct).ConfigureAwait(true);
+        var chosen = direct && BesideDocument(active.Document) is { } beside
+            ? LocalFile(beside)
+            : await files.SaveFileAsync(texts["dialog.exportPdf.title"], name + ".pdf", [new FileFilter("PDF", ["pdf"])], ct).ConfigureAwait(true);
         if (chosen is null) return;
 
-        Report(await atomic.WriteAsync(chosen, stream => exporter.Write(printable, stream, options), written => written.Succeeded, ct).ConfigureAwait(true));
+        Report(await atomic.WriteAsync(chosen, stream => exporter.Write(printable, stream, options), written => written.Succeeded, ct).ConfigureAwait(true), chosen.Path);
     }
 
-    private void Report(PulseOffice.Foundation.Diagnostics.OperationResult<int> result)
+    private static ChosenFile LocalFile(string path) => new(path, Path.GetFileName(path))
+    {
+        OpenRead = _ => Task.FromResult<Stream>(File.OpenRead(path)),
+        OpenWrite = _ => Task.FromResult<Stream>(File.Create(path)),
+    };
+
+    private static string? BesideDocument(OpenDocument document) =>
+        document.Path is { Length: > 0 } path && Path.GetDirectoryName(Path.GetFullPath(path)) is { Length: > 0 } folder && Directory.Exists(folder)
+            ? Path.Combine(folder, Path.GetFileNameWithoutExtension(path) + ".pdf")
+            : null;
+
+    private void Report(PulseOffice.Foundation.Diagnostics.OperationResult<int> result, string? written = null)
     {
         if (!result.Succeeded)
         {
@@ -180,7 +194,8 @@ public sealed class ShellPrintCommands(
         status.Report(warning is null
             ? texts.Format("status.export.done", result.Value)
             : texts.Format("status.export.doneWithWarning", result.Value, texts.Format(warning.MessageKey, [.. warning.Arguments])),
-            warning is null ? NotificationSeverity.Success : NotificationSeverity.Warning);
+            warning is null ? NotificationSeverity.Success : NotificationSeverity.Warning,
+            written is null ? null : new CallbackNotificationAction(texts["notification.action.open"], () => opener.OpenFile(written)));
     }
 
     private async Task PrintAsync(CancellationToken ct)
@@ -227,7 +242,7 @@ public sealed class ShellPrintCommands(
         {
             var chosen = await files.SaveFileAsync(texts["print.toPdf"], name + ".pdf", [new FileFilter("PDF", ["pdf"])], ct).ConfigureAwait(true);
             if (chosen is null) return;
-            Report(await atomic.WriteAsync(chosen, output => exporter.Write(imposed, output, new PdfExportOptions(Title: name) { Bookmarks = false, Links = false, Notes = false, Forms = false }), written => written.Succeeded, ct).ConfigureAwait(true));
+            Report(await atomic.WriteAsync(chosen, output => exporter.Write(imposed, output, new PdfExportOptions(Title: name) { Bookmarks = false, Links = false, Notes = false, Forms = false }), written => written.Succeeded, ct).ConfigureAwait(true), chosen.Path);
             return;
         }
 
