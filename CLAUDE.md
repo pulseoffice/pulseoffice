@@ -589,6 +589,9 @@ native macOS menu, modal service, settings schema.
     autocorrect lists in their `NOTICE` file).
 14. **Periodic branch cleanup** (2026-11-03): branches and worktrees no longer in use are removed
     periodically, once merged.
+15. **No secrets in `.md` files** (2026-12-08): no `.md` file in the repository carries secrets, nor the names of CI
+    secrets, credential environment variables, key files or passphrases; they are described generically ("a protected
+    environment holds the signing credentials"). Workflow files and code keep only the names they need to work.
 
 ## Conventions
 
