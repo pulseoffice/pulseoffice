@@ -15,6 +15,8 @@ public interface IDocumentArrivals
 
     Task OpenStartupAsync(CancellationToken ct = default);
 
+    bool StartupPending { get; }
+
     void AcceptDrops(Window window);
 }
 
@@ -30,6 +32,8 @@ public sealed class DocumentArrivals(IDocumentOpenRouter router, ILogger<Documen
     {
         foreach (var path in Openable(candidates)) _startup.Add(path);
     }
+
+    public bool StartupPending => _startup.Count > 0;
 
     public Task OpenStartupAsync(CancellationToken ct = default)
     {

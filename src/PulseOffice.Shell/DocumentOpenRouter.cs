@@ -92,7 +92,7 @@ public sealed class DocumentOpenRouter(
 
     public async Task OpenDialogAsync(CancellationToken ct = default)
     {
-        var filters = OpenersInDialogOrder().SelectMany(o => o.ReadableFilters).ToList();
+        var filters = DialogFilters();
 
         var file = await dialogs.OpenFileAsync(texts["dialog.open.title"], filters, ct).ConfigureAwait(true);
         if (file is null) return;
@@ -103,10 +103,17 @@ public sealed class DocumentOpenRouter(
             await RouteAsync(path, ct).ConfigureAwait(true);
     }
 
-    private IEnumerable<IWorkspaceOpener> OpenersInDialogOrder()
+    private List<FileFilter> DialogFilters()
     {
-        var current = workspace.Active?.Module ?? ModuleKind.Documents;
-        return _openers.OrderBy(opener => opener.Module == current ? 0 : 1).ThenBy(opener => DialogRank(opener.Module));
+        var current = workspace.Active?.Module;
+        var ordered = _openers.OrderBy(opener => opener.Module == current ? 0 : 1).ThenBy(opener => DialogRank(opener.Module)).ToList();
+        var moduleFilters = ordered.SelectMany(o => o.ReadableFilters).ToList();
+        var allExtensions = moduleFilters.SelectMany(f => f.Extensions).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (allExtensions.Count == 0) return moduleFilters;
+        var all = new FileFilter(texts["dialog.open.allSupported"], allExtensions);
+        if (current is null) return [all, .. moduleFilters];
+        var activeCount = ordered.TakeWhile(o => o.Module == current).Sum(o => o.ReadableFilters.Count);
+        return [.. moduleFilters.Take(activeCount), all, .. moduleFilters.Skip(activeCount)];
     }
 
     private static int DialogRank(ModuleKind module) => module switch

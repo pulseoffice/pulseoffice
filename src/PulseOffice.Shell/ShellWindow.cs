@@ -637,8 +637,26 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _statusBar.Refresh();
     }
 
+    private bool _welcomeHeld;
+
+    public void HoldWelcome()
+    {
+        _welcomeHeld = true;
+        if (_workspace.Active is null) _workspaceHost.Children.RemoveAll(_workspaceHost.Children.OfType<StartView>().ToList());
+    }
+
+    public void ReleaseWelcome()
+    {
+        if (!_welcomeHeld) return;
+        _welcomeHeld = false;
+        if (_workspace.Active is null) ShowWelcome();
+    }
+
+    public bool ShowsWelcome => _workspaceHost.Children.OfType<StartView>().Any();
+
     private void ShowWelcome()
     {
+        if (_welcomeHeld) return;
         var start = new StartView(_recent, _texts, _icons);
 
         start.CommandRequested += (_, id) =>

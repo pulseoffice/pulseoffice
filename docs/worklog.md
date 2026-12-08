@@ -14879,3 +14879,23 @@ The splash costs about 200–300 ms in total (text catalogue, mark, window, fram
 for the whole 2.2–2.6 s, now it is empty for about 0.9–1.2 s (runtime start and Avalonia's theme loading). Without a
 compositor (Xvfb) the main window is black for one capture before its first paint, as before. Not verified on Windows
 and macOS. Tests: `StartupProgressTests`.
+
+## GUI battery S1.1 fixes (2026-12-08)
+
+Defects from the Windows run of sub-area S1.1 (docs/gui-battery/2026-12-08-windows-S1.1.md):
+
+- **Start with a file argument showed the welcome page first.** `IDocumentArrivals.StartupPending` says whether the
+  command line brought documents; `App` then calls `ShellWindow.HoldWelcome()` before the window opens, so the work area
+  stays empty instead of building the start page, and `ReleaseWelcome()` after `OpenStartupAsync` shows the welcome page
+  only if nothing opened (missing or unreadable file).
+- **Templates with no templates only warned.** The gallery now always opens; with no cards `TemplateGalleryView` takes a
+  `TemplateFolderHint` and shows an empty state that explains where templates come from (save as template, or files
+  copied into the folder) with an "Open templates folder" button (`IShellLaunch` on the folder). Texts in the five
+  languages; the old `template.none` notification text is gone.
+- **Filled "New" tiles had no focus ring.** `Button.startCreate` keeps a transparent 2 px border that turns
+  `PulseTextPrimary` on `:focus-visible` (light and dark follow the palette), with the outer radius widened to 10.
+- **Open dialog hid other modules' files.** `DocumentOpenRouter` adds an "All supported documents" filter (every
+  module's extensions): first when no document is open, right after the active module's filters otherwise.
+
+Tests: `DocumentOpenRouterTests`, `DocumentArrivalsStartupTests`, `TemplateSaveTests` (gallery empty state). The hold of
+the welcome page and the focus ring are not covered by a test and need a recheck on Windows.

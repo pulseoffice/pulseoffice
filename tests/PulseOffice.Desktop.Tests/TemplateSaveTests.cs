@@ -94,7 +94,22 @@ public sealed class TemplateSaveTests(HeadlessDesktopSession headless) : IDispos
         public IPrintableDocument? FirstPages(TemplateEntry entry) => null;
     }
 
-    private (Writer Writer, Answers Dialogs, CommandDefinition Save) Build(params object?[] replies)
+    private sealed class Launches : PulseOffice.Platform.IShellLaunch
+    {
+        public List<string> Targets { get; } = [];
+
+        public PulseOffice.Foundation.Diagnostics.OperationResult<bool> Launch(string target)
+        {
+            Targets.Add(target);
+            return PulseOffice.Foundation.Diagnostics.OperationResult<bool>.Ok(true);
+        }
+    }
+
+    private readonly Launches _launches = new();
+
+    private (Writer Writer, Answers Dialogs, CommandDefinition Save) Build(params object?[] replies) => Build("shell.file.saveAsTemplate", replies);
+
+    private (Writer Writer, Answers Dialogs, CommandDefinition Save) Build(string commandId, params object?[] replies)
     {
         var workspace = new DocumentWorkspace();
         workspace.Open(new OpenDocument(ModuleKind.Sheets, "Budget", new Panel(), new UndoStack()));
@@ -105,8 +120,8 @@ public sealed class TemplateSaveTests(HeadlessDesktopSession headless) : IDispos
             workspace, catalog, Fake<IDocumentOpenRouter>(), Fake<PulseOffice.Platform.IFileDialogService>(), dialogs,
             Fake<IStatusBarService>(), new TextCatalog(UiLanguage.English), new Library(_folder),
             Fake<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(), Fake<PulseOffice.UI.Controls.Printing.IPageCanvasFactory>(),
-            new DocumentCopyWriter(catalog, Fake<IDocumentPasswordGate>(), new PulseOffice.Platform.AtomicFileWriter()));
-        return (writer, dialogs, commands.GetCommands().Single(command => command.Id.Value == "shell.file.saveAsTemplate"));
+            new DocumentCopyWriter(catalog, Fake<IDocumentPasswordGate>(), new PulseOffice.Platform.AtomicFileWriter()), _launches);
+        return (writer, dialogs, commands.GetCommands().Single(command => command.Id.Value == commandId));
     }
 
     [Fact]
@@ -144,5 +159,18 @@ public sealed class TemplateSaveTests(HeadlessDesktopSession headless) : IDispos
 
         Assert.Equal([Path.Combine(_folder, "Nuovo.ots")], writer.Written);
         Assert.Single(dialogs.Shown);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task With_no_templates_the_gallery_opens_with_a_way_to_the_templates_folder() => headless.Session.Dispatch(async () =>
+    {
+        var (_, dialogs, templates) = Build("shell.file.templates", (object?)null);
+
+        await templates.Execute(CommandContext.Empty, CancellationToken.None);
+
+        var gallery = Assert.IsType<PulseOffice.UI.Controls.Templates.TemplateGalleryView>(Assert.Single(dialogs.Shown));
+        Assert.NotNull(gallery.OpenFolderButton);
+        gallery.OpenFolderButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Assert.Equal([_folder], _launches.Targets);
     }, CancellationToken.None);
 }

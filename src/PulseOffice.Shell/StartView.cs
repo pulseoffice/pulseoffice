@@ -680,7 +680,7 @@ public sealed class StartView : UserControl
             Background = Brushes.Transparent,
             BorderThickness = default,
             Padding = default,
-            CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(10),
             Cursor = new Cursor(StandardCursorType.Hand),
         };
         create.Classes.Add("startCreate");

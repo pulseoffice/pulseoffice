@@ -19,7 +19,8 @@ public sealed class ShellTemplateCommands(
     ITemplateLibrary library,
     PulseOffice.UI.Controls.Galleries.IGalleryNavigator navigator,
     PulseOffice.UI.Controls.Printing.IPageCanvasFactory canvases,
-    IDocumentCopyWriter copies)
+    IDocumentCopyWriter copies,
+    IShellLaunch launch)
 {
     private string Folder => library.Folder;
 
@@ -67,12 +68,6 @@ public sealed class ShellTemplateCommands(
         Directory.CreateDirectory(Folder);
 
         var found = library.Entries().Where(entry => only is null || entry.Module == only).ToList();
-        if (found.Count == 0)
-        {
-            status.Report(texts.Format("template.none", Folder), NotificationSeverity.Warning);
-            return;
-        }
-
         var cards = found.Select(entry =>
         {
             var identity = PulseOffice.Foundation.Modules.ModuleIdentity.For(entry.Module);
@@ -82,13 +77,22 @@ public sealed class ShellTemplateCommands(
         }).ToList();
 
         var chosen = await dialogs.ShowAsync<PulseOffice.UI.Controls.Templates.TemplateCard>(
-            new PulseOffice.UI.Controls.Templates.TemplateGalleryView(cards, texts, navigator, canvases),
+            new PulseOffice.UI.Controls.Templates.TemplateGalleryView(
+                cards, texts, navigator, canvases, emptyHint: new PulseOffice.UI.Controls.Templates.TemplateFolderHint(Folder, OpenFolder)),
             new DialogOptions { TitleKey = "command.shell.file.templates.title", PreferredWidth = 900 }, ct).ConfigureAwait(true);
 
         if (chosen is null) return;
 
         if (library.ModuleFor(chosen.Key) is null || !await openRouter.OpenAsNewAsync(chosen.Key, ct).ConfigureAwait(true))
             status.Report(texts.Format("template.unreadable", Path.GetFileName(chosen.Key)), NotificationSeverity.Error);
+    }
+
+    private void OpenFolder()
+    {
+        Directory.CreateDirectory(Folder);
+        var opened = launch.Launch(Folder);
+        if (!opened.Succeeded)
+            status.Report(texts.Format("template.empty.openFailed", Folder), NotificationSeverity.Warning);
     }
 
     private async Task EditTemplateAsync(CancellationToken ct)

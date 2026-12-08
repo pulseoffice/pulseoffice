@@ -189,6 +189,7 @@ public partial class App : Application
         var arrivals = services.GetRequiredService<PulseOffice.Shell.IDocumentArrivals>();
         services.GetRequiredService<IShellWindowWiring>().Attach(window);
         arrivals.ExpectStartup(desktop.Args ?? []);
+        if (arrivals.StartupPending) window.HoldWelcome();
         _arrivalsReady.TrySetResult(arrivals);
         InstanceArrivals?.Attach(arguments => Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
         {
@@ -211,7 +212,14 @@ public partial class App : Application
             {
                 logger.LogError(ex, "Recovery offer failed");
             }
-            await arrivals.OpenStartupAsync();
+            try
+            {
+                await arrivals.OpenStartupAsync();
+            }
+            finally
+            {
+                window.ReleaseWelcome();
+            }
             try
             {
                 await services.GetRequiredService<PulseOffice.Shell.Updates.IUpdateCoordinator>().CheckInBackgroundAsync();

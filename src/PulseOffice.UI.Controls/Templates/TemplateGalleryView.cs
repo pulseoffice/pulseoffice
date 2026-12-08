@@ -19,6 +19,8 @@ namespace PulseOffice.UI.Controls.Templates;
 public sealed record TemplateCard(
     string Key, string Name, string ModuleKey, string ModuleName, string AccentHex, DateTime Modified, Func<IPrintableDocument?> Pages);
 
+public sealed record TemplateFolderHint(string Folder, Action OpenFolder);
+
 public sealed class TemplateThumbnailPainter(IPageCanvasFactory canvases) : IThumbnailPainter<TemplateCard>
 {
     public Control Create(TemplateCard item, Size size)
@@ -58,7 +60,8 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
 
     public TemplateGalleryView(
         IReadOnlyList<TemplateCard> cards, ITextCatalog texts, IGalleryNavigator navigator, IPageCanvasFactory canvases,
-        InterfaceDensity density = InterfaceDensity.Compact, IThumbnailPainter<TemplateCard>? painter = null)
+        InterfaceDensity density = InterfaceDensity.Compact, IThumbnailPainter<TemplateCard>? painter = null,
+        TemplateFolderHint? emptyHint = null)
     {
         _cards = cards ?? throw new ArgumentNullException(nameof(cards));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -111,7 +114,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         var filterRow = new Border { Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium), Child = Filter };
         DockPanel.SetDock(filterRow, Dock.Top);
         left.Children.Add(filterRow);
-        left.Children.Add(_galleryHost);
+        left.Children.Add(cards.Count == 0 && emptyHint is not null ? EmptyState(emptyHint) : _galleryHost);
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,20,Auto"), MinHeight = 420 };
         Grid.SetColumn(preview, 2);
@@ -127,6 +130,39 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
     }
 
     public event EventHandler<object?>? Completed;
+
+    public Button? OpenFolderButton { get; private set; }
+
+    private Control EmptyState(TemplateFolderHint hint)
+    {
+        var panel = new StackPanel
+        {
+            Spacing = _metrics.SpacingMedium,
+            MaxWidth = 420,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        panel.Children.Add(new TextBlock
+        {
+            Text = _texts["template.empty.title"],
+            FontSize = _metrics.FontSize + 2,
+            FontWeight = FontWeight.SemiBold,
+            TextAlignment = Avalonia.Media.TextAlignment.Center,
+            TextWrapping = TextWrapping.Wrap,
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = _texts.Format("template.empty.explanation", hint.Folder),
+            FontSize = _metrics.FontSizeSmall,
+            TextAlignment = Avalonia.Media.TextAlignment.Center,
+            TextWrapping = TextWrapping.Wrap,
+        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        OpenFolderButton = new Button { Content = _texts["template.empty.openFolder"], HorizontalAlignment = HorizontalAlignment.Center };
+        AutomationProperties.SetName(OpenFolderButton, _texts["template.empty.openFolder"]);
+        OpenFolderButton.Click += (_, _) => hint.OpenFolder();
+        panel.Children.Add(OpenFolderButton);
+        return panel;
+    }
 
     public Control? Footer { get; }
 

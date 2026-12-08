@@ -94,6 +94,20 @@ public sealed class DocumentArrivalsStartupTests : IDisposable
         await arrivals.OpenAsync([template], TestContext.Current.CancellationToken);
         Assert.Equal(2, router.Opened.Count);
     }
+
+    [Fact]
+    public async Task A_startup_document_is_pending_until_it_is_opened()
+    {
+        var file = Path.Combine(_folder, "s11a.odt");
+        await File.WriteAllTextAsync(file, "x", TestContext.Current.CancellationToken);
+        var arrivals = new DocumentArrivals(new Router(), NullLogger<DocumentArrivals>.Instance);
+
+        Assert.False(arrivals.StartupPending);
+        arrivals.ExpectStartup([file]);
+        Assert.True(arrivals.StartupPending);
+        await arrivals.OpenStartupAsync(TestContext.Current.CancellationToken);
+        Assert.False(arrivals.StartupPending);
+    }
 }
 
 public sealed class DocumentOpenRouterTests
@@ -173,7 +187,7 @@ public sealed class DocumentOpenRouterTests
     [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Documents, "Documents")]
     [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Sheets, "Sheets")]
     [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Presentations, "Presentations")]
-    [InlineData(null, "Documents")]
+    [InlineData(null, "allSupported")]
     public async Task The_open_dialog_first_offers_the_files_of_the_module_in_use(PulseOffice.Foundation.Modules.ModuleKind? active, string expected)
     {
         var workspace = new DocumentWorkspace();
@@ -186,6 +200,8 @@ public sealed class DocumentOpenRouterTests
         await router.OpenDialogAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, dialogs.Offered[0].Name);
+        Assert.Single(dialogs.Offered, filter => filter.Name == "allSupported");
+        Assert.Equal(4, dialogs.Offered.Count);
     }
 
     [Fact]
