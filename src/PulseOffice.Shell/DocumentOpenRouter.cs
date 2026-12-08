@@ -17,6 +17,11 @@ public interface IWorkspaceOpener
     Task<bool> OpenAsNewAsync(string path, CancellationToken ct = default);
 }
 
+public interface IDocumentModuleOf
+{
+    ModuleKind? ModuleOf(string path);
+}
+
 public interface IDocumentOpenRouter
 {
     bool CanOpen(string path);
@@ -38,13 +43,16 @@ public sealed class DocumentOpenRouter(
     ITextCatalog texts,
     IDocumentWorkspace workspace,
     ITemplateLibrary templates,
-    IHostSystem host) : IDocumentOpenRouter
+    IHostSystem host) : IDocumentOpenRouter, IDocumentModuleOf
 {
     private readonly IReadOnlyList<IWorkspaceOpener> _openers = [.. openers];
 
     private readonly List<string> _opening = [];
 
     private readonly CanonicalPaths _canonical = new();
+
+    public ModuleKind? ModuleOf(string path) =>
+        string.IsNullOrEmpty(path) ? null : _openers.FirstOrDefault(o => o.Handles(path))?.Module;
 
     public bool CanOpen(string path) => !string.IsNullOrEmpty(path) && _openers.Any(o => o.Handles(path));
 

@@ -162,6 +162,16 @@ public sealed class TemplateSaveTests(HeadlessDesktopSession headless) : IDispos
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_category_puts_the_template_in_its_own_folder() => headless.Session.Dispatch(async () =>
+    {
+        var (writer, _, save) = Build(new Dictionary<string, object> { ["name"] = "Fattura", ["category"] = "Lavoro" });
+
+        await save.Execute(CommandContext.Empty, CancellationToken.None);
+
+        Assert.Equal([Path.Combine(_folder, "Lavoro", "Fattura.ots")], writer.Written);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task With_no_templates_the_gallery_opens_with_a_way_to_the_templates_folder() => headless.Session.Dispatch(async () =>
     {
         var (_, dialogs, templates) = Build("shell.file.templates", (object?)null);

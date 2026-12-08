@@ -119,7 +119,7 @@ internal static class CommandingComposition
             provider.GetService<PulseOffice.UI.Controls.Fonts.IDisplayFonts>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.IFlyoutDismissal>()));
         services.AddSingleton<PulseOffice.UI.Controls.IFlyoutDismissal, PulseOffice.UI.Controls.FlyoutDismissal>();
-        services.AddSingleton<IMenuPlanner>(_ => new MenuPlanner());
+        services.AddSingleton<IMenuPlanner>(_ => new MenuPlanner(alwaysFolded: ["menu.file.new", "menu.file.remote"]));
         services.AddSingleton<CommandSurfaceFactory>();
         services.AddSingleton<IContextMenuFactory>(s => s.GetRequiredService<CommandSurfaceFactory>());
         services.TryAddSingleton<IContextMenuKey, ContextMenuKey>();

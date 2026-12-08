@@ -7,6 +7,8 @@ namespace PulseOffice.UI.Commands;
 public sealed record CommandNode(string Segment, CommandDefinition? Command, IReadOnlyList<CommandNode> Children)
 {
     public bool IsGroup => Command is null;
+
+    public string Key { get; init; } = string.Empty;
 }
 
 public sealed class CommandRegistry(ITextCatalog texts)
@@ -571,7 +573,7 @@ internal sealed class TreeNode(string segment, string key)
     public CommandDefinition? Command { get; init; }
     public List<TreeNode> Children { get; } = [];
 
-    public CommandNode Freeze() => new(Segment, Command, [.. Children.Select(child => child.Freeze())]);
+    public CommandNode Freeze() => new(Segment, Command, [.. Children.Select(child => child.Freeze())]) { Key = Key };
 }
 
 internal sealed class CommandTreeBuilder(

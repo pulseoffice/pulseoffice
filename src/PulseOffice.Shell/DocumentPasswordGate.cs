@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using System.IO.Compression;
 using PulseOffice.Formats.Packaging.Encryption;
 using PulseOffice.Formats.Packaging.Encryption.OpenPgp;
@@ -30,7 +31,8 @@ public sealed class DocumentPasswordGate(
     IOdfPackageEncryption encryption,
     IDocumentPasswordPrompt prompt,
     IOpenPgp openPgp,
-    IOpenPgpProtectionFactory openPgpProtections) : IDocumentPasswordGate
+    IOpenPgpProtectionFactory openPgpProtections,
+    ILogger<DocumentPasswordGate> logger) : IDocumentPasswordGate
 {
     private const long MaxKeyFileBytes = 16L * 1024 * 1024;
 
@@ -53,7 +55,12 @@ public sealed class DocumentPasswordGate(
 
             var result = await DecryptAsync(buffer, new OdfPassword(password), ct).ConfigureAwait(true);
             if (result.Status == OdfDecryptionStatus.Decrypted) return (UnlockOutcome.Unlocked, new UnlockedDocument(result.Package!, result.Protection));
-            if (result.Status != OdfDecryptionStatus.WrongPassword) return (UnlockOutcome.Unsupported, null);
+            if (result.Status != OdfDecryptionStatus.WrongPassword)
+            {
+                logger.LogWarning("Could not decrypt {Document}: {Status}", documentName, result.Status);
+                return (UnlockOutcome.Unsupported, null);
+            }
+            logger.LogWarning("Wrong password for {Document}", documentName);
             retry = true;
         }
     }

@@ -22,6 +22,16 @@ public sealed class MenuPlannerTests
     }
 
     [Fact]
+    public void A_section_marked_always_folded_is_a_submenu_even_when_short()
+    {
+        var plan = new MenuPlanner(alwaysFolded: ["menu.file.new"])
+            .Plan(Top(Section("a", 2) with { Key = "menu.file.new" }, Section("b", 2) with { Key = "menu.file.open" }));
+
+        Assert.False(plan[0].Inline);
+        Assert.True(plan[1].Inline);
+    }
+
+    [Fact]
     public void LongSectionBecomesSubmenu()
     {
         var plan = new MenuPlanner().Plan(Top(Section("a", 3), Section("b", 12)));

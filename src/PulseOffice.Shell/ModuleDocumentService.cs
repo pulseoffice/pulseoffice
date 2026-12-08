@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using PulseOffice.Formats;
 using PulseOffice.Formats.Intake;
 using PulseOffice.Foundation.Diagnostics;
@@ -60,7 +61,8 @@ public sealed record DocumentServiceContext(
     IDocumentPasswordGate Passwords,
     IInterfaceLock Lock,
     PulseOffice.Foundation.Identity.IUserIdentity Identity,
-    IFileErrorTexts FileErrors);
+    IFileErrorTexts FileErrors,
+    ILogger<DocumentServiceContext> Log);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
     : IWorkspaceOpener, IDocumentFileService
@@ -87,7 +89,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         ArgumentException.ThrowIfNullOrEmpty(path);
         try
         {
-            if (await BufferAsync(_ => Task.FromResult(OpenShared(path)), ct).ConfigureAwait(true) is not { } buffer) return null;
+            if (await BufferAsync(_ => Task.FromResult(OpenShared(path)), Path.GetFileName(path), ct).ConfigureAwait(true) is not { } buffer) return null;
             using (buffer)
                 return (await DecodeAsync(buffer, path, Path.GetFileName(path), ct).ConfigureAwait(true))?.Result.Value;
         }
@@ -213,12 +215,13 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         var activity = context.Status.BeginActivity(context.Texts.Format("status.opening", name));
         try
         {
-            if (await BufferAsync(open, ct).ConfigureAwait(true) is not { } buffer) return;
+            if (await BufferAsync(open, name, ct).ConfigureAwait(true) is not { } buffer) return;
             using (buffer)
                 await LoadAsync(buffer, path, name, ct).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            context.Log.LogWarning(ex, "Could not open {Document}", name);
             context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Open), NotificationSeverity.Error);
         }
         finally
@@ -227,11 +230,11 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
     }
 
-    private async Task<MemoryStream?> BufferAsync(Func<CancellationToken, Task<Stream>> open, CancellationToken ct)
+    private async Task<MemoryStream?> BufferAsync(Func<CancellationToken, Task<Stream>> open, string name, CancellationToken ct)
     {
         await using var stream = await open(ct).ConfigureAwait(true);
         var buffered = await context.Buffers.ReadAsync(stream, ct).ConfigureAwait(true);
-        if (buffered.Value is null) Fail("status.open.failed", buffered.Diagnostics);
+        if (buffered.Value is null) FailOpen(name, buffered.Diagnostics);
         return buffered.Value;
     }
 
@@ -246,6 +249,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         if (outcome == UnlockOutcome.Cancelled) return null;
         if (outcome == UnlockOutcome.Unsupported || unlocked is null)
         {
+            context.Log.LogWarning("Could not open {Document}: unsupported or failed decryption", name);
             context.Status.Report(context.Texts.Format("status.open.failed", context.Texts["password.unsupported"]), NotificationSeverity.Error);
             return null;
         }
@@ -256,7 +260,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         var result = await Task.Run(() => read(content), ct).ConfigureAwait(true);
         if (!result.Succeeded || result.Value is null)
         {
-            Fail("status.open.failed", result.Diagnostics);
+            FailOpen(name, result.Diagnostics);
             return null;
         }
 
@@ -361,6 +365,13 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Save), NotificationSeverity.Error);
             return false;
         }
+    }
+
+    private void FailOpen(string name, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        context.Log.LogWarning("Could not open {Document}: {Reasons}",
+            name, diagnostics.Count == 0 ? "no diagnostic" : string.Join("; ", diagnostics.Select(diagnostic => diagnostic.ToString())));
+        Fail("status.open.failed", diagnostics);
     }
 
     private void Fail(string key, IReadOnlyList<Diagnostic> diagnostics) =>

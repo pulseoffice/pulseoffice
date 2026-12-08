@@ -61,4 +61,41 @@ public class StaleMenuContextTests(HeadlessDesktopSession headless)
 
         Assert.Equal(0, ran);
     }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task A_command_with_a_checked_state_shows_it_in_the_menu() => headless.Session.Dispatch(() =>
+    {
+        var workspace = new DocumentWorkspace();
+        var registry = new CommandRegistry(Fake<PulseOffice.Localization.ITextCatalog>());
+        var pinned = true;
+        registry.Register(new CommandDefinition
+        {
+            Id = new CommandId("test.pin"),
+            Module = ModuleKind.Sheets,
+            Surface = CommandSurface.ContextMenu,
+            ContextPaths = ["cell/Edit/Change"],
+            CheckedWhen = _ => pinned,
+            Execute = (_, _) => Task.CompletedTask,
+        });
+        var executor = new CommandExecutor(
+            Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), Fake<PulseOffice.UI.Controls.Notifications.INotificationHistory>(),
+            registry, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<ICommandRecorder>(), new CommandEffectChecks([]),
+            NullLogger<CommandExecutor>.Instance);
+        var factory = new CommandSurfaceFactory(
+            registry, new RibbonProjection(registry, Fake<IRibbonDisplayMap>()), executor, workspace, new MenuPlanner(),
+            Fake<PulseOffice.UI.Controls.Text.ITextEditingRouter>());
+        workspace.Open(new OpenDocument(ModuleKind.Sheets, "Conti", new Panel(), new UndoStack()));
+
+        MenuItem Leaf()
+        {
+            var item = factory.Build("cell")!.Items.OfType<MenuItem>().Single(candidate => candidate.IsEnabled && candidate.Focusable);
+            while (item.Items.OfType<MenuItem>().FirstOrDefault() is { } child) item = child;
+            return item;
+        }
+
+        Assert.Equal(MenuItemToggleType.CheckBox, Leaf().ToggleType);
+        Assert.True(Leaf().IsChecked);
+        pinned = false;
+        Assert.False(Leaf().IsChecked);
+    }, TestContext.Current.CancellationToken);
 }

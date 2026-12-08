@@ -85,7 +85,36 @@ public sealed class StartViewTests(HeadlessDesktopSession headless)
         Assert.Equal(pinned, view.GetVisualDescendants().OfType<PulseOffice.UI.Controls.IconView>().Any(icon => icon.Name == "startRecentPinned"));
         window.Close();
     }, CancellationToken.None);
+    private sealed class AskedIcons : IIconCatalog
+    {
+        public List<string> Asked { get; } = [];
+
+        public IconGeometry? Find(string key)
+        {
+            Asked.Add(key);
+            return null;
+        }
+
+        public bool Contains(string key) => false;
+
+        public IReadOnlyCollection<string> Keys => [];
+    }
+
+    private sealed class TextInFolio : IDocumentModuleOf
+    {
+        public PulseOffice.Foundation.Modules.ModuleKind? ModuleOf(string path) => PulseOffice.Foundation.Modules.ModuleKind.Documents;
+    }
+
+    [Fact]
+    public Task A_recent_row_shows_the_icon_of_the_module_that_opens_its_type() => Session.Dispatch(() =>
+    {
+        var icons = new AskedIcons();
+        _ = new StartView(new OneRecent("/tmp/appunti.txt"), new TextCatalog(UiLanguage.English), icons, null, new TextInFolio());
+
+        Assert.Equal(icons.Asked.Count(key => key == "module.sheets") + 1, icons.Asked.Count(key => key == "module.documents"));
+    }, CancellationToken.None);
 }
+
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class DisabledFieldThemeTests(HeadlessDesktopSession headless)

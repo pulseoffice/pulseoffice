@@ -17,7 +17,8 @@ using PulseOffice.UI.Theming;
 namespace PulseOffice.UI.Controls.Templates;
 
 public sealed record TemplateCard(
-    string Key, string Name, string ModuleKey, string ModuleName, string AccentHex, DateTime Modified, Func<IPrintableDocument?> Pages);
+    string Key, string Name, string ModuleKey, string ModuleName, string AccentHex, DateTime Modified, Func<IPrintableDocument?> Pages,
+    string? Category = null);
 
 public sealed record TemplateFolderHint(string Folder, Action OpenFolder);
 
@@ -61,7 +62,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
     public TemplateGalleryView(
         IReadOnlyList<TemplateCard> cards, ITextCatalog texts, IGalleryNavigator navigator, IPageCanvasFactory canvases,
         InterfaceDensity density = InterfaceDensity.Compact, IThumbnailPainter<TemplateCard>? painter = null,
-        TemplateFolderHint? emptyHint = null)
+        TemplateFolderHint? emptyHint = null, string? initialModule = null)
     {
         _cards = cards ?? throw new ArgumentNullException(nameof(cards));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -71,10 +72,11 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         _metrics = DesignTokens.For(density);
 
         var modules = cards.GroupBy(card => card.ModuleKey).Select(group => group.First()).ToList();
+        var initial = modules.FindIndex(card => card.ModuleKey == initialModule) + 1;
         Filter = new IconChoiceGroup(
             [new IconChoice(AllKey, string.Empty, texts["template.filter.all"]),
              .. modules.Select(card => new IconChoice(card.ModuleKey, string.Empty, card.ModuleName))],
-            null, _metrics, texts["template.filter.module"], 0, showLabels: true);
+            null, _metrics, texts["template.filter.module"], initial, showLabels: true);
         Filter.SelectionChanged += (_, _) => ShowGallery();
 
         _name = new TextBlock { FontSize = _metrics.FontSize + 2, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
@@ -192,7 +194,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
 
         Gallery = new ThumbnailGallery<TemplateCard>(
             [.. shown.Select(card => new ThumbnailGalleryItem<TemplateCard>(
-                card, card.Name, key == AllKey ? card.ModuleName : null, card.ModuleName))],
+                card, card.Name, card.Category ?? (key == AllKey ? card.ModuleName : null), card.ModuleName))],
             _painter, _navigator,
             new ThumbnailGalleryOptions
             {

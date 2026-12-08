@@ -198,6 +198,11 @@ public sealed class ThumbnailGallery<T> : UserControl
                 Choose(_visible.Contains(_selected) ? _selected : _visible[0], focus: true);
                 e.Handled = true;
             }
+            else if (e.Key == Key.Enter && _visible.Contains(_selected))
+            {
+                Invoke();
+                e.Handled = true;
+            }
             return;
         }
 

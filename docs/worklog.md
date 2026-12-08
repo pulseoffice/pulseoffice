@@ -14899,3 +14899,40 @@ Defects from the Windows run of sub-area S1.1 (docs/gui-battery/2026-12-08-windo
 
 Tests: `DocumentOpenRouterTests`, `DocumentArrivalsStartupTests`, `TemplateSaveTests` (gallery empty state). The hold of
 the welcome page and the focus ring are not covered by a test and need a recheck on Windows.
+
+## GUI battery S1.2 fixes (2026-12-08)
+
+- **Title bar at narrow widths.** `TitleBar` is a dock layout: the drawn caption buttons are reserved first on the
+  right, the menus dock left and are clipped, and the centre (title and command search) fills what remains, clipped.
+  The search box has no minimum width; below 460 px of centre the gesture hint and the title hide, below 300 px the
+  label hides (icon only), below 48 px the box hides. Applies to Windows and Linux alike.
+- **Esc leaves full screen** (`FullScreenEscape`, Shell): a bubbling key handler on the shell window, after every
+  other handler, so popups, dialogs, editing and selection modes that consume Esc keep priority.
+- **Caption hover in dark theme** uses the pressed tint for hover and the border tint for pressed (the plain hover
+  tint was 6% white, almost invisible). The yellow tooltip is queued (likely the system one).
+
+Tests: `TitleBarNarrowTests` (no overlap at 736 and 420 px, Esc routing), `CaptionButtonsTests`.
+
+## GUI battery S1.3 and S2.1 fixes (2026-12-08)
+
+- **New window is "New view"** (user decision): the command stays a second view of the document in a tab; texts and
+  status message renamed in the five languages, command id `shell.window.new` kept so saved shortcuts still work.
+- **Ctrl+Tab / Ctrl+Shift+Tab cycle documents** (`DocumentCycleKeys`, Shell) from the shell window's tunnelling key
+  handler, only when focus is not in text: in Folio text, Ledger cell editing and shape text the editor keeps the key
+  (Folio inserts a tab, as Word does). The physical Control key is used on every system, so Cmd+Tab on macOS is not
+  touched.
+- **Title bar markers**: "(read-only)" and "(template)" in the five languages (`title.readOnly`, `title.template`),
+  template files recognised by `IDocumentFormatFamily.IsTemplate`.
+- **Failed opens are logged**: a warning with the file name and the diagnostics (damaged file, unreadable stream,
+  failed decryption) from `ModuleDocumentService`, and one per wrong password from `DocumentPasswordGate`.
+- **Recents icons follow the module that opens the type** (`IDocumentModuleOf`, implemented by `DocumentOpenRouter`),
+  so .ott and .txt show Folio.
+- **Template gallery**: Enter in the filter box creates from the selected tile; the per-module template commands open
+  the full gallery with that module's chip active, and they are in File > New and the palette; Save as Template asks
+  for an optional category, stored as a subfolder of the templates folder, and categories group the gallery.
+- **File menu structure is the same in every module**: `MenuPlanner` takes sections that are always submenus
+  (`menu.file.new`, `menu.file.remote`), instead of folding them only when Folio's longer menu ran out of room.
+- **Menus show check marks** for commands with `CheckedWhen` (window menu and native menu), so Pin Current Document
+  and the pinned recents show their state.
+
+Queued: the File menu highlight after Ctrl+Alt+PageUp and the per-dialog accent (docs/audit-queue.md).

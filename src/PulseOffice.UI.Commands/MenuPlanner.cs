@@ -11,8 +11,11 @@ public interface IMenuPlanner
     IReadOnlyList<MenuBlock> Blocks(CommandNode parent);
 }
 
-public sealed class MenuPlanner(int inlineLimit = 5, int menuLimit = 30, int smallestFoldable = 3) : IMenuPlanner
+public sealed class MenuPlanner(
+    int inlineLimit = 5, int menuLimit = 30, int smallestFoldable = 3, IReadOnlyCollection<string>? alwaysFolded = null) : IMenuPlanner
 {
+    private readonly HashSet<string> _alwaysFolded = new(alwaysFolded ?? [], StringComparer.Ordinal);
+
     public IReadOnlyList<MenuSection> Plan(CommandNode parent)
     {
         ArgumentNullException.ThrowIfNull(parent);
@@ -61,7 +64,7 @@ public sealed class MenuPlanner(int inlineLimit = 5, int menuLimit = 30, int sma
 
     private bool Fits(CommandNode section) =>
         section.Command is not null
-        || (RowsOf(section) <= inlineLimit && section.Children.All(child => child.Command is not null));
+        || (!_alwaysFolded.Contains(section.Key) && RowsOf(section) <= inlineLimit && section.Children.All(child => child.Command is not null));
 
     private static int RowsOf(CommandNode section) =>
         section.Command is not null ? 1 : section.Children.Count;

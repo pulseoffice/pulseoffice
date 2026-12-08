@@ -38,7 +38,7 @@ public sealed class ShellTemplateCommands(
         {
             Id = new CommandId($"shell.file.templates.{identity.Kind.ToString().ToLowerInvariant()}"),
             MenuPath = "file",
-            Surface = CommandSurface.None,
+            Surface = CommandSurface.Advanced,
             Execute = (_, ct) => NewFromTemplateAsync(identity.Kind, ct),
         }),
 
@@ -67,18 +67,20 @@ public sealed class ShellTemplateCommands(
     {
         Directory.CreateDirectory(Folder);
 
-        var found = library.Entries().Where(entry => only is null || entry.Module == only).ToList();
+        var entries = library.Entries();
+        var found = only is null || entries.Any(entry => entry.Module == only) ? entries : [];
         var cards = found.Select(entry =>
         {
             var identity = PulseOffice.Foundation.Modules.ModuleIdentity.For(entry.Module);
             return new PulseOffice.UI.Controls.Templates.TemplateCard(
                 entry.Path, entry.Name, entry.Module.ToString(), identity.BrandName, identity.AccentHex, entry.Modified,
-                () => library.FirstPages(entry));
+                () => library.FirstPages(entry), entry.Category);
         }).ToList();
 
         var chosen = await dialogs.ShowAsync<PulseOffice.UI.Controls.Templates.TemplateCard>(
             new PulseOffice.UI.Controls.Templates.TemplateGalleryView(
-                cards, texts, navigator, canvases, emptyHint: new PulseOffice.UI.Controls.Templates.TemplateFolderHint(Folder, OpenFolder)),
+                cards, texts, navigator, canvases, emptyHint: new PulseOffice.UI.Controls.Templates.TemplateFolderHint(Folder, OpenFolder),
+                initialModule: only?.ToString()),
             new DialogOptions { TitleKey = "command.shell.file.templates.title", PreferredWidth = 900 }, ct).ConfigureAwait(true);
 
         if (chosen is null) return;
@@ -128,6 +130,9 @@ public sealed class ShellTemplateCommands(
         return chosen is true;
     }
 
+    private static string SafeName(string typed) =>
+        string.Concat(typed.Split(Path.GetInvalidFileNameChars())).Trim().TrimStart('.');
+
     private async Task SaveAsTemplateAsync(CancellationToken ct)
     {
         if (workspace.Active is not { } document || operations.For(document) is not { } module) return;
@@ -137,6 +142,7 @@ public sealed class ShellTemplateCommands(
                 texts.Format("template.save.explanation", Folder),
                 [
                     new TextField("name", texts["template.name"], module.SuggestedName(document)),
+                    new TextField("category", texts["template.category"], string.Empty),
                     .. module.OfficeTemplateExtension is { } office
                         ? new FormField[] { new ChoiceField("format", texts["template.format"], [$"OpenDocument (.{module.TemplateExtension})", $"Office (.{office})"]) }
                         : [],
@@ -146,13 +152,15 @@ public sealed class ShellTemplateCommands(
 
         if (values is null) return;
 
-        var name = string.Concat(((string)values["name"]).Split(Path.GetInvalidFileNameChars())).Trim().TrimStart('.');
+        var name = SafeName((string)values["name"]);
         if (name.Length == 0) return;
+        var category = values.TryGetValue("category", out var typed) ? SafeName(typed as string ?? string.Empty) : string.Empty;
+        var folder = category.Length == 0 ? Folder : Path.Combine(Folder, category);
 
         document.CommitPendingEdits();
-        Directory.CreateDirectory(Folder);
+        Directory.CreateDirectory(folder);
         var asOffice = values.TryGetValue("format", out var format) && Convert.ToInt64(format, System.Globalization.CultureInfo.InvariantCulture) == 1;
-        var path = Path.Combine(Folder, $"{name}.{(asOffice ? module.OfficeTemplateExtension : module.TemplateExtension)}");
+        var path = Path.Combine(folder, $"{name}.{(asOffice ? module.OfficeTemplateExtension : module.TemplateExtension)}");
         if (File.Exists(path) && !await ConfirmReplaceAsync(Path.GetFileName(path), ct).ConfigureAwait(true)) return;
 
         var outcome = copies.Write(document, path);

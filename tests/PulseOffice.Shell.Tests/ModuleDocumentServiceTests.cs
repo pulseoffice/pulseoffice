@@ -192,7 +192,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts)));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
     }
 
     private OpenDocument Untitled(string title) =>

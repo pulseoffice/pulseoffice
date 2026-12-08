@@ -15,4 +15,13 @@ public sealed class DocumentFormatFamilyTests
     [InlineData("/tmp/dati.csv", "CSV")]
     public void LaBarraDiStatoDiceIlFormatoDelFileAperto(string? path, string expected) =>
         Assert.Equal(expected, _family.Of(path));
+
+    [Theory]
+    [InlineData("/tmp/Letter.ott", true)]
+    [InlineData("/tmp/Budget.XLTX", true)]
+    [InlineData("/tmp/Deck.potx", true)]
+    [InlineData("/tmp/Letter.odt", false)]
+    [InlineData(null, false)]
+    public void Template_files_are_recognised_for_the_title_marker(string? path, bool expected) =>
+        Assert.Equal(expected, _family.IsTemplate(path));
 }

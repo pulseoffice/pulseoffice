@@ -122,6 +122,23 @@ public sealed class ThumbnailGalleryTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task Enter_in_the_filter_box_invokes_the_selected_item() => Session.Dispatch(() =>
+    {
+        var gallery = Gallery(new Painter(), 4, columns: 4, groups: false, filterable: true);
+        var window = Show(gallery);
+        var invoked = new List<int>();
+        gallery.Invoked += (_, item) => invoked.Add(item);
+        gallery.Select(2);
+        gallery.GetLogicalDescendants().OfType<TextBox>().First().Focus();
+
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+        Assert.Equal([2], invoked);
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Una_galleria_grande_crea_solo_le_miniature_visibili() => Session.Dispatch(() =>
     {
         var painter = new Painter();

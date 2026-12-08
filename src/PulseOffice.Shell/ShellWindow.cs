@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -79,8 +80,10 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         PulseOffice.UI.Controls.Navigation.IWindowRegionCycle regionCycle,
         PulseOffice.UI.Controls.Services.IInterfaceLock interfaceLock,
         Func<IShellWindowHost> windowHost,
-        ApplicationQuitTarget applicationQuit)
+        ApplicationQuitTarget applicationQuit,
+        IDocumentModuleOf modules)
     {
+        _modules = modules ?? throw new ArgumentNullException(nameof(modules));
         _windowHost = windowHost ?? throw new ArgumentNullException(nameof(windowHost));
         _applicationQuit = applicationQuit ?? throw new ArgumentNullException(nameof(applicationQuit));
         ArgumentNullException.ThrowIfNull(workspace);
@@ -247,6 +250,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         AddHandler(TextInputEvent, (_, e) => e.Handled |= _interfaceLock.IsLocked, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _interfaceLock.Changed += OnInterfaceLockChanged;
         AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        AddHandler(KeyDownEvent, OnUnhandledKeyDown, Avalonia.Interactivity.RoutingStrategies.Bubble);
 
         _texts.LanguageChanged += OnLanguageChanged;
 
@@ -401,8 +405,17 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _documentTabs.Refresh();
         _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(document.Path);
 
-        Title = $"{document.DisplayName} — PulseOffice";
-        ShowTitleInChrome(document.DisplayName);
+        var title = TitleOf(document);
+        Title = $"{title} — PulseOffice";
+        ShowTitleInChrome(title);
+    }
+
+    private string TitleOf(OpenDocument document)
+    {
+        var title = document.DisplayName;
+        if (_formatFamily.IsTemplate(document.Path)) title = string.Format(CultureInfo.CurrentCulture, _texts["title.template"], title);
+        if (document.IsReadOnly) title = string.Format(CultureInfo.CurrentCulture, _texts["title.readOnly"], title);
+        return title;
     }
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
@@ -413,8 +426,29 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             return;
         }
         if (IsEditingText()) return;
+        if (CyclesDocuments(e)) return;
 
         OnKeyDown(sender, e);
+    }
+
+    private readonly FullScreenEscape _fullScreenEscape = new();
+
+    private readonly DocumentCycleKeys _documentCycleKeys = new();
+
+    private readonly IDocumentModuleOf _modules;
+
+    private bool CyclesDocuments(KeyEventArgs e)
+    {
+        if (_dialogHost.IsDialogOpen || _documentCycleKeys.CommandFor(e) is not { } id) return false;
+        e.Handled = true;
+        if (_surfaces.FindCommand(id) is { } command) _surfaces.Execute(command, _context);
+        return true;
+    }
+
+    private void OnUnhandledKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_interfaceLock.IsLocked || _dialogHost.IsDialogOpen) return;
+        _fullScreenEscape.TryLeave(this, e);
     }
 
     private bool IsEditingText() => _textEditing.IsEditingText(this);
@@ -657,7 +691,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private void ShowWelcome()
     {
         if (_welcomeHeld) return;
-        var start = new StartView(_recent, _texts, _icons);
+        var start = new StartView(_recent, _texts, _icons, null, _modules);
 
         start.CommandRequested += (_, id) =>
         {

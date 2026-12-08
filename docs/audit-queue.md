@@ -362,3 +362,23 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 ## Requested features (user, 2026-12-07)
 
 - "Work sessions": a new concept the user wants to introduce after the splash screen. Not designed yet: to be discussed with the user before any work starts.
+
+## From the GUI battery, S1.2 on Windows (2026-12-08)
+
+- Caption-button tooltips stay light yellow in dark theme. Our own `ToolTip` style already follows the palette
+  (`PulseSurfaceOverlay`), so the yellow tip is most likely the system tooltip Windows shows for the non-client
+  minimize/maximize/close hit areas the buttons declare (snap layouts). Confirm on Windows; if so, decide whether to
+  drop our duplicate tip or accept the system one.
+- Recheck on Windows: the dark-theme hover of the caption buttons (now the stronger pressed tint) and Esc leaving full
+  screen with focus in each module's document (a view that marks Esc handled even with nothing to cancel keeps full screen).
+
+## From the GUI battery, S1.3 and S2.1 on Windows (2026-12-08)
+- After Ctrl+Alt+PageUp the File menu item stays highlighted as if the menu bar had been activated by Alt. Not fixed:
+  the highlight comes from the framework's access-key handling of the Alt key around a handled shortcut, and it cannot
+  be reproduced or checked without a live Windows run (no uiprobe in the fix round).
+- The password prompt and the template gallery take the active module's accent, not the accent of the document being
+  opened or of the template. Not fixed: the accent is one application-wide resource set; the fix needs a per-dialog
+  accent scope (accent brushes overridden on the dialog frame from `DialogOptions`), a shared change to the dialog host
+  that deserves its own round.
+- Ctrl+Tab cycling, the read-only and template title markers, the recents icons, the always-folded File > New and
+  remote submenus, menu check marks and the template category field need a recheck on Windows.

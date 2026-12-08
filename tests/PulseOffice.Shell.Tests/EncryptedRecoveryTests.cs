@@ -61,7 +61,7 @@ public class EncryptedRecoveryTests : IDisposable
 
     private DocumentRecovery Build(IDocumentPasswordPrompt prompt) =>
         new([new SheetProvider()], NullLogger<DocumentRecovery>.Instance, _directory,
-            new DocumentPasswordGate(new OdfPackageEncryption(), prompt, new PulseOffice.Formats.Packaging.Encryption.OpenPgp.BouncyCastleOpenPgp(), new PulseOffice.Formats.Packaging.Encryption.OpenPgp.OpenPgpProtectionFactory(new PulseOffice.Formats.Packaging.Encryption.OpenPgp.BouncyCastleOpenPgp())));
+            new DocumentPasswordGate(new OdfPackageEncryption(), prompt, new PulseOffice.Formats.Packaging.Encryption.OpenPgp.BouncyCastleOpenPgp(), new PulseOffice.Formats.Packaging.Encryption.OpenPgp.OpenPgpProtectionFactory(new PulseOffice.Formats.Packaging.Encryption.OpenPgp.BouncyCastleOpenPgp()), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentPasswordGate>.Instance));
 
     private static OpenDocument Protected()
     {

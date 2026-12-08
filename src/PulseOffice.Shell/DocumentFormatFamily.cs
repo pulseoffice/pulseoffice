@@ -3,6 +3,8 @@ namespace PulseOffice.Shell;
 public interface IDocumentFormatFamily
 {
     string Of(string? path);
+
+    bool IsTemplate(string? path);
 }
 
 public sealed class DocumentFormatFamily : IDocumentFormatFamily
@@ -28,4 +30,11 @@ public sealed class DocumentFormatFamily : IDocumentFormatFamily
         if (_officeOpenXml.Contains(extension)) return OfficeOpenXml;
         return extension.Length > 1 ? extension[1..].ToUpperInvariant() : OpenDocument;
     }
+
+    private readonly HashSet<string> _templates = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".ots", ".ott", ".otp", ".xltx", ".xltm", ".dotx", ".dotm", ".potx", ".potm",
+    };
+
+    public bool IsTemplate(string? path) => !string.IsNullOrEmpty(path) && _templates.Contains(Path.GetExtension(path));
 }

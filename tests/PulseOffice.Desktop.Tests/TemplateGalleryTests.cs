@@ -83,6 +83,12 @@ public sealed class TemplateGalleryTests : IDisposable
         Assert.Equal("Deck", Assert.Single(view.Gallery.Items).Value.ModuleName);
         Assert.Equal("Deck", view.Selected!.ModuleName);
 
+        var preFiltered = new TemplateGalleryView(cards, provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            new PulseOffice.UI.Controls.Galleries.GalleryNavigator(), provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IPageCanvasFactory>(),
+            initialModule: nameof(ModuleKind.Sheets));
+        Assert.Equal(nameof(ModuleKind.Sheets), preFiltered.Filter.SelectedKey);
+        Assert.Equal("Ledger", Assert.Single(preFiltered.Gallery!.Items).Value.ModuleName);
+
         object? chosen = null;
         view.Completed += (_, value) => chosen = value;
         view.Confirm();

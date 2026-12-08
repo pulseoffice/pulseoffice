@@ -12,6 +12,7 @@ public static class PulseMenuLayout
     private static readonly (string Match, string Path)[] Rules =
     [
         ("shell.file.new*", "file/new"),
+        ("shell.file.templates.", "file/new"),
         ("shell.file.open", "file/open"),
         ("deck.view.grid", "view/grid"),
         ("deck.view.rulers", "view/grid"),

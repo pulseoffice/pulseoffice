@@ -731,7 +731,7 @@
   </Style>
 
   <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource PulseHover}" />
+    <Setter Property="Background" Value="{DynamicResource PulsePressed}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
   </Style>
 

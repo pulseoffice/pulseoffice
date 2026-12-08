@@ -4,7 +4,7 @@ using PulseOffice.Printing;
 
 namespace PulseOffice.Shell;
 
-public sealed record TemplateEntry(string Path, string Name, ModuleKind Module, DateTime Modified);
+public sealed record TemplateEntry(string Path, string Name, ModuleKind Module, DateTime Modified, string? Category = null);
 
 public interface ITemplateLibrary
 {
@@ -43,12 +43,17 @@ public sealed class TemplateLibrary(
         {
             if (!Directory.Exists(Folder)) return [];
 
-            return [.. Directory.EnumerateFiles(Folder)
-                .Select(path => (Path: path, Module: ModuleFor(path)))
+            var files = Directory.EnumerateFiles(Folder).Select(path => (Path: path, Category: (string?)null))
+                .Concat(Directory.EnumerateDirectories(Folder).SelectMany(folder => Directory.EnumerateFiles(folder)
+                    .Select(path => (Path: path, Category: (string?)System.IO.Path.GetFileName(folder)))));
+            return [.. files
+                .Select(file => (file.Path, file.Category, Module: ModuleFor(file.Path)))
                 .Where(found => found.Module is not null)
                 .Select(found => new TemplateEntry(
-                    found.Path, System.IO.Path.GetFileNameWithoutExtension(found.Path), found.Module!.Module, File.GetLastWriteTime(found.Path)))
-                .OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)];
+                    found.Path, System.IO.Path.GetFileNameWithoutExtension(found.Path), found.Module!.Module, File.GetLastWriteTime(found.Path),
+                    found.Category))
+                .OrderBy(entry => entry.Category ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

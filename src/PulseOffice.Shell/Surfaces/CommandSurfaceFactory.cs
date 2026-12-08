@@ -211,6 +211,9 @@ public sealed class CommandSurfaceFactory(
         },
     };
 
+    private static bool? Checked(CommandDefinition command, CommandContext context, bool enabled) =>
+        command.CheckedWhen is { } check ? enabled && check(context) : null;
+
     private MenuItem? BuildMenuItem(CommandNode node, CommandContext context)
     {
         if (node.Command is { } command)
@@ -221,6 +224,11 @@ public sealed class CommandSurfaceFactory(
                 InputGesture = ParseGesture(command.DefaultGesture),
                 IsEnabled = Available(command, context),
             };
+            if (Checked(command, context, leaf.IsEnabled) is { } isChecked)
+            {
+                leaf.ToggleType = MenuItemToggleType.CheckBox;
+                leaf.IsChecked = isChecked;
+            }
 
             leaf.Click += (_, _) =>
             {
@@ -246,6 +254,11 @@ public sealed class CommandSurfaceFactory(
                 Gesture = NativeGesture(ParseGesture(command.DefaultGesture)),
                 IsEnabled = Available(command, context),
             };
+            if (Checked(command, context, leaf.IsEnabled) is { } isChecked)
+            {
+                leaf.ToggleType = MenuItemToggleType.CheckBox;
+                leaf.IsChecked = isChecked;
+            }
 
             leaf.Click += (_, _) =>
             {

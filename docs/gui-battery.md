@@ -191,8 +191,8 @@ Preconditions: three documents of different modules. Platforms: Win, Linux, Mac.
 - [ ] Document tabs visible (setting "Show the document tabs"); click switches module and accent; close button on tab.
 - [ ] Window → Next document / Previous document (and shortcuts) cycle the tabs.
 - [ ] Window → Move tab left / Move tab right reorder tabs.
-- [ ] Window → New window → second window; each window has its own module context (select a range in Ledger in
-  window 1, a paragraph in Folio in window 2, ribbon state follows the focused window).
+- [ ] Window → New view → a second view of the same document in its own tab (not a second OS window, by decision);
+  each view has its own module context (select a range in Ledger in view 1, ribbon state follows the focused view).
 - [ ] Window → Close window closes only that window; File → Close closes the document; File → Exit asks for unsaved
   documents in all windows.
 - [ ] Open the same file twice → focuses the existing tab, no duplicate.

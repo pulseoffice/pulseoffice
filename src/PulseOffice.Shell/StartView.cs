@@ -34,8 +34,9 @@ public sealed class StartView : UserControl
 
     public event EventHandler<string>? CommandRequested;
 
-    public StartView(IRecentDocuments recent, ITextCatalog texts, IIconCatalog icons, IRecentAvailability? availability = null)
+    public StartView(IRecentDocuments recent, ITextCatalog texts, IIconCatalog icons, IRecentAvailability? availability = null, IDocumentModuleOf? modules = null)
     {
+        _modules = modules;
         _availability = availability ?? new FileRecentAvailability();
         _recent = recent ?? throw new ArgumentNullException(nameof(recent));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -44,6 +45,13 @@ public sealed class StartView : UserControl
 
         Rebuild();
     }
+
+    private readonly IDocumentModuleOf? _modules;
+
+    private ModuleIdentity IdentityOf(string path) =>
+        _modules?.ModuleOf(path) is { } kind and not ModuleKind.Shell
+            ? ModuleIdentity.For(kind)
+            : ModuleIdentity.FromExtension(Path.GetExtension(path)) ?? ModuleIdentity.Sheets;
 
     private void OnRecheck(object? sender, EventArgs e) => _ = RecheckAvailabilityAsync();
 
@@ -443,7 +451,7 @@ public sealed class StartView : UserControl
             ColumnSpacing = _metrics.SpacingMedium,
         };
 
-        var identity = ModuleIdentity.FromExtension(Path.GetExtension(document.Path)) ?? ModuleIdentity.Sheets;
+        var identity = IdentityOf(document.Path);
         var accent = Color.Parse(identity.AccentHex);
 
         if (_icons.Find($"module.{identity.Kind.ToString().ToLowerInvariant()}") is { } geometry)

@@ -70,13 +70,14 @@ public sealed class TitleBar : ContentControl
         _searchKey = textKey;
         content.Children.Add(_searchLabel);
 
-        content.Children.Add(new TextBlock
+        _searchGesture = new TextBlock
         {
             Text = gesture,
             FontSize = _metrics.FontSizeSmall,
             Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled));
+        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
+        content.Children.Add(_searchGesture);
 
         var button = new Button
         {
@@ -84,7 +85,7 @@ public sealed class TitleBar : ContentControl
             Padding = new Thickness(_metrics.SpacingMedium, 2),
             CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
-            MinWidth = 260,
+            MinWidth = 0,
             Focusable = false,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
@@ -98,36 +99,48 @@ public sealed class TitleBar : ContentControl
         WindowDecorationProperties.SetElementRole(button, WindowDecorationsElementRole.User);
         CommandSearch = button;
         ShowSearchText();
+        FitSearch(_centerSlot.Bounds.Width);
 
         CenterHost.Children.Clear();
         CenterHost.Children.Add(TitleHost);
         CenterHost.Children.Add(button);
     }
 
+    private const double SearchFullWidth = 460;
+
+    private const double SearchLabelWidth = 300;
+
+    private const double SearchIconWidth = 48;
+
+    private readonly Border _centerSlot = new() { ClipToBounds = true };
+
+    private TextBlock? _searchGesture;
+
     private void Build()
     {
-        var grid = new Grid
+        var bar = new DockPanel
         {
-            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
+            LastChildFill = true,
             Margin = new Thickness(_chrome.LeadingInset, 0, _chrome.TrailingInset, 0),
         };
-
-        Grid.SetColumn(MenuHost, 0);
-        grid.Children.Add(MenuHost);
-
-        CenterHost.Children.Add(TitleHost);
-
-        Grid.SetColumn(CenterHost, 1);
-        grid.Children.Add(CenterHost);
 
         if (_chrome.DrawsCaptionButtons)
         {
             var captions = new CaptionButtons(_texts);
-            Grid.SetColumn(captions, 2);
-            grid.Children.Add(captions);
+            DockPanel.SetDock(captions, Dock.Right);
+            bar.Children.Add(captions);
         }
 
-        Content = grid;
+        MenuHost.ClipToBounds = true;
+        DockPanel.SetDock(MenuHost, Dock.Left);
+        bar.Children.Add(MenuHost);
+
+        CenterHost.Children.Add(TitleHost);
+        _centerSlot.Child = CenterHost;
+        _centerSlot.SizeChanged += (_, e) => FitSearch(e.NewSize.Width);
+        bar.Children.Add(_centerSlot);
+
+        Content = bar;
         Background = Brushes.Transparent;
 
         WindowDecorationProperties.SetElementRole(this, WindowDecorationsElementRole.TitleBar);
@@ -140,6 +153,15 @@ public sealed class TitleBar : ContentControl
     }
 
     private TextBlock? _searchLabel;
+
+    private void FitSearch(double width)
+    {
+        if (CommandSearch is null) return;
+        if (_searchGesture is not null) _searchGesture.IsVisible = width >= SearchFullWidth;
+        if (_searchLabel is not null) _searchLabel.IsVisible = width >= SearchLabelWidth;
+        CommandSearch.IsVisible = width >= SearchIconWidth;
+        TitleHost.IsVisible = width >= SearchFullWidth;
+    }
 
     private string? _searchKey;
 
