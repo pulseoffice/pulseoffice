@@ -38,6 +38,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
     private TextBox? _editor;
     private PulseOffice.UI.Controls.Text.Editing.InlineTextEditor? _editorHost;
     private IDisposable? _typing;
+    private PendingTextFormat? _pending;
     private readonly Avalonia.Threading.DispatcherTimer _caretPulse = new() { Interval = TimeSpan.FromMilliseconds(120) };
 
     public TextBox? Editor => _editor;
@@ -180,7 +181,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
     {
         if (_state.Editing is not { } editing || _editor is not { } editor || _state.Current is null) return null;
         var live = _state.Current.Find(editing.Id) as TextElement ?? editing;
-        return _actions.FitPreview(_state.Current, live with { Text = _splice.Apply(live.Text, _editorHost?.DisplayText ?? editor.Text ?? string.Empty) });
+        return _actions.FitPreview(_state.Current, live with { Text = Pended(_splice.Apply(live.Text, _editorHost?.DisplayText ?? editor.Text ?? string.Empty), editor.Text ?? string.Empty) });
     }
 
     private void RefreshLiveText()
@@ -236,6 +237,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
 
         (int Start, int End)? range = null;
         (int Start, int End)? reopen = null;
+        var pending = _pending;
         var target = _state.Editing ?? _state.SelectedText;
 
         if (_state.Editing is not null && _editor is not null)
@@ -258,8 +260,29 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         _state.SelectedText = _state.Selected as TextElement;
         _canvas.SelectedElement = _state.Selected;
 
-        if (reopen is { } caret && _state.SelectedText is { } edited) Resume(edited, caret);
+        if (reopen is { } caret && _state.SelectedText is { } edited)
+        {
+            Resume(edited, caret);
+            if (caret.Start == caret.End && range is { } word && word.Start == word.End && _editor is { } resumed)
+                _pending = new PendingTextFormat(caret.Start, resumed.Text ?? string.Empty, pending is { } earlier && earlier.Caret == caret.Start
+                    ? (text, typed) => transform(earlier.Transform(text, typed), typed)
+                    : transform);
+        }
     }
+
+    private RichText Pended(RichText spliced, string typedText) => Pended(spliced, typedText, _pending);
+
+    private RichText Pended(RichText spliced, string typedText, PendingTextFormat? pending)
+    {
+        if (pending is not { } format) return spliced;
+        var grown = typedText.Length - format.Before.Length;
+        if (grown <= 0 || format.Caret > format.Before.Length
+            || !typedText.StartsWith(format.Before[..format.Caret], StringComparison.Ordinal)
+            || !typedText.EndsWith(format.Before[format.Caret..], StringComparison.Ordinal)) return spliced;
+        return format.Transform(spliced, (format.Caret, format.Caret + grown));
+    }
+
+    private sealed record PendingTextFormat(int Caret, string Before, Func<RichText, (int Start, int End)?, RichText> Transform);
 
     private void Resume(TextElement element, (int Start, int End) selection)
     {
@@ -294,9 +317,11 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         var raw = editor.Text ?? string.Empty;
         var text = _editingServices.Typing is { } typing ? typing.Finish(raw, _correction.TextLanguage()) : _correction.Corrected(raw);
         var map = new TextOffsetMap(raw, text);
+        var pending = _pending;
+        _pending = null;
         if (text.Replace("\r\n", "\n").Replace('\r', '\n') == live.Text.PlainText.Replace("\r\n", "\n")) return map;
 
-        _actions.EditText(_state.Current, element.Id, _splice.Apply(live.Text, text));
+        _actions.EditText(_state.Current, element.Id, Pended(_splice.Apply(live.Text, text), raw == text ? text : string.Empty, pending));
         if (_canvas.SelectedElement?.Id == element.Id && _state.Current.Find(element.Id) is TextElement updated)
         {
             _canvas.SelectedElement = updated;

@@ -101,6 +101,31 @@ internal sealed class LedgerCellWriter(
         Commit(target, content);
     }
 
+    public void Fill(string text, CellRange range, CellAddress origin, int sheetIndex)
+    {
+        if (range.CellCount > FillLimit)
+        {
+            status.Report(texts["status.fill.tooLarge"], NotificationSeverity.Warning);
+            return;
+        }
+
+        var canonical = text.StartsWith('=') ? Formulas?.ToCanonical(text, FormulaLanguage) ?? text : null;
+        using var step = history.BeginTransaction(texts.Format("history.cell.fill", range.ToString()));
+        for (var row = range.Start.Row; row <= range.End.Row; row++)
+            for (var column = range.Start.Column; column <= range.End.Column; column++)
+                Write(canonical is null ? text : Shifted(canonical, row - origin.Row, column - origin.Column), new CellAddress(row, column), sheetIndex);
+    }
+
+    private const int FillLimit = 100_000;
+
+    private readonly Engine.Operations.FormulaTranslator _translator = new();
+
+    private string Shifted(string canonical, int rowDelta, int columnDelta)
+    {
+        var moved = _translator.Translate(canonical, rowDelta, columnDelta) ?? canonical;
+        return Formulas?.ToDisplay(moved, FormulaLanguage) ?? moved;
+    }
+
     private async Task ResolveAsync(IValidationAlertPrompt alerts, DataValidation rule, SheetCell target, Cell content, string text)
     {
         var answer = await alerts.AskAsync(rule, CancellationToken.None).ConfigureAwait(true);

@@ -15421,3 +15421,25 @@ Results in `docs/gui-battery/2026-12-09-windows-L3.3.md`, `-L4.1.md`, `-L4.2.md`
 - Tests: `CommandPaletteViewTests`, `LedgerCommandsAuditTests`, `FrozenPaneViewportTests`,
   `GuiBatteryL52PrintRangeTests`, `ShapeColourCommandsTests`.
 - Left open: audit queue, "GUI battery L4.3-L5.2".
+
+## GUI battery L5.3 and D1.1-D1.2 fixes (2026-12-09)
+
+Results in `docs/gui-battery/2026-12-09-windows-L5.3.md` and `-D1.1.md` (D1.2 is being rerun).
+- Ledger: inserting or deleting whole rows or columns that cut an array formula's area is refused with a status
+  message (`ISheetStructure.BreaksArrays`, checked by the structure commands), as other spreadsheets do; the stray value
+  left by undoing such an insertion came from the split array and cannot arise any more.
+- Ledger keys: Ctrl+PageUp/PageDown switch to the previous/next visible sheet (`ledger.sheet.previous`/`next`; the
+  grid no longer swallows PageUp/PageDown with the primary modifier, so Ctrl+Alt+PageUp/PageDown still cycle
+  documents); Alt+PageUp/PageDown scroll a screen sideways; while editing, Alt+Enter (Option+Enter on macOS) inserts a
+  line break and Ctrl+Enter (Cmd+Enter) fills the selected range with the entry in one undo step, shifting relative
+  references. Right-clicking a row or column header selects that whole line unless whole lines containing it are
+  already selected.
+- Deck: Duplicate, Delete, Hide, Move up/down/to start/to end and layout commands act on every slide selected in the
+  slide pane, in one undo step; Add section starts at the first selected slide. Formatting toggled at a collapsed caret
+  outside a word while editing text is remembered and applied to the text typed there (live and on commit). The slide
+  pane scrolls to the current slide when it changes. Go to slide: the filter selects the slide whose number was typed
+  (shared `ThumbnailGallery`: best match on filtering) so Enter goes there. The insert-from-file formatting choice is
+  wider.
+- Already present: Deck case commands (`deck.text.*`, Format > Text > Case); F9 refreshes the grid (L2.1 fix).
+- Tests: `GuiBatteryArrayRowTests`, `GuiBatterySlideSelectionTests`, `ThumbnailGalleryTests`.
+- Left open: audit queue, "GUI battery L5.3-D1.2".

@@ -519,6 +519,25 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _updatingFromSelection = false;
     }
 
+    private void InsertLineBreak(TextBox box)
+    {
+        var text = box.Text ?? string.Empty;
+        var start = Math.Min(box.SelectionStart, box.SelectionEnd);
+        var end = Math.Max(box.SelectionStart, box.SelectionEnd);
+        box.Text = string.Concat(text.AsSpan(0, start), "\n", text.AsSpan(end));
+        box.CaretIndex = start + 1;
+    }
+
+    private void FillSelection(SheetCell edited)
+    {
+        var text = CellEditor.Text ?? string.Empty;
+        var range = _selection.Range;
+        EndEdit();
+        _writer.Fill(text, range, edited.Address, edited.SheetIndex);
+        ReturnToEditedCell(edited);
+        _grid.Focus();
+    }
+
     private void EndEdit()
     {
         IsEditing = false;
@@ -554,6 +573,16 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
             case Key.F2 when e.KeyModifiers == KeyModifiers.None:
                 _enterMode = !_enterMode;
                 _pointed = null;
+                e.Handled = true;
+                break;
+
+            case Key.Enter when e.KeyModifiers.HasFlag(KeyModifiers.Alt):
+                InsertLineBreak(CellEditor);
+                e.Handled = true;
+                break;
+
+            case Key.Enter when e.KeyModifiers.HasFlag(PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Primary) && !_selection.IsSingleCell:
+                FillSelection(edited);
                 e.Handled = true;
                 break;
 

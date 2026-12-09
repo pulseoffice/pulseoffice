@@ -268,6 +268,10 @@ internal sealed class GridPointerInput(
         return cursor;
     }
 
+    private bool WholeRows(CellRange range) => range.Start.Column == 0 && range.End.Column == CellAddress.MaxColumns - 1;
+
+    private bool WholeColumns(CellRange range) => range.Start.Row == 0 && range.End.Row == CellAddress.MaxRows - 1;
+
     private void ShowContextMenu(Point point)
     {
         if (TryFilterButton(point)) return;
@@ -279,14 +283,14 @@ internal sealed class GridPointerInput(
         switch (hit.Part)
         {
             case SheetGridView.GridPart.RowHeader when hit.Row >= 0:
-                if (!selection.Range.Contains(new CellAddress(hit.Row, selection.Range.Start.Column)))
+                if (!WholeRows(selection.Range) || !selection.Range.Contains(new CellAddress(hit.Row, 0)))
                     selection.SelectRow(hit.Row);
 
                 notifications.ContextMenu("row");
                 return;
 
             case SheetGridView.GridPart.ColumnHeader when hit.Column >= 0:
-                if (!selection.Range.Contains(new CellAddress(selection.Range.Start.Row, hit.Column)))
+                if (!WholeColumns(selection.Range) || !selection.Range.Contains(new CellAddress(0, hit.Column)))
                     selection.SelectColumn(hit.Column);
 
                 notifications.ContextMenu("column");

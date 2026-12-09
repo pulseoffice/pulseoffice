@@ -156,11 +156,13 @@ public sealed class DeckSlideCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null
-                && (toStart ? t.CurrentIndex() > 0 : t.CurrentIndex() < t.Deck.Slides.Count - 1),
+            EnabledWhen = _ => Context.Target is { } t && t.SlidesToCopy() is { Count: > 0 } slides
+                && (toStart ? t.Deck.IndexOf(slides[^1]) >= slides.Count : t.Deck.IndexOf(slides[0]) < t.Deck.Slides.Count - slides.Count),
             Execute = (_, _) =>
             {
-                if (Context.Target is { } t && t.CurrentSlide() is { } slide)
+                if (Context.Target is not { } t || t.SlidesToCopy() is not { Count: > 0 } slides) return Task.CompletedTask;
+                using var step = t.Actions.History.BeginTransaction(texts[$"command.{id}.title"]);
+                foreach (var slide in toStart ? slides.Reverse() : slides)
                     t.Actions.MoveSlide(slide, toStart ? 0 : t.Deck.Slides.Count - 1);
                 return Task.CompletedTask;
             },
@@ -203,7 +205,7 @@ public sealed class DeckSlideCommands(
                     new PulseOffice.UI.Controls.PromptChoice(texts["prompt.cancel"], "cancel", IsCancel: true),
                 ],
                 texts),
-            new PulseOffice.UI.Controls.Services.DialogOptions { TitleKey = "command.deck.slide.insertFromFile.title" },
+            new PulseOffice.UI.Controls.Services.DialogOptions { TitleKey = "command.deck.slide.insertFromFile.title", PreferredWidth = 620 },
             ct).ConfigureAwait(true);
         if (keep is not bool keepSource || Context.Target is not { } still || !ReferenceEquals(still.Deck, target.Deck)) return;
 

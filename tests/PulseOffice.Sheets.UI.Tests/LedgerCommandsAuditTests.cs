@@ -591,6 +591,9 @@ public class LedgerCommandsAuditTests
         public IReadOnlyList<CellRange> Blocks(Workbook workbook, int sheetIndex) => inner.Blocks(workbook, sheetIndex);
 
         public IReadOnlyList<CellRange> RigidBlocks(Workbook workbook, int sheetIndex) => inner.RigidBlocks(workbook, sheetIndex);
+
+        public bool BreaksArrays(Workbook workbook, int sheetIndex, Engine.Operations.StructureAxis axis, int index, int count, bool insertion) =>
+            inner.BreaksArrays(workbook, sheetIndex, axis, index, count, insertion);
     }
 
     [Fact]

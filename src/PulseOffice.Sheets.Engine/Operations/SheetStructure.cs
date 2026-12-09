@@ -23,6 +23,8 @@ public interface ISheetStructure
     IReadOnlyList<CellRange> Blocks(Workbook workbook, int sheetIndex);
 
     IReadOnlyList<CellRange> RigidBlocks(Workbook workbook, int sheetIndex);
+
+    bool BreaksArrays(Workbook workbook, int sheetIndex, StructureAxis axis, int index, int count, bool insertion);
 }
 
 public sealed class SheetStructure : ISheetStructure
@@ -87,6 +89,20 @@ public sealed class SheetStructure : ISheetStructure
     {
         ArgumentNullException.ThrowIfNull(workbook);
         return [.. _parts.SelectMany(part => part.RigidBlocks(workbook, sheetIndex, workbook.Sheets[sheetIndex]))];
+    }
+
+    public bool BreaksArrays(Workbook workbook, int sheetIndex, StructureAxis axis, int index, int count, bool insertion)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+
+        var last = index + count - 1;
+        return workbook.Sheets[sheetIndex].NonEmptyCells()
+            .Where(pair => pair.Value.IsArrayAnchor)
+            .Select(pair => pair.Value.ArrayFormulaRange!.Value)
+            .Select(range => axis == StructureAxis.Rows ? (range.Start.Row, range.End.Row) : (range.Start.Column, range.End.Column))
+            .Any(span => insertion
+                ? index > span.Item1 && index <= span.Item2
+                : index <= span.Item2 && last >= span.Item1 && (index > span.Item1 || last < span.Item2));
     }
 
     private void Apply(CalculationEngine engine, int sheetIndex, StructureAxis axis, int index, int count, bool insertion)

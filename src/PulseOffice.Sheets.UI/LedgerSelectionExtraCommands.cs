@@ -69,6 +69,8 @@ public sealed class LedgerSelectionExtraCommands(
         Command("ledger.select.sheets", ct => ChooseSheetsAsync(ct)),
         Command("ledger.select.nextSheet", _ => Extend(1)),
         Command("ledger.select.previousSheet", _ => Extend(-1)),
+        Command("ledger.sheet.next", _ => Step(1)) with { DefaultGesture = "Ctrl+PageDown", EnabledWhen = _ => Target(1) >= 0 },
+        Command("ledger.sheet.previous", _ => Step(-1)) with { DefaultGesture = "Ctrl+PageUp", EnabledWhen = _ => Target(-1) >= 0 },
 
         Command("ledger.select.unprotectedCells", _ =>
         {
@@ -120,6 +122,25 @@ public sealed class LedgerSelectionExtraCommands(
 
         sheets.Select(chosen);
         status.Report(texts.Format("select.sheets.count", chosen.Count));
+    }
+
+    private int Target(int direction)
+    {
+        if (!Context.HasTarget || Context.Workbook is not { } workbook) return -1;
+        for (var index = Context.SheetIndex + direction; index >= 0 && index < workbook.Sheets.Count; index += direction)
+            if (!workbook.Sheets[index].IsHidden) return index;
+        return -1;
+    }
+
+    private Task Step(int direction)
+    {
+        if (Target(direction) is var index and >= 0)
+        {
+            sheets.Select([index]);
+            Context.SelectSheet(index);
+        }
+
+        return Task.CompletedTask;
     }
 
     private Task Extend(int direction)

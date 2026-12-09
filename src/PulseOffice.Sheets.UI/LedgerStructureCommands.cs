@@ -16,42 +16,24 @@ public sealed class LedgerStructureCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Structural("ledger.sheet.insertRowsAbove", (engine, sheetIndex) =>
-        {
-            var selection = Context.Selection;
-            structure.InsertRows(engine, sheetIndex, selection.Start.Row, selection.RowCount);
-        }),
-
-        Structural("ledger.sheet.insertRowsBelow", (engine, sheetIndex) =>
-        {
-            var selection = Context.Selection;
-            structure.InsertRows(engine, sheetIndex, selection.End.Row + 1, selection.RowCount);
-        }),
-
-        Structural("ledger.sheet.deleteRows", (engine, sheetIndex) =>
-        {
-            var selection = Context.Selection;
-            structure.DeleteRows(engine, sheetIndex, selection.Start.Row, selection.RowCount);
-        }),
-
-        Structural("ledger.sheet.insertColumnsBefore", (engine, sheetIndex) =>
-        {
-            var selection = Context.Selection;
-            structure.InsertColumns(engine, sheetIndex, selection.Start.Column, selection.ColumnCount);
-        }),
-
-        Structural("ledger.sheet.insertColumnsAfter", (engine, sheetIndex) =>
-        {
-            var selection = Context.Selection;
-            structure.InsertColumns(engine, sheetIndex, selection.End.Column + 1, selection.ColumnCount);
-        }),
-
-        Structural("ledger.sheet.deleteColumns", (engine, sheetIndex) =>
-        {
-            var selection = Context.Selection;
-            structure.DeleteColumns(engine, sheetIndex, selection.Start.Column, selection.ColumnCount);
-        }),
+        Structural("ledger.sheet.insertRowsAbove", StructureAxis.Rows, insertion: true, selection => (selection.Start.Row, selection.RowCount)),
+        Structural("ledger.sheet.insertRowsBelow", StructureAxis.Rows, insertion: true, selection => (selection.End.Row + 1, selection.RowCount)),
+        Structural("ledger.sheet.deleteRows", StructureAxis.Rows, insertion: false, selection => (selection.Start.Row, selection.RowCount)),
+        Structural("ledger.sheet.insertColumnsBefore", StructureAxis.Columns, insertion: true, selection => (selection.Start.Column, selection.ColumnCount)),
+        Structural("ledger.sheet.insertColumnsAfter", StructureAxis.Columns, insertion: true, selection => (selection.End.Column + 1, selection.ColumnCount)),
+        Structural("ledger.sheet.deleteColumns", StructureAxis.Columns, insertion: false, selection => (selection.Start.Column, selection.ColumnCount)),
     ];
+
+    private void Change(CalculationEngine engine, int sheetIndex, StructureAxis axis, bool insertion, int index, int count)
+    {
+        switch (axis, insertion)
+        {
+            case (StructureAxis.Rows, true): structure.InsertRows(engine, sheetIndex, index, count); break;
+            case (StructureAxis.Rows, false): structure.DeleteRows(engine, sheetIndex, index, count); break;
+            case (StructureAxis.Columns, true): structure.InsertColumns(engine, sheetIndex, index, count); break;
+            default: structure.DeleteColumns(engine, sheetIndex, index, count); break;
+        }
+    }
 
     private bool Allowed(SheetProtection protection, string id) =>
         !protection.IsEnabled || (id.Contains("delete", StringComparison.Ordinal)
@@ -63,7 +45,7 @@ public sealed class LedgerStructureCommands(
         && (sheet.AutoFilter.IsActive || sheet.RangeFilter is not null
             || workbook.DatabaseRanges.All.Any(range => range.SheetIndex == sheetIndex && (range.RangeFilter is not null || range.Filters.Count > 0)));
 
-    private CommandDefinition Structural(string id, Action<CalculationEngine, int> change) =>
+    private CommandDefinition Structural(string id, StructureAxis axis, bool insertion, Func<PulseOffice.Sheets.Addressing.CellRange, (int Index, int Count)> span) =>
         Prototype(id) with
         {
             MenuPath = "sheet/structure",
@@ -88,9 +70,16 @@ public sealed class LedgerStructureCommands(
                     return Task.CompletedTask;
                 }
 
+                var (index, count) = span(Context.Selection);
+                if (structure.BreaksArrays(workbook, sheetIndex, axis, index, count, insertion))
+                {
+                    status.Report(texts["status.structure.arrays"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
+                    return Task.CompletedTask;
+                }
+
                 Checkpointed(checkpoints, texts[$"command.{id}.title"], () =>
                 {
-                    change(engine, sheetIndex);
+                    Change(engine, sheetIndex, axis, insertion, index, count);
                     if (Filtered(workbook, sheetIndex)) rangeFilters.Refresh(Context, sheet);
                     return true;
                 });

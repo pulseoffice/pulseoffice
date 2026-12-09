@@ -239,6 +239,14 @@ public sealed class ThumbnailGallery<T> : UserControl
         }
 
         _host.Content = IsVirtualizing ? VirtualLayout() : WrappedLayout();
+        if (filter.Length > 0 && BestMatch(filter) is { } best && best != _selected) Choose(best, focus: false);
+    }
+
+    private int? BestMatch(string filter)
+    {
+        foreach (var index in _visible)
+            if (_items[index].Keywords is { } keywords && keywords.StartsWith(filter + " ", StringComparison.CurrentCultureIgnoreCase)) return index;
+        return _visible.Contains(_selected) ? null : _visible[0];
     }
 
     private bool Matches(ThumbnailGalleryItem<T> item, string filter) =>

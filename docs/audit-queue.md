@@ -674,3 +674,16 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   delete-all path, recheck which command ran); rows with redacted cells grow; auto-redact focus box clips its label.
 - Checks: objects in objects-001.ods do not follow row 2 growing (anchoring on read); Shift+click multi-selection of
   objects; column break at C6 drew no line once; palette "Data" runs the number format, not the date field.
+
+## GUI battery L5.3-D1.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L5.3.md, -D1.1.md, -D1.2.md)
+- Ledger: after undoing Duplicate sheet the active tab should return to the source sheet.
+- Ledger: no headless test yet for Ctrl/Alt+PageUp/PageDown, Ctrl+Enter fill and Alt+Enter line break; check them on
+  the VM (and the macOS Cmd/Option equivalents).
+- Deck: vertical layouts draw text horizontally: placeholders carry `Vertical` but the frame composer is not told; check
+  the ODP/PPTX `vert` round trip at the same time.
+- Deck: sections cannot be collapsed in the slide pane (chevron on the header, Collapse all / Expand all).
+- Deck: the ribbon's checked state does not show a pending caret format; no headless test of the pending format yet.
+- Deck: Shadow and Outline character effects are saved but not drawn; small capitals are drawn as full capitals
+  (needs a reduced size for lowercase letters in the run typesetter).
+- Cosmetic: Increase/Decrease font size steps by 10% instead of standard sizes; Character dialog shows "Default font"
+  while the ribbon shows the theme font; Georgia bold looks regular.

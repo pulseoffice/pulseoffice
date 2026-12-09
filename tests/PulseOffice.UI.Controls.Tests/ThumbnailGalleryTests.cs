@@ -108,6 +108,7 @@ public sealed class ThumbnailGalleryTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal([3], gallery.VisibleIndices);
         Assert.Single(gallery.Tiles);
+        Assert.Equal(3, gallery.SelectedItem);
 
         gallery.FilterText = "nulla";
         Dispatcher.UIThread.RunJobs();

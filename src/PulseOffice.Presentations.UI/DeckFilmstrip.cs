@@ -98,6 +98,8 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         return railPanel;
     }
 
+    private Slide? _shownSlide;
+
     public void BuildFilmstrip()
     {
         _filmstripHadFocus |= _filmstrip.IsKeyboardFocusWithin;
@@ -127,8 +129,16 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             _filmstrip.Children.AddRange(children);
         }
 
-        if (!_filmstripHadFocus || _currentThumbnailFrame is not { } frame) return;
+        if (_currentThumbnailFrame is not { } frame) return;
+        if (!_filmstripHadFocus)
+        {
+            if (ReferenceEquals(_shownSlide, _state.Current)) return;
+            _shownSlide = _state.Current;
+            Avalonia.Threading.Dispatcher.UIThread.Post(frame.BringIntoView);
+            return;
+        }
         _filmstripHadFocus = false;
+        _shownSlide = _state.Current;
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             frame.Focus(NavigationMethod.Directional);

@@ -72,6 +72,9 @@ internal sealed class GridKeyboardInput(
             case Key.Right: Navigate(0, 1, extend); break;
             case Key.Tab when !selection.IsSingleCell: selection.Advance(byRow: false, backwards: extend); break;
             case Key.Tab: AdvanceSingle(byRow: false, backwards: extend); break;
+            case Key.PageUp or Key.PageDown when jump: return false;
+            case Key.PageUp when e.KeyModifiers.HasFlag(KeyModifiers.Alt): Navigate(0, -viewport.PageColumns(), extend); break;
+            case Key.PageDown when e.KeyModifiers.HasFlag(KeyModifiers.Alt): Navigate(0, viewport.PageColumns(), extend); break;
             case Key.PageUp: Navigate(-viewport.PageRows(), 0, extend); break;
             case Key.PageDown: Navigate(viewport.PageRows(), 0, extend); break;
             case Key.Home:

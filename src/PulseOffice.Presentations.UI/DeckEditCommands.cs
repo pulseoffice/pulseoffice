@@ -123,10 +123,10 @@ public sealed class DeckEditCommands(
             ContextPaths = ["slide/section"],
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is { SectionName: null },
+            EnabledWhen = _ => Context.Target is { } t && t.SlidesToCopy() is [{ SectionName: null }, ..],
             Execute = (_, _) =>
             {
-                if (Context.Target is { } t && t.CurrentSlide() is { } s)
+                if (Context.Target is { } t && t.SlidesToCopy() is [var s, ..])
                     t.Actions.SetSection(s, DefaultSectionName(t.Deck));
                 return Task.CompletedTask;
             },
@@ -228,22 +228,35 @@ public sealed class DeckEditCommands(
 
     private IEnumerable<CommandDefinition> SlideCommands() =>
     [
-        SlideCommand("deck.slide.duplicate", (t, s) => t.Actions.DuplicateSlide(s),
-            contextPath: "slide/manage"),
-        SlideCommand("deck.slide.delete", (t, s) => t.Actions.DeleteSlide(s),
-            enabled: t => t.Deck.Slides.Count > 1, contextPath: "slide/manage"),
-        SlideCommand("deck.slide.moveUp", (t, s) => t.Actions.MoveSlide(s, t.CurrentIndex() - 1),
-            enabled: t => t.CurrentIndex() > 0, contextPath: "slide/order"),
-        SlideCommand("deck.slide.moveDown", (t, s) => t.Actions.MoveSlide(s, t.CurrentIndex() + 1),
-            enabled: t => t.CurrentIndex() < t.Deck.Slides.Count - 1, contextPath: "slide/order"),
-        SlideCommand("deck.slide.hide", (t, s) => t.Actions.SetHidden(s, !s.Hidden),
-            contextPath: "slide/manage"),
+        SlidesCommand("deck.slide.duplicate", (t, slides) =>
+        {
+            foreach (var slide in slides) t.Actions.DuplicateSlide(slide);
+        }, contextPath: "slide/manage"),
+        SlidesCommand("deck.slide.delete", (t, slides) =>
+        {
+            foreach (var slide in slides) t.Actions.DeleteSlide(slide);
+        }, enabled: t => t.Deck.Slides.Count > t.SlidesToCopy().Count, contextPath: "slide/manage"),
+        SlidesCommand("deck.slide.moveUp", (t, slides) =>
+        {
+            foreach (var slide in slides) t.Actions.MoveSlide(slide, t.Deck.IndexOf(slide) - 1);
+        }, enabled: t => t.Deck.IndexOf(t.SlidesToCopy()[0]) > 0, contextPath: "slide/order"),
+        SlidesCommand("deck.slide.moveDown", (t, slides) =>
+        {
+            foreach (var slide in slides.Reverse()) t.Actions.MoveSlide(slide, t.Deck.IndexOf(slide) + 1);
+        }, enabled: t => t.Deck.IndexOf(t.SlidesToCopy()[^1]) < t.Deck.Slides.Count - 1, contextPath: "slide/order"),
+        SlidesCommand("deck.slide.hide", (t, slides) =>
+        {
+            var hidden = !slides[0].Hidden;
+            foreach (var slide in slides) t.Actions.SetHidden(slide, hidden);
+        }, contextPath: "slide/manage"),
     ];
 
     private IEnumerable<CommandDefinition> LayoutCommands() =>
         Layouts.Select(entry =>
-            SlideCommand($"deck.layout.{entry.Id}", (t, s) => t.Actions.SetLayout(s, entry.Layout),
-                enabled: t => t.CurrentSlide()?.Layout != entry.Layout) with { Surface = CommandSurface.Advanced | CommandSurface.ContextMenu });
+            SlidesCommand($"deck.layout.{entry.Id}", (t, slides) =>
+            {
+                foreach (var slide in slides) t.Actions.SetLayout(slide, entry.Layout);
+            }, enabled: t => t.SlidesToCopy().Any(slide => slide.Layout != entry.Layout)) with { Surface = CommandSurface.Advanced | CommandSurface.ContextMenu });
 
     private IEnumerable<CommandDefinition> TransitionCommands() =>
         Transitions.Select(entry =>
@@ -283,6 +296,18 @@ public sealed class DeckEditCommands(
             Execute = (_, _) =>
             {
                 if (Context.Target is { } t && t.CurrentSlide() is { } s) run(t, s);
+                return Task.CompletedTask;
+            },
+        };
+
+    private CommandDefinition SlidesCommand(string id, Action<DeckTarget, IReadOnlyList<Slide>> run, Func<DeckTarget, bool>? enabled = null, string? contextPath = null) =>
+        SlideCommand(id, (_, _) => { }, t => t.SlidesToCopy().Count > 0 && (enabled?.Invoke(t) ?? true), contextPath) with
+        {
+            Execute = (_, _) =>
+            {
+                if (Context.Target is not { } t || t.SlidesToCopy() is not { Count: > 0 } slides) return Task.CompletedTask;
+                using var step = t.Actions.History.BeginTransaction(texts[$"command.{id}.title"]);
+                run(t, slides);
                 return Task.CompletedTask;
             },
         };

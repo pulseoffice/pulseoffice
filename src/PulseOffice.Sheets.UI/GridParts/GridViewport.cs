@@ -431,6 +431,13 @@ internal sealed class GridViewport
         return Math.Max(visible.RowCount - 1, 1);
     }
 
+    public int PageColumns()
+    {
+        var area = GridArea();
+        var visible = Geometry.VisibleCells(Scroll.X, Scroll.Y, area.Width - Geometry.FrozenWidth, area.Height - Geometry.FrozenHeight);
+        return Math.Max(visible.ColumnCount - 1, 1);
+    }
+
     public void EnsureVisible(CellAddress address)
     {
         var area = GridArea();

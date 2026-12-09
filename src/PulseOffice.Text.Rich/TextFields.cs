@@ -86,9 +86,9 @@ public sealed class TextFieldResolver
             [TextFieldKind.Date] = (fields, format, culture) => clock.Format(TextFieldKind.Date, fields.Now, format, culture),
             [TextFieldKind.Time] = (fields, format, culture) => clock.Format(TextFieldKind.Time, fields.Now, format, culture),
             [TextFieldKind.SlideCount] = (fields, _, culture) => fields.Count.ToString(culture),
-            [TextFieldKind.SlideTitle] = (fields, _, _) => fields.Title,
-            [TextFieldKind.Author] = (fields, _, _) => fields.Author,
-            [TextFieldKind.FileName] = (fields, _, _) => fields.FileName,
+            [TextFieldKind.SlideTitle] = (fields, _, _) => fields.Title ?? string.Empty,
+            [TextFieldKind.Author] = (fields, _, _) => fields.Author ?? string.Empty,
+            [TextFieldKind.FileName] = (fields, _, _) => fields.FileName ?? string.Empty,
         };
     }
 
