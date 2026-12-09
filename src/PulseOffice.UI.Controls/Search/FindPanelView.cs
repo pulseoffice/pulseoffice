@@ -28,12 +28,14 @@ public sealed class FindPanelView : UserControl
     private readonly TextBlock _summary;
     private readonly List<(FindOption Option, CheckBox Box)> _boxes = [];
 
-    public FindPanelView(IFindPanelSource source, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public FindPanelView(
+        IFindPanelSource source, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact,
+        string initialQuery = "", Action<string>? queryChanged = null)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         var metrics = DesignTokens.For(density);
-        _query = new TextBox { PlaceholderText = texts["find.query"] };
+        _query = new TextBox { PlaceholderText = texts["find.query"], Text = initialQuery };
         Avalonia.Automation.AutomationProperties.SetName(_query, texts["find.query"]);
         _options = new StackPanel { Spacing = metrics.SpacingSmall / 2 };
         _summary = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = Avalonia.Media.TextWrapping.Wrap }
@@ -48,7 +50,11 @@ public sealed class FindPanelView : UserControl
         next.Click += (_, _) => Go(backwards: false);
         replace.Click += (_, _) => _ = _source.OpenReplaceAsync(_query.Text ?? string.Empty);
 
-        _query.TextChanged += (_, _) => Refresh();
+        _query.TextChanged += (_, _) =>
+        {
+            queryChanged?.Invoke(_query.Text ?? string.Empty);
+            Refresh();
+        };
         _query.KeyDown += (_, e) =>
         {
             if (e.Key != Key.Enter) return;

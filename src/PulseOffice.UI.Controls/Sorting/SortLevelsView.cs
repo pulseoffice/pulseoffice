@@ -26,6 +26,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
     private readonly List<LevelRow> _shown = [];
     private readonly CheckBox _header;
     private readonly CheckBox _case;
+    private readonly CheckBox _natural;
     private readonly CheckBox _direction;
     private Button? _confirm;
     private readonly TextBlock _warning;
@@ -41,6 +42,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
         _header = new CheckBox { Content = texts["sort.levels.hasHeader"], IsChecked = request.HasHeader, IsVisible = request.OffersHeaderChoice };
         _case = new CheckBox { Content = texts["sort.levels.caseSensitive"], IsChecked = request.CaseSensitive, IsVisible = request.OffersCase };
+        _natural = new CheckBox { Content = texts["sort.levels.natural"], IsChecked = request.Natural, IsVisible = request.OffersNatural };
         _warning = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
 
@@ -72,8 +74,9 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
         var options = layout.AddSection(texts["form.section.options"]);
         options.Add(null, _header, DialogRowKind.Indented);
         options.Add(null, _case, DialogRowKind.Indented);
+        options.Add(null, _natural, DialogRowKind.Indented);
         options.Add(null, _direction, DialogRowKind.Indented);
-        options.IsVisible = request.OffersHeaderChoice || request.OffersCase || request.OffersDirection;
+        options.IsVisible = request.OffersHeaderChoice || request.OffersCase || request.OffersNatural || request.OffersDirection;
         Layout = layout;
         Content = layout;
 
@@ -108,6 +111,8 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
     public CheckBox CaseBox => _case;
 
+    public CheckBox NaturalBox => _natural;
+
     public CheckBox DirectionBox => _direction;
 
     public IReadOnlyList<ComboBox> ColumnBoxes => [.. _shown.Select(row => row.Column)];
@@ -116,7 +121,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
     public string Warning => _warning.IsVisible ? _warning.Text ?? string.Empty : string.Empty;
 
-    public SortLevelsChoice Choice => new(Model.Levels, _header.IsChecked == true, _case.IsChecked == true) { LeftToRight = LeftToRight };
+    public SortLevelsChoice Choice => new(Model.Levels, _header.IsChecked == true, _case.IsChecked == true) { LeftToRight = LeftToRight, Natural = _natural.IsChecked == true };
 
     private bool LeftToRight => _direction.IsChecked == true;
 

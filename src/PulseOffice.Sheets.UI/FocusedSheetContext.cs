@@ -53,6 +53,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public void SelectRange(CellRange range) => Current.SelectRange(range);
 
+    public void RevealCell(CellAddress address) => Current.RevealCell(address);
+
     public bool ViewOption(string key) => Current.ViewOption(key);
 
     public void ToggleViewOption(string key) => Current.ToggleViewOption(key);

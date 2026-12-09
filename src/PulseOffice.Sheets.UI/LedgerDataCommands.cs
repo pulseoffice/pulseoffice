@@ -16,8 +16,11 @@ public sealed class LedgerDataCommands(
     IStatusBarService status,
     IWorkbookCheckpoints checkpoints,
     ITextCatalog texts,
-    DataDialogs.IDuplicateRemovalPrompt duplicatePrompt) : LedgerCommandSet(context)
+    DataDialogs.IDuplicateRemovalPrompt duplicatePrompt,
+    ISheetRegions? regions = null) : LedgerCommandSet(context)
 {
+    private readonly ISheetRegions _regions = regions ?? new SheetRegions();
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Sheet("ledger.print.setRange", "sheet/print", sheet =>
@@ -102,7 +105,8 @@ public sealed class LedgerDataCommands(
             status.Report(texts["status.protection.deleteRows"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;
         }
-        if (BoundedToUsed(sheet, Context.Selection) is not { } area)
+        var selection = Context.Selection.IsSingleCell ? _regions.CurrentRegion(sheet, Context.Selection.Start) : Context.Selection;
+        if (BoundedToUsed(sheet, selection) is not { } area)
         {
             status.Report(texts["status.duplicates.none"], NotificationSeverity.Warning);
             return;

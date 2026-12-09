@@ -79,7 +79,7 @@ public sealed class LedgerEditDataCommands(
             {
                 pages.Show(panel, () => new PulseOffice.UI.Controls.Search.TargetFindPanelSource(
                     () => Context.Workbook is null ? null : FindTarget(),
-                    _ => FindDialog(CancellationToken.None),
+                    query => FindDialog(CancellationToken.None, query),
                     request => { if (Context.Workbook is { } shown) highlights.Show(shown, FindTarget().QueryOf(request)); },
                     () => { if (Context.Workbook is { } shown) highlights.Clear(shown); }));
                 return Task.CompletedTask;
@@ -97,11 +97,11 @@ public sealed class LedgerEditDataCommands(
         },
     ];
 
-    private LedgerFindTarget FindTarget() =>
-        new(Context, status, texts, guard, search ?? new WorkbookSearch(), workspace.Active?.IsReadOnly == true, scopes: findScope);
+    private LedgerFindTarget FindTarget(string? query = null) =>
+        new(Context, status, texts, guard, search ?? new WorkbookSearch(), workspace.Active?.IsReadOnly == true, scopes: findScope, initialQuery: query);
 
-    private Task FindDialog(CancellationToken ct) => dialogs.ShowAsync(
-        new FindReplaceView(FindTarget(), texts),
+    private Task FindDialog(CancellationToken ct, string? query = null) => dialogs.ShowAsync(
+        new FindReplaceView(FindTarget(query ?? pages.LastQuery), texts),
         new DialogOptions
         {
             TitleKey = "dialog.findReplace.title",

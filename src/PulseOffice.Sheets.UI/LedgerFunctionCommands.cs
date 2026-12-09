@@ -36,8 +36,13 @@ public sealed class LedgerFunctionCommands(
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;
 
+        var origin = new SheetCell(Context.SheetIndex, Context.Selection.Start);
+        var wizard = new FunctionWizardView(functions, texts, localization, looks, icons)
+        {
+            Evaluate = typed => LiveValue(engine, typed, origin),
+        };
         var typed = await dialogs.ShowAsync<string>(
-            new FunctionWizardView(functions, texts, localization, looks, icons),
+            wizard,
             new DialogOptions { TitleKey = "functions.heading", PreferredWidth = 760 },
             ct).ConfigureAwait(true);
 
@@ -60,5 +65,18 @@ public sealed class LedgerFunctionCommands(
             }));
 
         Context.RequestRefresh();
+    }
+
+    private string? LiveValue(Engine.Recalculation.CalculationEngine engine, string typed, SheetCell origin)
+    {
+        try
+        {
+            var values = engine.EvaluateExpression(localization.ToCanonical(typed, texts.Language.ToCode()), origin);
+            return values.Count > 0 ? values[0].ToString() : null;
+        }
+        catch (Exception exception) when (exception is Engine.Parsing.FormulaSyntaxException or FormatException or ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 }

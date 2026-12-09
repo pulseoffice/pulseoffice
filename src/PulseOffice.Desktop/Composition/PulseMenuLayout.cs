@@ -520,6 +520,7 @@ public static class PulseMenuLayout
         ("ledger.data.autoFilter", "data/sort"),
         ("ledger.data.standardFilter", "data/sort"),
         ("ledger.data.advancedFilter", "data/sort"),
+        ("ledger.data.filterClear", "data/sort"),
 
         ("ledger.pivot.", "data/pivot"),
         ("ledger.data.pivot*", "data/pivot"),

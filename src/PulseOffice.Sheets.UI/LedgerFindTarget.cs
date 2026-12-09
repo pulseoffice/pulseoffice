@@ -15,7 +15,8 @@ public sealed class LedgerFindTarget(
     IWorkbookSearch search,
     bool readOnly,
     IWorkbookMatchOrder? order = null,
-    ILedgerFindScope? scopes = null) : IFindReplaceTarget
+    ILedgerFindScope? scopes = null,
+    string? initialQuery = null) : IFindReplaceTarget
 {
     private readonly IWorkbookMatchOrder _order = order ?? new WorkbookMatchOrder();
     private readonly ILedgerFindScope _scopes = scopes ?? new LedgerFindScope();
@@ -41,7 +42,9 @@ public sealed class LedgerFindTarget(
         new(ByColumns, "find.byColumns"),
     ];
 
-    public string InitialQuery => string.Empty;
+    public string InitialQuery => initialQuery ?? string.Empty;
+
+    public bool SupportsReplace => true;
 
     public bool IsReadOnly => readOnly;
 
@@ -85,28 +88,44 @@ public sealed class LedgerFindTarget(
 
         if (match.SheetIndex != context.SheetIndex) context.SelectSheet(match.SheetIndex);
         context.SelectRange(new CellRange(match.Address, match.Address));
+        context.RevealCell(match.Address);
         _scopes.Landed(scope is null ? null : match.Address);
         var place = request.Has(AllSheets) ? match.SheetName + "." + match.Address.ToA1() : match.Address.ToA1();
         return texts.Format("find.foundInCell", place);
     }
 
-    public string ReplaceAll(FindRequest request)
+    public string Replace(FindRequest request)
     {
+        ArgumentNullException.ThrowIfNull(request);
         if (context.Workbook is not { } workbook) return string.Empty;
+
+        var cell = new CellRange(context.Selection.Start, context.Selection.Start);
+        var single = request with { Options = request.Options.Where(key => key is not AllSheets and not InComments).ToHashSet() };
+        if (search.FindAll(workbook, context.SheetIndex, request.Query, OptionsOf(single), cell).Count > 0
+            && ReplaceIn(single, cell, texts["find.replace"]) is { Refused: true } refused)
+            return refused.Message;
+
+        return FindNext(request);
+    }
+
+    public string ReplaceAll(FindRequest request) => ReplaceIn(request, ScopeOf(request), texts["find.replaceAll"]).Message;
+
+    private (string Message, bool Refused) ReplaceIn(FindRequest request, CellRange? scope, string label)
+    {
+        if (context.Workbook is not { } workbook) return (string.Empty, true);
 
         if (readOnly)
         {
             status.Report(texts["status.readOnly"], NotificationSeverity.Error, NotificationRemedies.EditMode);
-            return texts["status.readOnly"];
+            return (texts["status.readOnly"], true);
         }
 
-        var options = OptionsOf(request) with { HistoryLabel = texts["find.replaceAll"] };
-        var scope = ScopeOf(request);
+        var options = OptionsOf(request) with { HistoryLabel = label };
         var found = search.FindAll(workbook, context.SheetIndex, request.Query, options, scope);
         if (options.InComments && found.Any(match => workbook.Sheets[match.SheetIndex].Protection.IsEnabled))
         {
             status.Report(texts["status.protection.objects"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
-            return texts["status.protection.objects"];
+            return (texts["status.protection.objects"], true);
         }
 
         var locked = !options.InComments && found
@@ -114,18 +133,18 @@ public sealed class LedgerFindTarget(
         if (locked)
         {
             status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
-            return texts["status.protection.locked"];
+            return (texts["status.protection.locked"], true);
         }
 
         int replaced;
-        using (context.History?.BeginTransaction(texts["find.replaceAll"]))
+        using (context.History?.BeginTransaction(label))
             replaced = search.ReplaceAll(
                 workbook, context.SheetIndex, request.Query, request.Replacement, options, scope, history: context.History);
         context.RequestRefresh();
 
         var message = replaced == 0 ? texts["find.replaced.none"] : texts.Format("find.replaced.many", replaced);
         status.Report(message, replaced == 0 ? NotificationSeverity.Warning : NotificationSeverity.Success);
-        return message;
+        return (message, false);
     }
 
     private CellRange? ScopeOf(FindRequest request) =>

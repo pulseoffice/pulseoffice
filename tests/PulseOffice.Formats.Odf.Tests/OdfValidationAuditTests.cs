@@ -12,6 +12,21 @@ public sealed class OdfValidationAuditTests
 {
     private readonly XNamespace _table = OdfPackage.Namespaces.Table;
 
+    [Theory]
+    [InlineData("of:cell-content-is-whole-number() and cell-content-is-between(35;218)", ValidationKind.WholeNumber, ValidationOperator.Between)]
+    [InlineData("oooc:cell-content-is-decimal-number() and cell-content-is-not-between(35;218)", ValidationKind.Decimal, ValidationOperator.NotBetween)]
+    [InlineData("cell-content-text-length-is-between(35;218)", ValidationKind.TextLength, ValidationOperator.Between)]
+    [InlineData("of:cell-content-is-date() and cell-content-is-between(35,218)", ValidationKind.Date, ValidationOperator.Between)]
+    public void A_range_condition_with_semicolon_arguments_reads_both_bounds(string condition, ValidationKind kind, ValidationOperator op)
+    {
+        var validation = Reopened(condition);
+
+        Assert.Equal(kind, validation.Kind);
+        Assert.Equal(op, validation.Operator);
+        Assert.Equal("35", validation.FirstFormula);
+        Assert.Equal("218", validation.SecondFormula);
+    }
+
     [Fact]
     public void Un_elenco_con_una_concatenazione_resta_una_formula()
     {

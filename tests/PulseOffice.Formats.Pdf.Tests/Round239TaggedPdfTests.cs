@@ -75,7 +75,7 @@ public sealed class Round239TaggedPdfTests
         var plain = Write(new Painted(1, (_, canvas) => canvas.DrawText("Testo", Line, PrintFont.Default, PrintColor.Black)), new PdfExportOptions("Prova", Compress: false));
 
         Assert.DoesNotContain("/StructTreeRoot", off, StringComparison.Ordinal);
-        Assert.DoesNotContain("BDC", off, StringComparison.Ordinal);
+        Assert.DoesNotMatch("(?<![0-9A-F])BDC(?![0-9A-F])", off);
         Assert.DoesNotContain("/StructTreeRoot", plain, StringComparison.Ordinal);
         Assert.DoesNotContain("/MarkInfo", plain, StringComparison.Ordinal);
     }

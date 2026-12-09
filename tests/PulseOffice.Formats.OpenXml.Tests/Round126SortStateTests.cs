@@ -44,6 +44,16 @@ public sealed class Round126SortStateTests
     }
 
     [Fact]
+    public void A_natural_sort_crosses_both_formats()
+    {
+        var settings = new SortSettings { Fields = [new SortField(0)], Natural = true };
+
+        Assert.True(ThroughOds(Book(settings)).Sheets[0].RangeSort?.Settings.Natural);
+        Assert.True(ThroughXlsx(Book(settings)).Sheets[0].RangeSort?.Settings.Natural);
+        Assert.False(ThroughXlsx(Book(settings with { Natural = false })).Sheets[0].RangeSort?.Settings.Natural);
+    }
+
+    [Fact]
     public void A_left_to_right_sort_crosses_both_formats()
     {
         var settings = new SortSettings { Fields = [new SortField(3, false)], Orientation = SortOrientation.LeftToRight };

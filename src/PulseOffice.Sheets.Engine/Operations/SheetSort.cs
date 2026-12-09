@@ -11,6 +11,8 @@ public sealed record SortKey(int ColumnOffset, bool Ascending = true)
     public IReadOnlyList<string>? CustomOrder { get; init; }
 
     public bool CaseSensitive { get; init; }
+
+    public bool Natural { get; init; }
 }
 
 public interface ISortLists
@@ -280,7 +282,7 @@ public sealed class SheetSorter : ISheetSort
             if (a.Kind == b.Kind && a.Kind is ValueKind.Number or ValueKind.Boolean) return a.AsNumber().CompareTo(b.AsNumber());
 
             if (a.Kind == ValueKind.Text && b.Kind == ValueKind.Text)
-                return compare.Compare(a.AsText(), b.AsText(), key.CaseSensitive ? CompareOptions.None : CompareOptions.IgnoreCase);
+                return compare.Compare(a.AsText(), b.AsText(), (key.CaseSensitive ? CompareOptions.None : CompareOptions.IgnoreCase) | (key.Natural ? CompareOptions.NumericOrdering : CompareOptions.None));
 
             return Rank(a).CompareTo(Rank(b));
         }

@@ -56,6 +56,8 @@ public sealed record SheetTarget
     public ISheetTabSurface? Tabs { get; init; }
 
     public Action<SheetInputArea>? FocusArea { get; init; }
+
+    public Action<CellAddress>? Reveal { get; init; }
 }
 
 public enum SheetInputArea { NameBox, FormulaBar, Grid }
@@ -76,6 +78,8 @@ public interface IActiveSheetContext
     CellRange Selection { get; }
 
     void SelectRange(CellRange range);
+
+    void RevealCell(CellAddress address) { }
 
     bool ViewOption(string key);
 
@@ -153,6 +157,8 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     public CellRange Selection => _target?.Selection() ?? CellRange.Single(CellAddress.First);
 
     public void SelectRange(CellRange range) => _target?.WriteSelection(range);
+
+    public void RevealCell(CellAddress address) => _target?.Reveal?.Invoke(address);
 
     public bool ViewOption(string key) => _target?.ReadViewOption(key) ?? false;
 

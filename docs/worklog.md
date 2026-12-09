@@ -15325,3 +15325,51 @@ options, page setup tabs and preview, hyphenation patterns) are in the audit que
   reopened document back at its tab position; the status-bar summary skips hidden rows and columns.
 - Left open: Move or Copy to another open document, Insert Sheet from File sheet choice, grouped-tab highlight,
   external-file formula warning.
+
+## GUI battery L3.1 fixes (Windows, 2026-12-09)
+
+Results in docs/gui-battery/2026-12-09-windows-L3.1.md.
+- Blocking: the Data Validation editor crashed on any criterion with value fields, because its value rows were built
+  with an empty label and `DialogRow` creates no label then; the rows now start with a label that `Arrange` replaces.
+- AutoFilter dropdown: a "Top or bottom items" section (count, items or percent) on numeric columns, carried into the
+  model's existing `TopItemsCriterion` (already mapped in ODS and XLSX; editing a column used to drop a stored top
+  filter). The colour section already existed and shows when the column holds coloured cells or font colours.
+- The "rows that stay visible" count is computed by `IFilterMenuPreview` with the other column filters and the
+  condition, period, colour and top choice being edited; the value list unticks values that fail the column's
+  stored condition, and leaving it as is keeps the condition alone (no value list is written).
+- Standard Filter and Advanced Filter from a single cell use its current region, so headers become field names.
+- Sort dialog: a natural sort option (`CompareOptions.NumericOrdering`), remembered in `SortSettings.Natural`: ODS
+  `table:embedded-number-behavior="double"` on `table:sort`, XLSX our `natural` attribute on the sort-order extension.
+  From a single cell, "Sort by" starts at that cell's column even when a stored sort exists.
+- Remove filters sits under Data › Sort and filter in menus and palette.
+- Tests: `GuiBatteryL31ValidationTests`, `GuiBatteryL31FilterMenuTests` (Sheets.UI.Tests), `GuiBatteryL31SortTests`
+  (Sheets.Engine.Tests), `Round126SortStateTests.A_natural_sort_crosses_both_formats`.
+
+## GUI battery L2.1 fixes (Windows, 2026-12-09)
+
+Results in docs/gui-battery/2026-12-09-windows-L2.1.md.
+- Recalculate, Recalculate all and the Automatic calculation toggle now ask the sheet view to refresh, so the grid,
+  formula bar and status show the new values at once.
+- Trace fill mode is a reference-pick session: while on, each selected cell gets its precedent arrows; Esc, Enter or
+  the toggle end it.
+- Hiding the formula bar hides its whole band; a toggle at its end expands it to four wrapped lines and back.
+- Insert Function shows the live result of the formula being built (evaluated against the active cell) and the
+  function's description from a new five-language `FunctionDescriptions.txt` resource (common functions so far).
+- Show formulas draws formulas in the interface language, as the formula bar does.
+- Hovering an error value shows a tooltip explaining the error (`CellErrorTips`).
+- Create names from headers reports only the names that did not exist before.
+- Tests: `GuiBatteryL21Tests` (Sheets.UI.Tests) and the Insert Function test in `LedgerAnalysisDialogsTests`.
+
+## GUI battery L3.1 rerun fixes (2026-12-09)
+
+- ODS validation conditions whose range arguments are separated by `;` (`cell-content-is-between(35;218)`, also
+  not-between, text length, any namespace prefix) were read as one minimum "35;218"; the reader now falls back to the
+  top-level `;` split when no top-level `,` exists. The writer keeps the comma form of the specification.
+- Find next, Find previous and Replace bring the found cell into view (`IActiveSheetContext.RevealCell`, wired to the
+  grid's `EnsureVisible`).
+- The Find panel remembers its last query across reopenings (`FindPanelPages.LastQuery`), and the Ledger Find and
+  replace dialog starts from it; the dialog gained a single Replace button (replace the current match, go to the next).
+- Remove duplicates from a single cell works on its current region.
+- Shuffle summary text now matches its preview; the validation error-alert preview uses theme tokens.
+- Tests: `GuiBatteryL31FindTests` (Sheets.UI.Tests), new theory in `OdfValidationAuditTests`. Left open: see the audit
+  queue, "GUI battery L3.1 rerun".

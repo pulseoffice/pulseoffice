@@ -23,6 +23,7 @@ public sealed class LedgerCalculationCommands(
             if (Context.Engine is not { } engine) return;
 
             engine.RecalculateFrom(AllFormulas());
+            Context.RequestRefresh();
             status.Report(texts["status.calc.done"]);
         }),
 
@@ -31,6 +32,7 @@ public sealed class LedgerCalculationCommands(
             if (Context.Engine is not { } engine) return;
 
             engine.RecalculateAll();
+            Context.RequestRefresh();
             status.Report(texts["status.calc.done"]);
         }),
 
@@ -41,6 +43,7 @@ public sealed class LedgerCalculationCommands(
             engine.AutomaticCalculation = !engine.AutomaticCalculation;
 
             if (engine.AutomaticCalculation) engine.RecalculateAll();
+            Context.RequestRefresh();
 
             status.Report(texts[engine.AutomaticCalculation
                 ? "status.calc.automatic"

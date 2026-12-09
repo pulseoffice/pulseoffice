@@ -22,6 +22,8 @@ public sealed record FilterChoice(IReadOnlySet<string>? AllowedValues, string? C
     public bool? SortDescending { get; init; }
 
     public RelativeDatePeriod? Period { get; init; }
+
+    public TopItemsCriterion? Top { get; init; }
 }
 
 public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
@@ -39,14 +41,17 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     private readonly List<ToggleButton> _colourButtons = [];
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private bool _syncing;
+    private readonly Func<FilterChoice, int>? _preview;
 
-    public FilterMenuView(string column, FilterColumnFacts facts, ColumnFilter? current, LedgerDialogKit kit, IFilterCriteriaCodec codec, IFilterSwatchColours? swatches = null)
+    public FilterMenuView(string column, FilterColumnFacts facts, ColumnFilter? current, LedgerDialogKit kit, IFilterCriteriaCodec codec, IFilterSwatchColours? swatches = null,
+        Func<FilterChoice, int>? preview = null, IReadOnlySet<string>? passing = null)
     {
+        _preview = preview;
         _swatches = swatches ?? new FilterSwatchColours();
         ArgumentNullException.ThrowIfNull(facts);
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _codec = codec ?? throw new ArgumentNullException(nameof(codec));
-        Model = new FilterMenuModel(facts, current);
+        Model = new FilterMenuModel(facts, current, passing);
         var metrics = kit.Metrics;
 
         var title = new TextBlock { Text = column, FontWeight = FontWeight.SemiBold, FontSize = metrics.FontSize + 1 }
@@ -103,6 +108,33 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         };
         AutomationProperties.SetName(Period, kit["filter.byPeriod"]);
 
+        TopMode = new ComboBox
+        {
+            ItemsSource = new[] { kit["filter.top.none"], kit["filter.top.top"], kit["filter.top.bottom"] },
+            SelectedIndex = current?.Top is { } top ? (top.Bottom ? 2 : 1) : 0,
+            MinWidth = 110,
+        };
+        AutomationProperties.SetName(TopMode, kit["filter.byTop"]);
+        TopCount = new NumericUpDown
+        {
+            Minimum = 1,
+            Maximum = 1_000_000,
+            Increment = 1,
+            FormatString = "0.##",
+            Value = (decimal)(current?.Top?.Count ?? 10),
+            MinWidth = 90,
+        };
+        AutomationProperties.SetName(TopCount, kit["filter.top.count"]);
+        TopUnit = new ComboBox
+        {
+            ItemsSource = new[] { kit["filter.top.items"], kit["filter.top.percent"] },
+            SelectedIndex = current?.Top?.Percent == true ? 1 : 0,
+            MinWidth = 100,
+        };
+        AutomationProperties.SetName(TopUnit, kit["filter.top.unit"]);
+        TopMode.SelectionChanged += (_, _) => TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex > 0;
+        TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex > 0;
+
         _summary = kit.Note();
 
         var layout = new StackPanel
@@ -125,11 +157,17 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
                 }),
             },
         };
+        if (facts.Numeric || current?.Top is not null)
+            layout.Children.Add(Section("filter.byTop", new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { TopMode, TopCount, TopUnit } }));
         if (dates) layout.Children.Add(Section("filter.byPeriod", Period));
         if (colours.Children.Count > 0) layout.Children.Add(Section("filter.byColour", colours));
         layout.Children.Add(_summary);
         Content = layout;
 
+        foreach (var box in new[] { Condition, SecondCondition, Join, Period, TopMode, TopUnit }) box.SelectionChanged += (_, _) => Summarize();
+        foreach (var text in new[] { ConditionValue, SecondConditionValue }) text.TextChanged += (_, _) => Summarize();
+        TopCount.ValueChanged += (_, _) => Summarize();
+        foreach (var button in _colourButtons) button.IsCheckedChanged += (_, _) => Summarize();
         Model.Changed += (_, _) => Rebuild();
         Model.SelectionChanged += (_, _) => Sync();
         Rebuild();
@@ -162,6 +200,12 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
     public ComboBox Period { get; }
 
+    public ComboBox TopMode { get; }
+
+    public NumericUpDown TopCount { get; }
+
+    public ComboBox TopUnit { get; }
+
     public ComboBox SecondCondition { get; }
 
     public TextBox SecondConditionValue { get; }
@@ -189,6 +233,9 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
                 SecondCriteria = first is null ? null : second,
                 Join = Join.SelectedIndex == 1 ? CriteriaJoin.Or : CriteriaJoin.And,
                 Period = Model.IsDateColumn && Period.SelectedIndex > 0 ? (RelativeDatePeriod)(Period.SelectedIndex - 1) : null,
+                Top = TopMode.SelectedIndex > 0 && TopCount.Value is > 0 and var count
+                    ? new TopItemsCriterion(TopMode.SelectedIndex == 2, TopUnit.SelectedIndex == 1, (double)count)
+                    : null,
             };
         }
     }
@@ -368,7 +415,8 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         Summarize();
     }
 
-    private void Summarize() => _summary.Text = _kit.Texts.Format("filter.summary", Model.ShownRows());
+    private void Summarize() =>
+        _summary.Text = _kit.Texts.Format("filter.summary", _preview is { } preview ? preview(Choice) : Model.ShownRows());
 
     private string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 }

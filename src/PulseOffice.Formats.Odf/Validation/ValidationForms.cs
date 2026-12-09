@@ -84,6 +84,7 @@ internal sealed class RangeComparisonForm(ValidationOperator op, string suffix, 
         if (arguments.Inside(text, $"{subject}-{suffix}") is not { } inside) return null;
 
         var parts = arguments.Split(inside, ',');
+        if (parts.Count < 2) parts = arguments.Split(inside, ';');
         return validation with
         {
             Operator = op,

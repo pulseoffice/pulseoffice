@@ -204,7 +204,7 @@ internal sealed class GridCellPainter(
                 }
 
                 var presented = options.ShowFormulas && cell.HasFormula
-                    ? new FormattedCell(cell.Formula!, null, false)
+                    ? new FormattedCell(options.FormulaText(cell.Formula!), null, false)
                     : presenter.Present(cell, engine.Workbook.Styles, engine.Workbook.NumberFormats, bounds.Width / (viewport.Metrics.FontSize * 0.6));
 
                 if (options.HighlightValues && !options.ShowFormulas)

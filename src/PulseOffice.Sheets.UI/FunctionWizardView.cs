@@ -20,6 +20,10 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
     public IFunctionArgumentNames ArgumentNames { get; set; } = new FunctionArgumentNames();
 
+    public IFunctionDescriptions Descriptions { get; set; } = new FunctionDescriptions();
+
+    public Func<string, string?>? Evaluate { get; set; }
+
     private string ArgumentLabel(int index) => Chosen is { } function && Signatures.ArgumentName(function.Name, index) is { Length: > 0 } name
         ? ArgumentNames.Localize(name, Language)
         : _texts.Format("functions.argument", index + 1);
@@ -33,6 +37,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
     private readonly TextBlock _signature = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel _arguments = new() { Spacing = 4 };
     private readonly TextBlock _preview = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _value = new() { TextWrapping = TextWrapping.Wrap };
 
     private readonly List<TextBox> _argumentBoxes = [];
     private List<FunctionDefinition> _shown = [];
@@ -120,6 +125,15 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
     public string DescriptionText => _description.Text ?? string.Empty;
 
+    public string ValueText => _value.Text ?? string.Empty;
+
+    public void Search(string text) => _search.Text = text;
+
+    public void FillArgument(int index, string text)
+    {
+        if (index < _argumentBoxes.Count) _argumentBoxes[index].Text = text;
+    }
+
     private Control CategoryRow(FunctionCategoryEntry entry)
     {
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
@@ -168,9 +182,12 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         _preview.FontFamily = new FontFamily("Menlo, Consolas, monospace");
         _preview.FontSize = _metrics.FontSizeSmall;
 
+        _value.FontSize = _metrics.FontSizeSmall;
+        _value.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+
         var previewPlate = new Border
         {
-            Child = _preview,
+            Child = new StackPanel { Spacing = _metrics.SpacingSmall / 2, Children = { _preview, _value } },
             Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
             CornerRadius = new CornerRadius(_metrics.RadiusTight),
         };
@@ -295,6 +312,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
             _signature.Text = _texts["functions.choose"];
             _description.Text = _texts["functions.none"];
             _preview.Text = string.Empty;
+            _value.Text = string.Empty;
             return;
         }
 
@@ -305,7 +323,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         _signature.Text = $"{Shown(function)}({string.Join(ArgumentSeparator,
             Enumerable.Range(0, slots).Select(ArgumentLabel))})";
 
-        _description.Text = function.Description ?? _texts.Format("functions.category", CategoryLabel(function.Category));
+        _description.Text = Descriptions.Describe(function.Name, Language) ?? function.Description ?? _texts.Format("functions.category", CategoryLabel(function.Category));
 
         for (var index = 0; index < slots; index++)
         {
@@ -328,7 +346,14 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
     private string CategoryLabel(string category) =>
         Categories.FirstOrDefault(entry => entry.Category == category)?.Label ?? category;
 
-    private void UpdatePreview() => _preview.Text = Formula();
+    private void UpdatePreview()
+    {
+        var formula = Formula();
+        _preview.Text = formula;
+        _value.Text = formula.Length > 0 && Evaluate?.Invoke(formula) is { } value
+            ? _texts.Format("functions.value", value)
+            : string.Empty;
+    }
 
     private string Formula()
     {

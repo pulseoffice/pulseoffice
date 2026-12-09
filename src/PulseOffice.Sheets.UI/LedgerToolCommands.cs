@@ -98,12 +98,12 @@ public sealed class LedgerToolCommands(
             HasHeader = sorting.Headers.LooksLikeHeader(sheet, bounded),
             CustomOrders = [.. orders.Select(order => order.Label)],
             CaseSensitive = remembered?.CaseSensitive == true,
+            Natural = remembered?.Natural == true,
+            OffersNatural = true,
             RowHeaders = RowHeaders(sheet, bounded),
             RowLetters = rowLetters,
             LeftToRight = leftToRight,
-            Initial = remembered is { } stored
-                ? [.. stored.Fields.Select(field => new PulseOffice.UI.Controls.Sorting.SortLevel(field.ColumnOffset, !field.Ascending, CustomOrderIndex(orders, field.CustomOrder)))]
-                : [new PulseOffice.UI.Controls.Sorting.SortLevel(start)],
+            Initial = InitialLevels(remembered, orders, start, Context.Selection.IsSingleCell),
             ExplanationKey = "tools.sort.explanation",
         }, ct).ConfigureAwait(true);
 
@@ -116,6 +116,7 @@ public sealed class LedgerToolCommands(
             .Select(level => new Engine.Operations.SortKey(level.Column, !level.Descending)
             {
                 CaseSensitive = choice.CaseSensitive,
+                Natural = choice.Natural,
                 CustomOrder = level.CustomOrder >= 0 && level.CustomOrder < orders.Count ? orders[level.CustomOrder].Items : null,
             })
             .ToList();
@@ -132,6 +133,17 @@ public sealed class LedgerToolCommands(
         status.Report(keys.Count == 1
             ? texts.Format("status.tools.sortedOneLevel", sortedRows)
             : texts.Format("status.tools.sorted", sortedRows, keys.Count), NotificationSeverity.Success);
+    }
+
+    private IReadOnlyList<PulseOffice.UI.Controls.Sorting.SortLevel> InitialLevels(
+        SortSettings? remembered, IReadOnlyList<DataDialogs.CustomSortOrder> orders, int start, bool fromActiveCell)
+    {
+        var stored = remembered?.Fields
+            .Select(field => new PulseOffice.UI.Controls.Sorting.SortLevel(field.ColumnOffset, !field.Ascending, CustomOrderIndex(orders, field.CustomOrder)))
+            .ToList() ?? [];
+        if (stored.Count == 0) return [new PulseOffice.UI.Controls.Sorting.SortLevel(start)];
+        if (!fromActiveCell || stored[0].Column == start) return stored;
+        return [stored.FirstOrDefault(level => level.Column == start) ?? new PulseOffice.UI.Controls.Sorting.SortLevel(start), .. stored.Where(level => level.Column != start)];
     }
 
     private IReadOnlyList<string> RowHeaders(Worksheet sheet, CellRange range) =>

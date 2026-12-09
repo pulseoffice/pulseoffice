@@ -103,8 +103,7 @@ public sealed class LedgerAnalysisCommands(
             CheckedWhen = _ => FillMode,
             Execute = (_, _) =>
             {
-                FillMode = !FillMode;
-                status.Report(texts[FillMode ? "trace.fillMode.on" : "trace.fillMode.off"]);
+                SetFillMode(!FillMode);
                 return Task.CompletedTask;
             },
         },
@@ -125,7 +124,37 @@ public sealed class LedgerAnalysisCommands(
 
     public bool AutoRefresh { get; private set; }
 
-    public bool FillMode { get; private set; }
+    public bool FillMode => _fillSession is not null;
+
+    private IDisposable? _fillSession;
+
+    private void SetFillMode(bool on)
+    {
+        if (on == FillMode) return;
+        if (on)
+        {
+            _fillSession = Context.BeginReferencePick(new FillModeSink(this));
+            if (_fillSession is null) return;
+        }
+        else
+        {
+            var session = _fillSession;
+            _fillSession = null;
+            session?.Dispose();
+        }
+        status.Report(texts[FillMode ? "trace.fillMode.on" : "trace.fillMode.off"]);
+    }
+
+    private void TracePrecedentsInFillMode() => DrawTrace((engine, cell) => tracer.Precedents(engine, cell));
+
+    private sealed class FillModeSink(LedgerAnalysisCommands owner) : ISheetReferencePickSink
+    {
+        public void SelectionChanged() => owner.TracePrecedentsInFillMode();
+
+        public void Commit() => owner.SetFillMode(false);
+
+        public void Cancel() => owner.SetFillMode(false);
+    }
 
     private CommandDefinition ClearKind(string id, TraceKind kind) => Prototype(id) with
     {
@@ -209,28 +238,32 @@ public sealed class LedgerAnalysisCommands(
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, _) =>
             {
-                if (Context.Workbook is not { } workbook) return Task.CompletedTask;
-                if (Context.Engine is not { } engine) return Task.CompletedTask;
-
-                var sheet = workbook.Sheets[Context.SheetIndex];
-                var arrows = trace(engine, new SheetCell(Context.SheetIndex, Context.Selection.Start));
-
-                if (arrows.Count == 0)
-                {
-                    status.Report(texts["status.trace.none"], NotificationSeverity.Warning);
-                    return Task.CompletedTask;
-                }
-
-                foreach (var arrow in arrows)
-                    if (!sheet.TraceArrows.Contains(arrow))
-                        sheet.TraceArrows.Add(arrow);
-
-                Context.RequestRefresh();
-                status.Report(texts.Format("status.trace.drawn", arrows.Count));
-
+                DrawTrace(trace);
                 return Task.CompletedTask;
             },
         };
+
+    private void DrawTrace(Func<Engine.Recalculation.CalculationEngine, SheetCell, IReadOnlyList<TraceArrow>> trace)
+    {
+        if (Context.Workbook is not { } workbook) return;
+        if (Context.Engine is not { } engine) return;
+
+        var sheet = workbook.Sheets[Context.SheetIndex];
+        var arrows = trace(engine, new SheetCell(Context.SheetIndex, Context.Selection.Start));
+
+        if (arrows.Count == 0)
+        {
+            status.Report(texts["status.trace.none"], NotificationSeverity.Warning);
+            return;
+        }
+
+        foreach (var arrow in arrows)
+            if (!sheet.TraceArrows.Contains(arrow))
+                sheet.TraceArrows.Add(arrow);
+
+        Context.RequestRefresh();
+        status.Report(texts.Format("status.trace.drawn", arrows.Count));
+    }
 
     private CommandDefinition Analysis(string id, Func<CancellationToken, Task> run) =>
         Prototype(id) with

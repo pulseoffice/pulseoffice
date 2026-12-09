@@ -19,6 +19,8 @@ public sealed record SortSettings
 
     public bool CaseSensitive { get; init; }
 
+    public bool Natural { get; init; }
+
     public SortOrientation Orientation { get; init; }
 
     public bool LeftToRight => Orientation == SortOrientation.LeftToRight;

@@ -109,6 +109,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.LedgerSortServices>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ISeriesPreviewers, PulseOffice.Sheets.UI.DataDialogs.SeriesPreviewers>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.IFilterColumnFacts, PulseOffice.Sheets.UI.DataDialogs.FilterColumnFactsReader>();
+        services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.IFilterMenuPreviews>(provider => new PulseOffice.Sheets.UI.DataDialogs.FilterMenuPreviews(provider.GetRequiredService<ISheetFilter>()));
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.IFilterCriteriaCodec, PulseOffice.Sheets.UI.DataDialogs.FilterCriteriaCodec>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.IAdvancedFilterProbes, PulseOffice.Sheets.UI.DataDialogs.AdvancedFilterProbes>();
         services.AddSingleton<LedgerFilterCommands>();

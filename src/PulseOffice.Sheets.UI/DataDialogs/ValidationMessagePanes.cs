@@ -109,8 +109,10 @@ public sealed class ValidationErrorPane : UserControl
         Message = new TextBox { Text = message, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 96, MinWidth = 240, MaxLength = 255 };
         ShowOnError = kit.Check("validation.showError", show);
 
-        _cardTitle = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = kit.Metrics.FontSize, Foreground = Brushes.Black, TextTrimming = TextTrimming.CharacterEllipsis };
-        _cardText = new TextBlock { FontSize = kit.Metrics.FontSizeSmall, Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, MaxWidth = 150 };
+        _cardTitle = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = kit.Metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        _cardText = new TextBlock { FontSize = kit.Metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 150 }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         _cardIcon = new Avalonia.Controls.Shapes.Path { StrokeThickness = 1.8, Width = 24, Height = 24, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Top };
         _cardButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right };
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8 };
@@ -120,14 +122,14 @@ public sealed class ValidationErrorPane : UserControl
         _card = new Border
         {
             Width = 210,
-            Background = Brushes.White,
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB)),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(10, 8),
             BoxShadow = BoxShadows.Parse("0 4 12 0 #40000000"),
             Child = new StackPanel { Spacing = 8, Children = { _cardTitle, body, _cardButtons } },
-        };
+        }
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         var layout = new TwoPaneDialogLayout(kit.Metrics)
         {
@@ -175,12 +177,12 @@ public sealed class ValidationErrorPane : UserControl
             _ => "stop",
         };
         _cardIcon.Data = _kit.Icons.Find("validation.alert." + key) is { } icon ? Geometry.Parse(icon.Path) : null;
-        _cardIcon.Stroke = chosen switch
+        _cardIcon.Themed(Avalonia.Controls.Shapes.Shape.StrokeProperty, chosen switch
         {
-            ValidationAlert.Warning => new SolidColorBrush(Color.FromRgb(0xD9, 0x77, 0x06)),
-            ValidationAlert.Information => new SolidColorBrush(Color.FromRgb(0x25, 0x63, 0xEB)),
-            _ => new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26)),
-        };
+            ValidationAlert.Warning => Palette.Keys.Warning,
+            ValidationAlert.Information => Palette.Keys.Info,
+            _ => Palette.Keys.Danger,
+        });
         var title = Title.Text ?? string.Empty;
         var message = Message.Text ?? string.Empty;
         _cardTitle.Text = title.Length > 0 ? title : _kit["validation.preview.defaultTitle"];
@@ -195,13 +197,14 @@ public sealed class ValidationErrorPane : UserControl
         })
             _cardButtons.Children.Add(new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6)),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB)),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(3),
                 Padding = new Thickness(8, 2),
-                Child = new TextBlock { Text = _kit[label], FontSize = _kit.Metrics.FontSizeSmall, Foreground = Brushes.Black },
-            });
+                Child = new TextBlock { Text = _kit[label], FontSize = _kit.Metrics.FontSizeSmall }
+                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+            }
+                .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+                .Themed(Border.BorderBrushProperty, Palette.Keys.Border));
 
         _card.Opacity = ShowOnError.IsChecked == true ? 1 : 0.35;
         Alert.IsEnabled = Title.IsEnabled = Message.IsEnabled = ShowOnError.IsChecked == true;

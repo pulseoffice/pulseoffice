@@ -97,8 +97,8 @@ public sealed class ValidationCriteriaEditor : UserControl
         layout.AddSection(texts["tools.validationKind"]).Add(null, _kind, DialogRowKind.Wide);
         var data = layout.AddSection(texts["validation.section.data"]);
         _operatorRow = data.Add(texts["tools.validationOperator"], _operator);
-        _firstRow = data.Add(string.Empty, _first);
-        _secondRow = data.Add(string.Empty, _second);
+        _firstRow = data.Add(texts["validation.formula"], _first);
+        _secondRow = data.Add(texts["validation.formula"], _second);
         _listSection = layout.AddSection(texts["validation.listSource"]);
         _listSection.Add(null, _listSource, DialogRowKind.Wide);
         _listSection.Add(null, _valuesEditor, DialogRowKind.Wide);

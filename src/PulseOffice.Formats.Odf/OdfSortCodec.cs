@@ -17,6 +17,7 @@ internal sealed class OdfSortCodec
         if (sort is null || !sort.FitsWithin(range)) return null;
         var element = new XElement(Namespaces.Table + "sort");
         if (sort.CaseSensitive) element.Add(new XAttribute(Namespaces.Table + "case-sensitive", "true"));
+        if (sort.Natural) element.Add(new XAttribute(Namespaces.Table + "embedded-number-behavior", "double"));
         foreach (var field in sort.Fields.Take(MaxFields))
         {
             var by = new XElement(Namespaces.Table + "sort-by",
@@ -52,6 +53,7 @@ internal sealed class OdfSortCodec
         {
             Fields = fields,
             CaseSensitive = (string?)element.Attribute(Namespaces.Table + "case-sensitive") == "true",
+            Natural = (string?)element.Attribute(Namespaces.Table + "embedded-number-behavior") is "double" or "integer",
             Orientation = leftToRight ? SortOrientation.LeftToRight : SortOrientation.TopToBottom,
         };
     }

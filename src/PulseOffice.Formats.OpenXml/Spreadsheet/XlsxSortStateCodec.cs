@@ -40,7 +40,8 @@ internal sealed class XlsxSortStateCodec
                 CustomList = field.CustomOrder is { Count: > 0 } order ? string.Join(',', order) : null,
             });
         }
-        if (orders.HasChildren) state.Append(new ExtensionList(new Extension(orders) { Uri = ExtensionUri }));
+        if (sort.Natural) orders.SetAttribute(new OpenXmlAttribute("natural", string.Empty, "1"));
+        if (orders.HasChildren || sort.Natural) state.Append(new ExtensionList(new Extension(orders) { Uri = ExtensionUri }));
         return state;
     }
 
@@ -56,6 +57,12 @@ internal sealed class XlsxSortStateCodec
         }
         return order;
     }
+
+    private bool Natural(SortState state) =>
+        state.GetFirstChild<ExtensionList>()?.Elements<Extension>()
+            .Where(extension => extension.Uri?.Value == ExtensionUri)
+            .SelectMany(extension => extension.ChildElements)
+            .Any(element => element.NamespaceUri == Namespace && element.LocalName == "orders" && Attribute(element, "natural") == "1") == true;
 
     private Dictionary<int, IReadOnlyList<string>> Orders(SortState state)
     {
@@ -103,6 +110,7 @@ internal sealed class XlsxSortStateCodec
         {
             Fields = fields,
             CaseSensitive = state.CaseSensitive?.Value == true,
+            Natural = Natural(state),
             Orientation = leftToRight ? SortOrientation.LeftToRight : SortOrientation.TopToBottom,
         };
     }

@@ -12,6 +12,10 @@ public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> He
 
     public bool OffersCase { get; init; } = true;
 
+    public bool Natural { get; init; }
+
+    public bool OffersNatural { get; init; }
+
     public IReadOnlyList<string> CustomOrders { get; init; } = [];
 
     public IReadOnlyList<SortLevel> Initial { get; init; } = [];
@@ -30,6 +34,8 @@ public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> He
 public sealed record SortLevelsChoice(IReadOnlyList<SortLevel> Levels, bool HasHeader, bool CaseSensitive)
 {
     public bool LeftToRight { get; init; }
+
+    public bool Natural { get; init; }
 }
 
 public sealed class SortLevelsModel

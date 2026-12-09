@@ -173,7 +173,7 @@ public sealed class LedgerNameCommands(
 
         Context.History?.Push(new DelegateAction(texts["command.ledger.name.fromLabels.title"], redo: Redo, undo: Undo));
 
-        status.Report(texts.Format("names.created", created.Count), NotificationSeverity.Success);
+        status.Report(texts.Format("names.created", created.Count(entry => entry.Previous is null)), NotificationSeverity.Success);
         Context.RequestRefresh();
     }
 

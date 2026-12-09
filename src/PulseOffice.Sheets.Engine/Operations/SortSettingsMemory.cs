@@ -24,6 +24,7 @@ public sealed class SortSettingsMemory : ISortSettingsMemory
         {
             Fields = [.. keys.Select(key => new SortField(key.ColumnOffset, key.Ascending) { CustomOrder = key.CustomOrder })],
             CaseSensitive = keys.Any(key => key.CaseSensitive),
+            Natural = keys.Any(key => key.Natural),
             Orientation = orientation,
         };
         var sheet = workbook.Sheets[sheetIndex];

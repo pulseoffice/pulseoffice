@@ -316,7 +316,8 @@ internal sealed class GridPointerInput(
 
         var text = sheet.Comments.GetValueOrDefault(address) is { } comment
             ? string.Join("\n", new[] { Line(comment.Author, comment.Text) }.Concat(comment.Replies.Select(reply => Line(reply.Author, reply.Text))))
-            : linkTips.Text(sheet[address].Hyperlink, sheet[address].HyperlinkTip);
+            : linkTips.Text(sheet[address].Hyperlink, sheet[address].HyperlinkTip)
+              ?? options.ErrorTips.Text(viewport.Engine.GetValue(new SheetCell(viewport.SheetIndex, address)));
 
         surface.ShowTip(text);
     }

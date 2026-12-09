@@ -19,8 +19,11 @@ public sealed class LedgerFilterCommands(
     DataDialogs.IFilterColumnFacts facts,
     DataDialogs.IFilterCriteriaCodec codec,
     ISheetSort sorter,
-    ISheetSortGate sortGate) : LedgerCommandSet(context)
+    ISheetSortGate sortGate,
+    DataDialogs.IFilterMenuPreviews? previews = null) : LedgerCommandSet(context)
 {
+    private readonly DataDialogs.IFilterMenuPreviews _previews = previews ?? new DataDialogs.FilterMenuPreviews();
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Prototype("ledger.data.autoFilter") with
@@ -91,13 +94,17 @@ public sealed class LedgerFilterCommands(
 
         var column = facts.Read(sheet, range, columnOffset, sheet.AutoFilter.HasHeader, workbook.Styles, workbook.NumberFormats);
 
+        var current = sheet.AutoFilter.For(columnOffset);
+        var preview = _previews.For(sheet, range, columnOffset, sheet.AutoFilter.HasHeader, workbook.Styles);
         var choice = await dialogs.ShowAsync<FilterChoice>(
             new FilterMenuView(
                 header.Length > 0 ? header : texts["filter.column"],
                 column,
-                sheet.AutoFilter.For(columnOffset),
+                current,
                 kit,
-                codec),
+                codec,
+                preview: candidate => preview.ShownRows(Filter(columnOffset, candidate)),
+                passing: preview.PassingValues(current)),
             new DialogOptions { TitleKey = "filter.heading", PreferredWidth = 380 },
             ct).ConfigureAwait(true);
 
@@ -115,20 +122,23 @@ public sealed class LedgerFilterCommands(
         }
 
         var before = sheet.AutoFilter.Save();
-        sheet.AutoFilter.Set(new ColumnFilter(columnOffset)
-        {
-            AllowedValues = choice.AllowedValues,
-            Criteria = choice.Criteria,
-            SecondCriteria = choice.SecondCriteria,
-            Join = choice.Join,
-            IncludeBlanks = choice.IncludeBlanks,
-            Color = choice.Color,
-            Period = choice.Period,
-        });
+        sheet.AutoFilter.Set(Filter(columnOffset, choice));
 
         Record(sheet, before);
         ApplyFilters(sheet);
     }
+
+    private ColumnFilter Filter(int columnOffset, FilterChoice choice) => new(columnOffset)
+    {
+        AllowedValues = choice.AllowedValues,
+        Criteria = choice.Criteria,
+        SecondCriteria = choice.SecondCriteria,
+        Join = choice.Join,
+        IncludeBlanks = choice.IncludeBlanks,
+        Color = choice.Color,
+        Period = choice.Period,
+        Top = choice.Top,
+    };
 
     private void Record(Worksheet sheet, AutoFilterMemento before)
     {

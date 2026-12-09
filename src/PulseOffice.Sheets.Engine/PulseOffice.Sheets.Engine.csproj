@@ -16,6 +16,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Evaluation/Functions/FunctionSignatures.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionSignatures.txt" />
     <EmbeddedResource Include="Evaluation/Functions/FunctionArgumentNames.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionArgumentNames.txt" />
+    <EmbeddedResource Include="Evaluation/Functions/FunctionDescriptions.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionDescriptions.txt" />
   </ItemGroup>
 
 </Project>

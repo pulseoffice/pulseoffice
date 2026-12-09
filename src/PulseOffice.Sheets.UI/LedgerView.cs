@@ -58,6 +58,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     private readonly LedgerCellWriter _writer;
     private readonly LedgerCellEditing _editing;
+    private readonly LedgerViewLayout _layout;
     private readonly LedgerObjectEditing _objects;
     private readonly LedgerSheetEvents _sheetEvents;
     private readonly LedgerCellOperations _operations;
@@ -125,7 +126,11 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     public Engine.Localization.IFormulaLocalization? Formulas
     {
         get => _writer.Formulas;
-        init => _writer.Formulas = value;
+        init
+        {
+            _writer.Formulas = value;
+            _grid.FormulaText = formula => value?.ToDisplay(formula, _writer.Language) ?? formula;
+        }
     }
 
     public required Engine.Operations.ICellEditText EditTexts
@@ -296,7 +301,9 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ApplySheetView();
         ShowZoom(_grid.Zoom);
 
-        Content = new LedgerViewLayout(_metrics, _texts).Build(_editing.NameBox, _editing.FormulaBox, _sheetTabs, _grid, _overlay);
+        _grid.ErrorTips = new GridParts.CellErrorTips(_texts);
+        _layout = new LedgerViewLayout(_metrics, _texts);
+        Content = _layout.Build(_editing.NameBox, _editing.FormulaBox, _sheetTabs, _grid, _overlay);
 
         _selection.Changed += (_, _) =>
         {
@@ -518,6 +525,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
                 _selection.MoveTo(range.Start);
                 _selection.ExtendTo(range.End);
             },
+            Reveal = _grid.EnsureVisible,
             ReadViewOption = key => key switch
             {
                 "formulas" => _grid.ShowFormulas,
@@ -616,12 +624,14 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public bool FormulaBarVisible
     {
-        get => _editing.FormulaBox.IsVisible;
-        set
-        {
-            _editing.FormulaBox.IsVisible = value;
-            _editing.NameBox.IsVisible = value;
-        }
+        get => _layout.FormulaBand?.IsVisible ?? true;
+        set { if (_layout.FormulaBand is { } band) band.IsVisible = value; }
+    }
+
+    public bool FormulaBarExpanded
+    {
+        get => _layout.FormulaBarExpanded;
+        set => _layout.SetFormulaBarExpanded(value);
     }
 
     public bool SheetTabsVisible

@@ -25,8 +25,11 @@ public sealed class LedgerDataDialogCommands(
     DataDialogs.IAdvancedFilterProbes probes,
     DataDialogs.ILedgerDialogProbes dialogProbes,
     ISheetRangeReferences references,
-    ISheetRangeFilters rangeFilters) : LedgerCommandSet(context)
+    ISheetRangeFilters rangeFilters,
+    ISheetRegions? regions = null) : LedgerCommandSet(context)
 {
+    private readonly ISheetRegions _regions = regions ?? new SheetRegions();
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("ledger.data.consolidate", "data/tools", ct => ConsolidateAsync(ct)),
@@ -230,7 +233,7 @@ public sealed class LedgerDataDialogCommands(
 
     private (DataDialogs.AdvancedFilterChoice Choice, string? Notice) Reloaded(Workbook workbook, int sheetIndex, SheetRangeFilter? stored)
     {
-        var data = stored?.Range ?? Context.Selection;
+        var data = stored?.Range ?? (Context.Selection.IsSingleCell ? _regions.CurrentRegion(workbook.Sheets[sheetIndex], Context.Selection.Start) : Context.Selection);
         if (stored?.Filter is not { } filter)
             return (new DataDialogs.AdvancedFilterChoice(data.ToString(), string.Empty, false, string.Empty), null);
 

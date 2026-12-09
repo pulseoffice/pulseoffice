@@ -23,8 +23,11 @@ public sealed class LedgerPartialCommands(
     DataDialogs.LedgerDialogKit kit,
     DataDialogs.ISeriesPreviewers previewers,
     ISheetValueWrites writes,
-    IWorksheetTabPolicy tabs) : LedgerCommandSet(context)
+    IWorksheetTabPolicy tabs,
+    ISheetRegions? regions = null) : LedgerCommandSet(context)
 {
+    private readonly ISheetRegions _regions = regions ?? new SheetRegions();
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("ledger.fill.series", "sheet/fill", false, ct => SeriesAsync(ct)),
@@ -178,7 +181,7 @@ public sealed class LedgerPartialCommands(
             return;
         }
         var stored = rangeFilters.Stored(workbook, Context.SheetIndex, Context.Selection);
-        var range = stored?.Range ?? Context.Selection;
+        var range = stored?.Range ?? (Context.Selection.IsSingleCell ? _regions.CurrentRegion(sheet, Context.Selection.Start) : Context.Selection);
         var (initial, notice) = Reloaded(stored);
 
         var headers = Enumerable

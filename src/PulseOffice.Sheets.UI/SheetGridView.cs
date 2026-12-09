@@ -182,6 +182,18 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         set => Options.CellLinks = value;
     }
 
+    public GridParts.ICellErrorTips ErrorTips
+    {
+        get => Options.ErrorTips;
+        set => Options.ErrorTips = value;
+    }
+
+    public Func<string, string> FormulaText
+    {
+        get => Options.FormulaText;
+        set => Options.FormulaText = value;
+    }
+
     public bool ShowFormulas
     {
         get => Options.ShowFormulas;

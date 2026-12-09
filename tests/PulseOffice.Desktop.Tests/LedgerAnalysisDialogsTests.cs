@@ -356,6 +356,29 @@ public sealed class LedgerAnalysisDialogsTests(HeadlessDesktopSession headless)
     }, CancellationToken.None);
 
     [Fact]
+    public Task Insert_function_shows_the_description_and_the_live_result() => Session.Dispatch(async () =>
+    {
+        await using var provider = Provider();
+        var texts = provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>();
+        var view = new FunctionWizardView(provider.GetRequiredService<Sheets.Engine.Evaluation.Functions.IFunctionRegistry>(), texts,
+            provider.GetRequiredService<Sheets.Engine.Localization.IFormulaLocalization>(),
+            provider.GetRequiredService<IFunctionCategoryLooks>(), provider.GetRequiredService<PulseOffice.UI.Icons.IIconCatalog>())
+        {
+            Evaluate = formula => formula.Contains('2') ? "2" : null,
+        };
+        var window = Show(view);
+
+        view.Search("ABS");
+        Dispatcher.UIThread.RunJobs();
+        view.FillArgument(0, "-2");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(view.Descriptions.Describe("ABS", PulseOffice.Localization.UiLanguages.ToCode(texts.Language)), view.DescriptionText);
+        Assert.Equal(texts.Format("functions.value", "2"), view.ValueText);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task La_linguetta_si_rinomina_in_linea() => Session.Dispatch(async () =>
     {
         var metrics = PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact);

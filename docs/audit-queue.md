@@ -603,3 +603,29 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Cells with a right-to-left text direction are not yet drawn right-aligned under General alignment in the grid.
 - Clone Formatting: a double-click to keep the brush on for several targets.
 - The copy frame is static dashes, not animated, and is cleared only by Esc or by pasting a cut.
+
+## GUI battery L3.1 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.1.md)
+
+- AutoFilter above/below average: the model has no such criterion; XLSX maps it to `dynamicFilter` aboveAverage and
+  belowAverage, ODS has no native form (would need our extension or a computed condition). Not started.
+- AutoFilter "between" is still two conditions joined by And; a single between entry in the condition list is not there.
+- Natural sort in XLSX is kept only by our extension; other spreadsheet applications sort plainly.
+- The sort dialog has no active-cell notion when a range is selected: "Sort by" starts at the range's first column.
+- The run stopped at the blocking defect: warning and information alerts, Mark Invalid Data, Remove duplicates, Text
+  to columns, Data Form, Random Numbers, Shuffle, Find and the dark theme re-check are to be run again.
+
+## GUI battery L2.1 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L2.1.md)
+
+- Function descriptions cover only about 45 common functions; the rest of the catalogue still falls back to the
+  category line in Insert Function.
+- Formula bar expand state is not remembered between sessions nor exposed as a View command.
+- Fill mode, recalculation refresh, error tooltip and formula bar band are to be rechecked live on Windows.
+
+## GUI battery L3.1 rerun
+
+- Ctrl+H for Find and replace: a command has one default gesture, and Ctrl+H is the macOS Hide shortcut (reserved);
+  binding it on Windows and Linux needs per-platform or alternate default gestures in `CommandDefinition`. Ctrl+Shift+H
+  stays the binding for now.
+- Text to columns: fixed-width mode and per-column type (General, Text, Date, Skip) are not there yet.
+- Find all results list does not scroll the grid when a result is picked (Find next and Replace now do).
+- Recheck live on Windows: Find scrolling, Replace button, Find panel query memory, dark error-alert preview.

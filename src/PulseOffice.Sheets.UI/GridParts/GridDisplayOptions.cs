@@ -7,6 +7,8 @@ internal sealed class GridDisplayOptions
 {
     public bool ShowFormulas { get; set; }
 
+    public Func<string, string> FormulaText { get; set; } = formula => formula;
+
     public bool ShowGridLines { get; set; } = true;
 
     public bool HighlightValues { get; set; }
@@ -26,6 +28,8 @@ internal sealed class GridDisplayOptions
     public ShapeObject? LiveShape { get; set; }
 
     public NotePreview? NotePreview { get; set; }
+
+    public ICellErrorTips ErrorTips { get; set; } = new NoCellErrorTips();
 
     public ICellLinkClicking CellLinks { get; set; } = new FixedCellLinkClicking(true);
 

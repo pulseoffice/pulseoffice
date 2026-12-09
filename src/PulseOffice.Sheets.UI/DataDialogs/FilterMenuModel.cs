@@ -186,12 +186,16 @@ public sealed class FilterMenuModel
     private readonly List<FilterValueItem> _items;
     private string _search = string.Empty;
     private IReadOnlyList<FilterValueItem>? _visible;
+    private readonly HashSet<string>? _passingBaseline;
 
-    public FilterMenuModel(FilterColumnFacts facts, ColumnFilter? current)
+    public FilterMenuModel(FilterColumnFacts facts, ColumnFilter? current, IReadOnlySet<string>? passing = null)
     {
         ArgumentNullException.ThrowIfNull(facts);
         Facts = facts;
-        _items = [.. facts.Values.Select(value => new FilterValueItem(value, current?.AllowedValues is null || current.AllowedValues.Contains(value.Value)))];
+        _items = [.. facts.Values.Select(value => new FilterValueItem(value,
+            (current?.AllowedValues is null || current.AllowedValues.Contains(value.Value)) && (passing is null || passing.Contains(value.Value))))];
+        if (passing is not null && current?.AllowedValues is null)
+            _passingBaseline = _items.Where(item => item.Chosen).Select(item => item.Value.Value).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
         Blanks = current?.IncludeBlanks ?? true;
     }
 
@@ -284,7 +288,7 @@ public sealed class FilterMenuModel
     public IReadOnlySet<string>? Allowed()
     {
         var chosen = Visible.Where(item => item.Chosen).Select(item => item.Value.Value).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
-        return chosen.Count == _items.Count ? null : chosen;
+        return chosen.Count == _items.Count || (_passingBaseline is not null && chosen.SetEquals(_passingBaseline)) ? null : chosen;
     }
 
     public int ShownRows()

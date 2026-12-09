@@ -9,11 +9,35 @@ namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
 internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice.Localization.ITextCatalog texts)
 {
+    private const int ExpandedLines = 4;
+
+    private Grid? _formulaBar;
+    private TextBox? _formulaBox;
+    private Button? _expander;
+
+    public Border? FormulaBand { get; private set; }
+
+    public bool FormulaBarExpanded { get; private set; }
+
+    public void SetFormulaBarExpanded(bool expanded)
+    {
+        if (_formulaBar is null || _formulaBox is null || _expander is null) return;
+        FormulaBarExpanded = expanded;
+        var single = metrics.ControlHeight + metrics.SpacingMedium;
+        _formulaBar.Height = expanded ? single + (ExpandedLines - 1) * metrics.FontSize * 1.4 : single;
+        _formulaBox.TextWrapping = expanded ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        _formulaBox.VerticalContentAlignment = expanded ? VerticalAlignment.Top : VerticalAlignment.Center;
+        _expander.Content = expanded ? "\u25B4" : "\u25BE";
+        var key = expanded ? "ledger.formulaBar.collapse" : "ledger.formulaBar.expand";
+        ToolTip.SetTip(_expander, texts[key]);
+        Avalonia.Automation.AutomationProperties.SetName(_expander, texts[key]);
+    }
+
     public Control Build(TextBox nameBox, TextBox formulaBox, SheetTabStrip sheetTabs, SheetGridView grid, Canvas overlay)
     {
         var formulaBar = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"),
+            ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"),
             Height = metrics.ControlHeight + metrics.SpacingMedium,
         };
 
@@ -33,6 +57,23 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         formulaBar.Children.Add(marker);
         formulaBar.Children.Add(formulaBox);
 
+        var expander = new Button
+        {
+            Padding = new Thickness(metrics.SpacingSmall, 0),
+            MinHeight = 0,
+            Height = metrics.ControlHeight,
+            VerticalAlignment = VerticalAlignment.Top,
+            Focusable = false,
+        };
+        expander.Classes.Add("dialogQuiet");
+        expander.Click += (_, _) => SetFormulaBarExpanded(!FormulaBarExpanded);
+        Grid.SetColumn(expander, 3);
+        formulaBar.Children.Add(expander);
+        _formulaBar = formulaBar;
+        _formulaBox = formulaBox;
+        _expander = expander;
+        SetFormulaBarExpanded(false);
+
         var formulaBand = new Border
         {
             Child = formulaBar,
@@ -41,6 +82,7 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         }
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        FormulaBand = formulaBand;
 
         var layout = new DockPanel { LastChildFill = true };
 
@@ -64,7 +106,6 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
 
         layout.Children.Add(surface);
         return layout;
-    
     }
 
     private Grid TabBand(SheetTabStrip sheetTabs)

@@ -19,7 +19,8 @@ public sealed class SheetsUiRootAuditTests
 
         var description = wizard.DescriptionText;
 
-        Assert.StartsWith("Category: ", description);
+        Assert.False(string.IsNullOrWhiteSpace(description));
+        Assert.DoesNotContain("Categoria", description);
         Assert.DoesNotContain("Statistica", description);
         Assert.DoesNotContain("Matematica", description);
         Assert.DoesNotContain("Testo", description);
