@@ -58,20 +58,15 @@ public sealed class DeckToolCommands(
     private async Task RedactAsync(CancellationToken ct)
     {
         if (Context.Target is not { } t || t.Selected() is not TextElement element) return;
-        if (!await redactionPrompt.ConfirmAsync(texts["redact.deck.question"],
-                "command.deck.tools.redact.title", ct).ConfigureAwait(true)) return;
-        if (t.TextRange() is { } chosen && chosen.Start < chosen.End)
-        {
-            t.ApplyText((text, range) => range is { } part && part.Start < part.End
-                ? formatter.Transform(text, part, _ => redaction.Mask)
-                : text);
-            status.Report(texts.Format("redact.deck.done", 1), NotificationSeverity.Success);
-            return;
-        }
+        var chosen = t.TextRange() is { } live && live.Start < live.End ? t.CommitSelection() : null;
+        var question = chosen is null ? "redact.deck.question" : "redact.deck.selectionQuestion";
+        if (!await redactionPrompt.ConfirmAsync(texts[question], "command.deck.tools.redact.title", ct).ConfigureAwait(true)) return;
+        if (t.CurrentSlide() is not { } slide || slide.Find(chosen?.ElementId ?? element.Id) is not TextElement current) return;
 
-        if (t.CurrentSlide() is not { } slide || slide.Find(element.Id) is not TextElement current) return;
-
-        t.Actions.EditText(slide, current.Id, redaction.MaskAll(current.Text));
+        var masked = chosen is { } part
+            ? formatter.Transform(current.Text, (part.Start, part.End), _ => redaction.Mask)
+            : redaction.MaskAll(current.Text);
+        t.Actions.EditText(slide, current.Id, masked);
         status.Report(texts.Format("redact.deck.done", 1), NotificationSeverity.Success);
     }
 

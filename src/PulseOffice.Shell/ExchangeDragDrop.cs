@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -41,6 +42,7 @@ public sealed class ExchangeDragDrop(
         {
             if (e.Handled || e.DataTransfer.Contains(DataFormat.File) || Target() is null || e.DataTransfer is not IAsyncDataTransfer transfer) return;
             e.Handled = true;
+            if (workspace.Active?.View is IDropPointTarget aim and Visual visual) aim.AimDrop(e.GetPosition(visual));
             await DropAsync(transfer).ConfigureAwait(true);
         });
         workspace.DocumentOpened += (_, document) => Attach(document.View, document.Module);

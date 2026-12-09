@@ -4639,6 +4639,7 @@
   "command.deck.tools.redact.title": "Ausgewählten Text schwärzen…",
   "command.deck.tools.autoRedact.title": "Automatisch schwärzen…",
   "redact.deck.question": "Den gesamten Text dieses Felds schwärzen?",
+  "redact.deck.selectionQuestion": "Den markierten Text schwärzen?",
   "redact.deck.auto.explanation": "Sucht und schwärzt erkennbare Daten in der ganzen Präsentation, Notizen eingeschlossen.",
   "redact.deck.done": "Geschwärzte Texte: {0}",
   "command.deck.macro.editor.title": "Makroverwaltung…",

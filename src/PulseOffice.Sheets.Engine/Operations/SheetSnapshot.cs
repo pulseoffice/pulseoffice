@@ -35,6 +35,8 @@ public sealed record SheetSnapshot(
 
     public AutoFilterMemento? AutoFilter { get; init; }
 
+    public IReadOnlyList<DefinedName>? Names { get; init; }
+
     public IReadOnlyList<(Worksheet Sheet, SheetRangeFilter? Filter)> RangeFilters { get; init; } = [];
 
     public SheetRangeSort? RangeSort { get; init; }
@@ -88,6 +90,7 @@ public sealed class SheetSnapshots : ISheetSnapshots
                     .Where(pair => pair.Value.HasFormula)
                     .Select(pair => (other, pair.Key, pair.Value.Formula!)))],
             AutoFilter = sheet.AutoFilter.Save(),
+            Names = sheet.Owner is { } names ? [.. names.DefinedNames] : null,
             RangeFilters = [.. (sheet.Owner?.Sheets ?? [sheet]).Select(owner => (owner, owner.RangeFilter))],
             RangeSort = sheet.RangeSort,
             Scenarios = [.. sheet.Scenarios],
@@ -169,11 +172,18 @@ public sealed class SheetSnapshots : ISheetSnapshots
         foreach (var (owner, filter) in snapshot.RangeFilters) owner.RangeFilter = filter;
         sheet.RangeSort = snapshot.RangeSort;
         if (sheet.Owner is { } book) book.Consolidation = snapshot.Consolidation;
+        if (sheet.Owner is { } namesBook && snapshot.Names is { } names) RestoreNames(namesBook, names);
 
         foreach (var (other, address, formula) in snapshot.OtherFormulas)
             if (other[address].Formula != formula) other[address] = other[address] with { Formula = formula };
 
         engine.RecalculateAll();
+    }
+
+    private void RestoreNames(Workbook book, IReadOnlyList<DefinedName> names)
+    {
+        foreach (var name in book.DefinedNames.Except(names).ToList()) book.RemoveName(name.Name, name.Scope);
+        foreach (var name in names) book.DefineName(name);
     }
 
     private void Replace<T>(List<T> target, IReadOnlyList<T> source)

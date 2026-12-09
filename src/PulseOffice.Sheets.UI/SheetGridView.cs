@@ -564,6 +564,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler? ViewportMoved { add => Viewport.Moved += value; remove => Viewport.Moved -= value; }
 
+    public CellAddress? CellAtPointer(Point point) => Viewport.CellAt(Viewport.ToLocal(point));
+
     public Rect CellBounds(CellAddress address) => Viewport.ToScreen(Viewport.MergedRect(address));
 
     public sealed record ObjectChange(

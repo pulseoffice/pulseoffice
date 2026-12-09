@@ -28,7 +28,7 @@ using PulseOffice.UI.Controls.Drawing;
 
 namespace PulseOffice.Sheets.UI;
 
-public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRelease, IShellViewOptions, IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, PulseOffice.Shell.IActiveContextClaim
+public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRelease, IShellViewOptions, IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Services.IDropPointTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, PulseOffice.Shell.IActiveContextClaim
 {
     public void CommitPendingEdits()
     {
@@ -702,6 +702,11 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     }
 
     public void FocusDocument() => _grid.Focus();
+
+    public void AimDrop(Point point)
+    {
+        if (this.TranslatePoint(point, _grid) is { } local && _grid.CellAtPointer(local) is { } address) _selection.MoveTo(address);
+    }
 
     public IReadOnlyList<PulseOffice.UI.Controls.Navigation.IWindowRegion> Regions =>
     [

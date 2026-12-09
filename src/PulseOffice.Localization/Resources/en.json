@@ -4639,6 +4639,7 @@
   "command.deck.tools.redact.title": "Redact Selected Text…",
   "command.deck.tools.autoRedact.title": "Auto-Redact…",
   "redact.deck.question": "Redact all the text in this box?",
+  "redact.deck.selectionQuestion": "Redact the selected text?",
   "redact.deck.auto.explanation": "Finds and redacts recognisable data across the whole presentation, speaker notes included.",
   "redact.deck.done": "Texts redacted: {0}",
   "command.deck.macro.editor.title": "Macro Manager…",

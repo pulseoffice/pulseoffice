@@ -336,11 +336,15 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         if (position is { } at)
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
-            Position = at;
+            Position = OnScreen(at);
         }
 
         Show();
     }
+
+    private PixelPoint OnScreen(PixelPoint at) => (Screens.ScreenFromPoint(at) ?? Screens.Primary) is not { } screen ? at : new PixelPoint(
+        Math.Clamp(at.X, screen.WorkingArea.X, Math.Max(screen.WorkingArea.X, screen.WorkingArea.Right - (int)(Width * screen.Scaling))),
+        Math.Clamp(at.Y, screen.WorkingArea.Y, Math.Max(screen.WorkingArea.Y, screen.WorkingArea.Bottom - (int)(Height * screen.Scaling))));
 
     public bool Contains(PixelPoint screenPoint) =>
         IsVisible && new PixelRect(Position, PixelSize.FromSize(ClientSize, RenderScaling)).Contains(screenPoint);

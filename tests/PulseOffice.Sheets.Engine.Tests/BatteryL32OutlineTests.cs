@@ -45,6 +45,23 @@ public sealed class BatteryL32OutlineTests(EngineFixture fixture) : IClassFixtur
     }
 
     [Fact]
+    public void Restoring_the_snapshot_after_subtotals_gives_back_the_named_range()
+    {
+        var workbook = List(out var engine);
+        var sheet = workbook.Sheets[0];
+        var original = new DefinedName("Amounts", sheet.Name + ".$B$2:$B$4");
+        workbook.DefineName(original);
+        var snapshots = new SheetSnapshots();
+        var before = snapshots.Capture(sheet);
+        new SheetSubtotals().Apply(engine, 0, Request());
+        Assert.NotEqual(original, workbook.FindName("Amounts"));
+
+        snapshots.Restore(engine, 0, before);
+
+        Assert.Equal(original, workbook.FindName("Amounts"));
+    }
+
+    [Fact]
     public void Showing_level_two_after_level_one_keeps_the_deeper_groups_collapsed()
     {
         var sheet = new Worksheet("Sheet1");

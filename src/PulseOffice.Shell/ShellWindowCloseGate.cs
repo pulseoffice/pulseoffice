@@ -9,6 +9,7 @@ public sealed class ShellWindowCloseGate(
     QuitCoordinator quit,
     IUnsavedChangesGuard guard,
     Func<IShellWindowHost> host,
+    IShellWindowFocus focus,
     ILogger<ShellWindowCloseGate> logger)
 {
     private readonly HashSet<IShellWindowHandle> _confirmed = new(ReferenceEqualityComparer.Instance);
@@ -32,6 +33,8 @@ public sealed class ShellWindowCloseGate(
         if (!documents.Any(document => document.IsModified)) return;
 
         args.Cancel = true;
+        if (window is IShellWindowScopeOwner owner) focus.Focus(owner.Scope);
+        window.Activate();
         _ = ConfirmThenCloseAsync(window, documents, closeWindow);
     }
 

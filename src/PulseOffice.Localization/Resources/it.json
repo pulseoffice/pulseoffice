@@ -4639,6 +4639,7 @@
   "command.deck.tools.redact.title": "Oscura il testo selezionato…",
   "command.deck.tools.autoRedact.title": "Oscuramento automatico…",
   "redact.deck.question": "Oscurare tutto il testo di questa casella?",
+  "redact.deck.selectionQuestion": "Oscurare il testo selezionato?",
   "redact.deck.auto.explanation": "Cerca e oscura i dati riconoscibili in tutta la presentazione, note del relatore comprese.",
   "redact.deck.done": "Testi oscurati: {0}",
   "command.deck.macro.editor.title": "Gestione macro…",

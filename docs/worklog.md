@@ -15524,3 +15524,20 @@ Results in `docs/gui-battery/2026-12-09-windows-D5.1.md`, `-D5.2.md`, `-X1.1.md`
   `SeriesDialogFormatTests`, `OdpCommentIdTests`, `CommentsRound113Tests`, `DeckDesignDialogTests`,
   `SharedObjectViewTests`, `CommandPaletteViewTests`.
 - Left open: audit queue, "GUI battery D5.1-X1.1".
+
+## GUI battery Windows recheck fixes (2026-12-09)
+
+- Deck redact selected text: the selection is captured (`CommitSelection`) before the confirmation modal, which ends
+  text editing; the question now says "selected text" when there is one. `DeckTextEditing` holds the editor selection
+  while focus is on a text-editing companion (palette, menu bar, ribbon) and gives it back when the editor regains
+  focus, so palette commands (redact, paragraph Move Up/Down, formats) act on the caret paragraph or selection.
+- Ledger Subtotals undo: `SheetSnapshot` now carries the workbook's defined names, so undoing any snapshot-recorded
+  tool (subtotals, text to columns, statistics) restores names widened by its row insertions.
+- Cross-window object drop: `IDropPointTarget` (UI.Controls); `ExchangeDragDrop` aims the active view at the drop
+  point before receiving, and Ledger moves its selection to the cell under the pointer.
+- Torn-off window close: the closing window's scope is focused and the window activated before the unsaved-changes
+  modal; a window shown at a screen point is clamped to that screen's working area.
+- Resolved comment card: the shared review panel already marks resolved cards (header suffix, dimmed body); a test
+  now proves the card refreshes after a resolve.
+- Tests: `DeckPaletteTextTargetTests`, `BatteryL32OutlineTests`, `LedgerDropPointTests`, `ReviewPanelResolvedTests`.
+- Left open: audit queue, "GUI battery Windows recheck".

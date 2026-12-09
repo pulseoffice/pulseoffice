@@ -4639,6 +4639,7 @@
   "command.deck.tools.redact.title": "Caviarder le texte sélectionné…",
   "command.deck.tools.autoRedact.title": "Caviardage automatique…",
   "redact.deck.question": "Caviarder tout le texte de ce cadre ?",
+  "redact.deck.selectionQuestion": "Caviarder le texte sélectionné ?",
   "redact.deck.auto.explanation": "Recherche et caviarde les données reconnaissables dans toute la présentation, notes de l'orateur comprises.",
   "redact.deck.done": "Textes caviardés : {0}",
   "command.deck.macro.editor.title": "Gestion des macros…",

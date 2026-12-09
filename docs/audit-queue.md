@@ -757,3 +757,15 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Verify on Windows: drag between windows and file drop target (focus on drag-over), Deck comment threads in
   PowerPoint (legacy comments with `p15:threadingInfo`), palette Enter right after typing.
 - Join: run the Deck command sweep (colour-mode commands are now always enabled).
+
+## GUI battery Windows recheck
+
+- Recheck live on Windows: Deck redact selection from the palette, Subtotals undo with a named range, cross-window
+  drop position, torn-off unsaved-changes dialog placement, resolved comment marking (the headless test passes, so the
+  live report may come from a stale panel or a too-subtle marking).
+- Snapshot undo restores names but not chart series references or print areas on other sheets widened by row
+  insertions.
+- Deck and Folio do not implement `IDropPointTarget` yet: their cross-window drops land at the default place.
+- Paragraph Move Up after inserting fields: verified headless without fields only; editor and model offsets with
+  field runs not checked.
+- CSE array insert-row refusal not rechecked (SendKeys could not create a CSE array).

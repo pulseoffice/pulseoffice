@@ -4639,6 +4639,7 @@
   "command.deck.tools.redact.title": "Ocultar el texto seleccionado…",
   "command.deck.tools.autoRedact.title": "Ocultación automática…",
   "redact.deck.question": "¿Ocultar todo el texto de este cuadro?",
+  "redact.deck.selectionQuestion": "¿Ocultar el texto seleccionado?",
   "redact.deck.auto.explanation": "Busca y oculta los datos reconocibles en toda la presentación, notas del orador incluidas.",
   "redact.deck.done": "Textos ocultados: {0}",
   "command.deck.macro.editor.title": "Gestión de macros…",

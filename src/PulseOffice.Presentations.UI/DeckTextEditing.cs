@@ -39,6 +39,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
     private PulseOffice.UI.Controls.Text.Editing.InlineTextEditor? _editorHost;
     private IDisposable? _typing;
     private PendingTextFormat? _pending;
+    private (int Start, int End)? _held;
     private readonly Avalonia.Threading.DispatcherTimer _caretPulse = new() { Interval = TimeSpan.FromMilliseconds(120) };
 
     public TextBox? Editor => _editor;
@@ -56,16 +57,33 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
     public (int Start, int End)? EditorRange()
     {
         if (_editor is not { } editor) return null;
-        var start = Math.Min(editor.SelectionStart, editor.SelectionEnd);
-        var end = Math.Max(editor.SelectionStart, editor.SelectionEnd);
+        var (start, end) = Span(editor);
         return end > start ? (start, end) : null;
+    }
+
+    private (int Start, int End) Span(TextBox editor) =>
+        !editor.IsFocused && editor.SelectionStart == editor.SelectionEnd && _held is { } held
+            ? held
+            : (Math.Min(editor.SelectionStart, editor.SelectionEnd), Math.Max(editor.SelectionStart, editor.SelectionEnd));
+
+    private void Hold(TextBox editor)
+    {
+        if (!editor.IsFocused) return;
+        _held = (Math.Min(editor.SelectionStart, editor.SelectionEnd), Math.Max(editor.SelectionStart, editor.SelectionEnd));
+    }
+
+    private void Reselect(TextBox editor)
+    {
+        if (_held is not { } held || held.Start == held.End || editor.SelectionStart != editor.SelectionEnd) return;
+        var length = editor.Text?.Length ?? 0;
+        editor.SelectionStart = Math.Clamp(held.Start, 0, length);
+        editor.SelectionEnd = Math.Clamp(held.End, 0, length);
     }
 
     public TextSelection? CommitSelection()
     {
         if (_editor is not { } editor || _state.Editing is not { } element) return null;
-        var start = Math.Min(editor.SelectionStart, editor.SelectionEnd);
-        var end = Math.Max(editor.SelectionStart, editor.SelectionEnd);
+        var (start, end) = Span(editor);
         var map = CommitEditor();
         var mapped = new TextSelection(element.Id, map.Map(start), map.Map(end));
         return mapped.End > mapped.Start ? mapped : null;
@@ -75,8 +93,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
     {
         if (_host.RichInsertion is not { } insertion || _editor is not { } editor || _state.Editing is not { } element || _state.Current is null) return false;
 
-        var start = Math.Min(editor.SelectionStart, editor.SelectionEnd);
-        var end = Math.Max(editor.SelectionStart, editor.SelectionEnd);
+        var (start, end) = Span(editor);
         var map = CommitEditor();
         if (_state.Current.Find(element.Id) is not TextElement live) return false;
 
@@ -162,12 +179,14 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
             if (change.Property == TextBox.CaretIndexProperty
                 || change.Property == TextBox.SelectionStartProperty
                 || change.Property == TextBox.SelectionEndProperty)
-                { _caretPulse.Stop(); _caretPulse.Start(); _rulers.Update(); }
+                { if (_editor is { } live) Hold(live); _caretPulse.Stop(); _caretPulse.Start(); _rulers.Update(); }
         };
         _editorHost.PreeditChanged += (_, _) => RefreshLiveText();
         _typing = _editingServices.Typing?.Attach(_editor, _correction.TextLanguage);
         _editor.AddHandler(InputElement.KeyDownEvent, OnEditorKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         var box = _editor;
+        _held = null;
+        box.GotFocus += (_, _) => Reselect(box);
         box.LostFocus += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             if (!_state.EditorMenuOpen && ReferenceEquals(_editor, box) && !box.IsFocused && !_editingFocus.KeepsEditing(_host.View)) CommitEditor();
@@ -242,8 +261,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
 
         if (_state.Editing is not null && _editor is not null)
         {
-            var start = Math.Min(_editor.SelectionStart, _editor.SelectionEnd);
-            var end = Math.Max(_editor.SelectionStart, _editor.SelectionEnd);
+            var (start, end) = Span(_editor);
             var (wordStart, wordEnd) = end == start ? _caretWord.Around(_editor.Text ?? string.Empty, start) : (start, end);
             var map = CommitEditor();
             reopen = (map.Map(start), map.Map(end));
