@@ -15460,3 +15460,25 @@ Results in `docs/gui-battery/2026-12-09-windows-L5.3.md` and `-D1.1.md` (D1.2 is
   "Número total de diapositivas" (es).
 - Tests: `PhotoAlbumFitTests`, `TableSortBlanksLastTests`, `TextEditingCompanionSurfacesTests`.
 - Left open: audit queue, "GUI battery D1.2-D2.2".
+
+### GUI battery D3.1-D4.2 fixes (2026-12-09)
+
+Results in `docs/gui-battery/2026-12-09-windows-D3.1.md`, `-D3.2.md`, `-D4.1.md`, `-D4.2.md`.
+- In-show video pacing: `MediaFramePacer` (Platform) gives every frame a due time from its stamp, and when stamps do
+  not advance (zero or repeated sample times) spaces frames by the last interval (default 1/30 s), so the picture can no
+  longer race ahead of the playback clock; the Media Foundation decoder takes the sample's own `SampleTime`. Not yet seen
+  on a real Windows.
+- Show pen: the stroke's `Points` is replaced on every move (in-place adds did not re-render).
+- Theme for all slides moves slides on other masters onto the themed master in the same undo step
+  (`DeckLayoutActions.ApplyTheme`).
+- Slide pane and sorter thumbnails render the slide at its full logical size under a uniform scale
+  (`UniformSlideRendering`, `SlideView.RendersAtFullSize`), so text is not relaid out at tiny font sizes.
+- Presenter view is shown after the show and owned by it (stays in front); Set Up Show "in a window" opens a normal
+  window (`ShowWindowPlacement`); the show window activates itself when it opens.
+- Custom shows: Copy. Media player names embedded media with their type's extension (`MediaTypes.Named`).
+- Master elements in master view act on the master shown. Colour prompt confirms on Enter.
+- Palette: object align commands read "Align objects …", the line dialog "Line properties…".
+- Settings files with a UTF-8 byte order mark are read (checked; test added).
+- Tests: `BatteryD4MediaFramePacerTests`, `BatteryD4MediaNameTests`, `BatteryD3ThemeAllMastersTests`,
+  `BatteryD4UniformThumbnailTests`, `BatteryD3ColorPromptEnterTests`, `BatteryD3SettingsBomTests`, `DeckDesignDialogTests`.
+- Left open: audit queue, "GUI battery D3.1-D4.2".

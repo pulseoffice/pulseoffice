@@ -161,6 +161,7 @@ public sealed class MediaFoundationMediaDecoder : IMediaDecoder
                 time = TimeSpan.FromTicks(timestamp);
                 if ((flags & (SourceReaderFlag.EndOfStream | SourceReaderFlag.Error)) != 0) return null;
                 if (sample is null) continue;
+                if (sample.SampleTime > 0) time = TimeSpan.FromTicks(sample.SampleTime);
                 using var buffer = sample.ConvertToContiguousBuffer();
                 buffer.Lock(out var address, out _, out var length);
                 try

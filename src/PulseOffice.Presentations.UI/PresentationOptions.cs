@@ -14,6 +14,8 @@ public sealed record PresentationOptions(int StartIndex = 0, bool Loop = false, 
 
     public bool Kiosk { get; init; }
 
+    public bool Windowed { get; init; }
+
     public int LoopPauseMs { get; init; }
 
     public int KioskRestartMs { get; init; }

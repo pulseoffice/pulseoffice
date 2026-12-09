@@ -95,8 +95,9 @@ public sealed class DeckMasterCommands(
 
     private async Task ElementsAsync(CancellationToken ct)
     {
-        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
-        var master = t.Deck.MasterOf(slide);
+        if (Context.Target is not { } t) return;
+        var master = t.ViewMode() == DeckViewMode.Master ? t.EditedMaster() : t.CurrentSlide() is { } slide ? t.Deck.MasterOf(slide) : null;
+        if (master is null) return;
         var elements = await dialogs.ShowAsync<MasterElements>(
             new Design.MasterElementsView(t.Deck, master, elementViews),
             new DialogOptions { TitleKey = "command.deck.master.elements.title", PreferredWidth = 660 }, ct).ConfigureAwait(true);

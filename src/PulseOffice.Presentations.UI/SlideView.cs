@@ -339,6 +339,10 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
     public const double TwipsPerPixel = 15;
 
+    private readonly UniformSlideRendering _uniform = new();
+
+    public bool RendersAtFullSize { get; init; }
+
     private readonly IObjectSnapping _snapping;
 
     private ViewZoom _zoom = ViewZoom.Whole;
@@ -662,8 +666,14 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
         context.DrawRectangle(_shadow, null, _target.Translate(new Vector(0, 3)), 4, 4);
 
-        if (Quality == SlideOutputQuality.Color) _renderer.Render(context, Slide, Size, _target, EffectiveTheme, EffectiveMaster, Palette(), PlaybackVisual, Chrome, Fields);
-        else RenderFiltered(context);
+        if (Quality != SlideOutputQuality.Color) RenderFiltered(context);
+        else if (!RendersAtFullSize) _renderer.Render(context, Slide, Size, _target, EffectiveTheme, EffectiveMaster, Palette(), PlaybackVisual, Chrome, Fields);
+        else
+        {
+            var frame = _uniform.Plan(Size, _target);
+            using (context.PushTransform(frame.Transform))
+                _renderer.Render(context, Slide, Size, frame.Full, EffectiveTheme, EffectiveMaster, Palette(), PlaybackVisual, Chrome, Fields);
+        }
 
         if (Editable && Grid is { } grid)
         {

@@ -283,9 +283,10 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
         {
             using var stream = decoder.OpenVideo(path, info, start);
             if (stream is null) return;
+            var pacer = new MediaFramePacer(start);
             while (!ct.IsCancellationRequested && stream.Next() is { } frame)
             {
-                var wait = frame.Time - Position;
+                var wait = pacer.Wait(frame.Time, Position);
                 if (wait > TimeSpan.Zero && ct.WaitHandle.WaitOne(wait)) return;
                 if (!ct.IsCancellationRequested) FrameReady?.Invoke(this, frame);
             }

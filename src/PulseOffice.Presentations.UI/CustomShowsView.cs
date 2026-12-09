@@ -129,6 +129,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
     private Control BuildBody()
     {
         var newButton = TextButton(_texts["deck.customShows.new"], AddShow);
+        var copyButton = TextButton(_texts["deck.customShows.copy"], CopyShow);
         var deleteButton = TextButton(_texts["deck.customShows.delete"], DeleteShow);
         var presentButton = TextButton(_texts["deck.customShows.present"], PresentShow, accent: true);
 
@@ -136,7 +137,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
         {
             Orientation = Orientation.Horizontal,
             Spacing = _metrics.SpacingSmall,
-            Children = { newButton, deleteButton },
+            Children = { newButton, copyButton, deleteButton },
         };
 
         var left = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto"), Width = 220 };
@@ -387,6 +388,14 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
         var name = UniqueName(_texts["deck.customShows.defaultName"]);
         var show = new WorkingShow { Name = name, Ids = [.. _deck.Slides.Select(slide => slide.Id)] };
         _shows.Add(show);
+        RefreshList();
+        SelectShow(_shows.Count - 1);
+    }
+
+    public void CopyShow()
+    {
+        if (_current is null) return;
+        _shows.Add(new WorkingShow { Name = UniqueName(_current.Name), Ids = [.. _current.Ids] });
         RefreshList();
         SelectShow(_shows.Count - 1);
     }

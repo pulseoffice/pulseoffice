@@ -78,7 +78,7 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         {
             Deck = _deck,
             Size = _deck.Size, DeckTheme = _deck.Theme, Master = _deck.Master, Padding = 0,
-            Width = 220, Height = 124,
+            Width = 220, Height = 124, RendersAtFullSize = true,
         };
         thumb.Chrome = _state.ChromeFor(slide);
         thumb.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, slide);

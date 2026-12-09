@@ -281,6 +281,7 @@ public sealed class DeckCommands(
                 WithoutAnimation = deck.Setup.WithoutAnimation,
                 ManualAdvance = deck.Setup.Advance == ShowAdvanceMode.Manual && deck.Setup.Kind != ShowKind.Kiosk,
                 Kiosk = deck.Setup.Kind == ShowKind.Kiosk,
+                Windowed = deck.Setup.Kind == ShowKind.Window,
                 LoopPauseMs = deck.Setup.LoopPauseMs,
                 KioskRestartMs = deck.Setup.KioskRestartMs,
                 PenColor = deck.Setup.PenColor,
@@ -308,13 +309,6 @@ public sealed class DeckCommands(
                         NotificationSeverity.Warning)),
             });
 
-        if (withPresenter)
-        {
-            var presenter = new PresenterWindow(deck, new SlideRenderer(objectRenderer, texts), window, texts);
-            window.Closed += (_, _) => presenter.Close();
-            presenter.Show();
-        }
-
         var target = new Remote.WindowRemoteTarget(window);
         remote.Target = target;
         void EndWithDocument(object? sender, OpenDocument closed)
@@ -332,6 +326,12 @@ public sealed class DeckCommands(
 
         status.Report(texts["deck.presenting"]);
         window.Show();
+        if (withPresenter)
+        {
+            var presenter = new PresenterWindow(deck, new SlideRenderer(objectRenderer, texts), window, texts);
+            window.Closed += (_, _) => presenter.Close();
+            presenter.Show(window);
+        }
 
         return Task.CompletedTask;
     }

@@ -102,7 +102,7 @@ public sealed class DeckActions
         _slides.SetLayout(slide, template);
 
     public void ApplyTheme(Theme theme, SlideMaster master) =>
-        _design.ApplyTheme(theme, master);
+        _layouts.ApplyTheme(theme, master);
 
     public void SetMasterBackground(ColorRole background) =>
         _design.SetMasterBackground(background);

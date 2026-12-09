@@ -165,4 +165,22 @@ public static class MediaTypes
         ".flac" => "audio/flac",
         _ => "application/octet-stream",
     };
+
+    public static string ExtensionOf(string? mediaType) => mediaType?.ToLowerInvariant() switch
+    {
+        "video/mp4" => ".mp4",
+        "video/quicktime" => ".mov",
+        "video/webm" => ".webm",
+        "video/x-msvideo" or "video/avi" => ".avi",
+        "video/x-matroska" => ".mkv",
+        "audio/mpeg" or "audio/mp3" => ".mp3",
+        "audio/wav" or "audio/x-wav" or "audio/wave" => ".wav",
+        "audio/ogg" => ".ogg",
+        "audio/mp4" or "audio/x-m4a" => ".m4a",
+        "audio/flac" => ".flac",
+        _ => string.Empty,
+    };
+
+    public static string Named(string name, string? mediaType) =>
+        Of(name) != "application/octet-stream" ? name : name + ExtensionOf(mediaType);
 }

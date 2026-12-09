@@ -25,7 +25,7 @@ public sealed class DeckMediaCommands(IActiveDeckContext context, IMediaPlayer p
         var media = t.Deck.Slides.SelectMany(slide => slide.Elements.OfType<MediaElement>().Select(element => (slide, element))).ToList();
         var items = media.Select((entry, index) => new MediaItem(
             entry.element.Id,
-            entry.element.FileName ?? $"{t.Deck.Slides.ToList().IndexOf(entry.slide) + 1}.{index + 1}",
+            MediaTypes.Named(entry.element.FileName ?? $"{t.Deck.Slides.ToList().IndexOf(entry.slide) + 1}.{index + 1}", entry.element.MimeType),
             entry.element.MimeType,
             entry.element.Data)).ToList();
 

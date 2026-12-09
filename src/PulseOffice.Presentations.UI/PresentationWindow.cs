@@ -22,7 +22,7 @@ public sealed class PresentationWindow : Window
     private readonly ShowLoopClock _loopClock;
     private readonly ShowEffectLoop _effectLoop = new();
     private readonly IBrush _penBrush;
-    private readonly int _monitorIndex;
+    private readonly ShowWindowPlacement _placement;
 
     private readonly SlideView _front;
     private readonly SlideView _back;
@@ -102,7 +102,7 @@ public sealed class PresentationWindow : Window
         _manualAdvance = options.ManualAdvance;
         _kiosk = options.Kiosk;
         _loopClock = new ShowLoopClock(options.Kiosk, options.LoopPauseMs, options.KioskRestartMs);
-        _monitorIndex = options.MonitorIndex;
+        _placement = new ShowWindowPlacement(options.MonitorIndex, options.Windowed);
         _forms = options.Forms;
         _linkTips = options.LinkTips;
         _deckLinkTips = options.DeckLinkTips;
@@ -133,7 +133,7 @@ public sealed class PresentationWindow : Window
 
         Title = "PulseOffice — Deck";
         Background = Brushes.Black;
-        WindowState = WindowState.FullScreen;
+        _placement.Prepare(this);
         Content = _stage;
 
         ShowSlide(_front, _controller.SlideIndex);
@@ -148,21 +148,7 @@ public sealed class PresentationWindow : Window
         PointerMoved += OnPointerMoved;
         PointerWheelChanged += OnPointerWheelChanged;
         PointerReleased += (_, _) => _stroke = null;
-        Opened += (_, _) => { PlaceOnMonitor(); Focus(); };
-    }
-
-    private void PlaceOnMonitor()
-    {
-        if (_monitorIndex < 0) return;
-        if (Screens.All is not { Count: > 0 } all) return;
-        if (_monitorIndex >= all.Count) return;
-
-        var bounds = all[_monitorIndex].Bounds;
-        WindowState = WindowState.Normal;
-        Position = bounds.Position;
-        Width = bounds.Width;
-        Height = bounds.Height;
-        WindowState = WindowState.FullScreen;
+        Opened += (_, _) => { _placement.Place(this); Activate(); Focus(); };
     }
 
     private static Color ParseColor(string? hex) => !string.IsNullOrWhiteSpace(hex) && Color.TryParse(hex, out var color) ? color : Color.FromRgb(225, 29, 46);
@@ -538,7 +524,7 @@ public sealed class PresentationWindow : Window
 
         if (_tool == PointerTool.Pen && _stroke is { } stroke
             && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            stroke.Points.Add(e.GetPosition(_stage));
+            stroke.Points = new Points(stroke.Points) { e.GetPosition(_stage) };
 
         ShowLinkTip(e.GetPosition(_front));
     }

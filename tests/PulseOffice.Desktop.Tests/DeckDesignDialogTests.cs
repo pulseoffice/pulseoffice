@@ -231,6 +231,9 @@ public sealed class DeckDesignDialogTests : IDisposable
         shows.RemoveFromShow(0);
         shows.AddToShow(0, 1);
         Assert.Equal(shell.Deck.Slides[0].Id, shows.CurrentIds[1]);
+        var edited = shows.CurrentIds.ToList();
+        shows.CopyShow();
+        Assert.Equal(edited, shows.CurrentIds);
         window.Close();
 
         var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");

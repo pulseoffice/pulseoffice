@@ -195,6 +195,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             Master = _deck.Master,
             Padding = 0,
             Height = 96,
+            RendersAtFullSize = true,
         };
         thumb.Chrome = _state.ChromeFor(slide);
         thumb.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, slide);

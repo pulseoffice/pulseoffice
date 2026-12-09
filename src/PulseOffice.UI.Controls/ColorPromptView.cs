@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Services;
@@ -18,10 +20,16 @@ public sealed class ColorPromptView : UserControl, IDialogContent, IDialogFooter
         var picker = new ColorPickerView(initial, 1, texts, allowNone);
         Content = picker;
 
+        void Confirm() => Completed?.Invoke(this, new RibbonColor(picker.IsNone ? null : picker.Value));
         Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(texts["prompt.confirm"],
-                () => Completed?.Invoke(this, new RibbonColor(picker.IsNone ? null : picker.Value)), primary: true);
+            .WithAction(texts["prompt.confirm"], Confirm, primary: true);
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || (e.Route == RoutingStrategies.Tunnel) == e.Source is TextBox) return;
+            e.Handled = true;
+            Confirm();
+        }, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
     }
 }
 

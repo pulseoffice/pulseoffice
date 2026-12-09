@@ -708,3 +708,23 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   them in this instance.
 - Deck: no headless test yet for the unfilled freehand line style, the shape text editor's real fields or text editing
   kept alive through the palette.
+
+## GUI battery D3.1-D4.2
+
+- Minor: Convert to curve / polygon / metafile / contour drops the shape's flip, rotation and text.
+- Minor/cosmetic: Convert to 3D rotation object draws an extra shaded band; Convert to bitmap shows overflow text the
+  canvas clips.
+- Check: marquee selection on the Deck canvas selected nothing in the run (automation or real).
+- Minor: handout master view toggles (master background / objects) change the first handout frame.
+- Cosmetic: theme masters named in English rather than the localized theme name; theme gallery highlight stale after
+  Change master; slide format preset tiles stay landscape in portrait; Banner size label overflows; Edit style preview
+  always a rounded rectangle.
+- Minor: animation effect gallery popup drawn under the side pane or dialog.
+- Minor (large): animation effect options (direction/variant) and text animation by paragraph/word/letter in pane and
+  dialog, over the existing `IterateType` (codecs already round-trip it); needs model editing, UI and show playback.
+- Cosmetic: transition gallery thumbnails without names; "Reveal" thumbnail blank and no palette command; "Morph" vs
+  "Morphing". Note: Escape closes the Animation dialog outright; "Add effect" targets the title when the selection is lost.
+- Minor: presenter view slide picker; system-player fallback logs the refusal twice per click.
+- Cosmetic: Set Up Show combo clips "Custom slide show".
+- Verify on Windows: video pacing (`MediaFramePacer`), pen, presenter in front, windowed show, first input after the show
+  opens, thumbnails.

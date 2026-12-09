@@ -58,6 +58,14 @@ public sealed class DeckLayoutActions(
         foreach (var (slide, template) in moving) slideActions.Relayout(slide, template);
     }
 
+    public void ApplyTheme(Theme theme, SlideMaster master)
+    {
+        if (recorder.IsReadOnly) return;
+        using var transaction = history.BeginTransaction(texts["deck.action.theme"]);
+        design.ApplyTheme(theme, master);
+        ChangeMaster([.. deck.Slides.Where(slide => !ReferenceEquals(deck.MasterOf(slide), deck.Master))], deck.Master);
+    }
+
     public void DeleteMaster(SlideMaster master)
     {
         ArgumentNullException.ThrowIfNull(master);
