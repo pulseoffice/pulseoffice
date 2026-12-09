@@ -237,7 +237,7 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
                 var a = Math.Max(start, segment.Start);
                 var b = Math.Min(stop, segment.End);
                 if (b <= a) continue;
-                var area = segment.Text.BuildHighlightGeometry(frame.Origin(line, segment), a - segment.Start, b - a);
+                var area = segment.Text.SafeHighlight(frame.Origin(line, segment), a - segment.Start, b - a);
                 if (area is not null) rects.Add(area);
             }
 
@@ -350,10 +350,10 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
         var length = segment.End - segment.Start;
         var local = Math.Clamp(content - segment.Start, 0, length);
 
-        if (length == 0) return Edge(segment.Text.BuildHighlightGeometry(origin, 0, 1), origin, segment.Text.Height, leading: true);
+        if (length == 0) return Edge(segment.Text.SafeHighlight(origin, 0, 1), origin, segment.Text.Height, leading: true);
         return local < length
-            ? Edge(segment.Text.BuildHighlightGeometry(origin, local, 1), origin, segment.Text.Height, leading: true)
-            : Edge(segment.Text.BuildHighlightGeometry(origin, length - 1, 1), origin, segment.Text.Height, leading: false);
+            ? Edge(segment.Text.SafeHighlight(origin, local, 1), origin, segment.Text.Height, leading: true)
+            : Edge(segment.Text.SafeHighlight(origin, length - 1, 1), origin, segment.Text.Height, leading: false);
     }
 
     private Rect StackCaret(ComposedTextFrame frame, int line, int content)

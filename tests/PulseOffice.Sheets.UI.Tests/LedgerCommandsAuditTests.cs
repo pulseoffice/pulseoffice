@@ -360,7 +360,7 @@ public class LedgerCommandsAuditTests
         Assert.Equal(4, sheet.GetValue(new CellAddress(0, 1)).AsNumber());
     }
 
-    private static (Workbook Workbook, ActiveSheetContext Context, UndoStack History, Engine.Recalculation.CalculationEngine Engine) Sheet()
+    private static (Workbook Workbook, ActiveSheetContext Context, UndoStack History, Engine.Recalculation.CalculationEngine Engine) Sheet(Func<string, bool>? insertIntoEntry = null)
     {
         var workbook = Workbook.CreateDefault();
         var history = new UndoStack();
@@ -388,6 +388,7 @@ public class LedgerCommandsAuditTests
             WriteSelectedObjects = _ => { },
             SelectSheet = _ => { },
             WriteSelectedObject = _ => { },
+            InsertIntoEntry = insertIntoEntry,
         });
         return (workbook, context, history, engine);
     }
@@ -404,6 +405,23 @@ public class LedgerCommandsAuditTests
         await Misc(context).GetCommands().Single(c => c.Id == "ledger.insert.fieldDate").Execute(null!, CancellationToken.None);
 
         Assert.Equal(Values.ValueKind.Number, workbook.Sheets[0].GetValue(new CellAddress(0, 0)).Kind);
+    }
+
+    [Fact]
+    public async Task A_special_character_typed_during_cell_entry_goes_into_the_editor()
+    {
+        var typed = new List<string>();
+        var (workbook, context, history, _) = Sheet(text =>
+        {
+            typed.Add(text);
+            return true;
+        });
+
+        await Misc(context).GetCommands().Single(c => c.Id == "ledger.insert.nonBreakingHyphen").Execute(null!, CancellationToken.None);
+
+        Assert.Equal(["\u2011"], typed);
+        Assert.True(workbook.Sheets[0].GetValue(new CellAddress(0, 0)).IsEmpty);
+        Assert.False(history.CanUndo);
     }
 
     [Fact]

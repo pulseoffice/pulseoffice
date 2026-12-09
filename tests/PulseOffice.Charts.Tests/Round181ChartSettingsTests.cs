@@ -42,13 +42,13 @@ public class Round181ChartSettingsTests
     }
 
     [Fact]
-    public void Series_formats_merge_without_touching_analysis()
+    public void Series_formats_carry_each_series_own_analysis()
     {
         var trend = new ChartTrendline(TrendlineKind.Linear);
         var chart = Chart().WithSeriesFormat(0, new ChartSeriesFormat { Trendline = trend });
         var edited = new[]
         {
-            new ChartSeriesFormat { LineWidthPoints = 2.5, Dash = LineDash.Dot },
+            new ChartSeriesFormat { LineWidthPoints = 2.5, Dash = LineDash.Dot, Trendline = trend },
             new ChartSeriesFormat { Marker = MarkerSymbol.Diamond, MarkerSize = 9, SecondaryAxis = true },
         };
 
@@ -57,6 +57,7 @@ public class Round181ChartSettingsTests
         Assert.Equal(2.5, applied.SeriesFormat(0).LineWidthPoints);
         Assert.Equal(LineDash.Dot, applied.SeriesFormat(0).Dash);
         Assert.Equal(trend, applied.SeriesFormat(0).Trendline);
+        Assert.Null(applied.SeriesFormat(1).Trendline);
         Assert.Equal(MarkerSymbol.Diamond, applied.SeriesFormat(1).Marker);
         Assert.Equal(9, applied.SeriesFormat(1).MarkerSize);
         Assert.True(applied.HasSecondaryAxis);

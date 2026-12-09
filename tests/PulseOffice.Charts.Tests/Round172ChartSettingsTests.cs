@@ -15,10 +15,14 @@ public class Round172ChartSettingsTests
             .WithSeriesFormat(0, new ChartSeriesFormat { ErrorBars = custom })
             .WithSeriesFormat(1, new ChartSeriesFormat { ErrorBars = fixedBars });
 
-        var changed = mapper.Apply(chart, mapper.From(chart) with { SeriesCount = 2, Trendline = new ChartTrendline(TrendlineKind.Linear) });
+        var settings = mapper.From(chart);
+        var formats = settings.SeriesFormats!.ToArray();
+        formats[1] = formats[1] with { Trendline = new ChartTrendline(TrendlineKind.Linear) };
+        var changed = mapper.Apply(chart, settings with { SeriesCount = 2, SeriesFormats = formats });
 
         Assert.Equal(custom, changed.SeriesFormat(0).ErrorBars);
         Assert.Equal(fixedBars, changed.SeriesFormat(1).ErrorBars);
         Assert.Equal(TrendlineKind.Linear, changed.SeriesFormat(1).Trendline?.Kind);
+        Assert.Null(changed.SeriesFormat(0).Trendline);
     }
 }

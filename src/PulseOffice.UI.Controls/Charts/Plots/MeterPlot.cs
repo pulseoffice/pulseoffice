@@ -28,6 +28,10 @@ public sealed class MeterPlot : ChartPlotBase
                 DrawGantt(frame);
                 break;
 
+            case ChartType.Surface3D when frame.Data.Series.Count > 1 && frame.Data.Series.Min(row => row.Values.Count) > 1:
+                DrawSurface3D(frame);
+                break;
+
             default:
                 DrawHeatmap(frame);
                 break;
@@ -152,6 +156,47 @@ public sealed class MeterPlot : ChartPlotBase
                         frame.Plot.Y + cellHeight * row,
                         cellWidth,
                         cellHeight));
+            }
+    }
+
+    private void DrawSurface3D(ChartFrame frame)
+    {
+        var series = frame.Data.Series;
+        var rows = series.Count;
+        var columns = series.Min(row => row.Values.Count);
+        var values = series.SelectMany(row => row.Values.Take(columns)).Where(double.IsFinite).ToList();
+        if (values.Count == 0) return;
+
+        var minimum = values.Min();
+        var range = values.Max() - minimum;
+        var plot = frame.Plot;
+        double Fraction(double value) => double.IsFinite(value) && range > 0 ? (value - minimum) / range : 0.5;
+
+        Point Project(int row, int column)
+        {
+            var depth = (double)row / (rows - 1);
+            var across = (double)column / (columns - 1);
+            var height = Fraction(series[row].Values[column]);
+            return new Point(
+                plot.X + plot.Width * (0.7 * across + 0.3 * depth),
+                plot.Bottom - plot.Height * (0.3 * depth + 0.65 * height));
+        }
+
+        var pen = new Pen(frame.Marks.Stroke, 0.8);
+        for (var row = rows - 2; row >= 0; row--)
+            for (var column = 0; column < columns - 1; column++)
+            {
+                var corners = new[] { Project(row, column), Project(row, column + 1), Project(row + 1, column + 1), Project(row + 1, column) };
+                var average = new[] { (row, column), (row, column + 1), (row + 1, column + 1), (row + 1, column) }
+                    .Select(cell => Fraction(series[cell.Item1].Values[cell.Item2])).Average();
+                var geometry = new StreamGeometry();
+                using (var sink = geometry.Open())
+                {
+                    sink.BeginFigure(corners[0], true);
+                    foreach (var corner in corners.Skip(1)) sink.LineTo(corner);
+                    sink.EndFigure(true);
+                }
+                frame.Context.DrawGeometry(new SolidColorBrush(Gradient(average)), pen, geometry);
             }
     }
 

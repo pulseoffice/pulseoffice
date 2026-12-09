@@ -51,7 +51,7 @@ public sealed class LedgerPrintCommands(
 
         var input = new PageLayout.SheetPageSetupInput(
             current, papers.All,
-            string.Join(' ', sheet.PrintRanges.Select(range => range.ToString())),
+            string.Join("; ", sheet.PrintRanges.Select(range => range.ToString())),
             sheet.PrintTitleRows.Count, sheet.PrintTitleColumns.Count,
             sheet.Name, workspace.Active?.Title ?? sheet.Name,
             sources.For(Dialogs.ReferenceShape.RangeList));

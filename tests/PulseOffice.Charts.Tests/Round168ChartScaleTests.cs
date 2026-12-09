@@ -72,7 +72,7 @@ public class Round168ChartScaleTests
     }
 
     [Fact]
-    public void The_editor_settings_apply_a_trendline_to_every_series_in_one_change()
+    public void The_editor_settings_apply_a_trendline_to_the_chosen_series_only()
     {
         var mapper = new ChartSettingsMapper();
         var chart = new ChartDefinition { Id = "c", Type = ChartType.Line, SourceSheet = "S", SourceRange = "A1:C4" };
@@ -82,11 +82,11 @@ public class Round168ChartScaleTests
         var changed = mapper.Apply(chart, mapper.From(chart) with
         {
             SeriesCount = 2,
-            Trendline = new ChartTrendline(TrendlineKind.Linear),
+            SeriesFormats = [ChartSeriesFormat.Plain, new ChartSeriesFormat { Trendline = new ChartTrendline(TrendlineKind.Linear) }],
             ValueAxisScale = new ChartAxisScale { Maximum = 10 },
         });
 
-        Assert.Equal(TrendlineKind.Linear, changed.SeriesFormat(0).Trendline?.Kind);
+        Assert.Null(changed.SeriesFormat(0).Trendline);
         Assert.Equal(TrendlineKind.Linear, changed.SeriesFormat(1).Trendline?.Kind);
         Assert.Equal(10, changed.ValueAxis.Maximum);
     }

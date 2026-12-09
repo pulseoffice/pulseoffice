@@ -639,3 +639,38 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Group rows on pivot items creates a sheet outline group: pivot item grouping is not in the pivot model.
 - Pivot preview omits the row-total column; pivot values do not take the source number format.
 - Outline level changes are undo steps; other suites do not record them: decide and align.
+
+## GUI battery L3.3-L4.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.3.md, -L4.1.md, -L4.2.md)
+
+- Solver: no engine choice, no options (iterations, precision, non-negative, integer) and no result report; needs a
+  solver options model, an engine strategy and a report sheet writer (too large for a fix round).
+- ODBC provider: list system and user DSNs behind a Platform interface (Windows registry, unixODBC `odbc.ini` on Linux
+  and macOS) instead of only a free connection string.
+- Chart editor: the data range field shows the unqualified range for a chart placed on another sheet; it should show
+  and accept the sheet-qualified range.
+- Chart row insertion on another sheet: the engine shifts the compact range and keeps per-series sources
+  (`BatteryL42ChartSourceTests`); the battery failure was not reproduced in the engine; recheck live, including the
+  undo sequence that left a value-only totals row.
+- Dark theme: Import data preview table and the scenario values panel value cell stay white; the dark navy swatch in
+  sparkline and data-bar colour rows needs a contrast ring.
+- Data bars: the minimum value gets an empty bar; other suites draw a short bar.
+- Chart data labels and error-bar caps overlap the bars.
+- Chart context menu shows only the generic object group; `context.object.chart` is unused.
+- Scenarios: values panel read-only without cell labels; Show on an unsaved new scenario does not keep it; help says
+  "Apply" for the "Show" button. External Links keeps HTML for a .csv path. Deleting a connection takes two clicks.
+
+## GUI battery L4.3-L5.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L4.3.md, -L5.1.md, -L5.2.md)
+
+- Page break view: dragging manual and automatic break lines (creating manual breaks, one undo step) is not
+  implemented; it needs a new grid gesture over the break painter, too large for this fix round.
+- Print preview with several print areas: verify on Windows that every area is previewed now that Page setup keeps
+  the list (the field showed the areas space-separated and refused them).
+- Readable default object names ("Rectangle 1", "Image 1", localized) for Rename object and Save image instead of the
+  hex id: needs a naming service shared by the three modules.
+- Export as image and Insert media pickers open at the top-left of the screen on Windows: the file dialog service
+  already passes the focused shell window; needs a check on the VM.
+- Formula editor: the list and search now use the localized symbol names; a headless test of the list is missing.
+- Cosmetic: two shown comment boxes overlap; "Delete all comments" reports "Comment removed" (source not found in the
+  delete-all path, recheck which command ran); rows with redacted cells grow; auto-redact focus box clips its label.
+- Checks: objects in objects-001.ods do not follow row 2 growing (anchoring on read); Shift+click multi-selection of
+  objects; column break at C6 drew no line once; palette "Data" runs the number format, not the date field.

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Text.Rich;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Sheets.Addressing;
@@ -123,7 +124,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         if (address is not { } cell || viewport.Sheet is not { } sheet) return;
         if (sheet.Comments.GetValueOrDefault(cell) is not { AnnotatedText: { } span }) return;
         if (services.AnnotatedSpans.Shown(sheet[cell].Value.ToString() ?? string.Empty, shown, span) is not { } mapped || mapped.Start >= shown.Length) return;
-        if (text.BuildHighlightGeometry(origin, mapped.Start, Math.Min(mapped.Length, shown.Length - mapped.Start)) is not { } area) return;
+        if (text.SafeHighlight(origin, mapped.Start, Math.Min(mapped.Length, shown.Length - mapped.Start)) is not { } area) return;
         using (context.PushOpacity(AnnotatedOpacity))
             context.DrawGeometry(theme.Brush(PulseOffice.UI.Theming.Palette.Keys.Warning, Brushes.Transparent), null, area);
     }

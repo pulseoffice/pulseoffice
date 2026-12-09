@@ -46,6 +46,17 @@ public sealed class Round335SparklineRenderingTests
     private static bool IsBlue(byte[] pixels, int x, int y) => At(pixels, x, y) is { Blue: > 180, Red: < 80, Green: < 80 };
 
     [Fact]
+    public Task A_line_marks_its_negative_points_when_asked() => Session.Dispatch(() =>
+    {
+        var points = new SparklinePoints([1.0, -1.0, 1.0], -1, 1);
+        var line = new SparklineStyle { ColorHex = "#00FF00", NegativeHex = "#0000FF", MarkerHex = "#00FF00", LineWidth = 1 };
+
+        Assert.True(IsBlue(Render(points, SparklineKind.Line, line with { ShowNegative = true }), 30, 17));
+        Assert.False(IsBlue(Render(points, SparklineKind.Line, line with { ShowNegative = false }), 30, 17));
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Date_positions_move_a_column_away_from_the_even_slot() => Session.Dispatch(() =>
     {
         var even = new SparklinePoints([1.0, 1.0, 1.0], 0, 1);

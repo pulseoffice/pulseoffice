@@ -46,6 +46,7 @@ public sealed class ChartHierarchy : IChartHierarchy
             }
             list.Add(index);
         }
+        if (count > 1 && order.Count == count) return [new ChartCategoryBucket(string.Empty, [.. Enumerable.Range(0, count)])];
         return [.. order.Select(label => new ChartCategoryBucket(label, points[label]))];
     }
 

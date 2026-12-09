@@ -303,6 +303,23 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         AnnounceCell(sheet, cell);
     }
 
+    public bool InsertIntoEntry(string text)
+    {
+        var box = IsEditing ? CellEditor : _formulaTarget is not null ? FormulaBox : null;
+        if (box is null || string.IsNullOrEmpty(text)) return false;
+
+        var current = box.Text ?? string.Empty;
+        var start = Math.Clamp(Math.Min(box.SelectionStart, box.SelectionEnd), 0, current.Length);
+        var end = Math.Clamp(Math.Max(box.SelectionStart, box.SelectionEnd), 0, current.Length);
+        if (start == end) start = end = Math.Clamp(box.CaretIndex, 0, current.Length);
+
+        box.Text = current[..start] + text + current[end..];
+        box.CaretIndex = start + text.Length;
+        box.SelectionStart = box.SelectionEnd = box.CaretIndex;
+        box.Focus();
+        return true;
+    }
+
     public void FocusArea(SheetInputArea area)
     {
         if (area == SheetInputArea.NameBox)

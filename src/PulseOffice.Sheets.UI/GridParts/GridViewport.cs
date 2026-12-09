@@ -144,6 +144,7 @@ internal sealed class GridViewport
 
     public void ApplyFrozenPanes()
     {
+        if (Geometry.PanesAreSplit) return;
         var frozen = Sheet?.Frozen ?? FrozenPanes.None;
         if (Geometry.FrozenRows == frozen.Rows && Geometry.FrozenColumns == frozen.Columns) return;
         Geometry.FrozenRows = frozen.Rows;
@@ -154,6 +155,7 @@ internal sealed class GridViewport
     public void FreezePanes(int rows, int columns)
     {
         if (Sheet is { } sheet) sheet.Frozen = new FrozenPanes(Math.Max(rows, 0), Math.Max(columns, 0));
+        Geometry.PanesAreSplit = false;
         Geometry.FrozenRows = Math.Max(rows, 0);
         Geometry.FrozenColumns = Math.Max(columns, 0);
 

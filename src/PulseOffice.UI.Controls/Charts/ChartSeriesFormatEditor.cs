@@ -16,6 +16,16 @@ public sealed class ChartSeriesFormatEditor : UserControl
         MarkerSymbol.Cross, MarkerSymbol.Star, MarkerSymbol.Plus, MarkerSymbol.Dash, MarkerSymbol.Dot,
     ];
 
+    private static readonly TrendlineKind?[] Trendlines =
+    [
+        null, TrendlineKind.Linear, TrendlineKind.Exponential, TrendlineKind.Logarithmic, TrendlineKind.Polynomial, TrendlineKind.Power, TrendlineKind.MovingAverage,
+    ];
+
+    private static readonly ErrorBarKind?[] ComputedErrorBars =
+    [
+        null, ErrorBarKind.FixedValue, ErrorBarKind.Percentage, ErrorBarKind.StandardDeviation, ErrorBarKind.StandardError,
+    ];
+
     private readonly ChartEditorFields _fields;
     private readonly List<ChartSeriesFormat> _formats;
     private readonly ComboBox _series;
@@ -24,6 +34,10 @@ public sealed class ChartSeriesFormatEditor : UserControl
     private readonly ComboBox _marker;
     private readonly TextBox _markerSize;
     private readonly CheckBox _secondary;
+    private readonly ComboBox _trendline;
+    private readonly ComboBox _errorBars;
+    private readonly TextBox _errorAmount;
+    private ErrorBarKind?[] _errorBarChoices = ComputedErrorBars;
     private readonly TextBox _point;
     private readonly ColorFieldControl _pointColour;
     private readonly TextBox _explosion;
@@ -42,6 +56,9 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _marker = fields.Choice("chart.series.marker", Markers.Select(marker => $"chart.marker.{fields.Lower(marker.ToString())}"), Edited);
         _markerSize = fields.Number("chart.series.markerSize", Edited);
         _secondary = fields.Check("chart.series.secondaryAxis", Edited);
+        _trendline = fields.Choice("chart.trendline", Trendlines.Select(kind => kind is { } chosen ? $"chart.trendline.{fields.Lower(chosen.ToString())}" : "chart.trendline.none"), Edited);
+        _errorBars = fields.Choice("chart.errorBars", ComputedErrorBars.Select(ErrorBarKey), Edited);
+        _errorAmount = fields.Number("chart.errorBars.amount", Edited);
         _point = fields.Number("chart.point.number", PointChosen);
         _point.PlaceholderText = fields.Texts["chart.point.none"];
         _pointColour = new ColorFieldControl(string.Empty, true, fields.Texts, fields.Metrics);
@@ -58,6 +75,8 @@ public sealed class ChartSeriesFormatEditor : UserControl
                 fields.Pair(fields.Field("chart.series.lineWidth", _lineWidth), fields.Field("chart.series.dash", _dash)),
                 fields.Pair(fields.Field("chart.series.marker", _marker), fields.Field("chart.series.markerSize", _markerSize)),
                 _secondary,
+                fields.Field("chart.trendline", _trendline),
+                fields.Pair(fields.Field("chart.errorBars", _errorBars), fields.Field("chart.errorBars.amount", _errorAmount)),
                 fields.Field("chart.point.number", _point),
                 fields.Pair(fields.Field("chart.point.colour", _pointColour), fields.Field("chart.point.explosion", _explosion)),
             },
@@ -107,6 +126,11 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _marker.SelectedIndex = Math.Max(0, Array.IndexOf(Markers, format.Marker));
         _markerSize.Text = format.MarkerSize is { } size ? size.ToString(_fields.Culture) : string.Empty;
         _secondary.IsChecked = format.SecondaryAxis;
+        _trendline.SelectedIndex = Math.Max(0, Array.IndexOf(Trendlines, format.Trendline?.Kind));
+        _errorBarChoices = format.ErrorBars?.Kind == ErrorBarKind.Custom ? [.. ComputedErrorBars, ErrorBarKind.Custom] : ComputedErrorBars;
+        _errorBars.ItemsSource = _errorBarChoices.Select(kind => _fields.Texts[ErrorBarKey(kind)]).ToArray();
+        _errorBars.SelectedIndex = Math.Max(0, Array.IndexOf(_errorBarChoices, format.ErrorBars?.Kind));
+        _errorAmount.Text = _fields.Shown(format.ErrorBars?.Value);
         _loading = false;
         LoadPoint();
     }
@@ -157,7 +181,28 @@ public sealed class ChartSeriesFormatEditor : UserControl
             Marker = _marker.SelectedIndex >= 0 && _marker.SelectedIndex < Markers.Length ? Markers[_marker.SelectedIndex] : MarkerSymbol.Automatic,
             MarkerSize = size is { } chosen ? Math.Clamp((int)Math.Round(chosen), SmallestMarker, LargestMarker) : null,
             SecondaryAxis = _secondary.IsChecked == true,
+            Trendline = ChosenTrendline(Current.Trendline),
+            ErrorBars = ChosenErrorBars(Current.ErrorBars),
         };
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private string ErrorBarKey(ErrorBarKind? kind) =>
+        kind is { } chosen ? $"chart.errorBars.{_fields.Lower(chosen.ToString())}" : "chart.errorBars.none";
+
+    private ChartTrendline? ChosenTrendline(ChartTrendline? original)
+    {
+        var index = _trendline.SelectedIndex;
+        if (index <= 0 || index >= Trendlines.Length || Trendlines[index] is not { } kind) return null;
+        return original is { } kept && kept.Kind == kind ? kept : new ChartTrendline(kind);
+    }
+
+    private ChartErrorBars? ChosenErrorBars(ChartErrorBars? original)
+    {
+        var index = _errorBars.SelectedIndex;
+        if (index <= 0 || index >= _errorBarChoices.Length || _errorBarChoices[index] is not { } kind) return null;
+        if (kind == ErrorBarKind.Custom) return original;
+        var amount = _fields.Parsed(_errorAmount) ?? (kind == ErrorBarKind.Percentage ? 5 : 1);
+        return original is { } kept && kept.Kind == kind ? kept with { Value = amount } : new ChartErrorBars(kind, amount);
     }
 }

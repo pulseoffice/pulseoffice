@@ -34,10 +34,6 @@ public sealed record ChartSettings
 
     public IReadOnlyList<ChartSeriesFormat>? SeriesFormats { get; init; }
 
-    public ChartTrendline? Trendline { get; init; }
-
-    public ChartErrorBars? ErrorBars { get; init; }
-
     public int SeriesCount { get; init; }
 
     public ChartPieSplit PieSplit { get; init; } = ChartPieSplit.Automatic;
@@ -76,8 +72,6 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
             SeriesFormats = chart.SeriesFormats is { Count: > 0 } formats
                 ? Enumerable.Range(0, formats.Count).Select(chart.SeriesFormat).ToArray()
                 : null,
-            Trendline = chart.SeriesFormat(0).Trendline,
-            ErrorBars = chart.SeriesFormat(0).ErrorBars,
             PieSplit = chart.PieSplit,
         };
     }
@@ -87,7 +81,7 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
         ArgumentNullException.ThrowIfNull(chart);
         ArgumentNullException.ThrowIfNull(settings);
 
-        var formatted = Analysed(Formatted(chart, settings), settings);
+        var formatted = Formatted(chart, settings);
         return formatted with
         {
             Type = settings.Type,
@@ -127,26 +121,10 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
                 Marker = chosen.Marker,
                 MarkerSize = chosen.MarkerSize,
                 SecondaryAxis = chosen.SecondaryAxis,
+                Trendline = chosen.Trendline,
+                ErrorBars = chosen.ErrorBars,
             };
             if (edited != current) result = result.WithSeriesFormat(series, edited);
-        }
-        return result;
-    }
-
-    private ChartDefinition Analysed(ChartDefinition chart, ChartSettings settings)
-    {
-        var first = chart.SeriesFormat(0);
-        var trendChanged = settings.Trendline != first.Trendline;
-        var errorsChanged = settings.ErrorBars != first.ErrorBars && settings.ErrorBars?.Kind != ErrorBarKind.Custom;
-        if (!trendChanged && !errorsChanged) return chart;
-        var count = Math.Max(settings.SeriesCount, chart.SeriesFormats?.Count ?? 0);
-        var result = chart;
-        for (var series = 0; series < Math.Max(count, 1); series++)
-        {
-            var format = result.SeriesFormat(series);
-            if (trendChanged) format = format with { Trendline = settings.Trendline };
-            if (errorsChanged) format = format with { ErrorBars = settings.ErrorBars };
-            result = result.WithSeriesFormat(series, format);
         }
         return result;
     }

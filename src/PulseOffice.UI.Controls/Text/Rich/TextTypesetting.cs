@@ -114,8 +114,7 @@ public sealed class SpellingWaves
     {
         foreach (var word in words)
         {
-            var area = formatted.BuildHighlightGeometry(origin, offset + word.Start, word.Length);
-            if (area is null || area.Bounds.Width <= 0) continue;
+            if (formatted.SafeHighlight(origin, offset + word.Start, word.Length) is not { } area || area.Bounds.Width <= 0) continue;
 
             PaintWave(context, area.Bounds, scale);
         }

@@ -52,9 +52,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private readonly TextBox _range = new();
     private readonly TextBlock _rangeError = new() { TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly ChartSeriesRanges? _seriesRanges;
-    private readonly ComboBox _trendline = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly ComboBox _errorBars = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly TextBox _errorAmount = new();
     private readonly ChartEditorFields _fields;
     private readonly ChartAxisScaleEditor _axes;
     private readonly ChartSeriesFormatEditor _seriesFormats;
@@ -62,18 +59,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private readonly ChartPieSplitEditor _pieSplit;
     private readonly List<Control> _pages = [];
     private readonly ContentControl _page = new();
-
-    private static readonly TrendlineKind?[] TrendlineChoices =
-    [
-        null, TrendlineKind.Linear, TrendlineKind.Exponential, TrendlineKind.Logarithmic, TrendlineKind.Polynomial, TrendlineKind.Power, TrendlineKind.MovingAverage,
-    ];
-
-    private static readonly ErrorBarKind?[] ComputedErrorBarChoices =
-    [
-        null, ErrorBarKind.FixedValue, ErrorBarKind.Percentage, ErrorBarKind.StandardDeviation, ErrorBarKind.StandardError,
-    ];
-
-    private ErrorBarKind?[] _errorBarChoices = ComputedErrorBarChoices;
 
     private static readonly LegendPosition[] LegendPositions =
     [
@@ -279,7 +264,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _legend.SelectedIndex = Math.Max(0, Array.IndexOf(LegendPositions, settings.Legend));
         _legend.SelectionChanged += (_, _) => Refresh();
 
-        AnalysisOptions(settings);
         Check(_grid, "chart.showGridLines", settings.ShowGridLines, Refresh);
         Check(_header, "chart.firstRowIsHeader", settings.FirstRowIsHeader, Reload);
         _header.IsEnabled = _request.HeaderEditable;
@@ -309,13 +293,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _pages.Add(Page(_axes));
         _pages.Add(Page(
             _seriesFormats,
-            Caption(Texts["chart.analysis"]),
-            FieldLabel(Texts["chart.trendline"]),
-            _trendline,
-            FieldLabel(Texts["chart.errorBars"]),
-            _errorBars,
-            FieldLabel(Texts["chart.errorBars.amount"]),
-            _errorAmount,
             Caption(Texts["chart.pieSplit"]),
             _pieSplit));
         _pages.Add(Page(_dataLabels));
@@ -377,42 +354,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         return stack;
     }
 
-    private void AnalysisOptions(ChartSettings settings)
-    {
-        _trendline.ItemsSource = TrendlineChoices.Select(kind => Texts[kind is { } chosen ? $"chart.trendline.{Lower(chosen.ToString())}" : "chart.trendline.none"]).ToArray();
-        _trendline.SelectedIndex = Math.Max(0, Array.IndexOf(TrendlineChoices, settings.Trendline?.Kind));
-        _trendline.SelectionChanged += (_, _) => Refresh();
-        _errorBarChoices = settings.ErrorBars?.Kind == ErrorBarKind.Custom ? [.. ComputedErrorBarChoices, ErrorBarKind.Custom] : ComputedErrorBarChoices;
-        _errorBars.ItemsSource = _errorBarChoices.Select(kind => Texts[kind is { } chosen ? $"chart.errorBars.{Lower(chosen.ToString())}" : "chart.errorBars.none"]).ToArray();
-        _errorBars.SelectedIndex = Math.Max(0, Array.IndexOf(_errorBarChoices, settings.ErrorBars?.Kind));
-        _errorBars.SelectionChanged += (_, _) => Refresh();
-        _errorAmount.Text = _fields.Shown(settings.ErrorBars?.Value);
-        _errorAmount.PlaceholderText = Texts["chart.scale.automatic"];
-        _errorAmount.TextChanged += (_, _) => Refresh();
-        Avalonia.Automation.AutomationProperties.SetName(_errorAmount, Texts["chart.errorBars.amount"]);
-        Avalonia.Automation.AutomationProperties.SetName(_trendline, Texts["chart.trendline"]);
-        Avalonia.Automation.AutomationProperties.SetName(_errorBars, Texts["chart.errorBars"]);
-    }
-
     private IReadOnlyList<string> SeriesNames() => _data.Series.Select(series => series.Name).ToArray();
-
-    private ChartTrendline? ChosenTrendline()
-    {
-        var kind = _trendline.SelectedIndex > 0 && _trendline.SelectedIndex < TrendlineChoices.Length ? TrendlineChoices[_trendline.SelectedIndex] : null;
-        if (kind is not { } chosen) return null;
-        return _request.Settings.Trendline is { } original && original.Kind == chosen ? original : new ChartTrendline(chosen);
-    }
-
-    private ChartErrorBars? ChosenErrorBars()
-    {
-        var kind = _errorBars.SelectedIndex > 0 && _errorBars.SelectedIndex < _errorBarChoices.Length ? _errorBarChoices[_errorBars.SelectedIndex] : null;
-        if (kind is not { } chosen) return null;
-        if (chosen == ErrorBarKind.Custom) return _request.Settings.ErrorBars;
-        var amount = _fields.Parsed(_errorAmount) ?? (chosen == ErrorBarKind.Percentage ? 5 : 1);
-        return _request.Settings.ErrorBars is { } original && original.Kind == chosen
-            ? original with { Value = amount }
-            : new ChartErrorBars(chosen, amount);
-    }
 
     private void Check(CheckBox box, string key, bool value, Action changed)
     {
@@ -474,8 +416,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         CategoryAxisScale = _axes.Scale(ChartAxisRole.Category),
         SecondaryValueAxisScale = _axes.Scale(ChartAxisRole.SecondaryValue),
         SeriesFormats = _seriesFormats.Formats,
-        Trendline = ChosenTrendline(),
-        ErrorBars = ChosenErrorBars(),
         SeriesCount = _data.Series.Count,
         PieSplit = _pieSplit.Split,
     };

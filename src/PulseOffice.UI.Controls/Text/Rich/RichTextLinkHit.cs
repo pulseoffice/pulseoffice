@@ -56,7 +56,7 @@ public sealed class RichTextLinkHit(RunText runText) : IRichTextLinkHit
                     var to = Math.Min(position + length, segment.End);
                     position += length;
                     if (run.Hyperlink is not { Length: > 0 } address || to <= from) continue;
-                    if (segment.Text.BuildHighlightGeometry(origin, from - segment.Start, to - from) is not { } geometry) continue;
+                    if (segment.Text.SafeHighlight(origin, from - segment.Start, to - from) is not { } geometry) continue;
                     var bounds = geometry.Bounds.TransformToAABB(composed.Placement);
                     if (bounds.Width > 0 && bounds.Height > 0) areas.Add(new RichTextLinkArea(bounds, new RichTextLink(address, run.HyperlinkTip)));
                 }
@@ -75,7 +75,7 @@ public sealed class RichTextLinkHit(RunText runText) : IRichTextLinkHit
             var to = Math.Min(position + length, segment.End);
             position += length;
             if (run.Hyperlink is not { Length: > 0 } address || to <= from) continue;
-            if (segment.Text.BuildHighlightGeometry(origin, from - segment.Start, to - from) is { } area && area.FillContains(local))
+            if (segment.Text.SafeHighlight(origin, from - segment.Start, to - from) is { } area && area.FillContains(local))
                 return new RichTextLink(address, run.HyperlinkTip);
         }
         return null;

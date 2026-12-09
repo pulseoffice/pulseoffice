@@ -102,6 +102,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public void RequestRefresh() => Current.RequestRefresh();
 
+    public bool InsertIntoEntry(string text) => Current.InsertIntoEntry(text);
+
     public void FreezePanes(int rows, int columns) => Current.FreezePanes(rows, columns);
 
     public void SplitPanes(int rows, int columns) => Current.SplitPanes(rows, columns);

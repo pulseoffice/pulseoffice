@@ -57,6 +57,8 @@ public sealed record SheetTarget
 
     public Action<SheetInputArea>? FocusArea { get; init; }
 
+    public Func<string, bool>? InsertIntoEntry { get; init; }
+
     public Action<CellAddress>? Reveal { get; init; }
 }
 
@@ -114,6 +116,8 @@ public interface IActiveSheetContext
     void Detach(Avalonia.Controls.Control owner, Workbook workbook) => Detach(workbook);
 
     void RequestRefresh();
+
+    bool InsertIntoEntry(string text) => false;
 
     void FreezePanes(int rows, int columns);
 
@@ -197,6 +201,8 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     }
 
     public void RequestRefresh() => _target?.Refresh();
+
+    public bool InsertIntoEntry(string text) => _target?.InsertIntoEntry?.Invoke(text) ?? false;
 
     public void FreezePanes(int rows, int columns) => _target?.FreezePanes(rows, columns);
 

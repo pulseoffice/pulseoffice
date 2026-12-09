@@ -26,7 +26,7 @@ public sealed class PlainShapeTextLines : IPlainShapeTextLines
         for (var index = 0; index < pieces.Length; index++)
         {
             var piece = pieces[index];
-            if (piece.Trim().Length > 0 && text.BuildHighlightGeometry(origin, start, piece.Length) is { } area
+            if (piece.Trim().Length > 0 && text.SafeHighlight(origin, start, piece.Length) is { } area
                 && area.Bounds.Intersect(clip) is { Width: > 0, Height: > 0 } bounds)
                 boxes.Add(new RichTextLineBox(index, null, bounds) { Placement = placement });
             start += piece.Length + 1;

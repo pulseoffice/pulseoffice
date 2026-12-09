@@ -127,6 +127,7 @@ public sealed class LedgerMiscCommands(
 
     private void Append(string text)
     {
+        if (Context.InsertIntoEntry(text)) return;
         if (Context.Workbook is not { } workbook) return;
 
         var cell = workbook.Sheets[Context.SheetIndex][Context.Selection.Start];

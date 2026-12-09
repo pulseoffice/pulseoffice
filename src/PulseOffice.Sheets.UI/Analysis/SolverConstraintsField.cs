@@ -30,7 +30,7 @@ public sealed class SolverConstraintsEditor : ConditionRowsEditor<SolverConstrai
     public SolverConstraintsEditor(ITextCatalog texts, DesignTokens.Metrics metrics, string suggestedCell)
         : base(texts, metrics, new ConditionRowsLayout(
             ["analysis.constraint.cell", "analysis.constraint.operator", "analysis.constraint.value"],
-            "*,1.3*,*", "analysis.constraint.add", "analysis.constraint.empty"))
+            "0.8*,2.4*,0.8*", "analysis.constraint.add", "analysis.constraint.empty"))
     {
         _suggestedCell = suggestedCell;
         Load([]);

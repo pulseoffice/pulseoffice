@@ -51,7 +51,7 @@ public sealed class UprightGlyphs : IUprightGlyphs
         ArgumentNullException.ThrowIfNull(glyphs);
         foreach (var glyph in glyphs)
         {
-            var area = text.BuildHighlightGeometry(origin, glyph.Start - offset, glyph.End - glyph.Start);
+            var area = text.SafeHighlight(origin, glyph.Start - offset, glyph.End - glyph.Start);
             if (area is null || area.Bounds.Width <= 0) continue;
             var cell = area.Bounds;
             using (context.PushTransform(Stand(cell)))

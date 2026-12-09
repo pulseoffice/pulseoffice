@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Text.Rich;
 using Avalonia;
 using Avalonia.Media;
 
@@ -76,7 +77,7 @@ public sealed class FormattedShapeTextLines : IShapeTextLines
     }
 
     private Rect? Probe(FormattedText text, int index) =>
-        text.BuildHighlightGeometry(default, index, 1) is { Bounds: { Height: > 0 } bounds } ? bounds : null;
+        text.SafeHighlight(default, index, 1) is { Bounds: { Height: > 0 } bounds } ? bounds : null;
 
     private void Add(SortedDictionary<double, double> lines, Rect bounds)
     {

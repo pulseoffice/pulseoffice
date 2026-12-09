@@ -34,6 +34,10 @@ public sealed class HierarchyPlot : ChartPlotBase
                 DrawSunburst(frame, _hierarchy.Roots(frame.Data));
                 break;
 
+            case ChartType.Sankey:
+                DrawSankey(frame);
+                break;
+
             case ChartType.Treemap:
                 DrawTreemap(frame, _hierarchy.Roots(frame.Data), frame.Plot, -1);
                 break;
@@ -183,5 +187,79 @@ public sealed class HierarchyPlot : ChartPlotBase
             sink.EndFigure(true);
         }
         frame.Context.DrawGeometry(brush, new Pen(frame.Marks.Separator, 1), geometry);
+    }
+
+    private void DrawSankey(ChartFrame frame)
+    {
+        var series = frame.Data.Series;
+        var sources = series.Max(row => row.Values.Count);
+        double Flow(int target, int source) =>
+            source < series[target].Values.Count && double.IsFinite(series[target].Values[source]) ? Math.Abs(series[target].Values[source]) : 0;
+        var outgoing = Enumerable.Range(0, sources).Select(source => Enumerable.Range(0, series.Count).Sum(target => Flow(target, source))).ToArray();
+        var incoming = Enumerable.Range(0, series.Count).Select(target => Enumerable.Range(0, sources).Sum(source => Flow(target, source))).ToArray();
+        var total = outgoing.Sum();
+        if (total <= 0) return;
+
+        const double NodeWidth = 10;
+        var plot = frame.Plot;
+        var gap = Math.Min(8, plot.Height * 0.04);
+        var leftScale = (plot.Height - gap * Math.Max(0, sources - 1)) / total;
+        var rightScale = (plot.Height - gap * Math.Max(0, series.Count - 1)) / total;
+        var leftTops = Tops(outgoing, leftScale, gap, plot.Y);
+        var rightTops = Tops(incoming, rightScale, gap, plot.Y);
+        var leftUsed = new double[sources];
+        var rightUsed = new double[series.Count];
+        var startX = plot.X + NodeWidth;
+        var endX = plot.Right - NodeWidth;
+
+        for (var source = 0; source < sources; source++)
+            for (var target = 0; target < series.Count; target++)
+            {
+                var flow = Flow(target, source);
+                if (flow <= 0) continue;
+                var top = leftTops[source] + leftUsed[source];
+                var bottom = top + flow * leftScale;
+                var rightTop = rightTops[target] + rightUsed[target];
+                var rightBottom = rightTop + flow * rightScale;
+                leftUsed[source] += flow * leftScale;
+                rightUsed[target] += flow * rightScale;
+                var middle = (startX + endX) / 2;
+                var geometry = new StreamGeometry();
+                using (var sink = geometry.Open())
+                {
+                    sink.BeginFigure(new Point(startX, top), true);
+                    sink.CubicBezierTo(new Point(middle, top), new Point(middle, rightTop), new Point(endX, rightTop));
+                    sink.LineTo(new Point(endX, rightBottom));
+                    sink.CubicBezierTo(new Point(middle, rightBottom), new Point(middle, bottom), new Point(startX, bottom));
+                    sink.EndFigure(true);
+                }
+                frame.Context.DrawGeometry(Brush(frame.Data, target, 0.45), null, geometry);
+            }
+
+        for (var source = 0; source < sources; source++)
+        {
+            var node = new Rect(plot.X, leftTops[source], NodeWidth, outgoing[source] * leftScale);
+            frame.Context.FillRectangle(frame.Marks.Stroke, node);
+            if (node.Height > 10) Label(frame, Category(frame, source), new Point(node.Right + 3, node.Y), 9);
+        }
+
+        for (var target = 0; target < series.Count; target++)
+        {
+            var node = new Rect(endX, rightTops[target], NodeWidth, incoming[target] * rightScale);
+            frame.Context.FillRectangle(Brush(frame.Data, target), node);
+            if (node.Height > 10) Label(frame, series[target].Name, new Point(endX - 4 - 6 * series[target].Name.Length, node.Y), 9);
+        }
+    }
+
+    private double[] Tops(double[] totals, double scale, double gap, double start)
+    {
+        var tops = new double[totals.Length];
+        var position = start;
+        for (var index = 0; index < totals.Length; index++)
+        {
+            tops[index] = position;
+            position += totals[index] * scale + (totals[index] > 0 ? gap : 0);
+        }
+        return tops;
     }
 }

@@ -567,6 +567,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             BeginReferencePick = BeginReferencePick,
             ShapeText = _shapeText.Facade(),
             FocusArea = _editing.FocusArea,
+            InsertIntoEntry = _editing.InsertIntoEntry,
         };
 
     private ISheetReferencePickSink? _referencePick;

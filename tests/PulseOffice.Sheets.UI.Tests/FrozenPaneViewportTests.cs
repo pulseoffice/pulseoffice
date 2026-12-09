@@ -50,4 +50,20 @@ public sealed class FrozenPaneViewportTests
         Assert.False(viewport.ShowsObjectAt(placed, new Point(bounds.X + 5, frozenBottom - 1)));
         Assert.True(viewport.ShowsObjectAt(placed, new Point(bounds.X + 5, frozenBottom + 1)));
     }
+
+    [Fact]
+    public void A_split_survives_the_next_frame_and_freezing_replaces_it()
+    {
+        var viewport = Viewport(Workbook.CreateDefault());
+        viewport.FreezePanes(0, 0);
+
+        viewport.SplitPanes(3, 2);
+        viewport.ApplyFrozenPanes();
+
+        Assert.True(viewport.Geometry.PanesAreSplit);
+        Assert.Equal((3, 2), (viewport.Geometry.FrozenRows, viewport.Geometry.FrozenColumns));
+
+        viewport.FreezePanes(1, 0);
+        Assert.False(viewport.Geometry.PanesAreSplit);
+    }
 }

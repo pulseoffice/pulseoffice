@@ -35,8 +35,7 @@ public sealed class LedgerConditionalRuleCommands(
             range => new ConditionalRule
             {
                 Range = range,
-                Operator = ConditionOperator.GreaterThan,
-                Operands = [AverageOf(range).ToString(System.Globalization.CultureInfo.InvariantCulture)],
+                Operator = ConditionOperator.AboveAverage,
                 Style = new CellStyle
                 {
                     BackgroundHex = "#D7F0DC",
@@ -105,19 +104,6 @@ public sealed class LedgerConditionalRuleCommands(
             return Task.CompletedTask;
         },
     };
-
-    private double AverageOf(CellRange range)
-    {
-        if (Context.Workbook is not { } workbook) return 0;
-
-        var numbers = workbook.Sheets[Context.SheetIndex]
-            .NonEmptyCellsIn(range)
-            .Where(pair => pair.Value.Value.Kind == ValueKind.Number)
-            .Select(pair => pair.Value.Value.AsNumber())
-            .ToList();
-
-        return numbers.Count == 0 ? 0 : Math.Round(numbers.Average(), 4);
-    }
 
     private CommandDefinition Data(string id, string? gesture, Action action, Func<bool>? enabled = null) =>
     Prototype(id) with

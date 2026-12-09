@@ -15388,3 +15388,36 @@ Results: docs/gui-battery/2026-12-09-windows-L3.2.md.
 - Statistics correlation/covariance rows are numbered ("Column 1"…) and the upper triangle stays blank.
 - Rename table preselects the table under the cursor (styled table first, then the smallest range).
 - Tests: `BatteryL32OutlineTests` (Sheets.Engine.Tests), `StatisticsProceduresTests` updated.
+
+## GUI battery L3.3, L4.1, L4.2 fixes (2026-12-09)
+
+Results in `docs/gui-battery/2026-12-09-windows-L3.3.md`, `-L4.1.md`, `-L4.2.md`.
+
+- Chart editor: trendline and error bars moved into the per-series format editor; `ChartSettings` no longer carries a
+  chart-wide trendline or error bars and `ChartSettingsMapper` applies each series' own analysis (custom error bars kept).
+- Chart gallery and rendering: box and violin plots with all-distinct categories draw one box per series instead of a
+  degenerate box per point (`ChartHierarchy.Buckets`); Sankey draws flows from categories to series; 3D surface draws a
+  projected mesh instead of the heat map.
+- Delete chart acts on the selected chart (falls back to charts anchored in the selected cells).
+- Line sparklines mark negative points when the negative marker is on.
+- "Highlight high values" stores an above-average rule instead of a fixed threshold.
+- Solver constraint operator column widened so the operator text is not clipped.
+- Tests: `BatteryL42ChartSourceTests` (Sheets.Engine.Tests), the sparkline negative-marker case in
+  `Round335SparklineRenderingTests`, chart settings tests updated for per-series analysis.
+- Left open: see audit queue, "GUI battery L3.3-L4.2".
+
+## GUI battery L4.3-L5.2 fixes (2026-12-09)
+
+- Command palette: the top match is highlighted even when disabled, so Enter shows the reason instead of running the
+  first enabled entry further down (that is how "Edit shape" started the format painter); the remembered row is reset
+  on every query.
+- Ledger: Insert > special characters and symbols go into the in-cell editor or the formula bar while an entry is
+  open (`IActiveSheetContext.InsertIntoEntry`), instead of writing the cell and being overwritten on Enter.
+- Ledger: Split view no longer reverts on the next frame (`ApplyFrozenPanes` skipped while split; freezing ends a split).
+- Page setup shows several print areas as a `; ` list, which the range-list reader accepts.
+- Hyperlink cells are drawn in the Info colour, underlined, unless the cell has its own font colour.
+- Shape fill and outline dialogs start from the current colour; formula editor symbol names localized in list and
+  search; singular redaction texts in five languages.
+- Tests: `CommandPaletteViewTests`, `LedgerCommandsAuditTests`, `FrozenPaneViewportTests`,
+  `GuiBatteryL52PrintRangeTests`, `ShapeColourCommandsTests`.
+- Left open: audit queue, "GUI battery L4.3-L5.2".

@@ -94,16 +94,13 @@ public sealed class LedgerChartCommands(
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Workbook is { } workbook
-                && workbook.Sheets[Context.SheetIndex].Objects
-                    .Any(placed => placed.Content is ChartDefinition && Context.Selection.Contains(placed.Anchor)),
+            EnabledWhen = _ => Context.Workbook is { } workbook && ChartsToDelete(workbook.Sheets[Context.SheetIndex]).Count > 0,
             Execute = (_, _) =>
             {
                 if (Context.Workbook is not { } workbook) return Task.CompletedTask;
 
                 var sheet = workbook.Sheets[Context.SheetIndex];
-                var selection = Context.Selection;
-                var removed = sheet.Objects.Where(o => o.Content is ChartDefinition && selection.Contains(o.Anchor)).ToList();
+                var removed = ChartsToDelete(sheet);
 
                 if (removed.Count == 0) return Task.CompletedTask;
                 if (sheet.Protection.IsEnabled)
@@ -125,11 +122,20 @@ public sealed class LedgerChartCommands(
                         undo: () => sheet.Objects.Add(placed)));
                 }
 
+                if (Context.SelectedObject is { } selected && removed.Contains(selected)) Context.SelectObject(null);
                 Context.RequestRefresh();
                 return Task.CompletedTask;
             },
         },
     ];
+
+    private List<PlacedObject> ChartsToDelete(Worksheet sheet)
+    {
+        if (Context.SelectedObject is { Content: ChartDefinition } selected)
+            return sheet.Objects.Contains(selected) ? [selected] : [];
+        var selection = Context.Selection;
+        return [.. sheet.Objects.Where(placed => placed.Content is ChartDefinition && selection.Contains(placed.Anchor))];
+    }
 
     private CommandDefinition Chart(string id, ChartType type) =>
     Prototype(id) with

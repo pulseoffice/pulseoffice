@@ -127,6 +127,7 @@ public sealed class SparklinePainter(ISparklineBars bars) : ISparklinePainter
             if (points.Values[index] is not { } value) return null;
             if (Style.ShowHighPoint && value >= High) return Own(Style.HighHex);
             if (Style.ShowLowPoint && value <= Low) return Own(Style.LowHex);
+            if (Style.ShowNegative && value < 0) return Own(Style.NegativeHex);
             if (Style.ShowFirstPoint && index == First) return Own(Style.FirstHex);
             if (Style.ShowLastPoint && index == Last) return Own(Style.LastHex);
             return null;

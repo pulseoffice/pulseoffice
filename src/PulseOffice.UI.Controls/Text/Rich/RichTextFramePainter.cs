@@ -92,7 +92,7 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
             position += length;
             if (run.Highlight is not { } colour || to <= from) continue;
 
-            var area = segment.Text.BuildHighlightGeometry(origin, from - segment.Start, to - from);
+            var area = segment.Text.SafeHighlight(origin, from - segment.Start, to - from);
             if (area is not null) scene.Context.DrawGeometry(new SolidColorBrush(Color.FromUInt32(colour)), null, area);
         }
     }
@@ -104,7 +104,7 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
             var from = Math.Max(offset + span.Start, segment.Start);
             var to = Math.Min(offset + span.Start + span.Length, segment.End);
             if (to <= from) continue;
-            var area = segment.Text.BuildHighlightGeometry(origin, from - segment.Start, to - from);
+            var area = segment.Text.SafeHighlight(origin, from - segment.Start, to - from);
             if (area is not null) scene.Context.DrawGeometry(scene.FoundFill, null, area);
         }
     }

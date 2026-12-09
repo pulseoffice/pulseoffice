@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Text.Rich;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
@@ -172,7 +173,7 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
             var start = Math.Clamp(at.Start + from, 0, length);
             var end = Math.Clamp(at.Start + Math.Min(to, at.Length), start, length);
             if (end <= start) return;
-            if (balloon.Body.BuildHighlightGeometry(origin, start, end - start) is { } area) context.DrawGeometry(brush, null, area);
+            if (balloon.Body.SafeHighlight(origin, start, end - start) is { } area) context.DrawGeometry(brush, null, area);
         }
         foreach (var comment in document.Comments.Thread(balloon.Anchor.Comment.Id))
             if (finds.All.TryGetValue(comment.Id, out var found))

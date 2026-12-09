@@ -12,8 +12,13 @@ public sealed class ShapeColourCommandsTests
 {
     private sealed class NoDialog : IColorDialog
     {
-        public Task<RibbonColor?> ChooseAsync(string? initial, bool allowNone, string titleKey, CancellationToken ct) =>
-            Task.FromResult<RibbonColor?>(null);
+        public string? Initial { get; private set; }
+
+        public Task<RibbonColor?> ChooseAsync(string? initial, bool allowNone, string titleKey, CancellationToken ct)
+        {
+            Initial = initial;
+            return Task.FromResult<RibbonColor?>(null);
+        }
     }
 
     private sealed class Memory : IRibbonMemory
@@ -61,5 +66,19 @@ public sealed class ShapeColourCommandsTests
         Assert.Equal("#123456", style.Fill.ColorHex);
         Assert.Equal("#123456", memory.Values["test.object.fill"]);
         Assert.Equal("#123456", ((ColorSplitSpec)fill.RibbonControl!).Selected!());
+    }
+
+    [Fact]
+    public async Task The_colour_dialog_starts_from_the_current_fill()
+    {
+        var dialog = new NoDialog();
+        var style = Changes.WithFill(new ShapeStyle(), "#2563EB");
+        var target = new ShapeColourTarget(() => style, (_, _) => { }, () => new RibbonPalette([], []));
+        var fill = new ShapeColourCommands(dialog, new Memory(), Changes)
+            .Fill(new CommandDefinition { Id = new CommandId("test.object.fill"), Module = ModuleKind.Sheets, Execute = (_, _) => Task.CompletedTask }, target);
+
+        await fill.Execute(new CommandContext(ModuleKind.Sheets, SelectionKind.None, DocumentState.DocumentOpen), CancellationToken.None);
+
+        Assert.Equal("#2563EB", dialog.Initial);
     }
 }

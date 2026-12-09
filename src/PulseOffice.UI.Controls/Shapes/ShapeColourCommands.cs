@@ -84,7 +84,8 @@ public sealed class ShapeColourCommands(IColorDialog colours, IRibbonMemory memo
             Execute = async (ctx, ct) =>
             {
                 var colour = ctx.Argument as RibbonColor
-                    ?? await colours.ChooseAsync(memory.Recall(key, fallback), true, $"command.{key}.title", ct).ConfigureAwait(true);
+                    ?? await colours.ChooseAsync(
+                        (target.Selected() is { } current ? read(current) : null) ?? memory.Recall(key, fallback), true, $"command.{key}.title", ct).ConfigureAwait(true);
 
                 if (colour is null) return;
 

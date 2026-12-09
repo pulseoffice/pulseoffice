@@ -78,4 +78,19 @@ public sealed class CommandPaletteViewTests
         Assert.Equal("p", Assert.IsType<CommandDefinition>(chosen).Id.Value);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Invio_su_una_voce_disattivata_non_esegue_un_altro_comando() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var disabled = Item("shape", "Modifica forma") with { Unavailable = "Nessuna forma selezionata" };
+        var (palette, window) = Open(_ => [new CommandPaletteSection(null, [disabled, Item("painter", "Copia formato")])]);
+        object? chosen = null;
+        palette.Completed += (_, value) => chosen = value;
+
+        Assert.Equal("shape", palette.Selected?.Command.Id.Value);
+        palette.Commit();
+        Assert.Null(chosen);
+        Assert.Contains("Nessuna forma selezionata", palette.Reason);
+        window.Close();
+    }, CancellationToken.None);
 }

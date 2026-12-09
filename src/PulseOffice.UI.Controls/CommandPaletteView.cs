@@ -158,8 +158,8 @@ public sealed class CommandPaletteView : UserControl, IDialogContent
         _results.ItemsSource = null;
         _results.ItemsSource = _entries.ToList();
 
-        var first = _entries.FindIndex(entry => entry is CommandPaletteItem { Presentation.IsAvailable: true });
-        if (first < 0) first = _entries.FindIndex(entry => entry is CommandPaletteItem);
+        _lastItem = -1;
+        var first = _entries.FindIndex(entry => entry is CommandPaletteItem);
         _results.SelectedIndex = first;
         if (first >= 0) _results.ScrollIntoView(0);
         _empty.IsVisible = first < 0;

@@ -49,7 +49,7 @@ public sealed class LedgerRedactionCommands(
             return;
         }
 
-        if (await prompt.ConfirmAsync(texts.Format("redact.question", hits.Count), "command.ledger.tools.redact.title", ct).ConfigureAwait(true))
+        if (await prompt.ConfirmAsync(hits.Count == 1 ? texts["redact.question.one"] : texts.Format("redact.question", hits.Count), "command.ledger.tools.redact.title", ct).ConfigureAwait(true))
             Apply(hits, texts["command.ledger.tools.redact.title"]);
     }
 
@@ -90,6 +90,6 @@ public sealed class LedgerRedactionCommands(
 
         Context.RequestRefresh();
 
-        status.Report(texts.Format("redact.done", hits.Count), NotificationSeverity.Success);
+        status.Report(hits.Count == 1 ? texts["redact.done.one"] : texts.Format("redact.done", hits.Count), NotificationSeverity.Success);
     }
 }

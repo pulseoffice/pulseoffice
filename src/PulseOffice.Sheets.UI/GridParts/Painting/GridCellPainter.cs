@@ -219,7 +219,14 @@ internal sealed class GridCellPainter(
                     ? OverflowOf(sheet, address, style, bounds)
                     : bounds;
 
-                values.Paint(context, presented, style, foreground, bounds, overflow, address);
+                var ink = foreground;
+                if (cell.Hyperlink is not null && !options.HighlightValues && style.Font.ColorHex == CellFont.Default.ColorHex)
+                {
+                    ink = theme.Brush(Palette.Keys.Info, foreground);
+                    style = style with { Font = style.Font with { Underline = true } };
+                }
+
+                values.Paint(context, presented, style, ink, bounds, overflow, address);
             }
         }
     }

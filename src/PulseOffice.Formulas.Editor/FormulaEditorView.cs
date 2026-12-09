@@ -250,12 +250,18 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         }
     }
 
+    private string ItemName(FormulaEntry entry) =>
+        _texts.TryGetValue($"item.{entry.Id}", out var named) ? named : entry.Id;
+
     private void Reload()
     {
-        _shown = _catalog.Search(_search.Text ?? string.Empty);
+        var query = _search.Text ?? string.Empty;
+        var matched = _catalog.Search(query).ToHashSet();
+        _shown = [.. _catalog.All.Where(entry => matched.Contains(entry)
+            || (query.Length > 0 && ItemName(entry).Contains(query, StringComparison.CurrentCultureIgnoreCase)))];
 
         _entries.ItemsSource = _shown
-            .Select(entry => $"{entry.Label}    {entry.Id}")
+            .Select(entry => $"{entry.Label}    {ItemName(entry)}")
             .ToList();
 
         if (_shown.Count > 0) _entries.SelectedIndex = 0;
@@ -268,7 +274,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
 
         var entry = _shown[_entries.SelectedIndex];
 
-        var title = _texts.TryGetValue($"item.{entry.Id}", out var named) ? named : entry.Id;
+        var title = ItemName(entry);
         var summary = entry.HasSummary && _texts.TryGetValue($"summary.{entry.Id}", out var text) ? text : null;
 
         _detail.Show(entry, title, summary);
