@@ -76,7 +76,7 @@ public sealed class StatisticsView : LedgerDialogView
 
         var table = _probe.Table(Choice);
         var rows = table.Rows.Take(SketchCells.Rows + 2)
-            .Select(row => (IReadOnlyList<SketchCell>)[new SketchCell(Kit[row.LabelKey], Header: true),
+            .Select(row => (IReadOnlyList<SketchCell>)[new SketchCell(row.Ordinal is { } ordinal ? Kit.Texts.Format(row.LabelKey, ordinal) : Kit[row.LabelKey], Header: true),
                 .. row.Values.Take(SketchCells.Columns - 1).Select(value => new SketchCell(
                     value.TryCoerceToNumber(out var number) ? number.ToString("G5", System.Globalization.CultureInfo.CurrentCulture) : value.ToString(),
                     Number: true))])

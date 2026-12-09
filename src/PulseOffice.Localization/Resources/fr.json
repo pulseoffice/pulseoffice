@@ -3596,7 +3596,7 @@
   "statistics.anova.total": "Total",
   "statistics.anova.within": "Dans les groupes",
   "statistics.chiSquare": "Khi-deux",
-  "statistics.column": "Colonne",
+  "statistics.columnNumbered": "Colonne {0}",
   "statistics.correlation": "Corrélation",
   "statistics.count": "Nombre",
   "statistics.degreesOfFreedom": "Degrés de liberté",

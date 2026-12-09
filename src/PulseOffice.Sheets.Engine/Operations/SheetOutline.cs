@@ -141,10 +141,15 @@ public sealed class SheetOutline : ISheetOutline
         var groups = GroupsOf(sheet, axis);
         using var deferral = sheet.Layout.DeferRowVisibilityNotifications();
 
-        for (var index = 0; index < groups.Count; index++)
+        foreach (var index in Enumerable.Range(0, groups.Count).OrderBy(index => groups[index].Level))
         {
-            if (groups[index].Level > level) Collapse(sheet, axis, index);
-            else Expand(sheet, axis, index);
+            var group = groups[index];
+            var collapse = group.Level > level;
+            if (axis == StructureAxis.Rows && collapse) sheet.Layout.HideRows(group.First, group.Last);
+            else if (axis == StructureAxis.Rows) sheet.Layout.ShowRows(group.First, group.Last);
+            else if (collapse) sheet.Layout.HideColumns(group.First, group.Last);
+            else sheet.Layout.ShowColumns(group.First, group.Last);
+            groups[index] = group with { IsCollapsed = collapse };
         }
     }
 

@@ -629,3 +629,13 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Text to columns: fixed-width mode and per-column type (General, Text, Date, Skip) are not there yet.
 - Find all results list does not scroll the grid when a result is picked (Find next and Replace now do).
 - Recheck live on Windows: Find scrolling, Replace button, Find panel query memory, dark error-alert preview.
+
+## GUI battery L3.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.2.md)
+
+- Pivot dialog has no source range field (the source is taken from the selection or current region only); needs a
+  range field in `PivotPromptView` and the edit path.
+- Pivot filter (page) fields get no page-field cell above the table: the renderer has no page area; needs layout and
+  ODS/XLSX mapping of the page-field rows.
+- Group rows on pivot items creates a sheet outline group: pivot item grouping is not in the pivot model.
+- Pivot preview omits the row-total column; pivot values do not take the source number format.
+- Outline level changes are undo steps; other suites do not record them: decide and align.

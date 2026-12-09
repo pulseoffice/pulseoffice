@@ -3596,7 +3596,7 @@
   "statistics.anova.total": "Gesamt",
   "statistics.anova.within": "Innerhalb der Gruppen",
   "statistics.chiSquare": "Chi-Quadrat",
-  "statistics.column": "Spalte",
+  "statistics.columnNumbered": "Spalte {0}",
   "statistics.correlation": "Korrelation",
   "statistics.count": "Anzahl",
   "statistics.degreesOfFreedom": "Freiheitsgrade",

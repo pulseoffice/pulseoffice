@@ -69,16 +69,18 @@ public sealed class LedgerDataCommands(
 
         Sheet("ledger.outline.collapse", "data/outline", sheet =>
         {
-            for (var index = 0; index < sheet.RowGroups.Count; index++)
-                if (sheet.RowGroups[index].Contains(Context.Selection.Start.Row))
-                    outline.Collapse(sheet, StructureAxis.Rows, index);
+            var (axis, groups, position) = OutlineTarget(sheet);
+            for (var index = 0; index < groups.Count; index++)
+                if (groups[index].Contains(position))
+                    outline.Collapse(sheet, axis, index);
         }),
 
         Sheet("ledger.outline.expand", "data/outline", sheet =>
         {
-            for (var index = 0; index < sheet.RowGroups.Count; index++)
-                if (sheet.RowGroups[index].Contains(Context.Selection.Start.Row))
-                    outline.Expand(sheet, StructureAxis.Rows, index);
+            var (axis, groups, position) = OutlineTarget(sheet);
+            for (var index = 0; index < groups.Count; index++)
+                if (groups[index].Contains(position))
+                    outline.Expand(sheet, axis, index);
         }),
 
         Prototype("ledger.data.removeDuplicates") with
@@ -93,7 +95,17 @@ public sealed class LedgerDataCommands(
         },
     ];
 
-    private async Task RemoveDuplicatesAsync(CancellationToken ct)
+    private (StructureAxis Axis, List<OutlineGroup> Groups, int Position) OutlineTarget(Worksheet sheet)
+    {
+        var row = Context.Selection.Start.Row;
+        var column = Context.Selection.Start.Column;
+        var wholeColumns = Context.Selection.RowCount >= CellAddress.MaxRows;
+        return !wholeColumns && sheet.RowGroups.Any(group => group.Contains(row))
+            ? (StructureAxis.Rows, sheet.RowGroups, row)
+            : (StructureAxis.Columns, sheet.ColumnGroups, column);
+    }
+
+        private async Task RemoveDuplicatesAsync(CancellationToken ct)
     {
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;

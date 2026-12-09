@@ -406,13 +406,14 @@ public sealed class LedgerToolCommands(
 
             engine.SetValue(
                 new SheetCell(Context.SheetIndex, new CellAddress(destination.Row + row, destination.Column)),
-                CellValue.Text(texts[entry.LabelKey]));
+                CellValue.Text(entry.Ordinal is { } ordinal ? texts.Format(entry.LabelKey, ordinal) : texts[entry.LabelKey]));
 
             for (var column = 0; column < entry.Values.Count; column++)
-                engine.SetValue(
-                    new SheetCell(Context.SheetIndex,
-                        new CellAddress(destination.Row + row, destination.Column + column + 1)),
-                    entry.Values[column]);
+                if (!entry.Values[column].IsEmpty)
+                    engine.SetValue(
+                        new SheetCell(Context.SheetIndex,
+                            new CellAddress(destination.Row + row, destination.Column + column + 1)),
+                        entry.Values[column]);
         }
 
         Record(engine, sheet, before, texts["command.ledger.data.statistics.title"]);

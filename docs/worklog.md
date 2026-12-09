@@ -15373,3 +15373,18 @@ Results in docs/gui-battery/2026-12-09-windows-L2.1.md.
 - Shuffle summary text now matches its preview; the validation error-alert preview uses theme tokens.
 - Tests: `GuiBatteryL31FindTests` (Sheets.UI.Tests), new theory in `OdfValidationAuditTests`. Left open: see the audit
   queue, "GUI battery L3.1 rerun".
+
+## GUI battery L3.2 fixes (2026-12-09)
+
+Results: docs/gui-battery/2026-12-09-windows-L3.2.md.
+- Undo of Subtotals left a constant in the grand-total row: restoring the snapshot clears the sheet and writes the
+  cells back, and each write recalculated the dependents the engine still knew, among them the removed subtotal
+  formulas, whose values landed in the cleared cells. The engine now forgets a sheet's formulas when the sheet is
+  cleared.
+- Outline level 2 after level 1 showed every row: `ShowLevel` expanded the outer group and skipped the inner groups
+  already marked collapsed. It now sets every group by level, outer levels first, hiding or showing unconditionally.
+- Ribbon Collapse/Expand act on column groups when no row group holds the selection (or whole columns are selected).
+- Pivot table from a single cell takes the current region, not the used area.
+- Statistics correlation/covariance rows are numbered ("Column 1"…) and the upper triangle stays blank.
+- Rename table preselects the table under the cursor (styled table first, then the smallest range).
+- Tests: `BatteryL32OutlineTests` (Sheets.Engine.Tests), `StatisticsProceduresTests` updated.

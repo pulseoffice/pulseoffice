@@ -205,7 +205,7 @@ public class StatisticsProceduresTests
     {
         var table = Statistics.Correlation([[1, 2, 3, 100], [2, 4, 6]]);
 
-        Assert.Equal(1, Value(table, "statistics.column", 0) , 6);
+        Assert.Equal(1, Value(table, "statistics.columnNumbered", 0) , 6);
         Assert.Equal(1, table.Rows[1].Values[0].AsNumber(), 6);
     }
 

@@ -90,10 +90,22 @@ public sealed class CalculationEngine
         _columns.Reset(workbook);
         _workbook.DatabaseRanges.Changed += OnTablesChanged;
         _workbook.CellContentChanged += OnExternalChange;
-        _workbook.SheetCleared += _ => _aggregates.Clear();
+        _workbook.SheetCleared += OnSheetCleared;
         _workbook.NamesChanged += (_, _) => { if (_writing == 0 && _formulas.Count > 0) RecalculateAll(); };
         _workbook.RowVisibilityChanged += OnRowVisibilityChanged;
         _workbook.MergesChanged += OnMergesChanged;
+    }
+
+    private void OnSheetCleared(Worksheet sheet)
+    {
+        _aggregates.Clear();
+        var index = _workbook.IndexOf(sheet);
+        if (index < 0) return;
+        foreach (var cell in _formulas.Keys.Where(cell => cell.SheetIndex == index).ToList())
+        {
+            _formulas.Remove(cell);
+            _values.Remove(cell);
+        }
     }
 
     private void OnMergesChanged(Worksheet sheet)
@@ -265,36 +277,9 @@ public sealed class CalculationEngine
                 cell => new WorkbookEvaluationContext(this, cell),
                 name => Workbook.FindSheet(name) is { } sheet ? Workbook.IndexOf(sheet) : -1));
 
-        foreach (var cell in SubstitutionOrder(formulaCell, substitutions.Keys)) context.Prepare(cell);
+        foreach (var cell in _graph.SubstitutionOrder(formulaCell, substitutions.Keys, _formulas.ContainsKey)) context.Prepare(cell);
 
         return Evaluate(formula, context);
-    }
-
-    private IReadOnlyList<SheetCell> SubstitutionOrder(SheetCell target, IEnumerable<SheetCell> inputs)
-    {
-        var affected = _graph.TransitiveDependents(inputs);
-        if (affected.Count == 0) return [];
-
-        var bySheet = affected.Where(_formulas.ContainsKey).GroupBy(cell => cell.SheetIndex)
-            .ToDictionary(group => group.Key, group => group.ToList());
-        var needed = new HashSet<SheetCell>();
-        var queue = new Queue<SheetCell>();
-        queue.Enqueue(target);
-
-        while (queue.Count > 0)
-        {
-            var cell = queue.Dequeue();
-            foreach (var precedent in _graph.DirectCellPrecedents(cell))
-                if (affected.Contains(precedent) && _formulas.ContainsKey(precedent) && needed.Add(precedent)) queue.Enqueue(precedent);
-
-            foreach (var (sheetIndex, range) in _graph.PrecedentRanges(cell))
-                if (bySheet.TryGetValue(sheetIndex, out var candidates))
-                    foreach (var candidate in candidates)
-                        if (range.Contains(candidate.Address) && needed.Add(candidate)) queue.Enqueue(candidate);
-        }
-
-        needed.Remove(target);
-        return _graph.TopologicalOrder(needed).Order;
     }
 
     private CellValue Evaluate(string formula, IEvaluationContext context)

@@ -208,4 +208,31 @@ public sealed class DependencyGraph
         _rangePrecedents.Clear();
         _rangeIndex.Clear();
     }
+
+    public IReadOnlyList<SheetCell> SubstitutionOrder(SheetCell target, IEnumerable<SheetCell> inputs, Func<SheetCell, bool> hasFormula)
+    {
+        var affected = TransitiveDependents(inputs);
+        if (affected.Count == 0) return [];
+
+        var bySheet = affected.Where(hasFormula).GroupBy(cell => cell.SheetIndex)
+            .ToDictionary(group => group.Key, group => group.ToList());
+        var needed = new HashSet<SheetCell>();
+        var queue = new Queue<SheetCell>();
+        queue.Enqueue(target);
+
+        while (queue.Count > 0)
+        {
+            var cell = queue.Dequeue();
+            foreach (var precedent in DirectCellPrecedents(cell))
+                if (affected.Contains(precedent) && hasFormula(precedent) && needed.Add(precedent)) queue.Enqueue(precedent);
+
+            foreach (var (sheetIndex, range) in PrecedentRanges(cell))
+                if (bySheet.TryGetValue(sheetIndex, out var candidates))
+                    foreach (var candidate in candidates)
+                        if (range.Contains(candidate.Address) && needed.Add(candidate)) queue.Enqueue(candidate);
+        }
+
+        needed.Remove(target);
+        return TopologicalOrder(needed).Order;
+    }
 }

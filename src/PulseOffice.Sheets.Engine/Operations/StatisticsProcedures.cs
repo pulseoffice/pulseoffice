@@ -5,6 +5,8 @@ namespace PulseOffice.Sheets.Engine.Operations;
 
 public sealed record StatisticsRow(string LabelKey, IReadOnlyList<CellValue> Values)
 {
+    public int? Ordinal { get; init; }
+
     public static StatisticsRow Of(string labelKey, params double[] numbers) =>
         new(labelKey, [.. numbers.Select(Reported)]);
 
@@ -471,7 +473,7 @@ internal sealed class StatisticsLayout
                     ? CellValue.Empty
                     : StatisticsRow.Reported(pair(columns[row], columns[column])));
 
-            rows.Add(new StatisticsRow("statistics.column", values));
+            rows.Add(new StatisticsRow("statistics.columnNumbered", values) { Ordinal = row + 1 });
         }
 
         return new StatisticsTable(rows);

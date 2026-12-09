@@ -155,7 +155,14 @@ public sealed class LedgerDatabaseRangeCommands(
             return;
         }
 
-        var current = tables.FindIndex(table => table.SheetIndex == Context.SheetIndex && table.Range.Contains(Context.Selection.Start));
+        var current = tables
+            .Select((table, index) => (table, index))
+            .Where(entry => entry.table.SheetIndex == Context.SheetIndex && entry.table.Range.Contains(Context.Selection.Start))
+            .OrderBy(entry => entry.table.StyleName is null)
+            .ThenBy(entry => (long)entry.table.Range.RowCount * entry.table.Range.ColumnCount)
+            .Select(entry => entry.index)
+            .DefaultIfEmpty(-1)
+            .First();
         var form = new FormPromptView(
             texts["database.rename.explanation"],
             [

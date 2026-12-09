@@ -20,9 +20,11 @@ public sealed class LedgerPivotCommands(
     IWorksheetTabPolicy tabs,
     Queries.IPivotSourceRefresher? externalSources = null,
     IPivotSources? pivotSources = null,
-    IPivotFormulas? pivotFormulas = null) : LedgerCommandSet(context)
+    IPivotFormulas? pivotFormulas = null,
+    PulseOffice.Sheets.Engine.Operations.ISheetRegions? regions = null) : LedgerCommandSet(context)
 {
     private readonly IPivotSources _pivotSources = pivotSources ?? new PivotSources();
+    private readonly PulseOffice.Sheets.Engine.Operations.ISheetRegions _regions = regions ?? new PulseOffice.Sheets.Engine.Operations.SheetRegions();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -203,7 +205,9 @@ public sealed class LedgerPivotCommands(
     {
         var selection = Context.Selection;
 
-        return selection.Start == selection.End ? sheet.UsedRange() : BoundedToUsed(sheet, selection);
+        return selection.Start == selection.End
+            ? BoundedToUsed(sheet, _regions.CurrentRegion(sheet, selection.Start))
+            : BoundedToUsed(sheet, selection);
     }
 
     private static string UniqueSheetName(Workbook workbook)
