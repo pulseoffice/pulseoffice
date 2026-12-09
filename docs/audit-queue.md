@@ -687,3 +687,24 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   (needs a reduced size for lowercase letters in the run typesetter).
 - Cosmetic: Increase/Decrease font size steps by 10% instead of standard sizes; Character dialog shows "Default font"
   while the ribbon shows the theme font; Georgia bold looks regular.
+
+## GUI battery D1.2-D2.2
+
+- Deck: after switching a paragraph to right-to-left, spelling squiggles stay at the left-to-right positions (spell
+  spans not re-laid out).
+- Deck: point-editing commands show disabled in the command palette; the cause (lost handle or selection while the
+  palette is open) is not yet found.
+- Deck: Glue Points mode blocks object selection on click.
+- Deck: opening a closed path with Close or Open Path keeps the fill and draws the closing edge curved; opening the
+  last closed figure should also clear the fill.
+- Deck: Fontwork reported as not selected after insertion although the command selects it; needs a live check.
+- Deck: Symbol Shapes and Flowchart Shapes open a bare icon picker; use the labelled Shape gallery with Insert.
+- Deck: Edit Field dialog does not highlight the current field kind.
+- Deck: "Banded rows" checked at table insertion shows unchecked in Table Styles and Table Style Options.
+- Deck: empty title and subtitle prompts vanish while an image overlaps them.
+- Deck: table Merge, Split and vertical alignment exist only inside Edit table; expose them as commands (palette,
+  table context menu).
+- Open Embedded Object hands documents PulseOffice can open (such as .docx) to the system handler instead of opening
+  them in this instance.
+- Deck: no headless test yet for the unfilled freehand line style, the shape text editor's real fields or text editing
+  kept alive through the palette.

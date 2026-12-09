@@ -63,8 +63,9 @@ public sealed record AlbumPage(IReadOnlyList<PulseOffice.Foundation.Units.Docume
 
 public sealed class PhotoAlbum
 {
-    public IReadOnlyList<AlbumPage> Pages(SlideSize size, int photos, int perSlide)
+    public IReadOnlyList<AlbumPage> Pages(SlideSize size, IReadOnlyList<double> aspects, int perSlide)
     {
+        var photos = aspects.Count;
         perSlide = Math.Clamp(perSlide, 1, 4);
         var columns = perSlide == 1 ? 1 : 2;
         var rows = (perSlide + columns - 1) / columns;
@@ -81,9 +82,13 @@ public sealed class PhotoAlbum
             {
                 var column = slot % columns;
                 var row = slot / columns;
+                var aspect = aspects[start + slot] > 0 ? aspects[start + slot] : (double)cellWidth / cellHeight;
+                var width = Math.Max(1, (int)Math.Min(cellWidth, Math.Round(cellHeight * aspect)));
+                var height = Math.Max(1, (int)Math.Min(cellHeight, Math.Round(cellWidth / aspect)));
                 frames.Add(new PulseOffice.Foundation.Units.DocumentRect(
-                    new(margin + column * (cellWidth + margin)), new(top + margin + row * (cellHeight + margin)),
-                    new(cellWidth), new(cellHeight)));
+                    new(margin + column * (cellWidth + margin) + (cellWidth - width) / 2),
+                    new(top + margin + row * (cellHeight + margin) + (cellHeight - height) / 2),
+                    new(width), new(height)));
             }
             pages.Add(new AlbumPage(frames));
         }

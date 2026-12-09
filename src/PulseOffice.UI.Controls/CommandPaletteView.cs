@@ -22,7 +22,7 @@ public sealed record CommandPaletteHeader(string Title) : CommandPaletteEntry;
 
 public sealed record CommandPaletteItem(CommandPresentation Presentation) : CommandPaletteEntry;
 
-public sealed class CommandPaletteView : UserControl, IDialogContent
+public sealed class CommandPaletteView : UserControl, IDialogContent, Text.ITextEditingCompanion
 {
     private const int PageStep = 8;
     private const double IconSize = 16;

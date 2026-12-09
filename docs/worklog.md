@@ -15443,3 +15443,20 @@ Results in `docs/gui-battery/2026-12-09-windows-L5.3.md` and `-D1.1.md` (D1.2 is
 - Already present: Deck case commands (`deck.text.*`, Format > Text > Case); F9 refreshes the grid (L2.1 fix).
 - Tests: `GuiBatteryArrayRowTests`, `GuiBatterySlideSelectionTests`, `ThumbnailGalleryTests`.
 - Left open: audit queue, "GUI battery L5.3-D1.2".
+
+### GUI battery D1.2 rerun, D2.1, D2.2 fixes (2026-12-09)
+
+- Results copied to `docs/gui-battery/` (D1.2 rerun, D2.1, D2.2).
+- Photo Album: `PhotoAlbum.Pages` takes each photo's aspect ratio and fits it centred in its cell instead of
+  stretching it.
+- Freehand line: Deck inserts the unfilled pens' paths with no fill, as Ledger and Folio do.
+- Fields while editing: the shape text editor composes with the canvas's real `TextFields` (through
+  `ShapeSurroundings.Fields`), and the master canvas gets the deck's fields.
+- Paragraph Move Up/Down: the command palette and the menu bar (`CommandMenuBar`) are `ITextEditingCompanion`s, so
+  opening them no longer ends Deck text editing; both commands are in the text context menu and titled "Move Paragraph
+  Up/Down" in the five languages.
+- Table sort keeps blank rows last in descending order too (`TableSorter`); an inserted Deck image is selected.
+- Wording: QR dialog no longer says "sheet"; the slide count field is "Numero totale di diapositive" (it) and
+  "Número total de diapositivas" (es).
+- Tests: `PhotoAlbumFitTests`, `TableSortBlanksLastTests`, `TextEditingCompanionSurfacesTests`.
+- Left open: audit queue, "GUI battery D1.2-D2.2".

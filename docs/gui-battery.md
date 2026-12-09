@@ -133,11 +133,16 @@ The command names below are the English titles of the command registry (`command
 | D5.2 | Deck Review, tools, exports and context menus | Win, Linux, Mac | 45 min | |
 | X1.1 | Cross-module exchange: copy, paste, paste special, drag and drop | Win, Linux, Mac | 45 min | |
 | X1.2 | Embedded objects and shared image dialogs | Win, Linux, Mac | 40 min | |
+| V1.1 | Visual check: shell, welcome, settings, shared dialogs and panels | Win, Linux, Mac | 60 min | |
+| V1.2 | Visual check: Folio ribbon, menus, dialogs, panels | Win, Linux, Mac | 60 min | |
+| V1.3 | Visual check: Ledger ribbon, menus, dialogs, panels | Win, Linux, Mac | 60 min | |
+| V1.4 | Visual check: Deck ribbon, menus, dialogs, panels | Win, Linux, Mac | 60 min | |
+| V2.1 | Interaction review: modals and flows that a modern pattern would serve better (proposals) | Win | 90 min | |
 | M1.1 | macOS menu bar, application menu, ⌘ shortcuts | Mac | 35 min | |
 | M1.2 | macOS window, Finder, Dock, Spaces | Mac | 35 min | |
 | M1.3 | macOS platform services: keychain, media, video, Gatekeeper, update | Mac | 45 min | |
 
-Six areas (S shell, F Folio, L Ledger, D Deck, X cross-module, M macOS only), 67 sub-areas; about 47 hours of GUI work per
+Seven areas (S shell, F Folio, L Ledger, D Deck, X cross-module, V visual and interaction, M macOS only), 72 sub-areas; about 47 hours of GUI work per
 platform (Windows or Linux), plus about 2 hours of macOS-only work.
 
 ---
@@ -1023,6 +1028,47 @@ Preconditions: `cross/embedded-objects`. Platforms: Win, Linux, Mac.
 - [ ] Open Embedded Object in each module → edits in place, closing returns; undo is one step.
 - [ ] Shared dialogs look and behave the same in all three modules: Crop, Compress, Alt Text, Picture Corrections,
   Replace Colours, Image map, symbol picker, asset picker, chart editor, shape gallery.
+
+---
+
+## V — Visual quality and interaction (user request, 2026-12-09)
+
+Run after the functional areas of a platform. Every surface is captured in the light and the dark theme, at 100% and
+125% display scale where the platform allows it; findings are defects like any other and go to the fix agents, except
+V2.1, whose findings are proposals for the user to decide.
+
+### V1.1 Visual check: shell, welcome, settings, shared dialogs and panels
+
+- [ ] No clipped text: labels, buttons, tabs, combo items, column headers, tooltips and status messages show in full in all
+  five languages (check Italian and German, the longest).
+- [ ] No overlapping or misaligned controls: label and field columns line up, buttons share a baseline and size, groups
+  have consistent spacing and margins, nothing touches the dialog edge.
+- [ ] Contrast and theme: every surface, preview and swatch is readable in the dark theme; no white islands; focus rings
+  visible and not clipped.
+- [ ] Sizing: dialogs fit their content without needless scroll bars, resize sensibly, stay centred on the window.
+- [ ] Icons crisp and consistent in size and weight; disabled states recognisable.
+
+### V1.2 Visual check: Folio ribbon, menus, dialogs, panels
+
+- [ ] The V1.1 checks on every Folio ribbon tab, context menu, side panel and dialog (open each from the palette).
+
+### V1.3 Visual check: Ledger ribbon, menus, dialogs, panels
+
+- [ ] The V1.1 checks on every Ledger ribbon tab, context menu, side panel and dialog, plus grid headers, sheet tabs,
+  formula bar and status bar.
+
+### V1.4 Visual check: Deck ribbon, menus, dialogs, panels
+
+- [ ] The V1.1 checks on every Deck ribbon tab, context menu, side panel and dialog, plus slide pane, notes pane and
+  presenter view.
+
+### V2.1 Interaction review (proposals)
+
+- [ ] For each modal of the three modules, judge whether a more modern pattern would serve the task better: side panel
+  with live preview instead of a blocking modal, in-place editing, gallery instead of a drop-down, progressive
+  disclosure of advanced options, inline validation, fewer steps. Write each proposal with the surface, the current flow,
+  the proposed flow and its expected benefit, ordered by impact, in `docs/gui-battery/<date>-ux-proposals.md`. Nothing is
+  changed without the user's decision.
 
 ---
 

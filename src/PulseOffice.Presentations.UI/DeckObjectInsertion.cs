@@ -31,6 +31,7 @@ internal sealed class DeckObjectInsertion(DeckViewState state, IDeckViewHost hos
     {
         if (_state.Current is not { } slide || _placement.Element(_deck, slide, data, name, linkPath) is not { } element) return false;
         _actions.InsertObject(slide, element);
+        _host.SelectElements([element]);
         return true;
     }
 

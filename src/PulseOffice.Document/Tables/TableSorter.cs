@@ -25,7 +25,11 @@ public sealed class TableSorter : ITableSorter
         {
             foreach (var key in keys)
             {
-                var result = Compare(Text(rows[a], key.Column), Text(rows[b], key.Column), key.Kind, comparer, culture);
+                var left = Text(rows[a], key.Column);
+                var right = Text(rows[b], key.Column);
+                var blanks = (left.Length == 0).CompareTo(right.Length == 0);
+                if (blanks != 0) return blanks;
+                var result = Compare(left, right, key.Kind, comparer, culture);
                 if (result != 0) return key.Descending ? -result : result;
             }
             return a.CompareTo(b);

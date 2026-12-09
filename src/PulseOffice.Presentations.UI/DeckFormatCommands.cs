@@ -48,8 +48,8 @@ public sealed class DeckFormatCommands(
         Text("deck.paragraph.alignEnd", (t, r) => formatter.SetAlign(t, r, TextAlign.Right), CommandSurface.Advanced),
         Directed(Text("deck.paragraph.leftToRight", (t, r) => formatter.SetDirection(t, r, PulseOffice.Text.Rich.Bidi.TextDirection.LeftToRight), CommandSurface.Advanced), PulseOffice.Text.Rich.Bidi.TextDirection.LeftToRight),
         Directed(Text("deck.paragraph.rightToLeft", (t, r) => formatter.SetDirection(t, r, PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft), CommandSurface.Advanced), PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft),
-        Text("deck.paragraph.moveDown", (t, r) => formatter.MoveParagraphs(t, r, 1), CommandSurface.Advanced) with { EnabledWhen = _ => Typing() },
-        Text("deck.paragraph.moveUp", (t, r) => formatter.MoveParagraphs(t, r, -1), CommandSurface.Advanced) with { EnabledWhen = _ => Typing() },
+        Text("deck.paragraph.moveDown", (t, r) => formatter.MoveParagraphs(t, r, 1), CommandSurface.Advanced | CommandSurface.ContextMenu) with { EnabledWhen = _ => Typing() },
+        Text("deck.paragraph.moveUp", (t, r) => formatter.MoveParagraphs(t, r, -1), CommandSurface.Advanced | CommandSurface.ContextMenu) with { EnabledWhen = _ => Typing() },
         Text("deck.paragraph.indent", (t, r) => formatter.Indent(t, r, 1)),
         Text("deck.paragraph.outdent", (t, r) => formatter.Indent(t, r, -1)),
 

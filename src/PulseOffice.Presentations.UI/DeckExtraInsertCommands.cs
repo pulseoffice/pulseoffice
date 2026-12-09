@@ -94,7 +94,9 @@ public sealed class DeckExtraInsertCommands(
             new DialogOptions { TitleKey = "command.deck.insert.photoAlbum.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
         if (result is null) return;
 
-        var pages = new PhotoAlbum().Pages(t.Deck.Size, result.Photos.Count, result.PerSlide);
+        var pages = new PhotoAlbum().Pages(t.Deck.Size,
+            result.Photos.Select(photo => images.PixelSize(photo.Data) is { } pixels && pixels.Height > 0 ? (double)pixels.Width / pixels.Height : 0).ToList(),
+            result.PerSlide);
         var created = t.Actions.InsertAlbum(t.CurrentIndex(), pages, result.Photos.Select(photo => new RasterImageObject
         {
             Id = Guid.NewGuid().ToString("N"),

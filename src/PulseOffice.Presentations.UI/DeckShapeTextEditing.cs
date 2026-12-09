@@ -88,8 +88,8 @@ internal sealed class DeckShapeTextEditing(DeckViewState state, IDeckViewHost ho
 
     private PulseOffice.UI.Controls.Shapes.ShapeSurroundings Backdrop() =>
         _canvas.Deck is { } deck && (_shapeTextSlide ?? _state.Current) is { } slide
-            ? backdrops.For(slide, deck.MasterOf(slide), deck.ThemeOf(slide)) with { Language = _canvas.Fields.Language }
-            : new PulseOffice.UI.Controls.Shapes.ShapeSurroundings() { Language = _canvas.Fields.Language };
+            ? backdrops.For(slide, deck.MasterOf(slide), deck.ThemeOf(slide)) with { Language = _canvas.Fields.Language, Fields = _canvas.Fields }
+            : new PulseOffice.UI.Controls.Shapes.ShapeSurroundings() { Language = _canvas.Fields.Language, Fields = _canvas.Fields };
 
     private PulseOffice.UI.Controls.Shapes.ShapeTextPlacement ShapePlacement(SlideElement element, PulseOffice.Drawing.Shapes.ShapeObject shape)
     {

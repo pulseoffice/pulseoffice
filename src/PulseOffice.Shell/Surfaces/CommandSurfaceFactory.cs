@@ -102,7 +102,7 @@ public sealed class CommandSurfaceFactory(
 
     public Menu BuildMenu(CommandContext context)
     {
-        var menu = new Menu();
+        var menu = new CommandMenuBar();
 
         foreach (var node in registry.BuildMenu(context))
             if (BuildTopLevel(node, context) is { } item)

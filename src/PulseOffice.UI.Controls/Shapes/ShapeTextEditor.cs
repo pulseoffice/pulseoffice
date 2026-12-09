@@ -51,6 +51,7 @@ public sealed class ShapeTextEditor : Decorator
     private ShapeTextPlacement? _placement;
     private Color _inkColour;
     private string? _language;
+    private TextFields? _fields;
 
     private readonly PulseOffice.UI.Controls.Text.ITextEditingFocus _focus;
 
@@ -278,7 +279,7 @@ public sealed class ShapeTextEditor : Decorator
         var bounds = new Rect(whole.X + margins.Left, whole.Y + margins.Top, margins.Width(whole.Width), margins.Height(whole.Height));
         var frame = _composer.Compose(
             _frames.Framed(shape, placement.RotationDegrees), bounds, _frames.Theme(shape, _inkColour),
-            new TextFields(0, DateTime.Now, Language: _language), placement.PixelsPerPoint / PulseOffice.UI.Controls.Text.Rich.ParagraphTypesetter.PointToTwip);
+            _fields ?? new TextFields(0, DateTime.Now, Language: _language), placement.PixelsPerPoint / PulseOffice.UI.Controls.Text.Rich.ParagraphTypesetter.PointToTwip);
         _inline.Update(frame, whole);
     }
 
@@ -334,6 +335,7 @@ public sealed class ShapeTextEditor : Decorator
         var ink = _brushes.Colour(_ink.Resolve(shape.Style, Behind(shape.Style.Fill, backdrop).Hex), Colors.Black);
         _inkColour = ink;
         _language = backdrop.Language;
+        _fields = backdrop.Fields;
         var caret = new SolidColorBrush(ink);
         _box.CaretBrush = caret;
         _inline.CaretBrush = caret;

@@ -98,6 +98,7 @@ public static class PulseContextLayout
         .. Place($"{root}/paragraph",
             "deck.paragraph.alignLeft", "deck.paragraph.alignCenter", "deck.paragraph.alignRight", "deck.paragraph.alignJustify",
             "deck.paragraph.bullets", "deck.paragraph.numbering", "deck.paragraph.indent", "deck.paragraph.outdent",
+            "deck.paragraph.moveUp", "deck.paragraph.moveDown",
             "deck.format.paragraph", "deck.format.bulletsNumbering", "deck.format.textFrame"),
         .. Place($"{root}/paragraph/anchor",
             "deck.paragraph.anchorTop", "deck.paragraph.anchorMiddle", "deck.paragraph.anchorBottom"),

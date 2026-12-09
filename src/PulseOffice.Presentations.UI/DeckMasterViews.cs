@@ -56,6 +56,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             Padding = _metrics.SpacingLarge, Editable = true,
         };
         var shown = _masterSlides.Create("__master__", template);
+        canvas.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, null);
         canvas.Show(shown);
         canvas.ElementChangeRequested += (_, change) =>
         {
