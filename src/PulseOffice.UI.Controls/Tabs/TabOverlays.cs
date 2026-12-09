@@ -33,7 +33,14 @@ public sealed class TabOverlays(DesignTokens.Metrics metrics)
         };
         var note = new TextBlock { FontSize = metrics.FontSizeSmall, IsVisible = false, Margin = new Thickness(metrics.SpacingSmall, 2), TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 260 }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
-        var popup = Popup(strip, bounds, new StackPanel { Children = { box, note } }, PopupAnchor.TopLeft, PopupGravity.BottomRight);
+        var noteFrame = new Border
+        {
+            Child = note,
+            IsVisible = false,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(metrics.RadiusTight),
+        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        var popup = Popup(strip, bounds, new StackPanel { Children = { box, noteFrame } }, PopupAnchor.TopLeft, PopupGravity.BottomRight);
         Editor = box;
         EditorProblem = note;
 
@@ -49,6 +56,7 @@ public sealed class TabOverlays(DesignTokens.Metrics metrics)
             var found = problem(box.Text ?? string.Empty);
             note.Text = found ?? string.Empty;
             note.IsVisible = found is not null;
+            noteFrame.IsVisible = found is not null;
             box.Classes.Set("error", found is not null);
         };
         box.KeyDown += (_, args) =>

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -64,6 +65,26 @@ public sealed class ChecklistTests
         search.Text = string.Empty;
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(300, control.Model.Visible.Count);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Names_keep_their_underscores_and_the_list_stays_below_its_toolbar() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var metrics = DesignTokens.For(InterfaceDensity.Compact);
+        var names = Sheets(20).Prepend("a_b_c_").ToList();
+        var control = new ChecklistControl(new ChecklistModel(names, []), new TextCatalog(UiLanguage.Italian), metrics) { MaxHeight = 180 };
+        control.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
+        var window = new Window { Width = 420, Height = 600, Content = control };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var first = control.GetVisualDescendants().OfType<CheckBox>().First();
+        Assert.Equal("a_b_c_", Assert.IsType<TextBlock>(first.Content).Text);
+        var toolbarBottom = control.GetVisualDescendants().OfType<Button>().Where(button => button.GetType() == typeof(Button)).Max(button => button.TranslatePoint(new Avalonia.Point(0, button.Bounds.Height), control)!.Value.Y);
+        var list = control.GetVisualDescendants().OfType<ListBox>().Single();
+        Assert.True(list.TranslatePoint(default, control)!.Value.Y >= toolbarBottom, "the list starts above its toolbar");
+        Assert.True(control.Bounds.Height <= 180.5, $"height: {control.Bounds.Height}");
         window.Close();
     }, CancellationToken.None);
 }

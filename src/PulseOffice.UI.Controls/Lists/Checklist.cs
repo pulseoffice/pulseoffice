@@ -146,7 +146,9 @@ public sealed class ChecklistControl : UserControl
         layout.Children.Add(divider);
         layout.Children.Add(new Panel
         {
-            Height = Math.Min(ListHeight, Math.Max(1, model.Items.Count) * (metrics.ControlHeight + 2) + metrics.SpacingSmall),
+            ClipToBounds = true,
+            VerticalAlignment = VerticalAlignment.Top,
+            MaxHeight = Math.Min(ListHeight, Math.Max(1, model.Items.Count) * (metrics.ControlHeight + 2) + metrics.SpacingSmall),
             Children = { _list, _empty },
         });
 
@@ -191,7 +193,7 @@ public sealed class ChecklistControl : UserControl
     {
         var box = new CheckBox
         {
-            Content = item.Name,
+            Content = new TextBlock { Text = item.Name },
             IsChecked = item.IsChecked,
             MinHeight = 0,
             Margin = new Thickness(_metrics.SpacingSmall, 0),

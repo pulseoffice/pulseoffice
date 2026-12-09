@@ -19,6 +19,8 @@ public interface IWorksheetTabPolicy
     int VisibleNear(Workbook workbook, int index);
 
     int VisibleAfterRemoval(Workbook workbook, int removedIndex);
+
+    bool DeleteNeedsConfirmation(Worksheet sheet);
 }
 
 public sealed class WorksheetTabPolicy : IWorksheetTabPolicy
@@ -96,6 +98,13 @@ public sealed class WorksheetTabPolicy : IWorksheetTabPolicy
             if (!workbook.Sheets[candidate].IsHidden) return candidate - 1;
 
         return 0;
+    }
+
+    public bool DeleteNeedsConfirmation(Worksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        return sheet.Objects.Count > 0
+            || sheet.NonEmptyCells().Any(entry => entry.Value.HasFormula || entry.Value.Value.Kind != Values.ValueKind.Empty);
     }
 
     private static bool InRange(Workbook workbook, int index) => index >= 0 && index < workbook.Sheets.Count;

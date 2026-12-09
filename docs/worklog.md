@@ -15305,3 +15305,23 @@ options, page setup tabs and preview, hyphenation patterns) are in the audit que
 - Series dialog: the end-value box is wide enough for its placeholder.
 - Queued in docs/audit-queue.md: hide when printing, Asian typography tab, dashed border preview, number format
   glyph, sidebar tab strip, RTL drawing in the grid.
+
+
+## GUI battery L1.3 fixes (2026-12-09, branch fix-l13)
+
+- Sheet right-to-left: `GridViewport` mirrors the drawing (`PushMirror`), pointer input (`ToLocal`) and screen rects
+  (`ToScreen`) when `Worksheet.RightToLeft`; cell, header, note and gutter text and placed objects are drawn
+  un-mirrored about their own box so glyphs stay readable. The shared `TabStrip` lays tabs out from the right edge
+  (`Mirrored`, overridden by `SheetTabStrip` from the active sheet) and swaps Left/Right keys.
+- Shared `TabStrip`: drag to reorder (insertion marker, `Reordered`; Ledger moves the sheet as one undo step, refused
+  under structure protection) and scrolling (`ScrollTabs`, keeps the selected tab in view); Ledger shows two scroll
+  buttons before the tabs.
+- Deleting a sheet that holds values, formulas or objects asks first (`IWorksheetTabPolicy.DeleteNeedsConfirmation`,
+  modal choice prompt). Duplicate sheet uses the Move or Copy naming rule (`Name (2)`).
+- `SheetRegions.CurrentRegion` grows from an empty start cell next to or inside data (Select data area, sort, filter).
+- Shared checklist: list panel clipped and capped by `MaxHeight` (no drawing over the filter box and toolbar); item
+  names shown as plain text (no mnemonic underscore loss). Tab rename error note drawn on an overlay background.
+- Singular forms for the sheets selected, visible rows and columns and documents saved messages; Reload puts the
+  reopened document back at its tab position; the status-bar summary skips hidden rows and columns.
+- Left open: Move or Copy to another open document, Insert Sheet from File sheet choice, grouped-tab highlight,
+  external-file formula warning.

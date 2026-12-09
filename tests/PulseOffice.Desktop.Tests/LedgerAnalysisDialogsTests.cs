@@ -370,6 +370,9 @@ public sealed class LedgerAnalysisDialogsTests(HeadlessDesktopSession headless)
         overlays.Editor.Text = "Uno";
         Dispatcher.UIThread.RunJobs();
         Assert.True(overlays.EditorProblem!.IsVisible);
+        var frame = Assert.IsType<Border>(overlays.EditorProblem.Parent);
+        Assert.True(frame.IsVisible);
+        Assert.Equal(new Avalonia.Thickness(1), frame.BorderThickness);
         overlays.Editor.Text = "Tre";
         Dispatcher.UIThread.RunJobs();
         Assert.False(overlays.EditorProblem.IsVisible);

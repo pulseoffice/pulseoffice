@@ -9839,5 +9839,15 @@
   "folio.region.editHeader": "Edit Header",
   "folio.region.editFooter": "Edit Footer",
   "folio.region.removeHeader": "Remove Header",
-  "folio.region.removeFooter": "Remove Footer"
+  "folio.region.removeFooter": "Remove Footer",
+  "select.sheets.count.one": "1 sheet selected",
+  "select.visibleColumns.count.one": "1 visible column",
+  "select.visibleRows.count.one": "1 visible row",
+  "status.file.allSaved.one": "1 document saved",
+  "sheet.delete.question": "Delete the sheet \"{0}\"?",
+  "sheet.delete.explanation": "The sheet holds data. You can bring it back with Undo.",
+  "sheet.delete.confirm": "Delete",
+  "dialog.sheetDelete.title": "Delete sheet",
+  "sheet.tabs.scrollBack": "Scroll sheet tabs back",
+  "sheet.tabs.scrollForward": "Scroll sheet tabs forward"
 }

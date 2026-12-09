@@ -62,7 +62,7 @@ internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, G
                 MaxTextHeight = Math.Max(bounds.Height - 2 * Padding, 1),
             };
             using (context.PushClip(bounds))
-                context.DrawText(text, new Point(bounds.X + Padding, bounds.Y + Padding));
+                viewport.DrawText(context, text, new Point(bounds.X + Padding, bounds.Y + Padding));
         }
     }
 

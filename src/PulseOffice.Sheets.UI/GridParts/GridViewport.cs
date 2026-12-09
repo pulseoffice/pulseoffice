@@ -116,9 +116,31 @@ internal sealed class GridViewport
         return Math.Max(DefaultRowHeaderWidth, digits * RowHeaderDigitWidth + RowHeaderPadding);
     }
 
-    public Point ToLocal(Point point) => new(point.X / Zoom, point.Y / Zoom);
+    public bool Mirrored => Sheet?.RightToLeft == true;
 
-    public Rect ToScreen(Rect bounds) => new(bounds.X * Zoom, bounds.Y * Zoom, bounds.Width * Zoom, bounds.Height * Zoom);
+    public Point ToLocal(Point point)
+    {
+        var local = new Point(point.X / Zoom, point.Y / Zoom);
+        return Mirrored ? local.WithX(Surface.Width - local.X) : local;
+    }
+
+    public Rect ToScreen(Rect bounds)
+    {
+        var x = Mirrored ? Surface.Width - bounds.Right : bounds.X;
+        return new Rect(x * Zoom, bounds.Y * Zoom, bounds.Width * Zoom, bounds.Height * Zoom);
+    }
+
+    public Avalonia.Media.DrawingContext.PushedState PushMirror(Avalonia.Media.DrawingContext context) =>
+        context.PushTransform(Mirrored ? new Matrix(-1, 0, 0, 1, Surface.Width, 0) : Matrix.Identity);
+
+    public Avalonia.Media.DrawingContext.PushedState Unmirrored(Avalonia.Media.DrawingContext context, Rect area) =>
+        context.PushTransform(Mirrored ? new Matrix(-1, 0, 0, 1, area.X * 2 + area.Width, 0) : Matrix.Identity);
+
+    public void DrawText(Avalonia.Media.DrawingContext context, Avalonia.Media.FormattedText text, Point origin)
+    {
+        using (Unmirrored(context, new Rect(origin.X, origin.Y, text.WidthIncludingTrailingWhitespace, text.Height)))
+            context.DrawText(text, origin);
+    }
 
     public void ApplyFrozenPanes()
     {

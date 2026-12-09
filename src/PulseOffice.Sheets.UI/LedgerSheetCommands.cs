@@ -40,7 +40,7 @@ public sealed class LedgerSheetCommands(
             var source = workbook.Sheets[Context.SheetIndex];
             var index = Context.SheetIndex + 1;
 
-            var copy = duplicator.Duplicate(workbook, source, workbook.UniqueSheetName(source.Name));
+            var copy = duplicator.Duplicate(workbook, source, tabs.UniqueName(workbook, source.Name, keepWhenFree: false));
 
             return new SheetChange(
                 texts["history.sheet.duplicate"],
@@ -49,35 +49,11 @@ public sealed class LedgerSheetCommands(
                 index);
         }),
 
-        Sheet("ledger.worksheet.delete", workbook =>
+        Sheet("ledger.worksheet.delete", ContextPath, DeleteChange,
+            _ => Context.Workbook is { } workbook && tabs.CanDelete(workbook, Context.SheetIndex)) with
         {
-            var index = Context.SheetIndex;
-
-            if (!tabs.CanDelete(workbook, index))
-            {
-                status.Report(texts[workbook.Sheets.Count <= 1 ? "status.sheet.lastOne" : "status.sheet.lastVisible"],
-                    NotificationSeverity.Warning);
-                return null;
-            }
-
-            var sheet = workbook.Sheets[index];
-            var select = tabs.VisibleAfterRemoval(workbook, index);
-            var broken = charts.Removed(workbook, sheet);
-
-            return new SheetChange(
-                texts["history.sheet.delete"],
-                () =>
-                {
-                    workbook.RemoveSheet(sheet);
-                    charts.Apply(broken, forward: true);
-                },
-                () =>
-                {
-                    workbook.InsertSheet(sheet, index);
-                    charts.Apply(broken, forward: false);
-                },
-                select);
-        }, _ => Context.Workbook is { } workbook && tabs.CanDelete(workbook, Context.SheetIndex)),
+            Execute = (_, ct) => DeleteAsync(ct),
+        },
 
         Sheet("ledger.worksheet.moveLeft", workbook => Move(workbook, -1),
             _ => Context.SheetIndex > 0, "sheet/order"),
@@ -153,6 +129,61 @@ public sealed class LedgerSheetCommands(
             Execute = (_, ct) => ShowHiddenAsync(ct),
         },
     ];
+
+    private SheetChange? DeleteChange(Workbook workbook)
+    {
+        var index = Context.SheetIndex;
+
+        if (!tabs.CanDelete(workbook, index))
+        {
+            status.Report(texts[workbook.Sheets.Count <= 1 ? "status.sheet.lastOne" : "status.sheet.lastVisible"],
+                NotificationSeverity.Warning);
+            return null;
+        }
+
+        var sheet = workbook.Sheets[index];
+        var select = tabs.VisibleAfterRemoval(workbook, index);
+        var broken = charts.Removed(workbook, sheet);
+
+        return new SheetChange(
+            texts["history.sheet.delete"],
+            () =>
+            {
+                workbook.RemoveSheet(sheet);
+                charts.Apply(broken, forward: true);
+            },
+            () =>
+            {
+                workbook.InsertSheet(sheet, index);
+                charts.Apply(broken, forward: false);
+            },
+            select);
+    }
+
+    private async Task DeleteAsync(CancellationToken ct)
+    {
+        if (Context.Workbook is not { } workbook) return;
+        var sheet = workbook.Sheets[Context.SheetIndex];
+        if (tabs.CanDelete(workbook, Context.SheetIndex) && !StructureLocked && tabs.DeleteNeedsConfirmation(sheet)
+            && !await ConfirmDeleteAsync(sheet.Name, ct).ConfigureAwait(true)) return;
+        Apply(DeleteChange);
+    }
+
+    private async Task<bool> ConfirmDeleteAsync(string name, CancellationToken ct)
+    {
+        var answer = await dialogs.ShowAsync<object>(
+            new ChoicePromptView(
+                texts.Format("sheet.delete.question", name),
+                texts["sheet.delete.explanation"],
+                [
+                    new PromptChoice(texts["sheet.delete.confirm"], true, IsDefault: true),
+                    new PromptChoice(texts["prompt.cancel"], false, IsCancel: true),
+                ],
+                texts),
+            new DialogOptions { TitleKey = "dialog.sheetDelete.title", PreferredWidth = 440 },
+            ct).ConfigureAwait(true);
+        return answer is true;
+    }
 
     private const string ContextPath = "sheet/manage";
 

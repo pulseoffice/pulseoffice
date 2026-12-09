@@ -17,6 +17,11 @@ public abstract class TabStrip<TItem> : ThemedSurface
     private int _selected;
     private int _hovered = -1;
     private bool _keyboardFocus;
+    private int _first;
+    private double _arranged = double.NaN;
+    private int _dragFrom = -1;
+    private Point _dragOrigin;
+    private int _dropAt = -1;
 
     protected TabStrip(DesignTokens.Metrics metrics)
     {
@@ -76,6 +81,39 @@ public abstract class TabStrip<TItem> : ThemedSurface
     {
     }
 
+    protected virtual bool Mirrored => false;
+
+    protected virtual bool CanReorder => false;
+
+    protected virtual void Reordered(int from, int to)
+    {
+    }
+
+    public bool CanScrollBack => _first > 0;
+
+    public bool CanScrollForward
+    {
+        get
+        {
+            if (_tabs.Count == 0) return false;
+            var width = double.IsNaN(_arranged) ? Bounds.Width : _arranged;
+            return Mirrored ? _tabs[^1].Bounds.X < 0 : _tabs[^1].Bounds.Right > width;
+        }
+    }
+
+    public void ScrollTabs(int delta)
+    {
+        var count = _items.Count(Visible);
+        var first = Math.Clamp(_first + delta, 0, Math.Max(count - 1, 0));
+        if (delta > 0 && !CanScrollForward) return;
+        if (first == _first) return;
+        _first = first;
+        Layout();
+        InvalidateVisual();
+    }
+
+    public int DropPosition => _dropAt;
+
     protected void Present(IReadOnlyList<TItem> items, int selected)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -101,14 +139,43 @@ public abstract class TabStrip<TItem> : ThemedSurface
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        Layout();
-        var width = _tabs.Count == 0 ? 0 : _tabs[^1].Bounds.Right;
+        var placed = Place();
+        var width = placed.Count == 0 ? 0 : placed[^1].Bounds.Right;
         return new Size(Math.Min(width, availableSize.Width), Height);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        _arranged = finalSize.Width;
+        Layout();
+        return base.ArrangeOverride(finalSize);
     }
 
     private void Layout()
     {
+        var width = double.IsNaN(_arranged) ? Bounds.Width : _arranged;
+        var placed = Place();
+        _first = Math.Clamp(_first, 0, Math.Max(placed.Count - 1, 0));
+        var selected = placed.FindIndex(tab => tab.Index == _selected);
+        if (selected >= 0 && selected < _first) _first = selected;
+        while (selected > _first && width > 0 && placed[selected].Bounds.Right - Skipped(placed) > width) _first++;
+
+        var skipped = Skipped(placed);
         _tabs.Clear();
+        foreach (var (index, bounds, text) in placed)
+        {
+            var shifted = bounds.WithX(bounds.X - skipped);
+            if (Mirrored) shifted = shifted.WithX(width - shifted.Right);
+            _tabs.Add((index, shifted, text));
+        }
+    }
+
+    private double Skipped(List<(int Index, Rect Bounds, FormattedText Text)> placed) =>
+        _first == 0 || placed.Count == 0 ? 0 : placed[_first].Bounds.X - placed[0].Bounds.X;
+
+    private List<(int Index, Rect Bounds, FormattedText Text)> Place()
+    {
+        var placed = new List<(int Index, Rect Bounds, FormattedText Text)>();
         var geometry = Geometry;
         var x = geometry.Start;
         for (var index = 0; index < _items.Count; index++)
@@ -122,9 +189,10 @@ public abstract class TabStrip<TItem> : ThemedSurface
                 geometry.FontSize,
                 Brushes.Black);
             var width = text.Width + geometry.Padding * 2;
-            _tabs.Add((index, new Rect(x, 0, width, Height), text));
+            placed.Add((index, new Rect(x, 0, width, Height), text));
             x += width + geometry.Gap;
         }
+        return placed;
     }
 
     public sealed override void Render(DrawingContext context)
@@ -137,11 +205,35 @@ public abstract class TabStrip<TItem> : ThemedSurface
                 DrawTab(context, _items[index], bounds, text, index == _selected, index == _hovered);
                 if (index == _selected && IsFocused && _keyboardFocus) DrawFocus(context, bounds);
             }
+        DrawDropMarker(context);
+    }
+
+    private void DrawDropMarker(DrawingContext context)
+    {
+        if (_dropAt < 0 || _tabs.Count == 0) return;
+        var accent = Accent();
+        var before = _tabs.FirstOrDefault(tab => tab.Index >= _dropAt);
+        var x = before.Text is not null
+            ? (Mirrored ? before.Bounds.Right : before.Bounds.X)
+            : (Mirrored ? _tabs[^1].Bounds.X : _tabs[^1].Bounds.Right);
+        context.FillRectangle(accent, new Rect(x - 1, 2, 2, Bounds.Height - 2));
+    }
+
+    private IBrush Accent() => this.FindResource("PulseAccent") as IBrush ?? Brushes.SteelBlue;
+
+    private int InsertionAt(Point point)
+    {
+        foreach (var (index, bounds, _) in _tabs)
+        {
+            var centre = bounds.X + bounds.Width / 2;
+            if (Mirrored ? point.X > centre : point.X < centre) return index;
+        }
+        return _items.Count;
     }
 
     private void DrawFocus(DrawingContext context, Rect bounds)
     {
-        var accent = this.FindResource("PulseAccent") as IBrush ?? Brushes.SteelBlue;
+        var accent = Accent();
         context.DrawRectangle(null, new Pen(accent, 2), new RoundedRect(bounds.Deflate(new Thickness(1, 3, 1, 1)), Metrics.RadiusTight));
     }
 
@@ -173,8 +265,8 @@ public abstract class TabStrip<TItem> : ThemedSurface
         var position = _tabs.FindIndex(tab => tab.Index == _selected);
         var target = e.Key switch
         {
-            Key.Right => (position + 1) % _tabs.Count,
-            Key.Left => (position - 1 + _tabs.Count) % _tabs.Count,
+            Key.Right => Mirrored ? (position - 1 + _tabs.Count) % _tabs.Count : (position + 1) % _tabs.Count,
+            Key.Left => Mirrored ? (position + 1) % _tabs.Count : (position - 1 + _tabs.Count) % _tabs.Count,
             Key.Home => 0,
             Key.End => _tabs.Count - 1,
             _ => -1,
@@ -214,7 +306,14 @@ public abstract class TabStrip<TItem> : ThemedSurface
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        var hovered = At(e.GetPosition(this));
+        var point = e.GetPosition(this);
+        if (_dragFrom >= 0 && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+            && (_dropAt >= 0 || Math.Abs(point.X - _dragOrigin.X) > Metrics.SpacingSmall))
+        {
+            _dropAt = InsertionAt(point);
+            InvalidateVisual();
+        }
+        var hovered = At(point);
         if (hovered == _hovered) return;
         _hovered = hovered;
         InvalidateVisual();
@@ -243,8 +342,42 @@ public abstract class TabStrip<TItem> : ThemedSurface
         }
 
         if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed) SecondaryPressed(index, _items[index]);
-        else Pressed(index, _items[index]);
+        else
+        {
+            Pressed(index, _items[index]);
+            if (CanReorder)
+            {
+                _dragFrom = index;
+                _dragOrigin = e.GetPosition(this);
+                _dropAt = -1;
+                e.Pointer.Capture(this);
+            }
+        }
         e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        var from = _dragFrom;
+        var drop = _dropAt;
+        _dragFrom = -1;
+        _dropAt = -1;
+        if (from < 0) return;
+        e.Pointer.Capture(null);
+        InvalidateVisual();
+        if (drop < 0) return;
+        var to = drop > from ? drop - 1 : drop;
+        if (to != from) Reordered(from, Math.Clamp(to, 0, _items.Count - 1));
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        _dragFrom = -1;
+        if (_dropAt < 0) return;
+        _dropAt = -1;
+        InvalidateVisual();
     }
 
     protected override void OnDoubleTapped(TappedEventArgs e)

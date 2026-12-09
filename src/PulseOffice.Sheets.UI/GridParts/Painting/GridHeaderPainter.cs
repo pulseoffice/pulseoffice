@@ -111,7 +111,7 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
             Typeface.Default, 11, brush);
 
         using (context.PushClip(bounds))
-            context.DrawText(formatted, new Point(
+            viewport.DrawText(context, formatted, new Point(
                 bounds.X + (bounds.Width - formatted.Width) / 2,
                 bounds.Y + (bounds.Height - formatted.Height) / 2));
     }

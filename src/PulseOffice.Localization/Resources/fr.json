@@ -9839,5 +9839,15 @@
   "folio.region.editHeader": "Modifier l'en-tête",
   "folio.region.editFooter": "Modifier le pied de page",
   "folio.region.removeHeader": "Supprimer l'en-tête",
-  "folio.region.removeFooter": "Supprimer le pied de page"
+  "folio.region.removeFooter": "Supprimer le pied de page",
+  "select.sheets.count.one": "1 feuille sélectionnée",
+  "select.visibleColumns.count.one": "1 colonne visible",
+  "select.visibleRows.count.one": "1 ligne visible",
+  "status.file.allSaved.one": "1 document enregistré",
+  "sheet.delete.question": "Supprimer la feuille « {0} » ?",
+  "sheet.delete.explanation": "La feuille contient des données. Vous pouvez la récupérer avec Annuler.",
+  "sheet.delete.confirm": "Supprimer",
+  "dialog.sheetDelete.title": "Supprimer la feuille",
+  "sheet.tabs.scrollBack": "Faire défiler les onglets vers l'arrière",
+  "sheet.tabs.scrollForward": "Faire défiler les onglets vers l'avant"
 }

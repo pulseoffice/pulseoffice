@@ -12,7 +12,7 @@ namespace PulseOffice.Desktop.Tests;
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class Round174ReloadTemplateTests
 {
-    private sealed class Router : IDocumentOpenRouter
+    private sealed class Router(Action<string>? edited = null) : IDocumentOpenRouter
     {
         public List<string> Calls { get; } = [];
 
@@ -35,6 +35,7 @@ public sealed class Round174ReloadTemplateTests
         public Task EditAsync(string path, CancellationToken ct = default)
         {
             Calls.Add("edit " + path);
+            edited?.Invoke(path);
             return Task.CompletedTask;
         }
 
@@ -67,5 +68,30 @@ public sealed class Round174ReloadTemplateTests
             .Execute(CommandContext.Empty, TestContext.Current.CancellationToken);
 
         Assert.Equal(["edit " + template], router.Calls);
+    }
+
+    [Fact]
+    public async Task Reloading_keeps_the_document_tab_in_its_place()
+    {
+        var workspace = new DocumentWorkspace();
+        OpenDocument Make(string name, string path)
+        {
+            var made = new OpenDocument(ModuleKind.Sheets, name, new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack());
+            made.RestoreLocation(path);
+            return made;
+        }
+        var path = Path.Combine(Path.GetTempPath(), "first.ods");
+        workspace.Open(Make("first", path));
+        workspace.Open(Make("second", Path.Combine(Path.GetTempPath(), "second.ods")));
+        workspace.Activate(workspace.Documents[0]);
+        var router = new Router(edited => workspace.Open(Make("first", edited)));
+        var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));
+        var commands = new ShellCommands(status, null!, null!, null!, workspace, null!, null!, null!, router,
+            new DocumentFileServices([]), null!, null!, () => new Allowing(), new TextCatalog(UiLanguage.English), new PulseOffice.Platform.RuntimeHostSystem());
+
+        await commands.GetCommands().Single(command => command.Id.Value == "shell.file.reload")
+            .Execute(CommandContext.Empty, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["first", "second"], workspace.Documents.Select(document => document.Title));
     }
 }

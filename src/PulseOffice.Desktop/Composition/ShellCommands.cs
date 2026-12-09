@@ -158,8 +158,12 @@ public sealed class ShellCommands(
             {
                 if (workspace.Active is not { Path: { Length: > 0 } path } document) return;
                 if (!await unsaved().ConfirmReloadAsync(document, ct)) return;
+                var position = workspace.Documents.ToList().IndexOf(document);
                 workspace.Close(document);
                 await openRouter.EditAsync(path, ct);
+                if (position >= 0 && workspace.Active is { } reloaded && !ReferenceEquals(reloaded, document)
+                    && string.Equals(reloaded.Path, path, StringComparison.Ordinal))
+                    workspace.Move(reloaded, position);
             },
         },
 

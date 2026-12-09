@@ -23,9 +23,9 @@ public sealed class SelectionSummary : ISelectionSummary
         var numbers = 0;
         var sum = 0d;
 
-        foreach (var (_, cell) in sheet.NonEmptyCellsIn(range))
+        foreach (var (address, cell) in sheet.NonEmptyCellsIn(range))
         {
-            if (cell.Value.IsEmpty) continue;
+            if (cell.Value.IsEmpty || sheet.Layout.IsRowHidden(address.Row) || sheet.Layout.IsColumnHidden(address.Column)) continue;
 
             filled++;
             if (cell.Value.Kind != ValueKind.Number) continue;

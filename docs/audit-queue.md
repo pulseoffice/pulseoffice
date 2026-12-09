@@ -582,15 +582,15 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   a slider drag, Fit Page showing the caret's whole page, the Navigator drop indicator and the upper-third reveal.
 
 ## GUI battery L1.3 (Windows, 2026-12-08; docs/gui-battery/2026-12-08-windows-L1.3.md)
-- MAJOR: Sheet Right-To-Left sets the flag (check mark, undo step) but grid, headers and tabs are not mirrored: no grid or tab code reads Worksheet.RightToLeft.
-- Delete sheet asks no confirmation even when the sheet holds data.
-- Duplicate sheet names the copy "Prova12" (UniqueSheetName glues the sheet count); Move or Copy uses "X (2)": use one naming rule.
-- Move or Copy Sheet cannot target another open document.
-- Fill Sheets list: scrolled rows drawn over the filter box and the Select all/None row; names lose their first underscore (mnemonic handling).
-- Tab bar: no drag to reorder, no scroll buttons (tabs beyond the window edge unreachable).
-- Select data area does nothing from an empty cell next to data.
-- Rename error message drawn over the status bar text with no background.
-- Notes: Insert Sheet from File offers no sheet choice; only the active tab highlighted with several sheets selected; Italian plurals "1 fogli selezionati"; Reload moves the tab to the end; status-bar sum counts hidden rows; a formula referencing another file evaluates empty with no warning.
+- FIXED (fix-l13): MAJOR: Sheet Right-To-Left sets the flag (check mark, undo step) but grid, headers and tabs are not mirrored: no grid or tab code reads Worksheet.RightToLeft.
+- FIXED (fix-l13): Delete sheet asks no confirmation even when the sheet holds data.
+- FIXED (fix-l13): Duplicate sheet names the copy "Prova12" (UniqueSheetName glues the sheet count); Move or Copy uses "X (2)": use one naming rule.
+- Move or Copy Sheet cannot target another open document. (Still open: needs a cross-workbook copy of styles, names and formula references through the exchange channel; too large for the L1.3 fix round.)
+- FIXED (fix-l13): Fill Sheets list: scrolled rows drawn over the filter box and the Select all/None row; names lose their first underscore (mnemonic handling).
+- FIXED (fix-l13): Tab bar: no drag to reorder, no scroll buttons (tabs beyond the window edge unreachable).
+- FIXED (fix-l13): Select data area does nothing from an empty cell next to data.
+- FIXED (fix-l13): Rename error message drawn over the status bar text with no background.
+- Notes (fix-l13 fixed: Italian plurals, Reload tab position, status-bar sum with hidden rows; still open: Insert Sheet from File sheet choice, grouped-tab highlight, external-file formula warning): Insert Sheet from File offers no sheet choice; only the active tab highlighted with several sheets selected; Italian plurals "1 fogli selezionati"; Reload moves the tab to the end; status-bar sum counts hidden rows; a formula referencing another file evaluates empty with no warning.
 ## GUI battery L1.1 and L1.2 leftovers (2026-12-08)
 
 - Format Cells Protection: "Hide when printing" (ODS `style:print-content="false"`; XLSX has no per-cell

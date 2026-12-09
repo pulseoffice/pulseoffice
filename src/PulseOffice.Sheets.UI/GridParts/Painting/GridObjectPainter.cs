@@ -43,6 +43,7 @@ internal sealed class GridObjectPainter(
             if (!bounds.Intersects(clip)) continue;
 
             using (context.PushClip(clip))
+            using (viewport.Unmirrored(context, bounds))
                 PaintContent(context, Previewed(placed, gesture), bounds);
 
             if (!objects.Contains(placed)) continue;

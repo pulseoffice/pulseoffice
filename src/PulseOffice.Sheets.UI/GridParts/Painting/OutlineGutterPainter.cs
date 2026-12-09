@@ -86,6 +86,6 @@ internal sealed class OutlineGutterPainter(GridViewport viewport)
         var text = new FormattedText(
             level.ToString(System.Globalization.CultureInfo.CurrentCulture), System.Globalization.CultureInfo.CurrentCulture,
             FlowDirection.LeftToRight, Typeface.Default, 9, foreground);
-        context.DrawText(text, new Point(centre.X - text.Width / 2, centre.Y - text.Height / 2));
+        viewport.DrawText(context, text, new Point(centre.X - text.Width / 2, centre.Y - text.Height / 2));
     }
 }

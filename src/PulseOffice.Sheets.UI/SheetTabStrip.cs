@@ -24,6 +24,10 @@ public sealed class SheetTabStrip : TabStrip<Worksheet>
 
     public event EventHandler<int>? MenuRequested;
 
+    public event EventHandler<(int From, int To)>? MoveRequested;
+
+    public void Reorder(int from, int to) => Reordered(from, to);
+
     public int Selected => SelectedIndex;
 
     protected override TabGeometry Geometry =>
@@ -52,6 +56,13 @@ public sealed class SheetTabStrip : TabStrip<Worksheet>
             : Themed(Palette.Keys.TextSecondary, Brushes.Gray));
         context.DrawText(text, new Point(bounds.X + Geometry.Padding, bounds.Y + (bounds.Height - text.Height) / 2));
     }
+
+    protected override bool Mirrored =>
+        SelectedIndex >= 0 && SelectedIndex < Items.Count && Items[SelectedIndex].RightToLeft;
+
+    protected override bool CanReorder => true;
+
+    protected override void Reordered(int from, int to) => MoveRequested?.Invoke(this, (from, to));
 
     protected override void Chosen(int index, Worksheet item) => SheetChosen?.Invoke(this, index);
 

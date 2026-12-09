@@ -261,6 +261,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         {
             Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Bottom,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
         };
 
         _tabSurface = new SheetTabSurface(_sheetTabs, new PulseOffice.UI.Controls.Tabs.TabOverlays(_metrics));
@@ -273,6 +274,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         };
 
         _sheetTabs.MenuRequested += (_, _) => ShowContextMenu("sheet");
+        _sheetTabs.MoveRequested += (_, move) => MoveSheetByDrag(move.From, move.To);
         _sheetTabs.AddHandler(KeyDownEvent, (_, args) =>
         {
             if (!_menuKey.Matches(args)) return;
@@ -294,7 +296,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ApplySheetView();
         ShowZoom(_grid.Zoom);
 
-        Content = new LedgerViewLayout(_metrics).Build(_editing.NameBox, _editing.FormulaBox, _sheetTabs, _grid, _overlay);
+        Content = new LedgerViewLayout(_metrics, _texts).Build(_editing.NameBox, _editing.FormulaBox, _sheetTabs, _grid, _overlay);
 
         _selection.Changed += (_, _) =>
         {
@@ -593,6 +595,21 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             _ended = true;
             end();
         }
+    }
+
+    private void MoveSheetByDrag(int from, int to)
+    {
+        if (_workbook.Protection.Structure)
+        {
+            _status.Report(_texts["status.protection.structure"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
+            return;
+        }
+        if (from == to || to < 0 || to >= _workbook.Sheets.Count || !_workbook.MoveSheet(from, to)) return;
+        var workbook = _workbook;
+        _history.Push(new PulseOffice.Document.Commands.DelegateAction(
+            _texts["history.sheet.move"], redo: () => workbook.MoveSheet(from, to), undo: () => workbook.MoveSheet(to, from)));
+        BuildSheetTabs();
+        SelectSheet(to);
     }
 
     private void BuildSheetTabs() => _sheetTabs.Show(_workbook.Sheets, _grid.SheetIndex);

@@ -9839,5 +9839,15 @@
   "folio.region.editHeader": "Modifica intestazione",
   "folio.region.editFooter": "Modifica piè di pagina",
   "folio.region.removeHeader": "Rimuovi intestazione",
-  "folio.region.removeFooter": "Rimuovi piè di pagina"
+  "folio.region.removeFooter": "Rimuovi piè di pagina",
+  "select.sheets.count.one": "1 foglio selezionato",
+  "select.visibleColumns.count.one": "1 colonna visibile",
+  "select.visibleRows.count.one": "1 riga visibile",
+  "status.file.allSaved.one": "1 documento salvato",
+  "sheet.delete.question": "Eliminare il foglio \"{0}\"?",
+  "sheet.delete.explanation": "Il foglio contiene dati. Puoi recuperarlo con Annulla.",
+  "sheet.delete.confirm": "Elimina",
+  "dialog.sheetDelete.title": "Elimina foglio",
+  "sheet.tabs.scrollBack": "Scorri le linguette dei fogli indietro",
+  "sheet.tabs.scrollForward": "Scorri le linguette dei fogli avanti"
 }

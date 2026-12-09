@@ -13,8 +13,6 @@ public sealed class SheetRegions : ISheetRegions
     {
         ArgumentNullException.ThrowIfNull(sheet);
 
-        if (sheet[address] == Cell.Blank) return CellRange.Single(address);
-
         var top = address.Row;
         var bottom = address.Row;
         var left = address.Column;

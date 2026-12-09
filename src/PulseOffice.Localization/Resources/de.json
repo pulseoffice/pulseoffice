@@ -9839,5 +9839,15 @@
   "folio.region.editHeader": "Kopfzeile bearbeiten",
   "folio.region.editFooter": "Fußzeile bearbeiten",
   "folio.region.removeHeader": "Kopfzeile entfernen",
-  "folio.region.removeFooter": "Fußzeile entfernen"
+  "folio.region.removeFooter": "Fußzeile entfernen",
+  "select.sheets.count.one": "1 Tabelle ausgewählt",
+  "select.visibleColumns.count.one": "1 sichtbare Spalte",
+  "select.visibleRows.count.one": "1 sichtbare Zeile",
+  "status.file.allSaved.one": "1 Dokument gespeichert",
+  "sheet.delete.question": "Tabelle „{0}\" löschen?",
+  "sheet.delete.explanation": "Die Tabelle enthält Daten. Mit Rückgängig lässt sie sich wiederherstellen.",
+  "sheet.delete.confirm": "Löschen",
+  "dialog.sheetDelete.title": "Tabelle löschen",
+  "sheet.tabs.scrollBack": "Tabellenregister zurückblättern",
+  "sheet.tabs.scrollForward": "Tabellenregister vorblättern"
 }

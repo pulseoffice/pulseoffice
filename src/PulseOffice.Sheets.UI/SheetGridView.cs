@@ -389,6 +389,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     {
         Viewport.ApplyFrozenPanes();
         using var scale = context.PushTransform(Matrix.CreateScale(Viewport.Zoom, Viewport.Zoom));
+        using var mirror = Viewport.PushMirror(context);
 
         var foreground = Themed(Palette.Keys.TextPrimary, Brushes.Black);
         var lineBrush = Themed(Palette.Keys.Border, Brushes.LightGray);

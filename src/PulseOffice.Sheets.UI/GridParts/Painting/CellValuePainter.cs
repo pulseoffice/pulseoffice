@@ -49,7 +49,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             using (context.PushClip(bounds))
             {
                 DrawAnnotated(context, text, presented.Text, address, wrappedOrigin);
-                context.DrawText(text, wrappedOrigin);
+                viewport.DrawText(context, text, wrappedOrigin);
             }
             return;
         }
@@ -64,7 +64,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
                        Matrix.CreateTranslation(-centreX, -centreY)
                        * Matrix.CreateRotation(-style.RotationDegrees * Math.PI / 180)
                        * Matrix.CreateTranslation(centreX, centreY)))
-                context.DrawText(text, new Point(centreX - text.Width / 2, centreY - text.Height / 2));
+                viewport.DrawText(context, text, new Point(centreX - text.Width / 2, centreY - text.Height / 2));
             return;
         }
 
@@ -75,7 +75,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
                 brush, style.Font);
 
             using (context.PushClip(bounds))
-                context.DrawText(hashes, new Point(bounds.X + padding, placement.Top(box, hashes.Height, style.Vertical, 1)));
+                viewport.DrawText(context, hashes, new Point(bounds.X + padding, placement.Top(box, hashes.Height, style.Vertical, 1)));
             return;
         }
 
@@ -99,11 +99,11 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             if (style.Font.Shadow)
             {
                 var shadow = Layout(presented.Text, services.Paints.Brush(Color.FromArgb(60, 0, 0, 0)), style.Font);
-                context.DrawText(shadow, new Point(x + 1.2, top + 1.2));
+                viewport.DrawText(context, shadow, new Point(x + 1.2, top + 1.2));
             }
 
             DrawAnnotated(context, text, presented.Text, address, new Point(x, top));
-            context.DrawText(text, new Point(x, top));
+            viewport.DrawText(context, text, new Point(x, top));
 
             if (style.Font.DoubleUnderline)
             {

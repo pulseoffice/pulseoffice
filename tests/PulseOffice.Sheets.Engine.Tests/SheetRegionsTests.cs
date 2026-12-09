@@ -35,4 +35,18 @@ public class SheetRegionsTests
 
         Assert.Equal(new CellRange(new CellAddress(1, 1), new CellAddress(3, 3)), region);
     }
+
+    [Fact]
+    public void An_empty_cell_inside_or_next_to_data_grows_to_the_region()
+    {
+        var sheet = new Worksheet("Data");
+        sheet.SetValue(new CellAddress(0, 0), CellValue.Number(1));
+        sheet.SetValue(new CellAddress(1, 1), CellValue.Number(2));
+        sheet.SetValue(new CellAddress(3, 1), CellValue.Number(3));
+        var regions = new SheetRegions();
+
+        Assert.Equal(new CellRange(new CellAddress(0, 0), new CellAddress(3, 1)), regions.CurrentRegion(sheet, new CellAddress(2, 1)));
+        Assert.Equal(new CellRange(new CellAddress(0, 0), new CellAddress(3, 2)), regions.CurrentRegion(sheet, new CellAddress(2, 2)));
+        Assert.Equal(CellRange.Single(new CellAddress(10, 10)), regions.CurrentRegion(sheet, new CellAddress(10, 10)));
+    }
 }

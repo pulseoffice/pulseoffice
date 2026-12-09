@@ -9839,5 +9839,15 @@
   "folio.region.editHeader": "Editar encabezado",
   "folio.region.editFooter": "Editar pie de página",
   "folio.region.removeHeader": "Quitar encabezado",
-  "folio.region.removeFooter": "Quitar pie de página"
+  "folio.region.removeFooter": "Quitar pie de página",
+  "select.sheets.count.one": "1 hoja seleccionada",
+  "select.visibleColumns.count.one": "1 columna visible",
+  "select.visibleRows.count.one": "1 fila visible",
+  "status.file.allSaved.one": "1 documento guardado",
+  "sheet.delete.question": "¿Eliminar la hoja \"{0}\"?",
+  "sheet.delete.explanation": "La hoja contiene datos. Puede recuperarla con Deshacer.",
+  "sheet.delete.confirm": "Eliminar",
+  "dialog.sheetDelete.title": "Eliminar hoja",
+  "sheet.tabs.scrollBack": "Desplazar las pestañas hacia atrás",
+  "sheet.tabs.scrollForward": "Desplazar las pestañas hacia delante"
 }

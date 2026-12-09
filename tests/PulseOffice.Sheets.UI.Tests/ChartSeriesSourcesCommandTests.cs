@@ -18,6 +18,21 @@ public class ChartSeriesSourcesCommandTests
 
     private static T Fake<T>() where T : class => System.Reflection.DispatchProxy.Create<T, LedgerCommandsAuditTests.Inert>();
 
+    private static T Confirming<T>() where T : class => System.Reflection.DispatchProxy.Create<T, Agreeing>();
+
+    public class Agreeing : System.Reflection.DispatchProxy
+    {
+        protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args) =>
+            targetMethod?.ReturnType switch
+            {
+                { IsGenericType: true } type when type.GetGenericTypeDefinition() == typeof(Task<>) =>
+                    typeof(Task).GetMethod(nameof(Task.FromResult))!.MakeGenericMethod(type.GenericTypeArguments[0]).Invoke(null, [true]),
+                { IsValueType: true } type when type != typeof(void) => Activator.CreateInstance(type),
+                { } type when type == typeof(Task) => Task.CompletedTask,
+                _ => null,
+            };
+    }
+
     private sealed class Scene
     {
         public Scene(int sheetIndex)
@@ -176,7 +191,7 @@ public class ChartSeriesSourcesCommandTests
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.worksheet.duplicate").Execute(null!, CancellationToken.None);
 
         var copy = scene.Workbook.Sheets[1];
-        Assert.Equal($"{copy.Name}.$A$1", scene.Workbook.FindName("Local", copy.Name)!.Expression);
+        Assert.Equal($"'{copy.Name}'.$A$1", scene.Workbook.FindName("Local", copy.Name)!.Expression);
         Assert.Equal(copy.Name, Assert.IsType<ChartDefinition>(copy.Objects[0].Content).SourceSheet);
         Assert.Equal(source.Name, Assert.IsType<ChartDefinition>(source.Objects[0].Content).SourceSheet);
 
@@ -185,14 +200,14 @@ public class ChartSeriesSourcesCommandTests
         Assert.Null(scene.Workbook.FindName("Local", copy.Name));
 
         scene.History.Redo();
-        Assert.Equal($"{copy.Name}.$A$1", scene.Workbook.FindName("Local", copy.Name)!.Expression);
+        Assert.Equal($"'{copy.Name}'.$A$1", scene.Workbook.FindName("Local", copy.Name)!.Expression);
     }
 
     [Fact]
     public async Task EliminareIlFoglioDeiDatiRendeRefLaSerieEAnnullareLaRipristina()
     {
         var scene = new Scene(1);
-        var commands = new LedgerSheetCommands(scene.Context, Fake<PulseOffice.UI.Controls.Services.IDialogService>(), Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), Texts,
+        var commands = new LedgerSheetCommands(scene.Context, Confirming<PulseOffice.UI.Controls.Services.IDialogService>(), Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), Texts,
             Fake<Engine.Operations.ISheetDuplicator>(), Fake<Engine.Operations.ISheetRenaming>(), new Engine.Operations.ChartSheetReferences(),
             new WorksheetTabPolicy(), new DataDialogs.LedgerDialogKit(Texts, Fake<PulseOffice.UI.Icons.IIconCatalog>(), new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
             Fake<PulseOffice.UI.Commands.IRibbonPaletteBuilder>());
