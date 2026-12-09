@@ -359,7 +359,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
 
     public void Commit()
     {
-        if (Selected is not { } command) return;
+        if ((Selected ?? _entries.OfType<CommandPaletteItem>().FirstOrDefault()?.Presentation) is not { } command) return;
         if (command.IsAvailable)
         {
             Completed?.Invoke(this, command.Command);

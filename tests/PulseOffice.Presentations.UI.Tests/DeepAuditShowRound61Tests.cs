@@ -43,6 +43,9 @@ public sealed class DeepAuditShowRound61Tests
             Names.Add(fileName);
             return Task.FromResult(open(fileName));
         }
+
+        public Task<OperationResult<bool>> EditAsync(ReadOnlyMemory<byte> data, string fileName, Action<byte[]> saved, CancellationToken ct = default) =>
+            OpenAsync(data, fileName, ct);
     }
 
     private static MediaElement Embedded(string? name) => new()

@@ -63,6 +63,7 @@ public sealed record DeckTarget(
     public ZoomSubject ZoomSubject => new(Zoom, EffectiveZoom, SetZoom, ZoomLimits.Slides)
     {
         PageAspect = Deck.Size.Width.Value > 0 ? (double)Deck.Size.Height.Value / Deck.Size.Width.Value : 0.5625,
+        Slides = true,
     };
 
     public Action<string> EditText { get; init; } = _ => { };

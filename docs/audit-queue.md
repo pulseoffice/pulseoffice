@@ -728,3 +728,32 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Cosmetic: Set Up Show combo clips "Custom slide show".
 - Verify on Windows: video pacing (`MediaFramePacer`), pen, presenter in front, windowed show, first input after the show
   opens, thumbnails.
+
+## GUI battery X1.2
+
+- Minor: Open Embedded Object writes saves back silently for foreign files too; an "update the object?" offer was not
+  added. The in-app embedded document is an ordinary document on a temporary path (title shows the temp file name,
+  Save As elsewhere stops the write-back); a dedicated "embedded document" mode (title naming the host, Save mapped to
+  update, close without prompts) needs a workspace notion of a host-bound document.
+- Verify on Windows: write-back after saving an embedded ODT/DOCX opened in the app, and after saving a foreign file in
+  its system application (watcher on atomic renames).
+
+## GUI battery D5.1-X1.1
+
+- Feature (large): linked paste (`ExchangePasteMode` has no linked mode): a pasted Ledger range that follows its source
+  needs a link model in Folio and Deck (source document, sheet, range, refresh on open), with ODF/OOXML mapping; queued
+  as a feature.
+- Minor: Paste Special from a Ledger range into Folio offers no Image (cell packages carry no PNG; rendering one on
+  every copy is costly, so render lazily on demand) and no Formatted text (deliberately excluded for cell ranges because
+  Table pastes the same HTML; decide whether to offer it as Deck does).
+- Minor: Ctrl+End in Folio did not move to the end of the document; the key map binds it (`CaretMotion.DocumentEnd`);
+  reproduce on Windows to see what takes the key first.
+- Minor: an external image pasted in Deck was not left selected; `DeckObjectInsertion.InsertImageBytes` selects it, so
+  find what clears the selection afterwards on Windows.
+- Minor: the Ledger copy frame clears on in-app copies only; a copy made in another application is not seen (needs a
+  clipboard change notification in `PulseOffice.Platform`).
+- Cosmetic: object context menu may reach the status bar (Deck).
+- Notes: Export as images offers only PNG (JPEG/SVG?); HTML export is images only; no options before mp4 export.
+- Verify on Windows: drag between windows and file drop target (focus on drag-over), Deck comment threads in
+  PowerPoint (legacy comments with `p15:threadingInfo`), palette Enter right after typing.
+- Join: run the Deck command sweep (colour-mode commands are now always enabled).

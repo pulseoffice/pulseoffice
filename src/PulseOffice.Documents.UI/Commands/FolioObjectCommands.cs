@@ -15,7 +15,8 @@ public sealed class FolioObjectCommands(
     ICaptions captions,
     IFrameChains chains,
     IFolioObjectCycle cycle,
-    PulseOffice.UI.Controls.Shapes.IShapeStyling styling) : FolioCommandSet(context)
+    PulseOffice.UI.Controls.Shapes.IShapeStyling styling,
+    PulseOffice.UI.Controls.Objects.IAltTextPrompt altText) : FolioCommandSet(context)
 {
     public const SelectionKind ObjectSelection = SelectionKind.Image | SelectionKind.Shape | SelectionKind.Frame | SelectionKind.Chart;
 
@@ -84,7 +85,7 @@ public sealed class FolioObjectCommands(
         Dialog("folio.object.properties", _ => true, (editor, ct) => PropertiesAsync(editor, ObjectDialogPage.Position, ct)),
         Dialog("folio.object.positionSize", _ => true, (editor, ct) => PropertiesAsync(editor, ObjectDialogPage.Position, ct)),
         Dialog("folio.object.wrapDialog", Floating, (editor, ct) => PropertiesAsync(editor, ObjectDialogPage.Wrap, ct)),
-        Dialog("folio.object.altText", item => item.Content is EmbeddedContent, (editor, ct) => PropertiesAsync(editor, ObjectDialogPage.Options, ct)),
+        Dialog("folio.object.altText", item => item.Content is EmbeddedContent, AltTextAsync),
         Dialog("folio.object.name", _ => true, NameAsync),
         Dialog("folio.object.link", item => item.Content is TextBoxContent && Editor is { } editor && objects.LinkTargets(editor).Count > 0, LinkAsync),
         Action(Contextual("folio.object.unlink", item => Editor is { } editor && chains.Chained(editor.Document, item)), editor => objects.Unlink(editor)),
@@ -159,6 +160,16 @@ public sealed class FolioObjectCommands(
 
     private EmbeddedObject Restyled(EmbeddedObject content, PulseOffice.Drawing.Shapes.ShapeStyle? style) =>
         style is null ? content : styling.Restyle(content, _ => style) ?? content;
+
+    private async Task AltTextAsync(FolioEditor editor, CancellationToken ct)
+    {
+        if (objects.Selected(editor) is not { Content: EmbeddedContent embedded }) return;
+        var answer = await altText.AskAsync(
+            new PulseOffice.UI.Controls.Objects.AltText(embedded.Value.Title, embedded.Value.Description),
+            "command.folio.object.altText.title", ct).ConfigureAwait(true);
+        if (answer is null) return;
+        objects.Replace(editor, content => content with { Title = answer.Title, Description = answer.Description });
+    }
 
     private async Task NameAsync(FolioEditor editor, CancellationToken ct)
     {

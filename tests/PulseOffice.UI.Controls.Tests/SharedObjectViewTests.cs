@@ -76,8 +76,26 @@ public sealed class SharedObjectViewTests
         Assert.True(choice.StepIn(subject).Factor > 1);
     }
 
+    [Fact]
+    public async Task A_slide_subject_asks_for_a_slide_preview()
+    {
+        var current = ViewZoom.Whole;
+        var subject = new ZoomSubject(() => current, () => 1, zoom => current = zoom, ZoomLimits.Slides) { Slides = true };
+        var prompt = new FixedZoomPrompt(ZoomAnswer.At(100));
+
+        await new ZoomChoice(new ZoomLadder()).ChooseAsync(subject, prompt, TestContext.Current.CancellationToken);
+
+        Assert.True(prompt.Asked?.Slides);
+    }
+
     private sealed class FixedZoomPrompt(ZoomAnswer answer) : IZoomPrompt
     {
-        public Task<ZoomAnswer?> AskAsync(ZoomRequest request, CancellationToken ct) => Task.FromResult<ZoomAnswer?>(answer);
+        public ZoomRequest? Asked { get; private set; }
+
+        public Task<ZoomAnswer?> AskAsync(ZoomRequest request, CancellationToken ct)
+        {
+            Asked = request;
+            return Task.FromResult<ZoomAnswer?>(answer);
+        }
     }
 }

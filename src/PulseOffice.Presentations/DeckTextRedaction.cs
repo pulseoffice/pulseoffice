@@ -5,6 +5,8 @@ namespace PulseOffice.Presentations;
 
 public interface IDeckTextRedaction
 {
+    string Mask { get; }
+
     RichText MaskAll(RichText text);
 
     RichText Redact(RichText text, IReadOnlyList<RedactionPattern> patterns);
@@ -14,6 +16,8 @@ public interface IDeckTextRedaction
 
 public sealed class DeckTextRedaction(ITextRedactor redactor) : IDeckTextRedaction
 {
+    public string Mask => redactor.Mask;
+
     public RichText MaskAll(RichText text)
     {
         ArgumentNullException.ThrowIfNull(text);

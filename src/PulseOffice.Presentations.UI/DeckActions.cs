@@ -208,6 +208,10 @@ public sealed class DeckActions
         Func<PulseOffice.Drawing.Assets.RasterImageObject, PulseOffice.Drawing.Assets.RasterImageObject> change, string labelKey) =>
         _elements.EditImage(slide, elementId, change, labelKey);
 
+    public void EditObject(Slide slide, string elementId,
+        Func<PulseOffice.Document.Embedding.EmbeddedObject, PulseOffice.Document.Embedding.EmbeddedObject> change, string labelKey) =>
+        _elements.EditObject(slide, elementId, change, labelKey);
+
     public void EditImages(IReadOnlyList<(Slide Slide, string ElementId, PulseOffice.Drawing.Assets.RasterImageObject Image)> changes, string labelKey) =>
         _elements.EditImages(changes, labelKey);
 
@@ -324,6 +328,9 @@ public sealed class DeckActions
 
     public void EditComment(Slide slide, SlideComment before, string text) =>
         _text.EditComment(slide, before, text);
+
+    public void ResolveComments(Slide slide, IReadOnlyList<SlideComment> thread, bool resolved) =>
+        _text.ResolveComments(slide, thread, resolved);
 
     public void RemoveComments(IReadOnlyList<(Slide Slide, SlideComment Comment)> comments) =>
         _text.RemoveComments(comments);

@@ -32,6 +32,7 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _glyph.PageAspect = request.PageAspect;
+        _glyph.Slides = request.Slides;
         ArgumentNullException.ThrowIfNull(texts);
         var metrics = DesignTokens.For(density);
 
@@ -172,6 +173,8 @@ public sealed class ZoomGlyph : Control
 {
     private const double PageAtHundred = 0.62;
 
+    private readonly IBrush _placeholder = new SolidColorBrush(Color.FromRgb(0xC8, 0xCC, 0xD2));
+
     private double _percent = 100;
     private double _aspect = 1.414;
     private ZoomFit? _fit;
@@ -194,6 +197,8 @@ public sealed class ZoomGlyph : Control
             InvalidateVisual();
         }
     }
+
+    public bool Slides { get; set; }
 
     public void Show(double percent, ZoomFit? fit)
     {
@@ -219,7 +224,13 @@ public sealed class ZoomGlyph : Control
             context.DrawRectangle(new SolidColorBrush(Color.FromArgb(40, 0, 0, 0)), null, page.Translate(new Vector(1.5, 2)));
             context.DrawRectangle(Brushes.White, new Pen(new SolidColorBrush(Color.FromArgb(60, 0, 0, 0)), 0.5), page);
 
-            var lines = new Pen(new SolidColorBrush(Color.FromRgb(0xC8, 0xCC, 0xD2)), Math.Max(1, height / 90));
+            if (Slides)
+            {
+                DrawSlide(context, page);
+                return;
+            }
+
+            var lines = new Pen(_placeholder, Math.Max(1, height / 90));
             var margin = width * 0.12;
             var step = Math.Max(3, height / 22);
             var y = page.Y + height * 0.1;
@@ -231,6 +242,18 @@ public sealed class ZoomGlyph : Control
                 y += step;
             }
         }
+    }
+
+    private void DrawSlide(DrawingContext context, Rect page)
+    {
+        var accent = this.FindResource("PulseAccent") as IBrush ?? _placeholder;
+        var margin = page.Width * 0.08;
+        var title = new Rect(page.X + margin, page.Y + page.Height * 0.1, page.Width - 2 * margin, page.Height * 0.16);
+        context.DrawRectangle(accent, null, title, 2, 2);
+        var body = new Rect(page.X + margin, title.Bottom + page.Height * 0.08, page.Width - 2 * margin, page.Bottom - title.Bottom - page.Height * 0.18);
+        var half = (body.Width - margin / 2) / 2;
+        context.DrawRectangle(_placeholder, null, body.WithWidth(half), 2, 2);
+        context.DrawRectangle(_placeholder, null, body.WithX(body.X + half + margin / 2).WithWidth(half), 2, 2);
     }
 
     private (double Width, double Height) PageSize(Rect frame)

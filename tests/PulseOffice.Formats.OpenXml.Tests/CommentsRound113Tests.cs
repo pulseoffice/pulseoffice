@@ -150,12 +150,24 @@ public sealed class CommentsRound113Tests
         buffer.Position = 0;
 
         var result = new PptxReader(themes, new MasterFactory()).Read(buffer);
-        var comment = Assert.Single(result.Value!.Slides.Single().Comments);
+        var comments = result.Value!.Slides.Single().Comments;
+        Assert.Equal(2, comments.Count);
+        var comment = comments[0];
+        var reply = comments[1];
 
         Assert.Equal("Ada", comment.Author);
-        Assert.Equal("Rivedi\nBob: Fatto", comment.Text);
+        Assert.Equal("Rivedi", comment.Text);
         Assert.Equal(new DateTimeOffset(2026, 11, 7, 9, 0, 0, TimeSpan.Zero), comment.CreatedAt);
-        Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Code == "PPTX223");
+        Assert.True(comment.Resolved);
+        Assert.Equal(("Bob", "Fatto", comment.Id), (reply.Author, reply.Text, reply.ParentId));
+
+        var again = new MemoryStream();
+        Assert.True(new PptxWriter().Write(result.Value!, again).Succeeded);
+        again.Position = 0;
+        var back = new PptxReader(themes, new MasterFactory()).Read(again).Value!.Slides.Single().Comments;
+        Assert.Equal(2, back.Count);
+        Assert.Equal(back[0].Id, back[1].ParentId);
+        Assert.All(back, item => Assert.True(item.Resolved));
     }
 
     [Fact]

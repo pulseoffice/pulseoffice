@@ -157,4 +157,22 @@ public class SeriesDialogFormatTests
         marquee.Clear();
         Assert.Null(marquee.RangeOn(workbook, 0));
     }
+
+    [Fact]
+    public async Task The_copy_frame_goes_when_something_else_is_published()
+    {
+        var workbook = Workbook.CreateDefault();
+        var exchange = new PulseOffice.Exchange.ObjectExchange([], new PulseOffice.Exchange.MemoryExchangeClipboard(),
+            new PulseOffice.Exchange.JsonExchangeSerializer(new PulseOffice.Exchange.LoadedExchangeTypeCatalog(), new PulseOffice.Exchange.ExchangeContentGuard()),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<PulseOffice.Exchange.ObjectExchange>.Instance);
+        var marquee = new SheetCopyMarquee(() => exchange);
+        var range = new CellRange(CellAddress.First, new CellAddress(1, 1));
+
+        marquee.Mark(workbook, workbook.Sheets[0], range);
+        await exchange.PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "own" }, TestContext.Current.CancellationToken);
+        Assert.Equal(range, marquee.RangeOn(workbook, 0));
+
+        await exchange.PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "other" }, TestContext.Current.CancellationToken);
+        Assert.Null(marquee.RangeOn(workbook, 0));
+    }
 }

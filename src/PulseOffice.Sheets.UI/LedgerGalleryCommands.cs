@@ -79,20 +79,13 @@ public sealed class LedgerGalleryCommands(
         EnabledWhen = _ => Context.HasTarget,
         Execute = async (_, ct) =>
         {
-            var names = kinds.Select(kind => texts[$"shape.kind.{Lower(kind.ToString())}"]).ToList();
+            var chosen = await dialogs.ShowAsync<object>(
+                new PulseOffice.UI.Controls.Shapes.ShapeGalleryView(texts, kinds),
+                new DialogOptions { TitleKey = "dialog.shapeGallery.title", PreferredWidth = 560 }, ct).ConfigureAwait(true);
 
-            var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-                new FormPromptView(
-                    texts["gallery.explanation"],
-                    [new ChoiceField("shape", texts["gallery.shape"], names)],
-                    texts),
-                new DialogOptions { TitleKey = $"command.{id}.title" }, ct).ConfigureAwait(true);
+            if (chosen is not ShapeKind kind) return;
 
-            if (values is null) return;
-
-            var index = (int)Convert.ToInt64(values["shape"], System.Globalization.CultureInfo.InvariantCulture);
-
-            Place(new ShapeObject { Id = Guid.NewGuid().ToString("N"), Shape = kinds[index] }, 4, 3);
+            Place(new ShapeObject { Id = Guid.NewGuid().ToString("N"), Shape = kind }, 4, 3);
         },
     };
 
@@ -232,6 +225,4 @@ public sealed class LedgerGalleryCommands(
             Anchor = Context.Selection.Start,
             Size = new DocumentSize(Twip.FromCentimeters(width), Twip.FromCentimeters(height)),
         }, texts["history.shape.insert"]);
-
-    private static string Lower(string value) => char.ToLowerInvariant(value[0]) + value[1..];
 }

@@ -60,6 +60,15 @@ public sealed class DeckToolCommands(
         if (Context.Target is not { } t || t.Selected() is not TextElement element) return;
         if (!await redactionPrompt.ConfirmAsync(texts["redact.deck.question"],
                 "command.deck.tools.redact.title", ct).ConfigureAwait(true)) return;
+        if (t.TextRange() is { } chosen && chosen.Start < chosen.End)
+        {
+            t.ApplyText((text, range) => range is { } part && part.Start < part.End
+                ? formatter.Transform(text, part, _ => redaction.Mask)
+                : text);
+            status.Report(texts.Format("redact.deck.done", 1), NotificationSeverity.Success);
+            return;
+        }
+
         if (t.CurrentSlide() is not { } slide || slide.Find(element.Id) is not TextElement current) return;
 
         t.Actions.EditText(slide, current.Id, redaction.MaskAll(current.Text));

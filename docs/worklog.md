@@ -15482,3 +15482,45 @@ Results in `docs/gui-battery/2026-12-09-windows-D3.1.md`, `-D3.2.md`, `-D4.1.md`
 - Tests: `BatteryD4MediaFramePacerTests`, `BatteryD4MediaNameTests`, `BatteryD3ThemeAllMastersTests`,
   `BatteryD4UniformThumbnailTests`, `BatteryD3ColorPromptEnterTests`, `BatteryD3SettingsBomTests`, `DeckDesignDialogTests`.
 - Left open: audit queue, "GUI battery D3.1-D4.2".
+
+## GUI battery X1.2 fixes (2026-12-09)
+
+Results: docs/gui-battery/2026-12-09-windows-X1.2.md.
+- Open Embedded Object (all three modules) goes through `IEmbeddedFileLauncher.EditAsync`: ODT, ODS, ODP, DOCX, XLSX
+  and PPTX open in this instance (`IInAppFileOpener`, `EmbeddedDocumentOpener` over the open router); other files
+  keep the system handler. The temporary file is followed by `IExternalEditWatcher` (now also on created and renamed
+  files, since saves are atomic renames) and every save replaces the packaged data in the host object as one undo step
+  ("Update embedded object"; Folio through `ReplaceContents`, Deck through `DeckActions.EditObject`).
+- Folio Alt Text uses the shared `IAltTextPrompt`; Name stays in Object Properties.
+- Ledger symbol, callout and flowchart shape galleries use the shared `ShapeGalleryView`.
+- Repeat: `CommandExecutor` records a command as repeatable only when the active document's history moved (a cancelled
+  Crop no longer enables Repeat).
+- Tests: `FolioObjectCommandTests.AltTextUsesTheSharedPromptInOneUndoStep`, `RepeatAfterNoChangeTests`,
+  `EmbeddedFileLauncherTests.Our_own_formats_open_in_this_instance_and_are_followed_for_saves`.
+- Left open: audit queue, "GUI battery X1.2".
+
+## GUI battery D5.1, D5.2, X1.1 fixes (2026-12-09)
+
+Results in `docs/gui-battery/2026-12-09-windows-D5.1.md`, `-D5.2.md`, `-X1.1.md`.
+- Drops follow the window they land on: `ShellWindowWiring.FocusOnDrop` focuses the window's `ShellWindowScope` on
+  every drag-over and drop (bubbling, handled events too), before the exchange and file-arrival handlers read the
+  focused workspace. A Ctrl+Alt drag from one window to another now pastes into the target, a dropped file opens in the
+  window it was dropped on, and the ribbon refreshes from that window (decision 32).
+- Deck comments have threads and a resolved state: `SlideComment.ParentId` and `Resolved`; `DeckReviewSource` gives the
+  shared review panel replies (depth 1 under the thread root) and resolve (the whole thread, one undo step,
+  `DeckActions.ResolveComments`); deleting a root deletes its replies. ODP writes `loext:parent-name` and
+  `loext:resolved` on `office:annotation` as Folio does; PPTX writes legacy comments with the standard
+  `p15:threadingInfo`/`p15:parentCm` extension for replies and our `urn:pulseoffice:presentation-comment` extension for
+  the resolved state; modern PowerPoint comments are read as threads with their status, so `PPTX223` is gone.
+- Redact selected text masks only the text selection; the whole box only without one.
+- Shared `PageTabStrip` (side panel, review panel) fits narrow panels: padding shrinks, then the other tabs are elided
+  while the selected one keeps up to half the width; text is centred in its tab.
+- Deck View colour / grayscale / black-and-white stay enabled and checked (radio) instead of greying the current mode.
+- Ledger copy frame clears when another exchange package is published (`IObjectExchange.Published`).
+- Snap Guide dialog shows only X for a vertical guide, only Y for a horizontal one. Deck Find and Replace dialog is
+  520 wide (the shared find view needs 420 of content). Deck Zoom dialog previews a slide (`ZoomSubject.Slides`).
+- Command palette Enter runs the first match when the list has no selection.
+- Tests: `BatteryX11DropFocusTests`, `BatteryD52RedactSelectionTests`, `BatterySidePanelTabsTests`,
+  `SeriesDialogFormatTests`, `OdpCommentIdTests`, `CommentsRound113Tests`, `DeckDesignDialogTests`,
+  `SharedObjectViewTests`, `CommandPaletteViewTests`.
+- Left open: audit queue, "GUI battery D5.1-X1.1".

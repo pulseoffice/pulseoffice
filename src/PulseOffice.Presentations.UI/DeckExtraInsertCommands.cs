@@ -116,8 +116,8 @@ public sealed class DeckExtraInsertCommands(
             new FormPromptView(texts["deck.guideDialog.explanation"],
             [
                 new ChoiceField("kind", texts["deck.guideDialog.kind"], [texts["deck.guideDialog.horizontal"], texts["deck.guideDialog.vertical"], texts["deck.guideDialog.point"]]),
-                new NumberField("x", texts["deck.guideDialog.x"], Math.Round(t.Deck.Size.Width.ToCentimeters() / 2, 2), 0, t.Deck.Size.Width.ToCentimeters()),
-                new NumberField("y", texts["deck.guideDialog.y"], Math.Round(t.Deck.Size.Height.ToCentimeters() / 2, 2), 0, t.Deck.Size.Height.ToCentimeters()),
+                new NumberField("x", texts["deck.guideDialog.x"], Math.Round(t.Deck.Size.Width.ToCentimeters() / 2, 2), 0, t.Deck.Size.Width.ToCentimeters()) { ShownWhen = values => !Equals(values.GetValueOrDefault("kind"), 0) },
+                new NumberField("y", texts["deck.guideDialog.y"], Math.Round(t.Deck.Size.Height.ToCentimeters() / 2, 2), 0, t.Deck.Size.Height.ToCentimeters()) { ShownWhen = values => !Equals(values.GetValueOrDefault("kind"), 1) },
             ], texts),
             new DialogOptions { TitleKey = "command.deck.guide.insert.title", PreferredWidth = 420 }, ct).ConfigureAwait(true);
         if (values is null) return;

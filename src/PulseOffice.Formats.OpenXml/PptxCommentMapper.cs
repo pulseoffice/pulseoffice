@@ -4,11 +4,15 @@ using PulseOffice.Presentations;
 using A = DocumentFormat.OpenXml.Drawing;
 using M = DocumentFormat.OpenXml.Office2021.PowerPoint.Comment;
 using P = DocumentFormat.OpenXml.Presentation;
+using P15 = DocumentFormat.OpenXml.Office2013.PowerPoint;
 
 namespace PulseOffice.Formats.OpenXml;
 
 public sealed class PptxCommentMapper(PulseOffice.Formats.Packaging.XmlCharacterFilter characters, PulseOffice.Formats.OpenXml.DrawingML.IDrawingPlainText plainText)
 {
+    private const string ThreadingUri = "{C676402C-5697-4E1C-873F-D02D1690AC5C}";
+    private const string ResolvedUri = "{7A3E5C21-4B9D-4E6F-8A1C-2D5B9E0F3A64}";
+    private const string ResolvedNamespace = "urn:pulseoffice:presentation-comment";
 
     private readonly Dictionary<string, uint> _authorIds = new(StringComparer.Ordinal);
     private readonly Dictionary<string, uint> _authorNextIndex = new(StringComparer.Ordinal);
@@ -27,21 +31,38 @@ public sealed class PptxCommentMapper(PulseOffice.Formats.Packaging.XmlCharacter
 
         var authorList = EnsureAuthorList(presentationPart);
         var commentList = new P.CommentList();
-
+        var keys = new Dictionary<string, (uint Author, uint Index)>(StringComparer.Ordinal);
         foreach (var comment in slide.Comments)
         {
             var authorId = AuthorId(authorList, comment.Author);
             var index = NextIndex(comment.Author);
             UpdateLastIndex(authorList, authorId, index);
+            keys.TryAdd(comment.Id, (authorId, index));
+        }
 
-            commentList.Append(new P.Comment(
+        foreach (var comment in slide.Comments)
+        {
+            var (authorId, index) = keys[comment.Id];
+            var written = new P.Comment(
                 new P.Position { X = comment.X.Value * PulseOffice.Foundation.Units.Emu.PerTwip, Y = comment.Y.Value * PulseOffice.Foundation.Units.Emu.PerTwip },
                 new P.Text { Text = characters.Valid(comment.Text) })
             {
                 AuthorId = authorId,
                 Index = index,
                 DateTime = comment.CreatedAt.UtcDateTime,
-            });
+            };
+            var extensions = new P.CommentExtensionList();
+            if (comment.ParentId is { } parent && keys.TryGetValue(parent, out var parentKey))
+                extensions.Append(new P.CommentExtension(new P15.ThreadingInfo(new P15.ParentCommentIdentifier { AuthorId = parentKey.Author, Index = parentKey.Index }) { TimeZoneBias = 0 })
+                { Uri = ThreadingUri });
+            if (comment.Resolved)
+            {
+                var resolved = new DocumentFormat.OpenXml.OpenXmlUnknownElement("pt", "resolved", ResolvedNamespace);
+                resolved.SetAttribute(new DocumentFormat.OpenXml.OpenXmlAttribute("val", string.Empty, "1"));
+                extensions.Append(new P.CommentExtension(resolved) { Uri = ResolvedUri });
+            }
+            if (extensions.HasChildren) written.Append(extensions);
+            commentList.Append(written);
         }
 
         var commentsPart = slidePart.AddNewPart<SlideCommentsPart>();
@@ -66,23 +87,35 @@ public sealed class PptxCommentMapper(PulseOffice.Formats.Packaging.XmlCharacter
         var order = 0;
         foreach (var comment in comments)
         {
-            var replies = comment.GetFirstChild<M.CommentReplyList>()?.Elements<M.CommentReply>().Take(MaximumReplies) ?? [];
-            var text = string.Join("\n", new[] { BodyText(comment.GetFirstChild<M.TextBodyType>()) }
-                .Concat(replies.Select(reply => $"{ReplyAuthor(Author(reply.AuthorId?.Value))}: {BodyText(reply.GetFirstChild<M.TextBodyType>())}")));
             var position = comment.GetFirstChild<M.Point2DType>();
-            yield return new SlideComment
+            var x = new Twip((int)Math.Clamp((position?.X?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip, int.MinValue, int.MaxValue));
+            var y = new Twip((int)Math.Clamp((position?.Y?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip, int.MinValue, int.MaxValue));
+            var resolved = comment.Status?.Value == M.CommentStatus.Resolved;
+            var root = new SlideComment
             {
                 Id = $"{slideId}.mcm{order++}",
                 Author = Author(comment.AuthorId?.Value),
-                Text = text,
+                Text = BodyText(comment.GetFirstChild<M.TextBodyType>()),
                 CreatedAt = comment.Created?.Value is { } created ? new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)) : DateTimeOffset.Now,
-                X = new Twip((int)Math.Clamp((position?.X?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip, int.MinValue, int.MaxValue)),
-                Y = new Twip((int)Math.Clamp((position?.Y?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip, int.MinValue, int.MaxValue)),
+                X = x,
+                Y = y,
+                Resolved = resolved,
             };
+            yield return root;
+            foreach (var reply in comment.GetFirstChild<M.CommentReplyList>()?.Elements<M.CommentReply>().Take(MaximumReplies) ?? [])
+                yield return new SlideComment
+                {
+                    Id = $"{slideId}.mcm{order++}",
+                    Author = Author(reply.AuthorId?.Value),
+                    Text = BodyText(reply.GetFirstChild<M.TextBodyType>()),
+                    CreatedAt = reply.Created?.Value is { } at ? new DateTimeOffset(DateTime.SpecifyKind(at, DateTimeKind.Utc)) : root.CreatedAt,
+                    X = x,
+                    Y = y,
+                    ParentId = root.Id,
+                    Resolved = resolved,
+                };
         }
     }
-
-    private string ReplyAuthor(string name) => name.Length > 0 ? name : "?";
 
     public const int MaximumReplies = 10_000;
 
@@ -100,12 +133,16 @@ public sealed class PptxCommentMapper(PulseOffice.Formats.Packaging.XmlCharacter
             .ToDictionary(group => group.Key, group => group.First().Name?.Value ?? string.Empty) ?? [];
 
         var order = 0;
+        var read = new List<(SlideComment Comment, (uint, uint)? Key, (uint, uint)? Parent)>();
         foreach (var comment in list.Elements<P.Comment>())
         {
             var author = comment.AuthorId?.Value is { } aid && authors.TryGetValue(aid, out var name)
                 ? name : string.Empty;
+            var extensions = comment.GetFirstChild<P.CommentExtensionList>()?.Elements<P.CommentExtension>().ToList() ?? [];
+            var parent = extensions.SelectMany(extension => extension.Descendants<P15.ParentCommentIdentifier>()).FirstOrDefault();
+            var resolved = extensions.Any(extension => extension.Descendants().Any(element => element.LocalName == "resolved" && element.NamespaceUri == ResolvedNamespace));
 
-            yield return new SlideComment
+            read.Add((new SlideComment
             {
                 Id = $"{slideId}.cm{order++}",
                 Author = author,
@@ -114,8 +151,16 @@ public sealed class PptxCommentMapper(PulseOffice.Formats.Packaging.XmlCharacter
                     ? new DateTimeOffset(DateTime.SpecifyKind(dt, DateTimeKind.Utc)) : DateTimeOffset.Now,
                 X = new Twip((int)((comment.Position?.X?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip)),
                 Y = new Twip((int)((comment.Position?.Y?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip)),
-            };
+                Resolved = resolved,
+            },
+            comment.AuthorId?.Value is { } key && comment.Index?.Value is { } at ? (key, at) : null,
+            parent?.AuthorId?.Value is { } pa && parent.Index?.Value is { } pi ? (pa, pi) : null));
         }
+
+        foreach (var (comment, _, parentKey) in read)
+            yield return parentKey is { } wanted && read.FirstOrDefault(other => other.Key == wanted).Comment is { } up && up.Id != comment.Id
+                ? comment with { ParentId = up.Id }
+                : comment;
     }
 
     private P.CommentAuthorList EnsureAuthorList(PresentationPart presentationPart)

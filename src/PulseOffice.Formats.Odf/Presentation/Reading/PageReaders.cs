@@ -305,10 +305,18 @@ internal sealed class CommentReader(IOdfParagraphText text) : OdpPageReader
 
     public override void Read(XElement page, SlideAssembly<string> assembly, OdpReadContext context)
     {
+        var renamed = new Dictionary<string, string>(StringComparer.Ordinal);
+        var read = new List<SlideComment>();
         foreach (var annotation in page.Elements(Office + "annotation").Concat(page.Elements(OfficeOoo + "annotation")))
-            assembly.Slide.AddComment(new SlideComment
+        {
+            var declared = (string?)annotation.Attribute(Draw + "id") ?? (string?)annotation.Attribute(Office + "name");
+            var id = declared is { Length: > 0 } && context.CommentIds.Add(declared) ? declared : Fresh(context);
+            if (declared is { Length: > 0 }) renamed.TryAdd(declared, id);
+            read.Add(new SlideComment
             {
-                Id = (string?)annotation.Attribute(Draw + "id") is { Length: > 0 } declared && context.CommentIds.Add(declared) ? declared : Fresh(context),
+                Id = id,
+                ParentId = (string?)annotation.Attribute(OdfPackage.Namespaces.Loext + "parent-name"),
+                Resolved = (string?)annotation.Attribute(OdfPackage.Namespaces.Loext + "resolved") == "true",
                 Author = annotation.Element(OdfPackage.Namespaces.Dc + "creator")?.Value ?? string.Empty,
                 Text = text.Read(annotation),
                 CreatedAt = DateTimeOffset.TryParse(annotation.Element(OdfPackage.Namespaces.Dc + "date")?.Value,
@@ -317,6 +325,12 @@ internal sealed class CommentReader(IOdfParagraphText text) : OdpPageReader
                 X = context.Values.Centimeters(annotation.Attribute(Svg + "x")),
                 Y = context.Values.Centimeters(annotation.Attribute(Svg + "y")),
             });
+        }
+
+        foreach (var comment in read)
+            assembly.Slide.AddComment(comment.ParentId is { } parent
+                ? comment with { ParentId = renamed.TryGetValue(parent, out var known) && known != comment.Id ? known : null }
+                : comment);
     }
 }
 

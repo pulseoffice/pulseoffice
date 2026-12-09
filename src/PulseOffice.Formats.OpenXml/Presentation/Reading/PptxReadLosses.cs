@@ -41,15 +41,3 @@ internal sealed class PptxUnsupportedClickActions : IPptxReadLoss
         presentation.SlideParts.Any(slide => slide.Slide?.Descendants<DocumentFormat.OpenXml.Drawing.HyperlinkOnClick>()
             .Any(link => link.Action?.Value is { } action && _prefixes.Any(prefix => action.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))) == true);
 }
-
-internal sealed class PptxCommentThreads : IPptxReadLoss
-{
-    public Diagnostic Loss { get; } = Diagnostic.Info("PPTX223",
-        "Some modern PowerPoint comments have replies or a resolved state: Deck slide comments have no threads, so the replies are joined to the comment text with their authors and the resolved state is lost.");
-
-    public bool Present(PresentationPart presentation) =>
-        presentation.SlideParts.Any(slide => slide.GetPartsOfType<PowerPointCommentPart>()
-            .Any(part => part.CommentList?.Elements<DocumentFormat.OpenXml.Office2021.PowerPoint.Comment.Comment>()
-                .Any(comment => comment.GetFirstChild<DocumentFormat.OpenXml.Office2021.PowerPoint.Comment.CommentReplyList>()?.HasChildren == true
-                    || comment.Status?.Value == DocumentFormat.OpenXml.Office2021.PowerPoint.Comment.CommentStatus.Resolved) == true));
-}

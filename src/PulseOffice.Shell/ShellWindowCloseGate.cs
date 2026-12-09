@@ -73,14 +73,25 @@ public interface IShellWindowWiring
     void Attach(ShellWindow window);
 }
 
-public sealed class ShellWindowWiring(IDocumentArrivals arrivals, IExchangeDragDrop drops, ShellWindowCloseGate closing) : IShellWindowWiring
+public sealed class ShellWindowWiring(
+    IDocumentArrivals arrivals, IExchangeDragDrop drops, ShellWindowCloseGate closing, IShellWindowFocus focus) : IShellWindowWiring
 {
     public void Attach(ShellWindow window)
     {
         ArgumentNullException.ThrowIfNull(window);
+        FocusOnDrop(window, window.Scope);
         arrivals.AcceptDrops(window);
         drops.AcceptDrops(window);
         var target = new CloseWindowTarget(window);
         window.Closing += (_, args) => closing.Intercept(args, window, target);
+    }
+
+    public void FocusOnDrop(Avalonia.Input.InputElement window, ShellWindowScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(scope);
+        void Claim(object? sender, Avalonia.Input.DragEventArgs e) => focus.Focus(scope);
+        window.AddHandler(Avalonia.Input.DragDrop.DragOverEvent, Claim, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
+        window.AddHandler(Avalonia.Input.DragDrop.DropEvent, Claim, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
     }
 }

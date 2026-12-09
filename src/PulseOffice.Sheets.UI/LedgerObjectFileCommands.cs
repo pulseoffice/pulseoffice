@@ -101,13 +101,31 @@ public sealed class LedgerObjectFileCommands(
 
     private async Task OpenAsync(CancellationToken ct)
     {
-        if (Context.SelectedObject?.Content is not PackagedObject packaged) return;
+        if (Context.SelectedObject is not { Content: PackagedObject packaged } placed) return;
+        if (Context.Workbook is not { } workbook || Context.History is not { } history) return;
+        var sheet = workbook.Sheets[Context.SheetIndex];
 
-        var opened = await launcher.OpenAsync(packaged.Data, packaged.FileName, ct).ConfigureAwait(true);
+        var opened = await launcher.EditAsync(packaged.Data, packaged.FileName, bytes => Update(sheet, history, placed.Id, bytes), ct).ConfigureAwait(true);
 
         status.Report(opened.Succeeded
-            ? texts.Format("object.opened", packaged.FileName)
+            ? texts.Format("object.editing", packaged.FileName)
             : diagnostics.Describe(opened.Diagnostics[0]));
+    }
+
+    private void Update(PulseOffice.Sheets.Worksheet sheet, Document.Commands.UndoStack history, string id, byte[] bytes)
+    {
+        var index = sheet.Objects.FindIndex(item => item.Id == id);
+        if (index < 0 || sheet.Objects[index] is not { Content: PackagedObject packaged } before) return;
+        if (packaged.Data.Span.SequenceEqual(bytes)) return;
+
+        var after = before with { Content = packaged with { Data = bytes } };
+        sheet.Objects[index] = after;
+        history.Push(new Document.Commands.DelegateAction(
+            texts["history.object.update"],
+            redo: () => sheet.Objects[index] = after,
+            undo: () => sheet.Objects[index] = before));
+        Context.RequestRefresh();
+        status.Report(texts.Format("object.updated", packaged.FileName));
     }
 
     private async Task ImageMapAsync(CancellationToken ct)

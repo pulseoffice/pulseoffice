@@ -81,11 +81,20 @@ public sealed class FolioImageCommands(
             Execute = async (_, ct) =>
             {
                 if (Editor is not { } editor || objects.Selected(editor) is not { Content: EmbeddedContent { Value: PackagedObject packaged } }) return;
-                var opened = await launcher.OpenAsync(packaged.Data, packaged.FileName, ct).ConfigureAwait(true);
-                status.Report(opened.Succeeded ? texts.Format("object.opened", packaged.FileName) : diagnostics.Describe(opened.Diagnostics[0]));
+                var id = editor.SelectedObjectId!;
+                var opened = await launcher.EditAsync(packaged.Data, packaged.FileName, bytes => Update(editor, id, bytes), ct).ConfigureAwait(true);
+                status.Report(opened.Succeeded ? texts.Format("object.editing", packaged.FileName) : diagnostics.Describe(opened.Diagnostics[0]));
             },
         },
     ];
+
+    private void Update(FolioEditor editor, string id, byte[] bytes)
+    {
+        if (editor.Document.Objects.Find(id) is not { Content: EmbeddedContent { Value: PackagedObject packaged } }) return;
+        if (packaged.Data.Span.SequenceEqual(bytes)) return;
+        if (objects.ReplaceContents(editor, new Dictionary<string, PulseOffice.Document.Embedding.EmbeddedObject> { [id] = packaged with { Data = bytes } }))
+            status.Report(texts.Format("object.updated", packaged.FileName));
+    }
 
     private RasterImageObject? Picture() =>
         Editor is { } editor && objects.Selected(editor) is { Content: EmbeddedContent { Value: RasterImageObject image } } ? image : null;

@@ -15,8 +15,12 @@ public interface ISheetCopyMarquee
     event EventHandler? Changed;
 }
 
-public sealed class SheetCopyMarquee : ISheetCopyMarquee
+public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>? exchange = null) : ISheetCopyMarquee
 {
+    private bool _listening;
+
+    private bool _markedSincePublish;
+
     private (WeakReference<Workbook> Workbook, WeakReference<Worksheet> Sheet, CellRange Range)? _marked;
 
     public event EventHandler? Changed;
@@ -27,8 +31,21 @@ public sealed class SheetCopyMarquee : ISheetCopyMarquee
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(sheet);
+        Listen();
         _marked = (new WeakReference<Workbook>(workbook), new WeakReference<Worksheet>(sheet), range);
+        _markedSincePublish = true;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Listen()
+    {
+        if (_listening || exchange is null) return;
+        _listening = true;
+        exchange().Published += (_, _) =>
+        {
+            if (!_markedSincePublish) Clear();
+            _markedSincePublish = false;
+        };
     }
 
     public void Clear()

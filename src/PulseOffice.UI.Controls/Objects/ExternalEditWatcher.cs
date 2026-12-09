@@ -19,11 +19,11 @@ public sealed class ExternalEditWatcher : IExternalEditWatcher, IDisposable
 
         var watcher = new FileSystemWatcher(Path.GetDirectoryName(file)!, Path.GetFileName(file))
         {
-            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size,
+            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
             EnableRaisingEvents = true,
         };
 
-        watcher.Changed += (_, _) =>
+        void Changed(object? sender, FileSystemEventArgs e)
         {
             if (File.GetLastWriteTimeUtc(file) <= stamp) return;
 
@@ -43,7 +43,11 @@ public sealed class ExternalEditWatcher : IExternalEditWatcher, IDisposable
             onChanged(bytes);
 
             Forget(watcher);
-        };
+        }
+
+        watcher.Changed += Changed;
+        watcher.Created += Changed;
+        watcher.Renamed += Changed;
 
         lock (_gate) _watchers.Add(watcher);
     }

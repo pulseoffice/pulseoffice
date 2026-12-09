@@ -6,6 +6,8 @@ namespace PulseOffice.UI.Controls.Zoom;
 public sealed record ZoomSubject(Func<ViewZoom> Current, Func<double> Effective, Action<ViewZoom> Apply, ZoomLimits Limits)
 {
     public double? PageAspect { get; init; }
+
+    public bool Slides { get; init; }
 }
 
 public interface IZoomChoice
@@ -47,6 +49,7 @@ public sealed class ZoomChoice(IZoomLadder ladder) : IZoomChoice
             },
         };
         if (subject.PageAspect is { } aspect) request = request with { PageAspect = aspect };
+        if (subject.Slides) request = request with { Slides = true };
 
         switch (await prompt.AskAsync(request, ct).ConfigureAwait(true))
         {

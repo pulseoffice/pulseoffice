@@ -43,7 +43,7 @@ public class StaleMenuContextTests(HeadlessDesktopSession headless)
         });
         var executor = new CommandExecutor(
             Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), Fake<PulseOffice.UI.Controls.Notifications.INotificationHistory>(),
-            registry, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<ICommandRecorder>(), new CommandEffectChecks([]),
+            registry, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<ICommandRecorder>(), new CommandEffectChecks([]), workspace,
             NullLogger<CommandExecutor>.Instance);
         var factory = new CommandSurfaceFactory(
             registry, new RibbonProjection(registry, Fake<IRibbonDisplayMap>()), executor, workspace, new MenuPlanner(),
@@ -79,7 +79,7 @@ public class StaleMenuContextTests(HeadlessDesktopSession headless)
         });
         var executor = new CommandExecutor(
             Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), Fake<PulseOffice.UI.Controls.Notifications.INotificationHistory>(),
-            registry, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<ICommandRecorder>(), new CommandEffectChecks([]),
+            registry, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<ICommandRecorder>(), new CommandEffectChecks([]), workspace,
             NullLogger<CommandExecutor>.Instance);
         var factory = new CommandSurfaceFactory(
             registry, new RibbonProjection(registry, Fake<IRibbonDisplayMap>()), executor, workspace, new MenuPlanner(),

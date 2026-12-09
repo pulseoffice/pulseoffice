@@ -193,6 +193,20 @@ public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, De
             () => { slide.Replace(before); deck.Raise(); });
     }
 
+    public void EditObject(Slide slide, string elementId,
+        Func<PulseOffice.Document.Embedding.EmbeddedObject, PulseOffice.Document.Embedding.EmbeddedObject> change, string labelKey)
+    {
+        if (deck.IndexOf(slide) < 0) return;
+        if (slide.Find(elementId) is not ObjectElement element) return;
+
+        var after = element with { Content = change(element.Content) };
+        if (after == element) return;
+
+        Do(texts[labelKey],
+            () => { slide.Replace(after); deck.Raise(); },
+            () => { slide.Replace(element); deck.Raise(); });
+    }
+
     public void EditImages(IReadOnlyList<(Slide Slide, string ElementId, PulseOffice.Drawing.Assets.RasterImageObject Image)> changes, string labelKey)
     {
         var edits = changes

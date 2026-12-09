@@ -277,6 +277,24 @@ public sealed class DeckDesignDialogTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_deck_comment_takes_replies_and_resolves_with_its_thread() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        shell.Target.Actions.AddComment(shell.Slide, new SlideComment { Id = "c1", Author = "Anna", Text = "Why?" });
+        var source = shell.Service<DeckReviewSource>();
+        Assert.True(source.Abilities.Replies && source.Abilities.ResolveComments);
+
+        source.Reply("c1", "Because");
+        source.ToggleResolved("c1");
+
+        Assert.Equal([0, 1], source.Comments.Select(item => item.Depth));
+        Assert.All(source.Comments, item => Assert.True(item.Resolved));
+        Assert.Equal("c1", shell.Slide.Comments[1].ParentId);
+        shell.Target.Actions.History.Undo();
+        Assert.All(shell.Slide.Comments, comment => Assert.False(comment.Resolved));
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Vai_alla_diapositiva_e_un_comando_con_scorciatoia_e_posto_nella_ribbon() => _session.Dispatch(async () =>
     {
         await using var shell = await Open();

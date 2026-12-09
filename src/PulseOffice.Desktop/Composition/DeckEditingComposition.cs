@@ -155,6 +155,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckLinkResolver, PulseOffice.Presentations.UI.DeckLinkResolver>();
         services.AddSingleton<PulseOffice.Platform.IExecutableFileTypes, PulseOffice.Platform.ExecutableFileTypes>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IEmbeddedFileLauncher, PulseOffice.UI.Controls.Objects.EmbeddedFileLauncher>();
+        services.AddSingleton<PulseOffice.UI.Controls.Objects.IInAppFileOpener>(s => new PulseOffice.Shell.EmbeddedDocumentOpener(s.GetRequiredService<PulseOffice.Shell.IDocumentOpenRouter>));
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IMediaPlayer, PulseOffice.UI.Controls.Objects.MediaPlayer>();
         services.AddSingleton<PulseOffice.Drawing.Assets.Gif.IGifCodec, PulseOffice.Drawing.Assets.Gif.GifCodec>();
         services.AddSingleton<PulseOffice.Presentations.Remote.IRemoteSession, PulseOffice.Presentations.Remote.RemoteSession>();

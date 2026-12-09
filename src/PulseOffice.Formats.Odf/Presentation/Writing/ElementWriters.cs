@@ -366,6 +366,8 @@ internal sealed class CommentsWriter(OdfUnits units, IOdfParagraphText text) : O
             new XAttribute(Draw + "id", comment.Id),
             new XAttribute(Svg + "x", units.Cm(comment.X)),
             new XAttribute(Svg + "y", units.Cm(comment.Y)),
+            comment.ParentId is { } parent ? new XAttribute(OdfPackage.Namespaces.Loext + "parent-name", parent) : null,
+            comment.Resolved ? new XAttribute(OdfPackage.Namespaces.Loext + "resolved", "true") : null,
             new XElement(Dc + "creator", comment.Author),
             new XElement(Dc + "date", comment.CreatedAt.ToString("o", System.Globalization.CultureInfo.InvariantCulture)),
             text.Paragraphs(comment.Text)));

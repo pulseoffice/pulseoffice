@@ -14,6 +14,18 @@ namespace PulseOffice.Documents.UI.Tests;
 
 public sealed class FolioObjectCommandTests
 {
+    private static readonly FixedAltTextPrompt Prompt = new();
+
+    private sealed class FixedAltTextPrompt : PulseOffice.UI.Controls.Objects.IAltTextPrompt
+    {
+        public string? AskedTitleKey { get; private set; }
+
+        public Task<PulseOffice.UI.Controls.Objects.AltText?> AskAsync(PulseOffice.UI.Controls.Objects.AltText current, string titleKey, CancellationToken ct)
+        {
+            AskedTitleKey = titleKey;
+            return Task.FromResult<PulseOffice.UI.Controls.Objects.AltText?>(new("Logo", "Blue ellipse"));
+        }
+    }
     private static readonly CommandContext Context = new(ModuleKind.Documents, FolioObjectCommands.ObjectSelection, DocumentState.DocumentOpen);
 
     private static IReadOnlyList<CommandDefinition> Commands(FolioScene scene) =>
@@ -25,7 +37,8 @@ public sealed class FolioObjectCommandTests
             scene.Services.GetRequiredService<ICaptions>(),
             scene.Services.GetRequiredService<IFrameChains>(),
             scene.Services.GetRequiredService<IFolioObjectCycle>(),
-            null!).GetCommands()];
+            null!,
+            Prompt).GetCommands()];
 
     private static void Run(FolioScene scene, string id)
     {
@@ -74,6 +87,23 @@ public sealed class FolioObjectCommandTests
         Assert.False(restored.WrapContour);
         Assert.IsType<ParagraphAnchor>(restored.Anchor);
         Assert.Equal(0, restored.RotationDegrees, 3);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task AltTextUsesTheSharedPromptInOneUndoStep() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Type("Testo");
+        var item = Shape(scene);
+
+        Run(scene, "folio.object.altText");
+
+        Assert.Equal("command.folio.object.altText.title", Prompt.AskedTitleKey);
+        var content = ((EmbeddedContent)scene.Document.Objects.Find(item.Id)!.Content).Value;
+        Assert.Equal(("Logo", "Blue ellipse"), (content.Title, content.Description));
+        scene.History.Undo();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(((EmbeddedContent)scene.Document.Objects.Find(item.Id)!.Content).Value.Title);
     }, CancellationToken.None);
 
     [Fact]

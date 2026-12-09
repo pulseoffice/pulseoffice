@@ -46,6 +46,8 @@ public sealed class PageTabStrip : TabStrip<string>
 
     protected override string Title(string item) => item;
 
+    protected override bool FitsAvailableWidth => true;
+
     protected override void DrawBackground(DrawingContext context)
     {
         var baseline = Bounds.Height - 0.5;
@@ -70,7 +72,7 @@ public sealed class PageTabStrip : TabStrip<string>
         else
             text.SetForegroundBrush(Themed(hovered ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary, Brushes.Gray));
 
-        context.DrawText(text, new Point(bounds.X + SidePadding, bounds.Y + (bounds.Height - Indicator - text.Height) / 2 + 1));
+        context.DrawText(text, new Point(bounds.X + (bounds.Width - text.Width) / 2, bounds.Y + (bounds.Height - Indicator - text.Height) / 2 + 1));
     }
 
     protected override void Chosen(int index, string item)

@@ -91,9 +91,12 @@ public sealed class DeckImageCommands(
 
     private async Task OpenPackagedAsync(CancellationToken ct)
     {
-        if (Context.Target?.Selected() is not ObjectElement { Content: PulseOffice.Document.Embedding.PackagedObject packaged }) return;
-        var opened = await launcher.OpenAsync(packaged.Data, packaged.FileName, ct).ConfigureAwait(true);
-        status.Report(opened.Succeeded ? texts.Format("object.opened", packaged.FileName) : diagnostics.Describe(opened.Diagnostics[0]));
+        if (Context.Target is not { } target || target.CurrentSlide() is not { } slide) return;
+        if (target.Selected() is not ObjectElement { Content: PulseOffice.Document.Embedding.PackagedObject packaged } element) return;
+        var opened = await launcher.EditAsync(packaged.Data, packaged.FileName, bytes => target.Actions.EditObject(slide, element.Id,
+            content => content is PulseOffice.Document.Embedding.PackagedObject current && !current.Data.Span.SequenceEqual(bytes) ? current with { Data = bytes } : content,
+            "history.object.update"), ct).ConfigureAwait(true);
+        status.Report(opened.Succeeded ? texts.Format("object.editing", packaged.FileName) : diagnostics.Describe(opened.Diagnostics[0]));
     }
 
     private async Task ExternalEditAsync(CancellationToken ct)

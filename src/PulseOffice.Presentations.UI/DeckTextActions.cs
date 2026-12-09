@@ -96,6 +96,16 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
             () => { slide.ReplaceComment(before); deck.Raise(); });
     }
 
+    public void ResolveComments(Slide slide, IReadOnlyList<SlideComment> thread, bool resolved)
+    {
+        var before = thread.Where(comment => comment.Resolved != resolved).ToList();
+        if (before.Count == 0) return;
+        var after = before.Select(comment => comment with { Resolved = resolved }).ToList();
+        Do(texts["deck.action.editComment"],
+            () => { foreach (var comment in after) slide.ReplaceComment(comment); deck.Raise(); },
+            () => { foreach (var comment in before) slide.ReplaceComment(comment); deck.Raise(); });
+    }
+
     public void RemoveComments(IReadOnlyList<(Slide Slide, SlideComment Comment)> comments)
     {
         if (comments.Count == 0) return;

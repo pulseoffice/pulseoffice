@@ -32,6 +32,8 @@ public interface IObjectExchange
 
     Task PublishAsync(ExchangePackage package, CancellationToken ct = default);
 
+    event EventHandler<ExchangePackage>? Published;
+
     Task<ExchangePackage> CurrentAsync(CancellationToken ct = default);
 
     Task<IReadOnlyList<ExchangePasteMode>> ModesAsync(ModuleKind module, CancellationToken ct = default);
@@ -64,6 +66,8 @@ public sealed class ObjectExchange(
 
     public bool CanPaste(ModuleKind module) =>
         Participant(module)?.CanReceive == true && (_last is not null || clipboard.IsAvailable);
+
+    public event EventHandler<ExchangePackage>? Published;
 
     public Task<ExchangePackage?> CopyAsync(ModuleKind module, CancellationToken ct = default) => PublishAsync(module, cut: false, ct);
 
@@ -139,6 +143,7 @@ public sealed class ObjectExchange(
         ArgumentNullException.ThrowIfNull(package);
         _last = package;
         if (clipboard.IsAvailable) await clipboard.WriteAsync(Publishable(package), ct).ConfigureAwait(true);
+        Published?.Invoke(this, package);
         logger.LogInformation("Published exchange package {Id} from {Origin} with {Count} representations", package.Id, package.Origin, package.Representations.Count);
     }
 

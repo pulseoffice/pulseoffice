@@ -59,7 +59,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<LedgerGalleryCommands>();
         services.AddSingleton<LedgerFinalCommands>();
         services.AddSingleton<ISheetFormatBrush, SheetFormatBrush>();
-        services.AddSingleton<ISheetCopyMarquee, SheetCopyMarquee>();
+        services.AddSingleton<ISheetCopyMarquee>(provider => new SheetCopyMarquee(provider.GetRequiredService<PulseOffice.Exchange.IObjectExchange>));
         services.AddSingleton<LedgerSelectionExtraCommands>();
         services.AddSingleton<PulseOffice.Document.Themes.IThemePalettes, PulseOffice.Document.Themes.ThemePalettes>();
         services.AddSingleton<PulseOffice.Sheets.Styling.ISheetThemeApplier, PulseOffice.Sheets.Styling.SheetThemeApplier>();

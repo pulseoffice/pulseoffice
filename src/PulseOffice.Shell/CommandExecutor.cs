@@ -13,6 +13,7 @@ public sealed class CommandExecutor(
     ITextCatalog texts,
     ICommandRecorder recorder,
     ICommandEffectChecks effects,
+    IDocumentWorkspace workspace,
     ILogger<CommandExecutor> logger)
 {
     private static readonly IReadOnlySet<string> NotRepeatable = new HashSet<string>(StringComparer.Ordinal)
@@ -49,6 +50,8 @@ public sealed class CommandExecutor(
         }
 
         history.Changed += Listen;
+        var target = workspace.Active;
+        var startPoint = target?.History.StatePoint;
         var checks = effects.Open(command);
         try
         {
@@ -85,7 +88,7 @@ public sealed class CommandExecutor(
             return new CommandOutcome(CommandOutcomeKind.Refused, string.Join(" ", refusals.Select(notification => notification.Message).Distinct()), messages);
         }
 
-        if (IsRepeatable(command))
+        if (IsRepeatable(command) && Changed(target, startPoint))
         {
             LastRepeatable = command;
             recorder.Note(command);
@@ -93,6 +96,9 @@ public sealed class CommandExecutor(
 
         return new CommandOutcome(CommandOutcomeKind.Ran, null, messages);
     }
+
+    private bool Changed(OpenDocument? target, object? startPoint) =>
+        target is null || !ReferenceEquals(workspace.Active, target) || !ReferenceEquals(target.History.StatePoint, startPoint);
 
     public static bool IsRepeatable(CommandDefinition command)
     {

@@ -45,6 +45,6 @@ public sealed class DeckFindCommands(
 
     private Task Dialog(CancellationToken ct) => dialogs.ShowAsync<object>(
         new FindReplaceView(new DeckFindTarget(Context, texts), texts),
-        new DialogOptions { TitleKey = "command.deck.edit.findReplace.title", PreferredWidth = 420 },
+        new DialogOptions { TitleKey = "command.deck.edit.findReplace.title", PreferredWidth = 520 },
         ct);
 }

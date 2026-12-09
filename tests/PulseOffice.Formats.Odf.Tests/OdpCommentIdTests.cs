@@ -32,4 +32,22 @@ public sealed class OdpCommentIdTests
         Assert.Equal(4, ids.Distinct(StringComparer.Ordinal).Count());
         Assert.Contains("dup", ids);
     }
+
+    [Fact]
+    public void Replies_and_the_resolved_state_cross_odp()
+    {
+        var master = _masters.CreateStandard(_themes.Default);
+        var deck = new Presentation { Theme = _themes.Default, Master = master };
+        var slide = new SlideFactory().Create(deck.NextId(), master, SlideLayout.Blank);
+        slide.AddComment(new SlideComment { Id = "root", Author = "Ada", Text = "Why?", Resolved = true });
+        slide.AddComment(new SlideComment { Id = "answer", Author = "Bea", Text = "Because", ParentId = "root", Resolved = true });
+        deck.AddExisting(slide);
+
+        using var buffer = new MemoryStream();
+        Assert.True(new OdpWriter().Write(deck, buffer).Succeeded);
+        buffer.Position = 0;
+        var comments = new OdpReader(_themes, _masters).Read(buffer).Value!.Slides.Single().Comments;
+
+        Assert.Equal([(null, true), ("root", true)], comments.Select(comment => (comment.ParentId, comment.Resolved)));
+    }
 }

@@ -20,6 +20,28 @@ public sealed class EmbeddedFileLauncherTests : IDisposable
         }
     }
 
+    private sealed class NativeOpener : IInAppFileOpener
+    {
+        public List<string> Opened { get; } = [];
+
+        public bool CanOpen(string path) => path.EndsWith(".odt", StringComparison.Ordinal);
+
+        public Task OpenAsync(string path, CancellationToken ct = default)
+        {
+            Opened.Add(path);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class RecordingWatcher : IExternalEditWatcher
+    {
+        public List<string> Watched { get; } = [];
+
+        public void Watch(string file, Action<byte[]> onChanged) => Watched.Add(file);
+    }
+
+    private readonly NativeOpener _inApp = new();
+    private readonly RecordingWatcher _watcher = new();
     private readonly TemporaryFiles _temporary = new();
     private readonly RecordingOpener _opener = new();
 
@@ -40,7 +62,7 @@ public sealed class EmbeddedFileLauncherTests : IDisposable
     [InlineData("trailing.exe.")]
     public async Task An_embedded_file_that_can_run_code_is_never_handed_to_the_system(string name)
     {
-        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes());
+        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes(), _inApp, _watcher);
 
         var result = await launcher.OpenAsync(new byte[] { 1, 2, 3 }, name, TestContext.Current.CancellationToken);
 
@@ -55,7 +77,7 @@ public sealed class EmbeddedFileLauncherTests : IDisposable
     [InlineData("folder/")]
     public async Task An_embedded_file_without_a_name_fails_with_a_diagnostic_instead_of_throwing(string name)
     {
-        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes());
+        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes(), _inApp, _watcher);
 
         var result = await launcher.OpenAsync(new byte[] { 1, 2, 3 }, name, TestContext.Current.CancellationToken);
 
@@ -71,7 +93,7 @@ public sealed class EmbeddedFileLauncherTests : IDisposable
     [InlineData("../../../escape.txt")]
     public async Task A_document_or_media_file_opens_inside_its_own_temporary_folder(string name)
     {
-        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes());
+        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes(), _inApp, _watcher);
 
         var result = await launcher.OpenAsync(new byte[] { 1, 2, 3 }, name, TestContext.Current.CancellationToken);
 
@@ -79,5 +101,19 @@ public sealed class EmbeddedFileLauncherTests : IDisposable
         var opened = Assert.Single(_opener.Opened);
         Assert.Equal(Path.GetFileName(name), Path.GetFileName(opened));
         Assert.StartsWith(Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(opened), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Our_own_formats_open_in_this_instance_and_are_followed_for_saves()
+    {
+        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes(), _inApp, _watcher);
+
+        var native = await launcher.EditAsync(new byte[] { 1 }, "Report.odt", _ => { }, TestContext.Current.CancellationToken);
+        var foreign = await launcher.EditAsync(new byte[] { 2 }, "Notes.pdf", _ => { }, TestContext.Current.CancellationToken);
+
+        Assert.True(native.Succeeded && foreign.Succeeded);
+        Assert.Equal("Report.odt", Path.GetFileName(Assert.Single(_inApp.Opened)));
+        Assert.Equal("Notes.pdf", Path.GetFileName(Assert.Single(_opener.Opened)));
+        Assert.Equal(2, _watcher.Watched.Count);
     }
 }

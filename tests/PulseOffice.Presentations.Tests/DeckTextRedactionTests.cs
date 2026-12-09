@@ -53,3 +53,17 @@ public sealed class DeckTextRedactionTests
         Assert.Equal(TextFieldKind.None, redacted.Paragraphs[0].Runs[0].Field);
     }
 }
+
+public sealed class BatteryD52RedactSelectionTests
+{
+    [Fact]
+    public void Masking_a_selection_leaves_the_rest_of_the_box()
+    {
+        var redaction = new DeckTextRedaction(new TextRedactor());
+        var text = new RichText(PlaceholderRole.Body, [new TextParagraph("Call Ada now")]);
+
+        var masked = new RichTextFormatter().Transform(text, (5, 8), _ => redaction.Mask);
+
+        Assert.Equal($"Call {redaction.Mask} now", masked.PlainText);
+    }
+}

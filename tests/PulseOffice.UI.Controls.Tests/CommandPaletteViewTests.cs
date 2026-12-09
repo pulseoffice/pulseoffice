@@ -93,4 +93,18 @@ public sealed class CommandPaletteViewTests
         Assert.Contains("Nessuna forma selezionata", palette.Reason);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Enter_runs_the_first_match_even_when_the_list_lost_its_selection() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var (palette, window) = Open(_ => [new CommandPaletteSection(null, [Item("g", "Griglia")])]);
+        object? chosen = null;
+        palette.Completed += (_, command) => chosen = command;
+
+        palette.GetVisualDescendants().OfType<ListBox>().Single().SelectedIndex = -1;
+        palette.Commit();
+
+        Assert.Equal("g", (chosen as CommandDefinition)?.Id.Value);
+        window.Close();
+    }, CancellationToken.None);
 }

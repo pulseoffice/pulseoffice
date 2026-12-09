@@ -19,6 +19,8 @@ public sealed record ZoomRequest(double CurrentPercent, double MinimumPercent, d
     public ZoomFit? CurrentFit { get; init; }
 
     public double PageAspect { get; init; } = 1.414;
+
+    public bool Slides { get; init; }
 }
 
 public sealed record ZoomAnswer(double? Percent, ZoomFit? Fit)

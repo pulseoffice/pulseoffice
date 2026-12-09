@@ -15,4 +15,8 @@ public sealed record SlideComment
     public Twip X { get; init; }
 
     public Twip Y { get; init; }
+
+    public string? ParentId { get; init; }
+
+    public bool Resolved { get; init; }
 }

@@ -139,7 +139,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var placed = Place();
+        var placed = Place(availableSize.Width);
         var width = placed.Count == 0 ? 0 : placed[^1].Bounds.Right;
         return new Size(Math.Min(width, availableSize.Width), Height);
     }
@@ -154,7 +154,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
     private void Layout()
     {
         var width = double.IsNaN(_arranged) ? Bounds.Width : _arranged;
-        var placed = Place();
+        var placed = Place(width);
         _first = Math.Clamp(_first, 0, Math.Max(placed.Count - 1, 0));
         var selected = placed.FindIndex(tab => tab.Index == _selected);
         if (selected >= 0 && selected < _first) _first = selected;
@@ -173,26 +173,61 @@ public abstract class TabStrip<TItem> : ThemedSurface
     private double Skipped(List<(int Index, Rect Bounds, FormattedText Text)> placed) =>
         _first == 0 || placed.Count == 0 ? 0 : placed[_first].Bounds.X - placed[0].Bounds.X;
 
-    private List<(int Index, Rect Bounds, FormattedText Text)> Place()
+    protected virtual bool FitsAvailableWidth => false;
+
+    private const double FittedPadding = 4;
+
+    private List<(int Index, Rect Bounds, FormattedText Text)> Place(double available)
     {
-        var placed = new List<(int Index, Rect Bounds, FormattedText Text)>();
         var geometry = Geometry;
-        var x = geometry.Start;
+        var texts = new List<(int Index, FormattedText Text)>();
         for (var index = 0; index < _items.Count; index++)
         {
             if (!Visible(_items[index])) continue;
-            var text = new FormattedText(
+            texts.Add((index, new FormattedText(
                 Title(_items[index]),
                 System.Globalization.CultureInfo.CurrentUICulture,
                 FlowDirection.LeftToRight,
                 new Typeface(FontFamily.Default, FontStyle.Normal, index == _selected ? FontWeight.SemiBold : FontWeight.Normal),
                 geometry.FontSize,
-                Brushes.Black);
-            var width = text.Width + geometry.Padding * 2;
+                Brushes.Black)));
+        }
+
+        var padding = geometry.Padding;
+        var gaps = geometry.Start + geometry.Gap * Math.Max(0, texts.Count - 1);
+        double Total(double pad) => gaps + texts.Sum(entry => entry.Text.Width + pad * 2);
+        var fitting = FitsAvailableWidth && texts.Count > 1 && double.IsFinite(available) && available > 0 && Total(padding) > available;
+        if (fitting)
+        {
+            padding = Math.Min(padding, FittedPadding);
+            if (Total(padding) > available) Elide(texts, available - gaps, padding);
+        }
+
+        var placed = new List<(int Index, Rect Bounds, FormattedText Text)>();
+        var x = geometry.Start;
+        foreach (var (index, text) in texts)
+        {
+            var width = text.Width + padding * 2;
             placed.Add((index, new Rect(x, 0, width, Height), text));
             x += width + geometry.Gap;
         }
         return placed;
+    }
+
+    private void Elide(List<(int Index, FormattedText Text)> texts, double room, double padding)
+    {
+        var chosen = texts.FindIndex(entry => entry.Index == _selected);
+        var others = texts.Count - (chosen >= 0 ? 1 : 0);
+        var kept = chosen >= 0 ? Math.Min(texts[chosen].Text.Width + padding * 2, room / 2) : 0;
+        var share = others > 0 ? Math.Max(padding * 2 + 8, (room - kept) / others) : room;
+        for (var i = 0; i < texts.Count; i++)
+        {
+            var limit = (i == chosen ? kept : share) - padding * 2;
+            if (texts[i].Text.Width <= limit) continue;
+            texts[i].Text.Trimming = TextTrimming.CharacterEllipsis;
+            texts[i].Text.MaxTextWidth = Math.Max(8, limit);
+            texts[i].Text.MaxLineCount = 1;
+        }
     }
 
     public sealed override void Render(DrawingContext context)
