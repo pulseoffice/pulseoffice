@@ -16,8 +16,6 @@ public sealed class MenuSlotFactory : IRibbonSlotFactory
 
 public sealed class MenuSlot : RibbonSlot
 {
-    private const double LargeTextWidth = 92;
-
     private readonly RibbonShape _shape;
     private Button? _button;
 
@@ -62,15 +60,7 @@ public sealed class MenuSlot : RibbonSlot
             content.Children.Add(icon);
         }
 
-        content.Children.Add(new TextBlock
-        {
-            Text = Item.Title,
-            FontSize = Context.Metrics.FontSize,
-            TextAlignment = TextAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxWidth = LargeTextWidth,
-            HorizontalAlignment = HorizontalAlignment.Center,
-        });
+        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false));
 
         if (Context.Chevron(0.6) is { } chevron)
         {

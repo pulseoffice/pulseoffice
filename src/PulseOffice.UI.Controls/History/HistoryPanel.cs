@@ -53,7 +53,7 @@ public sealed class HistoryPanel : UserControl
             args.Handled = true;
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Avalonia.Automation.AutomationProperties.SetName(_list, texts["panel.history.title"]);
-        Content = _list;
+        Content = new Panels.PanelListFrame(_metrics, _list);
         _texts.LanguageChanged += (_, _) => Refill();
         AttachedToVisualTree += (_, _) =>
         {
@@ -97,11 +97,11 @@ public sealed class HistoryPanel : UserControl
         var text = new TextBlock
         {
             Text = row.Title,
-            FontSize = _metrics.FontSizeSmall,
+            FontSize = _metrics.FontSize,
             FontWeight = row.IsCurrent ? FontWeight.SemiBold : FontWeight.Normal,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            Margin = new Thickness(_metrics.SpacingSmall, 2),
+            Margin = new Thickness(0, 2),
         };
         text.Themed(TextBlock.ForegroundProperty, row.IsUndone ? Palette.Keys.TextSecondary : Palette.Keys.TextPrimary);
         return text;

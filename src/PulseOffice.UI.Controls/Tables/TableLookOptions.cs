@@ -43,6 +43,17 @@ public sealed class TableLookOptions : WrapPanel
 
     public event EventHandler? Changed;
 
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (Orientation == Orientation.Horizontal)
+        {
+            foreach (var option in Children) option.Measure(Size.Infinity);
+            ItemWidth = Math.Min(constraint.Width, Math.Ceiling(Children.Max(option => option.DesiredSize.Width)));
+        }
+
+        return base.MeasureOverride(constraint);
+    }
+
     public CheckBox HeaderOption => _header;
 
     public CheckBox BandedRowsOption => _banded;

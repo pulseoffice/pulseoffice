@@ -1,6 +1,6 @@
 namespace PulseOffice.UI.Commands;
 
-public enum RibbonGroupLevel { Full, Medium, Compact, Partial, Collapsed }
+public enum RibbonGroupLevel { Full, Medium, Condensed, Compact, Partial, Collapsed }
 
 public sealed record RibbonGroupState(RibbonGroupLevel Level, int Visible, int Count, int Minimum)
 {
@@ -24,7 +24,8 @@ public sealed class RibbonReductionPlanner : IRibbonReductionPlanner
         ArgumentNullException.ThrowIfNull(groups);
 
         return Promote(groups, RibbonGroupLevel.Full, RibbonGroupLevel.Medium)
-            ?? Promote(groups, RibbonGroupLevel.Medium, RibbonGroupLevel.Compact)
+            ?? Promote(groups, RibbonGroupLevel.Medium, RibbonGroupLevel.Condensed)
+            ?? Promote(groups, RibbonGroupLevel.Condensed, RibbonGroupLevel.Compact)
             ?? Trim(groups)
             ?? Collapse(groups);
     }

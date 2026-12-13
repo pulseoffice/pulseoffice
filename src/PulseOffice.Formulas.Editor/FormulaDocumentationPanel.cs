@@ -28,7 +28,7 @@ public sealed class FormulaDocumentationPanel : UserControl
         {
             Content = _body,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            Padding = new Thickness(0, _metrics.SpacingSmall, _metrics.SpacingSmall, 0),
+            Padding = new Thickness(0, _metrics.SpacingSmall, 0, 0),
         };
     }
 

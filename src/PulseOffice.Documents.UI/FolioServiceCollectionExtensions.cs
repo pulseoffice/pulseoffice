@@ -52,6 +52,8 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IPageRenderer, PageRenderer>();
         services.AddSingleton<IBulletPictureObjects, BulletPictureObjects>();
         services.AddSingleton<IFolioChangeBars, FolioChangeBars>();
+        services.TryAddSingleton<PulseOffice.UI.Theming.IColorContrast, PulseOffice.UI.Theming.WcagColorContrast>();
+        services.TryAddSingleton<PulseOffice.UI.Theming.IInterfaceFont, PulseOffice.UI.Theming.ThemeInterfaceFont>();
         services.AddSingleton<IFolioCommentMargin, FolioCommentMargin>();
         services.AddSingleton<IFolioCommentSheet, FolioCommentSheet>();
         services.AddSingleton<IFolioViewMarks, FolioViewMarks>();

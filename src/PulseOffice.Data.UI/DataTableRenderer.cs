@@ -5,9 +5,17 @@ using PulseOffice.Localization;
 
 namespace PulseOffice.Data.UI;
 
+public sealed record DataTableInks(Color Paper, Color Text, Color Muted, Color? Header = null)
+{
+    public static readonly DataTableInks Document = new(Colors.White, Color.FromRgb(0x1E, 0x29, 0x3B), Color.FromRgb(0x64, 0x74, 0x8B));
+}
+
 public interface IDataTableRenderer
 {
     void Render(DrawingContext context, DataTableObject table, Rect bounds, System.Globalization.CultureInfo culture);
+
+    void Render(DrawingContext context, DataTableObject table, Rect bounds, System.Globalization.CultureInfo culture, DataTableInks inks) =>
+        Render(context, table, bounds, culture);
 
     IReadOnlyList<double> ColumnWidths(DataSnapshot snapshot, double available, double fontSize);
 }
@@ -41,8 +49,12 @@ public sealed class DataTableRenderer : IDataTableRenderer
     private const double CellPadding = 6;
     private const double MinimumColumnWidth = 48;
 
-    public void Render(DrawingContext context, DataTableObject table, Rect bounds, System.Globalization.CultureInfo culture)
+    public void Render(DrawingContext context, DataTableObject table, Rect bounds, System.Globalization.CultureInfo culture) =>
+        Render(context, table, bounds, culture, DataTableInks.Document);
+
+    public void Render(DrawingContext context, DataTableObject table, Rect bounds, System.Globalization.CultureInfo culture, DataTableInks inks)
     {
+        ArgumentNullException.ThrowIfNull(inks);
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(culture);
@@ -50,10 +62,11 @@ public sealed class DataTableRenderer : IDataTableRenderer
         var snapshot = table.Snapshot;
         var style = table.Style;
         var typeface = new Typeface(FontFamily.Default);
-        var text = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B));
-        var muted = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
-        var line = new Pen(new SolidColorBrush(Color.FromArgb(0x40, 0x64, 0x74, 0x8B)), 1);
-        var accent = style.AccentHex is { Length: > 0 } hex && Color.TryParse(hex, out var parsed)
+        var text = new SolidColorBrush(inks.Text);
+        var muted = new SolidColorBrush(inks.Muted);
+        var line = new Pen(new SolidColorBrush(inks.Muted, 0.25), 1);
+        var accent = inks.Header is { } header ? new SolidColorBrush(header)
+            : style.AccentHex is { Length: > 0 } hex && Color.TryParse(hex, out var parsed)
             ? new SolidColorBrush(parsed)
             : new SolidColorBrush(Color.FromRgb(0x16, 0xA3, 0x4A));
 
@@ -74,7 +87,7 @@ public sealed class DataTableRenderer : IDataTableRenderer
         }
         var rowHeight = style.HeaderRow ? heights[0] : style.FontSize * 1.9;
         var widths = Widths(table, bounds.Width);
-        context.FillRectangle(Brushes.White, new Rect(bounds.X, bounds.Y, bounds.Width, Math.Min(bounds.Height, heights.Sum())));
+        context.FillRectangle(new SolidColorBrush(inks.Paper), new Rect(bounds.X, bounds.Y, bounds.Width, Math.Min(bounds.Height, heights.Sum())));
         var y = bounds.Y;
 
         if (style.HeaderRow)
@@ -120,7 +133,7 @@ public sealed class DataTableRenderer : IDataTableRenderer
 
             if (style.BandedRows && r % 2 == 1)
                 context.FillRectangle(
-                    new SolidColorBrush(Color.FromArgb(0x14, 0x64, 0x74, 0x8B)),
+                    new SolidColorBrush(inks.Muted, 0.08),
                     new Rect(bounds.X, rowTop, bounds.Width, bodyRowHeight));
 
             var row = snapshot.Rows[r];

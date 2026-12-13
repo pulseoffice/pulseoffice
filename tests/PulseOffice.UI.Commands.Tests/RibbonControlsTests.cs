@@ -22,9 +22,11 @@ public sealed class RibbonControlsTests
 
         Assert.Equal("1:Medium:4", levels[0]);
         Assert.Equal("0:Medium:6", levels[1]);
-        Assert.Equal("1:Compact:4", levels[2]);
-        Assert.Equal("0:Compact:6", levels[3]);
-        Assert.Equal("0:Partial:5", levels[4]);
+        Assert.Equal("1:Condensed:4", levels[2]);
+        Assert.Equal("0:Condensed:6", levels[3]);
+        Assert.Equal("1:Compact:4", levels[4]);
+        Assert.Equal("0:Compact:6", levels[5]);
+        Assert.Equal("0:Partial:5", levels[6]);
         Assert.Contains("1:Collapsed:2", levels);
         Assert.All(groups, group => Assert.Equal(RibbonGroupLevel.Collapsed, group.Level));
     }
@@ -55,6 +57,7 @@ public sealed class RibbonControlsTests
         Assert.Equal(new[] { 1, 3 }, layout.Lines([160, 28, 28, 28], 2));
         Assert.Equal(new[] { 1, 1, 1 }, layout.Lines([10, 10, 10], 5));
         Assert.Equal(new[] { 4 }, layout.Lines([10, 10, 10, 10], 1));
+        Assert.Equal(new[] { 2, 1 }, layout.Lines([28, 28, 28], 2));
         Assert.Empty(layout.Lines([], 2));
     }
 

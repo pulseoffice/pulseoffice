@@ -787,3 +787,22 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Surfaces listed as "Not captured" in the results were not judged in that theme.
 - The dated dialogs (crop, shape style, replace colours, password, object properties and the others in the list) wait
   for the user's decision on V2.1.
+
+## GUI battery V1.2 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.2.md)
+- Folio's Object tab is always shown, all disabled without an object. Making it contextual, like Table, hides commands the user
+  may look for: it needs a decision.
+- Ledger declares only Paste and Table as main ribbon commands, so at 1000 px most of its groups become icons only. Choosing
+  the main ones (page setup, sort, comment, record changes) also changes the full-width layout: it needs a decision.
+- Bullets and numbering still scrolls at 900 px of height; its redesign is in the V2.1 list.
+- Fontwork thumbnails "Arch down" and "Wave" overlap their letters: it is the renderer's warp, not the dialog.
+- Image context menu: 24 entries in one level; the text menu has two entries called "Paragraph".
+- Special note: the mark field can be edited while the custom mark is off.
+- Page setup: the watermark shows in the preview only after typing.
+- New style opens tall and mostly empty. The page margin marker covers the ruler's last number. In the Styles panel the
+  selected row moves by 3 px. The comment format preview uses very small text; Ruby draws three nested frames.
+- Comment balloons on a crowded page still cut replies at six lines: scrolling or collapsing them is a V2.1 topic.
+- The context sentence of the spelling panel is an excerpt of 30 characters on each side, by design.
+- Not captured on Windows and not checked here: wrap, contour, frame linking, mail merge output steps, merge documents, content
+  control properties, tab order.
+- Recheck on Windows: focus ring, ribbon at 1000x700, comment balloons in dark.
+- The command sweeps were not run on this branch: run them at the join.

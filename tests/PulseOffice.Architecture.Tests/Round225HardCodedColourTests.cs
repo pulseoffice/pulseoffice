@@ -12,10 +12,8 @@ public sealed class Round225HardCodedColourTests
     private static readonly IReadOnlyDictionary<string, int> Allowed = new Dictionary<string, int>(StringComparer.Ordinal)
     {
         ["PulseOffice.Agent.UI/AgentPageRenderer.cs"] = 1,
-        ["PulseOffice.Data.UI/DataImportView.cs"] = 1,
         ["PulseOffice.Data.UI/DataTableRenderer.cs"] = 8,
         ["PulseOffice.Data.UI/TableEditorPalette.cs"] = 11,
-        ["PulseOffice.Data.UI/TabularPreview.cs"] = 1,
         ["PulseOffice.Documents.UI/Canvas/FolioCanvas.cs"] = 9,
         ["PulseOffice.Documents.UI/Canvas/FolioCommentMargin.cs"] = 4,
         ["PulseOffice.Documents.UI/Canvas/FolioObjectGestures.cs"] = 2,

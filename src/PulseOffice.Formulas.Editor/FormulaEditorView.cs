@@ -1,11 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaEdit;
 using PulseOffice.Formulas;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -155,14 +157,15 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _entries.Classes.Add("compact");
         _entries.SelectionChanged += (_, _) => ShowDetail();
         _entries.DoubleTapped += (_, _) => InsertSelected();
-        _entries.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
+        _entries.ItemTemplate = new FuncDataTemplate<FormulaEntry>((entry, _) => entry is null ? null : EntryRow(entry));
+        var entries = new PanelListFrame(_metrics, _entries) { Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall) };
 
         Grid.SetRow(_search, 0);
-        Grid.SetRow(_entries, 1);
+        Grid.SetRow(entries, 1);
         Grid.SetRow(_detail, 2);
 
         right.Children.Add(_search);
-        right.Children.Add(_entries);
+        right.Children.Add(entries);
         right.Children.Add(_detail);
 
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,300") };
@@ -260,12 +263,21 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _shown = [.. _catalog.All.Where(entry => matched.Contains(entry)
             || (query.Length > 0 && ItemName(entry).Contains(query, StringComparison.CurrentCultureIgnoreCase)))];
 
-        _entries.ItemsSource = _shown
-            .Select(entry => $"{entry.Label}    {ItemName(entry)}")
-            .ToList();
+        _entries.ItemsSource = _shown;
 
         if (_shown.Count > 0) _entries.SelectedIndex = 0;
         else _detail.ShowEmpty(_texts["noEntry"]);
+    }
+
+    private Control EntryRow(FormulaEntry entry)
+    {
+        var name = new TextBlock { Text = ItemName(entry), FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis };
+        Grid.SetColumn(name, 1);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("52,*") };
+        row.Children.Add(new TextBlock { Text = entry.Label, FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis });
+        row.Children.Add(name);
+        Avalonia.Automation.AutomationProperties.SetName(row, ItemName(entry));
+        return row;
     }
 
     private void ShowDetail()

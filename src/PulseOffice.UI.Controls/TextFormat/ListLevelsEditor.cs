@@ -51,10 +51,10 @@ public sealed class ListLevelsEditor : UserControl
     private readonly ThumbnailGallery<ListPreset> _gallery;
     private readonly ListBox _levelList;
     private readonly ComboBox _numbering;
-    private readonly TextBox _bullet = new() { Width = 56, MaxLength = 2, HorizontalContentAlignment = HorizontalAlignment.Center };
-    private readonly TextBox _prefix = new() { Width = 72 };
-    private readonly TextBox _suffix = new() { Width = 72 };
-    private readonly TextBox _separator = new() { Width = 72 };
+    private readonly TextBox _bullet = new() { Width = 56, HorizontalAlignment = HorizontalAlignment.Left, MaxLength = 2, HorizontalContentAlignment = HorizontalAlignment.Center };
+    private readonly TextBox _prefix = new() { Width = 96, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly TextBox _suffix = new() { Width = 96, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly TextBox _separator = new() { Width = 96, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly ComboBox _follow;
     private readonly ComboBox _alignment;
     private readonly ComboBox _restart;
@@ -93,7 +93,7 @@ public sealed class ListLevelsEditor : UserControl
                 }))],
             services.Painter,
             services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = 84, ThumbnailHeight = 52, Columns = 5, AccessibleName = texts["textFormat.list.gallery"] },
+            new ThumbnailGalleryOptions { TileWidth = 104, ThumbnailHeight = 52, Columns = 4, AccessibleName = texts["textFormat.list.gallery"] },
             metrics);
         _gallery.SelectionChanged += (_, preset) => Choose(preset);
 
@@ -168,7 +168,7 @@ public sealed class ListLevelsEditor : UserControl
         Grid.SetIsSharedSizeScope(lower, true);
         var levelColumn = new StackPanel { Spacing = metrics.SpacingSmall };
         levelColumn.Children.Add(new TextBlock { Text = texts["textFormat.list.level"], FontSize = metrics.FontSizeSmall });
-        levelColumn.Children.Add(_levelList);
+        levelColumn.Children.Add(new Panels.PanelListFrame(metrics, _levelList));
         lower.Children.Add(levelColumn);
         Grid.SetColumn(details, 1);
         lower.Children.Add(details);

@@ -12,10 +12,19 @@ namespace PulseOffice.UI.Controls.Choices;
 
 public sealed record IconChoice(string Key, string Icon, string Label);
 
-public sealed class IconChoiceGroup : UserControl
+public interface INaturalWidth
 {
+    double NaturalWidth { get; }
+}
+
+public sealed class IconChoiceGroup : UserControl, INaturalWidth
+{
+    private const double FrameAllowance = 6;
+
     private readonly IReadOnlyList<IconChoice> _choices;
     private readonly ExclusiveChoices _group = new();
+    private readonly DesignTokens.Metrics _metrics;
+    private readonly bool _sized;
 
     public IconChoiceGroup(
         IReadOnlyList<IconChoice> choices, IIconCatalog? icons, DesignTokens.Metrics metrics,
@@ -26,7 +35,7 @@ public sealed class IconChoiceGroup : UserControl
 
         Panel row = columns > 0
             ? new UniformGrid { Columns = columns }
-            : new WrapPanel { Orientation = Orientation.Horizontal };
+            : new SegmentPanel();
         foreach (var choice in choices)
         {
             var item = new ToggleButton
@@ -37,9 +46,9 @@ public sealed class IconChoiceGroup : UserControl
                 Padding = new Thickness(showLabels ? metrics.SpacingSmall : 0, columns > 0 && showLabels ? 2 : 0),
                 CornerRadius = new CornerRadius(metrics.RadiusTight),
                 BorderThickness = new Thickness(0),
-                HorizontalContentAlignment = columns > 0 ? HorizontalAlignment.Left : HorizontalAlignment.Center,
-                HorizontalAlignment = columns > 0 ? HorizontalAlignment.Stretch : HorizontalAlignment.Left,
-                Margin = columns > 0 ? new Thickness(1) : new Thickness(0, 0, 2, 0),
+                HorizontalContentAlignment = columns > 0 || showLabels ? HorizontalAlignment.Left : HorizontalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Margin = columns > 0 ? new Thickness(1) : default,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Content = Face(choice, icons, metrics, showLabels, wraps: columns > 0),
             };
@@ -61,12 +70,23 @@ public sealed class IconChoiceGroup : UserControl
         }.Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
+        _metrics = metrics;
+        _sized = showLabels && columns == 0;
+
         AutomationProperties.SetName(this, accessibleName);
         AutomationProperties.SetName(frame, accessibleName);
         Content = frame;
     }
 
     public event EventHandler<int>? SelectionChanged;
+
+    public double NaturalWidth => _sized ? Math.Ceiling(_choices.Sum(choice => WidthOf(choice.Label, _metrics) + Chrome)) + FrameAllowance : 0;
+
+    private double Chrome => 3 * _metrics.SpacingSmall + _metrics.IconSize + SegmentPanel.Gap;
+
+    private static double WidthOf(string label, DesignTokens.Metrics metrics) => new Avalonia.Media.FormattedText(
+        label, System.Globalization.CultureInfo.CurrentCulture, Avalonia.Media.FlowDirection.LeftToRight,
+        new Avalonia.Media.Typeface(new ThemeInterfaceFont().Family), metrics.FontSize, null).WidthIncludingTrailingWhitespace;
 
     public IReadOnlyList<ToggleButton> Items => _group.Items;
 

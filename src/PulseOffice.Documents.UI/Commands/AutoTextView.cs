@@ -8,6 +8,7 @@ using PulseOffice.Documents.Blocks;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Dialogs;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -33,6 +34,7 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
     private readonly TextBox _name = new();
     private readonly StackPanel _preview = new() { Spacing = 4 };
     private readonly TextBlock _empty = new();
+    private readonly Border _paper;
     private readonly Button _insert;
     private readonly Button _delete;
     private readonly Button _create;
@@ -57,6 +59,8 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
         AutomationProperties.SetName(_name, texts["folio.autotext.name"]);
         _empty.Text = texts["folio.autotext.none"];
         _empty.TextWrapping = TextWrapping.Wrap;
+        _empty.FontSize = metrics.FontSize;
+        _empty.Margin = new Thickness(metrics.SpacingMedium);
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _footer = new DialogFooter(density)
@@ -95,9 +99,9 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
         _search.Margin = new Thickness(0, 0, 0, metrics.SpacingSmall);
         DockPanel.SetDock(_search, Dock.Top);
         left.Children.Add(_search);
-        left.Children.Add(new Panel { Children = { Framed(_entries, metrics), _empty } });
+        left.Children.Add(new PanelListFrame(metrics, _entries, _empty) { MinHeight = 220 });
 
-        var paper = new Border
+        _paper = new Border
         {
             BorderThickness = new Thickness(1),
             Padding = new Thickness(14, 12),
@@ -105,18 +109,17 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
             ClipToBounds = true,
             Child = _preview,
         }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
-         .Themed(Border.BackgroundProperty, Palette.Keys.Page);
-        AutomationProperties.SetName(paper, texts["folio.fields.preview"]);
+         .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        AutomationProperties.SetName(_paper, texts["folio.fields.preview"]);
 
         var create = new DialogSection(texts["folio.autotext.new"], metrics);
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
         Grid.SetColumn(_create, 1);
         row.Children.Add(_name);
         row.Children.Add(_create);
-        _name.MinWidth = 200;
-        create.Add(texts["folio.autotext.name"], row, editorWidth: 340);
+        create.Add(null, row, DialogRowKind.Wide, editorWidth: 340);
 
-        var right = new StackPanel { Spacing = metrics.SpacingMedium, Children = { paper, create } };
+        var right = new StackPanel { Spacing = metrics.SpacingMedium, Children = { _paper, create } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
         Grid.SetColumn(right, 1);
         grid.Children.Add(left);
@@ -168,7 +171,9 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
         var name = Selected;
         _insert.IsEnabled = name is not null;
         _delete.IsEnabled = name is not null;
-        if (name is null || _library.Load(name) is not { } fragment) return;
+        var fragment = name is null ? null : _library.Load(name);
+        _paper.Themed(Border.BackgroundProperty, fragment is null ? Palette.Keys.SurfaceSunken : Palette.Keys.Page);
+        if (fragment is null) return;
         foreach (var paragraph in _tree.Paragraphs(fragment.Blocks).Take(12))
             _preview.Children.Add(new TextBlock { Text = paragraph.Text.Length == 0 ? " " : paragraph.Text, TextWrapping = TextWrapping.Wrap }.Themed(TextBlock.ForegroundProperty, Palette.Keys.PageInk));
     }
@@ -177,13 +182,4 @@ public sealed class AutoTextView : UserControl, IDialogContent, IDialogFooterOwn
     {
         if (Selected is { } name) Completed?.Invoke(this, new AutoTextChoice(action, name));
     }
-
-    private Border Framed(Control content, DesignTokens.Metrics metrics) => new Border
-    {
-        BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(metrics.RadiusTight),
-        Padding = new Thickness(2),
-        Child = content,
-    }.Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
-     .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 }

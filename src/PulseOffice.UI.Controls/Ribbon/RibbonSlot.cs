@@ -10,6 +10,8 @@ public enum RibbonShape { Large, Small, Icon, Tile, Wide }
 
 public abstract class RibbonSlot : ContentControl
 {
+    protected const double NarrowTile = 52;
+
     protected RibbonSlot(RibbonItem item, RibbonForm form, RibbonBuildContext context)
     {
         Item = item ?? throw new ArgumentNullException(nameof(item));

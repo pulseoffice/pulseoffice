@@ -5,14 +5,23 @@ using Avalonia.Media;
 using PulseOffice.Document.Embedding;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Data.UI;
 
-public sealed class DataPreviewControl(IDataTableRenderer renderer) : Control
+public sealed class DataPreviewControl : Control
 {
+    private readonly IDataTableRenderer _renderer;
+
+    public DataPreviewControl(IDataTableRenderer renderer)
+    {
+        _renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
     private DataTableObject _table = new()
     {
         Id = "preview",
@@ -25,7 +34,16 @@ public sealed class DataPreviewControl(IDataTableRenderer renderer) : Control
         InvalidateVisual();
     }
 
-    public override void Render(DrawingContext context) => renderer.Render(context, _table, new Rect(Bounds.Size), System.Globalization.CultureInfo.CurrentCulture);
+    public override void Render(DrawingContext context) => _renderer.Render(context, _table, new Rect(Bounds.Size), System.Globalization.CultureInfo.CurrentCulture, Inks());
+
+    private DataTableInks Inks()
+    {
+        var paper = DataTableInks.Document;
+        return new DataTableInks(Shade(Palette.Keys.Surface, paper.Paper), Shade(Palette.Keys.TextPrimary, paper.Text),
+            Shade(Palette.Keys.TextSecondary, paper.Muted), Shade(AccentService.AccentTextKey, paper.Text));
+    }
+
+    private Color Shade(string key, Color fallback) => this.FindResource(key) is ISolidColorBrush brush ? brush.Color : fallback;
 }
 
 public sealed record TabularPreviewChoice(string Key, string Label);
@@ -97,7 +115,7 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         _snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _metrics = DesignTokens.For(density);
-        _preview = new DataPreviewControl(renderer ?? throw new ArgumentNullException(nameof(renderer)));
+        _preview = new DataPreviewControl(renderer);
 
         Footer = new DialogFooter(density)
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -129,9 +147,10 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
 
         var sidebar = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         var tablesCaption = Caption(_texts["externalData.preview.tables"]);
-        Grid.SetRow(_list, 1);
+        var frame = new PanelListFrame(_metrics, _list);
+        Grid.SetRow(frame, 1);
         sidebar.Children.Add(tablesCaption);
-        sidebar.Children.Add(_list);
+        sidebar.Children.Add(frame);
 
         var plate = new Border
         {
@@ -141,7 +160,7 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
             ClipToBounds = true,
         };
         plate.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
-        plate.Background = Brushes.White;
+        plate.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         _summary.FontSize = _metrics.FontSizeSmall;
         _summary.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);

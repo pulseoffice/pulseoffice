@@ -339,6 +339,7 @@ public sealed class ThumbnailGallery<T> : UserControl
 
     private const int CaptionLines = 2;
     private const double SmallestCaption = 9;
+    private const double TileBorder = 4;
 
     private double CaptionSize(string caption, double width)
     {
@@ -348,7 +349,7 @@ public sealed class ThumbnailGallery<T> : UserControl
 
     private double WordWidth(string word) => new FormattedText(
         word, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-        new Typeface(Avalonia.Controls.Documents.TextElement.GetFontFamily(this)), _metrics.FontSizeSmall, null).WidthIncludingTrailingWhitespace;
+        new Typeface(new ThemeInterfaceFont().Family), _metrics.FontSizeSmall, null).WidthIncludingTrailingWhitespace;
 
     private Button Tile(int index)
     {
@@ -387,7 +388,7 @@ public sealed class ThumbnailGallery<T> : UserControl
                         new TextBlock
                         {
                             Text = item.Caption,
-                            FontSize = CaptionSize(item.Caption, _options.TileWidth - padding.Left - padding.Right),
+                            FontSize = CaptionSize(item.Caption, _options.TileWidth - padding.Left - padding.Right - TileBorder),
                             TextWrapping = TextWrapping.Wrap,
                             MaxLines = CaptionLines,
                             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -406,7 +407,7 @@ public sealed class ThumbnailGallery<T> : UserControl
             Choose(index, focus: false);
             Invoke();
         };
-        ToolTip.SetTip(tile, item.Caption);
+        if (!_options.ShowsCaptions) ToolTip.SetTip(tile, item.Caption);
         Avalonia.Automation.AutomationProperties.SetName(tile, item.Caption);
 
         _realized[index] = (tile, thumbnail);

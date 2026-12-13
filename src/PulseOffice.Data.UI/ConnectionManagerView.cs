@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Icons;
@@ -144,11 +145,12 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         actions.Children.Add(_parts.Quiet(_texts["data.connections.remove"], "ui.close", () => _ = AttemptAsync(RemoveAsync)));
 
         Grid.SetRow(caption, 0);
-        Grid.SetRow(_list, 1);
+        var frame = new PanelListFrame(_metrics, _list);
+        Grid.SetRow(frame, 1);
         Grid.SetRow(actions, 2);
 
         layout.Children.Add(caption);
-        layout.Children.Add(_list);
+        layout.Children.Add(frame);
         layout.Children.Add(actions);
 
         return layout;

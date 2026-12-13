@@ -104,6 +104,7 @@ public sealed class RibbonGroupView : ContentControl
     {
         RibbonGroupLevel.Collapsed => BuildCollapsed(),
         RibbonGroupLevel.Partial => Labelled(BuildWithOverflow(slots)),
+        RibbonGroupLevel.Condensed => Labelled(_items.Build(_group.Items, RibbonForm.Condensed, _rows, slots)),
         RibbonGroupLevel.Compact => Labelled(_items.Build(_group.Items, RibbonForm.Compact, _rows, slots)),
         RibbonGroupLevel.Medium => Labelled(_items.Build(_group.Items, RibbonForm.Medium, _rows, slots)),
         _ => Labelled(_items.Build(_group.Items, RibbonForm.Full, _rows, slots)),

@@ -11,7 +11,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Ribbon;
 
-public enum RibbonForm { Full, Medium, Compact, Popover }
+public enum RibbonForm { Full, Medium, Condensed, Compact, Popover }
 
 public sealed record RibbonInvocation(string CommandId, object? Argument = null);
 

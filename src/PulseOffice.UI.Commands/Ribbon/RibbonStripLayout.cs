@@ -26,7 +26,7 @@ public sealed class RibbonStripLayout : IRibbonStripLayout
             var remainingLines = lines - counts.Count;
 
             var mustBreak = current > 0 && remainingItems < remainingLines;
-            var wouldOverflow = current > 0 && width + widths[index] > target + 0.5 && remainingLines > 1;
+            var wouldOverflow = current > 0 && width + widths[index] > target + widths[index] / 2 + 0.5 && remainingLines > 1;
 
             if (mustBreak || wouldOverflow)
             {

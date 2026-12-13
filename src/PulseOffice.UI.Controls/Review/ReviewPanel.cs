@@ -349,7 +349,7 @@ public sealed class ReviewPanel : UserControl
             MaxLines = 4,
             TextDecorations = _decorations.Create(
                 entry.Kind == ReviewItemKind.MovedTo, entry.Kind is ReviewItemKind.Deletion or ReviewItemKind.MovedFrom),
-            Opacity = entry.Resolved ? 0.55 : 1,
+            Opacity = entry.Resolved ? 0.75 : 1,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         var content = new StackPanel { Spacing = 2 };
         content.Children.Add(header);
@@ -381,7 +381,7 @@ public sealed class ReviewPanel : UserControl
         var date = entry.Date == default ? string.Empty : " · " + entry.Date.LocalDateTime.ToString("g", CultureInfo.CurrentCulture);
         var place = entry.Place is { Length: > 0 } where ? " · " + where : string.Empty;
         var resolved = entry.Resolved ? " · " + _texts["review.panel.resolved"] : string.Empty;
-        return (entry.Depth > 0 ? "↳ " : string.Empty) + kind + " · " + author + date + place + resolved;
+        return (entry.Depth > 0 ? "↳ " : string.Empty) + (_comments ? string.Empty : kind + " · ") + author + date + place + resolved;
     }
 
     private IReadOnlyList<string> Selected() =>

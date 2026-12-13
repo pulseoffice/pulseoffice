@@ -39,7 +39,7 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
             RibbonControl = new ChoiceSpec(ColumnChoices, () => Editor is { } editor ? pages.Read(pages.Current(editor)).Columns.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : null)
             {
                 MoreCommandId = "folio.page.columnsDialog",
-                Width = 72,
+                Width = 112,
             },
             Execute = (ctx, ct) => ctx.Argument is string key && int.TryParse(key, System.Globalization.CultureInfo.InvariantCulture, out var count)
                 ? Change(geometry => geometry with { Columns = Columns(count) }, "page-columns")

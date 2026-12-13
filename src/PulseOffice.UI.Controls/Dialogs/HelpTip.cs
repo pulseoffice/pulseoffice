@@ -43,7 +43,7 @@ public sealed class HelpTextSplitter : IHelpTextSplitter
     {
         for (var index = 0; index < text.Length - 2; index++)
         {
-            if (text[index] is not ('.' or '!' or '?' or '…' or ':')) continue;
+            if (text[index] is not ('.' or '!' or '?' or '…')) continue;
             if (!char.IsWhiteSpace(text[index + 1])) continue;
 
             var next = index + 1;
@@ -92,6 +92,7 @@ public sealed class HelpTip : UserControl
         {
             Width = 18,
             Height = 18,
+            MinHeight = 18,
             Padding = new Thickness(0),
             CornerRadius = new CornerRadius(9),
             BorderThickness = new Thickness(1),

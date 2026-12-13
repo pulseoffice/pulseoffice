@@ -9,6 +9,7 @@ using PulseOffice.Documents.Layout.Queries;
 using PulseOffice.Documents.Layout.Tree;
 using PulseOffice.Documents.Revisions;
 using PulseOffice.Documents.UI.Rendering;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Canvas;
 
@@ -37,22 +38,23 @@ public interface IFolioCommentMargin
 
     CommentSheet Sheet(TextDocument document);
 
+    Color HeaderInk(Color author, Color surface);
+
     IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page);
 
     void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentInks inks, CommentFinds? finds = null);
 }
 
-public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors colors, IFolioViewMarks marks, ILineOffsets geometry, PulseOffice.Documents.UI.Editing.IParagraphOrder order) : IFolioCommentMargin
+public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors colors, IFolioViewMarks marks, ILineOffsets geometry, PulseOffice.Documents.UI.Editing.IParagraphOrder order, IColorContrast contrast, IInterfaceFont font) : IFolioCommentMargin
 {
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<PageBox, Tuple<CommentSheet, IReadOnlyList<CommentBalloon>>> _placed = new();
 
     private const double Gutter = 10;
     private const double Padding = 6;
     private const double Spacing = 6;
-    private const int BodyLines = 6;
-
-    private readonly Typeface _typeface = new(FontFamily.Default);
-    private readonly Typeface _bold = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
+    private const int BodyLines = 24;
+    private const int CrowdedBodyLines = 6;
+    private const double TextContrast = 4.5;
 
     public double Width => 190;
 
@@ -101,13 +103,16 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
     public IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page)
     {
         if (_placed.TryGetValue(page, out var cached) && ReferenceEquals(cached.Item1, sheet)) return cached.Item2;
-        var balloons = Compute(document, sheet, page);
+        var balloons = Compute(document, sheet, page, BodyLines);
+        if (balloons.Count > 0 && balloons[^1].Bounds.Bottom > page.Height) balloons = Compute(document, sheet, page, CrowdedBodyLines);
         _placed.AddOrUpdate(page, Tuple.Create(sheet, balloons));
         return balloons;
     }
 
-    private IReadOnlyList<CommentBalloon> Compute(TextDocument document, CommentSheet sheet, PageBox page)
+    private IReadOnlyList<CommentBalloon> Compute(TextDocument document, CommentSheet sheet, PageBox page, int bodyLines)
     {
+        var typeface = new Typeface(font.Family);
+        var bold = new Typeface(font.Family, FontStyle.Normal, FontWeight.SemiBold);
         var lines = page.AllLines.ToLookup(line => line.ParagraphId, StringComparer.Ordinal);
         var placed = new List<(CommentAnchor Anchor, Point Origin)>();
         foreach (var anchor in sheet.Anchors)
@@ -124,9 +129,9 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         foreach (var (anchor, origin) in placed.OrderBy(item => item.Origin.Y).ThenBy(item => item.Origin.X))
         {
             var ink = Color.FromUInt32(sheet.Colors.TryGetValue(anchor.Comment.Author, out var found) ? found : 0xFF808080);
-            var header = Text(Header(anchor.Comment, document), _bold, 7.5, ink, width - Padding * 2, 1);
+            var header = Text(Header(anchor.Comment, document), bold, 7.5, ink, width - Padding * 2, 1);
             var lead = Lead(anchor.Comment);
-            var body = Text(Body(document, anchor.Comment), lead?.Font is { Length: > 0 } family ? new Typeface(new FontFamily(family)) : _typeface, lead?.FontSize ?? 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, BodyLines);
+            var body = Text(Body(document, anchor.Comment), lead?.Font is { Length: > 0 } family ? new Typeface(new FontFamily(family)) : typeface, lead?.FontSize ?? 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, bodyLines);
             var height = header.Height + body.Height + Padding * 2 + 2;
             var top = Math.Max(origin.Y - 12, bottom + Spacing);
             var bounds = new Rect(page.Width + Gutter, top, width, height);
@@ -142,16 +147,18 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         {
             var chosen = balloon.Anchor.Comment.Id == current;
             var faded = balloon.Anchor.Comment.Resolved && !chosen;
-            var ink = balloon.Ink;
+            var back = faded ? inks.Sunken : Color.FromArgb(255, Blend(balloon.Ink.R, inks.Surface.R), Blend(balloon.Ink.G, inks.Surface.G), Blend(balloon.Ink.B, inks.Surface.B));
+            var ink = HeaderInk(balloon.Ink, back);
             var stroke = new SolidColorBrush(ink, faded ? 0.5 : 1);
             var pen = new Pen(stroke, (chosen ? 1.6 : 0.8) / Math.Max(0.1, scale)) { DashStyle = chosen ? null : DashStyle.Dash };
             var elbow = new Point(page.Width, balloon.Origin.Y);
             context.DrawLine(pen, balloon.Origin, elbow);
             context.DrawLine(pen, elbow, new Point(balloon.Bounds.X, balloon.Bounds.Y + 8));
-            var fill = new SolidColorBrush(faded ? inks.Sunken : Color.FromArgb(255, Blend(ink.R, inks.Surface.R), Blend(ink.G, inks.Surface.G), Blend(ink.B, inks.Surface.B)));
+            var fill = new SolidColorBrush(back);
             context.DrawRectangle(fill, new Pen(stroke, (chosen ? 1.6 : 0.8) / Math.Max(0.1, scale)), new RoundedRect(balloon.Bounds, 4));
             context.DrawRectangle(stroke, null, new Rect(balloon.Bounds.X, balloon.Bounds.Y, 3, balloon.Bounds.Height));
-            using var opacity = context.PushOpacity(faded ? 0.6 : 1);
+            using var opacity = context.PushOpacity(faded ? 0.8 : 1);
+            balloon.Header.SetForegroundBrush(new SolidColorBrush(ink));
             context.DrawText(balloon.Header, new Point(balloon.Bounds.X + Padding, balloon.Bounds.Y + Padding));
             var bodyOrigin = new Point(balloon.Bounds.X + Padding, balloon.Bounds.Y + Padding + balloon.Header.Height + 2);
             if (finds is not null) PaintFinds(context, balloon, bodyOrigin, finds);
@@ -205,6 +212,8 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         length = position;
         return starts;
     }
+
+    public Color HeaderInk(Color author, Color surface) => contrast.Readable(author, [surface], TextContrast);
 
     private byte Blend(byte channel, byte surface) => (byte)(channel + (surface - channel) * 0.88);
 

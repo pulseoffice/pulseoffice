@@ -16,8 +16,6 @@ public sealed class SplitGallerySlotFactory : IRibbonSlotFactory
 
 public sealed class SplitGallerySlot : RibbonSlot
 {
-    private const double LargeTextWidth = 92;
-
     private readonly RibbonShape _shape;
     private Button? _main;
     private Button? _arrow;
@@ -59,7 +57,7 @@ public sealed class SplitGallerySlot : RibbonSlot
         }
 
         _main = Context.Flat(face, height: double.NaN);
-        _main.MinWidth = 64;
+        _main.MinWidth = Form == RibbonForm.Full ? 64 : NarrowTile;
         _main.VerticalAlignment = VerticalAlignment.Stretch;
         _main.CornerRadius = new CornerRadius(Context.Metrics.RadiusTight, Context.Metrics.RadiusTight, 0, 0);
         _main.Click += (_, _) => Context.Invoke(Item.Command);
@@ -70,14 +68,7 @@ public sealed class SplitGallerySlot : RibbonSlot
             HorizontalAlignment = HorizontalAlignment.Center,
             Children =
             {
-                new TextBlock
-                {
-                    Text = Item.Title,
-                    FontSize = Context.Metrics.FontSize,
-                    TextWrapping = TextWrapping.Wrap,
-                    TextAlignment = TextAlignment.Center,
-                    MaxWidth = LargeTextWidth,
-                },
+                new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false),
             },
         };
         if (Context.Chevron(0.6) is { } chevron)

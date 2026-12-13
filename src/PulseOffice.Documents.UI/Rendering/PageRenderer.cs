@@ -335,7 +335,7 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
             var baseline = line.Baseline - run.BaselineShift;
             surface.BeginArtifact();
             if (marks.FieldShadings && style?.Field is { } field && field != PulseOffice.Text.Rich.TextFieldKind.None && run.Kind == GlyphRunKind.Text)
-                surface.Fill(new LayoutRect(x, line.Top, run.Width, line.Line.Height), FieldShade);
+                surface.Fill(BesideText(run, x, baseline, line), FieldShade);
             surface.EndArtifact();
             if (style?.Highlight is { } highlight && highlight >> 24 != 0) surface.Fill(new LayoutRect(x, line.Top, run.Width, line.Line.Height), highlight);
             surface.BeginArtifact();
@@ -378,6 +378,14 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 var y = baseline - run.Font.Size * 0.85;
                 surface.Line(x, y, x + run.Width, y, ink, thickness);
             }
+        }
+
+        private LayoutRect BesideText(LayoutGlyphRun run, double x, double baseline, LineBox line)
+        {
+            var height = run.Font.Size * 1.3;
+            return line.Line.Height <= height
+                ? new LayoutRect(x, line.Top, run.Width, line.Line.Height)
+                : new LayoutRect(x, baseline - run.Font.Size, run.Width, height);
         }
 
         private void BulletPicture(PulseOffice.Text.Rich.ListBulletPicture picture, double x, double baseline)

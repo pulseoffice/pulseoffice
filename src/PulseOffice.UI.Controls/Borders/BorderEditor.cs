@@ -22,6 +22,9 @@ public sealed class BorderEditor : UserControl
     private readonly ListBox _dashes;
     private readonly NumberBox _width;
     private readonly ColorFieldControl _colour;
+    private readonly Grid _layout;
+    private readonly StackPanel _stroke;
+    private bool? _below;
 
     public BorderEditor(BorderEditorModel model, ITextCatalog texts, IBorderFramePainter painter, IBorderSchemaGeometry geometry, DesignTokens.Metrics metrics)
     {
@@ -66,7 +69,7 @@ public sealed class BorderEditor : UserControl
         left.Children.Add(Schema);
         left.Children.Add(Sides());
 
-        var right = new StackPanel { Spacing = metrics.SpacingSmall, MinWidth = 150 };
+        var right = new StackPanel { Spacing = metrics.SpacingSmall, MinWidth = StrokeWidth };
         if (_dashes.IsVisible)
         {
             right.Children.Add(Caption("borderEditor.style"));
@@ -77,11 +80,12 @@ public sealed class BorderEditor : UserControl
         right.Children.Add(Caption("borderEditor.color"));
         right.Children.Add(_colour);
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
-        Grid.SetColumn(right, 1);
-        layout.Children.Add(left);
-        layout.Children.Add(right);
-        Content = layout;
+        _stroke = right;
+        _layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto") };
+        _layout.Children.Add(left);
+        _layout.Children.Add(right);
+        Place(below: false);
+        Content = _layout;
 
         _model.Changed += (_, _) => Sync();
         Sync();
@@ -95,9 +99,32 @@ public sealed class BorderEditor : UserControl
 
     public IReadOnlyList<ToggleButton> SideButtons => [.. _sides.Select(side => side.Button)];
 
+    private const double ToolsWidth = 220;
+    private const double StrokeWidth = 150;
+
+    public bool IsStacked => _below == true;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        Place(availableSize.Width < ToolsWidth + _metrics.SpacingLarge + StrokeWidth);
+        return base.MeasureOverride(availableSize);
+    }
+
+    private void Place(bool below)
+    {
+        if (_below == below) return;
+        _below = below;
+        Grid.SetColumn(_stroke, below ? 0 : 1);
+        Grid.SetRow(_stroke, below ? 1 : 0);
+        Grid.SetColumnSpan(_stroke, below ? 2 : 1);
+        _stroke.HorizontalAlignment = below ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        _stroke.Width = below ? ToolsWidth : double.NaN;
+        _stroke.Margin = below ? new Thickness(0, _metrics.SpacingMedium, 0, 0) : new Thickness(_metrics.SpacingLarge, 0, 0, 0);
+    }
+
     private Control Presets()
     {
-        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = 220 };
+        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = ToolsWidth };
         var sample = new BorderStroke(BorderDash.Solid, 1, BorderEditorModel.DefaultColor);
         foreach (var preset in _model.Presets)
         {
@@ -119,7 +146,7 @@ public sealed class BorderEditor : UserControl
 
     private Control Sides()
     {
-        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = 220 };
+        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = ToolsWidth };
         var sample = new BorderStroke(BorderDash.Solid, 1, BorderEditorModel.DefaultColor);
         foreach (var position in _model.Scope.Positions)
         {

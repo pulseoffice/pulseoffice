@@ -81,6 +81,16 @@ public sealed class MenuPlannerTests
     }
 
     [Fact]
+    public void Neighbouring_sections_of_one_command_share_a_block()
+    {
+        var blocks = new MenuPlanner().Blocks(Top(Section("a", 1), Section("b", 1), Section("c", 2)));
+
+        Assert.Equal(2, blocks.Count);
+        Assert.Equal(2, blocks[0].Nodes.Count);
+        Assert.All(blocks[0].Nodes, node => Assert.NotNull(node.Command));
+    }
+
+    [Fact]
     public void ACommandDirectlyUnderTheRootIsAlwaysARow()
     {
         var leaf = Leaf("x");

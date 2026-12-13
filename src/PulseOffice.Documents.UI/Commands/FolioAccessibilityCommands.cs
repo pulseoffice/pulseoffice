@@ -4,6 +4,7 @@ using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Lists;
 using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.UI.Controls.Services;
 
@@ -120,7 +121,7 @@ public sealed class FolioAccessibilityCommands(
         }
         List<string> labels = [.. issues.Select(Describe)];
         if (await forms.AskAsync("command.folio.tools.accessibilityCheck.title", "folio.accessibility.explanation",
-                [new ChoiceField("issue", texts.Format("folio.accessibility.found", issues.Count), labels)], ct, 620).ConfigureAwait(true) is not { } values
+                [new ChoiceListField("issue", texts.Format("folio.accessibility.found", issues.Count), labels)], ct, 620).ConfigureAwait(true) is not { } values
             || Editor is not { } current) return;
         var issue = issues[values.Choice("issue", issues.Count)];
         if (issue.ObjectId is { } id)
@@ -148,6 +149,6 @@ public sealed class FolioAccessibilityCommands(
     {
         var kind = issue.Kind.ToString();
         var text = texts["folio.accessibility." + char.ToLowerInvariant(kind[0]) + kind[1..]];
-        return issue.Detail is { Length: > 0 } detail ? text + " — " + (detail.Length > 40 ? detail[..40] + "…" : detail) : text;
+        return issue.Detail is { Length: > 0 } detail ? text + " — " + (detail.Length > 90 ? detail[..90] + "…" : detail) : text;
     }
 }

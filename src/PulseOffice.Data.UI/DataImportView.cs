@@ -6,6 +6,7 @@ using PulseOffice.Document.Data;
 using PulseOffice.Document.Embedding;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Icons;
 using PulseOffice.UI.Controls.Theming;
@@ -117,10 +118,11 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         _connection.SelectionChanged += async (_, _) => await ListTablesAsync().ConfigureAwait(true);
 
         Grid.SetRow(caption, 0);
-        Grid.SetRow(_connection, 1);
+        var connections = new PanelListFrame(_metrics, _connection);
+        Grid.SetRow(connections, 1);
 
         layout.Children.Add(caption);
-        layout.Children.Add(_connection);
+        layout.Children.Add(connections);
 
         return layout;
     }
@@ -147,6 +149,10 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         _sql.FontFamily = new FontFamily("Menlo, Consolas, monospace");
         _sql.FontSize = _metrics.FontSize;
 
+        var load = new Button { Content = _texts["data.import.load"] };
+        load.Classes.Add("dialogQuiet");
+        load.Click += (_, _) => _ = GuardedPreviewAsync();
+
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -157,7 +163,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         _headers.Content = _texts["data.import.headers"];
         _headers.VerticalAlignment = VerticalAlignment.Center;
 
-        actions.Children.Add(_parts.Accented(_texts["data.import.load"], () => _ = GuardedPreviewAsync()));
+        actions.Children.Add(load);
         actions.Children.Add(_headers);
 
         var previewCaption = _parts.Caption(_texts["data.import.preview"]);
@@ -171,11 +177,12 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         };
 
         plate.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
-        plate.Background = Brushes.White;
+        plate.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         plate.ClipToBounds = true;
 
         Grid.SetRow(tables, 0);
-        Grid.SetRow(_tables, 1);
+        var tableFrame = new PanelListFrame(_metrics, _tables);
+        Grid.SetRow(tableFrame, 1);
         Grid.SetRow(sqlCaption, 2);
         Grid.SetRow(_sql, 3);
         Grid.SetRow(actions, 4);
@@ -183,7 +190,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         Grid.SetRow(plate, 6);
 
         layout.Children.Add(tables);
-        layout.Children.Add(_tables);
+        layout.Children.Add(tableFrame);
         layout.Children.Add(sqlCaption);
         layout.Children.Add(_sql);
         layout.Children.Add(actions);

@@ -83,6 +83,7 @@ public sealed class FolioCanvas : Control
         _editor = editor;
         _services = services;
         _scroll = scroll;
+        _spread = new BookSpreadFollower(_scroll);
         _overlays = new FolioTextOverlays(editor, services);
         _objectGestures = new FolioObjectGestures(this, editor, services);
         Focusable = false;
@@ -218,10 +219,9 @@ public sealed class FolioCanvas : Control
     private double Sidebar => _services.Comments.Shows(_editor.Document) ? _services.Comments.Width : 0;
 
     private readonly Dictionary<int, IReadOnlyList<CommentBalloon>> _balloons = [];
-
     private readonly FolioTextOverlays _overlays;
-
     private readonly FolioObjectGestures _objectGestures;
+    private readonly BookSpreadFollower _spread;
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -231,8 +231,8 @@ public sealed class FolioCanvas : Control
         var width = viewport.Width > 0 ? viewport.Width : double.IsFinite(availableSize.Width) ? availableSize.Width : 900;
         var height = viewport.Height > 0 ? viewport.Height : double.IsFinite(availableSize.Height) ? availableSize.Height : 700;
         if (FitWeb(width)) pages = [.. _editor.DisplayLayout.Pages.Select(page => (page.Width + sidebar, page.Height))];
-        var scale = _services.Desk.ScaleFor(Zoom, pages, width, height);
-        _arrangement = _services.Desk.Arrange(pages, scale, width, Arrangement(), Crops());
+        _arrangement = _services.Desk.Arrange(pages, _services.Desk.ScaleFor(Zoom, pages, width, height), width, Arrangement(), Crops());
+        _spread.Follow(_arrangement, Arrangement(), width);
         return new Size(_arrangement.Width, _arrangement.Height);
     }
 

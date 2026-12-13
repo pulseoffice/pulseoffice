@@ -40,6 +40,17 @@ public sealed class BorderAndFillEditorTests
     }
 
     [Fact]
+    public Task In_a_narrow_column_the_line_settings_go_below_the_frame() => Session.Dispatch(() =>
+    {
+        var editor = new BorderEditors(_texts).Create(new BorderFrameScope(true, true, false), BorderFrame.Empty, _metrics);
+
+        editor.Measure(new Size(250, double.PositiveInfinity));
+        Assert.True(editor.IsStacked);
+        editor.Measure(new Size(600, double.PositiveInfinity));
+        Assert.False(editor.IsStacked);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task A_solid_background_field_gives_back_its_colour_or_nothing() => Session.Dispatch(() =>
     {
         var coloured = new SolidBackgroundField("background", "Sfondo", new FillEditors(_texts), "#eeeeee").Create(_texts, _metrics);

@@ -113,6 +113,12 @@ public sealed class FolioReviewTests
         var balloon = Assert.Single(margin.Place(scene.Document, margin.Sheet(scene.Document), page));
         Assert.True(balloon.Bounds.X > page.Width);
 
+        var dark = PulseOffice.UI.Theming.Palette.Colors(dark: true)[PulseOffice.UI.Theming.Palette.Keys.SurfaceRaised];
+        var names = Enumerable.Range(0, 9).Select(index => "author" + index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var inks = new PulseOffice.Foundation.Review.AuthorPalette().For(names);
+        Assert.All(inks.Values, ink => Assert.True(
+            new PulseOffice.UI.Theming.WcagColorContrast().Ratio(margin.HeaderInk(Avalonia.Media.Color.FromUInt32(ink), dark), dark) >= 4.5));
+
         source.Delete([root.Id]);
         Assert.Empty(scene.Document.Comments.All);
         scene.History.Undo();

@@ -119,7 +119,6 @@ public sealed class ColumnLayoutEditor : UserControl
         var details = new StackPanel { Spacing = metrics.SpacingSmall };
         details.Children.Add(section);
         details.Children.Add(_widthsHost);
-        Grid.SetIsSharedSizeScope(details, true);
 
         var layout = new StackPanel { Spacing = metrics.SpacingMedium };
         layout.Children.Add(_gallery);

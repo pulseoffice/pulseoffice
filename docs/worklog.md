@@ -15592,3 +15592,34 @@ and 1000x700).
 - Chart text keeps the system default font on purpose: it is document content, also exported and printed.
 - Gallery golden images regenerated after comparison: captions moved by one pixel.
 - Tests: `VisualPassV11Tests`, `SidePanelIconTabsTests`, `InterfaceLanguageNamesTests`, `ModuleFindPanelSourceTests`, `HistoryPanelTests`.
+
+## Visual pass V1.2 fixes: Folio (2026-12-13)
+Source: docs/gui-battery/2026-12-13-windows-V1.2.md. Checked live on a virtual display (Italian and German, light and dark;
+the ribbon of the three modules also in English, at 1400x900 and 1000x700).
+- Ribbon labels: `RibbonLargeLabel` is the one label of large tiles, split buttons, menus and the table grid. It is as wide as
+  the best two-line split of its text, so it breaks only at spaces; small labels have no width cap any more.
+- Ribbon reduction has a new step, Condensed, between Medium and Compact: the commands declared Large (or the one or two
+  commands of a small group) keep icon and name, the others become icons. In Folio's Insert tab at 1000 px table, picture,
+  shape, chart and formula keep their names.
+- Ribbon groups: three icons stay on one line, uneven lines put the longer one first, "Select all" and the spacing commands
+  have names, checked buttons no longer touch, the number box is one field with its arrow, the columns box shows its text.
+- Focus ring: the first control of a dialog got Avalonia's default black and white ring, because `AdornerLayer` uses its own
+  `DefaultFocusAdorner` when the control has none set yet. Both are now the accent ring, drawn outside the control and not
+  clipped by it.
+- Dialogs: the gap between labels and editors belongs to the label (no label, no indent), check boxes share the editor column,
+  a section with no visible row hides its caption, the same space above and below the content, plain and quiet buttons, lists
+  and trees at 12 px, one-line fields centred, a disabled primary button is a quiet surface with readable text, an explanation
+  is cut only at the end of a sentence. `IDialogSizeHint.LeastWidth` widens a dialog whose editors need more than the caller asked.
+- `SegmentPanel`: segmented controls stay on one row, or wrap in even rows.
+- Lists: the sunken background of `ListBox` won over the panel style because it came later in the theme; History, data source,
+  connections and the formula catalogue now use `PanelListFrame`.
+- Menus: neighbouring sections of one command form one block, without a separator each. Context menus reserve the check column.
+- Comment margin: author names keep the stored colour, drawn at 4.5:1 on the balloon of the current theme
+  (`FolioCommentMargin.HeaderInk`); interface font (`IInterfaceFont`); whole replies unless the page is crowded.
+- Others: border editor puts the line settings below when the column is narrow; data previews use the theme colours
+  (`DataTableInks`; tables in documents stay on white paper); spelling buttons in paired rows; AutoText without the cut label;
+  list level fields aligned; accessibility issues in a list (`ChoiceListField`); field shading as tall as the text; book view at
+  page width opens on the existing page (`BookSpreadFollower`); Navigator headings indented; table row height and column width
+  in centimetres, centimetres shown with two decimals; galleries no longer repeat the caption in a tooltip and measure captions in the interface font, so none breaks inside a word.
+- Tests: `VisualPassV12Tests`, `FolioVisualPassV12Tests`, and cases in `RibbonControlsTests`, `MenuPlannerTests`,
+  `FolioReviewTests`, `BorderAndFillEditorTests`.

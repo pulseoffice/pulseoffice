@@ -33,6 +33,8 @@ public interface IDialogService
 public interface IDialogSizeHint
 {
     double? PreferredWidth { get; }
+
+    double? LeastWidth => null;
 }
 
 public interface IDialogContent

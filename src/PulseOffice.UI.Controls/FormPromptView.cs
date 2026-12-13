@@ -168,6 +168,8 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
 
     public double? PreferredWidth => _sizedByCaller && Preview is null ? null : _layout.SuggestedWidth;
 
+    public double? LeastWidth => _layout.SuggestedWidth;
+
     public double SuggestedWidth => _layout.SuggestedWidth;
 
     private Dictionary<string, object> Collect() =>
@@ -185,6 +187,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
 
         var values = Collect();
         foreach (var (row, shown) in _conditional) row.IsVisible = shown(values);
+        foreach (var section in _layout.Sections) section.IsVisible = section.Rows.Count == 0 || section.Rows.Any(row => row.IsVisible);
     }
 
     private DialogRow Build(FormField field, DesignTokens.Metrics metrics)
@@ -337,9 +340,13 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
     }
 
     private const double CheckGlyphAllowance = 36;
+    private const double WidestNatural = 560;
 
     private static double Natural(Control control, double cap)
     {
+        if (control is Choices.INaturalWidth { NaturalWidth: > 0 } natural)
+            return Math.Clamp(natural.NaturalWidth, DialogLayoutMeasures.MinimumEditorWidth, WidestNatural);
+
         control.Measure(Size.Infinity);
         return Math.Clamp(control.DesiredSize.Width, DialogLayoutMeasures.MinimumEditorWidth, cap);
     }

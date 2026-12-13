@@ -180,19 +180,19 @@ public sealed class TextReviewPanel : UserControl
             e.Handled = true;
         };
 
-        var replace = Stack(
-            Action("replace", "spelling.prompt.replace", () => Spell(SpellingDecision.Replace, grammar), primary: true),
-            Action("replaceAll", "spelling.prompt.replaceall", () => Spell(SpellingDecision.ReplaceAll, grammar)));
-        var skip = Stack(
-            Action("ignore", "spelling.prompt.ignore", () => Spell(SpellingDecision.Ignore, grammar)),
-            Action("ignoreAll", "spelling.prompt.ignoreall", () => Spell(SpellingDecision.IgnoreAll, grammar)));
-        if (!grammar) ((StackPanel)skip).Children.Add(Action("learn", "spelling.prompt.learn", () => Spell(SpellingDecision.Learn, grammar)));
-        if (finding.OffersLanguage) ((StackPanel)replace).Children.Add(Action("language", "spelling.prompt.language", () => _session.Answer(new SpellingAnswer(SpellingDecision.Language))));
-
-        var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*") };
-        Grid.SetColumn(skip, 2);
-        buttons.Children.Add(replace);
-        buttons.Children.Add(skip);
+        var pairs = new List<(Button Left, Button? Right)>
+        {
+            (Action("replace", "spelling.prompt.replace", () => Spell(SpellingDecision.Replace, grammar), primary: true),
+                Action("ignore", "spelling.prompt.ignore", () => Spell(SpellingDecision.Ignore, grammar))),
+            (Action("replaceAll", "spelling.prompt.replaceall", () => Spell(SpellingDecision.ReplaceAll, grammar)),
+                Action("ignoreAll", "spelling.prompt.ignoreall", () => Spell(SpellingDecision.IgnoreAll, grammar))),
+        };
+        var learn = grammar ? null : Action("learn", "spelling.prompt.learn", () => Spell(SpellingDecision.Learn, grammar));
+        var language = finding.OffersLanguage
+            ? Action("language", "spelling.prompt.language", () => _session.Answer(new SpellingAnswer(SpellingDecision.Language)))
+            : null;
+        if ((language ?? learn) is { } lead) pairs.Add((lead, language is null ? null : learn));
+        var buttons = Paired(pairs);
 
         var list = finding.Suggestions.Count > 0
             ? (Control)new PanelListFrame(_metrics, suggestions)
@@ -347,13 +347,44 @@ public sealed class TextReviewPanel : UserControl
         return grid;
     }
 
+    private Grid Paired(IReadOnlyList<(Button Left, Button? Right)> pairs)
+    {
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            RowDefinitions = [.. pairs.Select(_ => new RowDefinition(GridLength.Auto))],
+            ColumnSpacing = _metrics.SpacingMedium,
+            RowSpacing = _metrics.SpacingMedium,
+        };
+        for (var row = 0; row < pairs.Count; row++)
+        {
+            var (left, right) = pairs[row];
+            Grid.SetRow(left, row);
+            grid.Children.Add(left);
+            if (right is null)
+            {
+                Grid.SetColumnSpan(left, 2);
+                continue;
+            }
+
+            Grid.SetRow(right, row);
+            Grid.SetColumn(right, 1);
+            grid.Children.Add(right);
+        }
+
+        return grid;
+    }
+
     private Button Action(string key, string textKey, Action run, bool primary = false)
     {
         var button = new Button
         {
             Content = new TextBlock { Text = _texts[textKey], TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            MinHeight = _metrics.ControlHeight + 2,
         };
         AutomationProperties.SetName(button, _texts[textKey]);
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");

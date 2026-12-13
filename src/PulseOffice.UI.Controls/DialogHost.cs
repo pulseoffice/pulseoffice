@@ -208,6 +208,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
         if (content is IDialogSizeHint { PreferredWidth: { } hinted } && hinted > 0)
             options = options with { PreferredWidth = hinted };
+        else if (content is IDialogSizeHint { LeastWidth: { } least } && least > options.PreferredWidth)
+            options = options with { PreferredWidth = least };
 
         var completion = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
@@ -534,7 +536,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
                 metrics.SpacingLarge,
                 metrics.SpacingLarge,
                 metrics.SpacingLarge,
-                footer is null ? metrics.SpacingLarge : metrics.SpacingMedium),
+                metrics.SpacingLarge),
         };
 
         Grid.SetRow(accent, 0);

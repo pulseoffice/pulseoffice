@@ -19,8 +19,6 @@ public sealed class TableGridSlotFactory : IRibbonSlotFactory
 
 public sealed class TableGridSlot : RibbonSlot
 {
-    private const double LargeTextWidth = 92;
-
     private readonly RibbonShape _shape;
     private Button? _button;
     private Flyout? _flyout;
@@ -147,14 +145,7 @@ public sealed class TableGridSlot : RibbonSlot
             content.Children.Add(icon);
         }
 
-        content.Children.Add(new TextBlock
-        {
-            Text = Item.Title,
-            FontSize = Context.Metrics.FontSize,
-            TextWrapping = TextWrapping.Wrap,
-            TextAlignment = TextAlignment.Center,
-            Width = LargeTextWidth,
-        });
+        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: Form == RibbonForm.Full));
 
         if (Context.Chevron(0.6) is { } chevron)
         {
@@ -163,7 +154,7 @@ public sealed class TableGridSlot : RibbonSlot
         }
 
         var button = Context.Flat(content, height: double.NaN);
-        button.MinWidth = 64;
+        button.MinWidth = Form == RibbonForm.Full ? 64 : NarrowTile;
         button.VerticalAlignment = VerticalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
         button.Classes.Add("large");

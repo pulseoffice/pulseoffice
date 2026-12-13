@@ -102,22 +102,28 @@ public sealed class FolioTableDialogs(
             : null;
     }
 
+    private const double PointsPerCentimetre = 72 / 2.54;
+
+    private static double Centimetres(double points) => Math.Round(points / PointsPerCentimetre, 2);
+
+    private static double Points(double centimetres) => centimetres * PointsPerCentimetre;
+
     public async Task<RowHeightChoice?> RowHeightAsync(TableRow row, CancellationToken ct)
     {
         FormField[] fields =
         [
-            new NumberField("height", texts["folio.table.rowHeight.height"], row.Height?.ToPoints() ?? 18, 2, 1000, 0.5) { Unit = "pt" },
+            new NumberField("height", texts["folio.table.rowHeight.height"], Centimetres(row.Height?.ToPoints() ?? 18), Centimetres(2), Centimetres(1000), 0.05) { Unit = "cm" },
             new CheckField("fit", texts["folio.table.rowHeight.fit"], row.Height is null || row.MinimumHeight),
         ];
         if (await forms.AskAsync("command.folio.table.rowHeight.title", "folio.table.rowHeight.explanation", fields, ct).ConfigureAwait(true) is not { } values) return null;
-        return new RowHeightChoice(values.Number("height", 18), values.Flag("fit"));
+        return new RowHeightChoice(Points(values.Number("height", Centimetres(18))), values.Flag("fit"));
     }
 
     public async Task<double?> ColumnWidthAsync(double current, CancellationToken ct)
     {
-        FormField[] fields = [new NumberField("width", texts["folio.table.columnWidth.width"], Math.Round(current, 1), 14, 2000, 0.5) { Unit = "pt" }];
+        FormField[] fields = [new NumberField("width", texts["folio.table.columnWidth.width"], Centimetres(current), Centimetres(14), Centimetres(2000), 0.1) { Unit = "cm" }];
         return await forms.AskAsync("command.folio.table.columnWidth.title", "folio.table.columnWidth.explanation", fields, ct).ConfigureAwait(true) is { } values
-            ? values.Number("width", current)
+            ? Points(values.Number("width", Centimetres(current)))
             : null;
     }
 
@@ -184,7 +190,7 @@ public sealed class FolioTableDialogs(
                 new CheckField("repeat", texts["command.folio.table.headingRepeat.title"], table.RepeatHeaderRows),
                 new IconChoiceField("placement", texts["folio.table.properties.placement"],
                     [.. _placements.Select(placement => new IconChoice(placement.ToString(), $"folio.table.place{placement}", texts[$"folio.table.properties.place.{placement.ToString().ToLowerInvariant()}"]))], icons,
-                    Math.Max(0, Array.IndexOf(_placements, table.Alignment))) { ShowLabels = true, Columns = 1 },
+                    Math.Max(0, Array.IndexOf(_placements, table.Alignment))) { ShowLabels = true },
                 new NumberField("indent", texts["folio.table.properties.indent"], Math.Round(table.Indent.ToCentimeters(), 2), -10, 50, 0.1) { Unit = "cm", ShownWhen = current => Placement(current) == TableAlignment.Left },
                 new ChoiceField("widthMode", texts["folio.table.properties.widthMode"],
                     [texts["folio.table.properties.widthMode.fixed"], texts["folio.table.properties.widthMode.percent"], texts["folio.table.properties.widthMode.automatic"]],

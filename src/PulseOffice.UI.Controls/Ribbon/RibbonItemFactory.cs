@@ -12,6 +12,7 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
     private const double WideStripWidth = 340;
     private const int PopoverTileColumns = 5;
     private const double TileWidth = 76;
+    private const int SingleLineIcons = 3;
 
     private enum Lane { Large, Column, Strip, Tiles }
 
@@ -71,10 +72,11 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
     {
         var segments = new List<(Lane, List<(RibbonItem, RibbonShape)>)>();
         var single = items.Count <= LargeItemThreshold;
+        var leads = items.Any(item => item.Display == RibbonDisplay.Large);
 
         foreach (var item in items)
         {
-            var shape = ShapeOf(item, form, single);
+            var shape = ShapeOf(item, form, single, leads);
             var lane = LaneOf(shape);
 
             if (lane != Lane.Large && segments.Count > 0 && segments[^1].Item1 == lane)
@@ -86,9 +88,9 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
         return segments;
     }
 
-    private RibbonShape ShapeOf(RibbonItem item, RibbonForm form, bool single)
+    private RibbonShape ShapeOf(RibbonItem item, RibbonForm form, bool single, bool leads)
     {
-        if (item.Control is { FillsHeight: true } && form != RibbonForm.Compact) return RibbonShape.Large;
+        if (item.Control is { FillsHeight: true } && form is not (RibbonForm.Compact or RibbonForm.Condensed)) return RibbonShape.Large;
 
         if (item.Control is { FollowsDisplay: false }) return RibbonShape.Wide;
 
@@ -96,6 +98,10 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
         {
             (RibbonDisplay.Icon, _) => RibbonShape.Icon,
             (_, RibbonForm.Compact) => RibbonShape.Icon,
+            (RibbonDisplay.Large, RibbonForm.Condensed) => RibbonShape.Large,
+            (RibbonDisplay.Auto, RibbonForm.Condensed) when single && !leads => RibbonShape.Large,
+            (RibbonDisplay.Tile, RibbonForm.Condensed) when single => RibbonShape.Tile,
+            (_, RibbonForm.Condensed) => RibbonShape.Icon,
             (RibbonDisplay.Tile, RibbonForm.Medium) => RibbonShape.Tile,
             (RibbonDisplay.Tile, RibbonForm.Full) => RibbonShape.Tile,
             (RibbonDisplay.Tile, RibbonForm.Popover) => RibbonShape.Tile,
@@ -151,7 +157,7 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
             ? Math.Max(rows, (int)Math.Ceiling(built.Count / 3.0))
             : rows;
 
-        var grid = new Grid();
+        var grid = new Grid { ColumnSpacing = 2 };
 
         for (var row = 0; row < Math.Min(perColumn, built.Count); row++)
             grid.RowDefinitions.Add(new RowDefinition(new GridLength(ItemHeight)));
@@ -180,6 +186,7 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
 
         var maximum = form == RibbonForm.Popover
             ? (int)Math.Ceiling(total / PopoverStripWidth)
+            : form is RibbonForm.Full or RibbonForm.Medium && entries.Count <= SingleLineIcons && entries.All(entry => entry.Shape == RibbonShape.Icon) ? 1
             : rows < 3 ? rows : total > WideStripWidth * 2 ? 3 : 2;
 
         var counts = context.Strips.Lines(widths, Math.Max(1, maximum));
@@ -217,6 +224,7 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
 
     private double WidthOf(RibbonItem item, RibbonShape shape, RibbonForm form) =>
         shape == RibbonShape.Wide && item.Control is { } control
-            ? form == RibbonForm.Compact && control is FontFamilySpec ? 112 : control.InlineWidth
+            ? form == RibbonForm.Compact && control is FontFamilySpec ? 112
+                : form == RibbonForm.Condensed && control is ChoiceSpec choice ? choice.Width : control.InlineWidth
             : ItemHeight + 4;
 }

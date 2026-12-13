@@ -102,7 +102,7 @@ public sealed class MeasureEntry
 
     private string FormatIn(double value, MeasureUnit unit)
     {
-        if (unit == Unit) return _base.Format(value);
+        if (unit == Unit) return _base.Format(unit.Symbol == "cm" ? Math.Round(value, 2, MidpointRounding.AwayFromZero) : value);
 
         var step = _units.Convert(_base.Bounds.Step, Unit, unit);
         var converted = _units.Convert(value, Unit, unit);

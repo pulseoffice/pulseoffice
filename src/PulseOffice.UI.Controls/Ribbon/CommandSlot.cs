@@ -16,8 +16,6 @@ public sealed class CommandSlotFactory : IRibbonSlotFactory
 
 public sealed class CommandSlot : RibbonSlot
 {
-    private const double SmallWidthLimit = 240;
-    private const double LargeTextWidth = 92;
     private const double TileWidth = 72;
 
     private readonly RibbonShape _shape;
@@ -79,8 +77,7 @@ public sealed class CommandSlot : RibbonSlot
         Grid.SetColumn(label, 1);
         content.Children.Add(label);
 
-        var button = Context.Flat(content);
-        button.MaxWidth = SmallWidthLimit;
+        var button = Context.Flat(content, height: Context.ItemHeight - 2);
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -113,17 +110,10 @@ public sealed class CommandSlot : RibbonSlot
             content.Children.Add(icon);
         }
 
-        content.Children.Add(new TextBlock
-        {
-            Text = Item.Title,
-            FontSize = Context.Metrics.FontSize,
-            TextWrapping = TextWrapping.Wrap,
-            TextAlignment = TextAlignment.Center,
-            Width = LargeTextWidth,
-        });
+        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: Form == RibbonForm.Full));
 
         var button = Context.Flat(content, height: double.NaN);
-        button.MinWidth = 64;
+        button.MinWidth = Form == RibbonForm.Full ? 64 : NarrowTile;
         button.VerticalAlignment = VerticalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
         button.Classes.Add("large");
@@ -146,16 +136,10 @@ public sealed class CommandSlot : RibbonSlot
             content.Children.Add(icon);
         }
 
-        content.Children.Add(new TextBlock
-        {
-            Text = Item.Title,
-            FontSize = Context.Metrics.FontSizeSmall,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            TextAlignment = TextAlignment.Center,
-            MaxWidth = TileWidth - 8,
-        });
+        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSizeSmall, usualWidth: TileWidth - 8));
 
-        var button = Context.Flat(content, width: TileWidth, height: Context.ItemHeight * 2 + 4);
+        var button = Context.Flat(content, height: Context.ItemHeight * 2 + 4);
+        button.MinWidth = TileWidth;
         button.Classes.Add("tile");
         button.Margin = new Thickness(2);
 

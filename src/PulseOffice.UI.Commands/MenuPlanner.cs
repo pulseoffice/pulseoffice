@@ -52,6 +52,12 @@ public sealed class MenuPlanner(
                 continue;
             }
 
+            if (section.Node.Children is [{ Command: not null } only])
+            {
+                run.Add(only);
+                continue;
+            }
+
             Flush();
             blocks.Add(new MenuBlock(Titled(section.Node) ? section.Node.Segment : null, section.Node.Children));
         }

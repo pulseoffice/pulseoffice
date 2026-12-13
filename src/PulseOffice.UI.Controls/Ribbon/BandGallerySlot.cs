@@ -15,7 +15,7 @@ public sealed class BandGallerySlotFactory(IRibbonBandLayout layout, IColorContr
 
     public RibbonSlot Create(RibbonItem item, RibbonShape shape, RibbonForm form, RibbonBuildContext context) => form switch
     {
-        RibbonForm.Compact => new ChoiceSlot(item, form, context, contrast),
+        RibbonForm.Compact or RibbonForm.Condensed => new ChoiceSlot(item, form, context, contrast),
         RibbonForm.Popover => new BandGridSlot(item, form, context),
         _ => new BandGallerySlot(item, form, context, layout),
     };

@@ -31,7 +31,6 @@ public sealed class DialogRow : Grid
         ColumnDefinitions =
         [
             new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = LabelColumnGroup },
-            new ColumnDefinition(new GridLength(metrics.SpacingMedium)),
             new ColumnDefinition(GridLength.Star),
         ];
         RowDefinitions = new RowDefinitions("Auto,Auto");
@@ -56,7 +55,7 @@ public sealed class DialogRow : Grid
         Place(stacked: false);
     }
 
-    public const int EditorColumn = 2;
+    public const int EditorColumn = 1;
 
     public DialogRowKind Kind { get; }
 
@@ -76,13 +75,13 @@ public sealed class DialogRow : Grid
         {
             if (Label is null) return 0;
             Label.Measure(Size.Infinity);
-            return Math.Min(DialogLayoutMeasures.LabelMaxWidth, Label.DesiredSize.Width);
+            return Math.Min(DialogLayoutMeasures.LabelMaxWidth, Label.DesiredSize.Width - Label.Margin.Right);
         }
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var stacked = Kind == DialogRowKind.Labelled && Label is not null
+        var stacked = Kind != DialogRowKind.Wide
             && !double.IsInfinity(availableSize.Width)
             && availableSize.Width < DialogLayoutMeasures.StackRowsUnder;
         Place(stacked);
@@ -101,7 +100,7 @@ public sealed class DialogRow : Grid
             SetColumnSpan(Label, stacked ? EditorColumn + 1 : 1);
             Label.Margin = stacked
                 ? new Thickness(0, 0, 0, _metrics.SpacingSmall / 2)
-                : AlignTop ? new Thickness(0, _metrics.SpacingSmall, 0, 0) : default;
+                : new Thickness(0, AlignTop ? _metrics.SpacingSmall : 0, _metrics.SpacingMedium, 0);
         }
 
         var spanning = stacked || Kind == DialogRowKind.Wide;

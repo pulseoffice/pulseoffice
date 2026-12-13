@@ -27,11 +27,11 @@ public sealed class NumberBoxSlot : RibbonSlot
     protected override Control Build()
     {
         _box.Classes.Add("ribbonNumber");
-        _box.Width = Spec.Width - 16;
-        _box.Height = Context.ItemHeight;
+        _box.Classes.Add("measure");
+        _box.Width = Spec.Width - 18;
+        _box.Height = Context.ItemHeight - 2;
         _box.MinHeight = 0;
         _box.FontSize = Context.Metrics.FontSize;
-        _box.CornerRadius = new CornerRadius(Context.Metrics.RadiusTight, 0, 0, Context.Metrics.RadiusTight);
         _box.VerticalContentAlignment = VerticalAlignment.Center;
 
         _box.KeyDown += (_, args) =>
@@ -50,16 +50,24 @@ public sealed class NumberBoxSlot : RibbonSlot
 
         _box.LostFocus += (_, _) => Update();
 
-        var arrow = Context.Flat(Context.Chevron(0.6), width: 16);
-        arrow.Classes.Add("field");
+        var arrow = Context.Flat(Context.Chevron(0.6), width: 16, height: Context.ItemHeight - 2);
         arrow.Padding = default;
         ToolTip.SetTip(arrow, Item.Title);
         Avalonia.Automation.AutomationProperties.SetName(arrow, Item.Title);
         arrow.CornerRadius = new CornerRadius(0, Context.Metrics.RadiusTight, Context.Metrics.RadiusTight, 0);
 
+        var frame = new Border
+        {
+            CornerRadius = new CornerRadius(Context.Metrics.RadiusTight),
+            BorderThickness = new Thickness(1),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _box, arrow } },
+        };
+        frame.Classes.Add("ribbonField");
+
         Flyout? flyout = null;
         flyout = Context.Popover(Presets);
-        arrow.Click += (_, _) => Context.Dismissal.Toggle(flyout!, _box);
+        arrow.Click += (_, _) => Context.Dismissal.Toggle(flyout!, frame);
 
         Control Presets()
         {
@@ -90,12 +98,7 @@ public sealed class NumberBoxSlot : RibbonSlot
             return list;
         }
 
-        return new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children = { _box, arrow },
-        };
+        return frame;
     }
 
     protected override void Update()

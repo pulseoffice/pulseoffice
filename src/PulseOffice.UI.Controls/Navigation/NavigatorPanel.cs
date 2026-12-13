@@ -107,8 +107,8 @@ public sealed class NavigatorPanel : UserControl
         _list.ItemTemplate = new FuncDataTemplate<NavigatorItem>((entry, _) => entry is null ? null : Row(entry));
         _list.ContainerPrepared += (_, args) =>
         {
-            if (_list.ItemFromContainer(args.Container) is NavigatorItem entry)
-                args.Container.SetValue(PaddingProperty, new Thickness(_metrics.SpacingMedium + entry.Depth * 14, 4, _metrics.SpacingSmall, 4));
+            if (_list.ItemFromContainer(args.Container) is NavigatorItem)
+                args.Container.SetValue(PaddingProperty, new Thickness(_metrics.SpacingMedium, 4, _metrics.SpacingSmall, 4));
             if (args.Container is ListBoxItem item && item.BorderBrush is null) item.Themed(BorderBrushProperty, PulseOffice.UI.Theming.AccentService.AccentKey);
         };
         _list.DoubleTapped += (_, _) => GoSelected();
@@ -251,11 +251,14 @@ public sealed class NavigatorPanel : UserControl
         UpdateButtons();
     }
 
+    private const double DepthIndent = 14;
+
     private Control Row(NavigatorItem entry)
     {
         var text = new TextBlock
         {
             Text = entry.Title,
+            Margin = new Thickness(entry.Depth * DepthIndent, 0, 0, 0),
             FontSize = _metrics.FontSize,
             FontWeight = entry.Depth == 0 && entry.Movable ? FontWeight.SemiBold : FontWeight.Normal,
             TextTrimming = TextTrimming.CharacterEllipsis,
