@@ -5,7 +5,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Dictionaries;
 
-public sealed class DictionaryDescriptions(ITextCatalog texts)
+public sealed class DictionaryDescriptions(ITextCatalog texts, ILanguageNames names)
 {
     public string Part(DictionaryPart part) => texts[$"dictionaries.part.{Key(part.ToString())}"];
 
@@ -45,7 +45,7 @@ public sealed class DictionaryDescriptions(ITextCatalog texts)
         {
             var culture = CultureInfo.GetCultureInfo(code);
             var native = Known(culture.NativeName, code);
-            var localized = Known(culture.DisplayName, code) ?? native;
+            var localized = names.Localized(code) ?? native;
             if (localized is null) return code;
             return native is null || native.Equals(localized, StringComparison.CurrentCultureIgnoreCase)
                 ? Capitalised(localized)

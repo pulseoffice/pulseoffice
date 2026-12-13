@@ -1,4 +1,4 @@
-using System.Globalization;
+using PulseOffice.Localization;
 
 namespace PulseOffice.UI.Controls.Spelling;
 
@@ -21,19 +21,12 @@ public interface IDictionaryLanguageNames
     DictionaryLanguage For(string tag);
 }
 
-public sealed class DictionaryLanguageNames : IDictionaryLanguageNames
+public sealed class DictionaryLanguageNames(ILanguageNames names) : IDictionaryLanguageNames
 {
     public DictionaryLanguage For(string tag)
     {
         ArgumentNullException.ThrowIfNull(tag);
-        try
-        {
-            return new DictionaryLanguage(tag, CultureInfo.GetCultureInfo(tag).DisplayName);
-        }
-        catch (CultureNotFoundException)
-        {
-            return new DictionaryLanguage(tag, tag);
-        }
+        return new DictionaryLanguage(tag, names.Localized(tag) ?? tag);
     }
 }
 

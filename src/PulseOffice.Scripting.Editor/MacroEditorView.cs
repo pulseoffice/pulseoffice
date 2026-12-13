@@ -150,41 +150,37 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         Footer = new PulseOffice.UI.Controls.DialogFooter()
             .WithCancel(_texts["close"], () => CloseRequested?.Invoke(this, EventArgs.Empty));
 
-        var bar = new WrapPanel { Orientation = Orientation.Horizontal };
+        _language.MinWidth = 0;
+        _language.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-        foreach (var control in new Control[] { _language, run, check })
+        var source = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*"), ColumnSpacing = _metrics.SpacingSmall };
+        Grid.SetColumn(_language, _library is null ? 0 : 2);
+        source.Children.Add(_language);
+        if (_library is not null)
         {
-            control.Margin = new Thickness(0, 0, _metrics.SpacingSmall, _metrics.SpacingSmall);
-            bar.Children.Add(control);
+            _name.PlaceholderText = _texts["name"];
+            _name.MinWidth = 0;
+            var save = Button(_texts["save"], Save);
+            Grid.SetColumn(save, 1);
+            source.Children.Add(_name);
+            source.Children.Add(save);
         }
 
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { bar } };
+        var tools = new WrapPanel { ItemSpacing = _metrics.SpacingSmall, LineSpacing = _metrics.SpacingSmall, Children = { run, check } };
+        var actions = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { tools } };
         if (_writeAccess is not null)
         {
             _writeButton = new MacroWriteAccessButton(_writeAccess, _texts, () => Engine.Language, () => _editor.Text, () => _name.Text,
                 new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall))
             {
                 VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(_metrics.SpacingSmall, 0, 0, _metrics.SpacingSmall),
             };
             _editor.TextChanged += (_, _) => _writeButton.Refresh();
             Grid.SetColumn(_writeButton, 1);
-            header.Children.Add(_writeButton);
+            actions.Children.Add(_writeButton);
         }
 
-        if (_library is not null)
-        {
-            _name.PlaceholderText = _texts["name"];
-            _name.Width = 180;
-            _name.VerticalAlignment = VerticalAlignment.Center;
-            _name.Margin = new Thickness(0, 0, _metrics.SpacingSmall, _metrics.SpacingSmall);
-
-            var save = Button(_texts["save"], Save);
-            save.Margin = _name.Margin;
-
-            bar.Children.Insert(0, _name);
-            bar.Children.Insert(1, save);
-        }
+        var header = new StackPanel { Spacing = _metrics.SpacingSmall, Children = { source, actions } };
 
         var left = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto,Auto") };
 

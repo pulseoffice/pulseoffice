@@ -3,8 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Fields;
 using PulseOffice.UI.Controls.Theming;
-using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
@@ -17,7 +17,7 @@ public sealed class NumberBox : UserControl
 
     public NumberBox(
         NumberEntry entry, double initial, DesignTokens.Metrics metrics,
-        IIconCatalog? icons = null, string? unit = null, double boxWidth = 64)
+        string? unit = null, double boxWidth = 64)
     {
         _entry = entry ?? throw new ArgumentNullException(nameof(entry));
         _value = entry.Normalize(initial);
@@ -63,11 +63,7 @@ public sealed class NumberBox : UserControl
                 Margin = new Thickness(0, 0, metrics.SpacingSmall, 0),
             }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
-        var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Stretch };
-        stack.Children.Add(StepButton(icons, "ui.chevronUp", "▴", 1, metrics));
-        stack.Children.Add(StepButton(icons, "ui.chevronDown", "▾", -1, metrics));
-        row.Children.Add(new Border { BorderThickness = new Thickness(1, 0, 0, 0), Child = stack }
-            .Themed(Border.BorderBrushProperty, Palette.Keys.Border));
+        row.Children.Add(new StepButtons(metrics, Step));
 
         Content = new Border
         {
@@ -139,27 +135,5 @@ public sealed class NumberBox : UserControl
         _value = value;
         Show();
         if (changed) ValueCommitted?.Invoke(this, value);
-    }
-
-    private Button StepButton(IIconCatalog? icons, string icon, string glyph, int direction, DesignTokens.Metrics metrics)
-    {
-        var button = new Button
-        {
-            Width = 20,
-            Height = (metrics.ControlHeight - 2) / 2,
-            Padding = new Thickness(0),
-            CornerRadius = new CornerRadius(0),
-            BorderThickness = new Thickness(0),
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            Focusable = false,
-            Content = icons?.Find(icon) is { } geometry
-                ? new IconView(geometry, 9).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
-                : new TextBlock { Text = glyph, FontSize = 9 }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-        };
-
-        button.Classes.Add("ribbon");
-        button.Click += (_, _) => Step(direction);
-        return button;
     }
 }

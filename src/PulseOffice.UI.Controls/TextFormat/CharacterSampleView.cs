@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.TextFormat;
 
@@ -72,7 +73,7 @@ public sealed class CharacterSampleView : Control
     private const double OutlineReach = 0.7;
 
     private readonly ICharacterSampleLayout _layout;
-    private readonly IBrush _paper = Brushes.White;
+    private readonly ResourceBrushes _brushes = new();
     private readonly IBrush _shadow = new SolidColorBrush(Color.FromArgb(0x70, 0x60, 0x60, 0x60));
     private readonly IBrush _light = new SolidColorBrush(Color.FromArgb(0xC0, 0xFF, 0xFF, 0xFF));
     private readonly IPen _baseline = new Pen(new SolidColorBrush(Color.FromArgb(0x50, 0x6B, 0x72, 0x80)), 0.6, new DashStyle([3, 3], 0));
@@ -114,7 +115,7 @@ public sealed class CharacterSampleView : Control
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(_paper, new Rect(Bounds.Size));
+        context.FillRectangle(_brushes.Paper(this), new Rect(Bounds.Size));
         if (_sample.Length == 0) return;
 
         var display = _layout.DisplaySize(_state.Size);
@@ -152,7 +153,7 @@ public sealed class CharacterSampleView : Control
                 foreach (var dx in new[] { -OutlineReach, 0, OutlineReach })
                     foreach (var dy in new[] { -OutlineReach, 0, OutlineReach })
                         if (dx != 0 || dy != 0) Draw(context, glyphs, new Vector(dx, dy), ink);
-                Draw(context, glyphs, default, _paper);
+                Draw(context, glyphs, default, _brushes.Paper(this));
             }
             else
             {

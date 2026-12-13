@@ -45,7 +45,7 @@ public sealed class ShellFileCommandsTests
         workspace.Open(document);
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));
         var commands = new ShellCommands(status, null!, null!, null!, workspace, null!, null!, null!, null!,
-            new DocumentFileServices([new CancelledDialogs()]), null!, null!, () => new Refusing(), new TextCatalog(UiLanguage.Italian), new PulseOffice.Platform.RuntimeHostSystem());
+            new DocumentFileServices([new CancelledDialogs()]), null!, null!, () => new Refusing(), new TextCatalog(UiLanguage.Italian), new PulseOffice.UI.Controls.History.HistoryStepNames(new TextCatalog(UiLanguage.Italian)), new PulseOffice.Platform.RuntimeHostSystem());
         return (commands, workspace, document);
     }
 

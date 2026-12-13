@@ -1,17 +1,21 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Media;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Tabs;
 
 public readonly record struct TabGeometry(double Start, double Padding, double Gap, double FontSize);
 
+public readonly record struct PlacedTab(int Index, Rect Bounds, FormattedText Text, IconGeometry? Icon);
+
 public abstract class TabStrip<TItem> : ThemedSurface
 {
-    private readonly List<(int Index, Rect Bounds, FormattedText Text)> _tabs = [];
+    private readonly List<PlacedTab> _tabs = [];
 
     private IReadOnlyList<TItem> _items = [];
     private int _selected;
@@ -162,24 +166,25 @@ public abstract class TabStrip<TItem> : ThemedSurface
 
         var skipped = Skipped(placed);
         _tabs.Clear();
-        foreach (var (index, bounds, text) in placed)
+        foreach (var tab in placed)
         {
-            var shifted = bounds.WithX(bounds.X - skipped);
+            var shifted = tab.Bounds.WithX(tab.Bounds.X - skipped);
             if (Mirrored) shifted = shifted.WithX(width - shifted.Right);
-            _tabs.Add((index, shifted, text));
+            _tabs.Add(tab with { Bounds = shifted });
         }
     }
 
-    private double Skipped(List<(int Index, Rect Bounds, FormattedText Text)> placed) =>
+    private double Skipped(List<PlacedTab> placed) =>
         _first == 0 || placed.Count == 0 ? 0 : placed[_first].Bounds.X - placed[0].Bounds.X;
 
     protected virtual bool FitsAvailableWidth => false;
 
     private const double FittedPadding = 4;
 
-    private List<(int Index, Rect Bounds, FormattedText Text)> Place(double available)
+    private List<PlacedTab> Place(double available)
     {
         var geometry = Geometry;
+        var family = TextElement.GetFontFamily(this);
         var texts = new List<(int Index, FormattedText Text)>();
         for (var index = 0; index < _items.Count; index++)
         {
@@ -188,7 +193,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
                 Title(_items[index]),
                 System.Globalization.CultureInfo.CurrentUICulture,
                 FlowDirection.LeftToRight,
-                new Typeface(FontFamily.Default, FontStyle.Normal, index == _selected ? FontWeight.SemiBold : FontWeight.Normal),
+                new Typeface(family, FontStyle.Normal, index == _selected ? FontWeight.SemiBold : FontWeight.Normal),
                 geometry.FontSize,
                 Brushes.Black)));
         }
@@ -200,18 +205,94 @@ public abstract class TabStrip<TItem> : ThemedSurface
         if (fitting)
         {
             padding = Math.Min(padding, FittedPadding);
-            if (Total(padding) > available) Elide(texts, available - gaps, padding);
+            if (Total(padding) > available)
+            {
+                if (IconTabs(texts, geometry, available) is { } compact) return compact;
+                Elide(texts, available - gaps, padding);
+            }
         }
 
-        var placed = new List<(int Index, Rect Bounds, FormattedText Text)>();
+        var placed = new List<PlacedTab>();
         var x = geometry.Start;
         foreach (var (index, text) in texts)
         {
             var width = text.Width + padding * 2;
-            placed.Add((index, new Rect(x, 0, width, Height), text));
+            placed.Add(new PlacedTab(index, new Rect(x, 0, width, Height), text, null));
             x += width + geometry.Gap;
         }
         return placed;
+    }
+
+    protected virtual IconGeometry? Icon(int index) => null;
+
+    public bool ShowsIconOnly(int index) => _tabs.Any(tab => tab.Index == index && tab.Icon is not null);
+
+    private const double WidestIconTab = 28;
+    private const double NarrowestIconTab = 22;
+    private const double TabIconSize = 16;
+
+    private List<PlacedTab>? IconTabs(List<(int Index, FormattedText Text)> texts, TabGeometry geometry, double available)
+    {
+        if (texts.Any(entry => entry.Index != _selected && Icon(entry.Index) is null)) return null;
+        var iconTabs = texts.Count(entry => entry.Index != _selected);
+        var named = texts.Find(entry => entry.Index == _selected).Text;
+        var room = available - geometry.Start - geometry.Gap * (texts.Count - 1);
+        var wanted = named is null ? 0 : named.Width + FittedPadding * 2;
+        var iconWidth = iconTabs == 0 ? 0 : Math.Clamp((room - wanted) / iconTabs, NarrowestIconTab, WidestIconTab);
+        var free = room - iconTabs * iconWidth;
+        if (named is not null && free < WidestIconTab) return null;
+        var nameWidth = named is null ? 0 : Math.Min(named.Width + geometry.Padding * 2, free);
+        if (named is not null && named.Width > nameWidth - FittedPadding * 2) Trim(named, nameWidth - FittedPadding * 2);
+
+        var placed = new List<PlacedTab>();
+        var x = geometry.Start;
+        foreach (var (index, text) in texts)
+        {
+            var chosen = index == _selected;
+            var width = chosen ? nameWidth : iconWidth;
+            placed.Add(new PlacedTab(index, new Rect(x, 0, width, Height), text, chosen ? null : Icon(index)));
+            x += width + geometry.Gap;
+        }
+        return placed;
+    }
+
+    private void Trim(FormattedText text, double width)
+    {
+        text.Trimming = TextTrimming.CharacterEllipsis;
+        text.MaxTextWidth = Math.Max(8, width);
+        text.MaxLineCount = 1;
+    }
+
+    private void DrawIconTab(DrawingContext context, Rect bounds, IconGeometry icon, bool hovered)
+    {
+        if (hovered)
+            context.DrawRectangle(Themed(Palette.Keys.Hover, Brushes.Transparent), null, new RoundedRect(bounds.Deflate(new Thickness(1, 3, 1, 5)), Metrics.RadiusTight));
+        var brush = Themed(hovered ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary, Accent());
+        var scale = TabIconSize / IconGeometry.Grid;
+        var origin = new Point(bounds.X + (bounds.Width - TabIconSize) / 2, bounds.Y + (bounds.Height - TabIconSize) / 2 - 1);
+        using var _ = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(origin.X, origin.Y));
+        var pen = new Pen(brush, IconView.StrokeOnGrid) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        context.DrawGeometry(icon.Filled ? brush : null, icon.Filled ? null : pen, Avalonia.Media.Geometry.Parse(icon.Path));
+    }
+
+    private void Hover(int index)
+    {
+        _hovered = index;
+        ToolTip.SetTip(this, index >= 0 && index < _items.Count && HoverTip(index) is { } tip ? tip : null);
+        InvalidateVisual();
+    }
+
+    protected virtual string? HoverTip(int index) =>
+        _tabs.Any(tab => tab.Index == index && (tab.Icon is not null || !double.IsPositiveInfinity(tab.Text.MaxTextWidth) && tab.Text.MaxTextWidth > 0))
+            ? Title(_items[index])
+            : null;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != TextElement.FontFamilyProperty) return;
+        InvalidateMeasure();
+        InvalidateVisual();
     }
 
     private void Elide(List<(int Index, FormattedText Text)> texts, double room, double padding)
@@ -224,20 +305,19 @@ public abstract class TabStrip<TItem> : ThemedSurface
         {
             var limit = (i == chosen ? kept : share) - padding * 2;
             if (texts[i].Text.Width <= limit) continue;
-            texts[i].Text.Trimming = TextTrimming.CharacterEllipsis;
-            texts[i].Text.MaxTextWidth = Math.Max(8, limit);
-            texts[i].Text.MaxLineCount = 1;
+            Trim(texts[i].Text, limit);
         }
     }
 
     public sealed override void Render(DrawingContext context)
     {
         DrawBackground(context);
-        foreach (var (index, bounds, text) in _tabs)
+        foreach (var (index, bounds, text, icon) in _tabs)
             if (index < _items.Count)
             {
                 context.FillRectangle(Brushes.Transparent, bounds);
-                DrawTab(context, _items[index], bounds, text, index == _selected, index == _hovered);
+                if (icon is not null) DrawIconTab(context, bounds, icon, index == _hovered);
+                else DrawTab(context, _items[index], bounds, text, index == _selected, index == _hovered);
                 if (index == _selected && IsFocused && _keyboardFocus) DrawFocus(context, bounds);
             }
         DrawDropMarker(context);
@@ -258,7 +338,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
 
     private int InsertionAt(Point point)
     {
-        foreach (var (index, bounds, _) in _tabs)
+        foreach (var (index, bounds, _, _) in _tabs)
         {
             var centre = bounds.X + bounds.Width / 2;
             if (Mirrored ? point.X > centre : point.X < centre) return index;
@@ -333,7 +413,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
 
     private int At(Point point)
     {
-        foreach (var (index, bounds, _) in _tabs)
+        foreach (var (index, bounds, _, _) in _tabs)
             if (bounds.Contains(point)) return index;
         return -1;
     }
@@ -350,15 +430,13 @@ public abstract class TabStrip<TItem> : ThemedSurface
         }
         var hovered = At(point);
         if (hovered == _hovered) return;
-        _hovered = hovered;
-        InvalidateVisual();
+        Hover(hovered);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        _hovered = -1;
-        InvalidateVisual();
+        Hover(-1);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)

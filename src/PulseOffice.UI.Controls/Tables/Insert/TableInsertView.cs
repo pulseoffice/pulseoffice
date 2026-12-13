@@ -233,7 +233,7 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
     };
 
     private NumberBox Number(int maximum, int value) =>
-        new(new NumberEntry(new NumericBounds(1, maximum), true, CultureInfo.CurrentCulture), value, _metrics, _services.Icons, boxWidth: 70);
+        new(new NumberEntry(new NumericBounds(1, maximum), true, CultureInfo.CurrentCulture), value, _metrics, boxWidth: 70);
 
     private void Refresh()
     {

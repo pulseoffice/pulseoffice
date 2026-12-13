@@ -62,7 +62,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<QuitCoordinator>();
 
         services.AddSingleton<SidePanelView>(provider => new SidePanelView(
-            provider.GetRequiredService<ITextCatalog>()));
+            provider.GetRequiredService<ITextCatalog>(), provider.GetRequiredService<IIconCatalog>()));
         services.AddSingleton<ISidePanelHost>(provider => new FocusedSidePanelHost(provider.GetRequiredService<IShellWindowFocus>()));
         services.AddSingleton<IRecentCommands>(provider => new RecentCommands(
             provider.GetRequiredService<ILoggerFactory>().CreateLogger<RecentCommands>(), paths.Configuration("recent-commands.json")));

@@ -15,23 +15,22 @@ public sealed class TargetFindPanelSource(
 
 public interface IFindPanelPages
 {
-    void Show(ISidePanelHost panel, Func<IFindPanelSource> source);
+    void Show(ISidePanelHost panel);
 
     string LastQuery => string.Empty;
 }
 
-public sealed class FindPanelPages(PulseOffice.Localization.ITextCatalog texts) : IFindPanelPages
+public sealed class FindPanelPages(PulseOffice.Localization.ITextCatalog texts, IFindPanelSource source) : IFindPanelPages
 {
     public const string Key = "find";
 
     public string LastQuery { get; private set; } = string.Empty;
 
-    public void Show(ISidePanelHost panel, Func<IFindPanelSource> source)
+    public void Show(ISidePanelHost panel)
     {
         ArgumentNullException.ThrowIfNull(panel);
-        ArgumentNullException.ThrowIfNull(source);
         if (panel.Pages.Contains(Key)) panel.Unregister(Key);
-        panel.Register(new SidePanelPage(Key, () => new FindPanelView(source(), texts, initialQuery: LastQuery, queryChanged: query => LastQuery = query)));
+        panel.Register(new SidePanelPage(Key, () => new FindPanelView(source, texts, initialQuery: LastQuery, queryChanged: query => LastQuery = query)));
         panel.Show(Key);
     }
 }

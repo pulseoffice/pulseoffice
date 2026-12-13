@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Galleries;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Forms;
@@ -13,6 +14,8 @@ public sealed record InterfaceModeChoice(InterfaceLayoutKind Kind, string Captio
 
 public sealed class InterfaceModeSketch(InterfaceLayoutKind kind) : Control
 {
+    private readonly ResourceBrushes _brushes = new();
+
     public InterfaceLayoutKind Kind { get; } = kind;
 
     public override void Render(DrawingContext context)
@@ -20,10 +23,11 @@ public sealed class InterfaceModeSketch(InterfaceLayoutKind kind) : Control
         var frame = new Rect(Bounds.Size).Deflate(3);
         if (frame.Width <= 0 || frame.Height <= 0) return;
 
-        var chrome = new SolidColorBrush(Color.FromRgb(0xE6, 0xE9, 0xEE));
-        var bar = new SolidColorBrush(Color.FromRgb(0xC5, 0xCB, 0xD5));
+        var chrome = _brushes.Find(this, Palette.Keys.SurfaceSunken, Brushes.LightGray);
+        var bar = _brushes.Find(this, Palette.Keys.BorderStrong, Brushes.Gray);
+        var paper = _brushes.Paper(this);
         var accent = new SolidColorBrush(Color.FromRgb(0x25, 0x63, 0xEB));
-        context.DrawRectangle(Brushes.White, new Pen(bar, 1), frame, 4, 4);
+        context.DrawRectangle(_brushes.Find(this, Palette.Keys.Canvas, Brushes.White), new Pen(bar, 1), frame, 4, 4);
 
         var title = new Rect(frame.X, frame.Y, frame.Width, frame.Height * 0.12);
         context.DrawRectangle(chrome, null, title, 4, 4);
@@ -40,7 +44,7 @@ public sealed class InterfaceModeSketch(InterfaceLayoutKind kind) : Control
 
         var height = frame.Height * (Kind == InterfaceLayoutKind.Ribbon ? 0.22 : 0.1);
         var ribbon = new Rect(frame.X, top, frame.Width, height);
-        context.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xF3, 0xF5, 0xF8)), null, ribbon);
+        context.DrawRectangle(_brushes.Find(this, Palette.Keys.SurfaceRaised, Brushes.White), null, ribbon);
         var size = Kind == InterfaceLayoutKind.Ribbon ? height * 0.55 : height * 0.6;
         for (var index = 0; index < (Kind == InterfaceLayoutKind.Ribbon ? 6 : 10); index++)
             context.FillRectangle(index == 0 ? accent : bar,
@@ -48,8 +52,8 @@ public sealed class InterfaceModeSketch(InterfaceLayoutKind kind) : Control
         top = ribbon.Bottom;
 
         var page = new Rect(frame.Center.X - frame.Width * 0.22, top + 5, frame.Width * 0.44, frame.Bottom - top - 5);
-        context.DrawRectangle(Brushes.White, new Pen(bar, 0.75), page);
-        var lines = new Pen(bar, 1);
+        context.DrawRectangle(paper, new Pen(bar, 0.75), page);
+        var lines = new Pen(_brushes.Find(this, Palette.Keys.PageGuide, bar), 1);
         for (var y = page.Y + 6; y < page.Bottom - 3; y += 5)
             context.DrawLine(lines, new Point(page.X + 5, y), new Point(page.Right - 5, y));
     }

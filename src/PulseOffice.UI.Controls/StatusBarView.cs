@@ -184,8 +184,9 @@ public sealed class StatusBarView : ContentControl
                     Content = block,
                     Padding = new Thickness(6, 0),
                     Margin = new Thickness(0, 0, _metrics.SpacingSmall, 0),
-                    Height = Math.Max(16, _metrics.StatusBarHeight - 4),
-                    VerticalAlignment = VerticalAlignment.Center,
+                    MinHeight = 0,
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    VerticalContentAlignment = VerticalAlignment.Center,
                 };
                 link.Classes.Add("ribbon");
                 ToolTip.SetTip(link, segment.Tooltip ?? segment.Text);

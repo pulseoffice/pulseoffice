@@ -52,8 +52,8 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
         _recents = recents;
         _metrics = DesignTokens.For(density);
 
-        _grid = new WrapPanel { Width = GridWidth };
-        _recent = new WrapPanel { Width = GridWidth };
+        _grid = new WrapPanel { Width = GridWidth, HorizontalAlignment = HorizontalAlignment.Left };
+        _recent = new WrapPanel { Width = GridWidth, HorizontalAlignment = HorizontalAlignment.Left };
         _code = new TextBlock { FontSize = _metrics.FontSizeSmall, MinHeight = _metrics.FontSizeSmall * 1.5 }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _search = new TextBox { PlaceholderText = texts["symbol.search"], MinWidth = 260 };
@@ -74,6 +74,7 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
             Content = _grid,
             Height = GridHeight,
             Width = GridWidth + 24,
+            HorizontalAlignment = HorizontalAlignment.Left,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
@@ -96,7 +97,7 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
                     Children =
                     {
                         _search,
-                        new TextBlock { Text = texts["symbol.subset"], VerticalAlignment = VerticalAlignment.Center },
+                        new TextBlock { Text = texts["symbol.subset"], FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                         _subset,
                     },
                 },

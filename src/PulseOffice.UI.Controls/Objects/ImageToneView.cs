@@ -68,7 +68,7 @@ public sealed class ImageToneView : UserControl, IDialogContent, IDialogFooterOw
             HorizontalAlignment = HorizontalAlignment.Left,
         }.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
-        Content = new ScrollViewer { Content = layout, MaxHeight = 640, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        Content = new DialogScroller(layout) { MaxHeight = 640 };
 
         Footer = new DialogFooter(density)
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -137,7 +137,7 @@ public sealed class ImageToneView : UserControl, IDialogContent, IDialogFooterOw
     {
         var field = new MeasureField(
             new MeasureEntry(new MeasureOptions("%", minimum, maximum, 1) { ShowSlider = true, LargeStep = 10 }, units, CultureInfo.CurrentCulture),
-            0, texts, metrics, null, label, boxWidth: 56)
+            0, texts, metrics, label, boxWidth: 56)
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };

@@ -19,11 +19,7 @@ public sealed class DeckFindCommands(
             EnabledWhen = _ => Context.Target is not null,
             Execute = (_, _) =>
             {
-                pages.Show(panel, () => new TargetFindPanelSource(
-                    () => Context.Target is null ? null : new DeckFindTarget(Context, texts),
-                    query => Dialog(CancellationToken.None),
-                    request => Highlight(request),
-                    () => { if (Context.Target is { } shown) highlights.Clear(shown.Deck); }));
+                pages.Show(panel);
                 return Task.CompletedTask;
             },
         },
@@ -36,6 +32,12 @@ public sealed class DeckFindCommands(
             Execute = (_, ct) => Dialog(ct),
         },
     ];
+
+    public IFindPanelSource PanelSource() => new TargetFindPanelSource(
+        () => Context.Target is null ? null : new DeckFindTarget(Context, texts),
+        query => Dialog(CancellationToken.None),
+        Highlight,
+        () => { if (Context.Target is { } shown) highlights.Clear(shown.Deck); });
 
     private void Highlight(FindRequest request)
     {

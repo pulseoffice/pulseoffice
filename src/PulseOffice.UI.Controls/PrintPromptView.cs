@@ -5,9 +5,11 @@ using PulseOffice.Foundation.Pages;
 using PulseOffice.Localization;
 using PulseOffice.Platform;
 using PulseOffice.Printing;
+using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Printing;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
@@ -41,12 +43,14 @@ public sealed record PrintPromptRequest(
 
 public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooterOwner
 {
+    private const double FormHeight = 640;
+
     private static readonly int[] PerSheet = [1, 2, 4, 6, 9, 16];
 
     private readonly PrintPromptRequest _request;
     private readonly ITextCatalog _texts;
     private readonly ComboBox _printer = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly NumericUpDown _copies = new() { Minimum = 1, Maximum = 999, Increment = 1, FormatString = "0", HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly NumberBox _copies;
     private readonly CheckBox _collate = new() { IsChecked = true };
     private readonly TextBox _range = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly TextBlock _rangeError = new() { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
@@ -65,7 +69,7 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
     private readonly CheckBox _graphics = new() { IsChecked = true };
     private readonly CheckBox _black = new();
     private readonly PrintPagesView _sheet;
-    private readonly TextBlock _sheetLabel = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly TextBlock _sheetLabel = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _confirm;
     private IPrintableDocument? _imposed;
     private PrintContent? _contentBuilt;
@@ -85,7 +89,8 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
 
         _printer.ItemsSource = request.Targets.Select(target => target.Name).Append(texts["print.toPdf"]).ToList();
         _printer.SelectedIndex = request.Targets.Count == 0 ? 0 : Math.Max(request.Targets.ToList().FindIndex(target => target.IsDefault), 0);
-        _copies.Value = Math.Clamp(request.InitialCopies, 1, 999);
+        _copies = new NumberBox(new NumberEntry(new NumericBounds(1, 999), true, System.Globalization.CultureInfo.CurrentCulture), request.InitialCopies, metrics);
+        Avalonia.Automation.AutomationProperties.SetName(_copies, texts["print.copies"]);
         _range.PlaceholderText = texts["print.range.all"];
         _rangeError.Text = texts["print.range.invalid"];
         _rangeError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
@@ -130,9 +135,9 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
         form.Children.Add(content);
 
         var navigation = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, HorizontalAlignment = HorizontalAlignment.Center };
-        navigation.Children.Add(Small("‹", texts["print.preview.previous"], () => Sheet(-1)));
+        navigation.Children.Add(new GlyphButton(InterfaceGlyphs.ChevronLeft, texts["print.preview.previous"], () => Sheet(-1)));
         navigation.Children.Add(_sheetLabel);
-        navigation.Children.Add(Small("›", texts["print.preview.next"], () => Sheet(1)));
+        navigation.Children.Add(new GlyphButton(InterfaceGlyphs.ChevronRight, texts["print.preview.next"], () => Sheet(1)));
         var preview = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(navigation, Dock.Bottom);
         preview.Children.Add(navigation);
@@ -140,7 +145,7 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,*") };
-        var scroller = new ScrollViewer { Content = form, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, MaxHeight = 560 };
+        var scroller = new DialogScroller(form) { MaxHeight = FormHeight };
         Grid.SetColumn(scroller, 0);
         Grid.SetColumn(preview, 2);
         grid.Children.Add(scroller);
@@ -157,7 +162,7 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
             box.IsCheckedChanged += (_, _) => Update();
         foreach (var combo in new[] { _paper, _orientation, _subset, _perSheet, _order, _duplex, _printer, _layout })
             combo.SelectionChanged += (_, _) => Update();
-        _copies.ValueChanged += (_, _) => Update();
+        _copies.ValueCommitted += (_, _) => Update();
         _range.TextChanged += (_, _) => Update();
         Update();
     }
@@ -169,7 +174,7 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
         PageRange = string.IsNullOrWhiteSpace(_range.Text) ? null : _range.Text.Trim(),
         Subset = (PageSubset)Math.Max(0, _subset.SelectedIndex),
         Reverse = _reverse.IsChecked == true,
-        Copies = (int)(_copies.Value ?? 1),
+        Copies = (int)_copies.Value,
         Collate = _collate.IsChecked == true,
         PagesPerSheet = PerSheet[Math.Max(0, _perSheet.SelectedIndex)],
         Order = (SheetOrder)Math.Max(0, _order.SelectedIndex),
@@ -214,6 +219,7 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
 
     private void Confirm()
     {
+        _copies.Read();
         var file = _printer.SelectedIndex >= _request.Targets.Count;
         var options = Options();
         Completed?.Invoke(this, new PrintChoice(file ? null : _request.Targets[_printer.SelectedIndex].Id, file, options) { Content = ChosenContent(options) });
@@ -248,14 +254,5 @@ public sealed class PrintPromptView : UserControl, IDialogContent, IDialogFooter
     {
         box.Content = label;
         return box;
-    }
-
-    private Button Small(string caption, string name, Action action)
-    {
-        var button = new Button { Content = caption, Padding = new Thickness(10, 2) };
-        Avalonia.Automation.AutomationProperties.SetName(button, name);
-        ToolTip.SetTip(button, name);
-        button.Click += (_, _) => action();
-        return button;
     }
 }

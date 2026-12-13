@@ -69,7 +69,7 @@ public sealed class TextFormatTests
         });
 
     private CharacterFormatTabs Characters(ITextFormatPreviews? previews = null) =>
-        new(null!, new LanguageChoices(_texts), new TextFormatIcons(), previews ?? null!, new CharacterSampleLayout(), _texts);
+        new(null!, new LanguageChoices(_texts, new InterfaceLanguageNames(_texts)), new TextFormatIcons(), previews ?? null!, new CharacterSampleLayout(), _texts);
 
     private ParagraphFormatTabs Paragraphs(ITextFormatPreviews? previews = null) =>
         new(new TextFormatIcons(), previews ?? null!, new ParagraphSampleLayout(), _texts);
@@ -228,7 +228,7 @@ public sealed class TextFormatTests
     [Fact]
     public Task MarginsEditorHighlightsTheMatchingPreset() => Session.Dispatch(() =>
     {
-        var editors = new PageMarginsEditors(new MarginPresetCatalog(new MeasureUnits()), new PageSketchLayout(), new GalleryNavigator(), new MeasureUnits(), new TextFormatIcons(), _texts);
+        var editors = new PageMarginsEditors(new MarginPresetCatalog(new MeasureUnits()), new PageSketchLayout(), new GalleryNavigator(), new MeasureUnits(), _texts);
         var editor = editors.Create(new PageMargins(2, 2, 2, 2), "cm", true, Metrics);
 
         Assert.Equal("normal", editor.Gallery.SelectedItem!.Key);
@@ -245,7 +245,7 @@ public sealed class TextFormatTests
     [Fact]
     public Task ColumnsAndPageNumberGalleriesFeedTheirValues() => Session.Dispatch(() =>
     {
-        var columns = new ColumnLayoutEditors(new PageSketchLayout(), new GalleryNavigator(), new MeasureUnits(), new TextFormatIcons(), _texts).Create(new ColumnLayout(2, 1.25, true), "cm", Metrics);
+        var columns = new ColumnLayoutEditors(new PageSketchLayout(), new GalleryNavigator(), new MeasureUnits(), _texts).Create(new ColumnLayout(2, 1.25, true), "cm", Metrics);
         Assert.Equal(2, columns.Gallery.SelectedItem);
         Assert.Equal(new ColumnLayout(2, 1.25, true), columns.Layout);
 

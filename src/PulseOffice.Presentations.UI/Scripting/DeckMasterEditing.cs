@@ -80,7 +80,7 @@ public sealed class DeckMasterEditing(IDeckScriptArguments arguments) : IDeckMas
                 .Select(layout => (MasterId: master.Id, LayoutId: layout.Id)))
             .ToList();
         if (unused.Count == 0) return 0;
-        using var transaction = target.Actions.History.BeginTransaction("Delete unused layouts");
+        using var transaction = target.Actions.History.BeginTransaction("delete-unused-layouts");
         foreach (var (masterId, layoutId) in unused)
             target.Actions.Layouts.DeleteLayout(target.Deck.MasterById(masterId), layoutId);
         return unused.Count;
@@ -103,7 +103,7 @@ public sealed class DeckMasterEditing(IDeckScriptArguments arguments) : IDeckMas
             .Where(master => !target.Deck.Slides.Any(slide => ReferenceEquals(target.Deck.MasterOf(slide), master)))
             .ToList();
         if (unused.Count == 0) return 0;
-        using var transaction = target.Actions.History.BeginTransaction("Delete unused masters");
+        using var transaction = target.Actions.History.BeginTransaction("delete-unused-masters");
         foreach (var master in unused) target.Actions.Layouts.DeleteMaster(master);
         return unused.Count;
     };

@@ -106,7 +106,7 @@ public sealed class ImageExportView : UserControl, IDialogContent, IDialogFooter
 
     private MeasureField Pixels(double value, string name, DesignTokens.Metrics metrics) =>
         new(new MeasureEntry(new MeasureOptions("px", 16, 8192, 1) { Integer = true, LargeStep = 100, Presets = [640, 1280, 1920, 2560, 3840] },
-            _services.Units, CultureInfo.CurrentCulture), value, Texts, metrics, _services.Icons, name, boxWidth: 72)
+            _services.Units, CultureInfo.CurrentCulture), value, Texts, metrics, name, boxWidth: 72)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

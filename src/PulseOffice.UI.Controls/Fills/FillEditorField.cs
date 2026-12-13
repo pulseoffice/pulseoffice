@@ -27,6 +27,7 @@ public sealed record SolidBackgroundField(string Key, string Label, IFillEditors
         return new FormFieldEditor(editor, () => editor.Fill.Kind == ShapeFillKind.None ? string.Empty : colors.Normalize(editor.Fill.ColorHex))
         {
             Observe = changed => editor.FillChanged += (_, _) => changed(),
+            AlignTop = true,
         };
     }
 }

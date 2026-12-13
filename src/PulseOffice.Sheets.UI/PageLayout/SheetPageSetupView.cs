@@ -394,7 +394,7 @@ public sealed class SheetPageSetupView
 
     private MeasureField Measure(string unit, double minimum, double maximum, double step, double initial, string name, IReadOnlyList<double>? presets = null) =>
         new(new MeasureEntry(new MeasureOptions(unit, minimum, maximum, step) { Presets = presets ?? [] }, _services.Units, CultureInfo.CurrentCulture),
-            initial, _texts, _metrics, _services.Icons, name, boxWidth: 56);
+            initial, _texts, _metrics, name, boxWidth: 56);
 
     private static CheckBox Check(string caption, bool value, Action<bool> write)
     {

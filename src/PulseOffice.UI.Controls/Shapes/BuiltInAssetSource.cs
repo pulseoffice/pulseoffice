@@ -1,5 +1,6 @@
 using PulseOffice.Drawing.Assets;
 using PulseOffice.Drawing.Shapes;
+using PulseOffice.Localization;
 using PulseOffice.UI.Icons;
 
 namespace PulseOffice.UI.Controls.Shapes;
@@ -13,35 +14,43 @@ public sealed class BuiltInAssetSource : IAssetSource
     private readonly IShapeGeometry _geometry;
     private readonly IShapePathWriter _writer;
     private readonly IShapePresets _presets;
+    private readonly ITextCatalog _texts;
+
+    private readonly (string Icon, string Name)[] _drawings =
+    [
+        ("ui.folder", "folder"), ("ui.file", "file"), ("ui.cloud", "cloud"), ("ui.server", "server"),
+        ("link.kind.mail", "mail"), ("link.kind.web", "globe"), ("ui.notice.history", "bell"),
+        ("ui.notice.info", "info"), ("ui.notice.success", "success"), ("ui.notice.warning", "warning"), ("ui.notice.error", "error"),
+        ("ui.search", "magnifier"), ("ui.delete", "bin"), ("ledger.number.date", "calendar"), ("ledger.number.time", "clock"),
+        ("ui.keyboard", "keyboard"), ("ui.check", "check"),
+    ];
 
     public BuiltInAssetSource(
-        IIconCatalog icons, IShapeGeometry geometry, IShapePathWriter writer, IShapePresets presets)
+        IIconCatalog icons, IShapeGeometry geometry, IShapePathWriter writer, IShapePresets presets, ITextCatalog texts)
     {
+        _texts = texts;
         _icons = icons;
         _geometry = geometry;
         _writer = writer;
         _presets = presets;
     }
 
-    public BuiltInAssetSource()
-        : this(new IconCatalog(), new ShapeGeometry(), new ShapePathWriter(), new ShapePresets()) { }
-
     public IReadOnlyCollection<AssetPack> Packs =>
     [
         new()
         {
             Id = IconsPackId,
-            DisplayName = "PulseOffice",
+            DisplayName = _texts["asset.pack.icons"],
             Kind = AssetPackKind.Icons,
             License = AssetLicense.Apache2,
             IsMonochrome = true,
             IsBundled = true,
-            ItemCount = _icons.Keys.Count,
+            ItemCount = _drawings.Length,
         },
         new()
         {
             Id = ShapesPackId,
-            DisplayName = "PulseOffice",
+            DisplayName = _texts["asset.pack.shapes"],
             Kind = AssetPackKind.Shapes,
             License = AssetLicense.Apache2,
             IsMonochrome = true,
@@ -61,11 +70,11 @@ public sealed class BuiltInAssetSource : IAssetSource
     {
         var items = new List<VectorAsset>();
 
-        foreach (var key in _icons.Keys.OrderBy(key => key, StringComparer.Ordinal))
+        foreach (var (icon, name) in _drawings)
         {
-            if (_icons.Find(key) is not { } geometry) continue;
+            if (_icons.Find(icon) is not { } geometry) continue;
 
-            items.Add(Asset(IconsPackId, key, Document(geometry.Path, geometry.Filled)));
+            items.Add(Asset(IconsPackId, name, _texts[$"asset.icon.{name}"], Document(geometry.Path, geometry.Filled)));
         }
 
         return items;
@@ -80,16 +89,16 @@ public sealed class BuiltInAssetSource : IAssetSource
             var path = _writer.Write(
                 _geometry.Outline(kind).Scaled(IconGeometry.Grid, IconGeometry.Grid));
 
-            items.Add(Asset(ShapesPackId, _presets.OdfName(kind), Document(path, filled: true)));
+            items.Add(Asset(ShapesPackId, _presets.OdfName(kind), _texts[ShapePickerModel.KeyOf(kind)], Document(path, filled: kind is not ShapeKind.Line)));
         }
 
         return items;
     }
 
-    private static VectorAsset Asset(string packId, string itemId, string svg) => new()
+    private static VectorAsset Asset(string packId, string itemId, string name, string svg) => new()
     {
         Id = $"{packId}/{itemId}",
-        Name = itemId.Replace('.', ' ').Replace('-', ' '),
+        Name = name,
         SourceKind = VectorSourceKind.InlineSvg,
         SvgContent = svg,
         PackId = packId,

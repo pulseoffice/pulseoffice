@@ -150,21 +150,15 @@ public sealed class RibbonGroupView : ContentControl
             content.Children.Add(chevron);
         }
 
-        content.Children.Add(new TextBlock
-        {
-            Text = (_group.Items.Count - State.Visible).ToString(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = Math.Max(9, Context.Metrics.FontSizeSmall - 1),
-            HorizontalAlignment = HorizontalAlignment.Center,
-        });
-
+        var name = Context.Texts.Format("ribbon.moreCommands", _group.Title, _group.Items.Count - State.Visible);
         var more = Context.Flat(content, width: 26, height: _rows * _items.ItemHeight);
         more.Padding = default;
         more.VerticalAlignment = VerticalAlignment.Top;
 
         var flyout = Context.Popover(() => Popover(_group.Items.Skip(State.Visible).ToList()));
         more.Click += (_, _) => Context.Dismissal.Toggle(flyout!, more);
-        ToolTip.SetTip(more, _group.Title);
-        Avalonia.Automation.AutomationProperties.SetName(more, _group.Title);
+        ToolTip.SetTip(more, name);
+        Avalonia.Automation.AutomationProperties.SetName(more, name);
 
         layout.Children.Add(more);
         return layout;

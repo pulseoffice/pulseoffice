@@ -112,6 +112,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         foreach (var kind in request.Kinds) pageHost.Children.Add(_pages[kind]);
 
         var right = new StackPanel { Spacing = metrics.SpacingMedium };
+        Grid.SetIsSharedSizeScope(right, true);
         if (_text is not null)
         {
             var textSection = new DialogSection(null, metrics);

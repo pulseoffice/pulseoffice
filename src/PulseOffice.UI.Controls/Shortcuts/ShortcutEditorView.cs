@@ -183,7 +183,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
     {
         _heading.FontSize = _metrics.FontSizeHeading;
         _heading.FontWeight = FontWeight.SemiBold;
-        _heading.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
+        _heading.Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium);
 
         _search.PlaceholderText = Texts["shortcuts.editor.search"];
         _search.TextChanged += (_, _) => Refill();
@@ -226,14 +226,10 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         _empty.Margin = new Thickness(0, _metrics.SpacingLarge * 2);
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var listFrame = new Border
+        var listFrame = new RoundedFrame(new Panel { Children = { _list, _empty } }, _metrics.RadiusSoft)
         {
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
-            ClipToBounds = true,
             Margin = new Thickness(0, _metrics.SpacingMedium),
-            Child = new Panel { Children = { _list, _empty } },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        };
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
         Place(grid, _heading, 0);

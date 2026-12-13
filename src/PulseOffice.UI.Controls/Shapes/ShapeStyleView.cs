@@ -397,19 +397,11 @@ public sealed class ShapeStyleView : UserControl, IDialogContent, IDialogFooterO
 
     private Control Number(string key, double value, double minimum, double maximum, Action<double> change)
     {
-        var box = new NumericUpDown
-        {
-            Minimum = (decimal)minimum,
-            Maximum = (decimal)maximum,
-            Value = (decimal)Math.Clamp(double.IsFinite(value) ? value : minimum, minimum, maximum),
-            Increment = 1,
-            FontSize = _metrics.FontSize,
-        };
-
-        box.ValueChanged += (_, _) =>
-        {
-            if (box.Value is { } current) change((double)current);
-        };
+        var box = new NumberBox(
+            new NumberEntry(new NumericBounds(minimum, maximum), false, System.Globalization.CultureInfo.CurrentCulture),
+            double.IsFinite(value) ? value : minimum, _metrics);
+        Avalonia.Automation.AutomationProperties.SetName(box, _texts[key]);
+        box.ValueCommitted += (_, current) => change(current);
 
         return _parts.Field(_texts[key], box);
     }

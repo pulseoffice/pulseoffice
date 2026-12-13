@@ -59,7 +59,6 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         var layout = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("200,*,330"),
-            Height = 560,
         };
 
         var filters = Filters();
@@ -167,7 +166,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
             Padding = new Thickness(_metrics.SpacingMedium, 0, _metrics.SpacingMedium, _metrics.SpacingMedium),
             CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-            Child = new ScrollViewer { Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled },
+            Child = new Dialogs.DialogScroller(panel),
         };
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
         return surface;
@@ -223,14 +222,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         _list.SelectionChanged += (_, _) => Select(_list.SelectedItem as FontFamilyInfo);
         _list.DoubleTapped += (_, _) => _ = ConfirmAsync();
 
-        var frame = new Border
-        {
-            Child = _list,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-            ClipToBounds = true,
-        };
-        frame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        var frame = new RoundedFrame(_list, _metrics.RadiusTight);
         frame.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), RowSpacing = _metrics.SpacingSmall };
@@ -303,7 +295,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
             CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             Height = 160,
             ClipToBounds = true,
-            Child = new ScrollViewer { Content = _preview, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled },
+            Child = new ScrollViewer { Content = _preview, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden },
         };
         stage.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         stage.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
@@ -341,17 +333,25 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
                 _sample,
                 size,
                 _details,
+            },
+        };
+
+        var transfer = new StackPanel
+        {
+            Spacing = _metrics.SpacingSmall,
+            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
+            Children =
+            {
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Children = { _download, _cancelDownload } },
                 _progress,
                 _downloadStatus,
             },
         };
-
-        return new ScrollViewer
+        DockPanel.SetDock(transfer, Dock.Bottom);
+        return new DockPanel
         {
-            Content = panel,
             Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0),
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Children = { transfer, new Dialogs.DialogScroller(panel) },
         };
     }
 

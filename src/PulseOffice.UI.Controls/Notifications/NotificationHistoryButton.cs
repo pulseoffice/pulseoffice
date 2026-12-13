@@ -19,6 +19,8 @@ public sealed class NotificationHistoryButton : Button
     private readonly TextBlock _count;
     private bool _open;
 
+    private const double BadgeOverhang = 8;
+
     public NotificationHistoryButton(
         INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner,
         InterfaceDensity density = InterfaceDensity.Compact)
@@ -46,7 +48,6 @@ public sealed class NotificationHistoryButton : Button
             CornerRadius = new CornerRadius(7),
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, -5, -8, 0),
             Child = _count,
             IsVisible = false,
         }.Themed(Border.BackgroundProperty, Palette.Keys.Danger);
@@ -55,8 +56,11 @@ public sealed class NotificationHistoryButton : Button
             ? (Control)new IconView(geometry, 14).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
             : new TextBlock { Text = "≡" };
 
-        Content = new Panel { Children = { glyph, _badge } };
-        Padding = new Thickness(metrics.SpacingSmall, 2);
+        glyph.HorizontalAlignment = HorizontalAlignment.Left;
+        glyph.VerticalAlignment = VerticalAlignment.Bottom;
+        glyph.Margin = new Thickness(0, 0, BadgeOverhang, 0);
+        Content = new Panel { MinHeight = 18, Children = { glyph, _badge } };
+        Padding = new Thickness(metrics.SpacingSmall, 0, 0, 2);
         Margin = new Thickness(metrics.SpacingMedium, 0, metrics.SpacingSmall + 4, 0);
         MinHeight = 0;
         VerticalAlignment = VerticalAlignment.Center;

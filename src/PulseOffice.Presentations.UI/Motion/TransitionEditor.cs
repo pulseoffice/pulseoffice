@@ -261,7 +261,7 @@ public sealed class TransitionEditor : UserControl
     private MeasureField Seconds(double initial, double minimum, double maximum, string name, IReadOnlyList<double> presets) =>
         new(new MeasureEntry(new MeasureOptions("s", minimum, maximum, 0.25) { LargeStep = 1, Presets = presets, ShowSlider = _layout == MotionEditorLayout.Dialog },
             _services.Units, CultureInfo.CurrentCulture),
-            initial, Texts, _metrics, _services.Icons, name, boxWidth: 64)
+            initial, Texts, _metrics, name, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

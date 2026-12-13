@@ -72,7 +72,8 @@ internal static class DrawingComposition
             new IconCatalog(),
             provider.GetRequiredService<IShapeGeometry>(),
             provider.GetRequiredService<IShapePathWriter>(),
-            provider.GetRequiredService<IShapePresets>()));
+            provider.GetRequiredService<IShapePresets>(),
+            provider.GetRequiredService<ITextCatalog>()));
         services.AddSingleton<IAssetSource>(_ => new FolderAssetSource(
             paths.Configuration("libraries")));
         services.AddSingleton<IAssetLibrary>(provider =>

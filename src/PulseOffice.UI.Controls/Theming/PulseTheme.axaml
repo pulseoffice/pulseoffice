@@ -44,10 +44,11 @@
   </Style>
 
   <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
   </Style>
   <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
     <Setter Property="BorderThickness" Value="1.5" />
   </Style>
 
@@ -76,10 +77,10 @@
     </Setter>
   </Style>
   <Style Selector="Border.measureFrame:pointerover">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
   </Style>
   <Style Selector="Border.measureFrame:focus-within">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
     <Setter Property="BorderThickness" Value="1.5" />
   </Style>
 
@@ -102,12 +103,12 @@
   </Style>
 
   <Style Selector="ComboBox:pointerover /template/ Border#Background">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
   </Style>
 
   <Style Selector="ComboBox:focus /template/ Border#Background, ComboBox:focus-visible /template/ Border#Background, ComboBox:focus:pointerover /template/ Border#Background, ComboBox:dropdownopen /template/ Border#Background, ComboBox:pressed /template/ Border#Background">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
     <Setter Property="BorderThickness" Value="1.5" />
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
   </Style>
@@ -437,6 +438,7 @@
 
 
   <Style Selector="Button.dialogPrimary">
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
@@ -543,6 +545,39 @@
   <Style Selector="ToggleButton.iconChoice:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
     <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch)">
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseBorderStrong}" />
+  </Style>
+
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseAccentSubtle}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseSurfaceSunken}" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextDisabled}" />
   </Style>
 
   <Style Selector="ToggleButton.borderSide /template/ ContentPresenter#PART_ContentPresenter">
@@ -652,6 +687,28 @@
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorder}" />
   </Style>
 
+  <Style Selector="Button.fieldFace /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldBorder}" />
+  </Style>
+
+  <Style Selector="Button.fieldFace:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.fieldFace:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.fieldFace:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+  </Style>
+
+  <Style Selector="Button.fieldFace:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseBorder}" />
+  </Style>
+
+  <Style Selector="Separator">
+    <Setter Property="Background" Value="{DynamicResource PulseBorder}" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+
+  <Style Selector="ScrollViewer.gutter /template/ ScrollContentPresenter#PART_ContentPresenter">
+    <Setter Property="Grid.ColumnSpan" Value="1" />
+  </Style>
+
   <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="{DynamicResource PulseSurfaceSunken}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorder}" />
@@ -690,7 +747,7 @@
   </Style>
 
   <Style Selector="ListBox.palette ListBoxItem:selected">
-    <Setter Property="Foreground" Value="{DynamicResource PulseAccentText}" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
   </Style>
 
   <Style Selector="ListBox.palette ListBoxItem.paletteHeader /template/ ContentPresenter#PART_ContentPresenter">
@@ -752,6 +809,7 @@
   </Style>
 
   <Style Selector="Button.startRecent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="0" />
   </Style>
 
@@ -775,12 +833,15 @@
   <Style Selector="Button.startCreate /template/ ContentPresenter#PART_ContentPresenter, Button.startCreate:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.startCreate:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="BorderThickness" Value="2" />
-    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
   </Style>
 
-  <Style Selector="Button.startCreate:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseTextPrimary}" />
+  <Style Selector="Button.startCreate">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border Margin="-3" BorderThickness="2" BorderBrush="{DynamicResource PulseTextPrimary}" CornerRadius="11" />
+      </FocusAdornerTemplate>
+    </Setter>
   </Style>
 
   <Style Selector="Button.startQuiet /template/ ContentPresenter#PART_ContentPresenter">

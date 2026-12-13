@@ -66,15 +66,15 @@ public sealed class DialogFooter : UserControl
 
     public DialogFooter WithAction(string label, Action run, bool primary = false)
     {
-        _right.Children.Add(Build(label, run, primary, cancel: false));
-
-        return this;
+        return WithAction(label, run, out _, primary);
     }
 
     public DialogFooter WithAction(string label, Action run, out Button button, bool primary = false)
     {
         button = Build(label, run, primary, cancel: false);
-        _right.Children.Add(button);
+        var firstPrimary = primary ? -1 : _right.Children.ToList().FindIndex(child => child is Button { IsDefault: true });
+        if (firstPrimary < 0) _right.Children.Add(button);
+        else _right.Children.Insert(firstPrimary, button);
 
         return this;
     }

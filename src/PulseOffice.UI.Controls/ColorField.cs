@@ -79,6 +79,7 @@ public sealed class ColorFieldControl : UserControl
 
         var face = new Button
         {
+            Classes = { "fieldFace" },
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             Padding = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall / 2),

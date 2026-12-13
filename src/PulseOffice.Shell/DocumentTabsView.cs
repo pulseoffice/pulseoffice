@@ -5,7 +5,9 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
+using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Shell;
@@ -204,11 +206,12 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
 
         var close = new Button
         {
-            Content = "×",
-            FontSize = _metrics.FontSize,
-            Padding = new Thickness(4, 0),
-            Background = Brushes.Transparent,
-            BorderThickness = default,
+            Content = new IconView(InterfaceGlyphs.Close, 10),
+            Width = 18,
+            Height = 18,
+            Classes = { "dialogClose" },
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
 

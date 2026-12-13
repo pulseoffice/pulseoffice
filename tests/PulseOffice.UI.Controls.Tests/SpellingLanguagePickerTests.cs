@@ -1,3 +1,4 @@
+using PulseOffice.Localization;
 using PulseOffice.Text.Spelling;
 using PulseOffice.UI.Controls.Spelling;
 using Xunit;
@@ -11,7 +12,7 @@ public class SpellingLanguagePickerTests
     {
         var notice = new Notice();
         var prompt = new Prompt(0);
-        var picker = new SpellingLanguagePicker(new Dictionaries([]), notice, prompt, new DictionaryLanguageNames());
+        var picker = new SpellingLanguagePicker(new Dictionaries([]), notice, prompt, new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English))));
 
         Assert.Null(await picker.PickAsync(LanguageTag.Parse("it-IT"), "t", CancellationToken.None));
         Assert.Equal(1, notice.Shown);
@@ -24,7 +25,7 @@ public class SpellingLanguagePickerTests
     public async Task LaLinguaCorrenteEPreselezionataELaVoceInPiuVaInCoda()
     {
         var prompt = new Prompt(2);
-        var picker = new SpellingLanguagePicker(new Dictionaries([LanguageTag.Parse("it-IT"), LanguageTag.Parse("en-US")]), new Notice(), prompt, new DictionaryLanguageNames());
+        var picker = new SpellingLanguagePicker(new Dictionaries([LanguageTag.Parse("it-IT"), LanguageTag.Parse("en-US")]), new Notice(), prompt, new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English))));
 
         var chosen = await picker.PickAsync(LanguageTag.Parse("it-IT"), "t", new DictionaryLanguage("zxx", "Nessuna"), CancellationToken.None);
 

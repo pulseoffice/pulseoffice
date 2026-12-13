@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
+using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
@@ -224,8 +225,8 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         Control extra;
         if (notes)
         {
-            var size = new NumericUpDown { Minimum = 6, Maximum = 48, Increment = 1, Value = (decimal)_deck.NotesMaster.FontSize, Width = 110, FormatString = "0" };
-            size.ValueChanged += (_, _) => { if (size.Value is { } value) Apply(size: (double)value); };
+            var size = new NumberBox(new NumberEntry(new NumericBounds(6, 48), true, System.Globalization.CultureInfo.CurrentCulture), _deck.NotesMaster.FontSize, _metrics);
+            size.ValueCommitted += (_, value) => Apply(size: value);
             extra = Labelled(_texts["deck.printMaster.fontSize"], size);
         }
         else

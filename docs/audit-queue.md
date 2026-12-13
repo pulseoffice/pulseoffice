@@ -771,3 +771,19 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Paragraph Move Up after inserting fields: verified headless without fields only; editor and model offsets with
   field runs not checked.
 - CSE array insert-row refusal not rechecked (SendKeys could not create a CSE array).
+
+## GUI battery V1.1 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.1.md)
+- Deck at 1000x700 keeps the transition pane and the side panel open together, leaving little room for the slide: closing
+  one changes what the user opened, so it needs a decision.
+- Deck primary buttons stay in the module's red; only field focus became neutral. Changing the brand colour of OK is a
+  user decision.
+- Deck ribbon: "Default font…" and "Line spacing…" are still cut in the combo boxes when no text is selected.
+- With an index entry tab open (seven tabs), the German "Verzeichniseintrag" still does not fit in the 280-wide panel; the
+  panel heading and the tooltip show it whole.
+- The command sweeps were not run on this branch: run them at the join (shared controls and command classes changed).
+- Remote storage: OK is enabled with nothing to open; its left pane has square corners.
+- Recheck on Windows: side panel tabs, switches, notification badge with two digits, language names with a system language
+  different from the interface language, Print dialog at 1000x700.
+- Surfaces listed as "Not captured" in the results were not judged in that theme.
+- The dated dialogs (crop, shape style, replace colours, password, object properties and the others in the list) wait
+  for the user's decision on V2.1.

@@ -272,14 +272,14 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
     private MeasureField Seconds(double initial, double maximum, string name, IReadOnlyList<double> presets) =>
         new(new MeasureEntry(new MeasureOptions("s", 0, maximum, 1) { LargeStep = 10, Presets = presets }, _services.Units, CultureInfo.CurrentCulture),
-            initial, Texts, _metrics, _services.Icons, name, boxWidth: 64)
+            initial, Texts, _metrics, name, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };
 
     private MeasureField SlideNumber(int value, int count, string name) =>
         new(new MeasureEntry(new MeasureOptions("#", 1, count, 1) { Integer = true, LargeStep = 5 }, _services.Units, CultureInfo.CurrentCulture),
-            value, Texts, _metrics, _services.Icons, name, boxWidth: 48)
+            value, Texts, _metrics, name, boxWidth: 48)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

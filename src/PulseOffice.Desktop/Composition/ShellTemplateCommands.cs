@@ -139,7 +139,7 @@ public sealed class ShellTemplateCommands(
 
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
             new FormPromptView(
-                texts.Format("template.save.explanation", Folder),
+                texts.Format("template.save.explanation", PulseOffice.UI.Controls.Text.WrappablePath.Of(Folder)),
                 [
                     new TextField("name", texts["template.name"], module.SuggestedName(document)),
                     new TextField("category", texts["template.category"], string.Empty),

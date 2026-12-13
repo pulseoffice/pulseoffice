@@ -6,6 +6,7 @@ using PulseOffice.Localization;
 using PulseOffice.Printing;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Printing;
@@ -61,16 +62,16 @@ public sealed class PrintPreviewView : UserControl, IDialogContent, IDialogFoote
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        bar.Children.Add(Button("⏮", texts["print.preview.firstPage"], () => Show(0)));
-        bar.Children.Add(Button("‹", texts["print.preview.previous"], () => Move(-1)));
+        bar.Children.Add(new GlyphButton(InterfaceGlyphs.First, texts["print.preview.firstPage"], () => Show(0)));
+        bar.Children.Add(new GlyphButton(InterfaceGlyphs.ChevronLeft, texts["print.preview.previous"], () => Move(-1)));
         bar.Children.Add(_label);
-        bar.Children.Add(Button("›", texts["print.preview.next"], () => Move(1)));
-        bar.Children.Add(Button("⏭", texts["print.preview.lastPage"], () => Show(_document.PageCount - 1)));
+        bar.Children.Add(new GlyphButton(InterfaceGlyphs.ChevronRight, texts["print.preview.next"], () => Move(1)));
+        bar.Children.Add(new GlyphButton(InterfaceGlyphs.Last, texts["print.preview.lastPage"], () => Show(_document.PageCount - 1)));
         bar.Children.Add(new Border { Width = metrics.SpacingLarge });
         bar.Children.Add(_layout);
-        bar.Children.Add(Button("−", texts["print.preview.zoomOut"], () => ZoomBy(1 / 1.25)));
+        bar.Children.Add(new GlyphButton(InterfaceGlyphs.Minus, texts["print.preview.zoomOut"], () => ZoomBy(1 / 1.25)));
         bar.Children.Add(_zoom);
-        bar.Children.Add(Button("+", texts["print.preview.zoomIn"], () => ZoomBy(1.25)));
+        bar.Children.Add(new GlyphButton(InterfaceGlyphs.Plus, texts["print.preview.zoomIn"], () => ZoomBy(1.25)));
 
         var footer = new DialogFooter(density).WithCancel(texts["prompt.close"], () => Completed?.Invoke(this, null));
         if (print is not null)
@@ -189,14 +190,5 @@ public sealed class PrintPreviewView : UserControl, IDialogContent, IDialogFoote
         _label.Text = visible.Count <= 1
             ? _texts.Format("print.preview.page", (visible.Count == 0 ? _pages.First : visible[0]) + 1, _document.PageCount)
             : _texts.Format("print.preview.pages", visible[0] + 1, visible[^1] + 1, _document.PageCount);
-    }
-
-    private Button Button(string caption, string tip, Action action)
-    {
-        var button = new Button { Content = caption, Padding = new Thickness(10, 2) };
-        ToolTip.SetTip(button, tip);
-        Avalonia.Automation.AutomationProperties.SetName(button, tip);
-        button.Click += (_, _) => action();
-        return button;
     }
 }

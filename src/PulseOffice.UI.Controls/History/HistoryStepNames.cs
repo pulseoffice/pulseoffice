@@ -1,0 +1,187 @@
+using System.Globalization;
+using PulseOffice.Localization;
+
+namespace PulseOffice.UI.Controls.History;
+
+public interface IHistoryStepNames
+{
+    string Title(string description);
+
+    string Phrase(string description);
+
+    bool IsTyping(string description);
+
+    bool IsNamed(string description);
+}
+
+public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
+{
+    private const string TypingStep = "typing";
+
+    private static readonly IReadOnlyDictionary<string, string> Families = new (string Family, string[] Steps)[]
+    {
+        ("typing",
+        [
+            "word-completion", "direct-cursor",
+        ]),
+        ("cut",
+        [
+            "cut",
+        ]),
+        ("paste",
+        [
+            "paste-unformatted", "paste-table-rows", "paste-table-columns",
+        ]),
+        ("move",
+        [
+            "move", "sort-paragraphs",
+        ]),
+        ("replace",
+        [
+            "replace",
+        ]),
+        ("autocorrect",
+        [
+            "autoformat", "autotext",
+        ]),
+        ("paragraphFormat",
+        [
+            "page-start",
+        ]),
+        ("list",
+        [
+            "list-demote", "list-promote", "list-move-down", "list-move-up", "list-numbered", "list-unnumbered",
+        ]),
+        ("language",
+        [
+            "language",
+        ]),
+        ("hyphenate",
+        [
+            "hyphenate",
+        ]),
+        ("styles",
+        [
+            "style-link", "style-new-frame", "style-new-table",
+        ]),
+        ("theme",
+        [
+            "theme", "theme-font",
+        ]),
+        ("page",
+        [
+            "page-number",
+        ]),
+        ("break",
+        [
+            "find-break",
+        ]),
+        ("titlePage",
+        [
+            "title-page", "title-page-style",
+        ]),
+        ("section",
+        [
+            "sections",
+        ]),
+        ("bookmark",
+        [
+            "bookmark", "delete-bookmark", "rename-bookmark", "heading-bookmark",
+        ]),
+        ("link",
+        [
+            "update-links",
+        ]),
+        ("comment",
+        [
+            "comment-change", "format-comments",
+        ]),
+        ("note",
+        [
+            "note", "remove-note",
+        ]),
+        ("field",
+        [
+            "file-name-fields",
+        ]),
+        ("index",
+        [
+            "index-entry-edit",
+        ]),
+        ("object",
+        [
+            "draw", "insert-envelope", "envelope-style",
+        ]),
+        ("objectChange",
+        [
+            "group-objects", "ungroup-objects",
+        ]),
+        ("line",
+        [
+            "horizontal-line", "horizontal-line-style",
+        ]),
+        ("tableFormat",
+        [
+            "set-table-banding", "set-table-cell-direction", "set-table-placement", "set-table-width", "cell-number-format",
+        ]),
+        ("cellProtection",
+        [
+            "protect-cells", "unprotect-cells",
+        ]),
+        ("control",
+        [
+            "choose-content-control", "content-control-properties", "date-content-control", "fill-content-control", "insert-content-control",
+            "picture-content-control", "refill-content-control", "remove-content-control", "toggle-content-control",
+        ]),
+        ("changes",
+        [
+            "accept-change", "reject-change", "reinstate-change",
+        ]),
+        ("tracked",
+        [
+            "track-deletion", "track-insertion", "track-format", "track-paragraph-format", "track-note-deletion", "track-prune",
+        ]),
+        ("merge",
+        [
+            "merge-documents", "compare-documents", "merge-record",
+        ]),
+        ("subdocument",
+        [
+            "subdocument-insert", "subdocument-unlink", "subdocument-update",
+        ]),
+        ("redact",
+        [
+            "auto-redact", "redact-metadata",
+        ]),
+        ("deleteUnusedLayouts",
+        [
+            "delete-unused-layouts",
+        ]),
+        ("deleteUnusedMasters",
+        [
+            "delete-unused-masters",
+        ]),
+    }.SelectMany(group => group.Steps.Select(step => (step, group.Family))).ToDictionary(entry => entry.step, entry => entry.Family, StringComparer.Ordinal);
+
+    public string Title(string description)
+    {
+        var phrase = Phrase(description);
+        return phrase.Length == 0 ? phrase : char.ToUpper(phrase[0], CultureInfo.CurrentCulture) + phrase[1..];
+    }
+
+    public string Phrase(string description)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+        if (texts.Contains("history.folio." + description)) return texts["history.folio." + description];
+        if (Families.TryGetValue(description, out var family)) return texts[$"history.step.{family}"];
+        return description.Length == 0 || IsIdentifier(description) ? texts["history.panel.unnamed"] : description;
+    }
+
+    public bool IsNamed(string description) =>
+        texts.Contains("history.folio." + description) || Families.ContainsKey(description);
+
+    public bool IsTyping(string description) => description == TypingStep;
+
+    private static bool IsIdentifier(string description) =>
+        description.Contains('-') && description.All(character => character is '-' or (>= 'a' and <= 'z'));
+}

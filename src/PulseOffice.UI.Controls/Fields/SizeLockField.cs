@@ -26,8 +26,8 @@ public sealed class SizeLock : UserControl
     {
         ArgumentNullException.ThrowIfNull(initial);
         ArgumentNullException.ThrowIfNull(texts);
-        _width = new MeasureField(width, initial.Width, texts, metrics, icons, texts["size.width"], boxWidth: 80);
-        _height = new MeasureField(height, initial.Height, texts, metrics, icons, texts["size.height"], boxWidth: 80);
+        _width = new MeasureField(width, initial.Width, texts, metrics, texts["size.width"], boxWidth: 80);
+        _height = new MeasureField(height, initial.Height, texts, metrics, texts["size.height"], boxWidth: 80);
         _ratio = Ratio(initial.Width, initial.Height);
         _lock = new ToggleButton
         {
@@ -63,8 +63,10 @@ public sealed class SizeLock : UserControl
             ],
             RowSpacing = metrics.SpacingSmall,
         };
-        var widthLabel = new TextBlock { Text = texts["size.width"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize };
-        var heightLabel = new TextBlock { Text = texts["size.height"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize };
+        var widthLabel = new TextBlock { Text = texts["size.width"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        var heightLabel = new TextBlock { Text = texts["size.height"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(_width, 2);
         Grid.SetRow(heightLabel, 1);
         Grid.SetRow(_height, 1);

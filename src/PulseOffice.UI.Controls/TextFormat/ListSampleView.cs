@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.UI.Controls.Galleries;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.TextFormat;
 
@@ -58,6 +59,7 @@ public sealed class ListSampleRows(IListLabeler labeler) : IListSampleRows
 
 public sealed class ListSampleView : Control
 {
+    private readonly ResourceBrushes _brushes = new();
     private readonly IListSampleRows _rows;
     private readonly IBrush _bar = new SolidColorBrush(Color.FromRgb(0xC3, 0xC9, 0xD2));
     private readonly IBrush _strong = new SolidColorBrush(Color.FromRgb(0x6B, 0x72, 0x80));
@@ -112,7 +114,7 @@ public sealed class ListSampleView : Control
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(Brushes.White, new Rect(Bounds.Size));
+        context.FillRectangle(_brushes.Paper(this), new Rect(Bounds.Size));
         var rows = Rows;
         if (rows.Count == 0) return;
         var pitch = Math.Max(8, (Bounds.Height - 8) / rows.Count);

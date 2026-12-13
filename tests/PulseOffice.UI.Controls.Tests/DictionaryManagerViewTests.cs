@@ -73,7 +73,7 @@ public sealed class DictionaryManagerViewTests
     private static Scene Open(FakeManager manager)
     {
         var texts = new TextCatalog(UiLanguage.English);
-        var view = new DictionaryManagerView(new DictionaryManagerServices(manager, new IconCatalog(), texts, new DiagnosticTexts(texts)));
+        var view = new DictionaryManagerView(new DictionaryManagerServices(manager, new IconCatalog(), texts, new DiagnosticTexts(texts), new InterfaceLanguageNames(texts)));
         var window = new Window { Width = 1100, Height = 800, Content = view };
         window.Show();
         Pump(window);

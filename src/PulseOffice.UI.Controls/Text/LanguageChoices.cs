@@ -10,7 +10,7 @@ public interface ILanguageChoices
     IReadOnlyList<LanguageChoice> For(string? current);
 }
 
-public sealed class LanguageChoices(ITextCatalog texts) : ILanguageChoices
+public sealed class LanguageChoices(ITextCatalog texts, ILanguageNames names) : ILanguageChoices
 {
     public const string NoLanguage = "zxx";
 
@@ -29,16 +29,6 @@ public sealed class LanguageChoices(ITextCatalog texts) : ILanguageChoices
         return [new LanguageChoice(null, texts["language.default"]), new LanguageChoice(NoLanguage, texts["language.none"]), .. named];
     }
 
-    private string Title(string tag)
-    {
-        try
-        {
-            var culture = CultureInfo.GetCultureInfo(tag);
-            return culture.DisplayName == culture.Name ? tag : $"{culture.DisplayName}";
-        }
-        catch (CultureNotFoundException)
-        {
-            return tag;
-        }
-    }
+    private string Title(string tag) =>
+        names.Localized(tag) is { Length: > 0 } name ? char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..] : tag;
 }

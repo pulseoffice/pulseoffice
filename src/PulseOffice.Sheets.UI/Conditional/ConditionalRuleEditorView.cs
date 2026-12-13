@@ -239,7 +239,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
                 var count = new MeasureField(
                     new MeasureEntry(new MeasureOptions(string.Empty, 1, IsPercent ? 100 : 1000, 1) { Integer = true }, _services.Units, CultureInfo.CurrentCulture),
                     double.TryParse(_operands.FirstOrDefault(), NumberStyles.Float, CultureInfo.CurrentCulture, out var n) ? n : 10,
-                    _texts, _metrics, _services.Icons, _texts["condition.count"], boxWidth: 56);
+                    _texts, _metrics, _texts["condition.count"], boxWidth: 56);
                 Operand(0, count.Value.ToString(CultureInfo.CurrentCulture));
                 count.ValueCommitted += (_, value) => Operand(0, value.ToString(CultureInfo.CurrentCulture));
                 _parameters.Children.Add(Labelled(_texts["condition.count"], count));

@@ -15557,3 +15557,38 @@ Results in `docs/gui-battery/2026-12-09-windows-D5.1.md`, `-D5.2.md`, `-X1.1.md`
 - The representation carries the range's size, so the picture has the size it has on the sheet. Deck offers Image for a
   range too. An image pasted in Folio is selected; every paste is one undo step.
 - Tests: `CellRangePasteSpecialTests`.
+
+## Visual pass V1.1 fixes (2026-12-13)
+Source: docs/gui-battery/2026-12-13-windows-V1.1.md. Checked live on a virtual display (Italian light, German dark, 1400x900
+and 1000x700).
+- Side panel tabs: `TabStrip` can place icon-only tabs (`IconTabs`) when names do not fit and every other tab has an
+  icon; the selected tab keeps its name. Hover shows the name, arrow keys move as before, the strip's help text lists all
+  names. Icons are `panel.page.<key>`. Tab labels use the inherited interface font.
+- `SwitchToggle`: off is a hollow outline (3:1), on is a filled track. In the shell, `PulseAccentText` is the primary text
+  colour, so a selected row is no longer greyer than the others.
+- Language names: the app never sets `CurrentUICulture`, so `CultureInfo.DisplayName` followed the system.
+  `ILanguageNames` (`InterfaceLanguageNames`, Localization) reads them in the interface language; .NET caches display names
+  per culture, so the cache is cleared when the language changes. Used by dictionaries, Character and the language prompt.
+- `DialogScroller` reserves the scroll bar's column (class `gutter`): Print, PDF export, Fonts, picture Colour and
+  Corrections.
+- One spinner: `StepButtons` in `NumberBox` and `MeasureField`; every `NumericUpDown` is now a `NumberBox`. `NumberBox`
+  commits on Enter, focus loss and step, not on each key.
+- Theme: `dialogPrimary` font size, placeholders in the secondary text colour, the focused text box keeps its surface,
+  colour and font fields have the field border (`fieldFace`), toggle buttons follow the button style, light separators
+  aligned with menu items, sliders as tall as their field. `PulseFieldFocus` is the accent, and the primary text colour
+  in Deck, where the red accent looked like an error.
+- `RoundedFrame` clips its child inside the border (recents, chart preview, dialog cards, shortcut and font lists).
+- `DialogFooter` keeps the primary action last whatever the order of the calls.
+- Dialog widths: a dialog is never sized so narrow that its rows stack, so a short-label language no longer stacks where
+  a long-label one does not.
+- History: `HistoryStepNames` names every step in the five languages (existing `history.folio.*` phrases, then one name
+  per family); consecutive typing is one row. The undo and redo tooltips and status messages use it too.
+- Find panel: `ModuleFindPanelSource` follows the active document's module; commands register their source once.
+- Others: vector glyphs in Print preview, Print and PDF export; notification badge inside its button; gallery captions on
+  two lines, with a smaller font when one word is too long; the gallery offers 17 named drawings and the shapes instead of
+  the application's command icons; search icons without the minus; Fonts keeps the download button outside the scrolling
+  details; macro toolbar in two fixed rows; page previews and layout thumbnails use the theme's paper and show the page edge;
+  dictionary marks are part icons with a legend; paths wrap after separators (`WrappablePath`); German uses Sie.
+- Chart text keeps the system default font on purpose: it is document content, also exported and printed.
+- Gallery golden images regenerated after comparison: captions moved by one pixel.
+- Tests: `VisualPassV11Tests`, `SidePanelIconTabsTests`, `InterfaceLanguageNamesTests`, `ModuleFindPanelSourceTests`, `HistoryPanelTests`.

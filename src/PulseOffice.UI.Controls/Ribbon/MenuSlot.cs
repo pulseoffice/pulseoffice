@@ -16,7 +16,7 @@ public sealed class MenuSlotFactory : IRibbonSlotFactory
 
 public sealed class MenuSlot : RibbonSlot
 {
-    private const double LargeTextWidth = 72;
+    private const double LargeTextWidth = 92;
 
     private readonly RibbonShape _shape;
     private Button? _button;

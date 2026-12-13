@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.Pages;
 
@@ -47,6 +48,7 @@ public sealed class LineNumberSampleLayout : ILineNumberSampleLayout
 
 public sealed class LineNumberSampleView : Control
 {
+    private readonly ResourceBrushes _brushes = new();
     private readonly ILineNumberSampleLayout _layout;
     private readonly IBrush _bar = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
     private readonly IBrush _number = new SolidColorBrush(Color.FromRgb(0x25, 0x63, 0xEB));
@@ -71,7 +73,7 @@ public sealed class LineNumberSampleView : Control
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(Brushes.White, new Rect(Bounds.Size));
+        context.FillRectangle(_brushes.Paper(this), new Rect(Bounds.Size));
         foreach (var line in Lines())
         {
             if (!line.Blank) context.FillRectangle(_bar, new Rect(34, line.Y, line.Width, 4), 1.5f);

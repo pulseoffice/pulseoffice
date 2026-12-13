@@ -337,6 +337,19 @@ public sealed class ThumbnailGallery<T> : UserControl
         Margin = new Thickness(0, _metrics.SpacingSmall, 0, 2),
     }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
+    private const int CaptionLines = 2;
+    private const double SmallestCaption = 9;
+
+    private double CaptionSize(string caption, double width)
+    {
+        var widest = caption.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(WordWidth).DefaultIfEmpty(0).Max();
+        return widest <= width ? _metrics.FontSizeSmall : Math.Clamp(Math.Floor(_metrics.FontSizeSmall * width / widest * 2) / 2, SmallestCaption, _metrics.FontSizeSmall);
+    }
+
+    private double WordWidth(string word) => new FormattedText(
+        word, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+        new Typeface(Avalonia.Controls.Documents.TextElement.GetFontFamily(this)), _metrics.FontSizeSmall, null).WidthIncludingTrailingWhitespace;
+
     private Button Tile(int index)
     {
         var item = _items[index];
@@ -362,6 +375,8 @@ public sealed class ThumbnailGallery<T> : UserControl
             Padding = padding,
             BorderThickness = default,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Top,
             Content = _options.ShowsCaptions
                 ? new StackPanel
                 {
@@ -372,7 +387,9 @@ public sealed class ThumbnailGallery<T> : UserControl
                         new TextBlock
                         {
                             Text = item.Caption,
-                            FontSize = _metrics.FontSizeSmall,
+                            FontSize = CaptionSize(item.Caption, _options.TileWidth - padding.Left - padding.Right),
+                            TextWrapping = TextWrapping.Wrap,
+                            MaxLines = CaptionLines,
                             TextTrimming = TextTrimming.CharacterEllipsis,
                             TextAlignment = TextAlignment.Center,
                         },

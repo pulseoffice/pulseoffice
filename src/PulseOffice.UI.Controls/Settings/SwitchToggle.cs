@@ -13,6 +13,8 @@ public sealed class SwitchToggle : Control
     private const double TrackWidth = 34;
     private const double TrackHeight = 18;
     private const double KnobInset = 3;
+    private const double OffOutline = 1.5;
+    private const double OffKnobShrink = 1;
 
     public static readonly StyledProperty<bool> IsOnProperty =
         AvaloniaProperty.Register<SwitchToggle, bool>(nameof(IsOn));
@@ -76,8 +78,16 @@ public sealed class SwitchToggle : Control
         var knobX = IsOn ? TrackWidth - KnobInset - knobSize : KnobInset;
 
         using var _ = context.PushOpacity(IsEffectivelyEnabled ? 1 : 0.45);
-        context.DrawRectangle(IsOn ? Accent : Track, null, track, radius, radius);
-        context.DrawEllipse(Knob ?? Brushes.White, null, new Rect(knobX, KnobInset, knobSize, knobSize));
+        if (IsOn)
+        {
+            context.DrawRectangle(Accent, null, track, radius, radius);
+            context.DrawEllipse(Knob ?? Brushes.White, null, new Rect(knobX, KnobInset, knobSize, knobSize));
+        }
+        else
+        {
+            context.DrawRectangle(null, new Pen(Track, OffOutline), track.Deflate(OffOutline / 2), radius, radius);
+            context.DrawEllipse(Track, null, new Rect(knobX, KnobInset, knobSize, knobSize).Deflate(OffKnobShrink));
+        }
 
         if (IsFocused && IsKeyboardFocusWithin)
             context.DrawRectangle(null, new Pen(Accent, 1.5), track.Inflate(2), radius + 2, radius + 2);

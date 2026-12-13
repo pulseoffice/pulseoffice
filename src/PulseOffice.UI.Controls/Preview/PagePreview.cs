@@ -3,12 +3,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Document.Pages;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Preview;
 
 public sealed class PagePreview : Control
 {
     private const double Inset = 8;
+    private const uint PlainPaper = 0xFFFFFFFF;
+
+    private readonly ResourceBrushes _brushes = new();
 
     private readonly IPageSketchLayout _layout;
     private readonly IBrush _shadow = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0));
@@ -42,7 +47,8 @@ public sealed class PagePreview : Control
 
         var page = Rect(geometry.Page);
         context.FillRectangle(_shadow, page.Translate(new Vector(1.5, 2)));
-        context.FillRectangle(new SolidColorBrush(Color.FromUInt32(_sketch.Paper)), page);
+        var paper = _sketch.Paper == PlainPaper ? _brushes.Paper(this) : new SolidColorBrush(Color.FromUInt32(_sketch.Paper));
+        context.DrawRectangle(paper, new Pen(_brushes.Find(this, Palette.Keys.BorderStrong, _ink), 1), page.Inflate(0.5));
 
         using (context.PushClip(page))
         {

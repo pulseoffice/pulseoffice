@@ -17,6 +17,12 @@ public interface IFindPanelSource
     void ClearHighlights();
 
     Task OpenReplaceAsync(string query);
+
+    event EventHandler? Changed
+    {
+        add { }
+        remove { }
+    }
 }
 
 public sealed class FindPanelView : UserControl
@@ -87,6 +93,7 @@ public sealed class FindPanelView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _source.Changed += OnSourceChanged;
         Rebuild();
         _query.Focus();
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
@@ -98,9 +105,12 @@ public sealed class FindPanelView : UserControl
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _source.Changed -= OnSourceChanged;
         _source.ClearHighlights();
         base.OnDetachedFromVisualTree(e);
     }
+
+    private void OnSourceChanged(object? sender, EventArgs e) => Rebuild();
 
     public void Rebuild()
     {

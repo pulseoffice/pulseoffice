@@ -122,19 +122,22 @@ public sealed class TwoPaneDialogLayout : UserControl
         {
             var label = _sections.Count == 0 ? 0 : _sections.Max(section => section.LabelWidth);
             var settings = _sections.Count == 0 ? 0 : _sections.Max(section => section.SuggestedWidth(label));
+            if (_sections.Any(section => section.Rows.Any(row => row.Label is not null))) settings = Math.Max(settings, DialogLayoutMeasures.StackRowsUnder + 1);
             var width = settings + (Preview is null ? 0 : _metrics.SpacingLarge + PreviewWidth);
             return Math.Clamp(width + DialogLayoutMeasures.ChromeAllowance, DialogLayoutMeasures.MinimumDialogWidth, DialogLayoutMeasures.MaximumDialogWidth);
         }
     }
+
+    private double PreviewFrame => 2 * _metrics.SpacingMedium + 2;
 
     private double PreviewWidth
     {
         get
         {
             if (Preview is not { } preview) return 0;
-            if (!double.IsNaN(preview.Width)) return preview.Width + 2 * _metrics.SpacingMedium;
+            if (!double.IsNaN(preview.Width)) return preview.Width + PreviewFrame;
             preview.Measure(new Size(DialogLayoutMeasures.PreviewWidth * 1.5, double.PositiveInfinity));
-            return Math.Max(DialogLayoutMeasures.PreviewWidth, preview.DesiredSize.Width + 2 * _metrics.SpacingMedium);
+            return Math.Max(DialogLayoutMeasures.PreviewWidth, preview.DesiredSize.Width + PreviewFrame);
         }
     }
 

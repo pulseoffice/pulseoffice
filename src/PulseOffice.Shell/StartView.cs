@@ -222,6 +222,8 @@ public sealed class StartView : UserControl
         };
     }
 
+    private const double ActionHeight = 28;
+
     private string GreetingKey(int hour) => hour switch
     {
         >= 5 and < 13 => "start.greeting.morning",
@@ -320,15 +322,7 @@ public sealed class StartView : UserControl
 
         if (_recentList.Parent is Border previous) previous.Child = null;
 
-        var list = new Border
-        {
-            CornerRadius = new CornerRadius(12),
-            BorderThickness = new Thickness(1),
-            ClipToBounds = true,
-            Child = _recentList,
-        }
-            .Themed(Border.BackgroundProperty, Palette.Keys.Surface)
-            .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        var list = new RoundedFrame(_recentList, 12).Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         section.Children.Add(header);
         section.Children.Add(list);
@@ -682,8 +676,9 @@ public sealed class StartView : UserControl
             {
                 Background = CreateFill(accentColor),
                 CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(_metrics.SpacingMedium + 4, _metrics.SpacingSmall),
-                Child = new TextBlock { Text = _texts["start.create"], FontSize = _metrics.FontSize, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse(Palette.OnAccent)) },
+                Height = ActionHeight,
+                Padding = new Thickness(_metrics.SpacingMedium + 4, 0),
+                Child = new TextBlock { Text = _texts["start.create"], VerticalAlignment = VerticalAlignment.Center, FontSize = _metrics.FontSize, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse(Palette.OnAccent)) },
             },
             Background = Brushes.Transparent,
             BorderThickness = default,
@@ -701,7 +696,8 @@ public sealed class StartView : UserControl
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(1),
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
+            Height = ActionHeight,
+            Padding = new Thickness(_metrics.SpacingMedium, 0),
             CornerRadius = new CornerRadius(8),
             Cursor = new Cursor(StandardCursorType.Hand),
         }.Themed(BorderBrushProperty, Palette.Keys.Border);

@@ -3,11 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Printing;
 using PulseOffice.UI.Controls.Printing;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.Templates;
 
 public sealed class PageThumbnail : Control
 {
+    private readonly ResourceBrushes _brushes = new();
     private const double Inset = 4;
 
     private readonly Func<IPrintableDocument?> _source;
@@ -65,7 +67,7 @@ public sealed class PageThumbnail : Control
             area.X + (area.Width - width * scale) / 2, area.Y + (area.Height - height * scale) / 2, width * scale, height * scale);
 
         context.FillRectangle(new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), sheet.Translate(new Vector(1.5, 2)));
-        context.FillRectangle(Brushes.White, sheet);
+        context.FillRectangle(_brushes.Paper(this), sheet);
 
         if (Document is { } shown)
         {

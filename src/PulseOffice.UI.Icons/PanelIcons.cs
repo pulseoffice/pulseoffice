@@ -4,6 +4,13 @@ public sealed class PanelIcons() : DictionaryIconCatalog(Shapes)
 {
     private static readonly (string, string)[] Shapes =
     [
+        ("panel.page.navigator", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M15.5 8.5l-2 5-5 2 2-5z"),
+        ("panel.page.review", "M4 5h16v11H9l-4 4v-4H4z M8 9h8 M8 12h5"),
+        ("panel.page.textReview", "M3 15L7 5l4 10 M4.5 11.5h5 M13 17l3 3 5-7"),
+        ("panel.page.history", "M4 12a8 8 0 1 0 2.4-5.7 M4 4v5h5 M12 8v4.5l3 2"),
+        ("panel.page.styles", "M5 6V4h14v2 M12 4v16 M9 20h6"),
+        ("panel.page.find", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21"),
+        ("panel.page.indexEntry", "M5 4h14v16H5z M8 8h5 M16 8h.01 M8 12h5 M16 12h.01 M8 16h5 M16 16h.01"),
         ("panel.family.paragraph", "M10 4h9 M14 4v16 M18 4v16 M14 4h-4a4 4 0 0 0 0 8h4"),
         ("panel.family.character", "M4 20l6-16 6 16 M6.5 14h7 M17 13.5a2.5 2.5 0 1 0 5 0v3a2.5 2.5 0 1 1-5 0z M22 11v9"),
         ("panel.family.list", "M10 6h10 M10 12h10 M10 18h10 M4 5h2v2H4z M4 11h2v2H4z M4 17h2v2H4z"),

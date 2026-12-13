@@ -88,7 +88,7 @@ public sealed class TextReviewPanelTests
         view.Actions["apply"].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Assert.Equal("grazioso", await synonym);
 
-        var choices = new DictionaryLanguageNames();
+        var choices = new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English)));
         var language = session.AskAsync([choices.For("de-DE"), choices.For("it-IT"), choices.For("fr-FR")], 1, "command.deck.spelling.languageAll.title", CancellationToken.None);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(1, view.Languages!.SelectedIndex);

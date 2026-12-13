@@ -30,7 +30,7 @@ public sealed class FolioFormattingDialogTests
         });
 
     private FolioCharacterTabs Characters() =>
-        new(new CharacterFormatTabs(null!, new LanguageChoices(_texts), new TextFormatIcons(), null!, new CharacterSampleLayout(), _texts));
+        new(new CharacterFormatTabs(null!, new LanguageChoices(_texts, new InterfaceLanguageNames(_texts)), new TextFormatIcons(), null!, new CharacterSampleLayout(), _texts));
 
     private FolioParagraphTabs Paragraphs() =>
         new(new ParagraphFormatTabs(new TextFormatIcons(), null!, new ParagraphSampleLayout(), _texts), _texts);

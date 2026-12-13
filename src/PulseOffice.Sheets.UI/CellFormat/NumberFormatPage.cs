@@ -274,7 +274,7 @@ public sealed class NumberFormatPage : UserControl
             var decimals = new MeasureField(
                 new MeasureEntry(new MeasureOptions(string.Empty, 0, NumberFormatDesigner.MaximumDecimals, 1) { Integer = true },
                     _services.Units, CultureInfo.CurrentCulture),
-                _choice.Decimals, _texts, _metrics, _services.Icons, _texts["format.decimals"], boxWidth: 44);
+                _choice.Decimals, _texts, _metrics, _texts["format.decimals"], boxWidth: 44);
             decimals.ValueCommitted += (_, value) =>
             {
                 _choice = _choice with { Decimals = (int)value };

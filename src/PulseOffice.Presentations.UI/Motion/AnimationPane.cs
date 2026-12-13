@@ -375,7 +375,7 @@ public sealed class AnimationPane : UserControl
 
     private MeasureField Measure(string unit, double value, double minimum, double maximum, double step, string name, bool integer = false) =>
         new(new MeasureEntry(new MeasureOptions(unit, minimum, maximum, step) { Integer = integer, LargeStep = integer ? 5 : 1 },
-            _services.Units, CultureInfo.CurrentCulture), value, Texts, _metrics, _services.Icons, name, boxWidth: 56)
+            _services.Units, CultureInfo.CurrentCulture), value, Texts, _metrics, name, boxWidth: 56)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

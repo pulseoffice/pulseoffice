@@ -294,7 +294,7 @@ public sealed class ListLevelsEditor : UserControl
     }
 
     private MeasureField Measure(string label, DesignTokens.Metrics metrics, CultureInfo culture) =>
-        new(new MeasureEntry(new MeasureOptions("pt", 0, 500, 1) { LargeStep = 18 }, _services.Units, culture), 0, _services.Texts, metrics, _services.Icons, label, boxWidth: 64)
+        new(new MeasureEntry(new MeasureOptions("pt", 0, 500, 1) { LargeStep = 18 }, _services.Units, culture), 0, _services.Texts, metrics, label, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

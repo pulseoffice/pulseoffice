@@ -47,7 +47,7 @@ internal sealed class AgentConnectionField : SettingField
     private readonly SelectableTextBlock _address = Monospace();
     private readonly SelectableTextBlock _code = Monospace();
     private readonly SelectableTextBlock _command = Monospace();
-    private readonly SelectableTextBlock _file = Monospace();
+    private readonly TextBlock _file = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _operations = new() { Spacing = 2 };
     private readonly Control _details;
     private bool _codeShown;
@@ -136,7 +136,7 @@ internal sealed class AgentConnectionField : SettingField
         _code.Text = _codeShown ? code : new string('•', 12) + code[^4..];
         _command.Text = _codeShown ? Command() : Context.Text("agent.connect.masked");
         _command.FontFamily = _codeShown ? _address.FontFamily : FontFamily.Default;
-        _file.Text = _services.Code.FilePath ?? string.Empty;
+        _file.Text = PulseOffice.UI.Controls.Text.WrappablePath.Of(_services.Code.FilePath);
 
         _operations.Children.Clear();
         var recent = _services.Log.Recent.Take(ShownOperations).ToList();

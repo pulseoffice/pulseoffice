@@ -16,6 +16,7 @@ namespace PulseOffice.UI.Controls.Fields;
 public sealed class MeasureField : UserControl
 {
     private const double PixelsPerStep = 4;
+    private const string FrameColumnGroup = "PulseMeasureFrame";
 
     private readonly MeasureEntry _entry;
     private readonly ITextCatalog _texts;
@@ -31,7 +32,7 @@ public sealed class MeasureField : UserControl
 
     public MeasureField(
         MeasureEntry entry, double initial, ITextCatalog texts, DesignTokens.Metrics metrics,
-        IIconCatalog? icons = null, string? accessibleName = null, double boxWidth = 72)
+        string? accessibleName = null, double boxWidth = 72)
     {
         _entry = entry ?? throw new ArgumentNullException(nameof(entry));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -65,13 +66,13 @@ public sealed class MeasureField : UserControl
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         row.Children.Add(_box);
         row.Children.Add(UnitPart());
-        if (entry.Options.Presets.Count > 0) row.Children.Add(PresetsButton(icons));
+        if (entry.Options.Presets.Count > 0) row.Children.Add(PresetsButton());
 
-        var steppers = new StackPanel { VerticalAlignment = VerticalAlignment.Stretch };
-        steppers.Children.Add(StepButton(icons, "ui.chevronUp", "▴", 1));
-        steppers.Children.Add(StepButton(icons, "ui.chevronDown", "▾", -1));
-        row.Children.Add(new Border { BorderThickness = new Thickness(1, 0, 0, 0), Child = steppers }
-            .Themed(Border.BorderBrushProperty, Palette.Keys.Border));
+        row.Children.Add(new StepButtons(metrics, direction =>
+        {
+            Accept();
+            StepBy(direction, false);
+        }, texts["measure.increase"], texts["measure.decrease"]));
 
         var frame = new Border
         {
@@ -111,7 +112,11 @@ public sealed class MeasureField : UserControl
             _slider.ValueChanged += (_, e) => { if (!_syncing) Set(e.NewValue); };
             _slider.AddHandler(PointerReleasedEvent, (_, _) => _box.Focus(), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
-            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingMedium };
+            var top = new Grid
+            {
+                ColumnDefinitions = [new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = FrameColumnGroup }, new ColumnDefinition(GridLength.Star)],
+                ColumnSpacing = metrics.SpacingMedium,
+            };
             Grid.SetColumn(_slider, 1);
             top.Children.Add(frame);
             top.Children.Add(_slider);
@@ -329,7 +334,7 @@ public sealed class MeasureField : UserControl
         return button;
     }
 
-    private Button PresetsButton(IIconCatalog? icons)
+    private Button PresetsButton()
     {
         var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
         foreach (var preset in _entry.Options.Presets)
@@ -346,7 +351,7 @@ public sealed class MeasureField : UserControl
                 if (menu.Items[index] is MenuItem item) item.Header = _entry.FormatWithUnit(_entry.Normalize(_entry.Options.Presets[index]));
         };
 
-        var button = FlatButton(Glyph(icons, "ui.chevronDown", "▾", 10), _texts["measure.presets"]);
+        var button = FlatButton(new IconView(InterfaceGlyphs.ChevronDown, 10).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary), _texts["measure.presets"]);
         button.Width = 18;
         button.Flyout = menu;
         return button;
@@ -369,36 +374,6 @@ public sealed class MeasureField : UserControl
         button.Classes.Add("ribbon");
         AutomationProperties.SetName(button, name);
         ToolTip.SetTip(button, name);
-        return button;
-    }
-
-    private static Control Glyph(IIconCatalog? icons, string icon, string fallback, double size) =>
-        icons?.Find(icon) is { } geometry
-            ? new IconView(geometry, size).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
-            : new TextBlock { Text = fallback, FontSize = size }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-
-    private Button StepButton(IIconCatalog? icons, string icon, string glyph, int direction)
-    {
-        var button = new Button
-        {
-            Width = 20,
-            Height = (_metrics.ControlHeight - 2) / 2,
-            Padding = new Thickness(0),
-            CornerRadius = new CornerRadius(0),
-            BorderThickness = new Thickness(0),
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            Focusable = false,
-            Content = Glyph(icons, icon, glyph, 9),
-        };
-
-        button.Classes.Add("ribbon");
-        AutomationProperties.SetName(button, _texts[direction > 0 ? "measure.increase" : "measure.decrease"]);
-        button.Click += (_, _) =>
-        {
-            Accept();
-            StepBy(direction, false);
-        };
         return button;
     }
 }

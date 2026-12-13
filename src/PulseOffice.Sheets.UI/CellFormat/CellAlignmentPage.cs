@@ -48,12 +48,12 @@ public sealed class CellAlignmentPage : UserControl
 
         Indent = new MeasureField(
             new MeasureEntry(new MeasureOptions(texts["format.align.indentUnit"], 0, 15, 1) { Integer = true }, services.Units, CultureInfo.CurrentCulture),
-            style.Indent, texts, metrics, services.Icons, texts["format.align.indent"], boxWidth: 44);
+            style.Indent, texts, metrics, texts["format.align.indent"], boxWidth: 44);
         Indent.ValueCommitted += (_, value) => Update(_style with { Indent = (int)value });
 
         var rotationField = new MeasureField(
             new MeasureEntry(new MeasureOptions("°", -90, 90, 1) { Integer = true, LargeStep = 15, Presets = [-90, -45, 0, 45, 90] }, services.Units, CultureInfo.CurrentCulture),
-            style.RotationDegrees, texts, metrics, services.Icons, texts["format.align.rotation"], boxWidth: 44);
+            style.RotationDegrees, texts, metrics, texts["format.align.rotation"], boxWidth: 44);
         Rotation = new AngleField(rotationField, services.Angles, metrics.SpacingMedium, texts["format.align.rotation"]);
         Rotation.ValueChanged += (_, value) => Update(_style with { RotationDegrees = (int)Math.Round(value) });
 

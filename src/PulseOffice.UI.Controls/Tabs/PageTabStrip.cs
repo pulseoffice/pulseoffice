@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Tabs;
@@ -22,17 +23,21 @@ public sealed class PageTabStrip : TabStrip<string>
         if (titles is not null) Show(titles, selected);
     }
 
+    private IReadOnlyList<IconGeometry?> _icons = [];
+
     public event EventHandler<int>? SelectionChanged;
 
     public int Selected => SelectedIndex;
 
     public IReadOnlyList<string> Titles => Items;
 
-    public void Show(IReadOnlyList<string> titles, int selected)
+    public void Show(IReadOnlyList<string> titles, int selected, IReadOnlyList<IconGeometry?>? icons = null)
     {
         ArgumentNullException.ThrowIfNull(titles);
+        _icons = icons ?? [];
         Present(titles, Math.Clamp(selected, 0, Math.Max(0, titles.Count - 1)));
         Avalonia.Automation.AutomationProperties.SetName(this, titles.Count > selected && selected >= 0 ? titles[selected] : string.Empty);
+        Avalonia.Automation.AutomationProperties.SetHelpText(this, _icons.Count > 0 ? string.Join(", ", titles) : null);
     }
 
     public void Select(int index)
@@ -47,6 +52,8 @@ public sealed class PageTabStrip : TabStrip<string>
     protected override string Title(string item) => item;
 
     protected override bool FitsAvailableWidth => true;
+
+    protected override IconGeometry? Icon(int index) => index < _icons.Count ? _icons[index] : null;
 
     protected override void DrawBackground(DrawingContext context)
     {

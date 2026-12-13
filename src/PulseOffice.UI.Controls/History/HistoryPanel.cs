@@ -29,14 +29,16 @@ public sealed class HistoryPanel : UserControl
 
     private readonly IHistoryTimeline _timeline;
     private readonly ITextCatalog _texts;
+    private readonly IHistoryStepNames _names;
     private readonly DesignTokens.Metrics _metrics;
     private readonly ListBox _list = new() { SelectionMode = SelectionMode.Single };
     private bool _filling;
 
-    public HistoryPanel(IHistoryTimeline timeline, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public HistoryPanel(IHistoryTimeline timeline, ITextCatalog texts, IHistoryStepNames names, InterfaceDensity density = InterfaceDensity.Compact)
     {
         _timeline = timeline ?? throw new ArgumentNullException(nameof(timeline));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
+        _names = names ?? throw new ArgumentNullException(nameof(names));
         _metrics = DesignTokens.For(density);
         _list.ItemTemplate = new FuncDataTemplate<HistoryRow>((row, _) => row is null ? null : Row(row));
         _list.SelectionChanged += (_, _) =>
@@ -76,10 +78,10 @@ public sealed class HistoryPanel : UserControl
         var done = _timeline.Done;
         var undone = _timeline.Undone;
         var rows = new List<HistoryRow> { new(0, _texts["history.panel.start"], false, done.Count == 0) };
-        for (var index = 0; index < done.Count; index++)
-            rows.Add(new HistoryRow(index + 1, Titled(done[index]), false, index == done.Count - 1));
-        for (var index = 0; index < undone.Count; index++)
-            rows.Add(new HistoryRow(done.Count + index + 1, Titled(undone[index]), true, false));
+        foreach (var end in RunEnds(done))
+            rows.Add(new HistoryRow(end + 1, _names.Title(done[end]), false, end == done.Count - 1));
+        foreach (var end in RunEnds(undone))
+            rows.Add(new HistoryRow(done.Count + end + 1, _names.Title(undone[end]), true, false));
         Rows = rows;
         _filling = true;
         _list.ItemsSource = rows;
@@ -87,7 +89,8 @@ public sealed class HistoryPanel : UserControl
         _filling = false;
     }
 
-    private string Titled(string description) => description.Length > 0 ? description : _texts["history.panel.unnamed"];
+    private IEnumerable<int> RunEnds(IReadOnlyList<string> steps) =>
+        Enumerable.Range(0, steps.Count).Where(index => index == steps.Count - 1 || !_names.IsTyping(steps[index]) || !_names.IsTyping(steps[index + 1]));
 
     private Control Row(HistoryRow row)
     {

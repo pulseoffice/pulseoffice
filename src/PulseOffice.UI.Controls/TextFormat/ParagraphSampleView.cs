@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.TextFormat;
 
@@ -76,6 +77,7 @@ public sealed class ParagraphSampleLayout : IParagraphSampleLayout
 
 public sealed class ParagraphSampleView : Control
 {
+    private readonly ResourceBrushes _brushes = new();
     private readonly IParagraphSampleLayout _layout;
     private readonly IBrush _context = new SolidColorBrush(Color.FromRgb(0xD4, 0xD8, 0xDE));
     private readonly IBrush _current = new SolidColorBrush(Color.FromRgb(0x4B, 0x55, 0x63));
@@ -100,7 +102,7 @@ public sealed class ParagraphSampleView : Control
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(Brushes.White, new Rect(Bounds.Size));
+        context.FillRectangle(_brushes.Paper(this), new Rect(Bounds.Size));
         using (context.PushClip(new Rect(Bounds.Size)))
         {
             foreach (var line in Lines())

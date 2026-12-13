@@ -58,12 +58,6 @@ public class DialogChrome(IIconCatalog icons, DesignTokens.Metrics metrics)
         return dot;
     }
 
-    public Border Card(Control child) => new Border
-    {
-        BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(Metrics.RadiusSoft),
-        ClipToBounds = true,
-        Child = child,
-    }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
-     .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
+    public Border Card(Control child) =>
+        new RoundedFrame(child, Metrics.RadiusSoft).Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 }

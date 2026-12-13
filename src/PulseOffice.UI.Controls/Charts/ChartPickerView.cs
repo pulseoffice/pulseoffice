@@ -206,13 +206,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
             Content = _tilePanel,
         };
 
-        var previewFrame = new Border
-        {
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
-            ClipToBounds = true,
-            Child = _preview,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        var previewFrame = new RoundedFrame(_preview, _metrics.RadiusSoft);
 
         var grid = new Grid
         {

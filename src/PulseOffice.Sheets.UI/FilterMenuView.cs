@@ -115,15 +115,9 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
             MinWidth = 110,
         };
         AutomationProperties.SetName(TopMode, kit["filter.byTop"]);
-        TopCount = new NumericUpDown
-        {
-            Minimum = 1,
-            Maximum = 1_000_000,
-            Increment = 1,
-            FormatString = "0.##",
-            Value = (decimal)(current?.Top?.Count ?? 10),
-            MinWidth = 90,
-        };
+        TopCount = new NumberBox(
+            new NumberEntry(new NumericBounds(1, 1_000_000), false, System.Globalization.CultureInfo.CurrentCulture),
+            (double)(current?.Top?.Count ?? 10), metrics);
         AutomationProperties.SetName(TopCount, kit["filter.top.count"]);
         TopUnit = new ComboBox
         {
@@ -166,7 +160,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
         foreach (var box in new[] { Condition, SecondCondition, Join, Period, TopMode, TopUnit }) box.SelectionChanged += (_, _) => Summarize();
         foreach (var text in new[] { ConditionValue, SecondConditionValue }) text.TextChanged += (_, _) => Summarize();
-        TopCount.ValueChanged += (_, _) => Summarize();
+        TopCount.ValueCommitted += (_, _) => Summarize();
         foreach (var button in _colourButtons) button.IsCheckedChanged += (_, _) => Summarize();
         Model.Changed += (_, _) => Rebuild();
         Model.SelectionChanged += (_, _) => Sync();
@@ -202,7 +196,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
     public ComboBox TopMode { get; }
 
-    public NumericUpDown TopCount { get; }
+    public NumberBox TopCount { get; }
 
     public ComboBox TopUnit { get; }
 

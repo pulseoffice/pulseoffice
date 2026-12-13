@@ -93,6 +93,7 @@ public sealed class AccentService : IAccentService
     public const string AccentTextKey = "PulseAccentText";
     public const string AccentSubtleKey = "PulseAccentSubtle";
     public const string FocusRingKey = "PulseFocusRing";
+    public const string FieldFocusKey = "PulseFieldFocus";
 
     private readonly Application _application;
     private readonly IThemeService _theme;
@@ -152,10 +153,14 @@ public sealed class AccentService : IAccentService
         var brand = Avalonia.Media.Color.Parse(hex);
         var (accent, text) = _shades.For(brand, variant);
         _application.Resources[AccentKey] = new Avalonia.Media.SolidColorBrush(accent);
-        _application.Resources[AccentTextKey] = new Avalonia.Media.SolidColorBrush(text);
+        _application.Resources[AccentTextKey] = new Avalonia.Media.SolidColorBrush(
+            module == ModuleKind.Shell ? Palette.Colors(variant)[Palette.Keys.TextPrimary] : text);
 
         _application.Resources[AccentSubtleKey] =
             new Avalonia.Media.SolidColorBrush(accent, DesignTokens.SubtleAccentOpacity);
+
+        _application.Resources[FieldFocusKey] = new Avalonia.Media.SolidColorBrush(
+            module == ModuleKind.Presentations ? Palette.Colors(variant)[Palette.Keys.TextPrimary] : accent);
 
         _application.Resources[FocusRingKey] = new Avalonia.Media.SolidColorBrush(
             variant == PaletteVariant.HighContrast ? Avalonia.Media.Color.Parse(Palette.HighContrastFocus) : accent);

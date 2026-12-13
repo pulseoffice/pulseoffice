@@ -4,10 +4,11 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using PulseOffice.Document.Pages;
 using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Fields;
 using PulseOffice.UI.Controls.Galleries;
 using PulseOffice.UI.Controls.Preview;
-using PulseOffice.UI.Icons;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Pages;
@@ -87,11 +88,10 @@ public sealed class PageMarginsEditors(
     IPageSketchLayout layout,
     IGalleryNavigator navigator,
     IMeasureUnits units,
-    IIconCatalog icons,
     ITextCatalog texts) : IPageMarginsEditors
 {
     public PageMarginsEditor Create(PageMargins initial, string unit, bool offerMirrored, DesignTokens.Metrics metrics) =>
-        new(initial, unit, presets.Presets(unit, offerMirrored), presets, new MarginPresetPainter(layout), navigator, units, icons, texts, metrics);
+        new(initial, unit, presets.Presets(unit, offerMirrored), presets, new MarginPresetPainter(layout), navigator, units, texts, metrics);
 }
 
 public sealed class PageMarginsEditor : UserControl
@@ -104,11 +104,14 @@ public sealed class PageMarginsEditor : UserControl
     private readonly MeasureField _left;
     private readonly MeasureField _right;
     private bool _mirrored;
+
+    private const double EditorWidth = 450;
+
     private bool _loading;
 
     public PageMarginsEditor(
         PageMargins initial, string unit, IReadOnlyList<MarginPreset> presets, IMarginPresetCatalog catalog,
-        IThumbnailPainter<MarginPreset> painter, IGalleryNavigator navigator, IMeasureUnits units, IIconCatalog icons,
+        IThumbnailPainter<MarginPreset> painter, IGalleryNavigator navigator, IMeasureUnits units,
         ITextCatalog texts, DesignTokens.Metrics metrics)
     {
         ArgumentNullException.ThrowIfNull(initial);
@@ -121,14 +124,14 @@ public sealed class PageMarginsEditor : UserControl
         _gallery = new ThumbnailGallery<MarginPreset>(
             [.. presets.Select(preset => new ThumbnailGalleryItem<MarginPreset>(preset, texts[$"page.margins.{preset.Key}"]))],
             painter, navigator,
-            new ThumbnailGalleryOptions { TileWidth = 76, ThumbnailHeight = 70, Columns = 5, AccessibleName = texts["page.margins.presets"] },
+            new ThumbnailGalleryOptions { TileWidth = 62, ThumbnailHeight = 60, Columns = 5, AccessibleName = texts["page.margins.presets"] },
             metrics);
         _gallery.SelectionChanged += (_, preset) => Apply(preset.Margins);
 
         MeasureField Field(string key, double value)
         {
             var field = new MeasureField(new MeasureEntry(new MeasureOptions(unit, 0, units.Find("cm") is { } cm && units.Find(unit) is { } target ? units.Convert(50, cm, target) : 50, unit == "cm" ? 0.1 : 1), units, culture),
-                value, texts, metrics, icons, texts[key], boxWidth: 64)
+                value, texts, metrics, texts[key], boxWidth: 48)
             {
                 HorizontalAlignment = HorizontalAlignment.Left,
             };
@@ -143,7 +146,13 @@ public sealed class PageMarginsEditor : UserControl
 
         var grid = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto"),
+            ColumnDefinitions =
+            [
+                new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = DialogRow.LabelColumnGroup },
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Auto),
+            ],
             RowDefinitions = new RowDefinitions("Auto,Auto"),
             ColumnSpacing = metrics.SpacingMedium,
             RowSpacing = metrics.SpacingSmall,
@@ -156,6 +165,7 @@ public sealed class PageMarginsEditor : UserControl
         var layout = new StackPanel { Spacing = metrics.SpacingMedium };
         layout.Children.Add(_gallery);
         layout.Children.Add(grid);
+        MinWidth = EditorWidth;
         Content = layout;
         Sync();
     }
@@ -195,7 +205,8 @@ public sealed class PageMarginsEditor : UserControl
 
     private void Place(Grid grid, string label, Control field, int row, int column, DesignTokens.Metrics metrics)
     {
-        var caption = new TextBlock { Text = label, FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center };
+        var caption = new TextBlock { Text = label, FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetRow(caption, row);
         Grid.SetColumn(caption, column);
         Grid.SetRow(field, row);

@@ -45,6 +45,7 @@ public sealed class LivePreviewPane : UserControl, IDisposable
     private readonly ILogger? _logger;
     private readonly ContentControl _stage = new() { HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly TextBlock _unavailable = new();
+    private readonly ResourceBrushes _brushes = new();
 
     public LivePreviewPane(IPreviewSource source, IDebounceTimerFactory timers, LivePreviewOptions options, DesignTokens.Metrics metrics, ILogger? logger = null)
     {
@@ -117,7 +118,7 @@ public sealed class LivePreviewPane : UserControl, IDisposable
     private Control Present(Control rendered)
     {
         var shown = _options.Backdrop == PreviewBackdrop.Page
-            ? new Border { Background = Brushes.White, BoxShadow = BoxShadows.Parse("0 1 4 0 #33000000"), Child = rendered }
+            ? new Border { Background = _brushes.Paper(this), BoxShadow = BoxShadows.Parse("0 1 4 0 #33000000"), Child = rendered }
             : rendered;
         return _options.FitToFrame ? new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = shown } : shown;
     }

@@ -62,7 +62,7 @@ public sealed class Round174ReloadTemplateTests
         var router = new Router();
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));
         var commands = new ShellCommands(status, null!, null!, null!, workspace, null!, null!, null!, router,
-            new DocumentFileServices([]), null!, null!, () => new Allowing(), new TextCatalog(UiLanguage.English), new PulseOffice.Platform.RuntimeHostSystem());
+            new DocumentFileServices([]), null!, null!, () => new Allowing(), new TextCatalog(UiLanguage.English), new PulseOffice.UI.Controls.History.HistoryStepNames(new TextCatalog(UiLanguage.English)), new PulseOffice.Platform.RuntimeHostSystem());
 
         await commands.GetCommands().Single(command => command.Id.Value == "shell.file.reload")
             .Execute(CommandContext.Empty, TestContext.Current.CancellationToken);
@@ -87,7 +87,7 @@ public sealed class Round174ReloadTemplateTests
         var router = new Router(edited => workspace.Open(Make("first", edited)));
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));
         var commands = new ShellCommands(status, null!, null!, null!, workspace, null!, null!, null!, router,
-            new DocumentFileServices([]), null!, null!, () => new Allowing(), new TextCatalog(UiLanguage.English), new PulseOffice.Platform.RuntimeHostSystem());
+            new DocumentFileServices([]), null!, null!, () => new Allowing(), new TextCatalog(UiLanguage.English), new PulseOffice.UI.Controls.History.HistoryStepNames(new TextCatalog(UiLanguage.English)), new PulseOffice.Platform.RuntimeHostSystem());
 
         await commands.GetCommands().Single(command => command.Id.Value == "shell.file.reload")
             .Execute(CommandContext.Empty, TestContext.Current.CancellationToken);

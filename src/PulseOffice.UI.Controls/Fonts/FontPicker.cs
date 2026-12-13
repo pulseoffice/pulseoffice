@@ -83,6 +83,7 @@ public sealed class FontPicker : UserControl
 
         _face = new Button
         {
+            Classes = { "fieldFace" },
             Content = faceLayout,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,

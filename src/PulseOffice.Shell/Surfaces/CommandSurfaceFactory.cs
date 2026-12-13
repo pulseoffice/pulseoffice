@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Shell.Surfaces;
 
@@ -200,14 +202,13 @@ public sealed class CommandSurfaceFactory(
         IsTabStop = false,
         Header = new Border
         {
-            Padding = new Avalonia.Thickness(4, 6, 12, 3),
+            Padding = new Avalonia.Thickness(0, 6, 12, 3),
             Child = new TextBlock
             {
                 Text = title.ToUpperInvariant(),
                 FontSize = 10,
                 LetterSpacing = 0.6,
-                Opacity = 0.6,
-            },
+            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         },
     };
 

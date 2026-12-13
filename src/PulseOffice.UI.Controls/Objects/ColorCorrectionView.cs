@@ -111,7 +111,7 @@ public sealed class ColorCorrectionView : UserControl, IDialogContent, IDialogFo
         comparison.Children.Add(Framed(_after, 1, metrics));
         layout.Preview = comparison;
 
-        Content = new ScrollViewer { Content = layout, MaxHeight = 640, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        Content = new DialogScroller(layout) { MaxHeight = 640 };
 
         Footer = new DialogFooter(density)
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -159,7 +159,7 @@ public sealed class ColorCorrectionView : UserControl, IDialogContent, IDialogFo
     {
         var field = new MeasureField(
             new MeasureEntry(new MeasureOptions(unit, minimum, maximum, step) { ShowSlider = true, LargeStep = step * 10 }, units, CultureInfo.CurrentCulture),
-            initial, texts, metrics, null, label, boxWidth: 56)
+            initial, texts, metrics, label, boxWidth: 56)
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };

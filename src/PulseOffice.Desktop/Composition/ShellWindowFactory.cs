@@ -27,6 +27,7 @@ public sealed class ShellWindowFactory(
     IServiceProvider provider,
     IDialogHostFactory dialogs,
     ITextCatalog texts,
+    IIconCatalog icons,
     IShellWindowWiring wiring,
     WindowPlacementCoordinator placements,
     Func<IShellWindowHost> host) : IShellWindowFactory
@@ -35,7 +36,7 @@ public sealed class ShellWindowFactory(
     {
         var workspace = new DocumentWorkspace();
         var window = ActivatorUtilities.CreateInstance<ShellWindow>(
-            provider, workspace, dialogs.Create(), new SidePanelView(texts));
+            provider, workspace, dialogs.Create(), new SidePanelView(texts, icons));
         wiring.Attach(window);
         placements.AttachTornOff(window, host().Focused as Avalonia.Controls.Window);
         window.UpdateForContext(workspace.Context);

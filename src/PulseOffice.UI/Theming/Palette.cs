@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace PulseOffice.UI.Theming;
@@ -60,10 +61,13 @@ public static class Palette
         foreach (var (key, value) in colors)
             application.Resources[key] = new SolidColorBrush(Color.Parse(value));
 
-        foreach (var (alias, key) in MenuSurfaceAliases)
+        foreach (var (alias, key) in ControlAliases)
             application.Resources[alias] = application.Resources[key];
 
         application.Resources["MenuFlyoutPresenterBorderThemeThickness"] = new Thickness(1);
+        application.Resources["TextControlPlaceholderOpacity"] = 1.0;
+        application.Resources["SliderPreContentMargin"] = new GridLength(4);
+        application.Resources["SliderPostContentMargin"] = new GridLength(4);
         application.Resources["OverlayCornerRadius"] = new CornerRadius(12);
     }
 
@@ -83,10 +87,17 @@ public static class Palette
     public static IReadOnlyList<string> Backgrounds { get; } =
         [Keys.Canvas, Keys.Surface, Keys.SurfaceRaised, Keys.SurfaceSunken, Keys.SurfaceOverlay];
 
-    private static readonly (string Alias, string Key)[] MenuSurfaceAliases =
+    private static readonly (string Alias, string Key)[] ControlAliases =
     [
         ("MenuFlyoutPresenterBackground", Keys.SurfaceOverlay),
         ("MenuFlyoutPresenterBorderBrush", Keys.Border),
+        ("TextControlBackgroundPointerOver", Keys.Surface),
+        ("TextControlBackgroundFocused", Keys.Surface),
+        ("TextControlPlaceholderForeground", Keys.TextSecondary),
+        ("TextControlPlaceholderForegroundPointerOver", Keys.TextSecondary),
+        ("TextControlPlaceholderForegroundFocused", Keys.TextSecondary),
+        ("TextControlPlaceholderForegroundDisabled", Keys.TextDisabled),
+        ("ComboBoxPlaceHolderForeground", Keys.TextSecondary),
     ];
 
     private static readonly (string Key, string Color)[] Light =

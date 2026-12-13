@@ -5,6 +5,7 @@ using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Tabs;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
@@ -33,6 +34,7 @@ public interface ISidePanelHost
 public sealed class SidePanelView : UserControl, ISidePanelHost
 {
     private readonly ITextCatalog _texts;
+    private readonly IIconCatalog? _icons;
     private readonly DesignTokens.Metrics _metrics;
     private readonly List<SidePanelPage> _pages = [];
     private readonly PageTabStrip _tabs;
@@ -43,8 +45,9 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
     private readonly Button _close;
 
-    public SidePanelView(ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public SidePanelView(ITextCatalog texts, IIconCatalog? icons = null, InterfaceDensity density = InterfaceDensity.Compact)
     {
+        _icons = icons;
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _metrics = DesignTokens.For(density);
 
@@ -67,7 +70,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
         var close = new Button
         {
-            Content = "✕",
+            Content = new IconView(InterfaceGlyphs.Close, 12),
             Width = 24,
             Height = 24,
             Classes = { "dialogClose" },
@@ -176,6 +179,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
     {
         _tabs.IsVisible = _pages.Count > 1;
         var selected = _pages.FindIndex(page => page.Key == _current);
-        _tabs.Show([.. _pages.Select(page => _texts[$"panel.{page.Key}.title"])], Math.Max(0, selected));
+        _tabs.Show([.. _pages.Select(page => _texts[$"panel.{page.Key}.title"])], Math.Max(0, selected),
+            [.. _pages.Select(page => _icons?.Find($"panel.page.{page.Key}"))]);
     }
 }

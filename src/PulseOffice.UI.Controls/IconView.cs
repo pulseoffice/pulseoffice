@@ -8,11 +8,12 @@ namespace PulseOffice.UI.Controls;
 
 public sealed class IconView : Control
 {
-    private readonly Geometry _geometry;
+    private readonly string _path;
+    private Geometry? _geometry;
     private readonly double _scale;
     private readonly bool _filled;
 
-    private const double StrokeOnGrid = 1.6;
+    internal const double StrokeOnGrid = 1.6;
 
     private Pen? _pen;
 
@@ -20,7 +21,7 @@ public sealed class IconView : Control
     {
         ArgumentNullException.ThrowIfNull(icon);
 
-        _geometry = Geometry.Parse(icon.Path);
+        _path = icon.Path;
         _filled = icon.Filled;
         _scale = size / IconGeometry.Grid;
 
@@ -31,6 +32,8 @@ public sealed class IconView : Control
     public override void Render(DrawingContext context)
     {
         var brush = Foreground ?? Brushes.Black;
+
+        _geometry ??= Geometry.Parse(_path);
 
         using var _ = context.PushTransform(Matrix.CreateScale(_scale, _scale));
         context.DrawGeometry(_filled ? brush : null, _filled ? null : PenFor(brush), _geometry);

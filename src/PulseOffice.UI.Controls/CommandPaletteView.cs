@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -205,7 +204,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
             Text = command.Title.TrimEnd('…', '.', ' '),
             FontSize = _metrics.FontSize,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        });
+        }.Themed(TextBlock.ForegroundProperty, command.IsAvailable ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary));
 
         var detail = command.Unavailable ?? command.Path;
         if (detail is { Length: > 0 } path)
@@ -246,7 +245,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
             : command.Title;
         if (!command.IsAvailable)
         {
-            grid.Opacity = 0.5;
+            glyph.Opacity = 0.5;
             name = $"{name}, {command.Unavailable}";
         }
 
@@ -266,20 +265,16 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
             ? null
             : (command.IconKey is { Length: > 0 } key ? _icons.Find(key) : null) ?? _icons.Find(command.Id.Value);
 
-        var frame = new Border
+        if (geometry is null) return new Border { Width = IconSize + 10, Height = IconSize + 10 };
+
+        return new Border
         {
             Width = IconSize + 10,
             Height = IconSize + 10,
             CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             VerticalAlignment = VerticalAlignment.Center,
+            Child = new IconView(geometry, IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
-
-        frame.Child = geometry is null
-            ? new Ellipse { Width = 5, Height = 5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-                .Themed(Shape.FillProperty, Palette.Keys.TextDisabled)
-            : new IconView(geometry, IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-
-        return frame;
     }
 
     private Control SearchGlyph() =>

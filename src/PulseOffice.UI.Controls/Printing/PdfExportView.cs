@@ -10,6 +10,7 @@ using PulseOffice.Printing;
 using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Printing;
@@ -168,8 +169,8 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
 
         _pageLabel = new TextBlock { FontSize = metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center, MinWidth = 120, TextAlignment = Avalonia.Media.TextAlignment.Center }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _previous = Small("‹", texts["template.preview.previous"], -1);
-        _next = Small("›", texts["template.preview.next"], 1);
+        _previous = new GlyphButton(InterfaceGlyphs.ChevronLeft, texts["template.preview.previous"], () => Turn(-1));
+        _next = new GlyphButton(InterfaceGlyphs.ChevronRight, texts["template.preview.next"], () => Turn(1));
         var paging = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = metrics.SpacingSmall };
         paging.Children.Add(_previous);
         paging.Children.Add(_pageLabel);
@@ -181,7 +182,7 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         AutomationProperties.SetName(_pages, texts["pdf.preview"]);
         layout.Preview = preview;
 
-        Content = new ScrollViewer { Content = layout, MaxHeight = 640, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        Content = new DialogScroller(layout) { MaxHeight = 640 };
 
         Footer = new DialogFooter(density)
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -440,14 +441,4 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
     private TextBlock Note(string text, DesignTokens.Metrics metrics) =>
         new TextBlock { Text = text, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 320 }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-
-    private Button Small(string caption, string name, int direction)
-    {
-        var button = new Button { Content = caption, Padding = new Thickness(10, 0), MinHeight = 22 };
-        button.Classes.Add("ribbon");
-        AutomationProperties.SetName(button, name);
-        ToolTip.SetTip(button, name);
-        button.Click += (_, _) => Turn(direction);
-        return button;
-    }
 }

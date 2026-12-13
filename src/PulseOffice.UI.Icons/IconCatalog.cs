@@ -133,8 +133,8 @@ public sealed class IconCatalog : IIconCatalog
         ["ledger.data.sortAscending"] = new("M6 20V5 M3 8l3-3 3 3 M11 6h9 M11 12h6 M11 18h3"),
         ["ledger.data.sortDescending"] = new("M6 5v15 M3 17l3 3 3-3 M11 6h3 M11 12h6 M11 18h9"),
         ["ledger.data.filterClear"] = new("M3 5h18l-7 8v7l-4-2v-5z M16 17l5 5 M21 17l-5 5"),
-        ["ledger.data.find"] = new("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21 M8 11h6"),
-        ["deck.edit.find"] = new("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21 M8 11h6"),
+        ["ledger.data.find"] = new("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21"),
+        ["deck.edit.find"] = new("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21"),
         ["ledger.data.findReplace"] = new("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21"),
 
         ["ledger.chart.column"] = new("M4 20h16 M7 20V11 M12 20V5 M17 20v-6"),
@@ -183,7 +183,7 @@ public sealed class IconCatalog : IIconCatalog
         ["ledger.print.pageSetup"] = new("M6 3h12v18H6z M9 7h6 M9 11h6 M9 15h4"),
         ["ledger.trace.clear"] = new("M5 19L19 5 M5 5l14 14"),
         ["shell.help.shortcuts"] = new("M3 7h18v10H3z M7 11h.01 M11 11h.01 M15 11h.01 M8 14h8"),
-        ["shell.view.commandPalette"] = new("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21 M8 11h6"),
+        ["shell.view.commandPalette"] = new("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21"),
 
         ["ui.refresh"] = new("M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7"),
         ["ui.dictionary.hyphen"] = new("M4 6h7 M4 12h5 M4 18h7 M13 12h3 M19 6v12"),

@@ -53,7 +53,7 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
                 Integer = true,
                 ShowSlider = true,
             }, units, culture),
-            Math.Round(request.CurrentPercent), texts, metrics, icons, texts["zoom.percent"], boxWidth: 56)
+            Math.Round(request.CurrentPercent), texts, metrics, texts["zoom.percent"], boxWidth: 56)
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };

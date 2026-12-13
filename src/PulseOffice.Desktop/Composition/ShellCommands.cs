@@ -26,6 +26,7 @@ public sealed class ShellCommands(
     Func<CommandExecutor> executor,
     Func<IUnsavedChangesGuard> unsaved,
     ITextCatalog texts,
+    PulseOffice.UI.Controls.History.IHistoryStepNames steps,
     PulseOffice.Platform.IHostSystem host)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -172,7 +173,7 @@ public sealed class ShellCommands(
             Id = new CommandId("shell.edit.undo"),
             MenuPath = "edit",
             DefaultGesture = "Ctrl+Z",
-            DescriptionWhen = _ => workspace.Active?.History.UndoDescription is { Length: > 0 } step ? texts.Format("tooltip.undo.step", step) : null,
+            DescriptionWhen = _ => workspace.Active?.History.UndoDescription is { Length: > 0 } step ? texts.Format("tooltip.undo.step", Described(step)) : null,
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.CanUndo,
             Execute = (_, _) =>
@@ -192,7 +193,7 @@ public sealed class ShellCommands(
         {
             Id = new CommandId("shell.edit.redo"),
             MenuPath = "edit",
-            DescriptionWhen = _ => workspace.Active?.History.RedoDescription is { Length: > 0 } step ? texts.Format("tooltip.redo.step", step) : null,
+            DescriptionWhen = _ => workspace.Active?.History.RedoDescription is { Length: > 0 } step ? texts.Format("tooltip.redo.step", Described(step)) : null,
 
             DefaultGesture = host.IsMacOS ? "Ctrl+Shift+Z" : "Ctrl+Y",
             Surface = CommandSurface.Common,
@@ -262,7 +263,7 @@ public sealed class ShellCommands(
         },
     ];
 
-    private string? Described(string? what) => what is not null && texts.Contains("history.folio." + what) ? texts["history.folio." + what] : what;
+    private string? Described(string? what) => what is null ? null : steps.Phrase(what);
 
     private bool Savable(PulseOffice.Shell.OpenDocument? document) => files.For(document) is not null;
 

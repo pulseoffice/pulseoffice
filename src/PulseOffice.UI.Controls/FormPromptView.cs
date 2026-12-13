@@ -75,6 +75,8 @@ public sealed record PathField(string Key, string Label, string Initial, Func<Ca
 public sealed record FormFieldEditor(Control Editor, Func<object> Read, bool Labelled = true)
 {
     public Action<Action>? Observe { get; init; }
+
+    public bool AlignTop { get; init; }
 }
 
 public abstract record CustomFormField(string Key, string Label) : FormField(Key, Label)
@@ -249,7 +251,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                         Presets = number.Presets,
                         ShowSlider = number.ShowSlider,
                     }, _services.Units, System.Globalization.CultureInfo.CurrentCulture),
-                    number.Initial, _texts, metrics, _services.Icons, measured.Label, boxWidth: 80)
+                    number.Initial, _texts, metrics, measured.Label, boxWidth: 80)
                 {
                     HorizontalAlignment = HorizontalAlignment.Left,
                 };
@@ -315,7 +317,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 built.Observe?.Invoke(Touched);
                 _sizedByCaller = true;
                 return built.Labelled
-                    ? new DialogRow(field.Label, built.Editor, metrics, editorWidth: Natural(built.Editor, 420))
+                    ? new DialogRow(field.Label, built.Editor, metrics, editorWidth: Natural(built.Editor, 420), alignTop: built.AlignTop)
                     : new DialogRow(null, built.Editor, metrics, DialogRowKind.Wide, editorWidth: Natural(built.Editor, 560));
 
             default:

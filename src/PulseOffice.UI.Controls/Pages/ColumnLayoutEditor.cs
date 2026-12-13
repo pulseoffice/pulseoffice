@@ -9,7 +9,6 @@ using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Fields;
 using PulseOffice.UI.Controls.Galleries;
 using PulseOffice.UI.Controls.Preview;
-using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Pages;
@@ -48,10 +47,10 @@ public interface IColumnLayoutEditors
     ColumnLayoutEditor Create(ColumnLayout initial, string unit, DesignTokens.Metrics metrics);
 }
 
-public sealed class ColumnLayoutEditors(IPageSketchLayout layout, IGalleryNavigator navigator, IMeasureUnits units, IIconCatalog icons, ITextCatalog texts) : IColumnLayoutEditors
+public sealed class ColumnLayoutEditors(IPageSketchLayout layout, IGalleryNavigator navigator, IMeasureUnits units, ITextCatalog texts) : IColumnLayoutEditors
 {
     public ColumnLayoutEditor Create(ColumnLayout initial, string unit, DesignTokens.Metrics metrics) =>
-        new(initial, unit, new ColumnPresetPainter(layout), navigator, units, icons, texts, metrics);
+        new(initial, unit, new ColumnPresetPainter(layout), navigator, units, texts, metrics);
 }
 
 public sealed class ColumnLayoutEditor : UserControl
@@ -73,21 +72,19 @@ public sealed class ColumnLayoutEditor : UserControl
     private readonly string _unit;
     private readonly double _textWidth;
     private readonly IMeasureUnits _units;
-    private readonly IIconCatalog _icons;
     private readonly ITextCatalog _texts;
     private readonly DesignTokens.Metrics _metrics;
     private bool _loading;
 
     public ColumnLayoutEditor(
         ColumnLayout initial, string unit, IThumbnailPainter<int> painter, IGalleryNavigator navigator, IMeasureUnits units,
-        IIconCatalog icons, ITextCatalog texts, DesignTokens.Metrics metrics)
+        ITextCatalog texts, DesignTokens.Metrics metrics)
     {
         ArgumentNullException.ThrowIfNull(initial);
         ArgumentNullException.ThrowIfNull(texts);
         _unit = unit;
         _textWidth = initial.TextWidth > 0 ? initial.TextWidth : 17;
         _units = units;
-        _icons = icons;
         _texts = texts;
         _metrics = metrics;
         var culture = CultureInfo.CurrentCulture;
@@ -154,7 +151,7 @@ public sealed class ColumnLayoutEditor : UserControl
     private MeasureField Measure(double value, string name)
     {
         var field = new MeasureField(new MeasureEntry(new MeasureOptions(_unit, 0, 1000, _unit == "cm" ? 0.05 : 1), _units, CultureInfo.CurrentCulture),
-            value, _texts, _metrics, _icons, name, boxWidth: 64)
+            value, _texts, _metrics, name, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

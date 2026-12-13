@@ -13,7 +13,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Dictionaries;
 
-public sealed record DictionaryManagerServices(IDictionaryManager Manager, IIconCatalog Icons, ITextCatalog Texts, IDiagnosticTexts Diagnostics);
+public sealed record DictionaryManagerServices(IDictionaryManager Manager, IIconCatalog Icons, ITextCatalog Texts, IDiagnosticTexts Diagnostics, ILanguageNames LanguageNames);
 
 public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialogFooterOwner
 {
@@ -42,7 +42,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _chrome = new DialogChrome(services.Icons, DesignTokens.For(InterfaceDensity.Compact));
-        _describe = new DictionaryDescriptions(services.Texts);
+        _describe = new DictionaryDescriptions(services.Texts, services.LanguageNames);
 
         _search = new TextBox
         {
@@ -149,6 +149,9 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         _note.Margin = new Thickness(0, Metrics.SpacingSmall, 0, 0);
         left.Children.Add(top);
         left.Children.Add(_note);
+        var legend = Legend();
+        DockPanel.SetDock(legend, Dock.Bottom);
+        left.Children.Add(legend);
         left.Children.Add(_chrome.Card(new ScrollViewer { Content = _list, Padding = new Thickness(4) }));
 
         var divider = new Border { Width = 1, Margin = new Thickness(Metrics.SpacingLarge, 0) }
@@ -244,6 +247,36 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         _ => 5,
     };
 
+    private Control Mark(DictionaryPart part, string colour) =>
+        _services.Icons.Find(_describe.PartIcon(part)) is { } geometry
+            ? new IconView(geometry, 12) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, colour)
+            : new Border { Width = 12, Height = 12 };
+
+    private Control Legend()
+    {
+        var legend = new WrapPanel { Margin = new Thickness(0, Metrics.SpacingSmall, 0, 0) };
+        foreach (var part in Enum.GetValues<DictionaryPart>()) legend.Children.Add(LegendEntry(Mark(part, Palette.Keys.TextSecondary), _describe.Part(part)));
+        foreach (var status in LegendStatuses)
+            legend.Children.Add(LegendEntry(
+                new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center }
+                    .Themed(Border.BackgroundProperty, _describe.StatusColour(status)), _describe.Status(status)));
+        return legend;
+    }
+
+    private static readonly DictionaryStatus[] LegendStatuses = [DictionaryStatus.Installed, DictionaryStatus.OnSystem, DictionaryStatus.UpdateAvailable, DictionaryStatus.Available];
+
+    private StackPanel LegendEntry(Control mark, string label) => new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 4,
+        Margin = new Thickness(0, 0, Metrics.SpacingMedium, 2),
+        Children =
+        {
+            mark,
+            new TextBlock { Text = label, FontSize = Metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+        },
+    };
+
     private Button Row(string root, IReadOnlyList<DictionaryLanguage> variants)
     {
         var name = new TextBlock { Text = _describe.LanguageName(root), FontWeight = FontWeight.Medium, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -251,10 +284,9 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         foreach (var part in variants[0].Parts.Select(state => state.Part))
         {
             var status = Best(variants.Select(language => language[part]));
-            var dot = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center }
-                .Themed(Border.BackgroundProperty, _describe.StatusColour(status));
-            ToolTip.SetTip(dot, $"{_describe.Part(part)}: {_describe.Status(status)}");
-            marks.Children.Add(dot);
+            var mark = Mark(part, _describe.StatusColour(status));
+            ToolTip.SetTip(mark, $"{_describe.Part(part)}: {_describe.Status(status)}");
+            marks.Children.Add(mark);
         }
 
         var code = new TextBlock

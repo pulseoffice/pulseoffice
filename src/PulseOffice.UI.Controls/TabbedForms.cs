@@ -47,9 +47,8 @@ public sealed class TabbedForms(IDialogService dialogs, ITextCatalog texts) : IT
     {
         ArgumentNullException.ThrowIfNull(tabs);
         var view = Build(tabs, initialTab);
-        var fitted = view.Panels.Any(panel => panel.PreferredWidth is null)
-            ? width
-            : view.Panels.Max(panel => panel.SuggestedWidth);
+        var suggested = view.Panels.Max(panel => panel.SuggestedWidth);
+        var fitted = view.Panels.Any(panel => panel.PreferredWidth is null) ? Math.Max(width, suggested) : suggested;
         fitted = Math.Min(Math.Max(fitted, view.Dialog.StripWidth + DialogLayoutMeasures.ChromeAllowance), DialogLayoutMeasures.MaximumDialogWidth);
         return await dialogs.ShowAsync<Dictionary<string, object>>(view.Dialog, new DialogOptions { TitleKey = titleKey, PreferredWidth = fitted }, ct).ConfigureAwait(true);
     }

@@ -74,7 +74,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
 
     public Control? Footer => _footer;
 
-    public double? PreferredWidth => 760;
+    public double? PreferredWidth => 860;
 
     public ShapePickerModel Model => _model;
 
@@ -187,7 +187,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
 
         _gallery = new ThumbnailGallery<ShapeChoice>(items, _painter, new GalleryNavigator(), new ThumbnailGalleryOptions
         {
-            TileWidth = 84,
+            TileWidth = 100,
             ThumbnailHeight = 52,
             Scrolls = true,
             FrameBorder = false,

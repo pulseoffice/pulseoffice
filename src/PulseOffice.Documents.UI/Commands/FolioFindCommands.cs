@@ -49,9 +49,11 @@ public sealed class FolioFindCommands(
         Viewing("folio.tools.wordCount") with { Execute = (_, ct) => CountAsync(ct) },
     ];
 
+    public IFindPanelSource PanelSource() => new FolioFindPanelSource(this);
+
     private Task ShowPanel()
     {
-        find.Pages.Show(find.Panel, () => new FolioFindPanelSource(this));
+        find.Pages.Show(find.Panel);
         return Task.CompletedTask;
     }
 

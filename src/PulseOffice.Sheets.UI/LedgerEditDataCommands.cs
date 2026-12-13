@@ -77,11 +77,7 @@ public sealed class LedgerEditDataCommands(
             EnabledWhen = _ => formatting.CanFormat,
             Execute = (_, _) =>
             {
-                pages.Show(panel, () => new PulseOffice.UI.Controls.Search.TargetFindPanelSource(
-                    () => Context.Workbook is null ? null : FindTarget(),
-                    query => FindDialog(CancellationToken.None, query),
-                    request => { if (Context.Workbook is { } shown) highlights.Show(shown, FindTarget().QueryOf(request)); },
-                    () => { if (Context.Workbook is { } shown) highlights.Clear(shown); }));
+                pages.Show(panel);
                 return Task.CompletedTask;
             },
         },
@@ -96,6 +92,12 @@ public sealed class LedgerEditDataCommands(
             Execute = (_, ct) => FindDialog(ct),
         },
     ];
+
+    public PulseOffice.UI.Controls.Search.IFindPanelSource PanelSource() => new PulseOffice.UI.Controls.Search.TargetFindPanelSource(
+        () => Context.Workbook is null ? null : FindTarget(),
+        query => FindDialog(CancellationToken.None, query),
+        request => { if (Context.Workbook is { } shown) highlights.Show(shown, FindTarget().QueryOf(request)); },
+        () => { if (Context.Workbook is { } shown) highlights.Clear(shown); });
 
     private LedgerFindTarget FindTarget(string? query = null) =>
         new(Context, status, texts, guard, search ?? new WorkbookSearch(), workspace.Active?.IsReadOnly == true, scopes: findScope, initialQuery: query);

@@ -75,22 +75,13 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
     private readonly IconChoiceGroup _orientation;
     private readonly StackPanel _scaling = new() { Spacing = 6 };
     private bool _fit = true;
-    private readonly NumericUpDown _firstNumber;
+    private readonly NumberBox _firstNumber;
     private bool _syncing;
 
     public SlideSizeView(SlideSize current, SlideSizeServices services, int firstSlideNumber = 1)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _firstNumber = new NumericUpDown
-        {
-            Minimum = 0,
-            Maximum = 9999,
-            Increment = 1,
-            FormatString = "0",
-            Value = Math.Clamp(firstSlideNumber, 0, 9999),
-            Width = 120,
-            HorizontalAlignment = HorizontalAlignment.Left,
-        };
+        _firstNumber = new NumberBox(new NumberEntry(new NumericBounds(0, 9999), true, CultureInfo.CurrentCulture), firstSlideNumber, _metrics, boxWidth: 72);
         Avalonia.Automation.AutomationProperties.SetName(_firstNumber, Texts["deck.slideSize.firstNumber"]);
         var presets = Enum.GetValues<SlideSizePreset>();
         _gallery = new ThumbnailGallery<SlideSizePreset>(
@@ -182,9 +173,9 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
 
     public SlideSize Size => new(Twip.FromCentimeters(_width.Value), Twip.FromCentimeters(_height.Value));
 
-    public int FirstSlideNumber => (int)Math.Clamp(_firstNumber.Value ?? 1, 0, 9999);
+    public int FirstSlideNumber => (int)_firstNumber.Read();
 
-    public NumericUpDown FirstNumberField => _firstNumber;
+    public NumberBox FirstNumberField => _firstNumber;
 
     public SlideSizeResult Result() => new(Size, _fit, FirstSlideNumber);
 
@@ -245,7 +236,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
 
     private MeasureField Centimetres(double value, string name) =>
         new(new MeasureEntry(new MeasureOptions("cm", 1, 150, 0.1) { LargeStep = 1 }, _services.Units, CultureInfo.CurrentCulture),
-            Math.Round(value, 2), Texts, _metrics, _services.Icons, name, boxWidth: 72)
+            Math.Round(value, 2), Texts, _metrics, name, boxWidth: 72)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };
