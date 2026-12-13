@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Net;
 using System.Text;
 using PulseOffice.Foundation.Diagnostics;
@@ -16,6 +17,8 @@ public class CloudRound30Tests
 
         public string DisplayName => "Memory";
 
+        public bool Refuses { get; init; }
+
         public bool IsAvailable => true;
 
         public ISecretVault Current => this;
@@ -25,6 +28,7 @@ public class CloudRound30Tests
 
         public Task<bool> WriteAsync(string service, string account, string secret, CancellationToken ct = default)
         {
+            if (Refuses) return Task.FromResult(false);
             _secrets[$"{service}/{account}"] = secret;
             return Task.FromResult(true);
         }
@@ -108,10 +112,35 @@ public class CloudRound30Tests
         await sessions.SignInAsync(connection, ct);
         Assert.True(vault.Holds(connection.TokenKey));
 
-        await new RemoteCredentials(vault, [sessions]).ForgetAsync(connection, ct);
+        await new RemoteCredentials(vault, [sessions], NullLogger<RemoteCredentials>.Instance).ForgetAsync(connection, ct);
 
         Assert.False(vault.Holds(connection.TokenKey));
         Assert.False(sessions.IsSignedIn(connection));
+    }
+
+    private sealed class Lines : Microsoft.Extensions.Logging.ILogger<RemoteCredentials>
+    {
+        public List<string> Written { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Written.Add(formatter(state, exception));
+    }
+
+    [Fact]
+    public async Task A_password_the_vault_refuses_is_reported_and_logged_without_the_password()
+    {
+        var log = new Lines();
+        var credentials = new RemoteCredentials(new MemoryVault { Refuses = true }, [], log);
+
+        var kept = await credentials.KeepPasswordAsync(new RemoteConnection { Name = "Server", Protocol = RemoteProtocol.WebDav }, "throwaway", TestContext.Current.CancellationToken);
+
+        Assert.False(kept);
+        Assert.Contains("Server", Assert.Single(log.Written));
+        Assert.DoesNotContain("throwaway", log.Written[0]);
     }
 
     [Fact]
@@ -119,7 +148,7 @@ public class CloudRound30Tests
     {
         var vault = new MemoryVault();
         var connection = new RemoteConnection { Name = "Server", Protocol = RemoteProtocol.WebDav };
-        var credentials = new RemoteCredentials(vault, []);
+        var credentials = new RemoteCredentials(vault, [], NullLogger<RemoteCredentials>.Instance);
         var ct = TestContext.Current.CancellationToken;
 
         await credentials.KeepPasswordAsync(connection, "secret", ct);

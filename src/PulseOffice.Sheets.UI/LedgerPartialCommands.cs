@@ -96,7 +96,7 @@ public sealed class LedgerPartialCommands(
 
     private IReadOnlyList<(CellAddress Address, Cell Cell)> AutoFilled(Worksheet sheet, SeriesRequest request)
     {
-        var range = request.Range;
+        var range = WithoutUnusedEdge(sheet, request.Range);
         var source = request.ByColumns
             ? new CellRange(range.Start, new CellAddress(range.Start.Row, range.End.Column))
             : new CellRange(range.Start, new CellAddress(range.End.Row, range.Start.Column));

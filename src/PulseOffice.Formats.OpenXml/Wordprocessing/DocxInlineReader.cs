@@ -138,12 +138,12 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
         [typeof(W.BookmarkEnd)] = (element, collector) => ReadBookmarkEnd((W.BookmarkEnd)element, collector),
         [typeof(W.CommentRangeStart)] = (element, collector) => ReadCommentStart((W.CommentRangeStart)element, collector),
         [typeof(W.CommentRangeEnd)] = (element, collector) => ReadCommentEnd((W.CommentRangeEnd)element, collector),
-        [typeof(W.InsertedRun)] = (element, collector) => Inserted(((W.InsertedRun)element).Author?.Value, ((W.InsertedRun)element).Date?.Value, element.ChildElements, collector, null),
-        [typeof(W.MoveToRun)] = (element, collector) => Inserted(((W.MoveToRun)element).Author?.Value, ((W.MoveToRun)element).Date?.Value, element.ChildElements, collector,
-            MoveId(RangeName<W.MoveToRangeStart>(element, start => start.Name?.Value), ((W.MoveToRun)element).Author?.Value, ((W.MoveToRun)element).Date?.Value)),
-        [typeof(W.DeletedRun)] = (element, collector) => Deleted(((W.DeletedRun)element).Author?.Value, ((W.DeletedRun)element).Date?.Value, element.ChildElements, collector, null),
-        [typeof(W.MoveFromRun)] = (element, collector) => Deleted(((W.MoveFromRun)element).Author?.Value, ((W.MoveFromRun)element).Date?.Value, element.ChildElements, collector,
-            MoveId(RangeName<W.MoveFromRangeStart>(element, start => start.Name?.Value), ((W.MoveFromRun)element).Author?.Value, ((W.MoveFromRun)element).Date?.Value)),
+        [typeof(W.InsertedRun)] = (element, collector) => Inserted(((W.InsertedRun)element).Author?.Value, ((W.InsertedRun)element).Date?.InnerText, element.ChildElements, collector, null),
+        [typeof(W.MoveToRun)] = (element, collector) => Inserted(((W.MoveToRun)element).Author?.Value, ((W.MoveToRun)element).Date?.InnerText, element.ChildElements, collector,
+            MoveId(RangeName<W.MoveToRangeStart>(element, start => start.Name?.Value), ((W.MoveToRun)element).Author?.Value, ((W.MoveToRun)element).Date?.InnerText)),
+        [typeof(W.DeletedRun)] = (element, collector) => Deleted(((W.DeletedRun)element).Author?.Value, ((W.DeletedRun)element).Date?.InnerText, element.ChildElements, collector, null),
+        [typeof(W.MoveFromRun)] = (element, collector) => Deleted(((W.MoveFromRun)element).Author?.Value, ((W.MoveFromRun)element).Date?.InnerText, element.ChildElements, collector,
+            MoveId(RangeName<W.MoveFromRangeStart>(element, start => start.Name?.Value), ((W.MoveFromRun)element).Author?.Value, ((W.MoveFromRun)element).Date?.InnerText)),
         [typeof(DocumentFormat.OpenXml.Math.OfficeMath)] = (element, collector) => Object(objects.Formulas.Read((DocumentFormat.OpenXml.Math.OfficeMath)element, collector.Context, collector.ParagraphId), collector),
         [typeof(DocumentFormat.OpenXml.Math.Paragraph)] = (element, collector) => ReadMathParagraph((DocumentFormat.OpenXml.Math.Paragraph)element, collector),
         [typeof(W.SdtRun)] = (element, collector) => ReadSdtRun((W.SdtRun)element, collector),
@@ -261,14 +261,14 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
         Walk(sdt.SdtContentRun?.ChildElements ?? Enumerable.Empty<OpenXmlElement>(), collector);
     }
 
-    private DateTimeOffset Date(DateTime? value) => paragraphMarks.Date(value);
+    private DateTimeOffset Date(string? value) => paragraphMarks.Date(value);
 
-    private string MoveId(string? name, string? author, DateTime? date) => paragraphMarks.MoveId(name, author, date);
+    private string MoveId(string? name, string? author, string? date) => paragraphMarks.MoveId(name, author, date);
 
     private string? RangeName<TStart>(OpenXmlElement element, Func<TStart, string?> name) where TStart : OpenXmlElement =>
         paragraphMarks.RangeName(element, name);
 
-    private void Inserted(string? author, DateTime? date, IEnumerable<OpenXmlElement> children, Collector collector, string? moveId)
+    private void Inserted(string? author, string? date, IEnumerable<OpenXmlElement> children, Collector collector, string? moveId)
     {
         var when = Date(date);
         var change = collector.LastInsertion;
@@ -295,7 +295,7 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
     private Insertion Continue(W.TrackChangeType mark, string? moveId, Collector collector)
     {
         var author = mark.Author?.Value ?? string.Empty;
-        var when = Date(mark.Date?.Value);
+        var when = Date(mark.Date?.InnerText);
         var change = collector.LastInsertion;
         var closing = change is null ? -1 : collector.Marks.FindLastIndex(found => found is ChangeMark { Edge: MarkEdge.End } end && end.ChangeId == change.Id && end.Offset == collector.Length);
         if (change is not null && closing >= 0 && change.Author == author && change.Date == when && change.MoveId == moveId)
@@ -309,7 +309,7 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
         return created;
     }
 
-    private void Deleted(string? author, DateTime? date, IEnumerable<OpenXmlElement> children, Collector collector, string? moveId)
+    private void Deleted(string? author, string? date, IEnumerable<OpenXmlElement> children, Collector collector, string? moveId)
     {
         var runs = new List<TextRun>();
         var marks = new List<InlineMark>();
@@ -719,7 +719,7 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
             collector.Format = new OpenFormat(collector.Context.Document.NextId("change"), key)
             {
                 Author = change.Author?.Value ?? string.Empty,
-                Date = Date(change.Date?.Value),
+                Date = Date(change.Date?.InnerText),
             };
             collector.Marks.Add(new ChangeMark(collector.Length, collector.Format.Id, MarkEdge.Start));
         }

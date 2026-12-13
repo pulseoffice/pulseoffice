@@ -33,6 +33,8 @@ public sealed class ShellPrintCommands(
     IPaperCatalog papers,
     PulseOffice.UI.Controls.Printing.IPrintPageRasterizer rasterizer,
     IShellOpener opener,
+    IDirectExport directExport,
+    IFileErrorTexts fileErrors,
     ILogger<ShellPrintCommands> logger)
 {
 
@@ -160,19 +162,42 @@ public sealed class ShellPrintCommands(
                 printable = profile.Layouts[Math.Clamp(index, 0, profile.Layouts.Count - 1)].Build(choice.IncludeHidden);
         }
 
-        var chosen = direct && BesideDocument(active.Document) is { } beside
-            ? LocalFile(beside)
-            : await files.SaveFileAsync(texts["dialog.exportPdf.title"], name + ".pdf", [new FileFilter("PDF", ["pdf"])], ct).ConfigureAwait(true);
-        if (chosen is null) return;
+        Task<ChosenFile?> ChooseAsync() =>
+            files.SaveFileAsync(texts["dialog.exportPdf.title"], name + ".pdf", [new FileFilter("PDF", ["pdf"])], ct);
 
-        Report(await atomic.WriteAsync(chosen, stream => exporter.Write(printable, stream, options), written => written.Succeeded, ct).ConfigureAwait(true), chosen.Path);
+        var source = active.Document.Path;
+        var beside = direct ? BesideDocument(active.Document) : null;
+        var chosen = beside is not null && source is not null
+            ? await directExport.TargetAsync(source, beside, ChooseAsync, ct).ConfigureAwait(true)
+            : await ChooseAsync().ConfigureAwait(true);
+
+        if (chosen is null || await WritePdfAsync(chosen, printable, options, source, ct).ConfigureAwait(true) is not { } refused) return;
+        if (beside is null || !string.Equals(chosen.Path, beside, StringComparison.Ordinal))
+        {
+            status.Report(refused, NotificationSeverity.Error);
+            return;
+        }
+
+        var elsewhere = await directExport.ElsewhereAsync(beside, refused, ChooseAsync, ct).ConfigureAwait(true);
+        if (elsewhere is not null && await WritePdfAsync(elsewhere, printable, options, source, ct).ConfigureAwait(true) is { } again)
+            status.Report(again, NotificationSeverity.Error);
     }
 
-    private static ChosenFile LocalFile(string path) => new(path, Path.GetFileName(path))
+    private async Task<string?> WritePdfAsync(ChosenFile target, IPrintableDocument printable, PdfExportOptions options, string? source, CancellationToken ct)
     {
-        OpenRead = _ => Task.FromResult<Stream>(File.OpenRead(path)),
-        OpenWrite = _ => Task.FromResult<Stream>(File.Create(path)),
-    };
+        try
+        {
+            var result = await atomic.WriteAsync(target, stream => exporter.Write(printable, stream, options), written => written.Succeeded, ct).ConfigureAwait(true);
+            if (result.Succeeded) directExport.Remember(source, target.Path);
+            Report(result, target.Path);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning("Could not write the PDF {Name}: {Reason}", target.Name, ex.Message);
+            return fileErrors.Describe(ex, target.Path, FileOperation.Export);
+        }
+    }
 
     private static string? BesideDocument(OpenDocument document) =>
         document.Path is { Length: > 0 } path && Path.GetDirectoryName(Path.GetFullPath(path)) is { Length: > 0 } folder && Directory.Exists(folder)
@@ -243,7 +268,8 @@ public sealed class ShellPrintCommands(
         {
             var chosen = await files.SaveFileAsync(texts["print.toPdf"], name + ".pdf", [new FileFilter("PDF", ["pdf"])], ct).ConfigureAwait(true);
             if (chosen is null) return;
-            Report(await atomic.WriteAsync(chosen, output => exporter.Write(imposed, output, new PdfExportOptions(Title: name) { Bookmarks = false, Links = false, Notes = false, Forms = false }), written => written.Succeeded, ct).ConfigureAwait(true), chosen.Path);
+            if (await WritePdfAsync(chosen, imposed, new PdfExportOptions(Title: name) { Bookmarks = false, Links = false, Notes = false, Forms = false }, source: null, ct).ConfigureAwait(true) is { } refused)
+                status.Report(refused, NotificationSeverity.Error);
             return;
         }
 

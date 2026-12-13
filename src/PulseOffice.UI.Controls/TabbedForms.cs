@@ -65,7 +65,16 @@ public sealed class TabbedForms(IDialogService dialogs, ITextCatalog texts) : IT
             [.. tabs.Select((tab, index) => new DialogTab(tab.Title, () => panels[index]))],
             () => new Dictionary<string, object>(feed.Current),
             texts,
-            initialTab: initialTab);
+            initialTab: initialTab,
+            problemTabAsync: () => ProblemTabAsync(panels));
         return (dialog, panels);
+    }
+
+    private static async Task<int?> ProblemTabAsync(IReadOnlyList<FormPromptView> panels)
+    {
+        for (var index = 0; index < panels.Count; index++)
+            if (!await panels[index].ValidateAsync().ConfigureAwait(true)) return index;
+
+        return null;
     }
 }

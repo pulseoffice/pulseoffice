@@ -9,6 +9,8 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed class DocxParagraphMarkJoins(DocxParagraphMarkChanges paragraphMarks, IParagraphText text)
 {
+    private readonly RecordedMoments _moments = new();
+
     private sealed record Signature(string Author, DateTimeOffset Date, string? MoveId);
 
     public bool MarkDeleted(W.Paragraph element) => paragraphMarks.Deletion(element) is not null;
@@ -62,7 +64,7 @@ public sealed class DocxParagraphMarkJoins(DocxParagraphMarkChanges paragraphMar
     private Signature SignatureOf(W.Paragraph element)
     {
         var mark = paragraphMarks.Deletion(element)!;
-        var date = mark.Date?.Value is { } when ? new DateTimeOffset(DateTime.SpecifyKind(when, DateTimeKind.Utc)) : DateTimeOffset.UnixEpoch;
+        var date = _moments.Read(mark.Date?.InnerText) ?? DateTimeOffset.UnixEpoch;
         return new Signature(mark.Author?.Value ?? string.Empty, date, paragraphMarks.MarkMoveId(element, mark));
     }
 

@@ -98,6 +98,7 @@ internal static class FontComposition
         services.AddSingleton<PulseOffice.UI.Controls.Fonts.IFontActivation, PulseOffice.UI.Controls.Fonts.FontActivation>();
         services.AddSingleton<PulseOffice.UI.Controls.Fonts.FontDescriptions>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Fonts.IFontSubstitutes, PulseOffice.UI.Controls.Fonts.MetricCompatibleSubstitutes>();
+        services.AddSingleton<PulseOffice.UI.Controls.Fonts.IMissingFontSubstitution, PulseOffice.UI.Controls.Fonts.MissingFontSubstitution>();
         services.AddSingleton<PulseOffice.UI.Controls.Fonts.IFontAvailability, PulseOffice.UI.Controls.Fonts.AvaloniaFontAvailability>();
         services.AddSingleton<PulseOffice.UI.Controls.Fonts.IDisplayFonts, PulseOffice.UI.Controls.Fonts.DisplayFonts>();
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPageImageBitmaps, PulseOffice.UI.Controls.Printing.PageImageBitmaps>();

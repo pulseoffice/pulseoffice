@@ -35,7 +35,7 @@ internal static class Program
             Log.Information("Instance hand-off checked {Elapsed} ms after Main", Since(startedAt));
             if (!DisplayIsReady()) return;
             var launch = Launch(loggerFactory, startedAt);
-            BuildAvaloniaApp(loggerFactory, logDetail, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(), arrivals, launch)
+            BuildAvaloniaApp(loggerFactory, logDetail, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(new PulseOffice.UI.Controls.Fonts.RegularFaceFirst()), arrivals, launch)
                 .AfterSetup(_ => Log.Information("Avalonia set up {Elapsed} ms after Main", Since(startedAt)))
                 .StartWithClassicDesktopLifetime(args);
         }

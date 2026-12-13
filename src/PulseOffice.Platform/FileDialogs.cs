@@ -9,7 +9,20 @@ public sealed record ChosenFile(string Path, string Name) : IAsyncDisposable
 
     public IAsyncDisposable? Handle { get; init; }
 
+    public FileFilter? Filter { get; init; }
+
+    public bool ExtensionPending { get; init; }
+
+    public bool ReplacementConfirmed { get; init; } = true;
+
     public ValueTask DisposeAsync() => Handle?.DisposeAsync() ?? ValueTask.CompletedTask;
+}
+
+public sealed record SaveFileRequest(string Title, string SuggestedName, IReadOnlyList<FileFilter> Filters)
+{
+    public string? OwnPath { get; init; }
+
+    public bool NameOnly { get; init; }
 }
 
 public interface IFileDialogService
@@ -28,6 +41,9 @@ public interface IFileDialogService
     Task<ChosenFile?> SaveFileAsync(
         string title, string suggestedName, IReadOnlyList<FileFilter> filters,
         CancellationToken ct = default);
+
+    Task<ChosenFile?> SaveFileAsync(SaveFileRequest request, CancellationToken ct = default) =>
+        SaveFileAsync(request.Title, request.SuggestedName, request.Filters, ct);
 }
 
 public interface ISaveNameCorrection

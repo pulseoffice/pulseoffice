@@ -6,6 +6,7 @@ public enum FileOperation
 {
     Open,
     Save,
+    Export,
 }
 
 public enum FileFailureKind
@@ -15,6 +16,7 @@ public enum FileFailureKind
     AccessDenied,
     NotFound,
     DiskFull,
+    WriteProtected,
 }
 
 public interface IFileFailureClassifier
@@ -32,6 +34,7 @@ public sealed class FileFailureClassifier : IFileFailureClassifier
 
     public FileFailureKind Classify(Exception exception) => exception switch
     {
+        PulseOffice.Platform.WriteProtectedFileException => FileFailureKind.WriteProtected,
         UnauthorizedAccessException => FileFailureKind.AccessDenied,
         FileNotFoundException or DirectoryNotFoundException => FileFailureKind.NotFound,
         IOException io when ErrorCode(io) is SharingViolation or LockViolation => FileFailureKind.InUse,
@@ -63,7 +66,8 @@ public sealed class FileErrorTexts(IFileFailureClassifier classifier, ITextCatal
             FileFailureKind.InUse => texts.Format($"file.error.{verb}.inUse", name),
             FileFailureKind.AccessDenied => operation == FileOperation.Open
                 ? texts.Format("file.error.open.denied", name)
-                : texts.Format("file.error.save.denied", name, folder),
+                : texts.Format($"file.error.{(operation == FileOperation.Export ? "export" : "save")}.denied", name, folder),
+            FileFailureKind.WriteProtected => texts.Format("file.error.save.protected", name),
             FileFailureKind.NotFound => texts.Format($"file.error.{verb}.notFound", name, folder),
             FileFailureKind.DiskFull => texts.Format("file.error.save.diskFull", name, folder),
             _ => texts.Format($"status.{verb}.failed", exception.Message),

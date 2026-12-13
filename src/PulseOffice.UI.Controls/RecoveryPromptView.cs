@@ -85,7 +85,8 @@ public sealed class RecoveryPromptView : UserControl, IDialogContent, IDialogFoo
         Content = new ScrollViewer { Content = layout, MaxHeight = 420 };
 
         Footer = new DialogFooter(density)
-            .WithCancel(texts["recovery.discard"], () => Completed?.Invoke(this, false))
+            .WithCancel(texts["recovery.later"], () => Completed?.Invoke(this, null))
+            .WithAction(texts["recovery.discard"], () => Completed?.Invoke(this, false))
             .WithAction(texts["recovery.restore"], () => Completed?.Invoke(this, Selected()), primary: true);
     }
 

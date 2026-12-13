@@ -48,7 +48,7 @@ public partial class App : Application
             {
                 if (args is not FileActivatedEventArgs files) return;
                 var arrivals = await _arrivalsReady.Task;
-                await arrivals.OpenAsync(files.Files.Select(file => file.TryGetLocalPath()));
+                await arrivals.OpenActivatedAsync(files.Files.Select(file => file.TryGetLocalPath()));
             };
 
         var progress = Launch.Begin(this);
@@ -132,6 +132,7 @@ public partial class App : Application
         services.GetRequiredService<PulseOffice.Shell.SignatureStatusIndicator>().Start();
         services.GetRequiredService<PulseOffice.Shell.FormDesignModeOnOpen>().Start();
         services.GetRequiredService<PulseOffice.Shell.ReadOnlyOnOpen>().Start();
+        services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IMissingFontSubstitution>().Apply();
         _ = services.GetRequiredService<DocumentFontRegistrar>();
         services.GetRequiredService<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>().Start();
         _ = services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IFontActivation>().WarmUpAsync();

@@ -63,6 +63,8 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
 
     public IReadOnlyList<TRow> Rows => [.. _editors.Select(editor => editor.Read())];
 
+    protected IReadOnlyList<IConditionRowEditor<TRow>> Editors => _editors;
+
     protected abstract TRow NewRow();
 
     protected abstract IConditionRowEditor<TRow> CreateEditor(TRow row);

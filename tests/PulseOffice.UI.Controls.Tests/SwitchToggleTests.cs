@@ -1,3 +1,4 @@
+using Avalonia;
 using PulseOffice.Testing;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
@@ -58,5 +59,23 @@ public sealed class SwitchToggleTests
         Assert.True(toggle.IsOn);
         Assert.Equal(Avalonia.Automation.Peers.AutomationControlType.CheckBox, peer.GetAutomationControlType());
         Assert.Equal(ToggleState.On, ((IToggleProvider)peer).ToggleState);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task An_off_switch_answers_a_click_anywhere_on_its_track() => Session.Dispatch(() =>
+    {
+        var (window, toggle) = Open();
+
+        foreach (var share in new[] { 0.5, 0.8 })
+        {
+            toggle.IsOn = false;
+            var point = toggle.TranslatePoint(new Point(toggle.Bounds.Width * share, toggle.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(toggle.IsOn);
+        }
+
+        window.Close();
     }, CancellationToken.None);
 }

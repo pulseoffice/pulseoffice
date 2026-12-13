@@ -120,6 +120,8 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Shell.IUnsavedChangesGuard, PulseOffice.Shell.UnsavedChangesGuard>();
         services.AddSingleton<PulseOffice.Shell.IMissingRecentPrompt, PulseOffice.Shell.MissingRecentPrompt>();
         services.AddSingleton<PulseOffice.Shell.ISignedSaveGuard, PulseOffice.Shell.SignedSaveGuard>();
+        services.AddSingleton<PulseOffice.Shell.IUnencryptedSaveGuard, PulseOffice.Shell.UnencryptedSaveGuard>();
+        services.AddSingleton<PulseOffice.Shell.IDirectExport, PulseOffice.Shell.DirectExport>();
         services.AddSingleton<PulseOffice.Formats.Packaging.Legacy.ILegacyOdfUpgrader, PulseOffice.Formats.Packaging.Legacy.LegacyOdfUpgrader>();
         services.AddSingleton<PulseOffice.Formats.Packaging.Encryption.OpenPgp.IOpenPgp, PulseOffice.Formats.Packaging.Encryption.OpenPgp.BouncyCastleOpenPgp>();
         services.AddSingleton<PulseOffice.Formats.Packaging.Encryption.OpenPgp.IOpenPgpProtectionFactory, PulseOffice.Formats.Packaging.Encryption.OpenPgp.OpenPgpProtectionFactory>();

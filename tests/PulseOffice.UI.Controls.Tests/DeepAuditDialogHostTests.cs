@@ -47,6 +47,26 @@ public sealed class DeepAuditDialogHostTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_dialog_closes_the_tooltips_open_underneath() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var under = new Border { Width = 200, Height = 100 };
+        var host = new DialogHost { Content = under };
+        host.Use(new IconCatalog(), new TextCatalog(UiLanguage.English));
+        var window = new Window { Width = 600, Height = 400, Content = host };
+        window.Show();
+        Pump(window);
+        new PulseOffice.UI.Controls.Links.LinkTips().Show(under, "https://example.org");
+        Assert.True(ToolTip.GetIsOpen(under));
+
+        _ = host.ShowAsync<object>(new TextBlock { Text = "x" }, new DialogOptions { TitleKey = "prompt.close" });
+
+        Assert.False(ToolTip.GetIsOpen(under));
+        host.Close(null);
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
     public Task IlDialogoSottostanteTornaInCimaNellaLinguaNuova() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var texts = new TextCatalog(UiLanguage.English);

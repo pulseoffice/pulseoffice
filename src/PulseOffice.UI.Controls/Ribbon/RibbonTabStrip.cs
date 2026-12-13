@@ -17,6 +17,7 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
     public RibbonTabStrip(DesignTokens.Metrics metrics) : base(metrics)
     {
         Height = metrics.ControlHeight + metrics.SpacingSmall;
+        ClipToBounds = true;
     }
 
     private Pen? _borderPen;
@@ -41,6 +42,8 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
         Present(tabs, restored >= 0 ? restored : 0);
         if (Current is { } current) TabChosen?.Invoke(this, current);
     }
+
+    protected override bool FitsAvailableWidth => true;
 
     protected override string Title(RibbonTab item) => item.Title;
 
@@ -75,7 +78,7 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
             text.SetForegroundBrush(Themed(Palette.Keys.TextSecondary, Brushes.Gray));
         }
 
-        context.DrawText(text, new Point(bounds.X + SidePadding, bounds.Y + (bounds.Height - text.Height) / 2 + 1));
+        context.DrawText(text, new Point(bounds.X + (bounds.Width - text.Width) / 2, bounds.Y + (bounds.Height - text.Height) / 2 + 1));
     }
 
     private Pen BorderPen()

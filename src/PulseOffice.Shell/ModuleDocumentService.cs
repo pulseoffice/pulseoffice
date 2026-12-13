@@ -57,6 +57,7 @@ public sealed record DocumentServiceContext(
     IDiagnosticTexts DiagnosticTexts,
     IRecentDocuments Recent,
     ISignedSaveGuard SignedSave,
+    IUnencryptedSaveGuard UnencryptedSave,
     IDocumentFontEmbedder FontEmbedder,
     IDocumentPasswordGate Passwords,
     IInterfaceLock Lock,
@@ -64,6 +65,9 @@ public sealed record DocumentServiceContext(
     IFileErrorTexts FileErrors,
     ISaveFormatPrompt FormatPrompt,
     IDefaultSaveFormat DefaultFormat,
+    IFileWriteAccess WriteAccess,
+    IOpenFileHolders Holders,
+    IUnattendedOpening Unattended,
     ILogger<DocumentServiceContext> Log);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
@@ -155,10 +159,17 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
                 return;
         }
 
-        if (!await context.SignedSave.ConfirmOverwriteAsync(document.Path, ct).ConfigureAwait(true)) return;
-
         var target = document.Path;
-        await GuardedAsync(target, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(target, buffer, ct), document, target, Path.GetFileName(target))).ConfigureAwait(true);
+        if (context.WriteAccess.Blocker(target) == FileWriteBlock.NotWritable && File.Exists(target))
+        {
+            context.Status.Report(context.Texts.Format("file.error.save.protected", Path.GetFileName(target)), NotificationSeverity.Warning);
+            if (!context.Unattended.IsActive) await SaveAsAsync(document, ct).ConfigureAwait(true);
+            return;
+        }
+
+        if (!await context.SignedSave.ConfirmOverwriteAsync(target, ct).ConfigureAwait(true)) return;
+
+        await GuardedAsync(target, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(target, buffer, ct), document, target, Path.GetFileName(target), ct)).ConfigureAwait(true);
     }
 
     public Task SaveAsAsync(OpenDocument document, CancellationToken ct = default) =>
@@ -169,6 +180,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     public Task<bool> SaveCopyAsync(OpenDocument document, CancellationToken ct = default) =>
         SaveAsAsync(document, CurrentExtension(document), "dialog.save.copy.title", ct, adopt: false);
+
+    public Task<bool> SaveAsNativeAsync(OpenDocument document, CancellationToken ct = default) =>
+        SaveAsAsync(document, formats.NativeExtension, "dialog.save.title", ct);
 
     private string CurrentExtension(OpenDocument? document) =>
         document?.Path is { Length: > 0 } path && formats.WriterFor(path) is not null && Path.GetExtension(path) is { Length: > 1 } extension
@@ -188,9 +202,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             .OrderByDescending(filter => filter.Extensions.Any(candidate => Matches(candidate, extension)))
             .ToList();
         var file = await context.Dialogs.SaveFileAsync(
-            context.Texts[titleKey],
-            Path.GetFileNameWithoutExtension(document.Title) + extension,
-            filters,
+            new SaveFileRequest(context.Texts[titleKey], Path.GetFileNameWithoutExtension(document.Title) + extension, filters) { OwnPath = document.Path },
             ct).ConfigureAwait(true);
 
         if (file is null) return false;
@@ -205,7 +217,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             }
             if (!await context.SignedSave.ConfirmOverwriteAsync(file.Path, ct).ConfigureAwait(true)) return false;
 
-            return await GuardedAsync(file.Path, () => WriteAndReportAsync(writer, model, buffer => context.Files.WriteAsync(file, buffer, ct), document, file.Path, file.Name, adopt)).ConfigureAwait(true);
+            return await GuardedAsync(file.Path, () => WriteAndReportAsync(writer, model, buffer => context.Files.WriteAsync(file, buffer, ct), document, file.Path, file.Name, ct, adopt)).ConfigureAwait(true);
         }
     }
 
@@ -224,9 +236,14 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             context.Status.Report(context.Texts.Format("status.save.unknownFormat", Path.GetFileName(path)), NotificationSeverity.Error);
             return false;
         }
+        if (context.Holders.HolderOf(path, document.Path) is { } holder)
+        {
+            context.Status.Report(context.Texts.Format("save.target.open.question", Path.GetFileName(path), holder), NotificationSeverity.Error);
+            return false;
+        }
         if (!await context.SignedSave.ConfirmOverwriteAsync(path, ct).ConfigureAwait(true)) return false;
 
-        await GuardedAsync(path, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(path, buffer, ct), document, path, Path.GetFileName(path))).ConfigureAwait(true);
+        await GuardedAsync(path, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(path, buffer, ct), document, path, Path.GetFileName(path), ct)).ConfigureAwait(true);
         return string.Equals(document.Path, path, StringComparison.Ordinal) && !document.IsModified;
     }
 
@@ -317,7 +334,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     private async Task<bool> WriteAndReportAsync(
         IModuleWriter<TModel> writer, TModel model, Func<MemoryStream, Task> commit,
-        OpenDocument document, string path, string fileName, bool adopt = true)
+        OpenDocument document, string path, string fileName, CancellationToken ct, bool adopt = true)
     {
         Stamp(model, fileName);
         var point = document.CapturePoint();
@@ -343,6 +360,17 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         {
             Fail("status.save.failed", result.Diagnostics);
             return false;
+        }
+
+        if (document.Protection is not null && !context.Passwords.CanProtect(buffer))
+        {
+            switch (await context.UnencryptedSave.AskSaveAsync(document, path, ct).ConfigureAwait(true))
+            {
+                case UnencryptedSaveAnswer.Cancel:
+                    return false;
+                case UnencryptedSaveAnswer.UseOpenDocument:
+                    return await SaveAsAsync(document, formats.NativeExtension, "dialog.save.title", ct, adopt).ConfigureAwait(true);
+            }
         }
 
         var protectedAsAsked = await context.Passwords.CommitAsync(buffer, document.Protection, commit).ConfigureAwait(true);

@@ -61,7 +61,7 @@ public sealed class LedgerFillCommands(
     private CommandDefinition Fill(string id, FillDirection direction, string? gesture) =>
         Change(id, "sheet/fill", gesture, (sheet, engine) =>
         {
-            var selection = Context.Selection;
+            var selection = WithoutUnusedEdge(sheet, Context.Selection);
             var source = SourceOf(selection, direction);
 
             engine.Batch(() =>

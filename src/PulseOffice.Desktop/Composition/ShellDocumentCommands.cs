@@ -235,7 +235,11 @@ public sealed class ShellDocumentCommands(
             [
                 new PulseOffice.UI.Controls.Forms.CustomPropertiesField("custom", texts["properties.tab.custom"],
                     [.. properties.Custom.Select(entry => new PulseOffice.UI.Controls.Forms.CustomPropertyItem(entry.Key, customValues.Display(properties.KindOf(entry.Key), entry.Value, culture.Culture), Array.IndexOf(kinds, properties.KindOf(entry.Key))))],
-                    [.. kinds.Select(kind => texts[$"properties.custom.kind.{kind.ToString().ToLowerInvariant()}"])]),
+                    [.. kinds.Select(kind => texts[$"properties.custom.kind.{kind.ToString().ToLowerInvariant()}"])])
+                {
+                    YesNoKind = Array.IndexOf(kinds, CustomPropertyKind.Boolean),
+                    Problem = item => customValues.TryStore(KindOf(item), item.Value, culture.Culture, out _) ? null : InvalidValue(KindOf(item), item),
+                },
             ]),
             new FormTab(texts["properties.tab.statistics"], string.Empty, [.. Statistics(document, properties)]),
         ], ct).ConfigureAwait(true);
@@ -261,10 +265,10 @@ public sealed class ShellDocumentCommands(
         if (values["custom"] is IEnumerable<PulseOffice.UI.Controls.Forms.CustomPropertyItem> custom)
             foreach (var item in custom)
             {
-                var kind = kinds[Math.Clamp(item.Kind, 0, kinds.Length - 1)];
+                var kind = KindOf(item);
                 if (!customValues.TryStore(kind, item.Value, culture.Culture, out var stored))
                 {
-                    status.Report(texts.Format($"properties.custom.invalid.{kind.ToString().ToLowerInvariant()}", item.Name, item.Value), NotificationSeverity.Error);
+                    status.Report(InvalidValue(kind, item), NotificationSeverity.Error);
                     return;
                 }
 
@@ -282,6 +286,15 @@ public sealed class ShellDocumentCommands(
             () => properties.CopyFrom(after),
             () => properties.CopyFrom(before)));
     }
+
+    private static CustomPropertyKind KindOf(PulseOffice.UI.Controls.Forms.CustomPropertyItem item)
+    {
+        var kinds = Enum.GetValues<CustomPropertyKind>();
+        return kinds[Math.Clamp(item.Kind, 0, kinds.Length - 1)];
+    }
+
+    private string InvalidValue(CustomPropertyKind kind, PulseOffice.UI.Controls.Forms.CustomPropertyItem item) =>
+        texts.Format($"properties.custom.invalid.{kind.ToString().ToLowerInvariant()}", item.Name, item.Value);
 
     private static DocumentProperties Copy(DocumentProperties source)
     {

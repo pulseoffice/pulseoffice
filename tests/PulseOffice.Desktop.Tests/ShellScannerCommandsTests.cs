@@ -115,7 +115,7 @@ public sealed class ShellScannerCommandsTests : IDisposable
         var operations = new Operations();
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));
         var commands = new ShellScannerCommands(workspace, new DocumentOperationsCatalog([operations]), new Scanner(() => workspace.Activate(second)),
-            new NoSettings(), null!, status, new TextCatalog(UiLanguage.Italian), null!, new Folders(_folder));
+            new NoSettings(), null!, status, new TextCatalog(UiLanguage.Italian), null!, new Folders(_folder), Microsoft.Extensions.Logging.Abstractions.NullLogger<ShellScannerCommands>.Instance);
 
         await commands.GetCommands().Single(command => command.Id.Value == "shell.scan.request").Execute(CommandContext.Empty, TestContext.Current.CancellationToken);
 

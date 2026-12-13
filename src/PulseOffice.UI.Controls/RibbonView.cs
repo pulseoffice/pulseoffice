@@ -312,7 +312,13 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         e.Handled = true;
     }
 
-    private void OnTopPointerPressed(object? sender, PointerPressedEventArgs e) => KeyTips.Close();
+    private void OnTopPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        KeyTips.Close();
+        if (!_overlay.IsOpen || e.ClickCount != 2 || !e.Properties.IsLeftButtonPressed || !_tabStrip.HasTabAt(e.GetPosition(_tabStrip))) return;
+        e.Handled = true;
+        CollapseToggleRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     private void OnTopDeactivated(object? sender, EventArgs e) => KeyTips.Close();
 

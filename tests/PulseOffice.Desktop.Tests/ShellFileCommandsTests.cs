@@ -24,6 +24,8 @@ public sealed class ShellFileCommandsTests
 
         public Task<bool> SaveToAsync(OpenDocument document, string path, CancellationToken ct = default) => Task.FromResult(false);
 
+        public Task<bool> SaveAsNativeAsync(OpenDocument document, CancellationToken ct = default) => Task.FromResult(false);
+
         public Task<bool> SaveCopyAsync(OpenDocument document, CancellationToken ct = default) => Task.FromResult(false);
     }
 

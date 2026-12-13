@@ -293,6 +293,8 @@ internal sealed class NotesReader(IOdfParagraphText paragraphText) : OdpPageRead
 
 internal sealed class CommentReader(IOdfParagraphText text) : OdpPageReader
 {
+    private readonly RecordedMoments _moments = new();
+
     private string Fresh(OdpReadContext context)
     {
         string id;
@@ -319,9 +321,7 @@ internal sealed class CommentReader(IOdfParagraphText text) : OdpPageReader
                 Resolved = (string?)annotation.Attribute(OdfPackage.Namespaces.Loext + "resolved") == "true",
                 Author = annotation.Element(OdfPackage.Namespaces.Dc + "creator")?.Value ?? string.Empty,
                 Text = text.Read(annotation),
-                CreatedAt = DateTimeOffset.TryParse(annotation.Element(OdfPackage.Namespaces.Dc + "date")?.Value,
-                    System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var created)
-                    ? created : DateTimeOffset.Now,
+                CreatedAt = _moments.Read(annotation.Element(OdfPackage.Namespaces.Dc + "date")?.Value) ?? DateTimeOffset.Now,
                 X = context.Values.Centimeters(annotation.Attribute(Svg + "x")),
                 Y = context.Values.Centimeters(annotation.Attribute(Svg + "y")),
             });

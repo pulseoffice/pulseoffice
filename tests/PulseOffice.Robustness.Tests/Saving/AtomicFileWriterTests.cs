@@ -107,6 +107,25 @@ public sealed class AtomicFileWriterTests : IDisposable
     }
 
     [Fact]
+    public async Task A_write_protected_target_is_refused_and_untouched()
+    {
+        var path = Path.Combine(_folder, "protetto.ods");
+        await File.WriteAllTextAsync(path, "originale", TestContext.Current.CancellationToken);
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        try
+        {
+            await Assert.ThrowsAsync<WriteProtectedFileException>(() => _writer.ReplaceAsync(path, new MemoryStream("nuovo"u8.ToArray()), TestContext.Current.CancellationToken));
+
+            Assert.Equal("originale", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+            Assert.Single(Directory.GetFiles(_folder));
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
     public async Task Save_as_over_an_existing_local_file_is_atomic_too()
     {
         var path = Path.Combine(_folder, "bilancio.xlsx");

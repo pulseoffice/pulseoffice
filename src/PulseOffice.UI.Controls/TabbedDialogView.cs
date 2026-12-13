@@ -18,8 +18,11 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
     private readonly PageTabStrip _strip;
     private readonly Grid _host = new();
     private readonly DesignTokens.Metrics _metrics;
+    private readonly Func<object?> _collect;
+    private readonly Func<Task<int?>>? _problemTabAsync;
 
     private int _current = -1;
+    private bool _confirming;
 
     public event EventHandler<object?>? Completed;
 
@@ -27,10 +30,11 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
 
     public TabbedDialogView(
         IReadOnlyList<DialogTab> tabs, Func<object?> collect, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact, int initialTab = 0)
+        InterfaceDensity density = InterfaceDensity.Compact, int initialTab = 0, Func<Task<int?>>? problemTabAsync = null)
     {
         ArgumentNullException.ThrowIfNull(tabs);
-        ArgumentNullException.ThrowIfNull(collect);
+        _collect = collect ?? throw new ArgumentNullException(nameof(collect));
+        _problemTabAsync = problemTabAsync;
         ArgumentNullException.ThrowIfNull(texts);
 
         _metrics = DesignTokens.For(density);
@@ -50,7 +54,7 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
 
         Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(texts["prompt.confirm"], () => Completed?.Invoke(this, collect()), primary: true);
+            .WithAction(texts["prompt.confirm"], () => _ = ConfirmAsync(), primary: true);
 
         Content = new StackPanel
         {
@@ -70,6 +74,21 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
         {
             _strip.Measure(Size.Infinity);
             return _strip.DesiredSize.Width;
+        }
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (_confirming) return;
+        _confirming = true;
+        try
+        {
+            if (_problemTabAsync is not null && await _problemTabAsync().ConfigureAwait(true) is { } index) Show(index);
+            else Completed?.Invoke(this, _collect());
+        }
+        finally
+        {
+            _confirming = false;
         }
     }
 

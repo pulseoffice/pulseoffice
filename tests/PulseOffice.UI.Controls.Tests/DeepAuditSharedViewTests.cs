@@ -56,11 +56,20 @@ public sealed class DeepAuditSharedViewTests
         return Task.CompletedTask;
     }, CancellationToken.None);
 
+    private sealed class FailingPicker : PulseOffice.UI.Controls.Prompts.ICertificateChoices
+    {
+        public IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2> Installed() => [];
+
+        public Task<string?> BrowseAsync() => Task.FromException<string?>(new InvalidOperationException("picker"));
+
+        public Task<PulseOffice.Security.CertificateFileReading> OpenAsync(string path, string password) => throw new NotSupportedException();
+    }
+
     [Fact]
     public Task SfogliaCheFallisceNonFaCadereLeFirme() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var view = new PulseOffice.UI.Controls.Prompts.SignaturesView(
-            [], () => [], () => Task.FromException<string?>(new InvalidOperationException("picker")), new TextCatalog(UiLanguage.English));
+            [], new FailingPicker(), new TextCatalog(UiLanguage.English));
         var window = new Window { Content = view };
         window.Show();
         var browse = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(view).OfType<Button>()

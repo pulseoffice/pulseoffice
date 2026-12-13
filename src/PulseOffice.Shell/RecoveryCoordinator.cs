@@ -49,7 +49,7 @@ public sealed class RecoveryCoordinator : IDisposable
         {
             TitleKey = "dialog.recovery.title",
             PreferredWidth = 520,
-            CanCancelWithEscape = false,
+            CanCancelWithEscape = true,
         }, ct).ConfigureAwait(true);
 
         await ApplyAsync(answer, pending, ct).ConfigureAwait(true);

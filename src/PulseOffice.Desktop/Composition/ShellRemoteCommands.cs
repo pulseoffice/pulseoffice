@@ -66,6 +66,14 @@ public sealed class ShellRemoteCommands(
     private RemoteDocument? Current() =>
         workspace.Active?.Path is { } path ? tracked.For(path) : null;
 
+    private Task<bool> EnsureSavedAsync(OpenDocument document, CancellationToken ct)
+    {
+        document.CommitPendingEdits();
+        return document is { IsModified: false, Path: { Length: > 0 } path } && File.Exists(path)
+            ? Task.FromResult(true)
+            : SaveActiveAsync(document, ct);
+    }
+
     private Task<bool> SaveActiveAsync(OpenDocument document, CancellationToken ct) =>
         savers.FirstOrDefault(saver => saver.CanSave(document)) is { } saver
             ? saver.SaveAsync(document, ct)
@@ -141,7 +149,7 @@ public sealed class ShellRemoteCommands(
 
         if (await ChooseAsync(saving: true, suggested, ct).ConfigureAwait(true) is not { } choice) return;
 
-        var saved = await SaveActiveAsync(active, ct).ConfigureAwait(true);
+        var saved = await EnsureSavedAsync(active, ct).ConfigureAwait(true);
 
         if (!saved || active.IsModified || active.Path is not { } local || !File.Exists(local))
         {
@@ -223,7 +231,7 @@ public sealed class ShellRemoteCommands(
         if (workspace.Active is not { Path: { } path } active) return;
         if (tracked.For(path) is not { Held: { } held } document) return;
 
-        if (!await SaveActiveAsync(active, ct).ConfigureAwait(true) || active.IsModified)
+        if (!await EnsureSavedAsync(active, ct).ConfigureAwait(true) || active.IsModified)
         {
             status.Report(texts["remote.saveFirst"], NotificationSeverity.Warning, NotificationRemedies.Save);
             return;

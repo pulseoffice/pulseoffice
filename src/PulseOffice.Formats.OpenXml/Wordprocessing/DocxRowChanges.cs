@@ -8,6 +8,8 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed class DocxRowChanges
 {
+    private readonly RecordedMoments _moments = new();
+
     public string? Read(W.TableRowProperties? properties, DocxReadContext context)
     {
         if (properties is null) return null;
@@ -16,7 +18,7 @@ public sealed class DocxRowChanges
             : null;
         if (found is not { } kind) return null;
         var author = kind.Element.Author?.Value ?? string.Empty;
-        var date = kind.Element.Date?.Value is { } when ? new DateTimeOffset(DateTime.SpecifyKind(when, DateTimeKind.Utc)) : DateTimeOffset.UnixEpoch;
+        var date = _moments.Read(kind.Element.Date?.InnerText) ?? DateTimeOffset.UnixEpoch;
         var id = context.Document.NextId("change");
         TrackedChange change = kind.Inserted ? new Insertion(id, author, date) : new Deletion(id, author, date, new BlockContainer());
         context.Document.Changes.Add(change);

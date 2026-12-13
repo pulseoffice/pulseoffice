@@ -22,4 +22,33 @@ public sealed class IsolatedLogTests
             Environment.SetEnvironmentVariable(LogPaths.DataHomeVariable, previous);
         }
     }
+
+    [Fact]
+    public void Two_writers_of_one_log_file_do_not_cut_each_other_and_still_roll_by_size()
+    {
+        var folder = Directory.CreateTempSubdirectory("pulse-shared-log-").FullName;
+        var previous = Serilog.Log.Logger;
+        try
+        {
+            var options = new LogOptions { Directory = folder, Asynchronous = false, FileSizeLimitBytes = 4096 };
+            using (var first = LogConfiguration.Initialize(options))
+            using (var second = LogConfiguration.Initialize(options))
+            {
+                var writers = new[] { first.CreateLogger("first"), second.CreateLogger("second") };
+                for (var line = 0; line < 60; line++)
+                    Microsoft.Extensions.Logging.LoggerExtensions.LogInformation(writers[line % 2], "<{Line}|{Padding}>", line, new string('x', 20 + line % 7 * 15));
+            }
+
+            var files = Directory.GetFiles(folder, "pulseoffice-*.log");
+            var whole = files.SelectMany(File.ReadAllLines).Where(text => text.Contains('<')).ToList();
+            Assert.True(files.Length > 1);
+            Assert.Equal(60, whole.Count);
+            Assert.All(whole, text => Assert.Matches(@"^\d{4}-.*\] <\d+\|x+>$", text));
+        }
+        finally
+        {
+            Serilog.Log.Logger = previous;
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

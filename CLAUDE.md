@@ -442,7 +442,8 @@ underlay): Avalonia's title text, its full-screen button and its caption buttons
 three Windows 11 style `CaptionButtons` (46 px, close in red on hover, restore glyph when maximized) carrying the
 `MinimizeButton`/`MaximizeButton`/`CloseButton` roles (snap layouts) and running the actions on click themselves.
 `TitleBar` starts a window drag only outside buttons, menus and role-carrying elements. Our
-`TitleBar` carries `WindowDecorationsElementRole.TitleBar`; menus and search `User`, so they stay clickable.
+`TitleBar` carries `WindowDecorationsElementRole.TitleBar`, except on Linux (`MoveDragTakesPointer`), where the X11 backend
+would take every press on that role for a move and swallow double clicks; menus and search `User`, so they stay clickable.
 `IWindowChrome` says where the menus are, the insets, whether we draw the caption buttons and whether the app draws the
 window shadow.
 
@@ -453,7 +454,8 @@ mode the shadow is a margin of the drawn frame below the client area, and an app
 inset its content by `Window.WindowDecorationMargin` (frame + shadow + title bar height; verified in Avalonia's
 `Window.UpdateDrawnDecorationMargins`). `LinuxWindowChrome.DrawsWindowShadow` makes `ShellWindow` transparent
 (`TransparencyLevelHint = Transparent`), paint the canvas on its root panel and inset that panel by the margin minus our
-own title bar height; Windows and macOS keep the system shadow and an opaque window.
+own title bar height; Windows and macOS keep the system shadow and an opaque window. Avalonia does not
+publish that shadow, so `X11WindowShadowExtents` sets `_GTK_FRAME_EXTENTS` (before mapping) for tiling and snapping.
 
 ## Status
 

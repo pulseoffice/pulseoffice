@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography.X509Certificates;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -20,24 +21,18 @@ public sealed record SignatureRow(string Signer, string Issuer, DateTimeOffset S
 
 public enum SignatureRequestKind { Sign, RemoveAll }
 
-public sealed record SignatureRequest(SignatureRequestKind Kind, int Certificate, string File, string Password);
+public sealed record SignatureRequest(SignatureRequestKind Kind, X509Certificate2? Certificate = null);
 
 public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterOwner
 {
-    private readonly ComboBox _certificates;
-    private readonly TextBox _file;
-    private readonly TextBox _password = new() { PasswordChar = '•' };
-    private readonly RadioButton _installed;
-    private readonly Func<IReadOnlyList<string>> _names;
-    private bool _loaded;
+    private readonly CertificatePicker _picker;
+    private bool _signing;
 
-    public SignaturesView(IReadOnlyList<SignatureRow> rows, Func<IReadOnlyList<string>> certificates, Func<Task<string?>> browse, ITextCatalog texts,
+    public SignaturesView(IReadOnlyList<SignatureRow> rows, ICertificateChoices certificates, ITextCatalog texts,
         InterfaceDensity density = InterfaceDensity.Compact)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        ArgumentNullException.ThrowIfNull(browse);
         ArgumentNullException.ThrowIfNull(texts);
-        _names = certificates ?? throw new ArgumentNullException(nameof(certificates));
         var metrics = DesignTokens.For(density);
 
         var layout = new TwoPaneDialogLayout(metrics) { Header = new HelpTip(texts["signature.view.explanation"], texts, metrics) };
@@ -56,78 +51,33 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
         }
 
         var sign = layout.AddSection(texts["signature.view.add"]);
-        _installed = new RadioButton { Content = texts["signature.source.installed"], GroupName = "signatureSource", IsChecked = true };
-        var fromFile = new RadioButton { Content = texts["signature.source.file"], GroupName = "signatureSource" };
-        var sources = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingLarge, Children = { _installed, fromFile } };
-        sign.Add(texts["signature.source"], sources);
-
-        _certificates = new ComboBox { PlaceholderText = texts["signature.certificate.placeholder"], HorizontalAlignment = HorizontalAlignment.Stretch };
-        _certificates.DropDownOpened += (_, _) => Load();
-        var certificateRow = sign.Add(texts["signature.certificate"], _certificates);
-
-        _file = new TextBox { PlaceholderText = texts["signature.fromFile.placeholder"] };
-        var choose = new Button { Content = texts["signature.fromFile.browse"], VerticalAlignment = VerticalAlignment.Center };
-        choose.Click += async (_, _) =>
-        {
-            choose.IsEnabled = false;
-            try
-            {
-                if (await browse().ConfigureAwait(true) is { Length: > 0 } path) _file.Text = path;
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
-                or InvalidOperationException or NotSupportedException or OperationCanceledException)
-            {
-            }
-            finally
-            {
-                choose.IsEnabled = true;
-            }
-        };
-        var picker = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
-        Grid.SetColumn(choose, 1);
-        picker.Children.Add(_file);
-        picker.Children.Add(choose);
-        var fileRow = sign.Add(texts["signature.fromFile"], picker);
-        var passwordRow = sign.Add(texts["signature.password"], _password);
-
-        void Show()
-        {
-            var installed = _installed.IsChecked == true;
-            certificateRow.IsVisible = installed;
-            fileRow.IsVisible = !installed;
-            passwordRow.IsVisible = !installed;
-        }
-
-        _installed.IsCheckedChanged += (_, _) => Show();
-        Show();
+        _picker = new CertificatePicker(certificates, texts, metrics);
+        sign.Add(null, _picker, DialogRowKind.Wide, editorWidth: _picker.NaturalWidth);
 
         Content = layout;
 
         var footer = new DialogFooter(density).WithCancel(texts["prompt.close"], () => Completed?.Invoke(this, null));
-        if (rows.Count > 0) footer = footer.WithAction(texts["signature.removeAll"], () => Completed?.Invoke(this, new SignatureRequest(SignatureRequestKind.RemoveAll, -1, string.Empty, string.Empty)));
-        Footer = footer.WithAction(texts["signature.add"], Sign, primary: true);
-    }
-
-    private void Load()
-    {
-        if (_loaded) return;
-        _loaded = true;
-        _certificates.ItemsSource = _names();
-        if (_certificates.ItemCount > 0 && _certificates.SelectedIndex < 0) _certificates.SelectedIndex = 0;
+        if (rows.Count > 0) footer = footer.WithAction(texts["signature.removeAll"], () => Completed?.Invoke(this, new SignatureRequest(SignatureRequestKind.RemoveAll)));
+        Footer = footer.WithAction(texts["signature.add"], () => _ = SignAsync(), primary: true);
     }
 
     public event EventHandler<object?>? Completed;
 
     public Control? Footer { get; }
 
-    public void Sign()
+    public async Task SignAsync()
     {
-        var installed = _installed.IsChecked == true;
-        Completed?.Invoke(this, new SignatureRequest(
-            SignatureRequestKind.Sign,
-            installed ? _certificates.SelectedIndex : -1,
-            installed ? string.Empty : _file.Text?.Trim() ?? string.Empty,
-            _password.Text ?? string.Empty));
+        if (_signing) return;
+        _signing = true;
+        try
+        {
+            if (await _picker.ResolveAsync().ConfigureAwait(true))
+                Completed?.Invoke(this, new SignatureRequest(SignatureRequestKind.Sign, _picker.Chosen));
+        }
+        finally
+        {
+            _signing = false;
+        }
     }
 
     private Control Row(SignatureRow row, DesignTokens.Metrics metrics, ITextCatalog texts)

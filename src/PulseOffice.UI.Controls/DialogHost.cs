@@ -44,10 +44,9 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             return;
         }
         if (e.Key != Key.Escape || _dialogs.Count == 0 || _collapsed is not null) return;
-        if (!_dialogs[^1].Options.CanCancelWithEscape) return;
         if (HasOpenDropDown(e.Source)) return;
 
-        Close(null);
+        if (_dialogs[^1].Options.CanCancelWithEscape) Close(null);
         e.Handled = true;
     }
 
@@ -206,6 +205,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         ArgumentNullException.ThrowIfNull(options);
 
         EnsureLayer();
+        CloseOpenTips();
 
         if (content is IDialogSizeHint { PreferredWidth: { } hinted } && hinted > 0)
             options = options with { PreferredWidth = hinted };
@@ -243,6 +243,12 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             if (result is not null && ticket is not null && !ticket.Admits()) return default;
             return result is TResult typed ? typed : default;
         }
+    }
+
+    private void CloseOpenTips()
+    {
+        foreach (var owner in this.GetVisualDescendants().OfType<Control>().Where(ToolTip.GetIsOpen).ToList())
+            ToolTip.SetIsOpen(owner, false);
     }
 
     public void Close(object? result)

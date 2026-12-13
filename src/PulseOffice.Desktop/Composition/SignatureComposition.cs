@@ -62,6 +62,7 @@ internal static class SignatureComposition
         services.AddSingleton<IPackageSignatureFormat, OoxmlSignatureService>();
         services.AddSingleton<IDocumentSignatureService, DocumentSignatureService>();
         services.AddSingleton<ICertificateSource, CertificateSource>();
+        services.AddSingleton<PulseOffice.UI.Controls.Prompts.ICertificateChoices, PulseOffice.UI.Controls.Prompts.CertificateChoices>();
         services.AddSingleton<IMacroSigner, MacroSigner>();
         services.AddSingleton<IPdfSignatureFont, PulseOffice.Formats.Pdf.Fonts.EmbeddedPdfSignatureFont>();
         services.AddSingleton<IPdfSigner, PdfSigner>();

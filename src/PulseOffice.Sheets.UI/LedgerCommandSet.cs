@@ -39,6 +39,16 @@ public abstract class LedgerCommandSet(IActiveSheetContext context)
         return true;
     }
 
+    protected CellRange WithoutUnusedEdge(Worksheet sheet, CellRange range)
+    {
+        var used = sheet.UsedRange();
+        var lastRow = Math.Max(used?.End.Row ?? -1, sheet.Comments.Keys.Select(address => address.Row).DefaultIfEmpty(-1).Max());
+        var lastColumn = Math.Max(used?.End.Column ?? -1, sheet.Comments.Keys.Select(address => address.Column).DefaultIfEmpty(-1).Max());
+        return new CellRange(range.Start, new CellAddress(
+            range.End.Row == CellAddress.MaxRows - 1 ? Math.Clamp(lastRow, range.Start.Row, range.End.Row) : range.End.Row,
+            range.End.Column == CellAddress.MaxColumns - 1 ? Math.Clamp(lastColumn, range.Start.Column, range.End.Column) : range.End.Column));
+    }
+
     protected CellRange? BoundedToUsed(Worksheet sheet, CellRange range)
     {
         if (sheet.UsedRange() is not { } used) return null;

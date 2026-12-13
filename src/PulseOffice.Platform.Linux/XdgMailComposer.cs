@@ -4,11 +4,21 @@ namespace PulseOffice.Platform.Linux;
 
 public sealed class XdgMailComposer(IExecutableLocator executables, IExternalProcess processes) : ProcessMailComposer(executables, processes)
 {
+    private const int NoMailProgram = 3;
+
     private readonly MailAddressFilter _addresses = new();
 
     public override string DisplayName => "xdg-email";
 
     protected override string Executable => "xdg-email";
+
+    protected override Diagnostic Explain(ProcessOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+        return outcome.ExitCode == NoMailProgram
+            ? Diagnostic.Error("MAIL003", "No mail client is set up on this system: " + outcome.Explanation(Executable))
+            : base.Explain(outcome);
+    }
 
     public override async Task<OperationResult<bool>> ComposeAsync(
         MailDraft draft, CancellationToken ct = default)

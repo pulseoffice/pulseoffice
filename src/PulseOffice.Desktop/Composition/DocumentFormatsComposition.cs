@@ -85,6 +85,9 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<IFileSystemLinks, FileSystemLinks>();
         services.AddSingleton<IConfinedFileWriter, ConfinedFileWriter>();
         services.AddSingleton<ISaveNameCorrection, SaveNameCorrection>();
+        services.AddSingleton<ISaveTargetResolver, SaveTargetResolver>();
+        services.AddSingleton<ISaveTargetPrompt, SaveTargetPrompt>();
+        services.AddSingleton<IOpenFileHolders, OpenFileHolders>();
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPageImageCapture, PulseOffice.UI.Controls.Printing.PageImageCapture>();
         services.AddSingleton<IDocumentFormatFamily, DocumentFormatFamily>();
         services.AddSingleton<IDefaultSaveFormat, SettingsDefaultSaveFormat>();
@@ -94,10 +97,14 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<IExecutableResolver>(s => s.GetRequiredService<PathExecutableLocator>());
         services.AddSingleton<IFileDialogService>(s => new PulseOffice.UI.Controls.Services.ReportingFileDialogService(
             new PulseOffice.UI.Controls.Services.LocalizedFileDialogService(
-                new PulseOffice.UI.Controls.Services.LockingFileDialogService(
-                    new AvaloniaFileDialogService(() => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(), s.GetRequiredService<ISaveNameCorrection>(),
-                        () => s.GetRequiredService<IDocumentWorkspace>().Active?.Path is { } path ? System.IO.Path.GetDirectoryName(path) : null),
-                    s.GetRequiredService<PulseOffice.UI.Controls.Services.IInterfaceLock>()),
+                new SaveTargetDialogService(
+                    new PulseOffice.UI.Controls.Services.LockingFileDialogService(
+                        new AvaloniaFileDialogService(() => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(), s.GetRequiredService<IHostSystem>(),
+                            () => s.GetRequiredService<IDocumentWorkspace>().Active?.Path is { } path ? System.IO.Path.GetDirectoryName(path) : null),
+                        s.GetRequiredService<PulseOffice.UI.Controls.Services.IInterfaceLock>()),
+                    s.GetRequiredService<ISaveTargetResolver>(),
+                    s.GetRequiredService<ISaveTargetPrompt>(),
+                    s.GetRequiredService<IOpenFileHolders>()),
                 s.GetRequiredService<PulseOffice.UI.Controls.Services.IFileTypeNames>()),
             s.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
             s.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),

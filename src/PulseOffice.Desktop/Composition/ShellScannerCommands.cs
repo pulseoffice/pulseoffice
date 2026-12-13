@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using PulseOffice.Foundation.Diagnostics;
 using PulseOffice.UI.Controls.Notifications;
 using System.Globalization;
 using PulseOffice.Foundation.Modules;
@@ -22,7 +24,8 @@ public sealed class ShellScannerCommands(
     IStatusBarService status,
     ITextCatalog texts,
     IDiagnosticTexts diagnostics,
-    PulseOffice.Platform.ITemporaryFiles temporary)
+    PulseOffice.Platform.ITemporaryFiles temporary,
+    ILogger<ShellScannerCommands> logger)
 {
     private const string DeviceSetting = ShellSettingKeys.ScannerDevice;
     private const string ResolutionSetting = ShellSettingKeys.ScannerResolution;
@@ -60,7 +63,7 @@ public sealed class ShellScannerCommands(
 
         if (!listing.Succeeded)
         {
-            status.Report(diagnostics.Describe(listing.Diagnostics[0]), NotificationSeverity.Error);
+            Report(listing.Diagnostics[0]);
             return;
         }
 
@@ -123,7 +126,7 @@ public sealed class ShellScannerCommands(
 
             if (!scan.Succeeded)
             {
-                status.Report(diagnostics.Describe(scan.Diagnostics[0]), NotificationSeverity.Error);
+                Report(scan.Diagnostics[0]);
                 return;
             }
 
@@ -141,6 +144,12 @@ public sealed class ShellScannerCommands(
 
             if (File.Exists(target)) File.Delete(target);
         }
+    }
+
+    private void Report(Diagnostic failure)
+    {
+        logger.LogWarning("The scan failed: {Code} {Reason}", failure.Code, failure.Message);
+        status.Report(diagnostics.Describe(failure), failure.Code is "SCAN004" or "SCAN005" ? NotificationSeverity.Warning : NotificationSeverity.Error);
     }
 
     private long Resolution => settings.Get<long>(ResolutionSetting) is > 0 and var stored ? stored : 300;

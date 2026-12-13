@@ -22,7 +22,7 @@ public sealed class SharingProcessRunner(IExternalProcess processes) : ISharingP
 
             return outcome.Succeeded
                 ? OperationResult<bool>.Ok(true)
-                : OperationResult<bool>.Fail(Diagnostic.Error("SHARE001", outcome.Error.Trim()).With(outcome.Error.Trim()));
+                : OperationResult<bool>.Fail(Diagnostic.Error("SHARE005", outcome.Explanation(executable)).With(executable, outcome.ExitCode));
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {

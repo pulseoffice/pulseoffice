@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using PulseOffice.Foundation.Diagnostics;
 using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.Formats.Pdf;
@@ -20,7 +21,9 @@ public sealed class ShellSendCommands(
     ITextCatalog texts,
     IDiagnosticTexts diagnostics,
     PulseOffice.Platform.ITemporaryFiles temporary,
-    IDocumentCopyWriter copies)
+    IDocumentCopyWriter copies,
+    IFileErrorTexts fileErrors,
+    ILogger<ShellSendCommands> logger)
 {
     private enum Attachment { AsSaved, OpenDocument, Office, Pdf }
 
@@ -31,11 +34,7 @@ public sealed class ShellSendCommands(
         Send("shell.file.sendMailAsOffice", ct => MailAsync(Attachment.Office, ct)),
         Send("shell.file.sendMailAsPdf", ct => MailAsync(Attachment.Pdf, ct)),
         Send("shell.file.sendBluetooth", BluetoothAsync),
-        Send("shell.file.webPreview", _ =>
-        {
-            Preview();
-            return Task.CompletedTask;
-        }),
+        Send("shell.file.webPreview", PreviewAsync),
     ];
 
     private CommandDefinition Send(string id, Func<CancellationToken, Task> run) => new()
@@ -87,11 +86,15 @@ public sealed class ShellSendCommands(
             Attachments = [file],
         }, ct).ConfigureAwait(true);
 
+        if (!result.Succeeded) Log("mail", result.Diagnostics[0]);
         status.Report(result.Succeeded
             ? texts.Format("mail.composed", composer.DisplayName)
             : MailFailure(result.Diagnostics[0]),
             result.Succeeded ? NotificationSeverity.Info : NotificationSeverity.Error);
     }
+
+    private void Log(string action, Diagnostic failure) =>
+        logger.LogWarning("Could not hand the document over by {Action}: {Code} {Reason}", action, failure.Code, failure.Message);
 
     private string MailFailure(Diagnostic failure) =>
         failure.Code == "MAIL003" ? diagnostics.Describe(failure) : texts.Format("mail.failed", diagnostics.Describe(failure));
@@ -116,6 +119,7 @@ public sealed class ShellSendCommands(
 
         var result = await transfer.SendAsync([file], ct).ConfigureAwait(true);
 
+        if (!result.Succeeded) Log("Bluetooth", result.Diagnostics[0]);
         status.Report(result.Succeeded
             ? texts.Format("bluetooth.sent", transfer.DisplayName)
             : texts.Format("bluetooth.failed", diagnostics.Describe(result.Diagnostics[0])),
@@ -184,7 +188,7 @@ public sealed class ShellSendCommands(
         return string.Concat(html.AsSpan(0, content), System.Net.WebUtility.HtmlEncode(title), html.AsSpan(end));
     }
 
-    private void Preview()
+    private async Task PreviewAsync(CancellationToken ct)
     {
         if (Active() is not { } active) return;
 
@@ -200,16 +204,18 @@ public sealed class ShellSendCommands(
         {
             File.WriteAllText(file, Titled(html, PreviewTitle(active.Operations, active.Document)));
         }
-        catch (IOException failure)
+        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
         {
-            status.Report(failure.Message, NotificationSeverity.Error);
+            status.Report(fileErrors.Describe(failure, file, FileOperation.Export), NotificationSeverity.Error);
             return;
         }
 
-        var opened = opener.OpenFile(file);
+        var opened = await opener.OpenFileAsync(file, ct).ConfigureAwait(true);
+        if (!opened.Succeeded) Log("web preview", opened.Diagnostics[0]);
 
         status.Report(opened.Succeeded
             ? texts["web.previewOpened"]
-            : diagnostics.Describe(opened.Diagnostics[0]));
+            : diagnostics.Describe(opened.Diagnostics[0]),
+            opened.Succeeded ? NotificationSeverity.Info : NotificationSeverity.Error);
     }
 }

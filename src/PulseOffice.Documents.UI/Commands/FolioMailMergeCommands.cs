@@ -191,7 +191,7 @@ public sealed class FolioMailMergeCommands(
         }
 
         var extension = target switch { MergeTarget.DocxFiles => "docx", MergeTarget.PdfFiles => "pdf", _ => "odt" };
-        var first = await files.SaveFileAsync(texts["folio.mailMerge.folder"], stem + "." + extension, [new FileFilter(extension.ToUpperInvariant(), [extension])], ct).ConfigureAwait(true);
+        var first = await files.SaveFileAsync(new SaveFileRequest(texts["folio.mailMerge.folder"], stem + "." + extension, [new FileFilter(extension.ToUpperInvariant(), [extension])]) { NameOnly = true }, ct).ConfigureAwait(true);
         if (first is null || Path.GetDirectoryName(first.Path) is not { Length: > 0 } folder) return;
         await first.DisposeAsync().ConfigureAwait(true);
         Report(output.Files(template, data, rows, target, folder, Path.GetFileNameWithoutExtension(first.Path), nameColumn));

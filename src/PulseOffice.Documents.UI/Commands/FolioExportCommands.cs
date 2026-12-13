@@ -1,7 +1,9 @@
+using Microsoft.Extensions.Logging;
 using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Formats;
 using PulseOffice.Localization;
 using PulseOffice.Platform;
+using PulseOffice.Shell;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Notifications;
@@ -16,7 +18,9 @@ public sealed class FolioExportCommands(
     IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
-    IAtomicFileWriter atomic) : FolioCommandSet(context)
+    IAtomicFileWriter atomic,
+    IFileErrorTexts fileErrors,
+    ILogger<FolioExportCommands> logger) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -60,9 +64,17 @@ public sealed class FolioExportCommands(
         var chosen = await files.SaveFileAsync(texts["dialog.exportEpub.title"], name, [new FileFilter(writer.Format.DisplayName, [.. writer.Format.Extensions.Select(item => item.TrimStart('.'))])], ct).ConfigureAwait(true);
         if (chosen is null) return;
 
-        var written = await atomic.WriteAsync(chosen, stream => writer.Write(document, stream), result => result.Succeeded, ct).ConfigureAwait(true);
-        status.Report(written.Succeeded ? texts.Format("folio.export.done", chosen.Name) : texts["status.export.failed"],
-            written.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
+        try
+        {
+            var written = await atomic.WriteAsync(chosen, stream => writer.Write(document, stream), result => result.Succeeded, ct).ConfigureAwait(true);
+            status.Report(written.Succeeded ? texts.Format("folio.export.done", chosen.Name) : texts["status.export.failed"],
+                written.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning("Could not write the export {Name}: {Reason}", chosen.Name, ex.Message);
+            status.Report(fileErrors.Describe(ex, chosen.Path, FileOperation.Export), NotificationSeverity.Error);
+        }
     }
 
     private string SuggestedStem(FolioEditor editor, PulseOffice.Document.Metadata.DocumentProperties properties) =>

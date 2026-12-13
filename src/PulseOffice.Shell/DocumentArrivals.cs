@@ -11,6 +11,8 @@ public interface IDocumentArrivals
 
     Task OpenAsync(IEnumerable<string?> candidates, CancellationToken ct = default);
 
+    Task OpenActivatedAsync(IEnumerable<string?> candidates, CancellationToken ct = default);
+
     void ExpectStartup(IEnumerable<string?> candidates);
 
     Task OpenStartupAsync(CancellationToken ct = default);
@@ -20,13 +22,17 @@ public interface IDocumentArrivals
     void AcceptDrops(Window window);
 }
 
-public sealed class DocumentArrivals(IDocumentOpenRouter router, ILogger<DocumentArrivals> logger) : IDocumentArrivals, IDisposable
+public sealed class DocumentArrivals(IDocumentOpenRouter router, TimeProvider time, ILogger<DocumentArrivals> logger) : IDocumentArrivals, IDisposable
 {
     private readonly SemaphoreSlim _sequence = new(1, 1);
 
     private readonly HashSet<string> _startup = new(StringComparer.Ordinal);
 
+    private static readonly TimeSpan RepeatedStartupDelivery = TimeSpan.FromSeconds(5);
+
     private readonly HashSet<string> _deliveredAtStartup = new(StringComparer.Ordinal);
+
+    private long _startupDeliveredAt;
 
     public void ExpectStartup(IEnumerable<string?> candidates)
     {
@@ -40,6 +46,7 @@ public sealed class DocumentArrivals(IDocumentOpenRouter router, ILogger<Documen
         var pending = _startup.ToList();
         _startup.Clear();
         foreach (var path in pending) _deliveredAtStartup.Add(path);
+        _startupDeliveredAt = time.GetTimestamp();
         return OpenPathsAsync(pending, ct);
     }
 
@@ -59,9 +66,16 @@ public sealed class DocumentArrivals(IDocumentOpenRouter router, ILogger<Documen
 
     public async Task OpenAsync(IEnumerable<string?> candidates, CancellationToken ct = default)
     {
-        var paths = Openable(candidates).Where(path => !_deliveredAtStartup.Remove(path)).ToList();
+        var paths = Openable(candidates);
         foreach (var path in paths) _startup.Remove(path);
         await OpenPathsAsync(paths, ct).ConfigureAwait(true);
+    }
+
+    public Task OpenActivatedAsync(IEnumerable<string?> candidates, CancellationToken ct = default)
+    {
+        var paths = Openable(candidates);
+        if (time.GetElapsedTime(_startupDeliveredAt) > RepeatedStartupDelivery) _deliveredAtStartup.Clear();
+        return OpenAsync(paths.Where(path => !_deliveredAtStartup.Remove(path)).ToList(), ct);
     }
 
     private async Task OpenPathsAsync(IReadOnlyList<string> paths, CancellationToken ct)

@@ -210,6 +210,10 @@ public abstract class TabStrip<TItem> : ThemedSurface
                 if (IconTabs(texts, geometry, available) is { } compact) return compact;
                 Elide(texts, available - gaps, padding);
             }
+            else
+            {
+                padding = Math.Max(padding, (available - 0.5 - Total(0)) / (texts.Count * 2));
+            }
         }
 
         var placed = new List<PlacedTab>();
@@ -410,6 +414,8 @@ public abstract class TabStrip<TItem> : ThemedSurface
         }
         Chosen(index, _items[index]);
     }
+
+    public bool HasTabAt(Point point) => At(point) >= 0;
 
     private int At(Point point)
     {

@@ -598,7 +598,7 @@
     <Setter Property="BorderThickness" Value="2" />
   </Style>
 
-  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch)">
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):not(#ExpanderHeader)">
     <Setter Property="Padding" Value="12,5" />
     <Setter Property="MinHeight" Value="28" />
     <Setter Property="CornerRadius" Value="4" />
@@ -608,25 +608,25 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
-  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch) /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):not(#ExpanderHeader) /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorder}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
   </Style>
 
-  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):not(#ExpanderHeader):pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseHover}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorderStrong}" />
   </Style>
 
-  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):checked /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):not(#ExpanderHeader):checked /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseAccentSubtle}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
   </Style>
 
-  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):disabled /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):not(#ExpanderHeader):disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseSurfaceSunken}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextDisabled}" />
   </Style>

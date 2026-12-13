@@ -15747,3 +15747,80 @@ Source: docs/gui-battery/2026-12-13-windows-recheck-v.md.
 - Focus colour: `PulseFieldFocus` is gone. Text fields, number fields and combo boxes have the same accent border (`PulseFocusRing`) in every
   module, and combo boxes no longer add a second ring. This replaces the neutral ring Deck had since pass V1.1.
 - Tests: `EmbeddedObjectUpdateTests`, `WindowAppearanceTests` and a case in `TextFormatTests`.
+
+## Linux GUI battery S2.3, S2.4, S3.1, S3.2: fixes (2026-12-13)
+Source: docs/gui-battery/2026-12-13-linux-S2.3.md, -S2.4.md, -S3.1.md, -S3.2.md.
+- Certificate files: `CertificateSource.FromFile` raises .NET's PKCS #12 limits to 2,000,000 iterations per derivation and 6,000,000 in
+  all (file at most 10 MB) and tells a wrong password from an unusable file. `CertificatePicker` (UI.Controls, over
+  `ICertificateChoices`) is the one component for document signatures, Sign Existing PDF and Macro Signature: installed certificate or
+  file, checked inside the dialog, with the error on the field.
+- Forms: a custom field can validate itself (`FormFieldEditor.ValidateAsync`). `FormPromptView` and `TabbedForms` do not close while one
+  refuses, and the tabbed dialog shows the tab in error. Custom properties use it, and Yes/No is a choice instead of free text.
+- Export Directly as PDF (`IDirectExport`): an existing PDF is replaced only after asking, unless this session already wrote it from the same
+  document. A folder that cannot be written gives its reason and the file chooser. The export dialog, print to file and the EPUB and
+  XHTML exports report the reason too instead of failing the command.
+- Dates without a time zone are local time (`RecordedMoments`, Formats): comments and tracked changes in ODT, ODS, ODP, DOCX and classic
+  PPTX, and ODF versions. ODS comments and changes and ODF versions are now written with `Z`; before they were UTC without saying so,
+  so files saved by earlier versions show those times shifted by the local offset. The modern XLSX and PPTX threaded
+  comments stay UTC, as their format defines them.
+- Encryption: a protected document going to a format without encryption asks first (`IUnencryptedSaveGuard`: save as OpenDocument, save
+  without encryption, cancel; the answer holds for that document and path). The password command on such a file says so before asking for
+  the password. "Remove protection" is offered only on a protected document.
+- Hand-offs: xdg-email code 3 is "no mail program"; other mail, Bluetooth and scanner failures give a translated message with the code and
+  the raw text goes to the log. SANE lists the devices before scanning. The browser preview waits up to 5 s for the opener's exit
+  code; an opener still running counts as opened.
+- Remote storage: a password the system store refuses is said in the dialog and logged without the password. Saving to remote storage and
+  checking in write the local file only if it is modified, never saved or missing.
+- Log: the file sink is shared between processes, so a second launch no longer cuts lines; daily and size rolling stay.
+- Small ones: Enter in the version comment saves; opening a dialog closes the tooltips under it; the expander header has no box of its own;
+  the eight missing context menu titles.
+- `uiprobe start` (Linux) takes the process that carries its own `UIPROBE_SESSION`, so two testers can share a build.
+- Tests: `UnzonedCommentDateTests` (ODF and OOXML), `LinuxHandOffTests`, `DirectExportTests`, and cases in `CertificateFileTests`,
+  `DocumentDialogsTests`, `ModuleDocumentServiceTests`, `ShellPasswordCommandsTests`, `CloudRound30Tests`, `IsolatedLogTests`,
+  `DeepAuditDialogHostTests`.
+
+## Linux GUI battery fixes: saving, opening, fonts, title bar (2026-12-13)
+
+Defects of S1.1, S1.2, S1.3, S2.1 and S2.2 (docs/gui-battery/2026-12-13-linux-*.md), items 1 to 8, 11 and 12.
+
+- **Save target** (data loss): on Linux Avalonia appends the filter's extension after the chooser has asked its own question,
+  so an existing file was replaced silently. The chooser now gets a marker as default extension, so a name typed without one
+  is recognised (`ChosenFile.ExtensionPending`). `SaveTargetResolver` (Platform) decides the final path and whether the
+  chooser asked about it; `SaveTargetDialogService` (UI.Controls) wraps the dialog service for every caller, asks before
+  replacing a file nobody asked about, never twice, and can go back to the chooser.
+- **File open elsewhere** (data loss): the same wrapper refuses the file of another open document, in any tab or window,
+  through links and with the system's path case rules (`OpenFileHolders`). `SaveToAsync` (agent) refuses it too. A document
+  may still be saved over its own file.
+- **Filter against extension**: `SaveFilePickerWithResultAsync` returns the selected filter on all three systems. A changed
+  filter with an untouched extension wins, a typed extension with an untouched filter wins, both changed is asked.
+- **Write-protected files** (data loss): `AtomicFileWriter` refuses a read-only or unwritable target
+  (`WriteProtectedFileException`) instead of replacing it by rename, and keeps the target's mode for encoders too. Save says
+  so and opens Save As; for the agent it only reports.
+- **Second launch naming a startup file**: only the system's own activation (macOS) is checked against the files opened at
+  startup, for five seconds; requests from a second launch, drops and the like always open (`OpenActivatedAsync`).
+- **Missing fonts**: Avalonia files a face of a variable font under the font's default weight, so the first weight requested
+  stood in for Regular from then on. `RegularFaceFirst`, called by the family mapping table on the first lookup of a family,
+  loads Regular first, then the other styles. `MissingFontSubstitution` maps every missing family of the substitute table to
+  an installed one for everything Avalonia draws (cells and shapes did not use the table), which is also what Folio and the
+  PDF use. Calibri now falls back to Carlito, then to the Liberation Sans group, narrower than the system default.
+  The dates of `s21.xlsx` still show `#######`: `yyyy-mm-dd` at 11 pt is about 68 px wide in Calibri itself and the column
+  is 64 px, so that part was not a defect.
+- **Title bar on Linux**: the X11 backend starts a move on any press over an element with the `TitleBar` role, so the second
+  click never arrived. On Linux the bar has the `User` role and starts the move after 4 px
+  (`IWindowChrome.MoveDragTakesPointer`); Windows and macOS are unchanged.
+- **Tiled windows on Linux**: Avalonia does not tell the window manager about the shadow it draws. `X11WindowShadowExtents`
+  publishes it as `_GTK_FRAME_EXTENTS`, before the window is mapped, otherwise the window grew at every start.
+- **Narrow ribbon**: tabs shrink their padding, then their text, to the available width, and the strip clips.
+- Tests: `SaveTargetTests`, `FontSubstitutionTests`, `TitleBarDragTests`, `RibbonTabWidthTests`, `WindowShadowExtentsTests`
+  and cases in `AtomicFileWriterTests`, `ModuleDocumentServiceTests` and `DocumentArrivalsTests`.
+
+## GUI battery, Linux: recovery and settings fixes (2026-12-13)
+- Escape in the recovery dialog deleted every recovery copy: the host ignored the key because the dialog forbade it, and the
+  Discard button, marked as the cancel button, took it. The dialog now has "Decide later" as its cancel button, which keeps the copies for the
+  next start, and `DialogHost` consumes Escape whenever a dialog does not admit it.
+- An off switch reacted only on its outline and knob (no fill, so no hit test); a double click on a tab of a collapsed ribbon
+  never expanded it (the light-dismiss layer of the open overlay takes the second press, so `RibbonView` reads it from the window); the Deck settings heading showed its raw key.
+- Tests: `DialogFocusTests`, `SwitchToggleTests`, `RibbonCollapseTests`.
+- Fills (down, up, left, right and the AutoFill series) over a selection that reaches the last row or column of the sheet visited every
+  cell: the whole sheet hung the app, one column took about ten seconds. They now stop at the last used or commented row and column.
+  Test: `LedgerEditorTests`.

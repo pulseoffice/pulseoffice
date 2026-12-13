@@ -18,6 +18,9 @@ public sealed class LockingFileDialogService(IFileDialogService inner, IInterfac
     public Task<ChosenFile?> SaveFileAsync(string title, string suggestedName, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         Locked(() => inner.SaveFileAsync(title, suggestedName, filters, ct), null);
 
+    public Task<ChosenFile?> SaveFileAsync(SaveFileRequest request, CancellationToken ct = default) =>
+        Locked(() => inner.SaveFileAsync(request, ct), null);
+
     private async Task<T> Locked<T>(Func<Task<T>> pick, T refused)
     {
         if (_open) return refused;

@@ -143,10 +143,13 @@ public sealed class TitleBar : ContentControl
         Content = bar;
         Background = Brushes.Transparent;
 
-        WindowDecorationProperties.SetElementRole(this, WindowDecorationsElementRole.TitleBar);
+        WindowDecorationProperties.SetElementRole(this, _chrome.MoveDragTakesPointer ? WindowDecorationsElementRole.User : WindowDecorationsElementRole.TitleBar);
         WindowDecorationProperties.SetElementRole(MenuHost, WindowDecorationsElementRole.User);
 
         PointerPressed += OnPointerPressed;
+        PointerMoved += OnPointerMoved;
+        PointerReleased += (_, _) => _pendingMove = null;
+        PointerCaptureLost += (_, _) => _pendingMove = null;
         AttachedToVisualTree += (_, _) => _texts.LanguageChanged += OnLanguageChanged;
         DetachedFromVisualTree += (_, _) => _texts.LanguageChanged -= OnLanguageChanged;
         DoubleTapped += OnDoubleTapped;
@@ -194,8 +197,45 @@ public sealed class TitleBar : ContentControl
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         if (Interactive(e.Source)) return;
 
-        Window?.BeginMoveDrag(e);
+        if (!_chrome.MoveDragTakesPointer)
+        {
+            BeginMove(e);
+            return;
+        }
+
+        _pendingMove = e.ClickCount == 1 ? e : null;
+        _pressedAt = e.GetPosition(this);
     }
+
+    private const double MoveThreshold = 4;
+
+    private PointerPressedEventArgs? _pendingMove;
+
+    private Point _pressedAt;
+
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_pendingMove is not { } pressed) return;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _pendingMove = null;
+            return;
+        }
+
+        var travelled = e.GetPosition(this) - _pressedAt;
+        if (Math.Abs(travelled.X) < MoveThreshold && Math.Abs(travelled.Y) < MoveThreshold) return;
+        _pendingMove = null;
+        BeginMove(pressed);
+    }
+
+    private void BeginMove(PointerPressedEventArgs e)
+    {
+        if (Window is not { } window) return;
+        MoveDragStarting?.Invoke(this, EventArgs.Empty);
+        window.BeginMoveDrag(e);
+    }
+
+    public event EventHandler? MoveDragStarting;
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {

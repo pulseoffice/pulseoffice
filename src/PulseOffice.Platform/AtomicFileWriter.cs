@@ -1,5 +1,8 @@
 namespace PulseOffice.Platform;
 
+public sealed class WriteProtectedFileException(string path, Exception? inner = null)
+    : UnauthorizedAccessException($"The file '{path}' is write-protected.", inner);
+
 public interface IAtomicFileWriter
 {
     Task ReplaceAsync(string path, Stream content, CancellationToken ct = default);
@@ -118,9 +121,31 @@ public sealed class AtomicFileWriter(IPrivateFiles privateFiles) : IAtomicFileWr
             Share = FileShare.None,
             Options = FileOptions.Asynchronous,
         });
+        KeepMode(temporary, destination);
+        return stream;
+    }
+
+    private static void KeepMode(string temporary, string destination)
+    {
         if (!OperatingSystem.IsWindows() && File.Exists(destination))
             File.SetUnixFileMode(temporary, File.GetUnixFileMode(destination));
-        return stream;
+    }
+
+    private static void RefuseProtected(string full)
+    {
+        if (!File.Exists(full)) return;
+        if ((File.GetAttributes(full) & FileAttributes.ReadOnly) != 0) throw new WriteProtectedFileException(full);
+        try
+        {
+            using var probe = new FileStream(full, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+        }
+        catch (UnauthorizedAccessException denied)
+        {
+            throw new WriteProtectedFileException(full, denied);
+        }
+        catch (IOException)
+        {
+        }
     }
 
     private static string TemporaryStem(string full)
@@ -141,12 +166,15 @@ public sealed class AtomicFileWriter(IPrivateFiles privateFiles) : IAtomicFileWr
         ArgumentException.ThrowIfNullOrEmpty(path);
 
         var full = FinalTarget(Path.GetFullPath(path));
+        RefuseProtected(full);
         var temporary = Path.Combine(Path.GetDirectoryName(full) ?? ".",
             $".{TemporaryStem(full)}.{Guid.NewGuid():N}{Path.GetExtension(full)}");
         try
         {
             var result = await produce(temporary, ct).ConfigureAwait(false);
-            if (keep(result) && File.Exists(temporary)) File.Move(temporary, full, overwrite: true);
+            if (!keep(result) || !File.Exists(temporary)) return result;
+            KeepMode(temporary, full);
+            File.Move(temporary, full, overwrite: true);
             return result;
         }
         finally

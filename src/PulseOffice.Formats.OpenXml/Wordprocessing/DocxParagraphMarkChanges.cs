@@ -6,6 +6,8 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed class DocxParagraphMarkChanges
 {
+    private readonly RecordedMoments _moments = new();
+
     public W.TrackChangeType? Deletion(W.Paragraph paragraph) =>
         paragraph.ParagraphProperties?.ParagraphMarkRunProperties is { } mark
             ? (W.TrackChangeType?)mark.GetFirstChild<W.Deleted>() ?? mark.GetFirstChild<W.MoveFrom>()
@@ -18,16 +20,16 @@ public sealed class DocxParagraphMarkChanges
 
     public string? MarkMoveId(W.Paragraph paragraph, W.TrackChangeType mark) => mark switch
     {
-        W.MoveFrom => MoveId(MarkRangeName<W.MoveFromRangeStart>(paragraph, start => start.Name?.Value), mark.Author?.Value, mark.Date?.Value),
-        W.MoveTo => MoveId(MarkRangeName<W.MoveToRangeStart>(paragraph, start => start.Name?.Value), mark.Author?.Value, mark.Date?.Value),
+        W.MoveFrom => MoveId(MarkRangeName<W.MoveFromRangeStart>(paragraph, start => start.Name?.Value), mark.Author?.Value, mark.Date?.InnerText),
+        W.MoveTo => MoveId(MarkRangeName<W.MoveToRangeStart>(paragraph, start => start.Name?.Value), mark.Author?.Value, mark.Date?.InnerText),
         _ => null,
     };
 
-    public string MoveId(string? name, string? author, DateTime? date) =>
+    public string MoveId(string? name, string? author, string? date) =>
         "move-" + (name is { Length: > 0 } ? name : (author ?? string.Empty) + "|" + Date(date).ToString("O", CultureInfo.InvariantCulture));
 
-    public DateTimeOffset Date(DateTime? value) =>
-        value is { } date ? new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Utc)) : DateTimeOffset.MinValue;
+    public DateTimeOffset Date(string? value) =>
+        _moments.Read(value) ?? DateTimeOffset.MinValue;
 
     public string? RangeName<TStart>(OpenXmlElement element, Func<TStart, string?> name) where TStart : OpenXmlElement
     {

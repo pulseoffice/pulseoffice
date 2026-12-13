@@ -46,6 +46,14 @@ public sealed class CustomPropertyValueText : ICustomPropertyValueText
                 }
 
                 break;
+            case CustomPropertyKind.Boolean:
+                if (bool.TryParse(text, out var flag))
+                {
+                    stored = flag ? "true" : "false";
+                    return true;
+                }
+
+                break;
             default:
                 stored = typed;
                 return true;

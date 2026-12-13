@@ -842,3 +842,28 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Deck's zoom label can lag after a window resize until the next refresh (seen once, not traced).
 - An embedded object another suite shows as an icon is not recognised as such: after an edit it shows its content.
 - The style panel previews and the comment margin build fonts without the substitutes the page uses.
+
+## Linux GUI battery S2.3-S3.2, fixes (2026-12-13; docs/worklog.md)
+- OOXML encryption is not implemented: a password on DOCX, XLSX or PPTX can only lead to an OpenDocument file.
+- Word writes comment and change times as local time with a `Z`, and the true UTC time in a newer extension attribute; we read and write the `Z`
+  as UTC, so times exchanged with Word differ by the local offset. Read and write the extension attribute.
+- The other uses of the system opener (Open after an export, links, About) still ignore its exit code.
+- A cloud sign-in token or a data connection password that the system store refuses is still lost without a message.
+- Exports of images, pages, sheets and video by the modules were not checked for folders without write permission.
+- Macro Signature was not opened on screen after the change, and no signature was tried with a certificate from the system store.
+- PKCS #12 loading on Windows and macOS with the raised limits is covered only by the unit test.
+
+## Linux GUI battery fixes, saving, opening and window (2026-12-13; docs/worklog.md)
+- The portal chooser's "open read-only" tick is ignored: the portal answers with `writable`, but Avalonia 12.1.2 reads only
+  `uris` and `current_filter` from the answer and exposes nothing else. Needs a change in Avalonia or our own portal call.
+- On Windows a save replaces the file by rename, so explicit access rules of the old file are lost (the Unix mode is kept).
+- Saving a picture from its context menu writes straight to the chosen file, not through the atomic writer.
+- A tiled window still draws its shadow on the tiled sides, outside the visible area; `_GTK_EDGE_CONSTRAINTS` is not read.
+- `_GTK_FRAME_EXTENTS` was checked only under mutter; check KWin and a window moved between monitors of different scale.
+- Check on Windows and macOS: save with a changed filter, the title bar, and the extension the native dialogs append.
+
+## From the GUI battery, Linux, S4.1 to S4.3 (2026-12-13)
+- Settings, Appearance: the two command layout previews keep the light colours after a switch to dark until the page is rebuilt.
+- Compact layout: the second line of large two-line buttons is cut (Ledger paste options, Deck new slide).
+- Linux: "Same as system" ignores the desktop's high-contrast setting (whether the portal reported it was not checked).
+- Linux without a compositor: menus show an opaque white band where the shadow should be; check on a real desktop first.

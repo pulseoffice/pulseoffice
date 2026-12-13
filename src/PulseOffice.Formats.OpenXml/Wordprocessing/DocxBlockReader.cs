@@ -11,6 +11,8 @@ public sealed record DocxSectionSpan(int FirstBlock, W.SectionProperties Propert
 
 public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphCodec paragraphs, DocxInlineReader inlines, DocxValues values, DocxDropCaps drops, DocxPageBreaks breaks, DocxBorders borders, DocxCellFormulas formulas, ITableAppearance appearance, DocxIndexCodec indexes, DocxContentControls controls, DocxTableStyleParagraphs tableParagraphs, DocxTableStyleCodec tableStyles, DocxFloatingTables floatingTables, DocxParagraphMarkJoins markJoins, DocxParagraphFrames frames, DocxRowChanges rowChanges, DocxCellGeometry geometry, ICellInheritedEdges cellEdges)
 {
+    private readonly RecordedMoments _moments = new();
+
     public List<Block> Read(IEnumerable<OpenXmlElement> elements, DocxReadContext context, List<DocxSectionSpan>? sections = null)
     {
         var blocks = new List<Block>();
@@ -255,7 +257,7 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
             var previous = formatting.Set(Listed(new TextParagraph(paragraph.Text) { StyleName = context.Styles.NameOf(previousExtras.StyleId) ?? DefaultStyleNames.Standard },
                 previousExtras, context), paragraphs.Read(before)).WithRuns(content.Runs);
             var tracked = new PulseOffice.Documents.Annotations.ParagraphFormatChange(context.Document.NextId("change"), change.Author?.Value ?? string.Empty,
-                change.Date?.Value is { } date ? new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Utc)) : DateTimeOffset.MinValue, previous);
+                _moments.Read(change.Date?.InnerText) ?? DateTimeOffset.MinValue, previous);
             context.Document.Changes.Add(tracked);
             marks.Insert(0, new PulseOffice.Documents.Marks.ChangeMark(0, tracked.Id, PulseOffice.Documents.Marks.MarkEdge.Point));
         }

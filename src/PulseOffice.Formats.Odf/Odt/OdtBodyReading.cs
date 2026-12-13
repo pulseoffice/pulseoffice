@@ -502,6 +502,8 @@ internal sealed class OdtInlineReader(
 
 internal sealed class OdtCommentReader : OdtXml
 {
+    private readonly RecordedMoments _moments = new();
+
     public CommentMark? Read(XElement annotation, OdtReadContext context, OdtBlockReader blocks)
     {
         var name = (string?)annotation.Attribute(Office + "name");
@@ -525,23 +527,7 @@ internal sealed class OdtCommentReader : OdtXml
         return new CommentMark(0, id, (string?)annotation.Attribute(Pt + "point") == "true" ? MarkEdge.Point : MarkEdge.Start);
     }
 
-    public DateTimeOffset Date(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return DateTimeOffset.MinValue;
-        var text = value.Trim();
-        var dot = text.IndexOf('.', StringComparison.Ordinal);
-        if (dot > 0)
-        {
-            var end = dot + 1;
-            while (end < text.Length && char.IsAsciiDigit(text[end])) end++;
-            var fraction = text[(dot + 1)..end];
-            if (fraction.Length > 7) text = text[..(dot + 1)] + fraction[..7] + text[end..];
-        }
-        var zoned = text.EndsWith('Z') || text.LastIndexOfAny(['+', '-']) > 10;
-        return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, zoned ? DateTimeStyles.None : DateTimeStyles.AssumeUniversal, out var date)
-            ? date
-            : DateTimeOffset.MinValue;
-    }
+    public DateTimeOffset Date(string? value) => _moments.Read(value) ?? DateTimeOffset.MinValue;
 }
 
 internal sealed class OdtNoteReader(OdtVocabulary vocabulary) : OdtXml

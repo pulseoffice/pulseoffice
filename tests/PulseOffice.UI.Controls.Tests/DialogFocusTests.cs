@@ -151,4 +151,44 @@ public sealed class DialogFocusTests
 
         window.Close();
     }, CancellationToken.None);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task Escape_never_runs_the_cancel_button_of_a_dialog(bool cancels) => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var ran = false;
+        var inside = new TextBox();
+        var leave = new Button { Content = "Leave", IsCancel = true };
+        leave.Click += (_, _) => ran = true;
+        var result = scene.Host.ShowAsync<object>(new StackPanel { Children = { inside, leave } },
+            new DialogOptions { TitleKey = "command.ledger.data.consolidate.title", CanCancelWithEscape = cancels });
+        Pump(scene.Window);
+
+        scene.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Pump(scene.Window);
+
+        Assert.False(ran);
+        Assert.Equal(cancels, result.IsCompleted);
+        scene.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Escape_in_the_recovery_dialog_only_postpones_the_decision() => Session.Dispatch(() =>
+    {
+        var texts = new TextCatalog(UiLanguage.English);
+        var view = new RecoveryPromptView([new RecoveryPromptView.Entry("a", "Draft", DateTimeOffset.UnixEpoch, null)], texts);
+        var answers = new List<object?>();
+        view.Completed += (_, answer) => answers.Add(answer);
+        var window = new Window { Width = 600, Height = 400, Content = new StackPanel { Children = { view, view.Footer! } } };
+        window.Show();
+        Pump(window);
+
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Pump(window);
+
+        Assert.Null(Assert.Single(answers));
+        window.Close();
+    }, CancellationToken.None);
 }

@@ -94,6 +94,12 @@ public abstract class ProcessMailComposer(IExecutableLocator executables, IExter
     public abstract Task<OperationResult<bool>> ComposeAsync(
         MailDraft draft, CancellationToken ct = default);
 
+    protected virtual Diagnostic Explain(ProcessOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+        return Diagnostic.Error("MAIL004", outcome.Explanation(Executable)).With(DisplayName, outcome.ExitCode);
+    }
+
     protected async Task<OperationResult<bool>> RunAsync(
         string executable, IReadOnlyList<string> arguments, string? input, CancellationToken ct)
     {
@@ -104,7 +110,7 @@ public abstract class ProcessMailComposer(IExecutableLocator executables, IExter
 
             return outcome.Succeeded
                 ? OperationResult<bool>.Ok(true)
-                : OperationResult<bool>.Fail(Diagnostic.Error("MAIL001", outcome.Error.Trim()).With(outcome.Error.Trim()));
+                : OperationResult<bool>.Fail(Explain(outcome));
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {

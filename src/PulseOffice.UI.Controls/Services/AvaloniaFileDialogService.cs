@@ -4,7 +4,7 @@ using PulseOffice.Platform;
 
 namespace PulseOffice.UI.Controls.Services;
 
-public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, ISaveNameCorrection names, Func<string?> startFolder) : IFileDialogService
+public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSystem host, Func<string?> startFolder) : IFileDialogService
 {
     public Task<ChosenFile?> OpenFileAsync(
         string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
@@ -55,27 +55,29 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, ISaveNam
         var provider = Provider();
         if (provider is null) return null;
 
-        var file = await provider.SaveFilePickerAsync(new FilePickerSaveOptions
+        var marked = host.IsLinux;
+        var choices = filters.Select(filter => ToFileType(filter, marked)).ToList();
+        var result = await provider.SaveFilePickerWithResultAsync(new FilePickerSaveOptions
         {
             Title = title,
             SuggestedFileName = suggestedName,
             SuggestedStartLocation = await StartLocation(provider).ConfigureAwait(true),
-            DefaultExtension = filters.FirstOrDefault()?.Extensions.FirstOrDefault()?.TrimStart('*', '.'),
-            FileTypeChoices = [.. filters.Select(ToFileType)],
+            DefaultExtension = marked ? PendingExtension : filters.FirstOrDefault()?.Extensions.FirstOrDefault()?.TrimStart('*', '.'),
+            FileTypeChoices = choices,
         }).ConfigureAwait(true);
 
-        if (file is null) return null;
-        var chosen = Wrap(file);
-        var corrected = names.Corrected(chosen.Path, filters);
-        if (corrected == chosen.Path || !Path.IsPathRooted(corrected)) return chosen;
-
-        return new ChosenFile(corrected, Path.GetFileName(corrected))
+        if (result.File is not { } file) return null;
+        var chosen = Wrap(file) with { Filter = filters.FirstOrDefault(filter => filter.Name == result.SelectedFileType?.Name) };
+        if (Path.GetExtension(chosen.Path) != "." + PendingExtension) return chosen;
+        return chosen with
         {
-            OpenRead = _ => Task.FromResult<Stream>(new FileStream(corrected, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)),
-            OpenWrite = _ => Task.FromResult<Stream>(File.Create(corrected)),
-            Handle = chosen.Handle,
+            Path = Path.ChangeExtension(chosen.Path, null),
+            Name = Path.ChangeExtension(chosen.Name, null),
+            ExtensionPending = true,
         };
     }
+
+    private const string PendingExtension = "pulseoffice-name-without-extension";
 
     private IStorageProvider? Provider() => topLevel()?.StorageProvider;
 
@@ -86,8 +88,12 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, ISaveNam
             ? await provider.TryGetFolderFromPathAsync(folder).ConfigureAwait(true)
             : null;
 
-    private static FilePickerFileType ToFileType(FileFilter filter) =>
-        new(filter.Name) { Patterns = [.. filter.Extensions.Select(e => "*" + e)] };
+    private static FilePickerFileType ToFileType(FileFilter filter) => ToFileType(filter, false);
+
+    private static FilePickerFileType ToFileType(FileFilter filter, bool marked) =>
+        new(filter.Name) { Patterns = [.. filter.Extensions.Select(Pattern), .. marked ? new[] { PendingExtension } : []] };
+
+    private static string Pattern(string extension) => extension.TrimStart('*', '.') is { Length: > 0 } bare ? "*." + bare : "*";
 
     private static ChosenFile Wrap(IStorageFile file) =>
         new(file.TryGetLocalPath() ?? file.Name, file.Name)

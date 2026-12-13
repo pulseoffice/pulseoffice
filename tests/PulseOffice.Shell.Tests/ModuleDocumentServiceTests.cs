@@ -24,6 +24,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
     private readonly InterfaceLock _lock = new();
     private readonly NoPasswords _passwords = new();
     private readonly FormatPrompt _formatPrompt = new();
+    private readonly UnattendedOpening _unattended = new();
     private IDefaultSaveFormat _defaultFormat = new FixedDefaultSaveFormat(false);
 
     public void Dispose()
@@ -112,6 +113,39 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         public Task<bool> ConfirmOverwriteAsync(string path, CancellationToken ct = default) => Task.FromResult(true);
     }
 
+    private sealed class UnencryptedAnswer : IUnencryptedSaveGuard
+    {
+        public UnencryptedSaveAnswer Answer { get; set; }
+
+        public int Asked { get; private set; }
+
+        public Task<UnencryptedSaveAnswer> AskSaveAsync(OpenDocument document, string path, CancellationToken ct = default)
+        {
+            Asked++;
+            return Task.FromResult(Answer);
+        }
+
+        public Task<bool> AskOpenDocumentAsync(string documentName, CancellationToken ct = default) => Task.FromResult(false);
+    }
+
+    private readonly UnencryptedAnswer _unencrypted = new();
+
+    [Theory]
+    [InlineData(UnencryptedSaveAnswer.Cancel, false)]
+    [InlineData(UnencryptedSaveAnswer.Proceed, true)]
+    public async Task A_protected_document_is_written_unencrypted_only_after_consent(UnencryptedSaveAnswer answer, bool written)
+    {
+        _unencrypted.Answer = answer;
+        var document = Untitled("segreto");
+        document.Protection = new PulseOffice.Formats.Packaging.Encryption.PasswordProtection("x");
+        var target = Path.Combine(_folder, "segreto.xlsx");
+
+        await Service().SaveToAsync(document, target, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, _unencrypted.Asked);
+        Assert.Equal(written, File.Exists(target));
+    }
+
     private sealed class NoPasswords : IDocumentPasswordGate
     {
         public Action? DuringCommit { get; set; }
@@ -129,9 +163,11 @@ public sealed class ModuleDocumentServiceTests : IDisposable
                 ?? (UnlockOutcome.Unlocked, new UnlockedDocument(new MemoryStream(buffer.ToArray()), null)));
         }
 
-        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, CancellationToken ct) => Task.FromResult<ProtectionChoice?>(null);
+        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct) => Task.FromResult<ProtectionChoice?>(null);
 
         public bool CanProtect(MemoryStream package) => false;
+
+        public bool CanProtectFile(string path) => false;
 
         public MemoryStream Protect(MemoryStream package, PulseOffice.Formats.Packaging.Encryption.OdfProtection protection) => package;
 
@@ -211,7 +247,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
     }
 
     private OpenDocument Untitled(string title) =>
@@ -508,5 +544,41 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         await service.SaveCopyAsync(document, TestContext.Current.CancellationToken);
         Assert.Equal("conti.xlsx", _dialogs.Suggested);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_write_protected_file_is_left_alone_and_leads_to_save_as(bool unattended)
+    {
+        var document = await SavedAs("protetto.ods");
+        var original = document.Path!;
+        File.SetAttributes(original, File.GetAttributes(original) | FileAttributes.ReadOnly);
+        _dialogs.Target = Path.Combine(_folder, "copia.ods");
+        try
+        {
+            using (unattended ? _unattended.Begin(new Dictionary<string, string>()) : null)
+                await Service().SaveAsync(document, TestContext.Current.CancellationToken);
+
+            Assert.Equal("vecchio", await File.ReadAllTextAsync(original, TestContext.Current.CancellationToken));
+            Assert.Equal(unattended ? original : _dialogs.Target, document.Path);
+            Assert.Equal(!unattended, File.Exists(_dialogs.Target));
+            Assert.Contains(_history.Entries, entry => entry.Notification.Severity == NotificationSeverity.Warning && entry.Notification.Message == "protected");
+        }
+        finally
+        {
+            File.SetAttributes(original, File.GetAttributes(original) & ~FileAttributes.ReadOnly);
+        }
+    }
+
+    [Fact]
+    public async Task Saving_to_the_path_of_another_open_document_is_refused()
+    {
+        var other = await SavedAs("altro.ods");
+        _workspace.Open(other);
+        var document = Untitled("conti");
+
+        Assert.False(await Service().SaveToAsync(document, other.Path!, TestContext.Current.CancellationToken));
+        Assert.Equal("vecchio", await File.ReadAllTextAsync(other.Path!, TestContext.Current.CancellationToken));
     }
 }

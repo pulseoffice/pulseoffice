@@ -55,7 +55,7 @@ public class EncryptedRecoveryTests : IDisposable
         public Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct) =>
             Task.FromResult<SecretKeyAnswer?>(null);
 
-        public Task<ProtectionRequest?> AskProtectionAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct) =>
+        public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct) =>
             Task.FromResult<ProtectionRequest?>(null);
     }
 

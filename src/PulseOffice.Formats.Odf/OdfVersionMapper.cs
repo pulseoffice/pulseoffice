@@ -6,6 +6,7 @@ namespace PulseOffice.Formats.Odf;
 
 public sealed class OdfVersionMapper
 {
+    private readonly RecordedMoments _moments = new();
     private const string Folder = "Versions/";
     private const string ListPath = Folder + "VersionList.xml";
 
@@ -37,7 +38,7 @@ public sealed class OdfVersionMapper
                 new XAttribute(VersionList + "comment", version.Comment),
                 new XAttribute(VersionList + "creator", version.Author ?? string.Empty),
                 new XAttribute(Dc + "date-time",
-                    version.Created.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture))));
+                    _moments.Write(version.Created))));
         }
 
         package.WriteXml(ListPath, new XDocument(list));
@@ -76,8 +77,5 @@ public sealed class OdfVersionMapper
         name is { Length: > 0 } && name != "." && name != ".." && name.IndexOfAny(['/', '\\', ':']) < 0;
 
     private DateTimeOffset Moment(XElement entry) =>
-        DateTimeOffset.TryParse((string?)entry.Attribute(Dc + "date-time"),
-            CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var moment)
-            ? moment
-            : DateTimeOffset.Now;
+        _moments.Read((string?)entry.Attribute(Dc + "date-time")) ?? DateTimeOffset.Now;
 }

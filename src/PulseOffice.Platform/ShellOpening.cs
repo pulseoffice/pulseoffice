@@ -10,6 +10,8 @@ public interface IShellOpener
 
     OperationResult<bool> OpenFile(string path);
 
+    Task<OperationResult<bool>> OpenFileAsync(string path, CancellationToken ct = default) => Task.FromResult(OpenFile(path));
+
     OperationResult<bool> OpenFolder(string path) =>
         OperationResult<bool>.Fail(Diagnostic.Error("OPEN004", "Folders cannot be opened here."));
 }
@@ -17,6 +19,8 @@ public interface IShellOpener
 public interface IShellLaunch
 {
     OperationResult<bool> Launch(string target);
+
+    Task<OperationResult<bool>> LaunchAsync(string target, CancellationToken ct = default) => Task.FromResult(Launch(target));
 }
 
 public sealed class ShellOpener(IShellLaunch launch) : IShellOpener
@@ -43,6 +47,17 @@ public sealed class ShellOpener(IShellLaunch launch) : IShellOpener
             : OperationResult<bool>.Fail(Diagnostic.Error("OPEN002", "The file does not exist."));
     }
 
+    public async Task<OperationResult<bool>> OpenFileAsync(string path, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+
+        var fullPath = Path.GetFullPath(path);
+
+        return File.Exists(fullPath)
+            ? await launch.LaunchAsync(fullPath, ct).ConfigureAwait(false)
+            : OperationResult<bool>.Fail(Diagnostic.Error("OPEN002", "The file does not exist."));
+    }
+
     public OperationResult<bool> OpenFolder(string path)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
@@ -56,34 +71,67 @@ public sealed class ShellOpener(IShellLaunch launch) : IShellOpener
 
 }
 
-public sealed class SystemShellLaunch : IShellLaunch
+public sealed class SystemShellLaunch(string? opener = null, TimeSpan? patience = null) : IShellLaunch
 {
+    private static readonly TimeSpan DefaultPatience = TimeSpan.FromSeconds(5);
+
+    private string Opener => opener ?? (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "open" : "xdg-open");
+
+    private bool UsesShellVerb => opener is null && RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
     public OperationResult<bool> Launch(string target)
     {
         ArgumentException.ThrowIfNullOrEmpty(target);
 
         try
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                using var shell = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
-                return OperationResult<bool>.Ok(true);
-            }
-
-            var executable = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "open" : "xdg-open";
-
-            var info = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true };
-            info.ArgumentList.Add(target);
-
-            using var process = Process.Start(info);
-
-            return process is null
-                ? OperationResult<bool>.Fail(Diagnostic.Error("OPEN001", executable).With(executable))
-                : OperationResult<bool>.Ok(true);
+            using var process = Start(target);
+            return process is null && !UsesShellVerb ? NotStarted(Opener) : OperationResult<bool>.Ok(true);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
         {
-            return OperationResult<bool>.Fail(Diagnostic.Error("OPEN001", ex.Message).With(ex.Message));
+            return NotStarted(ex.Message);
         }
     }
+
+    public async Task<OperationResult<bool>> LaunchAsync(string target, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(target);
+
+        if (UsesShellVerb) return Launch(target);
+
+        try
+        {
+            using var process = Start(target);
+            if (process is null) return NotStarted(Opener);
+
+            using var waiting = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            waiting.CancelAfter(patience ?? DefaultPatience);
+            await process.WaitForExitAsync(waiting.Token).ConfigureAwait(false);
+
+            return process.ExitCode == 0
+                ? OperationResult<bool>.Ok(true)
+                : OperationResult<bool>.Fail(Diagnostic.Error("OPEN006", $"{Opener} exited with {process.ExitCode}").With(Opener, process.ExitCode));
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return OperationResult<bool>.Ok(true);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+        {
+            return NotStarted(ex.Message);
+        }
+    }
+
+    private Process? Start(string target)
+    {
+        if (UsesShellVerb) return Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+
+        var info = new ProcessStartInfo(Opener) { UseShellExecute = false, CreateNoWindow = true };
+        info.ArgumentList.Add(target);
+        return Process.Start(info);
+    }
+
+    private static OperationResult<bool> NotStarted(string reason) =>
+        OperationResult<bool>.Fail(Diagnostic.Error("OPEN001", reason).With(reason));
 }

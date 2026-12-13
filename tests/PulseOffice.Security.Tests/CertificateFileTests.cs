@@ -17,11 +17,11 @@ public sealed class CertificateFileTests : IDisposable
         var file = Path.Combine(_folder, "prova.p12");
         File.WriteAllBytes(file, created.Export(X509ContentType.Pkcs12, "prova123"));
 
-        using var certificate = new CertificateSource().FromFile(file, "prova123");
+        using var certificate = new CertificateSource().FromFile(file, "prova123").Certificate;
 
         Assert.NotNull(certificate);
         Assert.True(certificate.HasPrivateKey);
-        Assert.Null(new CertificateSource().FromFile(file, "sbagliata"));
+        Assert.Equal(new CertificateFileReading(CertificateFileStatus.WrongPassword), new CertificateSource().FromFile(file, "sbagliata"));
 
         var document = Path.Combine(_folder, "firmato.odt");
         using (var zip = System.IO.Compression.ZipFile.Open(document, System.IO.Compression.ZipArchiveMode.Create))
@@ -36,6 +36,39 @@ public sealed class CertificateFileTests : IDisposable
         service.Sign(document, certificate);
 
         Assert.Equal(SignatureStatus.UntrustedCertificate, Assert.Single(service.Read(document)).Status);
+    }
+
+    [Theory]
+    [InlineData(600_000, CertificateFileStatus.Opened)]
+    [InlineData(2_000_001, CertificateFileStatus.Unusable)]
+    public void Many_key_derivation_iterations_open_up_to_a_bound(int iterations, CertificateFileStatus expected)
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var created = new CertificateRequest("CN=Throwaway", key, HashAlgorithmName.SHA256)
+            .CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddDays(1));
+        var builder = new System.Security.Cryptography.Pkcs.Pkcs12Builder();
+        var contents = new System.Security.Cryptography.Pkcs.Pkcs12SafeContents();
+        contents.AddCertificate(created);
+        contents.AddShroudedKey(key, "throwaway", new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, 1));
+        builder.AddSafeContentsUnencrypted(contents);
+        builder.SealWithMac("throwaway", HashAlgorithmName.SHA256, iterations);
+        var file = Path.Combine(_folder, "iterations.p12");
+        File.WriteAllBytes(file, builder.Encode());
+
+        var reading = new CertificateSource().FromFile(file, "throwaway");
+
+        Assert.Equal(expected, reading.Status);
+        reading.Certificate?.Dispose();
+    }
+
+    [Fact]
+    public void A_file_that_is_not_a_certificate_is_unusable()
+    {
+        var file = Path.Combine(_folder, "text.p12");
+        File.WriteAllText(file, "not a certificate");
+
+        Assert.Equal(CertificateFileStatus.Unusable, new CertificateSource().FromFile(file, string.Empty).Status);
+        Assert.Equal(CertificateFileStatus.Unusable, new CertificateSource().FromFile(file + ".missing", string.Empty).Status);
     }
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);

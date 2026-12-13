@@ -44,6 +44,7 @@ internal sealed class OdsAnnotationVocabulary
 
 internal sealed class OdsAnnotationBuilder(IOdfParagraphText paragraphs)
 {
+    private readonly RecordedMoments _moments = new();
     private const char Marker = '';
 
     private readonly OdsAnnotationVocabulary _names = new();
@@ -139,7 +140,7 @@ internal sealed class OdsAnnotationBuilder(IOdfParagraphText paragraphs)
         return reply.Author is { Length: > 0 } author ? $"{author}, {date}:" : $"{date}:";
     }
 
-    public string Stamp(DateTimeOffset created) => created.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+    public string Stamp(DateTimeOffset created) => _moments.Write(created);
 
     private XElement Annotation(string text, string? author, DateTimeOffset created, bool display)
     {
@@ -217,6 +218,7 @@ internal sealed class OdsAnnotationBuilder(IOdfParagraphText paragraphs)
 
 internal sealed class CommentPartReader(TableCells cells, IOdfParagraphText paragraphs) : IOdsSheetPartReader
 {
+    private readonly RecordedMoments _moments = new();
     private readonly OdsAnnotationVocabulary _names = new();
     private readonly OdsAnnotationBuilder _offsets = new(paragraphs);
     private readonly OdfLength _length = new();
@@ -317,5 +319,5 @@ internal sealed class CommentPartReader(TableCells cells, IOdfParagraphText para
     private DateTimeOffset Created(XElement annotation) => Parsed(annotation.Element(Namespaces.Dc + "date")?.Value);
 
     private DateTimeOffset Parsed(string? value) =>
-        DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var created) ? created : DateTimeOffset.Now;
+        _moments.Read(value) ?? DateTimeOffset.Now;
 }

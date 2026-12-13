@@ -737,8 +737,20 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         surface.Margin = FrameAndShadow(WindowDecorationMargin);
         PropertyChanged += (_, change) =>
         {
-            if (change.Property == WindowDecorationMarginProperty) surface.Margin = FrameAndShadow(WindowDecorationMargin);
+            if (change.Property != WindowDecorationMarginProperty) return;
+            surface.Margin = FrameAndShadow(WindowDecorationMargin);
+            PublishShadow();
         };
+        PublishShadow();
+        Opened += (_, _) => PublishShadow();
+        ScalingChanged += (_, _) => PublishShadow();
+    }
+
+    private void PublishShadow()
+    {
+        if (_chrome.ShadowExtents is not { } extents || TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle) return;
+        var shadow = FrameAndShadow(WindowDecorationMargin);
+        extents.Publish(handle.Handle, ShadowExtents.Around(shadow.Left, shadow.Right, shadow.Top, shadow.Bottom, RenderScaling));
     }
 
     private Thickness FrameAndShadow(Thickness decorationMargin) =>

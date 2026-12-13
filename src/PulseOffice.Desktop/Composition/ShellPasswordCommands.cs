@@ -10,6 +10,8 @@ namespace PulseOffice.Desktop.Composition;
 public sealed class ShellPasswordCommands(
     IDocumentWorkspace workspace,
     IEnumerable<IDocumentSaver> savers,
+    IDocumentFileServices services,
+    IUnencryptedSaveGuard unencrypted,
     IDocumentPasswordGate gate,
     IStatusBarService status,
     ITextCatalog texts)
@@ -31,12 +33,20 @@ public sealed class ShellPasswordCommands(
     private async Task ProtectAsync(CancellationToken ct)
     {
         if (workspace.Active is not { } document) return;
-        if (await gate.ChooseProtectionAsync(document.Title, ct).ConfigureAwait(true) is not { } choice) return;
         if (savers.FirstOrDefault(saver => saver.CanSave(document)) is not { } saver) return;
 
         var previous = document.Protection;
+        var encryptable = previous is not null || document.Path is not { Length: > 0 } current || !File.Exists(current) || gate.CanProtectFile(current);
+        if (!encryptable && !await unencrypted.AskOpenDocumentAsync(document.Title, ct).ConfigureAwait(true)) return;
+        if (await gate.ChooseProtectionAsync(document.Title, previous is not null, ct).ConfigureAwait(true) is not { } choice) return;
+        if (previous is null && choice.Protection is null)
+        {
+            status.Report(texts.Format("status.password.none", document.Title));
+            return;
+        }
+
         document.Protection = choice.Protection;
-        if (!await saver.SaveAsync(document, ct).ConfigureAwait(true)
+        if (!await SaveAsync(document, saver, encryptable, ct).ConfigureAwait(true)
             || document.Path is not { Length: > 0 } path
             || gate.IsProtected(path) != choice.Protection is not null)
         {
@@ -51,4 +61,9 @@ public sealed class ShellPasswordCommands(
             _ => "status.password.set",
         }, document.Title), NotificationSeverity.Success);
     }
+
+    private async Task<bool> SaveAsync(OpenDocument document, IDocumentSaver saver, bool encryptable, CancellationToken ct) =>
+        encryptable
+            ? await saver.SaveAsync(document, ct).ConfigureAwait(true)
+            : services.For(document) is { } service && await service.SaveAsNativeAsync(document, ct).ConfigureAwait(true);
 }

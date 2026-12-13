@@ -1,6 +1,5 @@
 using PulseOffice.UI.Controls.Notifications;
 using System.Globalization;
-using System.Security.Cryptography.X509Certificates;
 using PulseOffice.Localization;
 using PulseOffice.Platform;
 using PulseOffice.Security;
@@ -8,6 +7,7 @@ using PulseOffice.Sheets.UI;
 using PulseOffice.Shell;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Prompts;
 using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Desktop.Composition;
@@ -17,7 +17,7 @@ public sealed class ShellSignatureCommands(
     IDocumentOperationsCatalog operations,
     IMacroSigner macroSigner,
     IDocumentSignatureService signatures,
-    ICertificateSource certificates,
+    ICertificateChoices certificates,
     IPdfSigner pdf,
     IFileDialogService files,
     ISignedDocumentTracker tracker,
@@ -66,22 +66,20 @@ public sealed class ShellSignatureCommands(
         }
 
         var existing = signatures.Read(path);
-        var installed = new Lazy<IReadOnlyList<X509Certificate2>>(certificates.Personal);
 
-        var request = await dialogs.ShowAsync<PulseOffice.UI.Controls.Prompts.SignatureRequest>(
-            new PulseOffice.UI.Controls.Prompts.SignaturesView(
-                [.. existing.Select(signature => new PulseOffice.UI.Controls.Prompts.SignatureRow(
+        var request = await dialogs.ShowAsync<SignatureRequest>(
+            new SignaturesView(
+                [.. existing.Select(signature => new SignatureRow(
                     signature.Signer.Name, signature.Signer.Issuer, signature.SignedOn, signature.Signer.NotAfter,
                     Health(signature.Status), texts["signature.status." + Lower(signature.Status.ToString())], signature.Signer.Thumbprint))],
-                () => [.. installed.Value.Select(certificate => SignerIdentity.From(certificate).Name)],
-                async () => (await files.OpenFileAsync(texts["signature.fromFile.choose"], [new FileFilter("PKCS #12", ["*.pfx", "*.p12"])], ct).ConfigureAwait(true))?.Path,
+                certificates,
                 texts),
             new DialogOptions { TitleKey = "command.shell.file.signatures.title", PreferredWidth = 600 },
             ct).ConfigureAwait(true);
 
         if (request is null) return;
 
-        if (request.Kind == PulseOffice.UI.Controls.Prompts.SignatureRequestKind.RemoveAll)
+        if (request.Kind == SignatureRequestKind.RemoveAll)
         {
             foreach (var signature in existing) signatures.Remove(path, signature.Signer.Thumbprint);
 
@@ -90,11 +88,7 @@ public sealed class ShellSignatureCommands(
             return;
         }
 
-        if (Chosen(request, installed) is not { } chosen)
-        {
-            status.Report(texts["signature.noCertificate"], NotificationSeverity.Error);
-            return;
-        }
+        if (request.Certificate is not { } chosen) return;
 
         try
         {
@@ -102,7 +96,7 @@ public sealed class ShellSignatureCommands(
             Refresh(path);
             status.Report(texts["signature.added"], NotificationSeverity.Success);
         }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Security.Cryptography.CryptographicException)
         {
             status.Report(texts["signature.failed"], NotificationSeverity.Error);
         }
@@ -113,18 +107,11 @@ public sealed class ShellSignatureCommands(
         if (string.Equals(tracker.Path, path, StringComparison.Ordinal)) tracker.Refresh();
     }
 
-    private X509Certificate2? Chosen(PulseOffice.UI.Controls.Prompts.SignatureRequest request, Lazy<IReadOnlyList<X509Certificate2>> installed)
+    private SignatureHealth Health(SignatureStatus status) => status switch
     {
-        if (request.Certificate >= 0 && installed.IsValueCreated && request.Certificate < installed.Value.Count) return installed.Value[request.Certificate];
-
-        return request.File.Length > 0 ? certificates.FromFile(request.File, request.Password) : null;
-    }
-
-    private PulseOffice.UI.Controls.Prompts.SignatureHealth Health(SignatureStatus status) => status switch
-    {
-        SignatureStatus.Valid => PulseOffice.UI.Controls.Prompts.SignatureHealth.Valid,
-        SignatureStatus.Broken => PulseOffice.UI.Controls.Prompts.SignatureHealth.Broken,
-        _ => PulseOffice.UI.Controls.Prompts.SignatureHealth.Warning,
+        SignatureStatus.Valid => SignatureHealth.Valid,
+        SignatureStatus.Broken => SignatureHealth.Broken,
+        _ => SignatureHealth.Warning,
     };
 
     private async Task SignPdfAsync(CancellationToken ct)
@@ -140,22 +127,11 @@ public sealed class ShellSignatureCommands(
             return;
         }
 
-        var available = certificates.Personal();
-
-        if (available.Count == 0)
-        {
-            status.Report(texts["signature.noCertificate"], NotificationSeverity.Error);
-            return;
-        }
-
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
             new FormPromptView(
                 Describe(pdf.Read(chosen.Path)),
                 [
-                    new ChoiceField(
-                        "certificate",
-                        texts["signature.certificate"],
-                        [.. available.Select(certificate => SignerIdentity.From(certificate).Name)]),
+                    new CertificateField("certificate", texts["signature.certificate"], certificates),
                     new TextField("reason", texts["signPdf.reason"], string.Empty),
                     new TextField("place", texts["signPdf.place"], string.Empty),
                     new CheckField("visible", texts["signPdf.visible"], false),
@@ -166,7 +142,7 @@ public sealed class ShellSignatureCommands(
 
         if (values is null) return;
 
-        var certificate = available[(int)Convert.ToInt64(values["certificate"], CultureInfo.InvariantCulture)];
+        if (values["certificate"] is not CertificateAnswer { Certificate: { } certificate }) return;
 
         try
         {
@@ -178,7 +154,7 @@ public sealed class ShellSignatureCommands(
             status.Report(texts.Format("signPdf.done", chosen.Name), NotificationSeverity.Success,
                 new CallbackNotificationAction(texts["notification.action.open"], () => opener.OpenFile(signedPath)));
         }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Security.Cryptography.CryptographicException)
         {
             status.Report(texts["signature.failed"], NotificationSeverity.Error);
         }
@@ -192,20 +168,20 @@ public sealed class ShellSignatureCommands(
         if (workspace.Active is not { } document || Holder() is not { } holder) return;
 
         var macros = holder.SignableMacros;
-        var available = certificates.Personal();
         var current = holder.MacroSignature;
 
         var actions = new List<string> { texts["signature.keep"] };
-        if (available.Count > 0 && macros.Count > 0) actions.Add(texts["signature.macro.sign"]);
+        if (macros.Count > 0) actions.Add(texts["signature.macro.sign"]);
         if (current is not null) actions.Add(texts["signature.macro.remove"]);
 
         List<FormField> fields = [new ChoiceField("action", texts["signature.action"], actions, Math.Min(1, actions.Count - 1))];
-        if (available.Count > 0 && macros.Count > 0)
-            fields.Add(new ChoiceField("certificate", texts["signature.certificate"],
-                [.. available.Select(certificate => SignerIdentity.From(certificate).Name)]));
+        if (macros.Count > 0)
+            fields.Add(new CertificateField("certificate", texts["signature.certificate"], certificates)
+            {
+                ShownWhen = answers => answers["action"] is int index && actions[index] == texts["signature.macro.sign"],
+            });
 
-        var explanation = texts.Format("signature.macroExplanation", macros.Count) + "\n\n" + DescribeMacros(macros, current)
-            + (available.Count == 0 ? "\n" + texts["signature.noCertificate"] : string.Empty);
+        var explanation = texts.Format("signature.macroExplanation", macros.Count) + "\n\n" + DescribeMacros(macros, current);
 
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
             new FormPromptView(explanation, fields, texts),
@@ -217,7 +193,7 @@ public sealed class ShellSignatureCommands(
         MacroSignature? next;
         if (chosen == texts["signature.macro.sign"])
         {
-            var certificate = available[values.TryGetValue("certificate", out var c) && c is int i ? i : 0];
+            if (values["certificate"] is not CertificateAnswer { Certificate: { } certificate }) return;
             try
             {
                 next = macroSigner.Sign(macros, certificate);

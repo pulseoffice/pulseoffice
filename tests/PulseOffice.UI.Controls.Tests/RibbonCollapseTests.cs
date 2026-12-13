@@ -156,4 +156,18 @@ public sealed class RibbonCollapseTests
         Assert.Equal(2, scene.Toggles.Count);
         scene.Window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task A_double_click_on_a_tab_of_a_collapsed_ribbon_asks_to_expand_it() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        scene.Ribbon.Collapsed = true;
+        Pump(scene.Window);
+
+        Click(scene, 1);
+        Click(scene, 1);
+
+        Assert.Equal(new[] { "toggle" }, scene.Toggles);
+        scene.Window.Close();
+    }, CancellationToken.None);
 }

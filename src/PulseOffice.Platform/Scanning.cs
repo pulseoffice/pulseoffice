@@ -62,6 +62,12 @@ public sealed class SaneScannerService(IExecutableLocator executables, IExternal
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        var listing = await DevicesAsync(ct).ConfigureAwait(false);
+        if (!listing.Succeeded) return OperationResult<string>.Fail(listing.Diagnostics[0]);
+        if (listing.Value!.Count == 0) return OperationResult<string>.Fail(Diagnostic.Error("SCAN004", "No scanner connected."));
+        if (request.DeviceId is { Length: > 0 } wanted && listing.Value.All(device => device.Id != wanted))
+            return OperationResult<string>.Fail(Diagnostic.Error("SCAN005", $"The chosen scanner {wanted} is not connected."));
+
         var arguments = new List<string> { "--format=png" };
 
         if (!string.IsNullOrEmpty(request.DeviceId)) arguments.AddRange(["--device-name", request.DeviceId]);
@@ -90,7 +96,7 @@ public sealed class SaneScannerService(IExecutableLocator executables, IExternal
 
             return outcome.Succeeded
                 ? OperationResult<string>.Ok(outcome.Output)
-                : OperationResult<string>.Fail(Diagnostic.Error("SCAN001", outcome.Error.Trim()).With(outcome.Error.Trim()));
+                : OperationResult<string>.Fail(Diagnostic.Error("SCAN006", outcome.Explanation(executable)).With(executable, outcome.ExitCode));
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {

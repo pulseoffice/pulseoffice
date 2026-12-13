@@ -41,9 +41,11 @@ public sealed class Round174ProtectedCopyTests : IDisposable
         public Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, CancellationToken ct) =>
             throw new NotSupportedException();
 
-        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, CancellationToken ct) => throw new NotSupportedException();
+        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct) => throw new NotSupportedException();
 
         public bool CanProtect(MemoryStream package) => odf;
+
+        public bool CanProtectFile(string path) => true;
 
         public bool IsProtected(string path) => false;
 

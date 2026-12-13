@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
@@ -46,7 +47,13 @@ public sealed class VersionsView : UserControl, IDialogContent, IDialogFooterOwn
         var save = layout.AddSection(texts["versions.section.new"]);
         var saveButton = new Button { Content = texts["versions.saveNow"] };
         saveButton.Classes.Add("dialogPrimary");
-        saveButton.Click += (_, _) => Completed?.Invoke(this, new VersionAction(VersionActionKind.Save, -1, _comment.Text ?? string.Empty));
+        saveButton.Click += (_, _) => Act(VersionActionKind.Save);
+        _comment.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None) return;
+            e.Handled = true;
+            Act(VersionActionKind.Save);
+        };
         var saveRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,Auto") };
         Grid.SetColumn(saveButton, 2);
         saveRow.Children.Add(_comment);

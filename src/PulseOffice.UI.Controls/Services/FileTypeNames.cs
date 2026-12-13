@@ -68,5 +68,8 @@ public sealed class LocalizedFileDialogService(IFileDialogService inner, IFileTy
     public Task<ChosenFile?> SaveFileAsync(string title, string suggestedName, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         inner.SaveFileAsync(title, suggestedName, Localized(filters), ct);
 
+    public Task<ChosenFile?> SaveFileAsync(SaveFileRequest request, CancellationToken ct = default) =>
+        inner.SaveFileAsync(request with { Filters = Localized(request.Filters) }, ct);
+
     private FileFilter[] Localized(IReadOnlyList<FileFilter> filters) => [.. filters.Select(names.Localize)];
 }

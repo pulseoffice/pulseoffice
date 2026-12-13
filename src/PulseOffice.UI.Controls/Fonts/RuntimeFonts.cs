@@ -8,27 +8,41 @@ using PulseOffice.Typography.Sources;
 
 namespace PulseOffice.UI.Controls.Fonts;
 
-public sealed class FontFamilyMappingTable : IReadOnlyDictionary<string, FontFamily>
+public sealed class FontFamilyMappingTable(IFontFaceOrder? order = null) : IReadOnlyDictionary<string, FontFamily>
 {
-    private readonly ConcurrentDictionary<string, FontFamily> _map = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, FontFamily> _embedded = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, FontFamily> _substituted = new(StringComparer.OrdinalIgnoreCase);
 
-    public FontFamily this[string key] => _map[key];
+    public FontFamily this[string key] => Find(key) ?? throw new KeyNotFoundException(key);
 
-    public IEnumerable<string> Keys => _map.Keys;
+    public IEnumerable<string> Keys => this.Select(pair => pair.Key);
 
-    public IEnumerable<FontFamily> Values => _map.Values;
+    public IEnumerable<FontFamily> Values => this.Select(pair => pair.Value);
 
-    public int Count => _map.Count;
+    public int Count => this.Count();
 
-    public bool ContainsKey(string key) => _map.ContainsKey(key);
+    public bool ContainsKey(string key) => Find(key) is not null;
 
-    public bool TryGetValue(string key, [MaybeNullWhen(false)] out FontFamily value) => _map.TryGetValue(key, out value);
+    public bool TryGetValue(string key, [MaybeNullWhen(false)] out FontFamily value)
+    {
+        order?.Settle(key);
+        value = Find(key);
+        return value is not null;
+    }
 
-    public IEnumerator<KeyValuePair<string, FontFamily>> GetEnumerator() => _map.GetEnumerator();
+    public IEnumerator<KeyValuePair<string, FontFamily>> GetEnumerator() =>
+        _embedded.Concat(_substituted.Where(pair => !_embedded.ContainsKey(pair.Key))).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    internal void Map(string family, FontFamily target) => _map[family] = target;
+    internal FontFamily? Find(string family) =>
+        _embedded.TryGetValue(family, out var target) || _substituted.TryGetValue(family, out target) ? target : null;
+
+    internal bool Embeds(string family) => _embedded.ContainsKey(family);
+
+    internal void Map(string family, FontFamily target) => _embedded[family] = target;
+
+    internal void Substitute(string family, FontFamily target) => _substituted[family] = target;
 }
 
 public interface IRuntimeFonts
@@ -49,7 +63,7 @@ public sealed class RuntimeFonts(FontFamilyMappingTable mappings) : IRuntimeFont
     private readonly Lock _lock = new();
     private bool _attached;
 
-    public bool Contains(string family) => mappings.ContainsKey(family);
+    public bool Contains(string family) => mappings.Embeds(family);
 
     public int Register(IEnumerable<EmbeddedFontFile> files)
     {
@@ -98,7 +112,7 @@ public sealed class RuntimeFonts(FontFamilyMappingTable mappings) : IRuntimeFont
     public FontFamily Resolve(string? family)
     {
         if (string.IsNullOrWhiteSpace(family)) return FontFamily.Default;
-        return mappings.TryGetValue(family, out var mapped) ? mapped : new FontFamily(family);
+        return mappings.Find(family) ?? new FontFamily(family);
     }
 
     private sealed class RuntimeFontCollection(Uri key) : FontCollectionBase

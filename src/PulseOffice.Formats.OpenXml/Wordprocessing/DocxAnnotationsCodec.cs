@@ -10,6 +10,7 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed class DocxAnnotationsCodec(DocxBlockWriter writer, DocxBlockReader reader)
 {
+    private readonly RecordedMoments _moments = new();
     private readonly DocxNoteSeparatorCodec _separator = new();
 
     public void WriteNotes(MainDocumentPart main, DocxWriteContext context)
@@ -169,7 +170,7 @@ public sealed class DocxAnnotationsCodec(DocxBlockWriter writer, DocxBlockReader
         foreach (var element in comments.Elements<W.Comment>())
         {
             if (element.Id?.Value is not { } id) continue;
-            var date = element.Date?.Value is { } value ? new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc)) : DateTimeOffset.MinValue;
+            var date = _moments.Read(element.Date?.InnerText) ?? DateTimeOffset.MinValue;
             var comment = new Comment(context.Document.NextId("comment"), element.Author?.Value ?? string.Empty, date,
                 new BlockContainer(reader.Read(element.ChildElements, context)))
             {

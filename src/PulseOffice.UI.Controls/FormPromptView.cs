@@ -77,6 +77,8 @@ public sealed record FormFieldEditor(Control Editor, Func<object> Read, bool Lab
     public Action<Action>? Observe { get; init; }
 
     public bool AlignTop { get; init; }
+
+    public Func<Task<bool>>? ValidateAsync { get; init; }
 }
 
 public abstract record CustomFormField(string Key, string Label) : FormField(Key, Label)
@@ -90,11 +92,13 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
 {
     private readonly List<(FormField Field, Func<object> Read)> _fields = [];
     private readonly List<(Control Row, Func<IReadOnlyDictionary<string, object>, bool> Shown)> _conditional = [];
+    private readonly List<(Control Row, Func<Task<bool>> ValidateAsync)> _validated = [];
     private readonly TwoPaneDialogLayout _layout;
     private readonly ITextCatalog _texts;
     private readonly FormServices _services;
     private readonly DialogFooter _footer;
     private bool _sizedByCaller;
+    private bool _confirming;
     private readonly Button _confirm;
 
     public event EventHandler<object?>? Completed;
@@ -141,7 +145,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
 
         _footer = new DialogFooter(density)
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(texts["prompt.confirm"], () => Completed?.Invoke(this, Collect()), out _confirm, primary: true);
+            .WithAction(texts["prompt.confirm"], () => _ = ConfirmAsync(), out _confirm, primary: true);
 
         Content = _layout;
     }
@@ -171,6 +175,28 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
     public double? LeastWidth => _layout.SuggestedWidth;
 
     public double SuggestedWidth => _layout.SuggestedWidth;
+
+    public async Task<bool> ValidateAsync()
+    {
+        foreach (var (row, validateAsync) in _validated)
+            if (row.IsVisible && !await validateAsync().ConfigureAwait(true)) return false;
+
+        return true;
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (_confirming) return;
+        _confirming = true;
+        try
+        {
+            if (await ValidateAsync().ConfigureAwait(true)) Completed?.Invoke(this, Collect());
+        }
+        finally
+        {
+            _confirming = false;
+        }
+    }
 
     private Dictionary<string, object> Collect() =>
         _fields.ToDictionary(entry => entry.Field.Key, entry => entry.Read());
@@ -319,9 +345,11 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 _fields.Add((field, built.Read));
                 built.Observe?.Invoke(Touched);
                 _sizedByCaller = true;
-                return built.Labelled
+                var builtRow = built.Labelled
                     ? new DialogRow(field.Label, built.Editor, metrics, editorWidth: Natural(built.Editor, 420), alignTop: built.AlignTop)
                     : new DialogRow(null, built.Editor, metrics, DialogRowKind.Wide, editorWidth: Natural(built.Editor, 560));
+                if (built.ValidateAsync is { } validateAsync) _validated.Add((builtRow, validateAsync));
+                return builtRow;
 
             default:
                 return new DialogRow(field.Label, new TextBlock(), metrics);

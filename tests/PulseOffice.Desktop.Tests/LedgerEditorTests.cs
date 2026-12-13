@@ -356,6 +356,28 @@ public sealed class LedgerEditorTests : IDisposable
         Assert.True(ledger.Value(4, 0).IsEmpty);
     }, CancellationToken.None);
 
+    [Theory]
+    [InlineData("ledger.fill.down", 2, 1)]
+    [InlineData("ledger.fill.right", 2, 1)]
+    [InlineData("ledger.fill.up", 0, 0)]
+    [InlineData("ledger.fill.left", 0, 0)]
+    public Task A_fill_over_the_whole_sheet_stops_at_the_used_area(string command, int row, int column) => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open();
+        foreach (var text in new[] { "3", "1", "2" }) ledger.Type(text);
+        ledger.Select(0, 1, 0, 1);
+        foreach (var text in new[] { "7", "8", "9" }) ledger.Type(text);
+        var before = ledger.Value(row, column);
+
+        ledger.Select(0, 0, CellAddress.MaxRows - 1, CellAddress.MaxColumns - 1);
+        await ledger.Run(command);
+
+        Assert.NotEqual(before, ledger.Value(row, column));
+        Assert.True(ledger.Active.LastUsedRow <= 2 && ledger.Active.LastUsedColumn <= 1);
+        await ledger.Run("shell.edit.undo");
+        Assert.Equal(before, ledger.Value(row, column));
+    }, CancellationToken.None);
+
     [Fact]
     public Task Elimina_pivot_toglie_solo_quella_sotto_il_cursore_e_si_annulla() => Session.Dispatch(async () =>
     {

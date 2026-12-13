@@ -55,6 +55,15 @@ modifiers() {
   echo "$mods"
 }
 
+in_this_session() { tr '\0' '\n' 2>/dev/null <"/proc/$1/environ" | grep -qxF "UIPROBE_SESSION=$STATE"; }
+
+app_of_this_session() {
+  local pid
+  for pid in $(pgrep -f "^$1" || true); do
+    if in_this_session "$pid"; then echo "$pid"; return; fi
+  done
+}
+
 start() {
   mkdir -p "$STATE"
   if running app; then echo "already running (pid $(cat "$STATE/app.pid"))"; return; fi
@@ -79,13 +88,13 @@ start() {
     dbus-run-session -- "$app" >"$STATE/app.out" 2>&1 &
   echo $! >"$STATE/session.pid"
 
+  local pid=""
   for _ in $(seq 1 60); do
-    local pid
-    pid="$(pgrep -n -f "^$app" || true)"
+    pid="$(app_of_this_session "$app")"
     if [[ -n "$pid" ]]; then echo "$pid" >"$STATE/app.pid"; break; fi
     sleep 0.5
   done
-  [[ -f "$STATE/app.pid" ]] || { echo "PulseOffice did not start; see $STATE/app.out" >&2; return 1; }
+  [[ -n "$pid" ]] || { echo "PulseOffice did not start; see $STATE/app.out" >&2; return 1; }
 
   wait_for_window
   local window
@@ -99,7 +108,7 @@ stop_session_helpers() {
   local entry pid
   for entry in /proc/[0-9]*/environ; do
     pid="${entry#/proc/}"; pid="${pid%/environ}"
-    if [[ -O "$entry" && "$pid" != "$$" ]] && tr '\0' '\n' 2>/dev/null <"$entry" | grep -qxF "UIPROBE_SESSION=$STATE"; then
+    if [[ -O "$entry" && "$pid" != "$$" ]] && in_this_session "$pid"; then
       kill "$pid" 2>/dev/null || true
     fi
   done 2>/dev/null

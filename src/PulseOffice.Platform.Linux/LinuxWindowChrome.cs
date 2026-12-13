@@ -15,4 +15,8 @@ public sealed class LinuxWindowChrome : IWindowChrome
     public bool DrawsCaptionButtons => true;
 
     public bool DrawsWindowShadow => true;
+
+    public bool MoveDragTakesPointer => true;
+
+    public IWindowShadowExtents? ShadowExtents { get; } = new X11WindowShadowExtents();
 }

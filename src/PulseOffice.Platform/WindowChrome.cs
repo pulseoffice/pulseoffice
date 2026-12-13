@@ -20,6 +20,26 @@ public interface IWindowChrome
     bool DrawsCaptionButtons { get; }
 
     bool DrawsWindowShadow { get; }
+
+    bool MoveDragTakesPointer => false;
+
+    IWindowShadowExtents? ShadowExtents => null;
+}
+
+public readonly record struct ShadowExtents(int Left, int Right, int Top, int Bottom)
+{
+    private const double VisibleFrame = 1;
+
+    public static ShadowExtents Around(double left, double right, double top, double bottom, double scaling)
+    {
+        int Pixels(double side) => Math.Max(0, (int)Math.Round((side - VisibleFrame) * scaling));
+        return new ShadowExtents(Pixels(left), Pixels(right), Pixels(top), Pixels(bottom));
+    }
+}
+
+public interface IWindowShadowExtents
+{
+    void Publish(nint window, ShadowExtents extents);
 }
 
 public interface IWindowChromeProvider

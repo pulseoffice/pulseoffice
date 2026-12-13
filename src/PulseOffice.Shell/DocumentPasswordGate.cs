@@ -16,9 +16,11 @@ public interface IDocumentPasswordGate
 {
     Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, CancellationToken ct);
 
-    Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, CancellationToken ct);
+    Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct);
 
     bool CanProtect(MemoryStream package);
+
+    bool CanProtectFile(string path);
 
     bool IsProtected(string path);
 
@@ -108,12 +110,12 @@ public sealed class DocumentPasswordGate(
         }
     }
 
-    public async Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, CancellationToken ct)
+    public async Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct)
     {
         var problem = OpenPgpKeyProblem.None;
         while (true)
         {
-            switch (await prompt.AskProtectionAsync(documentName, problem, ct).ConfigureAwait(true))
+            switch (await prompt.AskProtectionAsync(documentName, isProtected, problem, ct).ConfigureAwait(true))
             {
                 case null:
                     return null;
@@ -172,6 +174,25 @@ public sealed class DocumentPasswordGate(
     public bool CanProtect(MemoryStream package)
     {
         ArgumentNullException.ThrowIfNull(package);
+        return IsOpenDocument(package);
+    }
+
+    public bool CanProtectFile(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return IsOpenDocument(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static bool IsOpenDocument(Stream package)
+    {
         var origin = package.Position;
         try
         {

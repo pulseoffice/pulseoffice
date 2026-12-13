@@ -62,9 +62,9 @@ public sealed class DeckExportCommands(
             new DialogOptions { TitleKey = "deck.export.images.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
         if (options is null) return;
 
-        var chosen = await files.SaveFileAsync(
+        var chosen = await files.SaveFileAsync(new SaveFileRequest(
             texts["deck.export.images.title"], Name(deck) + ".png",
-            [new FileFilter("PNG", ["png"])], ct).ConfigureAwait(true);
+            [new FileFilter("PNG", ["png"])]) { NameOnly = true }, ct).ConfigureAwait(true);
 
         if (chosen is null) return;
 

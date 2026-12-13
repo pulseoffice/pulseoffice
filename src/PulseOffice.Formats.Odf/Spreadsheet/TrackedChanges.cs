@@ -9,6 +9,8 @@ namespace PulseOffice.Formats.Odf;
 
 internal sealed class OdfTrackedChangesMapper(PulseOffice.Formats.Odf.TextCodecs.IOdfParagraphText paragraphs)
 {
+    private readonly RecordedMoments _moments = new();
+
     public OdfTrackedChangesMapper() : this(new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText()) { }
 
     private readonly OdfCellValueCodec _values = new(paragraphs);
@@ -43,7 +45,7 @@ internal sealed class OdfTrackedChangesMapper(PulseOffice.Formats.Odf.TextCodecs
 
         var info = new XElement(Namespaces.Office + "change-info",
             new XElement(Namespaces.Dc + "creator", change.Author ?? string.Empty),
-            new XElement(Namespaces.Dc + "date", change.At.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)));
+            new XElement(Namespaces.Dc + "date", _moments.Write(change.At)));
         if (change.Comment is { Length: > 0 } comment) info.Add(_paragraphs.Paragraphs(comment));
 
         return new XElement(Namespaces.Table + "cell-content-change",
@@ -112,8 +114,7 @@ internal sealed class OdfTrackedChangesMapper(PulseOffice.Formats.Odf.TextCodecs
             FormulaBefore = formula is null ? null : _formulas.ToInternal(formula),
             FormulaAfter = current.Formula,
             Author = info?.Element(Namespaces.Dc + "creator")?.Value is { Length: > 0 } author ? author : null,
-            At = DateTimeOffset.TryParse(info?.Element(Namespaces.Dc + "date")?.Value, CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal, out var moment) ? moment : DateTimeOffset.Now,
+            At = _moments.Read(info?.Element(Namespaces.Dc + "date")?.Value) ?? DateTimeOffset.Now,
             State = _states.Value((string?)element.Attribute(Namespaces.Table + "acceptance-state")),
             Comment = info is not null && info.Elements(Namespaces.Text + "p").Any() ? _paragraphs.Read(info) : null,
         };

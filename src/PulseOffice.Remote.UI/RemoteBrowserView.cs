@@ -40,6 +40,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
     private readonly TextBlock _place = new();
     private readonly TextBlock _hint = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _outcome = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _warning = new() { TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly Panel _right = new();
 
     private readonly ComboBox _protocol = new();
@@ -122,12 +123,17 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         _outcome.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
         _outcome.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        Grid.SetColumn(_outcome, 1);
-        Grid.SetRow(_outcome, 1);
+        _warning.FontSize = _metrics.FontSizeSmall;
+        _warning.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
+        _warning.Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
+
+        var messages = new StackPanel { Children = { _warning, _outcome } };
+        Grid.SetColumn(messages, 1);
+        Grid.SetRow(messages, 1);
 
         layout.Children.Add(sidebar);
         layout.Children.Add(_right);
-        layout.Children.Add(_outcome);
+        layout.Children.Add(messages);
 
         _browser = Browser();
         _editor = Editor();
@@ -295,6 +301,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
 
     private void StartNew()
     {
+        Warn(string.Empty);
         _editing = string.Empty;
         _archives.SelectedIndex = -1;
         _editorCaption.Text = _texts["remote.newArchive.title"];
@@ -318,6 +325,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
     private void EditCurrent()
     {
         if (Current() is not { } connection) return;
+        Warn(string.Empty);
 
         _editing = connection.Name;
         _editorCaption.Text = _texts["remote.editArchive.title"];
@@ -448,17 +456,25 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         _connections.Save(connection);
 
         if (renamed is not null) await _credentials.ForgetAsync(renamed).ConfigureAwait(true);
-        if (secret is { Length: > 0 }) await _credentials.KeepPasswordAsync(connection, secret).ConfigureAwait(true);
+        var lost = secret is { Length: > 0 } && !await _credentials.KeepPasswordAsync(connection, secret).ConfigureAwait(true);
 
         _editing = null;
         Reload();
 
         _archives.SelectedIndex = _connections.All.ToList().FindIndex(known => known.Name == name);
 
-        _outcome.Text = _texts.Format("remote.saved", name);
+        _outcome.Text = lost ? string.Empty : _texts.Format("remote.saved", name);
 
         ShowBrowser();
+        if (lost) Warn(_texts.Format("remote.passwordNotStored", name));
+
         await BrowseAsync("/").ConfigureAwait(true);
+    }
+
+    private void Warn(string message)
+    {
+        _warning.Text = message;
+        _warning.IsVisible = message.Length > 0;
     }
 
     private void ForgetConnection()

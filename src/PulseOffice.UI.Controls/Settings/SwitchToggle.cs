@@ -85,7 +85,7 @@ public sealed class SwitchToggle : Control
         }
         else
         {
-            context.DrawRectangle(null, new Pen(Track, OffOutline), track.Deflate(OffOutline / 2), radius, radius);
+            context.DrawRectangle(Brushes.Transparent, new Pen(Track, OffOutline), track.Deflate(OffOutline / 2), radius, radius);
             context.DrawEllipse(Track, null, new Rect(knobX, KnobInset, knobSize, knobSize).Deflate(OffKnobShrink));
         }
 

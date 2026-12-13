@@ -19,6 +19,9 @@ public sealed class ReportingFileDialogService(IFileDialogService inner, IStatus
     public Task<ChosenFile?> SaveFileAsync(string title, string suggestedName, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         Guarded(() => inner.SaveFileAsync(title, suggestedName, filters, ct), null);
 
+    public Task<ChosenFile?> SaveFileAsync(SaveFileRequest request, CancellationToken ct = default) =>
+        Guarded(() => inner.SaveFileAsync(request, ct), null);
+
     private async Task<T> Guarded<T>(Func<Task<T>> pick, T nothing)
     {
         try

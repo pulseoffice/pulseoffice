@@ -20,7 +20,7 @@ public interface IDocumentPasswordPrompt
 
     Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct);
 
-    Task<ProtectionRequest?> AskProtectionAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct);
+    Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct);
 }
 
 public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogService files, ITextCatalog texts) : IDocumentPasswordPrompt
@@ -52,7 +52,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         return new SecretKeyAnswer(answers.GetValueOrDefault("key") as string ?? string.Empty, answers.GetValueOrDefault("passphrase") as string ?? string.Empty);
     }
 
-    public async Task<ProtectionRequest?> AskProtectionAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct)
+    public async Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct)
     {
         var method = problem == OpenPgpKeyProblem.None
             ? await dialogs.ShowAsync<object>(
@@ -63,7 +63,9 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
                         new PromptChoice(texts["close.cancel"], false, IsCancel: true),
                         new PromptChoice(texts["encrypt.recipients"], Method.Recipients) { Description = texts["encrypt.recipients.description"], Icon = "users" },
                         new PromptChoice(texts["encrypt.password"], Method.Password, IsDefault: true) { Description = texts["encrypt.password.description"], Icon = "lock" },
-                        new PromptChoice(texts["encrypt.remove"], Method.Remove) { Description = texts["encrypt.remove.description"], Icon = "unlock" },
+                        .. isProtected
+                            ? new[] { new PromptChoice(texts["encrypt.remove"], Method.Remove) { Description = texts["encrypt.remove.description"], Icon = "unlock" } }
+                            : [],
                     ],
                     texts),
                 new DialogOptions { TitleKey = "password.save.title", PreferredWidth = 480, CanCancelWithEscape = true },

@@ -10,6 +10,7 @@ namespace PulseOffice.Formats.OpenXml;
 
 public sealed class PptxCommentMapper(PulseOffice.Formats.Packaging.XmlCharacterFilter characters, PulseOffice.Formats.OpenXml.DrawingML.IDrawingPlainText plainText)
 {
+    private readonly RecordedMoments _moments = new();
     private const string ThreadingUri = "{C676402C-5697-4E1C-873F-D02D1690AC5C}";
     private const string ResolvedUri = "{7A3E5C21-4B9D-4E6F-8A1C-2D5B9E0F3A64}";
     private const string ResolvedNamespace = "urn:pulseoffice:presentation-comment";
@@ -147,8 +148,7 @@ public sealed class PptxCommentMapper(PulseOffice.Formats.Packaging.XmlCharacter
                 Id = $"{slideId}.cm{order++}",
                 Author = author,
                 Text = comment.Text?.Text ?? string.Empty,
-                CreatedAt = comment.DateTime?.Value is { } dt
-                    ? new DateTimeOffset(DateTime.SpecifyKind(dt, DateTimeKind.Utc)) : DateTimeOffset.Now,
+                CreatedAt = _moments.Read(comment.DateTime?.InnerText) ?? DateTimeOffset.Now,
                 X = new Twip((int)((comment.Position?.X?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip)),
                 Y = new Twip((int)((comment.Position?.Y?.Value ?? 0) / PulseOffice.Foundation.Units.Emu.PerTwip)),
                 Resolved = resolved,

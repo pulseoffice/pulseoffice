@@ -52,7 +52,7 @@ public static class LogConfiguration
                 retainedFileCountLimit: options.RetainedFileCount,
                 retainedFileTimeLimit: options.RetainedFileTimeLimit,
                 outputTemplate: Template,
-                shared: false,
+                shared: true,
                 flushToDiskInterval: TimeSpan.FromSeconds(2));
 
         if (options.Asynchronous)

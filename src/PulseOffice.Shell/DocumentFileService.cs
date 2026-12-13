@@ -14,6 +14,8 @@ public interface IDocumentFileService
 
     Task<bool> SaveCopyAsync(OpenDocument document, CancellationToken ct = default);
 
+    Task<bool> SaveAsNativeAsync(OpenDocument document, CancellationToken ct = default);
+
     Task<bool> SaveToAsync(OpenDocument document, string path, CancellationToken ct = default);
 }
 
