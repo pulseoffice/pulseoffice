@@ -75,6 +75,8 @@ public sealed class ObjectExchange(
 
     public async Task<ExchangePackage> CurrentAsync(CancellationToken ct = default)
     {
+        if (_last is { } last && clipboard.IsAvailable
+            && await clipboard.ReadNativeAsync(ct).ConfigureAwait(true) is { } native && serializer.Read(native.Data)?.Id == last.Id) return last;
         var representations = clipboard.IsAvailable ? await clipboard.ReadAsync(ct).ConfigureAwait(true) : [];
         if (representations.Count == 0) return _last ?? Empty();
         return Recognize(representations);

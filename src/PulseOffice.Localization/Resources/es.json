@@ -92,6 +92,7 @@
   "history.row.height": "Alto de fila",
   "history.outline.details": "Mostrar u ocultar detalles",
   "status.cells.wouldSpill": "Algunas celdas no vacías quedarían fuera del final de la hoja",
+  "status.exchange.pictureTooLarge": "El rango copiado es demasiado grande para pegarlo como imagen",
   "status.cells.wouldSplit": "Se dividiría un área combinada, una matriz, un rango filtrado o de base de datos, una consulta o un escenario",
   "status.protection.objects": "La hoja protegida no permite modificar los objetos",
   "status.protection.format": "La hoja protegida no permite cambiar filas y columnas",

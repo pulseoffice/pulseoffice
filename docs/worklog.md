@@ -15541,3 +15541,19 @@ Results in `docs/gui-battery/2026-12-09-windows-D5.1.md`, `-D5.2.md`, `-X1.1.md`
   now proves the card refreshes after a resolve.
 - Tests: `DeckPaletteTextTargetTests`, `BatteryL32OutlineTests`, `LedgerDropPointTests`, `ReviewPanelResolvedTests`.
 - Left open: audit queue, "GUI battery Windows recheck".
+
+## Ledger range pasted as image and as formatted text (2026-12-13)
+- Folio's Paste Special of a copied cell range now offers Table, Embedded spreadsheet object, Formatted text, Unformatted
+  text and Image (user decision, 2026-12-09).
+- Formatted text (`FolioCellText`): one paragraph per row, a tab between columns, each cell's bold, italic, underline,
+  strikethrough, font, size and colour on its run; no table, fill or alignment.
+- Image: at copy time `SheetRangePicture` freezes the range (values, styles, number formats, sizes, merges, resolved
+  conditional formats) in a private workbook printed by `SheetPrintDocument` on a page as large as the range; the PNG is
+  drawn only when it is read. `ExchangeRepresentation` can be deferred, the system clipboard offers the bitmap through a
+  callback, and `CurrentAsync` recognises our own package from its native format alone, so an ordinary in-app paste does
+  not render it.
+- Bounds: 2 pixels per point, reduced to stay within 8192 pixels a side and 16 million pixels; below 0.75 pixels per
+  point, or over 100,000 cells, the paste is refused in the status bar (`ExchangePictures`, shared by Folio and Deck).
+- The representation carries the range's size, so the picture has the size it has on the sheet. Deck offers Image for a
+  range too. An image pasted in Folio is selected; every paste is one undo step.
+- Tests: `CellRangePasteSpecialTests`.

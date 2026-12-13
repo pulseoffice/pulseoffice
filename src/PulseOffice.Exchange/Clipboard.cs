@@ -7,6 +7,9 @@ public interface IExchangeClipboard
     Task WriteAsync(IReadOnlyList<ExchangeRepresentation> representations, CancellationToken ct = default);
 
     Task<IReadOnlyList<ExchangeRepresentation>> ReadAsync(CancellationToken ct = default);
+
+    async Task<ExchangeRepresentation?> ReadNativeAsync(CancellationToken ct = default) =>
+        (await ReadAsync(ct).ConfigureAwait(true)).FirstOrDefault(representation => representation.Flavor == ExchangeFlavor.Native);
 }
 
 public sealed class MemoryExchangeClipboard : IExchangeClipboard

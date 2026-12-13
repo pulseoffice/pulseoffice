@@ -17,6 +17,8 @@ public interface IExchangeDataTransfers
     DataTransfer Write(IReadOnlyList<ExchangeRepresentation> representations);
 
     Task<IReadOnlyList<ExchangeRepresentation>> ReadAsync(IAsyncDataTransfer transfer);
+
+    Task<ExchangeRepresentation?> ReadNativeAsync(IAsyncDataTransfer transfer);
 }
 
 public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats) : IExchangeDataTransfers
@@ -34,7 +36,7 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
         var item = new DataTransferItem();
         foreach (var representation in representations)
         {
-            if (representation.Data.IsEmpty) continue;
+            if (!representation.IsDeferred && representation.Data.IsEmpty) continue;
             switch (representation.Flavor)
             {
                 case ExchangeFlavor.Text:
@@ -47,8 +49,8 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
                     item.Set(DataFormat.CreateBytesPlatformFormat(names.RtfFormat), names.EncodeRtf(representation.AsText()));
                     break;
                 case ExchangeFlavor.Png:
-                    using (var stream = new MemoryStream(representation.Data.ToArray()))
-                        item.SetBitmap(new Avalonia.Media.Imaging.Bitmap(stream));
+                    if (representation.IsDeferred) item.Set(DataFormat.Bitmap, () => Picture(representation));
+                    else item.SetBitmap(Picture(representation));
                     break;
                 case ExchangeFlavor.Native:
                     item.Set(DataFormat.CreateBytesApplicationFormat(names.NativeFormat), representation.Data.ToArray());
@@ -69,9 +71,7 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
         var names = formats.Current;
         var available = transfer.Formats;
         var result = new List<ExchangeRepresentation>();
-        var native = DataFormat.CreateBytesApplicationFormat(names.NativeFormat);
-        if (available.Contains(native) && await transfer.TryGetValueAsync(native).ConfigureAwait(true) is { Length: > 0 } nativeBytes)
-            result.Add(new ExchangeRepresentation(ExchangeFlavor.Native, nativeBytes));
+        if (await ReadNativeAsync(transfer).ConfigureAwait(true) is { } native) result.Add(native);
         foreach (var mediaType in _packages)
         {
             var package = DataFormat.CreateBytesApplicationFormat(names.PackageFormat(mediaType));
@@ -93,6 +93,21 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
             result.Add(new ExchangeRepresentation(ExchangeFlavor.Png, stream.ToArray()));
         }
         return result;
+    }
+
+    public async Task<ExchangeRepresentation?> ReadNativeAsync(IAsyncDataTransfer transfer)
+    {
+        ArgumentNullException.ThrowIfNull(transfer);
+        var native = DataFormat.CreateBytesApplicationFormat(formats.Current.NativeFormat);
+        return transfer.Formats.Contains(native) && await transfer.TryGetValueAsync(native).ConfigureAwait(true) is { Length: > 0 } bytes
+            ? new ExchangeRepresentation(ExchangeFlavor.Native, bytes)
+            : null;
+    }
+
+    private Avalonia.Media.Imaging.Bitmap Picture(ExchangeRepresentation representation)
+    {
+        using var stream = new MemoryStream(representation.Data.ToArray());
+        return new Avalonia.Media.Imaging.Bitmap(stream);
     }
 
     private ExchangeFlavor Flavor(string mediaType) =>
@@ -123,5 +138,12 @@ public sealed class SystemClipboard(Func<IClipboard?> clipboard, IExchangeDataTr
         if (clipboard() is not { } system) return [];
         using var data = await system.TryGetDataAsync().ConfigureAwait(true);
         return data is null ? [] : await transfers.ReadAsync(data).ConfigureAwait(true);
+    }
+
+    public async Task<ExchangeRepresentation?> ReadNativeAsync(CancellationToken ct = default)
+    {
+        if (clipboard() is not { } system) return null;
+        using var data = await system.TryGetDataAsync().ConfigureAwait(true);
+        return data is null ? null : await transfers.ReadNativeAsync(data).ConfigureAwait(true);
     }
 }

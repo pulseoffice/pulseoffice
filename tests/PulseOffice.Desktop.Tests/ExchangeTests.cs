@@ -208,7 +208,7 @@ public sealed class ExchangeTests : IDisposable
         await using var suite = await new ExchangeSuiteFactory().Open();
         FillCells(suite);
         Assert.True(await suite.Copy(ModuleKind.Sheets));
-        Assert.Equal([ExchangePasteMode.Table, ExchangePasteMode.SheetObject, ExchangePasteMode.UnformattedText], await suite.Exchange.ModesAsync(ModuleKind.Documents));
+        Assert.Equal([ExchangePasteMode.Table, ExchangePasteMode.SheetObject, ExchangePasteMode.FormattedText, ExchangePasteMode.UnformattedText, ExchangePasteMode.Image], await suite.Exchange.ModesAsync(ModuleKind.Documents));
 
         Assert.True(await suite.Paste(ModuleKind.Documents));
         var table = Assert.Single(suite.Folio.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.TableBlock>());

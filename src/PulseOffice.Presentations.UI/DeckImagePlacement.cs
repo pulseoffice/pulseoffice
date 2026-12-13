@@ -6,12 +6,12 @@ namespace PulseOffice.Presentations.UI;
 
 public interface IDeckImagePlacement
 {
-    ObjectElement? Element(Presentation deck, Slide slide, byte[] data, string name, string? linkPath = null);
+    ObjectElement? Element(Presentation deck, Slide slide, byte[] data, string name, string? linkPath = null, DocumentSize? shown = null);
 }
 
 public sealed class DeckImagePlacement(IRasterImageFiles images, IImageExtents extents) : IDeckImagePlacement
 {
-    public ObjectElement? Element(Presentation deck, Slide slide, byte[] data, string name, string? linkPath = null)
+    public ObjectElement? Element(Presentation deck, Slide slide, byte[] data, string name, string? linkPath = null, DocumentSize? shown = null)
     {
         ArgumentNullException.ThrowIfNull(deck);
         ArgumentNullException.ThrowIfNull(slide);
@@ -20,7 +20,7 @@ public sealed class DeckImagePlacement(IRasterImageFiles images, IImageExtents e
         if (images.PixelSize(data) is not var (pw, ph)) return null;
 
         var largest = new DocumentSize(new Twip(Math.Min(Twip.FromCentimeters(24).Value, deck.Size.Width.Value)), deck.Size.Height);
-        var natural = extents.Natural(pw, ph > 0 && pw > 0 ? ph : (int)Math.Round(Math.Max(1, pw) * 0.66), new ImageBounds(largest, Twip.FromCentimeters(4)));
+        var natural = extents.Natural(pw, ph > 0 && pw > 0 ? ph : (int)Math.Round(Math.Max(1, pw) * 0.66), new ImageBounds(largest, Twip.FromCentimeters(4)), shown);
         var (w, h) = (natural.Width, natural.Height);
         var x = new Twip((deck.Size.Width.Value - w.Value) / 2);
         var y = new Twip((deck.Size.Height.Value - h.Value) / 2);

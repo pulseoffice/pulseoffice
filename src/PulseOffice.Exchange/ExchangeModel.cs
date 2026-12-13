@@ -18,7 +18,18 @@ public enum ExchangeFlavor
 
 public sealed record ExchangeRepresentation(ExchangeFlavor Flavor, ReadOnlyMemory<byte> Data)
 {
+    private readonly Lazy<ReadOnlyMemory<byte>>? _deferred;
+
+    public ExchangeRepresentation(ExchangeFlavor flavor, Func<ReadOnlyMemory<byte>> produce) : this(flavor, ReadOnlyMemory<byte>.Empty) =>
+        _deferred = new Lazy<ReadOnlyMemory<byte>>(produce);
+
+    public ReadOnlyMemory<byte> Data { get => _deferred?.Value ?? field; init; } = Data;
+
+    public bool IsDeferred => _deferred is { IsValueCreated: false };
+
     public string? MediaType { get; init; }
+
+    public DocumentSize? Size { get; init; }
 
     public string AsText() => Flavor == ExchangeFlavor.Rtf ? Encoding.Latin1.GetString(Data.Span) : Encoding.UTF8.GetString(Data.Span);
 

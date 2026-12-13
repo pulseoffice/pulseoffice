@@ -88,6 +88,7 @@ internal static class LedgerCoreComposition
         services.AddSingleton<Sheets.UI.CellFormat.FormatCellsServices>();
         services.AddSingleton<LedgerRibbonCommands>();
         services.AddSingleton<PulseOffice.Sheets.UI.Exchange.ISheetRangeCapture, PulseOffice.Sheets.UI.Exchange.SheetRangeCapture>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Exchange.ISheetRangePicture, PulseOffice.Sheets.UI.Exchange.SheetRangePicture>();
         services.AddSingleton<PulseOffice.Sheets.UI.Exchange.IExchangeCellStyles, PulseOffice.Sheets.UI.Exchange.ExchangeCellStyles>();
         services.AddSingleton<PulseOffice.Sheets.UI.Exchange.IExchangeGridSnapshots, PulseOffice.Sheets.UI.Exchange.ExchangeGridSnapshots>();
         services.AddSingleton<PulseOffice.Sheets.Styling.IStyleTransplant, PulseOffice.Sheets.Styling.StyleTransplant>();
@@ -111,6 +112,7 @@ internal static class LedgerCoreComposition
         services.AddSingleton<PulseOffice.UI.Controls.Services.ISystemClipboardText>(s => s.GetRequiredService<PulseOffice.UI.Controls.Services.SystemClipboard>());
         services.AddSingleton<PulseOffice.Exchange.IExchangeClipboard>(s => s.GetRequiredService<PulseOffice.UI.Controls.Services.SystemClipboard>());
         services.AddObjectExchange();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePictures, PulseOffice.UI.Controls.Exchange.ExchangePictures>();
         services.AddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePasteChooser, PulseOffice.UI.Controls.Exchange.ExchangePasteChooser>();
         services.AddSingleton<INumberFormatCodeEditor, NumberFormatCodeEditor>();
         services.AddSingleton<LedgerCellFormatCommands>();

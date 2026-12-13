@@ -4,6 +4,7 @@ using PulseOffice.Foundation.Modules;
 using PulseOffice.Foundation.Units;
 using PulseOffice.Presentations.UI.Rendering;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Controls.Exchange;
 
 namespace PulseOffice.Presentations.UI.Exchange;
 
@@ -31,7 +32,9 @@ public sealed class DeckExchange(
     ISlideGroupDecomposition decomposition,
     IDeckGrouping grouping,
     ISlideGroupUnits units,
-    IDeckSlideClipboard slideClipboard) : IExchangeParticipant
+    IDeckSlideClipboard slideClipboard,
+    IDeckImagePlacement images,
+    IExchangePictures taken) : IExchangeParticipant
 {
     private const int PasteOffset = 200;
     private const double FreeFontSize = 18;
@@ -125,8 +128,11 @@ public sealed class DeckExchange(
                 if (lines.Length == 1) insertion.Insert(target, new TextRun(lines[0]), FreeFontSize, PasteLabel);
                 else insertion.Insert(target, [.. lines.Select(line => new TextParagraph(line))], FreeFontSize, PasteLabel);
                 return true;
-            case ExchangePasteMode.Image when package.BytesOf(ExchangeFlavor.Png) is { } png:
-                return target.InsertImageBytes(png, "image.png");
+            case ExchangePasteMode.Image when taken.Take(package) is { } picture:
+                if (images.Element(target.Deck, slide, picture.Data.ToArray(), "image.png", null, picture.Size) is not { } image) return false;
+                target.Actions.InsertObject(slide, image);
+                target.Select([image]);
+                return true;
             default:
                 return false;
         }

@@ -58,7 +58,8 @@ public sealed record LedgerExchangeServices(
     IExchangeGridSnapshots Grids,
     ICellGridConversions Conversions,
     IChartErrorValueRefresh ErrorValues,
-    ISheetCopyMarquee Marquee);
+    ISheetCopyMarquee Marquee,
+    ISheetRangePicture RangePicture);
 
 public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExchange
 {
@@ -130,9 +131,18 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
                 ExchangeRepresentation.OfText(ExchangeFlavor.Text, services.Conversions.Tabular(grid)),
                 ExchangeRepresentation.OfText(ExchangeFlavor.Html, services.Html.RenderFragment(sheet, services.Ranges.Occupied(sheet, range), workbook.Styles)),
                 .. services.Ranges.Packages(workbook, sheet, range),
+                .. Picture(workbook, sheet, range),
             ],
         };
         return package;
+    }
+
+    private IReadOnlyList<ExchangeRepresentation> Picture(Workbook workbook, Worksheet sheet, CellRange range)
+    {
+        var shown = services.Ranges.Occupied(sheet, range);
+        foreach (var region in sheet.Merges.All.Where(region => shown.IntersectsWith(region) && range.Contains(region.Start) && range.Contains(region.End)))
+            shown = new CellRange(shown.Start, new CellAddress(Math.Max(shown.End.Row, region.End.Row), Math.Max(shown.End.Column, region.End.Column)));
+        return services.RangePicture.Capture(workbook, sheet, shown, services.Context.Engine) is { } picture ? [picture] : [];
     }
 
     private ExchangePackage CaptureObjects(string id, Workbook workbook, Worksheet sheet, List<PlacedObject> objects, bool cut)

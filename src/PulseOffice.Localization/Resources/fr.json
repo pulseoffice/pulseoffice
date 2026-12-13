@@ -92,6 +92,7 @@
   "history.row.height": "Hauteur de ligne",
   "history.outline.details": "Afficher ou masquer les détails",
   "status.cells.wouldSpill": "Des cellules non vides seraient repoussées au-delà de la fin de la feuille",
+  "status.exchange.pictureTooLarge": "La plage copiée est trop grande pour être collée comme image",
   "status.cells.wouldSplit": "Cela scinderait une zone fusionnée, une matrice, une plage filtrée ou de base de données, une requête ou un scénario",
   "status.protection.objects": "La feuille protégée ne permet pas de modifier les objets",
   "status.protection.format": "La feuille protégée ne permet pas de modifier les lignes et les colonnes",

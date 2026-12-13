@@ -638,7 +638,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   ODS/XLSX mapping of the page-field rows.
 - Group rows on pivot items creates a sheet outline group: pivot item grouping is not in the pivot model.
 - Pivot preview omits the row-total column; pivot values do not take the source number format.
-- Outline level changes are undo steps; other suites do not record them: decide and align.
+- Closed (user decision, 2026-12-13): outline level changes stay undo steps, because they hide rows and are saved in
+  the file.
 
 ## GUI battery L3.3-L4.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.3.md, -L4.1.md, -L4.2.md)
 
@@ -743,9 +744,10 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Feature (large): linked paste (`ExchangePasteMode` has no linked mode): a pasted Ledger range that follows its source
   needs a link model in Folio and Deck (source document, sheet, range, refresh on open), with ODF/OOXML mapping; queued
   as a feature.
-- Minor: Paste Special from a Ledger range into Folio offers no Image (cell packages carry no PNG; rendering one on
-  every copy is costly, so render lazily on demand) and no Formatted text (deliberately excluded for cell ranges because
-  Table pastes the same HTML; decide whether to offer it as Deck does).
+- Done 2026-12-13: Paste Special from a Ledger range into Folio offers Image and Formatted text (worklog, "Ledger range
+  pasted as image and as formatted text").
+- Minor: dropping a dragged Ledger range inside the app still renders its picture, because the drop reads every format;
+  charts and shapes lying over the range, sparklines and grid lines are not in the picture.
 - Minor: Ctrl+End in Folio did not move to the end of the document; the key map binds it (`CaretMotion.DocumentEnd`);
   reproduce on Windows to see what takes the key first.
 - Minor: an external image pasted in Deck was not left selected; `DeckObjectInsertion.InsertImageBytes` selects it, so

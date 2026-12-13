@@ -6,18 +6,18 @@ public sealed record ImageBounds(DocumentSize Largest, Twip SmallestWidth);
 
 public interface IImageExtents
 {
-    DocumentSize Natural(int pixelWidth, int pixelHeight, ImageBounds bounds);
+    DocumentSize Natural(int pixelWidth, int pixelHeight, ImageBounds bounds, DocumentSize? shown = null);
 }
 
 public sealed class ImageExtents : IImageExtents
 {
     private const double PixelsPerInch = 96;
 
-    public DocumentSize Natural(int pixelWidth, int pixelHeight, ImageBounds bounds)
+    public DocumentSize Natural(int pixelWidth, int pixelHeight, ImageBounds bounds, DocumentSize? shown = null)
     {
         ArgumentNullException.ThrowIfNull(bounds);
-        var width = Math.Max(1, pixelWidth) * Twip.PerInch / PixelsPerInch;
-        var height = Math.Max(1, pixelHeight) * Twip.PerInch / PixelsPerInch;
+        var width = shown is { IsEmpty: false } known ? known.Width.Value : Math.Max(1, pixelWidth) * Twip.PerInch / PixelsPerInch;
+        var height = shown is { IsEmpty: false } given ? given.Height.Value : Math.Max(1, pixelHeight) * Twip.PerInch / PixelsPerInch;
         if (width < bounds.SmallestWidth.Value)
         {
             height *= bounds.SmallestWidth.Value / width;

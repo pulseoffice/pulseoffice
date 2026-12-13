@@ -9,6 +9,8 @@ public interface IFolioImages
 {
     bool Insert(FolioEditor editor, byte[] data, string mediaType, string name);
 
+    bool Paste(FolioEditor editor, byte[] png, DocumentSize? shown);
+
     AnchoredObject? Build(TextDocument document, string paragraphId, byte[] data, string mediaType, string name);
 }
 
@@ -19,18 +21,30 @@ public sealed class FolioImages(IBitmapPixels pixels, IImageExtents extents) : I
     public bool Insert(FolioEditor editor, byte[] data, string mediaType, string name)
     {
         if (editor.ReadOnly() || data.Length == 0) return false;
-        if (Build(editor.Document, editor.Caret.ParagraphId, data, mediaType, name) is not { } built) return false;
-        return editor.Insert((documents, at) => documents.InsertObject(editor.Document, editor.History,
-            new AnchoredObject(built.Id, new AsCharacterAnchor(at.ParagraphId), built.Content, built.Size), at), "insert-image");
+        return Build(editor.Document, editor.Caret.ParagraphId, data, mediaType, name) is { } built && Place(editor, built);
     }
 
-    public AnchoredObject? Build(TextDocument document, string paragraphId, byte[] data, string mediaType, string name)
+    public bool Paste(FolioEditor editor, byte[] png, DocumentSize? shown)
+    {
+        if (editor.ReadOnly() || Build(editor.Document, editor.Caret.ParagraphId, png, "image/png", "image.png", shown) is not { } built || !Place(editor, built)) return false;
+        editor.SelectObject(built.Id);
+        return true;
+    }
+
+    private bool Place(FolioEditor editor, AnchoredObject built) =>
+        editor.Insert((documents, at) => documents.InsertObject(editor.Document, editor.History,
+            new AnchoredObject(built.Id, new AsCharacterAnchor(at.ParagraphId), built.Content, built.Size), at), "insert-image");
+
+    public AnchoredObject? Build(TextDocument document, string paragraphId, byte[] data, string mediaType, string name) =>
+        Build(document, paragraphId, data, mediaType, name, null);
+
+    private AnchoredObject? Build(TextDocument document, string paragraphId, byte[] data, string mediaType, string name, DocumentSize? shown)
     {
         if (data.Length == 0) return null;
         using var decoded = pixels.Decode(data);
         if (decoded is null) return null;
         var (pixelWidth, pixelHeight) = (decoded.PixelSize.Width, decoded.PixelSize.Height);
-        var size = extents.Natural(pixelWidth, pixelHeight, _bounds);
+        var size = extents.Natural(pixelWidth, pixelHeight, _bounds, shown);
         var raster = new RasterImageObject
         {
             Id = document.NextId("img"),

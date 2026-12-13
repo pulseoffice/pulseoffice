@@ -92,6 +92,7 @@
   "history.row.height": "Row height",
   "history.outline.details": "Show or hide details",
   "status.cells.wouldSpill": "Non-empty cells would be pushed off the end of the sheet",
+  "status.exchange.pictureTooLarge": "The copied range is too large to paste as an image",
   "status.cells.wouldSplit": "This would split a merged area, an array, a filtered or database range, a query or a scenario",
   "status.protection.objects": "The protected sheet does not allow changing objects",
   "status.protection.format": "The protected sheet does not allow changing rows and columns",

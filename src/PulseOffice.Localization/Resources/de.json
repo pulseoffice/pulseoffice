@@ -92,6 +92,7 @@
   "history.row.height": "Zeilenhöhe",
   "history.outline.details": "Details ein- oder ausblenden",
   "status.cells.wouldSpill": "Nicht leere Zellen würden über das Ende des Blatts hinausgeschoben",
+  "status.exchange.pictureTooLarge": "Der kopierte Bereich ist zu groß, um als Bild eingefügt zu werden",
   "status.cells.wouldSplit": "Dabei würde ein verbundener Bereich, eine Matrix, ein gefilterter oder Datenbankbereich, eine Abfrage oder ein Szenario geteilt",
   "status.protection.objects": "Das geschützte Blatt erlaubt keine Änderung von Objekten",
   "status.protection.format": "Das geschützte Blatt erlaubt keine Änderung von Zeilen und Spalten",

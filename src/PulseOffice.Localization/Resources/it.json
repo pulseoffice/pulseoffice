@@ -92,6 +92,7 @@
   "history.row.height": "Altezza della riga",
   "history.outline.details": "Mostra o nascondi dettagli",
   "status.cells.wouldSpill": "Alcune celle non vuote verrebbero spinte oltre la fine del foglio",
+  "status.exchange.pictureTooLarge": "L'intervallo copiato è troppo grande per essere incollato come immagine",
   "status.cells.wouldSplit": "Si dividerebbe un'area unita, una matrice, un'area filtrata o di database, una query o uno scenario",
   "status.protection.objects": "Il foglio protetto non consente di modificare gli oggetti",
   "status.protection.format": "Il foglio protetto non consente di cambiare righe e colonne",

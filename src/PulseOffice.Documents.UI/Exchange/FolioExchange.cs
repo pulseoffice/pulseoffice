@@ -5,6 +5,7 @@ using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Drawing.Assets;
 using PulseOffice.Exchange;
 using PulseOffice.Foundation.Modules;
+using PulseOffice.UI.Controls.Exchange;
 using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Documents.UI.Exchange;
@@ -19,7 +20,9 @@ public sealed class FolioExchange(
     ICellGridConversions grids,
     IEmbeddedObjectPicture pictures,
     PulseOffice.UI.Embedding.ISheetObjectFactory sheets,
-    IPortableObjects portable) : IExchangeParticipant
+    IPortableObjects portable,
+    IFolioCellText cellText,
+    IExchangePictures taken) : IExchangeParticipant
 {
     public ModuleKind Module => ModuleKind.Documents;
 
@@ -68,7 +71,7 @@ public sealed class FolioExchange(
             modes.Add(ExchangePasteMode.Table);
             if (package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is not null) modes.Add(ExchangePasteMode.SheetObject);
         }
-        if (package.Origin != Module && package.Content is not CellRangeContent && Formatted(package).Representations.Count > 0)
+        if (package.Content is CellRangeContent cells ? cellText.HasText(cells) : package.Origin != Module && Formatted(package).Representations.Count > 0)
             modes.Add(ExchangePasteMode.FormattedText);
         if (package.TextOf(ExchangeFlavor.Text) is { Length: > 0 }) modes.Add(ExchangePasteMode.UnformattedText);
         if (package.Find(ExchangeFlavor.Png) is not null) modes.Add(ExchangePasteMode.Image);
@@ -88,9 +91,10 @@ public sealed class FolioExchange(
                 richText.ImportHtml(grids.Html(grid)) is { } table && editor.Paste(table),
             ExchangePasteMode.SheetObject when package.Content is CellRangeContent grid && package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is { } ods =>
                 editor.Paste(fragments.Wrap([(sheets.Create(editor.Document.NextId("sheet"), grid, ods), default)])),
+            ExchangePasteMode.FormattedText when package.Content is CellRangeContent grid => editor.Paste(cellText.Fragment(grid)),
             ExchangePasteMode.FormattedText => richText.Import(Formatted(package)) is { } formatted && editor.Paste(formatted),
             ExchangePasteMode.UnformattedText when package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } text => editor.PasteText(text),
-            ExchangePasteMode.Image when package.BytesOf(ExchangeFlavor.Png) is { } png => images.Insert(editor, png, "image/png", "image.png"),
+            ExchangePasteMode.Image when taken.Take(package) is { } picture => images.Paste(editor, picture.Data.ToArray(), picture.Size),
             _ => false,
         };
     }

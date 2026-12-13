@@ -12,6 +12,8 @@ namespace PulseOffice.UI.Controls.Printing;
 public interface IPrintPageRasterizer
 {
     IPrintPageSource Pages(IPrintableDocument document);
+
+    byte[] Png(IPrintableDocument document, int index, double pixelsPerPoint);
 }
 
 public sealed class PrintPageRasterizer(IPageCanvasFactory canvases) : IPrintPageRasterizer
@@ -19,10 +21,33 @@ public sealed class PrintPageRasterizer(IPageCanvasFactory canvases) : IPrintPag
     public IPrintPageSource Pages(IPrintableDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        return new RasterPages(document, canvases);
+        return new RasterPages(document, this);
     }
 
-    private sealed class RasterPages(IPrintableDocument document, IPageCanvasFactory canvases) : IPrintPageSource
+    public byte[] Png(IPrintableDocument document, int index, double pixelsPerPoint)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var size = document.PageSize(index);
+        using var bitmap = Draw(document, index, Pixels(size.Width), Pixels(size.Height), pixelsPerPoint);
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, PngBitmapEncoderOptions.Default);
+        return stream.ToArray();
+
+        int Pixels(Twip length) => Math.Max(1, (int)Math.Ceiling(length.ToPoints() * pixelsPerPoint));
+    }
+
+    private RenderTargetBitmap Draw(IPrintableDocument document, int index, int pixelWidth, int pixelHeight, double scale)
+    {
+        var bitmap = new RenderTargetBitmap(new PixelSize(pixelWidth, pixelHeight), new Vector(96, 96));
+        using var context = bitmap.CreateDrawingContext();
+        var page = new Rect(0, 0, pixelWidth, pixelHeight);
+        context.FillRectangle(Brushes.White, page);
+        using (context.PushClip(page))
+            document.PaintPage(index, canvases.Create(context, document.PageSize(index), scale));
+        return bitmap;
+    }
+
+    private sealed class RasterPages(IPrintableDocument document, PrintPageRasterizer rasterizer) : IPrintPageSource
     {
         public int PageCount => document.PageCount;
 
@@ -39,13 +64,7 @@ public sealed class PrintPageRasterizer(IPageCanvasFactory canvases) : IPrintPag
         {
             var size = document.PageSize(index);
             var scale = pixelWidth / Math.Max(1, size.Width.ToPoints());
-            using var bitmap = new RenderTargetBitmap(new PixelSize(pixelWidth, pixelHeight), new Vector(96, 96));
-            using (var context = bitmap.CreateDrawingContext())
-            {
-                context.FillRectangle(Brushes.White, new Rect(0, 0, pixelWidth, pixelHeight));
-                using (context.PushClip(new Rect(0, 0, pixelWidth, pixelHeight)))
-                    document.PaintPage(index, canvases.Create(context, size, scale));
-            }
+            using var bitmap = rasterizer.Draw(document, index, pixelWidth, pixelHeight, scale);
 
             var stride = pixelWidth * 4;
             var pixels = new byte[stride * pixelHeight];
