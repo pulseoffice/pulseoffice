@@ -15,6 +15,13 @@ public interface IPackagedObjectRenderer
 
 public sealed class PackagedObjectRenderer : IPackagedObjectRenderer
 {
+    private const double LabelSize = 11;
+    private const double LabelGap = 6;
+    private const double IconGap = 4;
+    private const double LeastLabelledHeight = 40;
+    private const double LargestRadius = 28;
+    private const double TwoLineHeight = 90;
+
     private readonly ConditionalWeakTable<PackagedObject, Bitmap?> _replacements = [];
 
     public void Render(
@@ -32,24 +39,24 @@ public sealed class PackagedObjectRenderer : IPackagedObjectRenderer
 
         context.DrawRectangle(palette.Surface, new Pen(palette.Border), new RoundedRect(bounds, 6));
 
-        if (packaged.Packaged == PackagedObjectKind.Media) Play(context, bounds, palette);
-        else Sheet(context, bounds, palette);
+        var label = bounds.Height >= LeastLabelledHeight ? Label(packaged.FileName, bounds, palette.Text) : null;
+        var area = bounds.Deflate(IconGap);
+        if (label is not null) area = area.WithHeight(Math.Max(0, area.Height - label.Height - LabelGap));
 
-        var label = new FormattedText(
-            packaged.FileName,
-            System.Globalization.CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight,
-            Typeface.Default,
-            11,
-            palette.Text)
-        {
-            MaxTextWidth = Math.Max(10, bounds.Width - 12),
-            MaxTextHeight = 32,
-            TextAlignment = TextAlignment.Center,
-        };
+        if (packaged.Packaged == PackagedObjectKind.Media) Play(context, area, palette);
+        else Sheet(context, area, palette);
 
-        context.DrawText(label, new Point(bounds.X + 6, bounds.Bottom - label.Height - 6));
+        if (label is not null) context.DrawText(label, new Point(bounds.X + LabelGap, bounds.Bottom - label.Height - LabelGap));
     }
+
+    private static FormattedText Label(string name, Rect bounds, IBrush ink) => new(
+        name, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, LabelSize, ink)
+    {
+        MaxTextWidth = Math.Max(10, bounds.Width - 2 * LabelGap),
+        MaxLineCount = bounds.Height < TwoLineHeight ? 1 : 2,
+        Trimming = TextTrimming.CharacterEllipsis,
+        TextAlignment = TextAlignment.Center,
+    };
 
     private Bitmap? Replacement(PackagedObject packaged)
     {
@@ -72,8 +79,8 @@ public sealed class PackagedObjectRenderer : IPackagedObjectRenderer
 
     private static void Play(DrawingContext context, Rect bounds, PackagedPalette palette)
     {
-        var radius = Math.Min(bounds.Width, bounds.Height) * 0.22;
-        var centre = new Point(bounds.Center.X, bounds.Y + (bounds.Height * 0.42));
+        var radius = Math.Min(Math.Min(bounds.Width, bounds.Height) * 0.5, LargestRadius);
+        var centre = bounds.Center;
 
         context.DrawEllipse(palette.Accent, null, centre, radius, radius);
 
@@ -92,12 +99,12 @@ public sealed class PackagedObjectRenderer : IPackagedObjectRenderer
 
     private static void Sheet(DrawingContext context, Rect bounds, PackagedPalette palette)
     {
-        var width = Math.Min(bounds.Width * 0.3, bounds.Height * 0.4);
-        var height = width * 1.3;
+        var height = Math.Min(Math.Min(bounds.Height, bounds.Width), 2 * LargestRadius);
+        var width = height / 1.3;
 
         var page = new Rect(
             bounds.Center.X - (width / 2),
-            bounds.Y + (bounds.Height * 0.42) - (height / 2),
+            bounds.Center.Y - (height / 2),
             width,
             height);
 

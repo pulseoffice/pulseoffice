@@ -17,9 +17,9 @@ public sealed class FooterPlaceholderOverlay : Canvas
         IsHitTestVisible = false;
         Boxes =
         [
-            new("date", 0.04, 0.925, 0.24, 0.053, date),
-            new("footer", 0.36, 0.925, 0.28, 0.053, footer),
-            new("number", 0.72, 0.925, 0.24, 0.053, number),
+            new("date", 0.028, 0.934, 0.25, 0.058, date),
+            new("footer", 0.36, 0.934, 0.28, 0.058, footer),
+            new("number", 0.722, 0.934, 0.25, 0.058, number),
         ];
         foreach (var box in Boxes)
         {
@@ -32,7 +32,6 @@ public sealed class FooterPlaceholderOverlay : Canvas
                 Opacity = box.Active ? 1 : 0.6,
                 Background = Brushes.Transparent,
             }.Themed(Border.BorderBrushProperty, box.Active ? "PulseAccent" : Palette.Keys.BorderStrong);
-            if (box.Active) mark.Themed(Border.BackgroundProperty, "PulseAccentSubtle");
             SetLeft(mark, box.Left * width);
             SetTop(mark, Math.Min(height - mark.Height, box.Top * height));
             Children.Add(mark);

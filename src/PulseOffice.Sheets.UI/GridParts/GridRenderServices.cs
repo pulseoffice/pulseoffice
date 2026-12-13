@@ -23,6 +23,8 @@ internal sealed class GridRenderServices
 
     public Painting.IGridPaints Paints { get; set; } = new Painting.GridPaints();
 
+    public Painting.ICellInk Ink { get; set; } = new Painting.CellInk(new PulseOffice.UI.Theming.WcagColorContrast());
+
     public ICellNavigator Navigator { get; set; } = new CellNavigator();
 
     public IAnnotatedSpanMapping AnnotatedSpans { get; set; } = new AnnotatedSpanMapping();

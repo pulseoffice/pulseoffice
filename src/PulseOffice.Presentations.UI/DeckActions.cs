@@ -23,7 +23,7 @@ public sealed class DeckActions
         IFreeformRefit? refit = null, PulseOffice.Document.Forms.IOptionGroups? optionGroups = null,
         Rendering.ITextFrameFitting? fitting = null, PulseOffice.Drawing.Shapes.IContentFlipping? flipping = null,
         ITextEditSplice? splice = null, ISlideGroupEditing? groupEditing = null, IElementBehaviourCloning? behaviourCloning = null,
-        ISlideLayoutCatalog? layoutCatalog = null, IGraphicStyleRelinker? styleRelinker = null)
+        ISlideLayoutCatalog? layoutCatalog = null, IGraphicStyleRelinker? styleRelinker = null, Rendering.ISlideTableFrames? tableFrames = null)
     {
         _history = history;
         _texts = texts;
@@ -34,7 +34,7 @@ public sealed class DeckActions
         _elements = new DeckElementActions(deck, texts, _recorder,
             groupEditing ?? new SlideGroupEditing(), flipping ?? new PulseOffice.Drawing.Shapes.ContentFlipping(),
             refit ?? new FreeformRefit(), optionGroups ?? new PulseOffice.Document.Forms.OptionGroups(),
-            behaviourCloning ?? new ElementBehaviourCloning());
+            behaviourCloning ?? new ElementBehaviourCloning(), tableFrames ?? new Rendering.StoredTableFrames());
         var textSplice = splice ?? new TextEditSplice();
         _text = new DeckTextActions(deck, texts, _recorder, textSplice, new ParagraphLineMerge(textSplice), new DeckElementTextRewrite());
         _design = new DeckDesignActions(deck, texts, _recorder, styleRelinker ?? new GraphicStyleRelinker());

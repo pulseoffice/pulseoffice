@@ -206,7 +206,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
             Content = _tilePanel,
         };
 
-        var previewFrame = new RoundedFrame(_preview, _metrics.RadiusSoft);
+        var previewFrame = new LandscapeBox { Child = new RoundedFrame(_preview, _metrics.RadiusSoft) };
 
         var grid = new Grid
         {

@@ -113,15 +113,19 @@ public sealed class DeckObjectCommands(
         var current = slide.Interaction(element.Id);
         var deckSlides = t.Deck.Slides.ToList();
         var choices = interactions.Open(current, deckSlides);
-        var slides = deckSlides.Select((s, i) => SlideNames.PageName(s) is var n ? $"{i + 1}. {n}" : string.Empty).ToList();
+        var titles = new DeckSlideTitles();
+        var slides = deckSlides.Select((s, i) => $"{i + 1}. {titles.Of(s, texts)}").ToList();
+
+        Func<IReadOnlyDictionary<string, object>, bool> Asks(InteractionKind wanted) => entered =>
+            entered.TryGetValue(DeckInteractionForm.KindKey, out var chosen) && chosen is int index && index >= 0 && index < choices.Kinds.Count && choices.Kinds[index] == wanted;
 
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
             new FormPromptView(texts["deck.interactionDialog.explanation"],
             [
                 new ChoiceField(DeckInteractionForm.KindKey, texts["deck.interactionDialog.kind"],
                     [.. choices.Kinds.Select(kind => texts[interactions.LabelKey(kind)])], choices.Kind),
-                new ChoiceField(DeckInteractionForm.SlideKey, texts["deck.interactionDialog.slide"], slides, choices.Slide),
-                new TextField(DeckInteractionForm.ReferenceKey, texts["deck.interactionDialog.reference"], choices.Reference),
+                new ChoiceField(DeckInteractionForm.SlideKey, texts["deck.interactionDialog.slide"], slides, choices.Slide) { ShownWhen = Asks(InteractionKind.GoToSlide) },
+                new TextField(DeckInteractionForm.ReferenceKey, texts["deck.interactionDialog.reference"], choices.Reference) { ShownWhen = Asks(InteractionKind.Hyperlink) },
             ], texts),
             new DialogOptions { TitleKey = "command.deck.object.interaction.title", PreferredWidth = 480 }, ct).ConfigureAwait(true);
         if (values is null || !Holds(t, slide, element)) return;

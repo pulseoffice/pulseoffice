@@ -19,7 +19,7 @@ public sealed class LedgerFormDialogCommands(
         {
             IconKey = "ledger.form.properties",
             MenuPath = "tools/forms",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

@@ -124,6 +124,7 @@ public sealed class NameManagerView : UserControl, IDialogContent, IDialogFooter
         _problem = kit.Note();
         _problem.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         _empty = kit.Note(kit["names.noMatch"]);
+        _empty.Margin = new Thickness(kit.Metrics.SpacingMedium, kit.Metrics.SpacingSmall);
 
         var header = Row(kit["names.column.name"], kit["names.column.value"], kit["names.column.reference"], kit["names.column.scope"], true);
         var table = new StackPanel

@@ -17,7 +17,7 @@ public sealed class LedgerShapeListCommands(
     [
         Prototype(BulletsNumbering) with
         {
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
@@ -31,7 +31,7 @@ public sealed class LedgerShapeListCommands(
     private CommandDefinition Direction(string id, PulseOffice.Text.Rich.Bidi.TextDirection direction) =>
         Prototype(id) with
         {
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

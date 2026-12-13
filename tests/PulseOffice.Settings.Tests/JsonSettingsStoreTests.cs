@@ -28,6 +28,23 @@ public class JsonSettingsStoreTests : IDisposable
         Assert.False(Directory.Exists(_directory));
     }
 
+    [Fact]
+    public void Settings_work_when_the_system_cannot_watch_the_file()
+    {
+        using var store = new JsonSettingsStore(
+            SettingScope.User, Path_, TimeProvider.System, NullLogger<JsonSettingsStore>.Instance, new ExhaustedMonitor());
+
+        store.Set("appearance.theme", "dark");
+
+        Assert.Empty(store.Reload());
+    }
+
+    private sealed class ExhaustedMonitor : ISettingsFileMonitor
+    {
+        public IDisposable Watch(string path, Func<IReadOnlyList<string>> changed) =>
+            throw new IOException("The configured user limit on the number of inotify instances has been reached.");
+    }
+
     private sealed class HeldTimers : TimeProvider
     {
         private readonly List<(TimerCallback Callback, object? State)> _callbacks = [];

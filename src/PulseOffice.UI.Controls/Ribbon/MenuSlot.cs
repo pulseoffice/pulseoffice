@@ -51,7 +51,8 @@ public sealed class MenuSlot : RibbonSlot
         {
             Spacing = Context.Metrics.SpacingSmall / 2,
             HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = LargeInset,
         };
 
         if (Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5) is { } icon)
@@ -72,6 +73,7 @@ public sealed class MenuSlot : RibbonSlot
         button.MinWidth = 56;
         button.VerticalAlignment = VerticalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
+        button.VerticalContentAlignment = VerticalAlignment.Stretch;
         button.Classes.Add("large");
         return button;
     }

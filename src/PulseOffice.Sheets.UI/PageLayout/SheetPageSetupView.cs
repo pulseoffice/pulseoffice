@@ -134,11 +134,11 @@ public sealed class SheetPageSetupView
 
     private IReadOnlyList<HeaderFooterField> Fields(ITextCatalog texts, SheetPageSetupInput input, DateTime now) =>
     [
-        new("&P", texts["headerFooter.field.page"], "folio.insert.field.pageNumber", "1"),
-        new("&N", texts["headerFooter.field.pages"], "folio.insert.field.pageCount", "3"),
-        new("&D", texts["headerFooter.field.date"], "folio.insert.field.date", now.ToString("d", CultureInfo.CurrentCulture)),
-        new("&T", texts["headerFooter.field.time"], "folio.insert.field.time", now.ToString("t", CultureInfo.CurrentCulture)),
-        new("&F", texts["headerFooter.field.file"], "folio.insert.field.fileName", input.FileName),
+        new("&P", texts["headerFooter.field.page"], "headerFooter.page", "1"),
+        new("&N", texts["headerFooter.field.pages"], "headerFooter.pages", "3"),
+        new("&D", texts["headerFooter.field.date"], "validation.kind.date", now.ToString("d", CultureInfo.CurrentCulture)),
+        new("&T", texts["headerFooter.field.time"], "validation.kind.time", now.ToString("t", CultureInfo.CurrentCulture)),
+        new("&F", texts["headerFooter.field.file"], "headerFooter.file", input.FileName),
         new("&A", texts["headerFooter.field.sheet"], "ledger.insert.sheetName", input.SheetName),
     ];
 

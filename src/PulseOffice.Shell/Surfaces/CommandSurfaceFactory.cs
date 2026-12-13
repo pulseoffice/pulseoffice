@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -75,8 +76,18 @@ public sealed class CommandSurfaceFactory(
         menu.SetValue(Avalonia.Controls.Primitives.TemplatedControl.FontWeightProperty, Avalonia.Media.FontWeight.Normal);
         menu.SetValue(TextBlock.TextAlignmentProperty, Avalonia.Media.TextAlignment.Left);
         host.ContextMenu = menu;
+        var window = TopLevel.GetTopLevel(host);
+        void Dismiss(object? sender, KeyEventArgs e)
+        {
+            if (!menu.IsOpen || e.Source is Avalonia.Visual source && menu.IsVisualAncestorOf(source)) return;
+            if (e.Key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
+            menu.Close();
+            e.Handled = e.Key == Key.Escape;
+        }
+        window?.AddHandler(InputElement.KeyDownEvent, Dismiss, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         menu.Closed += (_, _) =>
         {
+            window?.RemoveHandler(InputElement.KeyDownEvent, Dismiss);
             if (ReferenceEquals(host.ContextMenu, menu)) host.ContextMenu = null;
             closed?.Invoke();
         };
@@ -185,11 +196,11 @@ public sealed class CommandSurfaceFactory(
     public Func<bool>? Suspended { get; set; }
 
     private bool Available(CommandDefinition command, CommandContext context) =>
-        Suspended?.Invoke() != true && command.IsApplicable(context);
+        Suspended?.Invoke() != true && command.IsOffered(context);
 
     public void Execute(CommandDefinition command, CommandContext context)
     {
-        if (Blocked?.Invoke() == true) return;
+        if (Blocked?.Invoke() == true || (!command.IsApplicable(context) && command.IsChosen(context))) return;
         executor.Execute(command, context);
     }
 

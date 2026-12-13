@@ -200,9 +200,12 @@ public sealed class FormatCellsView
         var initial = _style.BackgroundHex is { Length: > 0 } hex
             ? new ShapeFill { Kind = ShapeFillKind.Solid, ColorHex = hex }
             : ShapeFill.None;
-        var editor = _fills.Create(initial, new FillEditorOptions([FillPage.None, FillPage.Solid]) { ShowTransparency = false }, _metrics);
+        var editor = _fills.Create(initial, new FillEditorOptions([FillPage.None, FillPage.Solid]) { ShowTransparency = false, ShowPreview = false, Segmented = true }, _metrics);
         editor.FillChanged += (_, fill) =>
+        {
             _style = _style with { BackgroundHex = fill.Kind == ShapeFillKind.None ? null : fill.ColorHex };
+            RefreshPreviews();
+        };
         layout.Children.Add(editor);
         return layout;
     }

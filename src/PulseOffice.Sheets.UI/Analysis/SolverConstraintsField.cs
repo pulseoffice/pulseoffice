@@ -30,7 +30,7 @@ public sealed class SolverConstraintsEditor : ConditionRowsEditor<SolverConstrai
     public SolverConstraintsEditor(ITextCatalog texts, DesignTokens.Metrics metrics, string suggestedCell)
         : base(texts, metrics, new ConditionRowsLayout(
             ["analysis.constraint.cell", "analysis.constraint.operator", "analysis.constraint.value"],
-            "0.8*,2.4*,0.8*", "analysis.constraint.add", "analysis.constraint.empty"))
+            "*,2*,*", "analysis.constraint.add", "analysis.constraint.empty"))
     {
         _suggestedCell = suggestedCell;
         Load([]);
@@ -59,14 +59,14 @@ public sealed class SolverConstraintsEditor : ConditionRowsEditor<SolverConstrai
 
         public Editor(SolverConstraintRow row, IReadOnlyList<string> labels)
         {
-            _cell = new TextBox { Text = row.Cell, PlaceholderText = "B1" };
+            _cell = new TextBox { Text = row.Cell, PlaceholderText = "B1", MinWidth = 0 };
             _operator = new ComboBox
             {
                 ItemsSource = labels,
                 SelectedIndex = Array.IndexOf(Operators, row.Operator),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
-            _value = new TextBox { Text = row.Value, PlaceholderText = "0", IsVisible = row.NeedsValue };
+            _value = new TextBox { Text = row.Value, PlaceholderText = "0", MinWidth = 0, IsVisible = row.NeedsValue };
             _operator.SelectionChanged += (_, _) => _value.IsVisible = Read().NeedsValue;
             Cells = [_cell, _operator, _value];
         }

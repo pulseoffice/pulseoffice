@@ -24,6 +24,7 @@ public sealed class TableCellRichText(ITableCellTextStyles styles) : ITableCellR
             var formatted = new FormattedText(content, culture, FlowDirection.LeftToRight, styles.Typeface(look), size, brush)
             {
                 MaxTextWidth = Math.Max(1, width),
+                Trimming = TextTrimming.None,
                 TextAlignment = paragraph.AlignedOver(look) switch
                 {
                     CellHorizontalAlign.Center => TextAlignment.Center,

@@ -69,6 +69,7 @@ public sealed record ChecklistField(
 public sealed class ChecklistControl : UserControl
 {
     private const double ListHeight = 240;
+    private const double RowHeight = 32;
 
     private readonly ITextCatalog _texts;
     private readonly DesignTokens.Metrics _metrics;
@@ -148,7 +149,7 @@ public sealed class ChecklistControl : UserControl
         {
             ClipToBounds = true,
             VerticalAlignment = VerticalAlignment.Top,
-            MaxHeight = Math.Min(ListHeight, Math.Max(1, model.Items.Count) * (metrics.ControlHeight + 2) + metrics.SpacingSmall),
+            MaxHeight = Math.Min(ListHeight, Math.Max(1, model.Items.Count) * RowHeight + metrics.SpacingMedium),
             Children = { _list, _empty },
         });
 

@@ -16,6 +16,8 @@ public interface IDialogParts
 
     Button Accented(string label, Action run);
 
+    Button Framed(string label, Action run);
+
     TextBlock Caption(string text);
 
     Control ListRow(string? icon, string title, string subtitle);
@@ -60,10 +62,28 @@ public sealed class DialogParts(DesignTokens.Metrics metrics, IIconCatalog? icon
             Content = label,
             FontSize = metrics.FontSize,
             FontWeight = FontWeight.SemiBold,
-            Padding = new Thickness(metrics.SpacingMedium, metrics.SpacingSmall / 2),
+            Padding = new Thickness(metrics.SpacingLarge, metrics.SpacingSmall / 2),
+            MinHeight = metrics.ControlHeight,
             CornerRadius = new CornerRadius(metrics.RadiusTight),
+            VerticalContentAlignment = VerticalAlignment.Center,
         };
         button.Classes.Add("dialogPrimary");
+        button.Click += (_, _) => run();
+        return button;
+    }
+
+    public Button Framed(string label, Action run)
+    {
+        var button = new Button
+        {
+            Content = label,
+            FontSize = metrics.FontSize,
+            Padding = new Thickness(metrics.SpacingLarge, metrics.SpacingSmall / 2),
+            MinHeight = metrics.ControlHeight,
+            CornerRadius = new CornerRadius(metrics.RadiusTight),
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        button.Classes.Add("dialogQuiet");
         button.Click += (_, _) => run();
         return button;
     }

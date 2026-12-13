@@ -6,6 +6,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
+using PulseOffice.UI.Controls;
+using PulseOffice.UI.Icons;
 
 namespace PulseOffice.Presentations.UI;
 
@@ -17,8 +19,8 @@ public sealed class PresenterWindow : Window
     private readonly SlideView _current;
     private readonly SlideView _next;
     private readonly TextBlock _notes = new() { TextWrapping = TextWrapping.Wrap, FontSize = 18 };
-    private readonly TextBlock _elapsed = new() { FontSize = 30, FontWeight = FontWeight.SemiBold };
-    private readonly TextBlock _slideClock = new() { FontSize = 16, Opacity = 0.75 };
+    private readonly TextBlock _elapsed = new() { FontSize = 26, FontWeight = FontWeight.SemiBold };
+    private readonly TextBlock _slideClock = new() { FontSize = 26 };
     private readonly TextBlock _counter = new() { FontSize = 16, Opacity = 0.75 };
     private readonly TextBlock _nextLabel = new() { FontSize = 13, Opacity = 0.6 };
 
@@ -28,6 +30,8 @@ public sealed class PresenterWindow : Window
     private Slide? _shownSlide;
     private readonly Presentation _deck;
     private readonly ShowSlideSetup _setup = new();
+    private readonly IBrush _ink = new SolidColorBrush(Color.FromRgb(236, 238, 244));
+    private readonly IBrush _edge = new SolidColorBrush(Color.FromArgb(90, 236, 238, 244));
 
     public PresenterWindow(Presentation deck, ISlideRenderer renderer, PresentationWindow show, ITextCatalog texts)
     {
@@ -35,11 +39,12 @@ public sealed class PresenterWindow : Window
         _texts = texts;
         _deck = deck;
 
-        _current = new SlideView(renderer) { Size = deck.Size, DeckTheme = deck.Theme, Master = deck.Master, Deck = deck, Padding = 0 };
-        _next = new SlideView(renderer) { Size = deck.Size, DeckTheme = deck.Theme, Master = deck.Master, Deck = deck, Padding = 0 };
+        _current = new SlideView(renderer) { Size = deck.Size, DeckTheme = deck.Theme, Master = deck.Master, Deck = deck, Padding = 0, ShowsPrompts = false };
+        _next = new SlideView(renderer) { Size = deck.Size, DeckTheme = deck.Theme, Master = deck.Master, Deck = deck, Padding = 0, ShowsPrompts = false };
 
         Title = texts["deck.presenter.title"];
         Background = new SolidColorBrush(Color.FromRgb(18, 18, 22));
+        RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
         Width = 1100;
         Height = 680;
         Content = BuildLayout();
@@ -51,7 +56,7 @@ public sealed class PresenterWindow : Window
         _timer.Start();
 
         _show.SlideChanged += OnSlideChanged;
-        KeyDown += OnKeyDown;
+        AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Opened += (_, _) => { Refresh(); Focus(); };
     }
 
@@ -60,14 +65,14 @@ public sealed class PresenterWindow : Window
         var currentFrame = Framed(_current);
         var nextFrame = Framed(_next);
 
-        var prev = NavButton("‹", _texts["deck.presenter.previousStep"], _show.BackExternal);
-        var advance = NavButton("›", _texts["deck.presenter.nextStep"], _show.AdvanceExternal);
+        var prev = NavButton(InterfaceGlyphs.ChevronLeft, _texts["deck.presenter.previousStep"], _show.BackExternal);
+        var advance = NavButton(InterfaceGlyphs.ChevronRight, _texts["deck.presenter.nextStep"], _show.AdvanceExternal);
 
         var timerBox = new StackPanel
         {
-            Orientation = Orientation.Vertical,
-            Spacing = 2,
-            Children = { _elapsed, _slideClock },
+            Orientation = Orientation.Horizontal,
+            Spacing = 28,
+            Children = { Labelled("deck.presenter.elapsed", _elapsed), Labelled("deck.presenter.slideTime", _slideClock) },
         };
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
@@ -113,7 +118,7 @@ public sealed class PresenterWindow : Window
         var body = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("2*,*"),
-            Margin = new Thickness(20, 12, 20, 20),
+            Margin = new Thickness(0, 16, 0, 20),
         };
         Grid.SetColumn(currentFrame, 0);
         currentFrame.Margin = new Thickness(0, 0, 20, 0);
@@ -137,17 +142,28 @@ public sealed class PresenterWindow : Window
         ClipToBounds = true,
     };
 
-    private Button NavButton(string glyph, string name, Action action)
+    private StackPanel Labelled(string key, TextBlock clock)
+    {
+        var label = new TextBlock { Text = _texts[key], FontSize = 13, Opacity = 0.6 };
+        Tint(label);
+        Avalonia.Automation.AutomationProperties.SetLabeledBy(clock, label);
+        return new StackPanel { Children = { label, clock } };
+    }
+
+    private Button NavButton(IconGeometry glyph, string name, Action action)
     {
         var button = new Button
         {
-            Content = glyph,
-            FontSize = 22,
+            Content = new IconView(glyph, 20) { Foreground = _ink },
+            Background = Brushes.Transparent,
+            BorderBrush = _edge,
+            BorderThickness = new Thickness(1),
             Width = 46,
             Height = 40,
             Margin = new Thickness(4, 0, 0, 0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
+            Classes = { "swatch" },
         };
         Avalonia.Automation.AutomationProperties.SetName(button, name);
         ToolTip.SetTip(button, name);
@@ -157,6 +173,8 @@ public sealed class PresenterWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Source is Button && e.Key is Key.Space or Key.Enter) return;
+
         switch (e.Key)
         {
             case Key.Right or Key.Down or Key.Space or Key.Enter or Key.PageDown:
@@ -211,8 +229,7 @@ public sealed class PresenterWindow : Window
 
     private void Tint(params TextBlock[] blocks)
     {
-        var brush = new SolidColorBrush(Color.FromRgb(236, 238, 244));
-        foreach (var block in blocks) block.Foreground = brush;
+        foreach (var block in blocks) block.Foreground = _ink;
     }
 
     protected override void OnClosed(EventArgs e)

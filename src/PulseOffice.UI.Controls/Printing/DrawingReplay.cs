@@ -98,6 +98,8 @@ public sealed class DrawingReplay(IPageImageCapture images) : IDrawingReplay
 
     private IPageCanvas Clipped(IPageCanvas canvas, Rect? clip) => clip is { } area ? new ClippedPageCanvas(canvas, Twips(area)) : canvas;
 
+    private readonly ClusterAdvances _advances = new();
+
     private bool Upright(Matrix transform) => Math.Abs(transform.M12) < 1e-9 && Math.Abs(transform.M21) < 1e-9 && transform.M11 > 0 && transform.M22 > 0;
 
     private PrintColor Colour(Color colour) => new(colour.R, colour.G, colour.B);
@@ -113,12 +115,7 @@ public sealed class DrawingReplay(IPageImageCapture images) : IDrawingReplay
         var horizontal = Math.Sqrt(transform.M11 * transform.M11 + transform.M12 * transform.M12);
         var vertical = Math.Sqrt(transform.M21 * transform.M21 + transform.M22 * transform.M22);
         var first = run.GlyphInfos.Min(glyph => glyph.GlyphCluster);
-        var advances = new double[text.Length];
-        foreach (var glyph in run.GlyphInfos)
-        {
-            var index = Math.Clamp(glyph.GlyphCluster - first, 0, text.Length - 1);
-            advances[index] += glyph.GlyphAdvance * horizontal;
-        }
+        var advances = _advances.Spread(text, [.. run.GlyphInfos.Select(glyph => (glyph.GlyphCluster - first, glyph.GlyphAdvance * horizontal))]);
 
         var origin = run.BaselineOrigin.Transform(transform);
         var typeface = run.GlyphTypeface;

@@ -14,9 +14,9 @@ public interface ISlideFoundCells
         Func<string, IReadOnlyList<WordSpan>> found, IBrush fill);
 }
 
-public sealed class SlideFoundCells(ISlideTextSources sources, TableGeometry geometry) : ISlideFoundCells
+public sealed class SlideFoundCells(ISlideTextSources sources, TableGeometry geometry, ISlideTableFrames frames) : ISlideFoundCells
 {
-    public SlideFoundCells() : this(new SlideTextSources(), new TableGeometry())
+    public SlideFoundCells() : this(new SlideTextSources(), new TableGeometry(), new SlideTableFrames())
     {
     }
 
@@ -27,7 +27,7 @@ public sealed class SlideFoundCells(ISlideTextSources sources, TableGeometry geo
         ArgumentNullException.ThrowIfNull(slide);
         foreach (var element in slide.Elements)
         {
-            if (element is not ObjectElement { Content: DataTableObject table }) continue;
+            if (frames.Drawn(element) is not ObjectElement { Content: DataTableObject table }) continue;
             var box = bounds(element);
             var points = scale * Twip.PerPoint;
             foreach (var cell in sources.Of(element))

@@ -6,7 +6,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, ISlideGroupEditing _groupEditing, PulseOffice.Drawing.Shapes.IContentFlipping _flipping, IFreeformRefit _refit, PulseOffice.Document.Forms.IOptionGroups _optionGroups, IElementBehaviourCloning _behaviourCloning)
+public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, ISlideGroupEditing _groupEditing, PulseOffice.Drawing.Shapes.IContentFlipping _flipping, IFreeformRefit _refit, PulseOffice.Document.Forms.IOptionGroups _optionGroups, IElementBehaviourCloning _behaviourCloning, Rendering.ISlideTableFrames _tables)
 {
     public void InsertMedia(Slide slide, MediaElement media)
     {
@@ -51,12 +51,15 @@ public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, De
         var changed = change(table);
         if (ReferenceEquals(changed, table)) return;
         var before = element;
-        var after = Grown(element with { Content = changed }, table, changed);
+        var after = Settled(Grown(element with { Content = changed }, table, changed));
 
         Do(texts["deck.action.editTable"],
             () => { slide.Replace(after); deck.Raise(); },
             () => { slide.Replace(before); deck.Raise(); });
     }
+
+    private ObjectElement Settled(ObjectElement element) =>
+        _tables.Drawn(element) is ObjectElement drawn && !ReferenceEquals(drawn.Content, element.Content) ? drawn : element;
 
     private ObjectElement Grown(ObjectElement element, PulseOffice.Document.Embedding.DataTableObject before, PulseOffice.Document.Embedding.DataTableObject after)
     {
@@ -303,7 +306,7 @@ public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, De
     {
         if (slide.Find(elementId) is not { } current) return;
         var before = current;
-        var after = Fitted(slide, current with { Bounds = bounds, RotationDegrees = rotation });
+        var after = Fitted(slide, _tables.Resized(current, bounds) with { RotationDegrees = rotation });
 
         Do(texts["deck.action.transform"],
             () => { slide.Replace(after); deck.Raise(); },

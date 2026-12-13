@@ -11,9 +11,17 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Shapes;
 
-public sealed class ShapeGalleryView : UserControl, IDialogContent
+public sealed class ShapeGalleryView : UserControl, IDialogContent, IDialogFooterOwner
 {
+    private const double TileWidth = 92;
+
+    private const double CaptionHeight = 30;
+
+    private const double TallestGrid = 420;
+
     public event EventHandler<object?>? Completed;
+
+    public Control? Footer { get; }
 
     public ShapeGalleryView(
         ITextCatalog texts,
@@ -37,7 +45,25 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent
 
             var button = new Button
             {
-                Content = preview,
+                Content = new StackPanel
+                {
+                    Spacing = metrics.SpacingSmall,
+                    Children =
+                    {
+                        preview,
+                        new TextBlock
+                        {
+                            Text = texts[$"shape.{Key(kind)}"],
+                            FontSize = metrics.FontSizeSmall,
+                            Height = CaptionHeight,
+                            TextWrapping = TextWrapping.Wrap,
+                            TextTrimming = TextTrimming.CharacterEllipsis,
+                            TextAlignment = TextAlignment.Center,
+                        },
+                    },
+                },
+                Width = TileWidth,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(metrics.SpacingSmall / 2),
                 Padding = new Thickness(metrics.SpacingSmall),
                 CornerRadius = new CornerRadius(metrics.RadiusTight),
@@ -60,9 +86,10 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent
                     FontSize = metrics.FontSize,
                     TextWrapping = TextWrapping.Wrap,
                 }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                panel,
+                new ScrollViewer { MaxHeight = TallestGrid, Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled },
             },
         };
+        Footer = new DialogFooter(density).WithCancel(texts["dialog.cancel"], () => Completed?.Invoke(this, null));
     }
 
     public static string Key(ShapeKind kind) =>
@@ -90,7 +117,7 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent
             var brush = this.FindResource("PulseAccent") as IBrush ?? Brushes.SteelBlue;
 
             using (context.PushTransform(Matrix.CreateTranslation(bounds.X, bounds.Y)))
-                context.DrawGeometry(brush, new Pen(brush, 1.2), outline);
+                context.DrawGeometry(this.FindResource("PulseAccentSubtle") as IBrush, new Pen(brush, 1.4), outline);
         }
     }
 }

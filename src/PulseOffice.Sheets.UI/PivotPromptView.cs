@@ -92,16 +92,15 @@ public sealed class PivotPromptView : UserControl, IDialogContent, IDialogFooter
                 zoneGrid,
                 kit.Caption("pivot.preview"),
                 new Panel { Height = PreviewHeight, ClipToBounds = true, Children = { _previewFrame, _previewNote } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, IsVisible = !IsEditing, Children = { new TextBlock { Text = kit["pivot.destination"], VerticalAlignment = VerticalAlignment.Center }, _destination } },
             },
         };
         Grid.SetColumn(right, 1);
         body.Children.Add(right);
 
-        Settings = new PivotFieldSettingsPanel(Model, kit, previewer);
+        Settings = new PivotFieldSettingsPanel(Model, kit, previewer, IsEditing ? null : _destination);
         Content = new ScrollViewer
         {
-            MaxHeight = 640,
+            MaxHeight = 800,
             Content = new StackPanel { Spacing = metrics.SpacingMedium, Children = { kit.Help(IsEditing ? "pivot.editExplanation" : "pivot.explanation"), body, Settings } },
         };
 
@@ -126,7 +125,7 @@ public sealed class PivotPromptView : UserControl, IDialogContent, IDialogFooter
 
     public double? PreferredWidth => 760;
 
-    private const double PreviewHeight = 170;
+    private const double PreviewHeight = 144;
 
     public PivotLayoutModel Model { get; }
 
@@ -242,7 +241,7 @@ public sealed class PivotPromptView : UserControl, IDialogContent, IDialogFooter
         for (var r = 0; r < grid.Count; r++)
             for (var c = 0; c < grid[r].Count; c++)
             {
-                var text = new TextBlock { Text = grid[r][c], FontSize = _kit.Metrics.FontSizeSmall, FontWeight = r == 0 || c == 0 ? FontWeight.SemiBold : FontWeight.Normal, MaxWidth = 90, TextTrimming = TextTrimming.CharacterEllipsis }
+                var text = new TextBlock { Text = grid[r][c], FontSize = _kit.Metrics.FontSizeSmall, FontWeight = r == 0 || c == 0 ? FontWeight.SemiBold : FontWeight.Normal, MaxWidth = 130, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = c == 0 ? HorizontalAlignment.Left : HorizontalAlignment.Right }
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
                 var cell = new Border
                 {
@@ -407,8 +406,18 @@ public sealed class SourcePivotPreviewer(IPivotEngine engine, IPivotSource sourc
         };
         for (var row = 0; row < Math.Min(table.Rows.Count, rows - 1); row++)
             result.Add((List<string>)[new string(' ', table.Rows[row].Depth * 2) + Label(table.Rows[row], rowFields),
-                .. Enumerable.Range(0, Math.Min(table.Columns.Count, columns - 1)).Select(column => table.Value(row, column).ToString())]);
+                .. Enumerable.Range(0, Math.Min(table.Columns.Count, columns - 1)).Select(column => Written(table.Value(row, column), table.Columns[column].Field))]);
         return result;
+    }
+
+    private string Written(Values.CellValue value, PivotField field)
+    {
+        if (value.Kind != Values.ValueKind.Number) return value.ToString();
+        var number = value.AsNumber();
+        var format = field.NumberFormat is { Length: > 0 } code && code.Contains('%', StringComparison.Ordinal) ? "0.##%"
+            : Math.Abs(number) is > 0 and < 0.01 ? "G4"
+            : "#,0.##";
+        return number.ToString(format, System.Globalization.CultureInfo.CurrentCulture);
     }
 
     public IReadOnlyList<string> Items(PivotField field)

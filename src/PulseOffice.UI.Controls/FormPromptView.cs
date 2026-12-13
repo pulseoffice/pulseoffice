@@ -340,12 +340,11 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
     }
 
     private const double CheckGlyphAllowance = 36;
-    private const double WidestNatural = 560;
 
     private static double Natural(Control control, double cap)
     {
         if (control is Choices.INaturalWidth { NaturalWidth: > 0 } natural)
-            return Math.Clamp(natural.NaturalWidth, DialogLayoutMeasures.MinimumEditorWidth, WidestNatural);
+            return Math.Clamp(natural.NaturalWidth, DialogLayoutMeasures.MinimumEditorWidth, DialogLayoutMeasures.WidestEditor);
 
         control.Measure(Size.Infinity);
         return Math.Clamp(control.DesiredSize.Width, DialogLayoutMeasures.MinimumEditorWidth, cap);

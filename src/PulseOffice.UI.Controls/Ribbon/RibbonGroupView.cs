@@ -46,7 +46,14 @@ public sealed class RibbonGroupView : ContentControl
         InvalidateMeasure();
     }
 
-    public void Reset() => Apply(RibbonGroupState.Initial(_group.Items.Count, MinimumVisible));
+    public void Reset()
+    {
+        foreach (var slot in _cache.Values.SelectMany(entry => entry.Slots).OfType<INarrowingSlot>()) slot.Widen();
+        Apply(RibbonGroupState.Initial(_group.Items.Count, MinimumVisible));
+    }
+
+    public bool Narrow() =>
+        _cache.TryGetValue((State.Level, State.Visible), out var shown) && shown.Slots.OfType<INarrowingSlot>().Any(slot => slot.Narrow());
 
     public void Refresh(RibbonGroup group)
     {

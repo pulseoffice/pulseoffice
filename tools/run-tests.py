@@ -10,6 +10,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import xml.etree.ElementTree as ET
@@ -48,12 +49,72 @@ default 12), TESTS_MEMORY_MAX (one fixed cap for every chunk, such as 3G), TESTS
 (default 60), TESTS_CLASSES_PER_CHUNK (default 40), TESTS_BUILD_NODES (default 2), TESTS_SLOW_SECONDS (default 5),
 TESTS_OUT (default artifacts/test-runs/<timestamp>), TESTS_CACHE (default artifacts/test-runs/cache.json).
 
+Only one run builds and tests at a time on the machine, whatever the checkout: the runner holds an exclusive lock on
+TESTS_LOCK (default pulse-build.lock in /tmp, or in the temporary folder on Windows) and waits for it when another run
+has it. A caller that already holds the lock through flock(1) passes it on. --list and --files do not need it.
+
 A test project can cap its chunks with <TestClassesPerChunk> in its .csproj (the command sweeps use 1: each shard class
 is its own chunk even before the cache knows its time). The command sweeps are selected by --changed and --files only
 through SweepRule; --sweeps forces them.
 
 A test project with <DirectTests>true</DirectTests> (tests/PulseOffice.DirectTests, the manual direct tests started by
 tools/direct-tests/run.py) is never selected: not by --changed, --files, --classes, fragments nor a full run."""
+
+
+class RunLock:
+    RETRY_SECONDS = 2
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.handle = None
+
+    @staticmethod
+    def default_path():
+        return Path(tempfile.gettempdir() if os.name == "nt" else "/tmp") / "pulse-build.lock"
+
+    def __enter__(self):
+        if self._inherited():
+            return self
+        self.handle = open(self.path, "a+b")
+        if not self._try():
+            print(f"another build or test run holds {self.path}: waiting", flush=True)
+            started = time.monotonic()
+            while not self._try():
+                time.sleep(self.RETRY_SECONDS)
+            print(f"lock taken after {time.monotonic() - started:.0f}s", flush=True)
+        return self
+
+    def __exit__(self, *_):
+        if self.handle:
+            self.handle.close()
+            self.handle = None
+
+    def _try(self):
+        try:
+            if os.name == "nt":
+                import msvcrt
+                self.handle.seek(0)
+                msvcrt.locking(self.handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self.handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except OSError:
+            return False
+
+    def _inherited(self):
+        if os.name == "nt" or not self.path.exists():
+            return False
+        import fcntl
+        wanted = self.path.stat()
+        for descriptor in range(3, 256):
+            try:
+                if os.path.samestat(os.fstat(descriptor), wanted):
+                    fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    return True
+            except OSError:
+                continue
+        return False
 
 
 class ProjectGraph:
@@ -631,6 +692,11 @@ def main():
     if not projects:
         print("no test project selected")
         return 0
+    with RunLock(os.environ.get("TESTS_LOCK") or RunLock.default_path()):
+        return run_selection(options, projects, graph, runs, total)
+
+
+def run_selection(options, projects, graph, runs, total):
     cache = ResultCache(os.environ.get("TESTS_CACHE") or runs / "cache.json")
     unknown_mb = min(ChunkMemory.CEILING_MB, total * 1024 // 3)
     fixed = os.environ.get("TESTS_MEMORY_MAX")

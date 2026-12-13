@@ -27,6 +27,8 @@ public sealed class MeasureField : UserControl
     private readonly Slider? _slider;
     private double _value;
     private bool _syncing;
+    private const double UnitRoom = 24;
+
     private Point? _scrubOrigin;
     private double _scrubStart;
 
@@ -41,7 +43,6 @@ public sealed class MeasureField : UserControl
 
         _box = new TextBox
         {
-            Width = boxWidth,
             MinWidth = 0,
             MinHeight = 0,
             Padding = new Thickness(metrics.SpacingSmall, 2),
@@ -64,8 +65,13 @@ public sealed class MeasureField : UserControl
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(_box);
-        row.Children.Add(UnitPart());
+        var unit = UnitPart();
+        unit.HorizontalAlignment = HorizontalAlignment.Right;
+        var value = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Width = boxWidth + UnitRoom };
+        Grid.SetColumn(unit, 1);
+        value.Children.Add(_box);
+        value.Children.Add(unit);
+        row.Children.Add(value);
         if (entry.Options.Presets.Count > 0) row.Children.Add(PresetsButton());
 
         row.Children.Add(new StepButtons(metrics, direction =>
@@ -77,7 +83,6 @@ public sealed class MeasureField : UserControl
         var frame = new Border
         {
             Height = metrics.ControlHeight,
-            BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(metrics.RadiusTight),
             ClipToBounds = true,
             HorizontalAlignment = HorizontalAlignment.Left,

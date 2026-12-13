@@ -109,6 +109,11 @@ The rules below apply to every build and test run, by hand or by agents:
   timeout is a failure.
 - **Keep RAM use low** (user rule, 2026-11-19): test runs by hand or by agents use `TESTS_MEMORY_TOTAL_GB=8 TESTS_JOBS=3`,
   and a large selection is split into consecutive runs (by project fragment or `--classes`) rather than run at once.
+- **One build or test run at a time** (user rule, 2026-12-13): `tools/run-tests.py` itself takes an exclusive lock on
+  `/tmp/pulse-build.lock` (`TESTS_LOCK`; the temporary folder on Windows), shared by every checkout and worktree, and
+  waits while another run holds it; a killed run frees it. Any other `dotnet build` or `dotnet publish` goes through
+  `flock /tmp/pulse-build.lock`. A run started inside that `flock` uses the lock it already holds. A new worktree gets a
+  copy of `artifacts/test-runs/cache.json`, whose recorded peaks size the memory caps.
 - **Build with few nodes and no resident servers**: `-m:2`, `-nodeReuse:false` and `MSBUILDDISABLENODEREUSE=1` (no
   MSBuild worker processes left behind), `-p:UseSharedCompilation=false` (no VBCSCompiler server holding 1–2 GB), and
   `dotnet build-server shutdown` after the build.

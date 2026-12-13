@@ -68,7 +68,7 @@ public sealed class SparklineKindPainter(ISparklinePainter painter, Func<Sparkli
     public void Repaint(Control thumbnail, SparklineKind item) => thumbnail.InvalidateVisual();
 }
 
-public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
     private static readonly string[] Colours = ["#2563EB", "#16A34A", "#DC2626", "#EA580C", "#7C3AED", "#0F172A", "#64748B"];
 
@@ -86,6 +86,7 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
     private readonly CheckBox _rightToLeft;
     private readonly ComboBox _emptyCells;
     private readonly DialogFooter _footer;
+    private readonly TwoPaneDialogLayout _layout;
     private SparklineKind _kind = SparklineKind.Line;
     private SparklineStyle _style = new();
 
@@ -128,22 +129,24 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
         _data.KeyUp += (_, _) => Refresh();
 
         var colour = Strip(texts, metrics, texts["sparkline.colour"], _style.ColorHex, value => _style with { ColorHex = value });
-        var negative = Strip(texts, metrics, texts["sparkline.negativeColour"], _style.NegativeHex, value => _style with { NegativeHex = value });
-        var markers = Strip(texts, metrics, texts["sparkline.markerColour"], _style.MarkerHex, value => _style with { MarkerHex = value });
-        var high = Strip(texts, metrics, texts["sparkline.highColour"], _style.HighHex ?? _style.MarkerHex, value => _style with { HighHex = value });
-        var low = Strip(texts, metrics, texts["sparkline.lowColour"], _style.LowHex ?? _style.MarkerHex, value => _style with { LowHex = value });
-        var firstPoint = Strip(texts, metrics, texts["sparkline.firstColour"], _style.FirstHex ?? _style.MarkerHex, value => _style with { FirstHex = value });
-        var lastPoint = Strip(texts, metrics, texts["sparkline.lastColour"], _style.LastHex ?? _style.MarkerHex, value => _style with { LastHex = value });
-        var axis = Strip(texts, metrics, texts["sparkline.axisColour"], _style.AxisHex, value => _style with { AxisHex = value });
-
-        var points = new WrapPanel { ItemSpacing = metrics.SpacingMedium, LineSpacing = metrics.SpacingSmall };
-        points.Children.Add(Flag(texts["sparkline.point.high"], _style.ShowHighPoint, value => _style with { ShowHighPoint = value }));
-        points.Children.Add(Flag(texts["sparkline.point.low"], _style.ShowLowPoint, value => _style with { ShowLowPoint = value }));
-        points.Children.Add(Flag(texts["sparkline.point.first"], _style.ShowFirstPoint, value => _style with { ShowFirstPoint = value }));
-        points.Children.Add(Flag(texts["sparkline.point.last"], _style.ShowLastPoint, value => _style with { ShowLastPoint = value }));
-        points.Children.Add(Flag(texts["sparkline.point.negative"], _style.ShowNegative, value => _style with { ShowNegative = value }));
-        points.Children.Add(Flag(texts["sparkline.point.markers"], _style.ShowMarkers, value => _style with { ShowMarkers = value }));
-        points.Children.Add(Flag(texts["sparkline.axis"], _style.ShowAxis, value => _style with { ShowAxis = value }));
+        SparklinePointRow[] points =
+        [
+            Point(texts, metrics, "sparkline.point.negative", "sparkline.negativeColour", _style.ShowNegative, _style.NegativeHex,
+                value => _style with { ShowNegative = value }, value => _style with { NegativeHex = value }),
+            Point(texts, metrics, "sparkline.point.markers", "sparkline.markerColour", _style.ShowMarkers, _style.MarkerHex,
+                value => _style with { ShowMarkers = value }, value => _style with { MarkerHex = value }),
+            Point(texts, metrics, "sparkline.point.high", "sparkline.highColour", _style.ShowHighPoint, _style.HighHex ?? _style.MarkerHex,
+                value => _style with { ShowHighPoint = value }, value => _style with { HighHex = value }),
+            Point(texts, metrics, "sparkline.point.low", "sparkline.lowColour", _style.ShowLowPoint, _style.LowHex ?? _style.MarkerHex,
+                value => _style with { ShowLowPoint = value }, value => _style with { LowHex = value }),
+            Point(texts, metrics, "sparkline.point.first", "sparkline.firstColour", _style.ShowFirstPoint, _style.FirstHex ?? _style.MarkerHex,
+                value => _style with { ShowFirstPoint = value }, value => _style with { FirstHex = value }),
+            Point(texts, metrics, "sparkline.point.last", "sparkline.lastColour", _style.ShowLastPoint, _style.LastHex ?? _style.MarkerHex,
+                value => _style with { ShowLastPoint = value }, value => _style with { LastHex = value }),
+            Point(texts, metrics, "sparkline.axis", "sparkline.axisColour", _style.ShowAxis, _style.AxisHex,
+                value => _style with { ShowAxis = value }, value => _style with { AxisHex = value }),
+        ];
+        PointRows = points;
 
         _emptyCells = new ComboBox
         {
@@ -170,18 +173,13 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
         var type = layout.AddSection(texts["sparkline.kind"]);
         type.Add(null, _kinds, DialogRowKind.Wide, editorWidth: 360);
         var look = layout.AddSection(texts["sparkline.section.style"]);
-        look.Add(texts["sparkline.colour"], colour, editorWidth: 260);
-        look.Add(texts["sparkline.negativeColour"], negative, editorWidth: 260);
-        look.Add(texts["sparkline.markerColour"], markers, editorWidth: 260);
-        look.Add(null, points, DialogRowKind.Indented, editorWidth: 300);
-        look.Add(texts["sparkline.highColour"], high, editorWidth: 260);
-        look.Add(texts["sparkline.lowColour"], low, editorWidth: 260);
-        look.Add(texts["sparkline.firstColour"], firstPoint, editorWidth: 260);
-        look.Add(texts["sparkline.lastColour"], lastPoint, editorWidth: 260);
-        look.Add(texts["sparkline.axisColour"], axis, editorWidth: 260);
+        look.Add(texts["sparkline.colour"], colour);
+        var marks = layout.AddSection(texts["sparkline.section.points"]);
+        marks.RowSpacing = 0;
+        foreach (var point in points) marks.Add(null, point, DialogRowKind.Wide);
         var scale = layout.AddSection(texts["sparkline.section.axis"]);
-        scale.Add(texts["sparkline.minimum"], _minimum, editorWidth: 280);
-        scale.Add(texts["sparkline.maximum"], _maximum, editorWidth: 280);
+        scale.Add(texts["sparkline.minimum"], _minimum, editorWidth: 300);
+        scale.Add(texts["sparkline.maximum"], _maximum, editorWidth: 300);
         var cells = layout.AddSection(texts["sparkline.section.cells"]);
         cells.Add(texts["sparkline.emptyCells"], _emptyCells, editorWidth: 200);
         cells.Add(null, _showHidden, DialogRowKind.Indented);
@@ -191,12 +189,17 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], () => Completed?.Invoke(this, Result), primary: true);
 
+        _layout = layout;
         Content = layout;
     }
 
     public event EventHandler<object?>? Completed;
 
     public Control? Footer => _footer;
+
+    public double? PreferredWidth => _layout.SuggestedWidth;
+
+    public IReadOnlyList<SparklinePointRow> PointRows { get; }
 
     public ThumbnailGallery<SparklineKind> Kinds => _kinds;
 
@@ -269,11 +272,13 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
         return strip;
     }
 
-    private CheckBox Flag(string caption, bool value, Func<bool, SparklineStyle> change)
+    private SparklinePointRow Point(
+        ITextCatalog texts, DesignTokens.Metrics metrics, string captionKey, string colourKey, bool shown, string colour,
+        Func<bool, SparklineStyle> show, Func<string, SparklineStyle> paint)
     {
-        var box = new CheckBox { Content = caption, IsChecked = value };
-        box.IsCheckedChanged += (_, _) => Change(change(box.IsChecked == true));
-        return box;
+        var row = new SparklinePointRow(texts[captionKey], shown, Strip(texts, metrics, texts[colourKey], colour, paint), metrics);
+        row.Box.IsCheckedChanged += (_, _) => Change(show(row.Box.IsChecked == true));
+        return row;
     }
 
     private void Change(SparklineStyle style)

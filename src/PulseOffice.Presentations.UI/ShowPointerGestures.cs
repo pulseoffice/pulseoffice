@@ -7,6 +7,7 @@ public enum ShowMove
     None,
     Forward,
     Backward,
+    Menu,
 }
 
 public sealed class ShowPointerGestures
@@ -14,7 +15,7 @@ public sealed class ShowPointerGestures
     public ShowMove ForPress(PointerUpdateKind kind) => kind switch
     {
         PointerUpdateKind.LeftButtonPressed => ShowMove.Forward,
-        PointerUpdateKind.RightButtonPressed => ShowMove.Backward,
+        PointerUpdateKind.RightButtonPressed => ShowMove.Menu,
         _ => ShowMove.None,
     };
 

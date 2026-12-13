@@ -34,7 +34,7 @@ public sealed class LedgerGalleryCommands(
         Prototype("ledger.object.editFontwork") with
         {
             MenuPath = "insert/object",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,

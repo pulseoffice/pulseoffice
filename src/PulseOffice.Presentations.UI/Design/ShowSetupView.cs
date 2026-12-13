@@ -45,12 +45,12 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
     private readonly IconChoiceGroup _advance;
     private readonly CheckBox _loop = new();
     private readonly IconChoiceGroup _kind;
-    private readonly ComboBox _customShow = new() { MinWidth = 200, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly ComboBox _customShow = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _withoutAnimation = new();
     private readonly MeasureField _loopPause;
     private readonly MeasureField _kioskRestart;
     private readonly SwatchStrip _pen;
-    private readonly ComboBox _screens = new() { MinWidth = 240 };
+    private readonly ComboBox _screens = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly int _initialMonitor;
     private bool _custom;
 
@@ -77,9 +77,9 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
             services.Icons, _metrics, Texts["deck.setup.advance"], setup.Advance == ShowAdvanceMode.Manual ? 1 : 0, showLabels: true);
         _kind = new IconChoiceGroup(
             [
-                new IconChoice("speaker", "deck.motion.advance.onClick", Texts["deck.setup.kind.speaker"]),
-                new IconChoice("window", "deck.setup.rangeAll", Texts["deck.setup.kind.window"]),
-                new IconChoice("kiosk", "deck.motion.advance.afterTime", Texts["deck.setup.kind.kiosk"]),
+                new IconChoice("speaker", "deck.setup.speaker", Texts["deck.setup.kind.speaker"]),
+                new IconChoice("window", "deck.setup.window", Texts["deck.setup.kind.window"]),
+                new IconChoice("kiosk", "deck.setup.kiosk", Texts["deck.setup.kind.kiosk"]),
             ],
             services.Icons, _metrics, Texts["deck.setup.kind"], (int)setup.Kind, showLabels: true);
         _customShow.ItemsSource = new[] { Texts["deck.setup.customShow.none"] }.Concat(deck.CustomShows.Select(show => show.Name)).ToList();
@@ -114,16 +114,17 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         slides.Add(Texts["deck.setup.kind"], _kind, DialogRowKind.Wide, editorWidth: 320);
         var advance = new DialogSection(Texts["deck.setup.advance"], _metrics);
         advance.Add(null, _advance, DialogRowKind.Wide, editorWidth: 320);
-        advance.Add(null, _loop, DialogRowKind.Indented);
+        advance.Add(null, _loop, DialogRowKind.Wide);
         advance.Add(Texts["deck.setup.loopPause"], _loopPause, editorWidth: 200);
         advance.Add(Texts["deck.setup.kioskRestart"], _kioskRestart, editorWidth: 200);
-        advance.Add(null, _withoutAnimation, DialogRowKind.Indented);
+        advance.Add(null, _withoutAnimation, DialogRowKind.Wide);
         var screen = new DialogSection(Texts["deck.setup.screens"], _metrics);
         screen.Add(Texts["deck.setup.screen"], _screens, editorWidth: 260);
         screen.Add(Texts["deck.setup.pen"], _pen, editorWidth: 260);
 
         var left = new StackPanel { Spacing = _metrics.SpacingLarge, Children = { slides } };
         var right = new StackPanel { Spacing = _metrics.SpacingLarge, Children = { advance, screen } };
+        Grid.SetIsSharedSizeScope(left, true);
         Grid.SetIsSharedSizeScope(right, true);
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = _metrics.SpacingLarge * 2 };
         Grid.SetColumn(right, 1);
@@ -144,7 +145,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
     public Control? Footer { get; }
 
-    public double? PreferredWidth => 760;
+    public double? PreferredWidth => 860;
 
     public bool CustomRange => _custom;
 
@@ -278,7 +279,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         };
 
     private MeasureField SlideNumber(int value, int count, string name) =>
-        new(new MeasureEntry(new MeasureOptions("#", 1, count, 1) { Integer = true, LargeStep = 5 }, _services.Units, CultureInfo.CurrentCulture),
+        new(new MeasureEntry(new MeasureOptions(string.Empty, 1, count, 1) { Integer = true, LargeStep = 5 }, _services.Units, CultureInfo.CurrentCulture),
             value, Texts, _metrics, name, boxWidth: 48)
         {
             HorizontalAlignment = HorizontalAlignment.Left,

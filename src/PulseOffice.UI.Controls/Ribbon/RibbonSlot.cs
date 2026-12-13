@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -11,6 +12,8 @@ public enum RibbonShape { Large, Small, Icon, Tile, Wide }
 public abstract class RibbonSlot : ContentControl
 {
     protected const double NarrowTile = 52;
+
+    protected static readonly Thickness LargeInset = new(0, 6, 0, 0);
 
     protected RibbonSlot(RibbonItem item, RibbonForm form, RibbonBuildContext context)
     {

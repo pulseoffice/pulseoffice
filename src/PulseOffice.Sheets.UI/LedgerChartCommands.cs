@@ -65,7 +65,7 @@ public sealed class LedgerChartCommands(
         Prototype("ledger.chart.edit") with
         {
             MenuPath = "insert/chart",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -76,7 +76,7 @@ public sealed class LedgerChartCommands(
         Prototype("ledger.chart.moveToNewSheet") with
         {
             MenuPath = "insert/chart",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,

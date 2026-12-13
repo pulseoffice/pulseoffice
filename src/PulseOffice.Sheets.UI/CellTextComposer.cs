@@ -31,7 +31,10 @@ public sealed class CellTextComposer(PulseOffice.UI.Controls.Text.ITextDecoratio
 
         var formatted = new FormattedText(
             text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            TypefaceOf(font), size, brush);
+            TypefaceOf(font), size, brush)
+        {
+            Trimming = TextTrimming.None,
+        };
 
         if (_decorations.Create(font.Underline, font.Strikethrough, font.Overline) is { } decorations)
             formatted.SetTextDecorations(decorations);

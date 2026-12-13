@@ -14,6 +14,8 @@ public sealed class BorderSchema : Control
 {
     private const double Inset = 16;
 
+    private const double FaintestLine = 1.3;
+
     private readonly BorderEditorModel _model;
     private readonly IBorderFramePainter _painter;
     private readonly IBorderSchemaGeometry _geometry;
@@ -22,6 +24,7 @@ public sealed class BorderSchema : Control
     private readonly IBrush _paperGuide = new ImmutableSolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
     private readonly IBrush _paperSample = new ImmutableSolidColorBrush(Color.FromRgb(0xE5, 0xE7, 0xEB));
     private readonly IBrush _paper = Brushes.White;
+    private readonly WcagColorContrast _contrast = new();
     private BorderPosition? _hover;
     private int _focus;
 
@@ -117,13 +120,19 @@ public sealed class BorderSchema : Control
     public override void Render(DrawingContext context)
     {
         var border = Brush(Palette.Keys.Border, Brushes.LightGray);
-        context.DrawRectangle(Brush(Palette.Keys.Page, _paper), new Pen(border, 1), new Rect(Bounds.Size), 6, 6);
-        var guide = Brush(Palette.Keys.PageGuide, _paperGuide);
+        var paper = Brush(Palette.Keys.Page, _paper);
+        var neutral = Vanishes(paper);
+        context.DrawRectangle(neutral ? Brush(Palette.Keys.PageGuide, _paperGuide) : paper, new Pen(border, 1), new Rect(Bounds.Size), 6, 6);
+        var guide = neutral ? Brush(Palette.Keys.PageInk, _paperSample) : Brush(Palette.Keys.PageGuide, _paperGuide);
         var sample = Brush(Palette.Keys.PageSample, _paperSample);
         var accent = Brush("PulseAccent", Brushes.DodgerBlue);
         var marked = IsFocused ? FocusedPosition : _hover;
         _painter.Paint(context, Area, _model.Scope, _model.Frame, new BorderPaintColors(guide, sample, accent), marked);
     }
+
+    private bool Vanishes(IBrush paper) =>
+        paper is ISolidColorBrush { Color: var sheet }
+        && _model.Frame.Positions.Any(position => _model.Frame.Stroke(position) is { } stroke && Color.TryParse(stroke.ColorHex, out var line) && _contrast.Ratio(line, sheet) < FaintestLine);
 
     private void Move(int step)
     {

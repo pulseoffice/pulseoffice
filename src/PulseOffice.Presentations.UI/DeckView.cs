@@ -22,7 +22,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private readonly SlideView _canvas;
     private readonly DeckRulers _rulers;
     private readonly DeckViewOptions _options = new();
-    private readonly TextBox _notesPane = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, MaxHeight = 220, IsVisible = false };
+    private readonly DeckNotesPane _notesPanel;
+
+    private TextBox _notesPane => _notesPanel.Box;
     private readonly Panel _modeHost = new();
     private readonly IActiveDeckContext _deckContext;
     private readonly IMasterFactory _masters;
@@ -115,7 +117,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         PulseOffice.UI.Controls.Rulers.IParagraphRuler? paragraphRuler = null,
         PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys? nudges = null,
         PulseOffice.Drawing.Assets.IImageExtents? extents = null,
-        IDeckLinkTips? linkTips = null)
+        IDeckLinkTips? linkTips = null,
+        IDeckPaneSizes? paneSizes = null)
     {
         _masters = masters;
         _connectors = connectors;
@@ -132,6 +135,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _deckContext = deckContext;
         _canvas = new SlideView(renderer) { Size = deck.Size, Editable = true, Grid = deck.Grid, Deck = deck, Focusable = true, FocusAdorner = null };
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
+        _notesPanel = new DeckNotesPane(texts, _state.Metrics, 90, 220) { IsVisible = false };
         if (linkTips is not null)
         {
             _canvas.PointerMoved += (_, e) => linkTips.Show(_canvas, linkTips.At(_canvas, e.GetPosition(_canvas)));
@@ -144,7 +148,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _proofing = new DeckProofing(_state, spelling, autoSpell, userWords);
         var stillImages = new PulseOffice.UI.Controls.Objects.StillImageProbe();
         var stripLayout = new SlideStripLayout();
-        _filmstrip = new DeckFilmstrip(_state, this, renderer, keyNavigation, contextMenus, stillImages, new DeckSectionHeaders(actions, texts, _state.Metrics), stripLayout);
+        var sizes = paneSizes ?? new SessionDeckPaneSizes();
+        _filmstrip = new DeckFilmstrip(_state, this, renderer, keyNavigation, contextMenus, stillImages, new DeckSectionHeaders(actions, texts, _state.Metrics), stripLayout, sizes);
         var richShapes = shapeRichText ?? new PulseOffice.Drawing.Shapes.ShapeRichText();
         _shapes = new DeckShapeTextEditing(_state, this, _filmstrip,
             new PulseOffice.UI.Controls.Shapes.ShapeTextEditor(shapeTextEditing ?? new PulseOffice.Drawing.Shapes.ShapeTextEditing(), new PulseOffice.Drawing.Shapes.ShapeTextInk(), new PulseOffice.UI.Controls.Shapes.ShapeBrushes(), focus, word),
@@ -169,7 +174,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
-            new DeckSectionHeaders(actions, texts, _state.Metrics), stripLayout);
+            new DeckSectionHeaders(actions, texts, _state.Metrics), stripLayout, sizes);
         _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), _modeHost);
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -199,7 +204,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     public void CommitPendingEdits()
     {
         _text.CommitEditor();
-        if (_state.Current is { } slide && _notesPane.IsVisible) _actions.SetNotes(slide, _notesPane.Text ?? string.Empty);
+        if (_state.Current is { } slide && _notesPanel.IsVisible) _actions.SetNotes(slide, _notesPane.Text ?? string.Empty);
         _modes.CommitPendingEdits(_state.Current);
     }
 
@@ -236,9 +241,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         ruled.Children.Add(_rulers.Vertical);
         ruled.Children.Add(stageScroll);
         Grid.SetRow(ruled, 1);
-        Grid.SetRow(_notesPane, 2);
-        _notesPane.PlaceholderText = _texts["deck.notes.placeholder"];
-        _notesPane.Margin = new Thickness(0, metrics.SpacingMedium, 0, 0);
+        Grid.SetRow(_notesPanel, 2);
+        _notesPanel.Margin = new Thickness(0, metrics.SpacingMedium, 0, 0);
         _notesPane.LostFocus += (_, _) =>
         {
             if (_state.Current is { } slide) _actions.SetNotes(slide, _notesPane.Text ?? string.Empty);
@@ -248,7 +252,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         stage.PointerMoved += _navigation.OnStagePointerMoved;
         stage.PointerReleased += (_, _) => _navigation.EndPan();
         stageColumn.Children.Add(ruled);
-        stageColumn.Children.Add(_notesPane);
+        stageColumn.Children.Add(_notesPanel);
 
         var stageHost = new Border
         {
@@ -336,6 +340,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     {
         _shownLanguage = _texts.Language;
         _filmstrip.RefreshCaption();
+        _notesPanel.Retitle();
         _inspector.ResetMotion();
     }
 
@@ -441,6 +446,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         base.OnDetachedFromVisualTree(e);
         _player.StopPlay();
         if (_state.Target is not null) _deckContext.Detach(_state.Target);
+        _drawing.Leave();
         _drawing.Changed -= OnDrawingStateChanged;
         _texts.LanguageChanged -= OnLanguageChanged;
         _proofing.StopProofing(DictionaryChanges);
@@ -502,9 +508,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private void ApplyOptions()
     {
         if (_railPanel is not null) _railPanel.IsVisible = _options.SlidePane;
-        if (_notesPane.IsVisible && !_options.NotesPane && _state.Current is { } noted)
+        if (_notesPanel.IsVisible && !_options.NotesPane && _state.Current is { } noted)
             _actions.SetNotes(noted, _notesPane.Text ?? string.Empty);
-        _notesPane.IsVisible = _options.NotesPane;
+        _notesPanel.IsVisible = _options.NotesPane;
         _colorBar.Panel.IsVisible = _options.ColorBar;
         if (!_notesPane.IsKeyboardFocusWithin) _notesPane.Text = _state.Current?.Notes ?? string.Empty;
         _canvas.ShowComments = _options.ShowComments;
@@ -518,7 +524,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private void Select(Slide slide)
     {
         _text.CommitEditor();
-        if (_notesPane.IsVisible && _state.Current is { } previous) _actions.SetNotes(previous, _notesPane.Text ?? string.Empty);
+        if (_notesPanel.IsVisible && _state.Current is { } previous) _actions.SetNotes(previous, _notesPane.Text ?? string.Empty);
         _state.Current = slide;
         _notesPane.Text = slide.Notes;
         Sync();

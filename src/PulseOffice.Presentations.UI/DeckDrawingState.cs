@@ -12,6 +12,10 @@ public interface IDeckDrawingState
 
     void Finish();
 
+    bool Active { get; }
+
+    void Leave();
+
     bool EditingPoints { get; }
 
     PulseOffice.Drawing.Freeform.PathHandle Handle { get; set; }
@@ -79,6 +83,19 @@ public sealed class DeckDrawingState : IDeckDrawingState
         if (EditingPoints) GluePoints = false;
         _handle = PulseOffice.Drawing.Freeform.PathHandle.None;
         if (EditingPoints) Pen = DeckPen.None;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public bool Active => Pen != DeckPen.None || GluePoints || EditingPoints;
+
+    public void Leave()
+    {
+        if (!Active) return;
+        Pen = DeckPen.None;
+        GluePoints = false;
+        GlueStart = null;
+        EditingPoints = false;
+        _handle = PulseOffice.Drawing.Freeform.PathHandle.None;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

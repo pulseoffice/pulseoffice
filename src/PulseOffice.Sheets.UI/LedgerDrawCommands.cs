@@ -46,7 +46,7 @@ public sealed class LedgerDrawCommands(IActiveSheetContext context, IDrawingTool
         {
             IconKey = "ledger.draw.editPoints",
             MenuPath = "insert/draw",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

@@ -134,7 +134,7 @@ internal sealed class GridCellPainter(
                 style = appearance.Over(style);
 
                 decorations.DrawStyleBackground(context, style, bounds);
-                decorations.DrawConditionalFill(context, appearance, bounds);
+                decorations.DrawConditionalFill(context, style, appearance, bounds);
                 icons.Draw(context, appearance, bounds);
                 decorations.DrawStyleBorders(context, style, bounds);
 
@@ -195,9 +195,10 @@ internal sealed class GridCellPainter(
 
                 cell = cell with { StyleId = sheet.StyleIdAt(address) };
                 var style = engine.Workbook.Styles.Get(cell.StyleId);
+                var appearance = ConditionalAppearance.None;
                 if (!rules.IsEmpty)
                 {
-                    var appearance = rules.At(address, engine.ContextAt(new SheetCell(viewport.SheetIndex, address)));
+                    appearance = rules.At(address, engine.ContextAt(new SheetCell(viewport.SheetIndex, address)));
                     if (appearance.HideValue) continue;
                     style = appearance.Over(style);
                     if (appearance.IconIndex is not null) bounds = bounds.Deflate(new Thickness(icons.Reserve(bounds), 0, 0, 0));
@@ -219,14 +220,14 @@ internal sealed class GridCellPainter(
                     ? OverflowOf(sheet, address, style, bounds)
                     : bounds;
 
-                var ink = foreground;
+                var ink = new CellForeground(foreground, CellInkOrigin.Automatic);
                 if (cell.Hyperlink is not null && !options.HighlightValues && style.Font.ColorHex == CellFont.Default.ColorHex)
                 {
-                    ink = theme.Brush(Palette.Keys.Info, foreground);
+                    ink = new CellForeground(theme.Brush(Palette.Keys.Info, foreground), CellInkOrigin.Link);
                     style = style with { Font = style.Font with { Underline = true } };
                 }
 
-                values.Paint(context, presented, style, ink, bounds, overflow, address);
+                values.Paint(context, presented, style, ink, bounds, overflow, address, decorations.PaintedUnder(style, appearance));
             }
         }
     }

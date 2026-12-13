@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Text;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
@@ -15,12 +16,16 @@ public interface IDialogFooterOwner
 public sealed class DialogFooter : UserControl
 {
     private readonly DesignTokens.Metrics _metrics;
+    private const double ButtonFrame = 2;
+
+    private readonly ILabelWidth _widths;
     private readonly StackPanel _left;
     private readonly StackPanel _right;
     private readonly StackPanel _notes;
 
-    public DialogFooter(InterfaceDensity density = InterfaceDensity.Compact)
+    public DialogFooter(InterfaceDensity density = InterfaceDensity.Compact, ILabelWidth? widths = null)
     {
+        _widths = widths ?? new LabelWidth(new ThemeInterfaceFont());
         _metrics = DesignTokens.For(density);
 
         _left = new StackPanel
@@ -55,6 +60,19 @@ public sealed class DialogFooter : UserControl
         layout.Children.Add(_right);
 
         Content = layout;
+    }
+
+    public double NaturalWidth
+    {
+        get
+        {
+            var buttons = _left.Children.Concat(_right.Children).OfType<Button>().ToList();
+            return buttons.Sum(button => Math.Max(
+                       button.MinWidth,
+                       Math.Ceiling(_widths.Of(button.Content as string ?? string.Empty, button.FontSize, button.FontWeight)
+                                    + button.Padding.Left + button.Padding.Right + ButtonFrame)))
+                   + _metrics.SpacingSmall * Math.Max(0, buttons.Count - 1) + 2 * _metrics.SpacingMedium;
+        }
     }
 
     public DialogFooter WithCancel(string label, Action run)

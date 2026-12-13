@@ -65,6 +65,8 @@ public sealed record CommandDefinition
 
     public Func<CommandContext, bool>? CheckedWhen { get; init; }
 
+    public bool IsChoice { get; init; }
+
     public Func<CommandContext, string?>? TitleKeyWhen { get; init; }
 
     public Func<CommandContext, string?>? DescriptionWhen { get; init; }
@@ -110,4 +112,8 @@ public sealed record CommandDefinition
     }
 
     public bool IsApplicable(CommandContext ctx) => IsEnabled(ctx);
+
+    public bool IsChosen(CommandContext ctx) => IsChoice && CheckedWhen?.Invoke(ctx) == true;
+
+    public bool IsOffered(CommandContext ctx) => IsEnabled(ctx) || IsChosen(ctx);
 }

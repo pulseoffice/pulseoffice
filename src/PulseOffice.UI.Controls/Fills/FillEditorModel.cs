@@ -18,6 +18,8 @@ public sealed record FillEditorOptions(IReadOnlyList<FillPage> Pages)
     public bool ShowTransparency { get; init; } = true;
 
     public bool ShowPreview { get; init; } = true;
+
+    public bool Segmented { get; init; }
 }
 
 public sealed class FillEditorModel

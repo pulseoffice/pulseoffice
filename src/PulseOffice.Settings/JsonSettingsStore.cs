@@ -37,7 +37,20 @@ public sealed class JsonSettingsStore : IReloadingSettingsStore, IDisposable
 
         _timer = time.CreateTimer(_ => FlushScheduled(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         Load();
-        _watch = monitor.Watch(_path, Reload);
+        _watch = WatchOrContinue(monitor);
+    }
+
+    private IDisposable WatchOrContinue(ISettingsFileMonitor monitor)
+    {
+        try
+        {
+            return monitor.Watch(_path, Reload);
+        }
+        catch (IOException failure)
+        {
+            _logger.LogWarning(failure, "Settings changes made by other instances are not followed: {Path} cannot be watched", _path);
+            return new NoSettingsFileMonitor().Watch(_path, Reload);
+        }
     }
 
     public SettingScope Scope { get; }

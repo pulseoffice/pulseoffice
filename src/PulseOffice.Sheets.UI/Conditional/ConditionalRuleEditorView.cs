@@ -37,6 +37,9 @@ public sealed class ConditionalEditorServices(
 
 public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDialogFooterOwner
 {
+    private const double FieldWidth = 260;
+    private const double PairedFieldWidth = 120;
+
     private readonly ConditionalEditorServices _services;
     private readonly ITextCatalog _texts;
     private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
@@ -84,7 +87,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
         _kinds.Select(_kind);
         _kinds.SelectionChanged += (_, kind) => SwitchKind(kind);
 
-        _preview = new ConditionalRulePreview(services.Painting, texts["conditional.sample"]) { Width = 140, Height = 96 };
+        _preview = new ConditionalRulePreview(services.Painting, texts["conditional.sample"]) { Width = 140, Height = 56 };
         AutomationProperties.SetName(_preview, texts["format.preview"]);
         _preview.Rule = _rule;
 
@@ -113,7 +116,8 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
             .WithAction(texts["prompt.confirm"], Confirm, primary: true);
 
         Build();
-        Content = new ScrollViewer { Content = layout, MaxHeight = 640, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        layout.ScrollSettings(640);
+        Content = layout;
     }
 
     public event EventHandler<object?>? Completed;
@@ -215,7 +219,8 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
             {
                 ItemsSource = operators.Select(op => _texts["condition.operator." + Camel(op.ToString())]).ToList(),
                 SelectedIndex = Math.Max(0, operators.ToList().IndexOf(_rule.Operator)),
-                MinWidth = 220,
+                Width = FieldWidth,
+                HorizontalAlignment = HorizontalAlignment.Left,
             };
             AutomationProperties.SetName(box, _texts["condition.operator"]);
             box.SelectionChanged += (_, _) =>
@@ -224,16 +229,16 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
                 Update(_rule with { Operator = operators[box.SelectedIndex] });
                 if (_kind is ConditionalRuleKind.CellValue or ConditionalRuleKind.TopBottom) Build();
             };
-            _parameters.Children.Add(box);
+            _parameters.Children.Add(Labelled(_texts["condition.operator"], box));
         }
 
         switch (_kind)
         {
             case ConditionalRuleKind.CellValue:
-                _parameters.Children.Add(Values(NeedsValues()));
+                _parameters.Children.Add(Labelled(_texts["condition.value"], Values(NeedsValues())));
                 break;
             case ConditionalRuleKind.Text:
-                _parameters.Children.Add(Values(1));
+                _parameters.Children.Add(Labelled(_texts["condition.value"], Values(1)));
                 break;
             case ConditionalRuleKind.TopBottom:
                 var count = new MeasureField(
@@ -249,7 +254,8 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
                 {
                     ItemsSource = Enumerable.Range(0, 4).Select(level => level == 0 ? _texts["condition.deviations.none"] : _texts.Format("condition.deviations.count", level)).ToList(),
                     SelectedIndex = Math.Clamp(_rule.StandardDeviations, 0, 3),
-                    MinWidth = 220,
+                    Width = FieldWidth,
+                HorizontalAlignment = HorizontalAlignment.Left,
                 };
                 AutomationProperties.SetName(deviations, _texts["condition.deviations"]);
                 deviations.SelectionChanged += (_, _) =>
@@ -264,14 +270,15 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
                 {
                     ItemsSource = periods.Select(item => _texts["condition.period." + Camel(item.ToString())]).ToList(),
                     SelectedIndex = Array.IndexOf(periods, _rule.DatePeriod),
-                    MinWidth = 220,
+                    Width = FieldWidth,
+                HorizontalAlignment = HorizontalAlignment.Left,
                 };
                 AutomationProperties.SetName(period, _texts["condition.period"]);
                 period.SelectionChanged += (_, _) =>
                 {
                     if (period.SelectedIndex >= 0) Update(_rule with { DatePeriod = periods[period.SelectedIndex] });
                 };
-                _parameters.Children.Add(period);
+                _parameters.Children.Add(Labelled(_texts["condition.period"], period));
                 break;
             case ConditionalRuleKind.Formula:
                 var formula = new TextBox { Text = _formula, PlaceholderText = _texts["conditional.formula.placeholder"], FontFamily = new FontFamily("Menlo, Consolas, monospace") };
@@ -297,7 +304,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
         {
             var position = index;
             if (index > 0) row.Children.Add(new TextBlock { Text = _texts["conditional.and"], VerticalAlignment = VerticalAlignment.Center });
-            var box = new TextBox { Text = position < _operands.Length ? _operands[position] : string.Empty, MinWidth = 120 };
+            var box = new TextBox { Text = position < _operands.Length ? _operands[position] : string.Empty, Width = count == 1 ? FieldWidth : PairedFieldWidth };
             AutomationProperties.SetName(box, _texts[position == 0 ? "condition.first" : "condition.second"]);
             box.PropertyChanged += (_, change) =>
             {
@@ -411,7 +418,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
             [.. names.Select(name => new ThumbnailGalleryItem<string>(name, _texts.Contains($"conditional.iconSet.{name}") ? _texts[$"conditional.iconSet.{name}"] : name))],
             new IconSetPainter(_services.Painting),
             _services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = 104, ThumbnailHeight = 26, Columns = 5, FrameRadius = _metrics.RadiusTight, Scrolls = true, MaxViewportHeight = 200, AccessibleName = _texts["conditional.kind.iconSet"] },
+            new ThumbnailGalleryOptions { TileWidth = 132, ThumbnailHeight = 26, Columns = 4, FrameRadius = _metrics.RadiusTight, Scrolls = true, MaxViewportHeight = 200, AccessibleName = _texts["conditional.kind.iconSet"] },
             _metrics);
         if (names.Contains(_rule.IconSetName)) gallery.Select(_rule.IconSetName);
         gallery.SelectionChanged += (_, name) =>

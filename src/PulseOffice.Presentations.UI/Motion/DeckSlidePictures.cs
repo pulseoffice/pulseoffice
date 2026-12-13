@@ -40,13 +40,15 @@ public sealed class DeckSlidePictures(ISlideRenderer renderer, HeaderFooterResol
         var number = deck.NumberOf(slide);
         var resolved = settings.Chrome
             ?? chrome.Resolve(settings.HeaderFooter ?? deck.HeaderFooter, slide, number, DateTime.Now, master.Elements, deck.TextLanguage);
-        return new SlidePicture(renderer, slide, deck.Size, theme, master, resolved, settings.Framed) { Width = width, Height = height };
+        return new SlidePicture(renderer, slide, deck.Size, theme, master, resolved, settings.Framed, new SlideFieldsFactory().For(deck, slide)) { Width = width, Height = height };
     }
 }
 
 public sealed class SlidePicture(
-    ISlideRenderer renderer, Slide slide, SlideSize size, Theme theme, SlideMaster master, SlideChrome chrome, bool framed) : Control
+    ISlideRenderer renderer, Slide slide, SlideSize size, Theme theme, SlideMaster master, SlideChrome chrome, bool framed, PulseOffice.Text.Rich.TextFields fields = default) : Control
 {
+    private readonly UniformSlideRendering _uniform = new();
+
     private readonly IPen _frame = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), 1);
 
     private readonly SlidePalette _palette = new(Colors.Transparent, Color.FromArgb(0x40, 0x80, 0x80, 0x80));
@@ -67,8 +69,7 @@ public sealed class SlidePicture(
     {
         var target = SlideBounds();
         if (target.Width <= 0 || target.Height <= 0) return;
-        renderer.Render(context, slide, size, target, theme, master,
-            _palette, chrome: chrome);
+        _uniform.Render(context, renderer, new SlideScenery(slide, size, theme, master, _palette) { Chrome = chrome, Fields = fields }, target);
         if (framed) context.DrawRectangle(null, _frame, target);
     }
 }

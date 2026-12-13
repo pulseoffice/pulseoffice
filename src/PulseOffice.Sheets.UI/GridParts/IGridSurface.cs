@@ -12,5 +12,5 @@ internal interface IGridSurface
 
     void ShowCursor(Cursor cursor);
 
-    void ShowTip(string? text);
+    void ShowTip(string? text, Avalonia.Rect? beside = null);
 }

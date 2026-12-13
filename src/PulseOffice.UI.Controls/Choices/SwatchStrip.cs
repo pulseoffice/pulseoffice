@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Text;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
@@ -19,9 +20,16 @@ public sealed record Swatch(string Key, string Label, string Fill)
     public string? Caption { get; init; }
 }
 
-public sealed class SwatchStrip : UserControl
+public sealed class SwatchStrip : UserControl, INaturalWidth
 {
+    private const double SwatchGap = 2;
+    private const double SwatchFrame = 6;
+    private const double CustomMark = 14;
+
     private readonly IReadOnlyList<Swatch> _swatches;
+    private readonly ILabelWidth _widths;
+    private readonly DesignTokens.Metrics _metrics;
+    private readonly string _more;
     private readonly ExclusiveChoices _group = new();
     private readonly ColorFieldValue _colours = new();
     private readonly ColorPickerView? _picker;
@@ -29,13 +37,16 @@ public sealed class SwatchStrip : UserControl
 
     public SwatchStrip(
         IReadOnlyList<Swatch> swatches, ITextCatalog texts, DesignTokens.Metrics metrics, string accessibleName,
-        string? selectedKey = null, bool allowCustom = true, IFlyoutDismissal? dismissal = null)
+        string? selectedKey = null, bool allowCustom = true, IFlyoutDismissal? dismissal = null, ILabelWidth? widths = null)
     {
+        _widths = widths ?? new LabelWidth(new ThemeInterfaceFont());
         ArgumentNullException.ThrowIfNull(swatches);
         ArgumentNullException.ThrowIfNull(texts);
         _swatches = swatches;
+        _metrics = metrics;
+        _more = texts["swatch.more"];
 
-        var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 2, LineSpacing = 2 };
+        var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = SwatchGap, LineSpacing = SwatchGap };
         foreach (var swatch in swatches)
         {
             var item = new ToggleButton
@@ -104,6 +115,20 @@ public sealed class SwatchStrip : UserControl
     }
 
     public event EventHandler? Changed;
+
+    public double NaturalWidth
+    {
+        get
+        {
+            var tiles = _swatches.Sum(swatch => Math.Max(
+                _metrics.ControlHeight - 4,
+                Math.Max(TextWidth(swatch.Sample, _metrics.FontSize), TextWidth(swatch.Caption, _metrics.FontSizeSmall))) + SwatchFrame);
+            var more = MoreButton is null ? 0 : TextWidth(_more, _metrics.FontSize) + CustomMark + 4 * _metrics.SpacingSmall;
+            return Math.Ceiling(tiles + more + SwatchGap * _swatches.Count);
+        }
+    }
+
+    private double TextWidth(string? text, double size) => text is { Length: > 0 } ? _widths.Of(text, size) + _metrics.SpacingSmall + 2 : 0;
 
     public IReadOnlyList<ToggleButton> Items => _group.Items;
 

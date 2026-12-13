@@ -67,9 +67,9 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
 
     public void KeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && _drawing.Pen != DeckPen.None)
+        if (e.Key == Key.Escape && _drawing.Active)
         {
-            _drawing.Finish();
+            _drawing.Leave();
             e.Handled = true;
             return;
         }

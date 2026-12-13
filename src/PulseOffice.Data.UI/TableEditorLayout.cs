@@ -73,7 +73,7 @@ public sealed class TableEditorLayout
 
     public void Recompute()
     {
-        HeaderHeight = Height(TableCellFormat.HeaderRow);
+        HeaderHeight = _sheet.ShowsHeader ? Height(TableCellFormat.HeaderRow) : 0;
         _tops = new double[_sheet.RowCount + 1];
         for (var row = 0; row < _sheet.RowCount; row++) _tops[row + 1] = _tops[row] + Height(row);
     }
@@ -82,7 +82,7 @@ public sealed class TableEditorLayout
     {
         foreach (var row in rows)
         {
-            if (row == TableCellFormat.HeaderRow) { HeaderHeight = Height(row); continue; }
+            if (row == TableCellFormat.HeaderRow) { HeaderHeight = _sheet.ShowsHeader ? Height(row) : 0; continue; }
             if (row < 0 || row >= _sheet.RowCount || _tops.Length != _sheet.RowCount + 1) { Recompute(); return; }
             var delta = Height(row) - RowHeight(row);
             if (delta == 0) continue;

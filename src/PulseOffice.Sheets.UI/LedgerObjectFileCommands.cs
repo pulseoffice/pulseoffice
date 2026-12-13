@@ -31,7 +31,7 @@ public sealed class LedgerObjectFileCommands(
         {
             IconKey = "ledger.object.openPackaged",
             MenuPath = "insert/object",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             EnabledWhen = _ => Context.SelectedObject?.Content is PackagedObject,
@@ -42,7 +42,7 @@ public sealed class LedgerObjectFileCommands(
         {
             IconKey = "ledger.image.imageMap",
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,

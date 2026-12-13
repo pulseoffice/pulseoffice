@@ -131,7 +131,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
         var newButton = TextButton(_texts["deck.customShows.new"], AddShow);
         var copyButton = TextButton(_texts["deck.customShows.copy"], CopyShow);
         var deleteButton = TextButton(_texts["deck.customShows.delete"], DeleteShow);
-        var presentButton = TextButton(_texts["deck.customShows.present"], PresentShow, accent: true);
+        var presentButton = TextButton(_texts["deck.customShows.present"], PresentShow);
 
         var leftButtons = new StackPanel
         {
@@ -140,16 +140,17 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
             Children = { newButton, copyButton, deleteButton },
         };
 
-        var left = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto"), Width = 220 };
+        var left = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto"), Width = 260 };
         var title = SectionLabel(_texts["deck.customShows.list"]);
         Grid.SetRow(title, 0);
-        Grid.SetRow(_showList, 1);
+        var list = new PulseOffice.UI.Controls.Panels.PanelListFrame(_metrics, _showList) { Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall) };
+        Grid.SetRow(list, 1);
         Grid.SetRow(leftButtons, 2);
         Grid.SetRow(presentButton, 3);
         presentButton.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
         presentButton.HorizontalAlignment = HorizontalAlignment.Stretch;
         left.Children.Add(title);
-        left.Children.Add(_showList);
+        left.Children.Add(list);
         left.Children.Add(leftButtons);
         left.Children.Add(presentButton);
 
@@ -461,26 +462,23 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
         return name;
     }
 
-    private Button TextButton(string text, Action action, bool accent = false)
+    private Button TextButton(string text, Action action)
     {
         var button = new Button
         {
             Content = text,
-            FontSize = _metrics.FontSizeSmall,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
             HorizontalContentAlignment = HorizontalAlignment.Center,
         };
 
-        if (accent) button.Classes.Add("dialogPrimary");
         button.Click += (_, _) => action();
         return button;
     }
 
-    private TextBlock SectionLabel(string text) => new()
+    private TextBlock SectionLabel(string text) => new TextBlock
     {
         Text = text.ToUpperInvariant(),
         FontSize = _metrics.FontSizeSmall,
         FontWeight = FontWeight.SemiBold,
         Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall),
-    };
+    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

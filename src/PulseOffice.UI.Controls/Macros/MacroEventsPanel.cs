@@ -229,7 +229,7 @@ public sealed class MacroEventsPanel : UserControl
             CornerRadius = new CornerRadius(metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             Child = grid,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Info)
+        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Hover);
     }
 }

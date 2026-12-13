@@ -10,10 +10,10 @@ public sealed class Round187ShowPointerTests
 
     [Theory]
     [InlineData(PointerUpdateKind.LeftButtonPressed, ShowMove.Forward)]
-    [InlineData(PointerUpdateKind.RightButtonPressed, ShowMove.Backward)]
+    [InlineData(PointerUpdateKind.RightButtonPressed, ShowMove.Menu)]
     [InlineData(PointerUpdateKind.MiddleButtonPressed, ShowMove.None)]
     [InlineData(PointerUpdateKind.XButton1Pressed, ShowMove.None)]
-    public void OnlyTheLeftButtonAdvancesTheShowAndTheRightOneGoesBack(PointerUpdateKind kind, ShowMove expected) =>
+    public void OnlyTheLeftButtonAdvancesTheShowAndTheRightOneOpensTheMenu(PointerUpdateKind kind, ShowMove expected) =>
         Assert.Equal(expected, _gestures.ForPress(kind));
 
     [Theory]

@@ -217,7 +217,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         };
 
         actions.Children.Add(_parts.Accented(_texts["data.connections.save"], () => _ = AttemptAsync(SaveAsync)));
-        actions.Children.Add(_parts.Quiet(_texts["data.connections.test"], "ui.check", () => _ = AttemptAsync(TestAsync)));
+        actions.Children.Add(_parts.Framed(_texts["data.connections.test"], () => _ = AttemptAsync(TestAsync)));
 
         layout.Children.Add(_caption);
         layout.Children.Add(fields);

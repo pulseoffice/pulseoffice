@@ -74,8 +74,8 @@ internal sealed class DeckObjectInsertion(DeckViewState state, IDeckViewHost hos
             CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 60, 0, 0),
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium),
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 

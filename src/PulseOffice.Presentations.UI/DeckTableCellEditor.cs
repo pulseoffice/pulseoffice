@@ -83,7 +83,7 @@ internal sealed class DeckTableCellEditor(DeckViewState state, IDeckTableKeys ke
     {
         if (_session is not { } session || shapes.Editor.Live is not { } live) return;
         if (session.Slide.Find(session.ElementId) is not ObjectElement { Content: DataTableObject table } element) return;
-        state.Canvas.LiveText = element with { Content = keys.WriteRich(table, session.Cell, string.Empty, null) };
+        state.Canvas.LiveText = ((ObjectElement)state.Canvas.Drawn(element)) with { Content = keys.WriteRich(Drawn(element, table), session.Cell, string.Empty, null) };
         state.Canvas.LiveOverlay = new ObjectElement { Id = session.ShapeId, Bounds = CellBounds(element, table, session.Cell), Content = live };
         shapes.Editor.Place(Placement(element, table, session.Cell));
     }
@@ -120,7 +120,7 @@ internal sealed class DeckTableCellEditor(DeckViewState state, IDeckTableKeys ke
     private ShapeTextPlacement Placement(ObjectElement element, DataTableObject table, TableCellRange cell)
     {
         var bounds = state.Canvas.BoundsOf(element);
-        var area = _geometry.Area(table, cell);
+        var area = _geometry.Area(Drawn(element, table), cell);
         var scale = state.Canvas.Scale * Twip.PerPoint;
         return new ShapeTextPlacement(
             new Rect(bounds.X + area.X * bounds.Width - state.Canvas.Target.X, bounds.Y + area.Y * scale - state.Canvas.Target.Y,
@@ -128,9 +128,12 @@ internal sealed class DeckTableCellEditor(DeckViewState state, IDeckTableKeys ke
             scale, element.RotationDegrees);
     }
 
+    private DataTableObject Drawn(ObjectElement element, DataTableObject table) =>
+        state.Canvas.Drawn(element) is ObjectElement { Content: DataTableObject drawn } ? drawn : table;
+
     private DocumentRect CellBounds(ObjectElement element, DataTableObject table, TableCellRange cell)
     {
-        var area = _geometry.Area(table, cell);
+        var area = _geometry.Area(Drawn(element, table), cell);
         var box = element.Bounds;
         return new DocumentRect(
             new Twip((int)Math.Round(box.Left.Value + area.X * box.Width.Value)),

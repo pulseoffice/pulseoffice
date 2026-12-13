@@ -25,7 +25,7 @@ public sealed class LedgerStyleCommands(
         Prototype("ledger.style.apply") with
         {
             MenuPath = "format/styles",
-            ContextPaths = ["cell/notes"],
+            ContextPaths = ["cell/format"],
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

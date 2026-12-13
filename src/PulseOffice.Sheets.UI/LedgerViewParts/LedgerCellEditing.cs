@@ -30,6 +30,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private bool _updatingFromSelection;
     private SheetCell? _formulaTarget;
     private CellAddress _editingAddress;
+    private Rect _editedCell;
     private int _editingSheet;
     private bool _suggesting;
     private bool _crossSheet;
@@ -98,6 +99,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         CellEditor.TextChanged += (_, _) =>
         {
             if (CellEditor.Text != _pointedText) _pointed = null;
+            FitEditor();
             Suggest();
             MirrorEditor();
         };
@@ -138,6 +140,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         : LedgerEntryMode.Edit;
 
     public INameBoxResolver Resolver { get; set; } = new NameBoxResolver();
+
+    public ICellEditorFit EditorFit { get; set; } = new CellEditorFit();
 
     public Engine.Operations.IReferenceCycler References { get; set; } = new Engine.Operations.ReferenceCycler();
 
@@ -351,12 +355,9 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
         Canvas.SetLeft(CellEditor, bounds.X);
         Canvas.SetTop(CellEditor, bounds.Y);
-        CellEditor.Width = Math.Max(bounds.Width, 60);
-        CellEditor.Height = bounds.Height;
+        _editedCell = bounds;
         Canvas.SetLeft(AnnotatedRange, bounds.X);
         Canvas.SetTop(AnnotatedRange, bounds.Y);
-        AnnotatedRange.Width = CellEditor.Width;
-        AnnotatedRange.Height = bounds.Height;
         if (replaceContent is null && sheet.Comments.GetValueOrDefault(_selection.Active)?.AnnotatedText is { } annotated)
             AnnotatedRange.Show(annotated.Start, annotated.Length);
         else AnnotatedRange.Hide();
@@ -376,10 +377,22 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _suggestedText = null;
         IsEditing = true;
         _overlay.IsHitTestVisible = true;
+        FitEditor();
         CellEditor.IsVisible = true;
         CellEditor.Focus();
         CellEditor.CaretIndex = CellEditor.Text?.Length ?? 0;
         MirrorEditor();
+    }
+
+    private void FitEditor()
+    {
+        if (!IsEditing || _editingSheet < 0 || _editingSheet >= _workbook.Sheets.Count) return;
+        var keepsColumn = CellEditor.Text?.StartsWith('=') != true
+                          && _workbook.Styles.Get(_workbook.Sheets[_editingSheet].StyleIdAt(_editingAddress)).WrapText;
+        var box = EditorFit.Fit(CellEditor, _editedCell, _grid.Bounds.Size, keepsColumn);
+        CellEditor.TextWrapping = box.Wraps ? Avalonia.Media.TextWrapping.Wrap : Avalonia.Media.TextWrapping.NoWrap;
+        (CellEditor.Width, CellEditor.Height) = (box.Size.Width, box.Size.Height);
+        (AnnotatedRange.Width, AnnotatedRange.Height) = (box.Size.Width, box.Size.Height);
     }
 
     public void FollowLanguage()
@@ -440,18 +453,23 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
         var target = new SheetCell(_grid.SheetIndex, address);
         var current = sheet[address].Value is { IsEmpty: false } value ? value.ToString() : null;
+        InputNote.Hide();
         Choices.Show(_grid, _grid.ActiveCellBounds(), choices, current, chosen =>
         {
             _writer.Write(chosen, target.Address, target.SheetIndex);
             SelectionStale?.Invoke(this, EventArgs.Empty);
-        }, () => _grid.Focus());
+        }, () =>
+        {
+            AnnounceInputMessage();
+            _grid.Focus();
+        });
     }
 
     public PulseOffice.UI.Controls.Forms.InputHelpNote InputNote { get; }
 
     public void AnnounceInputMessage()
     {
-        if (InputMessageParts(_selection.Active) is { } parts && _grid.ActiveCellBounds() is { Width: > 0 } bounds)
+        if (!Choices.IsOpen && InputMessageParts(_selection.Active) is { } parts && _grid.ActiveCellBounds() is { Width: > 0 } bounds)
             InputNote.Show(parts.Title, parts.Message, bounds);
         else InputNote.Hide();
     }

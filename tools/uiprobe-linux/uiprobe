@@ -59,7 +59,7 @@ start() {
   mkdir -p "$STATE"
   if running app; then echo "already running (pid $(cat "$STATE/app.pid"))"; return; fi
   if [[ "${1:-}" == "--build" ]]; then
-    MSBUILDDISABLENODEREUSE=1 flock /tmp/claude-1000/pulseoffice-heavy.lock dotnet build "$REPO/src/PulseOffice.Desktop" -v q -nologo -m:2 -nodeReuse:false -p:UseSharedCompilation=false
+    MSBUILDDISABLENODEREUSE=1 flock /tmp/pulse-build.lock dotnet build "$REPO/src/PulseOffice.Desktop" -v q -nologo -m:2 -nodeReuse:false -p:UseSharedCompilation=false
     dotnet build-server shutdown >/dev/null 2>&1 || true
   fi
 
@@ -75,7 +75,7 @@ start() {
 
   local app="$REPO/src/PulseOffice.Desktop/bin/Debug/net10.0/PulseOffice"
   env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE \
-    DISPLAY="$DISPLAY_NUMBER" PULSEOFFICE_DATA_HOME="$data" PULSEOFFICE_SPLASH="${UIPROBE_SPLASH:-0}" XDG_CURRENT_DESKTOP=X-Uiprobe \
+    DISPLAY="$DISPLAY_NUMBER" PULSEOFFICE_DATA_HOME="$data" PULSEOFFICE_SPLASH="${UIPROBE_SPLASH:-0}" XDG_CURRENT_DESKTOP=X-Uiprobe UIPROBE_SESSION="$STATE" \
     dbus-run-session -- "$app" >"$STATE/app.out" 2>&1 &
   echo $! >"$STATE/session.pid"
 
@@ -95,11 +95,22 @@ start() {
   status
 }
 
+stop_session_helpers() {
+  local entry pid
+  for entry in /proc/[0-9]*/environ; do
+    pid="${entry#/proc/}"; pid="${pid%/environ}"
+    if [[ -O "$entry" && "$pid" != "$$" ]] && tr '\0' '\n' 2>/dev/null <"$entry" | grep -qxF "UIPROBE_SESSION=$STATE"; then
+      kill "$pid" 2>/dev/null || true
+    fi
+  done 2>/dev/null
+}
+
 stop() {
   for name in app session xvfb; do
     if running "$name"; then kill "$(cat "$STATE/$name.pid")" 2>/dev/null || true; fi
     rm -f "$STATE/$name.pid"
   done
+  stop_session_helpers
   echo "stopped"
 }
 

@@ -31,7 +31,7 @@ public sealed class MacroEventsChrome(ITextCatalog texts, IIconCatalog icons)
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         content.Children.Add(Icon(iconKey, 14));
-        content.Children.Add(new TextBlock { Text = label, FontSize = Metrics.FontSizeSmall + 0.5, VerticalAlignment = VerticalAlignment.Center });
+        content.Children.Add(new TextBlock { Text = label, FontSize = Metrics.FontSize, VerticalAlignment = VerticalAlignment.Center });
 
         var button = new Button
         {
@@ -53,6 +53,7 @@ public sealed class MacroEventsChrome(ITextCatalog texts, IIconCatalog icons)
         var button = new Button
         {
             Content = label,
+            FontSize = Metrics.FontSize,
             MinHeight = 30,
             Padding = new Thickness(Metrics.SpacingMedium, Metrics.SpacingSmall / 2 + 1),
             CornerRadius = new CornerRadius(Metrics.RadiusTight),

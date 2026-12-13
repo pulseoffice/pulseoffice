@@ -115,8 +115,8 @@ public sealed class DeckDesignDialogTests : IDisposable
 
         view.Date.IsChecked = true;
         Assert.Equal(13, view.DateFormat.Items.Count);
-        Assert.Equal(HeaderFooterDateFormat.ShortDate, view.DateFormat.SelectedItem);
-        view.DateFormat.Select(HeaderFooterDateFormat.Time24);
+        Assert.Equal(HeaderFooterDateFormat.ShortDate, view.Settings().DateFormat);
+        view.DateFormat.SelectedIndex = shell.Service<HeaderFooterServices>().DateFormats.All.ToList().FindIndex(info => info.Format == HeaderFooterDateFormat.Time24);
         Assert.Equal(HeaderFooterDateFormat.Time24, view.Settings().DateFormat);
         Assert.True(view.DateFormat.IsVisible);
 

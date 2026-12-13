@@ -19,6 +19,8 @@ public sealed class HierarchyPlot : ChartPlotBase
 
     public override bool DrawsAxes => false;
 
+    public override IReadOnlyList<ChartLegendItem> Legend(ChartDefinition definition, ChartData data) => [];
+
     public override void Draw(ChartFrame frame)
     {
         var values = Slice(frame);

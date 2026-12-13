@@ -1,0 +1,97 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using PulseOffice.Presentations;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
+
+namespace PulseOffice.Presentations.UI;
+
+internal sealed record SlideTile(Slide Slide, Border Frame, Border Edge, TextBlock Number, SlideView Thumb);
+
+internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer renderer, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe stillImages)
+{
+    private readonly PulseOffice.UI.Controls.Text.TextDecorationFactory _decorations = new();
+
+    private const double DigitShare = 0.66;
+
+    private const double VeilOpacity = 0.55;
+
+    private readonly DesignTokens.Metrics _metrics = state.Metrics;
+
+    public SlideTile Create(Slide slide, int index)
+    {
+        var deck = state.Deck;
+        var thumb = new SlideView(renderer, stillImages)
+        {
+            Deck = deck,
+            Size = deck.Size,
+            DeckTheme = deck.Theme,
+            Master = deck.Master,
+            Padding = 0,
+            Zoom = PulseOffice.Foundation.Zoom.ViewZoom.Width,
+            RendersAtFullSize = true,
+            Chrome = state.ChromeFor(slide),
+            Fields = new SlideFieldsFactory().For(deck, slide),
+        };
+        thumb.Show(slide);
+
+        var digits = Math.Max(2, deck.Slides.Count.ToString(CultureInfo.InvariantCulture).Length);
+        var number = new TextBlock
+        {
+            Text = (index + 1).ToString(CultureInfo.CurrentCulture),
+            FontSize = _metrics.FontSizeSmall,
+            Width = Math.Ceiling(digits * _metrics.FontSizeSmall * DigitShare),
+            TextAlignment = TextAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 2, _metrics.SpacingSmall, 0),
+            TextDecorations = slide.Hidden ? _decorations.Strikethrough() : null,
+        };
+
+        Control picture = thumb;
+        if (slide.Hidden)
+            picture = new Panel
+            {
+                Children =
+                {
+                    thumb,
+                    new Border { Opacity = VeilOpacity, IsHitTestVisible = false }.Themed(Border.BackgroundProperty, Palette.Keys.Surface),
+                },
+            };
+        var edge = new Border { Child = picture, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Top };
+
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        Grid.SetColumn(edge, 1);
+        row.Children.Add(number);
+        row.Children.Add(edge);
+
+        var frame = new Border
+        {
+            Child = row,
+            Padding = new Thickness(_metrics.SpacingSmall / 2),
+            CornerRadius = new CornerRadius(_metrics.RadiusTight),
+            Background = Brushes.Transparent,
+            Cursor = new Cursor(StandardCursorType.Hand),
+        };
+        var tile = new SlideTile(slide, frame, edge, number, thumb);
+        Mark(tile);
+        return tile;
+    }
+
+    public void Mark(SlideTile tile)
+    {
+        ArgumentNullException.ThrowIfNull(tile);
+        var current = ReferenceEquals(tile.Slide, state.Current);
+        var chosen = current || state.Slides.Marks(tile.Slide, state.Current);
+        tile.Edge.Themed(Border.BorderBrushProperty, chosen ? AccentService.AccentKey : Palette.Keys.Border);
+        tile.Edge.BorderThickness = new Thickness(chosen ? 2 : 1);
+        tile.Edge.Margin = new Thickness(chosen ? 0 : 1);
+        tile.Number.FontWeight = current ? FontWeight.SemiBold : FontWeight.Normal;
+        tile.Number.Themed(TextBlock.ForegroundProperty, chosen ? AccentService.AccentTextKey : Palette.Keys.TextSecondary);
+        var chrome = state.ChromeFor(tile.Slide);
+        if (tile.Thumb.Chrome != chrome) tile.Thumb.Chrome = chrome;
+    }
+}

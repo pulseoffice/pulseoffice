@@ -100,6 +100,7 @@ public sealed class BorderEditor : UserControl
     public IReadOnlyList<ToggleButton> SideButtons => [.. _sides.Select(side => side.Button)];
 
     private const double ToolsWidth = 220;
+    private const double SideButtonPitch = 30;
     private const double StrokeWidth = 150;
 
     public bool IsStacked => _below == true;
@@ -144,9 +145,12 @@ public sealed class BorderEditor : UserControl
         return panel;
     }
 
+    private double SidesWidth(int count) =>
+        count * SideButtonPitch <= ToolsWidth ? ToolsWidth : Math.Min(ToolsWidth, Math.Ceiling(count / 2.0) * SideButtonPitch + 1);
+
     private Control Sides()
     {
-        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = ToolsWidth };
+        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = SidesWidth(_model.Scope.Positions.Count()) };
         var sample = new BorderStroke(BorderDash.Solid, 1, BorderEditorModel.DefaultColor);
         foreach (var position in _model.Scope.Positions)
         {

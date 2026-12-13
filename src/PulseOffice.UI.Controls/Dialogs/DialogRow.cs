@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Choices;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
@@ -14,7 +15,10 @@ public sealed class DialogRow : Grid
 {
     public const string LabelColumnGroup = "PulseDialogLabel";
 
+    private const double TallEditor = 1.8;
+
     private readonly DesignTokens.Metrics _metrics;
+    private readonly double _editorWidth;
     private bool? _stacked;
 
     public DialogRow(string? label, Control editor, DesignTokens.Metrics metrics, DialogRowKind kind = DialogRowKind.Labelled,
@@ -25,7 +29,7 @@ public sealed class DialogRow : Grid
         _metrics = metrics;
         Kind = kind;
         Editor = editor;
-        EditorWidth = editorWidth;
+        _editorWidth = editorWidth;
         AlignTop = alignTop;
 
         ColumnDefinitions =
@@ -63,9 +67,11 @@ public sealed class DialogRow : Grid
 
     public Control Editor { get; }
 
-    public double EditorWidth { get; }
+    public double EditorWidth => Editor is INaturalWidth { NaturalWidth: > 0 } natural
+        ? Math.Max(_editorWidth, Math.Min(natural.NaturalWidth, DialogLayoutMeasures.WidestEditor))
+        : _editorWidth;
 
-    public bool AlignTop { get; }
+    public bool AlignTop { get; private set; }
 
     public bool IsStacked => _stacked == true;
 
@@ -84,6 +90,13 @@ public sealed class DialogRow : Grid
         var stacked = Kind != DialogRowKind.Wide
             && !double.IsInfinity(availableSize.Width)
             && availableSize.Width < DialogLayoutMeasures.StackRowsUnder;
+        Place(stacked);
+        var size = base.MeasureOverride(availableSize);
+        if (AlignTop || Label is null || Editor.DesiredSize.Height < _metrics.ControlHeight * TallEditor) return size;
+
+        AlignTop = true;
+        Label.VerticalAlignment = VerticalAlignment.Top;
+        _stacked = null;
         Place(stacked);
         return base.MeasureOverride(availableSize);
     }

@@ -46,6 +46,17 @@ public class PresenceAndEnablementTests
     }
 
     [Fact]
+    public void A_chosen_choice_stays_offered_though_it_cannot_run()
+    {
+        var chosen = Command("p.choice", enabledWhen: _ => false) with { IsChoice = true, CheckedWhen = _ => true };
+
+        Assert.False(chosen.IsEnabled(Open()));
+        Assert.True(chosen.IsOffered(Open()));
+        Assert.False((chosen with { CheckedWhen = _ => false }).IsOffered(Open()));
+        Assert.False((chosen with { IsChoice = false }).IsOffered(Open()));
+    }
+
+    [Fact]
     public void SenzaDocumentoIlComandoSparisce()
     {
         var command = Command("p.two", required: DocumentState.DocumentOpen);

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -39,9 +40,10 @@ public sealed class BandGridSlot : RibbonSlot
     }
 }
 
-public sealed class BandGallerySlot : RibbonSlot
+public sealed class BandGallerySlot : RibbonSlot, INarrowingSlot
 {
     private const double ArrowWidth = 18;
+    private const double CaptionHeight = 16;
 
     private readonly IRibbonBandLayout _layout;
     private RibbonBandPanel? _panel;
@@ -118,6 +120,26 @@ public sealed class BandGallerySlot : RibbonSlot
         return box;
     }
 
+    public bool Narrow()
+    {
+        if (_panel?.Narrow() != true) return false;
+        Settle();
+        return true;
+    }
+
+    public void Widen()
+    {
+        if (_panel?.Widen() == true) Settle();
+    }
+
+    private void Settle()
+    {
+        if (_panel is null) return;
+        foreach (var around in _panel.GetVisualAncestors().TakeWhile(visual => visual is not RibbonGroupsPanel).OfType<Layoutable>()) around.InvalidateMeasure();
+        _panel.FirstRow = _layout.Reveal(IndexOf(_shownChoices, _shownCurrent), _panel.FirstRow, _panel.Metrics(0));
+        UpdateArrows();
+    }
+
     private Button Arrow(string icon, string name, Action run)
     {
         var button = Context.Flat(Context.Icon(icon, Context.Metrics.IconSize * 0.6), width: ArrowWidth, height: double.NaN);
@@ -184,16 +206,7 @@ public sealed class BandGallerySlot : RibbonSlot
     private Button Tile(RibbonChoice choice, bool selected)
     {
         var metrics = _panel!.Metrics(_panel.Height);
-        Control body = Context.Thumbnail(choice.Thumbnail, Math.Max(1, metrics.TileWidth - 6), Math.Max(1, metrics.TileHeight - 6)) is { } thumbnail
-            ? thumbnail
-            : new TextBlock
-            {
-                Text = choice.Title,
-                FontSize = Context.Metrics.FontSizeSmall,
-                TextWrapping = TextWrapping.Wrap,
-                TextAlignment = TextAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
+        Control body = Picture(choice, metrics) ?? Caption(choice, TextWrapping.Wrap);
 
         body.HorizontalAlignment = HorizontalAlignment.Stretch;
         body.VerticalAlignment = VerticalAlignment.Stretch;
@@ -209,6 +222,30 @@ public sealed class BandGallerySlot : RibbonSlot
 
         return button;
     }
+
+    private Control? Picture(RibbonChoice choice, RibbonBandMetrics metrics)
+    {
+        var named = Spec.Band.Rows == 1;
+        var height = Math.Max(1, metrics.TileHeight - 6 - (named ? CaptionHeight : 0));
+        var width = named ? Math.Min(Math.Max(1, metrics.TileWidth - 6), height * Spec.Band.CurrentAspect) : Math.Max(1, metrics.TileWidth - 6);
+        if (Context.Thumbnail(choice.Thumbnail, width, height) is not { } picture) return null;
+        if (!named) return picture;
+
+        picture.HorizontalAlignment = HorizontalAlignment.Center;
+        var caption = Caption(choice, TextWrapping.NoWrap);
+        caption.Height = CaptionHeight;
+        caption.TextTrimming = TextTrimming.CharacterEllipsis;
+        return new StackPanel { Children = { picture, caption } };
+    }
+
+    private TextBlock Caption(RibbonChoice choice, TextWrapping wrapping) => new()
+    {
+        Text = choice.Title,
+        FontSize = Context.Metrics.FontSizeSmall,
+        TextWrapping = wrapping,
+        TextAlignment = TextAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
 
     private void Choose(RibbonChoice choice)
     {

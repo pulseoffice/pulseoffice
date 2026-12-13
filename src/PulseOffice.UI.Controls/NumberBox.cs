@@ -68,7 +68,6 @@ public sealed class NumberBox : UserControl
         Content = new Border
         {
             Height = metrics.ControlHeight,
-            BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(metrics.RadiusTight),
             ClipToBounds = true,
             HorizontalAlignment = HorizontalAlignment.Left,

@@ -11,6 +11,8 @@ namespace PulseOffice.UI.Controls.Macros;
 
 public sealed class MacroEventRow
 {
+    private const double ActionsWidth = 300;
+
     private readonly MacroEventSlot _slot;
     private readonly MacroEventsPanel _panel;
     private readonly MacroEventsChrome _chrome;
@@ -123,7 +125,7 @@ public sealed class MacroEventRow
         {
             Orientation = Orientation.Horizontal,
             Spacing = metrics.SpacingSmall / 2,
-            Width = 300,
+            HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _edit, _create, _remove },
         };
@@ -133,7 +135,7 @@ public sealed class MacroEventRow
             Orientation = Orientation.Horizontal,
             Spacing = metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { _choice, actions },
+            Children = { _choice, new Panel { Width = ActionsWidth, Children = { actions } } },
         };
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingLarge };

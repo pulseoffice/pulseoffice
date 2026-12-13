@@ -86,7 +86,7 @@ internal sealed class SheetGridPartsFactory
         var cells = new GridCellPainter(
             viewport, dependencies.Presenter, dependencies.Conditional, icons, options, services, theme,
             decorations, new CellValuePainter(viewport, services, options, theme));
-        var overlay = new GridOverlayPainter(viewport, selection, options, theme);
+        var overlay = new GridOverlayPainter(viewport, selection, options, theme, new TraceRuns());
         var objectPainter = new GridObjectPainter(
             viewport, theme, objects, renderers, services, options, dependencies.Ordering,
             dependencies.Manipulator, dependencies.Adjusting, dependencies.Frame, drawing);
@@ -96,7 +96,7 @@ internal sealed class SheetGridPartsFactory
             dependencies.Adjusting, dependencies.PathEditing, dependencies.FormInteraction,
             new ObjectSnapping());
 
-        var notes = new GridNotePainter(viewport, theme, options);
+        var notes = new GridNotePainter(viewport, theme, options, new ThemeInterfaceFont());
         var pointer = new GridPointerInput(
             viewport, selection, options, surface, notifications, objects, renderers, gestures, drawing, overlay,
             decorations, dependencies.Ordering, dependencies.Manipulator, dependencies.Adjusting, dependencies.Frame,

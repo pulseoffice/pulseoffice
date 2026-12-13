@@ -15623,3 +15623,78 @@ the ribbon of the three modules also in English, at 1400x900 and 1000x700).
   in centimetres, centimetres shown with two decimals; galleries no longer repeat the caption in a tooltip and measure captions in the interface font, so none breaks inside a word.
 - Tests: `VisualPassV12Tests`, `FolioVisualPassV12Tests`, and cases in `RibbonControlsTests`, `MenuPlannerTests`,
   `FolioReviewTests`, `BorderAndFillEditorTests`.
+
+## Test runner lock (2026-12-13)
+
+Two agents ran tests at the same time and two chunks were killed at their memory cap. The lock on
+`/tmp/pulse-build.lock` was a convention of the caller; now `tools/run-tests.py` takes it itself (`RunLock`), for every
+checkout. Checked by hand: a second run waits, a run nested in `flock(1)` does not deadlock, an outer `flock` blocks a
+bare run, and a killed run frees the lock. The Windows branch (`msvcrt.locking`) has not been run.
+
+## Visual pass V1.3 fixes: Ledger (2026-12-13)
+Source: docs/gui-battery/2026-12-13-windows-V1.3.md.
+- Cell ink (`CellInk`, drawing only): automatic text and links are at least 4.5:1 on the fill, colour scale or data bar
+  painted under them, in every theme. A colour the user chose is kept over a fill; on a bare cell of the dark sheet it is
+  lightened only as much as it needs to be read, because there the paper is the theme's and not the user's. Files, print, PDF
+  and the light theme never change. A gradient data bar fades to the cell's own background instead of white.
+- The selection and the copy frame are drawn under objects; while a reference is being picked they stay on top. Right-clicking
+  an object selects it, leaves the cell cursor alone and opens the new `sheetobject` menu (clipboard, object, picture with the
+  filters in a submenu, arrange with order, align and rotate submenus, link). The menu key does the same for a selected object.
+  In the cell menu AutoFilter and validation are under Data, connections in its External data submenu, cell styles under Format.
+- The cell editor grows with its text (`CellEditorFit`): over the next cells, then on more lines at the edge of the sheet; a
+  wrapped text cell keeps its column.
+- AutoFilter values: numbers in numeric order, then texts (they were sorted as text).
+- Shared: `FittingGridPanel` (icon choices and permission lists: as many columns as fit the longest word, each row as tall as
+  it needs), dialogs at least as wide as their footer (`DialogFooter.NaturalWidth`), labels of tall editors on the first line
+  (`DialogRow`), one pitch for neighbouring check boxes (`DialogSection`), condition rows whose headers share the columns of
+  the fields, dialog text at 12 px by inheritance, tooltips with the theme's surface and border, hovered selected tiles that
+  stay selected, a stronger selected row in dark (`SubtleAccentOpacityOnDark`, with the accent text still at 4.5:1 on it).
+- Number format codes are shown and typed in the language of the interface (`ILocalFormatCode`: decimal and grouping
+  separators, date letters, colour names, Standard); the model and the files keep the canonical code.
+- Sparkline dialog: one row per point with its colour beside it only when the point is shown; value boxes only for a custom
+  bound; as wide as its fields. Filter, statistics, pivot, solver, duplicates, function wizard, conditional rule, validation,
+  sheet events, sheet move, names, connections: see the results file for the single defects.
+- Ribbon: the main commands of every Ledger tab are declared Large, conditional formatting is one menu, the zoom group starts
+  with out, box and in, and "Zoom 100%" appears once.
+- Comments on the sheet show whole lines in the interface font, with a mark when text continues; the comment tooltip opens
+  beside its cell. Trace arrows join neighbouring cells in one framed block and stop at the edge of the target cell. Outline
+  brackets reach their button. Charts whose colours do not stand for series (heat map, surface, treemap, histogram, stock)
+  have no legend; the chart preview is landscape.
+- German: the sheet is "Tabelle" everywhere in protection, scenarios and sheet commands.
+- Checked live on a virtual display at 1940x1030: Italian light and German dark (grid, every ribbon tab, object and cell menus,
+  cell editor, chart, trace arrows and most dialogs of the list).
+- Tests: `VisualPassV13Tests`, `LedgerVisualPassV13Tests`, `LocalFormatCodeTests`.
+
+## Visual pass V1.4 fixes: Deck (2026-12-13)
+Source: docs/gui-battery/2026-12-13-windows-V1.4.md. Checked live on a virtual display (Italian and German, light and dark, 1600x1000 to
+1000x700).
+- Text loss (K2, K3): `FormattedText` trims by default, so a word wider than its box became an ellipsis. All shared text layout now
+  sets `TextTrimming.None`, and the text engine then breaks such a word between characters: shapes, text boxes, table cells, wrapped Ledger cells. The smallest font
+  is no longer 4 px, so thumbnails break lines like the slide. Table cells wrap and their row grows (`ITableRowFit`); the drawn frame,
+  the selection, hit tests and cell editing use the fitted table (`SlideTableFrames`); PDF, print and show draw through the same path.
+- Thumbnails (K1, K12, K13, K16): every picture of a slide goes through `UniformSlideRendering`, which lays the slide out at full size
+  and scales it, without placeholder prompts or borders. Pane and sorter share `DeckSlideTiles`: fixed number column, accent frame round
+  the slide, crossed-out number and veil on hidden slides.
+- Panes (K11, K14, K15, K17): slide pane width and sorter slide size are remembered (`IDeckPaneSizes`, `PaneGrip`, a slider and
+  Ctrl+wheel); comment markers avoid the text and one another (`SlideCommentMarkers`).
+- Slide show (K8, K18): a discreet tool bar and a context menu (previous, next, go to slide, pen, laser, clear, black screen, end);
+  a right click no longer goes back. Presenter view with labelled clocks and icon buttons.
+- Outline and notes (K9, K36): numbered slide titles in the interface font; the notes pane has a heading, the status bar says when the
+  slide has notes.
+- Ribbon (K7, K21, K22): a band gallery gives up columns (down to two) before any group loses names, and gets them back; one-row
+  galleries show captions; spelling and comments on Review. `CommandDefinition.IsChoice`: the current view stays shown as chosen although
+  its command cannot run again.
+- Large ribbon buttons (K20) start at the top, so icons share one line whatever the label; the border diagram (K32) turns grey when a
+  line has nearly the colour of the paper.
+- Found while checking print: a ligature (fi, ffi) gave its whole width to its first letter, so print preview, print and PDF drew the other
+  letters on top of one another. `ClusterAdvances` shares the width among the letters.
+- Menus (K10): a context menu closes on any key that reaches the window, so Esc always closes it.
+- Drawing modes (K40): the state is shared by all documents and neither Esc nor a document change ended glue points or point editing.
+  `IDeckDrawingState.Leave` does both.
+- Dialogs (K4, K5, K6, K19, K24 to K39): aligned label columns in show settings, header and footer, animation, position and size;
+  date format list instead of 13 tiles; labelled fields in the master bar; one primary action in custom shows; catalogue icons for media
+  and fields; shape gallery with names and Cancel; marker boxes round the footer labels; the custom slide size tile shows its real shape;
+  no empty header row and drawn icons in the table editor; the chart editor previews the chart's own colours; interaction fields
+  only when the chosen action needs them, with slide titles; formula entry at the bottom of the stage, away from the title.
+- The theme gallery golden image was regenerated after comparison: the tiles are wider (K37).
+- Tests: `PassV14Tests`, `ClusterAdvancesTests`, and cases in `RibbonCollapseTests` and `PresenceAndEnablementTests`.

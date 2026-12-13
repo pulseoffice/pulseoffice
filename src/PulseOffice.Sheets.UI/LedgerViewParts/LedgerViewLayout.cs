@@ -7,13 +7,15 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
-internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice.Localization.ITextCatalog texts)
+internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice.Localization.ITextCatalog texts, PulseOffice.UI.Icons.IIconCatalog icons)
 {
     private const int ExpandedLines = 4;
 
     private Grid? _formulaBar;
     private TextBox? _formulaBox;
     private Button? _expander;
+
+    private double LineHeight => metrics.ControlHeight + metrics.SpacingMedium;
 
     public Border? FormulaBand { get; private set; }
 
@@ -23,12 +25,18 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
     {
         if (_formulaBar is null || _formulaBox is null || _expander is null) return;
         FormulaBarExpanded = expanded;
-        var single = metrics.ControlHeight + metrics.SpacingMedium;
+        var single = LineHeight;
         _formulaBar.Height = expanded ? single + (ExpandedLines - 1) * metrics.FontSize * 1.4 : single;
         _formulaBox.TextWrapping = expanded ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _formulaBox.VerticalContentAlignment = expanded ? VerticalAlignment.Top : VerticalAlignment.Center;
-        _expander.Content = expanded ? "\u25B4" : "\u25BE";
-        var key = expanded ? "ledger.formulaBar.collapse" : "ledger.formulaBar.expand";
+        _expander.RenderTransform = expanded ? new ScaleTransform(1, -1) : null;
+        NameExpander();
+    }
+
+    public void NameExpander()
+    {
+        if (_expander is null) return;
+        var key = FormulaBarExpanded ? "ledger.formulaBar.collapse" : "ledger.formulaBar.expand";
         ToolTip.SetTip(_expander, texts[key]);
         Avalonia.Automation.AutomationProperties.SetName(_expander, texts[key]);
     }
@@ -38,7 +46,7 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         var formulaBar = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"),
-            Height = metrics.ControlHeight + metrics.SpacingMedium,
+            Height = LineHeight,
         };
 
         var marker = new TextBlock
@@ -46,9 +54,13 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
             Text = "fx",
             FontStyle = FontStyle.Italic,
             Margin = new Thickness(metrics.SpacingMedium, 0),
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Height = LineHeight,
+            LineHeight = LineHeight,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
+        nameBox.Height = LineHeight;
+        nameBox.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetColumn(nameBox, 0);
         Grid.SetColumn(marker, 1);
         Grid.SetColumn(formulaBox, 2);
@@ -59,12 +71,21 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
 
         var expander = new Button
         {
-            Padding = new Thickness(metrics.SpacingSmall, 0),
+            Padding = new Thickness(0),
+            Margin = new Thickness(metrics.SpacingSmall, 0, 0, 0),
             MinHeight = 0,
-            Height = metrics.ControlHeight,
+            MinWidth = 0,
+            Width = metrics.ControlHeight,
+            Height = LineHeight,
             VerticalAlignment = VerticalAlignment.Top,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
+            Content = icons.Find("dropdown") is { } chevron
+                ? new PulseOffice.UI.Controls.IconView(chevron, metrics.IconSize - 2).Themed(PulseOffice.UI.Controls.IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+                : null,
         };
+        ToolTip.SetPlacement(expander, PlacementMode.BottomEdgeAlignedRight);
         expander.Classes.Add("dialogQuiet");
         expander.Click += (_, _) => SetFormulaBarExpanded(!FormulaBarExpanded);
         Grid.SetColumn(expander, 3);

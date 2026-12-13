@@ -15,7 +15,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISlideRenderer renderer, ISlideKeyNavigation slideKeys, PulseOffice.UI.Controls.Services.IContextMenuFactory contextMenus, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe stillImages, DeckSectionHeaders sectionHeaders, SlideStripLayout layout)
+internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISlideRenderer renderer, ISlideKeyNavigation slideKeys, PulseOffice.UI.Controls.Services.IContextMenuFactory contextMenus, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe stillImages, DeckSectionHeaders sectionHeaders, SlideStripLayout layout, IDeckPaneSizes sizes)
 {
     private readonly SlideDragSession _drag = new(sectionHeaders, state.Deck, state.Actions, horizontal: false)
     {
@@ -27,17 +27,17 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     private readonly Presentation _deck = state.Deck;
     private readonly ITextCatalog _texts = state.Texts;
     private readonly DesignTokens.Metrics _metrics = state.Metrics;
-    private readonly ISlideRenderer _renderer = renderer;
     private readonly ISlideKeyNavigation _slideKeys = slideKeys;
     private readonly PulseOffice.UI.Controls.Services.IContextMenuFactory _contextMenus = contextMenus;
 
-    private readonly StackPanel _filmstrip = new() { Spacing = 8 };
+    private readonly DeckSlideTiles _tiles = new(state, renderer, stillImages);
+
+    private readonly StackPanel _filmstrip = new() { Spacing = 2 };
     private SlideView? _currentThumbnail;
     private Control? _currentThumbnailFrame;
     private bool _filmstripHadFocus;
     private TextBlock? _slidesCaption;
-    private readonly SlideFrameCache<FilmstripEntry> _thumbnails = new();
-    private readonly PulseOffice.UI.Controls.Objects.IAnimatedImageProbe _stillImages = stillImages;
+    private readonly SlideFrameCache<SlideTile> _thumbnails = new();
     private readonly DeckSectionHeaders _headers = sectionHeaders;
     private readonly SlideStripLayout _layout = layout;
 
@@ -52,6 +52,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     public void RefreshCaption()
     {
         if (_slidesCaption is not null) _slidesCaption.Text = _texts["deck.slides"].ToUpperInvariant();
+        _grip?.Rename(_texts["deck.slides.resize"]);
     }
 
     public Border BuildRail()
@@ -76,7 +77,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             Content = new Border
             {
                 Child = _filmstrip,
-                Padding = new Thickness(_metrics.SpacingMedium, 0, _metrics.SpacingMedium, _metrics.SpacingMedium),
+                Padding = new Thickness(_metrics.SpacingSmall, 0, _metrics.SpacingMedium, _metrics.SpacingMedium),
             },
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
@@ -86,10 +87,20 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         rail.Children.Add(caption);
         rail.Children.Add(scroll);
 
-        var railPanel = new Border
+        Border? railPanel = null;
+        var grip = new PulseOffice.UI.Controls.Panels.PaneGrip(_texts["deck.slides.resize"], () => railPanel!.Width,
+            width => railPanel!.Width = Math.Clamp(width, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane),
+            () => sizes.SlidePane = railPanel!.Width)
         {
-            Width = 210,
-            Child = rail,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+
+        _grip = grip;
+
+        railPanel = new Border
+        {
+            Width = Math.Clamp(sizes.SlidePane, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane),
+            Child = new Panel { Children = { rail, grip } },
             BorderThickness = new Thickness(0, 0, 1, 0),
         }
             .Themed(Border.BackgroundProperty, Palette.Keys.Surface)
@@ -97,6 +108,8 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
 
         return railPanel;
     }
+
+    private PulseOffice.UI.Controls.Panels.PaneGrip? _grip;
 
     private Slide? _shownSlide;
 
@@ -173,70 +186,26 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         _host.GoToSlide(target);
     }
 
-    private void Refresh(FilmstripEntry entry, int index)
+    private void Refresh(SlideTile entry, int index)
     {
-        var chrome = _state.ChromeFor(entry.Slide);
-        if (entry.Thumb.Chrome != chrome) entry.Thumb.Chrome = chrome;
+        _tiles.Mark(entry);
         Avalonia.Automation.AutomationProperties.SetName(entry.Frame, SlideAccessibleName(entry.Slide, index));
-        entry.Frame.Themed(Border.BackgroundProperty, _state.Slides.Marks(entry.Slide, _state.Current) ? Palette.Keys.Pressed : Palette.Keys.SurfaceRaised);
         if (!ReferenceEquals(entry.Slide, _state.Current)) return;
         _currentThumbnail = entry.Thumb;
         _currentThumbnailFrame = entry.Frame;
         entry.Thumb.LiveText = _host.LiveEditing();
     }
 
-    private FilmstripEntry Thumbnail(Slide slide, int index)
+    private SlideTile Thumbnail(Slide slide, int index)
     {
-        var thumb = new SlideView(_renderer, _stillImages)
-        {
-            Deck = _deck,
-            Size = _deck.Size,
-            DeckTheme = _deck.Theme,
-            Master = _deck.Master,
-            Padding = 0,
-            Height = 96,
-            RendersAtFullSize = true,
-        };
-        thumb.Chrome = _state.ChromeFor(slide);
-        thumb.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, slide);
-        thumb.Show(slide);
-        if (slide.Hidden) thumb.Opacity = 0.35;
-
-        var number = new TextBlock
-        {
-            Text = (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 0, _metrics.SpacingSmall, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
-        Grid.SetColumn(number, 0);
-        Grid.SetColumn(thumb, 1);
-        row.Children.Add(number);
-        row.Children.Add(thumb);
-
-        var active = ReferenceEquals(slide, _state.Current);
-
-        var frame = new Border
-        {
-            Child = row,
-            Padding = new Thickness(_metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-            BorderThickness = new Thickness(active ? 2 : 1),
-            Cursor = new Cursor(StandardCursorType.Hand),
-            Focusable = true,
-            IsTabStop = active,
-            FocusAdorner = new Avalonia.Controls.Templates.FuncTemplate<Control>(() => new Border
-            {
-                BorderThickness = new Thickness(2),
-                CornerRadius = new CornerRadius(_metrics.RadiusTight + 3),
-                Margin = new Thickness(-3),
-            }.Themed(Border.BorderBrushProperty, PulseOffice.UI.Theming.AccentService.AccentKey)),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
+        var tile = _tiles.Create(slide, index);
+        var frame = tile.Frame;
+        frame.Focusable = true;
+        frame.IsTabStop = ReferenceEquals(slide, _state.Current);
+        frame.FocusAdorner = null;
+        frame.GotFocus += (_, _) => frame.Themed(Border.BackgroundProperty, Palette.Keys.Pressed);
+        frame.LostFocus += (_, _) => frame.Background = Brushes.Transparent;
         Avalonia.Automation.AutomationProperties.SetControlTypeOverride(frame, Avalonia.Automation.Peers.AutomationControlType.ListItem);
-
-        frame = frame.Themed(Border.BorderBrushProperty, active ? PulseOffice.UI.Theming.AccentService.AccentKey : Palette.Keys.Border);
 
         frame.PointerPressed += (_, e) =>
         {
@@ -250,24 +219,22 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         frame.PointerCaptureLost += (_, _) => _drag.Cancel();
         frame.PointerReleased += (_, e) =>
         {
-            _filmstripHadFocus = true;
+            _filmstripHadFocus = e.InitialPressMouseButton != Avalonia.Input.MouseButton.Right;
             if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left
                 && _drag.Finish(_filmstrip, e.GetPosition(_filmstrip), _frames)) return;
             if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Right)
             {
                 if (!_state.Slides.Marks(slide, _state.Current)) _state.Slides.Collapse(slide);
                 _host.Select(slide);
-                _contextMenus.Open("slide", _host.View);
+                _contextMenus.Open("slide", _host.View, () => CurrentThumbnailFrame?.Focus());
                 return;
             }
             _state.Slides.Pick(_deck, slide, _state.Slides.PickFor(e.KeyModifiers));
             _host.Select(_state.Slides.Lead(_deck, slide));
         };
 
-        return new FilmstripEntry(slide, frame, thumb);
+        return tile;
     }
-
-    private sealed record FilmstripEntry(Slide Slide, Border Frame, SlideView Thumb);
 
     private string SlideAccessibleName(Slide slide, int index)
     {

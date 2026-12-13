@@ -110,7 +110,7 @@ public sealed class LedgerShapeCommands(
         Prototype("ledger.shape.edit") with
         {
             MenuPath = "insert/shape",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -121,7 +121,7 @@ public sealed class LedgerShapeCommands(
 
         Prototype("ledger.connector.sites") with
         {
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -134,7 +134,7 @@ public sealed class LedgerShapeCommands(
             IconKey = "ledger.object.group",
             DefaultGesture = "Ctrl+Shift+G",
             MenuPath = "insert/object",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ManyObjectsSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -151,7 +151,7 @@ public sealed class LedgerShapeCommands(
             IconKey = "ledger.object.ungroup",
             DefaultGesture = "Ctrl+Alt+Shift+G",
             MenuPath = "insert/object",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectGroupSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -196,7 +196,7 @@ public sealed class LedgerShapeCommands(
         Prototype("ledger.object.delete") with
         {
             MenuPath = "insert/object",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -241,7 +241,7 @@ public sealed class LedgerShapeCommands(
     {
         IconKey = id,
         MenuPath = "insert/connector",
-        ContextPaths = ["cell/arrange"],
+        ContextPaths = ["sheetobject/arrange"],
         Surface = CommandSurface.Common | CommandSurface.ContextMenu,
         RequiredState = DocumentState.DocumentOpen | DocumentState.ManyObjectsSelected,
         ForbiddenState = DocumentState.ReadOnly,
@@ -309,7 +309,7 @@ public sealed class LedgerShapeCommands(
     {
         IconKey = id,
         MenuPath = "insert/align",
-        ContextPaths = ["cell/arrange"],
+        ContextPaths = ["sheetobject/arrange"],
         Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
         RequiredState = DocumentState.DocumentOpen | DocumentState.ManyObjectsSelected,
         ForbiddenState = DocumentState.ReadOnly,
@@ -338,7 +338,7 @@ public sealed class LedgerShapeCommands(
     {
         IconKey = id,
         MenuPath = "insert/order",
-        ContextPaths = ["cell/order"],
+        ContextPaths = ["sheetobject/arrange/order"],
         Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
         RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
         ForbiddenState = DocumentState.ReadOnly,

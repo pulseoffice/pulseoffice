@@ -32,7 +32,7 @@ public sealed class LedgerObjectCommands(
         Prototype("ledger.object.rename") with
         {
             MenuPath = "format/object",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -42,7 +42,7 @@ public sealed class LedgerObjectCommands(
         Prototype("ledger.object.hyperlink") with
         {
             MenuPath = "insert/link",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -52,7 +52,7 @@ public sealed class LedgerObjectCommands(
         Prototype("ledger.object.hyperlink.open") with
         {
             MenuPath = "insert/link",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             EnabledWhen = _ => Context.SelectedObject is { Hyperlink.Length: > 0 },
@@ -65,7 +65,7 @@ public sealed class LedgerObjectCommands(
         Prototype("ledger.object.hyperlink.remove") with
         {
             MenuPath = "insert/link",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -112,7 +112,7 @@ public sealed class LedgerObjectCommands(
         {
             IconKey = id,
             MenuPath = "format/object",
-            ContextPaths = ["cell/arrange"],
+            ContextPaths = ["sheetobject/arrange"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,

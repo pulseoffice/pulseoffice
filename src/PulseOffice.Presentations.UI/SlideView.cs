@@ -31,9 +31,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     private readonly IBrush _cellFill = new SolidColorBrush(Color.FromArgb(50, 37, 99, 235));
     private readonly IPen _cellEdge = new Pen(new SolidColorBrush(Color.FromArgb(220, 37, 99, 235)), 1.5);
     private readonly IPen _helpline = new Pen(new SolidColorBrush(Color.FromArgb(150, 37, 99, 235)), 1, new DashStyle([4, 3], 0));
-    private readonly IBrush _commentFill = new SolidColorBrush(Color.FromArgb(235, 250, 204, 21));
-    private readonly IPen _commentEdge = new Pen(new SolidColorBrush(Color.FromArgb(255, 161, 98, 7)), 1);
-    private readonly IBrush _commentInk = new SolidColorBrush(Color.FromArgb(255, 92, 60, 4));
+    private readonly Rendering.SlideCommentMarkers _comments = new();
     private readonly IPen _gridLine = new Pen(new SolidColorBrush(Color.FromArgb(40, 120, 130, 150)), 1);
     private readonly IPen _guideLine = new Pen(new SolidColorBrush(Color.FromArgb(160, 220, 60, 90)), 1);
     private readonly IBrush _drawingInk = new SolidColorBrush(Color.FromArgb(230, 37, 99, 235));
@@ -183,6 +181,8 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     }
 
     private readonly PulseOffice.Document.Embedding.TableGeometry _tables = new();
+
+    private readonly Rendering.SlideTableFrames _tableFrames = new();
 
     private readonly Rendering.ISlideFoundCells _foundCells;
 
@@ -409,11 +409,9 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         return true;
     }
 
-    public Rect BoundsOf(SlideElement element) =>
-        new(_target.X + element.Bounds.Left.Value * _scale,
-            _target.Y + element.Bounds.Top.Value * _scale,
-            element.Bounds.Width.Value * _scale,
-            element.Bounds.Height.Value * _scale);
+    public Rect BoundsOf(SlideElement element) => BoundsOf(_tableFrames.Drawn(element).Bounds);
+
+    public SlideElement Drawn(SlideElement element) => _tableFrames.Drawn(element);
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -465,14 +463,14 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
         var picked = ElementAt(point);
 
-        if (picked is ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject table } tableElement
+        if (picked is not null && _tableFrames.Drawn(picked) is ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject table } tableElement
             && SelectedElement?.Id == tableElement.Id)
         {
             var bounds = BoundsOf(tableElement);
             var scale = _scale * PulseOffice.Foundation.Units.Twip.PerPoint;
             if (_tables.CellAt(table, (point.X - bounds.X) / bounds.Width, (point.Y - bounds.Y) / scale) is { } cell)
             {
-                TableCellPicked?.Invoke(this, (tableElement, cell.Row, cell.Column, e.KeyModifiers.HasFlag(KeyModifiers.Shift)));
+                TableCellPicked?.Invoke(this, ((ObjectElement)picked, cell.Row, cell.Column, e.KeyModifiers.HasFlag(KeyModifiers.Shift)));
                 e.Handled = true;
                 return;
             }
@@ -664,16 +662,16 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         _target = TargetFor(available);
         _scale = Size.Width.Value == 0 ? 1 : _target.Width / Size.Width.Value;
 
-        context.DrawRectangle(_shadow, null, _target.Translate(new Vector(0, 3)), 4, 4);
+        if (!RendersAtFullSize) context.DrawRectangle(_shadow, null, _target.Translate(new Vector(0, 3)), 4, 4);
 
         if (Quality != SlideOutputQuality.Color) RenderFiltered(context);
         else if (!RendersAtFullSize) _renderer.Render(context, Slide, Size, _target, EffectiveTheme, EffectiveMaster, Palette(), PlaybackVisual, Chrome, Fields);
-        else
+        else _uniform.Render(context, _renderer, new SlideScenery(Slide, Size, EffectiveTheme, EffectiveMaster, Palette())
         {
-            var frame = _uniform.Plan(Size, _target);
-            using (context.PushTransform(frame.Transform))
-                _renderer.Render(context, Slide, Size, frame.Full, EffectiveTheme, EffectiveMaster, Palette(), PlaybackVisual, Chrome, Fields);
-        }
+            Visuals = PlaybackVisual,
+            Chrome = Chrome,
+            Fields = Fields,
+        }, _target);
 
         if (Editable && Grid is { } grid)
         {
@@ -690,7 +688,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
             if (Editable) DrawAdjustHandles(context);
         }
 
-        if (Editable && TableSelection is { } cells && Slide.Find(cells.ElementId) is ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject selectedTable } cellOwner)
+        if (Editable && TableSelection is { } cells && Slide.Find(cells.ElementId) is { } owner && _tableFrames.Drawn(owner) is ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject selectedTable } cellOwner)
         {
             var bounds = BoundsOf(cellOwner);
             var area = _tables.Area(selectedTable, cells.Range);
@@ -711,7 +709,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         if (Editable) DrawPathNodes(context);
         if (Editable) DrawGluePoints(context);
 
-        if (Editable && ShowComments && Slide.Comments.Count > 0) DrawComments(context);
+        if (Editable && ShowComments && Slide.Comments.Count > 0) _comments.Paint(context, Slide, _target, _scale, BoundsOf);
     }
 
     private void RenderFiltered(DrawingContext context)
@@ -744,24 +742,6 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         context.DrawLine(_helpline, new Point(box.Right, _target.Y), new Point(box.Right, _target.Bottom));
         context.DrawLine(_helpline, new Point(_target.X, box.Y), new Point(_target.Right, box.Y));
         context.DrawLine(_helpline, new Point(_target.X, box.Bottom), new Point(_target.Right, box.Bottom));
-    }
-
-    private void DrawComments(DrawingContext context)
-    {
-        if (Slide is null) return;
-
-        foreach (var comment in Slide.Comments)
-        {
-            var x = _target.X + comment.X.Value * _scale;
-            var y = _target.Y + comment.Y.Value * _scale;
-            var rect = new Rect(x, y, 18, 18);
-            context.DrawRectangle(_commentFill, _commentEdge, rect, 4, 4);
-
-            var initial = string.IsNullOrEmpty(comment.Author) ? "?" : comment.Author[..1].ToUpperInvariant();
-            var text = new FormattedText(initial, System.Globalization.CultureInfo.CurrentCulture,
-                FlowDirection.LeftToRight, new Typeface(FontFamily.Default, weight: FontWeight.Bold), 11, _commentInk);
-            context.DrawText(text, new Point(x + (18 - text.Width) / 2, y + (18 - text.Height) / 2));
-        }
     }
 
     private SlideGroup? SelectedGroup => _selection.Count > 1 && Slide is { } slide ? _units.Matching(slide, _selection) : null;

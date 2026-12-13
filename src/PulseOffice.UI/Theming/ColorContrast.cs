@@ -71,8 +71,15 @@ public sealed class ReadableAccentPalette(IColorContrast contrast) : IAccentPale
         var backgrounds = Palette.Colors(variant);
         var surfaces = Palette.Backgrounds.Select(key => backgrounds[key]).ToList();
         var level = variant == PaletteVariant.HighContrast ? HighContrastText : TextContrast;
-        return new AccentShades(
-            contrast.Readable(brand, [Color.Parse(Palette.OnAccent)], TextContrast),
-            contrast.Readable(brand, surfaces, level));
+        var fill = contrast.Readable(brand, [Color.Parse(Palette.OnAccent)], TextContrast);
+        if (variant != PaletteVariant.Light)
+            surfaces.AddRange([.. surfaces.Select(surface => Over(surface, fill, DesignTokens.SubtleAccentOpacityOnDark))]);
+        return new AccentShades(fill, contrast.Readable(brand, surfaces, level));
+    }
+
+    private static Color Over(Color surface, Color tint, double opacity)
+    {
+        byte Channel(byte below, byte above) => (byte)Math.Round(below + (above - below) * opacity);
+        return Color.FromRgb(Channel(surface.R, tint.R), Channel(surface.G, tint.G), Channel(surface.B, tint.B));
     }
 }

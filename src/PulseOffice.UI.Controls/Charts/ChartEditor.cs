@@ -35,7 +35,7 @@ public sealed class ChartEditor(IChartPicker picker, IChartSettingsMapper mapper
             Mode = ChartPickerMode.Edit,
             Settings = settings,
             Culture = source.Culture,
-            Data = current => source.Data(mapper.Apply(chart, current)),
+            Data = current => mapper.Apply(chart, current) is var applied ? applied.Coloured(source.Data(applied)) : ChartData.Empty,
             HeaderEditable = source.DataLayoutEditable,
             SeriesOrientationEditable = source.DataLayoutEditable,
             RangeValidator = settings.SourceRange is null ? null : source.RangeValidator,

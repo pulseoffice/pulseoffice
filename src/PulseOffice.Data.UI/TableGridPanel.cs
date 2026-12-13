@@ -355,7 +355,7 @@ public sealed class TableGridPanel : Panel
 
         var frozen = 0;
         var headerSeen = new HashSet<TableCellRef>();
-        for (var column = firstColumn; column <= lastColumn; column++)
+        for (var column = firstColumn; _sheet.ShowsHeader && column <= lastColumn; column++)
         {
             var cell = OriginOf(new TableCellRef(TableCellFormat.HeaderRow, column));
             if (!headerSeen.Add(cell)) continue;
@@ -381,9 +381,12 @@ public sealed class TableGridPanel : Panel
             Place(presenter, new Rect(0, top + _layout.RowTop(row) - _offset.Y, left, _layout.RowHeight(row)));
         }
 
-        var headerLabel = Pooled(_frozen, frozen++, FrozenLayer + 1);
-        headerLabel.Bind(new TableCellRef(TableCellFormat.HeaderRow, -1), string.Empty, ChromeLook(palette, selection.FirstRow == TableCellFormat.HeaderRow, HorizontalAlignment.Center));
-        Place(headerLabel, new Rect(0, metrics.LetterHeight, left, _layout.HeaderHeight));
+        if (_sheet.ShowsHeader)
+        {
+            var headerLabel = Pooled(_frozen, frozen++, FrozenLayer + 1);
+            headerLabel.Bind(new TableCellRef(TableCellFormat.HeaderRow, -1), string.Empty, ChromeLook(palette, selection.FirstRow == TableCellFormat.HeaderRow, HorizontalAlignment.Center));
+            Place(headerLabel, new Rect(0, metrics.LetterHeight, left, _layout.HeaderHeight));
+        }
 
         var corner = Pooled(_frozen, frozen++, FrozenLayer + 2);
         corner.Bind(new TableCellRef(TableCellFormat.HeaderRow, -1), string.Empty, ChromeLook(palette, false, HorizontalAlignment.Center));

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using PulseOffice.Document.Embedding;
 using PulseOffice.Exchange;
+using PulseOffice.Foundation.Units;
 
 namespace PulseOffice.UI.Embedding;
 
@@ -15,11 +16,13 @@ public sealed class SheetObjectFactory(ICellGridConversions grids, IContentPaint
     private const double PixelsPerPoint = 2;
     private const double MaximumPixels = 4096;
 
+    private readonly PulseOffice.Data.UI.TableRowFit _rows = new();
+
     public PackagedObject Create(string id, CellRangeContent grid, ExchangeRepresentation workbook)
     {
         ArgumentNullException.ThrowIfNull(grid);
         ArgumentNullException.ThrowIfNull(workbook);
-        var table = grids.Table(grid, id);
+        var table = Fitted(grids.Table(grid, id));
         return new PackagedObject
         {
             Id = id,
@@ -30,6 +33,12 @@ public sealed class SheetObjectFactory(ICellGridConversions grids, IContentPaint
             NaturalSize = table.NaturalSize,
             Replacement = Picture(table),
         };
+    }
+
+    private DataTableObject Fitted(DataTableObject table)
+    {
+        var fitted = _rows.Fitted(table, table.NaturalSize.Width.ToPoints(), System.Globalization.CultureInfo.CurrentCulture);
+        return ReferenceEquals(fitted, table) ? table : fitted with { NaturalSize = table.NaturalSize with { Height = Twip.FromPoints(TableMetrics.TotalHeight(fitted)) } };
     }
 
     private byte[]? Picture(DataTableObject table)

@@ -22,8 +22,11 @@ public sealed class FormatCellsServices(
     IIconCatalog icons,
     IAngleDialGeometry angles,
     PulseOffice.UI.Controls.TextFormat.ICharacterFormatTabs characters,
-    ICellCharacterFormat cellCharacters)
+    ICellCharacterFormat cellCharacters,
+    ILocalFormatCode codes)
 {
+    public ILocalFormatCode Codes { get; } = codes ?? throw new ArgumentNullException(nameof(codes));
+
     public INumberFormatDesigner Designer { get; } = designer ?? throw new ArgumentNullException(nameof(designer));
 
     public INumberFormatParser Parser { get; } = parser ?? throw new ArgumentNullException(nameof(parser));
@@ -87,12 +90,13 @@ public sealed class NumberFormatPage : UserControl
 
         _options = new StackPanel { Spacing = metrics.SpacingMedium };
 
-        _code.Text = code;
+        Write(code);
         AutomationProperties.SetName(_code, texts["format.code"]);
         _code.TextChanged += (_, _) =>
         {
             if (_syncing) return;
-            _choice = _services.Designer.Recognize(_code.Text ?? string.Empty);
+            Code = _services.Codes.Canonical(_code.Text ?? string.Empty);
+            _choice = _services.Designer.Recognize(Code);
             SyncCategory();
             BuildOptions();
             ShowSample();
@@ -113,7 +117,17 @@ public sealed class NumberFormatPage : UserControl
         ShowSample();
     }
 
-    public string Code => _code.Text ?? string.Empty;
+    public string Code { get; private set; } = string.Empty;
+
+    public string ShownCode => _code.Text ?? string.Empty;
+
+    private void Write(string code)
+    {
+        Code = code;
+        _syncing = true;
+        _code.Text = _services.Codes.Shown(code);
+        _syncing = false;
+    }
 
     public NumberFormatChoice Choice => _choice;
 
@@ -234,9 +248,7 @@ public sealed class NumberFormatPage : UserControl
     {
         var code = _services.Designer.Compose(_choice);
         _choice = _choice with { Code = code };
-        _syncing = true;
-        _code.Text = code;
-        _syncing = false;
+        Write(code);
         ShowSample();
     }
 
@@ -289,7 +301,9 @@ public sealed class NumberFormatPage : UserControl
             if (!symbols.Contains(_choice.Currency)) symbols.Add(_choice.Currency);
             var currency = new ComboBox
             {
-                ItemsSource = symbols.Select(symbol => symbol.Before ? symbol.Symbol + " 1.234" : "1.234 " + symbol.Symbol).ToList(),
+                ItemsSource = symbols.Select(symbol => symbols.Count(other => other.Symbol == symbol.Symbol) == 1
+                    ? symbol.Symbol
+                    : symbol.Before ? symbol.Symbol + " 0" : "0 " + symbol.Symbol).ToList(),
                 SelectedIndex = symbols.IndexOf(_choice.Currency),
                 MinWidth = 110,
             };
@@ -372,11 +386,11 @@ public sealed class NumberFormatPage : UserControl
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
         grid.Children.Add(text);
-        var codeText = new TextBlock { Text = code, FontSize = _metrics.FontSizeSmall, FontFamily = new FontFamily("Menlo, Consolas, monospace"), VerticalAlignment = VerticalAlignment.Center }
+        var codeText = new TextBlock { Text = _services.Codes.Shown(code), FontSize = _metrics.FontSizeSmall, FontFamily = new FontFamily("Menlo, Consolas, monospace"), VerticalAlignment = VerticalAlignment.Center }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(codeText, 1);
         grid.Children.Add(codeText);
-        AutomationProperties.SetName(grid, (sample.Valid ? sample.Text : string.Empty) + " " + code);
+        AutomationProperties.SetName(grid, (sample.Valid ? sample.Text : string.Empty) + " " + _services.Codes.Shown(code));
         return grid;
     }
 

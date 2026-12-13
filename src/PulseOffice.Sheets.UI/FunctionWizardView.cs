@@ -88,7 +88,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
         var layout = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("170,190,*"),
+            ColumnDefinitions = new ColumnDefinitions("198,190,*"),
             RowDefinitions = new RowDefinitions("Auto,*"),
             ColumnSpacing = _metrics.SpacingMedium,
             Height = 360,
@@ -327,11 +327,12 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
         for (var index = 0; index < slots; index++)
         {
-            var box = new TextBox { PlaceholderText = ArgumentLabel(index) };
+            var box = new TextBox();
+            Avalonia.Automation.AutomationProperties.SetName(box, ArgumentLabel(index));
             box.TextChanged += (_, _) => UpdatePreview();
 
             _argumentBoxes.Add(box);
-            _arguments.Children.Add(box);
+            _arguments.Children.Add(Named(ArgumentLabel(index), box));
         }
 
         if (slots == 0) _arguments.Children.Add(new TextBlock
@@ -341,6 +342,20 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         UpdatePreview();
+    }
+
+    private Grid Named(string label, TextBox box)
+    {
+        var name = new TextBlock
+        {
+            Text = label,
+            FontSize = _metrics.FontSize,
+            TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
+            VerticalAlignment = VerticalAlignment.Center,
+        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        ToolTip.SetTip(name, label);
+        Grid.SetColumn(box, 1);
+        return new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), ColumnSpacing = _metrics.SpacingSmall, Children = { name, box } };
     }
 
     private string CategoryLabel(string category) =>

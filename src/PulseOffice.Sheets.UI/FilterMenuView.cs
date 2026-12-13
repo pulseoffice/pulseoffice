@@ -70,7 +70,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
             if (_syncing) return;
             Model.ChooseAllVisible(Model.AllVisibleChosen != true);
         };
-        _blanks = new CheckBox { IsChecked = Model.Blanks, IsVisible = facts.Blanks > 0 };
+        _blanks = new CheckBox { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsChecked = Model.Blanks, IsVisible = facts.Blanks > 0 };
         _blanks.Content = Labelled(kit["filter.blanksItem"], facts.Blanks);
         _blanks.IsCheckedChanged += (_, _) => { Model.Blanks = _blanks.IsChecked == true; Summarize(); };
         _empty = kit.Note(kit["filter.noMatch"]);
@@ -80,7 +80,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         {
             MaxHeight = 220,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Content = new StackPanel { Margin = new Thickness(6, 4), Children = { _all, _list, _more, _blanks, _empty } },
+            Content = new StackPanel { Margin = new Thickness(6, 4, 14, 4), Children = { _all, _list, _more, _blanks, _empty } },
         });
 
         _conditions = codec.For(facts.Numeric);
@@ -144,9 +144,9 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
                     Spacing = metrics.SpacingSmall,
                     Children =
                     {
-                        new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { Condition, ConditionValue } },
+                        Pair(Condition, ConditionValue),
                         Join,
-                        new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { SecondCondition, SecondConditionValue } },
+                        Pair(SecondCondition, SecondConditionValue),
                     },
                 }),
             },
@@ -243,10 +243,10 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         {
             ItemsSource = _conditions.Select(entry => _kit[entry == FilterOperator.None ? "filter.condition.none" : "filter.condition." + Camel(entry.ToString())]).ToList(),
             SelectedIndex = Math.Max(0, _conditions.ToList().IndexOf(draft.Condition)),
-            MinWidth = 150,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(condition, label);
-        var value = new TextBox { Text = draft.Value, MinWidth = 120, PlaceholderText = _kit["filter.value"] };
+        var value = new TextBox { Text = draft.Value, PlaceholderText = _kit["filter.value"] };
         AutomationProperties.SetName(value, _kit["filter.value"]);
         condition.SelectionChanged += (_, _) => value.IsEnabled = condition.SelectedIndex > 0;
         value.IsEnabled = condition.SelectedIndex > 0;
@@ -304,6 +304,12 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         return button;
     }
 
+    private Grid Pair(Control condition, Control value)
+    {
+        Grid.SetColumn(value, 1);
+        return new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = _kit.Metrics.SpacingSmall, Children = { condition, value } };
+    }
+
     private Control Section(string titleKey, Control body) => new StackPanel
     {
         Spacing = _kit.Metrics.SpacingSmall,
@@ -312,7 +318,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
     private Control Labelled(string text, int count)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _kit.Metrics.SpacingMedium, MinWidth = 260 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _kit.Metrics.SpacingMedium };
         grid.Children.Add(new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis });
         var number = new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.CurrentCulture), FontSize = _kit.Metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
@@ -333,7 +339,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     private void AddDate(FilterDateGroup group)
     {
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(group.Level * 16, 0, 0, 0) };
-        var box = new CheckBox { Content = Labelled(group.Label, group.Items.Sum(item => item.Value.Count)), IsChecked = Model.Chosen(group), Tag = group };
+        var box = new CheckBox { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Labelled(group.Label, group.Items.Sum(item => item.Value.Count)), IsChecked = Model.Chosen(group), Tag = group };
         AutomationProperties.SetName(box, group.Label);
         box.IsCheckedChanged += (_, _) =>
         {
@@ -379,7 +385,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         else foreach (var item in Model.Listed)
         {
             var label = Model.Label(item);
-            var box = new CheckBox { Content = Labelled(label, item.Value.Count), IsChecked = item.Chosen, Tag = item.Value.Value };
+            var box = new CheckBox { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Labelled(label, item.Value.Count), IsChecked = item.Chosen, Tag = item.Value.Value };
             AutomationProperties.SetName(box, label);
             box.IsCheckedChanged += (_, _) =>
             {

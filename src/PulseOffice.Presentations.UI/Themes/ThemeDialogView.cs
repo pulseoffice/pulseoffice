@@ -29,7 +29,7 @@ public sealed record ThemeDialogServices(
 
 public sealed class ThemeDialogView : UserControl, IDialogContent, IDialogFooterOwner
 {
-    private const double TileWidth = 150;
+    private const double TileWidth = 168;
     private const double PreviewWidth = 360;
     private const double SwatchSize = 28;
 

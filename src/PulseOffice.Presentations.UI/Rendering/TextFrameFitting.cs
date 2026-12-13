@@ -24,6 +24,7 @@ public sealed class TextFrameFitting(ITextFrameMeasure measure, ITextFrameResize
     }
 
     private readonly SlideFieldsFactory _fields = new();
+    private readonly SlideTableFrames _tables = new();
 
     public SlideElement Fit(Presentation deck, Slide slide, SlideElement element)
     {
@@ -33,6 +34,7 @@ public sealed class TextFrameFitting(ITextFrameMeasure measure, ITextFrameResize
             TextElement { Text.Frame.Autofit: TextAutofit.ResizeShape } text => FitText(deck, slide, text),
             TextElement { Text.Frame.Autofit: TextAutofit.ShrinkText } text => ShrinkText(deck, slide, text),
             ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject shape } placed when shapes.Resizes(shape) => FitShape(deck, slide, placed, shape),
+            ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject } => _tables.Drawn(element),
             _ => element,
         };
     }

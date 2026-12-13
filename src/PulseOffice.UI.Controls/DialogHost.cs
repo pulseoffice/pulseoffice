@@ -211,6 +211,10 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         else if (content is IDialogSizeHint { LeastWidth: { } least } && least > options.PreferredWidth)
             options = options with { PreferredWidth = least };
 
+        if (content is IDialogFooterOwner { Footer: DialogFooter footer }
+            && footer.NaturalWidth + Dialogs.DialogLayoutMeasures.ChromeAllowance is var tray && tray > options.PreferredWidth)
+            options = options with { PreferredWidth = tray };
+
         var completion = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
 
@@ -471,6 +475,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     private Control BuildFrameContent(Control content, DialogOptions options, DesignTokens.Metrics metrics)
     {
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
+        Avalonia.Controls.Documents.TextElement.SetFontSize(layout, DesignTokens.For(InterfaceDensity.Compact).FontSize);
 
         var accent = new Border { Height = 3 };
 

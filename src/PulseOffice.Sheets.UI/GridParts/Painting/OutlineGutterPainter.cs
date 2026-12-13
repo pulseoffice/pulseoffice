@@ -8,6 +8,8 @@ namespace PulseOffice.Sheets.UI.GridParts.Painting;
 internal sealed class OutlineGutterPainter(GridViewport viewport)
 {
     private const double Box = 10;
+    private const double EndGap = 3;
+    private const double Tick = 4;
 
     public void Paint(DrawingContext context, IBrush background, IBrush foreground, IBrush lineBrush)
     {
@@ -15,6 +17,7 @@ internal sealed class OutlineGutterPainter(GridViewport viewport)
         var geometry = viewport.Geometry;
         var surface = viewport.Surface;
         var pen = new Pen(lineBrush);
+        var bracket = new Pen(foreground is ISolidColorBrush ink ? new Avalonia.Media.Immutable.ImmutableSolidColorBrush(ink.Color, 0.6) : foreground);
         var mark = new Pen(foreground, 1.2);
         var gutter = viewport.Gutter;
 
@@ -25,7 +28,7 @@ internal sealed class OutlineGutterPainter(GridViewport viewport)
                 {
                     var across = gutter.SlotOffset(toggle.Level) + gutter.SlotSize / 2;
                     if (!toggle.Collapsed && RowSpan(geometry, toggle) is var (top, bottom) && bottom > top)
-                        context.DrawLine(pen, new Point(across, top), new Point(across, bottom));
+                        DrawBracket(context, bracket, new Point(across, top), new Point(across, bottom), toggle);
                     if (geometry.RowHeight(toggle.Index) <= 0) continue;
                     var along = RowStart(geometry, toggle.Index) + geometry.RowHeight(toggle.Index) / 2;
                     DrawToggle(context, background, pen, mark, new Point(across, along), toggle.Collapsed);
@@ -44,7 +47,7 @@ internal sealed class OutlineGutterPainter(GridViewport viewport)
                 {
                     var across = gutter.SlotOffset(toggle.Level) + gutter.SlotSize / 2;
                     if (!toggle.Collapsed && ColumnSpan(geometry, toggle) is var (left, right) && right > left)
-                        context.DrawLine(pen, new Point(left, across), new Point(right, across));
+                        DrawBracket(context, bracket, new Point(left, across), new Point(right, across), toggle);
                     if (geometry.ColumnWidth(toggle.Index) <= 0) continue;
                     var along = ColumnStart(geometry, toggle.Index) + geometry.ColumnWidth(toggle.Index) / 2;
                     DrawToggle(context, background, pen, mark, new Point(along, across), toggle.Collapsed);
@@ -64,12 +67,22 @@ internal sealed class OutlineGutterPainter(GridViewport viewport)
         geometry.RowHeaderWidth + geometry.ColumnOffset(column) - (column < geometry.FrozenColumns ? viewport.PaneScroll.X : viewport.Scroll.X);
 
     private (double Start, double End) RowSpan(GridGeometry geometry, OutlineButton toggle) =>
-        (RowStart(geometry, Math.Min(toggle.SpanFirst, toggle.Index + 1)),
-         RowStart(geometry, Math.Max(toggle.SpanLast + 1, toggle.Index)));
+        toggle.Index < toggle.SpanFirst
+            ? (RowStart(geometry, toggle.Index) + geometry.RowHeight(toggle.Index) / 2, RowStart(geometry, toggle.SpanLast + 1) - EndGap)
+            : (RowStart(geometry, toggle.SpanFirst) + EndGap, RowStart(geometry, toggle.Index) + geometry.RowHeight(toggle.Index) / 2);
 
     private (double Start, double End) ColumnSpan(GridGeometry geometry, OutlineButton toggle) =>
-        (ColumnStart(geometry, Math.Min(toggle.SpanFirst, toggle.Index + 1)),
-         ColumnStart(geometry, Math.Max(toggle.SpanLast + 1, toggle.Index)));
+        toggle.Index < toggle.SpanFirst
+            ? (ColumnStart(geometry, toggle.Index) + geometry.ColumnWidth(toggle.Index) / 2, ColumnStart(geometry, toggle.SpanLast + 1) - EndGap)
+            : (ColumnStart(geometry, toggle.SpanFirst) + EndGap, ColumnStart(geometry, toggle.Index) + geometry.ColumnWidth(toggle.Index) / 2);
+
+    private void DrawBracket(DrawingContext context, Pen pen, Point start, Point end, OutlineButton toggle)
+    {
+        context.DrawLine(pen, start, end);
+        var far = toggle.Index < toggle.SpanFirst ? end : start;
+        var tick = start.X == end.X ? new Vector(Tick, 0) : new Vector(0, Tick);
+        context.DrawLine(pen, far, far + tick);
+    }
 
     private void DrawToggle(DrawingContext context, IBrush background, Pen frame, Pen mark, Point centre, bool collapsed)
     {

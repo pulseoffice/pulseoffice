@@ -6,9 +6,11 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.GridParts.Painting;
 
-internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, GridDisplayOptions options)
+internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, GridDisplayOptions options, IInterfaceFont font)
 {
     private const double Padding = 4;
+    private const double TextSize = 11;
+    private const double MarkSize = 6;
 
     public Rect NoteBounds(CellAddress address, CellComment comment)
     {
@@ -55,15 +57,46 @@ internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, G
             context.FillRectangle(fill, bounds);
             context.DrawRectangle(border, bounds);
 
-            var text = new FormattedText(
-                Text(comment), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, ink)
-            {
-                MaxTextWidth = Math.Max(bounds.Width - 2 * Padding, 1),
-                MaxTextHeight = Math.Max(bounds.Height - 2 * Padding, 1),
-            };
+            var body = Text(comment);
+            var width = Math.Max(bounds.Width - 2 * Padding, 1);
+            var text = Lay(body, width, ink);
+            var lines = WholeLines(bounds.Height, ink);
+            var continues = text.Height > LineHeight(ink) * lines + 1;
+            if (continues) text.MaxLineCount = lines;
+
             using (context.PushClip(bounds))
+            {
                 viewport.DrawText(context, text, new Point(bounds.X + Padding, bounds.Y + Padding));
+                if (continues) DrawContinuation(context, bounds, ink);
+            }
         }
+    }
+
+    public int WholeLines(double height, IBrush ink) =>
+        Math.Max(1, (int)((height - 2 * Padding + 1) / LineHeight(ink)));
+
+    private double LineHeight(IBrush ink) => Lay("Ag", double.PositiveInfinity, ink).Height;
+
+    private FormattedText Lay(string text, double width, IBrush ink)
+    {
+        var formatted = new FormattedText(
+            text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(font.Family), TextSize, ink);
+        if (!double.IsInfinity(width)) formatted.MaxTextWidth = width;
+        return formatted;
+    }
+
+    private void DrawContinuation(DrawingContext context, Rect bounds, IBrush ink)
+    {
+        var mark = new StreamGeometry();
+        using (var draw = mark.Open())
+        {
+            draw.BeginFigure(new Point(bounds.Right - MarkSize * 2, bounds.Bottom - MarkSize - 1), true);
+            draw.LineTo(new Point(bounds.Right - MarkSize, bounds.Bottom - MarkSize - 1));
+            draw.LineTo(new Point(bounds.Right - MarkSize * 1.5, bounds.Bottom - 3));
+            draw.EndFigure(true);
+        }
+
+        context.DrawGeometry(theme.Brush(Palette.Keys.TextSecondary, ink), null, mark);
     }
 
     private string Text(CellComment comment) =>

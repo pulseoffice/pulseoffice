@@ -29,7 +29,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.object.positionSize") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -56,7 +56,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.save") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
@@ -66,7 +66,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.replace") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -77,7 +77,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.color") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -93,7 +93,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.tone") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -109,7 +109,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.colorReplacer") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -120,7 +120,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.compress") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -131,7 +131,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.altText") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -142,7 +142,7 @@ public sealed class LedgerImageCommands(
         Prototype("ledger.image.crop") with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
@@ -156,7 +156,7 @@ public sealed class LedgerImageCommands(
         Prototype(id) with
         {
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,

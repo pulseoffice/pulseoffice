@@ -114,13 +114,13 @@ public sealed class SlideRenderer : ISlideRenderer
             layers.Add(new SlideLayer(target, context => PaintBackground(context, inherited, master.BackgroundLayout, target, scale)));
 
         if (slide.ShowMasterObjects)
-            foreach (var decoration in master.DecorationFor(slide))
+            foreach (var decoration in master.DecorationFor(slide).Select(_tables.Drawn))
                 layers.Add(new SlideLayer(Bounds(decoration, target, scale),
                     context => PaintElement(context, decoration, target, scale, theme, palette, fields, ElementVisual.Shown, backdrop)) { Element = decoration });
 
         if (palette.Underlay is { } underlay) layers.Add(new SlideLayer(target, underlay));
 
-        foreach (var element in slide.InZOrder().Where(element => !element.Hidden).Select(element => palette.Live is { } live && live.Id == element.Id ? live : element))
+        foreach (var element in slide.InZOrder().Where(element => !element.Hidden).Select(element => palette.Live is { } live && live.Id == element.Id ? live : element).Select(_tables.Drawn))
         {
             var visual = visuals?.Invoke(element.Id) ?? ElementVisual.Shown;
             layers.Add(new SlideLayer(Bounds(element, target, scale),
@@ -135,6 +135,8 @@ public sealed class SlideRenderer : ISlideRenderer
 
         return layers;
     }
+
+    private readonly PulseOffice.Presentations.UI.Rendering.SlideTableFrames _tables = new();
 
     private readonly PulseOffice.Drawing.Assets.ImageHeader _header = new();
 

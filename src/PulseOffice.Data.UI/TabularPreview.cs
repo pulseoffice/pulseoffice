@@ -40,7 +40,7 @@ public sealed class DataPreviewControl : Control
     {
         var paper = DataTableInks.Document;
         return new DataTableInks(Shade(Palette.Keys.Surface, paper.Paper), Shade(Palette.Keys.TextPrimary, paper.Text),
-            Shade(Palette.Keys.TextSecondary, paper.Muted), Shade(AccentService.AccentTextKey, paper.Text));
+            Shade(Palette.Keys.TextSecondary, paper.Muted), Shade(AccentService.AccentTextKey, paper.Text)) { OneLineRows = true };
     }
 
     private Color Shade(string key, Color fallback) => this.FindResource(key) is ISolidColorBrush brush ? brush.Color : fallback;

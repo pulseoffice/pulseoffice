@@ -42,7 +42,8 @@ public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText v
         var dates = new Dictionary<string, DateTime>(StringComparer.CurrentCultureIgnoreCase);
         ArgumentNullException.ThrowIfNull(sheet);
         var column = range.Start.Column + columnOffset;
-        var counts = new SortedDictionary<string, int>(StringComparer.CurrentCultureIgnoreCase);
+        var counts = new Dictionary<string, int>(StringComparer.CurrentCultureIgnoreCase);
+        var magnitudes = new Dictionary<string, double>(StringComparer.CurrentCultureIgnoreCase);
         var shownNumbers = new Dictionary<string, string>(StringComparer.CurrentCultureIgnoreCase);
         var colours = new List<ColorFilterCriterion>();
         var blanks = 0;
@@ -63,7 +64,11 @@ public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText v
                     dates[shown] = moment;
                 else if (value.Kind == ValueKind.Number)
                     shownNumbers[shown] = values.Display(shown, false);
-                if (value.Kind == ValueKind.Number) numbers++;
+                if (value.Kind == ValueKind.Number)
+                {
+                    numbers++;
+                    magnitudes[shown] = value.AsNumber();
+                }
                 else texts++;
             }
 
@@ -74,7 +79,10 @@ public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText v
         }
 
         return new FilterColumnFacts(
-            [.. counts.Select(pair => new FilterValueCount(pair.Key, pair.Value)
+            [.. counts
+                .OrderBy(pair => magnitudes.GetValueOrDefault(pair.Key, double.PositiveInfinity))
+                .ThenBy(pair => pair.Key, StringComparer.CurrentCultureIgnoreCase)
+                .Select(pair => new FilterValueCount(pair.Key, pair.Value)
             {
                 Date = dates.TryGetValue(pair.Key, out var date) ? date : null,
                 Shown = shownNumbers.GetValueOrDefault(pair.Key),

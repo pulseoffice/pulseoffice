@@ -23,7 +23,7 @@ public sealed class ParagraphTypesetter(ITextTheme theme, double scale)
 {
     public const double PointToTwip = 20.0;
 
-    public const double MinimumEm = 4;
+    public const double MinimumEm = 0.1;
 
     public const double MaximumEm = 30000;
 
@@ -53,6 +53,7 @@ public sealed class ParagraphTypesetter(ITextTheme theme, double scale)
             new SolidColorBrush(color))
         {
             MaxTextWidth = Math.Max(1, maxWidth),
+            Trimming = TextTrimming.None,
             TextAlignment = paragraph.Align switch
             {
                 TextAlign.Center => TextAlignment.Center,
@@ -381,7 +382,7 @@ public sealed class TextBlockTypesetter(
         foreach (var line in lines.Break(content, Math.Max(1, width - firstX), Math.Max(1, width - margin), Natural))
         {
             var x = line.Start == 0 ? firstX : margin;
-            var end = Math.Max(line.End, line.Next);
+            var end = line.Next > line.End && content[line.Next - 1] is '\n' or '\r' or '\v' or '\u2028' ? line.End : Math.Max(line.End, line.Next);
             var formatted = styled.Build(line.Start, end, Math.Max(1, width - x) + 0.5);
             segments.Add(new TypesetSegment(formatted, x, y, line.Start, end));
             y += formatted.Height;

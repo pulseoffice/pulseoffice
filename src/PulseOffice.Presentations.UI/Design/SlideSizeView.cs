@@ -22,36 +22,42 @@ public sealed record SlideSizeResult(SlideSize Size, bool FitContents, int First
 
 public sealed record SlideSizeServices(ISlideResize Resize, IMeasureUnits Units, IIconCatalog Icons, ITextCatalog Texts, IGalleryNavigator Navigator);
 
-public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog texts) : IThumbnailPainter<SlideSizePreset>
+public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog texts, Func<SlideSize> custom) : IThumbnailPainter<SlideSizePreset>
 {
     public Control Create(SlideSizePreset item, Size size)
     {
-        var slide = resize.For(item);
-        var ratio = (double)slide.Width.Value / Math.Max(1, slide.Height.Value);
-        var width = Math.Min(size.Width - 12, (size.Height - 12) * ratio);
-        var height = width / ratio;
-        var sheet = new Border
+        var frame = new Border { Width = size.Width, Height = size.Height };
+        Draw(frame, item);
+        return frame;
+    }
+
+    public void Repaint(Control thumbnail, SlideSizePreset item)
+    {
+        if (item == SlideSizePreset.Custom && thumbnail is Border frame) Draw(frame, item);
+    }
+
+    private void Draw(Border frame, SlideSizePreset item)
+    {
+        var slide = item == SlideSizePreset.Custom ? custom() : resize.For(item);
+        var ratio = (double)Math.Max(1, slide.Width.Value) / Math.Max(1, slide.Height.Value);
+        var width = Math.Min(frame.Width - 12, (frame.Height - 12) * ratio);
+        frame.Child = new Border
         {
-            Width = item == SlideSizePreset.Custom ? (size.Height - 16) * 1.3 : width,
-            Height = item == SlideSizePreset.Custom ? size.Height - 16 : height,
+            Width = width,
+            Height = width / ratio,
             BorderThickness = new Thickness(item == SlideSizePreset.Custom ? 1.5 : 1),
             CornerRadius = new CornerRadius(2),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock
             {
-                Text = item == SlideSizePreset.Custom ? "?" : Label(slide),
+                Text = Label(slide),
                 FontSize = 10,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         }.Themed(Border.BorderBrushProperty, item == SlideSizePreset.Custom ? "PulseAccent" : Palette.Keys.BorderStrong)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
-        return new Border { Width = size.Width, Height = size.Height, Child = sheet };
-    }
-
-    public void Repaint(Control thumbnail, SlideSizePreset item)
-    {
     }
 
     private string Label(SlideSize slide)
@@ -86,7 +92,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
         var presets = Enum.GetValues<SlideSizePreset>();
         _gallery = new ThumbnailGallery<SlideSizePreset>(
             [.. presets.Select(preset => new ThumbnailGalleryItem<SlideSizePreset>(preset, Texts[$"deck.slideSize.preset.{Key(preset)}"]))],
-            new SlideProportionPainter(services.Resize, services.Texts),
+            new SlideProportionPainter(services.Resize, services.Texts, () => _width is null || _height is null ? current : Size),
             services.Navigator,
             new ThumbnailGalleryOptions
             {
@@ -221,6 +227,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
         _syncing = true;
         _gallery.Select(_services.Resize.Recognize(Size));
         _orientation.SelectedIndex = _services.Resize.IsPortrait(Size) ? 1 : 0;
+        _gallery.RefreshThumbnails();
         _syncing = false;
     }
 
@@ -231,6 +238,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
         _height.Value = Math.Round(size.Height.ToCentimeters(), 2);
         _orientation.SelectedIndex = _services.Resize.IsPortrait(size) ? 1 : 0;
         _gallery.Select(_services.Resize.Recognize(size));
+        _gallery.RefreshThumbnails();
         _syncing = false;
     }
 

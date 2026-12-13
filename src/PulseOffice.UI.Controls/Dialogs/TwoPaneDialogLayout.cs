@@ -14,6 +14,7 @@ public sealed class TwoPaneDialogLayout : UserControl
     private readonly Grid _grid;
     private readonly StackPanel _settings;
     private readonly Border _previewHost;
+    private Control _settingsHost;
     private readonly TextBlock _explanation;
     private readonly ContentControl _header;
     private readonly List<DialogSection> _sections = [];
@@ -33,6 +34,7 @@ public sealed class TwoPaneDialogLayout : UserControl
         _header = new ContentControl { Content = _explanation, Margin = new Thickness(0, 0, 0, metrics.SpacingLarge) };
 
         _settings = new StackPanel { Spacing = metrics.SpacingLarge };
+        _settingsHost = _settings;
         Grid.SetIsSharedSizeScope(_settings, true);
 
         _previewHost = new Border
@@ -96,6 +98,17 @@ public sealed class TwoPaneDialogLayout : UserControl
         }
     }
 
+    public void ScrollSettings(double tallest)
+    {
+        if (_settingsHost != _settings) return;
+        _grid.Children.Remove(_settings);
+        _settingsHost = new DialogScroller(_settings) { MaxHeight = tallest };
+        Grid.SetRow(_settingsHost, 1);
+        _grid.RowDefinitions[1].Height = GridLength.Star;
+        _grid.Children.Add(_settingsHost);
+        PlacePreview(IsPreviewBelow);
+    }
+
     public Border PreviewHost => _previewHost;
 
     public IReadOnlyList<DialogSection> Sections => _sections;
@@ -154,7 +167,7 @@ public sealed class TwoPaneDialogLayout : UserControl
 
         Grid.SetRow(_previewHost, below ? 2 : 1);
         Grid.SetColumn(_previewHost, below ? 0 : 1);
-        Grid.SetColumnSpan(_settings, below ? 2 : 1);
+        Grid.SetColumnSpan(_settingsHost, below ? 2 : 1);
         Grid.SetColumnSpan(_previewHost, below ? 2 : 1);
         _grid.ColumnSpacing = below || Preview is null ? 0 : _metrics.SpacingLarge;
         _previewHost.Margin = below ? new Thickness(0, _metrics.SpacingLarge, 0, 0) : default;

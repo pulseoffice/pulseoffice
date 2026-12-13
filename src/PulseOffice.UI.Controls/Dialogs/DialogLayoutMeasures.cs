@@ -8,6 +8,8 @@ public static class DialogLayoutMeasures
 
     public const double EditorWidth = 220;
 
+    public const double WidestEditor = 560;
+
     public const double PreviewWidth = 240;
 
     public const double MinimumDialogWidth = 400;

@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Text;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
 
@@ -13,12 +15,17 @@ public sealed class CellGridSketch : UserControl
     private readonly IBrush _headerFill = new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6));
     private readonly IBrush _markFill = new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7));
 
+    private const double CellPadding = 10;
+    private const double WidestCell = 132;
+
+    private readonly ILabelWidth _widths;
     private readonly LedgerDialogKit _kit;
     private readonly Grid _grid = new();
     private readonly double _cellWidth;
 
-    public CellGridSketch(LedgerDialogKit kit, double cellWidth = 58)
+    public CellGridSketch(LedgerDialogKit kit, double cellWidth = 58, ILabelWidth? widths = null)
     {
+        _widths = widths ?? new LabelWidth(new ThemeInterfaceFont());
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _cellWidth = cellWidth;
         Content = new Border
@@ -33,6 +40,25 @@ public sealed class CellGridSketch : UserControl
 
     public IReadOnlyList<IReadOnlyList<SketchCell>> Shown { get; private set; } = [];
 
+    public double Room { get; set; } = double.PositiveInfinity;
+
+    private double[] Widths(IReadOnlyList<IReadOnlyList<SketchCell>> rows, int columns)
+    {
+        double[] widths = [.. Enumerable.Range(0, columns).Select(column => WidthOf(rows, column))];
+        var spare = widths.Sum(width => width - _cellWidth);
+        var excess = widths.Sum() + 1 - Room;
+        if (excess <= 0 || spare <= 0) return widths;
+        var kept = Math.Max(0, 1 - excess / spare);
+        return [.. widths.Select(width => Math.Floor(_cellWidth + (width - _cellWidth) * kept))];
+    }
+
+    private double WidthOf(IReadOnlyList<IReadOnlyList<SketchCell>> rows, int column)
+    {
+        var widest = rows.Where(row => column < row.Count).Max(row => _widths.Of(
+            row[column].Text, _kit.Metrics.FontSizeSmall, row[column].Header ? FontWeight.SemiBold : FontWeight.Normal));
+        return Math.Clamp(Math.Ceiling(widest) + CellPadding, _cellWidth, Math.Max(_cellWidth, WidestCell));
+    }
+
     public void Show(IReadOnlyList<IReadOnlyList<SketchCell>> rows)
     {
         Shown = rows ?? throw new ArgumentNullException(nameof(rows));
@@ -43,7 +69,7 @@ public sealed class CellGridSketch : UserControl
         if (rows.Count == 0) return;
 
         var columns = rows.Max(row => row.Count);
-        for (var column = 0; column < columns; column++) _grid.ColumnDefinitions.Add(new ColumnDefinition(_cellWidth, GridUnitType.Pixel));
+        foreach (var width in Widths(rows, columns)) _grid.ColumnDefinitions.Add(new ColumnDefinition(width, GridUnitType.Pixel));
         for (var row = 0; row < rows.Count; row++)
         {
             _grid.RowDefinitions.Add(new RowDefinition(20, GridUnitType.Pixel));

@@ -27,29 +27,6 @@ public sealed record HeaderFooterServices(
     IDeckSlidePictures Pictures, IPageSketchLayout Pages, IIconCatalog Icons, ITextCatalog Texts,
     IGalleryNavigator Navigator, IHeaderFooterDateFormats DateFormats, PulseOffice.Text.Rich.ITextCultures Cultures);
 
-public sealed class DateFormatPainter(IHeaderFooterDateFormats formats, DateTime moment, CultureInfo culture) : IThumbnailPainter<HeaderFooterDateFormat>
-{
-    public Control Create(HeaderFooterDateFormat item, Size size) => new Border
-    {
-        Width = size.Width,
-        Height = size.Height,
-        Padding = new Thickness(4),
-        Child = new TextBlock
-        {
-            Text = formats.Render(item, moment, culture),
-            FontSize = 11,
-            TextWrapping = TextWrapping.Wrap,
-            TextAlignment = TextAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
-    }.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
-
-    public void Repaint(Control thumbnail, HeaderFooterDateFormat item)
-    {
-    }
-}
-
 public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
     private const double PreviewWidth = 320;
@@ -60,16 +37,21 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
     private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly CheckBox _date = new();
     private readonly IconChoiceGroup _dateMode;
-    private readonly TextBox _fixedDate = new() { Width = 200 };
-    private readonly ThumbnailGallery<HeaderFooterDateFormat> _dateFormat;
+    private readonly TextBox _fixedDate = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly ComboBox _dateFormat = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly IReadOnlyList<HeaderFooterDateFormat> _formats;
+    private DialogRow[] _dateRows = [];
+    private DialogRow? _formatRow;
+    private DialogRow? _fixedRow;
+    private DialogRow? _footerRow;
     private readonly CheckBox _number = new();
     private readonly CheckBox _footer = new();
-    private readonly TextBox _footerText = new() { Width = 240 };
+    private readonly TextBox _footerText = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _skipTitle = new();
     private readonly CheckBox _notesHeader = new();
-    private readonly TextBox _notesHeaderText = new() { Width = 240 };
+    private readonly TextBox _notesHeaderText = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _notesFooter = new();
-    private readonly TextBox _notesFooterText = new() { Width = 240 };
+    private readonly TextBox _notesFooterText = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _notesNumber = new();
     private readonly Panel _slidePreview = new();
     private readonly PagePreview _notesPreview;
@@ -92,23 +74,12 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
             ],
             services.Icons, _metrics, Texts["deck.headerFooter.showDate"], current.DateIsFixed ? 1 : 0, showLabels: true);
         _dateMode.SelectionChanged += (_, _) => Refresh();
-        _dateFormat = new ThumbnailGallery<HeaderFooterDateFormat>(
-            [.. services.DateFormats.All.Select(info => new ThumbnailGalleryItem<HeaderFooterDateFormat>(info.Format, Texts[$"deck.headerFooter.format.{info.Key}"]))],
-            new DateFormatPainter(services.DateFormats, DateTime.Now, Culture),
-            services.Navigator,
-            new ThumbnailGalleryOptions
-            {
-                TileWidth = 104,
-                ThumbnailHeight = 40,
-                Columns = 3,
-                Scrolls = true,
-                MaxViewportHeight = 168,
-                FrameRadius = _metrics.RadiusTight,
-                AccessibleName = Texts["deck.headerFooter.dateFormat"],
-            },
-            _metrics);
-        _dateFormat.Select(current.DateFormat);
+        _formats = [.. services.DateFormats.All.Select(info => info.Format)];
+        _dateFormat.ItemsSource = services.DateFormats.All
+            .Select(info => $"{services.DateFormats.Render(info.Format, DateTime.Now, Culture)} · {Texts[$"deck.headerFooter.format.{info.Key}"]}").ToList();
+        _dateFormat.SelectedIndex = Math.Max(0, _formats.ToList().IndexOf(current.DateFormat));
         _dateFormat.SelectionChanged += (_, _) => Refresh();
+        AutomationProperties.SetName(_dateFormat, Texts["deck.headerFooter.dateFormat"]);
         _fixedDate.Text = current.DateIsFixed && current.FixedDate.Length > 0 ? current.FixedDate : DateTime.Now.ToString("d", Culture);
         Edit(_fixedDate, "deck.headerFooter.fixedDate");
         Check(_number, "deck.headerFooter.showNumber", current.ShowSlideNumber);
@@ -153,7 +124,9 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
 
     public IconChoiceGroup DateMode => _dateMode;
 
-    public ThumbnailGallery<HeaderFooterDateFormat> DateFormat => _dateFormat;
+    public ComboBox DateFormat => _dateFormat;
+
+    public TextBox FixedDate => _fixedDate;
 
     public CheckBox Number => _number;
 
@@ -172,7 +145,7 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
         ShowDate = _date.IsChecked == true,
         DateIsFixed = _dateMode.SelectedIndex == 1,
         FixedDate = _dateMode.SelectedIndex == 1 ? _fixedDate.Text ?? string.Empty : string.Empty,
-        DateFormat = _dateFormat.SelectedIndex >= 0 ? _dateFormat.SelectedItem : HeaderFooterDateFormat.ShortDate,
+        DateFormat = _dateFormat.SelectedIndex >= 0 ? _formats[_dateFormat.SelectedIndex] : HeaderFooterDateFormat.ShortDate,
         ShowFooter = _footer.IsChecked == true,
         FooterText = _footerText.Text ?? string.Empty,
         ShowSlideNumber = _number.IsChecked == true,
@@ -193,15 +166,16 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
     private Control SlidesPage()
     {
         var section = new DialogSection(Texts["deck.headerFooter.include"], _metrics);
-        section.Add(null, _date, DialogRowKind.Indented);
-        section.Add(null, _dateMode, DialogRowKind.Indented);
-        section.Add(null, _dateFormat, DialogRowKind.Indented);
-        section.Add(null, _fixedDate, DialogRowKind.Indented);
-        section.Add(null, _number, DialogRowKind.Indented);
-        section.Add(null, _footer, DialogRowKind.Indented);
-        section.Add(null, _footerText, DialogRowKind.Indented);
+        section.Add(null, _date, DialogRowKind.Wide);
+        var mode = section.Add(null, _dateMode, DialogRowKind.Wide);
+        _formatRow = section.Add(Texts["deck.headerFooter.dateFormat"], _dateFormat);
+        _fixedRow = section.Add(Texts["deck.headerFooter.fixedDate"], _fixedDate);
+        _dateRows = [mode, _formatRow, _fixedRow];
+        section.Add(null, _number, DialogRowKind.Wide);
+        section.Add(null, _footer, DialogRowKind.Wide);
+        _footerRow = section.Add(Texts["deck.headerFooter.footerText"], _footerText);
         var options = new DialogSection(Texts["form.section.options"], _metrics);
-        options.Add(null, _skipTitle, DialogRowKind.Indented);
+        options.Add(null, _skipTitle, DialogRowKind.Wide);
         var settings = new StackPanel { Spacing = _metrics.SpacingLarge, Children = { section, options } };
         Grid.SetIsSharedSizeScope(settings, true);
         return TwoColumns(settings, _slidePreview);
@@ -210,11 +184,11 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
     private Control NotesPage()
     {
         var section = new DialogSection(Texts["deck.headerFooter.includeNotes"], _metrics);
-        section.Add(null, _notesHeader, DialogRowKind.Indented);
-        section.Add(null, _notesHeaderText, DialogRowKind.Indented);
-        section.Add(null, _notesFooter, DialogRowKind.Indented);
-        section.Add(null, _notesFooterText, DialogRowKind.Indented);
-        section.Add(null, _notesNumber, DialogRowKind.Indented);
+        section.Add(null, _notesHeader, DialogRowKind.Wide);
+        section.Add(Texts["deck.headerFooter.headerText"], _notesHeaderText);
+        section.Add(null, _notesFooter, DialogRowKind.Wide);
+        section.Add(Texts["deck.headerFooter.footerText"], _notesFooterText);
+        section.Add(null, _notesNumber, DialogRowKind.Wide);
         Grid.SetIsSharedSizeScope(section, true);
         return TwoColumns(section, _notesPreview);
     }
@@ -251,15 +225,12 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
 
     private void Refresh()
     {
-        if (_dateMode is null || _dateFormat is null) return;
+        if (_dateMode is null || _formats is null || _formatRow is null || _fixedRow is null || _footerRow is null) return;
         var settings = Settings();
-        _dateMode.IsEnabled = settings.ShowDate;
-        _fixedDate.IsEnabled = settings.ShowDate && settings.DateIsFixed;
-        _dateFormat.IsVisible = !settings.DateIsFixed;
-        _dateFormat.IsEnabled = settings.ShowDate;
-        _dateFormat.Opacity = settings.ShowDate ? 1 : 0.45;
-        _fixedDate.IsVisible = settings.DateIsFixed;
-        _footerText.IsEnabled = settings.ShowFooter;
+        foreach (var row in _dateRows) row.IsVisible = settings.ShowDate;
+        _formatRow.IsVisible = settings is { ShowDate: true, DateIsFixed: false };
+        _fixedRow.IsVisible = settings is { ShowDate: true, DateIsFixed: true };
+        _footerRow.IsVisible = settings.ShowFooter;
         _notesHeaderText.IsEnabled = _notesHeader.IsChecked == true;
         _notesFooterText.IsEnabled = _notesFooter.IsChecked == true;
 

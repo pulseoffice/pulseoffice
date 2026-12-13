@@ -90,6 +90,7 @@
   </Style>
 
   <Style Selector="Border.measureFrame">
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldBorder}" />
     <Setter Property="Transitions">
       <Transitions>
@@ -293,7 +294,7 @@
   </Style>
 
   <Style Selector="Button.ribbon.checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource PulsePressed}" />
+    <Setter Property="Background" Value="{DynamicResource PulseAccentSubtle}" />
   </Style>
 
   <Style Selector="Button.ribbon.field /template/ ContentPresenter#PART_ContentPresenter">
@@ -387,7 +388,8 @@
     <Setter Property="FontSize" Value="11" />
     <Setter Property="Background" Value="{DynamicResource PulseSurfaceOverlay}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
-    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseBorderStrong}" />
   </Style>
 
 

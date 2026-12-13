@@ -157,7 +157,8 @@ public sealed class AccentService : IAccentService
             module == ModuleKind.Shell ? Palette.Colors(variant)[Palette.Keys.TextPrimary] : text);
 
         _application.Resources[AccentSubtleKey] =
-            new Avalonia.Media.SolidColorBrush(accent, DesignTokens.SubtleAccentOpacity);
+            new Avalonia.Media.SolidColorBrush(
+                accent, variant == PaletteVariant.Light ? DesignTokens.SubtleAccentOpacity : DesignTokens.SubtleAccentOpacityOnDark);
 
         _application.Resources[FieldFocusKey] = new Avalonia.Media.SolidColorBrush(
             module == ModuleKind.Presentations ? Palette.Colors(variant)[Palette.Keys.TextPrimary] : accent);

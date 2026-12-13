@@ -7,19 +7,17 @@ using PulseOffice.Sheets.Styling;
 
 namespace PulseOffice.Sheets.UI.GridParts.Painting;
 
+internal readonly record struct CellForeground(IBrush Brush, CellInkOrigin Origin);
+
 internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices services, GridDisplayOptions options, IGridTheme theme)
 {
     private const double AnnotatedOpacity = 0.3;
 
     public void Paint(
-        DrawingContext context, FormattedCell presented, CellStyle style, IBrush foreground, Rect bounds,
-        Rect? spill = null, CellAddress? address = null)
+        DrawingContext context, FormattedCell presented, CellStyle style, CellForeground ink, Rect bounds,
+        Rect? spill = null, CellAddress? address = null, IReadOnlyList<Color>? painted = null)
     {
-        var chosen = style.Font.ColorHex != CellFont.Default.ColorHex
-            ? services.Paints.Brush(style.Font.ColorHex) ?? foreground
-            : foreground;
-
-        var brush = services.Paints.Brush(presented.ColorName) ?? chosen;
+        var brush = Ink(presented, style, ink, painted ?? []);
 
         var text = Layout(presented.Text, brush, style.Font);
 
@@ -117,6 +115,18 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
 
             if (address is { } cell) DrawSpellingMarks(context, presented.Text, style, cell, x, top + text.Height);
         }
+    }
+
+    private IBrush Ink(FormattedCell presented, CellStyle style, CellForeground ink, IReadOnlyList<Color> painted)
+    {
+        var chosen = services.Paints.Brush(presented.ColorName)
+                     ?? (style.Font.ColorHex != CellFont.Default.ColorHex ? services.Paints.Brush(style.Font.ColorHex) : null);
+
+        if ((chosen ?? ink.Brush) is not ISolidColorBrush wanted) return chosen ?? ink.Brush;
+
+        var origin = chosen is null ? ink.Origin : CellInkOrigin.Chosen;
+        var readable = services.Ink.Readable(wanted.Color, origin, theme.Sheet, painted);
+        return readable == wanted.Color ? wanted : services.Paints.Brush(readable);
     }
 
     private void DrawAnnotated(DrawingContext context, FormattedText text, string shown, CellAddress? address, Point origin)

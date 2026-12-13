@@ -24,6 +24,7 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target is { } t && t.ViewMode() != entry.Mode,
             CheckedWhen = _ => Context.Target?.ViewMode() == entry.Mode,
+            IsChoice = true,
             Execute = (_, _) =>
             {
                 Context.Target?.SetViewMode(entry.Mode);
@@ -57,6 +58,7 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
         Prototype(id) with
         {
             CheckedWhen = _ => Context.Target is { } t && isOn(t.Options),
+            IsChoice = enabled is not null,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target is { } t && (enabled?.Invoke(t.Options) ?? true),

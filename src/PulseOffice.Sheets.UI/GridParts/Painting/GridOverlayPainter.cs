@@ -8,7 +8,7 @@ using PulseOffice.UI.Theming;
 namespace PulseOffice.Sheets.UI.GridParts.Painting;
 
 internal sealed class GridOverlayPainter(
-    GridViewport viewport, SheetSelection selection, GridDisplayOptions options, IGridTheme theme)
+    GridViewport viewport, SheetSelection selection, GridDisplayOptions options, IGridTheme theme, ITraceRuns traces)
 {
     public Rect ChoiceButtonBounds()
     {
@@ -172,32 +172,37 @@ internal sealed class GridOverlayPainter(
     {
         if (viewport.Sheet is not { } sheet || sheet.TraceArrows.Count == 0) return;
 
-        foreach (var arrow in sheet.TraceArrows)
+        foreach (var arrow in sheet.TraceArrows.Where(arrow => arrow.Kind == TraceKind.Invalid))
+            PaintInvalidMark(context, viewport.CellRect(arrow.From));
+
+        foreach (var run in traces.Group(sheet.TraceArrows.Where(arrow => arrow.Kind != TraceKind.Invalid)))
         {
-            if (arrow.Kind == TraceKind.Invalid)
-            {
-                PaintInvalidMark(context, viewport.CellRect(arrow.From));
-                continue;
-            }
-
-            var from = viewport.CellRect(arrow.From);
-            var to = viewport.CellRect(arrow.To);
-
-            var start = new Point(from.X + from.Width / 2, from.Y + from.Height / 2);
-            var end = new Point(to.X + to.Width / 2, to.Y + to.Height / 2);
-
-            var pen = new Pen(theme.Brush(arrow.Kind switch
+            var first = viewport.CellRect(run.From.Start);
+            var to = viewport.CellRect(run.To);
+            var pen = new Pen(theme.Brush(run.Kind switch
             {
                 TraceKind.Dependent => Palette.Keys.Success,
                 TraceKind.Error => Palette.Keys.Danger,
                 _ => Palette.Keys.Info,
             }, theme.Accent), 1.4);
 
+            if (!run.From.IsSingleCell) context.DrawRectangle(new Pen(pen.Brush, 1), viewport.SpanRect(run.From));
+            var start = first.Center;
+            var end = EdgeTowards(to, start);
             context.DrawLine(pen, start, end);
             PaintArrowHead(context, pen, start, end);
-
             context.DrawEllipse(pen.Brush, null, start, 3, 3);
         }
+    }
+
+    private Point EdgeTowards(Rect cell, Point from)
+    {
+        var centre = cell.Center;
+        var reach = centre - from;
+        var across = Math.Abs(reach.X) < 0.01 ? double.PositiveInfinity : cell.Width / 2 / Math.Abs(reach.X);
+        var down = Math.Abs(reach.Y) < 0.01 ? double.PositiveInfinity : cell.Height / 2 / Math.Abs(reach.Y);
+        var share = Math.Min(across, down);
+        return share >= 1 ? centre : centre - reach * share;
     }
 
     private void PaintInvalidMark(DrawingContext context, Rect cell)

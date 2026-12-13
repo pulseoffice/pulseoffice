@@ -39,7 +39,7 @@ public sealed class StatisticsView : LedgerDialogView
         Destination = new RangeFieldControl(new RangeField("destination", kit["tools.destination"], destination, cells), kit.Texts, kit.Metrics);
         Sketch = new CellGridSketch(kit, 64);
         _summary = kit.Note();
-        Layout.Preview = PreviewPane("statistics.preview", 280, Sketch, _summary);
+        Layout.Preview = PreviewPane("statistics.preview", 350, Sketch, _summary);
         var what = Layout.AddSection(kit["statistics.section.procedure"]);
         what.Add(null, Procedure, DialogRowKind.Wide);
         var where = Layout.AddSection(kit["statistics.section.data"]);
@@ -82,8 +82,17 @@ public sealed class StatisticsView : LedgerDialogView
                     Number: true))])
             .ToList();
         Sketch.Show(rows);
-        _summary.Text = table.Rows.Count == 0 ? string.Empty : Kit.Texts.Format("statistics.summary", table.Rows.Count, table.Rows.Max(row => row.Values.Count) + 1);
+        _summary.Text = table.Rows.Count == 0 ? string.Empty : Summary(table.Rows.Count, table.Rows.Max(row => row.Values.Count) + 1, rows);
         Report(table.Rows.Count == 0 ? Kit["status.tools.nothing"] : null);
+    }
+
+    private string Summary(int rows, int columns, IReadOnlyList<IReadOnlyList<SketchCell>> shown)
+    {
+        var whole = Kit.Texts.Format("statistics.summary", rows, columns);
+        var (shownRows, shownColumns) = (shown.Count, shown.Max(row => row.Count));
+        return shownRows == rows && shownColumns == columns
+            ? whole
+            : whole + Kit.Texts.Format("statistics.summary.partial", shownRows, shownColumns);
     }
 }
 

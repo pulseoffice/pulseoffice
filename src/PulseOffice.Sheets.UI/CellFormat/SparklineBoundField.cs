@@ -19,24 +19,25 @@ public sealed class SparklineBoundField : UserControl
         {
             ItemsSource = new[] { texts["sparkline.bound.individual"], texts["sparkline.bound.group"], texts["sparkline.bound.custom"] },
             SelectedIndex = (int)bound,
-            MinWidth = 180,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(_mode, accessibleName);
         _value = new TextBox
         {
             Width = 90,
             Text = manual?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
-            IsEnabled = bound == SparklineAxisBound.Custom,
+            IsVisible = bound == SparklineAxisBound.Custom,
         };
         AutomationProperties.SetName(_value, texts["sparkline.bound.value"]);
         _mode.SelectionChanged += (_, _) =>
         {
-            _value.IsEnabled = Bound == SparklineAxisBound.Custom;
+            _value.IsVisible = Bound == SparklineAxisBound.Custom;
             Changed?.Invoke(this, EventArgs.Empty);
         };
         _value.LostFocus += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 6 };
+        Grid.SetColumn(_value, 1);
         row.Children.Add(_mode);
         row.Children.Add(_value);
         Content = row;

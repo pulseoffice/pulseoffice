@@ -64,6 +64,9 @@ public sealed class StatisticalPlot : ChartPlotBase
         return PlotScale.Nice(lowest, highest, frame.Plot.Bottom, frame.Plot.Y);
     }
 
+    public override IReadOnlyList<ChartLegendItem> Legend(ChartDefinition definition, ChartData data) =>
+        definition.Type is ChartType.Histogram or ChartType.Pareto ? [] : base.Legend(definition, data);
+
     public override void Draw(ChartFrame frame)
     {
         switch (frame.Definition.Type)

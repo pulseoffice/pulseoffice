@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Text;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
@@ -24,23 +25,31 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
     private readonly IReadOnlyList<IconChoice> _choices;
     private readonly ExclusiveChoices _group = new();
     private readonly DesignTokens.Metrics _metrics;
+    private readonly ILabelWidth _widths;
     private readonly bool _sized;
+    private readonly int _columns;
 
     public IconChoiceGroup(
         IReadOnlyList<IconChoice> choices, IIconCatalog? icons, DesignTokens.Metrics metrics,
-        string accessibleName, int selected = 0, bool showLabels = false, int columns = 0)
+        string accessibleName, int selected = 0, bool showLabels = false, int columns = 0, ILabelWidth? widths = null)
     {
+        _widths = widths ?? new LabelWidth(new ThemeInterfaceFont());
         ArgumentNullException.ThrowIfNull(choices);
         _choices = choices;
+        _metrics = metrics;
+        _columns = showLabels ? columns : 0;
+        _sized = showLabels && columns == 0;
 
         Panel row = columns > 0
-            ? new UniformGrid { Columns = columns }
+            ? new FittingGridPanel { MaximumColumns = columns }
             : new SegmentPanel();
         foreach (var choice in choices)
         {
             var item = new ToggleButton
             {
-                MinWidth = metrics.ControlHeight + 4,
+                MinWidth = columns > 0 && showLabels
+                    ? Math.Ceiling(_widths.WidestWord(choice.Label, metrics.FontSize) + Chrome) + 2
+                    : metrics.ControlHeight + 4,
                 Height = columns > 0 ? double.NaN : metrics.ControlHeight,
                 MinHeight = metrics.ControlHeight,
                 Padding = new Thickness(showLabels ? metrics.SpacingSmall : 0, columns > 0 && showLabels ? 2 : 0),
@@ -48,7 +57,6 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
                 BorderThickness = new Thickness(0),
                 HorizontalContentAlignment = columns > 0 || showLabels ? HorizontalAlignment.Left : HorizontalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                Margin = columns > 0 ? new Thickness(1) : default,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Content = Face(choice, icons, metrics, showLabels, wraps: columns > 0),
             };
@@ -70,9 +78,6 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
         }.Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
-        _metrics = metrics;
-        _sized = showLabels && columns == 0;
-
         AutomationProperties.SetName(this, accessibleName);
         AutomationProperties.SetName(frame, accessibleName);
         Content = frame;
@@ -80,13 +85,12 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
 
     public event EventHandler<int>? SelectionChanged;
 
-    public double NaturalWidth => _sized ? Math.Ceiling(_choices.Sum(choice => WidthOf(choice.Label, _metrics) + Chrome)) + FrameAllowance : 0;
+    public double NaturalWidth =>
+        _sized ? Math.Ceiling(_choices.Sum(choice => _widths.Of(choice.Label, _metrics.FontSize) + Chrome)) + FrameAllowance
+        : _columns > 0 ? Math.Min(_columns, _choices.Count) * (Items.Max(item => item.MinWidth) + SegmentPanel.Gap) + FrameAllowance
+        : 0;
 
     private double Chrome => 3 * _metrics.SpacingSmall + _metrics.IconSize + SegmentPanel.Gap;
-
-    private static double WidthOf(string label, DesignTokens.Metrics metrics) => new Avalonia.Media.FormattedText(
-        label, System.Globalization.CultureInfo.CurrentCulture, Avalonia.Media.FlowDirection.LeftToRight,
-        new Avalonia.Media.Typeface(new ThemeInterfaceFont().Family), metrics.FontSize, null).WidthIncludingTrailingWhitespace;
 
     public IReadOnlyList<ToggleButton> Items => _group.Items;
 

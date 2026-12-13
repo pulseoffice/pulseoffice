@@ -24,7 +24,7 @@ public sealed class ChromePainter
 
     private sealed class ChromeBand(DrawingContext context, Rect target, Theme theme, IBrush ink)
     {
-        private readonly double _fontSize = Math.Max(7, target.Height * 0.030);
+        private readonly double _fontSize = Math.Max(0.1, target.Height * 0.030);
         private readonly double _margin = target.Width * 0.035;
         private readonly double _top = target.Bottom - target.Height * 0.06;
         private readonly double _height = target.Height * 0.05;

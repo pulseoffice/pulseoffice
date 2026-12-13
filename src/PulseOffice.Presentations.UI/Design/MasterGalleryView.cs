@@ -94,7 +94,7 @@ public sealed class MasterGalleryView : UserControl, IDialogContent, IDialogFoot
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = metrics.SpacingMedium,
-                Children = { new TextBlock { Text = prompt, VerticalAlignment = VerticalAlignment.Center }, _name },
+                Children = { new TextBlock { Text = prompt, FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), _name },
             };
             content.Children.Add(row);
             Suggest(_gallery.SelectedIndex);

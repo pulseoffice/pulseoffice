@@ -132,6 +132,7 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
     private Control BuildPreview() => new StackPanel
     {
         Width = 150,
+        HorizontalAlignment = HorizontalAlignment.Left,
         Spacing = _kit.Metrics.SpacingSmall,
         Children =
         {

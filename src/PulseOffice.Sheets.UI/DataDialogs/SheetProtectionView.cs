@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
+using PulseOffice.UI.Controls.Choices;
 using PulseOffice.UI.Controls.Dialogs;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
@@ -40,16 +41,8 @@ public sealed class SheetProtectionView : LedgerDialogView
             password.Add(kit["protect.confirm"], Confirmation);
             password.Add(null, kit.Note(kit["protect.passwordHint"]), DialogRowKind.Indented);
             var allowed = Layout.AddSection(kit["protect.section.allow"]);
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), ColumnSpacing = kit.Metrics.SpacingLarge, RowSpacing = 2 };
-            for (var index = 0; index < _permissions.Count; index++)
-            {
-                var box = _permissions[index].Box;
-                Grid.SetColumn(box, index % 2);
-                Grid.SetRow(box, index / 2);
-                if (index % 2 == 0) grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                grid.Children.Add(box);
-            }
-
+            var grid = new FittingGridPanel { ColumnGap = kit.Metrics.SpacingLarge };
+            foreach (var (_, box) in _permissions) grid.Children.Add(box);
             allowed.Add(null, grid, DialogRowKind.Wide);
             Finish("protect.apply", allowed);
         }

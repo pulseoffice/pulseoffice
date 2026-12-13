@@ -25,7 +25,7 @@ public sealed class LedgerExternalDataCommands(
         {
             IconKey = "data.connections",
             MenuPath = "data/external",
-            ContextPaths = ["cell/data"],
+            ContextPaths = ["cell/data/external"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             Execute = (_, ct) => imports.ManageConnectionsAsync(ct),
@@ -35,7 +35,7 @@ public sealed class LedgerExternalDataCommands(
         {
             IconKey = "data.import",
             MenuPath = "data/external",
-            ContextPaths = ["cell/data"],
+            ContextPaths = ["cell/data/external"],
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

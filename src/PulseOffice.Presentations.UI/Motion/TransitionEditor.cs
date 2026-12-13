@@ -53,6 +53,7 @@ public sealed class TransitionEditor : UserControl
     private readonly ThumbnailGallery<TransitionKind> _gallery;
     private readonly ContentControl _directionHost = new();
     private readonly DialogRow _directionRow;
+    private readonly DialogSection _effectSection;
     private readonly MeasureField _duration;
     private readonly IconChoiceGroup _advance;
     private readonly MeasureField _after;
@@ -104,8 +105,8 @@ public sealed class TransitionEditor : UserControl
             if (!_syncing) Update(_transition with { SoundPlaysToEnd = _cut.IsChecked != true });
         };
 
-        var effect = new DialogSection(Texts["deck.motion.effectOptions"], _metrics);
-        _directionRow = effect.Add(Texts["deck.transitionDialog.direction"], _directionHost);
+        _effectSection = new DialogSection(Texts["deck.motion.effectOptions"], _metrics);
+        _directionRow = _effectSection.Add(Texts["deck.transitionDialog.direction"], _directionHost);
         var timing = new DialogSection(Texts["deck.motion.timing"], _metrics);
         var durationRow = timing.Add(Texts["deck.motion.duration"], _duration, editorWidth: 240);
         if (durationRow.Label is { } scrub) _duration.AttachScrubber(scrub);
@@ -129,7 +130,7 @@ public sealed class TransitionEditor : UserControl
 
         var settings = new StackPanel { Spacing = _metrics.SpacingLarge };
         Grid.SetIsSharedSizeScope(settings, true);
-        settings.Children.Add(effect);
+        settings.Children.Add(_effectSection);
         settings.Children.Add(timing);
         settings.Children.Add(sound);
         if (layout == MotionEditorLayout.Panel) settings.Children.Add(applyAll);
@@ -346,6 +347,7 @@ public sealed class TransitionEditor : UserControl
     {
         var entry = _services.Catalog.Find(_transition.Kind);
         _directionRow.IsVisible = entry.Directions.Count > 0;
+        _effectSection.IsVisible = _directionRow.IsVisible;
         if (entry.Directions.Count == 0)
         {
             _directions = null;

@@ -69,6 +69,7 @@ public sealed class SlideTransitionSamples(IDeckSlidePictures pictures, Presenta
 public sealed class TransitionThumbnail : UserControl
 {
     private const double RestingProgress = 0.45;
+    private const double RevealedProgress = 0.8;
     private const int MinimumPlayMs = 500;
     private const int MaximumPlayMs = 1400;
     private const int HoldMs = 450;
@@ -116,7 +117,7 @@ public sealed class TransitionThumbnail : UserControl
 
     public Control IncomingLayer => _incoming;
 
-    private double RestProgress => _transition.IsNone ? 1 : RestingProgress;
+    private double RestProgress => _transition.IsNone ? 1 : _transition.Kind == TransitionKind.Reveal ? RevealedProgress : RestingProgress;
 
     public void Show(SlideTransition transition)
     {

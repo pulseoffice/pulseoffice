@@ -73,7 +73,7 @@ public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layo
         var master = Deck.NotesMaster;
         var slideArea = Fit(BoxRect(NotesMasterBox.Slide));
         if (Deck.Slides.FirstOrDefault() is { } slide)
-            renderer.Render(context, slide, Deck.Size, slideArea, Deck.ThemeOf(slide), Deck.MasterOf(slide), Palette());
+            RenderSlide(context, slide, slideArea);
         context.DrawRectangle(null, _slideEdge, slideArea);
 
         var notes = BoxRect(NotesMasterBox.Notes);
@@ -97,7 +97,7 @@ public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layo
             if (index < Deck.Slides.Count)
             {
                 var slide = Deck.Slides[index];
-                renderer.Render(context, slide, Deck.Size, area, Deck.ThemeOf(slide), Deck.MasterOf(slide), Palette());
+                RenderSlide(context, slide, area);
             }
             context.DrawRectangle(null, _slideEdge, area);
         }
@@ -137,7 +137,13 @@ public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layo
         return new Rect(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height);
     }
 
-    private SlidePalette Palette() => new(Colors.Transparent, Colors.Transparent);
+    private readonly UniformSlideRendering _uniform = new();
+
+    private void RenderSlide(DrawingContext context, Slide slide, Rect area) =>
+        _uniform.Render(context, renderer, new SlideScenery(slide, Deck.Size, Deck.ThemeOf(slide), Deck.MasterOf(slide), new SlidePalette(Colors.Transparent, Colors.Transparent))
+        {
+            Fields = new SlideFieldsFactory().For(Deck, slide),
+        }, area);
 
     private void DrawHandles(DrawingContext context, Rect rect)
     {

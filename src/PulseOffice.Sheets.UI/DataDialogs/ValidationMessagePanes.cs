@@ -25,20 +25,21 @@ public sealed class ValidationHelpPane : UserControl
         Message = new TextBox { Text = message, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 96, MinWidth = 240, MaxLength = 255 };
         ShowOnSelect = kit.Check("validation.showInput", show || title.Length + message.Length == 0);
 
-        _balloonTitle = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = kit.Metrics.FontSize, Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap };
-        _balloonText = new TextBlock { FontSize = kit.Metrics.FontSizeSmall, Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap };
+        _balloonTitle = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = kit.Metrics.FontSize, TextWrapping = TextWrapping.Wrap }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        _balloonText = new TextBlock { FontSize = kit.Metrics.FontSize, TextWrapping = TextWrapping.Wrap }
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         _balloon = new Border
         {
-            Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFB, 0xE6)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0xA3, 0x8B, 0x2E)),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(8, 6),
+            CornerRadius = new CornerRadius(kit.Metrics.Radius),
+            Padding = new Thickness(kit.Metrics.SpacingSmall),
             Width = 170,
             Margin = new Thickness(24, 4, 0, 0),
-            BoxShadow = BoxShadows.Parse("0 2 6 0 #33000000"),
-            Child = new StackPanel { Spacing = 3, Children = { _balloonTitle, _balloonText } },
-        };
+            Child = new StackPanel { Spacing = 2, Children = { _balloonTitle, _balloonText } },
+        }
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
+            .Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
 
         var layout = new TwoPaneDialogLayout(kit.Metrics)
         {
@@ -92,8 +93,7 @@ public sealed class ValidationErrorPane : UserControl
     private readonly LedgerDialogKit _kit;
     private readonly TextBlock _cardTitle;
     private readonly TextBlock _cardText;
-    private readonly Avalonia.Controls.Shapes.Path _cardIcon;
-    private readonly StackPanel _cardButtons;
+    private readonly DockPanel _cardButtons;
     private readonly Border _card;
 
     public ValidationErrorPane(LedgerDialogKit kit, ValidationAlert alert, string title, string message, bool show = true)
@@ -111,14 +111,9 @@ public sealed class ValidationErrorPane : UserControl
 
         _cardTitle = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = kit.Metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
-        _cardText = new TextBlock { FontSize = kit.Metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 150 }
+        _cardText = new TextBlock { FontSize = kit.Metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
-        _cardIcon = new Avalonia.Controls.Shapes.Path { StrokeThickness = 1.8, Width = 24, Height = 24, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Top };
-        _cardButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right };
-        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8 };
-        body.Children.Add(_cardIcon);
-        Grid.SetColumn(_cardText, 1);
-        body.Children.Add(_cardText);
+        _cardButtons = new DockPanel { LastChildFill = false };
         _card = new Border
         {
             Width = 210,
@@ -126,7 +121,7 @@ public sealed class ValidationErrorPane : UserControl
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(10, 8),
             BoxShadow = BoxShadows.Parse("0 4 12 0 #40000000"),
-            Child = new StackPanel { Spacing = 8, Children = { _cardTitle, body, _cardButtons } },
+            Child = new StackPanel { Spacing = 8, Children = { _cardTitle, _cardText, _cardButtons } },
         }
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
@@ -170,44 +165,41 @@ public sealed class ValidationErrorPane : UserControl
     private void Refresh()
     {
         var chosen = Chosen;
-        var key = chosen switch
-        {
-            ValidationAlert.Warning => "warning",
-            ValidationAlert.Information => "information",
-            _ => "stop",
-        };
-        _cardIcon.Data = _kit.Icons.Find("validation.alert." + key) is { } icon ? Geometry.Parse(icon.Path) : null;
-        _cardIcon.Themed(Avalonia.Controls.Shapes.Shape.StrokeProperty, chosen switch
-        {
-            ValidationAlert.Warning => Palette.Keys.Warning,
-            ValidationAlert.Information => Palette.Keys.Info,
-            _ => Palette.Keys.Danger,
-        });
         var title = Title.Text ?? string.Empty;
         var message = Message.Text ?? string.Empty;
         _cardTitle.Text = title.Length > 0 ? title : _kit["validation.preview.defaultTitle"];
         _cardText.Text = message.Length > 0 ? message : _kit["validation.preview.defaultError"];
 
         _cardButtons.Children.Clear();
-        foreach (var label in chosen switch
+        _cardButtons.Children.Add(CardButton("validation.button.cancel", primary: false, Dock.Left));
+        foreach (var (label, primary) in chosen switch
         {
-            ValidationAlert.Warning => new[] { "validation.button.yes", "validation.button.no", "validation.button.cancel" },
-            ValidationAlert.Information => ["validation.button.ok", "validation.button.cancel"],
-            _ => ["validation.button.retry", "validation.button.cancel"],
+            ValidationAlert.Warning => new[] { ("validation.button.no", true), ("validation.button.yes", false) },
+            ValidationAlert.Information => [("validation.button.ok", true)],
+            _ => [("validation.button.retry", true)],
         })
-            _cardButtons.Children.Add(new Border
-            {
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(3),
-                Padding = new Thickness(8, 2),
-                Child = new TextBlock { Text = _kit[label], FontSize = _kit.Metrics.FontSizeSmall }
-                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
-            }
-                .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
-                .Themed(Border.BorderBrushProperty, Palette.Keys.Border));
+            _cardButtons.Children.Add(CardButton(label, primary, Dock.Right));
 
         _card.Opacity = ShowOnError.IsChecked == true ? 1 : 0.35;
         Alert.IsEnabled = Title.IsEnabled = Message.IsEnabled = ShowOnError.IsChecked == true;
+    }
+
+    private Border CardButton(string key, bool primary, Dock side)
+    {
+        var button = new Border
+        {
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(_kit.Metrics.RadiusTight),
+            Padding = new Thickness(8, 2),
+            Margin = side == Dock.Left ? default : new Thickness(4, 0, 0, 0),
+            Child = primary
+                ? new TextBlock { Text = _kit[key], FontSize = _kit.Metrics.FontSizeSmall, Foreground = Brushes.White }
+                : new TextBlock { Text = _kit[key], FontSize = _kit.Metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+        }
+            .Themed(Border.BackgroundProperty, primary ? "PulseAccent" : Palette.Keys.SurfaceSunken)
+            .Themed(Border.BorderBrushProperty, primary ? "PulseAccent" : Palette.Keys.Border);
+        DockPanel.SetDock(button, side);
+        return button;
     }
 }
 

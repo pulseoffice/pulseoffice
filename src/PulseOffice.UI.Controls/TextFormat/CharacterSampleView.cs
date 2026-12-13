@@ -26,7 +26,8 @@ public interface ICharacterSampleLayout
 
 public sealed class CharacterSampleLayout : ICharacterSampleLayout
 {
-    private const double MinimumDisplay = 9;
+    private const double MinimumDisplay = 14;
+    private const double PixelsPerPoint = 96.0 / 72;
     private const double MaximumDisplay = 40;
     private const double ScriptScale = 0.62;
     private const double SmallCapsScale = 0.78;
@@ -53,7 +54,7 @@ public sealed class CharacterSampleLayout : ICharacterSampleLayout
             : (character.ToString(), false))];
     }
 
-    public double DisplaySize(double points) => Math.Clamp(points, MinimumDisplay, MaximumDisplay);
+    public double DisplaySize(double points) => Math.Clamp(points * PixelsPerPoint, MinimumDisplay, MaximumDisplay);
 
     public double GlyphSize(TextBaseline baseline, double displaySize) =>
         baseline == TextBaseline.Normal ? displaySize : displaySize * ScriptScale;
@@ -84,7 +85,7 @@ public sealed class CharacterSampleView : Control
     {
         _layout = layout ?? throw new ArgumentNullException(nameof(layout));
         Width = 360;
-        Height = 120;
+        Height = 88;
     }
 
     public CharacterFormatState State => _state;

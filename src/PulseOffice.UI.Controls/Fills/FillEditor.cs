@@ -59,6 +59,14 @@ public sealed class FillEditor : UserControl
         var strip = new PageTabStrip(metrics, [.. pages.Select(page => texts[$"fillEditor.page.{Key(page)}"])], Math.Max(0, IndexOf(pages, model.Page)));
         strip.SelectionChanged += (_, index) => _model.ShowPage(pages[index]);
         Tabs = strip;
+        Choices.IconChoiceGroup? segments = null;
+        if (model.Options.Segmented)
+        {
+            segments = new Choices.IconChoiceGroup(
+                [.. pages.Select(page => new Choices.IconChoice(Key(page), string.Empty, texts[$"fillEditor.page.{Key(page)}"]))],
+                null, metrics, texts["fillEditor.pages"], Math.Max(0, IndexOf(pages, model.Page)), showLabels: true);
+            segments.SelectionChanged += (_, index) => _model.ShowPage(pages[index]);
+        }
 
         var host = new Panel { Margin = new Thickness(0, metrics.SpacingSmall, 0, 0), MinHeight = 150 };
         foreach (var page in pages)
@@ -69,7 +77,7 @@ public sealed class FillEditor : UserControl
         }
 
         var settings = new StackPanel { Spacing = metrics.SpacingSmall };
-        settings.Children.Add(strip);
+        settings.Children.Add(segments is null ? strip : segments);
         settings.Children.Add(host);
         if (model.Options.ShowTransparency)
             settings.Children.Add(Row("fillEditor.transparency", new StackPanel

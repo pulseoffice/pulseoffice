@@ -101,7 +101,8 @@ public sealed class CommandSlot : RibbonSlot
         {
             Spacing = Context.Metrics.SpacingSmall,
             HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = LargeInset,
         };
 
         if (Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5) is { } icon)
@@ -116,6 +117,7 @@ public sealed class CommandSlot : RibbonSlot
         button.MinWidth = Form == RibbonForm.Full ? 64 : NarrowTile;
         button.VerticalAlignment = VerticalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
+        button.VerticalContentAlignment = VerticalAlignment.Stretch;
         button.Classes.Add("large");
 
         return button;

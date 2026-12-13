@@ -18,7 +18,7 @@ public sealed class LedgerWebCommands(
         {
             IconKey = "ledger.image.externalEdit",
             MenuPath = "format/image",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,

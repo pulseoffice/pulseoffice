@@ -12,6 +12,8 @@ internal interface IGridTheme
 
     IBrush Accent { get; }
 
+    Color Sheet => Brush(Palette.Keys.Surface, Brushes.White) is ISolidColorBrush surface ? surface.Color : default;
+
     ShapeSurroundings Backdrop();
 
     FormControlPalette FormPalette();

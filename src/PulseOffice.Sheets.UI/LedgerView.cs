@@ -302,7 +302,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         ShowZoom(_grid.Zoom);
 
         _grid.ErrorTips = new GridParts.CellErrorTips(_texts);
-        _layout = new LedgerViewLayout(_metrics, _texts);
+        _layout = new LedgerViewLayout(_metrics, _texts, new PulseOffice.UI.Icons.IconCatalog());
         Content = _layout.Build(_editing.NameBox, _editing.FormulaBox, _sheetTabs, _grid, _overlay);
 
         _selection.Changed += (_, _) =>
@@ -356,7 +356,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ObjectChangeRequested += (_, changes) => _objects.ApplyObjectChanges(changes);
         _grid.ContextMenuRequested += (_, root) =>
         {
-            if (root == "cell") _sheetEvents.Raise(SheetEventKind.RightClicked, _selection.Active);
+            if (root == SheetGridView.CellMenu) _sheetEvents.Raise(SheetEventKind.RightClicked, _selection.Active);
             ShowContextMenu(root);
         };
         _grid.AddHandler(DoubleTappedEvent, (_, _) =>
@@ -388,7 +388,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         {
             if (!_menuKey.Matches(args)) return;
             args.Handled = true;
-            ShowContextMenu("cell", _grid.ActiveCellBounds());
+            if (_grid.SelectedObject is { } placed) ShowContextMenu(SheetGridView.ObjectMenu, _grid.ScreenBoundsOf(placed));
+            else ShowContextMenu(SheetGridView.CellMenu, _grid.ActiveCellBounds());
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _grid.TypingStarted += (_, text) => _editing.BeginEdit(replaceContent: text);
         _grid.ShapeTextRequested += (_, request) => _shapeText.Begin(request);
@@ -457,6 +458,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         _shownLanguage = _texts.Language;
+        _layout.NameExpander();
         ShowStatus();
         if (_editing.IsIdle) OnSelectionChanged();
         else _editing.FollowLanguage();

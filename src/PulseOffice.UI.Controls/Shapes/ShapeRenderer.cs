@@ -373,6 +373,7 @@ public sealed class ShapeRenderer : IShapeRenderer
                 TextHorizontalPlacement.Justify => TextAlignment.Justify,
                 _ => TextAlignment.Center,
             },
+            Trimming = TextTrimming.None,
         };
 
         if (style.Underline)

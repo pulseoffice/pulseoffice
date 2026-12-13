@@ -182,8 +182,12 @@ public sealed class RasterImageFiles(IFileDialogService files, IDialogService di
     {
         ArgumentNullException.ThrowIfNull(raster);
 
+        var kilobytes = Math.Max(1, raster.Data.Length / 1024);
+        var size = raster is { PixelWidth: > 0, PixelHeight: > 0 } ? (raster.PixelWidth, raster.PixelHeight) : PixelSize(raster.Data.ToArray());
         var form = new FormPromptView(
-            texts.Format("dialog.compress.explanation", raster.PixelWidth, raster.PixelHeight, raster.Data.Length / 1024),
+            size is { } known
+                ? texts.Format("dialog.compress.explanation", known.Item1, known.Item2, kilobytes)
+                : texts.Format("dialog.compress.explanationUnsized", kilobytes),
             [
                 new ChoiceField("edge", texts["dialog.compress.edge"], [.. Edges.Select(e => texts.Format("dialog.compress.pixels", e))], 2),
                 new NumberField("quality", texts["dialog.compress.quality"], 80, 10, 100),

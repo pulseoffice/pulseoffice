@@ -8,6 +8,7 @@ using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Data.UI;
@@ -177,24 +178,24 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
     private Control BuildToolbar()
     {
         var rows = Group(_texts["deck.table.group.rows"],
-            ToolButton("＋", _texts["command.deck.table.addRow.title"], () => Sheet.AppendRow()),
-            ToolButton("－", _texts["command.deck.table.removeRow.title"], () => Sheet.RemoveLastRow()));
+            ToolButton(InterfaceGlyphs.Plus, _texts["command.deck.table.addRow.title"], () => Sheet.AppendRow()),
+            ToolButton(InterfaceGlyphs.Minus, _texts["command.deck.table.removeRow.title"], () => Sheet.RemoveLastRow()));
 
         var columns = Group(_texts["deck.table.group.columns"],
-            ToolButton("＋", _texts["command.deck.table.addColumn.title"], () => Sheet.AppendColumn()),
-            ToolButton("－", _texts["command.deck.table.removeColumn.title"], () => Sheet.RemoveLastColumn()));
+            ToolButton(InterfaceGlyphs.Plus, _texts["command.deck.table.addColumn.title"], () => Sheet.AppendColumn()),
+            ToolButton(InterfaceGlyphs.Minus, _texts["command.deck.table.removeColumn.title"], () => Sheet.RemoveLastColumn()));
 
-        _mergeButton = ToolButton("⊞", _texts["command.deck.table.merge.title"], () => Sheet.Merge());
-        _splitButton = ToolButton("⊟", _texts["command.deck.table.split.title"], () => Sheet.Split());
+        _mergeButton = ToolButton(InterfaceGlyphs.MergeCells, _texts["command.deck.table.merge.title"], () => Sheet.Merge());
+        _splitButton = ToolButton(InterfaceGlyphs.SplitCells, _texts["command.deck.table.split.title"], () => Sheet.Split());
         var cells = Group(_texts["deck.table.group.cells"], _mergeButton, _splitButton);
 
         var align = Group(_texts["deck.table.group.align"],
-            ToolButton("⤒", _texts["command.deck.table.valignTop.title"], () => Sheet.SetVerticalAlign(CellVerticalAlign.Top)),
-            ToolButton("⛶", _texts["command.deck.table.valignCenter.title"], () => Sheet.SetVerticalAlign(CellVerticalAlign.Center)),
-            ToolButton("⤓", _texts["command.deck.table.valignBottom.title"], () => Sheet.SetVerticalAlign(CellVerticalAlign.Bottom)));
+            ToolButton(InterfaceGlyphs.AlignTop, _texts["command.deck.table.valignTop.title"], () => Sheet.SetVerticalAlign(CellVerticalAlign.Top)),
+            ToolButton(InterfaceGlyphs.AlignMiddle, _texts["command.deck.table.valignCenter.title"], () => Sheet.SetVerticalAlign(CellVerticalAlign.Center)),
+            ToolButton(InterfaceGlyphs.AlignBottom, _texts["command.deck.table.valignBottom.title"], () => Sheet.SetVerticalAlign(CellVerticalAlign.Bottom)));
 
-        _undoButton = ToolButton("↶", _texts["command.shell.edit.undo.title"], () => Sheet.Undo());
-        _redoButton = ToolButton("↷", _texts["command.shell.edit.redo.title"], () => Sheet.Redo());
+        _undoButton = ToolButton(InterfaceGlyphs.Undo, _texts["command.shell.edit.undo.title"], () => Sheet.Undo());
+        _redoButton = ToolButton(InterfaceGlyphs.Redo, _texts["command.shell.edit.redo.title"], () => Sheet.Redo());
         var history = Group(_texts["deck.table.group.history"], _undoButton, _redoButton);
 
         return new WrapPanel
@@ -228,7 +229,7 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
         };
     }
 
-    private Button ToolButton(string glyph, string label, Action run)
+    private Button ToolButton(IconGeometry glyph, string label, Action run)
     {
         var content = new StackPanel
         {
@@ -236,7 +237,7 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
             Spacing = _metrics.SpacingSmall,
             Children =
             {
-                new TextBlock { Text = glyph, FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center },
+                new IconView(glyph, 14) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
                 new TextBlock { Text = label, FontSize = _metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center },
             },
         };

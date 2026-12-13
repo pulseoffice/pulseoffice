@@ -13,7 +13,8 @@ public sealed class DeckFieldCommands(
     IActiveDeckContext context,
     IDeckTextInsertion insertion,
     IDialogService dialogs,
-    ITextCatalog texts) : DeckCommandSet(context)
+    ITextCatalog texts,
+    PulseOffice.UI.Icons.IIconCatalog icons) : DeckCommandSet(context)
 {
     private readonly TextFieldResolver _resolver = new();
     private readonly SlideFieldsFactory _fields = new();
@@ -59,10 +60,10 @@ public sealed class DeckFieldCommands(
             new ChoicePromptView(
                 texts["deck.field.modify"], texts["deck.field.chooseHint"],
                 [
-                    .. live.Select(choice => new PromptChoice(texts[$"deck.field.{choice.Key}"], choice.Key)),
+                    .. live.Select(choice => new PromptChoice(texts[$"deck.field.{choice.Key}"], choice.Key) { Icon = $"deck.field.{choice.Key}" }),
                     new PromptChoice(texts["dialog.cancel"], string.Empty, IsCancel: true),
                 ],
-                texts),
+                texts, icons: icons),
             new DialogOptions { TitleKey = "command.deck.field.modify.title" },
             ct).ConfigureAwait(true);
         if (live.FirstOrDefault(choice => choice.Key == picked) is not { } chosen || !Holds(t, slide, element)) return;
@@ -116,10 +117,10 @@ public sealed class DeckFieldCommands(
             new ChoicePromptView(
                 texts["deck.field.choose"], texts["deck.field.chooseHint"],
                 [
-                    .. _choices.Select(choice => new PromptChoice(texts[$"deck.field.{choice.Key}"], choice.Key)),
+                    .. _choices.Select(choice => new PromptChoice(texts[$"deck.field.{choice.Key}"], choice.Key) { Icon = $"deck.field.{choice.Key}" }),
                     new PromptChoice(texts["dialog.cancel"], string.Empty, IsCancel: true),
                 ],
-                texts),
+                texts, icons: icons),
             new DialogOptions { TitleKey = "command.deck.insert.field.title" },
             ct).ConfigureAwait(true);
 

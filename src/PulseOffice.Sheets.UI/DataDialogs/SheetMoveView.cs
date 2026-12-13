@@ -85,10 +85,11 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
 
         var layout = new TwoPaneDialogLayout(kit.Metrics)
         {
-            Header = kit.Help("sheet.move.help"),
+            Header = new HelpTip(
+                kit.Texts.Format("sheet.move.explanation", plan.Sheets[plan.Source]) + " " + kit["sheet.move.help"], kit.Texts, kit.Metrics, kit.Splitter),
             Preview = new StackPanel { Width = 220, Spacing = kit.Metrics.SpacingSmall, Children = { kit.Caption("sheet.move.result"), _tabs } },
         };
-        var what = layout.AddSection(kit.Texts.Format("sheet.move.explanation", plan.Sheets[plan.Source]));
+        var what = layout.AddSection(kit["sheet.move.action"]);
         what.Add(null, Action, DialogRowKind.Wide);
         var where = layout.AddSection(kit["sheet.move.position"]);
         where.Add(null, new PanelListFrame(kit.Metrics, Positions), DialogRowKind.Wide);

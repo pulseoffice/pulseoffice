@@ -54,6 +54,8 @@ public sealed class TableEditorSheet
         _merges.AddRange(table.Merges);
         _cellFormats.AddRange(table.CellFormats);
 
+        ShowsHeader = HeaderEmphasis || _headers.Count == 0 || _headers.Any(name => !string.IsNullOrWhiteSpace(name)) || _merges.Any(merge => merge.Row == TableCellFormat.HeaderRow);
+
         if (_headers.Count == 0) { _headers.Add(ColumnName(1)); foreach (var row in _rows) row.Add(string.Empty); }
         if (_rows.Count == 0) _rows.Add([.. _headers.Select(_ => string.Empty)]);
 
@@ -63,6 +65,10 @@ public sealed class TableEditorSheet
     public event EventHandler<TableSheetChangedEventArgs>? Changed;
 
     public bool HeaderEmphasis { get; }
+
+    public bool ShowsHeader { get; }
+
+    private int TopRow => ShowsHeader ? TableCellFormat.HeaderRow : 0;
 
     public bool BandedRows { get; }
 
@@ -139,7 +145,7 @@ public sealed class TableEditorSheet
         var row = Active.Row;
         if (column >= _headers.Count) { column = 0; row++; }
         if (column < 0) { column = _headers.Count - 1; row--; }
-        if (row < TableCellFormat.HeaderRow || row >= _rows.Count) return;
+        if (row < TopRow || row >= _rows.Count) return;
         Select(new TableCellRef(row, column));
     }
 
@@ -298,7 +304,7 @@ public sealed class TableEditorSheet
     private TableMergeIndex Reindex() => new(_merges, _cellFormats, _rows.Count, _headers.Count);
 
     private TableCellRef Clamp(TableCellRef cell) => new(
-        Math.Clamp(cell.Row, TableCellFormat.HeaderRow, _rows.Count - 1),
+        Math.Clamp(cell.Row, TopRow, _rows.Count - 1),
         Math.Clamp(cell.Column, 0, _headers.Count - 1));
 
     private TableCellRef Settle(TableCellRef cell) =>

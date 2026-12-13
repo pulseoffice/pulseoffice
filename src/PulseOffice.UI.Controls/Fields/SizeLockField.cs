@@ -33,7 +33,7 @@ public sealed class SizeLock : UserControl
         {
             IsChecked = initial.Locked,
             Width = metrics.ControlHeight,
-            Height = metrics.ControlHeight * 2 + metrics.SpacingSmall,
+            Height = metrics.ControlHeight * 2 + metrics.SpacingMedium,
             Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
@@ -56,22 +56,21 @@ public sealed class SizeLock : UserControl
             ColumnDefinitions =
             [
                 new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = DialogRow.LabelColumnGroup },
-                new ColumnDefinition(new GridLength(metrics.SpacingMedium)),
                 new ColumnDefinition(GridLength.Auto),
                 new ColumnDefinition(new GridLength(metrics.SpacingSmall)),
                 new ColumnDefinition(GridLength.Auto),
             ],
-            RowSpacing = metrics.SpacingSmall,
+            RowSpacing = metrics.SpacingMedium,
         };
-        var widthLabel = new TextBlock { Text = texts["size.width"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize }
+        var widthLabel = new TextBlock { Text = texts["size.width"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize, Margin = new Thickness(0, 0, metrics.SpacingMedium, 0) }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        var heightLabel = new TextBlock { Text = texts["size.height"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize }
+        var heightLabel = new TextBlock { Text = texts["size.height"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize, Margin = new Thickness(0, 0, metrics.SpacingMedium, 0) }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        Grid.SetColumn(_width, 2);
+        Grid.SetColumn(_width, 1);
         Grid.SetRow(heightLabel, 1);
         Grid.SetRow(_height, 1);
-        Grid.SetColumn(_height, 2);
-        Grid.SetColumn(_lock, 4);
+        Grid.SetColumn(_height, 1);
+        Grid.SetColumn(_lock, 3);
         Grid.SetRowSpan(_lock, 2);
         labels.Children.Add(widthLabel);
         labels.Children.Add(_width);

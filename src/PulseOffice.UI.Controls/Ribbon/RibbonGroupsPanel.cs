@@ -18,6 +18,12 @@ public sealed class RibbonGroupsPanel(IRibbonReductionPlanner planner) : Panel
 
         while (width > availableSize.Width)
         {
+            if (groups.Any(group => group.Narrow()))
+            {
+                width = MeasureChildren();
+                continue;
+            }
+
             if (planner.Next([.. groups.Select(group => group.State)]) is not { } step) break;
 
             groups[step.Index].Apply(step.State);

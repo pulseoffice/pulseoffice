@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -9,7 +8,7 @@ using PulseOffice.Presentations;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class PresentationWindow : Window
+public sealed class PresentationWindow : Window, IShowSteering
 {
     private readonly Presentation _deck;
     private readonly ShowPlaylist _playlists = new();
@@ -21,7 +20,6 @@ public sealed class PresentationWindow : Window
     private readonly bool _kiosk;
     private readonly ShowLoopClock _loopClock;
     private readonly ShowEffectLoop _effectLoop = new();
-    private readonly IBrush _penBrush;
     private readonly ShowWindowPlacement _placement;
 
     private readonly SlideView _front;
@@ -30,7 +28,8 @@ public sealed class PresentationWindow : Window
     private readonly TransitionStage _transitions = new();
     private readonly ShowPointerGestures _gestures = new();
 
-    private readonly Canvas _ink = new() { IsHitTestVisible = false };
+    private readonly ShowPointerTools _pointer;
+    private readonly ShowControls? _controls;
     private readonly ShowKeypad _keypad = new();
     private readonly ShowCurtainCaption _caption;
     private readonly TextBlock _endMessage = new()
@@ -43,18 +42,6 @@ public sealed class PresentationWindow : Window
         IsVisible = false,
     };
     private readonly Border _curtain = new() { IsVisible = false, IsHitTestVisible = false, ZIndex = 5 };
-    private readonly Ellipse _laser = new()
-    {
-        Width = 18,
-        Height = 18,
-        IsVisible = false,
-        IsHitTestVisible = false,
-    };
-
-    private enum PointerTool { None, Pen, Laser }
-
-    private PointerTool _tool = PointerTool.None;
-    private Polyline? _stroke;
     private int _inkSlideIndex = -1;
 
     private readonly bool _rehearse;
@@ -108,8 +95,8 @@ public sealed class PresentationWindow : Window
         _deckLinkTips = options.DeckLinkTips;
         _controlChanged = options.ControlChanged;
         _runMacro = options.RunMacro;
-        _penBrush = new SolidColorBrush(ParseColor(options.PenColor));
-        _laser.Fill = _penBrush;
+        _pointer = new ShowPointerTools(new SolidColorBrush(ParseColor(options.PenColor)));
+        _pointer.Changed += (_, _) => Cursor = _pointer.Cursor;
         _caption = new ShowCurtainCaption(_endMessage, options.EndOfShowText, options.Texts?["deck.present.pauseCountdown"]);
         _curtain.Child = _endMessage;
         _announcer = new ShowAnnouncer(options.Texts, options.EndOfShowText);
@@ -124,12 +111,12 @@ public sealed class PresentationWindow : Window
         _stage = new Panel
         {
             Background = Brushes.Black,
-            Children = { _back, _front, _media.Layer, _curtain, _ink, _announcer.Region, new Canvas { IsHitTestVisible = false, ZIndex = 10, Children = { _laser } } },
+            Children = { _back, _front, _media.Layer, _curtain, _pointer.Ink, _announcer.Region, _pointer.LaserLayer },
         };
         _front.ZIndex = 1;
-        _ink.ZIndex = 10;
 
         if (_rehearse) _stage.Children.Add(_rehearsal.Overlay);
+        if (!_kiosk && options.Texts is { } texts) _stage.Children.Add(_controls = new ShowControls(this, _pointer, texts));
 
         Title = "PulseOffice — Deck";
         Background = Brushes.Black;
@@ -147,7 +134,7 @@ public sealed class PresentationWindow : Window
         PointerPressed += OnPointerPressed;
         PointerMoved += OnPointerMoved;
         PointerWheelChanged += OnPointerWheelChanged;
-        PointerReleased += (_, _) => _stroke = null;
+        PointerReleased += (_, _) => _pointer.Release();
         Opened += (_, _) => { _placement.Place(this); Activate(); Focus(); };
     }
 
@@ -187,7 +174,7 @@ public sealed class PresentationWindow : Window
     {
         if (_inkSlideIndex != _controller.SlideIndex)
         {
-            _ink.Children.Clear();
+            _pointer.Erase();
             _media.Clear();
             _inkSlideIndex = _controller.SlideIndex;
             _media.Arrive(_controller.Current?.Transition);
@@ -292,17 +279,17 @@ public sealed class PresentationWindow : Window
         switch (e.Key)
         {
             case Key.Escape:
-                if (_tool != PointerTool.None) SetTool(PointerTool.None);
+                if (_pointer.Tool != ShowPointer.None) _pointer.Choose(_pointer.Tool);
                 else Close();
                 break;
             case Key.P:
-                SetTool(_tool == PointerTool.Pen ? PointerTool.None : PointerTool.Pen);
+                _pointer.Choose(ShowPointer.Pen);
                 break;
             case Key.L:
-                SetTool(_tool == PointerTool.Laser ? PointerTool.None : PointerTool.Laser);
+                _pointer.Choose(ShowPointer.Laser);
                 break;
             case Key.E:
-                _ink.Children.Clear();
+                _pointer.Erase();
                 break;
             case Key.Right or Key.Down or Key.Space or Key.Enter or Key.PageDown:
                 Advance();
@@ -321,15 +308,25 @@ public sealed class PresentationWindow : Window
         e.Handled = true;
     }
 
-    private void SetTool(PointerTool tool)
+    void IShowSteering.Previous() => Back();
+
+    void IShowSteering.Next() => Advance();
+
+    void IShowSteering.Show(Slide slide) => GoToSlide(candidate => ReferenceEquals(candidate, slide));
+
+    void IShowSteering.ToggleBlack()
     {
-        _tool = tool;
-        _laser.IsVisible = false;
-        _stroke = null;
-        Cursor = tool == PointerTool.None
-            ? Cursor.Default
-            : new Cursor(StandardCursorType.Cross);
+        _keypad.Toggle(ShowCurtain.Black);
+        RefreshScreen();
     }
+
+    void IShowSteering.End() => Close();
+
+    IReadOnlyList<Slide> IShowSteering.Slides => Playlist;
+
+    Slide? IShowSteering.Shown => CurrentSlide;
+
+    bool IShowSteering.Blank => _keypad.IsBlanked;
 
     public void AdvanceExternal() => Advance();
 
@@ -438,6 +435,13 @@ public sealed class PresentationWindow : Window
     {
         var move = _gestures.ForPress(e.GetCurrentPoint(this).Properties.PointerUpdateKind);
         _loopClock.Touch(() => Restart(_controller.SlideIndex));
+        if (move == ShowMove.Menu)
+        {
+            _controls?.OpenMenu(_stage);
+            e.Handled = true;
+            return;
+        }
+
         if (_keypad.Screen != ShowCurtain.Slide)
         {
             Move(move);
@@ -447,28 +451,11 @@ public sealed class PresentationWindow : Window
 
         if (move != ShowMove.Forward)
         {
-            if (_tool == PointerTool.None) Move(move);
             e.Handled = true;
             return;
         }
 
-        if (_tool == PointerTool.Pen)
-        {
-            var at = e.GetPosition(_stage);
-            _stroke = new Polyline
-            {
-                Stroke = _penBrush,
-                StrokeThickness = 3,
-                StrokeLineCap = PenLineCap.Round,
-                StrokeJoin = PenLineJoin.Round,
-                Points = new Points { at },
-            };
-            _ink.Children.Add(_stroke);
-            e.Handled = true;
-            return;
-        }
-
-        if (_tool == PointerTool.Laser)
+        if (_pointer.Press(e.GetPosition(_stage)))
         {
             e.Handled = true;
             return;
@@ -513,18 +500,8 @@ public sealed class PresentationWindow : Window
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
         _loopClock.Touch(() => Restart(_controller.SlideIndex));
-        if (_tool == PointerTool.Laser)
-        {
-            var at = e.GetPosition(_stage);
-            Canvas.SetLeft(_laser, at.X - _laser.Width / 2);
-            Canvas.SetTop(_laser, at.Y - _laser.Height / 2);
-            _laser.IsVisible = true;
-            return;
-        }
-
-        if (_tool == PointerTool.Pen && _stroke is { } stroke
-            && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            stroke.Points = new Points(stroke.Points) { e.GetPosition(_stage) };
+        _controls?.Reveal();
+        if (_pointer.Move(e.GetPosition(_stage), e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)) return;
 
         ShowLinkTip(e.GetPosition(_front));
     }
@@ -532,7 +509,7 @@ public sealed class PresentationWindow : Window
     private void ShowLinkTip(Point point)
     {
         if (_linkTips is not { } tips) return;
-        tips.Show(this, _tool == PointerTool.Laser || _busy ? null : _deckLinkTips?.At(_front, point));
+        tips.Show(this, _pointer.Tool == ShowPointer.Laser || _busy ? null : _deckLinkTips?.At(_front, point));
     }
 
     private InteractiveAction? MapTarget(PulseOffice.Drawing.Assets.RasterImageObject image, Rect bounds, Point point)

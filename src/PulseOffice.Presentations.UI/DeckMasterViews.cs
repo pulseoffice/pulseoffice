@@ -79,7 +79,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             }
         };
 
-        var masterName = new TextBox { Text = master.Name, MinWidth = 120, IsEnabled = !_actions.IsReadOnly };
+        var masterName = new TextBox { Text = master.Name, MinWidth = 120, IsEnabled = !_actions.IsReadOnly, VerticalContentAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(masterName, _texts["deck.master.masterName"]);
         void CommitMasterName()
         {
@@ -107,8 +107,8 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         };
 
         var custom = !_actions.Layouts.Catalog.IsStandard(master, template);
-        var nameBox = new TextBox { Text = _layouts.Title(master, template), MinWidth = 160, IsEnabled = custom && !_actions.IsReadOnly };
-        AutomationProperties.SetName(nameBox, _texts["deck.layouts.name"]);
+        var nameBox = new TextBox { Text = _layouts.Title(master, template), MinWidth = 160, IsEnabled = custom && !_actions.IsReadOnly, VerticalContentAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(nameBox, _texts["deck.master.layoutName"]);
         void CommitName()
         {
             if (!nameBox.IsEnabled || string.IsNullOrWhiteSpace(nameBox.Text)) return;
@@ -145,30 +145,13 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
                 _actions.SetMasterBackground(master, role);
         };
 
-        var toolbar = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
-            Margin = new Thickness(_metrics.SpacingLarge, _metrics.SpacingMedium),
-            Children =
-            {
-                new TextBlock { Text = _texts["deck.master.master"], VerticalAlignment = VerticalAlignment.Center }
-                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                masterPicker,
-                masterName,
-                new TextBlock { Text = _texts["deck.master.layout"], VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0) }
-                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                layoutPicker,
-                new TextBlock { Text = _texts["deck.layouts.name"], VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0) }
-                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                nameBox,
-                duplicate,
-                delete,
-                new TextBlock { Text = _texts["deck.master.background"], VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(_metrics.SpacingLarge, 0, 0, 0) }
-                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                backgroundPicker,
-            },
-        };
+        var toolbar = Bar(
+            Labelled(_texts["deck.master.master"], masterPicker),
+            Labelled(_texts["deck.master.masterName"], masterName),
+            Labelled(_texts["deck.master.layout"], layoutPicker),
+            custom ? Labelled(_texts["deck.master.layoutName"], nameBox) : null,
+            new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Children = { duplicate, delete } },
+            Labelled(_texts["deck.master.backgroundColour"], backgroundPicker));
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         Grid.SetRow(toolbar, 0);
@@ -215,9 +198,9 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             view.InvalidateVisual();
         }
 
-        var header = new TextBox { Text = Header(), Width = 180, PlaceholderText = _texts["deck.printMaster.header"] };
+        var header = new TextBox { Text = Header(), Width = 180, VerticalContentAlignment = VerticalAlignment.Center };
         header.LostFocus += (_, _) => Apply(header: header.Text ?? string.Empty);
-        var footer = new TextBox { Text = Footer(), Width = 180, PlaceholderText = _texts["deck.printMaster.footer"] };
+        var footer = new TextBox { Text = Footer(), Width = 180, VerticalContentAlignment = VerticalAlignment.Center };
         footer.LostFocus += (_, _) => Apply(footer: footer.Text ?? string.Empty);
         var number = new CheckBox { Content = _texts["deck.printMaster.pageNumber"], IsChecked = Number(), VerticalAlignment = VerticalAlignment.Center };
         number.IsCheckedChanged += (_, _) => Apply(number: number.IsChecked == true);
@@ -237,13 +220,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             extra = Labelled(_texts["deck.printMaster.slidesPerPage"], picker);
         }
 
-        var toolbar = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingMedium,
-            Margin = new Thickness(_metrics.SpacingLarge, _metrics.SpacingMedium),
-            Children = { header, footer, number, extra },
-        };
+        var toolbar = Bar(Labelled(_texts["deck.printMaster.header"], header), Labelled(_texts["deck.printMaster.footer"], footer), extra, number);
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         Grid.SetRow(toolbar, 0);
@@ -251,6 +228,18 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         grid.Children.Add(toolbar);
         grid.Children.Add(view);
         return new Border { Child = grid }.Themed(Border.BackgroundProperty, Palette.Keys.Canvas);
+    }
+
+    private Control Bar(params Control?[] fields)
+    {
+        var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = _metrics.SpacingLarge, LineSpacing = _metrics.SpacingSmall };
+        row.Children.AddRange(fields.OfType<Control>());
+        return new Border
+        {
+            Child = row,
+            Padding = new Thickness(_metrics.SpacingLarge, _metrics.SpacingSmall),
+            BorderThickness = new Thickness(0, 0, 0, 1),
+        }.Themed(Border.BackgroundProperty, Palette.Keys.Surface).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
     private Button ToolButton(string key, bool enabled, Action run)

@@ -50,6 +50,7 @@ internal static class LedgerCoreComposition
     public static IServiceCollection AddLedgerCore(this IServiceCollection services)
     {
         services.AddSingleton<FormatCodeVocabulary>();
+        services.AddSingleton<ILocalFormatCode, LocalFormatCode>();
         services.AddSingleton<PulseOffice.Sheets.Formatting.INumberFormatParser, PulseOffice.Sheets.Formatting.NumberFormatParser>();
         services.AddSingleton<PulseOffice.Sheets.Formatting.ISpreadsheetLocale, Sheets.UI.InterfaceSpreadsheetLocale>();
         services.AddSingleton<PulseOffice.Sheets.IDefaultDateEpoch, Sheets.UI.ActiveWorkbookDateEpoch>();

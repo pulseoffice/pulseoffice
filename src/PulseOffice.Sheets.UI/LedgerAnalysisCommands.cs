@@ -313,7 +313,7 @@ public sealed class LedgerAnalysisCommands(
             new RangeField("objective", texts["analysis.objectiveCell"], Context.Selection.Start.ToA1(), sources.For(Dialogs.ReferenceShape.Cell)),
             new ChoiceField("goal", texts["analysis.goal"],
                 [texts["analysis.goal.maximum"], texts["analysis.goal.minimum"], texts["analysis.goal.value"]]),
-            new NumberField("target", texts["analysis.target"]),
+            new NumberField("target", texts["analysis.target"]) { ShownWhen = values => values["goal"] is 2 },
             new RangeField("variables", texts["analysis.variableCells"], string.Empty, sources.For(Dialogs.ReferenceShape.RangeList)) { Placeholder = "A1:A3" },
             new Analysis.SolverConstraintsField("constraints", texts["analysis.constraints"], Context.Selection.Start.ToA1()),
         ], ct).ConfigureAwait(true);

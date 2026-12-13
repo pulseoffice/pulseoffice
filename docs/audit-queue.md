@@ -806,3 +806,26 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   control properties, tab order.
 - Recheck on Windows: focus ring, ribbon at 1000x700, comment balloons in dark.
 - The command sweeps were not run on this branch: run them at the join.
+
+## GUI battery V1.3 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.3.md)
+- L14: no contextual tab for chart, shape, picture, table and pivot: user decision.
+- L27: contour and surface are drawn as a heat map, network and stem-and-leaf as columns, on the sheet as in the gallery: the
+  thumbnails are faithful, the plots are missing in `ChartRenderer`.
+- L21: Format Cells keeps one height for all its tabs, so Protection looks empty; validation changes height with the type.
+- The AutoFilter menu is still a centred modal: the popup on the header is in the V2.1 list.
+- Text that overflows into an empty cell with another fill keeps the ink chosen for its own cell.
+- Not looked at after the fix: Format Cells font and background tabs, currency symbols, header and footer icons, validation
+  previews and the list over the input message, audio object, connections, solver constraint rows, the View tab at 1000 px.
+- Closed (2026-12-13): the app did not start when the user's inotify instances were exhausted (Linux, limit 128). The
+  settings store now logs a warning and goes on without watching; edits of embedded files in other programs are followed
+  by polling, which needs no watcher and retries while the other program still locks the file.
+- The command sweeps were not run on this branch: run them at the join (menus, ribbon and shared controls changed).
+- Recheck on Windows: cell editor, comment tooltip, dark grid, ribbon at 1000x700.
+
+## GUI battery V1.4 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.4.md)
+- K21, second half: no animation gallery on the ribbon. It belongs to the V2.1 list, which waits for the user's decision.
+- A table embedded in a Ledger sheet still draws inside its own frame: rows grow, but the frame on the sheet does not.
+- Position and size: the width and height fields sit 1 px to the right of X and Y.
+- Slide show tool bar, presenter view and table row growth were checked on Linux only; repeat on Windows.
+- The command sweeps were not run on this branch: run them at the join (ribbon slots, commands and view choices changed).
+- PDF export to a file was not opened: print preview, which uses the same page canvas, was checked.

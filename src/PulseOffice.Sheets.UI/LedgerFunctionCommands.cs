@@ -43,7 +43,7 @@ public sealed class LedgerFunctionCommands(
         };
         var typed = await dialogs.ShowAsync<string>(
             wizard,
-            new DialogOptions { TitleKey = "functions.heading", PreferredWidth = 760 },
+            new DialogOptions { TitleKey = "functions.heading", PreferredWidth = 840 },
             ct).ConfigureAwait(true);
 
         if (typed is not { Length: > 1 }) return;

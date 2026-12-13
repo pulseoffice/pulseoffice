@@ -28,7 +28,7 @@ public sealed class DeckSelectionPicture(ISlideRenderer renderer) : IDeckSelecti
         var ids = elements.Select(element => element.Id).ToHashSet(StringComparer.Ordinal);
         var target = new Rect(0, 0, deck.Size.Width.ToPoints() * PixelsPerPoint, deck.Size.Height.ToPoints() * PixelsPerPoint);
         var layers = renderer.Layers(slide, deck.Size, target, deck.ThemeOf(slide), deck.MasterOf(slide), _palette)
-            .Where(layer => layer.Element is { } element && ids.Contains(element.Id) && slide.Elements.Contains(element))
+            .Where(layer => layer.Element is { } element && ids.Contains(element.Id) && (slide.Elements.Contains(element) || element is ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject } && slide.Find(element.Id) is ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject }))
             .ToList();
         if (layers.Count == 0) return null;
 

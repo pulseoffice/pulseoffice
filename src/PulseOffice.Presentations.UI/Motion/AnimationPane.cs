@@ -274,11 +274,13 @@ public sealed class AnimationPane : UserControl
     private Control OptionsFor(AnimationEffect effect)
     {
         var section = new DialogSection(Texts["deck.motion.effectOptions"], _metrics);
+        Grid.SetIsSharedSizeScope(section, true);
 
         var change = new Button
         {
-            Content = new TextBlock { Text = $"{_services.Looks.PresetName(effect.Preset)} ▾", TextTrimming = TextTrimming.CharacterEllipsis },
+            Content = ChoiceFace(_services.Looks.PresetName(effect.Preset)),
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(change, Texts["deck.animationDialog.preset"]);
         change.Flyout = GalleryFlyout(choice => Edit(_services.Ordering.Rechosen(effect, choice.Category, choice.Preset)), effect);
@@ -326,6 +328,17 @@ public sealed class AnimationPane : UserControl
         return section;
     }
 
+    private Control ChoiceFace(string name)
+    {
+        var face = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+        var chevron = new IconView(InterfaceGlyphs.ChevronDown, 10) { VerticalAlignment = VerticalAlignment.Center }
+            .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary);
+        Grid.SetColumn(chevron, 1);
+        face.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+        face.Children.Add(chevron);
+        return face;
+    }
+
     private ComboBox RepeatEnds(AnimationEffect effect)
     {
         var ends = Enum.GetValues<AnimationRepeatEnd>();
@@ -334,7 +347,7 @@ public sealed class AnimationPane : UserControl
             ItemsSource = ends.Select(end => Texts[$"deck.motion.repeatUntil.{char.ToLowerInvariant(end.ToString()[0])}{end.ToString()[1..]}"]).ToList(),
             SelectedIndex = Array.IndexOf(ends, effect.RepeatUntil),
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            MinWidth = 140,
+            MinWidth = 0,
         };
         AutomationProperties.SetName(box, Texts["deck.motion.repeatUntil"]);
         box.SelectionChanged += (_, _) =>
@@ -356,7 +369,7 @@ public sealed class AnimationPane : UserControl
             ItemsSource = items.Select(id => id is null ? Texts["deck.motion.triggerSequence"] : Texts.Format("deck.motion.triggeredBy", _context.TargetName(id))).ToList(),
             SelectedIndex = Math.Max(0, items.IndexOf(effect.TriggerShapeId)),
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            MinWidth = 140,
+            MinWidth = 0,
         };
         AutomationProperties.SetName(box, Texts["deck.motion.triggerShape"]);
         box.SelectionChanged += (_, _) =>

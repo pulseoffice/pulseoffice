@@ -274,9 +274,15 @@ internal sealed class GridPointerInput(
 
     private void ShowContextMenu(Point point)
     {
-        if (TryFilterButton(point)) return;
+        if (ObjectAt(point) is { } target)
+        {
+            if (!objects.Contains(target)) objects.Select(target);
+            notifications.ContextMenu(SheetGridView.ObjectMenu);
+            return;
+        }
 
-        if (ObjectAt(point) is { } target && !objects.Contains(target)) objects.Select(target);
+        objects.Select(null);
+        if (TryFilterButton(point)) return;
 
         var hit = viewport.HitTest(point);
 
@@ -299,15 +305,16 @@ internal sealed class GridPointerInput(
             case SheetGridView.GridPart.Cell when hit.Address is { } address:
                 if (!selection.Range.Contains(address)) selection.MoveTo(viewport.AnchorOf(address));
 
-                notifications.ContextMenu("cell");
+                notifications.ContextMenu(SheetGridView.CellMenu);
                 return;
         }
     }
 
     private void ShowTipUnder(Point point)
     {
-        if (ObjectAt(point) is { } placed && LinkAt(placed, point) is { } objectLink)
+        if (ObjectAt(point) is { } placed)
         {
+            var objectLink = LinkAt(placed, point);
             surface.ShowTip(linkTips.Text(objectLink, objectLink == placed.Hyperlink ? placed.HyperlinkTip : null));
             return;
         }
@@ -318,12 +325,16 @@ internal sealed class GridPointerInput(
             return;
         }
 
-        var text = sheet.Comments.GetValueOrDefault(address) is { } comment
-            ? string.Join("\n", new[] { Line(comment.Author, comment.Text) }.Concat(comment.Replies.Select(reply => Line(reply.Author, reply.Text))))
-            : linkTips.Text(sheet[address].Hyperlink, sheet[address].HyperlinkTip)
-              ?? options.ErrorTips.Text(viewport.Engine.GetValue(new SheetCell(viewport.SheetIndex, address)));
+        if (sheet.Comments.GetValueOrDefault(address) is { } comment)
+        {
+            surface.ShowTip(
+                string.Join("\n", new[] { Line(comment.Author, comment.Text) }.Concat(comment.Replies.Select(reply => Line(reply.Author, reply.Text)))),
+                viewport.ToScreen(viewport.MergedRect(address)));
+            return;
+        }
 
-        surface.ShowTip(text);
+        surface.ShowTip(linkTips.Text(sheet[address].Hyperlink, sheet[address].HyperlinkTip)
+                        ?? options.ErrorTips.Text(viewport.Engine.GetValue(new SheetCell(viewport.SheetIndex, address))));
     }
 
     private string Line(string? author, string text) => author is { Length: > 0 } ? $"{author}: {text}" : text;

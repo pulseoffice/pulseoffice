@@ -84,6 +84,7 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
 
     protected StackPanel PreviewPane(string captionKey, double width, params Control[] children)
     {
+        foreach (var sketch in children.OfType<CellGridSketch>()) sketch.Room = width;
         var panel = new StackPanel { Width = width, Spacing = Kit.Metrics.SpacingSmall, HorizontalAlignment = HorizontalAlignment.Left };
         panel.Children.Add(Kit.Caption(captionKey));
         foreach (var child in children) panel.Children.Add(child);

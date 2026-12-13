@@ -65,6 +65,36 @@ public sealed class RibbonCollapseTests
     }
 
     [Fact]
+    public Task A_gallery_gives_up_columns_before_its_names_and_takes_them_back_when_the_window_grows() => Session.Dispatch(() =>
+    {
+        var services = new RibbonServices(
+            new IconCatalog(), new TextCatalog(UiLanguage.English), null, new RibbonStripLayout(), new RibbonReductionPlanner(),
+            new RibbonSlotCatalog([new BandGallerySlotFactory(new RibbonBandLayout(), new PulseOffice.UI.Theming.WcagColorContrast()), new CommandSlotFactory()]));
+        var ribbon = new RibbonView(services);
+        var choices = new ChoiceSpec(() => [.. Enumerable.Range(0, 9).Select(index => new RibbonChoice($"k{index}", $"Choice {index}"))], () => "k0")
+        {
+            Look = RibbonChoiceLook.Band,
+            Band = new RibbonBandSpec(1, 8, 16.0 / 9.0),
+        };
+        var window = new Window { Width = 1400, Height = 300, Content = ribbon };
+        window.Show();
+        ribbon.Update(new RibbonModel([new RibbonTab("Home", [new RibbonGroup("Transition",
+            [new RibbonItem(new CommandDefinition { Id = new CommandId("test.gallery"), Execute = (_, _) => Task.CompletedTask, RibbonControl = choices }, true, "Gallery", null)])])]));
+        Pump(window);
+
+        int Columns() => ribbon.GetVisualDescendants().OfType<RibbonBandPanel>().Single().Columns;
+
+        Assert.Equal(8, Columns());
+        window.Width = 600;
+        Pump(window);
+        Assert.InRange(Columns(), 3, 7);
+        window.Width = 1400;
+        Pump(window);
+        Assert.Equal(8, Columns());
+        window.Close();
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public Task A_collapsed_ribbon_shows_only_its_tabs_and_a_tab_opens_the_groups_until_a_command_runs() => Session.Dispatch(() =>
     {
         var scene = Open();

@@ -37,7 +37,7 @@ public sealed class LedgerSparklineCommands(
         {
             IconKey = "ledger.sparkline.edit",
             MenuPath = "insert/sparkline",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["cell/sparkline"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
@@ -81,7 +81,7 @@ public sealed class LedgerSparklineCommands(
         Prototype("ledger.sparkline.delete") with
         {
             MenuPath = "insert/sparkline",
-            ContextPaths = ["cell/object"],
+            ContextPaths = ["cell/sparkline"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

@@ -379,6 +379,10 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         InvalidateVisual();
     }
 
+    public const string CellMenu = "cell";
+
+    public const string ObjectMenu = "sheetobject";
+
     public Rect ScreenBoundsOf(PlacedObject placed)
     {
         ArgumentNullException.ThrowIfNull(placed);
@@ -431,16 +435,27 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
             _parts.Overlay.PaintViewAids(context, visible, lineBrush, foreground);
             if (FindHighlights is { } highlights)
                 _parts.Overlay.PaintFound(context, visible, highlights.Found(_engine.Workbook, Viewport.SheetIndex));
+        }
+
+        if (!_parts.Options.PickingReference) PaintSelection(context, visible, accent);
+
+        using (context.PushClip(Viewport.GridArea()))
+        {
             _parts.ObjectsPainter.PaintObjects(context, _parts.Pointer.Gesture);
             _parts.ObjectsPainter.PaintFreeformOverlay(context, _parts.Pointer.Gesture);
             _parts.Notes.PaintNotes(context);
             _parts.Overlay.PaintTraceArrows(context);
         }
 
+        if (_parts.Options.PickingReference) PaintSelection(context, visible, accent);
+        _parts.Overlay.PaintChoiceButton(context);
+    }
+
+    private void PaintSelection(DrawingContext context, VisibleRange visible, IBrush accent)
+    {
         _parts.Overlay.PaintSelection(context, visible, accent, _parts.Pointer.Gesture);
         if (CopyMarquee?.RangeOn(_engine.Workbook, Viewport.SheetIndex) is { } copied)
             _parts.Overlay.PaintCopyFrame(context, copied, accent);
-        _parts.Overlay.PaintChoiceButton(context);
     }
 
     protected override void OnDoubleTapped(TappedEventArgs e)
@@ -509,7 +524,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     void IGridSurface.ShowCursor(Cursor cursor) => Cursor = cursor;
 
-    void IGridSurface.ShowTip(string? text) => _parts.LinkTips.Show(this, text);
+    void IGridSurface.ShowTip(string? text, Rect? beside) => _parts.LinkTips.Show(this, text, beside);
 
     public event EventHandler<CellAddress>? EditRequested { add => Events.EditRequested += value; remove => Events.EditRequested -= value; }
 

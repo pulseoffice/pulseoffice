@@ -24,6 +24,8 @@ public sealed record ConditionRowsLayout(
 
 public abstract class ConditionRowsEditor<TRow> : UserControl
 {
+    private const string ColumnGroup = "PulseConditionColumn";
+
     private readonly StackPanel _rows = new();
     private readonly List<IConditionRowEditor<TRow>> _editors = [];
     private readonly Button _add;
@@ -49,6 +51,7 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface));
         panel.Children.Add(_add);
 
+        Grid.SetIsSharedSizeScope(_rows, true);
         Content = panel;
     }
 
@@ -98,7 +101,7 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
             return;
         }
 
-        _rows.Children.Add(Header());
+        _rows.Children.Add(new Border());
 
         for (var position = 0; position < _editors.Count; position++)
         {
@@ -129,6 +132,8 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
             Place(grid, remove, editor.Cells.Count);
             _rows.Children.Add(grid);
         }
+
+        _rows.Children[0] = Header();
     }
 
     private Grid Header()
@@ -141,17 +146,20 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
             {
                 Text = Texts[Layout.HeaderKeys[column]],
                 FontSize = Metrics.FontSizeSmall,
+                IsVisible = _editors.Any(editor => editor.Cells.ElementAtOrDefault(column)?.IsVisible == true),
             }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), column);
         }
 
         return grid;
     }
 
-    private Grid Columns() => new()
+    private Grid Columns()
     {
-        ColumnDefinitions = new ColumnDefinitions(Layout.Columns + ",Auto"),
-        ColumnSpacing = Metrics.SpacingSmall,
-    };
+        var columns = new ColumnDefinitions(Layout.Columns + ",Auto");
+        for (var column = 0; column < columns.Count; column++)
+            if (columns[column].Width.IsAuto) columns[column].SharedSizeGroup = ColumnGroup + column;
+        return new Grid { ColumnDefinitions = columns, ColumnSpacing = Metrics.SpacingSmall };
+    }
 
     private void Place(Grid grid, Control control, int column)
     {

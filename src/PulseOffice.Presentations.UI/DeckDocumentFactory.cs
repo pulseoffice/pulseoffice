@@ -37,6 +37,7 @@ public sealed class DeckDocumentFactory(
     PulseOffice.Document.Forms.IFormControlInteraction forms,
     PulseOffice.Document.Forms.IOptionGroups optionGroups,
     Rendering.ITextFrameFitting fitting,
+    Rendering.ISlideTableFrames tableFrames,
     PulseOffice.UI.Controls.Text.Editing.InlineEditingServices editing,
     IRibbonStateNotifier ribbonState,
     ObjectDialogs.IDeckObjectEditing objectEditing,
@@ -50,7 +51,8 @@ public sealed class DeckDocumentFactory(
     IInterfaceCulture culture,
     IDeckLinkTips linkTips,
     PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges,
-    PulseOffice.UI.Controls.Search.ITextFindHighlights findHighlights) : IDeckDocumentFactory, IDocumentViewSource
+    PulseOffice.UI.Controls.Search.ITextFindHighlights findHighlights,
+    IDeckPaneSizes paneSizes) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -101,9 +103,9 @@ public sealed class DeckDocumentFactory(
 
     private DeckView CreateView(Presentation deck, UndoStack history, Func<bool> readOnly)
     {
-        var actions = new DeckActions(deck, history, slides, texts, readOnly, optionGroups: optionGroups, fitting: fitting, groupEditing: groupEditing);
+        var actions = new DeckActions(deck, history, slides, texts, readOnly, optionGroups: optionGroups, fitting: fitting, groupEditing: groupEditing, tableFrames: tableFrames);
         var renderer = new SlideRenderer(objectRenderer, texts);
-        var view = new DeckView(deck, actions, renderer, masters, scheduler, texts, contextMenus, deckContext, connectors, drawing, images, contextChooser, autoCorrect, autoCorrectSettings, spelling, autoSpell, userWords, design, forms, editing, formatter, zoomLadder, nudges: nudges, extents: extents, linkTips: linkTips)
+        var view = new DeckView(deck, actions, renderer, masters, scheduler, texts, contextMenus, deckContext, connectors, drawing, images, contextChooser, autoCorrect, autoCorrectSettings, spelling, autoSpell, userWords, design, forms, editing, formatter, zoomLadder, nudges: nudges, extents: extents, linkTips: linkTips, paneSizes: paneSizes)
         {
             RibbonState = ribbonState,
             ObjectEditing = objectEditing,

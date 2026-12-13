@@ -8,6 +8,8 @@ public static class DesignTokens
 
     public const double SubtleAccentOpacity = 0.14;
 
+    public const double SubtleAccentOpacityOnDark = 0.26;
+
     public static Metrics For(InterfaceDensity density) => density switch
     {
         InterfaceDensity.Comfortable => new Metrics(

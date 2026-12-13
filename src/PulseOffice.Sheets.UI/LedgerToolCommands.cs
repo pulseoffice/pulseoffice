@@ -53,7 +53,7 @@ public sealed class LedgerToolCommands(
         Prototype(id) with
         {
             MenuPath = path,
-            ContextPaths = id.EndsWith("validation", StringComparison.Ordinal) ? ["cell/notes"] : [],
+            ContextPaths = id.EndsWith("validation", StringComparison.Ordinal) ? ["cell/data"] : [],
             Surface = id.EndsWith("validation", StringComparison.Ordinal)
                 ? CommandSurface.Advanced | CommandSurface.ContextMenu
                 : CommandSurface.Advanced,

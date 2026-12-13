@@ -40,7 +40,8 @@ public sealed class DeckSlideStatus : IDeckSlideStatus
         }
         var position = _texts.Format("deck.status.slide", target.Deck.IndexOf(slide) + 1, target.Deck.Slides.Count);
         var layoutKey = "deck.layout." + char.ToLowerInvariant(slide.Layout.ToString()[0]) + slide.Layout.ToString()[1..];
-        Segment.Text = $"{position} · {_texts[layoutKey]}";
+        var notes = string.IsNullOrWhiteSpace(slide.Notes) ? string.Empty : $" · {_texts["deck.status.notes"]}";
+        Segment.Text = $"{position} · {_texts[layoutKey]}{notes}";
         Segment.AccessibleName = Segment.Text;
         Segment.IsVisible = true;
     }

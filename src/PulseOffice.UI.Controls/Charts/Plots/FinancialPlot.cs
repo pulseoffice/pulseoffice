@@ -28,6 +28,8 @@ public sealed class FinancialPlot : ChartPlotBase
             : PlotScale.Nice(everything.Min(), everything.Max(), frame.Plot.Bottom, frame.Plot.Y);
     }
 
+    public override IReadOnlyList<ChartLegendItem> Legend(ChartDefinition definition, ChartData data) => [];
+
     public override void Draw(ChartFrame frame)
     {
         var withOpen = frame.Definition.Type is not ChartType.StockHighLowClose;

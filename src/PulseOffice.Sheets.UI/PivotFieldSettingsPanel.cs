@@ -37,7 +37,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
     private string _signature = string.Empty;
     private bool _filling;
 
-    public PivotFieldSettingsPanel(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer)
+    public PivotFieldSettingsPanel(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, Control? destination = null)
     {
         _model = model ?? throw new ArgumentNullException(nameof(model));
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
@@ -51,7 +51,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
             Refresh();
         };
 
-        var options = TableOptions();
+        var options = TableOptions(destination);
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = kit.Metrics.SpacingLarge };
         var fieldColumn = new StackPanel
         {
@@ -347,7 +347,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
         _editor.Children.Add(new PanelListFrame(_kit.Metrics, new ScrollViewer { MaxHeight = 140, Content = list, Padding = new Thickness(6, 4) }));
     }
 
-    private Control TableOptions()
+    private Control TableOptions(Control? destination)
     {
         var options = _model.Options;
         var layout = Choice("pivot.settings.layout", Layouts.Select(item => _kit["pivot.layout." + Camel(item.ToString())]), Array.IndexOf(Layouts, options.Layout));
@@ -361,12 +361,15 @@ public sealed class PivotFieldSettingsPanel : UserControl
         columns.IsCheckedChanged += (_, _) => _model.Options = _model.Options with { GrandTotalColumns = columns.IsChecked == true };
         var repeat = _kit.Check("pivot.settings.repeatLabels", options.RepeatLabels);
         repeat.IsCheckedChanged += (_, _) => _model.Options = _model.Options with { RepeatLabels = repeat.IsChecked == true };
-        return new StackPanel
+        var panel = new StackPanel
         {
             Spacing = _kit.Metrics.SpacingSmall,
             MinWidth = 220,
-            Children = { _kit.Caption("pivot.settings.table"), layout.Row, rows, columns, repeat },
+            Children = { _kit.Caption("pivot.settings.table") },
         };
+        if (destination is not null) panel.Children.Add(Row("pivot.destination", destination));
+        panel.Children.AddRange([layout.Row, rows, columns, repeat]);
+        return panel;
     }
 
     private (Control Row, ComboBox Box) Choice(string labelKey, IEnumerable<string> items, int selected)

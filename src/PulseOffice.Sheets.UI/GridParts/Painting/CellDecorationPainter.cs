@@ -88,19 +88,20 @@ internal sealed class CellDecorationPainter(
         DrawingContext context, Rect bounds, Worksheet sheet, SparklineGroup group, Sparkline sparkline) =>
         services.SparklinePainter.Paint(context, bounds, sparklines.Read(sheet, group, sparkline), group.Kind, group.Style);
 
-    public void DrawConditionalFill(DrawingContext context, ConditionalAppearance appearance, Rect bounds)
+    public void DrawConditionalFill(DrawingContext context, CellStyle style, ConditionalAppearance appearance, Rect bounds)
     {
         if (services.Paints.Brush(appearance.ScaleColorHex) is { } scale)
             context.FillRectangle(scale, bounds);
 
         if (appearance.BarShape is not { } bar || !Color.TryParse(bar.FillHex, out var barColor)) return;
 
+        var beneath = Beneath(style, appearance) ?? theme.Sheet;
         var left = bounds.X + bounds.Width * Math.Clamp(bar.Start, 0, 1);
         var right = bounds.X + bounds.Width * Math.Clamp(bar.End, 0, 1);
         var area = new Rect(left, bounds.Y + 1, Math.Max(0, right - left), Math.Max(0, bounds.Height - 2));
         if (area.Width > 0)
         {
-            IBrush fill = bar.Gradient ? BarGradient(barColor, bar.Axis is { } at && bar.End <= at) : services.Paints.Brush(barColor);
+            IBrush fill = bar.Gradient ? BarGradient(barColor, bar.Axis is { } at && bar.End <= at, beneath) : services.Paints.Brush(barColor);
             context.FillRectangle(fill, area);
             if (bar.BorderHex is { } border && Color.TryParse(border, out var borderColor))
                 context.DrawRectangle(services.Paints.Pen(borderColor, 1), area.Deflate(0.5));
@@ -113,11 +114,24 @@ internal sealed class CellDecorationPainter(
         }
     }
 
-    private IBrush BarGradient(Color color, bool towardsLeft) => new LinearGradientBrush
+    public IReadOnlyList<Color> PaintedUnder(CellStyle style, ConditionalAppearance appearance)
+    {
+        var beneath = Beneath(style, appearance);
+        if (appearance.BarShape is not { } bar || bar.End <= bar.Start || !Color.TryParse(bar.FillHex, out var barColor))
+            return beneath is { } fill ? [fill] : [];
+        return [beneath ?? theme.Sheet, barColor];
+    }
+
+    private Color? Beneath(CellStyle style, ConditionalAppearance appearance) =>
+        (services.Paints.Brush(appearance.ScaleColorHex) ?? services.Paints.Brush(style.BackgroundHex)) is ISolidColorBrush { Color.A: > 0 } solid
+            ? solid.Color
+            : null;
+
+    private IBrush BarGradient(Color color, bool towardsLeft, Color beneath) => new LinearGradientBrush
     {
         StartPoint = new RelativePoint(towardsLeft ? 1 : 0, 0.5, RelativeUnit.Relative),
         EndPoint = new RelativePoint(towardsLeft ? 0 : 1, 0.5, RelativeUnit.Relative),
-        GradientStops = { new Avalonia.Media.GradientStop(color, 0), new Avalonia.Media.GradientStop(Color.FromArgb(255, 255, 255, 255), 1) },
+        GradientStops = { new Avalonia.Media.GradientStop(color, 0), new Avalonia.Media.GradientStop(beneath, 1) },
     };
 
     public void DrawStyleBackground(DrawingContext context, CellStyle style, Rect bounds)

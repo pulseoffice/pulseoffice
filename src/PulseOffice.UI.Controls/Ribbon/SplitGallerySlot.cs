@@ -49,7 +49,7 @@ public sealed class SplitGallerySlot : RibbonSlot
 
     private Control Large()
     {
-        var face = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var face = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = LargeInset };
         if (Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5) is { } icon)
         {
             icon.HorizontalAlignment = HorizontalAlignment.Center;
@@ -59,6 +59,7 @@ public sealed class SplitGallerySlot : RibbonSlot
         _main = Context.Flat(face, height: double.NaN);
         _main.MinWidth = Form == RibbonForm.Full ? 64 : NarrowTile;
         _main.VerticalAlignment = VerticalAlignment.Stretch;
+        _main.VerticalContentAlignment = VerticalAlignment.Stretch;
         _main.CornerRadius = new CornerRadius(Context.Metrics.RadiusTight, Context.Metrics.RadiusTight, 0, 0);
         _main.Click += (_, _) => Context.Invoke(Item.Command);
 

@@ -22,7 +22,7 @@ public sealed class MacroEventsDialog(
 
         return await dialogs.ShowAsync<IReadOnlyDictionary<string, string?>>(
             view,
-            new DialogOptions { TitleKey = request.TitleKey, PreferredWidth = 980, PreferredHeight = 640 },
+            new DialogOptions { TitleKey = request.TitleKey, PreferredWidth = 980 },
             ct).ConfigureAwait(true);
     }
 

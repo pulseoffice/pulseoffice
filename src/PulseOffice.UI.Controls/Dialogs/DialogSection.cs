@@ -47,7 +47,11 @@ public sealed class DialogSection : UserControl
     public double RowSpacing
     {
         get => _rows.Spacing;
-        set => _rows.Spacing = value;
+        set
+        {
+            _rows.Spacing = value;
+            SpaceChecks();
+        }
     }
 
     public DialogRow Add(string? label, Control editor, DialogRowKind kind = DialogRowKind.Labelled,
@@ -59,7 +63,15 @@ public sealed class DialogSection : UserControl
         ArgumentNullException.ThrowIfNull(row);
         _all.Add(row);
         _rows.Children.Add(row);
+        SpaceChecks();
         return row;
+    }
+
+    private void SpaceChecks()
+    {
+        for (var index = 1; index < _all.Count; index++)
+            if (_all[index].Editor is CheckBox && _all[index - 1].Editor is CheckBox)
+                _all[index].Margin = new Thickness(0, _metrics.SpacingSmall / 2 - _rows.Spacing, 0, 0);
     }
 
     public double LabelWidth => _all.Count == 0 ? 0 : _all.Max(row => row.LabelWidth);

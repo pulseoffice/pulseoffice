@@ -6,7 +6,28 @@ namespace PulseOffice.UI.Controls.Ribbon;
 
 public sealed class RibbonBandPanel(IRibbonBandLayout layout, RibbonBandSpec band, double gap) : Panel
 {
+    private const int FewestColumns = 2;
+
     private int _firstRow;
+    private int _given;
+
+    public int Columns => Math.Max(Math.Min(FewestColumns, band.Columns), band.Columns - _given);
+
+    public bool Narrow()
+    {
+        if (Columns <= FewestColumns) return false;
+        _given++;
+        InvalidateMeasure();
+        return true;
+    }
+
+    public bool Widen()
+    {
+        if (_given == 0) return false;
+        _given = 0;
+        InvalidateMeasure();
+        return true;
+    }
 
     public int FirstRow
     {
@@ -19,7 +40,7 @@ public sealed class RibbonBandPanel(IRibbonBandLayout layout, RibbonBandSpec ban
         }
     }
 
-    public RibbonBandMetrics Metrics(double height) => layout.Measure(height, band, Children.Count, gap);
+    public RibbonBandMetrics Metrics(double height) => layout.Measure(height, band with { Columns = Columns }, Children.Count, gap);
 
     protected override Size MeasureOverride(Size availableSize)
     {

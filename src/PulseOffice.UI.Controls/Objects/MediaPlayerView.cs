@@ -7,6 +7,7 @@ using PulseOffice.Localization;
 using PulseOffice.Platform;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Objects;
@@ -53,7 +54,8 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
         _diagnostics = diagnostics;
         var metrics = DesignTokens.For(density);
 
-        _play = new Button { Content = "▶  " + texts["media.player.play"] };
+        _play = new Button { Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { Glyph(InterfaceGlyphs.Play), new TextBlock { Text = texts["media.player.play"] } } } };
+        Avalonia.Automation.AutomationProperties.SetName(_play, texts["media.player.play"]);
         _play.Click += async (_, _) => await PlayAsync().ConfigureAwait(true);
 
         var open = new Button { Content = texts["media.player.open"] };
@@ -76,7 +78,7 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
             {
                 new TextBlock { Text = texts["media.player.explanation"], TextWrapping = TextWrapping.Wrap }
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                _list,
+                new Panels.PanelListFrame(metrics, _list),
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { _play, open } },
             },
         };
@@ -91,6 +93,9 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
         _play.IsEnabled = Chosen() is not null;
     }
 
+    private IconView Glyph(IconGeometry glyph) =>
+        new IconView(glyph, 16) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary);
+
     private Control Row(MediaItem item) => new StackPanel
     {
         Orientation = Orientation.Horizontal,
@@ -98,7 +103,7 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
         Margin = new Thickness(4, 2),
         Children =
         {
-            new TextBlock { Text = item.MediaType.StartsWith("video", StringComparison.Ordinal) ? "🎬" : "♪", VerticalAlignment = VerticalAlignment.Center },
+            Glyph(item.MediaType.StartsWith("video", StringComparison.Ordinal) ? InterfaceGlyphs.Film : InterfaceGlyphs.Note),
             new TextBlock { Text = item.Name, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
             new TextBlock { Text = $"{item.MediaType} · {Size(item.Data.Length)}", VerticalAlignment = VerticalAlignment.Center }
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),

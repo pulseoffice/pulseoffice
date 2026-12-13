@@ -268,7 +268,7 @@ public sealed class DeckEditorTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         var thumbnails = deck.Window.GetVisualDescendants().OfType<Avalonia.Controls.Border>()
-            .Where(border => border.Focusable && Avalonia.Automation.AutomationProperties.GetName(border) is { Length: > 0 })
+            .Where(border => border is { Focusable: true } and not PulseOffice.UI.Controls.Panels.PaneGrip && Avalonia.Automation.AutomationProperties.GetName(border) is { Length: > 0 })
             .ToList();
         Assert.Equal(4, thumbnails.Count);
         Assert.StartsWith("Diapositiva 1 di 4", Avalonia.Automation.AutomationProperties.GetName(thumbnails[0]));
