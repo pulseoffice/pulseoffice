@@ -84,6 +84,8 @@ public interface ISheetSubtotals
 {
     SubtotalPlan Plan(Worksheet sheet, SubtotalRequest request);
 
+    bool SplitsArrays(Workbook workbook, int sheetIndex, SubtotalRequest request);
+
     SubtotalOutcome Apply(CalculationEngine engine, int sheetIndex, SubtotalRequest request);
 }
 
@@ -132,14 +134,40 @@ public sealed class SheetSubtotals : ISheetSubtotals
         return new SubtotalOutcome(removed, plan.Rows.Count);
     }
 
+    public bool SplitsArrays(Workbook workbook, int sheetIndex, SubtotalRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentNullException.ThrowIfNull(request);
+
+        var sheet = workbook.Sheets[sheetIndex];
+        var removed = request.ReplaceCurrent ? CurrentRows(sheet, request) : [];
+        if (removed.Any(row => _structure.BreaksArrays(workbook, sheetIndex, StructureAxis.Rows, row, 1, insertion: false))) return true;
+
+        var first = FirstRow(request);
+        var last = request.Range.End.Row;
+        var kept = Enumerable.Range(first, Math.Max(0, last - first + 1)).Except(removed).Append(last + 1).ToList();
+        if (kept.Count == 1) return false;
+        var compact = request with { Range = new CellRange(request.Range.Start, new CellAddress(last - removed.Count, request.Range.End.Column)) };
+        return Plan(sheet, compact, row => kept[row - first]).Rows
+            .Select(row => kept[row.InsertAt - first])
+            .Distinct()
+            .Any(row => _structure.BreaksArrays(workbook, sheetIndex, StructureAxis.Rows, row, 1, insertion: true));
+    }
+
+    private int FirstRow(SubtotalRequest request) => request.HasHeader ? request.Range.Start.Row + 1 : request.Range.Start.Row;
+
+    private List<int> CurrentRows(Worksheet sheet, SubtotalRequest request)
+    {
+        var first = FirstRow(request);
+        return [.. Enumerable.Range(first, Math.Max(0, request.Range.End.Row - first + 1)).Where(row => IsSubtotalRow(sheet, request.Range, row))];
+    }
+
     private int RemoveCurrent(CalculationEngine engine, int sheetIndex, SubtotalRequest request)
     {
         var sheet = engine.Workbook.Sheets[sheetIndex];
         var range = request.Range;
-        var first = request.HasHeader ? range.Start.Row + 1 : range.Start.Row;
-        var rows = Enumerable.Range(first, Math.Max(0, range.End.Row - first + 1))
-            .Where(row => IsSubtotalRow(sheet, range, row))
-            .ToList();
+        var first = FirstRow(request);
+        var rows = CurrentRows(sheet, request);
         _outline.Ungroup(sheet, StructureAxis.Rows, first, range.End.Row);
         sheet.RowBreaks.RemoveWhere(row => row > first && row <= range.End.Row);
         for (var index = rows.Count - 1; index >= 0; index--)
@@ -176,8 +204,13 @@ public sealed class SheetSubtotals : ISheetSubtotals
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(request);
 
+        return Plan(sheet, request, row => row);
+    }
+
+    private SubtotalPlan Plan(Worksheet sheet, SubtotalRequest request, Func<int, int> sheetRow)
+    {
         var rows = new List<SubtotalRow>();
-        var first = request.HasHeader ? request.Range.Start.Row + 1 : request.Range.Start.Row;
+        var first = FirstRow(request);
         var last = request.Range.End.Row;
         var levels = request.GroupColumns;
         var shape = new SubtotalPlan(rows)
@@ -196,7 +229,7 @@ public sealed class SheetSubtotals : ISheetSubtotals
         var lines = new SubtotalLines();
         if (request.GrandTotal && !request.SummaryBelow) lines.Reserve();
         var grandStart = lines.Count;
-        Emit(sheet, request, shape, lines, 0, first, last);
+        Emit(sheet, request, shape, lines, 0, first, last, sheetRow);
         if (lines.Summaries == 0) return shape;
         if (request.GrandTotal)
         {
@@ -218,21 +251,21 @@ public sealed class SheetSubtotals : ISheetSubtotals
         return shape;
     }
 
-    private void Emit(Worksheet sheet, SubtotalRequest request, SubtotalPlan shape, SubtotalLines lines, int depth, int first, int last)
+    private void Emit(Worksheet sheet, SubtotalRequest request, SubtotalPlan shape, SubtotalLines lines, int depth, int first, int last, Func<int, int> sheetRow)
     {
         var levels = request.GroupColumns;
         var column = levels[depth];
         var runStart = first;
-        var runKey = KeyOf(sheet, first, column);
+        var runKey = KeyOf(sheet, sheetRow(first), column);
 
         for (var row = first + 1; row <= last + 1; row++)
         {
-            var key = row <= last ? KeyOf(sheet, row, column) : null;
+            var key = row <= last ? KeyOf(sheet, sheetRow(row), column) : null;
             if (key is not null && Same(key, runKey, request.CaseSensitive)) continue;
 
             var line = request.SummaryBelow ? -1 : lines.Reserve();
             var contentStart = lines.Count;
-            if (depth + 1 < levels.Count) Emit(sheet, request, shape, lines, depth + 1, runStart, row - 1);
+            if (depth + 1 < levels.Count) Emit(sheet, request, shape, lines, depth + 1, runStart, row - 1, sheetRow);
             else lines.Data(row - runStart);
             var contentEnd = lines.Count - 1;
             if (request.SummaryBelow) line = lines.Reserve();

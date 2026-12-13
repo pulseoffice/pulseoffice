@@ -74,6 +74,21 @@ public sealed class TextFormatTests
     private ParagraphFormatTabs Paragraphs(ITextFormatPreviews? previews = null) =>
         new(new TextFormatIcons(), previews ?? null!, new ParagraphSampleLayout(), _texts);
 
+    private sealed class OnlyTimes : PulseOffice.UI.Controls.Fonts.IDisplayFonts
+    {
+        public Avalonia.Media.FontFamily Resolve(string? family) => new(Effective(family)!);
+
+        public string? Effective(string? family) => family == "Liberation Serif" ? "Times New Roman" : family;
+    }
+
+    [Fact]
+    public void The_character_sample_uses_the_substitute_the_page_uses()
+    {
+        var layout = new CharacterSampleLayout(new OnlyTimes());
+        Assert.Equal("Times New Roman", layout.Family("Liberation Serif").Name);
+        Assert.Equal(Avalonia.Media.FontFamily.Default, layout.Family(string.Empty));
+    }
+
     [Fact]
     public void ListLabelsFollowNumberingAndDisplayedLevels()
     {

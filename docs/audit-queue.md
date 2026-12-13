@@ -829,3 +829,16 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Slide show tool bar, presenter view and table row growth were checked on Linux only; repeat on Windows.
 - The command sweeps were not run on this branch: run them at the join (ribbon slots, commands and view choices changed).
 - PDF export to a file was not opened: print preview, which uses the same page canvas, was checked.
+
+## Windows recheck of area V, Ledger fixes (2026-12-13; docs/worklog.md)
+- Clearing a whole legacy array formula leaves `ArrayFormulaRange` on its cells: row insertion and subtotals stay refused, and
+  undoing the clear restores the first cell as a plain formula that shows `#SPILL!`.
+- Four commands name an icon missing from the catalogues, so their entries show none: `ledger.image.externalEdit`,
+  `ledger.image.imageMap`, `ledger.object.openPackaged`, `shell.tools.fonts`. `IconNameTests` covers only `icons.Find` calls.
+
+## Windows recheck of area V, Folio, Deck and shell fixes (2026-12-13; docs/worklog.md)
+- Two windows: the ribbon of the unfocused window can grey out from the focused window's state; from the code, Navigator,
+  Review and Styles follow the focused window too (not checked on screen).
+- Deck's zoom label can lag after a window resize until the next refresh (seen once, not traced).
+- An embedded object another suite shows as an icon is not recognised as such: after an edit it shows its content.
+- The style panel previews and the comment margin build fonts without the substitutes the page uses.

@@ -152,7 +152,9 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         get => Viewport.SheetIndex;
         set
         {
+            _objectSheet ??= CurrentSheet();
             Viewport.SheetIndex = value;
+            LeaveObjectsOfAnotherSheet();
             Viewport.ApplyFrozenPanes();
             ApplySheetView();
             InvalidateVisual();
@@ -166,6 +168,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         Zoom = sheet.Zoom;
         InvalidateVisual();
     }
+
+    private Worksheet? _objectSheet;
 
     private Worksheet? CurrentSheet() =>
         Viewport.SheetIndex >= 0 && Viewport.SheetIndex < _engine.Workbook.Sheets.Count ? _engine.Workbook.Sheets[Viewport.SheetIndex] : null;
@@ -348,7 +352,20 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         set => _parts.Drawing.Tools = value;
     }
 
-    public void Refresh() => InvalidateVisual();
+    public void Refresh()
+    {
+        LeaveObjectsOfAnotherSheet();
+        InvalidateVisual();
+    }
+
+    private void LeaveObjectsOfAnotherSheet()
+    {
+        var sheet = CurrentSheet();
+        if (ReferenceEquals(sheet, _objectSheet)) return;
+        var leaving = _objectSheet is not null;
+        _objectSheet = sheet;
+        if (leaving) SelectObject(null);
+    }
 
     public void ApplyRowFilter(IReadOnlySet<int>? hiddenRows)
     {

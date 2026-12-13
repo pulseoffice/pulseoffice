@@ -25,9 +25,11 @@ public sealed class MeasureField : UserControl
     private readonly TextBlock _unitText;
     private readonly TextBlock _message;
     private readonly Slider? _slider;
+    private readonly Border _frame;
     private double _value;
     private bool _syncing;
     private const double UnitRoom = 24;
+    private const double NarrowestSlider = 96;
 
     private Point? _scrubOrigin;
     private double _scrubStart;
@@ -90,6 +92,7 @@ public sealed class MeasureField : UserControl
             Child = row,
         }.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         frame.Classes.Add("measureFrame");
+        _frame = frame;
         frame.PointerWheelChanged += OnWheel;
 
         _message = new TextBlock
@@ -110,7 +113,7 @@ public sealed class MeasureField : UserControl
                 Value = _value,
                 SmallChange = entry.Bounds.Step,
                 LargeChange = entry.LargeStep,
-                MinWidth = 120,
+                MinWidth = NarrowestSlider,
                 VerticalAlignment = VerticalAlignment.Center,
                 Focusable = false,
             };
@@ -138,6 +141,17 @@ public sealed class MeasureField : UserControl
     }
 
     public event EventHandler<double>? ValueCommitted;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (_slider is not null)
+        {
+            _frame.Measure(Size.Infinity);
+            _slider.IsVisible = availableSize.Width >= _frame.DesiredSize.Width + _metrics.SpacingMedium + NarrowestSlider;
+        }
+
+        return base.MeasureOverride(availableSize);
+    }
 
     public MeasureEntry Entry => _entry;
 

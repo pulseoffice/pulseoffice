@@ -21,20 +21,26 @@ public interface IHistoryTimeline
     event EventHandler? Changed;
 }
 
+public interface IHistoryTimelines
+{
+    IHistoryTimeline For(Control owner);
+}
+
 public sealed record HistoryRow(int DoneCount, string Title, bool IsUndone, bool IsCurrent);
 
 public sealed class HistoryPanel : UserControl
 {
     public const string PageKey = "history";
 
-    private readonly IHistoryTimeline _timeline;
+    private IHistoryTimeline _timeline;
     private readonly ITextCatalog _texts;
     private readonly IHistoryStepNames _names;
     private readonly DesignTokens.Metrics _metrics;
     private readonly ListBox _list = new() { SelectionMode = SelectionMode.Single };
     private bool _filling;
 
-    public HistoryPanel(IHistoryTimeline timeline, ITextCatalog texts, IHistoryStepNames names, InterfaceDensity density = InterfaceDensity.Compact)
+    public HistoryPanel(IHistoryTimeline timeline, ITextCatalog texts, IHistoryStepNames names, InterfaceDensity density = InterfaceDensity.Compact,
+        IHistoryTimelines? timelines = null)
     {
         _timeline = timeline ?? throw new ArgumentNullException(nameof(timeline));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -57,6 +63,7 @@ public sealed class HistoryPanel : UserControl
         _texts.LanguageChanged += (_, _) => Refill();
         AttachedToVisualTree += (_, _) =>
         {
+            if (timelines is not null) _timeline = timelines.For(this);
             _timeline.Changed += OnChanged;
             Refill();
         };

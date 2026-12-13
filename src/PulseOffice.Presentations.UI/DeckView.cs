@@ -262,14 +262,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
         var inspectorPanel = _inspector.BuildPanel();
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+        var layout = new DeckColumns(railPanel, stageHost, inspectorPanel, _filmstrip.FitInto);
         _railPanel = railPanel;
-        Grid.SetColumn(railPanel, 0);
-        Grid.SetColumn(stageHost, 1);
-        Grid.SetColumn(inspectorPanel, 2);
-        layout.Children.Add(railPanel);
-        layout.Children.Add(stageHost);
-        layout.Children.Add(inspectorPanel);
 
         _normalLayout = layout;
         _ = new PulseOffice.UI.Controls.Navigation.KeyboardFocusFrame(stageHost, _canvas);

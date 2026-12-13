@@ -127,6 +127,7 @@ internal static class CommandingComposition
         services.AddSingleton<ShellHistoryCommands>();
         services.AddSingleton<PulseOffice.UI.Controls.History.IHistoryStepNames, PulseOffice.UI.Controls.History.HistoryStepNames>();
         services.AddSingleton<PulseOffice.UI.Controls.History.IHistoryTimeline, PulseOffice.Shell.WorkspaceHistoryTimeline>();
+        services.AddSingleton<PulseOffice.UI.Controls.History.IHistoryTimelines, PulseOffice.Shell.WindowHistoryTimelines>();
         services.AddSingleton<ShellInterfaceCommands>();
         services.AddSingleton<ShellWindowCommands>();
         services.AddSingleton<IDocumentWindows, DocumentWindows>();

@@ -197,12 +197,15 @@ public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, De
     }
 
     public void EditObject(Slide slide, string elementId,
-        Func<PulseOffice.Document.Embedding.EmbeddedObject, PulseOffice.Document.Embedding.EmbeddedObject> change, string labelKey)
+        Func<PulseOffice.Document.Embedding.EmbeddedObject, PulseOffice.Document.Embedding.EmbeddedObject> change, string labelKey) =>
+        ChangeObject(slide, elementId, element => element with { Content = change(element.Content) }, labelKey);
+
+    public void ChangeObject(Slide slide, string elementId, Func<ObjectElement, ObjectElement> change, string labelKey)
     {
         if (deck.IndexOf(slide) < 0) return;
         if (slide.Find(elementId) is not ObjectElement element) return;
 
-        var after = element with { Content = change(element.Content) };
+        var after = change(element);
         if (after == element) return;
 
         Do(texts[labelKey],

@@ -9,6 +9,7 @@ using PulseOffice.Sheets.Styling;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Borders;
 using PulseOffice.UI.Controls.Fills;
+using PulseOffice.UI.Controls.TextFormat;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 using PulseOffice.Sheets.UI.CellFormat;
@@ -25,6 +26,9 @@ public sealed class FormatCellsView
     private readonly NumberFormatCatalog _numbers;
     private readonly ITextCatalog _texts;
     private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
+
+    private const double FontSampleWidth = 240;
+    private const double FontSampleHeight = 120;
 
     private CellStyle _style;
 
@@ -95,7 +99,8 @@ public sealed class FormatCellsView
         var sample = PreviewSample();
         foreach (var preview in _previews)
         {
-            preview.Sample = sample;
+            preview.Sample = sample.Text;
+            preview.SampleIsNumber = sample.IsNumber;
             preview.Show(style);
         }
     }
@@ -108,10 +113,10 @@ public sealed class FormatCellsView
         return style;
     }
 
-    private string PreviewSample()
+    private (string Text, bool IsNumber) PreviewSample()
     {
-        if (_numberPage is { } page && page.Render(page.Code) is { Valid: true, Text.Length: > 0 } formatted) return formatted.Text;
-        return _cellValue.Kind == Values.ValueKind.Text && _cellValue.AsText() is { Length: > 0 } text ? text : _texts["format.sample.text"];
+        if (_numberPage is { } page && page.Render(page.Code) is { Valid: true, Text.Length: > 0 } formatted) return (formatted.Text, formatted.IsNumber);
+        return (_cellValue.Kind == Values.ValueKind.Text && _cellValue.AsText() is { Length: > 0 } text ? text : _texts["format.sample.text"], false);
     }
 
     private Control WithPreview(Control content)
@@ -157,14 +162,18 @@ public sealed class FormatCellsView
 
     private Control Font()
     {
-        var request = _services.CellCharacters.Request(_style.Font, PreviewSample());
+        var request = _services.CellCharacters.Request(_style.Font, PreviewSample().Text);
         var tabs = _services.Characters.Tabs(request);
         var panel = new FormPromptView(tabs[0].Explanation, [.. tabs.SelectMany(tab => tab.Fields)], _texts) { ShowButtons = false };
-        var feed = new FormValuesFeed();
-        feed.Attach(panel);
-        panel.Preview = tabs[0].LivePreview?.Invoke(feed);
+        var sample = new CharacterSampleView(new CellFontSampleLayout(_services.Samples)) { Width = FontSampleWidth, Height = FontSampleHeight };
+        sample.Show(request.Current, request.Sample);
+        panel.Preview = sample;
         panel.ValuesChanged += (_, _) =>
-            _style = _style with { Font = _services.CellCharacters.Apply(_style.Font, _services.Characters.Read(request, panel.Values)) };
+        {
+            var state = _services.Characters.Read(request, panel.Values);
+            _style = _style with { Font = _services.CellCharacters.Apply(_style.Font, state) };
+            sample.Show(state, request.Sample);
+        };
         return panel;
     }
 

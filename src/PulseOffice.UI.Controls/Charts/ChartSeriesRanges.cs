@@ -31,7 +31,7 @@ public sealed class ChartSeriesRanges : StackPanel
     private readonly List<TextBox> _boxes = [];
     private readonly Dictionary<TextBox, TextBlock> _captions = new();
     private IReadOnlyList<ChartSeriesSource> _sources = [];
-    private bool _filling;
+    private readonly Dictionary<TextBox, string> _shown = new();
 
     public ChartSeriesRanges(ChartSeriesRangeEditing editing, ITextCatalog texts, DesignTokens.Metrics metrics)
     {
@@ -59,10 +59,10 @@ public sealed class ChartSeriesRanges : StackPanel
 
         PerSeries = perSeries && settings.SeriesSources is { Count: > 0 };
         _sources = PerSeries ? settings.SeriesSources! : _editing.Expand(settings);
-        _filling = true;
         Children.Clear();
         _boxes.Clear();
         _captions.Clear();
+        _shown.Clear();
 
         for (var index = 0; index < _sources.Count; index++)
         {
@@ -71,6 +71,7 @@ public sealed class ChartSeriesRanges : StackPanel
             Avalonia.Automation.AutomationProperties.SetName(box, _texts.Format("chart.seriesRange.values", name));
             box.TextChanged += (_, _) => Changed(box);
             _boxes.Add(box);
+            _shown[box] = Text(box);
             Children.Add(new TextBlock { Text = name, FontSize = _metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             Children.Add(Row(box));
@@ -82,13 +83,13 @@ public sealed class ChartSeriesRanges : StackPanel
             }
         }
 
-        _filling = false;
     }
 
     private void Changed(TextBox box)
     {
         if (_captions.TryGetValue(box, out var caption)) Describe(box, caption);
-        if (_filling) return;
+        if (!_shown.TryGetValue(box, out var shown) || shown == Text(box)) return;
+        _shown[box] = Text(box);
         PerSeries = true;
         box.Classes.Set("invalid", _editing.Normalize(Text(box)) is null);
         Edited?.Invoke(this, EventArgs.Empty);

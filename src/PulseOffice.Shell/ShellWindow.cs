@@ -24,6 +24,7 @@ namespace PulseOffice.Shell;
 public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRunner, IShellWindowHandle, IShellWindowScopeOwner
 {
     private readonly Func<IShellWindowHost> _windowHost;
+    private readonly ShellWindowStanding _standing;
     private readonly ApplicationQuitTarget _applicationQuit;
 
     private readonly IWindowChrome _chrome;
@@ -87,6 +88,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     {
         _modules = modules ?? throw new ArgumentNullException(nameof(modules));
         _windowHost = windowHost ?? throw new ArgumentNullException(nameof(windowHost));
+        _standing = new ShellWindowStanding(this, _windowHost);
         _applicationQuit = applicationQuit ?? throw new ArgumentNullException(nameof(applicationQuit));
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(dialogHost);
@@ -226,7 +228,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         Activated += (_, _) => OnWindowActivated();
         Deactivated += (_, _) =>
         {
-            var only = OnlyWindow();
+            var only = _standing.IsOnlyWindow;
             _toasts.IsVisible = only;
             _statusBar.IsFrozen = !only;
         };
@@ -237,7 +239,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         settings.Changed += OnSettingsChanged;
 
-        _accent.SetActiveModule(ModuleKind.Shell);
+        _accent.SetModule(this, ModuleKind.Shell);
+        if (_accent.ActiveModule == ModuleKind.Shell) _accent.SetActiveModule(ModuleKind.Shell);
 
         if (_chrome.MenuPlacement == MenuPlacement.SystemMenuBar)
         {
@@ -312,6 +315,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _settings.Changed -= OnSettingsChanged;
         _interfaceLock.Changed -= OnInterfaceLockChanged;
         _texts.LanguageChanged -= OnLanguageChanged;
+        _accent.Release(this);
         _dialogHost.Release();
         RebindSurfacesToFocusedWindow();
     }
@@ -355,18 +359,6 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         return _documentTabs.TabIndexAtScreen(screenPoint);
     }
 
-    private bool OnlyWindow()
-    {
-        try
-        {
-            return _windowHost().Windows.Count <= 1;
-        }
-        catch (InvalidOperationException)
-        {
-            return true;
-        }
-    }
-
     private void BindSurfaces()
     {
         _surfaces.Blocked = () => _dialogHost.IsDialogOpen || _interfaceLock.IsLocked;
@@ -378,7 +370,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _toasts.IsVisible = true;
         _statusBar.IsFrozen = false;
         BindSurfaces();
-        if (_workspace.Active is { View: IActiveContextClaim claim } && !OnlyWindow()) claim.ClaimActiveContext();
+        if (_workspace.Active is { View: IActiveContextClaim claim } && !_standing.IsOnlyWindow) claim.ClaimActiveContext();
         if (_workspace.Active is { } active) ShowDocumentName(active);
         UpdateForContext(_workspace.Context);
     }
@@ -623,7 +615,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     public void RequestQuit()
     {
-        if (OnlyWindow()) Close();
+        if (_standing.IsOnlyWindow) Close();
         else _applicationQuit.Quit();
     }
 
@@ -643,12 +635,23 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private void RefreshRibbon()
     {
+        if (_standing.AnotherHasFocus) return;
         RefreshZoom();
         if (_workspace.Active is null) return;
         _ribbon.Update(_surfaces.BuildRibbon(_context));
     }
 
-    private void RefreshZoom() => _zoomButton.Show(_workspace.Active is null ? null : _statusZoom.Percent(_context));
+    private void RefreshZoom()
+    {
+        if (_workspace.Active is null) _zoomButton.Show(null);
+        else if (!_standing.AnotherHasFocus) _zoomButton.Show(_statusZoom.Percent(_context));
+    }
+
+    private void ShowAccent(ModuleKind module)
+    {
+        _accent.SetModule(this, module);
+        if (!_standing.AnotherHasFocus) _accent.SetActiveModule(module);
+    }
 
     private void ExecuteById(string id)
     {
@@ -672,8 +675,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         _ribbon.Update(_surfaces.BuildRibbon(context));
 
-        if (context.Module != ModuleKind.Shell) _accent.SetActiveModule(context.Module);
-        else if (_workspace.Active is null) _accent.SetActiveModule(ModuleKind.Shell);
+        if (context.Module != ModuleKind.Shell) ShowAccent(context.Module);
+        else if (_workspace.Active is null) ShowAccent(ModuleKind.Shell);
 
         _statusBar.ShowModule(
             context.Module == ModuleKind.Shell ? null : ModuleIdentity.For(context.Module).BrandName,

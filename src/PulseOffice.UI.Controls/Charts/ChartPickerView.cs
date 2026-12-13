@@ -69,6 +69,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private int _section;
     private ChartType _type;
     private bool _titleTouched;
+    private string _shownRange = string.Empty;
     private bool _titleFollowsType;
 
     public ChartPickerView(ChartPickerRequest request, ChartPickerServices services)
@@ -326,6 +327,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         if (_request.RangeValidator is not null)
         {
             _range.Text = settings.SourceRange ?? string.Empty;
+            _shownRange = RangeText;
             _range.PlaceholderText = Texts["chart.range"];
             _range.TextChanged += (_, _) => RangeChanged();
             _rangeError.Text = Texts["status.analysis.badReference"];
@@ -362,12 +364,16 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
             recommended.Count > 0 ? recommended : _services.Families.Families.SelectMany(info => info.Types).Take(1).ToList());
 
     private bool RangeValid =>
-        (_request.RangeValidator is not { } validate || _seriesRanges?.PerSeries == true || validate((_range.Text ?? string.Empty).Trim()))
+        (_request.RangeValidator is not { } validate || _seriesRanges?.PerSeries == true || validate(RangeText))
         && _seriesRanges?.Valid != false;
+
+    private string RangeText => (_range.Text ?? string.Empty).Trim();
 
     private void RangeChanged()
     {
-        if (_seriesRanges is not null && (_request.RangeValidator?.Invoke((_range.Text ?? string.Empty).Trim()) ?? false))
+        if (RangeText == _shownRange) return;
+        _shownRange = RangeText;
+        if (_seriesRanges is not null && (_request.RangeValidator?.Invoke(RangeText) ?? false))
             _seriesRanges.Show(CurrentSettings() with { SeriesSources = null }, _data, perSeries: false);
         Reload();
     }
@@ -404,7 +410,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         ShowDataLabels = _dataLabels.ShowsLabels,
         DataLabels = _dataLabels.Options,
         ShowGridLines = _grid.IsChecked == true,
-        SourceRange = _request.RangeValidator is null ? _request.Settings.SourceRange : (_range.Text ?? string.Empty).Trim(),
+        SourceRange = _request.RangeValidator is null ? _request.Settings.SourceRange : RangeText,
         SeriesSources = _seriesRanges is null ? _request.Settings.SeriesSources : _seriesRanges.Sources,
         ValueAxisScale = _axes.Scale(ChartAxisRole.Value),
         CategoryAxisScale = _axes.Scale(ChartAxisRole.Category),
@@ -425,7 +431,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         pick.Click += async (_, _) =>
         {
             var chosen = await picker.PickAsync(new PulseOffice.UI.Controls.References.ReferencePickRequest(
-                Texts["chart.range"], (_range.Text ?? string.Empty).Trim(), validator)).ConfigureAwait(true);
+                Texts["chart.range"], RangeText, validator)).ConfigureAwait(true);
 
             if (chosen is not null) _range.Text = chosen;
             _range.Focus();

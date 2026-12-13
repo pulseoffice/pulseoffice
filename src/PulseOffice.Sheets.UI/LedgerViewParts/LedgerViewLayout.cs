@@ -81,7 +81,7 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
-            Content = icons.Find("dropdown") is { } chevron
+            Content = icons.Find("ui.chevronDown") is { } chevron
                 ? new PulseOffice.UI.Controls.IconView(chevron, metrics.IconSize - 2).Themed(PulseOffice.UI.Controls.IconView.ForegroundProperty, Palette.Keys.TextPrimary)
                 : null,
         };

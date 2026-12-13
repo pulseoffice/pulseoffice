@@ -22,10 +22,16 @@ public interface ICharacterSampleLayout
     double GlyphSize(TextBaseline baseline, double displaySize);
 
     double ReducedSize(double glyphSize);
+
+    FontFamily Family(string font);
 }
 
-public sealed class CharacterSampleLayout : ICharacterSampleLayout
+public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : ICharacterSampleLayout
 {
+    public CharacterSampleLayout() : this(null)
+    {
+    }
+
     private const double MinimumDisplay = 14;
     private const double PixelsPerPoint = 96.0 / 72;
     private const double MaximumDisplay = 40;
@@ -67,6 +73,9 @@ public sealed class CharacterSampleLayout : ICharacterSampleLayout
     };
 
     public double ReducedSize(double glyphSize) => glyphSize * SmallCapsScale;
+
+    public FontFamily Family(string font) =>
+        string.IsNullOrEmpty(font) ? FontFamily.Default : fonts?.Resolve(font) ?? new FontFamily(font);
 }
 
 public sealed class CharacterSampleView : Control
@@ -202,7 +211,7 @@ public sealed class CharacterSampleView : Control
     private FormattedText Format(string text, double size, IBrush brush) =>
         new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface(
-                _state.Font.Length > 0 ? new FontFamily(_state.Font) : FontFamily.Default,
+                _layout.Family(_state.Font),
                 _state.Italic ? FontStyle.Italic : FontStyle.Normal,
                 _state.Bold ? FontWeight.Bold : FontWeight.Normal),
             size, brush);

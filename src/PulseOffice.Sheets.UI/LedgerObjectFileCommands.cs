@@ -14,6 +14,7 @@ public sealed class LedgerObjectFileCommands(
     IActiveSheetContext context,
     ISheetImageInsertion images,
     PulseOffice.UI.Controls.Objects.IEmbeddedFileLauncher launcher,
+    PulseOffice.UI.Embedding.IPackagedObjectUpdate updates,
     IStatusBarService status,
     ITextCatalog texts,
     IDiagnosticTexts diagnostics,
@@ -116,9 +117,9 @@ public sealed class LedgerObjectFileCommands(
     {
         var index = sheet.Objects.FindIndex(item => item.Id == id);
         if (index < 0 || sheet.Objects[index] is not { Content: PackagedObject packaged } before) return;
-        if (packaged.Data.Span.SequenceEqual(bytes)) return;
+        if (updates.Update(packaged, before.Size, bytes) is not { } updated) return;
 
-        var after = before with { Content = packaged with { Data = bytes } };
+        var after = before with { Content = updated.Content, Size = updated.Frame };
         sheet.Objects[index] = after;
         history.Push(new Document.Commands.DelegateAction(
             texts["history.object.update"],

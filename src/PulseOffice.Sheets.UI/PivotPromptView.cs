@@ -7,6 +7,7 @@ using Avalonia.Media;
 using PulseOffice.Sheets.Pivot;
 using PulseOffice.Sheets.UI.DataDialogs;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
@@ -98,11 +99,8 @@ public sealed class PivotPromptView : UserControl, IDialogContent, IDialogFooter
         body.Children.Add(right);
 
         Settings = new PivotFieldSettingsPanel(Model, kit, previewer, IsEditing ? null : _destination);
-        Content = new ScrollViewer
-        {
-            MaxHeight = 800,
-            Content = new StackPanel { Spacing = metrics.SpacingMedium, Children = { kit.Help(IsEditing ? "pivot.editExplanation" : "pivot.explanation"), body, Settings } },
-        };
+        Content = new DialogScroller(
+            new StackPanel { Spacing = metrics.SpacingMedium, Children = { kit.Help(IsEditing ? "pivot.editExplanation" : "pivot.explanation"), body, Settings } });
 
         AddHandler(PointerMovedEvent, OnPointerMoved, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnPointerReleased, Avalonia.Interactivity.RoutingStrategies.Tunnel);

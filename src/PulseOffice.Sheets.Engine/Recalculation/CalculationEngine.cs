@@ -105,6 +105,8 @@ public sealed class CalculationEngine
         {
             _formulas.Remove(cell);
             _values.Remove(cell);
+            _circular.Remove(cell);
+            _graph.ClearPrecedents(cell);
         }
     }
 

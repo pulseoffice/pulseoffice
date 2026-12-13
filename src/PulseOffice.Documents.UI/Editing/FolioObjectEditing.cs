@@ -24,7 +24,7 @@ public interface IFolioObjectEditing
 
     bool ReplaceWithStoryText(FolioEditor editor, Func<EmbeddedObject, EmbeddedObject> change, string text);
 
-    bool ReplaceContents(FolioEditor editor, IReadOnlyDictionary<string, EmbeddedObject> contents);
+    bool ReplaceContents(FolioEditor editor, IReadOnlyDictionary<string, EmbeddedObject> contents, IReadOnlyDictionary<string, DocumentSize>? sizes = null);
 
     bool Wrap(FolioEditor editor, WrapMode mode);
 
@@ -98,13 +98,13 @@ public sealed class FolioObjectEditing(
         return Settle(editor, item.Id);
     }
 
-    public bool ReplaceContents(FolioEditor editor, IReadOnlyDictionary<string, EmbeddedObject> contents)
+    public bool ReplaceContents(FolioEditor editor, IReadOnlyDictionary<string, EmbeddedObject> contents, IReadOnlyDictionary<string, DocumentSize>? sizes = null)
     {
         if (editor.ReadOnly()) return false;
         var all = editor.Document.Objects.All;
         var replaced = all.Select(item => item.Content is EmbeddedContent embedded && !editor.Objects.Locked(item)
                 && contents.TryGetValue(item.Id, out var next) && !Equals(next, embedded.Value)
-                ? item.CopyAs(item.Id, item.Anchor, embedded.With(next))
+                ? Resized(item.CopyAs(item.Id, item.Anchor, embedded.With(next)), sizes)
                 : item).ToList();
         if (replaced.SequenceEqual(all, ReferenceEqualityComparer.Instance)) return false;
         var selected = editor.SelectedObjectId;
@@ -115,6 +115,12 @@ public sealed class FolioObjectEditing(
         if (selected is not null) editor.SelectObject(selected);
         editor.Refresh();
         return true;
+    }
+
+    private AnchoredObject Resized(AnchoredObject item, IReadOnlyDictionary<string, DocumentSize>? sizes)
+    {
+        if (sizes is not null && sizes.TryGetValue(item.Id, out var size)) item.Size = size;
+        return item;
     }
 
     public bool Wrap(FolioEditor editor, WrapMode mode) => Change(editor, item => item.Wrap = mode);

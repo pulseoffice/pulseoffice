@@ -14,7 +14,7 @@
     </Setter>
   </Style>
 
-  <Style Selector="MenuItem, CheckBox, RadioButton, ToggleSwitch, ComboBox, Slider, :is(spectrum|SpectrumSurface)">
+  <Style Selector="MenuItem, CheckBox, RadioButton, ToggleSwitch, Slider, :is(spectrum|SpectrumSurface)">
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
         <Border BorderThickness="2" BorderBrush="{DynamicResource PulseFocusRing}" CornerRadius="4" />
@@ -65,11 +65,11 @@
   </Style>
 
   <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
   </Style>
   <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFocusRing}" />
     <Setter Property="BorderThickness" Value="1.5" />
   </Style>
 
@@ -99,14 +99,15 @@
     </Setter>
   </Style>
   <Style Selector="Border.measureFrame:pointerover">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
   </Style>
   <Style Selector="Border.measureFrame:focus-within">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFocusRing}" />
     <Setter Property="BorderThickness" Value="1.5" />
   </Style>
 
   <Style Selector="ComboBox">
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="MinHeight" Value="26" />
     <Setter Property="Padding" Value="8,3" />
     <Setter Property="CornerRadius" Value="4" />
@@ -125,12 +126,12 @@
   </Style>
 
   <Style Selector="ComboBox:pointerover /template/ Border#Background">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
   </Style>
 
   <Style Selector="ComboBox:focus /template/ Border#Background, ComboBox:focus-visible /template/ Border#Background, ComboBox:focus:pointerover /template/ Border#Background, ComboBox:dropdownopen /template/ Border#Background, ComboBox:pressed /template/ Border#Background">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFocusRing}" />
     <Setter Property="BorderThickness" Value="1.5" />
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
   </Style>
@@ -332,7 +333,7 @@
   </Style>
 
   <Style Selector="Border.ribbonField:focus-within">
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFocusRing}" />
   </Style>
 
   <Style Selector="TextBox.ribbonNumber">
@@ -743,7 +744,7 @@
 
   <Style Selector="Button.fieldFace:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.fieldFace:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.fieldFace:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseFocusRing}" />
   </Style>
 
   <Style Selector="Button.fieldFace:disabled /template/ ContentPresenter#PART_ContentPresenter">

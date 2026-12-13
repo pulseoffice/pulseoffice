@@ -87,26 +87,47 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         rail.Children.Add(caption);
         rail.Children.Add(scroll);
 
-        Border? railPanel = null;
-        var grip = new PulseOffice.UI.Controls.Panels.PaneGrip(_texts["deck.slides.resize"], () => railPanel!.Width,
-            width => railPanel!.Width = Math.Clamp(width, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane),
-            () => sizes.SlidePane = railPanel!.Width)
+        _wantedWidth = Math.Clamp(sizes.SlidePane, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane);
+        var grip = new PulseOffice.UI.Controls.Panels.PaneGrip(_texts["deck.slides.resize"], () => FittingWidth(_wantedWidth), Resize,
+            () => sizes.SlidePane = _wantedWidth)
         {
             HorizontalAlignment = HorizontalAlignment.Right,
         };
 
         _grip = grip;
 
-        railPanel = new Border
+        _railPanel = new Border
         {
-            Width = Math.Clamp(sizes.SlidePane, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane),
+            Width = FittingWidth(_wantedWidth),
             Child = new Panel { Children = { rail, grip } },
             BorderThickness = new Thickness(0, 0, 1, 0),
         }
             .Themed(Border.BackgroundProperty, Palette.Keys.Surface)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        return railPanel;
+        return _railPanel;
+    }
+
+    private Border? _railPanel;
+
+    private double _wantedWidth;
+
+    private double _widestFitting = DeckPaneSettings.WidestPane;
+
+    public void FitInto(double room)
+    {
+        _widestFitting = Math.Clamp(room, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane);
+        if (_railPanel is not null) _railPanel.Width = FittingWidth(_wantedWidth);
+    }
+
+    private double FittingWidth(double width) => Math.Clamp(width, DeckPaneSettings.NarrowestPane, _widestFitting);
+
+    private void Resize(double width)
+    {
+        var fitting = FittingWidth(width);
+        if (_railPanel is null || Math.Abs(fitting - _railPanel.Width) < 0.5) return;
+        _wantedWidth = fitting;
+        _railPanel.Width = fitting;
     }
 
     private PulseOffice.UI.Controls.Panels.PaneGrip? _grip;

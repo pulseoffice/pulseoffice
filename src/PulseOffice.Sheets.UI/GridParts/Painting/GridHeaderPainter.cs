@@ -1,11 +1,14 @@
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Sheets.Addressing;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.GridParts.Painting;
 
-internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection selection, OutlineGutterPainter gutter)
+internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection selection, OutlineGutterPainter gutter, IColorContrast contrast)
 {
+    public const double SelectedFillOpacity = 0.16;
+
     public void Paint(
         DrawingContext context, VisibleRange visible,
         IBrush headerBrush, IBrush foreground, IBrush lineBrush, IBrush accent)
@@ -15,8 +18,8 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
         var pen = new Pen(lineBrush);
 
         var accentColor = (accent as SolidColorBrush)?.Color ?? Colors.SteelBlue;
-        var selectedFill = new SolidColorBrush(accentColor, 0.16);
-        var selectedText = new SolidColorBrush(accentColor);
+        var selectedFill = new SolidColorBrush(accentColor, SelectedFillOpacity);
+        var selectedText = new SolidColorBrush(headerBrush is ISolidColorBrush header ? SelectedInk(accentColor, header.Color) : accentColor);
         var range = selection.Range;
 
         context.FillRectangle(headerBrush, new Rect(0, 0, surface.Width, geometry.ColumnHeaderHeight));
@@ -103,6 +106,11 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
 
         gutter.Paint(context, headerBrush, foreground, lineBrush);
     }
+
+    public Color SelectedInk(Color accent, Color header) =>
+        contrast.Readable(accent, [SelectedBackground(accent, header)], CellInk.TextContrast);
+
+    public Color SelectedBackground(Color accent, Color header) => contrast.Over(header, accent, SelectedFillOpacity);
 
     private void DrawCentred(DrawingContext context, string text, IBrush brush, Rect bounds)
     {

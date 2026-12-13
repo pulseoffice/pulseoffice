@@ -7,6 +7,8 @@ public interface IColorContrast
     double Ratio(Color foreground, Color background);
 
     Color Readable(Color color, IReadOnlyCollection<Color> backgrounds, double target);
+
+    Color Over(Color surface, Color tint, double opacity);
 }
 
 public sealed class WcagColorContrast : IColorContrast
@@ -30,6 +32,12 @@ public sealed class WcagColorContrast : IColorContrast
         for (var step = 1; Weakest(candidate, backgrounds) < target && step <= Steps; step++)
             candidate = Mix(color, towardsWhite ? Colors.White : Colors.Black, (double)step / Steps);
         return candidate;
+    }
+
+    public Color Over(Color surface, Color tint, double opacity)
+    {
+        byte Channel(byte below, byte above) => (byte)Math.Round(below + (above - below) * opacity);
+        return Color.FromRgb(Channel(surface.R, tint.R), Channel(surface.G, tint.G), Channel(surface.B, tint.B));
     }
 
     private double Weakest(Color color, IReadOnlyCollection<Color> backgrounds) =>
@@ -73,13 +81,7 @@ public sealed class ReadableAccentPalette(IColorContrast contrast) : IAccentPale
         var level = variant == PaletteVariant.HighContrast ? HighContrastText : TextContrast;
         var fill = contrast.Readable(brand, [Color.Parse(Palette.OnAccent)], TextContrast);
         if (variant != PaletteVariant.Light)
-            surfaces.AddRange([.. surfaces.Select(surface => Over(surface, fill, DesignTokens.SubtleAccentOpacityOnDark))]);
+            surfaces.AddRange([.. surfaces.Select(surface => contrast.Over(surface, fill, DesignTokens.SubtleAccentOpacityOnDark))]);
         return new AccentShades(fill, contrast.Readable(brand, surfaces, level));
-    }
-
-    private static Color Over(Color surface, Color tint, double opacity)
-    {
-        byte Channel(byte below, byte above) => (byte)Math.Round(below + (above - below) * opacity);
-        return Color.FromRgb(Channel(surface.R, tint.R), Channel(surface.G, tint.G), Channel(surface.B, tint.B));
     }
 }

@@ -194,7 +194,8 @@ public sealed class ShellComposition(IServiceProvider services)
             openDictionaries: () => OpenDictionaries(registry))));
         panel.Register(new PulseOffice.UI.Controls.SidePanelPage(PulseOffice.UI.Controls.History.HistoryPanel.PageKey, () => new PulseOffice.UI.Controls.History.HistoryPanel(
             _services.GetRequiredService<PulseOffice.UI.Controls.History.IHistoryTimeline>(), _services.GetRequiredService<ITextCatalog>(),
-            _services.GetRequiredService<PulseOffice.UI.Controls.History.IHistoryStepNames>())));
+            _services.GetRequiredService<PulseOffice.UI.Controls.History.IHistoryStepNames>(),
+            timelines: _services.GetRequiredService<PulseOffice.UI.Controls.History.IHistoryTimelines>())));
         panel.Register(new PulseOffice.UI.Controls.SidePanelPage("styles", () => new PulseOffice.UI.Controls.StylePanels.StylesPanel(
             styleSources, new PulseOffice.UI.Controls.StylePanels.StylesPanelServices(
                 _services.GetRequiredService<PulseOffice.UI.Controls.StylePanels.IStyleRecents>(),

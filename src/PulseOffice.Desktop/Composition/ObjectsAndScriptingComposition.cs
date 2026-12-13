@@ -65,6 +65,10 @@ internal static class ObjectsAndScriptingComposition
             provider.GetRequiredService<Sheets.Formatting.ICellPresenter>()));
         services.AddSingleton<LedgerWebCommands>();
         services.AddSingleton<LedgerObjectFileCommands>();
+        services.AddSingleton<PulseOffice.UI.Embedding.IPackagedPreviewSource, PulseOffice.Sheets.UI.Exchange.SheetPreviewSource>();
+        services.AddSingleton<PulseOffice.UI.Embedding.IPackagedPreviewSource, PulseOffice.Presentations.UI.Exchange.SlidePreviewSource>();
+        services.AddSingleton<PulseOffice.UI.Embedding.IPackagedPreviewSource, PulseOffice.Documents.UI.Exchange.TextPreviewSource>();
+        services.AddSingleton<PulseOffice.UI.Embedding.IPackagedObjectUpdate, PulseOffice.UI.Embedding.PackagedObjectUpdate>();
         services.AddSingleton<PulseOffice.Text.Redaction.ITextRedactor, PulseOffice.Text.Redaction.TextRedactor>();
         services.AddSingleton<PulseOffice.UI.Controls.Prompts.IRedactionPrompt, PulseOffice.UI.Controls.Prompts.RedactionPrompt>();
         services.AddSingleton<PulseOffice.UI.Controls.Prompts.IZoomPrompt, PulseOffice.UI.Controls.Prompts.ZoomPrompt>();

@@ -159,7 +159,7 @@ public sealed class DeckCommands(
 
         var result = await dialogs.ShowAsync<CustomShowsResult>(
             new CustomShowsView(deck, texts, showSetup.Pictures, customShows),
-            new DialogOptions { TitleKey = "command.deck.customShows.title", PreferredWidth = 620 },
+            new DialogOptions { TitleKey = "command.deck.customShows.title" },
             ct).ConfigureAwait(true);
 
         if (result is null) return;

@@ -9,6 +9,8 @@ namespace PulseOffice.UI.Embedding;
 public interface ISheetObjectFactory
 {
     PackagedObject Create(string id, CellRangeContent grid, ExchangeRepresentation workbook);
+
+    PackagedPicture? Picture(CellRangeContent grid);
 }
 
 public sealed class SheetObjectFactory(ICellGridConversions grids, IContentPainter painter) : ISheetObjectFactory
@@ -23,6 +25,7 @@ public sealed class SheetObjectFactory(ICellGridConversions grids, IContentPaint
         ArgumentNullException.ThrowIfNull(grid);
         ArgumentNullException.ThrowIfNull(workbook);
         var table = Fitted(grids.Table(grid, id));
+        var picture = Picture(table);
         return new PackagedObject
         {
             Id = id,
@@ -31,17 +34,23 @@ public sealed class SheetObjectFactory(ICellGridConversions grids, IContentPaint
             MediaType = workbook.MediaType ?? ExchangeMediaTypes.Spreadsheet,
             Data = workbook.Data,
             NaturalSize = table.NaturalSize,
-            Replacement = Picture(table),
+            Replacement = picture?.Png,
         };
+    }
+
+    public PackagedPicture? Picture(CellRangeContent grid)
+    {
+        ArgumentNullException.ThrowIfNull(grid);
+        return Picture(Fitted(grids.Table(grid, "preview")));
     }
 
     private DataTableObject Fitted(DataTableObject table)
     {
         var fitted = _rows.Fitted(table, table.NaturalSize.Width.ToPoints(), System.Globalization.CultureInfo.CurrentCulture);
-        return ReferenceEquals(fitted, table) ? table : fitted with { NaturalSize = table.NaturalSize with { Height = Twip.FromPoints(TableMetrics.TotalHeight(fitted)) } };
+        return fitted with { NaturalSize = table.NaturalSize with { Height = Twip.FromPoints(TableMetrics.TotalHeight(fitted)) } };
     }
 
-    private byte[]? Picture(DataTableObject table)
+    private PackagedPicture? Picture(DataTableObject table)
     {
         var width = table.NaturalSize.Width.ToPoints() * PixelsPerPoint;
         var height = table.NaturalSize.Height.ToPoints() * PixelsPerPoint;
@@ -57,6 +66,6 @@ public sealed class SheetObjectFactory(ICellGridConversions grids, IContentPaint
         }
         using var stream = new MemoryStream();
         bitmap.Save(stream, PngBitmapEncoderOptions.Default);
-        return stream.ToArray();
+        return new PackagedPicture(stream.ToArray(), table.NaturalSize);
     }
 }

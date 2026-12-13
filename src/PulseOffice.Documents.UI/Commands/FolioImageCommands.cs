@@ -17,6 +17,7 @@ public sealed class FolioImageCommands(
     IPictureCompression compression,
     IRasterImageFiles images,
     IEmbeddedFileLauncher launcher,
+    PulseOffice.UI.Embedding.IPackagedObjectUpdate updates,
     IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
@@ -90,9 +91,9 @@ public sealed class FolioImageCommands(
 
     private void Update(FolioEditor editor, string id, byte[] bytes)
     {
-        if (editor.Document.Objects.Find(id) is not { Content: EmbeddedContent { Value: PackagedObject packaged } }) return;
-        if (packaged.Data.Span.SequenceEqual(bytes)) return;
-        if (objects.ReplaceContents(editor, new Dictionary<string, PulseOffice.Document.Embedding.EmbeddedObject> { [id] = packaged with { Data = bytes } }))
+        if (editor.Document.Objects.Find(id) is not { Content: EmbeddedContent { Value: PackagedObject packaged } } item) return;
+        if (updates.Update(packaged, item.Size, bytes) is not { } updated) return;
+        if (objects.ReplaceContents(editor, new Dictionary<string, EmbeddedObject> { [id] = updated.Content }, new Dictionary<string, PulseOffice.Foundation.Units.DocumentSize> { [id] = updated.Frame }))
             status.Report(texts.Format("object.updated", packaged.FileName));
     }
 

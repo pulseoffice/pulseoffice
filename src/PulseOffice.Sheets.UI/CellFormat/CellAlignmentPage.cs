@@ -125,6 +125,11 @@ public sealed class CellAlignmentPreview(string sample) : Control
 {
     public string Sample { get; set; } = sample;
 
+    public bool SampleIsNumber { get; set; }
+
+    public CellHorizontalAlignment Placed =>
+        _style.Horizontal == CellHorizontalAlignment.General && SampleIsNumber ? CellHorizontalAlignment.Right : _style.Horizontal;
+
     private static readonly IBrush Paper = new ImmutableSolidColorBrush(Colors.White);
     private static readonly IPen Grid = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB)), 1);
     private static readonly IPen Active = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromRgb(0x16, 0xA3, 0x4A)), 2);
@@ -175,7 +180,7 @@ public sealed class CellAlignmentPreview(string sample) : Control
         var height = Math.Abs(text.Width * Math.Sin(radians)) + Math.Abs(text.Height * Math.Cos(radians));
         var indent = _style.Indent * 8;
 
-        var x = _style.Horizontal switch
+        var x = Placed switch
         {
             CellHorizontalAlignment.Center => inner.X + (inner.Width - width) / 2,
             CellHorizontalAlignment.Right => inner.Right - width - indent,

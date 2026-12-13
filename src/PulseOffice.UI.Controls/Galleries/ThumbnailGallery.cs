@@ -96,7 +96,9 @@ public sealed class ThumbnailGallery<T> : UserControl
         }
     }
 
-    public int Columns => _options.Columns ?? MeasuredColumns();
+    public int Columns => _options.Columns is not { } most ? MeasuredColumns()
+        : _virtualRows is null && Bounds.Width > 0 ? Math.Clamp(FittingColumns(Bounds.Width - (_options.Scrolls ? _metrics.SpacingMedium : 0)), 1, most)
+        : most;
 
     public Button? TileOf(int index) => _realized.TryGetValue(index, out var entry) ? entry.Tile : null;
 
@@ -326,8 +328,10 @@ public sealed class ThumbnailGallery<T> : UserControl
     private int MeasuredColumns()
     {
         var width = Bounds.Width > 0 ? Bounds.Width - _metrics.SpacingMedium : 0;
-        return width <= 0 ? 1 : Math.Max(1, (int)Math.Floor((width + Spacing) / (_options.TileWidth + Spacing)));
+        return width <= 0 ? 1 : Math.Max(1, FittingColumns(width));
     }
+
+    private int FittingColumns(double width) => (int)Math.Floor((width + Spacing + 0.5) / (_options.TileWidth + Spacing));
 
     private TextBlock Header(string text) => new TextBlock
     {

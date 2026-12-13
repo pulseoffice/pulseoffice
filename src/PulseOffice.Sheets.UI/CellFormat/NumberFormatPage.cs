@@ -23,8 +23,11 @@ public sealed class FormatCellsServices(
     IAngleDialGeometry angles,
     PulseOffice.UI.Controls.TextFormat.ICharacterFormatTabs characters,
     ICellCharacterFormat cellCharacters,
-    ILocalFormatCode codes)
+    ILocalFormatCode codes,
+    PulseOffice.UI.Controls.TextFormat.ICharacterSampleLayout samples)
 {
+    public PulseOffice.UI.Controls.TextFormat.ICharacterSampleLayout Samples { get; } = samples ?? throw new ArgumentNullException(nameof(samples));
+
     public ILocalFormatCode Codes { get; } = codes ?? throw new ArgumentNullException(nameof(codes));
 
     public INumberFormatDesigner Designer { get; } = designer ?? throw new ArgumentNullException(nameof(designer));
@@ -44,7 +47,10 @@ public sealed class FormatCellsServices(
     public ICellCharacterFormat CellCharacters { get; } = cellCharacters ?? throw new ArgumentNullException(nameof(cellCharacters));
 }
 
-public sealed record FormattedSample(string Text, string? ColorName, bool Valid);
+public sealed record FormattedSample(string Text, string? ColorName, bool Valid)
+{
+    public bool IsNumber { get; init; }
+}
 
 public sealed class NumberFormatPage : UserControl
 {
@@ -150,7 +156,7 @@ public sealed class NumberFormatPage : UserControl
             var format = _services.Parser.Parse(code);
             var value = forcedNumber is { } number ? CellValue.Number(number) : SampleValue();
             var formatted = _services.Formatter.Format(value, format, 40);
-            return new FormattedSample(formatted.Text, formatted.ColorName, true);
+            return new FormattedSample(formatted.Text, formatted.ColorName, true) { IsNumber = value.Kind == ValueKind.Number };
         }
         catch (Exception exception) when (exception is FormatException or ArgumentException or InvalidOperationException or IndexOutOfRangeException)
         {

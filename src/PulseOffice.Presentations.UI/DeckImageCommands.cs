@@ -18,6 +18,7 @@ public sealed class DeckImageCommands(
     IRasterImageOperations operations,
     IPictureCompression compression,
     PulseOffice.UI.Controls.Objects.IEmbeddedFileLauncher launcher,
+    PulseOffice.UI.Embedding.IPackagedObjectUpdate updates,
     IStatusBarService status,
     ITextCatalog texts,
     IDiagnosticTexts diagnostics) : DeckCommandSet(context)
@@ -93,11 +94,19 @@ public sealed class DeckImageCommands(
     {
         if (Context.Target is not { } target || target.CurrentSlide() is not { } slide) return;
         if (target.Selected() is not ObjectElement { Content: PulseOffice.Document.Embedding.PackagedObject packaged } element) return;
-        var opened = await launcher.EditAsync(packaged.Data, packaged.FileName, bytes => target.Actions.EditObject(slide, element.Id,
-            content => content is PulseOffice.Document.Embedding.PackagedObject current && !current.Data.Span.SequenceEqual(bytes) ? current with { Data = bytes } : content,
-            "history.object.update"), ct).ConfigureAwait(true);
+        var opened = await launcher.EditAsync(packaged.Data, packaged.FileName, bytes => Update(target, slide, element.Id, bytes), ct).ConfigureAwait(true);
         status.Report(opened.Succeeded ? texts.Format("object.editing", packaged.FileName) : diagnostics.Describe(opened.Diagnostics[0]));
     }
+
+    private void Update(DeckTarget target, Slide slide, string id, byte[] bytes) =>
+        target.Actions.ChangeObject(slide, id, element =>
+        {
+            if (element.Content is not PulseOffice.Document.Embedding.PackagedObject packaged) return element;
+            var bounds = element.Bounds;
+            return updates.Update(packaged, new DocumentSize(bounds.Width, bounds.Height), bytes) is { } updated
+                ? element with { Content = updated.Content, Bounds = bounds with { Width = updated.Frame.Width, Height = updated.Frame.Height } }
+                : element;
+        }, "history.object.update");
 
     private async Task ExternalEditAsync(CancellationToken ct)
     {

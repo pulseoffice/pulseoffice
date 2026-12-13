@@ -226,6 +226,12 @@ public sealed class LedgerToolCommands(
             return;
         }
 
+        if (subtotals.SplitsArrays(workbook, Context.SheetIndex, request))
+        {
+            status.Report(texts["status.structure.arrays"], NotificationSeverity.Error);
+            return;
+        }
+
         var before = snapshots.Capture(sheet);
         var inserted = subtotals.Apply(engine, Context.SheetIndex, request).Inserted;
 

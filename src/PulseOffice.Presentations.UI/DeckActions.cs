@@ -212,6 +212,9 @@ public sealed class DeckActions
         Func<PulseOffice.Document.Embedding.EmbeddedObject, PulseOffice.Document.Embedding.EmbeddedObject> change, string labelKey) =>
         _elements.EditObject(slide, elementId, change, labelKey);
 
+    public void ChangeObject(Slide slide, string elementId, Func<ObjectElement, ObjectElement> change, string labelKey) =>
+        _elements.ChangeObject(slide, elementId, change, labelKey);
+
     public void EditImages(IReadOnlyList<(Slide Slide, string ElementId, PulseOffice.Drawing.Assets.RasterImageObject Image)> changes, string labelKey) =>
         _elements.EditImages(changes, labelKey);
 

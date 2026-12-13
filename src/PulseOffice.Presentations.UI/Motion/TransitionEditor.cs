@@ -49,6 +49,9 @@ public sealed class TransitionEditor : UserControl
     private readonly TransitionEditorServices _services;
     private readonly TransitionEditorContext _context;
     private readonly MotionEditorLayout _layout;
+    private const double NarrowestSettings = 264;
+    private const double NarrowestGallery = 120;
+
     private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ThumbnailGallery<TransitionKind> _gallery;
     private readonly ContentControl _directionHost = new();
@@ -157,6 +160,13 @@ public sealed class TransitionEditor : UserControl
         }
 
         Sync();
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (_layout == MotionEditorLayout.Dialog && double.IsFinite(availableSize.Width))
+            _gallery.MaxWidth = Math.Max(NarrowestGallery, availableSize.Width - (2 * _metrics.SpacingLarge) - 1 - NarrowestSettings);
+        return base.MeasureOverride(availableSize);
     }
 
     public event EventHandler<SlideTransition>? Changed;

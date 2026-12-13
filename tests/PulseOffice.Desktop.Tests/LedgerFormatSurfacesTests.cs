@@ -35,7 +35,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         new NumberFormatter(CultureInfo.GetCultureInfo("it-IT"), serial => new DateTime(1899, 12, 30).AddDays(serial)),
         new MeasureUnits(), new IconCatalog(), new AngleDialGeometry(),
         new PulseOffice.UI.Controls.TextFormat.CharacterFormatTabs(null!, new PulseOffice.UI.Controls.Text.LanguageChoices(new TextCatalog(UiLanguage.Italian), new InterfaceLanguageNames(new TextCatalog(UiLanguage.Italian))), new PulseOffice.UI.Icons.TextFormatIcons(), null!, new PulseOffice.UI.Controls.TextFormat.CharacterSampleLayout(), new TextCatalog(UiLanguage.Italian)),
-        new CellCharacterFormat(), new LocalFormatCode(new FixedSpreadsheetLocale(CultureInfo.GetCultureInfo("it-IT")), new FormatCodeVocabulary()));
+        new CellCharacterFormat(), new LocalFormatCode(new FixedSpreadsheetLocale(CultureInfo.GetCultureInfo("it-IT")), new FormatCodeVocabulary()), new PulseOffice.UI.Controls.TextFormat.CharacterSampleLayout());
 
     [Fact]
     public void Il_carattere_condiviso_rilegge_il_carattere_della_cella_senza_perdite()

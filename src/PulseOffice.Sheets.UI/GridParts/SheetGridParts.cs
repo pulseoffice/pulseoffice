@@ -110,6 +110,6 @@ internal sealed class SheetGridPartsFactory
 
         return new SheetGridParts(
             viewport, notifications, services, options, objects, drawing,
-            new GridHeaderPainter(viewport, selection, new OutlineGutterPainter(viewport)), cells, overlay, objectPainter, notes, pointer, keyboard, dependencies.LinkTips);
+            new GridHeaderPainter(viewport, selection, new OutlineGutterPainter(viewport), new PulseOffice.UI.Theming.WcagColorContrast()), cells, overlay, objectPainter, notes, pointer, keyboard, dependencies.LinkTips);
     }
 }

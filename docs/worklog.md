@@ -15698,3 +15698,52 @@ Source: docs/gui-battery/2026-12-13-windows-V1.4.md. Checked live on a virtual d
   only when the chosen action needs them, with slide titles; formula entry at the bottom of the stage, away from the title.
 - The theme gallery golden image was regenerated after comparison: the tiles are wider (K37).
 - Tests: `PassV14Tests`, `ClusterAdvancesTests`, and cases in `RibbonCollapseTests` and `PresenceAndEnablementTests`.
+
+## Recheck of area V: Ledger fixes (2026-12-13)
+
+Defects of [the Windows recheck](gui-battery/2026-12-13-windows-recheck-v.md) that concern Ledger, with their causes:
+
+- Undo of Subtotals: clearing a sheet dropped its formulas but left their edges in the dependency graph, so a name still widened by the
+  inserted rows made a restored total circular with cells that no longer had a formula, and the iteration failed on them.
+  `CalculationEngine` now forgets the edges with the formulas, and `SheetSnapshots.Restore` puts the names back before the cells.
+  `Iterate` keeps failing on a cell without a formula: with a consistent graph it cannot meet one, and skipping it would hide the next leak.
+- Chart editor: a text box raises `TextChanged` after the code that filled it has returned, so opening the editor looked like an edit of
+  the source range and replaced the stored series ranges; the series boxes then marked themselves as edited. `ChartPickerView` and
+  `ChartSeriesRanges` compare with the text last shown. Only Ledger passes ranges; Folio and Deck never reach that path.
+- Typing after a sheet switch: `SheetGridView` drops the object selection when its sheet changes, also when a deleted sheet
+  leaves its index to another one.
+- Dialogs that grow: `DialogHost` kept the first top position, because the height it looked at was already cut by the window. It now
+  uses the natural height of the frame and follows its growth, so every dialog moves up and its footer stays visible. The pivot dialog
+  has one scroll bar, beside the fields (`DialogScroller`).
+- Subtotals refuse to split an array formula (`ISheetSubtotals.SplitsArrays`, rows to insert and current subtotals to
+  remove) with the message of row insertion.
+- Formula bar expand button: wrong icon name. `IconNameTests` checks every icon name written in a catalogue lookup.
+- Format Cells: the font sample is one frame with enlarged text (`CellFontSampleLayout`); the preview cell of the other tabs
+  places a number on the right, as the sheet does.
+- Selected headers: the accent is darkened or lightened until it reads at 4.5:1 over the selected fill.
+- Tests: `RecheckVSubtotalsTests`, `RecheckVDialogTests`, `RecheckVLedgerTests`, `IconNameTests`.
+- Seen on Linux, light and dark (headers 4.5:1 measured on both). Found there and left open: clearing a whole array formula leaves
+  its area marked as an array, so row insertion and subtotals are still refused, and undoing that clear gives `#SPILL!` in the first cell.
+
+## Windows recheck of area V: Folio, Deck and shell fixes (2026-12-13)
+Source: docs/gui-battery/2026-12-13-windows-recheck-v.md.
+- Embedded objects: saving an embedded file replaced only its data. `IPackagedObjectUpdate` (UI.Embedding) now gives the new data and
+  the new picture together, so the host keeps one undo step and ODT, DOCX, ODP, PPTX, ODS and XLSX save the new picture. One
+  `IPackagedPreviewSource` per module draws it: `SheetPreviewSource` (the same picture as Paste Special, first visible sheet, at most
+  200 rows by 50 columns), `TextPreviewSource` (first page) and `SlidePreviewSource` (first slide). All three hosts had the defect. The
+  frame follows the sheet when it showed all of it; a frame that showed a part stays and shows the top left corner at natural size. An
+  object shown as an icon stays one.
+- Embedded sheet cut at the bottom: the height was taken from the rows only when a row had grown; now always.
+- Custom shows: the dialog is 920 wide (`IDialogSizeHint`), so the two slide columns have room beside the wider list.
+- Two windows: every `ShellWindow` has its own accent dictionary (`IAccentService.SetModule`), which hides the application one for
+  everything inside the window; the application accent follows the focused window and serves the other top-level windows. The
+  stock controls whose resting colour is the accent (`AccentFilledControls`) are listed because their theme brushes are fixed at application
+  level. The zoom label and the ribbon of a window are not refreshed while another window has the focus. The History panel reads the
+  workspace of the window that shows it (`IHistoryTimelines`).
+- Slide pane: `DeckColumns` leaves at least 320 px to the slide; the pane narrows down to 140 and the remembered width is not touched.
+- Character sample: the font goes through `IDisplayFonts`, so the preview uses the substitute the page uses (also in the style dialogs).
+- Transition dialog: the gallery gives up columns before the settings get narrower than 264 px, and a `MeasureField` hides its slider when
+  it does not fit beside the number.
+- Focus colour: `PulseFieldFocus` is gone. Text fields, number fields and combo boxes have the same accent border (`PulseFocusRing`) in every
+  module, and combo boxes no longer add a second ring. This replaces the neutral ring Deck had since pass V1.1.
+- Tests: `EmbeddedObjectUpdateTests`, `WindowAppearanceTests` and a case in `TextFormatTests`.

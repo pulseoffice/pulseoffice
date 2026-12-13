@@ -14,7 +14,7 @@ namespace PulseOffice.Presentations.UI;
 
 public sealed record CustomShowsResult(IReadOnlyList<CustomShow> Shows, CustomShow? Present);
 
-public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
     private sealed class WorkingShow
     {
@@ -48,6 +48,8 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
     private readonly ICustomShowNaming _naming;
 
     public Control? Footer { get; private set; }
+
+    public double? PreferredWidth => 920;
 
     private readonly Presentation _deck;
     private readonly ITextCatalog _texts;

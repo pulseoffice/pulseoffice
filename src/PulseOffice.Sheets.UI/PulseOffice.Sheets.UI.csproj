@@ -31,6 +31,7 @@
     <ProjectReference Include="../PulseOffice.Formats.Pdf/PulseOffice.Formats.Pdf.csproj" />
     <ProjectReference Include="../PulseOffice.Platform/PulseOffice.Platform.csproj" />
     <ProjectReference Include="../PulseOffice.Data.UI/PulseOffice.Data.UI.csproj" />
+    <ProjectReference Include="../PulseOffice.UI.Embedding/PulseOffice.UI.Embedding.csproj" />
     <ProjectReference Include="../PulseOffice.Scripting.Editor/PulseOffice.Scripting.Editor.csproj" />
   </ItemGroup>
 

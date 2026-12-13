@@ -25,6 +25,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     private Panel? _layer;
     private IDisposable? _sizeSubscription;
     private IDisposable? _placementSubscription;
+    private IDisposable? _growthSubscription;
     private bool _pinned;
     private Func<IDialogResultAdmission?>? _admission;
 
@@ -277,6 +278,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             _title = null;
             _placementSubscription?.Dispose();
             _placementSubscription = null;
+            _growthSubscription?.Dispose();
+            _growthSubscription = null;
             _sizeSubscription?.Dispose();
             _sizeSubscription = null;
             if (_backdrop is not null)
@@ -336,7 +339,12 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
                 stale = false;
                 return;
             }
-            Pin(placed);
+            Pin(placed.Y, NaturalHeight(entry));
+        }));
+        _growthSubscription?.Dispose();
+        _growthSubscription = entry.Frame!.GetObservable(BoundsProperty).Subscribe(new AnonymousObserver<Rect>(_ =>
+        {
+            if (_pinned) Pin(_dialogPresenter.Margin.Top, NaturalHeight(entry));
         }));
 
         _backdrop.IsVisible = true;
@@ -447,10 +455,14 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         _dialogPresenter.Margin = default;
     }
 
-    private void Pin(Rect placed)
+    private double NaturalHeight(DialogEntry entry) =>
+        entry is { Frame: { } frame, Shell: { } shell } && frame.Bounds.Height > 0 ? frame.Bounds.Height + shell.Margin.Top + shell.Margin.Bottom : 0;
+
+    private void Pin(double placed, double height)
     {
-        if (_dialogPresenter is null || placed.Height <= 0 || Bounds.Height <= 0) return;
-        var top = _pinned ? Math.Min(_dialogPresenter.Margin.Top, Math.Max(0, Bounds.Height - placed.Height)) : Math.Max(0, placed.Y);
+        if (_dialogPresenter is null || height <= 0 || Bounds.Height <= 0) return;
+        var lowest = Math.Max(0, Bounds.Height - height);
+        var top = Math.Min(_pinned ? _dialogPresenter.Margin.Top : Math.Max(0, placed), lowest);
         if (_pinned && Math.Abs(top - _dialogPresenter.Margin.Top) < 0.5) return;
         _pinned = true;
         _dialogPresenter.VerticalAlignment = VerticalAlignment.Top;

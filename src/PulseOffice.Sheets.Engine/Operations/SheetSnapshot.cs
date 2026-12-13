@@ -117,6 +117,7 @@ public sealed class SheetSnapshots : ISheetSnapshots
         var sheet = engine.Workbook.Sheets[sheetIndex];
 
         sheet.Clear();
+        if (sheet.Owner is { } namesBook && snapshot.Names is { } names) RestoreNames(namesBook, names);
 
         snapshot.Layout.CopyTo(sheet.Layout);
 
@@ -172,7 +173,6 @@ public sealed class SheetSnapshots : ISheetSnapshots
         foreach (var (owner, filter) in snapshot.RangeFilters) owner.RangeFilter = filter;
         sheet.RangeSort = snapshot.RangeSort;
         if (sheet.Owner is { } book) book.Consolidation = snapshot.Consolidation;
-        if (sheet.Owner is { } namesBook && snapshot.Names is { } names) RestoreNames(namesBook, names);
 
         foreach (var (other, address, formula) in snapshot.OtherFormulas)
             if (other[address].Formula != formula) other[address] = other[address] with { Formula = formula };
