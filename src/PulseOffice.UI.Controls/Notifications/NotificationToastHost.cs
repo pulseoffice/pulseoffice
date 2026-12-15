@@ -15,6 +15,7 @@ public sealed class NotificationToastHost : Panel
     private readonly ITextCatalog _texts;
     private readonly INotificationActionRunner _runner;
     private readonly StackPanel _stack;
+    private readonly Func<NotificationEntry, bool>? _shows;
     private readonly Dictionary<long, NotificationToastView> _views = [];
 
     public NotificationToastHost(
@@ -22,12 +23,15 @@ public sealed class NotificationToastHost : Panel
         IIconCatalog icons,
         ITextCatalog texts,
         INotificationActionRunner runner,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        InterfaceDensity density = InterfaceDensity.Compact,
+        Func<NotificationEntry, bool>? shows = null)
     {
         _center = center ?? throw new ArgumentNullException(nameof(center));
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
+
+        _shows = shows;
 
         var metrics = DesignTokens.For(density);
 
@@ -86,7 +90,7 @@ public sealed class NotificationToastHost : Panel
 
     private void Show(NotificationEntry entry)
     {
-        if (_views.ContainsKey(entry.Id)) return;
+        if (_views.ContainsKey(entry.Id) || _shows?.Invoke(entry) == false) return;
 
         var view = new NotificationToastView(entry, _icons, _texts);
         view.PointerEntered += (_, _) => _center.SetHovered(entry.Id, true);

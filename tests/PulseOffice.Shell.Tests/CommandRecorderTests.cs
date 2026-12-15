@@ -117,4 +117,36 @@ public sealed class CommandRecorderTests
 
         Assert.Equal("sheet.Write(\"A1\", 4.5);\ndoc.InsertText(\"Ciao\\\"\");\n", new JavaScriptMacroWriter().Write(recorded.Steps));
     }
+
+    private sealed class MovingPlace : IRecordedPlace
+    {
+        public string Cell { get; set; } = "A1";
+
+        public IReadOnlyList<ScriptCallStep> Of(object model) => [new ScriptCallStep("sheet", "Select", [Cell])];
+    }
+
+    [Fact]
+    public void A_recorded_command_selects_the_cells_it_was_run_on()
+    {
+        var workspace = new DocumentWorkspace();
+        var document = new OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Sheets, "one", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { Model = new object() };
+        workspace.Open(document);
+        var place = new MovingPlace();
+        var recorder = new CommandRecorder(new ScriptableCommandPolicy(), workspace, [place]);
+        recorder.Start();
+
+        void Run(string cell, string command)
+        {
+            place.Cell = cell;
+            recorder.Note(Command(command), recorder.Locate());
+        }
+
+        Run("B2", "ledger.format.bold");
+        Run("B2", "ledger.format.italic");
+        Run("C3:D4", "ledger.format.underline");
+
+        Assert.Equal(
+            "sheet.Select(\"B2\");\napp.Run(\"ledger.format.bold\");\napp.Run(\"ledger.format.italic\");\nsheet.Select(\"C3:D4\");\napp.Run(\"ledger.format.underline\");\n",
+            new JavaScriptMacroWriter().Write(recorder.Stop().Steps));
+    }
 }

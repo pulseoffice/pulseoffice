@@ -30,6 +30,27 @@ public abstract class RibbonSlot : ContentControl
 
     protected RibbonBuildContext Context { get; }
 
+    protected StackPanel LargeContent(double spacing, params IEnumerable<Control?> parts)
+    {
+        var content = new StackPanel
+        {
+            Orientation = Context.IsLow ? Avalonia.Layout.Orientation.Horizontal : Avalonia.Layout.Orientation.Vertical,
+            Spacing = Context.IsLow ? Context.Metrics.SpacingSmall : spacing,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            VerticalAlignment = Context.IsLow ? Avalonia.Layout.VerticalAlignment.Center : Avalonia.Layout.VerticalAlignment.Top,
+            Margin = Context.IsLow ? default : LargeInset,
+        };
+
+        foreach (var part in parts.OfType<Control>())
+        {
+            part.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+            part.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+            content.Children.Add(part);
+        }
+
+        return content;
+    }
+
     public void Refresh(RibbonItem item)
     {
         ArgumentNullException.ThrowIfNull(item);

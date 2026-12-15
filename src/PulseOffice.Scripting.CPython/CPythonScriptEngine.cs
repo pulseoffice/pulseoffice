@@ -148,7 +148,7 @@ public sealed class CPythonScriptEngine(
                 interrupter.Finish();
                 var position = Position(failure);
                 return new ScriptResult(false, null,
-                    [ScriptMessages.Failure($"{failure.Type.Name}: {failure.Message}", position, "PY0100")],
+                    [ScriptMessages.Failure($"{failure.Type.Name}: {failure.Message}", position, "PY0100", Managed(failure))],
                     Elapsed(stopwatch), failure.StackTrace);
             }
             finally
@@ -206,6 +206,18 @@ public sealed class CPythonScriptEngine(
     {
         stopwatch.Stop();
         return stopwatch.Elapsed;
+    }
+
+    private Exception? Managed(PythonException failure)
+    {
+        try
+        {
+            return failure.Value?.AsManagedObject(typeof(Exception)) as Exception;
+        }
+        catch (InvalidCastException)
+        {
+            return null;
+        }
     }
 
     private ScriptPosition Position(PythonException failure)

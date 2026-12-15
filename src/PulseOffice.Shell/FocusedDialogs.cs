@@ -7,11 +7,13 @@ namespace PulseOffice.Shell;
 public sealed class FocusedDialogs : IDialogService, IDialogCollapse
 {
     private readonly IShellWindowFocus _focus;
+    private readonly IForegroundDialogs _foreground;
     private readonly HashSet<IDialogCollapse> _listened = new(ReferenceEqualityComparer.Instance);
 
-    public FocusedDialogs(IShellWindowFocus focus)
+    public FocusedDialogs(IShellWindowFocus focus, IForegroundDialogs foreground)
     {
         _focus = focus ?? throw new ArgumentNullException(nameof(focus));
+        _foreground = foreground ?? throw new ArgumentNullException(nameof(foreground));
         foreach (var scope in focus.Scopes) Listen(scope.DialogCollapse);
         focus.Entered += (_, scope) => Listen(scope.DialogCollapse);
         focus.Left += (_, scope) =>
@@ -20,7 +22,9 @@ public sealed class FocusedDialogs : IDialogService, IDialogCollapse
         };
     }
 
-    public bool IsDialogOpen => _focus.Scopes.Any(scope => scope.Dialogs.IsDialogOpen);
+    private IDialogService Target => _foreground.Current ?? _focus.Current.Dialogs;
+
+    public bool IsDialogOpen => _foreground.IsDialogOpen || _focus.Scopes.Any(scope => scope.Dialogs.IsDialogOpen);
 
     public bool IsCollapsed => _focus.Current.DialogCollapse.IsCollapsed;
 
@@ -29,15 +33,15 @@ public sealed class FocusedDialogs : IDialogService, IDialogCollapse
     public event EventHandler? CollapsedChanged;
 
     public Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default) =>
-        _focus.Current.Dialogs.ShowAsync<TResult>(content, options, ct);
+        Target.ShowAsync<TResult>(content, options, ct);
 
     public Task ShowAsync(Control content, DialogOptions options, CancellationToken ct = default) =>
-        _focus.Current.Dialogs.ShowAsync(content, options, ct);
+        Target.ShowAsync(content, options, ct);
 
     public void Close(object? result)
     {
-        var target = _focus.Current.Dialogs.IsDialogOpen
-            ? _focus.Current.Dialogs
+        var target = Target.IsDialogOpen
+            ? Target
             : _focus.Scopes.Select(scope => scope.Dialogs).FirstOrDefault(dialogs => dialogs.IsDialogOpen);
         target?.Close(result);
     }

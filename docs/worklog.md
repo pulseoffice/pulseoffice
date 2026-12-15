@@ -15824,3 +15824,27 @@ Defects of S1.1, S1.2, S1.3, S2.1 and S2.2 (docs/gui-battery/2026-12-13-linux-*.
 - Fills (down, up, left, right and the AutoFill series) over a selection that reaches the last row or column of the sheet visited every
   cell: the whole sheet hung the app, one column took about ten seconds. They now stop at the last used or commented row and column.
   Test: `LedgerEditorTests`.
+
+## GUI battery, Linux: S5.1 to S6.2 fixes (2026-12-13)
+- **Saving contacted two online font services**: the font embedder listed every source, online ones included. `IFontCatalog.ListAsync`
+  and `AcquireLocalAsync` now use only installed, document and cached fonts; `RefreshAsync` is the one call that reaches the
+  services, made by the font window when "online" fonts or the list update are chosen. The font picker no longer reaches them either.
+- **Certificates found in a document**: building the chain could download missing issuers from the address the certificate names, so
+  opening a signed file contacted a host chosen by the file. `ChainCertificateTrust` disables those downloads; a signature
+  whose issuer is neither in the file nor on the computer is now judged not trusted.
+- **Macro editor**: New, Duplicate, Close, the title-bar button and switching macro ask Save / Don't save / Cancel (`IUnsavedMacroPrompt`).
+  The old silent store on New and on switching left the list stale, so the old code came back and overwrote the new one. A dialog that
+  refuses to close is told so (`IDialogContent.CloseRefused`). A rename is one history step. The delete question takes the whole row.
+- **Deck show**: `ShowMessages` gives the show window its own dialog host and toasts, and `IForegroundDialogs` sends there every dialog
+  raised while the show is in front or runs a macro, also with the presenter view. Warnings of the show (missing media, refused or failed
+  macro, link that cannot be opened) appear there; keys and clicks do not move the show under a question.
+- **Names of new documents** (`INewDocumentNames`) skip those open in any window. **Ctrl+Shift+Z** redoes on every system
+  (`CommandDefinition.SecondaryGestures`, which yield to any command's main shortcut).
+- **Folio right-to-left lines**: selection, found text, comments, control frames and spelling waves used the left and right edge in
+  reading order, which is a negative width there; they now use `ILineOffsets.BandsOf`, one band per visual run.
+- **Recorded macros** select the cells (and the sheet, when there are several) a command was run on (`IRecordedPlace`).
+- **Translations**: history steps of the sheet scripting facades, sandbox and macro-folder refusals (`IScriptRefusal`).
+- **Smaller ones**: AutoCorrect row editing takes the keyboard; dictionaries in alphabetical order, with a "My words" list to remove words;
+  typing in a read-only sheet says so; gallery thumbnails repaint on a theme change; in the compact layout large buttons put the label beside the icon.
+- Tests: `SourceTests`, `CertificateChainPrivacyTests`, `MacroEditorUnsavedCodeTests`, `LinuxBatteryShowMessagesTests`, `LinuxBatteryControlsTests`,
+  `NewDocumentNamesTests`, `ReadOnlyCellTypingTests` and cases in the recorder, macro library, gesture, bidi, sandbox and dictionary tests.

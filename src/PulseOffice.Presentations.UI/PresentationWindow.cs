@@ -73,6 +73,8 @@ public sealed class PresentationWindow : Window, IShowSteering
     private readonly IDeckLinkTips? _deckLinkTips;
     private readonly Action<Slide, SlideElement>? _controlChanged;
     private readonly Func<string, Task>? _runMacro;
+    private readonly IShowMessages? _messages;
+    private readonly Action<string, bool>? _linkFailed;
 
     private readonly ShowMediaStage _media;
     private readonly ShowAnnouncer _announcer;
@@ -95,6 +97,8 @@ public sealed class PresentationWindow : Window, IShowSteering
         _deckLinkTips = options.DeckLinkTips;
         _controlChanged = options.ControlChanged;
         _runMacro = options.RunMacro;
+        _messages = options.Messages;
+        _linkFailed = options.LinkFailed;
         _pointer = new ShowPointerTools(new SolidColorBrush(ParseColor(options.PenColor)));
         _pointer.Changed += (_, _) => Cursor = _pointer.Cursor;
         _caption = new ShowCurtainCaption(_endMessage, options.EndOfShowText, options.Texts?["deck.present.pauseCountdown"]);
@@ -121,7 +125,8 @@ public sealed class PresentationWindow : Window, IShowSteering
         Title = "PulseOffice — Deck";
         Background = Brushes.Black;
         _placement.Prepare(this);
-        Content = _stage;
+        Content = _messages?.Over(_stage) ?? _stage;
+        _messages?.Open(() => IsActive);
 
         ShowSlide(_front, _controller.SlideIndex);
         PlayEntry();
@@ -268,8 +273,11 @@ public sealed class PresentationWindow : Window, IShowSteering
         return true;
     }
 
+    private bool Suspended => _messages is { IsBlocking: true };
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (Suspended) return;
         if (!_loopClock.AllowsKey(e.Key) || HandleScreenKey(e.Key))
         {
             e.Handled = true;
@@ -421,6 +429,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     private void OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
+        if (Suspended) return;
         Move(_gestures.ForWheel(e.Delta.Y));
         e.Handled = true;
     }
@@ -433,6 +442,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     private void OnPointerPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
     {
+        if (Suspended || e.Handled) return;
         var move = _gestures.ForPress(e.GetCurrentPoint(this).Properties.PointerUpdateKind);
         _loopClock.Touch(() => Restart(_controller.SlideIndex));
         if (move == ShowMove.Menu)
@@ -499,6 +509,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
+        if (Suspended) return;
         _loopClock.Touch(() => Restart(_controller.SlideIndex));
         _controls?.Reveal();
         if (_pointer.Move(e.GetPosition(_stage), e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)) return;
@@ -543,7 +554,7 @@ public sealed class PresentationWindow : Window, IShowSteering
             case InteractionKind.PlaySound:
                 return _media.PlaySound(action.SoundPath, loop: false);
             case InteractionKind.RunMacro when action.Reference is { Length: > 0 } macro && _runMacro is { } run:
-                _ = run(macro);
+                _ = _messages?.WhileAsync(() => run(macro)) ?? run(macro);
                 return true;
             case InteractionKind.Hyperlink:
                 if (action.Reference is { Length: > 1 } local && local[0] == '#')
@@ -553,11 +564,27 @@ public sealed class PresentationWindow : Window, IShowSteering
                 }
                 if (action.Reference is { Length: > 0 } url && Uri.TryCreate(url, UriKind.Absolute, out var uri)
                     && uri.Scheme is "http" or "https" or "mailto")
-                    _ = Launcher.LaunchUriAsync(uri);
+                    _ = LaunchAsync(url, uri);
+                else _linkFailed?.Invoke(action.Reference ?? string.Empty, false);
                 return true;
             default:
                 return false;
         }
+    }
+
+    private async Task LaunchAsync(string address, Uri uri)
+    {
+        bool opened;
+        try
+        {
+            opened = await Launcher.LaunchUriAsync(uri).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            opened = false;
+        }
+
+        if (!opened) _linkFailed?.Invoke(address, true);
     }
 
     private bool GoToSlide(Func<Slide, bool> wanted)
@@ -740,7 +767,7 @@ public sealed class PresentationWindow : Window, IShowSteering
             _autoAdvance = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(t.AdvanceAfterMs) };
             _autoAdvance.Tick += (_, _) =>
             {
-                if (_busy) return;
+                if (_busy || Suspended) return;
                 _autoAdvance?.Stop();
                 Advance();
             };
@@ -750,6 +777,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     protected override void OnClosed(EventArgs e)
     {
+        _messages?.Close();
         StopAnimator();
         _media.Clear();
         _media.StopSound();

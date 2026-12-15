@@ -16,6 +16,15 @@ public sealed record ScriptDiagnostic(
     public string? MessageKey { get; init; }
 
     public IReadOnlyList<object> MessageArguments { get; init; } = [];
+
+    public string Describe(Func<string, string?> template) =>
+        Filled(template, MessageKey, MessageArguments) ?? Message;
+
+    private static string? Filled(Func<string, string?> template, string? key, IReadOnlyList<object> arguments) =>
+        key is null || template(key) is not { } format
+            ? null
+            : string.Format(System.Globalization.CultureInfo.CurrentCulture, format,
+                [.. arguments.Select(argument => argument is ScriptMessage nested ? Filled(template, nested.Key, nested.Arguments) ?? nested.Fallback : argument)]);
 }
 
 public sealed record ScriptResult(

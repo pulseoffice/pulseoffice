@@ -90,6 +90,7 @@ public sealed class JavaScriptEngine : IScriptEngine
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(context.Permissions.Timeout);
+            Exception? hostFailure = null;
             try
             {
                 using var engine = new Engine(options =>
@@ -100,7 +101,11 @@ public sealed class JavaScriptEngine : IScriptEngine
                     options.CancellationToken(timeout.Token);
 
                     options.DisableStringCompilation();
-                    options.CatchClrExceptions();
+                    options.CatchClrExceptions(raised =>
+                    {
+                        hostFailure = raised;
+                        return true;
+                    });
                     options.Constraints.MaxArraySize = (uint)Math.Clamp(context.Permissions.MaxMemoryBytes / 8, 1, uint.MaxValue);
                 });
 
@@ -125,7 +130,7 @@ public sealed class JavaScriptEngine : IScriptEngine
                 stopwatch.Stop();
                 var position = new ScriptPosition(ex.Location.Start.Line, ex.Location.Start.Column + 1);
                 return new ScriptResult(false, null,
-                    [ScriptMessages.Failure(ex.Message, position, "JS0100")],
+                    [ScriptMessages.Failure(ex.Message, position, "JS0100", hostFailure?.Message == ex.Message ? hostFailure : null)],
                     stopwatch.Elapsed, ex.JavaScriptStackTrace);
             }
             catch (TimeoutException)

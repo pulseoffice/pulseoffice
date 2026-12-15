@@ -52,6 +52,7 @@ public sealed class CommandExecutor(
         history.Changed += Listen;
         var target = workspace.Active;
         var startPoint = target?.History.StatePoint;
+        var place = recorder.Locate();
         var checks = effects.Open(command);
         try
         {
@@ -91,7 +92,7 @@ public sealed class CommandExecutor(
         if (IsRepeatable(command) && Changed(target, startPoint))
         {
             LastRepeatable = command;
-            recorder.Note(command);
+            recorder.Note(command, place);
         }
 
         return new CommandOutcome(CommandOutcomeKind.Ran, null, messages);

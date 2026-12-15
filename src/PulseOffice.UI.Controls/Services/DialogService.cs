@@ -42,4 +42,8 @@ public interface IDialogContent
     event EventHandler<object?>? Completed;
 
     bool CanClose => true;
+
+    void CloseRefused()
+    {
+    }
 }

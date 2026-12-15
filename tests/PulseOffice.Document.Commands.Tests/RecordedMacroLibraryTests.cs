@@ -57,4 +57,21 @@ public sealed class RecordedMacroLibraryTests
 
         Assert.NotNull(_inner.Find("Saluta"));
     }
+
+    [Fact]
+    public void Renaming_a_macro_is_one_step_and_undo_gives_back_the_old_name()
+    {
+        _inner.Store(new DocumentMacro("Old", MacroLanguage.JavaScript, "1"));
+        _inner.Store(new DocumentMacro("Taken", MacroLanguage.JavaScript, "2"));
+
+        Assert.True(Library().Rename("Old", new DocumentMacro("Taken", MacroLanguage.JavaScript, "3")));
+        Assert.Equal("3", Assert.Single(_inner.All).Source);
+
+        _history.Undo();
+
+        Assert.Equal(["Old:1", "Taken:2"], _inner.All.Select(macro => $"{macro.Name}:{macro.Source}"));
+        Assert.False(_history.CanUndo);
+        _history.Redo();
+        Assert.Equal("Taken", Assert.Single(_inner.All).Name);
+    }
 }

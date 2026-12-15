@@ -7,11 +7,6 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Desktop.Composition;
 
-public interface IDialogHostFactory
-{
-    DialogHost Create();
-}
-
 public sealed class DialogHostFactory(IIconCatalog icons, ITextCatalog texts, IServiceProvider provider) : IDialogHostFactory
 {
     public DialogHost Create()

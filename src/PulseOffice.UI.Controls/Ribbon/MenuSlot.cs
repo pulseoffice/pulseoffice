@@ -47,27 +47,10 @@ public sealed class MenuSlot : RibbonSlot
 
     private Button Large()
     {
-        var content = new StackPanel
-        {
-            Spacing = Context.Metrics.SpacingSmall / 2,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = LargeInset,
-        };
-
-        if (Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5) is { } icon)
-        {
-            icon.HorizontalAlignment = HorizontalAlignment.Center;
-            content.Children.Add(icon);
-        }
-
-        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false));
-
-        if (Context.Chevron(0.6) is { } chevron)
-        {
-            chevron.HorizontalAlignment = HorizontalAlignment.Center;
-            content.Children.Add(chevron);
-        }
+        var content = LargeContent(Context.Metrics.SpacingSmall / 2,
+            Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5),
+            new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false),
+            Context.Chevron(0.6));
 
         var button = Context.Flat(content, height: double.NaN);
         button.MinWidth = 56;

@@ -53,10 +53,12 @@ public sealed class DocumentFontEmbedder(IFontCatalog catalog, IUsedFonts used, 
     {
         if (model is not IFontDocument document) return FontEmbeddingReport.Nothing;
 
+        var current = document.Fonts;
+        if (!current.EmbedSystemFonts && !current.HasFiles && !catalog.HasDownloads) return FontEmbeddingReport.Nothing;
+
         await catalog.ListAsync(ct).ConfigureAwait(false);
 
         var families = used.Of(model);
-        var current = document.Fonts;
         var files = new List<EmbeddedFontFile>();
         var embedded = new List<string>();
         var restricted = new List<string>();
@@ -83,7 +85,7 @@ public sealed class DocumentFontEmbedder(IFontCatalog catalog, IUsedFonts used, 
                 continue;
             }
 
-            var acquired = await catalog.AcquireAsync(info, null, ct).ConfigureAwait(false);
+            var acquired = await catalog.AcquireLocalAsync(info, ct).ConfigureAwait(false);
             if (!acquired.Succeeded || acquired.Value is not { Count: > 0 } loaded || loaded.Sum(file => (long)file.Data.Length) > MaximumFamilySize)
             {
                 unavailable.Add(family);

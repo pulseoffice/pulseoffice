@@ -10,6 +10,8 @@ public sealed record ScriptMessage(string Fallback, string? Key = null, params o
             MessageKey = Key,
             MessageArguments = Arguments,
         };
+
+    public override string ToString() => Fallback;
 }
 
 public static class ScriptMessages
@@ -46,12 +48,13 @@ public static class ScriptMessages
 
     public static ScriptDiagnostic Syntax(string detail, ScriptPosition position, string code) => Located(SyntaxKey, detail, position, code);
 
-    public static ScriptDiagnostic Failure(string detail, ScriptPosition position, string code) => Located(FailureKey, detail, position, code);
+    public static ScriptDiagnostic Failure(string detail, ScriptPosition position, string code, Exception? cause = null) =>
+        Located(FailureKey, detail, position, code, ScriptRefusals.In(cause));
 
-    private static ScriptDiagnostic Located(string key, string detail, ScriptPosition position, string code) =>
+    private static ScriptDiagnostic Located(string key, string detail, ScriptPosition position, string code, ScriptMessage? reason = null) =>
         new(ScriptDiagnosticSeverity.Error, detail, position, position, code)
         {
             MessageKey = key,
-            MessageArguments = [position.Line, detail],
+            MessageArguments = [position.Line, (object?)reason ?? detail],
         };
 }

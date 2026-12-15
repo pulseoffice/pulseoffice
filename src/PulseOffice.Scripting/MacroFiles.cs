@@ -2,7 +2,10 @@ using PulseOffice.Platform;
 
 namespace PulseOffice.Scripting;
 
-public sealed class MacroFilePathException(string message) : UnauthorizedAccessException(message);
+public sealed class MacroFilePathException(ScriptMessage refusal) : UnauthorizedAccessException(refusal.Fallback), IScriptRefusal
+{
+    public ScriptMessage Refusal { get; } = refusal;
+}
 
 public interface IMacroFileFolder
 {
@@ -33,30 +36,30 @@ public sealed class MacroFileFolder(string root, IHostSystem host) : IMacroFileF
     public string Resolve(string name, IReadOnlySet<string> extensions)
     {
         ArgumentNullException.ThrowIfNull(extensions);
-        if (string.IsNullOrWhiteSpace(name)) throw new MacroFilePathException("The file name is empty.");
+        if (string.IsNullOrWhiteSpace(name)) throw new MacroFilePathException(new ScriptMessage("The file name is empty.", ScriptRefusals.EmptyNameKey));
 
         var candidate = Path.IsPathRooted(name) ? Path.GetFullPath(name) : Path.GetFullPath(Path.Combine(Root, name));
         var prefix = Path.EndsInDirectorySeparator(Root) ? Root : Root + Path.DirectorySeparatorChar;
         if (!candidate.StartsWith(prefix, host.PathComparison))
-            throw new MacroFilePathException($"'{name}' is outside the macro folder {Root}.");
+            throw new MacroFilePathException(new ScriptMessage($"'{name}' is outside the macro folder {Root}.", ScriptRefusals.OutsideKey, name, Root));
 
         if (name.Split('/', '\\').Any(segment => segment == ".."))
-            throw new MacroFilePathException($"'{name}' climbs out of its folder.");
+            throw new MacroFilePathException(new ScriptMessage($"'{name}' climbs out of its folder.", ScriptRefusals.OutsideKey, name, Root));
 
         var fileName = Path.GetFileName(candidate);
         if (fileName.Length == 0 || fileName.StartsWith('.') || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-            throw new MacroFilePathException($"'{name}' is not a valid file name.");
+            throw new MacroFilePathException(new ScriptMessage($"'{name}' is not a valid file name.", ScriptRefusals.InvalidNameKey, name));
 
         if (!extensions.Contains(Path.GetExtension(candidate)))
-            throw new MacroFilePathException($"Macros may not write '{Path.GetExtension(candidate)}' files.");
+            throw new MacroFilePathException(new ScriptMessage($"Macros may not write '{Path.GetExtension(candidate)}' files.", ScriptRefusals.FileTypeKey, Path.GetExtension(candidate)));
 
         Directory.CreateDirectory(Root);
         for (var directory = Path.GetDirectoryName(candidate); directory is not null && directory.Length >= Root.Length; directory = Path.GetDirectoryName(directory))
             if (Directory.Exists(directory) && new DirectoryInfo(directory).LinkTarget is not null)
-                throw new MacroFilePathException($"'{name}' passes through a link.");
+                throw new MacroFilePathException(new ScriptMessage($"'{name}' passes through a link.", ScriptRefusals.LinkKey, name));
 
         if (File.Exists(candidate) && new FileInfo(candidate).LinkTarget is not null)
-            throw new MacroFilePathException($"'{name}' is a link.");
+            throw new MacroFilePathException(new ScriptMessage($"'{name}' is a link.", ScriptRefusals.LinkKey, name));
 
         return candidate;
     }
@@ -108,7 +111,7 @@ public sealed class ScriptFilesFacade(IScriptExecutionPermissions permissions, I
         }
         catch (ConfinedPathException ex)
         {
-            throw new MacroFilePathException($"'{name}' cannot be written safely: {ex.Message}");
+            throw new MacroFilePathException(new ScriptMessage($"'{name}' cannot be written safely: {ex.Message}", ScriptRefusals.UnsafeKey, name));
         }
     }
 
@@ -118,7 +121,7 @@ public sealed class ScriptFilesFacade(IScriptExecutionPermissions permissions, I
 
         using var existing = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (new FileInfo(path).LinkTarget is not null)
-            throw new MacroFilePathException($"'{name}' became a link.");
+            throw new MacroFilePathException(new ScriptMessage($"'{name}' became a link.", ScriptRefusals.LinkKey, name));
         if (existing.Length + (long)text.Length * 4 > MaximumCharacters * 4L)
             throw new InvalidOperationException($"'{name}' would grow beyond the limit for macro files.");
         existing.CopyTo(temporary);

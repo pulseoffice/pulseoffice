@@ -103,7 +103,7 @@ public sealed class DocumentLanguageTests
             scene.Services.GetRequiredService<PulseOffice.Documents.ITextDocumentFactory>(),
             scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.FolioEditingServices>(),
             scene.Services.GetRequiredService<Func<FolioViewServices>>(),
-            new FixedCulture(language));
+            new FixedCulture(language), new FixedNames());
         var document = WithSystem(system, () => (TextDocument)factory.CreateEmpty().Model!);
         Assert.Equal(language, document.Language);
         Assert.Equal(language, document.Styles.DefaultCharacter.Language);
@@ -118,7 +118,7 @@ public sealed class DocumentLanguageTests
             scene.Services.GetRequiredService<PulseOffice.Documents.ITextDocumentFactory>(),
             scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.FolioEditingServices>(),
             scene.Services.GetRequiredService<Func<FolioViewServices>>(),
-            new FixedCulture("it-IT"));
+            new FixedCulture("it-IT"), new FixedNames());
         var documents = scene.Services.GetRequiredService<PulseOffice.Documents.ITextDocumentFactory>();
         var imported = documents.Create();
         imported.Styles.DefaultCharacter = imported.Styles.DefaultCharacter with { Language = "de-DE" };
@@ -131,4 +131,9 @@ public sealed class DocumentLanguageTests
         Assert.Equal("fr-FR", declared.Language);
         return Task.CompletedTask;
     });
+
+    private sealed class FixedNames : PulseOffice.Shell.INewDocumentNames
+    {
+        public string Next(string brand) => brand + "1";
+    }
 }

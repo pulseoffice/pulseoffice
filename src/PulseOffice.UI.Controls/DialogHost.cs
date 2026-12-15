@@ -256,7 +256,11 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         if (_dialogs.Count == 0) return;
 
         var entry = _dialogs[^1];
-        if (entry.Content is IDialogContent { CanClose: false }) return;
+        if (entry.Content is IDialogContent { CanClose: false } refusing)
+        {
+            refusing.CloseRefused();
+            return;
+        }
 
         Remove(entry, result);
     }

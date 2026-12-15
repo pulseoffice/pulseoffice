@@ -143,6 +143,8 @@ internal static class CommandingComposition
         services.AddSingleton<ShellFormCommands>();
         services.AddSingleton<ShellMacroRecorderCommands>();
         services.AddSingleton<PulseOffice.Shell.IScriptableCommandPolicy, PulseOffice.Shell.ScriptableCommandPolicy>();
+        services.AddSingleton<PulseOffice.Shell.INewDocumentNames, PulseOffice.Shell.NewDocumentNames>();
+        services.AddSingleton<PulseOffice.Shell.IRecordedPlace, PulseOffice.Sheets.UI.Scripting.LedgerRecordedPlace>();
         services.AddSingleton<PulseOffice.Shell.ICommandRecorder, PulseOffice.Shell.CommandRecorder>();
         services.AddSingleton<PulseOffice.Shell.IMacroScriptWriter, PulseOffice.Shell.JavaScriptMacroWriter>();
         services.AddSingleton<PulseOffice.Scripting.Editor.Facades.IScriptCommands, ScriptCommands>();

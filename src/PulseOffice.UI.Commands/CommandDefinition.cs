@@ -53,6 +53,8 @@ public sealed record CommandDefinition
 
     public string? DefaultGesture { get; init; }
 
+    public IReadOnlyList<string> SecondaryGestures { get; init; } = [];
+
     public SelectionKind RequiredSelection { get; init; } = SelectionKind.None;
 
     public DocumentState RequiredState { get; init; } = DocumentState.None;

@@ -140,4 +140,31 @@ public sealed class BidiLayoutTests
         Assert.False(line.Line.Bidirectional);
         Assert.All(line.Line.Runs, run => Assert.Equal(0, run.Level));
     }
+
+    [Fact]
+    public void A_selected_right_to_left_line_has_a_band_as_wide_as_its_text()
+    {
+        var f = new LayoutFixture(width: 300);
+        f.Add("אבג", p => p with { Direction = TextDirection.RightToLeft });
+
+        var band = Assert.Single(_offsets.BandsOf(Line(f), 0, 3));
+
+        Assert.Equal(282, band.Left, 3);
+        Assert.Equal(300, band.Right, 3);
+    }
+
+    [Fact]
+    public void A_selection_ending_inside_a_mirrored_word_has_two_bands()
+    {
+        var f = new LayoutFixture(width: 300);
+        f.Add("ab אבג cd");
+        var line = Line(f);
+
+        var bands = _offsets.BandsOf(line, 0, 4);
+
+        Assert.Equal(2, bands.Count);
+        Assert.All(bands, band => Assert.True(band.Right > band.Left));
+        Assert.Equal(_offsets.XOf(line, 0), bands[0].Left, 3);
+        Assert.Single(_offsets.BandsOf(line, 0, 9));
+    }
 }

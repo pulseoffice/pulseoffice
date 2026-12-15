@@ -56,13 +56,30 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                 var to = Math.Min(span.To, composed.End);
                 var tail = span.To > composed.End && composed.IsLast;
                 if (to <= from && !tail) continue;
-                var left = services.Geometry.XOf(line, from);
-                var right = to > from ? services.Geometry.XOf(line, to) : left;
-                if (tail) right += 4;
-                using (Turn(context, page, line)) context.FillRectangle(brush, new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
+                using (Turn(context, page, line))
+                {
+                    foreach (var (left, right) in SelectedBands(line, from, to, tail))
+                        context.FillRectangle(brush, new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
+                }
             }
         }
     }
+
+    public IReadOnlyList<(double Left, double Right)> SelectedBands(LineBox line, int from, int to, bool tail)
+    {
+        var bands = services.Geometry.BandsOf(line, from, to).ToList();
+        if (!tail) return bands;
+
+        var end = services.Geometry.XOf(line, Math.Max(from, to));
+        var endsLeft = line.Line.Runs.LastOrDefault(run => run.SourceLength > 0) is { RightToLeft: true };
+        var mark = endsLeft ? (Left: end - ParagraphMark, Right: end) : (Left: end, Right: end + ParagraphMark);
+        var joined = bands.FindIndex(band => endsLeft ? Math.Abs(band.Left - end) < 0.5 : Math.Abs(band.Right - end) < 0.5);
+        if (joined < 0) bands.Add(mark);
+        else bands[joined] = (Math.Min(bands[joined].Left, mark.Left), Math.Max(bands[joined].Right, mark.Right));
+        return bands;
+    }
+
+    private const double ParagraphMark = 4;
 
     public void PaintFound(DrawingContext context, PageBox page, IBrush? accent)
     {
@@ -79,13 +96,14 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                 var from = Math.Max(start, composed.Start);
                 var to = Math.Min(end, composed.End);
                 if (to <= from) continue;
-                var left = services.Geometry.XOf(line, from);
-                var right = services.Geometry.XOf(line, to);
-                var box = new Rect(Math.Min(left, right), line.Top, Math.Max(1, Math.Abs(right - left)), composed.CaretHeight);
                 using (Turn(context, page, line))
                 {
-                    context.FillRectangle(fill, box);
-                    context.DrawRectangle(null, frame, box);
+                    foreach (var (left, right) in services.Geometry.BandsOf(line, from, to))
+                    {
+                        var box = new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight);
+                        context.FillRectangle(fill, box);
+                        context.DrawRectangle(null, frame, box);
+                    }
                 }
             }
         }
@@ -161,8 +179,9 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                 var from = Math.Max(range.From, composed.Start);
                 var to = Math.Min(range.To, composed.End);
                 if (to < from || to == from && range.To > range.From) continue;
-                var left = services.Geometry.XOf(line, from) - 1;
-                var right = Math.Max(left + 4, services.Geometry.XOf(line, to) + 1);
+                var bands = services.Geometry.BandsOf(line, from, to);
+                var left = (bands.Count > 0 ? bands[0].Left : services.Geometry.XOf(line, from)) - 1;
+                var right = Math.Max(left + 4, (bands.Count > 0 ? bands[^1].Right : left + 1) + 1);
                 var box = new Rect(left, line.Top, right - left, composed.CaretHeight);
                 context.FillRectangle(shade, box);
                 if (!range.Active) continue;
@@ -188,9 +207,8 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                 var from = Math.Max(range.From, composed.Start);
                 var to = Math.Min(range.To, composed.End);
                 if (to <= from) continue;
-                var left = services.Geometry.XOf(line, from);
-                var right = services.Geometry.XOf(line, to);
-                context.FillRectangle(new SolidColorBrush(Color.FromUInt32(range.Color), range.Resolved ? 0.08 : 0.18), new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
+                foreach (var (left, right) in services.Geometry.BandsOf(line, from, to))
+                    context.FillRectangle(new SolidColorBrush(Color.FromUInt32(range.Color), range.Resolved ? 0.08 : 0.18), new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
             }
         }
     }
@@ -209,9 +227,11 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                     var from = Math.Max(mark.Start, line.Line.Start);
                     var to = Math.Min(mark.Start + mark.Length, line.Line.End);
                     if (to <= from) continue;
-                    var left = services.Geometry.XOf(line, from);
-                    var right = services.Geometry.XOf(line, to);
-                    using (Turn(context, page, line)) services.Waves.PaintWave(context, new Rect(left, line.Top, right - left, line.Line.CaretHeight), 0.05, mark.Grammar);
+                    using (Turn(context, page, line))
+                    {
+                        foreach (var (left, right) in services.Geometry.BandsOf(line, from, to))
+                            services.Waves.PaintWave(context, new Rect(left, line.Top, right - left, line.Line.CaretHeight), 0.05, mark.Grammar);
+                    }
                 }
             }
         }

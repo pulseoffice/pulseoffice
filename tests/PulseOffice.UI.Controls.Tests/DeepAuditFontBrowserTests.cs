@@ -23,6 +23,11 @@ public sealed class DeepAuditFontBrowserTests
 
         public Task RefreshAsync(CancellationToken ct = default) => throw new HttpRequestException("offline");
 
+        public bool HasDownloads => false;
+
+        public Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> AcquireLocalAsync(FontFamilyInfo family, CancellationToken ct = default) =>
+            AcquireAsync(family, null, ct);
+
         public FontFamilyInfo? Find(string family) => null;
 
         public Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> AcquireAsync(FontFamilyInfo family, IProgress<FontProgress>? progress = null, CancellationToken ct = default) =>

@@ -341,6 +341,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public void BeginEdit(string? replaceContent)
     {
+        if (!_writer.CanEdit()) return;
+
         _grid.EnsureVisible(_selection.Active);
 
         var sheet = _workbook.Sheets[_grid.SheetIndex];

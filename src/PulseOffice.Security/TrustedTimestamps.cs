@@ -19,6 +19,7 @@ public abstract class ChainCertificateTrust : ICertificateTrust
         using var chain = new X509Chain();
         var policy = chain.ChainPolicy;
         policy.RevocationMode = X509RevocationMode.Offline;
+        policy.DisableCertificateDownloads = true;
         policy.RevocationFlag = X509RevocationFlag.EntireChain;
         policy.VerificationFlags = X509VerificationFlags.IgnoreEndRevocationUnknown
             | X509VerificationFlags.IgnoreCertificateAuthorityRevocationUnknown

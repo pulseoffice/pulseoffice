@@ -330,6 +330,7 @@ public class CacheAndCatalogTests : IDisposable
         var online = new CountingSource([Online("prova sans"), Online("Solo Online")], []);
         var catalog = new CompositeFontCatalog([system, online]);
 
+        await catalog.RefreshAsync(TestContext.Current.CancellationToken);
         var families = await catalog.ListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(2, families.Count);
@@ -344,6 +345,7 @@ public class CacheAndCatalogTests : IDisposable
         var good = new CountingSource([Online("Buono", "good")], [], FontOrigin.Online, "good");
         var catalog = new CompositeFontCatalog([broken, good]);
 
+        await catalog.RefreshAsync(TestContext.Current.CancellationToken);
         Assert.Equal("Buono", Assert.Single(await catalog.ListAsync(TestContext.Current.CancellationToken)).Family);
     }
 
@@ -433,6 +435,62 @@ public class CacheAndCatalogTests : IDisposable
         Assert.Empty(document.Fonts.Families);
     }
 
+    private sealed class ForbiddenNetworkSource : IFontSource
+    {
+        public int Contacts { get; private set; }
+
+        public string Id => "forbidden";
+
+        public FontOrigin Origin => FontOrigin.Online;
+
+        public Task<IReadOnlyList<FontFamilyInfo>> ListAsync(CancellationToken ct = default)
+        {
+            Contacts++;
+            return Task.FromResult<IReadOnlyList<FontFamilyInfo>>([Online("Prova Sans", "forbidden")]);
+        }
+
+        public Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> FetchAsync(FontFamilyInfo family, IProgress<FontProgress>? progress = null, CancellationToken ct = default)
+        {
+            Contacts++;
+            return Task.FromResult(OperationResult<IReadOnlyList<EmbeddedFontFile>>.Ok([]));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Preparing_a_save_never_reaches_an_online_source(bool embedSystemFonts)
+    {
+        var network = new ForbiddenNetworkSource();
+        var store = new FileFontCacheStore(_root);
+        store.SaveListing("forbidden", [Online("Prova Sans", "forbidden"), Online("Guasto", "forbidden")]);
+        store.Save("forbidden", "Guasto", [new EmbeddedFontFile("Guasto", 400, false, "g.ttf", [1, 2, 3])]);
+        var stale = new FontServiceOptions { ListingLifetime = TimeSpan.Zero };
+        var catalog = new CompositeFontCatalog([new CachedFontSource(network, store, stale, TimeProvider.System, new OpenTypeReader())]);
+        var document = new FakeDocument { Fonts = new DocumentFonts(embedSystemFonts, []) };
+
+        var report = await new DocumentFontEmbedder(catalog, new FixedUsed("Prova Sans", "Guasto"), new OpenTypeReader())
+            .PrepareAsync(document, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Guasto"], report.Unavailable);
+        Assert.Equal(0, network.Contacts);
+    }
+
+    [Fact]
+    public async Task Only_a_requested_refresh_reaches_the_online_sources()
+    {
+        var network = new ForbiddenNetworkSource();
+        var catalog = new CompositeFontCatalog([network]);
+
+        Assert.Empty(await catalog.ListAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(0, network.Contacts);
+
+        await catalog.RefreshAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, network.Contacts);
+        Assert.Single(await catalog.ListAsync(TestContext.Current.CancellationToken));
+    }
+
     [Fact]
     public async Task IFileGiaIncorporatiRestanoSeIlCarattereEAncoraUsato()
     {
@@ -458,7 +516,7 @@ public class CacheAndCatalogTests : IDisposable
     {
         public string Id => "multi";
 
-        public FontOrigin Origin => FontOrigin.Online;
+        public FontOrigin Origin => FontOrigin.Downloaded;
 
         public Task<IReadOnlyList<FontFamilyInfo>> ListAsync(CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<FontFamilyInfo>>([.. entries.Values.Select(entry => entry.Info)]);

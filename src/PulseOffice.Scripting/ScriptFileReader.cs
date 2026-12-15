@@ -24,7 +24,7 @@ public sealed class ScriptFileReader(IScriptExecutionPermissions permissions) : 
 
         var info = new FileInfo(full);
         if (!info.Exists) throw new ArgumentException($"There is no file '{full}'.", nameof(path));
-        if (info.LinkTarget is not null) throw new MacroFilePathException($"'{full}' is a link: give the path of the file itself.");
+        if (info.LinkTarget is not null) throw new MacroFilePathException(new ScriptMessage($"'{full}' is a link: give the path of the file itself.", ScriptRefusals.LinkKey, full));
         if (info.Length > maximumBytes)
             throw new InvalidOperationException($"'{full}' is larger than {maximumBytes / (1024 * 1024)} MB.");
 

@@ -58,6 +58,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Shell.IDocumentStateWitness, PulseOffice.Presentations.UI.DeckStateWitness>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckMediaFiles, PulseOffice.Presentations.UI.DeckMediaFiles>();
         services.AddSingleton<PulseOffice.Presentations.UI.IShowMediaPlayer, PulseOffice.Presentations.UI.ShowMediaPlayer>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IShowMessagesFactory, PulseOffice.Presentations.UI.ShowMessagesFactory>();
         services.AddSingleton<PulseOffice.Presentations.UI.IShowMediaSessions, PulseOffice.Presentations.UI.ShowMediaSessions>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Links.ILinkTips, PulseOffice.UI.Controls.Links.LinkTips>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckLinkTips>(provider => new PulseOffice.Presentations.UI.DeckLinkTips(
@@ -67,7 +68,9 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.DeckCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckShowMacros>(provider => new PulseOffice.Presentations.UI.DeckShowMacros(
             provider.GetRequiredService<PulseOffice.Presentations.UI.Scripting.DeckScriptGlobals>(),
-            provider.GetRequiredService<PulseOffice.Scripting.Editor.IDocumentMacroRunner>()));
+            provider.GetRequiredService<PulseOffice.Scripting.Editor.IDocumentMacroRunner>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.Text.Rich.IRichTextFormatter, PulseOffice.Text.Rich.RichTextFormatter>();
         services.AddSingleton<PulseOffice.Text.Rich.IRichTextInsertion, PulseOffice.Text.Rich.RichTextInsertion>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckRichTextTransfer, PulseOffice.Presentations.UI.DeckRichTextTransfer>();

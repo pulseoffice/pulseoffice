@@ -13,7 +13,7 @@ public interface IFolioDocumentFactory
 }
 
 public sealed class FolioDocumentFactory(
-    ITextDocumentFactory documents, FolioEditingServices editing, Func<FolioViewServices> views, PulseOffice.Localization.IInterfaceCulture culture) : IFolioDocumentFactory, IDocumentViewSource
+    ITextDocumentFactory documents, FolioEditingServices editing, Func<FolioViewServices> views, PulseOffice.Localization.IInterfaceCulture culture, INewDocumentNames names) : IFolioDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Documents;
 
@@ -28,14 +28,12 @@ public sealed class FolioDocumentFactory(
         return open;
     }
 
-    private int _counter;
-
     public OpenDocument CreateEmpty()
     {
         var document = documents.Create();
         if (document.Styles.DefaultCharacter.Language is null)
             document.Styles.DefaultCharacter = document.Styles.DefaultCharacter with { Language = culture.Culture.Name };
-        return CreateFrom(document, $"{ModuleIdentity.Documents.BrandName}{++_counter}");
+        return CreateFrom(document, names.Next(ModuleIdentity.Documents.BrandName));
     }
 
     public OpenDocument CreateFrom(TextDocument document, string title)

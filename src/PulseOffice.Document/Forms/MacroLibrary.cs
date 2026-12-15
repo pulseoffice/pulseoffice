@@ -21,6 +21,8 @@ public interface IMacroLibrary
 
     void Store(DocumentMacro macro);
 
+    bool Rename(string name, DocumentMacro renamed);
+
     bool Remove(string name);
 
     event EventHandler? Changed;
@@ -45,6 +47,16 @@ public sealed class MacroLibrary : IMacroLibrary
         _macros[macro.Name.Trim()] = macro with { Name = macro.Name.Trim() };
 
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public bool Rename(string name, DocumentMacro renamed)
+    {
+        ArgumentNullException.ThrowIfNull(renamed);
+        ArgumentException.ThrowIfNullOrWhiteSpace(renamed.Name);
+        if (string.IsNullOrWhiteSpace(name) || !_macros.Remove(name.Trim())) return false;
+
+        Store(renamed);
+        return true;
     }
 
     public bool Remove(string name)

@@ -101,7 +101,8 @@ public sealed class ReplacementRowView : Border
         to.KeyDown += Keys;
 
         Child = grid;
-        to.AttachedToVisualTree += (_, _) => to.Focus();
+        to.Focus();
+        to.SelectAll();
     }
 
     private void Commit(string? from, string? to)

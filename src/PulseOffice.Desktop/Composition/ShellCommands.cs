@@ -196,6 +196,7 @@ public sealed class ShellCommands(
             DescriptionWhen = _ => workspace.Active?.History.RedoDescription is { Length: > 0 } step ? texts.Format("tooltip.redo.step", Described(step)) : null,
 
             DefaultGesture = host.IsMacOS ? "Ctrl+Shift+Z" : "Ctrl+Y",
+            SecondaryGestures = ["Ctrl+Shift+Z"],
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.CanRedo,
             Execute = (_, _) =>

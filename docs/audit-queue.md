@@ -863,7 +863,14 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Check on Windows and macOS: save with a changed filter, the title bar, and the extension the native dialogs append.
 
 ## From the GUI battery, Linux, S4.1 to S4.3 (2026-12-13)
-- Settings, Appearance: the two command layout previews keep the light colours after a switch to dark until the page is rebuilt.
-- Compact layout: the second line of large two-line buttons is cut (Ledger paste options, Deck new slide).
 - Linux: "Same as system" ignores the desktop's high-contrast setting (whether the portal reported it was not checked).
 - Linux without a compositor: menus show an opaque white band where the shadow should be; check on a real desktop first.
+
+## Linux GUI battery S5.1 to S6.2, fixes (2026-12-13; docs/worklog.md)
+- Renaming a macro does not update what is bound to it (events, buttons, Deck interactions): they keep the old name.
+- Closing the window or quitting with the macro editor open asks only about the documents, not about unsaved macro code.
+- CPython with no Python installed: the list of standalone builds is read from its host before the download question is asked.
+- The Dictionaries window reads the online dictionary lists when it opens (kept in a local cache).
+- Macros bound to sheet events and to form controls write their failure only to the log; the Deck show now tells the user.
+- Recording in Folio and Deck does not record the caret or the selected object.
+- Deck show: the remote control and the presenter buttons still move the show while a question is open over it.

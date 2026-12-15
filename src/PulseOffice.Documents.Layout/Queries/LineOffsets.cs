@@ -6,6 +6,8 @@ public interface ILineOffsets
 {
     double XOf(LineBox line, int offset);
 
+    IReadOnlyList<(double Left, double Right)> BandsOf(LineBox line, int from, int to);
+
     int OffsetAt(LineBox line, double x);
 
     int StartOf(LineBox line);
@@ -37,6 +39,30 @@ public sealed class LineOffsets(PulseOffice.Text.Rich.ITextClusters clusters) : 
         }
         return line.Left + x;
     }
+
+    public IReadOnlyList<(double Left, double Right)> BandsOf(LineBox line, int from, int to)
+    {
+        if (to <= from) return [];
+        if (!line.Line.Runs.Any(run => run.RightToLeft)) return [(XOf(line, from), XOf(line, to))];
+
+        var bands = new List<(double Left, double Right)>();
+        foreach (var run in line.Line.Runs.Where(run => run.SourceLength > 0).OrderBy(run => run.X))
+        {
+            var start = Math.Max(from, run.SourceOffset);
+            var end = Math.Min(to, run.SourceOffset + run.SourceLength);
+            if (end <= start) continue;
+
+            var first = line.Left + Edge(run, start - run.SourceOffset);
+            var second = line.Left + Edge(run, end - run.SourceOffset);
+            var (left, right) = (Math.Min(first, second), Math.Max(first, second));
+            if (bands.Count > 0 && left - bands[^1].Right < TouchingBands) bands[^1] = (bands[^1].Left, Math.Max(bands[^1].Right, right));
+            else bands.Add((left, right));
+        }
+
+        return bands;
+    }
+
+    private const double TouchingBands = 0.5;
 
     private double Edge(GlyphRun run, int count)
     {

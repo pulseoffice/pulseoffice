@@ -10,11 +10,18 @@ public interface ICommandRecorder
 
     RecordedCommands Stop();
 
-    void Note(CommandDefinition command);
+    IReadOnlyList<ScriptCallStep> Locate();
+
+    void Note(CommandDefinition command, IReadOnlyList<ScriptCallStep>? place = null);
 
     void NoteCall(object model, ScriptCallStep call);
 
     event EventHandler? Changed;
+}
+
+public interface IRecordedPlace
+{
+    IReadOnlyList<ScriptCallStep> Of(object model);
 }
 
 public interface IScriptableCommandPolicy
@@ -65,10 +72,13 @@ public sealed class CommandRecorder : ICommandRecorder
     private readonly IScriptableCommandPolicy policy;
     private readonly IDocumentWorkspace workspace;
     private readonly List<RecordedStep> _recorded = [];
+    private readonly IReadOnlyList<IRecordedPlace> _places;
+    private IReadOnlyList<ScriptCallStep> _lastPlace = [];
     private OpenDocument? _owner;
 
-    public CommandRecorder(IScriptableCommandPolicy policy, IDocumentWorkspace workspace)
+    public CommandRecorder(IScriptableCommandPolicy policy, IDocumentWorkspace workspace, IEnumerable<IRecordedPlace>? places = null)
     {
+        _places = [.. places ?? []];
         this.policy = policy;
         this.workspace = workspace;
         workspace.DocumentClosed += OnDocumentClosed;
@@ -90,6 +100,7 @@ public sealed class CommandRecorder : ICommandRecorder
     public void Start()
     {
         _recorded.Clear();
+        _lastPlace = [];
         _owner = workspace.Active;
         IsRecording = true;
         Changed?.Invoke(this, EventArgs.Empty);
@@ -105,11 +116,25 @@ public sealed class CommandRecorder : ICommandRecorder
         return recorded;
     }
 
-    public void Note(CommandDefinition command)
+    public IReadOnlyList<ScriptCallStep> Locate() =>
+        IsRecording && workspace.Active is { Model: { } model } active && ReferenceEquals(active, _owner)
+            ? _places.Select(place => place.Of(model)).FirstOrDefault(steps => steps.Count > 0) ?? []
+            : [];
+
+    public void Note(CommandDefinition command, IReadOnlyList<ScriptCallStep>? place = null)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (IsRecording && ReferenceEquals(workspace.Active, _owner) && policy.Allows(command)) _recorded.Add(new CommandStep(command.Id));
+        if (!IsRecording || !ReferenceEquals(workspace.Active, _owner) || !policy.Allows(command)) return;
+
+        if (place is { Count: > 0 } && !SamePlace(place, _lastPlace)) _recorded.AddRange(place);
+        _recorded.Add(new CommandStep(command.Id));
+        _lastPlace = Locate();
     }
+
+    private static bool SamePlace(IReadOnlyList<ScriptCallStep> first, IReadOnlyList<ScriptCallStep> second) =>
+        first.Count == second.Count && first.Zip(second).All(pair =>
+            pair.First.Target == pair.Second.Target && pair.First.Method == pair.Second.Method
+            && pair.First.Arguments.SequenceEqual(pair.Second.Arguments));
 
     public void NoteCall(object model, ScriptCallStep call)
     {

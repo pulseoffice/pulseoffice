@@ -153,4 +153,32 @@ public sealed class JavaScriptSandboxTests
         Assert.True(result.Succeeded, string.Join("; ", result.Diagnostics.Select(diagnostic => diagnostic.Message)));
         Assert.Equal("2probe", result.Value?.ToString());
     }
+
+    public sealed class RefusingProbe
+    {
+        public void Write() => throw new ScriptPermissionException(ScriptCapability.MacroFolderWrite);
+    }
+
+    [Theory]
+    [InlineData(false, "probe.Write()")]
+    [InlineData(true, "probe.Write()")]
+    public async Task A_sandbox_refusal_is_told_in_the_language_of_the_sentence(bool python, string source)
+    {
+        IScriptEngine engine = python ? new PulseOffice.Scripting.Python.IronPythonScriptEngine() : _engine;
+        var context = Sandboxed(TimeSpan.FromSeconds(20)) with
+        {
+            Globals = new Dictionary<string, object> { ["probe"] = new RefusingProbe() },
+            Permissions = ScriptPermissions.Sandboxed with { AllowsUnsandboxedEngines = true, Timeout = TimeSpan.FromSeconds(20) },
+        };
+
+        var result = await engine.ExecuteAsync(source, context, TestContext.Current.CancellationToken);
+
+        var told = Assert.Single(result.Diagnostics).Describe(key => key switch
+        {
+            ScriptMessages.FailureKey => "riga {0}: {1}",
+            ScriptRefusals.SandboxKey => "non permesso",
+            _ => null,
+        });
+        Assert.Equal("riga 1: non permesso", told);
+    }
 }

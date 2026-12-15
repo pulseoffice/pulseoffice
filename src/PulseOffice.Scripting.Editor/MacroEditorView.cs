@@ -13,7 +13,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Scripting.Editor;
 
-public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDialogFooterOwner, PulseOffice.UI.Controls.Text.ITextEditingTarget
+public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDialogFooterOwner, PulseOffice.UI.Controls.Services.IDialogContent, PulseOffice.UI.Controls.Text.ITextEditingTarget
 {
     private readonly IReadOnlyList<IScriptEngine> _engines;
     private readonly Func<IScriptEngine, string, ScriptContext> _contexts;
@@ -37,18 +37,27 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     private readonly TextBlock _empty = new();
     private readonly IMacroLibrary? _library;
     private readonly Func<IDisposable>? _runScope;
+    private readonly IUnsavedMacroPrompt? _unsaved;
 
     private IReadOnlyList<DocumentMacro> _stored = [];
     private string? _open;
     private string? _deleteArmed;
     private ThemedHighlightingColorizer? _colorizer;
     private Button? _deleteButton;
+    private IReadOnlyList<Button> _besideDelete = [];
     private bool _switching;
+    private bool _asking;
+    private bool _abandoned;
+    private DocumentMacro? _saved;
 
     private IReadOnlyList<DocumentationTopic> _shown = [];
     private CompletionWindow? _completion;
 
-    public event EventHandler? CloseRequested;
+    public event EventHandler<object?>? Completed;
+
+    public bool CanClose => !HasUnsavedCode;
+
+    public void CloseRefused() => _ = LeaveCodeAsync(Finish);
 
     public Control? Footer { get; private set; }
 
@@ -61,7 +70,8 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         IReadOnlyDictionary<string, string> texts,
         IMacroLibrary? library = null,
         Func<IDisposable>? runScope = null,
-        IMacroWriteAccess? writeAccess = null)
+        IMacroWriteAccess? writeAccess = null,
+        IUnsavedMacroPrompt? unsaved = null)
     {
         ArgumentNullException.ThrowIfNull(engines);
 
@@ -75,6 +85,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _library = library;
         _runScope = runScope;
         _writeAccess = writeAccess;
+        _unsaved = unsaved;
 
         Content = Build();
 
@@ -148,7 +159,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         guide.HorizontalAlignment = HorizontalAlignment.Stretch;
         guide.HorizontalContentAlignment = HorizontalAlignment.Center;
         Footer = new PulseOffice.UI.Controls.DialogFooter()
-            .WithCancel(_texts["close"], () => CloseRequested?.Invoke(this, EventArgs.Empty));
+            .WithCancel(_texts["close"], () => _ = LeaveCodeAsync(Finish));
 
         _language.MinWidth = 0;
         _language.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -160,7 +171,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         {
             _name.PlaceholderText = _texts["name"];
             _name.MinWidth = 0;
-            var save = Button(_texts["save"], Save);
+            var save = Button(_texts["save"], () => Save());
             Grid.SetColumn(save, 1);
             source.Children.Add(_name);
             source.Children.Add(save);
@@ -286,7 +297,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _macros.SelectionChanged += (_, _) =>
         {
             DisarmDelete();
-            OpenSelected();
+            SwitchToSelected();
         };
 
         var actions = new Grid
@@ -297,11 +308,12 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
         var buttons = new[]
         {
-            Button(_texts["newMacro"], NewMacro),
-            Button(_texts["duplicate"], Duplicate),
+            Button(_texts["newMacro"], () => _ = LeaveCodeAsync(NewMacro)),
+            Button(_texts["duplicate"], () => _ = LeaveCodeAsync(Duplicate)),
             Button(_texts["delete"], Delete),
         };
         _deleteButton = buttons[2];
+        _besideDelete = buttons[..2];
 
         for (var index = 0; index < buttons.Length; index++)
         {
@@ -360,12 +372,66 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _empty.IsVisible = _stored.Count == 0;
     }
 
-    private void OpenSelected()
+    public bool HasUnsavedCode
+    {
+        get
+        {
+            if (_library is null || _unsaved is null || _abandoned) return false;
+            if (_saved is { } saved) return saved != Edited();
+            return !string.IsNullOrWhiteSpace(_editor.Text) && !Samples.Values.Contains(_editor.Text);
+        }
+    }
+
+    private DocumentMacro Edited() => new((_name.Text ?? string.Empty).Trim(), Language(), _editor.Text);
+
+    private async Task LeaveCodeAsync(Action leave)
+    {
+        if (_asking) return;
+        if (HasUnsavedCode && _unsaved is not null)
+        {
+            _asking = true;
+            try
+            {
+                var name = Edited().Name is { Length: > 0 } typed ? typed : _open ?? _texts["untitled"];
+                var decision = await _unsaved.AskAsync(name).ConfigureAwait(true);
+                if (decision == UnsavedMacroDecision.Cancel || (decision == UnsavedMacroDecision.Save && !Save()))
+                {
+                    ReloadMacros();
+                    return;
+                }
+            }
+            finally
+            {
+                _asking = false;
+            }
+        }
+
+        leave();
+    }
+
+    private void Finish()
+    {
+        _abandoned = true;
+        Completed?.Invoke(this, null);
+    }
+
+    private void SwitchToSelected()
     {
         if (_switching || _library is null) return;
         if (_macros.SelectedIndex < 0 || _macros.SelectedIndex >= _stored.Count) return;
 
-        Commit();
+        var wanted = _stored[_macros.SelectedIndex].Name;
+        _ = LeaveCodeAsync(() =>
+        {
+            _open = wanted;
+            ReloadMacros();
+            OpenSelected();
+        });
+    }
+
+    private void OpenSelected()
+    {
+        if (_library is null || _macros.SelectedIndex < 0 || _macros.SelectedIndex >= _stored.Count) return;
 
         var macro = _stored[_macros.SelectedIndex];
 
@@ -373,6 +439,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _name.Text = macro.Name;
         _editor.Text = macro.Source;
         _language.SelectedIndex = IndexOf(macro.Language);
+        _saved = Edited();
     }
 
     private int IndexOf(MacroLanguage language)
@@ -388,48 +455,41 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         return index;
     }
 
-    private void Commit()
-    {
-        if (_library is null || _open is null) return;
-
-        _library.Store(new DocumentMacro(_open, Language(), _editor.Text));
-    }
-
     private MacroLanguage Language() =>
         Engine.Language == ScriptLanguage.Python ? MacroLanguage.Python : MacroLanguage.JavaScript;
 
-    private void Save()
+    private bool Save()
     {
-        if (_library is null) return;
+        if (_library is null) return false;
 
         var name = (_name.Text ?? string.Empty).Trim();
 
         if (name.Length == 0)
         {
             _status.Text = _texts["unnamed"];
-            return;
+            return false;
         }
 
-        if (_open is not null && !string.Equals(_open, name, StringComparison.OrdinalIgnoreCase))
-            _library.Remove(_open);
-
-        _library.Store(new DocumentMacro(name, Language(), _editor.Text));
+        var macro = Edited();
+        if (_open is not null && !string.Equals(_open, name, StringComparison.OrdinalIgnoreCase)) _library.Rename(_open, macro);
+        else _library.Store(macro);
 
         _open = name;
+        _saved = macro;
 
         ReloadMacros();
 
         _status.Text = string.Format(
             System.Globalization.CultureInfo.CurrentCulture, _texts["saved"], name);
+        return true;
     }
 
     private void NewMacro()
     {
         if (_library is null) return;
 
-        Commit();
-
         _open = null;
+        _saved = null;
         _name.Text = Available(_texts["untitled"]);
         _editor.Text = string.Empty;
 
@@ -443,8 +503,6 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     private void Duplicate()
     {
         if (_library is null || _macros.SelectedIndex < 0 || _macros.SelectedIndex >= _stored.Count) return;
-
-        Commit();
 
         var source = _stored[_macros.SelectedIndex];
         var copy = Available(source.Name);
@@ -465,7 +523,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         if (!string.Equals(_deleteArmed, gone, StringComparison.Ordinal))
         {
             _deleteArmed = gone;
-            if (_deleteButton is not null) _deleteButton.Content = _texts["deleteConfirm"];
+            ShowDelete(_texts["deleteConfirm"], alone: true);
             _status.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["deleteQuestion"], gone);
             return;
         }
@@ -474,6 +532,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _library.Remove(gone);
 
         _open = null;
+        _saved = null;
         _name.Text = string.Empty;
         _editor.Text = string.Empty;
 
@@ -486,7 +545,16 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     private void DisarmDelete()
     {
         _deleteArmed = null;
-        if (_deleteButton is not null) _deleteButton.Content = _texts["delete"];
+        ShowDelete(_texts["delete"], alone: false);
+    }
+
+    private void ShowDelete(string label, bool alone)
+    {
+        if (_deleteButton is null) return;
+        _deleteButton.Content = label;
+        Grid.SetColumn(_deleteButton, alone ? 0 : 2);
+        Grid.SetColumnSpan(_deleteButton, alone ? 3 : 1);
+        foreach (var button in _besideDelete) button.IsVisible = !alone;
     }
 
     private string Available(string wanted)
@@ -640,9 +708,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
     private string Describe(ScriptDiagnostic diagnostic)
     {
-        var message = diagnostic.MessageKey is { } key && _texts.TryGetValue(key, out var template)
-            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, template, [.. diagnostic.MessageArguments])
-            : diagnostic.Message;
+        var message = diagnostic.Describe(_texts.GetValueOrDefault);
 
         return diagnostic.Start.Line > 0 ? $"{diagnostic.Start.Line}:{diagnostic.Start.Column}  {message}" : message;
     }

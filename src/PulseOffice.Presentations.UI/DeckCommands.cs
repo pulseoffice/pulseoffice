@@ -28,7 +28,8 @@ public sealed class DeckCommands(
     ICustomShowEditing customShows,
     PulseOffice.UI.Controls.Links.ILinkTips linkTips,
     IDeckLinkTips deckLinkTips,
-    IDeckShowMacros showMacros)
+    IDeckShowMacros showMacros,
+    IShowMessagesFactory messages)
 {
     private readonly ShowStart _showStart = new();
     private readonly ShowPlaylist _playlists = new();
@@ -205,7 +206,7 @@ public sealed class DeckCommands(
 
         var renderer = new SlideRenderer(objectRenderer, texts);
         var window = new PresentationWindow(deck, scheduler, renderer,
-            new PresentationOptions(0) { Playlist = playlist, Rehearse = true, Texts = texts });
+            new PresentationOptions(0) { Playlist = playlist, Rehearse = true, Texts = texts, Messages = messages.Create(), LinkFailed = ReportLink });
 
         IReadOnlyDictionary<string, int>? recorded = null;
         window.RehearsalFinished += (_, times) => recorded = times;
@@ -248,6 +249,9 @@ public sealed class DeckCommands(
         if (answer == "yes") target.Actions.ApplyRehearsalTimings(recorded);
     }
 
+    private void ReportLink(string address, bool supported) =>
+        status.Report(texts.Format(supported ? "template.empty.openFailed" : "link.notOpened", address), NotificationSeverity.Warning);
+
     private string RehearsalSummary(IReadOnlyDictionary<string, int> times)
     {
         var total = TimeSpan.FromMilliseconds(times.Values.Sum());
@@ -288,6 +292,8 @@ public sealed class DeckCommands(
                 MonitorIndex = _monitorIndex,
                 EndOfShowText = texts["deck.present.endOfShow"],
                 Texts = texts,
+                Messages = messages.Create(),
+                LinkFailed = ReportLink,
                 LinkTips = linkTips,
                 DeckLinkTips = deckLinkTips,
                 Forms = design.IsDesigning ? null : forms,

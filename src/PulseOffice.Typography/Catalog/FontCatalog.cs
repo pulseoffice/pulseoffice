@@ -12,10 +12,14 @@ public interface IFontCatalog
 
     Task RefreshAsync(CancellationToken ct = default);
 
+    bool HasDownloads { get; }
+
     FontFamilyInfo? Find(string family);
 
     Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> AcquireAsync(
         FontFamilyInfo family, IProgress<FontProgress>? progress = null, CancellationToken ct = default);
+
+    Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> AcquireLocalAsync(FontFamilyInfo family, CancellationToken ct = default);
 }
 
 public sealed class CompositeFontCatalog : IFontCatalog
@@ -36,12 +40,14 @@ public sealed class CompositeFontCatalog : IFontCatalog
 
     public async Task<IReadOnlyList<FontFamilyInfo>> ListAsync(CancellationToken ct = default)
     {
-        if (!_loaded) await LoadAsync(force: false, ct).ConfigureAwait(false);
+        if (!_loaded) await LoadAsync(online: false, ct).ConfigureAwait(false);
         else await MergeAsync(ct).ConfigureAwait(false);
         return _merged;
     }
 
-    public Task RefreshAsync(CancellationToken ct = default) => LoadAsync(force: true, ct);
+    public Task RefreshAsync(CancellationToken ct = default) => LoadAsync(online: true, ct);
+
+    public bool HasDownloads => _sources.Any(source => source.HasDownloads);
 
     public FontFamilyInfo? Find(string family) =>
         string.IsNullOrWhiteSpace(family)
@@ -66,18 +72,26 @@ public sealed class CompositeFontCatalog : IFontCatalog
         return result;
     }
 
-    private async Task LoadAsync(bool force, CancellationToken ct)
+    public Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> AcquireLocalAsync(FontFamilyInfo family, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(family);
+        return _sources.FirstOrDefault(candidate => candidate.Id == family.SourceId) is { } source
+            ? source.FetchLocalAsync(family, ct)
+            : Task.FromResult(OperationResult<IReadOnlyList<EmbeddedFontFile>>.Fail(Diagnostic.Error("FONT051", $"Unknown font source '{family.SourceId}'.").With(family.SourceId)));
+    }
+
+    private async Task LoadAsync(bool online, CancellationToken ct)
     {
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (_loaded && !force) return;
+            if (_loaded && !online) return;
 
             var lists = await Task.WhenAll(_sources.Where(source => !source.IsVolatile).Select(async source =>
             {
                 try
                 {
-                    return (source.Id, Families: await source.ListAsync(ct).ConfigureAwait(false));
+                    return (source.Id, Families: await (online ? source.ListAsync(ct) : source.ListLocalAsync(ct)).ConfigureAwait(false));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

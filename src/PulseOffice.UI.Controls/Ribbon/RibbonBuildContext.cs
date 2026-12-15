@@ -51,6 +51,8 @@ public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Met
 
     public double ItemHeight => metrics.ControlHeight;
 
+    public bool IsLow { get; set; }
+
     public double GroupLabelHeight => metrics.FontSize + metrics.SpacingSmall;
 
     public void Invoke(CommandDefinition command, object? argument = null) =>

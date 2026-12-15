@@ -17,6 +17,7 @@ public interface IDeckDocumentFactory
 
 public sealed class DeckDocumentFactory(
     ISlideFactory slides,
+    INewDocumentNames names,
     IMasterFactory masters,
     IThemeCatalog themes,
     IAnimationScheduler scheduler,
@@ -68,7 +69,6 @@ public sealed class DeckDocumentFactory(
         return open;
     }
 
-    private int _counter;
 
     public OpenDocument CreateEmpty()
     {
@@ -78,7 +78,7 @@ public sealed class DeckDocumentFactory(
         var deck = new Presentation { Theme = theme, Master = master };
         deck.AddExisting(slides.Create(deck.NextId(), master, SlideLayout.TitleSlide));
 
-        return Build(deck, $"{ModuleIdentity.Presentations.BrandName}{++_counter}");
+        return Build(deck, names.Next(ModuleIdentity.Presentations.BrandName));
     }
 
     public OpenDocument CreateFrom(Presentation deck, string title) =>

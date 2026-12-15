@@ -170,7 +170,7 @@ public sealed class IronPythonScriptEngine : IScriptEngine
 
                 return new ScriptResult(
                     false, null,
-                    [ScriptMessages.Failure(failure.Message, position, "PY0100")],
+                    [ScriptMessages.Failure(failure.Message, position, "PY0100", failure)],
                     stopwatch.Elapsed,
                     failure.StackTrace);
             }

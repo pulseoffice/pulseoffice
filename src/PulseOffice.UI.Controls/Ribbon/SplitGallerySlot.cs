@@ -49,43 +49,31 @@ public sealed class SplitGallerySlot : RibbonSlot
 
     private Control Large()
     {
-        var face = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = LargeInset };
-        if (Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5) is { } icon)
-        {
-            icon.HorizontalAlignment = HorizontalAlignment.Center;
-            face.Children.Add(icon);
-        }
+        var face = LargeContent(0, Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5));
 
         _main = Context.Flat(face, height: double.NaN);
-        _main.MinWidth = Form == RibbonForm.Full ? 64 : NarrowTile;
+        _main.MinWidth = Context.IsLow ? 0 : Form == RibbonForm.Full ? 64 : NarrowTile;
         _main.VerticalAlignment = VerticalAlignment.Stretch;
         _main.VerticalContentAlignment = VerticalAlignment.Stretch;
-        _main.CornerRadius = new CornerRadius(Context.Metrics.RadiusTight, Context.Metrics.RadiusTight, 0, 0);
+        var round = Context.Metrics.RadiusTight;
+        _main.CornerRadius = Context.IsLow ? new CornerRadius(round, 0, 0, round) : new CornerRadius(round, round, 0, 0);
         _main.Click += (_, _) => Context.Invoke(Item.Command);
 
-        var label = new StackPanel
-        {
-            Spacing = 1,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Children =
-            {
-                new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false),
-            },
-        };
-        if (Context.Chevron(0.6) is { } chevron)
-        {
-            chevron.HorizontalAlignment = HorizontalAlignment.Center;
-            label.Children.Add(chevron);
-        }
+        var label = LargeContent(1, new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false), Context.Chevron(0.6));
+        label.Margin = default;
 
         _arrow = Context.Flat(label, height: double.NaN);
         _arrow.Padding = new Thickness(Context.Metrics.SpacingSmall, 2);
-        _arrow.CornerRadius = new CornerRadius(0, 0, Context.Metrics.RadiusTight, Context.Metrics.RadiusTight);
+        _arrow.CornerRadius = Context.IsLow ? new CornerRadius(0, round, round, 0) : new CornerRadius(0, 0, round, round);
+        _arrow.VerticalAlignment = VerticalAlignment.Stretch;
         _arrow.Click += (_, _) => Context.Dismissal.Toggle(_flyout!, this);
         Opener = _arrow;
 
-        var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), VerticalAlignment = VerticalAlignment.Stretch };
-        Grid.SetRow(_arrow, 1);
+        var layout = Context.IsLow
+            ? new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), VerticalAlignment = VerticalAlignment.Stretch }
+            : new Grid { RowDefinitions = new RowDefinitions("*,Auto"), VerticalAlignment = VerticalAlignment.Stretch };
+        if (Context.IsLow) Grid.SetColumn(_arrow, 1);
+        else Grid.SetRow(_arrow, 1);
         layout.Children.Add(_main);
         layout.Children.Add(_arrow);
         return layout;

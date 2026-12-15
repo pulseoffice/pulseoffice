@@ -23,6 +23,25 @@ public sealed class RecordedMacroLibrary(IMacroLibrary inner, UndoStack history,
             () => Restore(macro.Name, previous)));
     }
 
+    public bool Rename(string name, DocumentMacro renamed)
+    {
+        ArgumentNullException.ThrowIfNull(renamed);
+        renamed = renamed with { Name = renamed.Name.Trim() };
+        if (inner.Find(name) is not { } previous) return false;
+
+        var replaced = string.Equals(previous.Name, renamed.Name, StringComparison.OrdinalIgnoreCase) ? null : inner.Find(renamed.Name);
+        inner.Rename(previous.Name, renamed);
+        history.Push(new DelegateAction(
+            description,
+            () => inner.Rename(previous.Name, renamed),
+            () =>
+            {
+                inner.Rename(renamed.Name, previous);
+                if (replaced is not null) inner.Store(replaced);
+            }));
+        return true;
+    }
+
     public bool Remove(string name)
     {
         if (inner.Find(name) is not { } previous) return false;

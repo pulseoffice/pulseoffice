@@ -6,6 +6,10 @@ public sealed record PresentationOptions(int StartIndex = 0, bool Loop = false, 
 {
     public IReadOnlyList<Slide>? Playlist { get; init; }
 
+    public IShowMessages? Messages { get; init; }
+
+    public Action<string, bool>? LinkFailed { get; init; }
+
     public bool Rehearse { get; init; }
 
     public bool WithoutAnimation { get; init; }

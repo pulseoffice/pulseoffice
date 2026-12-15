@@ -32,6 +32,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
     private readonly StackPanel _details = new();
     private readonly ProgressBar _progress = new();
     private readonly Button _download = new();
+    private readonly Button _refresh = new();
     private readonly Button _cancelDownload = new();
     private readonly TextBlock _downloadStatus = new();
     private readonly List<ToggleButton> _origins = [];
@@ -96,6 +97,21 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         Fill();
     }
 
+    private async Task ReachOnlineAsync()
+    {
+        if (!_refresh.IsEnabled) return;
+        _refresh.IsEnabled = false;
+        _count.Text = _describe.Texts["font.picker.loading"];
+        try
+        {
+            await (Loading = LoadAsync(refresh: true)).ConfigureAwait(true);
+        }
+        finally
+        {
+            _refresh.IsEnabled = true;
+        }
+    }
+
     private Control Section(string title) => new TextBlock
     {
         Text = title.ToUpperInvariant(),
@@ -113,7 +129,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         panel.Children.Add(Section(texts["font.browser.source"]));
         var origins = new WrapPanel();
         AddChoice(origins, _origins, texts["font.source.all"], true);
-        foreach (var origin in Enum.GetValues<FontOrigin>()) AddChoice(origins, _origins, _describe.Origin(origin), false);
+        foreach (var origin in Enum.GetValues<FontOrigin>()) AddChoice(origins, _origins, _describe.Origin(origin), false, origin == FontOrigin.Online ? ReachOnlineAsync : null);
         panel.Children.Add(origins);
 
         panel.Children.Add(Section(texts["font.browser.category"]));
@@ -138,28 +154,14 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         _freeOnly.IsCheckedChanged += (_, _) => Fill();
         panel.Children.Add(_freeOnly);
 
-        var refresh = new Button
-        {
-            Content = texts["font.browser.refresh"],
-            FontSize = _metrics.FontSizeSmall,
-            Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
-        refresh.Click += async (_, _) =>
-        {
-            refresh.IsEnabled = false;
-            try
-            {
-                await (Loading = LoadAsync(refresh: true)).ConfigureAwait(true);
-            }
-            finally
-            {
-                refresh.IsEnabled = true;
-            }
-        };
-        panel.Children.Add(refresh);
+        _refresh.Content = texts["font.browser.refresh"];
+        _refresh.FontSize = _metrics.FontSizeSmall;
+        _refresh.Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0);
+        _refresh.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _refresh.HorizontalContentAlignment = HorizontalAlignment.Center;
+        _refresh.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        _refresh.Click += async (_, _) => await ReachOnlineAsync().ConfigureAwait(true);
+        panel.Children.Add(_refresh);
 
         var surface = new Border
         {
@@ -172,7 +174,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         return surface;
     }
 
-    private void AddChoice(Panel panel, List<ToggleButton> group, string label, bool selected)
+    private void AddChoice(Panel panel, List<ToggleButton> group, string label, bool selected, Func<Task>? chosen = null)
     {
         var chip = new ToggleButton
         {
@@ -188,6 +190,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         {
             foreach (var other in group) other.IsChecked = ReferenceEquals(other, chip);
             Fill();
+            if (chosen is not null) _ = chosen();
         };
         group.Add(chip);
         panel.Children.Add(chip);

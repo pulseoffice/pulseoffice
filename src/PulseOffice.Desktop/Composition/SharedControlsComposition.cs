@@ -64,6 +64,7 @@ internal static class SharedControlsComposition
         services.AddSingleton<IStatusBarService, StatusBarService>();
         services.AddSingleton<IDialogHostFactory, DialogHostFactory>();
         services.AddSingleton(provider => provider.GetRequiredService<IDialogHostFactory>().Create());
+        services.AddSingleton<IForegroundDialogs, ForegroundDialogs>();
         services.AddSingleton<PulseOffice.Shell.FocusedDialogs>();
         services.AddSingleton<IDialogService>(s => s.GetRequiredService<PulseOffice.Shell.FocusedDialogs>());
         services.AddSingleton<ITabbedForms, TabbedForms>();

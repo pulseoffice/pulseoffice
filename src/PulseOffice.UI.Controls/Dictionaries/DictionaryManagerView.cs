@@ -13,7 +13,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Dictionaries;
 
-public sealed record DictionaryManagerServices(IDictionaryManager Manager, IIconCatalog Icons, ITextCatalog Texts, IDiagnosticTexts Diagnostics, ILanguageNames LanguageNames);
+public sealed record DictionaryManagerServices(IDictionaryManager Manager, IIconCatalog Icons, ITextCatalog Texts, IDiagnosticTexts Diagnostics, ILanguageNames LanguageNames, PulseOffice.Text.Spelling.IUserDictionary Words);
 
 public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialogFooterOwner
 {
@@ -36,6 +36,8 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
     private IReadOnlyList<DictionaryLanguage> _languages = [];
     private string? _selected;
     private bool _loading = true;
+    private bool _ownWords;
+    private readonly StringComparer _byName;
     private readonly Dictionary<(string Code, DictionaryPart Part), string> _chosenSources = [];
 
     public DictionaryManagerView(DictionaryManagerServices services)
@@ -43,6 +45,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _chrome = new DialogChrome(services.Icons, DesignTokens.For(InterfaceDensity.Compact));
         _describe = new DictionaryDescriptions(services.Texts, services.LanguageNames);
+        _byName = StringComparer.Create(new InterfaceCulture(services.Texts).Culture, ignoreCase: true);
 
         _search = new TextBox
         {
@@ -64,9 +67,14 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             .WithAction(Texts["dictionaries.updateAll"], () => _ = UpdateAllAsync(), out _updateAll, primary: true);
         _updateAll.IsEnabled = false;
 
-        AttachedToVisualTree += (_, _) => _ = LoadAsync(false);
+        AttachedToVisualTree += (_, _) =>
+        {
+            _services.Words.Changed += OnOwnWordsChanged;
+            _ = LoadAsync(false);
+        };
         DetachedFromVisualTree += (_, _) =>
         {
+            _services.Words.Changed -= OnOwnWordsChanged;
             _operation?.Cancel();
             _closing.Cancel();
         };
@@ -89,8 +97,18 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private DesignTokens.Metrics Metrics => _chrome.Metrics;
 
+    public UserWordsView? OwnWords => _ownWords ? _detail.Children.OfType<UserWordsView>().FirstOrDefault() : null;
+
+    public void ShowOwnWords()
+    {
+        _ownWords = true;
+        ShowList();
+        ShowDetail();
+    }
+
     public void Select(string code)
     {
+        _ownWords = false;
         _selected = code;
         ShowList();
         ShowDetail();
@@ -196,6 +214,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
     private void ShowList()
     {
         _list.Children.Clear();
+        _list.Children.Add(OwnWordsRow());
 
         if (_loading && _languages.Count == 0)
         {
@@ -209,8 +228,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             .Where(group => filter.Length == 0 || group.Any(language =>
                 language.Code.Contains(filter, StringComparison.OrdinalIgnoreCase)
                 || _describe.LanguageName(language.Code).Contains(filter, StringComparison.OrdinalIgnoreCase)))
-            .OrderByDescending(group => group.Any(language => language.HasInstalled))
-            .ThenBy(group => _describe.LanguageName(group.Key), StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(group => _describe.LanguageName(group.Key), _byName)
             .ToList();
 
         if (shown.Count == 0)
@@ -222,6 +240,25 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         foreach (var group in shown) _list.Children.Add(Row(group.Key, [.. group]));
     }
 
+    private Button OwnWordsRow()
+    {
+        var button = new Button
+        {
+            Content = Texts.Format("dictionaries.words.count", Texts["dictionaries.words"], _services.Words.Words.Count),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            Padding = new Thickness(Metrics.SpacingSmall, 6),
+            BorderThickness = default,
+            Tag = "words",
+        };
+        button.Classes.Add("ribbon");
+        button.Classes.Set("checked", _ownWords);
+        button.Click += (_, _) => ShowOwnWords();
+        return button;
+    }
+
+    private void OnOwnWordsChanged(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(ShowList);
+
     private Control Padded(Control child)
     {
         child.Margin = new Thickness(Metrics.SpacingMedium);
@@ -232,7 +269,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         [.. _languages
             .Where(language => string.Equals(language.Base, root, StringComparison.OrdinalIgnoreCase))
             .OrderBy(language => language.Code.Length)
-            .ThenBy(language => _describe.LanguageName(language.Code), StringComparer.CurrentCultureIgnoreCase)];
+            .ThenBy(language => _describe.LanguageName(language.Code), _byName)];
 
     private DictionaryStatus Best(IEnumerable<DictionaryPartState> states) =>
         states.Select(state => state.Status).OrderBy(Rank).FirstOrDefault();
@@ -313,7 +350,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             Tag = root,
         };
         button.Classes.Add("ribbon");
-        button.Classes.Set("checked", string.Equals(Current?.Base, root, StringComparison.OrdinalIgnoreCase));
+        button.Classes.Set("checked", !_ownWords && string.Equals(Current?.Base, root, StringComparison.OrdinalIgnoreCase));
         button.Click += (_, _) => Select((variants.FirstOrDefault(language => language.Code == root) ?? variants[0]).Code);
         return button;
     }
@@ -343,7 +380,14 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private void ShowDetail()
     {
+        if (_ownWords && OwnWords is not null) return;
         _detail.Children.Clear();
+
+        if (_ownWords)
+        {
+            _detail.Children.Add(new UserWordsView(_services.Words, _chrome, Texts));
+            return;
+        }
 
         if (Current is not { } language)
         {

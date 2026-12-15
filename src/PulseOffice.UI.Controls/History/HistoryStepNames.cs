@@ -163,6 +163,34 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         ]),
     }.SelectMany(group => group.Steps.Select(step => (step, group.Family))).ToDictionary(entry => entry.step, entry => entry.Family, StringComparer.Ordinal);
 
+    private static readonly IReadOnlyDictionary<string, string> ScriptSteps = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["Write"] = "history.script.write",
+        ["WriteRange"] = "history.script.write",
+        ["Clear"] = "history.cell.clear",
+        ["Format"] = "history.script.format",
+        ["StyleName"] = "history.script.cellStyle",
+        ["ColumnWidth"] = "history.column.width",
+        ["RowHeight"] = "history.row.height",
+        ["HideRows"] = "history.script.hideRows",
+        ["ShowRows"] = "history.script.showRows",
+        ["Structure"] = "history.script.structure",
+        ["Replace"] = "history.script.replace",
+        ["Paste"] = "history.script.paste",
+        ["Sort"] = "history.ledger.sort",
+        ["AddChart"] = "history.script.chart",
+        ["AddShape"] = "history.shape.insert",
+        ["RemoveObject"] = "history.object.delete",
+        ["ConditionalRule"] = "history.script.conditional",
+        ["ConditionalRules"] = "history.script.conditional",
+        ["Comment"] = "history.script.commentAdd",
+        ["AddComment"] = "history.script.commentAdd",
+        ["RemoveComment"] = "history.script.commentRemove",
+        ["ReplyComment"] = "history.script.commentReply",
+        ["ResolveComment"] = "history.comment.resolve",
+        ["ShowComment"] = "history.script.commentShow",
+    };
+
     public string Title(string description)
     {
         var phrase = Phrase(description);
@@ -174,11 +202,12 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         ArgumentNullException.ThrowIfNull(description);
         if (texts.Contains("history.folio." + description)) return texts["history.folio." + description];
         if (Families.TryGetValue(description, out var family)) return texts[$"history.step.{family}"];
+        if (ScriptSteps.TryGetValue(description, out var script)) return texts[script];
         return description.Length == 0 || IsIdentifier(description) ? texts["history.panel.unnamed"] : description;
     }
 
     public bool IsNamed(string description) =>
-        texts.Contains("history.folio." + description) || Families.ContainsKey(description);
+        texts.Contains("history.folio." + description) || Families.ContainsKey(description) || ScriptSteps.ContainsKey(description);
 
     public bool IsTyping(string description) => description == TypingStep;
 

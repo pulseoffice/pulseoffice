@@ -40,8 +40,23 @@ public sealed class CachedFontSource(IFontSource inner, IFontCacheStore store, F
             }
         }
 
-        return [.. families.Select(family => store.Contains(inner.Id, family.Family) ? family with { Origin = FontOrigin.Downloaded } : family)];
+        return Mark(families);
     }
+
+    public Task<IReadOnlyList<FontFamilyInfo>> ListLocalAsync(CancellationToken ct = default) =>
+        Task.Run(() => Mark(store.LoadListing(inner.Id, out _) ?? []), ct);
+
+    public bool HasDownloads => store.Downloaded().Any(entry => entry.SourceId == inner.Id);
+
+    public Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> FetchLocalAsync(FontFamilyInfo family, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(family);
+        return Task.FromResult(Cached(family, null)
+            ?? OperationResult<IReadOnlyList<EmbeddedFontFile>>.Fail(Diagnostic.Error("FONT052", $"'{family.Family}' is not available on this computer.").With(family.Family)));
+    }
+
+    private IReadOnlyList<FontFamilyInfo> Mark(IReadOnlyList<FontFamilyInfo> families) =>
+        [.. families.Select(family => store.Contains(inner.Id, family.Family) ? family with { Origin = FontOrigin.Downloaded } : family)];
 
     private void Remember(IReadOnlyList<FontFamilyInfo> families)
     {

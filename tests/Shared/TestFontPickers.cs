@@ -43,6 +43,11 @@ public sealed class TestFontPickers
 
         public Task RefreshAsync(CancellationToken ct = default) => Task.CompletedTask;
 
+        public bool HasDownloads => false;
+
+        public Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> AcquireLocalAsync(FontFamilyInfo family, CancellationToken ct = default) =>
+            AcquireAsync(family, null, ct);
+
         public FontFamilyInfo? Find(string family) => families.FirstOrDefault(info => string.Equals(info.Family, family, StringComparison.OrdinalIgnoreCase));
 
         public Task<OperationResult<IReadOnlyList<EmbeddedFontFile>>> AcquireAsync(FontFamilyInfo family, IProgress<FontProgress>? progress = null, CancellationToken ct = default) =>

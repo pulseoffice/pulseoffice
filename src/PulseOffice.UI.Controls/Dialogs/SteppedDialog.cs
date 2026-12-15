@@ -84,4 +84,6 @@ public sealed class SteppedDialog : UserControl, IDialogContent, IDialogFooterOw
     public double? PreferredWidth => (_inner as IDialogSizeHint)?.PreferredWidth;
 
     public bool CanClose => _inner is not IDialogContent content || content.CanClose;
+
+    public void CloseRefused() => (_inner as IDialogContent)?.CloseRefused();
 }

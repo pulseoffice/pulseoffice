@@ -73,7 +73,7 @@ public sealed class DictionaryManagerViewTests
     private static Scene Open(FakeManager manager)
     {
         var texts = new TextCatalog(UiLanguage.English);
-        var view = new DictionaryManagerView(new DictionaryManagerServices(manager, new IconCatalog(), texts, new DiagnosticTexts(texts), new InterfaceLanguageNames(texts)));
+        var view = new DictionaryManagerView(new DictionaryManagerServices(manager, new IconCatalog(), texts, new DiagnosticTexts(texts), new InterfaceLanguageNames(texts), new NoWords()));
         var window = new Window { Width = 1100, Height = 800, Content = view };
         window.Show();
         Pump(window);
@@ -189,4 +189,31 @@ public sealed class DictionaryManagerViewTests
         Assert.Equal("de-CH", scene.View.Selected);
         Assert.Equal(2, scene.View.Languages.Count(language => language.Base == "de"));
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Languages_are_in_alphabetical_order_whatever_is_installed() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var manager = new FakeManager();
+        manager.Installed.Add(("it", DictionaryPart.Spelling));
+        var scene = Open(manager);
+
+        var rows = scene.Window.GetVisualDescendants().OfType<Button>().Select(button => button.Tag as string).Where(tag => tag is "de" or "it");
+
+        Assert.Equal(["de", "it"], rows);
+    }, CancellationToken.None);
+
+    private sealed class NoWords : PulseOffice.Text.Spelling.IUserDictionary
+    {
+        public IReadOnlyCollection<string> Words => [];
+
+        public event EventHandler? Changed { add { } remove { } }
+
+        public bool Knows(string word) => false;
+
+        public void Add(string word)
+        {
+        }
+
+        public bool Remove(string word) => false;
+    }
 }

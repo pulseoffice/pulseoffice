@@ -57,7 +57,8 @@ public sealed class MacroEditorLauncher(
                 ? new PulseOffice.Document.Commands.RecordedMacroLibrary(library, history, texts["history.macro"])
                 : request.Library,
             request.History is { } undo ? () => runs.Begin(undo) : null,
-            writeAccess)
+            writeAccess,
+            new UnsavedMacroPrompt(dialogs, texts))
         {
             Source = texts[request.SampleKey],
             Samples = new Dictionary<ScriptLanguage, string>
@@ -68,8 +69,6 @@ public sealed class MacroEditorLauncher(
             Module = request.Module,
             OpenMacro = request.OpenMacro,
         };
-
-        view.CloseRequested += (_, _) => dialogs.Close(null);
 
         await dialogs.ShowAsync(
             view,
@@ -83,7 +82,14 @@ public sealed class MacroEditorLauncher(
             ct).ConfigureAwait(true);
     }
 
-    private Dictionary<string, string> Texts() => new()
+    private Dictionary<string, string> Texts()
+    {
+        var labels = Labels();
+        foreach (var key in ScriptRefusals.Keys) labels[key] = texts[key];
+        return labels;
+    }
+
+    private Dictionary<string, string> Labels() => new()
     {
         ["run"] = texts["macro.run"],
         ["stop"] = texts["macro.stop"],

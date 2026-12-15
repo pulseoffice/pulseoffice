@@ -1,7 +1,10 @@
 using PulseOffice.Document.Forms;
 using PulseOffice.Foundation.Modules;
+using PulseOffice.Localization;
 using PulseOffice.Scripting;
 using PulseOffice.Scripting.Editor;
+using PulseOffice.UI.Controls.Notifications;
+using PulseOffice.UI.Controls.Services;
 using Xunit;
 
 namespace PulseOffice.Presentations.UI.Tests;
@@ -17,7 +20,7 @@ public sealed class DeckShowMacrosTests
         deck.Macros.Store(new DocumentMacro("Greet", MacroLanguage.JavaScript, "1"));
         var runner = new Recording();
 
-        await new DeckShowMacros(new FakeGlobals(), runner).RunAsync(deck, reference, TestContext.Current.CancellationToken);
+        await new DeckShowMacros(new FakeGlobals(), runner, new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System)), new TextCatalog(UiLanguage.Italian)).RunAsync(deck, reference, TestContext.Current.CancellationToken);
 
         var call = Assert.Single(runner.Calls);
         Assert.Equal("Greet", call.Name);

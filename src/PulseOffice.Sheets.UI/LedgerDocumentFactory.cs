@@ -21,6 +21,7 @@ public interface ILedgerDocumentFactory
 
 public sealed class LedgerDocumentFactory(
     ICalculationEngineFactory engines,
+    INewDocumentNames names,
     ICellPresenter presenter,
     PulseOffice.Sheets.Engine.Operations.ConditionalFormattingEvaluator conditional,
     IActiveSheetContext sheetContext,
@@ -65,14 +66,12 @@ public sealed class LedgerDocumentFactory(
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
-    private int _counter;
-
     private bool Editable => workspace.Active?.IsReadOnly != true;
 
     private Pivot.PivotLabels PivotLabelsFor() => new LedgerPivotLabels(texts).Create();
 
     public OpenDocument CreateEmpty() =>
-        Build(Languaged(Workbook.CreateDefault(texts["sheet.defaultName"])), $"{ModuleIdentity.Sheets.BrandName}{++_counter}", recalculate: false);
+        Build(Languaged(Workbook.CreateDefault(texts["sheet.defaultName"])), names.Next(ModuleIdentity.Sheets.BrandName), recalculate: false);
 
     public OpenDocument CreateFrom(Workbook workbook, string title) =>
         Build(Languaged(workbook), System.IO.Path.GetFileNameWithoutExtension(title), recalculate: true);

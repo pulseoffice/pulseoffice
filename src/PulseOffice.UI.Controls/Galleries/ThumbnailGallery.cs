@@ -69,6 +69,12 @@ public sealed class ThumbnailGallery<T> : UserControl
         Rebuild();
     }
 
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == Avalonia.Controls.ThemeVariantScope.ActualThemeVariantProperty) RefreshThumbnails();
+    }
+
     public event EventHandler<T>? SelectionChanged;
 
     public event EventHandler<T>? Invoked;

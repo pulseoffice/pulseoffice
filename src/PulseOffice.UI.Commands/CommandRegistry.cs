@@ -268,6 +268,10 @@ public sealed class CommandRegistry(ITextCatalog texts)
             chosen[key] = (c.DefaultGesture!, c);
         }
 
+        foreach (var c in Applicable(ctx).Where(c => !c.GestureRoutedByView))
+            foreach (var gesture in c.SecondaryGestures)
+                if (_gestures.Canonical(gesture) is { Length: > 0 } key) chosen.TryAdd(key, (gesture, c));
+
         var map = new Dictionary<string, CommandDefinition>(StringComparer.OrdinalIgnoreCase);
         foreach (var (gesture, command) in chosen.Values) map[gesture] = command;
         return map;

@@ -97,21 +97,9 @@ public sealed class CommandSlot : RibbonSlot
 
     private Button Large()
     {
-        var content = new StackPanel
-        {
-            Spacing = Context.Metrics.SpacingSmall,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = LargeInset,
-        };
-
-        if (Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5) is { } icon)
-        {
-            icon.HorizontalAlignment = HorizontalAlignment.Center;
-            content.Children.Add(icon);
-        }
-
-        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: Form == RibbonForm.Full));
+        var content = LargeContent(Context.Metrics.SpacingSmall,
+            Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5),
+            new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: Form == RibbonForm.Full && !Context.IsLow));
 
         var button = Context.Flat(content, height: double.NaN);
         button.MinWidth = Form == RibbonForm.Full ? 64 : NarrowTile;

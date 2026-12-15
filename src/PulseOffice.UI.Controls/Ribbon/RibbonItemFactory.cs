@@ -22,11 +22,14 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
 
     public double GroupLabelHeight => context.GroupLabelHeight;
 
+    private const int RowsForStackedLabels = 3;
+
     public Control Build(IReadOnlyList<RibbonItem> items, RibbonForm form, int rows, ICollection<RibbonSlot> slots)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(slots);
 
+        context.IsLow = rows < RowsForStackedLabels;
         var segments = Segments(items, form, rows);
 
         if (form == RibbonForm.Popover)
