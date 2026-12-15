@@ -191,4 +191,17 @@ public sealed class MergedTableTests
         Assert.Equal("Ciao mondo", fixture.First.Text);
         Assert.Equal("ao mo", string.Concat(fixture.First.Content.Runs.Where(run => run.Bold).Select(run => run.Text)));
     }
+
+    [Fact]
+    public void A_case_change_that_changes_the_length_still_applies_and_keeps_the_formatting()
+    {
+        var fixture = new Fixture();
+        fixture.Editor.InsertText(fixture.Document, fixture.History, new DocumentPosition(fixture.First.Id, 0), "ガカ");
+        fixture.Editor.SetCharacter(fixture.Document, fixture.History, DocumentRange.In(fixture.First.Id, 1, 2), new CharacterProperties { Bold = true });
+
+        fixture.Editor.TransformText(fixture.Document, fixture.History, DocumentRange.In(fixture.First.Id, 0, 2), "case", new PulseOffice.Text.HalfWidth().Apply);
+
+        Assert.Equal("ｶﾞｶ", fixture.First.Text);
+        Assert.Equal("ｶ", string.Concat(fixture.First.Content.Runs.Where(run => run.Bold).Select(run => run.Text)));
+    }
 }

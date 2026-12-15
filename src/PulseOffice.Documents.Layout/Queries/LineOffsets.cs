@@ -27,7 +27,11 @@ public sealed class LineOffsets(PulseOffice.Text.Rich.ITextClusters clusters) : 
         for (var index = 0; index < runs.Count; index++)
         {
             var run = runs[index];
-            if (run.SourceLength == 0) continue;
+            if (run.SourceLength == 0)
+            {
+                if (run.ObjectId is not null && run.SourceOffset == offset && !run.RightToLeft) x = run.X + run.Width;
+                continue;
+            }
             if (offset < run.SourceOffset) return line.Left + run.X;
             var end = run.SourceOffset + run.SourceLength;
             if (offset <= end)
@@ -73,8 +77,8 @@ public sealed class LineOffsets(PulseOffice.Text.Rich.ITextClusters clusters) : 
 
     private double AfterCitations(IReadOnlyList<GlyphRun> runs, int index, double left)
     {
-        for (var next = index + 1; next < runs.Count && runs[next] is { SourceLength: 0, NoteId: not null } citation; next++)
-            left = citation.X + citation.Width;
+        for (var next = index + 1; next < runs.Count && runs[next] is { SourceLength: 0 } inline && (inline.NoteId is not null || inline.ObjectId is not null); next++)
+            left = runs[next].X + runs[next].Width;
         return left;
     }
 

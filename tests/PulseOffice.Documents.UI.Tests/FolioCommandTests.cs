@@ -52,7 +52,7 @@ public sealed class FolioCommandTests
             .. new FolioSectionCommands(active, services.GetRequiredService<PulseOffice.Documents.Editing.ISectionEditing>(), null!, null!, null!, null!, null!, null!, null!, null!).GetCommands(),
             .. new FolioViewCommands(active, services.GetRequiredService<FolioViewCommandServices>()).GetCommands(),
             .. new FolioToolCommands(active, services.GetRequiredService<FolioToolServices>()).GetCommands(),
-            .. new FolioClipboardCommands(active, services.GetRequiredService<PulseOffice.Exchange.IObjectExchange>(), services.GetRequiredService<PulseOffice.Documents.Editing.Tables.ITablePasting>(), null!).GetCommands(),
+            .. new FolioClipboardCommands(active, services.GetRequiredService<PulseOffice.Exchange.IObjectExchange>(), services.GetRequiredService<PulseOffice.Documents.Editing.Tables.ITablePasting>(), null!, services.GetRequiredService<IFolioRichTransfer>(), null!, null!).GetCommands(),
             .. new FolioBreakCommands(active, null!, null!, null!, null!).GetCommands(),
             .. new FolioNavigationCommands(active, null!, null!, null!).GetCommands(),
             .. new FolioTextToolCommands(active, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!).GetCommands(),
@@ -263,6 +263,26 @@ public sealed class FolioCommandTests
         Run(scene, "folio.clipboard.pasteColumnsBefore");
         Assert.Equal(4, table.Rows[0].Cells.Count);
         Assert.Equal(4, table.Columns.Count);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_table_copied_in_another_program_pastes_as_rows_and_its_html_also_offers_plain_text() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Editor.Insert((writer, at) => writer.InsertTable(scene.Document, scene.History, at, 2, 2), "table");
+        var table = scene.Document.Body.Blocks.OfType<TableBlock>().Single();
+        var first = (ParagraphBlock)table.Rows[0].Cells[0].Content.Blocks[0];
+        scene.Editor.Select(new DocumentPosition(first.Id, 0), new DocumentPosition(first.Id, 0));
+        _ = scene.Clipboard.WriteAsync([PulseOffice.Exchange.ExchangeRepresentation.OfText(PulseOffice.Exchange.ExchangeFlavor.Html, "<table><tr><td>x</td><td>y</td></tr></table>")]);
+
+        var exchange = scene.Services.GetRequiredService<PulseOffice.Exchange.IObjectExchange>();
+        var package = exchange.CurrentAsync(CancellationToken.None).GetAwaiter().GetResult();
+        Assert.Contains(PulseOffice.Exchange.ExchangePasteMode.UnformattedText, exchange.Modes(ModuleKind.Documents, package));
+        Assert.True(Enabled(scene, "folio.clipboard.pasteRowsBefore"));
+        Run(scene, "folio.clipboard.pasteRowsBefore");
+
+        Assert.Equal(3, table.Rows.Count);
+        Assert.Equal("x", ((ParagraphBlock)table.Rows[0].Cells[0].Content.Blocks[0]).Text);
     }, CancellationToken.None);
 
     [Fact]

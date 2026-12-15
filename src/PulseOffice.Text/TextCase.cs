@@ -115,16 +115,18 @@ public abstract class CharacterMapping : TextCaseTransform
     protected abstract char Map(char character);
 }
 
-public sealed class HalfWidth : CharacterMapping
+public sealed class HalfWidth(PulseOffice.Text.Scripts.IWidthConversion widths) : TextCaseTransform
 {
+    public HalfWidth()
+        : this(new PulseOffice.Text.Scripts.WidthConversion())
+    {
+    }
+
     public override TextCaseKind Kind => TextCaseKind.HalfWidth;
 
-    protected override char Map(char character) => character switch
-    {
-        '\u3000' => ' ',
-        >= '\uFF01' and <= '\uFF5E' => (char)(character - 0xFEE0),
-        _ => character,
-    };
+    public override bool Describes(string sample) => false;
+
+    protected override string Convert(string text) => widths.ToHalfWidth(text);
 }
 
 public sealed class FullWidth : CharacterMapping

@@ -67,6 +67,8 @@ public sealed record NoteMark(int Offset, string NoteId) : InlineMark(Offset)
 public sealed record ObjectMark(int Offset, string ObjectId) : InlineMark(Offset)
 {
     public override string Key => "object:" + ObjectId;
+
+    public override bool FollowsPrecedingText => true;
 }
 
 public sealed record ContentControlMark(int Offset, string ControlId, MarkEdge Edge) : InlineMark(Offset)

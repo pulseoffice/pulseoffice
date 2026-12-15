@@ -415,6 +415,12 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `PULSEOFFICE_SPLASH=0` composes synchronously as before (`ImmediateStartupLaunch`); uiprobe sets it unless
     `UIPROBE_SPLASH=1`; headless tests never build `App`. Log: docs/worklog.md, "Startup splash".
 
+35. **One loading pipeline for every open** (2026-12-15): `ModuleDocumentService` buffers and decodes through
+    `ProgressReportingStream` (Foundation.Loading: bytes consumed → progress, cancellation inside any reader), runs the
+    module's `Prepare` strategy on a worker thread (Ledger recalculates there) and only builds the view on the interface
+    thread; `IDocumentLoadIndicator` (Shell) shows the stages as one determinate status-bar bar with Cancel. Cancelling
+    before the view opens nothing. Log: docs/worklog.md, "Large-file opening pipeline".
+
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.
 

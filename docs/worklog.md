@@ -15848,3 +15848,59 @@ Defects of S1.1, S1.2, S1.3, S2.1 and S2.2 (docs/gui-battery/2026-12-13-linux-*.
   typing in a read-only sheet says so; gallery thumbnails repaint on a theme change; in the compact layout large buttons put the label beside the icon.
 - Tests: `SourceTests`, `CertificateChainPrivacyTests`, `MacroEditorUnsavedCodeTests`, `LinuxBatteryShowMessagesTests`, `LinuxBatteryControlsTests`,
   `NewDocumentNamesTests`, `ReadOnlyCellTypingTests` and cases in the recorder, macro library, gesture, bidi, sandbox and dictionary tests.
+
+## Large-file opening pipeline (2026-12-15)
+Measured first, on Linux with the Debug build on a virtual display, by logging each phase and a 15 ms interface-thread
+heartbeat (longest gap between beats = longest freeze). Files: 30,000 rows × 8 columns with a SUM formula per row (240,000
+cells) as XLSX and ODS, 20,000 paragraphs (1,177 pages) as DOCX and ODT, 300 slides as PPTX and ODP.
+
+| File | Read + parse (off thread, before and after) | Preparation | Longest freeze before | Longest freeze after |
+|---|---|---|---|---|
+| XLSX | 2.5–3.0 s | recalculation 3.6–4.1 s | about 4.2 s (recalculation + view on the interface thread) | 0.6 s |
+| ODS | 2.6 s | recalculation 4.3 s | about 5.1 s | 0.8 s |
+| DOCX | 2.3 s | none | 3.3 s | 3.3 s (unchanged, queued) |
+| ODT | 0.8 s | none | 3.4 s (2.4 s first pagination of 1,177 pages, 0.2 s word learning) | 3.4 s (queued) |
+| PPTX | 1.9 s | none | 1.8 s (view 0.2 s, filmstrip tiles, first render) | 1.8 s (queued) |
+| ODP | 0.4 s | none | 1.4 s | 1.4 s (queued) |
+
+"Before" freezes for Ledger are the preparation time plus the presentation time, which both ran on the interface thread
+until this change; reading and parsing were already on a worker thread. Saving already writes on a worker thread under the
+interface lock with a status-bar activity, so it was left as it is.
+
+What changed:
+- `PulseOffice.Foundation.Loading` (core, no Avalonia): `DocumentLoadStage` (Reading, Parsing, Preparing, Presenting),
+  `DocumentLoadProgress`, and `ProgressReportingStream`, a decorator that counts the bytes a reader consumes, reports the
+  fraction to an `IProgress<double>` in 1% steps and throws `OperationCanceledException` once its token is cancelled, so
+  any reader becomes cancellable and reports progress without being changed.
+- `PulseOffice.Shell`: `IDocumentLoadIndicator` (factory of `IDocumentLoadSession`, an observer that is also the
+  cancellation scope) with `StatusBarDocumentLoadIndicator`, which maps each stage onto one determinate bar through
+  `IDocumentLoadStageWeights` (reading 0–15%, parsing 15–75%, preparing 75–95%, presenting 95–100%), names the stage in
+  the five languages and marshals reports to the owning thread. `BackgroundActivity.CancelText` makes the shared
+  `StatusBarView` show a Cancel button for any cancellable activity.
+- `ModuleDocumentService` runs every open (dialog, path, recent files, drag and drop, second-instance hand-off and
+  recovery through `DocumentOpenRouter`, templates and versions through `OpenAsNewAsync`, linked masters through
+  `ReadAsync`) through one pipeline: buffer with progress, decode with progress on a worker thread, then the module
+  strategy `Prepare(model, ct)` on a worker thread (Template Method), then the view on the interface thread. Cancelling
+  before the view exists opens nothing, remembers nothing in recent files, writes nothing next to the file and reports
+  `status.open.cancelled`. Each open logs its phase times.
+- Ledger's `Prepare` builds the calculation engine, recalculates and restores range filters off the interface thread
+  (`ILedgerDocumentFactory.Prepare` → `LedgerPreparation`, then `CreateFrom(prepared, title)`); Folio and Deck keep the
+  default preparation.
+- Seen live: the status bar shows "Apertura di big.ods: calcolo" with the bar and Annulla while the welcome page stays
+  drawn and usable; pressing Annulla during preparation of a second workbook left no tab and reported the cancellation.
+- Tests: `DocumentLoadProgressTests`, and in `ModuleDocumentServiceTests` the stage order, cancellation during preparation
+  (signal-driven, no sleeps) and templates through the same stages.
+- Open items are queued in `docs/audit-queue.md` under "Large-file opening".
+
+## Linux battery F1.1 fixes (2026-12-15)
+
+- Paste follows the system clipboard: when it holds data with no usable format (a file list) nothing stale is pasted;
+  picture files are pasted as pictures; otherwise the status bar says so (`IExchangePasteNotices`). Shared by the three modules.
+- Inline (as-character) objects now follow the preceding text (`ObjectMark.FollowsPrecedingText`): the caret at the
+  object's offset is drawn after it and typed text goes after it, so text can follow a picture ending a paragraph.
+  Select All covers, highlights and deletes inline objects (`IInlineObjectCoverage`); Backspace right after one removes it.
+- Linux `STRING` clipboard target carries Latin-1; X11 PRIMARY selection (`ISelectionClipboard`, Platform) is filled by
+  Folio selections and pasted on middle click (seen on screen).
+- Paste Special offers plain text for foreign HTML/RTF; Paste as Rows/Columns/Nested Table read the system clipboard.
+- Font box: Enter on a name with no match applies nothing and says so. Half-width converts katakana (length-changing
+  transforms now apply run by run). Asian Phonetic Guide applies an edited base text.

@@ -150,7 +150,7 @@ static string Summary(Workbook book)
         hash.Append("|CS").Append(string.Join(",", sheet.Layout.ColumnStyles.OrderBy(p => p.Key).Select(p => $"{p.Key}:{p.Value}")));
         hash.Append("|V").Append(sheet.Validations.Count).Append("|R").Append(sheet.ConditionalRules.Count)
             .Append("|G").Append(sheet.RowGroups.Count).Append(sheet.ColumnGroups.Count)
-            .Append("|P").Append(string.Join(",", sheet.PrintRanges)).Append(sheet.RepeatedPrintRows).Append(sheet.RepeatedPrintColumns)
+            .Append("|P").Append(string.Join(",", sheet.PrintRanges)).Append(sheet.PrintTitleRows).Append(sheet.PrintTitleColumns)
             .Append("|S").Append(sheet.Sparklines.ToString()).Append(sheet.Scenarios.Count)
             .Append("|B").Append(string.Join(",", sheet.RowBreaks)).Append(string.Join(",", sheet.ColumnBreaks)).Append(sheet.IsHidden).Append(sheet.TabColorHex);
         hash.Append("||");

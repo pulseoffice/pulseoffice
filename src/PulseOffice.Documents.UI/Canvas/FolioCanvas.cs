@@ -44,7 +44,8 @@ public sealed record FolioCanvasServices(
     Editing.IFolioObjectLinks ObjectLinks,
     Editing.IFolioLinkTips LinkTips,
     Editing.IFolioFindHighlights Found,
-    IFolioRegionTags RegionTags)
+    IFolioRegionTags RegionTags,
+    PulseOffice.Platform.ISelectionClipboard Primary)
 {
     public PulseOffice.Documents.Objects.IGroupMemberText GroupText { get; init; } = new PulseOffice.Documents.Objects.GroupMemberText();
 
@@ -88,6 +89,7 @@ public sealed class FolioCanvas : Control
         _objectGestures = new FolioObjectGestures(this, editor, services);
         Focusable = false;
         Cursor = new Cursor(StandardCursorType.Ibeam);
+        _editor.Changed += (_, _) => OfferSelection();
         _editor.Brush.Changed += (_, _) => Cursor = new Cursor(_editor.Brush.Sample is null ? StandardCursorType.Ibeam : StandardCursorType.Cross);
         _blink = new DispatcherTimer(TimeSpan.FromMilliseconds(530), DispatcherPriority.Render, (_, _) =>
         {
@@ -359,6 +361,14 @@ public sealed class FolioCanvas : Control
             e.Handled = true;
             return;
         }
+        if (point.Properties.IsMiddleButtonPressed && _services.Primary.IsAvailable && !_editor.ReadOnly() && PositionAt(point.Position) is { } dropped && !Inside(dropped))
+        {
+            PointerPlaced?.Invoke(this, EventArgs.Empty);
+            _editor.PlaceCaret(dropped, false);
+            _ = PastePrimaryAsync();
+            e.Handled = true;
+            return;
+        }
         if (!point.Properties.IsLeftButtonPressed) return;
         PointerPlaced?.Invoke(this, EventArgs.Empty);
         if (BeginDrawing(point.Position, e)) return;
@@ -581,6 +591,20 @@ public sealed class FolioCanvas : Control
         var slot = _arrangement.Pages[page];
         return new PulseOffice.Drawing.Shapes.ShapePoint((point.X - slot.X) / Scale, (point.Y - slot.Y) / Scale);
     }
+
+    private async Task PastePrimaryAsync()
+    {
+        if (await _services.Primary.ReadAsync().ConfigureAwait(true) is { Length: > 0 } text && !_editor.ReadOnly()) _editor.PasteText(text);
+    }
+
+    private void OfferSelection()
+    {
+        if (!_services.Primary.IsAvailable || !_editor.HasSelection || _editor.SelectedText() is not { Length: > 0 } text || text == _offered) return;
+        _offered = text;
+        _services.Primary.Offer(text);
+    }
+
+    private string? _offered;
 
     private bool BeginDrawing(Point point, PointerPressedEventArgs e)
     {

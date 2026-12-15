@@ -874,3 +874,23 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Macros bound to sheet events and to form controls write their failure only to the log; the Deck show now tells the user.
 - Recording in Folio and Deck does not record the caret or the selected object.
 - Deck show: the remote control and the presenter buttons still move the show while a question is open over it.
+
+## Large-file opening (2026-12-15)
+- Folio: the first pagination runs on the interface thread inside `FolioView` construction (2.4 s for 1,177 pages, 3.3–3.4 s
+  freeze in all). Paginate in the background and show the first pages first, with the page count updating; this needs
+  the layout singletons (paginator, story composer, measurers and their caches) made safe to run beside the interface
+  thread, which was not verified in this round.
+- Folio: word completion learning (`FolioEditingServices.Assist.Learn`) over the whole document (0.2 s for 20,000 paragraphs) can move into preparation.
+- Deck: 1.4–1.8 s freeze on a 300-slide deck; the filmstrip builds and renders every tile eagerly. Build tiles lazily as
+  they scroll into view.
+- A per-document loading surface (tab created at once with name, bar and Cancel) was not built; the shared status-bar
+  activity carries the bar and Cancel instead.
+- Recalculation cannot be interrupted midway: cancelling during preparation takes effect when it ends.
+- The whole file is still buffered in memory once before decoding (bounded by `IncomingDocumentLimits`).
+
+## From Linux battery F1.1 fixes (2026-12-15)
+
+- Folio: no caret stop before an inline object at the start of a paragraph (typing at offset 0 goes after it); a second caret stop or objects as characters would fix it.
+- Folio: copying a selection does not yet carry the inline objects it covers.
+- PRIMARY selection is wired into Folio only; Ledger cell editor and Deck shape text still lack it.
+- Not seen live: file-list paste and the `STRING` Latin-1 target (no X clipboard tool on the test machine); ruby base edit and font no-match message have no automated test.

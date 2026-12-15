@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using PulseOffice.Formats;
 using PulseOffice.Formats.Intake;
 using PulseOffice.Foundation.Diagnostics;
+using PulseOffice.Foundation.Loading;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.Platform;
@@ -68,6 +69,7 @@ public sealed record DocumentServiceContext(
     IFileWriteAccess WriteAccess,
     IOpenFileHolders Holders,
     IUnattendedOpening Unattended,
+    IDocumentLoadIndicator LoadIndicator,
     ILogger<DocumentServiceContext> Log);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
@@ -95,24 +97,36 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         ArgumentException.ThrowIfNullOrEmpty(path);
         try
         {
-            if (await BufferAsync(_ => Task.FromResult(OpenShared(path)), Path.GetFileName(path), ct).ConfigureAwait(true) is not { } buffer) return null;
-            using (buffer)
-                return (await DecodeAsync(buffer, path, Path.GetFileName(path), ct).ConfigureAwait(true))?.Result.Value;
+            using var session = context.LoadIndicator.Begin(Path.GetFileName(path), ct);
+            return (await DecodeFileAsync(_ => Task.FromResult(OpenShared(path)), path, Path.GetFileName(path), session).ConfigureAwait(true))?.Result.Value;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Open), NotificationSeverity.Error);
             return null;
         }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
     }
 
     public async Task<bool> OpenAsNewAsync(string path, CancellationToken ct = default)
     {
-        if (await ReadAsync(path, ct).ConfigureAwait(true) is not { } model) return false;
-        Opened(model, path);
-        context.Workspace.Open(CreateDocument(model, Path.GetFileNameWithoutExtension(path)));
-        Loaded(model);
-        return true;
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        var opened = false;
+        await RunLoadAsync(path, Path.GetFileName(path), ct, async session =>
+        {
+            if (await DecodeFileAsync(_ => Task.FromResult(OpenShared(path)), path, Path.GetFileName(path), session).ConfigureAwait(true) is not { } decoded) return;
+            var model = decoded.Result.Value!;
+            Opened(model, path);
+            var present = await PrepareAsync(model, session).ConfigureAwait(true);
+            session.Report(new DocumentLoadProgress(DocumentLoadStage.Presenting, DocumentLoadProgress.Unknown));
+            context.Workspace.Open(present(Path.GetFileNameWithoutExtension(path)));
+            Loaded(model);
+            opened = true;
+        }).ConfigureAwait(true);
+        return opened;
     }
 
     public async Task OpenAsync(string path, CancellationToken ct = default)
@@ -247,30 +261,42 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         return string.Equals(document.Path, path, StringComparison.Ordinal) && !document.IsModified;
     }
 
-    private async Task OpenStreamAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, CancellationToken ct)
+    private Task OpenStreamAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, CancellationToken ct) =>
+        RunLoadAsync(path, name, ct, session => LoadAsync(open, path, name, session));
+
+    private async Task RunLoadAsync(string path, string name, CancellationToken ct, Func<IDocumentLoadSession, Task> load)
     {
-        var activity = context.Status.BeginActivity(context.Texts.Format("status.opening", name));
+        using var session = context.LoadIndicator.Begin(name, ct);
         try
         {
-            if (await BufferAsync(open, name, ct).ConfigureAwait(true) is not { } buffer) return;
-            using (buffer)
-                await LoadAsync(buffer, path, name, ct).ConfigureAwait(true);
+            await load(session).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException) when (session.Token.IsCancellationRequested)
+        {
+            context.Log.LogInformation("Opening {Document} cancelled during {Stage}", name, session.Current.Stage);
+            context.Status.Report(context.Texts.Format("status.open.cancelled", name), NotificationSeverity.Info);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             context.Log.LogWarning(ex, "Could not open {Document}", name);
             context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Open), NotificationSeverity.Error);
         }
-        finally
-        {
-            context.Status.EndActivity(activity);
-        }
     }
 
-    private async Task<MemoryStream?> BufferAsync(Func<CancellationToken, Task<Stream>> open, string name, CancellationToken ct)
+    private async Task<Decoded?> DecodeFileAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, IDocumentLoadSession session)
     {
+        if (await BufferAsync(open, name, session).ConfigureAwait(true) is not { } buffer) return null;
+        using (buffer)
+            return await DecodeAsync(buffer, path, name, session).ConfigureAwait(true);
+    }
+
+    private async Task<MemoryStream?> BufferAsync(Func<CancellationToken, Task<Stream>> open, string name, IDocumentLoadSession session)
+    {
+        var ct = session.Token;
         await using var stream = await open(ct).ConfigureAwait(true);
-        var buffered = await context.Buffers.ReadAsync(stream, ct).ConfigureAwait(true);
+        var length = stream.CanSeek ? stream.Length - stream.Position : 0;
+        await using var counted = new ProgressReportingStream(stream, length, session.Stage(DocumentLoadStage.Reading), ct);
+        var buffered = await context.Buffers.ReadAsync(counted, ct).ConfigureAwait(true);
         if (buffered.Value is null) FailOpen(name, buffered.Diagnostics);
         return buffered.Value;
     }
@@ -280,8 +306,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     private sealed record Decoded(OperationResult<TModel> Result, PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection);
 
-    private async Task<Decoded?> DecodeAsync(MemoryStream buffer, string path, string name, CancellationToken ct)
+    private async Task<Decoded?> DecodeAsync(MemoryStream buffer, string path, string name, IDocumentLoadSession session)
     {
+        var ct = session.Token;
         var (outcome, unlocked) = await context.Passwords.UnlockAsync(buffer, name, ct).ConfigureAwait(true);
         if (outcome == UnlockOutcome.Cancelled) return null;
         if (outcome == UnlockOutcome.Unsupported || unlocked is null)
@@ -294,7 +321,14 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         using var package = ReferenceEquals(unlocked.Package, buffer) ? null : unlocked.Package;
         var content = unlocked.Package;
         if (await ReaderAsync(path, content, ct).ConfigureAwait(true) is not { } read) return null;
-        var result = await Task.Run(() => read(content), ct).ConfigureAwait(true);
+        var parsing = session.Stage(DocumentLoadStage.Parsing);
+        var length = content.CanSeek ? content.Length : 0;
+        var result = await Task.Run(() =>
+        {
+            using var counted = new ProgressReportingStream(content, length, parsing, ct);
+            return read(counted);
+        }, ct).ConfigureAwait(true);
+        ct.ThrowIfCancellationRequested();
         if (!result.Succeeded || result.Value is null)
         {
             FailOpen(name, result.Diagnostics);
@@ -304,18 +338,37 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         return new Decoded(result, unlocked.Protection);
     }
 
-    private async Task LoadAsync(MemoryStream buffer, string path, string name, CancellationToken ct)
+    private async Task<Func<string, OpenDocument>> PrepareAsync(TModel model, IDocumentLoadSession session)
     {
-        if (await DecodeAsync(buffer, path, name, ct).ConfigureAwait(true) is not { } decoded) return;
+        var ct = session.Token;
+        session.Report(new DocumentLoadProgress(DocumentLoadStage.Preparing, DocumentLoadProgress.Unknown));
+        var present = await Task.Run(() => Prepare(model, ct), ct).ConfigureAwait(true);
+        ct.ThrowIfCancellationRequested();
+        return present;
+    }
+
+    protected virtual Func<string, OpenDocument> Prepare(TModel model, CancellationToken ct) => name => CreateDocument(model, name);
+
+    private async Task LoadAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, IDocumentLoadSession session)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        if (await DecodeFileAsync(open, path, name, session).ConfigureAwait(true) is not { } decoded) return;
+        var decodedAt = clock.ElapsedMilliseconds;
         var result = decoded.Result;
         var model = result.Value!;
 
         Opened(model, path);
-        var document = CreateDocument(model, name);
+        var present = await PrepareAsync(model, session).ConfigureAwait(true);
+        var preparedAt = clock.ElapsedMilliseconds;
+        session.Report(new DocumentLoadProgress(DocumentLoadStage.Presenting, DocumentLoadProgress.Unknown));
+        var document = present(name);
         document.Protection = decoded.Protection;
         document.MarkSaved(path, name);
         context.Workspace.Open(document);
         context.Recent.Remember(path, name);
+        context.Log.LogInformation(
+            "Opened {Document}: read and parsed in {Decode} ms, prepared off the interface thread in {Prepare} ms, presented in {Present} ms",
+            name, decodedAt, preparedAt - decodedAt, clock.ElapsedMilliseconds - preparedAt);
 
         ReportOpened(name, result.HasWarnings ? result.Diagnostics : []);
         Loaded(model);

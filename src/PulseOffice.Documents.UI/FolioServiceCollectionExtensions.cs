@@ -80,6 +80,8 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<ILineCells, LineCells>();
         services.AddSingleton<ILayoutLines, LayoutLines>();
         services.AddSingleton<IParagraphOrder, ParagraphOrder>();
+        services.AddSingleton<IInlineObjectCoverage, InlineObjectCoverage>();
+        services.TryAddSingleton<PulseOffice.Platform.ISelectionClipboard, PulseOffice.Platform.NoSelectionClipboard>();
         services.TryAddSingleton<PulseOffice.Text.Rich.ITextClusters, PulseOffice.Text.Rich.TextClusters>();
         services.TryAddSingleton<PulseOffice.Text.Rich.IWordMotion, PulseOffice.Text.Rich.WordMotion>();
         services.AddSingleton<ICaretNavigator, CaretNavigator>();

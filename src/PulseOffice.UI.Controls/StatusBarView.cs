@@ -235,6 +235,20 @@ public sealed class StatusBarView : ContentControl
                 VerticalAlignment = VerticalAlignment.Center,
             });
 
+            if (activity is { CanCancel: true, CancelText: { Length: > 0 } cancelText })
+            {
+                var cancel = new Button
+                {
+                    Content = cancelText,
+                    FontSize = _metrics.FontSize - 1,
+                    Padding = new Thickness(_metrics.SpacingSmall, 0),
+                    MinHeight = 0,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                cancel.Click += (_, _) => activity.Cancel();
+                panel.Children.Add(cancel);
+            }
+
             _activities.Children.Add(panel);
         }
     }

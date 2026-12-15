@@ -227,6 +227,48 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         protected override void Opened(Probe model, string path) => model.OpenedFrom = path;
 
         protected override void Loaded(Probe model) => model.Loaded = true;
+
+        public Action<CancellationToken>? Preparing { get; set; }
+
+        public int PreparingThread { get; private set; }
+
+        protected override Func<string, OpenDocument> Prepare(Probe model, CancellationToken ct)
+        {
+            PreparingThread = Environment.CurrentManagedThreadId;
+            Preparing?.Invoke(ct);
+            return base.Prepare(model, ct);
+        }
+    }
+
+    private sealed class RecordingLoadIndicator : IDocumentLoadIndicator, IDocumentLoadSession
+    {
+        public List<PulseOffice.Foundation.Loading.DocumentLoadStage> Stages { get; } = [];
+
+        public bool Ended { get; private set; }
+
+        public CancellationToken Token { get; private set; }
+
+        public PulseOffice.Foundation.Loading.DocumentLoadProgress Current { get; private set; }
+
+        public IDocumentLoadSession Begin(string name, CancellationToken ct)
+        {
+            Token = ct;
+            return this;
+        }
+
+        public IProgress<double> Stage(PulseOffice.Foundation.Loading.DocumentLoadStage stage)
+        {
+            Report(new(stage, PulseOffice.Foundation.Loading.DocumentLoadProgress.Unknown));
+            return new Progress<double>();
+        }
+
+        public void Report(PulseOffice.Foundation.Loading.DocumentLoadProgress value)
+        {
+            Current = value;
+            if (Stages.Count == 0 || Stages[^1] != value.Stage) Stages.Add(value.Stage);
+        }
+
+        public void Dispose() => Ended = true;
     }
 
     private sealed class WatchedStream(byte[] content) : MemoryStream(content)
@@ -240,18 +282,75 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         }
     }
 
-    private ProbeService Service(long maximumBytes = 1L << 30)
+    private ProbeService Service(long maximumBytes = 1L << 30, IDocumentLoadIndicator? indicator = null)
     {
         var texts = new FakeTextCatalog();
         texts.Add("status.saved.losses", "{0} salvato — {1} funzionalità non conservate dal formato: {2}");
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, indicator ?? new StatusBarDocumentLoadIndicator(status, texts, new DocumentLoadStageWeights()), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
     }
 
     private OpenDocument Untitled(string title) =>
         new(ModuleKind.Sheets, title, new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { Model = new Probe { Text = "dati" } };
+
+    [Fact]
+    public async Task Opening_reports_the_load_stages_in_order_and_ends_the_session()
+    {
+        var path = Path.Combine(_folder, "fasi.ods");
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        var indicator = new RecordingLoadIndicator();
+
+        await Service(indicator: indicator).OpenAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            [PulseOffice.Foundation.Loading.DocumentLoadStage.Reading, PulseOffice.Foundation.Loading.DocumentLoadStage.Parsing,
+             PulseOffice.Foundation.Loading.DocumentLoadStage.Preparing, PulseOffice.Foundation.Loading.DocumentLoadStage.Presenting],
+            indicator.Stages);
+        Assert.True(indicator.Ended);
+        Assert.Single(_workspace.Documents);
+    }
+
+    [Fact]
+    public async Task Cancelling_while_preparing_opens_nothing_remembers_nothing_and_says_so()
+    {
+        var path = Path.Combine(_folder, "lento.ods");
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var service = Service();
+        service.Preparing = ct =>
+        {
+            entered.SetResult();
+            ct.WaitHandle.WaitOne();
+            ct.ThrowIfCancellationRequested();
+        };
+        using var cancel = new CancellationTokenSource();
+
+        var opening = service.OpenAsync(path, cancel.Token);
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.False(opening.IsCompleted);
+        Assert.NotEqual(Environment.CurrentManagedThreadId, service.PreparingThread);
+        await cancel.CancelAsync();
+        await opening.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.Empty(_workspace.Documents);
+        Assert.Empty(_recents.Remembered);
+        Assert.Contains(_history.Entries, entry => entry.Notification.Severity == NotificationSeverity.Info);
+    }
+
+    [Fact]
+    public async Task A_template_opened_as_new_goes_through_the_same_stages()
+    {
+        var path = Path.Combine(_folder, "modello.ots");
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        var indicator = new RecordingLoadIndicator();
+
+        Assert.True(await Service(indicator: indicator).OpenAsNewAsync(path, TestContext.Current.CancellationToken));
+
+        Assert.Contains(PulseOffice.Foundation.Loading.DocumentLoadStage.Preparing, indicator.Stages);
+        Assert.Null(Assert.Single(_workspace.Documents).Path);
+    }
 
     [Fact]
     public async Task The_read_handle_is_closed_before_the_opened_document_is_announced()

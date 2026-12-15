@@ -203,7 +203,7 @@ public sealed class FontPicker : UserControl
         var first = Rows(query).FirstOrDefault(row => row.Font is not null)?.Font;
         if (exact is not null) await ChooseAsync(exact).ConfigureAwait(true);
         else if (first is not null) await ChooseAsync(first).ConfigureAwait(true);
-        else if (query.Length > 0) Apply(query);
+        else if (query.Length > 0) _status.Text = _services.Descriptions.Texts.Format("font.picker.noMatch", query);
     }
 
     private int FirstSelectable(int start, int step)

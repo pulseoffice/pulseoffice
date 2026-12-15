@@ -19,6 +19,10 @@ public interface IRichClipboardFormats
     string NativeFormat { get; }
 
     string PackageFormat(string mediaType);
+
+    IReadOnlyList<string> Latin1TextFormats { get; }
+
+    byte[] EncodeLatin1(string text);
 }
 
 public interface IRichClipboardFormatsProvider
@@ -40,6 +44,11 @@ public class NamedClipboardFormats(string htmlFormat, string rtfFormat) : IRichC
 
     public string PackageFormat(string mediaType) =>
         "pulseoffice-package-" + new string([.. (mediaType ?? string.Empty).Select(character => char.IsAsciiLetterOrDigit(character) ? char.ToLowerInvariant(character) : '-')]);
+
+    public virtual IReadOnlyList<string> Latin1TextFormats => [];
+
+    public byte[] EncodeLatin1(string text) =>
+        Encoding.GetEncoding("ISO-8859-1", new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback).GetBytes(text ?? string.Empty);
 
     public byte[] EncodeRtf(string rtf) => Encoding.Latin1.GetBytes(rtf ?? string.Empty);
 

@@ -411,6 +411,8 @@ public sealed class FolioEditor : IDisposable
         var caret = Caret;
         if (Paragraph(caret.ParagraphId).Marks.OfType<PulseOffice.Documents.Marks.NoteMark>().LastOrDefault(mark => mark.Offset == caret.Offset) is { } note)
             return !Gate.RefusesShielded(DocumentRange.At(caret)) && _services.Editor.RemoveNote(Document, History, note.NoteId) is not null;
+        if (Paragraph(caret.ParagraphId).Marks.OfType<PulseOffice.Documents.Marks.ObjectMark>().LastOrDefault(mark => mark.Offset == caret.Offset && Document.Objects.Find(mark.ObjectId)?.Anchor is PulseOffice.Documents.Objects.AsCharacterAnchor) is { } inline)
+            return !Gate.RefusesShielded(DocumentRange.At(caret)) && _services.Editor.RemoveObject(Document, History, inline.ObjectId) is not null;
         if (caret.Offset > 0)
         {
             var text = Paragraph(caret.ParagraphId).Text;
@@ -753,7 +755,9 @@ public sealed class FolioEditor : IDisposable
             _caret.Position = range.End;
             return;
         }
+        var objects = _services.InlineObjects.CoveredBy(Document, range);
         _services.Editor.Delete(Document, History, range);
+        foreach (var id in objects.Where(id => Document.Objects.Find(id) is not null)) _services.Editor.RemoveObject(Document, History, id);
         _anchor.Position = range.Start;
         _caret.Position = range.Start;
     }

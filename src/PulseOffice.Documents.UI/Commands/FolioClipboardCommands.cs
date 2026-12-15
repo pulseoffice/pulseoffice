@@ -13,7 +13,10 @@ public sealed class FolioClipboardCommands(
     IActiveFolioContext context,
     IObjectExchange exchange,
     ITablePasting tables,
-    IExchangePasteChooser chooser) : FolioCommandSet(context)
+    IExchangePasteChooser chooser,
+    IFolioRichTransfer richText,
+    PulseOffice.UI.Controls.Services.IStatusBarService status,
+    PulseOffice.Localization.ITextCatalog texts) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -22,35 +25,46 @@ public sealed class FolioClipboardCommands(
         Editing("folio.clipboard.pasteNestedTable") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { InTable: true } editor && !editor.ReadOnly() && tables.HoldsTable(Fragment),
-            Execute = (_, _) => Run(editor =>
-            {
-                if (Fragment is not { } fragment) return;
+            EnabledWhen = _ => CanPasteTable,
+            Execute = (_, ct) => WithTableAsync((editor, fragment) =>
                 editor.Paste(editor.Tables.Editing.Locate(editor.Document, editor.Caret.ParagraphId) is { } at
                     ? tables.FittedInto(fragment, ContentWidth(at))
-                    : fragment);
-            }),
+                    : fragment), ct),
         },
         Table("folio.clipboard.pasteRowsBefore", rows: true),
         Table("folio.clipboard.pasteColumnsBefore", rows: false),
     ];
 
-    private DocumentFragment? Fragment => exchange.Last?.NativeFrom<FolioNative>(ModuleKind.Documents)?.Fragment;
+    private bool CanPasteTable => Editor is { InTable: true } editor && !editor.ReadOnly() && exchange.CanPaste(ModuleKind.Documents);
+
+    private async Task WithTableAsync(Action<FolioEditor, DocumentFragment> paste, CancellationToken ct)
+    {
+        if (Editor is null) return;
+        var package = await exchange.CurrentAsync(ct).ConfigureAwait(true);
+        var fragment = package.NativeFrom<FolioNative>(ModuleKind.Documents)?.Fragment ?? richText.Import(package);
+        if (Editor is not { } editor) return;
+        if (!tables.HoldsTable(fragment))
+        {
+            status.Report(texts["status.paste.noTable"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Info);
+            return;
+        }
+        paste(editor, fragment!);
+    }
 
     private CommandDefinition Table(string id, bool rows) =>
         Editing(id) with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { InTable: true } editor && !editor.ReadOnly() && tables.HoldsTable(Fragment),
-            Execute = (_, _) => Run(editor =>
+            EnabledWhen = _ => CanPasteTable,
+            Execute = (_, ct) => WithTableAsync((editor, fragment) =>
             {
-                if (editor.Tables.Editing.Locate(editor.Document, editor.Caret.ParagraphId) is not { } at || Fragment is not { } fragment) return;
+                if (editor.Tables.Editing.Locate(editor.Document, editor.Caret.ParagraphId) is not { } at) return;
                 editor.Change(() =>
                 {
                     if (rows) tables.PasteRows(editor.Document, editor.History, at, fragment);
                     else tables.PasteColumns(editor.Document, editor.History, at, fragment);
                 });
-            }),
+            }, ct),
         };
 
     private static PulseOffice.Foundation.Units.Twip ContentWidth(PulseOffice.Documents.Editing.TableCellLocation at)
@@ -63,12 +77,6 @@ public sealed class FolioClipboardCommands(
     }
 
     private const double DefaultCellInsetPoints = 11.4;
-
-    private Task Run(Action<FolioEditor> action)
-    {
-        if (Editor is { } editor) action(editor);
-        return Task.CompletedTask;
-    }
 
     private async Task SpecialAsync(CancellationToken ct)
     {

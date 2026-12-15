@@ -51,11 +51,17 @@ public interface IObjectExchange
     ExchangePackage Recognize(IReadOnlyList<ExchangeRepresentation> representations);
 }
 
+public interface IExchangePasteNotices
+{
+    void NothingToPaste(ModuleKind module);
+}
+
 public sealed class ObjectExchange(
     IEnumerable<IExchangeParticipant> participants,
     IExchangeClipboard clipboard,
     IExchangeSerializer serializer,
-    ILogger<ObjectExchange> logger) : IObjectExchange
+    ILogger<ObjectExchange> logger,
+    IExchangePasteNotices? notices = null) : IObjectExchange
 {
     private readonly IReadOnlyList<IExchangeParticipant> _participants = [.. participants];
     private ExchangePackage? _last;
@@ -78,7 +84,7 @@ public sealed class ObjectExchange(
         if (_last is { } last && clipboard.IsAvailable
             && await clipboard.ReadNativeAsync(ct).ConfigureAwait(true) is { } native && serializer.Read(native.Data)?.Id == last.Id) return last;
         var representations = clipboard.IsAvailable ? await clipboard.ReadAsync(ct).ConfigureAwait(true) : [];
-        if (representations.Count == 0) return _last ?? Empty();
+        if (representations.Count == 0) return clipboard.IsAvailable ? Empty() : _last ?? Empty();
         return Recognize(representations);
     }
 
@@ -89,6 +95,7 @@ public sealed class ObjectExchange(
     {
         if (Participant(module) is not { CanReceive: true }) return false;
         var package = await CurrentAsync(ct).ConfigureAwait(true);
+        if (package.IsEmpty) notices?.NothingToPaste(module);
         return Receive(module, package, mode);
     }
 

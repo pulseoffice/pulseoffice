@@ -16,7 +16,7 @@ public interface ISheetClipboardService
     Task PasteAsync(PasteRequest request, CancellationToken ct = default);
 }
 
-public sealed class SheetClipboardService(IObjectExchange exchange, ILedgerExchange ledger) : ISheetClipboardService
+public sealed class SheetClipboardService(IObjectExchange exchange, ILedgerExchange ledger, IExchangePasteNotices? notices = null) : ISheetClipboardService
 {
     public bool HasContent => exchange.CanPaste(ModuleKind.Sheets);
 
@@ -32,6 +32,7 @@ public sealed class SheetClipboardService(IObjectExchange exchange, ILedgerExcha
         ArgumentNullException.ThrowIfNull(request);
         if (!ledger.CanReceive) return;
         var package = await exchange.CurrentAsync(ct).ConfigureAwait(true);
+        if (package.IsEmpty) notices?.NothingToPaste(ModuleKind.Sheets);
         if (ledger.Modes(package) is [var mode, ..]) ledger.Receive(package, mode, request);
     }
 }

@@ -13,9 +13,11 @@ public interface IFolioRichTransfer
     DocumentFragment? Import(ExchangePackage package);
 
     DocumentFragment? ImportHtml(string html);
+
+    string? PlainText(ExchangePackage package);
 }
 
-public sealed class FolioRichTransfer(ITextDocumentInterchange interchange, ISubdocuments subdocuments)
+public sealed class FolioRichTransfer(ITextDocumentInterchange interchange, ISubdocuments subdocuments, PulseOffice.Documents.Blocks.IBlockTree tree)
     : IFolioRichTransfer
 {
     private readonly IReadOnlyList<(string Id, ExchangeFlavor Flavor, string? MediaType)> _exports =
@@ -47,6 +49,9 @@ public sealed class FolioRichTransfer(ITextDocumentInterchange interchange, ISub
             ?? Read("html", package.Find(ExchangeFlavor.Html));
         return Whole(document);
     }
+
+    public string? PlainText(ExchangePackage package) =>
+        Import(package) is { } fragment ? string.Join('\n', tree.Paragraphs(fragment.Blocks).Select(paragraph => paragraph.Text.Replace('\u2028', '\n'))) : null;
 
     public DocumentFragment? ImportHtml(string html) =>
         Whole(interchange.Read("html", Encoding.UTF8.GetBytes(html ?? string.Empty)));

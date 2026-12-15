@@ -37,7 +37,8 @@ public sealed record FolioEditingServices(
     IFolioLayoutTextSelection Notices,
     IShapeStorySizes ShapeSizes,
     IConnectorGlue Connectors,
-    IDirectFormatting Direct)
+    IDirectFormatting Direct,
+    IInlineObjectCoverage InlineObjects)
 {
     public IReadOnlyList<PulseOffice.Text.Rich.TextRun> EffectiveRuns(TextDocument document, DocumentRange range)
     {

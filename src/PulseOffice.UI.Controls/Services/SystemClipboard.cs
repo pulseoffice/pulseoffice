@@ -1,3 +1,4 @@
+using Avalonia.Platform.Storage;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using PulseOffice.Exchange;
@@ -29,6 +30,8 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
         ExchangeMediaTypes.Workbook, ExchangeMediaTypes.WordDocument, ExchangeMediaTypes.Slides,
     ];
 
+    private readonly HashSet<string> _pictureExtensions = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp" };
+
     public DataTransfer Write(IReadOnlyList<ExchangeRepresentation> representations)
     {
         ArgumentNullException.ThrowIfNull(representations);
@@ -41,6 +44,8 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
             {
                 case ExchangeFlavor.Text:
                     item.SetText(representation.AsText());
+                    foreach (var legacy in names.Latin1TextFormats)
+                        item.Set(DataFormat.CreateBytesPlatformFormat(legacy), names.EncodeLatin1(representation.AsText()));
                     break;
                 case ExchangeFlavor.Html:
                     item.Set(DataFormat.CreateBytesPlatformFormat(names.HtmlFormat), names.EncodeHtml(representation.AsText()));
@@ -92,6 +97,8 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
             bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             result.Add(new ExchangeRepresentation(ExchangeFlavor.Png, stream.ToArray()));
         }
+        else if (available.Contains(DataFormat.File) && await PictureFileAsync(transfer).ConfigureAwait(true) is { } picture)
+            result.Add(picture);
         return result;
     }
 
@@ -102,6 +109,27 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
         return transfer.Formats.Contains(native) && await transfer.TryGetValueAsync(native).ConfigureAwait(true) is { Length: > 0 } bytes
             ? new ExchangeRepresentation(ExchangeFlavor.Native, bytes)
             : null;
+    }
+
+    private async Task<ExchangeRepresentation?> PictureFileAsync(IAsyncDataTransfer transfer)
+    {
+        if (await transfer.TryGetFilesAsync().ConfigureAwait(true) is not { } files) return null;
+        foreach (var path in files.Select(file => file.TryGetLocalPath()).OfType<string>())
+        {
+            if (!_pictureExtensions.Contains(Path.GetExtension(path)) || !File.Exists(path)) continue;
+            try
+            {
+                using var bitmap = new Avalonia.Media.Imaging.Bitmap(path);
+                using var stream = new MemoryStream();
+                bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                return new ExchangeRepresentation(ExchangeFlavor.Png, stream.ToArray());
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
+            {
+                continue;
+            }
+        }
+        return null;
     }
 
     private Avalonia.Media.Imaging.Bitmap Picture(ExchangeRepresentation representation)

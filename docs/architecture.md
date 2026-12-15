@@ -338,6 +338,14 @@ We do not reference SkiaSharp directly: Avalonia's is used, to avoid version con
 
 ---
 
+### Document loading pipeline (2026-12-15)
+Every open goes through `ModuleDocumentService`: `IDocumentBuffer` reads the file through a `ProgressReportingStream`
+(stage Reading), the format reader parses on a worker thread through another one (Parsing), the module's `Prepare`
+strategy runs on a worker thread (Preparing: Ledger builds its engine and recalculates) and returns the step that builds
+the view on the interface thread (Presenting). `IDocumentLoadIndicator` turns the stages into a status-bar activity with
+a determinate bar and Cancel; the session's token cancels any stage before the view exists. Core types live in
+`PulseOffice.Foundation.Loading`, the indicator in `PulseOffice.Shell`.
+
 ## Development order
 
 The catalogue's reasoning is confirmed: we start from Sheets, Text comes last.

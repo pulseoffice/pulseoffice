@@ -112,6 +112,7 @@ internal static class LedgerCoreComposition
             s.GetRequiredService<PulseOffice.UI.Controls.Services.IExchangeDataTransfers>()));
         services.AddSingleton<PulseOffice.UI.Controls.Services.ISystemClipboardText>(s => s.GetRequiredService<PulseOffice.UI.Controls.Services.SystemClipboard>());
         services.AddSingleton<PulseOffice.Exchange.IExchangeClipboard>(s => s.GetRequiredService<PulseOffice.UI.Controls.Services.SystemClipboard>());
+        services.AddSingleton<PulseOffice.Exchange.IExchangePasteNotices, PulseOffice.UI.Controls.Services.StatusBarPasteNotices>();
         services.AddObjectExchange();
         services.TryAddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePictures, PulseOffice.UI.Controls.Exchange.ExchangePictures>();
         services.AddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePasteChooser, PulseOffice.UI.Controls.Exchange.ExchangePasteChooser>();

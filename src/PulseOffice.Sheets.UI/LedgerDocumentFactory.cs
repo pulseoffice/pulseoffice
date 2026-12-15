@@ -16,8 +16,14 @@ public interface ILedgerDocumentFactory
 
     OpenDocument CreateFrom(Workbook workbook, string title);
 
+    LedgerPreparation Prepare(Workbook workbook, CancellationToken ct);
+
+    OpenDocument CreateFrom(LedgerPreparation prepared, string title);
+
     OpenDocument? CreateSecondView(OpenDocument document, string title);
 }
+
+public sealed record LedgerPreparation(Workbook Workbook, CalculationEngine Engine);
 
 public sealed class LedgerDocumentFactory(
     ICalculationEngineFactory engines,
@@ -71,10 +77,25 @@ public sealed class LedgerDocumentFactory(
     private Pivot.PivotLabels PivotLabelsFor() => new LedgerPivotLabels(texts).Create();
 
     public OpenDocument CreateEmpty() =>
-        Build(Languaged(Workbook.CreateDefault(texts["sheet.defaultName"])), names.Next(ModuleIdentity.Sheets.BrandName), recalculate: false);
+        Present(Engined(Languaged(Workbook.CreateDefault(texts["sheet.defaultName"]))), names.Next(ModuleIdentity.Sheets.BrandName));
 
-    public OpenDocument CreateFrom(Workbook workbook, string title) =>
-        Build(Languaged(workbook), System.IO.Path.GetFileNameWithoutExtension(title), recalculate: true);
+    public OpenDocument CreateFrom(Workbook workbook, string title) => CreateFrom(Prepare(workbook, CancellationToken.None), title);
+
+    public LedgerPreparation Prepare(Workbook workbook, CancellationToken ct)
+    {
+        var prepared = Engined(Languaged(workbook));
+        ct.ThrowIfCancellationRequested();
+        prepared.Engine.RecalculateAll();
+        ct.ThrowIfCancellationRequested();
+        rangeFilters.Restore(workbook, new PulseOffice.Sheets.Engine.Operations.EngineShiftedFormulas(prepared.Engine));
+        return prepared;
+    }
+
+    public OpenDocument CreateFrom(LedgerPreparation prepared, string title)
+    {
+        ArgumentNullException.ThrowIfNull(prepared);
+        return Present(prepared, System.IO.Path.GetFileNameWithoutExtension(title));
+    }
 
     private Workbook Languaged(Workbook workbook)
     {
@@ -96,26 +117,22 @@ public sealed class LedgerDocumentFactory(
         return document.CreateWindow(view, title);
     }
 
-    private OpenDocument Build(Workbook workbook, string title, bool recalculate)
+    private LedgerPreparation Engined(Workbook workbook)
     {
         var engine = engines.Create(workbook);
-
         engine.Web = web;
         engine.Pivots = new Pivot.PivotDataLookup(workbook, pivots, PivotLabelsFor());
+        return new LedgerPreparation(workbook, engine);
+    }
 
+    private OpenDocument Present(LedgerPreparation prepared, string title)
+    {
         var history = new PulseOffice.Document.Commands.UndoStack();
-
-        if (recalculate)
-        {
-            engine.RecalculateAll();
-            rangeFilters.Restore(workbook, new PulseOffice.Sheets.Engine.Operations.EngineShiftedFormulas(engine));
-        }
-
-        var view = CreateView(workbook, engine, history);
+        var view = CreateView(prepared.Workbook, prepared.Engine, history);
 
         return new OpenDocument(ModuleKind.Sheets, title, view, history)
         {
-            Model = workbook,
+            Model = prepared.Workbook,
         };
     }
 

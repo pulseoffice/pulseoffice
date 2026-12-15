@@ -73,7 +73,8 @@ public sealed class FolioExchange(
         }
         if (package.Content is CellRangeContent cells ? cellText.HasText(cells) : package.Origin != Module && Formatted(package).Representations.Count > 0)
             modes.Add(ExchangePasteMode.FormattedText);
-        if (package.TextOf(ExchangeFlavor.Text) is { Length: > 0 }) modes.Add(ExchangePasteMode.UnformattedText);
+        if (package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } || package.Origin != Module && package.Content is null && Formatted(package).Representations.Count > 0)
+            modes.Add(ExchangePasteMode.UnformattedText);
         if (package.Find(ExchangeFlavor.Png) is not null) modes.Add(ExchangePasteMode.Image);
         return modes;
     }
@@ -94,6 +95,7 @@ public sealed class FolioExchange(
             ExchangePasteMode.FormattedText when package.Content is CellRangeContent grid => editor.Paste(cellText.Fragment(grid)),
             ExchangePasteMode.FormattedText => richText.Import(Formatted(package)) is { } formatted && editor.Paste(formatted),
             ExchangePasteMode.UnformattedText when package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } text => editor.PasteText(text),
+            ExchangePasteMode.UnformattedText when richText.PlainText(Formatted(package)) is { Length: > 0 } text => editor.PasteText(text),
             ExchangePasteMode.Image when taken.Take(package) is { } picture => images.Paste(editor, picture.Data.ToArray(), picture.Size),
             _ => false,
         };

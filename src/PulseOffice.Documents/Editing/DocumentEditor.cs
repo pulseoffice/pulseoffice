@@ -253,7 +253,7 @@ public sealed class DocumentEditor(IStoryCatalog stories, IParagraphText text, I
             });
             var plain = string.Concat(pieces.Select(run => run.Text));
             var changed = transform(plain);
-            if (changed.Length != plain.Length) return state;
+            if (changed.Length != plain.Length) return TransformEachRun(state, start, pieces, transform);
             var cursor = 0;
             return text.Map(state, start, end, run =>
             {
@@ -262,6 +262,23 @@ public sealed class DocumentEditor(IStoryCatalog stories, IParagraphText text, I
                 return run.Field == TextFieldKind.None ? run with { Text = piece } : run;
             });
         });
+
+    private ParagraphState TransformEachRun(ParagraphState state, int start, IReadOnlyList<TextRun> pieces, Func<string, string> transform)
+    {
+        var end = start + pieces.Sum(piece => piece.Text.Length);
+        foreach (var piece in pieces.Reverse())
+        {
+            var from = end - piece.Text.Length;
+            var replaced = piece.Field == TextFieldKind.None ? transform(piece.Text) : piece.Text;
+            if (replaced != piece.Text)
+            {
+                state = text.Insert(state, end, replaced);
+                state = text.Delete(state, from, end);
+            }
+            end = from;
+        }
+        return state;
+    }
 
     public DocumentEdit MapParagraphs(TextDocument document, UndoStack history, DocumentRange range, string description, Func<TextParagraph, TextParagraph> map) =>
         EachParagraph(document, history, range, description, (state, _, _) =>

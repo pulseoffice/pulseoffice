@@ -14,4 +14,8 @@ public sealed class WidthAndKanaTests
         Assert.Equal("カタカナ", _cases[TextCaseKind.Katakana].Apply("かたかな"));
         Assert.Equal("ひらがな", _cases[TextCaseKind.Hiragana].Apply("ヒラガナ"));
     }
+
+    [Fact]
+    public void Half_width_also_turns_katakana_into_half_width_katakana() =>
+        Assert.Equal("ｶﾀｶﾅ ｶﾞﾊﾟ", _cases[TextCaseKind.HalfWidth].Apply("カタカナ　ガパ"));
 }

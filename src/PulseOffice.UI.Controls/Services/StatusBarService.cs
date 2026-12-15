@@ -90,6 +90,8 @@ public sealed class BackgroundActivity(string id, string description, Cancellati
 
     public bool CanCancel => cancellation is not null;
 
+    public string? CancelText { get; init; }
+
     public void Cancel() => cancellation?.Cancel();
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -113,7 +115,7 @@ public interface IStatusBarService
 
     void Report(string message, NotificationSeverity severity, NotificationAction? action = null);
 
-    BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null);
+    BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null, string? cancelText = null);
     void EndActivity(BackgroundActivity activity);
 }
 
@@ -254,9 +256,9 @@ public sealed class StatusBarService(TimeProvider time, INotificationCenter noti
         segment.IsVisible = false;
     }
 
-    public BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null)
+    public BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null, string? cancelText = null)
     {
-        var activity = new BackgroundActivity(Guid.NewGuid().ToString("N"), description, cancellation);
+        var activity = new BackgroundActivity(Guid.NewGuid().ToString("N"), description, cancellation) { CancelText = cancelText };
         activity.PropertyChanged += OnItemChanged;
 
         lock (_gate) _activities.Add(activity);

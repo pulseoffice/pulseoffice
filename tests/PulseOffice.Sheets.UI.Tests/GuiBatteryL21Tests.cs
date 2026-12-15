@@ -34,7 +34,7 @@ public sealed class GuiBatteryL21Tests
         public void DismissTransient() { }
         public void Report(Notification notification) => Messages.Add(notification.Message);
         public void Report(string message, NotificationSeverity severity, NotificationAction? action = null) => Messages.Add(message);
-        public BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null) => new("a", description, cancellation);
+        public BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null, string? cancelText = null) => new("a", description, cancellation);
         public void EndActivity(BackgroundActivity activity) { }
     }
 

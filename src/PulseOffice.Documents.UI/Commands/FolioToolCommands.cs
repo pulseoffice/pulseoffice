@@ -246,7 +246,14 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
                 ], RubyPreview, ct).ConfigureAwait(true) is not { } values
             || Editor is not { HasSelection: true } target) return;
         var ruby = values.Text("ruby").Trim() is { Length: > 0 } text ? text : null;
-        target.Apply((writer, range) => writer.MapRuns(target.Document, target.History, range, "ruby", run => run with { Ruby = ruby }), target.Selection);
+        var written = values.Text("base");
+        using (target.History.BeginTransaction("ruby"))
+        {
+            var selection = target.Selection;
+            if (written.Length > 0 && written != target.SelectedText() && selection.Start.ParagraphId == selection.End.ParagraphId && target.Replace(selection, written))
+                target.Select(selection.Start, selection.Start with { Offset = selection.Start.Offset + written.Length });
+            target.Apply((writer, range) => writer.MapRuns(target.Document, target.History, range, "ruby", run => run with { Ruby = ruby }), target.Selection);
+        }
     }
 
     private async Task ThemeAsync(CancellationToken ct)

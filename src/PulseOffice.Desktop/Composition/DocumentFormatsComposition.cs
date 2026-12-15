@@ -110,6 +110,8 @@ internal static class DocumentFormatsComposition
             s.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
             s.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.UI.Controls.Services.ReportingFileDialogService>>()));
         services.AddSingleton<PulseOffice.UI.Controls.Services.IInterfaceLock, PulseOffice.UI.Controls.Services.InterfaceLock>();
+        services.AddSingleton<PulseOffice.Shell.IDocumentLoadStageWeights, PulseOffice.Shell.DocumentLoadStageWeights>();
+        services.AddSingleton<PulseOffice.Shell.IDocumentLoadIndicator, PulseOffice.Shell.StatusBarDocumentLoadIndicator>();
         services.AddSingleton<PulseOffice.Shell.DocumentServiceContext>();
         services.AddSingleton<SpreadsheetModuleFormats>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckModuleFormats>();

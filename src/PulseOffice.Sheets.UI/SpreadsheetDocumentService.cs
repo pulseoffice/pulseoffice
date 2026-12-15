@@ -91,6 +91,12 @@ public sealed class SpreadsheetDocumentService(
 
     protected override OpenDocument CreateDocument(Workbook model, string name) => documents.CreateFrom(model, name);
 
+    protected override Func<string, OpenDocument> Prepare(Workbook model, CancellationToken ct)
+    {
+        var prepared = documents.Prepare(model, ct);
+        return name => documents.CreateFrom(prepared, name);
+    }
+
     protected override void Stamp(Workbook model, string fileName) =>
         model.Properties.MarkSaved("PulseOffice", Identity.Name);
 }

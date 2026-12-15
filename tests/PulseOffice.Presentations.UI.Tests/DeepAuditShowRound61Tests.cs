@@ -23,7 +23,7 @@ public sealed class DeepAuditShowRound61Tests
         public void DismissTransient() { }
         public void Report(Notification notification) => Reports.Add((notification.Message, notification.Severity));
         public void Report(string message, NotificationSeverity severity, NotificationAction? action = null) => Reports.Add((message, severity));
-        public BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null) => throw new NotSupportedException();
+        public BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null, string? cancelText = null) => throw new NotSupportedException();
         public void EndActivity(BackgroundActivity activity) { }
     }
 

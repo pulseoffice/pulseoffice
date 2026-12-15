@@ -55,11 +55,14 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                 var from = Math.Max(span.From, composed.Start);
                 var to = Math.Min(span.To, composed.End);
                 var tail = span.To > composed.End && composed.IsLast;
-                if (to <= from && !tail) continue;
+                List<PulseOffice.Documents.Layout.Tree.GlyphRun> inlines = block ? [] : composed.Runs.Where(run => run is { SourceLength: 0, ObjectId: not null } && editor.Services.InlineObjects.Covers(run.SourceOffset, span.From, span.To)).ToList();
+                if (to <= from && !tail && inlines.Count == 0) continue;
                 using (Turn(context, page, line))
                 {
                     foreach (var (left, right) in SelectedBands(line, from, to, tail))
                         context.FillRectangle(brush, new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
+                    foreach (var inline in inlines)
+                        context.FillRectangle(brush, new Rect(line.Left + inline.X, line.Top, Math.Max(1, inline.Width), composed.Height));
                 }
             }
         }
