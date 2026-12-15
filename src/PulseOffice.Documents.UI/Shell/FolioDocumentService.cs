@@ -44,10 +44,19 @@ public sealed class FolioDocumentService(
 {
     public override ModuleKind Module => ModuleKind.Documents;
 
+    protected override string? LanguageOf(TextDocument model) => model.Language ?? model.Styles.DefaultCharacter.Language;
+
     protected override OpenDocument CreateDocument(TextDocument model, string name)
     {
         fileNames.Name(model, name);
         return documents.CreateFrom(model, name);
+    }
+
+    protected override Func<string, OpenDocument> Prepare(TextDocument model, string name, IProgress<double> progress, CancellationToken ct)
+    {
+        fileNames.Name(model, name);
+        var prepared = documents.Prepare(model, progress, ct);
+        return title => documents.CreateFrom(prepared, title);
     }
 
     protected override void Stamp(TextDocument model, string fileName)

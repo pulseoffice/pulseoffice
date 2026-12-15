@@ -13,8 +13,11 @@ public sealed class EnvelopePreview : Control
     private readonly IPen _stamp = new Pen(new SolidColorBrush(Color.FromRgb(0xB9, 0xC2, 0xD0)), 1, new DashStyle([3, 2], 0));
     private readonly IBrush _ink = new SolidColorBrush(Color.FromRgb(0x1F, 0x29, 0x37));
 
-    public EnvelopePreview()
+    private readonly EnvelopePlacement _placement;
+
+    public EnvelopePreview(EnvelopePlacement placement)
     {
+        _placement = placement;
         Width = 260;
         Height = 180;
     }
@@ -51,8 +54,10 @@ public sealed class EnvelopePreview : Control
         context.DrawRectangle(_paper, _edge, envelope);
         var stamp = new Rect(envelope.Right - envelope.Width * 0.14 - 6, envelope.Y + 6, envelope.Width * 0.14, envelope.Height * 0.22);
         context.DrawRectangle(null, _stamp, stamp);
-        Text(context, request.Sender, new Point(envelope.X + 8, envelope.Y + 6), envelope.Width * 0.45, 7);
-        Text(context, request.Addressee, new Point(envelope.X + envelope.Width * 0.48, envelope.Y + envelope.Height * 0.5), envelope.Width * 0.48, 9);
+        var scale = envelope.Width / request.Format.WidthMillimetres;
+        var addressee = new Point(envelope.X + envelope.Width * _placement.AddresseeLeft, envelope.Y + envelope.Height * _placement.AddresseeTop);
+        Text(context, request.Sender, new Point(envelope.X + _placement.SenderLeft * scale, envelope.Y + _placement.SenderTop * scale), envelope.Width * 0.45, 7);
+        Text(context, request.Addressee, addressee, envelope.Right - addressee.X - _placement.SenderLeft * scale, 9);
     }
 
     private void Text(DrawingContext context, string text, Point origin, double width, double size)

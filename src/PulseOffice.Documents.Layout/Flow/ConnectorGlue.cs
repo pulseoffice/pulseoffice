@@ -93,6 +93,10 @@ public sealed class ConnectorGlue(IConnectorFramer framer) : IConnectorGlue
     private bool Close(Twip first, Twip second) => Math.Abs(first.Value - second.Value) <= Tolerance;
 
     private bool Gluable(AnchoredObject item) =>
-        item.Content is not EmbeddedContent { Value: ConnectorObject or PulseOffice.Drawing.Freeform.FreeformObject }
-        && item.Content is not EmbeddedContent { Value: ShapeObject { Shape: ShapeKind.Line } };
+        item.Content switch
+        {
+            EmbeddedContent { Value: ConnectorObject } or EmbeddedContent { Value: ShapeObject { Shape: ShapeKind.Line } } => false,
+            EmbeddedContent { Value: PulseOffice.Drawing.Freeform.FreeformObject freeform } => freeform.Path.Figures.Any(figure => figure.Closed) || freeform.Path.Filled,
+            _ => true,
+        };
 }

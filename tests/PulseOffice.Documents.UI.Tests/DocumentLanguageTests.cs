@@ -102,6 +102,7 @@ public sealed class DocumentLanguageTests
         var factory = new FolioDocumentFactory(
             scene.Services.GetRequiredService<PulseOffice.Documents.ITextDocumentFactory>(),
             scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.FolioEditingServices>(),
+            scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.IFolioWordTally>(),
             scene.Services.GetRequiredService<Func<FolioViewServices>>(),
             new FixedCulture(language), new FixedNames());
         var document = WithSystem(system, () => (TextDocument)factory.CreateEmpty().Model!);
@@ -117,6 +118,7 @@ public sealed class DocumentLanguageTests
         var factory = new FolioDocumentFactory(
             scene.Services.GetRequiredService<PulseOffice.Documents.ITextDocumentFactory>(),
             scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.FolioEditingServices>(),
+            scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.IFolioWordTally>(),
             scene.Services.GetRequiredService<Func<FolioViewServices>>(),
             new FixedCulture("it-IT"), new FixedNames());
         var documents = scene.Services.GetRequiredService<PulseOffice.Documents.ITextDocumentFactory>();

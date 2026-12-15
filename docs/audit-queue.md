@@ -894,3 +894,31 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Folio: copying a selection does not yet carry the inline objects it covers.
 - PRIMARY selection is wired into Folio only; Ledger cell editor and Deck shape text still lack it.
 - Not seen live: file-list paste and the `STRING` Latin-1 target (no X clipboard tool on the test machine); ruby base edit and font no-match message have no automated test.
+
+- Round 2 (2026-12-15) closed Folio's first pagination, word learning and counting (now in preparation), lazy Deck tile
+  pictures and mid-recalculation cancellation. Still open:
+  - Per-document loading surface (tab with name, bar and Cancel at once, its commands disabled): needs a placeholder
+    `OpenDocument` kind the workspace, recovery, agent and save paths all understand; the status-bar bar remains.
+  - Folio still freezes 0.76–1.0 s on activation of a 1,177-page document: context listeners and `FolioView.Announce`
+    recompute command states (about 0.2 s each), then the first draw (0.4–0.55 s).
+  - Deck still freezes about 0.94 s on 300 slides: the 300 tile controls are still built eagerly (0.2 s) and activation
+    takes the rest; build tile controls lazily too, or virtualize the strip.
+  - Progressive Folio pagination (show the first pages while the rest is laid out) was not built: the whole first pass
+    runs in preparation, behind the status-bar bar.
+## From Linux battery F1.1 recheck to F2.4 fixes (2026-12-15)
+
+- Linux `STRING` clipboard target: Avalonia 12.1.2 encodes it as ASCII (non-Latin-1-safe); owning CLIPBOARD for text or an upstream fix is needed for Latin-1.
+- Folio: a line of a right-aligned paragraph not drawn while a modal veil is shown (seen twice, not reproduced here).
+- DOCX: page-style breaks inside a multi-column region (`SectionBlock` with columns) are still written only as the region's own section.
+- Folio: typing over a selected inline picture (Word replaces it) and End with an object selected are not handled; only paste no longer selects.
+
+- Round 3 (2026-12-15) closed the per-document loading surface and Folio's activation freeze (now 0.17–0.19 s). Still
+  open:
+  - Deck still freezes 0.35–0.38 s then 0.48–0.55 s on 300 slides: `DeckView` construction (0.16 s, filmstrip 0.05 s),
+    attaching the 300 tile frames (0.15 s) and the first layout; virtualize the filmstrip and sorter strips.
+  - Progressive Folio display: needs a read-only partial-layout view and a pass that does not race edits; the page-count
+    convergence can still move early pages.
+  - While a document loads the ribbon shows only the shell tabs; when it is replaced the ribbon keeps the View tab
+    selected instead of Home. The status bar shows the default format family (ODF) for the placeholder.
+  - Opening a file that is already loading does not activate its loading tab (the router only ignores the second open).
+  - The measurement generators do not add images.

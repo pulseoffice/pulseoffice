@@ -13,7 +13,7 @@ public sealed class PageBackdrops(IBorderStrokes strokes, ITextMeasurer measurer
     private const double Probe = 100;
     private const double Reach = 0.8;
 
-    private readonly Dictionary<PageGeometry, IReadOnlyList<LayoutBox>> _cache = [];
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<PageGeometry, IReadOnlyList<LayoutBox>> _cache = new();
 
     public IReadOnlyList<LayoutBox> Build(PageGeometry geometry)
     {

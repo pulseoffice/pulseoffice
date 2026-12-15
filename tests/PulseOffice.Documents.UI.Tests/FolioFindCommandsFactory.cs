@@ -15,5 +15,6 @@ internal sealed class FolioFindCommandsFactory
             services.GetRequiredService<IDocumentStatisticsCounter>(), services.GetRequiredService<IStatusBarService>(), null!,
             services.GetRequiredService<ITextCatalog>(),
             new FolioFindServices(services.GetRequiredService<ISearchStories>(), services.GetRequiredService<ISearchReplacing>(),
-                services.GetRequiredService<IFolioFindHighlights>(), null!, null!, services.GetRequiredService<ICommentAnchors>()));
+                services.GetRequiredService<IFolioFindHighlights>(), null!, null!, services.GetRequiredService<ICommentAnchors>(),
+                services.GetRequiredService<PulseOffice.Documents.UI.StyleCatalog.IFolioStyleNames>()));
 }

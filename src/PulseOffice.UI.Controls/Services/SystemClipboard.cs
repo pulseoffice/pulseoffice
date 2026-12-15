@@ -44,8 +44,6 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
             {
                 case ExchangeFlavor.Text:
                     item.SetText(representation.AsText());
-                    foreach (var legacy in names.Latin1TextFormats)
-                        item.Set(DataFormat.CreateBytesPlatformFormat(legacy), names.EncodeLatin1(representation.AsText()));
                     break;
                 case ExchangeFlavor.Html:
                     item.Set(DataFormat.CreateBytesPlatformFormat(names.HtmlFormat), names.EncodeHtml(representation.AsText()));

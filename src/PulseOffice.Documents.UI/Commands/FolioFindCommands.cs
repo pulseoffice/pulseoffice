@@ -17,7 +17,8 @@ public sealed record FolioFindServices(
     IFolioFindHighlights Highlights,
     ISidePanelHost Panel,
     IFindPanelPages Pages,
-    ICommentAnchors Anchors);
+    ICommentAnchors Anchors,
+    StyleCatalog.IFolioStyleNames StyleNames);
 
 public sealed class FolioFindCommands(
     IActiveFolioContext context,
@@ -58,7 +59,7 @@ public sealed class FolioFindCommands(
     }
 
     public FolioFindTarget? Target(string initial = "", bool withFormats = true) =>
-        Editor is { } editor ? new FolioFindTarget(editor, this, texts, initial, _last, withFormats) : null;
+        Editor is { } editor ? new FolioFindTarget(editor, this, texts, find.StyleNames, initial, _last, withFormats) : null;
 
     public void Highlight(SearchQuery? query)
     {
@@ -71,7 +72,7 @@ public sealed class FolioFindCommands(
     {
         if (Editor is not { } editor) return Task.CompletedTask;
         var initial = query ?? _last?.Text ?? (editor.HasSelection ? editor.SelectedText().Split('\n')[0] : string.Empty);
-        var target = new FolioFindTarget(editor, this, texts, initial, _last);
+        var target = new FolioFindTarget(editor, this, texts, find.StyleNames, initial, _last);
         return dialogs.ShowAsync<object>(
             new FindReplaceView(target, texts),
             new DialogOptions { TitleKey = "command.folio.edit.findReplace.title", PreferredWidth = 520 },

@@ -106,6 +106,7 @@ public sealed record CommandDefinition
         ArgumentNullException.ThrowIfNull(ctx);
 
         if (!IsPresent(ctx)) return false;
+        if (ctx.IsLoading && Module != ModuleKind.Shell) return false;
         if ((ctx.State & RequiredState) != RequiredState) return false;
         if ((ctx.State & ForbiddenState) != 0) return false;
         if (RequiredSelection != SelectionKind.None && (ctx.Selection & RequiredSelection) == 0) return false;

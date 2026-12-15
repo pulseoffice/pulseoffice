@@ -6,7 +6,7 @@ using PulseOffice.UI.Controls.Search;
 namespace PulseOffice.Documents.UI.Commands;
 
 public sealed class FolioFindTarget(
-    FolioEditor editor, FolioFindCommands commands, ITextCatalog texts, string initialQuery, SearchQuery? previous, bool withFormats = true) : IFindReplaceTarget
+    FolioEditor editor, FolioFindCommands commands, ITextCatalog texts, StyleCatalog.IFolioStyleNames names, string initialQuery, SearchQuery? previous, bool withFormats = true) : IFindReplaceTarget
 {
     private const string MatchCase = "matchCase";
     private const string WholeWords = "wholeWords";
@@ -91,9 +91,9 @@ public sealed class FolioFindTarget(
         var none = new FindChoiceValue(string.Empty, texts[replacing ? "find.format.keep" : "find.format.any"]);
         var styles = editor.Document.Styles;
         yield return new FindChoice(side + ParagraphStyle, "find.format.paragraphStyle",
-            [none, .. styles.Paragraph.All.Select(style => new FindChoiceValue(style.Name, style.Name))], replacing);
+            [none, .. styles.Paragraph.All.Select(style => new FindChoiceValue(style.Name, names.Title(style)))], replacing);
         yield return new FindChoice(side + CharacterStyle, "find.format.characterStyle",
-            [none, .. styles.Character.All.Select(style => new FindChoiceValue(style.Name, style.Name))], replacing);
+            [none, .. styles.Character.All.Select(style => new FindChoiceValue(style.Name, names.Title(style)))], replacing);
         yield return new FindChoice(side + Emphasis, "find.format.emphasis",
             [none, .. new[] { "bold", "notBold", "italic", "notItalic", "underline", "notUnderline" }.Select(key => new FindChoiceValue(key, texts["find.format." + key]))], replacing);
     }

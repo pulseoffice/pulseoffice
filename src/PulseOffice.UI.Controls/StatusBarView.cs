@@ -253,6 +253,22 @@ public sealed class StatusBarView : ContentControl
         }
     }
 
+    private WeakReference<Avalonia.Input.IInputElement>? _returnFocus;
+
+    private void RememberFocus(TextBox input)
+    {
+        if (input.IsFocused) return;
+        _returnFocus = TopLevel.GetTopLevel(input)?.FocusManager?.GetFocusedElement() is { } focused ? new WeakReference<Avalonia.Input.IInputElement>(focused) : null;
+    }
+
+    private void ReturnFocus(TextBox input)
+    {
+        Avalonia.Input.IInputElement? target = null;
+        _returnFocus?.TryGetTarget(out target);
+        _returnFocus = null;
+        if (target is Visual returning && TopLevel.GetTopLevel(returning) is not null && !ReferenceEquals(target, input) && target.IsEffectivelyVisible) target.Focus();
+    }
+
     public TextBox? InputOf(string id) => _inputs.TryGetValue(id, out var input) ? input : null;
 
     private TextBox InputFor(StatusSegment segment)
@@ -287,17 +303,27 @@ public sealed class StatusBarView : ContentControl
                 if (e.Key == Avalonia.Input.Key.Escape)
                 {
                     input.Text = segment.Text;
+                    ReturnFocus(input);
                     e.Handled = true;
                 }
                 else if (e.Key == Avalonia.Input.Key.Enter)
                 {
-                    if (segment.Accept?.Invoke(input.Text ?? string.Empty) == true) input.Text = segment.Text;
+                    if (segment.Accept?.Invoke(input.Text ?? string.Empty) == true)
+                    {
+                        input.Text = segment.Text;
+                        ReturnFocus(input);
+                    }
                     else input.SelectAll();
                     e.Handled = true;
                 }
             };
+            input.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, _) => RememberFocus(input), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
             segment.FocusRequested += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(
-                () => input.Focus(Avalonia.Input.NavigationMethod.Tab), Avalonia.Threading.DispatcherPriority.Background);
+                () =>
+                {
+                    RememberFocus(input);
+                    input.Focus(Avalonia.Input.NavigationMethod.Tab);
+                }, Avalonia.Threading.DispatcherPriority.Background);
             _inputs[segment.Id] = input;
         }
         if (!input.IsFocused) input.Text = segment.Text;

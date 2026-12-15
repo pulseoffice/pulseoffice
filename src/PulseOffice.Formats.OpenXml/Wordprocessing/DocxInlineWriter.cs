@@ -54,7 +54,7 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
         var marks = order.Ordered(paragraph.Marks.Concat(FieldBookmarks(paragraph))).ToList();
         var next = 0;
         var position = 0;
-        foreach (var run in paragraph.Content.Runs)
+        foreach (var run in WrittenRuns(paragraph.Content))
         {
             var start = 0;
             while (start < run.Text.Length || (run.Text.Length == 0 && start == 0))
@@ -78,6 +78,9 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
         context.OpenDeletion = state.Deletion;
         return Level(pieces, new Cursor(), context, null);
     }
+
+    private IReadOnlyList<TextRun> WrittenRuns(TextParagraph content) =>
+        content.Runs.Count > 0 || content.Text.Length == 0 ? content.Runs : content.EffectiveRuns();
 
     private IEnumerable<Segment> Continued(ParagraphBlock paragraph, DocxWriteContext context)
     {

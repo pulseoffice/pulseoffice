@@ -56,13 +56,15 @@ public interface IRunTypesetter
     TypesetRun Typeset(TextRun run, FontKey font);
 }
 
-public sealed class RunTypesetter(ITextMeasurer measurer, ITextCaseMapping cases, LayoutOptions options, IAsianScriptRanges scripts) : IRunTypesetter
+public sealed class RunTypesetter(
+    ITextMeasurer measurer, ITextCaseMapping cases, LayoutOptions options, IAsianScriptRanges scripts, IGlyphCoverage coverage, IFontFallback fallback) : IRunTypesetter
 {
     public TypesetRun Typeset(TextRun run, FontKey font)
     {
         var text = cases.Map(run.Text, run.Case ?? TextCase.None, run.Language);
         IReadOnlyList<TypesetSpan> spans = run.SmallCaps ? SmallCapitals(run.Text, ref text, font) : [new TypesetSpan(0, text.Length, font)];
         if (run.AsianFont is { Length: > 0 } asian) spans = Asian(spans, text, asian);
+        spans = Covered(spans, text);
         var advances = new double[text.Length];
         foreach (var span in spans)
         {
@@ -71,6 +73,43 @@ public sealed class RunTypesetter(ITextMeasurer measurer, ITextCaseMapping cases
         }
         Adjust(run, text, advances);
         return new TypesetRun(text, spans, advances);
+    }
+
+    private IReadOnlyList<TypesetSpan> Covered(IReadOnlyList<TypesetSpan> spans, string text)
+    {
+        var result = new List<TypesetSpan>(spans.Count);
+        foreach (var span in spans)
+        {
+            var part = text[span.Start..span.End];
+            var missing = coverage.Missing(span.Font, part);
+            if (!missing.Contains(true))
+            {
+                result.Add(span);
+                continue;
+            }
+            var start = 0;
+            var current = span.Font;
+            for (var i = 0; i < part.Length; i++)
+            {
+                if (char.IsLowSurrogate(part[i])) continue;
+                var font = Font(part, i, missing[i], span.Font, current);
+                if (font == current) continue;
+                if (i > start) result.Add(new TypesetSpan(span.Start + start, span.Start + i, current));
+                start = i;
+                current = font;
+            }
+            result.Add(new TypesetSpan(span.Start + start, span.End, current));
+        }
+        return result;
+    }
+
+    private FontKey Font(string text, int index, bool missing, FontKey own, FontKey current)
+    {
+        var character = text[index];
+        if (CharUnicodeInfo.GetUnicodeCategory(character) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark || char.IsWhiteSpace(character) && current != own) return current;
+        if (!missing) return own;
+        var codePoint = char.IsHighSurrogate(character) && index + 1 < text.Length ? char.ConvertToUtf32(character, text[index + 1]) : character;
+        return fallback.FamilyFor(codePoint, own) is { Length: > 0 } family ? own with { Family = family } : own;
     }
 
     private IReadOnlyList<TypesetSpan> Asian(IReadOnlyList<TypesetSpan> spans, string text, string asian) =>

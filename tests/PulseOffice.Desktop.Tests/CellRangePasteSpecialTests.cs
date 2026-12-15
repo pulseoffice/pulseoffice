@@ -54,7 +54,7 @@ public sealed class CellRangePasteSpecialTests(HeadlessDesktopSession headless)
 
         Assert.True(await suite.Paste(ModuleKind.Documents, ExchangePasteMode.Image));
         var placed = Assert.Single(folio.Document.Objects.All);
-        Assert.Equal(placed.Id, folio.SelectedObjectId);
+        Assert.Null(folio.SelectedObjectId);
         Assert.Equal(picture.Size, placed.Size);
         using var decoded = new Bitmap(new MemoryStream(picture.Data.ToArray()));
         var pixels = new BitmapPixels().Read(decoded);

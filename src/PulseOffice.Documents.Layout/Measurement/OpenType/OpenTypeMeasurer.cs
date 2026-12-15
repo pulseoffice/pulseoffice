@@ -29,6 +29,8 @@ public sealed class ExactAdvances : IAdvanceGrid
 
 public sealed class OpenTypeMeasurer(IFontFileLocator locator, IVerticalMetrics vertical, IAdvanceGrid grid, IKerningApplier kerning, ITextMeasurer fallback) : ITextMeasurer
 {
+    private readonly IgnorableCharacters _ignorable = new();
+
     public OpenTypeMeasurer(IFontFileLocator locator, IVerticalMetrics vertical, IAdvanceGrid grid, ITextMeasurer fallback)
         : this(locator, vertical, grid, new PairKerningApplier(), fallback)
     {
@@ -51,7 +53,7 @@ public sealed class OpenTypeMeasurer(IFontFileLocator locator, IVerticalMetrics 
         for (var i = 0; i < text.Length; i++)
         {
             var character = text[i];
-            if (character == '\u00AD' || char.IsLowSurrogate(character)) continue;
+            if (_ignorable.Contains(character) || char.IsLowSurrogate(character)) continue;
             var codePoint = char.IsHighSurrogate(character) && i + 1 < text.Length ? char.ConvertToUtf32(character, text[i + 1]) : character;
             glyphs[i] = file.GlyphOf(codePoint == '\t' ? ' ' : codePoint);
             units[i] = file.AdvanceOfGlyph(glyphs[i]);

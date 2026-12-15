@@ -1,4 +1,5 @@
 using PulseOffice.Documents.Blocks;
+using PulseOffice.Documents.Layout.Inline;
 using PulseOffice.Documents.Layout.Tree;
 using PulseOffice.Documents.Styles;
 
@@ -65,7 +66,14 @@ public sealed class TableMeasure(IParagraphEntries entries, IBlockTree tree, ITa
         var entry = entries.Entry(document, new EntryRequest(paragraph, paragraph.Content, null));
         var lines = entry.Lines(Unbounded);
         if (kind == TableMeasureKind.Minimal) return lines.Select(WidestWord).DefaultIfEmpty(0).Max();
-        return lines.Select(line => line.Runs.Select(run => run.X + run.Advances.Sum()).DefaultIfEmpty(0).Max()).DefaultIfEmpty(0).Max();
+        return lines.Select(line => Extent(line, entry.Frame)).DefaultIfEmpty(0).Max();
+    }
+
+    private double Extent(ComposedLine line, ParagraphFrame frame)
+    {
+        if (line.Runs.Count == 0) return 0;
+        var lead = frame.MarginLeft + (line.Index == 0 ? Math.Max(0, frame.FirstLineIndent) : 0);
+        return lead + line.Runs.Max(run => run.X + run.Advances.Sum()) - line.Runs.Min(run => run.X) + frame.MarginRight;
     }
 
     private double WidestWord(ComposedLine line)

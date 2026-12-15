@@ -63,6 +63,35 @@ public class StaleMenuContextTests(HeadlessDesktopSession headless)
     }, TestContext.Current.CancellationToken);
 
     [Fact]
+    public Task The_menu_bar_builds_a_menu_s_items_only_when_it_opens() => headless.Session.Dispatch(() =>
+    {
+        var workspace = new DocumentWorkspace();
+        var registry = new CommandRegistry(Fake<PulseOffice.Localization.ITextCatalog>());
+        registry.Register(new CommandDefinition
+        {
+            Id = new CommandId("test.menu"),
+            Module = ModuleKind.Sheets,
+            MenuPath = "File/Probe",
+            Execute = (_, _) => Task.CompletedTask,
+        });
+        var executor = new CommandExecutor(
+            Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), Fake<PulseOffice.UI.Controls.Notifications.INotificationHistory>(),
+            registry, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<ICommandRecorder>(), new CommandEffectChecks([]), workspace,
+            NullLogger<CommandExecutor>.Instance);
+        var factory = new CommandSurfaceFactory(
+            registry, new RibbonProjection(registry, Fake<IRibbonDisplayMap>()), executor, workspace, new MenuPlanner(),
+            Fake<PulseOffice.UI.Controls.Text.ITextEditingRouter>());
+        workspace.Open(new OpenDocument(ModuleKind.Sheets, "Conti", new Panel(), new UndoStack()));
+
+        var top = Assert.IsType<MenuItem>(Assert.Single(factory.BuildMenu(workspace.Context).Items));
+        Assert.DoesNotContain(top.Items.OfType<MenuItem>(), item => item.IsVisible);
+
+        top.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent, top));
+
+        Assert.Contains(top.Items.OfType<MenuItem>(), item => item.IsVisible && item.IsEnabled);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public Task A_command_with_a_checked_state_shows_it_in_the_menu() => headless.Session.Dispatch(() =>
     {
         var workspace = new DocumentWorkspace();

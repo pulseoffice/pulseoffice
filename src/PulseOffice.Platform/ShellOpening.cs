@@ -30,10 +30,20 @@ public sealed class ShellOpener(IShellLaunch launch) : IShellOpener
         ArgumentException.ThrowIfNullOrEmpty(url);
 
         if (!Uri.TryCreate(url, UriKind.Absolute, out var address)
-            || (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps))
-            return OperationResult<bool>.Fail(Diagnostic.Error("OPEN003", "Only http and https can be opened."));
+            || (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps && address.Scheme != Uri.UriSchemeMailto))
+            return OperationResult<bool>.Fail(Diagnostic.Error("OPEN003", "Only http, https and mailto can be opened."));
 
-        return launch.Launch(address.ToString());
+        return launch.Launch(address.Scheme == Uri.UriSchemeMailto ? SafeMail(address) : address.ToString());
+    }
+
+    private string SafeMail(Uri address)
+    {
+        string[] allowed = ["to", "cc", "bcc", "subject", "body"];
+        var kept = address.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Where(pair => allowed.Contains(pair.Split('=')[0], StringComparer.OrdinalIgnoreCase));
+        var query = string.Join('&', kept);
+        var recipients = address.OriginalString[(Uri.UriSchemeMailto.Length + 1)..].Split('?')[0];
+        return "mailto:" + recipients + (query.Length > 0 ? "?" + query : string.Empty);
     }
 
     public OperationResult<bool> OpenFile(string path)

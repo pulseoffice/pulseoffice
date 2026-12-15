@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using PulseOffice.Documents.Layout.Flow;
 using PulseOffice.Documents.Layout.Inline;
 using PulseOffice.Documents.Layout.Lines;
+using PulseOffice.Documents.Layout.Measurement;
 using PulseOffice.Documents.Layout.Queries;
 using PulseOffice.Text.Rich;
 
@@ -35,6 +36,8 @@ public static class LayoutServiceCollectionExtensions
         services.AddSingleton<IHyphenationLimits, HyphenationLimits>();
         services.AddSingleton<ITextCaseMapping, TextCaseMapping>();
         services.AddSingleton<IAsianScriptRanges, AsianScriptRanges>();
+        services.TryAddSingleton<IGlyphCoverage, FullGlyphCoverage>();
+        services.TryAddSingleton<IFontFallback, NoFontFallback>();
         services.AddSingleton<IRunTypesetter, RunTypesetter>();
         services.AddSingleton<IDropCapShaper, DropCapShaper>();
         services.AddSingleton<IParagraphShaper, ParagraphShaper>();

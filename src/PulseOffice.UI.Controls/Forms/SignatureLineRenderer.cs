@@ -24,7 +24,7 @@ public sealed class SignatureLineRenderer : ISignatureLineRenderer
         context.DrawRectangle(palette.Field, new Pen(palette.Border), bounds, 4, 4);
 
         var inner = bounds.Deflate(new Thickness(10, 8));
-        var ruleY = inner.Y + (inner.Height * 0.52);
+        var ruleY = RuleY(inner);
 
         context.DrawLine(
             new Pen(palette.Text, 1),
@@ -56,6 +56,10 @@ public sealed class SignatureLineRenderer : ISignatureLineRenderer
         if (!string.IsNullOrWhiteSpace(footer))
             Text(context, culture, footer, palette.Muted, new Rect(inner.X, ruleY + 21, inner.Width, 14), 11);
     }
+
+    public double FooterBottom(Rect inner) => RuleY(inner) + 21 + 14;
+
+    private double RuleY(Rect inner) => Math.Max(inner.Y + 18, Math.Min(inner.Y + (inner.Height * 0.52), inner.Bottom - 35));
 
     private static void Text(DrawingContext context, System.Globalization.CultureInfo culture, string text, IBrush ink, Rect bounds, double size)
     {

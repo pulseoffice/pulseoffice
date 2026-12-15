@@ -89,9 +89,11 @@ public sealed class SpreadsheetDocumentService(
         return stream => formats.ReadDelimited(path, stream, chosen);
     }
 
+    protected override string? LanguageOf(Workbook model) => model.TextLanguage;
+
     protected override OpenDocument CreateDocument(Workbook model, string name) => documents.CreateFrom(model, name);
 
-    protected override Func<string, OpenDocument> Prepare(Workbook model, CancellationToken ct)
+    protected override Func<string, OpenDocument> Prepare(Workbook model, string name, IProgress<double> progress, CancellationToken ct)
     {
         var prepared = documents.Prepare(model, ct);
         return name => documents.CreateFrom(prepared, name);

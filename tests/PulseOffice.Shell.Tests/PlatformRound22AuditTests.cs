@@ -77,6 +77,16 @@ public class PlatformRound22AuditTests
     }
 
     [Fact]
+    public void A_mailto_address_reaches_the_launcher_without_attachments()
+    {
+        var launch = new RecordingLaunch();
+
+        Assert.True(new ShellOpener(launch).OpenUrl("mailto:prova@example.org?subject=Ciao&attach=/etc/passwd").Succeeded);
+
+        Assert.Equal("mailto:prova@example.org?subject=Ciao", Assert.Single(launch.Targets));
+    }
+
+    [Fact]
     public async Task XdgEmailNeverReceivesARecipientThatIsAMailtoUriOrAnOption()
     {
         var process = new RecordingProcess();

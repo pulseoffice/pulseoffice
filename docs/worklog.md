@@ -15904,3 +15904,113 @@ What changed:
 - Paste Special offers plain text for foreign HTML/RTF; Paste as Rows/Columns/Nested Table read the system clipboard.
 - Font box: Enter on a name with no match applies nothing and says so. Half-width converts katakana (length-changing
   transforms now apply run by run). Asian Phonetic Guide applies an edited base text.
+
+## Large-file opening, round 2 (2026-12-15)
+Measured on Linux with the Debug build on a virtual display, opening the round 1 files from the command line, with a
+temporary 15 ms interface-thread heartbeat that logs every gap over 150 ms (not committed). "Before" is round 1's table.
+
+| File | Preparation off thread (after) | Longest freeze before | Longest freeze after |
+|---|---|---|---|
+| ODT, 1,177 pages | 2.3 s (pagination, word learning, word count) | 3.4 s | 0.76 s, then one 0.44 s gap at first draw |
+| DOCX, same text | 2.6 s | 3.3 s | 1.0 s, then 0.55 s |
+| ODP, 300 slides | none | 1.4 s | 0.94 s, then 0.84 s |
+| PPTX, 300 slides | none | 1.8 s | 0.94 s, then 0.85 s |
+
+What changed:
+- `ModuleDocumentService.Prepare(model, name, progress, ct)`: the strategy gets the Preparing stage's progress.
+- Folio: `IFolioDocumentFactory.Prepare` learns completion words, counts the body words and runs the whole first
+  pagination off the interface thread on its own `IDocumentLayoutEngine` (from the engine factory), observed by a
+  `PaginationObserver` (`PaginationRequest.Observer`: progress per flow item in 1% steps, cancellation between items);
+  `FolioPreparation` (document, engine, layout) seeds `FolioEditor`, which settles shapes and connectors on first use and
+  relayouts incrementally after edits. The layout handed over is always complete, so print, PDF export, page-count
+  fields and indexes need no forcing. Thread safety: the engine, flow builder and page frames are per engine; the shared
+  layout singletons were reviewed for state: only `PageBackdrops` held a plain dictionary (now concurrent); the rest are
+  stateless or use weak tables, locks or concurrent dictionaries (measurer, faces, shaper, word completion).
+  `ObservedPaginationTests` runs two documents on two threads through the same singletons.
+- Folio's word-count status recounted the whole story on every update (0.25 s per keystroke and on open for this file):
+  `IFolioWordTally` caches the count per document revision and story, and preparation fills it.
+- Ledger: `CalculationEngine.RecalculateAllObserving(ct)` checks the token while parsing and between formula cells, so
+  Cancel stops a long recalculation midway (the half-calculated workbook is discarded).
+- Deck: slide tiles of the filmstrip and the sorter wrap their picture in the shared `ViewportDeferredHost`
+  (UI.Controls.Panels): an aspect-sized placeholder until it comes within one tile of the scroll viewport, so off-screen
+  thumbnails are never measured or drawn. The shared `ThumbnailGallery` already virtualizes its rows.
+- Where the remaining freeze goes (measured with temporary timers): for Folio, activating the document (context listeners
+  and `Announce` updating command states, about 0.2 s each) and the first draw; for Deck, building the 300 tile controls
+  (0.2 s) and activation. Queued in `docs/audit-queue.md`.
+- Seen on screen: the 300-slide deck opens with the first slide in the editor and the first tiles drawn; the 1,177-page
+  document opens with its pages and the status bar's bar runs through the preparation stage.
+- Not done: the per-document loading surface (tab with name, bar and Cancel created at once); see the queue.
+## Linux battery F1.1 recheck to F2.4 fixes (2026-12-15)
+
+- Envelope page lost in DOCX: `Envelopes` built paragraphs with text but no runs, and the DOCX inline writer writes runs
+  only. The envelope now builds proper runs, and `DocxInlineWriter` writes a run-less paragraph's text as one run (no
+  paragraph can lose its text silently again). The addressee's drop was ignored on screen because `SpaceBefore` was not
+  marked explicit; envelope placement (`EnvelopePlacement`) is now one shared definition used by the inserted page and
+  the dialog preview, so both put the addressee at the same spot.
+- DOCX auto-width tables with centred header text reopened with two wide and two sliver columns: `TableMeasure` took
+  the right edge of each line measured at unbounded width, so centred or right-aligned text measured about 50,000 pt.
+  It now measures the glyph extent plus the paragraph indents.
+- Linked sub-document breaks lost in DOCX: the writer only turned page-style breaks of top-level paragraphs into
+  `w:sectPr`; a single-column region (`SectionBlock`) holding page-style breaks is now written through the same body
+  walk, so its landscape page and numbering restart become sections; the region itself still comes back from our block
+  properties bookmarks.
+- `mailto:` links open with the system mail handler (`ShellOpener`, only `to`, `cc`, `bcc`, `subject`, `body` kept, so
+  no `attach` reaches the mail client); the refusal text names e-mail addresses.
+- Esc closes the shared side panel (Find, and every other page in the three modules) and focus returns to what had it
+  before; the status-bar input fields (Go to Page) give focus back after Enter or Esc.
+- Pasted pictures leave the caret after them instead of selecting them, as other word processors do.
+- Find and Replace lists paragraph and character styles by their translated names.
+- Missing glyphs: layout now falls back by coverage (`IGlyphCoverage`, `IFontFallback`; the interface uses the system
+  font manager's character match), so Hebrew in a font without Hebrew is measured and drawn in the same fallback face;
+  default-ignorable characters (soft hyphen, bidi marks, word joiner, variation selectors) take no width.
+- Signature line: the rule moves up when the object is short, so the instructions line fits; the dialog no longer
+  says "on the sheet" in Folio.
+- Connectors glue to closed freeform shapes (polygons).
+- Linux `STRING` target: verified in Avalonia 12.1.2 sources (`DataFormatHelper`, `SelectionDataProvider`) that every
+  text atom, `STRING` included, is mapped to `DataFormat.Text` and `STRING` is encoded as ASCII; our extra `STRING`
+  bytes format was never served and only listed `STRING` twice in `TARGETS`. It is removed; the ASCII encoding is
+  Avalonia's (queued).
+
+## Large-file opening, round 3 (2026-12-15)
+Measured as in round 2: Linux, Debug build, virtual display, the round 1 files opened from the command line, a temporary
+15 ms interface-thread heartbeat logging gaps over 150 ms (not committed), two runs each. The app's own first frame
+(about 0.5 s, then one 0.16 s gap) comes before the document and is the same with or without a file, so it is left out.
+
+| File | Freezes before (round 2) | Freezes after |
+|---|---|---|
+| ODT, 1,177 pages | 0.76 s, then 0.44 s | 0.17–0.18 s, then 0.17–0.19 s |
+| DOCX, same text | 1.0 s, then 0.55 s | 0.19 s (one gap) |
+| ODP, 300 slides | 0.94 s, then 0.84 s | 0.35 s, then 0.48 s |
+| PPTX, 300 slides | 0.94 s, then 0.85 s | 0.38 s, then 0.50–0.55 s |
+
+What changed:
+- Per-document loading surface: every open from a file opens at once a placeholder `OpenDocument` (`IsLoading`, empty
+  history, no model or path) whose view is the shared `DocumentLoadingView` (UI.Controls.Loading: file name, stage text,
+  determinate bar in the module accent, Cancel), built by `IDocumentLoadingSurfaces`. `IDocumentLoadIndicator.BeginOpen`
+  returns the `IDocumentOpenSession` (`PlaceholderDocumentLoadSession`), whose progress goes to that view; the sessions
+  share their stage arithmetic in the `DocumentLoadSession` base (Template Method; the status-bar session is the other
+  subclass and is used only by `ReadAsync`, which opens no tab, so there is never a second bar). `Present` replaces the
+  placeholder in place (`IDocumentWorkspace.Replace`: same tab position, activated only if the placeholder was active);
+  closing the tab or Cancel cancels the token; a failure or cancel closes the placeholder. A loading document publishes
+  a context with only `DocumentState.Loading`: module commands are disabled (`CommandDefinition.IsEnabled`), shell
+  commands needing a document are disabled because `DocumentOpen` is absent. Save, recents, recovery and autosave never
+  see it as modified; the MCP agent lists and resolves only ready documents; drop-paste skips it; its tab cannot be torn
+  off.
+- Measured where activation went (temporary timers on every context and activation listener, the Folio and slide
+  canvases and the filmstrip): each context change rebuilt the whole menu bar and ribbon (25–96 ms, and activation
+  raised three in a row); the first Folio page draw spent 206 ms and the first Deck slide draw 148 ms loading the spelling
+  dictionary on the interface thread; Folio's first draw 70 ms after that; Deck's view construction 160 ms (filmstrip
+  50 ms) and attach 145 ms. Fixes: `ShellWindow` coalesces context changes into one posted refresh; top-level menus fill
+  their items when they open; `ModuleDocumentService` preloads the module language's dictionary on the worker
+  (`ILanguageResourcesPreload`, `LanguageOf` per module: shared by Folio, Deck and Ledger); slide tiles build their
+  `SlideView` only when `ViewportDeferredHost` realizes (it now takes a factory).
+- Folio progressive display was not built. The pagination converges on page-count fields (the engine re-paginates
+  when the estimated page count changes), so early pages can still change; showing them would need a read-only partial
+  layout view and the model is read by the worker during the pass, so edits would race it. The safe choice taken: the
+  document stays behind its loading tab until the pass ends, and everything else stays usable meanwhile.
+- Seen on screen: the DOCX opens with a "big" tab at once; the tab shows "big.docx", the stage ("lettura del
+  contenuto") and a blue bar about three quarters along, with Annulla; the ribbon shows only the shell's View and Tools
+  tabs while loading. Then the document appears with "Pagina 1 di 1177" and "620000 parole" in the status bar. The PPTX
+  opens with the first slide in the editor, five tiles drawn in the filmstrip and "Diapositiva 1 di 300".
+- Not done: Deck stays over the 0.25 s target (view construction, attach of 300 tile frames and the first layout);
+  virtualizing the filmstrip is queued. The measurement files carry no images (the generator was not extended).

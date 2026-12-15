@@ -419,7 +419,18 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `ProgressReportingStream` (Foundation.Loading: bytes consumed → progress, cancellation inside any reader), runs the
     module's `Prepare` strategy on a worker thread (Ledger recalculates there) and only builds the view on the interface
     thread; `IDocumentLoadIndicator` (Shell) shows the stages as one determinate status-bar bar with Cancel. Cancelling
-    before the view opens nothing. Log: docs/worklog.md, "Large-file opening pipeline".
+    before the view opens nothing. Since round 2 the strategy gets the stage's progress: Folio paginates the whole document,
+    learns words and counts them there on its own layout engine (`FolioPreparation` seeds the editor; no partial layouts
+    exist, so print, PDF and page counts never wait), Ledger's recalculation observes the token between cells, and Deck's
+    slide tiles defer their pictures through the shared `ViewportDeferredHost` until they near the viewport. Since round 3
+    every open shows at once a loading tab: a placeholder `OpenDocument` (`IsLoading`, no model) with the shared
+    `DocumentLoadingView` (name, stage, bar, Cancel) that publishes a `DocumentState.Loading` context (module commands
+    disabled), cancels the load when closed and is replaced in place by the ready document
+    (`IDocumentWorkspace.Replace`); the status-bar bar remains only for reads that open no tab. The pipeline preloads the
+    module language's spelling dictionary on the worker, the shell coalesces context refreshes and fills menus on
+    opening, and slide tiles build their slide view only when realized. Folio still shows its pages only after the whole
+    pagination pass (no progressive display: see the queue). Log: docs/worklog.md, "Large-file opening pipeline",
+    "Large-file opening, round 2" and "Large-file opening, round 3".
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.

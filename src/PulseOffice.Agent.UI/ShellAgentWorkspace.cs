@@ -44,7 +44,7 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
     }
 
     public Task<IReadOnlyList<AgentDocumentInfo>> DocumentsAsync(CancellationToken ct) =>
-        services.Ui.InvokeAsync(() => Task.FromResult<IReadOnlyList<AgentDocumentInfo>>([.. Workspace.Documents.Select(Describe)]));
+        services.Ui.InvokeAsync(() => Task.FromResult<IReadOnlyList<AgentDocumentInfo>>([.. Ready.Select(Describe)]));
 
     public Task<AgentDocumentInfo> OpenAsync(string path, IReadOnlyDictionary<string, string> options, CancellationToken ct) => Editing(async () =>
     {
@@ -192,7 +192,7 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
         services.Gate.HoldingAsync(document, () => work(document));
 
     private OpenDocument Find(string documentId) =>
-        Workspace.Documents.FirstOrDefault(document => services.Ids.IdOf(document) == documentId)
+        Ready.FirstOrDefault(document => services.Ids.IdOf(document) == documentId)
         ?? throw new AgentHostException($"No open document has the id '{documentId}': see list_documents.");
 
     private OpenDocument Resolve(AgentTarget target)
@@ -206,12 +206,14 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
         }
 
         if (target.Module is not { } module)
-            return Workspace.Active ?? throw new AgentHostException("No document is open: use create_document or open_document.");
+            return Workspace.Active is { IsLoading: false } current ? current : throw new AgentHostException("No document is open: use create_document or open_document.");
 
-        if (Workspace.Active is { } active && active.Module == module) return active;
-        return Workspace.Documents.LastOrDefault(document => document.Module == module)
+        if (Workspace.Active is { IsLoading: false } active && active.Module == module) return active;
+        return Ready.LastOrDefault(document => document.Module == module)
             ?? throw new AgentHostException($"No {ModuleIdentity.For(module).BrandName} document is open: use create_document or open_document.");
     }
+
+    private IEnumerable<OpenDocument> Ready => Workspace.Documents.Where(document => !document.IsLoading);
 
     private AgentDocumentInfo Describe(OpenDocument document) =>
         new(services.Ids.IdOf(document), document.Module, document.Title, document.Path, document.IsModified,

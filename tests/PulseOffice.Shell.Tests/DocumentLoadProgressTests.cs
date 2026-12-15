@@ -48,7 +48,7 @@ public sealed class DocumentLoadProgressTests
         var texts = new FakeTextCatalog();
         using var notifications = new NotificationCenter(TimeProvider.System);
         var status = new StatusBarService(TimeProvider.System, notifications, new NotificationHistory(TimeProvider.System));
-        var indicator = new StatusBarDocumentLoadIndicator(status, texts, new DocumentLoadStageWeights());
+        var indicator = new WorkspaceDocumentLoadIndicator(status, new DocumentWorkspace(), new RecordingLoadingSurfaces(), texts, new DocumentLoadStageWeights());
 
         var session = indicator.Begin("grande.ods", CancellationToken.None);
         var activity = Assert.Single(status.Activities);

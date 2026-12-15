@@ -112,7 +112,11 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
     public IReadOnlyList<PageBox> Run()
     {
         var flow = _request.Flow;
-        while (_flowIndex < flow.Count && !_converged) flow[_flowIndex].Accept(this);
+        while (_flowIndex < flow.Count && !_converged)
+        {
+            _request.Observer.Advanced(_flowIndex, flow.Count);
+            flow[_flowIndex].Accept(this);
+        }
         while (!_converged && _footnotes.HasPending) NewPage(null);
         if (!_converged) Close();
         return _pages;

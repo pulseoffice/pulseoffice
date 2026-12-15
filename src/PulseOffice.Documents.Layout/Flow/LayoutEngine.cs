@@ -10,6 +10,8 @@ public interface IDocumentLayoutEngine
 {
     DocumentLayout Layout(TextDocument document);
 
+    DocumentLayout Layout(TextDocument document, IPaginationObserver observer);
+
     DocumentLayout Relayout(TextDocument document, DocumentLayout previous);
 
     void Invalidate();
@@ -41,9 +43,13 @@ public sealed class DocumentLayoutEngine(
         _geometries.Clear();
     }
 
-    public DocumentLayout Layout(TextDocument document) => Layout(document, 1);
+    public DocumentLayout Layout(TextDocument document) => Layout(document, 1, new PaginationObserver(null, CancellationToken.None));
 
-    private DocumentLayout Layout(TextDocument document, int estimate)
+    public DocumentLayout Layout(TextDocument document, IPaginationObserver observer) => Layout(document, 1, observer);
+
+    private DocumentLayout Layout(TextDocument document, int estimate) => Layout(document, estimate, new PaginationObserver(null, CancellationToken.None));
+
+    private DocumentLayout Layout(TextDocument document, int estimate, IPaginationObserver observer)
     {
         Synchronize(document.Styles);
         var usesCount = counts.Present(document);
@@ -56,7 +62,7 @@ public sealed class DocumentLayoutEngine(
         while (true)
         {
             flow = Flow(document, Text(document, count), onPage, out var notes, out var body);
-            pages = paginator.Paginate(Request(document, flow, notes, body, [], new PageStart(0, 0, document.InitialPageStyle), null, count));
+            pages = paginator.Paginate(Request(document, flow, notes, body, [], new PageStart(0, 0, document.InitialPageStyle), null, count) with { Observer = observer });
             var changed = false;
             if (usesCount && pages.Count != count)
             {

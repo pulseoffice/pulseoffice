@@ -228,20 +228,33 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         protected override void Loaded(Probe model) => model.Loaded = true;
 
+        protected override string? LanguageOf(Probe model) => "it-IT";
+
         public Action<CancellationToken>? Preparing { get; set; }
 
         public int PreparingThread { get; private set; }
 
-        protected override Func<string, OpenDocument> Prepare(Probe model, CancellationToken ct)
+        protected override Func<string, OpenDocument> Prepare(Probe model, string name, IProgress<double> progress, CancellationToken ct)
         {
             PreparingThread = Environment.CurrentManagedThreadId;
             Preparing?.Invoke(ct);
-            return base.Prepare(model, ct);
+            return base.Prepare(model, name, progress, ct);
         }
     }
 
-    private sealed class RecordingLoadIndicator : IDocumentLoadIndicator, IDocumentLoadSession
+    private sealed class RecordingLoadIndicator(IDocumentWorkspace workspace) : IDocumentLoadIndicator, IDocumentOpenSession
     {
+        public OpenDocument Placeholder { get; } =
+            new(ModuleKind.Sheets, "loading", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { IsLoading = true };
+
+        public IDocumentOpenSession BeginOpen(ModuleKind module, string name, CancellationToken ct)
+        {
+            Token = ct;
+            return this;
+        }
+
+        public void Present(OpenDocument document) => workspace.Open(document);
+
         public List<PulseOffice.Foundation.Loading.DocumentLoadStage> Stages { get; } = [];
 
         public bool Ended { get; private set; }
@@ -289,7 +302,30 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, indicator ?? new StatusBarDocumentLoadIndicator(status, texts, new DocumentLoadStageWeights()), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, indicator ?? new WorkspaceDocumentLoadIndicator(status, _workspace, new RecordingLoadingSurfaces(), texts, new DocumentLoadStageWeights()), _preload, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+    }
+
+    private readonly RecordingPreload _preload = new();
+
+    private sealed class RecordingPreload : PulseOffice.Foundation.Loading.ILanguageResourcesPreload
+    {
+        public List<(string? Language, int Thread)> Preloaded { get; } = [];
+
+        public void Preload(string? language) => Preloaded.Add((language, Environment.CurrentManagedThreadId));
+    }
+
+    [Fact]
+    public async Task Language_resources_are_preloaded_on_the_preparation_worker()
+    {
+        var path = Path.Combine(_folder, "lingua.ods");
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        var service = Service();
+
+        await service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+        var (language, thread) = Assert.Single(_preload.Preloaded);
+        Assert.Equal("it-IT", language);
+        Assert.Equal(service.PreparingThread, thread);
     }
 
     private OpenDocument Untitled(string title) =>
@@ -300,7 +336,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
     {
         var path = Path.Combine(_folder, "fasi.ods");
         await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
-        var indicator = new RecordingLoadIndicator();
+        var indicator = new RecordingLoadIndicator(_workspace);
 
         await Service(indicator: indicator).OpenAsync(path, TestContext.Current.CancellationToken);
 
@@ -340,11 +376,52 @@ public sealed class ModuleDocumentServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Closing_the_loading_tab_while_preparing_cancels_the_open()
+    {
+        var path = Path.Combine(_folder, "chiuso.ods");
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var service = Service();
+        service.Preparing = ct =>
+        {
+            entered.SetResult();
+            ct.WaitHandle.WaitOne();
+            ct.ThrowIfCancellationRequested();
+        };
+
+        var opening = service.OpenAsync(path, TestContext.Current.CancellationToken);
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        var placeholder = Assert.Single(_workspace.Documents);
+        Assert.True(placeholder.IsLoading);
+        _workspace.Close(placeholder);
+        await opening.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.Empty(_workspace.Documents);
+        Assert.Empty(_recents.Remembered);
+    }
+
+    [Fact]
+    public async Task A_finished_open_replaces_its_loading_tab()
+    {
+        var path = Path.Combine(_folder, "pronto.ods");
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        var opened = new List<OpenDocument>();
+        _workspace.DocumentOpened += (_, document) => opened.Add(document);
+
+        await Service().OpenAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, opened.Count);
+        Assert.True(opened[0].IsLoading);
+        Assert.Same(opened[1], Assert.Single(_workspace.Documents));
+        Assert.Same(opened[1], _workspace.Active);
+    }
+
+    [Fact]
     public async Task A_template_opened_as_new_goes_through_the_same_stages()
     {
         var path = Path.Combine(_folder, "modello.ots");
         await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
-        var indicator = new RecordingLoadIndicator();
+        var indicator = new RecordingLoadIndicator(_workspace);
 
         Assert.True(await Service(indicator: indicator).OpenAsNewAsync(path, TestContext.Current.CancellationToken));
 
@@ -358,7 +435,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var stream = new WatchedStream(Encoding.UTF8.GetBytes("dati"));
         _dialogs.Chosen = new ChosenFile(Path.Combine(_folder, "aperto.ods"), "aperto.ods") { OpenRead = _ => Task.FromResult<Stream>(stream), OpenWrite = _ => throw new InvalidOperationException() };
         bool? closedWhenAnnounced = null;
-        _workspace.DocumentOpened += (_, _) => closedWhenAnnounced = stream.Closed;
+        _workspace.DocumentOpened += (_, opened) => { if (!opened.IsLoading) closedWhenAnnounced = stream.Closed; };
 
         await Service().OpenAsync(TestContext.Current.CancellationToken);
 
@@ -371,7 +448,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var path = Path.Combine(_folder, "scrivibile.ods");
         await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
         bool? writable = null;
-        _workspace.DocumentOpened += (_, _) => writable = new FileWriteAccess(new FileFailureClassifier()).Blocker(path) == FileWriteBlock.None;
+        _workspace.DocumentOpened += (_, opened) => { if (!opened.IsLoading) writable = new FileWriteAccess(new FileFailureClassifier()).Blocker(path) == FileWriteBlock.None; };
 
         await Service().OpenAsync(path, TestContext.Current.CancellationToken);
 

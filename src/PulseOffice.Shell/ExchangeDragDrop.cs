@@ -73,5 +73,5 @@ public sealed class ExchangeDragDrop(
     }
 
     private ModuleKind? Target() =>
-        workspace.Active is { IsReadOnly: false, Module: not ModuleKind.Shell } active && exchange.CanPaste(active.Module) ? active.Module : null;
+        workspace.Active is { IsReadOnly: false, IsLoading: false, Module: not ModuleKind.Shell } active && exchange.CanPaste(active.Module) ? active.Module : null;
 }

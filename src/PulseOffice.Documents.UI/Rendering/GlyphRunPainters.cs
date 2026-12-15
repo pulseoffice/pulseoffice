@@ -33,6 +33,8 @@ public interface IFaceGlyphMapping
 
 public sealed class FaceGlyphMapping(ITextShaper shaper, IComplexScriptSegmenter segmenter) : IFaceGlyphMapping
 {
+    private readonly PulseOffice.Documents.Layout.Measurement.IgnorableCharacters _ignorable = new();
+
     public FaceGlyphMapping() : this(new HarfBuzzTextShaper(), new ComplexScriptSegmenter())
     {
     }
@@ -88,7 +90,7 @@ public sealed class FaceGlyphMapping(ITextShaper shaper, IComplexScriptSegmenter
             }
             var character = text[i];
             var advance = i < advances.Count ? advances[i] : 0;
-            if (char.IsLowSurrogate(character) || character is '\u00AD' or '\t' or '\n' or '\u2028' or '\u200B')
+            if (char.IsLowSurrogate(character) || character is '\t' or '\n' or '\u2028' || _ignorable.Contains(character))
             {
                 if (glyphs.Count > 0) glyphs[^1] = new GlyphInfo(glyphs[^1].GlyphIndex, glyphs[^1].GlyphCluster, glyphs[^1].GlyphAdvance + advance);
                 else if (pieces.Count == 0) lead += advance;
@@ -139,6 +141,8 @@ public sealed class FontFileRunPainter(IFolioFaces faces, IFaceGlyphMapping mapp
 
 public sealed class FormattedRunPainter : IGlyphRunPainter
 {
+    private readonly PulseOffice.Documents.Layout.Measurement.IgnorableCharacters _ignorable = new();
+
     public bool Paint(DrawingContext context, LayoutGlyphRun run, Point origin, IBrush ink)
     {
         var typeface = new Typeface(run.Font.Family, run.Font.Italic ? FontStyle.Italic : FontStyle.Normal, run.Font.Bold ? FontWeight.Bold : FontWeight.Normal);
@@ -147,7 +151,7 @@ public sealed class FormattedRunPainter : IGlyphRunPainter
         {
             var advance = i < run.Advances.Count ? run.Advances[i] : 0;
             var character = run.Text[i];
-            if (!char.IsControl(character) && !char.IsLowSurrogate(character) && character != '\u00AD')
+            if (!char.IsControl(character) && !char.IsLowSurrogate(character) && !_ignorable.Contains(character))
             {
                 var glyph = char.IsHighSurrogate(character) && i + 1 < run.Text.Length ? run.Text.Substring(i, 2) : character.ToString();
                 var text = new FormattedText(glyph, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, run.Font.Size, ink);

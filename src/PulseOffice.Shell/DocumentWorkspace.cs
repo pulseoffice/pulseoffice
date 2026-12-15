@@ -46,6 +46,8 @@ public sealed class OpenDocument
 
     public object? Model { get; init; }
 
+    public bool IsLoading { get; init; }
+
     public string? SuggestedExtension { get; set; }
 
     public PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection
@@ -164,6 +166,13 @@ public interface IDocumentWorkspace
 
     void Open(OpenDocument document);
     void Close(OpenDocument document);
+
+    void Replace(OpenDocument placeholder, OpenDocument ready)
+    {
+        Open(ready);
+        Close(placeholder);
+    }
+
     void Activate(OpenDocument document);
 
     void Move(OpenDocument document, int index);
@@ -246,7 +255,30 @@ public sealed class DocumentWorkspace : IDocumentWorkspace
             return;
         }
 
-        _documents.Add(document);
+        Admit(document, _documents.Count);
+        Activate(document);
+    }
+
+    public void Replace(OpenDocument placeholder, OpenDocument ready)
+    {
+        ArgumentNullException.ThrowIfNull(placeholder);
+        ArgumentNullException.ThrowIfNull(ready);
+        var position = _documents.IndexOf(placeholder);
+        if (position < 0 || _documents.Contains(ready))
+        {
+            Open(ready);
+            return;
+        }
+
+        var wasActive = ReferenceEquals(Active, placeholder);
+        Admit(ready, position + 1);
+        if (wasActive) Activate(ready);
+        Close(placeholder);
+    }
+
+    private void Admit(OpenDocument document, int position)
+    {
+        _documents.Insert(position, document);
 
         EventHandler listener = (_, _) =>
         {
@@ -260,7 +292,6 @@ public sealed class DocumentWorkspace : IDocumentWorkspace
         document.Changed += listener;
 
         DocumentOpened?.Invoke(this, document);
-        Activate(document);
     }
 
     public void Close(OpenDocument document)
@@ -363,6 +394,12 @@ public sealed class DocumentWorkspace : IDocumentWorkspace
 
     private void PublishFacts(OpenDocument document, bool keepView)
     {
+        if (document.IsLoading)
+        {
+            SetContext(new CommandContext(document.Module, SelectionKind.None, DocumentState.Loading));
+            return;
+        }
+
         var sameModule = keepView && Context.Module == document.Module;
 
         var facts = DocumentState.DocumentOpen

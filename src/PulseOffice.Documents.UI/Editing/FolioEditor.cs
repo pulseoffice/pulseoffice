@@ -28,14 +28,28 @@ public sealed class FolioEditor : IDisposable
     private double? _preferredX;
     private bool _pastControlEnd;
     private bool _dirty;
+    private bool _unsettled;
 
     public FolioEditor(TextDocument document, UndoStack history, FolioEditingServices services, Func<bool> readOnly)
+        : this(document, services.Engines(), null, history, services, readOnly)
+    {
+        services.Assist.Learn(document);
+    }
+
+    public FolioEditor(FolioPreparation prepared, UndoStack history, FolioEditingServices services, Func<bool> readOnly)
+        : this(prepared.Document, prepared.Engine, prepared.Layout, history, services, readOnly)
+    {
+    }
+
+    private FolioEditor(TextDocument document, IDocumentLayoutEngine engine, DocumentLayout? layout, UndoStack history, FolioEditingServices services, Func<bool> readOnly)
     {
         Document = document;
         History = history;
         _services = services;
         ReadOnly = readOnly;
-        _engine = services.Engines();
+        _engine = engine;
+        _layout = layout;
+        _unsettled = layout is not null;
         _tracker = services.Trackers.Create(document);
         var first = new DocumentPosition(services.Order.StoryOf(document, FirstBodyParagraph().Id)[0].Id, 0);
         _anchor = _tracker.Track(first);
@@ -46,7 +60,6 @@ public sealed class FolioEditor : IDisposable
         Objects = new FolioSelectedObject(this);
         Brush = new FolioFormatBrush(this);
         Gate = new FolioEditGate(this, services);
-        services.Assist.Learn(document);
     }
 
     public TextDocument Document { get; }
@@ -78,9 +91,10 @@ public sealed class FolioEditor : IDisposable
     {
         get
         {
-            var stale = _layout is null || _dirty;
+            var stale = _layout is null || _dirty || _unsettled;
             _layout = _layout is null ? _engine.Layout(Document) : _dirty ? _engine.Relayout(Document, _layout) : _layout;
             _dirty = false;
+            _unsettled = false;
             if (stale && !ReadOnly())
             {
                 _services.ShapeSizes.Settle(Document, _layout);

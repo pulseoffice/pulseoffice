@@ -47,10 +47,12 @@ public sealed class FixedPitchMeasurer : ITextMeasurer
         return advances;
     }
 
+    private readonly IgnorableCharacters _ignorable = new();
+
     private double Advance(char character) => character switch
     {
         ' ' or '\u00A0' => _spaceWidth,
-        '\u00AD' or '\u200B' => 0,
+        _ when _ignorable.Contains(character) => 0,
         _ when char.IsLowSurrogate(character) => 0,
         _ => _width,
     };

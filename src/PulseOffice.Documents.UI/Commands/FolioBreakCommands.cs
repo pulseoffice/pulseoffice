@@ -34,7 +34,7 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
             new ChoiceField("format", texts["folio.envelope.format"], [.. formats.Select(format => $"{format.Name} ({format.WidthMillimetres:0.#} × {format.HeightMillimetres:0.#} mm)")]),
         ];
         var view = new FormPromptView(texts["folio.envelope.explanation"], fields, texts);
-        var preview = new EnvelopePreview();
+        var preview = new EnvelopePreview(envelopes.Placement);
         EnvelopeRequest Read(IReadOnlyDictionary<string, object> current) =>
             new(current.Text("addressee"), current.Text("sender"), formats[current.Choice("format", formats.Count)]);
         preview.Request = Read(view.Values);

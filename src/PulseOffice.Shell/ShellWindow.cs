@@ -276,7 +276,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             });
         };
 
-        _workspace.ContextChanged += (_, _) => UpdateForContext(_workspace.Context);
+        _contextRefresh = new CoalescedRefresh(() => UpdateForContext(_workspace.Context));
+        _workspace.ContextChanged += (_, _) => _contextRefresh.Request();
         _workspace.ActiveChanged += (_, document) => ShowDocument(document);
         _workspace.ActiveUpdated += (_, document) =>
         {
@@ -311,6 +312,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _contextRefresh.Stop();
         _ribbonState.StateChanged -= OnRibbonStateChanged;
         _settings.Changed -= OnSettingsChanged;
         _interfaceLock.Changed -= OnInterfaceLockChanged;
@@ -683,6 +685,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             context.Module == ModuleKind.Shell ? null : ModuleIdentity.For(context.Module).AccentHex);
         _statusBar.Refresh();
     }
+
+    private readonly CoalescedRefresh _contextRefresh;
 
     private bool _welcomeHeld;
 

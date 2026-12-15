@@ -42,6 +42,7 @@ public enum DocumentState
     ObjectSelected = 1 << 9,
     ObjectGroupSelected = 1 << 10,
     ManyObjectsSelected = 1 << 11,
+    Loading = 1 << 12,
 }
 
 public sealed record DoubleClickInvocation;
@@ -61,4 +62,6 @@ public sealed record CommandContext(
 
     public bool IsReadOnly => Has(DocumentState.ReadOnly);
     public bool HasDocument => Has(DocumentState.DocumentOpen);
+
+    public bool IsLoading => Has(DocumentState.Loading);
 }

@@ -24,12 +24,8 @@ public sealed class FolioImages(IBitmapPixels pixels, IImageExtents extents) : I
         return Build(editor.Document, editor.Caret.ParagraphId, data, mediaType, name) is { } built && Place(editor, built);
     }
 
-    public bool Paste(FolioEditor editor, byte[] png, DocumentSize? shown)
-    {
-        if (editor.ReadOnly() || Build(editor.Document, editor.Caret.ParagraphId, png, "image/png", "image.png", shown) is not { } built || !Place(editor, built)) return false;
-        editor.SelectObject(built.Id);
-        return true;
-    }
+    public bool Paste(FolioEditor editor, byte[] png, DocumentSize? shown) =>
+        !editor.ReadOnly() && Build(editor.Document, editor.Caret.ParagraphId, png, "image/png", "image.png", shown) is { } built && Place(editor, built);
 
     private bool Place(FolioEditor editor, AnchoredObject built) =>
         editor.Insert((documents, at) => documents.InsertObject(editor.Document, editor.History,

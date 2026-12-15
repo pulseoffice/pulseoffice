@@ -126,12 +126,23 @@ public sealed class CommandSurfaceFactory(
 
     private MenuItem? BuildTopLevel(CommandNode node, CommandContext context)
     {
+        if (!HasLeaf(node)) return null;
+
         var top = new MenuItem { Header = node.Segment };
-
-        FillItems(top.Items, node, context);
-
-        return top.Items.Count > 0 ? top : null;
+        top.Items.Add(new MenuItem { IsVisible = false });
+        var filled = false;
+        top.SubmenuOpened += (_, e) =>
+        {
+            if (filled || !ReferenceEquals(e.Source, top)) return;
+            filled = true;
+            top.Items.Clear();
+            FillItems(top.Items, node, context);
+        };
+        return top;
     }
+
+    private bool HasLeaf(CommandNode node) =>
+        node.Command is not null || planner.Blocks(node).Any(block => block.Nodes.Any(HasLeaf));
 
     private void FillItems(Avalonia.Controls.ItemCollection items, CommandNode node, CommandContext context)
     {

@@ -17,15 +17,17 @@ public sealed class FolioWordStatus : IFolioWordStatus
 
     private readonly IActiveFolioContext _context;
     private readonly IDocumentStatisticsCounter _statistics;
+    private readonly IFolioWordTally _tally;
     private readonly ITextCatalog _texts;
     private FolioEditor? _watched;
 
-    public FolioWordStatus(IActiveFolioContext context, IStatusBarService status, IDocumentStatisticsCounter statistics, ITextCatalog texts)
+    public FolioWordStatus(IActiveFolioContext context, IStatusBarService status, IDocumentStatisticsCounter statistics, IFolioWordTally tally, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(status);
         _context = context;
         _statistics = statistics;
+        _tally = tally;
         _texts = texts;
         Segment = status.Register(SegmentId, StatusSegmentKind.Contextual);
         Segment.CommandId = "folio.tools.wordCount";
@@ -46,7 +48,7 @@ public sealed class FolioWordStatus : IFolioWordStatus
             return;
         }
         var story = editor.Services.Order.StoryOf(editor.Document, editor.Caret.ParagraphId);
-        var whole = _statistics.Count(editor.Services.Controls.Counted.Of(editor.Document, story)).Words;
+        var whole = _tally.Words(editor.Document, story);
         Segment.IsVisible = true;
         Segment.Text = editor.HasSelection
             ? _texts.Format("folio.words.selected", _statistics.Count(editor.SelectedText().Split('\n')).Words, whole)

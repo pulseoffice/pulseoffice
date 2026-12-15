@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Tabs;
 using PulseOffice.UI.Controls.Theming;
@@ -42,6 +44,8 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
     private readonly TextBlock _title = new();
 
     private string? _current;
+
+    private WeakReference<IInputElement>? _returnFocus;
 
     private readonly Button _close;
 
@@ -106,6 +110,13 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         this.Themed(BackgroundProperty, Palette.Keys.SurfaceRaised);
         Avalonia.Automation.AutomationProperties.SetName(_close, _texts["titlebar.close"]);
 
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None || !IsVisible) return;
+            Close();
+            e.Handled = true;
+        };
+
         AttachedToVisualTree += (_, _) => _texts.LanguageChanged += OnLanguageChanged;
         DetachedFromVisualTree += (_, _) => _texts.LanguageChanged -= OnLanguageChanged;
     }
@@ -146,6 +157,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
     {
         if (_pages.FirstOrDefault(page => page.Key == key) is not { } page) return;
 
+        if (!IsVisible && Focused() is { } before && !Contains(before)) _returnFocus = new WeakReference<IInputElement>(before);
         _current = key;
         _title.Text = _texts[$"panel.{key}.title"];
         _body.Child = page.Build();
@@ -169,11 +181,18 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
     public void Close()
     {
+        var focusInside = Focused() is not { } focused || Contains(focused);
         IsVisible = false;
         _body.Child = null;
+        if (focusInside && _returnFocus is not null && _returnFocus.TryGetTarget(out var back) && back is Visual returning && TopLevel.GetTopLevel(returning) is not null && back.IsEffectivelyVisible) back.Focus();
+        _returnFocus = null;
 
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    private IInputElement? Focused() => TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+
+    private bool Contains(IInputElement element) => element is Visual visual && (ReferenceEquals(visual, this) || this.IsVisualAncestorOf(visual));
 
     private void RebuildTabs()
     {

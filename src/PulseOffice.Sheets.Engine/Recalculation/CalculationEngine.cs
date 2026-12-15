@@ -576,19 +576,25 @@ public sealed class CalculationEngine
 
     public bool HasPendingCalculation { get; private set; }
 
-    public void RecalculateAll()
+    public void RecalculateAll() => RecalculateAllObserving(CancellationToken.None);
+
+    public void RecalculateAllObserving(CancellationToken ct)
     {
         _writing++;
+        _cancellation = ct;
         try
         {
             RecalculateAllCore();
         }
         finally
         {
+            _cancellation = CancellationToken.None;
             _writing--;
         }
         Notify();
     }
+
+    private CancellationToken _cancellation;
 
     private void RecalculateAllCore()
     {
@@ -610,6 +616,7 @@ public sealed class CalculationEngine
             foreach (var (address, cell) in _workbook.Sheets[s].NonEmptyCells())
             {
                 if (!cell.HasFormula) continue;
+                _cancellation.ThrowIfCancellationRequested();
                 var target = new SheetCell(s, address);
                 try
                 {
@@ -719,7 +726,10 @@ public sealed class CalculationEngine
         {
             if (iterative) Iterate(circular);
             foreach (var cell in order.Concat(possible))
+            {
+                _cancellation.ThrowIfCancellationRequested();
                 if (_pass.Pending.Contains(cell)) Compute(cell);
+            }
         }
         finally
         {

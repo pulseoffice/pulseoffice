@@ -425,9 +425,16 @@ public sealed class DocxWriter : ITextDocumentWriter
         _ => null,
     };
 
+    private List<Block> Flattened(IEnumerable<Block> blocks) =>
+        [.. blocks.SelectMany(block => block is SectionBlock { Index: null, Columns.Count: <= 1 } section && BreaksPages(section) ? Flattened(section.Content.Blocks) : [block])];
+
+    private bool BreaksPages(SectionBlock section) =>
+        section.Content.Blocks.Any(block => block is ParagraphBlock { Content.PageStyleName: not null } or TableBlock { PageStyleName: not null } || Deferring(block) is not null)
+        || section.Content.Blocks.OfType<SectionBlock>().Any(BreaksPages);
+
     private void WriteBody(TextDocument document, MainDocumentPart main, DocxWriteContext context, W.Body body)
     {
-        var blocks = document.Body.Blocks;
+        var blocks = Flattened(document.Body.Blocks);
         foreach (var item in document.Objects.All.Where(item => item.Anchor is PulseOffice.Documents.Objects.PageAnchor)) context.PendingPageObjects.Add(item.Id);
         var state = new BodyState(
             blocks.FirstOrDefault() switch

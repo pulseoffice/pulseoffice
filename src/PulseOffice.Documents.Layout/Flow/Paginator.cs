@@ -51,6 +51,30 @@ public sealed record PaginationRequest(
     public Func<string, ComposedStory?> Frame { get; init; } = _ => null;
 
     public Func<string, IReadOnlyList<MemberFrame>> MemberFrames { get; init; } = _ => [];
+
+    public IPaginationObserver Observer { get; init; } = new PaginationObserver(null, CancellationToken.None);
+}
+
+public interface IPaginationObserver
+{
+    void Advanced(int flowIndex, int flowCount);
+}
+
+public sealed class PaginationObserver(IProgress<double>? progress, CancellationToken token) : IPaginationObserver
+{
+    private const int Steps = 100;
+
+    private int _reported = -1;
+
+    public void Advanced(int flowIndex, int flowCount)
+    {
+        token.ThrowIfCancellationRequested();
+        if (progress is null || flowCount <= 0) return;
+        var step = (int)((long)flowIndex * Steps / flowCount);
+        if (step == _reported) return;
+        _reported = step;
+        progress.Report((double)step / Steps);
+    }
 }
 
 public sealed record MemberFrame(string MemberId, double X, double Y, double Width, double Height, double Inset, double Alignment, ComposedStory Story);

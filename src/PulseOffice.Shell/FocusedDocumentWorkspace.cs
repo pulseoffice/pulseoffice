@@ -45,6 +45,12 @@ public sealed class FocusedDocumentWorkspace : IDocumentWorkspace
         (OwnerOf(document) ?? Current).Open(document);
     }
 
+    public void Replace(OpenDocument placeholder, OpenDocument ready)
+    {
+        ArgumentNullException.ThrowIfNull(placeholder);
+        (OwnerOf(placeholder) ?? Current).Replace(placeholder, ready);
+    }
+
     public void Close(OpenDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);

@@ -33,6 +33,8 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFontFileLocator, FolioFontLocator>();
         services.AddSingleton<ITextMeasurer>(provider => new OpenTypeMeasurer(
             provider.GetRequiredService<IFontFileLocator>(), new HorizontalHeaderMetrics(), new ExactAdvances(), new FixedPitchMeasurer()));
+        services.AddSingleton<PulseOffice.Documents.Layout.Measurement.IGlyphCoverage, PulseOffice.Documents.Layout.Measurement.FontFileGlyphCoverage>();
+        services.AddSingleton<PulseOffice.Documents.Layout.Measurement.IFontFallback, Fonts.SystemFontFallback>();
         services.TryAddSingleton<PulseOffice.Typography.Shaping.TextShaperOptions>();
         services.TryAddSingleton<PulseOffice.Typography.Shaping.HarfBuzzTextShaper>();
         services.TryAddSingleton<PulseOffice.Typography.Shaping.ITextShaper>(provider => new PulseOffice.Typography.Shaping.CachedTextShaper(provider.GetRequiredService<PulseOffice.Typography.Shaping.HarfBuzzTextShaper>()));
@@ -121,6 +123,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioPageJump, FolioPageJump>();
         services.AddSingleton<IFolioHeaderTarget, FolioHeaderTarget>();
         services.AddSingleton<IFolioPageStatus, FolioPageStatus>();
+        services.AddSingleton<IFolioWordTally, FolioWordTally>();
         services.AddSingleton<IFolioWordStatus, FolioWordStatus>();
         services.AddSingleton<FolioNavigatorSource>();
         services.AddSingleton<FolioFieldCatalog>();

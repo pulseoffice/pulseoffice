@@ -47,6 +47,8 @@ public sealed class DeckDocumentService(
 {
     public override ModuleKind Module => ModuleKind.Presentations;
 
+    protected override string? LanguageOf(Presentation model) => model.TextLanguage;
+
     protected override OpenDocument CreateDocument(Presentation model, string name)
     {
         model.FileName = name;

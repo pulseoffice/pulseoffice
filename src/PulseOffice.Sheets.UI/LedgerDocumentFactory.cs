@@ -85,7 +85,7 @@ public sealed class LedgerDocumentFactory(
     {
         var prepared = Engined(Languaged(workbook));
         ct.ThrowIfCancellationRequested();
-        prepared.Engine.RecalculateAll();
+        prepared.Engine.RecalculateAllObserving(ct);
         ct.ThrowIfCancellationRequested();
         rangeFilters.Restore(workbook, new PulseOffice.Sheets.Engine.Operations.EngineShiftedFormulas(prepared.Engine));
         return prepared;

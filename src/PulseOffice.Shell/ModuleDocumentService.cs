@@ -70,6 +70,7 @@ public sealed record DocumentServiceContext(
     IOpenFileHolders Holders,
     IUnattendedOpening Unattended,
     IDocumentLoadIndicator LoadIndicator,
+    ILanguageResourcesPreload LanguageResources,
     ILogger<DocumentServiceContext> Log);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
@@ -120,9 +121,10 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             if (await DecodeFileAsync(_ => Task.FromResult(OpenShared(path)), path, Path.GetFileName(path), session).ConfigureAwait(true) is not { } decoded) return;
             var model = decoded.Result.Value!;
             Opened(model, path);
-            var present = await PrepareAsync(model, session).ConfigureAwait(true);
+            var title = Path.GetFileNameWithoutExtension(path);
+            var present = await PrepareAsync(model, title, session).ConfigureAwait(true);
             session.Report(new DocumentLoadProgress(DocumentLoadStage.Presenting, DocumentLoadProgress.Unknown));
-            context.Workspace.Open(present(Path.GetFileNameWithoutExtension(path)));
+            session.Present(present(title));
             Loaded(model);
             opened = true;
         }).ConfigureAwait(true);
@@ -264,9 +266,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
     private Task OpenStreamAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, CancellationToken ct) =>
         RunLoadAsync(path, name, ct, session => LoadAsync(open, path, name, session));
 
-    private async Task RunLoadAsync(string path, string name, CancellationToken ct, Func<IDocumentLoadSession, Task> load)
+    private async Task RunLoadAsync(string path, string name, CancellationToken ct, Func<IDocumentOpenSession, Task> load)
     {
-        using var session = context.LoadIndicator.Begin(name, ct);
+        using var session = context.LoadIndicator.BeginOpen(Module, name, ct);
         try
         {
             await load(session).ConfigureAwait(true);
@@ -338,18 +340,25 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         return new Decoded(result, unlocked.Protection);
     }
 
-    private async Task<Func<string, OpenDocument>> PrepareAsync(TModel model, IDocumentLoadSession session)
+    private async Task<Func<string, OpenDocument>> PrepareAsync(TModel model, string name, IDocumentLoadSession session)
     {
         var ct = session.Token;
         session.Report(new DocumentLoadProgress(DocumentLoadStage.Preparing, DocumentLoadProgress.Unknown));
-        var present = await Task.Run(() => Prepare(model, ct), ct).ConfigureAwait(true);
+        var progress = session.Stage(DocumentLoadStage.Preparing);
+        var present = await Task.Run(() =>
+        {
+            context.LanguageResources.Preload(LanguageOf(model));
+            return Prepare(model, name, progress, ct);
+        }, ct).ConfigureAwait(true);
         ct.ThrowIfCancellationRequested();
         return present;
     }
 
-    protected virtual Func<string, OpenDocument> Prepare(TModel model, CancellationToken ct) => name => CreateDocument(model, name);
+    protected virtual string? LanguageOf(TModel model) => null;
 
-    private async Task LoadAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, IDocumentLoadSession session)
+    protected virtual Func<string, OpenDocument> Prepare(TModel model, string name, IProgress<double> progress, CancellationToken ct) => title => CreateDocument(model, title);
+
+    private async Task LoadAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, IDocumentOpenSession session)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         if (await DecodeFileAsync(open, path, name, session).ConfigureAwait(true) is not { } decoded) return;
@@ -358,13 +367,13 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         var model = result.Value!;
 
         Opened(model, path);
-        var present = await PrepareAsync(model, session).ConfigureAwait(true);
+        var present = await PrepareAsync(model, name, session).ConfigureAwait(true);
         var preparedAt = clock.ElapsedMilliseconds;
         session.Report(new DocumentLoadProgress(DocumentLoadStage.Presenting, DocumentLoadProgress.Unknown));
         var document = present(name);
         document.Protection = decoded.Protection;
         document.MarkSaved(path, name);
-        context.Workspace.Open(document);
+        session.Present(document);
         context.Recent.Remember(path, name);
         context.Log.LogInformation(
             "Opened {Document}: read and parsed in {Decode} ms, prepared off the interface thread in {Prepare} ms, presented in {Present} ms",

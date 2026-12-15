@@ -94,7 +94,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
     public bool ReleaseDrag(OpenDocument document, Point inView, PixelPoint onScreen)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (!_geometry.IsTornOff(inView, Bounds.Size) || TearOffRequested is null) return false;
+        if (document.IsLoading || !_geometry.IsTornOff(inView, Bounds.Size) || TearOffRequested is null) return false;
         HideDropIndicator();
         TearOffRequested.Invoke(this, new TabTearOffRequest(document, onScreen));
         return true;

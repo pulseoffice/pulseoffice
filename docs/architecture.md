@@ -346,6 +346,43 @@ the view on the interface thread (Presenting). `IDocumentLoadIndicator` turns th
 a determinate bar and Cancel; the session's token cancels any stage before the view exists. Core types live in
 `PulseOffice.Foundation.Loading`, the indicator in `PulseOffice.Shell`.
 
+`Prepare(model, name, progress, ct)` receives the Preparing stage's progress. Folio's preparation (`IFolioDocumentFactory.Prepare`)
+learns completion words, counts the body words (`IFolioWordTally`, cached per document revision) and runs the whole first
+pagination on a fresh `IDocumentLayoutEngine` from the engine factory, observed by a `PaginationObserver` (progress by flow
+item, cancellation between items); the resulting `FolioPreparation` (document, engine, layout) seeds the `FolioEditor`, which
+settles shapes and connectors on first use and relayouts incrementally after edits. Pagination is never partial: the
+editor, printing, PDF export, page-count fields and indexes always see a complete layout, so nothing has to wait for or
+force a pass. Thread safety rests on one engine per pass (the engine and its flow builder and page frames are transient)
+and on the shared layout singletons being stateless or holding only concurrent or weak-table caches (`PageBackdrops` moved
+to a `ConcurrentDictionary`; measurers and shapers were already locked or concurrent); the model is not visible to the
+interface thread until preparation ends. Ledger's preparation passes its token into `CalculationEngine.RecalculateAll(ct)`,
+which checks it between formula cells. Slide tiles (filmstrip and sorter) put their picture inside the shared
+`ViewportDeferredHost` (UI.Controls.Panels), which keeps an aspect-sized placeholder until the host comes near the
+scroll viewport, so off-screen thumbnails are never measured or drawn.
+
+Since round 3 every open from a file (`OpenAsync`, the open dialog, templates opened as new) starts with
+`IDocumentLoadIndicator.BeginOpen(module, name, ct)`, which returns an `IDocumentOpenSession`. The workspace strategy
+(`WorkspaceDocumentLoadIndicator`) opens at once a placeholder `OpenDocument` (`IsLoading`, an empty history, no model)
+whose view is an `IDocumentLoadingSurface` from `IDocumentLoadingSurfaces`: the shared `DocumentLoadingView`
+(UI.Controls.Loading: file name, stage, determinate bar in the module accent, Cancel). The session's progress goes to
+that surface (marshalled to the interface thread); there is no status-bar bar for opens any more (no double bars), while
+`Begin(name, ct)` keeps the status-bar strategy for reads that open no tab (`ReadAsync`). When the view is built,
+`Present(document)` calls `IDocumentWorkspace.Replace(placeholder, ready)`, which inserts the ready document at the
+placeholder's position, activates it only if the placeholder was active (a load left in the background does not steal
+focus) and closes the placeholder. Closing the loading tab (close button, middle click, window close) or its Cancel
+cancels the session's token; ending the session without presenting (failure, cancel) closes the placeholder. While a
+loading document is active the workspace publishes a context with only `DocumentState.Loading`: module commands are
+disabled by `CommandDefinition.IsEnabled`, shell commands needing a document (save, print, close, new window) are
+disabled because `DocumentOpen` is absent, and new, open and the other documents stay usable. Everything else needs no
+special case because the placeholder has no model, path or history steps: save, recents, recovery and autosave never see
+it as modified; the MCP agent lists and resolves only ready documents; drag and drop pastes nothing into it; its tab
+cannot be torn off. Before the module's `Prepare` strategy, the worker asks `ILanguageResourcesPreload` (Foundation.Loading;
+`SpellingPreload` in Text.Spelling) to load the dictionary of the module's language (`LanguageOf`: Folio's document
+language, Deck's and Ledger's `TextLanguage`), so the first page or slide drawn does not load it on the interface
+thread. `ShellWindow` coalesces a burst of workspace context changes into one menu and ribbon refresh (posted at normal
+priority), and a top-level menu of the menu bar builds its items when it opens. Slide tiles now build their `SlideView` only when their `ViewportDeferredHost` realizes (the host
+takes a factory), so a 300-slide filmstrip creates a handful of slide views on open.
+
 ## Development order
 
 The catalogue's reasoning is confirmed: we start from Sheets, Text comes last.
