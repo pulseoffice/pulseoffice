@@ -108,6 +108,31 @@ public sealed class LinuxBatteryControlsTests
         window.Close();
     }, CancellationToken.None);
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task A_two_line_menu_label_keeps_its_chevron_inside_the_band(bool compact) => Session.Dispatch(() =>
+    {
+        var ribbon = new RibbonView(new RibbonServices(new IconCatalog(), new TextCatalog(UiLanguage.Italian), null, new RibbonStripLayout(), new RibbonReductionPlanner(),
+            new RibbonSlotCatalog([new MenuSlotFactory(), new CommandSlotFactory()])))
+        { Compact = compact };
+        var window = new Window { Width = 1200, Height = 400, Content = new DockPanel { LastChildFill = false, Children = { ribbon } } };
+        DockPanel.SetDock(ribbon, Dock.Top);
+        window.Show();
+        RibbonItem Entry(string id) => new(new CommandDefinition { Id = new CommandId(id), Execute = (_, _) => Task.CompletedTask }, true, id, null);
+        ribbon.Update(new RibbonModel([new RibbonTab("Home", [new RibbonGroup("Appunti",
+            [Entry("shell.edit.pasteSpecial") with { Title = "Opzioni di incolla avanzate", Display = RibbonDisplay.Large, Menu = [Entry("a"), Entry("b")] }])])]));
+        Pump(window);
+
+        var label = ribbon.GetVisualDescendants().OfType<RibbonLargeLabel>().Single();
+        var button = label.FindAncestorOfType<Button>()!;
+        var content = (Control)button.Content!;
+        var bottom = content.TranslatePoint(new Point(0, content.Bounds.Height), button)!.Value.Y;
+
+        Assert.True(bottom <= button.Bounds.Height + 0.5, $"content ends at {bottom}, button is {button.Bounds.Height}");
+        window.Close();
+    }, CancellationToken.None);
+
     private sealed class Lexicon(params string[] words) : IUserDictionary
     {
         private readonly List<string> _words = [.. words];

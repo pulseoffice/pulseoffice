@@ -16,4 +16,17 @@ public sealed class DistinctControlTitlesTests
 
         Assert.NotEqual(texts["command.folio.form.insert.imageControl.title"], texts["command.folio.contentControl.insert.picture.title"]);
     }
+
+    [Theory]
+    [InlineData(UiLanguage.Italian)]
+    [InlineData(UiLanguage.English)]
+    [InlineData(UiLanguage.German)]
+    [InlineData(UiLanguage.Spanish)]
+    [InlineData(UiLanguage.French)]
+    public void Folio_text_menu_paragraph_submenu_is_named_apart_from_the_paragraph_dialog(UiLanguage language)
+    {
+        var texts = new TextCatalog(language);
+
+        Assert.NotEqual(texts["command.folio.format.paragraph.title"].TrimEnd('…', '.'), texts["context.foliotext.format.paragraph"]);
+    }
 }

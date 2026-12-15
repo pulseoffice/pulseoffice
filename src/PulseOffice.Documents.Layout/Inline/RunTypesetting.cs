@@ -106,10 +106,19 @@ public sealed class RunTypesetter(
     private FontKey Font(string text, int index, bool missing, FontKey own, FontKey current)
     {
         var character = text[index];
-        if (CharUnicodeInfo.GetUnicodeCategory(character) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark || char.IsWhiteSpace(character) && current != own) return current;
+        if (CharUnicodeInfo.GetUnicodeCategory(character) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark) return current;
+        if (char.IsWhiteSpace(character) && current != own) return Pictographic(text, index) ? own : current;
         if (!missing) return own;
         var codePoint = char.IsHighSurrogate(character) && index + 1 < text.Length ? char.ConvertToUtf32(character, text[index + 1]) : character;
         return fallback.FamilyFor(codePoint, own) is { Length: > 0 } family ? own with { Family = family } : own;
+    }
+
+    private bool Pictographic(string text, int space)
+    {
+        var before = space - 1;
+        if (before >= 0 && char.IsLowSurrogate(text[before])) before--;
+        return before >= 0 && char.IsHighSurrogate(text[before]) && before + 1 < text.Length
+            && char.ConvertToUtf32(text[before], text[before + 1]) is >= 0x1F000 and <= 0x1FAFF;
     }
 
     private IReadOnlyList<TypesetSpan> Asian(IReadOnlyList<TypesetSpan> spans, string text, string asian) =>

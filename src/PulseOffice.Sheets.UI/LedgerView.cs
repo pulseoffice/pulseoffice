@@ -467,14 +467,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private void ShowStatus()
     {
         var sheet = _grid.SheetIndex >= 0 && _grid.SheetIndex < _workbook.Sheets.Count ? _workbook.Sheets[_grid.SheetIndex] : null;
-        _segments.Show(sheet, _grid.Zoom);
+        _segments.Show(sheet);
         _editing.ApplyZoom(_grid.Zoom);
     }
 
     private void ShowZoom(double zoom)
     {
-        _segments.ShowZoom(zoom);
-
         _editing.ApplyZoom(zoom);
     }
 

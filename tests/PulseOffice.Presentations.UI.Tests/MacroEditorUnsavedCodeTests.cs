@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using PulseOffice.Document.Forms;
 using PulseOffice.Foundation.Modules;
@@ -60,7 +61,7 @@ public sealed class MacroEditorUnsavedCodeTests
         }
     }
 
-    private static (DialogHost Host, MacroEditorView View, MacroLibrary Library, Task Shown) Open(IUnsavedMacroPrompt prompt)
+    private static (DialogHost Host, MacroEditorView View, MacroLibrary Library, Task Shown) Open(IUnsavedMacroPrompt prompt, bool escapeCancels = false)
     {
         var library = new MacroLibrary();
         library.Store(new DocumentMacro("First", MacroLanguage.JavaScript, "1"));
@@ -70,7 +71,7 @@ public sealed class MacroEditorUnsavedCodeTests
         var host = new DialogHost();
         var window = new Window { Width = 1300, Height = 760, Content = host };
         window.Show();
-        var shown = host.ShowAsync(view, new DialogOptions { TitleKey = "x", CanCancelWithEscape = false });
+        var shown = host.ShowAsync(view, new DialogOptions { TitleKey = "x", CanCancelWithEscape = escapeCancels });
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         return (host, view, library, shown);
@@ -135,6 +136,23 @@ public sealed class MacroEditorUnsavedCodeTests
         host.Close(null);
         Dispatcher.UIThread.RunJobs();
         Assert.Empty(prompt.Asked);
+        Assert.False(host.IsDialogOpen);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Escape_closes_from_the_name_field_but_stays_with_the_code_editor() => Session.Dispatch(() =>
+    {
+        var (host, view, _, _) = Open(new Answers(), escapeCancels: true);
+        static void Escape(Avalonia.Interactivity.Interactive target)
+        {
+            target.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Escape, Source = target });
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Escape(view.GetLogicalDescendants().OfType<AvaloniaEdit.TextEditor>().First().TextArea);
+        Assert.True(host.IsDialogOpen);
+
+        Escape(view.GetVisualDescendants().OfType<TextBox>().First(box => box.PlaceholderText == "name"));
         Assert.False(host.IsDialogOpen);
     }, CancellationToken.None);
 }

@@ -16123,3 +16123,24 @@ From docs/gui-battery/2026-12-15-linux-F3.1.md to F5.2.md.
   (`OpenDocument.ReturnsTo`) and the workspace activates it when the embedded tab closes. Test `EmbeddedReturnTests`.
 - Names: Open Embedded Object, Object from File and Symbol use Folio's wording in the three modules (five languages);
   the icon and sticker picker dialog is titled Gallery like Folio's and Ledger's. Test `SharedCommandNamesTests`.
+
+## Linux battery V1.1–V1.4 fixes (2026-12-15)
+
+- **Gap after complex-script words in Folio** (medium): layout measured Arabic and Devanagari words from unshaped cmap
+  advances, while the painter shaped them and stretched the last glyph to the measured width, so a gap of about three
+  spaces followed each word and the spelling underline spanned it. `ShapedTextMeasurer` (Documents.UI) decorates the
+  OpenType measurer: the spans of `IComplexScriptSegmenter` take the HarfBuzz advances, per cluster. Test
+  `ShapedTextMeasurerTests`. Seen on screen on :97 (Arabic, Hebrew, Devanagari, Thai, no gap).
+- **Colour emoji**: fallback asked the system for the paragraph font and got a monochrome symbol font. `SystemFontFallback`
+  now tries the installed colour emoji families first for U+1F000–U+1FAFF; Skia draws the COLRv1 font in colour. A
+  space after an emoji was measured in the emoji font (very wide); it now takes the text font. Test
+  `LinuxF12FontFallbackTests.A_space_after_an_emoji_is_measured_in_the_text_font`. Seen on screen.
+- Ledger status bar showed zoom twice: the Ledger segment is gone, the shared zoom control remains (as Folio and Deck).
+- Folio text context menu: the paragraph submenu is "Alignment and lists" (five languages), apart from the Paragraph
+  dialog. Test in `DistinctControlTitlesTests`.
+- Macro editor: Escape closes it (through the unsaved-code prompt) except inside the code editor or with completion open;
+  `IDialogContent.KeepsEscape` lets dialog content keep Escape. Test in `MacroEditorUnsavedCodeTests`.
+- Ribbon: a large menu button puts its chevron beside the label, so a two-line label no longer touches the group
+  caption (seen on Ledger Home); the ribbon body keeps one group gap after the last group. Test in
+  `LinuxBatteryControlsTests`.
+- Not done: white previews in dark theme (queued).

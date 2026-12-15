@@ -69,7 +69,7 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
 
         _body = new Border
         {
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall, _metrics.SpacingMedium, 0),
+            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall, 2 * _metrics.SpacingMedium + 1, 0),
         };
 
         _collapseButton = new Button

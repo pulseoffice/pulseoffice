@@ -13,7 +13,6 @@ internal sealed class LedgerStatusSegments(
     private readonly StatusSegment _circular = status.Register("ledger.circular", StatusSegmentKind.Contextual);
 
     private readonly StatusSegment _summary = status.Register("ledger.summary", StatusSegmentKind.Contextual);
-    private readonly StatusSegment _zoom = status.Register("ledger.zoom", StatusSegmentKind.Contextual);
     private readonly StatusSegment _mode = status.Register("ledger.mode", StatusSegmentKind.Contextual);
     private LedgerEntryMode _shownMode;
 
@@ -21,7 +20,7 @@ internal sealed class LedgerStatusSegments(
 
     private bool _refreshPending;
 
-    public void Show(Worksheet? sheet, double zoom)
+    public void Show(Worksheet? sheet)
     {
         if (!_listening)
         {
@@ -31,7 +30,6 @@ internal sealed class LedgerStatusSegments(
         _summary.IsVisible = true;
         ShowMode(_shownMode);
         if (sheet is not null) UpdateSummary(sheet);
-        ShowZoom(zoom);
     }
 
     public void Hide()
@@ -42,7 +40,6 @@ internal sealed class LedgerStatusSegments(
             _listening = false;
         }
         _summary.IsVisible = false;
-        _zoom.IsVisible = false;
         _mode.IsVisible = false;
         _circular.IsVisible = false;
     }
@@ -53,12 +50,6 @@ internal sealed class LedgerStatusSegments(
         _mode.Text = texts["ledger.mode." + mode.ToString().ToLowerInvariant()];
         _mode.AccessibleName = _mode.Text;
         _mode.IsVisible = true;
-    }
-
-    public void ShowZoom(double zoom)
-    {
-        _zoom.Text = texts.Format("status.zoom", (int)Math.Round(zoom * 100));
-        _zoom.IsVisible = true;
     }
 
     public void UpdateSummary(Worksheet sheet)

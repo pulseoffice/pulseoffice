@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -58,6 +59,9 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     public bool CanClose => !HasUnsavedCode;
 
     public void CloseRefused() => _ = LeaveCodeAsync(Finish);
+
+    public bool KeepsEscape(object? source) =>
+        _completion is not null || source is Visual visual && (ReferenceEquals(visual, _editor) || _editor.IsVisualAncestorOf(visual));
 
     public Control? Footer { get; private set; }
 

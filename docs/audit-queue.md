@@ -957,3 +957,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Status bar segments are still one shared set: an unfocused window shows what it showed when it lost focus, not live
   values of its own documents (Linux battery X1.1). Per-window segment sets would need writers bound to their window.
 - Deck drop aim covers native, object, table and sheet-object drops; an image-only drop still uses the default placement.
+- Dark theme: character preview, AutoText, table-style, sparkline, number-format and transition previews keep a white
+  paper (`Brushes.White` in TableGridPreview, TablePlacementPreview, TransitionThumbnail, MasterElementsView,
+  FolioObjectDialogs, FontworkPreview); decide per preview whether it shows paper (keep) or should follow
+  `Palette.Keys.Page` like `ChartPreview` (Linux battery V1.1).

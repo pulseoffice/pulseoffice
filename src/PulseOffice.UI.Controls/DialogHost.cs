@@ -55,7 +55,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             return;
         }
         if (e.Key != Key.Escape || _dialogs.Count == 0 || _collapsed is not null) return;
-        if (HasOpenDropDown(e.Source)) return;
+        if (HasOpenDropDown(e.Source) || ContentKeepsEscape(e.Source)) return;
 
         if (_dialogs[^1].Options.CanCancelWithEscape) Close(null);
         e.Handled = true;
@@ -103,7 +103,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         if (_dialogs.Count == 0 || _collapsed is not null || InsideDialog(e.Source)) return;
         if (e.Key == Key.Escape && _dialogs[^1].Options.CanCancelWithEscape)
         {
-            if (HasOpenDropDown(e.Source)) return;
+            if (HasOpenDropDown(e.Source) || ContentKeepsEscape(e.Source)) return;
             Close(null);
             e.Handled = true;
         }
@@ -124,6 +124,9 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
                 && !InsideDialog(TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement())) FocusInside(entry);
         });
     }
+
+    private bool ContentKeepsEscape(object? source) =>
+        _dialogs.Count > 0 && _dialogs[^1].Content is IDialogContent content && content.KeepsEscape(source);
 
     private bool HasOpenDropDown(object? source) =>
         source is Visual visual && (visual.GetSelfAndVisualAncestors().Any(IsOpenDropDown)
@@ -646,7 +649,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && _dialogs.Count > 0 && _collapsed is null && _dialogs[^1].Options.CanCancelWithEscape && !HasOpenDropDown(e.Source))
+        if (e.Key == Key.Escape && _dialogs.Count > 0 && _collapsed is null && _dialogs[^1].Options.CanCancelWithEscape && !HasOpenDropDown(e.Source) && !ContentKeepsEscape(e.Source))
         {
             Close(null);
             e.Handled = true;

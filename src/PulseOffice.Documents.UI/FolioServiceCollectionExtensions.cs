@@ -31,8 +31,11 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFontTableFile, FontTableFile>();
         services.AddSingleton<IFolioFaces, PlatformFaces>();
         services.AddSingleton<IFontFileLocator, FolioFontLocator>();
-        services.AddSingleton<ITextMeasurer>(provider => new OpenTypeMeasurer(
-            provider.GetRequiredService<IFontFileLocator>(), new HorizontalHeaderMetrics(), new ExactAdvances(), new FixedPitchMeasurer()));
+        services.AddSingleton<ITextMeasurer>(provider => new Fonts.ShapedTextMeasurer(
+            new OpenTypeMeasurer(provider.GetRequiredService<IFontFileLocator>(), new HorizontalHeaderMetrics(), new ExactAdvances(), new FixedPitchMeasurer()),
+            provider.GetRequiredService<IFontFileLocator>(),
+            provider.GetRequiredService<PulseOffice.Typography.Shaping.ITextShaper>(),
+            provider.GetRequiredService<PulseOffice.Typography.Shaping.IComplexScriptSegmenter>()));
         services.AddSingleton<PulseOffice.Documents.Layout.Measurement.IGlyphCoverage, PulseOffice.Documents.Layout.Measurement.FontFileGlyphCoverage>();
         services.AddSingleton<PulseOffice.Documents.Layout.Measurement.IFontFallback, Fonts.SystemFontFallback>();
         services.TryAddSingleton<PulseOffice.Typography.Shaping.TextShaperOptions>();

@@ -47,10 +47,10 @@ public sealed class MenuSlot : RibbonSlot
 
     private Button Large()
     {
-        var content = LargeContent(Context.Metrics.SpacingSmall / 2,
-            Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5),
-            new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false),
-            Context.Chevron(0.6));
+        var label = new RibbonLargeLabel(Item.Title, Context.Metrics.FontSize, uniform: false);
+        var content = Context.IsLow
+            ? LargeContent(Context.Metrics.SpacingSmall / 2, Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5), label, Context.Chevron(0.6))
+            : LargeContent(Context.Metrics.SpacingSmall / 2, Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5), LabelWithChevron(label));
 
         var button = Context.Flat(content, height: double.NaN);
         button.MinWidth = 56;
@@ -59,6 +59,18 @@ public sealed class MenuSlot : RibbonSlot
         button.VerticalContentAlignment = VerticalAlignment.Stretch;
         button.Classes.Add("large");
         return button;
+    }
+
+    private StackPanel LabelWithChevron(RibbonLargeLabel label)
+    {
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        line.Children.Add(label);
+        if (Context.Chevron(0.6) is { } chevron)
+        {
+            chevron.VerticalAlignment = VerticalAlignment.Bottom;
+            line.Children.Add(chevron);
+        }
+        return line;
     }
 
     private Button Small()

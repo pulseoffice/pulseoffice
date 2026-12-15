@@ -316,11 +316,12 @@ public sealed class CompositionTests : IDisposable
 
         await executor.ExecuteAsync(registry.Find(new CommandId("shell.file.new.sheets"))!, workspace.Context);
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-        Assert.True(Shows("ledger.zoom"));
+        Assert.True(Shows("ledger.mode"));
+        Assert.DoesNotContain(status.Segments, segment => segment.Id == "ledger.zoom");
 
         await executor.ExecuteAsync(registry.Find(new CommandId("shell.file.new.documents"))!, workspace.Context);
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-        Assert.False(Shows("ledger.zoom"));
+        Assert.False(Shows("ledger.mode"));
 
         var texts = provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>();
         var original = texts.Language;

@@ -31,6 +31,26 @@ public sealed class LinuxF12FontFallbackTests
         Assert.Equal("שלום עולם", run.Text[run.Spans[1].Start..run.Spans[1].End].Trim());
     }
 
+    private sealed class EmojiFallback : IFontFallback
+    {
+        public string? FamilyFor(int codePoint, FontKey font) => codePoint >= 0x1F000 ? "Emoji" : null;
+    }
+
+    private sealed class NoEmoji : IGlyphCoverage
+    {
+        public bool[] Missing(FontKey font, string text) => [.. text.Select(character => font.Family == "Serif" && char.IsSurrogate(character))];
+    }
+
+    [Fact]
+    public void A_space_after_an_emoji_is_measured_in_the_text_font()
+    {
+        var typesetter = new RunTypesetter(_measurer, new TextCaseMapping(), new LayoutOptions(), new AsianScriptRanges(), new NoEmoji(), new EmojiFallback());
+
+        var run = typesetter.Typeset(new TextRun("a \U0001F642 \U0001F44D z"), new FontKey("Serif", 12, false, false));
+
+        Assert.All(run.Spans.Where(span => span.Font.Family == "Emoji"), span => Assert.DoesNotContain(' ', run.Text[span.Start..span.End]));
+    }
+
     [Theory]
     [InlineData('­')]
     [InlineData('‎')]

@@ -51,4 +51,6 @@ public interface IDialogContent
     void CloseRefused()
     {
     }
+
+    bool KeepsEscape(object? source) => false;
 }

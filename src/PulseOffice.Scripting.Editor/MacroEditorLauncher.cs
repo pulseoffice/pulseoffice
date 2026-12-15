@@ -77,7 +77,6 @@ public sealed class MacroEditorLauncher(
                 TitleKey = request.TitleKey,
                 PreferredWidth = 1320,
                 PreferredHeight = 760,
-                CanCancelWithEscape = false,
             },
             ct).ConfigureAwait(true);
     }
