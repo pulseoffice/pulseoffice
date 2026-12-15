@@ -206,7 +206,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
             TextTrimming = TextTrimming.CharacterEllipsis,
         }.Themed(TextBlock.ForegroundProperty, command.IsAvailable ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary));
 
-        var detail = command.Unavailable ?? command.Path;
+        var detail = command.Unavailable is { } reason && command.Path is { Length: > 0 } place ? $"{place} · {reason}" : command.Unavailable ?? command.Path;
         if (detail is { Length: > 0 } path)
             text.Children.Add(new TextBlock
             {

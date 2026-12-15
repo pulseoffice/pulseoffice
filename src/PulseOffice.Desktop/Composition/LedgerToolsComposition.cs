@@ -143,7 +143,8 @@ internal static class LedgerToolsComposition
                 provider.GetRequiredService<PulseOffice.UI.Controls.Services.IDialogService>(),
                 provider.GetRequiredService<IIconCatalog>(),
                 provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
-                provider.GetRequiredService<PulseOffice.Localization.IDiagnosticTexts>()));
+                provider.GetRequiredService<PulseOffice.Localization.IDiagnosticTexts>(),
+                provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Data.UI.DataImportFlow>>()));
         services.AddSingleton<LedgerCommentCommands>();
         services.AddSingleton<LedgerAnalysisCommands>();
         services.AddSingleton<PulseOffice.Sheets.UI.ICellOverwritePrompt, PulseOffice.Sheets.UI.CellOverwritePrompt>();

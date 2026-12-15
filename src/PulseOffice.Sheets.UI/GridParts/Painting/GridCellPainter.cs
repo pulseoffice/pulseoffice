@@ -206,7 +206,7 @@ internal sealed class GridCellPainter(
 
                 var presented = options.ShowFormulas && cell.HasFormula
                     ? new FormattedCell(options.FormulaText(cell.Formula!), null, false)
-                    : presenter.Present(cell, engine.Workbook.Styles, engine.Workbook.NumberFormats, bounds.Width / (viewport.Metrics.FontSize * 0.6));
+                    : Fitted(cell, style, bounds);
 
                 if (options.HighlightValues && !options.ShowFormulas)
                     presented = presented with
@@ -230,6 +230,25 @@ internal sealed class GridCellPainter(
                 values.Paint(context, presented, style, ink, bounds, overflow, address, decorations.PaintedUnder(style, appearance));
             }
         }
+    }
+
+    private FormattedCell Fitted(Cell cell, CellStyle style, Rect bounds)
+    {
+        var characters = Math.Floor(bounds.Width / (viewport.Metrics.FontSize * 0.6));
+        var presented = presenter.Present(cell, viewport.Engine.Workbook.Styles, viewport.Engine.Workbook.NumberFormats, characters);
+        if (cell.Value.Kind != ValueKind.Number || !presented.AlignRight || style.WrapText || style.RotationDegrees % 360 != 0) return presented;
+
+        var fits = values.Fits(presented.Text, style, bounds);
+        while (!fits && characters > 1)
+        {
+            characters--;
+            var narrower = presenter.Present(cell, viewport.Engine.Workbook.Styles, viewport.Engine.Workbook.NumberFormats, characters);
+            if (narrower.Text == presented.Text) continue;
+            presented = narrower;
+            fits = values.Fits(presented.Text, style, bounds);
+        }
+
+        return presented;
     }
 
     private Rect OverflowOf(Worksheet sheet, CellAddress address, CellStyle style, Rect bounds)

@@ -50,6 +50,8 @@ public sealed class OpenDocument
 
     public string? SuggestedExtension { get; set; }
 
+    public OpenDocument? ReturnsTo { get; set; }
+
     public PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection
     {
         get => _file.Protection;
@@ -321,7 +323,8 @@ public sealed class DocumentWorkspace : IDocumentWorkspace
 
         if (ReferenceEquals(Active, document))
         {
-            if (_documents.Count > 0) Activate(_documents[Math.Min(position, _documents.Count - 1)]);
+            if (document.ReturnsTo is { } host && _documents.Contains(host)) Activate(host);
+            else if (_documents.Count > 0) Activate(_documents[Math.Min(position, _documents.Count - 1)]);
             else
             {
                 Active = null;

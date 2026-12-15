@@ -382,6 +382,11 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         }
     }
 
+    public DocumentPoint? SlidePointAt(Point point) =>
+        Slide is null || _scale <= 0
+            ? null
+            : new DocumentPoint(new Twip((int)Math.Round((point.X - _target.X) / _scale)), new Twip((int)Math.Round((point.Y - _target.Y) / _scale)));
+
     public SlideElement? ElementAt(Point point)
     {
         if (Slide is null || _scale <= 0) return null;

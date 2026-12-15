@@ -191,8 +191,18 @@ public sealed class LedgerChartCommands(
         {
             Id = definition.Id,
             Content = definition,
-            Anchor = new CellAddress(range.Start.Row, Math.Min(range.End.Column + 2, CellAddress.MaxColumns - 1)),
+            Anchor = Cascaded(new CellAddress(range.Start.Row, Math.Min(range.End.Column + 2, CellAddress.MaxColumns - 1))),
         }, texts.Format("history.chart.insert", definition.ChartTitle ?? texts[$"chart.type.{Lower(definition.Type.ToString())}"]));
+    }
+
+    private CellAddress Cascaded(CellAddress anchor)
+    {
+        if (Context.Workbook is not { } workbook || Context.SheetIndex < 0 || Context.SheetIndex >= workbook.Sheets.Count) return anchor;
+
+        var taken = workbook.Sheets[Context.SheetIndex].Objects.Select(placed => placed.Anchor).ToHashSet();
+        while (taken.Contains(anchor) && anchor.Row + 2 < CellAddress.MaxRows && anchor.Column + 1 < CellAddress.MaxColumns)
+            anchor = new CellAddress(anchor.Row + 2, anchor.Column + 1);
+        return anchor;
     }
 
     public void EditSelectedChart() => _ = EditChartAsync(CancellationToken.None);

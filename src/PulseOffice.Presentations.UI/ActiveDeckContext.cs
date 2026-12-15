@@ -39,6 +39,8 @@ public sealed record DeckTarget(
 {
     public Func<int?> TextCaret { get; init; } = () => null;
 
+    public Func<PulseOffice.Foundation.Units.DocumentPoint?> TakeDropAim { get; init; } = () => null;
+
     public Func<IReadOnlyList<Slide>> SelectedSlides { get; init; } = () => [];
 
     public Func<bool> SlidePaneFocused { get; init; } = () => false;

@@ -39,7 +39,7 @@ public sealed record FolioViewServices(
     PulseOffice.Shell.ICommandRecorder? Recorder = null,
     IFolioObjectActivation? Activation = null);
 
-public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, IDocumentFocusTarget, ITextEditingTarget, IInlineImeSurface, IActiveContextClaim
+public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, IDocumentFocusTarget, ITextEditingTarget, IInlineImeSurface, IActiveContextClaim, PulseOffice.UI.Controls.Services.IDropPointTarget
 {
     private readonly FolioEditor _editor;
     private static readonly PulseOffice.UI.Controls.Shapes.NudgeSteps PointSteps = new(5, 1);
@@ -195,6 +195,11 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     public void CommitPendingEdits() => SetPreedit(null, null);
 
     public void FocusDocument() => _sink.Focus();
+
+    public void AimDrop(Point point)
+    {
+        if (this.TranslatePoint(point, _canvas) is { } local && _canvas.PositionAt(local) is { } position) _editor.PlaceCaret(position, false);
+    }
 
     public void SetZoom(ViewZoom zoom)
     {

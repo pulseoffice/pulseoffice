@@ -32,6 +32,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private readonly PulseOffice.UI.Controls.Navigation.IWindowRegionCycle _regionCycle;
     private readonly CommandSurfaceFactory _surfaces;
     private readonly IStatusBarService _status;
+
+    private readonly DocumentTabCloser _closer;
     private readonly IAccentService _accent;
     private readonly DesignTokens.Metrics _metrics;
 
@@ -120,6 +122,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         BindSurfaces();
         _dialogHost.CollapsedChanged += (_, _) => OnPickingChanged();
         _status = status;
+        _closer = new DocumentTabCloser(workspace, status);
         _accent = accent;
         _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
@@ -176,8 +179,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _ribbonState.StateChanged += OnRibbonStateChanged;
 
         _documentTabs = new DocumentTabsView(workspace, texts);
-        _documentTabs.CloseRequested += (_, document) => _ = CloseAsync(_guard(), [document]);
-        _documentTabs.CloseManyRequested += (_, documents) => _ = CloseAsync(_guard(), documents);
+        _documentTabs.CloseRequested += (_, document) => _ = _closer.CloseAsync(_guard(), [document]);
+        _documentTabs.CloseManyRequested += (_, documents) => _ = _closer.CloseAsync(_guard(), documents);
         _documentTabs.MoveToNewWindowRequested += (_, document) => _windowHost().TearOff(document, null);
         _documentTabs.TearOffRequested += (_, request) => _windowHost().DropAt(request.Document, request.ScreenPoint);
         _ribbon.KeyTipRegions.Add(new PulseOffice.UI.Controls.Ribbon.MenuKeyTipRegion(_titleBar.MenuHost, _ribbon.KeyTipCollector));
@@ -369,10 +372,24 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _surfaces.Suspended = () => _dialogHost.IsCollapsed;
     }
 
+    public void FreezeStatusBar() => _statusBar.IsFrozen = true;
+
+    private void FreezeOtherStatusBars()
+    {
+        try
+        {
+            foreach (var other in _windowHost().Windows.OfType<ShellWindow>().Where(window => !ReferenceEquals(window, this))) other.FreezeStatusBar();
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
     private void OnWindowActivated()
     {
         _toasts.IsVisible = true;
         _statusBar.IsFrozen = false;
+        FreezeOtherStatusBars();
         BindSurfaces();
         if (_workspace.Active is { View: IActiveContextClaim claim } && !_standing.IsOnlyWindow) claim.ClaimActiveContext();
         if (_workspace.Active is { } active) ShowDocumentName(active);
@@ -593,30 +610,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private readonly Func<IUnsavedChangesGuard> _guard;
 
-    private readonly HashSet<OpenDocument> _closing = [];
-
-    private async Task CloseAsync(IUnsavedChangesGuard guard, IReadOnlyList<OpenDocument> documents)
-    {
-        var claimed = documents.Where(_closing.Add).ToList();
-        if (claimed.Count == 0) return;
-
-        try
-        {
-            if (!await guard.ConfirmCloseAsync(claimed).ConfigureAwait(true)) return;
-            foreach (var document in claimed) _workspace.Close(document);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            _status.Report(ex.Message, NotificationSeverity.Error);
-        }
-        finally
-        {
-            _closing.ExceptWith(claimed);
-        }
-    }
-
     public Task CloseActiveDocumentAsync() =>
-        _workspace.Active is { } active ? CloseAsync(_guard(), [active]) : Task.CompletedTask;
+        _workspace.Active is { } active ? _closer.CloseAsync(_guard(), [active]) : Task.CompletedTask;
 
     public void RequestQuit()
     {

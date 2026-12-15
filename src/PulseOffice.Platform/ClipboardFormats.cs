@@ -19,6 +19,8 @@ public interface IRichClipboardFormats
     string NativeFormat { get; }
 
     string PackageFormat(string mediaType);
+
+    string StandardPackageFormat(string mediaType);
 }
 
 public interface IRichClipboardFormatsProvider
@@ -40,6 +42,8 @@ public class NamedClipboardFormats(string htmlFormat, string rtfFormat) : IRichC
 
     public string PackageFormat(string mediaType) =>
         "pulseoffice-package-" + new string([.. (mediaType ?? string.Empty).Select(character => char.IsAsciiLetterOrDigit(character) ? char.ToLowerInvariant(character) : '-')]);
+
+    public virtual string StandardPackageFormat(string mediaType) => mediaType ?? string.Empty;
 
     public byte[] EncodeRtf(string rtf) => Encoding.Latin1.GetBytes(rtf ?? string.Empty);
 

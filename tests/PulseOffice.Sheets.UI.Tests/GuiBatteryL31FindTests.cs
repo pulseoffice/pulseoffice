@@ -86,8 +86,9 @@ public class GuiBatteryL31FindTests
             new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()), Round206Scene.Texts,
             new Round206FixedDuplicatePrompt(new DataDialogs.DuplicateRemovalChoice(false, [0])));
 
-        await commands.GetCommands().Single(command => command.Id.Value == "ledger.data.removeDuplicates")
-            .Execute(null!, CancellationToken.None);
+        var command = commands.GetCommands().Single(command => command.Id.Value == "ledger.data.removeDuplicates");
+        Assert.True(command.RequiredSelection.HasFlag(PulseOffice.UI.Commands.SelectionKind.Cell));
+        await command.Execute(null!, CancellationToken.None);
 
         Assert.Equal(["Ann", "Bob", ""], new[] { scene.Text("A1"), scene.Text("A2"), scene.Text("A3") });
     }

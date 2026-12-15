@@ -22,7 +22,7 @@ public interface IConditionalRuleEditing
     Task<ConditionalRule?> EditAsync(ConditionalRule rule, CancellationToken ct);
 }
 
-public sealed class ConditionalRulesManagerView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class ConditionalRulesManagerView : UserControl, IDialogContent, IDialogFooterOwner, PulseOffice.UI.Controls.Services.IDialogInitialFocus
 {
     public const string ActionNew = "new";
     public const string ActionEdit = "edit";
@@ -149,6 +149,8 @@ public sealed class ConditionalRulesManagerView : UserControl, IDialogContent, I
     public IReadOnlyList<ConditionalRule> Rules => _rules;
 
     public ListBox List => _list;
+
+    public Avalonia.Input.InputElement? InitialFocus => _list.ItemCount > 0 ? _list : null;
 
     public PanelActionBar Actions => _actions;
 

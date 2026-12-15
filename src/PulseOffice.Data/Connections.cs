@@ -38,12 +38,14 @@ public sealed record QueryDefinition
     public int MaxRows { get; init; } = 100_000;
 }
 
+public sealed record ConnectionTestResult(bool Reachable, string? Failure);
+
 public interface IDatabaseProvider
 {
     DatabaseProviderKind Kind { get; }
     string DisplayName { get; }
 
-    Task<bool> TestConnectionAsync(ConnectionDescriptor connection, CancellationToken ct);
+    Task<ConnectionTestResult> TestConnectionAsync(ConnectionDescriptor connection, CancellationToken ct);
 
     Task<QueryResult> ExecuteAsync(ConnectionDescriptor connection, QueryDefinition query, CancellationToken ct);
 

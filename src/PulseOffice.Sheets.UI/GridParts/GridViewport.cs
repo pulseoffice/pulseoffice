@@ -142,6 +142,18 @@ internal sealed class GridViewport
             context.DrawText(text, origin);
     }
 
+    public void DrawOutlinedText(Avalonia.Media.DrawingContext context, Avalonia.Media.FormattedText text, Point origin, Avalonia.Media.IBrush ink)
+    {
+        if (text.BuildGeometry(origin) is not { } outline)
+        {
+            DrawText(context, text, origin);
+            return;
+        }
+
+        using (Unmirrored(context, new Rect(origin.X, origin.Y, text.WidthIncludingTrailingWhitespace, text.Height)))
+            context.DrawGeometry(null, new Avalonia.Media.Pen(ink, 0.9), outline);
+    }
+
     public void ApplyFrozenPanes()
     {
         if (Geometry.PanesAreSplit) return;

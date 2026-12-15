@@ -141,6 +141,7 @@ public sealed class Round225HardCodedColourTests
         ["PulseOffice.UI.Controls/Templates/PageThumbnail.cs"] = 5,
         ["PulseOffice.UI.Controls/Templates/TemplateGalleryView.cs"] = 1,
         ["PulseOffice.UI.Controls/Text/Editing/InlineTextEditor.cs"] = 2,
+        ["PulseOffice.UI.Controls/Text/Rich/RunEffectsPainter.cs"] = 1,
         ["PulseOffice.UI.Controls/Text/Rich/TextTypesetting.cs"] = 2,
         ["PulseOffice.UI.Controls/TextFormat/CharacterSampleView.cs"] = 8,
         ["PulseOffice.UI.Controls/TextFormat/ListSampleView.cs"] = 4,

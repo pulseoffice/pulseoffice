@@ -4,8 +4,12 @@ using PulseOffice.Platform;
 
 namespace PulseOffice.UI.Controls.Services;
 
-public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSystem host, Func<string?> startFolder) : IFileDialogService
+public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSystem host, Func<string?> startFolder, FileDialogStartFolder starts) : IFileDialogService
 {
+    public AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSystem host, Func<string?> startFolder) : this(topLevel, host, startFolder, new FileDialogStartFolder())
+    {
+    }
+
     public Task<ChosenFile?> OpenFileAsync(
         string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         OpenSingleAsync(title, filters, startFolder(), ct);
@@ -28,7 +32,7 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
             FileTypeFilter = [.. filters.Select(ToFileType)],
         }).ConfigureAwait(true);
 
-        return files.Count == 0 ? null : Wrap(files[0]);
+        return files.Count == 0 ? null : Remembered(Wrap(files[0]));
     }
 
     public async Task<IReadOnlyList<ChosenFile>> OpenFilesAsync(
@@ -45,7 +49,7 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
             FileTypeFilter = [.. filters.Select(ToFileType)],
         }).ConfigureAwait(true);
 
-        return [.. files.Select(Wrap)];
+        return [.. files.Select(Wrap).Select(Remembered)];
     }
 
     public async Task<ChosenFile?> SaveFileAsync(
@@ -67,7 +71,7 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
         }).ConfigureAwait(true);
 
         if (result.File is not { } file) return null;
-        var chosen = Wrap(file) with { Filter = filters.FirstOrDefault(filter => filter.Name == result.SelectedFileType?.Name) };
+        var chosen = Remembered(Wrap(file)) with { Filter = filters.FirstOrDefault(filter => filter.Name == result.SelectedFileType?.Name) };
         if (Path.GetExtension(chosen.Path) != "." + PendingExtension) return chosen;
         return chosen with
         {
@@ -83,10 +87,16 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
 
     private Task<IStorageFolder?> StartLocation(IStorageProvider provider) => StartLocation(provider, startFolder());
 
-    private static async Task<IStorageFolder?> StartLocation(IStorageProvider provider, string? folder) =>
-        folder is { Length: > 0 } && Directory.Exists(folder)
-            ? await provider.TryGetFolderFromPathAsync(folder).ConfigureAwait(true)
+    private async Task<IStorageFolder?> StartLocation(IStorageProvider provider, string? folder) =>
+        starts.Choose(folder) is { } chosen
+            ? await provider.TryGetFolderFromPathAsync(chosen).ConfigureAwait(true)
             : null;
+
+    private ChosenFile Remembered(ChosenFile file)
+    {
+        starts.Used(file.Path);
+        return file;
+    }
 
     private static FilePickerFileType ToFileType(FileFilter filter) => ToFileType(filter, false);
 

@@ -106,20 +106,23 @@ public sealed class DeckExchange(
     {
         ArgumentNullException.ThrowIfNull(package);
         if (context.Target is not { } target || target.CurrentSlide() is not { } slide || target.Actions.IsReadOnly) return false;
+        var aim = target.TakeDropAim();
         switch (mode)
         {
             case ExchangePasteMode.Native or ExchangePasteMode.KeepSourceFormatting when package.NativeFrom<DeckSlidesNative>(Module) is { } copied:
                 return slideClipboard.Receive(target, copied, mode);
             case ExchangePasteMode.Native when package.NativeFrom<DeckNative>(Module) is { } native:
-                return Place(target, slide, native.Elements, PasteOffset, native.Groups, native.Behaviours);
+                return aim is { } point && Shift(native.Elements, point) is var (dx, dy)
+                    ? Place(target, slide, native.Elements, dx, dy, native.Groups, native.Behaviours)
+                    : Place(target, slide, native.Elements, PasteOffset, PasteOffset, native.Groups, native.Behaviours);
             case ExchangePasteMode.Objects when package.Content is ObjectsContent content:
-                return PlaceForeign(target, slide, Elements(target.Deck, slide, content.Objects));
+                return PlaceForeign(target, slide, Elements(target.Deck, slide, content.Objects, aim));
             case ExchangePasteMode.Table when (package.Content as CellRangeContent ?? htmlTables.Grid(package)) is { } grid:
                 var table = grids.Table(grid, target.Deck.NextId());
-                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(table, table.NaturalSize)]), 0, []);
+                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(table, table.NaturalSize)], aim), 0, 0, []);
             case ExchangePasteMode.SheetObject when package.Content is CellRangeContent grid && package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is { } ods:
                 var sheet = sheets.Create(target.Deck.NextId(), grid, ods);
-                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(sheet, sheet.NaturalSize)]), 0, []);
+                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(sheet, sheet.NaturalSize)], aim), 0, 0, []);
             case ExchangePasteMode.FormattedText when Paragraphs(package) is { } paragraphs:
                 insertion.Insert(target, paragraphs, FreeFontSize, PasteLabel);
                 return true;
@@ -141,7 +144,22 @@ public sealed class DeckExchange(
     private IReadOnlyList<TextParagraph>? Paragraphs(ExchangePackage package) =>
         package.Content is ObjectsContent ? null : richText.Import(package.TextOf(ExchangeFlavor.Rtf), package.TextOf(ExchangeFlavor.Html));
 
-    private List<SlideElement> Elements(Presentation deck, Slide slide, IReadOnlyList<ExchangedObject> objects)
+    private static (int Dx, int Dy) Shift(IReadOnlyList<SlideElement> elements, DocumentPoint aim)
+    {
+        if (elements.Count == 0) return (0, 0);
+        var left = elements.Min(element => element.Bounds.Left.Value);
+        var top = elements.Min(element => element.Bounds.Top.Value);
+        var right = elements.Max(element => element.Bounds.Right.Value);
+        var bottom = elements.Max(element => element.Bounds.Bottom.Value);
+        return (aim.X.Value - (left + right) / 2, aim.Y.Value - (top + bottom) / 2);
+    }
+
+    private static DocumentRect Centered(DocumentSize slide, DocumentSize extent, DocumentPoint aim) =>
+        new(new Twip(Math.Clamp(aim.X.Value - extent.Width.Value / 2, 0, Math.Max(0, slide.Width.Value - extent.Width.Value))),
+            new Twip(Math.Clamp(aim.Y.Value - extent.Height.Value / 2, 0, Math.Max(0, slide.Height.Value - extent.Height.Value))),
+            extent.Width, extent.Height);
+
+    private List<SlideElement> Elements(Presentation deck, Slide slide, IReadOnlyList<ExchangedObject> objects, DocumentPoint? aim = null)
     {
         var size = deck.Size;
         DocumentRect? first = null;
@@ -150,7 +168,9 @@ public sealed class DeckExchange(
             var extent = item.Size.IsEmpty ? item.Object.NaturalSize : item.Size;
             var width = Math.Min(extent.Width.Value, size.Width.Value);
             var height = Math.Min(extent.Height.Value, size.Height.Value);
-            first ??= placement.Place(new DocumentSize(size.Width, size.Height), new DocumentSize(new Twip(width), new Twip(height)), slide.Elements.Select(element => element.Bounds));
+            first ??= aim is { } point
+                ? Centered(new DocumentSize(size.Width, size.Height), new DocumentSize(new Twip(width), new Twip(height)), point)
+                : placement.Place(new DocumentSize(size.Width, size.Height), new DocumentSize(new Twip(width), new Twip(height)), slide.Elements.Select(element => element.Bounds));
             var shift = PasteOffset * index;
             return (SlideElement)new ObjectElement
             {
@@ -176,7 +196,7 @@ public sealed class DeckExchange(
             leaves.AddRange(layout.Leaves);
             groups.AddRange(layout.Groups);
         }
-        return Place(target, slide, leaves, 0, groups);
+        return Place(target, slide, leaves, 0, 0, groups);
     }
 
     private List<ExchangedObject> Portables(Slide slide, IReadOnlyList<SlideElement> selection, IReadOnlyList<SlideGroup> groups)
@@ -194,10 +214,10 @@ public sealed class DeckExchange(
         return result;
     }
 
-    private bool Place(DeckTarget target, Slide slide, IReadOnlyList<SlideElement> elements, int offset, IReadOnlyList<SlideGroup> groups,
+    private bool Place(DeckTarget target, Slide slide, IReadOnlyList<SlideElement> elements, int dx, int dy, IReadOnlyList<SlideGroup> groups,
         ElementBehaviourSet? behaviours = null)
     {
-        var clones = target.Actions.AddClones(slide, elements, offset, offset, "deck.action.paste", groups, behaviours);
+        var clones = target.Actions.AddClones(slide, elements, dx, dy, "deck.action.paste", groups, behaviours);
         if (clones.Count == 0) return false;
         target.Select(clones);
         return true;

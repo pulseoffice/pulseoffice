@@ -70,6 +70,7 @@ public sealed class RecheckVLedgerTests
         var grid = new SheetGridView(provider.GetRequiredService<ICalculationEngineFactory>().Create(workbook), presenter,
             new ConditionalFormattingEvaluator(provider.GetRequiredService<Evaluator>()), new SheetSelection());
         var placed = new PlacedObject { Id = "s", Content = new ShapeObject { Id = "s", Shape = ShapeKind.Rectangle }, Anchor = CellAddress.First };
+        workbook.Sheets[0].Objects.Add(placed);
         grid.SelectObject(placed);
         grid.Refresh();
         Assert.Same(placed, grid.SelectedObject);

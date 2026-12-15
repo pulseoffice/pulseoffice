@@ -42,8 +42,16 @@ public sealed class ExchangeDragDrop(
         {
             if (e.Handled || e.DataTransfer.Contains(DataFormat.File) || Target() is null || e.DataTransfer is not IAsyncDataTransfer transfer) return;
             e.Handled = true;
-            if (workspace.Active?.View is IDropPointTarget aim and Visual visual) aim.AimDrop(e.GetPosition(visual));
-            await DropAsync(transfer).ConfigureAwait(true);
+            var aim = workspace.Active?.View as IDropPointTarget;
+            if (aim is Visual visual) aim.AimDrop(e.GetPosition(visual));
+            try
+            {
+                await DropAsync(transfer).ConfigureAwait(true);
+            }
+            finally
+            {
+                aim?.EndDrop();
+            }
         });
         workspace.DocumentOpened += (_, document) => Attach(document.View, document.Module);
         foreach (var document in workspace.Documents) Attach(document.View, document.Module);

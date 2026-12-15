@@ -12,21 +12,42 @@ internal abstract class SectionRenderer
 
 internal sealed class GeneralNumberRenderer(CultureInfo culture)
 {
+    private const int MostCharacters = 15;
+    private const int MostMantissaDecimals = 5;
+
     public string Render(double number, double widthInCharacters)
     {
         if (double.IsNaN(number) || double.IsInfinity(number)) return "#NUM!";
         if (number == 0) return "0";
 
+        var available = (int)Math.Clamp(Math.Floor(widthInCharacters), 1, MostCharacters);
+        var sign = number < 0 ? 1 : 0;
         var magnitude = Math.Abs(number);
-        var available = (int)Math.Clamp(widthInCharacters, 5, 15);
+        var exponent = (int)Math.Floor(Math.Log10(magnitude));
+        var integerDigits = Math.Max(exponent + 1, 1);
 
-        if (magnitude >= Math.Pow(10, available) || magnitude < Math.Pow(10, -(available - 3)))
-            return number.ToString("0.#####E+00", culture);
+        if (exponent < 15 && integerDigits + sign <= available && Fixed(number, available - sign - integerDigits - 1) is { } plain
+            && (exponent >= -4 || Significant(plain) >= Math.Min(3, -exponent)))
+            return plain;
 
-        var integerDigits = magnitude < 1 ? 1 : (int)Math.Floor(Math.Log10(magnitude)) + 1;
-        var decimals = Math.Max(available - integerDigits - 1, 0);
+        return Scientific(number, available - sign);
+    }
 
-        return Math.Round(number, Math.Min(decimals, 15)).ToString("0.###############", culture);
+    private string? Fixed(double number, int decimals)
+    {
+        var rounded = Math.Round(number, Math.Clamp(decimals, 0, 15));
+        if (rounded == 0) return null;
+        return rounded.ToString(decimals > 0 ? "0." + new string('#', Math.Min(decimals, 15)) : "0", culture);
+    }
+
+    private static int Significant(string text) => text.Count(char.IsDigit) - text.TakeWhile(c => !char.IsDigit(c) || c == '0').Count(char.IsDigit);
+
+    private string Scientific(double number, int room)
+    {
+        var exponent = (int)Math.Floor(Math.Log10(Math.Abs(number)));
+        var exponentLength = Math.Abs(exponent) >= 100 ? 5 : 4;
+        var decimals = Math.Clamp(room - 1 - exponentLength - 1, 0, MostMantissaDecimals);
+        return number.ToString((decimals > 0 ? "0." + new string('#', decimals) : "0") + "E+00", culture);
     }
 }
 

@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.VisualTree;
 using PulseOffice.Testing;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -86,6 +88,50 @@ public sealed class Round203DialogKeyboardTests
         Assert.True(result.IsCompleted);
         Assert.Equal("keep", result.Result);
         Assert.True(scene.Outside.IsFocused);
+        scene.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Enter_on_a_toggle_choice_runs_the_default_action_instead_of_toggling() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var toggle = new Avalonia.Controls.Primitives.ToggleButton { Content = "All", IsChecked = true };
+        var confirmed = false;
+        var primary = new Button { Content = "OK", IsDefault = true };
+        primary.Click += (_, _) => confirmed = true;
+        _ = scene.Host.ShowAsync<object>(new StackPanel { Children = { toggle, primary } }, Options);
+        Pump(scene.Window);
+        toggle.Focus();
+        Pump(scene.Window);
+
+        scene.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Pump(scene.Window);
+
+        Assert.True(confirmed);
+        Assert.True(toggle.IsChecked);
+        scene.Window.Close();
+    }, CancellationToken.None);
+
+    private sealed class ChosenFocus : UserControl, PulseOffice.UI.Controls.Services.IDialogInitialFocus
+    {
+        public ListBox List { get; } = new() { ItemsSource = new[] { "rule" }, SelectedIndex = 0 };
+
+        public ChosenFocus() => Content = new StackPanel { Children = { new TabControl { Items = { new TabItem { Header = "Scope" } } }, List } };
+
+        public Avalonia.Input.InputElement? InitialFocus => List;
+    }
+
+    [Fact]
+    public Task A_dialog_can_name_the_control_that_takes_the_first_focus() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var view = new ChosenFocus();
+        _ = scene.Host.ShowAsync<object>(view, Options);
+        Pump(scene.Window);
+        Pump(scene.Window);
+
+        var focused = scene.Window.FocusManager?.GetFocusedElement() as Visual;
+        Assert.True(focused is not null && (ReferenceEquals(focused, view.List) || view.List.IsVisualAncestorOf(focused)), focused?.GetType().Name);
         scene.Window.Close();
     }, CancellationToken.None);
 

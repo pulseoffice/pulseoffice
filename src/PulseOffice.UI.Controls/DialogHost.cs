@@ -63,7 +63,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
     private bool RunsDefaultFromChoice(object? source)
     {
-        if (source is not (CheckBox or RadioButton or ComboBox { IsDropDownOpen: false }) || _dialogs.Count == 0 || _collapsed is not null) return false;
+        if (source is not (ToggleButton or ComboBox { IsDropDownOpen: false }) || _dialogs.Count == 0 || _collapsed is not null) return false;
         if (_dialogs[^1].Frame is not { } frame) return false;
         if (Reachable(frame).OfType<Button>().FirstOrDefault(button => button.IsDefault) is not { } primary) return false;
         primary.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -385,7 +385,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused
             && !ReferenceEquals(focused, frame) && frame.IsVisualAncestorOf(focused)) return;
 
-        var target = InitialTarget(root, frame);
+        var target = Chosen(root) ?? InitialTarget(root, frame);
 
         if (target is not null) target.Focus(NavigationMethod.Tab);
         else
@@ -394,6 +394,11 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             frame.Focus(NavigationMethod.Unspecified);
         }
     }
+
+    private static InputElement? Chosen(Visual root) =>
+        root is PulseOffice.UI.Controls.Services.IDialogInitialFocus { InitialFocus: { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } chosen }
+            ? chosen.Focusable ? chosen : Reachable(chosen).FirstOrDefault()
+            : null;
 
     private static InputElement? InitialTarget(Visual content, Visual frame)
     {

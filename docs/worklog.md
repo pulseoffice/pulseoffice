@@ -16058,3 +16058,68 @@ From docs/gui-battery/2026-12-15-linux-F3.1.md to F5.2.md.
   inserted in sections-columns-001.odt reopening as one column) was not reproduced from the model and is queued.
 - Special footnote (F4.1): the custom-mark field showed "*" only as a placeholder, so ticking Custom mark inserted a
   numbered note; it is now the field's value. Test `FolioSpecialNoteTests`.
+
+## Ledger Linux battery fixes (2026-12-15)
+
+- Undo/redo left a removed chart selected, so Edit Chart opened it: the grid now drops, on every refresh, selected
+  objects no longer on the sheet (`GridObjectSelection.Retain`, all object kinds). Test `GuiBatteryLinuxLTests`.
+- General format: `GeneralNumberRenderer` now rounds to the room of the column, switches to scientific with fewer
+  mantissa digits when needed, and the grid retries narrower widths with the measured text before showing hashes;
+  the hash string is sized from the measured `#` width and right-aligned. Test `GeneralNumberFitTests`.
+- Increase/Decrease Decimals on a General cell start from the decimals shown in the active cell.
+- `DialogHost`: Enter on any toggle button (not only check and radio boxes) runs the default action (Paste Special).
+- Outlined cell text is drawn hollow (glyph geometry stroked); the text shadow is darker and offset 2 px.
+- Remove Duplicates is enabled on a single cell and extends to the current region.
+- Connection test returns the driver message (`ConnectionTestResult`), shows it and logs it.
+- Ledger Merge uses its own chooser title (`merge.choose`).
+- Quick charts cascade away from objects anchored at the same cell; dialogs can name their first focus
+  (`IDialogInitialFocus`), used by the conditional rules manager for its rule list; Italian, German and French font
+  grow/shrink titles no longer equal Zoom In.
+## Linux battery Deck D fixes (2026-12-15)
+
+- Fields while editing a text box (D2.1): `DeckTextInsertion` sent field runs to `AppendRun` on the model while the
+  inline editor was open, and the editor's commit then overwrote the text with its plain copy. Field runs now go through
+  `InsertParagraphsAtCaret` like pasted text, so they land at the caret as field runs (ODP and PPTX writing already
+  handled field runs). Ledger shape text has no field insertion. Test `Round194DeckPasteStepTests`.
+- Fontwork arches drawn straight (D2.1): in a wide frame the short text sat on the flat top of a half-ellipse spanning
+  the whole width. `FontworkRenderer` now narrows the path's frame (arches, slants, triangle) until the text fills it,
+  so the bend shows in preview, gallery and on the slide alike. Test `FontworkArchRenderingTests`.
+- Number box with slider (D2.2): the shared `MeasureField` frame column could be squeezed below the frame's width, so
+  "100" overflowed; the column's minimum width now follows the frame. Test `SharedComponentsA1Tests`.
+- Current slide after undo (D1.x): `DeckView.Sync` fell back to slide 1 whenever the current slide left the deck;
+  `DeckCurrentSlideKeeper` finds it again by id or keeps the same position. Test `DeckCurrentSlideKeeperTests`.
+- Character shadow and outline (also seen on Windows): the shared `RichTextFramePainter` (Deck text boxes and shape
+  text in all modules) now draws a shadow under shadowed runs and outlined runs as stroked, hollow glyphs
+  (`RunEffectsPainter`). Ledger cells are separate. Test `RunEffectsPaintingTests` (Desktop.Tests: glyph geometry needs the Skia session).
+- Command palette with same titles (D3.1): commands without a menu place showed no detail, so "Zoom" of the dialog and of
+  the transition looked alike; `CommandRegistry.PlaceOf` falls back to the ribbon trail, and unavailable commands show
+  their place together with the reason. Enter already runs the highlighted row; the battery's wrong runs were the first
+  of identical rows. Test `PaletteCommandPlaceTests`.
+- File choosers (Linux): with no active document folder the GTK chooser opened in the process working folder.
+  `FileDialogStartFolder` chooses the document folder, then the last used folder, then Documents, then home. Test
+  `FileDialogStartFolderTests`.
+
+## Linux GUI battery X1 fixes (2026-12-15)
+
+- Folio table copied as text: `FolioRichTransfer.Export` writes the plain text from the fragment when it holds a
+  table (cells separated by tabs, rows by newlines; covered cells skipped); the HTML flavour was already a real table.
+  Deck tables were already tab-separated. Test `FolioTablePlainTextTests`.
+- Clipboard package names: verified in the Avalonia 12.1.2 assemblies that application formats are prefixed per
+  platform (X11 `application/avn-fmt.`, Windows `avn-app-fmt:`, macOS `net.avaloniaui.app.uti.`) while platform
+  formats keep their name. ODF and OOXML packages are now also published, and read, under
+  `IRichClipboardFormats.StandardPackageFormat`: the media type on X11 and Windows, the system type identifier on
+  macOS (`org.oasis-open.opendocument.*`, `org.openxmlformats.*`). Our own prefixed formats stay. Test
+  `ClipboardPackageNameTests`.
+- Drop point: Folio and Deck views implement `IDropPointTarget` (Ledger already did). Folio places the caret at the hit
+  position; Deck keeps the aimed slide point (`SlideView.SlidePointAt`) for the next receive (`DeckTarget.TakeDropAim`),
+  centres the dropped objects there and clears it after the drop (`IDropPointTarget.EndDrop`). Tests
+  `FolioDropAimTests`, `DeckSceneAndDimensionTests.A_drop_point_maps_to_the_slide_position_under_it`.
+- Status bar with two windows: the bar froze only when its window deactivated while another window existed, so the
+  window left behind by "Move to a new window" (still the only one at that moment) kept following the focused one.
+  A window that activates now freezes the status bars of the other shell windows (`ShellWindow.FreezeStatusBar`). A
+  predicate held by the bar kept closed windows alive (`ShellWindowReleaseTests`), so the push form was chosen. Test
+  `StatusBarFreezeTests`.
+- Closing an embedded document returns to its host: `EmbeddedDocumentOpener` records the host
+  (`OpenDocument.ReturnsTo`) and the workspace activates it when the embedded tab closes. Test `EmbeddedReturnTests`.
+- Names: Open Embedded Object, Object from File and Symbol use Folio's wording in the three modules (five languages);
+  the icon and sticker picker dialog is titled Gallery like Folio's and Ledger's. Test `SharedCommandNamesTests`.

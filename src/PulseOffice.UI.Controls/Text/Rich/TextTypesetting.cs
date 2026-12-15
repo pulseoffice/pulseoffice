@@ -87,7 +87,7 @@ public sealed class RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, 
         if (run.AsianFont is { Length: > 0 } asian)
             foreach (var span in scripts.Split(text, start, length).Where(span => span.Asian))
                 formatted.SetFontFamily(new FontFamily($"{asian}, {family}, Inter, Helvetica, Arial"), span.Start, span.Length);
-        formatted.SetForegroundBrush(new SolidColorBrush(
+        formatted.SetForegroundBrush(run.Outline ? Brushes.Transparent : new SolidColorBrush(
             Color.FromUInt32(links.Ink(run, theme))), start, length);
 
         if (Decorations(run) is { Count: > 0 } decorations) formatted.SetTextDecorations(decorations, start, length);
@@ -307,7 +307,7 @@ public sealed class TextBlockTypesetter(
             if (upright && !stacked) segments = Lifted(styled, segments);
 
             var labelText = hanging ? typesetter.Typeset(label, paragraph, typesetter.Ink(paragraph), Math.Max(1, -indent), runText.Culture(runs.FirstOrDefault(), fields)) : null;
-            if (labelText is not null && runs.FirstOrDefault() is { } first) styler.Apply(labelText, label, Bulleted(first with { Underline = false, DoubleUnderline = false, Strikethrough = false, Hyperlink = null }, paragraph), paragraph, 0, label.Length);
+            if (labelText is not null && runs.FirstOrDefault() is { } first) styler.Apply(labelText, label, Bulleted(first with { Underline = false, DoubleUnderline = false, Strikethrough = false, Outline = false, Hyperlink = null }, paragraph), paragraph, 0, label.Length);
 
             var labelX = hanging ? Math.Max(0, margin + indent) : margin + Math.Max(0, indent);
             var placed = picture is null ? null : Placed(picture, paragraph, runs, typesetter, styled.Build(0, Math.Min(1, content.Length), double.PositiveInfinity), segments.Count > 0 ? segments[0].Text.Baseline : 0, labelX);

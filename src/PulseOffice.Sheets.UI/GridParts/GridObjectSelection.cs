@@ -56,6 +56,23 @@ internal sealed class GridObjectSelection(GridNotifications notifications, IGrid
         Announce();
     }
 
+    public void Retain(IReadOnlyCollection<PlacedObject> present)
+    {
+        ArgumentNullException.ThrowIfNull(present);
+
+        var kept = _selected
+            .Select(selected => present.FirstOrDefault(item => ReferenceEquals(item, selected)) ?? present.FirstOrDefault(item => item.Id == selected.Id))
+            .OfType<PlacedObject>()
+            .ToList();
+        if (kept.Count == _selected.Count && kept.Zip(_selected).All(pair => ReferenceEquals(pair.First, pair.Second))) return;
+
+        var lost = kept.Count != _selected.Count;
+        _selected.Clear();
+        _selected.AddRange(kept);
+        if (lost) Announce();
+        else surface.Invalidate();
+    }
+
     private void Announce()
     {
         notifications.SelectedObject(Last);

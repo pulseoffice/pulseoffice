@@ -22,8 +22,8 @@ public sealed class ProviderLiveTests
         var server = Require(name);
         var provider = LiveServers.Provider(server);
 
-        Assert.True(await provider.TestConnectionAsync(
-            LiveServers.Descriptor(server), TestContext.Current.CancellationToken));
+        Assert.True((await provider.TestConnectionAsync(
+            LiveServers.Descriptor(server), TestContext.Current.CancellationToken)).Reachable);
     }
 
     [Theory]
@@ -38,7 +38,7 @@ public sealed class ProviderLiveTests
                 "GoGoSql2026", "NonSonoLaPassword", StringComparison.Ordinal),
         };
 
-        Assert.False(await provider.TestConnectionAsync(descriptor, TestContext.Current.CancellationToken));
+        Assert.False((await provider.TestConnectionAsync(descriptor, TestContext.Current.CancellationToken)).Reachable);
     }
 
     [Theory]

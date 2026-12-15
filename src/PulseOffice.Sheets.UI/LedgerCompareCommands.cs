@@ -64,7 +64,7 @@ public sealed class LedgerCompareCommands(
 
     private async Task MergeAsync(CancellationToken ct)
     {
-        if (await OtherAsync(ct).ConfigureAwait(true) is not (var mine, { } theirs)) return;
+        if (await OtherAsync(ct, "merge.choose").ConfigureAwait(true) is not (var mine, { } theirs)) return;
 
         var differences = comparer.Compare(mine, theirs, identity.Name);
 
@@ -86,12 +86,12 @@ public sealed class LedgerCompareCommands(
         status.Report(texts.Format("merge.done", merged), NotificationSeverity.Success);
     }
 
-    private async Task<(Workbook Mine, Workbook? Theirs)> OtherAsync(CancellationToken ct)
+    private async Task<(Workbook Mine, Workbook? Theirs)> OtherAsync(CancellationToken ct, string titleKey = "compare.choose")
     {
         if (Context.Workbook is not { } mine) return (new Workbook(), null);
 
         var chosen = await files.OpenFileAsync(
-            texts["compare.choose"],
+            texts[titleKey],
             [.. formats.ReadableFormats.Select(format =>
                 new FileFilter(format.DisplayName, [.. format.Extensions.Select(item => "*" + item)]))],
             ct).ConfigureAwait(true);

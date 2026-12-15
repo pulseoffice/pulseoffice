@@ -355,6 +355,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public void Refresh()
     {
         LeaveObjectsOfAnotherSheet();
+        if (CurrentSheet() is { } sheet) _parts.Objects.Retain(sheet.Objects);
         InvalidateVisual();
     }
 

@@ -214,4 +214,21 @@ public sealed class DeckSceneAndDimensionTests
         {
         }
     }
+
+    [Fact]
+    public Task A_drop_point_maps_to_the_slide_position_under_it() => Session.Dispatch(() =>
+    {
+        var (deck, slide, _, element) = Scene("dimension");
+        var view = new SlideView(Renderer()) { Deck = deck, Size = deck.Size, Editable = true };
+        view.Show(slide);
+        var window = new Window { Width = 900, Height = 600, Content = view };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var aimed = view.SlidePointAt(view.BoundsOf(element).Center)!.Value;
+
+        Assert.InRange(aimed.X.Value, Place.Left.Value + Place.Width.Value / 2 - 40, Place.Left.Value + Place.Width.Value / 2 + 40);
+        Assert.InRange(aimed.Y.Value, Place.Top.Value + Place.Height.Value / 2 - 40, Place.Top.Value + Place.Height.Value / 2 + 40);
+        window.Close();
+    }, CancellationToken.None);
 }

@@ -26,6 +26,7 @@ public sealed class MeasureField : UserControl
     private readonly TextBlock _message;
     private readonly Slider? _slider;
     private readonly Border _frame;
+    private readonly ColumnDefinition? _frameColumn;
     private double _value;
     private bool _syncing;
     private const double UnitRoom = 24;
@@ -120,9 +121,10 @@ public sealed class MeasureField : UserControl
             _slider.ValueChanged += (_, e) => { if (!_syncing) Set(e.NewValue); };
             _slider.AddHandler(PointerReleasedEvent, (_, _) => _box.Focus(), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
+            _frameColumn = new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = FrameColumnGroup };
             var top = new Grid
             {
-                ColumnDefinitions = [new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = FrameColumnGroup }, new ColumnDefinition(GridLength.Star)],
+                ColumnDefinitions = [_frameColumn, new ColumnDefinition(GridLength.Star)],
                 ColumnSpacing = metrics.SpacingMedium,
             };
             Grid.SetColumn(_slider, 1);
@@ -147,6 +149,7 @@ public sealed class MeasureField : UserControl
         if (_slider is not null)
         {
             _frame.Measure(Size.Infinity);
+            if (_frameColumn is not null) _frameColumn.MinWidth = _frame.DesiredSize.Width;
             _slider.IsVisible = availableSize.Width >= _frame.DesiredSize.Width + _metrics.SpacingMedium + NarrowestSlider;
         }
 

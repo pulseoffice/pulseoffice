@@ -23,7 +23,7 @@ public sealed class DeckTextInsertion(IRichTextInsertion rich) : IDeckTextInsert
         ArgumentNullException.ThrowIfNull(run);
         if (target.CurrentSlide() is not { } slide) return;
 
-        if (run.Field == TextFieldKind.None && (labelKey is null ? target.TypeAtCaret(run.Text) : target.IsTyping() && target.InsertParagraphsAtCaret([new TextParagraph(run.Text) { Runs = [run] }], labelKey))) return;
+        if (run.Field == TextFieldKind.None && labelKey is null ? target.TypeAtCaret(run.Text) : target.IsTyping() && target.InsertParagraphsAtCaret([new TextParagraph(run.Text) { Runs = [run] }], labelKey)) return;
 
         if (target.Selected() is TextElement selected)
         {

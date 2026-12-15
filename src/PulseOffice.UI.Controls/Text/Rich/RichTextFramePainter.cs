@@ -34,6 +34,7 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
     private readonly SpellingWaves _waves = new();
     private readonly RunText _runText = new();
     private readonly UprightGlyphs _upright = new();
+    private readonly RunEffectsPainter _effects = new();
 
     public void Paint(RichTextScene scene, RichText text)
     {
@@ -62,7 +63,9 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
                 var origin = composed.Origin(index, segment);
                 PaintHighlights(scene, line, segment, origin);
                 if (found is { Count: > 0 }) PaintFound(scene, found, line.Offset, segment, origin);
+                _effects.PaintShadows(scene.Context, line, segment, origin, scene.Fields);
                 scene.Context.DrawText(segment.Text, origin);
+                _effects.PaintOutlines(scene.Context, line, segment, origin, scene.Fields, scene.Theme);
                 _upright.Paint(scene.Context, segment.Text, origin, segment.Start, segment.Upright);
                 if (words is not null) _waves.Paint(scene.Context, segment.Text, origin, line.Offset - segment.Start, Within(words, line.Offset, segment), scene.Scale);
             }

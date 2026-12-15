@@ -65,9 +65,20 @@ public sealed class CommandRegistry(ITextCatalog texts)
     public string? MenuTrailOf(CommandDefinition command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (command.MenuPath is not { Length: > 0 } path) return null;
+        return Trail("menu", command.MenuPath);
+    }
 
-        var key = "menu";
+    public string? PlaceOf(CommandDefinition command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return MenuTrailOf(command) ?? Trail("ribbon", command.RibbonPathIn(command.Module) ?? command.RibbonPaths.Values.FirstOrDefault());
+    }
+
+    private string? Trail(string prefix, string? path)
+    {
+        if (path is not { Length: > 0 }) return null;
+
+        var key = prefix;
         var parts = new List<string>();
 
         foreach (var segment in path.Split('/', StringSplitOptions.RemoveEmptyEntries))
@@ -80,7 +91,7 @@ public sealed class CommandRegistry(ITextCatalog texts)
     }
 
     public CommandPresentation Present(CommandDefinition command) =>
-    new(command, TitleOf(command), DescriptionOf(command), MenuTrailOf(command), command.DefaultGesture)
+    new(command, TitleOf(command), DescriptionOf(command), PlaceOf(command), command.DefaultGesture)
     {
         Category = CategoryOf(command),
     };

@@ -13,6 +13,7 @@ public interface IFontworkRenderer
 public sealed class FontworkRenderer(IShapeBrushes brushes) : IFontworkRenderer
 {
     private const double LargestSide = 16000;
+    private const double WideFrame = 2.5;
 
     private readonly FontworkPath _path = new();
 
@@ -58,6 +59,7 @@ public sealed class FontworkRenderer(IShapeBrushes brushes) : IFontworkRenderer
         }
 
         var glyphs = elements.Select(character => Glyph(character, size)).ToList();
+        area = Tightened(fontwork.Warp, area, glyphs.Sum(glyph => glyph.WidthIncludingTrailingWhitespace));
         var advances = glyphs.Select(glyph => glyph.WidthIncludingTrailingWhitespace / area.Width).ToList();
         var placements = _path.Place(fontwork.Warp, advances, area.Height / area.Width);
         bounds = area;
@@ -81,6 +83,15 @@ public sealed class FontworkRenderer(IShapeBrushes brushes) : IFontworkRenderer
             using (context.PushTransform(transform))
                 context.DrawGeometry(fill, pen, outline);
         }
+    }
+
+    private Rect Tightened(FontworkWarp warp, Rect area, double textWidth)
+    {
+        if (warp is FontworkWarp.Plain or FontworkWarp.Circle or FontworkWarp.Wave || textWidth <= 0 || area.Width < area.Height * WideFrame) return area;
+        var width = area.Width;
+        var narrowest = area.Height * 1.2;
+        while (width * 0.95 >= narrowest && _path.Length(warp, area.Height / (width * 0.95)) * width * 0.95 * 0.9 >= textWidth) width *= 0.95;
+        return new Rect(area.X + (area.Width - width) / 2, area.Y, width, area.Height);
     }
 
     private List<string> TextElements(string text)

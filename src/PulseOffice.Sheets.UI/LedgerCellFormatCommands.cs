@@ -22,8 +22,11 @@ public sealed class LedgerCellFormatCommands(
     ISheetFormattingService formatting,
     IActiveSheetContext context,
     INumberFormatCodeEditor codes,
-    ISystemDateCode systemDates) : LedgerCommandSet(context)
+    ISystemDateCode systemDates,
+    ICellPresenter presenter) : LedgerCommandSet(context)
 {
+    private const double AverageCharacterPixels = 7;
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         .. FontCommands(),
@@ -203,10 +206,25 @@ public sealed class LedgerCellFormatCommands(
 
         if (first.ValueKind is not (FormatValueKind.Number or FormatValueKind.Scientific)) return style;
 
-        var decimals = Math.Clamp(first.DecimalPlaces + delta, 0, 15);
+        var decimals = Math.Clamp((current.IsGeneral ? ShownDecimals(workbook) : first.DecimalPlaces) + delta, 0, 15);
 
         if (current.IsGeneral) return style with { NumberFormatId = workbook.NumberFormats.Register(decimals == 0 ? "0" : "0." + new string('0', decimals)) };
 
         return style with { NumberFormatId = workbook.NumberFormats.Register(codes.WithDecimals(current.Code, decimals)) };
+    }
+
+    private int ShownDecimals(Workbook workbook)
+    {
+        if (Context.SheetIndex < 0 || Context.SheetIndex >= workbook.Sheets.Count) return 0;
+        var sheet = workbook.Sheets[Context.SheetIndex];
+        var address = Context.Selection.Start;
+        var cell = sheet[address];
+        if (cell.Value.Kind != Values.ValueKind.Number) return 0;
+
+        var characters = GridGeometry.ToPixels(sheet.Layout.ColumnWidth(address.Column)) / AverageCharacterPixels;
+        var shown = presenter.Present(cell with { StyleId = sheet.StyleIdAt(address) }, workbook.Styles, workbook.NumberFormats, characters).Text;
+        var mantissa = shown.Split('E', 'e')[0];
+        var separator = mantissa.LastIndexOfAny(['.', ',']);
+        return separator < 0 ? 0 : mantissa.Length - separator - 1;
     }
 }

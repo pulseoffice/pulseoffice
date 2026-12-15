@@ -27,9 +27,10 @@ public class LedgerCommandsAuditTests
         public void ToggleOnSelection(Func<CellStyle, bool> read, Func<CellStyle, bool, CellStyle> write) { }
     }
 
-    private static string ChangeDecimals(string code, string commandId)
+    private static string ChangeDecimals(string code, string commandId, double? value = null)
     {
         var workbook = Workbook.CreateDefault();
+        if (value is { } number) workbook.Sheets[0].SetValue(new CellAddress(0, 0), Values.CellValue.Number(number));
         var context = new ActiveSheetContext();
         var zoom = 1.0;
         context.Attach(new SheetTarget
@@ -59,7 +60,7 @@ public class LedgerCommandsAuditTests
         var formatting = new CapturingFormatting();
         formatting.Style = formatting.Style with { NumberFormatId = workbook.NumberFormats.Register(code) };
 
-        var command = new LedgerCellFormatCommands(formatting, context, new NumberFormatCodeEditor(), new Formatting.SystemDateCode()).GetCommands().Single(c => c.Id == commandId);
+        var command = new LedgerCellFormatCommands(formatting, context, new NumberFormatCodeEditor(), new Formatting.SystemDateCode(), new Formatting.CellPresenter(new Formatting.NumberFormatter(System.Globalization.CultureInfo.InvariantCulture, serial => DateTime.FromOADate(serial)))).GetCommands().Single(c => c.Id == commandId);
         command.Execute(null!, CancellationToken.None).GetAwaiter().GetResult();
 
         return workbook.NumberFormats.Get(formatting.Style.NumberFormatId).Code;
@@ -75,6 +76,12 @@ public class LedgerCommandsAuditTests
     [InlineData("0", "ledger.number.moreDecimals", "0.0")]
     public void IDecimaliCambianoSenzaPerdereIlRestoDelFormato(string code, string command, string expected) =>
         Assert.Equal(expected, ChangeDecimals(code, command));
+
+    [Theory]
+    [InlineData("ledger.number.moreDecimals", "0.00000")]
+    [InlineData("ledger.number.fewerDecimals", "0.000")]
+    public void General_decimals_start_from_the_digits_shown(string command, string expected) =>
+        Assert.Equal(expected, ChangeDecimals("General", command, 1234.5678));
 
     public class Inert : System.Reflection.DispatchProxy
     {

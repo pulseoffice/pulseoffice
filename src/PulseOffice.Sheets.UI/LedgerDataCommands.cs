@@ -89,7 +89,7 @@ public sealed class LedgerDataCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            RequiredSelection = SelectionKind.CellRange,
+            RequiredSelection = SelectionKind.AnyCell,
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, ct) => RemoveDuplicatesAsync(ct),
         },

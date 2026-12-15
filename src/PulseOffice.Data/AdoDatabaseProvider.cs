@@ -32,16 +32,16 @@ public abstract class AdoDatabaseProvider(ICredentialStore credentials) : IDatab
             : QuoteIdentifier(listedTable[..dot]) + "." + QuoteIdentifier(listedTable[(dot + 1)..]);
     }
 
-    public async Task<bool> TestConnectionAsync(ConnectionDescriptor connection, CancellationToken ct)
+    public async Task<ConnectionTestResult> TestConnectionAsync(ConnectionDescriptor connection, CancellationToken ct)
     {
         try
         {
             await using var db = await OpenAsync(connection, ct);
-            return db.State == ConnectionState.Open;
+            return new ConnectionTestResult(db.State == ConnectionState.Open, null);
         }
         catch (Exception ex) when (ex is DbException or ArgumentException or InvalidOperationException)
         {
-            return false;
+            return new ConnectionTestResult(false, ex.Message);
         }
     }
 

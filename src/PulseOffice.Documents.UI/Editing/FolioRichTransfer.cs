@@ -33,6 +33,7 @@ public sealed class FolioRichTransfer(ITextDocumentInterchange interchange, ISub
         ArgumentNullException.ThrowIfNull(fragment);
         var document = Document(fragment);
         var result = new List<ExchangeRepresentation>();
+        if (fragment.Blocks.Blocks.Any(block => block is PulseOffice.Documents.Blocks.TableBlock)) text = Tabbed(fragment.Blocks);
         if (!string.IsNullOrEmpty(text)) result.Add(ExchangeRepresentation.OfText(ExchangeFlavor.Text, text));
         foreach (var (id, flavor, mediaType) in _exports)
             if (interchange.Write(id, document) is { Length: > 0 } bytes)
@@ -55,6 +56,14 @@ public sealed class FolioRichTransfer(ITextDocumentInterchange interchange, ISub
 
     public DocumentFragment? ImportHtml(string html) =>
         Whole(interchange.Read("html", Encoding.UTF8.GetBytes(html ?? string.Empty)));
+
+    private string Tabbed(PulseOffice.Documents.Blocks.BlockContainer container) =>
+        string.Join('\n', container.Blocks.Select(block => block is PulseOffice.Documents.Blocks.TableBlock table
+            ? string.Join('\n', table.Rows.Select(row => string.Join('\t', row.Cells.Where(cell => !cell.Covered).Select(cell => CellText(cell.Content)))))
+            : string.Join('\n', tree.Paragraphs(new PulseOffice.Documents.Blocks.BlockContainer([block])).Select(paragraph => paragraph.Text.Replace('\u2028', '\n')))));
+
+    private string CellText(PulseOffice.Documents.Blocks.BlockContainer content) =>
+        string.Join(' ', tree.Paragraphs(content).Select(paragraph => paragraph.Text.Replace('\u2028', ' ').Replace('\t', ' ')));
 
     private TextDocument? Read(string id, ExchangeRepresentation? representation) =>
         representation is null ? null : interchange.Read(id, representation.Data);

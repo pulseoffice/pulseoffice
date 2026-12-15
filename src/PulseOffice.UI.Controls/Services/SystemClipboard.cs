@@ -60,6 +60,7 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
                     break;
                 case ExchangeFlavor.OpenDocument or ExchangeFlavor.OpenXml when representation.MediaType is { } mediaType:
                     item.Set(DataFormat.CreateBytesApplicationFormat(names.PackageFormat(mediaType)), representation.Data.ToArray());
+                    item.Set(DataFormat.CreateBytesPlatformFormat(names.StandardPackageFormat(mediaType)), representation.Data.ToArray());
                     break;
             }
         }
@@ -77,9 +78,9 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
         if (await ReadNativeAsync(transfer).ConfigureAwait(true) is { } native) result.Add(native);
         foreach (var mediaType in _packages)
         {
-            var package = DataFormat.CreateBytesApplicationFormat(names.PackageFormat(mediaType));
-            if (available.Contains(package) && await transfer.TryGetValueAsync(package).ConfigureAwait(true) is { Length: > 0 } bytes)
-                result.Add(new ExchangeRepresentation(Flavor(mediaType), bytes) { MediaType = mediaType });
+            var bytes = await PackageAsync(transfer, DataFormat.CreateBytesApplicationFormat(names.PackageFormat(mediaType))).ConfigureAwait(true)
+                ?? await PackageAsync(transfer, DataFormat.CreateBytesPlatformFormat(names.StandardPackageFormat(mediaType))).ConfigureAwait(true);
+            if (bytes is not null) result.Add(new ExchangeRepresentation(Flavor(mediaType), bytes) { MediaType = mediaType });
         }
         var html = DataFormat.CreateBytesPlatformFormat(names.HtmlFormat);
         if (available.Contains(html) && await transfer.TryGetValueAsync(html).ConfigureAwait(true) is { } htmlBytes && names.DecodeHtml(htmlBytes) is { Length: > 0 } markup)
@@ -99,6 +100,9 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
             result.Add(picture);
         return result;
     }
+
+    private static async Task<byte[]?> PackageAsync(IAsyncDataTransfer transfer, DataFormat<byte[]> format) =>
+        transfer.Formats.Contains(format) && await transfer.TryGetValueAsync(format).ConfigureAwait(true) is { Length: > 0 } bytes ? bytes : null;
 
     public async Task<ExchangeRepresentation?> ReadNativeAsync(IAsyncDataTransfer transfer)
     {
@@ -165,6 +169,9 @@ public sealed class SystemClipboard(Func<IClipboard?> clipboard, IExchangeDataTr
         using var data = await system.TryGetDataAsync().ConfigureAwait(true);
         return data is null ? [] : await transfers.ReadAsync(data).ConfigureAwait(true);
     }
+
+    private static async Task<byte[]?> PackageAsync(IAsyncDataTransfer transfer, DataFormat<byte[]> format) =>
+        transfer.Formats.Contains(format) && await transfer.TryGetValueAsync(format).ConfigureAwait(true) is { Length: > 0 } bytes ? bytes : null;
 
     public async Task<ExchangeRepresentation?> ReadNativeAsync(CancellationToken ct = default)
     {

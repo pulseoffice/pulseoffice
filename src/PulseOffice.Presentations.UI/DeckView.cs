@@ -12,7 +12,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelease, PulseOffice.Shell.IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, IDeckViewHost, PulseOffice.Shell.IActiveContextClaim
+public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelease, PulseOffice.Shell.IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, IDeckViewHost, PulseOffice.Shell.IActiveContextClaim, PulseOffice.UI.Controls.Services.IDropPointTarget
 {
     private readonly DeckViewState _state;
     private readonly Presentation _deck;
@@ -20,6 +20,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private readonly ITextCatalog _texts;
     private UiLanguage? _shownLanguage;
     private readonly SlideView _canvas;
+    private PulseOffice.Foundation.Units.DocumentPoint? _dropAim;
     private readonly DeckRulers _rulers;
     private readonly DeckViewOptions _options = new();
     private readonly DeckNotesPane _notesPanel;
@@ -29,6 +30,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private readonly IActiveDeckContext _deckContext;
     private readonly IMasterFactory _masters;
     private readonly IDeckConnectors _connectors;
+    private readonly DeckCurrentSlideKeeper _currentKeeper = new();
     private readonly IDeckDrawingState _drawing;
     private readonly PulseOffice.UI.Controls.Forms.IFormDesignMode? _design;
     private readonly PulseOffice.Document.Forms.IFormControlInteraction? _forms;
@@ -403,6 +405,12 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         SlidePaneFocused = () => _filmstrip.HasFocus,
         SelectNotes = SelectNotesRange,
         NudgeObjects = nudge => _stageKeys.Nudge(nudge),
+        TakeDropAim = () =>
+        {
+            var aim = _dropAim;
+            _dropAim = null;
+            return aim;
+        },
         MasterLayoutId = () => _state.MasterLayoutId,
         EditedMasterId = () => _state.EditedMasterId,
         SelectMasterLayout = id =>
@@ -454,8 +462,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private void Sync()
     {
-        if (_state.Current is null || _deck.IndexOf(_state.Current) < 0)
-            _state.Current = _deck.Slides.Count > 0 ? _deck.Slides[0] : null;
+        _state.Current = _currentKeeper.Keep(_deck, _state.Current);
 
         if (_state.Current is not null) _connectors.Reroute(_state.Current);
 
@@ -544,6 +551,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     }
 
     public IReadOnlyList<PulseOffice.UI.Controls.Navigation.IWindowRegion> Regions => _state.Mode == DeckViewMode.Normal ? _regions : [new PulseOffice.UI.Controls.Navigation.ControlWindowRegion(this)];
+
+    public void AimDrop(Point point) =>
+        _dropAim = _state.Mode == DeckViewMode.Normal && this.TranslatePoint(point, _canvas) is { } local ? _canvas.SlidePointAt(local) : null;
+
+    public void EndDrop() => _dropAim = null;
 
     public void FocusDocument()
     {

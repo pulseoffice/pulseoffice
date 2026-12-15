@@ -946,3 +946,14 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Folio: caret and hit testing on a rotated group member's text use the unrotated lines.
 - DOCX: the F3.1 case (a 2-column section inserted in sections-columns-001.odt, saved as DOCX, reopened as one
   column) was not reproduced with model round trips of before, after and adjacent sections; recheck live with the saved file.
+- Text/Review side panel keeps a stale thesaurus message after switching document tab (Linux battery).
+- Undo/redo clearing selected objects no longer present: done for Ledger; check Deck and Folio for the same defect.
+## From Linux battery Deck D fixes (2026-12-15)
+- Recheck live: field insertion in an edited Deck text box, fontwork arch preview, Media Options volume box, palette
+  rows for same-titled commands, GTK chooser start folder.
+- Palette ranking: an enabled command still ranks above a disabled one whose title matches exactly; decide whether an
+  exact title should win.
+- Outlined runs lose their underline and strike lines (the glyph fill is transparent); draw decorations in the ink.
+- Status bar segments are still one shared set: an unfocused window shows what it showed when it lost focus, not live
+  values of its own documents (Linux battery X1.1). Per-window segment sets would need writers bound to their window.
+- Deck drop aim covers native, object, table and sheet-object drops; an image-only drop still uses the default placement.

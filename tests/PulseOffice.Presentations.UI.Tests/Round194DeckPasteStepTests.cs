@@ -10,6 +10,7 @@ public sealed class Round194DeckPasteStepTests
 {
     private readonly List<string?> _labels = [];
     private readonly List<string> _typed = [];
+    private readonly List<IReadOnlyList<TextParagraph>> _inserted = [];
 
     private DeckTarget Target(bool typing)
     {
@@ -21,7 +22,7 @@ public sealed class Round194DeckPasteStepTests
             () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => typing, text => { _typed.Add(text); return true; },
             new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null)
         {
-            InsertParagraphsAtCaret = (_, label) => { _labels.Add(label); return true; },
+            InsertParagraphsAtCaret = (paragraphs, label) => { _inserted.Add(paragraphs); _labels.Add(label); return true; },
         };
     }
 
@@ -62,5 +63,16 @@ public sealed class Round194DeckPasteStepTests
         insertion.Insert(WithSlide(typing: true), [new TextParagraph("a"), new TextParagraph("b")], 20, "deck.action.paste");
 
         Assert.Equal(["deck.action.paste"], _labels);
+    }
+
+    [Fact]
+    public void A_field_typed_into_an_edited_text_box_stays_a_field_run()
+    {
+        var insertion = new DeckTextInsertion(new RichTextInsertion());
+
+        insertion.Insert(WithSlide(typing: true), new TextRun("3") { Field = TextFieldKind.SlideNumber }, 20);
+
+        Assert.Empty(_typed);
+        Assert.Equal(TextFieldKind.SlideNumber, Assert.Single(Assert.Single(Assert.Single(_inserted)).Runs).Field);
     }
 }

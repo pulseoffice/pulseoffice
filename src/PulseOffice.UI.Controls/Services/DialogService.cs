@@ -30,6 +30,11 @@ public interface IDialogService
     void Close(object? result);
 }
 
+public interface IDialogInitialFocus
+{
+    Avalonia.Input.InputElement? InitialFocus { get; }
+}
+
 public interface IDialogSizeHint
 {
     double? PreferredWidth { get; }

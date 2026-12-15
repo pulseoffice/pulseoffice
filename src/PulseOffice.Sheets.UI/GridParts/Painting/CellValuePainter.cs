@@ -12,6 +12,8 @@ internal readonly record struct CellForeground(IBrush Brush, CellInkOrigin Origi
 internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices services, GridDisplayOptions options, IGridTheme theme)
 {
     private const double AnnotatedOpacity = 0.3;
+    private const double ShadowOffset = 2;
+    private static readonly Color ShadowInk = Color.FromArgb(120, 0, 0, 0);
 
     public void Paint(
         DrawingContext context, FormattedCell presented, CellStyle style, CellForeground ink, Rect bounds,
@@ -69,12 +71,12 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
 
         if (alignRight && text.Width > bounds.Width - padding * 2)
         {
-            var hashes = Layout(
-                new string('#', Math.Max((int)(bounds.Width / (viewport.Metrics.FontSize * 0.6)), 1)),
-                brush, style.Font);
+            var hash = Layout("#", brush, style.Font).Width;
+            var count = hash > 0 ? Math.Max((int)Math.Floor((bounds.Width - padding * 2) / hash), 1) : 1;
+            var hashes = Layout(new string('#', count), brush, style.Font);
 
             using (context.PushClip(bounds))
-                viewport.DrawText(context, hashes, new Point(bounds.X + padding, placement.Top(box, hashes.Height, style.Vertical, 1)));
+                viewport.DrawText(context, hashes, new Point(bounds.Right - padding - hashes.Width, placement.Top(box, hashes.Height, style.Vertical, 1)));
             return;
         }
 
@@ -97,12 +99,13 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         {
             if (style.Font.Shadow)
             {
-                var shadow = Layout(presented.Text, services.Paints.Brush(Color.FromArgb(60, 0, 0, 0)), style.Font);
-                viewport.DrawText(context, shadow, new Point(x + 1.2, top + 1.2));
+                var shadow = Layout(presented.Text, services.Paints.Brush(ShadowInk), style.Font);
+                viewport.DrawText(context, shadow, new Point(x + ShadowOffset, top + ShadowOffset));
             }
 
             DrawAnnotated(context, text, presented.Text, address, new Point(x, top));
-            viewport.DrawText(context, text, new Point(x, top));
+            if (style.Font.Outline) viewport.DrawOutlinedText(context, text, new Point(x, top), brush);
+            else viewport.DrawText(context, text, new Point(x, top));
 
             if (style.Font.DoubleUnderline)
             {
@@ -178,6 +181,9 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             up = !up;
         }
     }
+
+    public bool Fits(string text, CellStyle style, Rect bounds) =>
+        Layout(text, services.Paints.Brush(ShadowInk), style.Font).Width <= bounds.Width - (3.0 + style.Indent * 8) * 2;
 
     private FormattedText Layout(string text, IBrush brush, CellFont font) =>
         services.TextComposer.Compose(text, font, brush);

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -14,6 +16,8 @@ namespace PulseOffice.Data.UI;
 
 public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialogFooterOwner
 {
+    private readonly ILogger _logger;
+
     private readonly IConnectionDirectory _connections;
     private readonly DatabaseProviderRegistry _providers;
     private readonly IIconCatalog? _icons;
@@ -67,8 +71,10 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         IIconCatalog? icons = null,
         InterfaceDensity density = InterfaceDensity.Compact,
         IDatabaseProviderNames? providerNames = null,
-        IConnectionIds? ids = null)
+        IConnectionIds? ids = null,
+        ILogger? logger = null)
     {
+        _logger = logger ?? NullLogger.Instance;
         _providerNames = providerNames ?? new DatabaseProviderNames();
         _ids = ids ?? new ConnectionIds();
         _connections = connections ?? throw new ArgumentNullException(nameof(connections));
@@ -327,10 +333,15 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         _outcome.Text = _texts["data.connections.testing"];
 
-        var reachable = await _providers.Get(descriptor.Provider)
+        var test = await _providers.Get(descriptor.Provider)
             .TestConnectionAsync(descriptor, CancellationToken.None).ConfigureAwait(true);
 
-        _outcome.Text = reachable ? _texts["data.connections.ok"] : _texts["data.connections.failed"];
+        if (!test.Reachable) _logger.LogWarning("Connection test for provider {Provider} failed: {Failure}", descriptor.Provider, test.Failure ?? "connection not open");
+        _outcome.Text = test.Reachable
+            ? _texts["data.connections.ok"]
+            : test.Failure is { Length: > 0 } failure
+                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.failedBecause"], failure)
+                : _texts["data.connections.failed"];
     }
 
     private async Task AttemptAsync(Func<Task> work)

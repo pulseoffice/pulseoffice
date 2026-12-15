@@ -110,6 +110,26 @@ public sealed class SharedComponentsA1Tests
     }, CancellationToken.None);
 
     [Fact]
+    public Task APercentWithASliderKeepsItsWholeNumberBox() => Session.Dispatch(() =>
+    {
+        var texts = new TextCatalog(UiLanguage.Italian);
+        var form = new FormPromptView(string.Empty,
+        [
+            new NumberField("volume", "Volume", 100, 0, 100, 1) { Unit = "%", Integer = true, ShowSlider = true },
+            new NumberField("trim", "Taglia dall'inizio", 0, 0, 3600, 0.1) { Unit = "s" },
+        ], texts);
+        var window = new Window { Content = form, Width = 420 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var frames = form.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("measureFrame")).ToList();
+        Assert.Equal(2, frames.Count);
+        Assert.True(frames[0].Bounds.Width >= frames[0].DesiredSize.Width - 0.5, $"{frames[0].Bounds.Width} < {frames[0].DesiredSize.Width}");
+        Assert.True(frames[0].Bounds.Width >= 72, $"{frames[0].Bounds.Width}");
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task FormTurnsAUnitInTheLabelIntoAMeasureField() => Session.Dispatch(() =>
     {
         var texts = new TextCatalog(UiLanguage.English);
