@@ -38,4 +38,22 @@ public sealed class FolioProofingControlEdgeTests
 
         Assert.Equal([(0, 9), (9, 4)], marks.Select(mark => (mark.Start, mark.Length)));
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Placeholder_text_of_a_content_control_is_not_spell_checked() => FolioScene.Session.Dispatch(() =>
+    {
+        var block = new ParagraphBlock("p", "misspeledAlfa")
+        {
+            Marks = [new ContentControlMark(9, "c", MarkEdge.Start) { Control = new ContentControl { ShowingPlaceholder = true } }, new ContentControlMark(13, "c", MarkEdge.End)],
+        };
+        var scene = new FolioScene(document => document.Body.Replace([block]));
+        var services = scene.Services;
+        var proofing = new FolioProofing(new EveryWordWrong(), services.GetRequiredService<IGrammarChecker>(), services.GetRequiredService<ITextLanguageResolver>(),
+            services.GetRequiredService<IAutoSpellSettings>(), new NoWords(), services.GetRequiredService<PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges>(),
+            services.GetRequiredService<IFolioLanguages>(), services.GetRequiredService<IStoryCatalog>());
+
+        var marks = proofing.Marks(scene.Document, "p", block.Content, always: true).Where(mark => !mark.Grammar);
+
+        Assert.Equal([(0, 9)], marks.Select(mark => (mark.Start, mark.Length)));
+    }, CancellationToken.None);
 }

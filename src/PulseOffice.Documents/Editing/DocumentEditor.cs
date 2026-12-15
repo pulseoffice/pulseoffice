@@ -66,7 +66,8 @@ public interface IDirectDocumentEditor : IDocumentEditor
 }
 
 public sealed class DocumentEditor(IStoryCatalog stories, IParagraphText text, IDirectFormatting direct, IContentTrails trails, IRangeDeletion deletion, IBlockTree tree,
-    IObjectAnchoring anchoring, ISequenceFields sequences, ITableEditing tables, Clipboard.IFragmentPaster paster, IPageTextWidth pages, IStyleResolver resolver, ILinkedStyleSelection linked)
+    IObjectAnchoring anchoring, ISequenceFields sequences, ITableEditing tables, Clipboard.IFragmentPaster paster, IPageTextWidth pages, IStyleResolver resolver, ILinkedStyleSelection linked,
+    IDefaultStyleSheetFactory defaults)
     : IDirectDocumentEditor
 {
     public DocumentEdit Paste(TextDocument document, UndoStack history, DocumentPosition at, Clipboard.DocumentFragment fragment) =>
@@ -215,7 +216,11 @@ public sealed class DocumentEditor(IStoryCatalog stories, IParagraphText text, I
 
     public DocumentEdit SetList(TextDocument document, UndoStack history, DocumentRange range, string? listStyleName, int level)
     {
-        if (listStyleName is not null && !document.Styles.List.Contains(listStyleName)) throw new KeyNotFoundException($"List style '{listStyleName}' not found.");
+        if (listStyleName is not null && !document.Styles.List.Contains(listStyleName))
+        {
+            if (defaults.Create().List.Find(listStyleName) is not { } standard) throw new KeyNotFoundException($"List style '{listStyleName}' not found.");
+            document.Styles.List.Add(standard);
+        }
         var clamped = Math.Clamp(level, 0, ListStyle.LevelCount - 1);
         var format = document.Styles.List.Find(listStyleName)?.Level(clamped).Format;
         return EachParagraph(document, history, range, "list",
@@ -335,7 +340,7 @@ public sealed class DocumentEditor(IStoryCatalog stories, IParagraphText text, I
         var table = new TableBlock(
             document.NextId("t"),
             Enumerable.Range(0, rows).Select(_ => new TableRow(Enumerable.Range(0, columns).Select(_ => new TableCell(new BlockContainer(
-                [new ParagraphBlock(document.NextId(ParagraphPrefix), string.Empty, DefaultStyleNames.TableContents)]))))),
+                [new ParagraphBlock(document.NextId(ParagraphPrefix), string.Empty, DefaultStyleNames.TableContents)])) { Borders = DefaultStyleNames.NewTableCellBorders }))),
             Enumerable.Repeat(width, columns))
         { StyleName = DefaultStyleNames.DefaultTableStyle };
         var recorder = new EditRecorder(document, "insert-table").Touch(found.Location.Container);

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -108,12 +109,12 @@ public sealed class ReviewPanel : UserControl
         _send.VerticalAlignment = VerticalAlignment.Bottom;
         _send.Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0);
         _send.Click += (_, _) => SendReply();
-        _reply.KeyDown += (_, args) =>
+        _reply.AddHandler(KeyDownEvent, (_, args) =>
         {
             if (args.Key != Key.Enter || !args.KeyModifiers.HasFlag(KeyModifiers.Control) && !args.KeyModifiers.HasFlag(KeyModifiers.Meta)) return;
             SendReply();
             args.Handled = true;
-        };
+        }, RoutingStrategies.Tunnel);
         mentions?.Attach(_reply, () => _source.People);
         Grid.SetColumn(_send, 1);
         _replyRow.Children.Add(_reply);

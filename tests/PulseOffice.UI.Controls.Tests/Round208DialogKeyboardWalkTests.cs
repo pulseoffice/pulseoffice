@@ -132,6 +132,34 @@ public sealed class Round208DialogKeyboardWalkTests
     public Task Enter_on_a_media_option_check_box_confirms() => Confirm(MediaOptions, "command.deck.object.mediaOptions.title",
         focused => focused is CheckBox);
 
+    [Fact]
+    public Task Enter_on_a_closed_combo_box_confirms_instead_of_opening_the_list() => Confirm(
+        () => new FormPromptView(string.Empty, [new ChoiceField("order", "Order", ["A", "B"]), new CheckField("case", "Case")], _texts),
+        "command.deck.object.mediaOptions.title", focused => focused is ComboBox);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task A_pointer_release_without_a_press_inside_the_dialog_does_not_open_a_combo_box(bool pressFirst) => Session.Dispatch(() =>
+    {
+        var walk = new DialogKeyboardWalk(_texts);
+        try
+        {
+            var view = new FormPromptView(string.Empty, [new ChoiceField("value", "Value", ["Alfa", "Beta"])], _texts);
+            _ = walk.Open(view, "command.folio.contentControl.choose.title");
+            var combo = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(view).OfType<ComboBox>().Single();
+
+            walk.Release(combo, pressFirst);
+
+            Assert.Equal(pressFirst, combo.IsDropDownOpen);
+        }
+        finally
+        {
+            walk.Close();
+        }
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
     private sealed class FindTarget : IFindReplaceTarget
     {
         public int Searches { get; private set; }

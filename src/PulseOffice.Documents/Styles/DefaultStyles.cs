@@ -50,6 +50,14 @@ public static class DefaultStyleNames
     public const string List1 = "List 1";
     public const string DefaultTableStyle = "Default Style";
 
+    public static readonly PulseOffice.Text.Rich.BoxBorders NewTableCellBorders = new()
+    {
+        Top = new PulseOffice.Text.Rich.BorderLine(0.5, 0xFF000000),
+        Bottom = new PulseOffice.Text.Rich.BorderLine(0.5, 0xFF000000),
+        Left = new PulseOffice.Text.Rich.BorderLine(0.5, 0xFF000000),
+        Right = new PulseOffice.Text.Rich.BorderLine(0.5, 0xFF000000),
+    };
+
     public const string ContentsHeading = "Contents Heading";
     public const string IndexHeading = "Index Heading";
     public const string IndexSeparator = "Index Separator";

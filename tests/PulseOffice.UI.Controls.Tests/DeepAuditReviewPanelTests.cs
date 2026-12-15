@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -42,6 +43,26 @@ public sealed class DeepAuditReviewPanelTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(1, source.Listeners);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Ctrl_Invio_nella_risposta_invia_senza_andare_a_capo() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var source = new Source(new ReviewAbilities(true, true, true, true));
+        var panel = new ReviewPanel(source, new IconCatalog(), new TextCatalog(UiLanguage.Italian));
+        var window = new Window { Content = panel };
+        window.Show();
+        panel.Show(true);
+        panel.Select("c1");
+        Dispatcher.UIThread.RunJobs();
+        var reply = panel.GetLogicalDescendants().OfType<TextBox>().First(box => box.AcceptsReturn);
+        reply.Text = "risposta";
+        reply.Focus();
+
+        window.KeyPress(Key.Enter, RawInputModifiers.Control, PhysicalKey.Enter, null);
+
+        Assert.Equal(["c1"], source.Replied);
         window.Close();
     }, CancellationToken.None);
 

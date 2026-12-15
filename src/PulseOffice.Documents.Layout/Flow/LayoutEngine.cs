@@ -136,7 +136,7 @@ public sealed class DocumentLayoutEngine(
             if (previous.Pages[page].Start.FlowIndex < boundary) resumePage = page;
         }
         resumePage = Math.Max(0, resumePage - 1);
-        var resume = previous.Pages.Count == 0 ? new PageStart(0, 0, document.InitialPageStyle) : previous.Pages[resumePage].Start;
+        var resume = resumePage == 0 ? new PageStart(0, 0, document.InitialPageStyle) : previous.Pages[resumePage].Start;
         var stable = !document.Styles.Page.All.Any(style => style.EvenPagesDifferent || style.Usage != PageUsage.All) && !document.Objects.All.Any(item => item.Anchor is PageAnchor || item.Placement.HorizontalAlign is ObjectAlignment.Inside or ObjectAlignment.Outside);
         var probe = new SuffixProbe(previous, keys.Count - suffix, keys.Count - old.Count, stable);
         var pages = paginator.Paginate(Request(document, flow, notes, body, [.. previous.Pages.Take(resumePage)], resume, probe, estimate));
@@ -230,7 +230,7 @@ public sealed class DocumentLayoutEngine(
             {
                 if (memberStories.TryGetValue(id, out var members)) return members;
                 members = document.Objects.Find(id) is { Content: EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeGroupObject group } content } item && content.MemberStories.Count > 0
-                    ? Members(group, content, 0, 0, 1, 1, item.Size.Width.ToPoints(), body with { Story = StoryKind.Frame, StoryId = id, Sections = false })
+                    ? Members(group, content, new MemberBox(0, 0, 1, 1, 0), (item.Size.Width.ToPoints(), item.Size.Height.ToPoints()), body with { Story = StoryKind.Frame, StoryId = id, Sections = false })
                     : [];
                 memberStories[id] = members;
                 return members;
@@ -309,19 +309,29 @@ public sealed class DocumentLayoutEngine(
         _ => 1,
     };
 
-    private List<MemberFrame> Members(PulseOffice.Drawing.Shapes.ShapeGroupObject group, EmbeddedContent content, double x, double y, double width, double height, double points, FlowContext context)
+    private sealed record MemberBox(double X, double Y, double Width, double Height, double RotationDegrees);
+
+    private List<MemberFrame> Members(PulseOffice.Drawing.Shapes.ShapeGroupObject group, EmbeddedContent content, MemberBox box, (double Width, double Height) points, FlowContext context)
     {
         var frames = new List<MemberFrame>();
         foreach (var child in group.Children)
         {
-            var (left, top, across, down) = (x + child.X * width, y + child.Y * height, child.Width * width, child.Height * height);
+            var member = new MemberBox(box.X + child.X * box.Width, box.Y + child.Y * box.Height, child.Width * box.Width, child.Height * box.Height, box.RotationDegrees + child.RotationDegrees);
             if (child.Content is PulseOffice.Drawing.Shapes.ShapeGroupObject nested)
-                frames.AddRange(Members(nested, content, left, top, across, down, points, context));
+                frames.AddRange(Members(nested, content, member, points, context));
             else if (child.Content is PulseOffice.Drawing.Shapes.ShapeObject shape && content.MemberStories.TryGetValue(shape.Id, out var story))
             {
                 var inset = shape.Style.Text.Inset.ToPoints();
-                var composed = stories.Compose(builder.Build(story, Inked(context with { Lists = builder.Lists(context.Document, story) }, shape.Style)), Math.Max(1, across * points - 2 * inset));
-                frames.Add(new MemberFrame(shape.Id, left, top, across, down, inset, Alignment(shape), composed));
+                var (width, height) = (member.Width * points.Width, member.Height * points.Height);
+                var margins = area.Margins(shape, width, height);
+                var composed = stories.Compose(builder.Build(story, Inked(context with { Lists = builder.Lists(context.Document, story) }, shape.Style)), Math.Max(1, margins.Width(width) - 2 * inset));
+                frames.Add(new MemberFrame(shape.Id, member.X, member.Y, member.Width, member.Height, inset, Alignment(shape), composed)
+                {
+                    RotationDegrees = member.RotationDegrees,
+                    Margins = width > 0 && height > 0
+                        ? new PulseOffice.Drawing.Shapes.ShapeTextMargins(margins.Left / width, margins.Top / height, margins.Right / width, margins.Bottom / height)
+                        : PulseOffice.Drawing.Shapes.ShapeTextMargins.None,
+                });
             }
         }
         return frames;

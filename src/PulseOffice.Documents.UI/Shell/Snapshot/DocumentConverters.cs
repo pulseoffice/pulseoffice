@@ -44,6 +44,8 @@ public sealed record BibliographyEntry(string Identifier, string Type, Dictionar
 
 public sealed class TextDocumentConverter : SnapshotConverter<TextDocument>
 {
+    private readonly DocumentIdInventory _inventory = new();
+
     protected override TextDocument Read(SnapshotReader node)
     {
         var document = new TextDocument(node.Get("styles", new StyleSheet()))
@@ -86,21 +88,7 @@ public sealed class TextDocumentConverter : SnapshotConverter<TextDocument>
             .Put("footnoteSettings", value.Notes.FootnoteSettings).Put("endnoteSettings", value.Notes.EndnoteSettings).Put("footnoteSeparator", value.Notes.FootnoteSeparator)
             .Put("changes", value.Changes.All).Put("recording", value.Changes.IsRecording).Put("protectionKey", value.Changes.ProtectionKey)
             .Put("showChanges", value.Changes.ShowChanges).Put("variables", value.Variables).Put("properties", value.Properties)
-            .Put("macros", value.Macros.All).Put("versions", value.Versions.All).Put("ids", Ids(value))
+            .Put("macros", value.Macros.All).Put("versions", value.Versions.All).Put("ids", _inventory.Ids(value))
             .Put("markProtection", value.Marks).Put("lineNumbering", value.LineNumbering).Put("master", value.IsMaster).Put("mergeSource", value.MergeSource)
             .Put("bibliography", value.Bibliography.All.Select(source => new BibliographyEntry(source.Identifier, source.Type, new Dictionary<string, string>(source.Values, StringComparer.Ordinal))).ToList());
-
-    private IReadOnlyList<string> Ids(TextDocument document)
-    {
-        var tree = new BlockTree();
-        var blocks = new[] { document.Body }
-            .Concat(document.Notes.All.Select(note => note.Content))
-            .Concat(document.Comments.All.Select(comment => comment.Content))
-            .Concat(document.Objects.All.Select(item => item.Content.Story).OfType<BlockContainer>())
-            .Concat(document.Styles.Page.All.SelectMany(page => new[] { page.Header, page.Footer }).SelectMany(part => new[] { part.Default, part.First, part.Even }).OfType<BlockContainer>())
-            .SelectMany(tree.Blocks)
-            .Select(block => block.Id);
-        return [.. blocks.Concat(document.Notes.All.Select(note => note.Id)).Concat(document.Comments.All.Select(comment => comment.Id))
-            .Concat(document.Objects.All.Select(item => item.Id)).Concat(document.Changes.All.Select(change => change.Id)).Distinct(StringComparer.Ordinal)];
-    }
 }

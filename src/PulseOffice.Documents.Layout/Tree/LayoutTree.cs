@@ -297,7 +297,9 @@ public sealed class ObjectBox(string objectId, LayoutRect bounds, ObjectLayer la
 
     public LayoutRect RotatedBounds => RotatedRect.Around(Bounds, RotationDegrees);
 
-    public IEnumerable<LineBox> Lines => Content.OfType<LineBox>().Concat(Content.OfType<TableBox>().SelectMany(table => table.Lines));
+    public IEnumerable<LineBox> Lines => Content.OfType<LineBox>()
+        .Concat(Content.OfType<TableBox>().SelectMany(table => table.Lines))
+        .Concat(Content.OfType<TurnedBox>().SelectMany(turn => turn.Lines));
 
     public override IReadOnlyList<LayoutBox> Children => Content;
 

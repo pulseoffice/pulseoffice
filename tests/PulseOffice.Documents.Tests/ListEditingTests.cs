@@ -116,4 +116,15 @@ public sealed class ListEditingTests
         Assert.Equal(".", _f.Document.Styles.List.Find(DefaultStyleNames.Numbering123)!.Level(0).Suffix);
         Assert.Equal(NumberFormat.None, _f.Document.Styles.Outline.Level(0).Format);
     }
+
+    [Fact]
+    public void A_standard_list_style_missing_from_the_document_is_added_when_a_list_is_applied()
+    {
+        Assert.True(_f.Document.Styles.List.Remove(DefaultStyleNames.List1));
+
+        _f.Editor.SetList(_f.Document, _f.History, DocumentRange.At(_f.At(0, 0)), DefaultStyleNames.List1, 0);
+
+        Assert.True(_f.Document.Styles.List.Contains(DefaultStyleNames.List1));
+        Assert.True(_f.Paragraph(0).Content.Bullet);
+    }
 }

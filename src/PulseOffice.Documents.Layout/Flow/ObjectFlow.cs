@@ -160,9 +160,15 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
     private IReadOnlyList<LayoutBox> FrameContent(string id, LayoutRect rect)
     {
         if (request.Frame(id) is { } frame) return StoryIn(frame, Inner(rect, request.FrameMargins(id, rect.Width, rect.Height)), request.FrameInset(id), request.FrameAlignment(id), id);
-        return [.. request.MemberFrames(id).SelectMany(member => StoryIn(member.Story,
-            new LayoutRect(rect.X + member.X * rect.Width, rect.Y + member.Y * rect.Height, member.Width * rect.Width, member.Height * rect.Height),
-            member.Inset, member.Alignment, id))];
+        return [.. request.MemberFrames(id).SelectMany(member => MemberContent(member, rect, id))];
+    }
+
+    private IEnumerable<LayoutBox> MemberContent(MemberFrame member, LayoutRect rect, string id)
+    {
+        var box = new LayoutRect(rect.X + member.X * rect.Width, rect.Y + member.Y * rect.Height, member.Width * rect.Width, member.Height * rect.Height);
+        var margins = new PulseOffice.Drawing.Shapes.ShapeTextMargins(member.Margins.Left * box.Width, member.Margins.Top * box.Height, member.Margins.Right * box.Width, member.Margins.Bottom * box.Height);
+        var lines = StoryIn(member.Story, Inner(box, margins), member.Inset, member.Alignment, id);
+        return member.RotationDegrees % 360 == 0 ? lines : [new TurnedBox(box, member.RotationDegrees, lines)];
     }
 
     private LayoutRect Inner(LayoutRect rect, PulseOffice.Drawing.Shapes.ShapeTextMargins margins) =>

@@ -16,7 +16,7 @@ public interface IFolioRegionTags
     void Paint(DrawingContext context, RegionOffer offer, PageSlot slot, IBrush accent);
 }
 
-public sealed class FolioRegionTags(IFolioViewLayout view, ITextCatalog texts, IFolioStyleNames names) : IFolioRegionTags
+public sealed class FolioRegionTags(IFolioViewLayout view, ITextCatalog texts, IFolioStyleNames names, IFolioHeaderTarget headers) : IFolioRegionTags
 {
     private const double FontSize = 11;
 
@@ -35,12 +35,20 @@ public sealed class FolioRegionTags(IFolioViewLayout view, ITextCatalog texts, I
         if (!header && y <= page.Content.Bottom) return null;
         var region = header ? style.Header : style.Footer;
         var label = region.Enabled
-            ? texts.Format(header ? "folio.region.headerTag" : "folio.region.footerTag", names.Title(style)) + " ▾"
+            ? texts.Format(header ? "folio.region.headerTag" : "folio.region.footerTag", Title(editor, style, region, slot.Index)) + " ▾"
             : texts[header ? "folio.region.addHeader" : "folio.region.addFooter"];
         var width = Math.Max(150, Text(label, LabelInk).Width + 24);
         var edge = header ? page.Content.Y : page.Content.Bottom;
         var top = slot.Y + edge * scale - (header ? TagHeight + 4 : -4);
         return new RegionOffer(slot.Index, header, new Rect(slot.X + page.Content.X * scale, top, width, TagHeight), region.Enabled, label);
+    }
+
+    private string Title(FolioEditor editor, PulseOffice.Documents.Styles.PageStyle style, PulseOffice.Documents.Styles.HeaderFooterContent region, int index)
+    {
+        var shown = headers.OnPage(editor, style, region, index);
+        var title = names.Title(style);
+        if (ReferenceEquals(shown, region.Default)) return title;
+        return texts.Format(ReferenceEquals(shown, region.First) ? "folio.region.variant.first" : "folio.region.variant.even", title);
     }
 
     public void Paint(DrawingContext context, RegionOffer offer, PageSlot slot, IBrush accent)

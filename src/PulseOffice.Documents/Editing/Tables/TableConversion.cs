@@ -198,7 +198,7 @@ public sealed class TableConversion(IStoryCatalog stories, IParagraphText text, 
         if (column >= pieces.Count) return cells.Create(document, string.Empty, style);
         var piece = pieces[column];
         var paragraph = new ParagraphBlock(document.NextId("p"), piece.Content with { StyleName = Cellular(piece.Content.StyleName, style) }) { Marks = piece.Marks };
-        return new TableCell(new BlockContainer([paragraph]));
+        return new TableCell(new BlockContainer([paragraph])) { Borders = DefaultStyleNames.NewTableCellBorders };
     }
 
     private string? Cellular(string? styleName, string style) =>

@@ -34,6 +34,17 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         BuildTemplate();
 
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, (_, _) => _releaseWithoutPress = false, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, OnPreviewPointerReleased, RoutingStrategies.Tunnel);
+    }
+
+    private bool _releaseWithoutPress;
+
+    private void OnPreviewPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_releaseWithoutPress) return;
+        _releaseWithoutPress = false;
+        e.Handled = true;
     }
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
@@ -52,7 +63,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
     private bool RunsDefaultFromChoice(object? source)
     {
-        if (source is not (CheckBox or RadioButton) || _dialogs.Count == 0 || _collapsed is not null) return false;
+        if (source is not (CheckBox or RadioButton or ComboBox { IsDropDownOpen: false }) || _dialogs.Count == 0 || _collapsed is not null) return false;
         if (_dialogs[^1].Frame is not { } frame) return false;
         if (Reachable(frame).OfType<Button>().FirstOrDefault(button => button.IsDefault) is not { } primary) return false;
         primary.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -235,6 +246,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         var ticket = _admission?.Invoke()?.Open();
         entry = new DialogEntry(content, options, completion, previousFocus, subscription);
         _dialogs.Add(entry);
+        _releaseWithoutPress = true;
         Present(entry);
 
         await using (ct.Register(() => Dispatcher.UIThread.Post(() => Remove(entry, null))))

@@ -9,6 +9,7 @@ namespace PulseOffice.Desktop.Composition;
 public sealed class ShellWindowCommands(
     IDocumentWindows windows,
     IDocumentWorkspace workspace,
+    Func<IShellWindowHost> host,
     IStatusBarService status,
     ITextCatalog texts)
 {
@@ -25,6 +26,20 @@ public sealed class ShellWindowCommands(
             Execute = (_, _) =>
             {
                 NewWindow();
+                return Task.CompletedTask;
+            },
+        },
+
+        new CommandDefinition
+        {
+            Id = new CommandId("shell.window.moveToNewWindow"),
+            MenuPath = "view/windows",
+            Surface = CommandSurface.Advanced,
+            RequiredState = DocumentState.DocumentOpen,
+            EnabledWhen = _ => workspace.Active is { IsLoading: false } && workspace.Documents.Count > 1,
+            Execute = (_, _) =>
+            {
+                if (workspace.Active is { } active) host().TearOff(active, null);
                 return Task.CompletedTask;
             },
         },

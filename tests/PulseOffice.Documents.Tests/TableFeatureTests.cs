@@ -159,6 +159,7 @@ public sealed class TableFeatureTests
     public void BordiEsterniEDInterniPerCella()
     {
         var table = Table(2, 2);
+        foreach (var cell in table.Rows.SelectMany(row => row.Cells)) cell.Borders = null;
         var line = new BorderLine(1, 0xFF0000FF);
 
         _formatting.SetBorders(_fixture.Document, _fixture.History, Select(table, 0, 0, 1, 1), CellBorderPreset.Outer, line);

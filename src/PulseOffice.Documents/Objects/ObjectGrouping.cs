@@ -41,10 +41,11 @@ public sealed class ObjectGrouping(IPortableObjects portable, IGroupStories grou
         var stories = new Dictionary<string, BlockContainer>(StringComparer.Ordinal);
         foreach (var content in items.Select(item => (EmbeddedContent)item.Content)) groupStories.Collect(content, stories);
         var wrapping = items[0];
-        var group = new AnchoredObject(id, new PageAnchor(page + 1), new EmbeddedContent(new ShapeGroupObject { Id = id, Children = children }, null, stories),
+        var (anchor, placement) = Placed(wrapping, boxes[0], left, top, page);
+        var group = new AnchoredObject(id, anchor, new EmbeddedContent(new ShapeGroupObject { Id = id, Children = children }, null, stories),
             new DocumentSize(Twip.FromPoints(width), Twip.FromPoints(height)))
         {
-            Placement = new ObjectPlacement(Twip.FromPoints(left), Twip.FromPoints(top)) { Horizontal = HorizontalRelation.Page, Vertical = VerticalRelation.Page },
+            Placement = placement,
             Wrap = wrapping.Wrap,
             WrapSpacing = wrapping.WrapSpacing,
             WrapFirstParagraph = wrapping.WrapFirstParagraph,
@@ -72,10 +73,11 @@ public sealed class ObjectGrouping(IPortableObjects portable, IGroupStories grou
             var id = document.NextId("o");
             ids.Add(id);
             var (x, y, w, h) = child.Scaled(box.Width, box.Height);
-            document.Objects.Add(new AnchoredObject(id, new PageAnchor(page + 1), groupStories.Released(child.Content, id, grouped.MemberStories),
+            var (anchor, placement) = Placed(item, box, box.X + x, box.Y + y, page);
+            document.Objects.Add(new AnchoredObject(id, anchor, groupStories.Released(child.Content, id, grouped.MemberStories),
                 new DocumentSize(Twip.FromPoints(Math.Max(1, w)), Twip.FromPoints(Math.Max(1, h))))
             {
-                Placement = new ObjectPlacement(Twip.FromPoints(box.X + x), Twip.FromPoints(box.Y + y)) { Horizontal = HorizontalRelation.Page, Vertical = VerticalRelation.Page },
+                Placement = placement,
                 Wrap = item.Wrap,
                 WrapSpacing = item.WrapSpacing,
                 WrapFirstParagraph = item.WrapFirstParagraph,
@@ -86,6 +88,18 @@ public sealed class ObjectGrouping(IPortableObjects portable, IGroupStories grou
         }
         recorder.Commit(history);
         return ids;
+    }
+
+    private (ObjectAnchor Anchor, ObjectPlacement Placement) Placed(AnchoredObject reference, PlacedBox laid, double x, double y, int page)
+    {
+        var current = reference.Placement;
+        if (reference.Anchor is AsCharacterAnchor || current.HorizontalAlign != ObjectAlignment.None || current.VerticalAlign != ObjectAlignment.None)
+            return (new PageAnchor(page + 1), new ObjectPlacement(Twip.FromPoints(x), Twip.FromPoints(y)) { Horizontal = HorizontalRelation.Page, Vertical = VerticalRelation.Page });
+        return (reference.Anchor, current with
+        {
+            X = Twip.FromPoints(current.X.ToPoints() + x - laid.X),
+            Y = Twip.FromPoints(current.Y.ToPoints() + y - laid.Y),
+        });
     }
 
     private static (double Left, double Top, double Right, double Bottom) Extent(PlacedBox box, double degrees)

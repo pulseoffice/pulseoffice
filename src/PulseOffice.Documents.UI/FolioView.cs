@@ -35,6 +35,7 @@ public sealed record FolioViewServices(
     IFolioEditRefusals Refusals,
     PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys Nudges,
     IFolioEditingKeys EditingKeys,
+    IFolioRegionEntry Regions,
     PulseOffice.Shell.ICommandRecorder? Recorder = null,
     IFolioObjectActivation? Activation = null);
 
@@ -146,8 +147,14 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         if (offer.Page >= _editor.Layout.Pages.Count || _editor.RefusesDocumentEdit()) return;
         if (offer.Existing)
         {
+            var before = (_editor.Anchor, _editor.Caret);
+            EditRegion(offer);
             var edit = new PulseOffice.UI.Controls.Services.ContextMenuChoice(_services.Canvas.Texts[offer.Header ? "folio.region.editHeader" : "folio.region.editFooter"], () => EditRegion(offer));
-            var remove = new PulseOffice.UI.Controls.Services.ContextMenuChoice(_services.Canvas.Texts[offer.Header ? "folio.region.removeHeader" : "folio.region.removeFooter"], () => SetRegion(offer, false));
+            var remove = new PulseOffice.UI.Controls.Services.ContextMenuChoice(_services.Canvas.Texts[offer.Header ? "folio.region.removeHeader" : "folio.region.removeFooter"], () =>
+            {
+                _editor.Select(before.Anchor, before.Caret);
+                SetRegion(offer, false);
+            });
             _services.Menus.OpenRegion(offer.Header, _canvas, offer.Button, [edit, remove]);
             return;
         }
@@ -164,12 +171,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     private void EditRegion(RegionOffer offer)
     {
-        if (offer.Page >= _editor.Layout.Pages.Count) return;
-        var page = _editor.Layout.Pages[offer.Page];
-        if ((offer.Header ? page.Header : page.Footer)?.Lines.LastOrDefault() is not { } line) return;
-        var end = new PulseOffice.Documents.Editing.DocumentPosition(line.ParagraphId, line.Line.End);
-        _editor.Select(end, end);
-        FocusDocument();
+        if (_services.Regions.Enter(_editor, offer.Page, offer.Header)) FocusDocument();
     }
 
     private void ApplyScrollBars()

@@ -78,6 +78,10 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
 
     public event EventHandler<OpenDocument>? CloseRequested;
 
+    public event EventHandler<IReadOnlyList<OpenDocument>>? CloseManyRequested;
+
+    public event EventHandler<OpenDocument>? MoveToNewWindowRequested;
+
     public event EventHandler<TabTearOffRequest>? TearOffRequested;
 
     public double ScrollDuringDrag(double viewportX)
@@ -241,6 +245,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
                 : Brushes.Transparent,
         };
 
+        tab.ContextMenu = TabMenu(document);
         tab.PointerPressed += (_, e) =>
         {
             if (e.Source is Button) return;
@@ -281,6 +286,34 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         };
 
         return tab;
+    }
+
+    private ContextMenu TabMenu(OpenDocument document)
+    {
+        var documents = _workspace.Documents.ToList();
+        var index = documents.IndexOf(document);
+        var others = documents.Where(other => !ReferenceEquals(other, document)).ToList();
+        var right = documents.Skip(index + 1).ToList();
+
+        MenuItem Item(string key, bool enabled, Action run)
+        {
+            var item = new MenuItem { Header = _texts[key], IsEnabled = enabled };
+            item.Click += (_, _) => run();
+            return item;
+        }
+
+        return new ContextMenu
+        {
+            ItemsSource = new Control[]
+            {
+                Item("document.close", true, () => CloseRequested?.Invoke(this, document)),
+                Item("documentTab.closeOthers", others.Count > 0, () => CloseManyRequested?.Invoke(this, others)),
+                Item("documentTab.closeToTheRight", right.Count > 0, () => CloseManyRequested?.Invoke(this, right)),
+                new Separator(),
+                Item("command.shell.window.moveToNewWindow.title", others.Count > 0 && !document.IsLoading,
+                    () => MoveToNewWindowRequested?.Invoke(this, document)),
+            },
+        };
     }
 }
 

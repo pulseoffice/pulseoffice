@@ -1,0 +1,19 @@
+using Xunit;
+
+namespace PulseOffice.Localization.Tests;
+
+public sealed class DistinctControlTitlesTests
+{
+    [Theory]
+    [InlineData(UiLanguage.Italian)]
+    [InlineData(UiLanguage.English)]
+    [InlineData(UiLanguage.German)]
+    [InlineData(UiLanguage.Spanish)]
+    [InlineData(UiLanguage.French)]
+    public void Picture_content_control_and_image_form_control_have_different_titles(UiLanguage language)
+    {
+        var texts = new TextCatalog(language);
+
+        Assert.NotEqual(texts["command.folio.form.insert.imageControl.title"], texts["command.folio.contentControl.insert.picture.title"]);
+    }
+}

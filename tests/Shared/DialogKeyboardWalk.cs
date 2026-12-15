@@ -51,6 +51,14 @@ public sealed class DialogKeyboardWalk
         return shown;
     }
 
+    public void Release(Control target, bool pressFirst)
+    {
+        var center = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), _window) ?? default;
+        if (pressFirst) _window.MouseDown(center, MouseButton.Left);
+        _window.MouseUp(center, MouseButton.Left);
+        Pump();
+    }
+
     public void Press(Key key, PhysicalKey physical, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         _window.KeyPress(key, modifiers, physical, null);

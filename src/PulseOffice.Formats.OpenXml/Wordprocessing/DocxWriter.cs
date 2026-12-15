@@ -479,7 +479,7 @@ public sealed class DocxWriter : ITextDocumentWriter
                     break;
                 case SectionBlock section:
                     var opening = !body.HasChildren;
-                    if (!opening)
+                    if (!opening && body.LastChild is not W.Paragraph { ParagraphProperties.SectionProperties: not null })
                     {
                         Close(body, Section(document, state, main, context));
                         state.Restart = null;

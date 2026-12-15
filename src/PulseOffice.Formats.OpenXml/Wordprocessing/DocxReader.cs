@@ -14,6 +14,7 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed class DocxReader : ITextDocumentReader
 {
+    private readonly PulseOffice.Documents.IDocumentIdInventory _ids;
     private readonly DocxFlavour _flavour;
     private readonly IDefaultStyleSheetFactory _defaults;
     private readonly DocxStylesCodec _styles;
@@ -70,8 +71,10 @@ public sealed class DocxReader : ITextDocumentReader
     };
 
     public DocxReader(DocxFlavour flavour, IDefaultStyleSheetFactory defaults, DocxStylesCodec styles, DocxNumberingCodec numbering,
-        DocxBlockReader blocks, DocxSectionCodec sections, DocxAnnotationsCodec annotations, DocxEmbeddedFonts fonts, DocxValues values, DocxBibliography bibliography, IUnanchoredAnnotations unanchored, DocxStoredPageStyles storedPages, DocxBlockProperties blockProperties)
+        DocxBlockReader blocks, DocxSectionCodec sections, DocxAnnotationsCodec annotations, DocxEmbeddedFonts fonts, DocxValues values, DocxBibliography bibliography, IUnanchoredAnnotations unanchored, DocxStoredPageStyles storedPages, DocxBlockProperties blockProperties,
+        PulseOffice.Documents.IDocumentIdInventory ids)
     {
+        _ids = ids;
         _storedPages = storedPages;
         _blockProperties = blockProperties;
         _unanchored = unanchored;
@@ -169,6 +172,7 @@ public sealed class DocxReader : ITextDocumentReader
             document.Fonts = _fonts.Read(main, main.DocumentSettingsPart?.Settings?.GetFirstChild<W.EmbedTrueTypeFonts>() is { } embed && (embed.Val?.Value ?? true), context.Losses);
             new OoxmlCorePropertiesMapper().Read(package, document.Properties);
             if (main.VbaProjectPart is not null) context.Losses.Add("DOCX104");
+            _ids.ReserveAll(document);
             var diagnostics = context.Losses.Select(code => _losses[code]).ToList();
             if (damage.Any(part => part.Kind != PartDamageKind.Trimmed)) diagnostics.Add(Diagnostic.Warning("DOCX105", "Some damaged parts of the DOCX file were repaired or skipped."));
             if (damage.Any(part => part.Kind == PartDamageKind.Trimmed))
@@ -457,7 +461,7 @@ public sealed class DocxComposer
     {
         var parts = Parts();
         return new DocxReader(flavour, _defaults, parts.Styles, parts.Numbering, parts.Reader, parts.Sections, parts.Annotations, parts.Fonts, _values, new DocxBibliography(),
-            new UnanchoredAnnotations(new StoryCatalog(new BlockTree()), new BlockTree()), new DocxStoredPageStyles(parts.Sections, _defaults, new DocxCustomXmlParts()), BlockProperties());
+            new UnanchoredAnnotations(new StoryCatalog(new BlockTree()), new BlockTree()), new DocxStoredPageStyles(parts.Sections, _defaults, new DocxCustomXmlParts()), BlockProperties(), new PulseOffice.Documents.DocumentIdInventory());
     }
 
     private DocxBlockProperties BlockProperties() => new(new DocxCustomXmlParts(), new DocxListHeaderIndent(new StyleResolver()), new DocxBlockCarriers());

@@ -79,6 +79,20 @@ public sealed class Round307ShellWindowHostTests
     }
 
     [Fact]
+    public void Moving_a_tab_to_a_new_window_without_a_position_keeps_the_window_where_the_system_puts_it()
+    {
+        _primary.Workspace.Open(Tab("a"));
+        var second = Tab("b");
+        _primary.Workspace.Open(second);
+
+        var window = (FakeWindow)_host.TearOff(second, null)!;
+
+        Assert.True(window.Shown);
+        Assert.Same(second, window.Workspace.Active);
+        Assert.Single(_primary.Workspace.Documents);
+    }
+
+    [Fact]
     public void The_only_tab_of_a_window_is_not_torn_off()
     {
         var only = Tab("a");

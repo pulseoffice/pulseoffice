@@ -126,6 +126,7 @@ public sealed class BorderFrameTests
         var framing = new TableBorderFraming(grid, new BoxBorderFrames(), _resolver);
         fixture.Editor.InsertTable(fixture.Document, fixture.History, new DocumentPosition(fixture.First.Id, 0), 3, 3);
         var table = fixture.Document.Body.Blocks.OfType<TableBlock>().Single();
+        foreach (var cell in table.Rows.SelectMany(row => row.Cells)) cell.Borders = null;
         ParagraphBlock At(int row, int column) => table.Cell(row, column).Content.Blocks.OfType<ParagraphBlock>().First();
         var selection = selections.Select(fixture.Document, new DocumentPosition(At(0, 0).Id, 0), new DocumentPosition(At(1, 1).Id, 0))!;
         var before = framing.FrameOf(selection);

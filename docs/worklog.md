@@ -16014,3 +16014,47 @@ What changed:
   opens with the first slide in the editor, five tiles drawn in the filmstrip and "Diapositiva 1 di 300".
 - Not done: Deck stays over the 0.25 s target (view construction, attach of 300 tile frames and the first layout);
   virtualizing the filmstrip is queued. The measurement files carry no images (the generator was not extended).
+
+## Linux battery F6.1–F7.3 fixes (2026-12-15)
+- Data loss: ODT tracked-change, comment and note ids were taken from the file without reserving them, so new changes
+  (`ct…`) reused existing ids and took their authors and dates. New `DocumentIdInventory` (Documents) lists every block,
+  note, comment, object and change id (also inside deletions, headers and footers); `OdtReader` and `DocxReader` reserve
+  them all after reading, and the snapshot converter uses the same inventory. Test: `OdtReservedIdsTests`.
+- `List style 'List 1' not found` in an ODT without list styles: `DocumentEditor.SetList` adds the standard list style
+  from `IDefaultStyleSheetFactory` when the document lacks it. Test in `ListEditingTests`.
+- Comment reply Ctrl+Enter: handled on the tunnel, before the text box inserts a newline (`ReviewPanel`, shared).
+- Enter on a closed combo box in a dialog runs the default button (`DialogHost`, as for check boxes).
+- `DialogHost` swallows a pointer release it never saw pressed, so a dialog opened on a press (content-control picker)
+  no longer opens the combo box under the pointer.
+- XHTML export chooser has its own title (`dialog.exportXhtml.title`, five languages); Italian picture content control
+  title distinct from the image form control; content-control placeholder text is not spell-checked.
+- Auto-Redact "segnalibri 0": not reproduced; on the battery's own `lungo.odt` the redaction renames "segno" and reports
+  one bookmark. Queued.
+## Linux battery F3.1 to F5.2 fixes (2026-12-15)
+
+From docs/gui-battery/2026-12-15-linux-F3.1.md to F5.2.md.
+
+- Folio grouping (F5.2, major): `ObjectGrouping` anchored every group and every ungrouped member to the page in page
+  coordinates, so a group of paragraph-anchored shapes jumped to a page anchor (above the top margin when the laid
+  frame differed) and body text and pictures reflowed around it. Group and ungroup now keep the first member's anchor
+  and relations and shift its placement by the laid offset; only aligned placements fall back to a page anchor. Member
+  texts of a group were composed and drawn unrotated and without the shape's text area: `MemberFrame` now carries the
+  member's rotation (nested rotations add up) and text margins as fractions, and `ObjectFlow` emits a rotated member's
+  lines inside a `TurnedBox`; `ObjectBox.Lines` includes turned lines. Test `FolioGroupPlacementTests`.
+- Header and footer tag (F3.2): the tag now names the variant shown on that page ("Predefinito, prima pagina", five
+  languages). Its menu first puts the caret in that page's own variant (`IFolioRegionEntry`, using
+  `IFolioHeaderTarget.OnPage`), adding a paragraph to an empty variant in one undo step, so Edit and Page number act in
+  the region instead of the body; Remove restores the body caret first. Test `FolioRegionEntryTests`.
+- Undo of Title Page (F3.2): `Relayout` resuming at page 0 reused the old first page's start, whose page style was the
+  removed title style, so page 1 lost its header and page 2 took the first-page header. Resuming at page 0 now starts
+  from the document's initial page style. Test `FolioTitlePageUndoTests` (the history point is also checked; the
+  cleared modified mark was not reproduced at model level).
+- Line numbering in columns (F3.1): `LineNumbers` ordered lines by height across the page; it now orders by column
+  area (top, then left) and by height inside each column. Test `LineNumberColumnOrderTests`.
+- DOCX section columns (F3.1): two adjacent column sections got an empty paragraph between them carrying a stray
+  section break; the writer no longer closes an empty region. Test `DocxSectionColumnsTests` (four layouts). A column
+  section at the very start of the body still reads back as page columns with a one-column section after it (drawn
+  the same; kept, as `Round315SectionColumnTests` maps Word's leading columns that way). The battery's case (a section
+  inserted in sections-columns-001.odt reopening as one column) was not reproduced from the model and is queued.
+- Special footnote (F4.1): the custom-mark field showed "*" only as a placeholder, so ticking Custom mark inserted a
+  numbered note; it is now the field's value. Test `FolioSpecialNoteTests`.

@@ -100,13 +100,16 @@ public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar
         if (!settings.Enabled && !always || string.IsNullOrWhiteSpace(paragraph.Text)) return [];
         var marks = new List<ProofMark>();
         var text = paragraph.Text;
-        var breaks = ControlEdges(document, paragraphId);
+        var controls = ControlMarks(document, paragraphId);
+        IReadOnlyList<int> breaks = [.. controls.Select(mark => mark.Offset).Distinct().Order()];
+        var placeholders = Placeholders(controls);
         foreach (var segment in segments.Segments(document, paragraph))
         {
             if (segment.Language == FolioLanguages.NoProofing || segment.End <= segment.Start) continue;
             var language = segment.Language ?? document.Language;
             foreach (var (start, end) in Pieces(segment.Start, Math.Min(segment.End, text.Length), breaks))
             {
+                if (placeholders.Any(range => start >= range.Start && end <= range.End)) continue;
                 var piece = text[start..end];
                 marks.AddRange(Mistakes(piece, language).Select(word => new ProofMark(start + word.Start, word.Length, false, language ?? string.Empty)));
                 marks.AddRange(Grammar(piece, language).Select(issue => new ProofMark(start + issue.Span.Start, issue.Span.Length, true, language ?? string.Empty) { Rule = issue.Rule }));
@@ -115,17 +118,22 @@ public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar
         return marks;
     }
 
-    private IReadOnlyList<int> ControlEdges(TextDocument document, string paragraphId)
+    private IReadOnlyList<PulseOffice.Documents.Marks.ContentControlMark> ControlMarks(TextDocument document, string paragraphId)
     {
         try
         {
-            return [.. stories.Find(document, paragraphId).Paragraph.Marks.OfType<PulseOffice.Documents.Marks.ContentControlMark>().Select(mark => mark.Offset).Distinct().Order()];
+            return [.. stories.Find(document, paragraphId).Paragraph.Marks.OfType<PulseOffice.Documents.Marks.ContentControlMark>()];
         }
         catch (KeyNotFoundException)
         {
             return [];
         }
     }
+
+    private IReadOnlyList<(int Start, int End)> Placeholders(IReadOnlyList<PulseOffice.Documents.Marks.ContentControlMark> marks) =>
+        [.. marks.Where(mark => mark.Edge == PulseOffice.Documents.Marks.MarkEdge.Start && mark.Control is { ShowingPlaceholder: true })
+            .SelectMany(start => marks.Where(end => end.Edge == PulseOffice.Documents.Marks.MarkEdge.End && end.ControlId == start.ControlId).Take(1)
+                .Select(end => (start.Offset, end.Offset)))];
 
     private IEnumerable<(int Start, int End)> Pieces(int start, int end, IReadOnlyList<int> breaks)
     {

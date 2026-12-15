@@ -122,6 +122,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioLinks, FolioLinks>();
         services.AddSingleton<IFolioPageJump, FolioPageJump>();
         services.AddSingleton<IFolioHeaderTarget, FolioHeaderTarget>();
+        services.AddSingleton<IFolioRegionEntry, FolioRegionEntry>();
         services.AddSingleton<IFolioPageStatus, FolioPageStatus>();
         services.AddSingleton<IFolioWordTally, FolioWordTally>();
         services.AddSingleton<IFolioWordStatus, FolioWordStatus>();

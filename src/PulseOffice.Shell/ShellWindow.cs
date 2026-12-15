@@ -176,7 +176,9 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _ribbonState.StateChanged += OnRibbonStateChanged;
 
         _documentTabs = new DocumentTabsView(workspace, texts);
-        _documentTabs.CloseRequested += (_, document) => _ = CloseAsync(_guard(), document);
+        _documentTabs.CloseRequested += (_, document) => _ = CloseAsync(_guard(), [document]);
+        _documentTabs.CloseManyRequested += (_, documents) => _ = CloseAsync(_guard(), documents);
+        _documentTabs.MoveToNewWindowRequested += (_, document) => _windowHost().TearOff(document, null);
         _documentTabs.TearOffRequested += (_, request) => _windowHost().DropAt(request.Document, request.ScreenPoint);
         _ribbon.KeyTipRegions.Add(new PulseOffice.UI.Controls.Ribbon.MenuKeyTipRegion(_titleBar.MenuHost, _ribbon.KeyTipCollector));
         _ribbon.KeyTipRegions.Add(_documentTabs);
@@ -593,14 +595,15 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private readonly HashSet<OpenDocument> _closing = [];
 
-    private async Task CloseAsync(IUnsavedChangesGuard guard, OpenDocument document)
+    private async Task CloseAsync(IUnsavedChangesGuard guard, IReadOnlyList<OpenDocument> documents)
     {
-        if (!_closing.Add(document)) return;
+        var claimed = documents.Where(_closing.Add).ToList();
+        if (claimed.Count == 0) return;
 
         try
         {
-            if (!await guard.ConfirmCloseAsync([document]).ConfigureAwait(true)) return;
-            _workspace.Close(document);
+            if (!await guard.ConfirmCloseAsync(claimed).ConfigureAwait(true)) return;
+            foreach (var document in claimed) _workspace.Close(document);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -608,12 +611,12 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         }
         finally
         {
-            _closing.Remove(document);
+            _closing.ExceptWith(claimed);
         }
     }
 
     public Task CloseActiveDocumentAsync() =>
-        _workspace.Active is { } active ? CloseAsync(_guard(), active) : Task.CompletedTask;
+        _workspace.Active is { } active ? CloseAsync(_guard(), [active]) : Task.CompletedTask;
 
     public void RequestQuit()
     {

@@ -90,7 +90,7 @@ public interface IShellWindowHost
 
     IShellWindowHandle? WindowAt(PixelPoint screenPoint);
 
-    IShellWindowHandle? TearOff(OpenDocument document, PixelPoint position);
+    IShellWindowHandle? TearOff(OpenDocument document, PixelPoint? position);
 
     bool MoveTo(OpenDocument document, IShellWindowHandle target, int index);
 
@@ -139,7 +139,7 @@ public sealed class ShellWindowHost : IShellWindowHost
         _windows.FirstOrDefault(window => ReferenceEquals(window, Focused) && window.Contains(screenPoint))
         ?? _windows.FirstOrDefault(window => window.Contains(screenPoint));
 
-    public IShellWindowHandle? TearOff(OpenDocument document, PixelPoint position)
+    public IShellWindowHandle? TearOff(OpenDocument document, PixelPoint? position)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (WindowOf(document) is not { } source) return null;

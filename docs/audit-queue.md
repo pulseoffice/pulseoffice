@@ -922,3 +922,27 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
     selected instead of Home. The status bar shows the default format family (ODF) for the placeholder.
   - Opening a file that is already loading does not activate its loading tab (the router only ignores the second open).
   - The measurement generators do not add images.
+
+## User-proposed features accepted from issue #5 (2026-12-15)
+- Ledger: Insert Rows/Columns dialog with a count and above/below (left/right).
+- Ledger: search box in validation dropdown lists (shared `ChoiceListPopup`, so every module's choice list gets it).
+- Ledger: setting for the selection move after Enter (down, right, up, left, none).
+- Ledger: "Fill to…" on the fill handle menu, asking for the target cell.
+- Ledger: Hide Outside Used Area (hides rows and columns beyond the data; plain hidden rows and columns, so every format keeps it).
+- Ledger: previous/next sheet buttons in the sheet tab bar.
+- Ledger: friendlier data form (previous/next, new record, search).
+- Deck: onion skin of the previous slide while editing (view only, never saved).
+- On hold, user to decide on a design first: a temporary view-only sort with "restore original order" (no format stores a view-only sort), and a "+" row under tables (check first whether typing below a table already extends it).
+## From Linux battery F6.1–F7.3 (2026-12-15)
+- Auto-Redact reported "segnalibri 0" with a bookmark "segno" present. The model-level redaction of the same file renames
+  it and reports 1; recheck in the app whether a second run (bookmark already neutral) or another path gave 0.
+## From Linux battery F3.1 to F5.2 fixes (2026-12-15)
+
+- Folio: Convert Text to Table and the editor's plain Insert Table use the default table style, which draws no
+  borders; decide whether they should take a bordered preset as the Insert Table dialog does.
+- Folio page setup: the margin presets in the dialog do not show which preset matches the current margins (the
+  ribbon choice does).
+- Folio: the modified mark cleared after undoing Title Page (F3.2) was not reproduced at model level; recheck live.
+- Folio: caret and hit testing on a rotated group member's text use the unrotated lines.
+- DOCX: the F3.1 case (a 2-column section inserted in sections-columns-001.odt, saved as DOCX, reopened as one
+  column) was not reproduced with model round trips of before, after and adjacent sections; recheck live with the saved file.

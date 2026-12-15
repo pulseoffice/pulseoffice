@@ -6,6 +6,8 @@ namespace PulseOffice.Documents.UI.Editing;
 public interface IFolioHeaderTarget
 {
     BlockContainer Shown(FolioEditor editor, PageStyle style, HeaderFooterContent region);
+
+    BlockContainer OnPage(FolioEditor editor, PageStyle style, HeaderFooterContent region, int index);
 }
 
 public sealed class FolioHeaderTarget(IFolioPageJump pages, IBlockTree tree) : IFolioHeaderTarget
@@ -19,7 +21,17 @@ public sealed class FolioHeaderTarget(IFolioPageJump pages, IBlockTree tree) : I
         if (variants.FirstOrDefault(container => Holds(container, editor.Caret.ParagraphId)) is { } holding) return holding;
         var layout = editor.Layout.Pages;
         if (layout.Count == 0) return region.Default;
-        var index = Math.Clamp(pages.PageOf(editor, editor.Caret), 1, layout.Count) - 1;
+        return OnPage(editor, style, region, Math.Clamp(pages.PageOf(editor, editor.Caret), 1, layout.Count) - 1);
+    }
+
+    public BlockContainer OnPage(FolioEditor editor, PageStyle style, HeaderFooterContent region, int index)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        ArgumentNullException.ThrowIfNull(style);
+        ArgumentNullException.ThrowIfNull(region);
+        var layout = editor.Layout.Pages;
+        if (index < 0 || index >= layout.Count) return region.Default;
+        var variants = new[] { region.First, region.Even, region.Default }.OfType<BlockContainer>().ToList();
         var page = layout[index];
         var shown = new[] { page.Header, page.Footer }.OfType<PulseOffice.Documents.Layout.Tree.AreaBox>()
             .SelectMany(area => area.Lines).Select(line => line.ParagraphId).ToHashSet(StringComparer.Ordinal);

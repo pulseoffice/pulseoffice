@@ -26,7 +26,7 @@ public sealed class LineNumbers : ILineNumbers
         {
             if (numbering.RestartEachPage || numbering.RestartEachSection && section is not null && section != page.StyleName) count = start;
             section = page.StyleName;
-            foreach (var line in page.Lines.Where(line => line.Story == StoryKind.Body).OrderBy(line => line.Top).ThenBy(line => line.Left))
+            foreach (var line in ReadingOrder(page))
             {
                 if (line.Line.IsFirst && restarts.TryGetValue(line.ParagraphId, out var restart)) count = Math.Max(1, restart) - 1;
                 if (!numbering.CountBlankLines && line.Line.Runs.All(run => run.Text.Trim().Length == 0)) continue;
@@ -36,6 +36,23 @@ public sealed class LineNumbers : ILineNumbers
         _cache.AddOrUpdate(layout, new Numbered(numbering, restarts, numbers));
         return numbers;
     }
+
+    private IEnumerable<LineBox> ReadingOrder(PageBox page)
+    {
+        var columns = page.Columns.Where(area => area.Kind == AreaKind.Column).ToList();
+        return page.Lines.Where(line => line.Story == StoryKind.Body)
+            .Select(line => (Line: line, Column: columns.FirstOrDefault(area => Contains(area.Bounds, line))))
+            .OrderBy(entry => entry.Column?.Bounds.Y ?? entry.Line.Top)
+            .ThenBy(entry => entry.Column?.Bounds.X ?? 0)
+            .ThenBy(entry => entry.Line.Top)
+            .ThenBy(entry => entry.Line.Left)
+            .Select(entry => entry.Line);
+    }
+
+    private static bool Contains(LayoutRect area, LineBox line) =>
+        line.Left >= area.X - Tolerance && line.Left < area.X + area.Width && line.Top >= area.Y - Tolerance && line.Top < area.Y + area.Height;
+
+    private const double Tolerance = 0.5;
 
     private static bool SameRestarts(IReadOnlyDictionary<string, int> cached, IReadOnlyDictionary<string, int> current) =>
         ReferenceEquals(cached, current) || cached.Count == current.Count && cached.All(pair => current.TryGetValue(pair.Key, out var value) && value == pair.Value);

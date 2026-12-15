@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using PulseOffice.Document.Commands;
 using PulseOffice.Foundation.Modules;
@@ -21,6 +22,38 @@ public sealed class Round303TabStripPointerTests(HeadlessDesktopSession headless
 
     private static OpenDocument Tab(string title) =>
         new(ModuleKind.Sheets, title, new Panel(), new UndoStack());
+
+    [Fact]
+    public Task The_tab_menu_closes_others_or_those_to_the_right_and_moves_a_tab_to_a_new_window() => _session.Dispatch(() =>
+    {
+        var workspace = new DocumentWorkspace();
+        var (a, b, c) = (Tab("Alfa"), Tab("Beta"), Tab("Gamma"));
+        foreach (var tab in new[] { a, b, c }) workspace.Open(tab);
+        var view = new DocumentTabsView(workspace, new TextCatalog(UiLanguage.Italian));
+        var closed = new List<IReadOnlyList<OpenDocument>>();
+        var moved = new List<OpenDocument>();
+        view.CloseManyRequested += (_, documents) => closed.Add(documents);
+        view.MoveToNewWindowRequested += (_, document) => moved.Add(document);
+
+        MenuItem[] ItemsOf(int index)
+        {
+            var strip = view.GetLogicalDescendants().OfType<StackPanel>()
+                .First(panel => panel.Orientation == Orientation.Horizontal && panel.Children.Count == 3);
+            return strip.Children[index].ContextMenu!.ItemsSource!.OfType<MenuItem>().ToArray();
+        }
+
+        void Click(MenuItem item) => item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+
+        var middle = ItemsOf(1);
+        Click(middle[1]);
+        Click(middle[2]);
+        Click(middle[3]);
+
+        Assert.Equal(new[] { a, c }, closed[0]);
+        Assert.Equal(new[] { c }, closed[1]);
+        Assert.Equal(new[] { b }, moved);
+        Assert.False(ItemsOf(2)[2].IsEnabled);
+    }, CancellationToken.None);
 
     [Fact]
     public Task Dragging_a_tab_shows_the_drop_indicator_and_moves_it_and_a_middle_click_closes_one() => _session.Dispatch(() =>

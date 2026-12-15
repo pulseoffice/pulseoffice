@@ -24,20 +24,20 @@ public sealed class FolioExportCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Exporting("folio.file.exportEpub", "epub", ask: true),
-        Exporting("folio.file.exportEpubDirect", "epub", ask: false),
-        Exporting("folio.file.exportXhtml", "xhtml", ask: false),
+        Exporting("folio.file.exportEpub", "epub", "dialog.exportEpub.title", ask: true),
+        Exporting("folio.file.exportEpubDirect", "epub", "dialog.exportEpub.title", ask: false),
+        Exporting("folio.file.exportXhtml", "xhtml", "dialog.exportXhtml.title", ask: false),
     ];
 
-    private CommandDefinition Exporting(string id, string extension, bool ask) =>
+    private CommandDefinition Exporting(string id, string extension, string chooserTitleKey, bool ask) =>
         Viewing(id) with
         {
             MenuPath = "file/export",
             Surface = CommandSurface.Advanced,
-            Execute = (_, ct) => ExportAsync(extension, ask, ct),
+            Execute = (_, ct) => ExportAsync(extension, chooserTitleKey, ask, ct),
         };
 
-    private async Task ExportAsync(string extension, bool ask, CancellationToken ct)
+    private async Task ExportAsync(string extension, string chooserTitleKey, bool ask, CancellationToken ct)
     {
         if (Editor is not { } editor) return;
         var document = editor.Document;
@@ -61,7 +61,7 @@ public sealed class FolioExportCommands(
 
         if (formats.WriterFor("export." + extension) is not { } writer) return;
         var name = SuggestedStem(editor, properties) + "." + extension;
-        var chosen = await files.SaveFileAsync(texts["dialog.exportEpub.title"], name, [new FileFilter(writer.Format.DisplayName, [.. writer.Format.Extensions.Select(item => item.TrimStart('.'))])], ct).ConfigureAwait(true);
+        var chosen = await files.SaveFileAsync(texts[chooserTitleKey], name, [new FileFilter(writer.Format.DisplayName, [.. writer.Format.Extensions.Select(item => item.TrimStart('.'))])], ct).ConfigureAwait(true);
         if (chosen is null) return;
 
         try

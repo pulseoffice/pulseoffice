@@ -242,7 +242,7 @@ public sealed class FolioFieldCommands(
     [
         new ChoiceField("kind", texts["folio.note.kind"], [texts["folio.note.kind.footnote"], texts["folio.note.kind.endnote"]], kind == NoteKind.Footnote ? 0 : 1),
         new CheckField("custom", texts["folio.note.custom"], citation is not null),
-        new TextField("citation", texts["folio.note.citation"], citation ?? string.Empty, "*"),
+        new TextField("citation", texts["folio.note.citation"], citation ?? "*", "*"),
     ];
 
     private async Task SpecialNoteAsync(CancellationToken ct)

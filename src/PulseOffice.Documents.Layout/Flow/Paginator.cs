@@ -77,7 +77,12 @@ public sealed class PaginationObserver(IProgress<double>? progress, Cancellation
     }
 }
 
-public sealed record MemberFrame(string MemberId, double X, double Y, double Width, double Height, double Inset, double Alignment, ComposedStory Story);
+public sealed record MemberFrame(string MemberId, double X, double Y, double Width, double Height, double Inset, double Alignment, ComposedStory Story)
+{
+    public double RotationDegrees { get; init; }
+
+    public PulseOffice.Drawing.Shapes.ShapeTextMargins Margins { get; init; } = PulseOffice.Drawing.Shapes.ShapeTextMargins.None;
+}
 
 public interface IPaginator
 {
