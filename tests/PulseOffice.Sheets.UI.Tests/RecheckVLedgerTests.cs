@@ -20,14 +20,6 @@ namespace PulseOffice.Sheets.UI.Tests;
 
 public sealed class RecheckVLedgerTests
 {
-    private sealed class Answering(object answer) : IDialogService
-    {
-        public bool IsDialogOpen => false;
-        public Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default) => Task.FromResult((TResult?)answer);
-        public Task ShowAsync(Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
-        public void Close(object? result) { }
-    }
-
     [Fact]
     public async Task Subtotals_that_would_split_an_array_formula_are_refused()
     {
@@ -47,10 +39,10 @@ public sealed class RecheckVLedgerTests
             ["values"] = (IReadOnlyList<Dialogs.SubtotalColumnChoice>)[new Dialogs.SubtotalColumnChoice(2, 0)],
         };
         var commands = new LedgerToolCommands(scene.Context, new SheetSnapshots(), new SheetSubtotals(), Round206Scene.Fake<ITextToColumns>(),
-            new Answering(answers), status, new SheetEditGuard(), Round206Scene.Fake<ISheetSortGate>(), Round206Scene.Fake<Dialogs.IValidationRules>(),
+            Round206Scene.Fake<IDialogService>(), status, new SheetEditGuard(), Round206Scene.Fake<ISheetSortGate>(), Round206Scene.Fake<Dialogs.IValidationRules>(),
             new ValidationPlacement(), Round206Scene.Fake<Dialogs.ISheetReferenceSources>(), Round206Scene.Fake<Dialogs.ISheetReferenceReader>(),
             Round206Scene.Texts, null!, null!, Round206Scene.Fake<DataDialogs.ILedgerDialogProbes>(), Round206Scene.Fake<ISheetRangeFilters>(),
-            new Round206FixedOverwritePrompt(false));
+            new Round206FixedOverwritePrompt(false), new AnsweringLivePanels(answers));
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.data.subtotals").Execute(null!, CancellationToken.None);
 

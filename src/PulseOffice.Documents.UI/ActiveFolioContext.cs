@@ -21,6 +21,10 @@ public sealed record FolioTarget(
     public Func<PulseOffice.UI.Controls.Review.CommentPlace?> CommentAnchor { get; init; } = () => null;
 
     public Func<string, PulseOffice.UI.Controls.Formatting.ObjectPlace?> PlaceOf { get; init; } = _ => null;
+
+    public Func<PulseOffice.UI.Controls.Formatting.ObjectPlace?> CaretPlace { get; init; } = () => null;
+
+    public Action FocusDocument { get; init; } = () => { };
 }
 
 public interface IActiveFolioContext

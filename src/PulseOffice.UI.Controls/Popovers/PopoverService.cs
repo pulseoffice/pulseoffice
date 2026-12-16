@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Styling;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using PulseOffice.Localization;
@@ -15,12 +16,6 @@ namespace PulseOffice.UI.Controls.Popovers;
 public interface IPopoverService
 {
     Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default);
-}
-
-public sealed class DialogOnlyPopovers(IDialogService dialogs) : IPopoverService
-{
-    public Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default) =>
-        dialogs.ShowAsync<TResult>(content, options, ct);
 }
 
 public sealed class PopoverService(
@@ -39,6 +34,7 @@ public sealed class PopoverService(
             Placement = PlacementBeside(beside),
             ShowMode = FlyoutShowMode.Standard,
             Content = Frame(content, options),
+            FlyoutPresenterTheme = UnboundedPresenter(beside),
         };
         void Finish(object? result)
         {
@@ -74,6 +70,20 @@ public sealed class PopoverService(
         }
     }
 
+    private static ControlTheme? UnboundedPresenter(Control beside)
+    {
+        if (!beside.TryFindResource(typeof(FlyoutPresenter), beside.ActualThemeVariant, out var found) || found is not ControlTheme standard) return null;
+        return new ControlTheme(typeof(FlyoutPresenter))
+        {
+            BasedOn = standard,
+            Setters =
+            {
+                new Setter(Layoutable.MaxWidthProperty, double.PositiveInfinity),
+                new Setter(Layoutable.MaxHeightProperty, double.PositiveInfinity),
+            },
+        };
+    }
+
     private static PlacementMode PlacementBeside(Control beside) =>
         TopLevel.GetTopLevel(beside) is { } window && beside.TranslatePoint(default, window) is { } origin
             ? PopoverPlacement.For(new Rect(origin, beside.Bounds.Size), window.Bounds.Size)
@@ -84,7 +94,7 @@ public sealed class PopoverService(
         var metrics = DesignTokens.For(InterfaceDensity.Compact);
         var title = new TextBlock
         {
-            Text = options.TitleArguments.Count > 0 ? texts.Format(options.TitleKey, [.. options.TitleArguments]) : texts[options.TitleKey],
+            Text = options.Headline(texts),
             FontWeight = Avalonia.Media.FontWeight.SemiBold,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         var body = new StackPanel { Spacing = metrics.SpacingMedium, MaxWidth = Math.Max(280, options.PreferredWidth), Children = { title, content } };

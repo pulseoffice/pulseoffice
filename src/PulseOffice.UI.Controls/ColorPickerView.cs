@@ -181,7 +181,7 @@ public sealed class ColorPickerView : UserControl
             });
         }
 
-        Content = body;
+        Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = body };
         ShowChannels();
         ShowSpectrum(false);
     }

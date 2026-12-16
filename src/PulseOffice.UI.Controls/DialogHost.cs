@@ -346,7 +346,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         else
         {
             _title = entry.Title;
-            if (_title is not null) _title.Text = Headline(TitleOf(options));
+            if (_title is not null) _title.Text = options.Headline(_texts);
         }
 
         Describe(entry);
@@ -460,7 +460,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     {
         if (entry.Frame is not { } frame) return;
 
-        Avalonia.Automation.AutomationProperties.SetName(frame, Headline(TitleOf(entry.Options)));
+        Avalonia.Automation.AutomationProperties.SetName(frame, entry.Options.Headline(_texts));
         Avalonia.Automation.AutomationProperties.SetHelpText(frame, entry.Options.AccessibleDescription);
     }
 
@@ -539,7 +539,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
         var title = new TextBlock
         {
-            Text = Headline(TitleOf(options)),
+            Text = options.Headline(_texts),
             FontSize = metrics.FontSizeHeading,
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
@@ -628,9 +628,6 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         return layout;
     }
 
-    private static string Headline(string title) =>
-        title.TrimEnd('.', '\u2026', ' ');
-
     private IIconCatalog? _icons;
 
     private ITextCatalog? _texts;
@@ -655,7 +652,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     {
         if (_texts is null || _dialogs.Count == 0) return;
 
-        if (_title is not null) _title.Text = Headline(TitleOf(_dialogs[^1].Options));
+        if (_title is not null) _title.Text = _dialogs[^1].Options.Headline(_texts);
         Describe(_dialogs[^1]);
     }
 
@@ -687,12 +684,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
     public string? TopDialogTitle => _dialogs.Count == 0
         ? null
-        : Headline(TitleOf(_dialogs[^1].Options));
+        : _dialogs[^1].Options.Headline(_texts);
 
-    private string TitleOf(DialogOptions options) =>
-        _texts is null ? options.TitleKey
-        : options.TitleArguments.Count == 0 ? _texts[options.TitleKey]
-        : _texts.Format(options.TitleKey, [.. options.TitleArguments]);
 
     public IDisposable Collapse(Control bar, Action interrupted)
     {

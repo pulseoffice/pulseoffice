@@ -12,14 +12,12 @@ namespace PulseOffice.Sheets.UI;
 
 public sealed class LedgerCommentCommands(
     IActiveSheetContext context,
-    IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
     PulseOffice.Foundation.Identity.IUserIdentity identity,
     LedgerReviewSource reviews,
     ICommentMentions mentions,
-    IMentionPickers pickers,
-    ICommentBalloon? balloons = null) : LedgerCommandSet(context)
+    ICommentBalloon balloons) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -33,7 +31,7 @@ public sealed class LedgerCommentCommands(
             ForbiddenState = DocumentState.ReadOnly,
             RequiredSelection = SelectionKind.Cell | SelectionKind.CellRange,
             EnabledWhen = _ => Context.HasTarget,
-            Execute = (_, ct) => EditAsync(ct),
+            Execute = (_, _) => { Edit(); return Task.CompletedTask; },
         },
 
         Prototype("ledger.comment.delete") with
@@ -53,7 +51,7 @@ public sealed class LedgerCommentCommands(
         },
     ];
 
-    private async Task EditAsync(CancellationToken ct)
+    private void Edit()
     {
         if (Context.Workbook is not { } workbook) return;
 
@@ -64,24 +62,12 @@ public sealed class LedgerCommentCommands(
         var existing = sheet.Comments.GetValueOrDefault(address);
 
         var people = ((IReviewSource)reviews).People;
-        if (balloons is not null && Context.CommentAnchorAt(address) is { } anchor)
+        if (Context.CommentAnchorAt(address) is not { } anchor) return;
+        var kind = existing is null ? CommentBalloonKind.New : CommentBalloonKind.Edit;
+        balloons.Show(new CommentBalloonRequest(anchor, kind) { Text = existing?.Text ?? string.Empty, People = () => people }, typed =>
         {
-            var kind = existing is null ? CommentBalloonKind.New : CommentBalloonKind.Edit;
-            balloons.Show(new CommentBalloonRequest(anchor, kind) { Text = existing?.Text ?? string.Empty, People = () => people }, typed =>
-            {
-                if (Context.Workbook == workbook && workbook.Sheets.Contains(sheet) && !Protected(sheet)) Store(sheet, address, sheet.Comments.GetValueOrDefault(address), people, typed);
-            });
-            return;
-        }
-        var prompt = new TextPromptView(texts["comment.explanation"], existing?.Text ?? string.Empty, texts, multiline: true);
-        pickers.Create().Attach(prompt.Editor, () => people);
-        var text = await dialogs.ShowAsync<string>(
-            prompt,
-            new DialogOptions { TitleKey = "dialog.comment.title", PreferredWidth = 460 }, ct)
-            .ConfigureAwait(true);
-
-        if (text is null) return;
-        Store(sheet, address, existing, people, text);
+            if (Context.Workbook == workbook && workbook.Sheets.Contains(sheet) && !Protected(sheet)) Store(sheet, address, sheet.Comments.GetValueOrDefault(address), people, typed);
+        });
     }
 
     private void Store(Worksheet sheet, CellAddress address, CellComment? existing, IReadOnlyList<string> people, string text)

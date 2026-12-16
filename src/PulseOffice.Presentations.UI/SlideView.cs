@@ -665,13 +665,26 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         InvalidateVisual();
     }
 
+    protected override Avalonia.Size ArrangeOverride(Avalonia.Size finalSize)
+    {
+        var arranged = base.ArrangeOverride(finalSize);
+        Place(new Rect(arranged).Deflate(Padding));
+        return arranged;
+    }
+
+    private void Place(Rect available)
+    {
+        if (available.Width <= 0 || available.Height <= 0 || Slide is null) return;
+        _target = TargetFor(available);
+        _scale = Size.Width.Value == 0 ? 1 : _target.Width / Size.Width.Value;
+    }
+
     public override void Render(DrawingContext context)
     {
         var available = new Rect(Bounds.Size).Deflate(Padding);
         if (available.Width <= 0 || available.Height <= 0 || Slide is null) return;
 
-        _target = TargetFor(available);
-        _scale = Size.Width.Value == 0 ? 1 : _target.Width / Size.Width.Value;
+        Place(available);
 
         if (!RendersAtFullSize) context.DrawRectangle(_shadow, null, _target.Translate(new Vector(0, 3)), 4, 4);
 

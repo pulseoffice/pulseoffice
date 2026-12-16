@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Values;
 using PulseOffice.UI.Controls.Services;
@@ -8,14 +7,6 @@ namespace PulseOffice.Sheets.UI.Tests;
 
 public class Round206TextToColumnsTests
 {
-    private sealed class AnsweringDialogs(object answer) : IDialogService
-    {
-        public bool IsDialogOpen => false;
-        public Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default) => Task.FromResult((TResult?)answer);
-        public Task ShowAsync(Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
-        public void Close(object? result) { }
-    }
-
     private sealed class FixedSplit(IReadOnlyDictionary<CellAddress, CellValue> values) : Engine.Operations.ITextToColumns
     {
         public Engine.Operations.TextToColumnsPlan Plan(Worksheet sheet, Engine.Operations.TextToColumnsRequest request) => new(values, 2);
@@ -33,11 +24,12 @@ public class Round206TextToColumnsTests
         });
         var choice = new Dialogs.TextToColumnsChoice(false, true, false, false, string.Empty, false, Dialogs.TextQualifier.Double, false);
         var commands = new LedgerToolCommands(scene.Context, new Engine.Operations.SheetSnapshots(),
-            Round206Scene.Fake<Engine.Operations.ISheetSubtotals>(), split, new AnsweringDialogs(new Dictionary<string, object> { ["options"] = choice }),
+            Round206Scene.Fake<Engine.Operations.ISheetSubtotals>(), split, Round206Scene.Fake<IDialogService>(),
             new Round206Status(), new SheetEditGuard(), Round206Scene.Fake<ISheetSortGate>(), Round206Scene.Fake<Dialogs.IValidationRules>(),
             new Engine.Operations.ValidationPlacement(), Round206Scene.Fake<Dialogs.ISheetReferenceSources>(),
             Round206Scene.Fake<Dialogs.ISheetReferenceReader>(), Round206Scene.Texts, null!, null!,
-            Round206Scene.Fake<DataDialogs.ILedgerDialogProbes>(), Round206Scene.Fake<ISheetRangeFilters>(), overwrite);
+            Round206Scene.Fake<DataDialogs.ILedgerDialogProbes>(), Round206Scene.Fake<ISheetRangeFilters>(), overwrite,
+            new AnsweringLivePanels(new Dictionary<string, object> { ["options"] = choice }));
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.data.textToColumns").Execute(null!, CancellationToken.None);
     }

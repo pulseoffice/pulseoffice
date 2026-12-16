@@ -15,18 +15,16 @@ namespace PulseOffice.Sheets.UI;
 public sealed class LedgerFillCommands(
     IActiveSheetContext context,
     ISheetSnapshots snapshots,
-    IDialogService dialogs,
+    PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
     ITextCatalog texts,
     ISheetFill fill,
     ISheetFormattingService formatting,
     ISheetEditGuard guard,
     IStatusBarService status,
-    PulseOffice.UI.Controls.Popovers.IPopoverService? popovers = null,
     ISheetUsedAreaVisibility? usedArea = null) : LedgerCommandSet(context)
 {
     private readonly ISheetUsedAreaVisibility _usedArea = usedArea ?? new SheetUsedAreaVisibility();
 
-    private readonly PulseOffice.UI.Controls.Popovers.IPopoverService _popovers = popovers ?? new PulseOffice.UI.Controls.Popovers.DialogOnlyPopovers(dialogs);
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -215,7 +213,7 @@ public sealed class LedgerFillCommands(
             ],
             texts);
 
-        var values = await _popovers.ShowAsync<Dictionary<string, object>>(
+        var values = await popovers.ShowAsync<Dictionary<string, object>>(
             form,
             new DialogOptions { TitleKey = rows ? "dialog.rowHeight.heading" : "dialog.columnWidth.heading" },
             ct).ConfigureAwait(true);

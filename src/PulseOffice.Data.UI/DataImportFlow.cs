@@ -12,8 +12,6 @@ public interface IDataImportFlow
 
     Task<DataImportChoice?> ChooseAsync(CancellationToken ct = default);
 
-    Task<DataImportChoice?> ChooseSourceAsync(CancellationToken ct = default);
-
     Task ManageConnectionsAsync(CancellationToken ct = default);
 
     DataImportView SourceStep();
@@ -36,14 +34,6 @@ public sealed class DataImportFlow(
             ? await dialogs.ShowAsync<DataImportChoice>(
                 new DataImportView(connections, providers, loader, texts, diagnostics, icons, InterfaceDensity.Compact),
                 new DialogOptions { TitleKey = "data.import.title", PreferredWidth = 760 },
-                ct).ConfigureAwait(true)
-            : null;
-
-    public async Task<DataImportChoice?> ChooseSourceAsync(CancellationToken ct = default) =>
-        await ConnectedAsync(ct).ConfigureAwait(true)
-            ? await dialogs.ShowAsync<DataImportChoice>(
-                new DataImportView(connections, providers, loader, texts, diagnostics, icons, InterfaceDensity.Compact, "data.import.useSource"),
-                new DialogOptions { TitleKey = "data.import.sourceTitle", PreferredWidth = 760 },
                 ct).ConfigureAwait(true)
             : null;
 

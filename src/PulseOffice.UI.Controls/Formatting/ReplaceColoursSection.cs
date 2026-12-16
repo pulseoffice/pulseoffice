@@ -24,14 +24,18 @@ public sealed class ReplaceColoursSection : UserControl
     private readonly ToggleButton _eyedropper;
     private readonly StackPanel _rows;
     private readonly List<ColourRow> _rules = [];
+    private readonly ReplaceColoursMemory _memory;
     private ColourRow? _active;
+    private bool _restoring;
 
-    public ReplaceColoursSection(IFormatTarget target, PictureFormatServices services, DesignTokens.Metrics metrics)
+    public ReplaceColoursSection(IFormatTarget target, PictureFormatServices services, DesignTokens.Metrics metrics, ReplaceColoursMemory? memory = null)
     {
         _target = target;
         _services = services;
         _metrics = metrics;
-        _original = target.Content as RasterImageObject;
+        _memory = memory ?? new ReplaceColoursMemory();
+        var remembered = _memory.Recall(target);
+        _original = remembered?.Original ?? target.Content as RasterImageObject;
         _bitmap = _original is null ? null : services.Pixels.Decode(_original.Data.ToArray());
         _preview.Source = _bitmap;
         Avalonia.Automation.AutomationProperties.SetName(_preview, services.Texts["format.section.replaceColours"]);
@@ -61,19 +65,30 @@ public sealed class ReplaceColoursSection : UserControl
                 parts.Quiet(services.Texts["format.colours.add"], null, () => Add()),
             },
         };
-        Add();
+        if (remembered is { Entries.Count: > 0 })
+        {
+            _restoring = true;
+            foreach (var entry in remembered.Entries) AddRow().Restore(entry);
+            _restoring = false;
+        }
+        else Add();
     }
 
     public IReadOnlyList<ColorReplacementRule> Rules => [.. _rules.Select(row => row.Rule()).OfType<ColorReplacementRule>()];
 
     public int RowCount => _rules.Count;
 
-    public void Add()
+    public IReadOnlyList<string> Sources => [.. _rules.Select(row => row.Source)];
+
+    public void Add() => AddRow();
+
+    private ColourRow AddRow()
     {
         var row = new ColourRow(this);
         _rules.Add(row);
         _rows.Children.Add(row.View);
         _active = row;
+        return row;
     }
 
     public void PickColour(uint colour)
@@ -92,13 +107,16 @@ public sealed class ReplaceColoursSection : UserControl
 
     private void Apply()
     {
-        if (_original is not { } original) return;
+        if (_restoring || _original is not { } original) return;
         var rules = Rules;
+        var entries = _rules.Select(row => row.Entry()).ToList();
         _target.ChangeContent("replaceColours", content =>
         {
             if (content is not RasterImageObject image) return content;
-            if (rules.Count == 0) return image with { Data = original.Data, MediaType = original.MediaType };
-            return _services.Recolor.Apply(original, rules) is { } result ? image with { Data = result.Image.Data, MediaType = result.Image.MediaType } : image;
+            var changed = rules.Count == 0 ? image with { Data = original.Data, MediaType = original.MediaType }
+                : _services.Recolor.Apply(original, rules) is { } result ? image with { Data = result.Image.Data, MediaType = result.Image.MediaType } : image;
+            _memory.Remember(_target.Identity, original, changed.Data, entries);
+            return changed;
         });
     }
 
@@ -164,6 +182,18 @@ public sealed class ReplaceColoursSection : UserControl
         public Control View { get; }
 
         public void SetSource(uint colour) => _source.Select(new ArgbColor(colour).ToHashedHex());
+
+        public string Source => _source.Value;
+
+        public ReplaceColoursMemory.Entry Entry() => new(_source.Value, _tolerance.Value, _replacement.Value, _transparent.IsChecked == true);
+
+        public void Restore(ReplaceColoursMemory.Entry entry)
+        {
+            _source.Select(entry.Source);
+            _tolerance.Value = entry.Tolerance;
+            _replacement.Select(entry.Replacement);
+            _transparent.IsChecked = entry.Transparent;
+        }
 
         public ColorReplacementRule? Rule() =>
             ArgbColor.FromRgbHex(_source.Value?.Trim())?.Rgb is { } source

@@ -372,8 +372,8 @@ public sealed class DeckSlideActions(Presentation deck, ITextCatalog texts, Deck
         var replacement = slides.Relayout(slide, deck.MasterOf(slide), template);
 
         Do(texts["deck.action.layout"],
-            () => { deck.ReplaceAt(deck.IndexOf(slide), replacement); Focus(replacement); },
-            () => { deck.ReplaceAt(deck.IndexOf(replacement), slide); Focus(slide); });
+            () => { deck.ReplaceAt(deck.IndexOf(slide), replacement); recorder.Replaced(slide, replacement); },
+            () => { deck.ReplaceAt(deck.IndexOf(replacement), slide); recorder.Replaced(replacement, slide); });
     }
 
     public void SetFirstSlideNumber(int number)

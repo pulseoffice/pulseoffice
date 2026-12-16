@@ -25,7 +25,7 @@ public sealed class Round225HardCodedColourTests
         ["PulseOffice.Documents.UI/Commands/TablePlacementPreview.cs"] = 5,
         ["PulseOffice.Documents.UI/Fields/FolioFieldsView.cs"] = 2,
         ["PulseOffice.Documents.UI/Indexes/FolioIndexGallery.cs"] = 4,
-        ["PulseOffice.Documents.UI/Shell/FolioMergeWizard.cs"] = 3,
+        ["PulseOffice.Documents.UI/Shell/FolioMergeSteps.cs"] = 5,
         ["PulseOffice.Presentations.UI/CustomShowsView.cs"] = 1,
         ["PulseOffice.Presentations.UI/DeckColorBar.cs"] = 1,
         ["PulseOffice.Presentations.UI/DeckShapeTextEditing.cs"] = 1,

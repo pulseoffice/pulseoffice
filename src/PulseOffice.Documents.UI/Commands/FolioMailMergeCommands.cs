@@ -15,7 +15,6 @@ namespace PulseOffice.Documents.UI.Commands;
 
 public sealed class FolioMailMergeCommands(
     IActiveFolioContext context,
-    IFolioForms forms,
     IMergeRecords records,
     IMailMergeEngine engine,
     IMergeDataReader reader,
@@ -29,9 +28,8 @@ public sealed class FolioMailMergeCommands(
     IStatusBarService status,
     ITextCatalog texts,
     PulseOffice.Platform.IAtomicFileWriter atomic,
-    IFolioMergeWizard wizard,
     PulseOffice.Data.IExternalQueryGate documentQueries,
-    FolioMailMergeFlow? flow = null) : FolioCommandSet(context)
+    FolioMailMergeFlow flow) : FolioCommandSet(context)
 {
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -75,19 +73,13 @@ public sealed class FolioMailMergeCommands(
     private async Task ChooseSourceAsync(CancellationToken ct)
     {
         if (Editor is not { } editor) return;
-        if (flow is not null)
-        {
-            await GuideAsync(editor, FolioMailMergeFlow.SourceStep, ct).ConfigureAwait(true);
-            return;
-        }
-        if (await sources.ChooseSourceAsync(ct).ConfigureAwait(true) is not { } choice) return;
-        await UseSourceAsync(editor, choice, ct).ConfigureAwait(true);
+        await GuideAsync(editor, FolioMailMergeFlow.SourceStep, ct).ConfigureAwait(true);
     }
 
     private async Task GuideAsync(FolioEditor editor, int start, CancellationToken ct)
     {
         var data = records.Data(editor.Document);
-        var guided = await flow!.RunAsync(new FolioMailMergeFlowRequest(editor.Document, data, records.Current(editor.Document), start)
+        var guided = await flow.RunAsync(new FolioMailMergeFlowRequest(editor.Document, data, records.Current(editor.Document), start)
         {
             Load = (choice, token) => choice is null ? DataAsync(editor, token) : UseSourceAsync(editor, choice, token),
             Insert = column => InsertColumn(editor, column),
@@ -131,28 +123,7 @@ public sealed class FolioMailMergeCommands(
     private async Task InsertFieldAsync(CancellationToken ct)
     {
         if (Editor is not { } editor) return;
-        if (flow is not null)
-        {
-            await GuideAsync(editor, FolioMailMergeFlow.FieldsStep, ct).ConfigureAwait(true);
-            return;
-        }
-        var data = await DataAsync(editor, ct).ConfigureAwait(true);
-        string? column;
-        if (data is { Columns.Count: > 0 })
-        {
-            var columns = data.Columns.ToList();
-            var picked = await forms.AskAsync("command.folio.mailMerge.insertField.title", "folio.mailMerge.field.explanation",
-                [new ChoiceField("column", texts["folio.mailMerge.column"], columns)], ct).ConfigureAwait(true);
-            column = picked is null ? null : columns[picked.Choice("column", columns.Count)];
-        }
-        else
-        {
-            var typed = await forms.AskAsync("command.folio.mailMerge.insertField.title", "folio.mailMerge.field.noSource",
-                [new TextField("column", texts["folio.mailMerge.column"], string.Empty)], ct).ConfigureAwait(true);
-            column = typed?.Text("column").Trim();
-        }
-        if (string.IsNullOrEmpty(column)) return;
-        InsertColumn(editor, column);
+        await GuideAsync(editor, FolioMailMergeFlow.FieldsStep, ct).ConfigureAwait(true);
     }
 
     private void InsertColumn(FolioEditor editor, string column)
@@ -190,18 +161,7 @@ public sealed class FolioMailMergeCommands(
     {
         if (Editor is not { } editor) return;
         var loaded = await DataAsync(editor, ct).ConfigureAwait(true);
-        if (flow is not null)
-        {
-            await GuideAsync(editor, loaded is { Rows.Count: > 0 } ? FolioMailMergeFlow.PreviewStep : FolioMailMergeFlow.SourceStep, ct).ConfigureAwait(true);
-            return;
-        }
-        if (loaded is not { Rows.Count: > 0 } data)
-        {
-            status.Report(texts["folio.mailMerge.noData"], NotificationSeverity.Warning);
-            return;
-        }
-        if (await wizard.AskAsync(editor.Document, data, records.Current(editor.Document), ct).ConfigureAwait(true) is not { } plan) return;
-        await ProduceAsync(editor, data, plan, ct).ConfigureAwait(true);
+        await GuideAsync(editor, loaded is { Rows.Count: > 0 } ? FolioMailMergeFlow.PreviewStep : FolioMailMergeFlow.SourceStep, ct).ConfigureAwait(true);
     }
 
     private async Task ProduceAsync(FolioEditor editor, MergeData data, FolioMergePlan plan, CancellationToken ct)

@@ -30,7 +30,7 @@ public sealed class DeckInsertCommands(
     PulseOffice.Text.Rich.ITextCultures cultures,
     IDeckDrawingState drawing,
     IShapeChooser shapes,
-    PulseOffice.UI.Controls.Review.ICommentBalloon? balloons = null) : DeckCommandSet(context)
+    PulseOffice.UI.Controls.Review.ICommentBalloon balloons) : DeckCommandSet(context)
 {
     private static readonly (string Id, ShapeKind Kind)[] Shapes =
     [
@@ -149,7 +149,7 @@ public sealed class DeckInsertCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
-            Execute = (_, ct) => CommentAsync(ct),
+            Execute = (_, _) => { Comment(); return Task.CompletedTask; },
         },
 
         Prototype("deck.object.delete") with
@@ -181,28 +181,13 @@ public sealed class DeckInsertCommands(
         if (Context.Target is { } target && target.CurrentSlide() is { } slide) InsertContent(target, slide, packaged, 6, 4);
     }
 
-    private async Task CommentAsync(CancellationToken ct)
+    private void Comment()
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
         var x = PulseOffice.Foundation.Units.Twip.FromCentimeters(1);
         var y = PulseOffice.Foundation.Units.Twip.FromCentimeters(1);
-        if (balloons is not null && t.CommentAnchor(x, y) is { } anchor)
-        {
-            balloons.Show(new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, PulseOffice.UI.Controls.Review.CommentBalloonKind.New), typed => AddComment(t, slide, typed, x, y));
-            return;
-        }
-
-        var form = new FormPromptView(
-            texts["deck.comment.explanation"],
-            [new TextField("text", texts["deck.comment.text"], string.Empty)],
-            texts);
-
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-            form, new DialogOptions { TitleKey = "command.deck.insert.comment.title", PreferredWidth = 460 }, ct)
-            .ConfigureAwait(true);
-        if (values is null) return;
-
-        AddComment(t, slide, values["text"] as string ?? string.Empty, x, y);
+        if (t.CommentAnchor(x, y) is not { } anchor) return;
+        balloons.Show(new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, PulseOffice.UI.Controls.Review.CommentBalloonKind.New), typed => AddComment(t, slide, typed, x, y));
     }
 
     private void AddComment(DeckTarget t, Slide slide, string typed, PulseOffice.Foundation.Units.Twip x, PulseOffice.Foundation.Units.Twip y)

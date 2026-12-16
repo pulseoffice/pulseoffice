@@ -16767,3 +16767,127 @@ Defects from the Linux second pass of the area U battery (docs/gui-battery/2026-
   `TextReviewEditWatchTests.Switching_document_dismisses_a_cancelled_review_notice`,
   `WindowAppearanceTests.Document_adorners_sit_under_the_dialog_host_so_the_palette_veil_covers_them`, and the scope
   label check in `LedgerFormatSurfacesTests`.
+
+## Windows area U recheck fixes (fix-u6, 2026-12-16)
+
+Seven defects from the Windows recheck of area U, each reproduced or verified live on Linux (uiprobe, virtual display).
+- Table edge buttons: `SlideView` computed its slide rectangle only in `Render`, so the buttons re-placed on
+  `LayoutUpdated` read the previous rectangle after a side panel narrowed the slide; the rectangle is now placed at
+  arrange as well. The add-row button sits beside the bottom-left corner of the table instead of under its middle, so
+  in Folio it no longer covers the following paragraph. Test: `SlideViewArrangeTests`, updated `TableEditingInPlaceTests`.
+- Deck contextual tabs: inserting a table or picture set the selected element without publishing the selection kind,
+  and a view moved to another window never republished it. `DeckViewState.Selected` raises `SelectedChanged` when the
+  element or its kind changes; `DeckView` publishes the kind then, on attaching to a window and when it claims the
+  active context. Test: `DeckContextAfterInsertTests`.
+- Replace colours: a replacement changes the picture, the Format panel rebuilds its sections and the new section
+  started empty ("Nessuno") from the recoloured picture. `ReplaceColoursMemory` (one per `PictureFormatSections`)
+  keeps the original picture and the rows while the picture is still the one the section produced. Test:
+  `PictureFormatToolsTests.A_rebuilt_replace_colours_section_keeps_the_picked_colour`.
+- Side panel tab icons: every page key with a title (pivot fields, conditional rules, names, scenarios, accessibility,
+  sections, mail merge, Deck design pages and the others) has its own `panel.page.*` glyph. Test:
+  `IconCatalogTests.Every_side_panel_page_has_its_own_icon`.
+- Popover titles: `DialogOptions.Headline` resolves the title and drops a trailing menu ellipsis for dialogs and
+  popovers alike (the popover kept "Inserisci righe..."). Test: `PopoverServiceTests`.
+- DOCX table widths: the writer wrote every non-percent table as `tblW auto`, and the reader read `tblW auto` as
+  autofit, so fixed equal columns came back sized by content. Fixed tables are now written with `tblW dxa` and
+  `tblLayout fixed`, autofit tables with `tblLayout autofit` and `tcW auto`; a table is read as autofit only when its
+  width is auto, its layout is not fixed and no cell states a width (as Word lays out its default tables). Tests:
+  `Round263TableWidthTests` (DOCX and ODT round trips, Word-written tables).
+- Ribbon tab on opening: the loading tab's ribbon lacks Home, so it showed View, and the ready document kept it.
+  `RibbonView` remembers when the shown tab was only a fallback and then picks the first tab of the next model; a tab
+  the user chose is kept. Test: `RibbonCollapseTests.A_tab_shown_only_because_the_loading_ribbon_lacked_home_gives_way_to_home`.
+## Area U recheck failures, round U5 (2026-12-16)
+Every item was reproduced live first (uiprobe on its own virtual display, offline network namespace), then fixed and
+checked live again in Italian and German, at 100 % and at a 1.25 scale factor.
+- Deck theme panel: relayouting slides on another master announced each replaced slide as a focus request, so the
+  preview jumped to the last relayouted slide, the revert focused the first one, and selecting slides during the
+  undo committed notes as a new history step, which left the document modified after Cancel. Relayout now raises
+  `DeckActionRecorder.Replaced(before, after)`, and the view follows a replacement only when it replaces the shown
+  slide. The inspector also rebuilds the transition editor when the slide's theme or master changes, because its
+  sample pictures captured the theme (stale dark thumbnails after the revert).
+- Ledger chart parts: the tunnelling `DoubleTapped` handler in `LedgerView` never ran (the event only bubbles), so
+  the double-click point was missing; `ObjectActivated` now carries an `ObjectActivation(Placed, At)` filled by the
+  grid's own `OnDoubleTapped`.
+- Popovers (zoom in the status bar and the others): the standard flyout presenter caps width at 456 and clipped wider
+  content on both sides; `PopoverService` gives its flyout a presenter theme based on the standard one without the
+  width and height caps.
+- Format panel: with focus inside the panel a changed target was only marked stale, so protecting the sheet left the
+  Fill section live with no notice; a protection change now rebuilds at once.
+- Thesaurus: Deck's command works from the word around the caret (`DeckTarget.LookupWord`/`SelectLookupWord`);
+  the chosen synonym takes the capitalisation of the replaced word in every module (`IWordCaseMatch`, applied by
+  `TextReviewSession`); MyThes entries that are prefix fragments ("Haus...", "Betriebs…") are dropped when the file is
+  read (`ThesaurusTerm.IsFragment`). Each thesaurus command dismisses a stale review notice first, and Deck's
+  "language of all text" commits the title being edited before asking, so the editor's commit no longer cancels the
+  prompt as a document change.
+- Narrow panels: dialog footer buttons wrap their text (`FittedTextTemplates.Wrapped`), labelled icon choices wrap
+  and grow in height, combo texts in the Format panel, pivot settings and find choices end in an ellipsis with the
+  full text as tooltip (`FittedTextTemplates.Trimmed`), the pivot field settings stack label over field in the side
+  panel and the pivot page scrolls, and the colour picker scales down to the panel width.
+- Mail merge preview: the table preview draws a grey grid, and texts go through `HyphenatingTextBlock`, which shows a
+  hyphen where a line breaks at a soft hyphen.
+- Not seen live: a preview line broken at a soft hyphen (the test letter's lines fit); covered by
+  `HyphenatingTextBlockTests`.
+- Tests: `ThemeRelayoutFocusTests`, `ObjectActivationPointTests`,
+  `PopoverServiceTests.A_popover_wider_than_the_standard_flyout_is_not_clipped`,
+  `FormatPanelProtectionTests.Protection_takes_effect_even_while_a_field_of_the_panel_has_focus`,
+  `ThesaurusWordingTests`, `HyphenatingTextBlockTests`, the scrolling page check in `PivotFieldPanelTests`.
+
+## Fallback modals removed (2026-12-16)
+
+User decision: the modals kept only for headless tests and no-view paths after the UX redesign are gone; the panel,
+balloon or popover is the only path, and those services are required dependencies.
+
+- Pivot: creating asks the destination sheet name in a small popover (prefilled `PivotN`; invalid or existing names
+  are refused in the status bar, `status.pivot.sheetTaken`), then places the starter table and opens the field panel.
+  Editing always opens the field panel. `PivotPromptView` and `PivotChoice` are gone; `IPivotPreviewer` and
+  `SourcePivotPreviewer` moved to `SourcePivotPreviewer.cs`; the settings panel and zones editor lost their dialog-only
+  variants (destination row, unstacked layout, unsearchable list).
+- Text to columns, subtotals and remove duplicates run only in the live preview panel (`ILivePreviewPanels` required).
+- Comments: Ledger, Folio and Deck open only the comment balloon (`ICommentBalloon` required); with no anchor the
+  command does nothing. Folio's reply and edit keep the review panel when there is no anchor.
+- Charts: Ledger and Folio edit charts only in the format panel (`IFormatPanelOpener`, `IChartPartFocus` required);
+  `IChartEditor`/`ChartEditor` and the chart picker's edit mode (range row, series ranges, apply button) are gone;
+  `ChartEditSource` moved to its own file.
+- Mail merge: source, insert field and run always go through `FolioMailMergeFlow`; `FolioMergeWizard`,
+  `IFolioMergeWizard` and the insert-field forms are gone. The wizard view became `FolioMergeSteps` (file renamed), a plain provider of the flow's
+  three step bodies and the merge plan, without dialog footer, step strip or side-by-side layout. `IDataImportFlow.ChooseSourceAsync` is gone; Ledger's
+  external data import runs only in its stepped panel. `ChooseAsync` stays for Deck's form fields, which have no
+  stepped panel.
+- Popovers: `DialogOnlyPopovers` is gone; Ledger's cell shift, fill, sheet tools, structure commands and the zoom
+  prompt take `IPopoverService` directly.
+- Folio dropdown and combo box content controls choose only in the shared `ChoiceListPopup` (`IFolioChoiceList`
+  required): the form fallback is gone; a combo box without items opens the popup with just its search box, whose typed
+  text is accepted (`ChoiceListPopup` now opens with no choices when it accepts typed text). With no caret place the
+  command does nothing. `IPivotUpdateCost` is a required dependency of `LedgerPivotCommands` and `PivotFieldPanel`
+  (registered as `CalibratedPivotUpdateCost`), logic unchanged.
+- Kept: Deck's table data editor modal (`TableEditorView`), opened by "Edit table" when in-place cell editing cannot
+  start: it is the only place for cell merges and column value kinds.
+- Tests rewritten onto the panels: pivot create/edit (`PivotFieldPanelTests`, `Round266PivotEditTests`,
+  `Round270PivotDialogTests`, `LedgerCommandsRound6Tests`, `Round203PivotKeyboardTests`, `LedgerDataDialogsTests`),
+  chart edit (`DeepAuditRound27ChartTests`, `DeepAuditRound28ChartTests`, `ChartSeriesSourcesCommandTests`), the picker
+  edit-mode checks moved to `ChartFormatPanelTests` on `ChartDataFormatSection`; the Sheets UI tests share
+  `AnsweringLivePanels` and `AnsweringPopovers`.
+
+## User decisions of 2026-12-16 (later): dropdown search, transition preview, pivot "Update later"
+
+- Folio dropdown and combo box content controls: choosing a value (click on the control or the Choose command) opens
+  the shared `ChoiceListPopup` at the caret with its search box (filter as you type, arrows, Enter, Esc), as Ledger
+  validation lists do; the choice is one undo step and forms-only protection is checked as before. `FolioChoiceList`
+  (Documents.UI) shows it through the new `FolioTarget.CaretPlace` and gives focus back to the page; a combo box accepts
+  typed text (`ChoiceListPopup(acceptsTyped: true)` selects only an exact match, so Enter commits what was typed). Without
+  a visible page (headless paths) the old form remains until the fallback-modal round. Test:
+  `FolioContentControlTests.A_dropdown_offers_a_searchable_list_at_the_caret_and_the_choice_is_one_undo_step`.
+- Deck transitions: hovering a transition in the ribbon gallery (`ChoiceSpec.Hover`) or in the panel's gallery (new
+  `ThumbnailGallery.HoverChanged`, `TransitionEditor.Hovered`) plays it once on the stage slide; choosing applies it as
+  one undo step and plays it once. `StageTransitionPreview` (Presentations.UI/Motion) lays an overlay at the canvas'
+  slide rectangle with the previous slide (the empty stage for the first) and the current slide rendered by
+  `SlideImageRenderer`, driven by `TransitionStage` like the show; hovering never touches the document. Test:
+  `DeckMotionTests.Hovering_or_choosing_a_transition_plays_it_on_the_stage_and_only_choosing_changes_the_slide`.
+- Pivot field panel: "Update later" starts on when the estimated rebuild exceeds 0.3 s (`IPivotUpdateCost`,
+  `CalibratedPivotUpdateCost`: source rows × columns × 1 µs, measured on a Debug build at 0.6–1.1 µs per source cell for
+  20 000 and 100 000 rows × 5 columns, so about 60 000 rows of 5 columns), and it also switches on after a live update
+  that took longer than that; the panel says why in its note, and the user can switch it off. Tests in
+  `PivotFieldPanelTests`.
+- Verified live on Linux (Xvfb): the dropdown filtered "na" to Napoli and Bologna, Down and Enter chose Bologna, Ctrl+Z
+  restored the placeholder; hovering Push in the panel and choosing Wipe on the ribbon played on the stage; an 80 000-row
+  CSV opened the new pivot's panel with "Update later" on and its note.

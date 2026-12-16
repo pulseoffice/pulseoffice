@@ -14,14 +14,11 @@ public sealed class GuidedDataPreviewTests
 
         public Func<string>? Read { get; set; }
 
-        public Task<DataDialogs.DuplicateRemovalChoice?> AskAsync(Worksheet sheet, CellRange range, CancellationToken ct) =>
-            throw new InvalidOperationException();
-
         public Task<DataDialogs.DuplicateRemovalChoice?> AskAsync(
-            Worksheet sheet, CellRange range, UndoStack? history, Action<DataDialogs.DuplicateRemovalChoice> preview, CancellationToken ct)
+            Worksheet sheet, CellRange range, UndoStack history, Action<DataDialogs.DuplicateRemovalChoice> preview, CancellationToken ct)
         {
             var choice = new DataDialogs.DuplicateRemovalChoice(false, [0]);
-            var session = new LivePreviewSession(history!, "preview");
+            var session = new LivePreviewSession(history, "preview");
             session.Show(() => preview(choice));
             Shown.Add(Read!());
             session.Revert();

@@ -79,6 +79,8 @@ public sealed class ThumbnailGallery<T> : UserControl
 
     public event EventHandler<T>? Invoked;
 
+    public event EventHandler<int>? HoverChanged;
+
     public IReadOnlyList<ThumbnailGalleryItem<T>> Items => _items;
 
     public int SelectedIndex => _selected;
@@ -412,6 +414,8 @@ public sealed class ThumbnailGallery<T> : UserControl
         tile.Classes.Add("tile");
         tile.Classes.Set("checked", index == _selected);
         tile.Click += (_, _) => Choose(index, focus: false);
+        tile.PointerEntered += (_, _) => HoverChanged?.Invoke(this, index);
+        tile.PointerExited += (_, _) => HoverChanged?.Invoke(this, -1);
         tile.DoubleTapped += (_, _) =>
         {
             Choose(index, focus: false);

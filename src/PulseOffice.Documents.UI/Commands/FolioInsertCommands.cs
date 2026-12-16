@@ -30,9 +30,9 @@ public sealed class FolioInsertCommands(
     IFolioLinks links,
     PulseOffice.Foundation.Identity.IUserIdentity identity,
     IFolioBookmarkActions bookmarkActions,
+    PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
     PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null,
-    ISymbolRecents? symbols = null,
-    PulseOffice.UI.Controls.Review.ICommentBalloon? balloons = null) : FolioCommandSet(context)
+    ISymbolRecents? symbols = null) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, string Text, string? Gesture)> _characters =
     [
@@ -76,7 +76,7 @@ public sealed class FolioInsertCommands(
         Action(Noting("folio.insert.endnote"), editor => Note(editor, NoteKind.Endnote)),
         Editing("folio.insert.bookmark") with { Execute = (_, ct) => BookmarkAsync(ct) },
         Editing("folio.edit.bookmarks") with { Execute = (_, ct) => Editor is { } editor ? bookmarkActions.ManageAsync(editor, ct) : Task.CompletedTask },
-        Editing("folio.insert.comment") with { Execute = (_, ct) => CommentAsync(ct) },
+        Editing("folio.insert.comment") with { Execute = (_, _) => { Comment(); return Task.CompletedTask; } },
         Editing("folio.insert.hyperlink") with { DefaultGesture = "Ctrl+K", Execute = (_, ct) => HyperlinkAsync(ct) },
     ];
 
@@ -170,19 +170,13 @@ public sealed class FolioInsertCommands(
     private string SuggestedBookmark(FolioEditor editor) =>
         bookmarks?.FreeName(editor.Document, texts["folio.bookmark.default"]) ?? texts["folio.bookmark.default"];
 
-    private async Task CommentAsync(CancellationToken ct)
+    private void Comment()
     {
         if (Editor is not { } editor) return;
         if (editor.Gate.RefusesComment()) return;
         var range = editor.CharacterRange();
-        if (balloons is not null && Context.Target?.CommentAnchor() is { } anchor)
-        {
-            balloons.Show(new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, PulseOffice.UI.Controls.Review.CommentBalloonKind.New), text => AddComment(editor, range, text));
-            return;
-        }
-        FormField[] fields = [new TextField("text", texts["folio.comment.text"]) { Multiline = true }];
-        if (await forms.AskAsync("command.folio.insert.comment.title", "folio.comment.explanation", fields, ct).ConfigureAwait(true) is not { } values) return;
-        AddComment(editor, range, values.Text("text"));
+        if (Context.Target?.CommentAnchor() is not { } anchor) return;
+        balloons.Show(new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, PulseOffice.UI.Controls.Review.CommentBalloonKind.New), text => AddComment(editor, range, text));
     }
 
     private void AddComment(FolioEditor editor, DocumentRange range, string typed)

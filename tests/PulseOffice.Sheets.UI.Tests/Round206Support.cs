@@ -12,7 +12,8 @@ internal sealed class Round206FixedDuplicatePrompt(DataDialogs.DuplicateRemovalC
 {
     public int Calls { get; private set; }
 
-    public Task<DataDialogs.DuplicateRemovalChoice?> AskAsync(Worksheet sheet, CellRange range, CancellationToken ct)
+    public Task<DataDialogs.DuplicateRemovalChoice?> AskAsync(
+        Worksheet sheet, CellRange range, UndoStack history, Action<DataDialogs.DuplicateRemovalChoice> preview, CancellationToken ct)
     {
         Calls++;
         return Task.FromResult<DataDialogs.DuplicateRemovalChoice?>(choice
@@ -103,4 +104,20 @@ internal sealed class Round206Scene
         { Kind: ValueKind.Text } value => value.AsText(),
         var value => value.ToString(),
     };
+}
+
+internal sealed class AnsweringLivePanels(object? answer) : PulseOffice.UI.Controls.Panels.ILivePreviewPanels
+{
+    public List<string> Keys { get; } = [];
+
+    public Task<T?> EditAsync<T>(UndoStack history, string key, string description, PulseOffice.UI.Controls.Panels.ILivePreviewContent view,
+        Action<T> preview, CancellationToken ct, string? returnTo = null) where T : class
+    {
+        Keys.Add(key);
+        if (answer is not T value) return Task.FromResult<T?>(null);
+        var session = new PulseOffice.UI.Controls.Panels.LivePreviewSession(history, description);
+        session.Show(() => preview(value));
+        session.Revert();
+        return Task.FromResult<T?>(value);
+    }
 }

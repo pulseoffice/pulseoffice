@@ -11,14 +11,11 @@ public sealed class LedgerCellShiftCommands(
     IActiveSheetContext context,
     ISheetCellShift shifts,
     IWorkbookCheckpoints checkpoints,
-    IDialogService dialogs,
+    PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
     IStatusBarService status,
     ITextCatalog texts,
-    PulseOffice.UI.Icons.IIconCatalog icons,
-    PulseOffice.UI.Controls.Popovers.IPopoverService? popovers = null) : LedgerCommandSet(context)
+    PulseOffice.UI.Icons.IIconCatalog icons) : LedgerCommandSet(context)
 {
-    private readonly PulseOffice.UI.Controls.Popovers.IPopoverService _popovers = popovers ?? new PulseOffice.UI.Controls.Popovers.DialogOnlyPopovers(dialogs);
-
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("ledger.cells.insert", insert: true),
@@ -64,7 +61,7 @@ public sealed class LedgerCellShiftCommands(
             [new PulseOffice.UI.Controls.Choices.IconChoiceField("shift", texts["cells.shift.label"], choices, icons, 1) { ShowLabels = true, Columns = 2 }],
             texts);
 
-        var values = await _popovers.ShowAsync<Dictionary<string, object>>(
+        var values = await popovers.ShowAsync<Dictionary<string, object>>(
             form,
             new DialogOptions { TitleKey = $"command.{id}.title" },
             ct).ConfigureAwait(true);

@@ -33,6 +33,8 @@ public sealed record ThesaurusTerm
     public string Word { get; }
 
     public string Note { get; }
+
+    public bool IsFragment => Word.EndsWith('…') || Word.EndsWith("...", StringComparison.Ordinal) || Word.StartsWith('…') || Word.StartsWith("...", StringComparison.Ordinal);
 }
 
 public interface IThesaurus
@@ -111,7 +113,7 @@ public sealed class MyThesThesaurus : IThesaurus
 
             var part = parts[0].Trim('(', ')');
             if (!part.Any(char.IsLetter)) part = string.Empty;
-            var synonyms = parts.Skip(1).Where(word => word.Length > 0).ToList();
+            var synonyms = parts.Skip(1).Where(word => word.Length > 0 && !new ThesaurusTerm(word).IsFragment).ToList();
 
             if (synonyms.Count > 0)
                 thesaurus._entries[headword].Add(new ThesaurusMeaning(part, synonyms));

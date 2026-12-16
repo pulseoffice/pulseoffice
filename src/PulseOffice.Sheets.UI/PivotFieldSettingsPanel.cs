@@ -36,10 +36,12 @@ public sealed class PivotFieldSettingsPanel : UserControl
     private readonly List<int> _choices = [];
     private string _signature = string.Empty;
     private bool _filling;
+    private readonly PulseOffice.UI.Controls.Text.FittedTextTemplates _fitted = new();
 
-    public PivotFieldSettingsPanel(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, Control? destination = null, bool stacked = false)
+    public PivotFieldSettingsPanel(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer)
     {
         _model = model ?? throw new ArgumentNullException(nameof(model));
+        _field.ItemTemplate = _fitted.Trimmed;
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
         _editor.Spacing = kit.Metrics.SpacingSmall;
@@ -51,25 +53,14 @@ public sealed class PivotFieldSettingsPanel : UserControl
             Refresh();
         };
 
-        var options = TableOptions(destination);
+        var options = TableOptions();
         var fieldColumn = new StackPanel
         {
             Spacing = kit.Metrics.SpacingSmall,
             Children = { kit.Caption("pivot.settings.title"), Row("pivot.settings.field", _field), _editor },
         };
-        if (stacked)
-        {
-            _field.MinWidth = 0;
-            Content = new StackPanel { Spacing = kit.Metrics.SpacingLarge, Children = { fieldColumn, options } };
-        }
-        else
-        {
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = kit.Metrics.SpacingLarge };
-            grid.Children.Add(fieldColumn);
-            Grid.SetColumn(options, 1);
-            grid.Children.Add(options);
-            Content = grid;
-        }
+        _field.MinWidth = 0;
+        Content = new StackPanel { Spacing = kit.Metrics.SpacingLarge, Children = { fieldColumn, options } };
 
         _model.Changed += (_, _) => Refresh();
         Refresh();
@@ -355,7 +346,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
         _editor.Children.Add(new PanelListFrame(_kit.Metrics, new ScrollViewer { MaxHeight = 140, Content = list, Padding = new Thickness(6, 4) }));
     }
 
-    private Control TableOptions(Control? destination)
+    private Control TableOptions()
     {
         var options = _model.Options;
         var layout = Choice("pivot.settings.layout", Layouts.Select(item => _kit["pivot.layout." + Camel(item.ToString())]), Array.IndexOf(Layouts, options.Layout));
@@ -372,10 +363,8 @@ public sealed class PivotFieldSettingsPanel : UserControl
         var panel = new StackPanel
         {
             Spacing = _kit.Metrics.SpacingSmall,
-            MinWidth = 220,
             Children = { _kit.Caption("pivot.settings.table") },
         };
-        if (destination is not null) panel.Children.Add(Row("pivot.destination", destination));
         panel.Children.AddRange([layout.Row, rows, columns, repeat]);
         return panel;
     }
@@ -383,14 +372,14 @@ public sealed class PivotFieldSettingsPanel : UserControl
     private (Control Row, ComboBox Box) Choice(string labelKey, IEnumerable<string> items, int selected)
     {
         var list = items.ToList();
-        var box = new ComboBox { ItemsSource = list, SelectedIndex = list.Count == 0 ? -1 : Math.Clamp(selected, 0, list.Count - 1), MinWidth = 180 };
+        var box = new ComboBox { ItemsSource = list, SelectedIndex = list.Count == 0 ? -1 : Math.Clamp(selected, 0, list.Count - 1), ItemTemplate = _fitted.Trimmed };
         AutomationProperties.SetName(box, _kit[labelKey]);
         return (Row(labelKey, box), box);
     }
 
     private Control Text(string labelKey, string? initial, Action<string> commit)
     {
-        var box = new TextBox { Text = initial ?? string.Empty, MinWidth = 180 };
+        var box = new TextBox { Text = initial ?? string.Empty };
         AutomationProperties.SetName(box, _kit[labelKey]);
         var committed = box.Text;
         void Commit()
@@ -412,11 +401,13 @@ public sealed class PivotFieldSettingsPanel : UserControl
 
     private Control Row(string labelKey, Control editor)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("140,*"), ColumnSpacing = _kit.Metrics.SpacingSmall };
-        grid.Children.Add(new TextBlock { Text = _kit[labelKey], VerticalAlignment = VerticalAlignment.Center, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
-        Grid.SetColumn(editor, 1);
-        grid.Children.Add(editor);
-        return grid;
+        editor.MinWidth = 0;
+        editor.HorizontalAlignment = HorizontalAlignment.Stretch;
+        return new StackPanel
+        {
+            Spacing = 2,
+            Children = { new TextBlock { Text = _kit[labelKey], TextWrapping = Avalonia.Media.TextWrapping.Wrap }, editor },
+        };
     }
 
     private const int MaximumItems = 200;

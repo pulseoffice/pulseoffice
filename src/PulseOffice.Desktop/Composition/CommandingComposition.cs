@@ -92,7 +92,6 @@ internal static class CommandingComposition
         services.TryAddSingleton<PulseOffice.Drawing.Assets.Filters.IPixelFilterCatalog, PulseOffice.Drawing.Assets.Filters.PixelFilterCatalog>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IImageContourTracer, PulseOffice.UI.Controls.Objects.ImageContourTracer>();
         services.AddSingleton<PulseOffice.Charts.IChartSettingsMapper, PulseOffice.Charts.ChartSettingsMapper>();
-        services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartEditor, PulseOffice.UI.Controls.Charts.ChartEditor>();
         services.AddSingleton<PulseOffice.UI.Controls.Charts.IInlineChartData, PulseOffice.UI.Controls.Charts.InlineChartData>();
         services.AddSingleton<PulseOffice.Sheets.Engine.Operations.IChartSeriesNames, PulseOffice.Sheets.UI.LocalizedSeriesNames>();
         services.AddSingleton<PulseOffice.Sheets.Engine.Operations.IChartDataExtractor>(provider =>

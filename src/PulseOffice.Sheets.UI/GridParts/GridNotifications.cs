@@ -12,7 +12,7 @@ internal sealed class GridNotifications(object sender)
     public event EventHandler? ReferenceCommitRequested;
     public event EventHandler? ReferenceCancelRequested;
     public event EventHandler<string>? ContextMenuRequested;
-    public event EventHandler<PlacedObject>? ObjectActivated;
+    public event EventHandler<ObjectActivation>? ObjectActivated;
     public event EventHandler<string>? ObjectLinkFollowed;
     public event EventHandler<ShapeTextRequest>? ShapeTextRequested;
     public event EventHandler<PlacedObject?>? SelectedObjectChanged;
@@ -43,7 +43,7 @@ internal sealed class GridNotifications(object sender)
 
     public void ContextMenu(string area) => ContextMenuRequested?.Invoke(sender, area);
 
-    public void Activate(PlacedObject placed) => ObjectActivated?.Invoke(sender, placed);
+    public void Activate(PlacedObject placed, Avalonia.Point? at) => ObjectActivated?.Invoke(sender, new ObjectActivation(placed, at));
 
     public void FollowLink(string link) => ObjectLinkFollowed?.Invoke(sender, link);
 
@@ -71,3 +71,5 @@ internal sealed class GridNotifications(object sender)
 
     public void NoteBox(SheetGridView.NoteBoxChange change) => NoteBoxChanged?.Invoke(sender, change);
 }
+
+public sealed record ObjectActivation(PlacedObject Placed, Avalonia.Point? At);

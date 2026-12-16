@@ -8,33 +8,32 @@ using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Foundation.Units;
 using PulseOffice.UI.Commands;
-using PulseOffice.UI.Controls.Charts;
 using Xunit;
 
 namespace PulseOffice.Documents.UI.Tests;
 
 public sealed class DeepAuditRound27ChartTests
 {
-    private sealed class LineEditor : IChartEditor
+    private sealed class RecordingOpener : PulseOffice.UI.Controls.Formatting.IFormatPanelOpener
     {
-        public ChartEditSource? Source { get; private set; }
+        public List<string?> Opened { get; } = [];
 
-        public Task<ChartDefinition?> EditAsync(ChartDefinition chart, ChartEditSource source, CancellationToken ct = default)
-        {
-            Source = source;
-            return Task.FromResult<ChartDefinition?>(chart with { Type = ChartType.Line, ChartTitle = "Vendite" });
-        }
+        public void Open(string? section = null) => Opened.Add(section);
     }
 
-    private sealed class Samples : IChartSampleData
+    private sealed class NoPart : PulseOffice.UI.Controls.Formatting.IChartPartFocus
     {
-        public ChartData For(ChartFamily family) => new(["A", "B"], [new ChartSeries("S", [1, 2])]);
+        public void Point(ChartDefinition chart, Avalonia.Rect bounds, Avalonia.Point point)
+        {
+        }
+
+        public string? Take() => null;
     }
 
     private static readonly CommandContext Context = new(ModuleKind.Documents, SelectionKind.Chart, DocumentState.DocumentOpen);
 
     [Fact]
-    public Task UnGraficoDiFolioSiModificaConLEditorCondivisoESiAnnulla() => FolioScene.Session.Dispatch(() =>
+    public Task UnGraficoDiFolioSiModificaNelPannelloFormatoSenzaPassiDiAnnullamento() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene();
         scene.Type("Testo");
@@ -42,23 +41,15 @@ public sealed class DeepAuditRound27ChartTests
         var chart = new ChartDefinition { Id = "c", Type = ChartType.Column, SourceSheet = string.Empty, SourceRange = string.Empty };
         Assert.True(objects.Insert(scene.Editor, new ObjectInsertion(chart, new DocumentSize(Twip.FromCentimeters(8), Twip.FromCentimeters(5)), ObjectAnchorKind.Paragraph, WrapMode.None)));
         Dispatcher.UIThread.RunJobs();
-        var id = scene.Editor.SelectedObjectId!;
-        var editor = new LineEditor();
-        var command = new FolioChartCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), objects, editor,
-            new InlineChartData(new Samples(), new ChartFamilyCatalog())).GetCommands().Single(item => item.Id.Value == "folio.chart.edit");
+        var point = scene.History.StatePoint;
+        var opener = new RecordingOpener();
+        var command = new FolioChartCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), objects, opener, new NoPart())
+            .GetCommands().Single(item => item.Id.Value == "folio.chart.edit");
 
         Assert.True(command.IsEnabled(Context));
         command.Execute(Context, CancellationToken.None).GetAwaiter().GetResult();
-        Dispatcher.UIThread.RunJobs();
 
-        var edited = (ChartDefinition)((EmbeddedContent)scene.Document.Objects.Find(id)!.Content).Value;
-        Assert.Equal(ChartType.Line, edited.Type);
-        Assert.Equal("Vendite", edited.ChartTitle);
-        Assert.NotNull(edited.InlineData);
-        Assert.False(editor.Source!.DataLayoutEditable);
-
-        scene.History.Undo();
-        Dispatcher.UIThread.RunJobs();
-        Assert.Equal(ChartType.Column, ((ChartDefinition)((EmbeddedContent)scene.Document.Objects.Find(id)!.Content).Value).Type);
+        Assert.Equal([PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection], opener.Opened);
+        Assert.Same(point, scene.History.StatePoint);
     }, CancellationToken.None);
 }

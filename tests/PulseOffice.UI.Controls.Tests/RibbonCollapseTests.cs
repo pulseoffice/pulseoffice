@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.Testing;
 using PulseOffice.UI.Commands;
@@ -63,6 +64,25 @@ public sealed class RibbonCollapseTests
         scene.Window.MouseUp(point, MouseButton.Left);
         Pump(scene.Window);
     }
+
+    [Fact]
+    public Task A_tab_shown_only_because_the_loading_ribbon_lacked_home_gives_way_to_home() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var home = new RibbonTab("Home", [new RibbonGroup("Clipboard", [Item("test.copy", "Copy")])]);
+        var view = new RibbonTab("View", [new RibbonGroup("Zoom", [Item("test.zoom", "Zoom")])]);
+
+        scene.Ribbon.Update(new RibbonModel([view], ModuleKind.Sheets));
+        scene.Ribbon.Update(new RibbonModel([home, view], ModuleKind.Sheets));
+        Pump(scene.Window);
+        Assert.Equal("Home", scene.Tabs.Current?.Title);
+
+        Click(scene, 1);
+        scene.Ribbon.Update(new RibbonModel([home, view, new RibbonTab("Chart", [])], ModuleKind.Sheets));
+        Pump(scene.Window);
+        Assert.Equal("View", scene.Tabs.Current?.Title);
+        scene.Window.Close();
+    }, TestContext.Current.CancellationToken);
 
     [Fact]
     public Task A_gallery_gives_up_columns_before_its_names_and_takes_them_back_when_the_window_grows() => Session.Dispatch(() =>

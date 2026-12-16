@@ -21,6 +21,14 @@ public sealed record DialogOptions
     public bool CanCancelWithBackdrop { get; init; }
 
     public string? AccessibleDescription { get; init; }
+
+    public string Headline(PulseOffice.Localization.ITextCatalog? texts)
+    {
+        var title = texts is null ? TitleKey
+            : TitleArguments.Count == 0 ? texts[TitleKey]
+            : texts.Format(TitleKey, [.. TitleArguments]);
+        return title.TrimEnd('.', '\u2026', ' ');
+    }
 }
 
 public interface IDialogService

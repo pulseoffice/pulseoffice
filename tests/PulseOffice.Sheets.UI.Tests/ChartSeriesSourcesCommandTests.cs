@@ -92,23 +92,13 @@ public class ChartSeriesSourcesCommandTests
         public string? Values => ((ChartDefinition)Workbook.Sheets[0].Objects[0].Content).SeriesSources![0].Values;
     }
 
-    private sealed class CapturingEditor : IChartEditor
-    {
-        public ChartEditSource? Source { get; private set; }
-
-        public Task<ChartDefinition?> EditAsync(ChartDefinition chart, ChartEditSource source, CancellationToken ct = default)
-        {
-            Source = source;
-            return Task.FromResult<ChartDefinition?>(null);
-        }
-    }
-
     [Fact]
     public async Task InserireRigheSulFoglioDeiDatiSiAnnullaInUnPassoAncheNelGraficoAltrove()
     {
         var scene = new Scene(1);
         var commands = new LedgerStructureCommands(scene.Context, new Engine.Operations.SheetStructure(), new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
-            new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), Texts, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>());
+            new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), Texts, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
+            Fake<PulseOffice.UI.Controls.Popovers.IPopoverService>());
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.sheet.insertRowsAbove").Execute(null!, CancellationToken.None);
 
@@ -127,7 +117,8 @@ public class ChartSeriesSourcesCommandTests
         scene.Workbook.DefineName(new DefinedName("Data", $"{sheet.Name}.$A$1:$A$3"));
         sheet.Frozen = new FrozenPanes(1, 0);
         var commands = new LedgerStructureCommands(scene.Context, new Engine.Operations.SheetStructure(), new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
-            new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), Texts, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>());
+            new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), Texts, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
+            Fake<PulseOffice.UI.Controls.Popovers.IPopoverService>());
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.sheet.insertRowsAbove").Execute(null!, CancellationToken.None);
 
@@ -157,7 +148,8 @@ public class ChartSeriesSourcesCommandTests
         sheet.RangeFilter = new SheetRangeFilter(new CellRange(new CellAddress(10, 0), new CellAddress(14, 1)), true,
             new RangeFilter { Condition = new FilterTerm(1, "a") });
         var commands = new LedgerStructureCommands(scene.Context, new Engine.Operations.SheetStructure(), new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
-            rangeFilters, Texts, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>());
+            rangeFilters, Texts, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
+            Fake<PulseOffice.UI.Controls.Popovers.IPopoverService>());
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.sheet.deleteColumns").Execute(null!, CancellationToken.None);
 
@@ -224,17 +216,13 @@ public class ChartSeriesSourcesCommandTests
     }
 
     [Fact]
-    public async Task LEditorRiceveGliIntervalliDelleSerieEQualificaQuelliSenzaFoglio()
+    public void LEditorRiceveGliIntervalliDelleSerieEQualificaQuelliSenzaFoglio()
     {
         var scene = new Scene(0);
-        var editor = new CapturingEditor();
-        var commands = new LedgerChartCommands(Fake<ISheetFormattingService>(), scene.Context, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
-            Fake<ISheetImageInsertion>(), Fake<IChartPicker>(), editor, new ChartSettingsMapper(), new Engine.Operations.ChartDataExtractor(),
-            Fake<Dialogs.ISheetReferenceSources>(), Texts);
+        var source = new LedgerChartEditSources(new ChartSettingsMapper(), new Engine.Operations.ChartDataExtractor(), Fake<Dialogs.ISheetReferenceSources>())
+            .For(scene.Workbook, (ChartDefinition)scene.Placed.Content, 0);
 
-        await commands.GetCommands().Single(command => command.Id.Value == "ledger.chart.edit").Execute(null!, CancellationToken.None);
-
-        var ranges = Assert.IsType<ChartSeriesRangeEditing>(editor.Source?.SeriesRanges);
+        var ranges = Assert.IsType<ChartSeriesRangeEditing>(source.SeriesRanges);
         Assert.Equal("Altro!C1:C3", ranges.Normalize("altro!C1:C3"));
         Assert.Equal("Sheet1!C1:C3", ranges.Normalize("C1:C3"));
         Assert.Null(ranges.Normalize("Nessuno!C1"));

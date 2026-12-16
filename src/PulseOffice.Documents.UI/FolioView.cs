@@ -104,6 +104,8 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
             NudgeObject = NudgeSelectedObject,
             PlaceOf = id => _canvas.IsEffectivelyVisible && _canvas.ObjectBounds(id) is { } bounds ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_canvas, bounds) : null,
             CommentAnchor = () => _canvas.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_canvas, _canvas.CaretRectangle) : null,
+            CaretPlace = () => _canvas.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_canvas, _canvas.CaretRectangle) : null,
+            FocusDocument = FocusDocument,
         };
 
         _canvas.PointerPlaced += (_, _) => FocusDocument();

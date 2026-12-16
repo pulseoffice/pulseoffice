@@ -44,7 +44,6 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
 
     public Avalonia.Controls.Control? Footer { get; private set; }
 
-    private readonly string _confirmKey;
     private readonly bool _stacked;
 
     public DataImportView(
@@ -55,12 +54,10 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         IDiagnosticTexts diagnostics,
         IIconCatalog? icons = null,
         InterfaceDensity density = InterfaceDensity.Compact,
-        string confirmKey = "data.import.insert",
         IDatabaseProviderNames? providerNames = null,
         bool stacked = false)
     {
         _stacked = stacked;
-        _confirmKey = confirmKey;
         _providerNames = providerNames ?? new DatabaseProviderNames();
         _connections = connections ?? throw new ArgumentNullException(nameof(connections));
         _providers = providers ?? throw new ArgumentNullException(nameof(providers));
@@ -80,7 +77,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
     {
         Footer = new DialogFooter()
             .WithCancel(_texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(_texts[_confirmKey], Confirm, primary: true);
+            .WithAction(_texts["data.import.insert"], Confirm, primary: true);
 
         var sidebar = Sidebar();
         if (_stacked)

@@ -15,19 +15,15 @@ public class DeepAuditRound28ChartTests
 
     private static T Fake<T>() where T : class => System.Reflection.DispatchProxy.Create<T, LedgerCommandsAuditTests.Inert>();
 
-    private sealed class CountingEditor : IChartEditor
+    private sealed class CountingOpener : PulseOffice.UI.Controls.Formatting.IFormatPanelOpener
     {
         public int Opened { get; private set; }
 
-        public Task<ChartDefinition?> EditAsync(ChartDefinition chart, ChartEditSource source, CancellationToken ct = default)
-        {
-            Opened++;
-            return Task.FromResult<ChartDefinition?>(chart with { ChartTitle = "changed" });
-        }
+        public void Open(string? section = null) => Opened++;
     }
 
     [Fact]
-    public async Task IlDialogoDelGraficoNonSiApreSuUnFoglioProtetto()
+    public async Task IlPannelloDelGraficoNonSiApreSuUnFoglioProtetto()
     {
         var workbook = Workbook.CreateDefault();
         var sheet = workbook.Sheets[0];
@@ -64,11 +60,12 @@ public class DeepAuditRound28ChartTests
             SelectSheet = _ => { },
             WriteSelectedObject = _ => { },
         });
-        var editor = new CountingEditor();
+        var editor = new CountingOpener();
         var commands = new LedgerChartCommands(Fake<ISheetFormattingService>(), context, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
-            Fake<ISheetImageInsertion>(), Fake<IChartPicker>(), editor,
-            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(), Fake<Dialogs.ISheetReferenceSources>(),
-            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English));
+            Fake<ISheetImageInsertion>(), Fake<IChartPicker>(),
+            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(),
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), editor,
+            Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.chart.edit").Execute(null!, CancellationToken.None);
 

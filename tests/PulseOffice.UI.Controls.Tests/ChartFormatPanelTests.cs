@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.LogicalTree;
 using PulseOffice.Charts;
 using PulseOffice.Document.Commands;
 using PulseOffice.Document.Embedding;
@@ -16,7 +17,7 @@ public sealed class ChartFormatPanelTests
         Id = "c", Type = ChartType.Column, SourceSheet = string.Empty, SourceRange = string.Empty, ChartTitle = "Sales", Legend = LegendPosition.Right,
     };
 
-    private sealed class Target(ChartDefinition chart, bool chartSource = true) : IChartFormatTarget
+    private sealed class Target(ChartDefinition chart, bool chartSource = true, ChartEditSource? source = null) : IChartFormatTarget
     {
         private readonly UndoStack _history = new();
         private readonly FormatEditRounds _rounds = new();
@@ -34,7 +35,7 @@ public sealed class ChartFormatPanelTests
         public EmbeddedObject? Content => Current;
 
         public ChartEditSource? ChartSource => chartSource
-            ? new ChartEditSource { Data = _ => ChartData.Empty, Culture = System.Globalization.CultureInfo.InvariantCulture, DataLayoutEditable = false }
+            ? source ?? new ChartEditSource { Data = _ => ChartData.Empty, Culture = System.Globalization.CultureInfo.InvariantCulture, DataLayoutEditable = false }
             : null;
 
         public void ChangeContent(string field, Func<EmbeddedObject, EmbeddedObject> change)
@@ -117,4 +118,59 @@ public sealed class ChartFormatPanelTests
         Assert.Equal("chartLegend", focus.Take());
         Assert.Null(focus.Take());
     }
+
+    private static readonly ChartEditSource Ranged = new()
+    {
+        Data = _ => new ChartData(["North", "South"], [new ChartSeries("Units", [4, 7])]),
+        Culture = System.Globalization.CultureInfo.InvariantCulture,
+        RangeValidator = text => text.Contains(':', StringComparison.Ordinal),
+        SeriesRanges = new ChartSeriesRangeEditing(_ => [new ChartSeriesSource(null, "Data.B2:B3", null)], text => text.Trim(), null),
+    };
+
+    private static (Target Target, ChartDataFormatSection Section) DataSection(ChartDefinition chart)
+    {
+        var target = new Target(chart, source: Ranged);
+        var texts = new TextCatalog(UiLanguage.English);
+        var metrics = PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact);
+        var section = new ChartDataFormatSection(new ChartBinding(target, Ranged, new ChartSettingsMapper()),
+            new ChartEditorFields(texts, metrics, System.Globalization.CultureInfo.InvariantCulture), metrics);
+        return (target, section);
+    }
+
+    [Fact]
+    public Task Editing_the_data_section_keeps_the_series_ranges() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        IReadOnlyList<ChartSeriesSource> stored = [new(null, "Other.C5:C9", "Other.A5:A9")];
+        var (target, section) = DataSection(new ChartDefinition { Id = "c", Type = ChartType.Column, SourceSheet = "Data", SourceRange = "A1:B3", SeriesSources = stored });
+
+        var window = new Avalonia.Controls.Window { Width = 400, Height = 700, Content = section };
+        window.Show();
+        var header = section.GetLogicalDescendants().OfType<Avalonia.Controls.CheckBox>().First();
+        header.IsChecked = header.IsChecked != true;
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        window.Close();
+
+        Assert.Equal(stored, target.Current.SeriesSources);
+        Assert.Single(target.History.DoneDescriptions);
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_new_source_range_replaces_the_series_ranges() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var (target, section) = DataSection(new ChartDefinition
+        {
+            Id = "c", Type = ChartType.Column, SourceSheet = "Data", SourceRange = "A1:B3", SeriesSources = [new(null, "Other.C5:C9", null)],
+        });
+
+        var window = new Avalonia.Controls.Window { Width = 400, Height = 700, Content = section };
+        window.Show();
+        section.GetLogicalDescendants().OfType<Avalonia.Controls.TextBox>().First(box => box.Text == "A1:B3").Text = "A1:B9";
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        window.Close();
+
+        Assert.Equal("A1:B9", target.Current.SourceRange);
+        Assert.Null(target.Current.SeriesSources);
+        return Task.CompletedTask;
+    }, CancellationToken.None);
 }

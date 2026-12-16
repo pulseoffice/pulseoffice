@@ -346,26 +346,38 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
         }
 
         var source = new PulseOffice.Sheets.Pivot.RangePivotSource(sheet, new PulseOffice.Sheets.Addressing.CellRange(new(0, 0), new(3, 1)));
-        var view = new PulseOffice.Sheets.UI.PivotPromptView(source.Headers, "Pivot1", provider.GetRequiredService<LedgerDialogKit>(),
-            new PulseOffice.Sheets.UI.SourcePivotPreviewer(provider.GetRequiredService<PulseOffice.Sheets.Pivot.IPivotEngine>(), source, new PulseOffice.Sheets.Pivot.PivotLabels("Totale generale", "Totale {0}")));
-        var window = Show(view, 1000, 800);
+        var target = new PivotTarget();
+        var view = new PulseOffice.Sheets.UI.PivotFieldPanel("p", new PulseOffice.Sheets.UI.PivotLayoutModel(source.Headers), provider.GetRequiredService<LedgerDialogKit>(),
+            new PulseOffice.Sheets.UI.SourcePivotPreviewer(provider.GetRequiredService<PulseOffice.Sheets.Pivot.IPivotEngine>(), source, new PulseOffice.Sheets.Pivot.PivotLabels("Totale generale", "Totale {0}")), target,
+            new PulseOffice.Sheets.UI.CalibratedPivotUpdateCost());
+        var window = Show(view, 400, 800);
 
-        Assert.False(view.Confirm.IsEnabled);
-        view.FieldBoxes[1].IsChecked = true;
+        view.Editor.FieldBoxes[1].IsChecked = true;
         Dispatcher.UIThread.RunJobs();
         Assert.Equal([1], view.Model.In(PulseOffice.Sheets.Pivot.PivotArea.Value));
-        Assert.True(view.Confirm.IsEnabled);
+        Assert.Contains(target.Applied!, field => field.Area == PulseOffice.Sheets.Pivot.PivotArea.Value);
 
-        var rows = view.ZoneFrame(PulseOffice.Sheets.Pivot.PivotArea.Row);
-        var target = rows.TranslatePoint(new Point(rows.Bounds.Width / 2, rows.Bounds.Height / 2), view)!.Value;
-        view.Drop(0, target);
+        var rows = view.Editor.ZoneFrame(PulseOffice.Sheets.Pivot.PivotArea.Row);
+        var point = rows.TranslatePoint(new Point(rows.Bounds.Width / 2, rows.Bounds.Height / 2), view)!.Value;
+        view.Editor.Drop(0, point);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal([0], view.Model.In(PulseOffice.Sheets.Pivot.PivotArea.Row));
-        Assert.True(view.PreviewCells >= 6);
+        Assert.Contains(target.Applied!, field => field.Area == PulseOffice.Sheets.Pivot.PivotArea.Row);
 
         view.Model.Aggregate(1, PulseOffice.Sheets.Pivot.PivotAggregation.Count);
         var fields = view.Model.Fields();
         Assert.Equal(PulseOffice.Sheets.Pivot.PivotAggregation.Count, fields.Single(field => field.Area == PulseOffice.Sheets.Pivot.PivotArea.Value).Aggregation);
         window.Close();
     }, CancellationToken.None);
+
+    private sealed class PivotTarget : PulseOffice.Sheets.UI.IPivotPanelTarget
+    {
+        public IReadOnlyList<PulseOffice.Sheets.Pivot.PivotField>? Applied { get; private set; }
+
+        public string? Apply(string pivotId, IReadOnlyList<PulseOffice.Sheets.Pivot.PivotField> fields, PulseOffice.Sheets.UI.PivotTableOptions options)
+        {
+            Applied = fields;
+            return pivotId;
+        }
+    }
 }

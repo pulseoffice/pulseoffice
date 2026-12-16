@@ -13,18 +13,19 @@ namespace PulseOffice.Sheets.UI;
 public sealed class LedgerPivotCommands(
     IActiveSheetContext context,
     IPivotCoordinator pivots,
-    IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
     PulseOffice.Sheets.Engine.Operations.IWorkbookCheckpoints checkpoints,
     DataDialogs.LedgerDialogKit kit,
     IPivotEngine pivotEngine,
     IWorksheetTabPolicy tabs,
+    ISidePanelHost panel,
+    PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
+    IPivotUpdateCost pivotUpdateCost,
     Queries.IPivotSourceRefresher? externalSources = null,
     IPivotSources? pivotSources = null,
     IPivotFormulas? pivotFormulas = null,
     PulseOffice.Sheets.Engine.Operations.ISheetRegions? regions = null,
-    ISidePanelHost? panel = null,
     IPivotStarterLayout? starter = null) : LedgerCommandSet(context), IPivotPanelTarget
 {
     public const string FieldsPageKey = "pivotFields";
@@ -67,7 +68,7 @@ public sealed class LedgerPivotCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.HasTarget && Context.Workbook is { } workbook && PivotUnderCursor(workbook) is not null,
-            Execute = (_, ct) => EditAsync(ct),
+            Execute = (_, _) => { Edit(); return Task.CompletedTask; },
         },
     ];
 
@@ -79,7 +80,7 @@ public sealed class LedgerPivotCommands(
         return workbook.Pivots.FirstOrDefault(pivot => pivot.DestinationSheet == sheet && pivot.OutputRange is { } output && output.Contains(cursor));
     }
 
-    private async Task EditAsync(CancellationToken ct)
+    private void Edit()
     {
         if (Context.Workbook is not { } workbook) return;
         if (PivotUnderCursor(workbook) is not { } definition)
@@ -94,41 +95,19 @@ public sealed class LedgerPivotCommands(
             return;
         }
 
-        if (_pivotSources.Open(workbook, definition) is not { } source)
+        if (_pivotSources.Open(workbook, definition) is null)
         {
             status.Report(texts["pivot.calculated.noSource"], NotificationSeverity.Error);
             return;
         }
 
-        if (panel is not null)
-        {
-            ShowFields(definition.Id);
-            return;
-        }
-
-        var choice = await dialogs.ShowAsync<PivotChoice>(
-            new PivotPromptView(source.Headers, definition.DestinationSheet, kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas), definition),
-            new DialogOptions { TitleKey = "dialog.pivot.editTitle" }, ct)
-            .ConfigureAwait(true);
-
-        if (choice is null || !ReferenceEquals(Context.Workbook, workbook)) return;
-        if (workbook.Pivots.FirstOrDefault(pivot => pivot.Id == definition.Id) is not { } current) return;
-
-        var updated = (choice.Options ?? PivotTableOptions.Of(current)).ApplyTo(current with { Fields = choice.Fields });
-        if (updated.Fields.SequenceEqual(current.Fields) && updated with { Fields = current.Fields } == current) return;
-
-        var result = Checkpointed(checkpoints, texts["command.ledger.pivot.edit.title"], () => pivots.Apply(workbook, updated, Labels()), outcome => outcome.Succeeded);
-        status.Report(result.Succeeded
-            ? texts.Format("status.pivot.edited", current.Name)
-            : Describe(result.Diagnostics[0]), result.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
-        Context.RequestRefresh();
+        ShowFields(definition.Id);
     }
 
     public PivotFieldPanel? ShownPanel => _shown;
 
     public void ShowFields(string pivotId)
     {
-        if (panel is null) return;
         Wire();
         panel.Register(new SidePanelPage(FieldsPageKey, () => BuildPanel(pivotId)));
         panel.Show(FieldsPageKey);
@@ -165,8 +144,14 @@ public sealed class LedgerPivotCommands(
             return kit.Note(texts["pivot.panel.gone"]);
 
         var model = new PivotLayoutModel(source.Headers, definition);
-        _shown = new PivotFieldPanel(pivotId, model, kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas), this);
-        return _shown;
+        _shown = new PivotFieldPanel(pivotId, model, kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas), this,
+            pivotUpdateCost, pivotUpdateCost.StartsDeferred(source.RowCount, source.Headers.Count));
+        return new Avalonia.Controls.ScrollViewer
+        {
+            Content = _shown,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        };
     }
 
     private void Wire()
@@ -182,7 +167,7 @@ public sealed class LedgerPivotCommands(
         if (_watched is not null) _watched.Changed -= OnHistoryChanged;
         _watched = Context.History;
         if (_watched is not null) _watched.Changed += OnHistoryChanged;
-        if (_shown is null || panel is null) return;
+        if (_shown is null) return;
         if (Context.Workbook is { } workbook
             && workbook.Pivots.FirstOrDefault(pivot => pivot.Id == _shown.PivotId) is { } shown
             && Context.SheetIndex < workbook.Sheets.Count
@@ -193,7 +178,7 @@ public sealed class LedgerPivotCommands(
 
     private void OnHistoryChanged(object? sender, EventArgs e)
     {
-        if (_applying || _shown is not { } shown || panel is null || shown.Pending) return;
+        if (_applying || _shown is not { } shown || shown.Pending) return;
         if (Context.Workbook?.Pivots.FirstOrDefault(pivot => pivot.Id == shown.PivotId) is not { } current)
         {
             _shown = null;
@@ -258,39 +243,39 @@ public sealed class LedgerPivotCommands(
             return;
         }
 
-        var source = new RangePivotSource(sheet, range.Value);
-        if (panel is not null)
-        {
-            CreateInPanel(workbook, sheet, range.Value, source);
-            return;
-        }
+        var form = new FormPromptView(texts["pivot.create.explanation"],
+            [new TextField("sheet", texts["pivot.destination"], UniqueSheetName(workbook))], texts);
+        var values = await popovers.ShowAsync<Dictionary<string, object>>(
+            form, new DialogOptions { TitleKey = "dialog.pivot.title" }, ct).ConfigureAwait(true);
 
-        var choice = await dialogs.ShowAsync<PivotChoice>(
-            new PivotPromptView(source.Headers, UniqueSheetName(workbook), kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas)),
-            new DialogOptions { TitleKey = "dialog.pivot.title" }, ct)
-            .ConfigureAwait(true);
-
-        if (choice is null || !ReferenceEquals(Context.Workbook, workbook) || workbook.IndexOf(sheet) < 0) return;
+        if (values is null || !ReferenceEquals(Context.Workbook, workbook) || workbook.IndexOf(sheet) < 0) return;
         if (RefuseStructureChange(status, texts)) return;
 
-        if (!tabs.NameAllowed(choice.DestinationSheet))
+        var destination = (values.GetValueOrDefault("sheet") as string ?? string.Empty).Trim();
+        if (!tabs.NameAllowed(destination))
         {
-            status.Report(texts.Format("status.pivot.badSheetName", choice.DestinationSheet), NotificationSeverity.Error);
+            status.Report(texts.Format("status.pivot.badSheetName", destination), NotificationSeverity.Error);
             return;
         }
 
-        Place(workbook, sheet, range.Value, choice.DestinationSheet, choice.Fields, choice.Options);
+        if (workbook.FindSheet(destination) is not null)
+        {
+            status.Report(texts.Format("status.pivot.sheetTaken", destination), NotificationSeverity.Error);
+            return;
+        }
+
+        CreateInPanel(workbook, sheet, range.Value, new RangePivotSource(sheet, range.Value), destination);
     }
 
-    private void CreateInPanel(Workbook workbook, Worksheet sheet, CellRange range, IPivotSource source)
+    private void CreateInPanel(Workbook workbook, Worksheet sheet, CellRange range, IPivotSource source, string destinationSheet)
     {
         var previewer = new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas);
         var model = new PivotLayoutModel(source.Headers);
         (starter ?? new PivotStarterLayout()).Seed(model, previewer.IsNumeric);
-        if (Place(workbook, sheet, range, UniqueSheetName(workbook), model.Fields(), null) is { } id) ShowFields(id);
+        if (Place(workbook, sheet, range, destinationSheet, model.Fields()) is { } id) ShowFields(id);
     }
 
-    private string? Place(Workbook workbook, Worksheet sheet, CellRange range, string destinationSheet, IReadOnlyList<PivotField> fields, PivotTableOptions? options)
+    private string? Place(Workbook workbook, Worksheet sheet, CellRange range, string destinationSheet, IReadOnlyList<PivotField> fields)
     {
         var definition = new PivotDefinition
         {
@@ -302,7 +287,6 @@ public sealed class LedgerPivotCommands(
             Destination = CellAddress.First,
             Fields = fields,
         };
-        if (options is not null) definition = options.ApplyTo(definition);
 
         var result = Checkpointed(checkpoints, texts["command.ledger.data.pivotCreate.title"], () => pivots.Apply(workbook, definition, Labels()), outcome => outcome.Succeeded);
 

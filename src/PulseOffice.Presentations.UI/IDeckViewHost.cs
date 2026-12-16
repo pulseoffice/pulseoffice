@@ -23,6 +23,8 @@ internal interface IDeckViewHost
 
     void FocusDocument();
 
+    void PreviewTransition(SlideTransition? transition);
+
     void Select(Slide slide);
 
     void GoToSlide(int index);

@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using PulseOffice.Document.Commands;
 using PulseOffice.Sheets.Addressing;
@@ -22,25 +21,6 @@ public sealed class Round266PivotEditTests
 
     private static readonly PivotEngine PivotEngine = new(new PivotAggregator(), new PivotGrouping(),
         new PivotFormulas(new Engine.Parsing.FormulaParser()));
-
-    private sealed class AnsweringDialogs(Func<Control, object?> answer) : IDialogService
-    {
-        public bool IsDialogOpen => false;
-
-        public Control? Shown { get; private set; }
-
-        public Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default)
-        {
-            Shown = content;
-            return Task.FromResult((TResult?)answer(content));
-        }
-
-        public Task ShowAsync(Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
-
-        public void Close(object? result)
-        {
-        }
-    }
 
     private static PivotField Row => new() { SourceName = "Name", SourceColumnIndex = 0, Area = PivotArea.Row, SortDescending = true };
 
@@ -83,15 +63,20 @@ public sealed class Round266PivotEditTests
         return (workbook, history, context);
     }
 
-    private static CommandDefinition Edit(ActiveSheetContext context, IDialogService dialogs) =>
-        new LedgerPivotCommands(context, new PivotCoordinator(PivotEngine, new PivotRenderer()), dialogs,
+    private static T Fake<T>() where T : class => System.Reflection.DispatchProxy.Create<T, LedgerCommandsAuditTests.Inert>();
+
+    private static LedgerPivotCommands Commands(ActiveSheetContext context) =>
+        new(context, new PivotCoordinator(PivotEngine, new PivotRenderer()),
                 new StatusBarService(TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System),
                     new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System)),
                 Texts, new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
                 new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
                     new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
-                PivotEngine, new WorksheetTabPolicy())
-            .GetCommands().Single(command => command.Id.Value == "ledger.pivot.edit");
+                PivotEngine, new WorksheetTabPolicy(), Fake<PulseOffice.UI.Controls.ISidePanelHost>(),
+                Fake<PulseOffice.UI.Controls.Popovers.IPopoverService>(), new CalibratedPivotUpdateCost());
+
+    private static CommandDefinition Edit(LedgerPivotCommands commands) =>
+        commands.GetCommands().Single(command => command.Id.Value == "ledger.pivot.edit");
 
     [Fact]
     public void The_layout_model_seeded_from_a_pivot_keeps_every_field_setting()
@@ -131,13 +116,14 @@ public sealed class Round266PivotEditTests
     public async Task Editing_a_pivot_applies_the_new_settings_in_one_undo_step()
     {
         var (workbook, history, context) = Scene();
-        var dialogs = new AnsweringDialogs(_ => new PivotChoice(
-            [Row with { SortDescending = false }, Value with { DisplayMode = ValueDisplayMode.Normal, NumberFormat = null }],
-            "ignored", new PivotTableOptions(PivotLayout.Outline, false, true, true)));
-        var edit = Edit(context, dialogs);
+        var commands = Commands(context);
+        var edit = Edit(commands);
 
         Assert.True(edit.EnabledWhen!(null!));
         await edit.Execute(null!, CancellationToken.None);
+        Assert.Null(((IPivotPanelTarget)commands).Apply("p",
+            [Row with { SortDescending = false }, Value with { DisplayMode = ValueDisplayMode.Normal, NumberFormat = null }],
+            new PivotTableOptions(PivotLayout.Outline, false, true, true)));
 
         var pivot = workbook.Pivots.Single();
         Assert.Equal("Pivot1", pivot.DestinationSheet);
@@ -145,8 +131,6 @@ public sealed class Round266PivotEditTests
         Assert.False(pivot.ShowGrandTotalRows);
         Assert.True(pivot.RepeatItemLabels);
         Assert.Equal(ValueDisplayMode.Normal, pivot.In(PivotArea.Value).Single().DisplayMode);
-        Assert.IsType<PivotPromptView>(dialogs.Shown);
-        Assert.True(((PivotPromptView)dialogs.Shown!).IsEditing);
 
         history.Undo();
 
@@ -156,11 +140,11 @@ public sealed class Round266PivotEditTests
     }
 
     [Fact]
-    public async Task A_cancelled_edit_adds_no_undo_step()
+    public async Task Opening_the_editor_without_changes_adds_no_undo_step()
     {
         var (_, history, context) = Scene();
 
-        await Edit(context, new AnsweringDialogs(_ => null)).Execute(null!, CancellationToken.None);
+        await Edit(Commands(context)).Execute(null!, CancellationToken.None);
 
         Assert.False(history.CanUndo);
     }

@@ -314,4 +314,32 @@ public sealed class DeckMotionTests : IDisposable
 
     private static double Offset(Control layer) =>
         layer.RenderTransform is TransformGroup group ? group.Children.OfType<TranslateTransform>().Sum(transform => Math.Abs(transform.X) + Math.Abs(transform.Y)) : 0;
+
+    [Fact]
+    public Task Hovering_or_choosing_a_transition_plays_it_on_the_stage_and_only_choosing_changes_the_slide() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        shell.Settle();
+        var slide = shell.Target.CurrentSlide()!;
+        var gallery = shell.Command("deck.transition.gallery");
+        var spec = Assert.IsType<ChoiceSpec>(gallery.RibbonControl);
+        var preview = shell.View.TransitionPreview!;
+        var undoable = shell.Target.Actions.History.CanUndo;
+
+        spec.Hover!(nameof(TransitionKind.Push));
+        Assert.True(preview.IsPlaying);
+        Assert.Equal(TransitionKind.Push, preview.Playing!.Kind);
+        preview.ShowAt(0.5);
+        Assert.True(slide.Transition.IsNone);
+        Assert.Equal(undoable, shell.Target.Actions.History.CanUndo);
+        spec.Hover(null);
+        Assert.False(preview.IsPlaying);
+
+        await shell.Service<CommandExecutor>().ExecuteAsync(gallery, shell.Service<IDocumentWorkspace>().Context with { Argument = nameof(TransitionKind.Wipe) });
+        Assert.Equal(TransitionKind.Wipe, slide.Transition.Kind);
+        Assert.Equal(TransitionKind.Wipe, preview.Playing!.Kind);
+        shell.Target.Actions.History.Undo();
+        Assert.True(slide.Transition.IsNone);
+        preview.Stop();
+    }, CancellationToken.None);
 }

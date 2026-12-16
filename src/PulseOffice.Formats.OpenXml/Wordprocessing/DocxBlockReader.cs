@@ -433,7 +433,7 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
             Direct = tableStyles.Padding(tableProperties?.TableCellMarginDefault),
             Alignment = Alignment(tableProperties?.TableJustification?.Val?.Value),
         };
-        PreferredWidth(table, tableProperties?.TableWidth);
+        PreferredWidth(table, tableProperties, cellWidths);
         if (table.Alignment == TableAlignment.Left && tableProperties?.TableIndentation is { } indentation && indentation.Type?.Value != W.TableWidthUnitValues.Pct)
             table.Indent = new Twip(values.Bounded(indentation.Width?.Value ?? 0, -LargestLength, LargestLength));
         var styled = appearance.Style(context.Document.Styles, table);
@@ -509,12 +509,17 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
         }
     }
 
-    private void PreferredWidth(TableBlock table, W.TableWidth? width)
+    private void PreferredWidth(TableBlock table, W.TableProperties? properties, List<(int Column, int Span, W.TableCellWidth Width)> cellWidths)
     {
-        if (width is null) return;
-        if (width.Type?.Value == W.TableWidthUnitValues.Auto) table.AutoWidth = true;
+        if (properties?.TableWidth is not { } width) return;
+        if (width.Type?.Value == W.TableWidthUnitValues.Auto)
+            table.AutoWidth = properties.TableLayout?.Type?.Value != W.TableLayoutValues.Fixed && !cellWidths.Any(entry => Stated(entry.Width));
         else if (width.Type?.Value == W.TableWidthUnitValues.Pct && Percent(width.Width?.Value) is { } percent and > 0) table.WidthPercent = Math.Clamp(percent, 1, 1000);
     }
+
+    private bool Stated(W.TableCellWidth width) =>
+        width.Type?.Value == W.TableWidthUnitValues.Dxa ? (values.Integer(width.Width?.Value) ?? 0) > 0
+        : width.Type?.Value == W.TableWidthUnitValues.Pct && Percent(width.Width?.Value) is > 0;
 
     private double? Percent(string? text)
     {

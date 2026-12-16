@@ -49,7 +49,7 @@ public sealed class FolioMailMergeFlow(
         {
             flowState.Data = data;
             fields.Content = Fields(data, request.Insert);
-            var wizard = new FolioMergeWizardView(request.Document, data, letters, recipients, texts, icons, stacked: true) { StartRecord = request.StartRecord };
+            var wizard = new FolioMergeSteps(request.Document, data, letters, recipients, texts, icons) { StartRecord = request.StartRecord };
             flowState.Wizard = wizard;
             var steps = wizard.FlowSteps();
             for (var index = 0; index < previews.Length; index++) previews[index].Content = steps[index].Body;
@@ -126,5 +126,5 @@ public sealed class FolioMailMergeFlowState(MergeData? data)
 {
     public MergeData? Data { get; set; } = data;
 
-    public FolioMergeWizardView? Wizard { get; set; }
+    public FolioMergeSteps? Wizard { get; set; }
 }

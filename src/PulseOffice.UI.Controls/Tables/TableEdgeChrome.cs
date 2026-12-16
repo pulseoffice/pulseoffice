@@ -61,8 +61,8 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         ArgumentNullException.ThrowIfNull(host);
         _actions = actions;
         Table = table;
-        Canvas.SetLeft(_row, table.X + table.Width / 2 - ButtonSize / 2);
-        Canvas.SetTop(_row, table.Bottom + Gap);
+        Canvas.SetLeft(_row, table.X - Gap - ButtonSize);
+        Canvas.SetTop(_row, table.Bottom - ButtonSize / 2);
         Canvas.SetLeft(_column, table.Right + Gap);
         Canvas.SetTop(_column, table.Y + table.Height / 2 - ButtonSize / 2);
         if (ReferenceEquals(_host, host)) return;

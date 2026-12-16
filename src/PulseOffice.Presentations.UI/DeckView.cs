@@ -40,6 +40,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private readonly DeckTextCorrection _correction;
     private readonly DeckAnimationPlayer _player;
+    private readonly ISlideRenderer _slideRenderer;
+    private Motion.StageTransitionPreview? _transitionPreview;
     private readonly DeckColorBar _colorBar;
     private readonly DeckProofing _proofing;
     private readonly DeckFilmstrip _filmstrip;
@@ -141,6 +143,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _design = design;
         _forms = forms;
         _deckContext = deckContext;
+        _slideRenderer = renderer;
         _canvas = new SlideView(renderer) { Size = deck.Size, Editable = true, Grid = deck.Grid, Deck = deck, Focusable = true, FocusAdorner = null };
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
         _notesPanel = new DeckNotesPane(texts, _state.Metrics, 90, 220) { IsVisible = false };
@@ -209,6 +212,14 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             _lastEditedId = slide.Id;
             Select(slide);
         };
+        _actions.SlideReplaced += (_, replacement) =>
+        {
+            if (!ReferenceEquals(_state.Current, replacement.Before)) return;
+            _lastEditedId = replacement.After.Id;
+            _state.Current = replacement.After;
+            Sync();
+            AttachContext();
+        };
 
         _state.Current = _deck.Slides.Count > 0 ? _deck.Slides[0] : null;
         Sync();
@@ -221,12 +232,27 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _modes.CommitPendingEdits(_state.Current);
     }
 
+    public Motion.StageTransitionPreview? TransitionPreview => _transitionPreview;
+
+    public void PreviewTransition(SlideTransition? transition)
+    {
+        if (_transitionPreview is not { } preview) return;
+        if (transition is null || _state.Current is not { } slide)
+        {
+            preview.Stop();
+            return;
+        }
+        if (preview.IsPlaying && preview.Playing == transition) return;
+        preview.Play(_deck, slide, transition);
+    }
+
     private Control Build()
     {
         var railPanel = _filmstrip.BuildRail();
         var metrics = _state.Metrics;
 
         var stage = new Panel { Background = Brushes.Transparent, Children = { _canvas, _state.Overlay } };
+        _transitionPreview = new Motion.StageTransitionPreview(stage, _canvas, new SlideImageRenderer(_slideRenderer), new TransitionStage());
         stage.DoubleTapped += OnCanvasDoubleTapped;
         stage.AddHandler(PointerPressedEvent, OnStagePressed,
             Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -332,7 +358,15 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         if (FindHighlights is not null) FindHighlights.Changed += OnFindHighlightsChanged;
         ApplyFindHighlights();
         StartForms();
+        _state.SelectedChanged += OnSelectedChanged;
+        PublishSelection();
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (TopLevel.GetTopLevel(this) is not null) PublishSelection();
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
+
+    private void OnSelectedChanged(object? sender, EventArgs e) => PublishSelection();
 
     private void OnFindHighlightsChanged(object? sender, EventArgs e) => ApplyFindHighlights();
 
@@ -415,6 +449,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _text.EditorRange)
     {
         TextCaret = () => _text.Editor?.CaretIndex,
+        LookupWord = _text.WordForLookup,
+        SelectLookupWord = _text.SelectWordForLookup,
         CommentAnchor = CommentAnchorAt,
         ShowMotion = _inspector.Reveal,
         PreviewAnimation = effect =>
@@ -422,6 +458,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             if (effect is null) _player.EndPreview();
             else _player.Preview(effect);
         },
+        PreviewTransition = PreviewTransition,
         PlaceOf = id => _canvas.IsEffectivelyVisible && _canvas.Slide?.Find(id) is { } element
             ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_canvas, _canvas.BoundsOf(element))
             : null,
@@ -475,6 +512,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     {
         base.OnDetachedFromVisualTree(e);
         _player.StopPlay();
+        _state.SelectedChanged -= OnSelectedChanged;
         if (_state.Target is not null) _deckContext.Detach(_state.Target);
         _drawing.Leave();
         _drawing.Changed -= OnDrawingStateChanged;
@@ -616,8 +654,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _state.Selected = element;
         _state.SelectedText = element as TextElement;
         AttachContext();
-        Workspace?.UpdateContext(this, context => context with { Selection = SelectionKindOf(element), SelectedObject = element?.Id });
+        PublishSelection();
     }
+
+    private void PublishSelection() =>
+        Workspace?.UpdateContext(this, context => context with { Selection = SelectionKindOf(_state.Selected), SelectedObject = _state.Selected?.Id });
 
     public PulseOffice.Shell.IDocumentWorkspace? Workspace { get; init; }
 
@@ -691,7 +732,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         if (_state.Target is not null) _deckContext.Attach(this, _state.Target);
     }
 
-    public void ClaimActiveContext() => AttachContext();
+    public void ClaimActiveContext()
+    {
+        AttachContext();
+        PublishSelection();
+    }
 
     private IBrush Accent() => this.FindResource("PulseAccent") as IBrush ?? Brushes.OrangeRed;
 

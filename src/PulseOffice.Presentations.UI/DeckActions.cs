@@ -29,6 +29,7 @@ public sealed class DeckActions
         _texts = texts;
         _recorder = new DeckActionRecorder(deck, history, readOnly, fitting ?? new Rendering.NoTextFrameFitting());
         _recorder.FocusRequested += slide => SlideFocusRequested?.Invoke(this, slide);
+        _recorder.SlideReplaced += (before, after) => SlideReplaced?.Invoke(this, new SlideReplacement(before, after));
         _show = new DeckShowActions(deck, texts, _recorder);
         _slides = new DeckSlideActions(deck, texts, _recorder, slides, _show);
         _elements = new DeckElementActions(deck, texts, _recorder,
@@ -48,6 +49,8 @@ public sealed class DeckActions
     public UndoStack History => _history;
 
     public event EventHandler<Slide>? SlideFocusRequested;
+
+    public event EventHandler<SlideReplacement>? SlideReplaced;
 
     public TextElement FitPreview(Slide slide, TextElement element) => _recorder.Fitted(slide, element);
 
@@ -353,3 +356,5 @@ public sealed class DeckActions
     public void SetSlideOutline(IReadOnlyList<(Slide Slide, string Title, IReadOnlyList<OutlineLine> Body)> changes) =>
         _text.SetSlideOutline(changes);
 }
+
+public sealed record SlideReplacement(Slide Before, Slide After);

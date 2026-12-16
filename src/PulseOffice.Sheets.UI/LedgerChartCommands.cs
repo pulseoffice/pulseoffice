@@ -24,22 +24,16 @@ public sealed class LedgerChartCommands(
     IStatusBarService status,
     ISheetImageInsertion insertion,
     PulseOffice.UI.Controls.Charts.IChartPicker charts,
-    PulseOffice.UI.Controls.Charts.IChartEditor chartEditor,
     IChartSettingsMapper chartSettings,
     IChartDataExtractor chartData,
-    Dialogs.ISheetReferenceSources referenceSources,
     ITextCatalog texts,
-    IChartSourceLayout? sourceLayout = null,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener format,
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus parts,
     PulseOffice.Sheets.Formatting.ISpreadsheetLocale? locale = null,
-    IChartTableSources? tableSources = null,
-    IChartSelectionShape? selectionShape = null,
-    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
-    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null,
-    ILedgerChartEditSources? editSources = null) : LedgerCommandSet(context)
+    IChartSelectionShape? selectionShape = null) : LedgerCommandSet(context)
 {
     private readonly IChartSelectionShape _selectionShape = selectionShape ?? new ChartSelectionShape();
     private readonly PulseOffice.Sheets.Formatting.ISpreadsheetLocale _locale = locale ?? new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale();
-    private readonly ILedgerChartEditSources _editSources = editSources ?? new LedgerChartEditSources(chartSettings, chartData, referenceSources, sourceLayout, locale, tableSources);
 
     public IEnumerable<CommandDefinition> GetCommands() => ChartCommands();
 
@@ -71,7 +65,7 @@ public sealed class LedgerChartCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is ChartDefinition,
-            Execute = (_, ct) => EditChartAsync(ct),
+            Execute = (_, _) => { EditChart(); return Task.CompletedTask; },
         },
 
         Prototype("ledger.chart.moveToNewSheet") with
@@ -206,7 +200,7 @@ public sealed class LedgerChartCommands(
         return anchor;
     }
 
-    public void EditSelectedChart() => _ = EditChartAsync(CancellationToken.None);
+    public void EditSelectedChart() => EditChart();
 
     private async Task InsertFromChartGalleryAsync(CancellationToken ct)
     {
@@ -225,44 +219,13 @@ public sealed class LedgerChartCommands(
         InsertChart(Retyped(draft, chartSettings.Apply(draft, choice)));
     }
 
-    private async Task EditChartAsync(CancellationToken ct)
+    private void EditChart()
     {
         if (Context.Workbook is not { } workbook) return;
-        if (Context.SelectedObject is not { Content: ChartDefinition chart } placed) return;
+        if (Context.SelectedObject is not { Content: ChartDefinition }) return;
         if (RefusesObjects(workbook.Sheets[Context.SheetIndex])) return;
 
-        if (format is not null)
-        {
-            format.Open(parts?.Take() ?? PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection);
-            return;
-        }
-
-        var updated = await chartEditor.EditAsync(chart, _editSources.For(workbook, chart, Context.SheetIndex), ct).ConfigureAwait(true);
-
-        if (updated is null) return;
-
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var index = sheet.Objects.IndexOf(placed);
-        if (index < 0 || RefusesObjects(sheet)) return;
-
-        var replacement = placed with { Content = updated };
-        var previous = placed;
-
-        void Apply(PlacedObject value)
-        {
-            sheet.Objects[index] = value;
-            Context.SelectObject(value);
-            Context.RequestRefresh();
-        }
-
-        Apply(replacement);
-
-        Context.History?.Push(new Document.Commands.DelegateAction(
-            texts["command.ledger.chart.edit.title"],
-            redo: () => Apply(replacement),
-            undo: () => Apply(previous)));
-
-        status.Report(texts["status.chart.updated"]);
+        format.Open(parts.Take() ?? PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection);
     }
 
     private void MoveChartToNewSheet()

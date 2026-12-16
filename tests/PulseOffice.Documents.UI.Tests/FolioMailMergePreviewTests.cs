@@ -21,10 +21,10 @@ public sealed class FolioMailMergePreviewTests
             [new ParagraphBlock("p1", new TextParagraph("«nome»") { Runs = [new TextRun("«nome»") { Field = TextFieldKind.Database, FieldArgument = "nome" }] })]));
         var records = scene.Services.GetRequiredService<IMergeRecords>();
         records.Load(scene.Document, new MergeData(["nome"], [["Ada"], ["Grace"]]));
-        var commands = new FolioMailMergeCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), null!, records, null!, null!, null!,
+        var commands = new FolioMailMergeCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), records, null!, null!, null!,
                 scene.Services.GetRequiredService<IFolioFieldRefresh>(), null!, null!, null!, null!, null!,
                 scene.Services.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
-                scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!, null!, new ConsentingQueryGate())
+                scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!, new ConsentingQueryGate(), null!)
             .GetCommands().ToList();
         var before = scene.History.UndoDescription;
 

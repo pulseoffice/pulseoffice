@@ -80,6 +80,29 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         editor.SelectionEnd = Math.Clamp(held.End, 0, length);
     }
 
+    public string? WordForLookup()
+    {
+        if (_editor is not { Text: { } text } editor) return null;
+        var (start, end) = WordSpan(editor, text);
+        return end > start ? text[start..end] : null;
+    }
+
+    public void SelectWordForLookup()
+    {
+        if (_editor is not { Text: { } text } editor) return;
+        var (start, end) = WordSpan(editor, text);
+        if (end <= start) return;
+        editor.SelectionStart = start;
+        editor.SelectionEnd = end;
+        _held = (start, end);
+    }
+
+    private (int Start, int End) WordSpan(TextBox editor, string text)
+    {
+        var (start, end) = Span(editor);
+        return end > start ? (start, end) : _caretWord.Enclosing(text, editor.CaretIndex);
+    }
+
     public TextSelection? CommitSelection()
     {
         if (_editor is not { } editor || _state.Editing is not { } element) return null;

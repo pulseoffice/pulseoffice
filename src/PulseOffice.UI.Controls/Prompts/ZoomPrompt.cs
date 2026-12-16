@@ -36,15 +36,13 @@ public interface IZoomPrompt
 }
 
 public sealed class ZoomPrompt(
-    IDialogService dialogs, ITextCatalog texts, IMeasureUnits units, IIconCatalog icons, Popovers.IPopoverService? popovers = null) : IZoomPrompt
+    Popovers.IPopoverService popovers, ITextCatalog texts, IMeasureUnits units, IIconCatalog icons) : IZoomPrompt
 {
-    private readonly Popovers.IPopoverService _popovers = popovers ?? new Popovers.DialogOnlyPopovers(dialogs);
-
     public async Task<ZoomAnswer?> AskAsync(ZoomRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var answer = await _popovers.ShowAsync<ZoomAnswer>(
+        var answer = await popovers.ShowAsync<ZoomAnswer>(
             new ZoomView(request, texts, units, icons, CultureInfo.CurrentCulture),
             new DialogOptions { TitleKey = "zoom.title", PreferredWidth = 560 },
             ct).ConfigureAwait(true);

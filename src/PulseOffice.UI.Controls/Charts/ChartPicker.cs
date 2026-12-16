@@ -4,15 +4,11 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.UI.Controls.Charts;
 
-public enum ChartPickerMode { Insert, Edit }
-
 public sealed record ChartPickerRequest
 {
     public required Func<ChartSettings, ChartData> Data { get; init; }
 
     public required ChartSettings Settings { get; init; }
-
-    public ChartPickerMode Mode { get; init; } = ChartPickerMode.Insert;
 
     public required System.Globalization.CultureInfo Culture { get; init; }
 
@@ -20,13 +16,7 @@ public sealed record ChartPickerRequest
 
     public bool SeriesOrientationEditable { get; init; } = true;
 
-    public Func<string, bool>? RangeValidator { get; init; }
-
-    public PulseOffice.UI.Controls.References.IReferencePicker? RangePicker { get; init; }
-
-    public ChartSeriesRangeEditing? SeriesRanges { get; init; }
-
-    public bool SuggestsTitle => Mode == ChartPickerMode.Insert && string.IsNullOrEmpty(Settings.Title);
+    public bool SuggestsTitle => string.IsNullOrEmpty(Settings.Title);
 }
 
 public interface IChartPicker
@@ -88,9 +78,7 @@ public sealed class ChartPicker(
         var view = new ChartPickerView(request,
             new ChartPickerServices(families, recommender, samples, renderer, mapper, icons, texts));
 
-        var titleKey = request.Mode == ChartPickerMode.Edit ? "dialog.chartEdit.title" : "dialog.chartGallery.title";
-
         return dialogs.ShowAsync<ChartSettings>(view,
-            new DialogOptions { TitleKey = titleKey, PreferredWidth = 1060, PreferredHeight = 760 }, ct);
+            new DialogOptions { TitleKey = "dialog.chartGallery.title", PreferredWidth = 1060, PreferredHeight = 760 }, ct);
     }
 }

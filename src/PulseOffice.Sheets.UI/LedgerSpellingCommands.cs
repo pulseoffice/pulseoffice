@@ -180,6 +180,7 @@ public sealed class LedgerSpellingCommands(
 
     private async Task ThesaurusAsync(CancellationToken ct)
     {
+        synonymsPrompt.Dismiss();
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;
 

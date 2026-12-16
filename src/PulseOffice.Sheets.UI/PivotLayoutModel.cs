@@ -25,8 +25,6 @@ public sealed record PivotTableOptions(PivotLayout Layout, bool GrandTotalRows, 
     }
 }
 
-public sealed record PivotChoice(IReadOnlyList<PivotField> Fields, string DestinationSheet, PivotTableOptions? Options = null);
-
 public sealed class PivotLayoutModel
 {
     private readonly IReadOnlyList<string> _columns;

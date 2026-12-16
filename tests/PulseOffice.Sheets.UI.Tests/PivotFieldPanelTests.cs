@@ -44,7 +44,13 @@ public sealed class PivotFieldPanelTests
 
         public void Unregister(string key) => _pages.RemoveAll(page => page.Key == key);
 
-        public void Show(string key) => Shown = _pages.FirstOrDefault(page => page.Key == key)?.Build();
+        public Control? Page { get; private set; }
+
+        public void Show(string key)
+        {
+            Page = _pages.FirstOrDefault(page => page.Key == key)?.Build();
+            Shown = Page is ScrollViewer { Content: Control inner } ? inner : Page;
+        }
 
         public void Toggle()
         {
@@ -56,20 +62,6 @@ public sealed class PivotFieldPanelTests
         {
             add { }
             remove { }
-        }
-    }
-
-    private sealed class NoDialogs : IDialogService
-    {
-        public bool IsDialogOpen => false;
-
-        public Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default) =>
-            throw new InvalidOperationException("The pivot panel must not open a modal.");
-
-        public Task ShowAsync(Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
-
-        public void Close(object? result)
-        {
         }
     }
 
@@ -111,14 +103,15 @@ public sealed class PivotFieldPanelTests
             WriteSelectedObjects = _ => { }, SelectSheet = _ => { }, WriteSelectedObject = _ => { },
         };
 
-    private static LedgerPivotCommands Commands(ActiveSheetContext context, ISidePanelHost host) =>
-        new(context, new PivotCoordinator(PivotEngine, new PivotRenderer()), new NoDialogs(),
+    private static LedgerPivotCommands Commands(ActiveSheetContext context, ISidePanelHost host, IPivotUpdateCost? cost = null, string sheetName = "Pivot1") =>
+        new(context, new PivotCoordinator(PivotEngine, new PivotRenderer()),
             new StatusBarService(TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System),
                 new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System)),
             Texts, new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
             new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
                 new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
-            PivotEngine, new WorksheetTabPolicy(), panel: host);
+            PivotEngine, new WorksheetTabPolicy(), panel: host, pivotUpdateCost: cost ?? new CalibratedPivotUpdateCost(),
+            popovers: new AnsweringPopovers(new Dictionary<string, object> { ["sheet"] = sheetName }));
 
     private static Task Run(LedgerPivotCommands commands, string id) =>
         commands.GetCommands().Single(command => command.Id.Value == id).Execute(null!, CancellationToken.None);
@@ -131,6 +124,7 @@ public sealed class PivotFieldPanelTests
         var commands = Commands(context, host);
 
         await Run(commands, "ledger.pivot.edit");
+        Assert.IsType<ScrollViewer>(host.Page);
         var panel = Assert.IsType<PivotFieldPanel>(host.Shown);
 
         panel.Model.Place(1, PivotArea.Column);
@@ -210,12 +204,36 @@ public sealed class PivotFieldPanelTests
     }
 
     [Fact]
+    public async Task Creating_puts_the_table_on_the_sheet_named_in_the_popover()
+    {
+        var (workbook, _, context) = Scene(0, new CellRange(new(0, 0), new(2, 2)));
+
+        await Run(Commands(context, new RecordingPanelHost(), sheetName: " Summary "), "ledger.data.pivotCreate");
+
+        Assert.Equal("Summary", workbook.Pivots.Single().DestinationSheet);
+        Assert.NotNull(workbook.FindSheet("Summary"));
+    }
+
+    [Fact]
+    public async Task Creating_on_an_existing_sheet_name_is_refused()
+    {
+        var (workbook, history, context) = Scene(0, new CellRange(new(0, 0), new(2, 2)));
+        var host = new RecordingPanelHost();
+
+        await Run(Commands(context, host, sheetName: workbook.Sheets[0].Name), "ledger.data.pivotCreate");
+
+        Assert.Empty(workbook.Pivots);
+        Assert.False(history.CanUndo);
+        Assert.Null(host.Shown);
+    }
+
+    [Fact]
     public Task The_field_search_hides_the_fields_that_do_not_match() => Session.Dispatch(() =>
     {
         var model = new PivotLayoutModel(["Name", "Region", "Amount"]);
         var kit = new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
             new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter());
-        var editor = new PivotZonesEditor(model, kit, new FixedPreviewer(), new Border(), searchable: true);
+        var editor = new PivotZonesEditor(model, kit, new FixedPreviewer(), new Border());
 
         editor.SearchText = "reg";
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -234,5 +252,45 @@ public sealed class PivotFieldPanelTests
         public bool IsNumeric(int column) => false;
 
         public bool IsFormulaValid(string formula) => true;
+    }
+
+    [Fact]
+    public void The_estimate_grows_with_source_cells_and_crosses_the_limit_only_for_large_sources()
+    {
+        IPivotUpdateCost cost = new CalibratedPivotUpdateCost();
+        Assert.False(cost.StartsDeferred(1_000, 5));
+        Assert.True(cost.StartsDeferred(200_000, 5));
+    }
+
+    [Fact]
+    public async Task A_large_source_opens_the_panel_with_update_later_on_and_says_why()
+    {
+        var (workbook, _, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
+        var host = new RecordingPanelHost();
+        await Run(Commands(context, host, new CalibratedPivotUpdateCost(secondsPerCell: 1)), "ledger.pivot.edit");
+        var panel = (PivotFieldPanel)host.Shown!;
+
+        Assert.True(panel.Deferred);
+        Assert.Equal(Texts["pivot.panel.deferredLarge"], panel.Note);
+        panel.Model.Place(1, PivotArea.Column);
+        Assert.Empty(workbook.Pivots.Single().In(PivotArea.Column));
+        panel.Deferred = false;
+        Assert.Equal("Region", workbook.Pivots.Single().In(PivotArea.Column).Single().SourceName);
+    }
+
+    [Fact]
+    public async Task A_slow_live_update_switches_update_later_on()
+    {
+        var (workbook, _, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
+        var host = new RecordingPanelHost();
+        await Run(Commands(context, host, new CalibratedPivotUpdateCost(secondsPerCell: 0, limitSeconds: 0)), "ledger.pivot.edit");
+        var panel = (PivotFieldPanel)host.Shown!;
+        Assert.False(panel.Deferred);
+
+        panel.Model.Place(1, PivotArea.Column);
+
+        Assert.Equal("Region", workbook.Pivots.Single().In(PivotArea.Column).Single().SourceName);
+        Assert.True(panel.Deferred);
+        Assert.Equal(Texts["pivot.panel.deferredSlow"], panel.Note);
     }
 }

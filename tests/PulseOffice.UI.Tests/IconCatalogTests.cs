@@ -13,6 +13,24 @@ public class IconCatalogTests
     ];
 
     [Fact]
+    public void Every_side_panel_page_has_its_own_icon()
+    {
+        string[] pages =
+        [
+            "navigator", "review", "textReview", "history", "styles", "format", "find", "indexEntry", "accessibility", "autoText",
+            "bibliography", "conditionalRules", "conditionalRule", "deck.background", "deck.headerFooter", "deck.masterChange",
+            "deck.masterElements", "deck.styles", "deck.theme", "externalData", "mailMerge", "names", "pivotFields",
+            "removeDuplicates", "scenarios", "sections", "styles.edit", "subtotals", "textToColumns",
+        ];
+        var icons = new PanelIcons();
+
+        var paths = pages.Select(page => icons.Find($"panel.page.{page}")?.Path).ToList();
+
+        Assert.DoesNotContain(null, paths);
+        Assert.Equal(paths.Count, paths.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
     public void NessunaChiaveCompareInDueCataloghi()
     {
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);

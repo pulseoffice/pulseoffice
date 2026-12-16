@@ -131,7 +131,7 @@ public class LedgerRound7AuditTests
         sheet.SetValue(new CellAddress(CellAddress.MaxRows - 2, 0), CellValue.Text("before last"));
         var status = new RecordingStatus();
         var commands = new LedgerCellShiftCommands(scene.Context, new Engine.Operations.SheetCellShift(new Engine.Operations.SheetStructure()),
-            Checkpoints(), new AnsweringDialogs(new Dictionary<string, object> { ["shift"] = 1 }), status, Texts,
+            Checkpoints(), new AnsweringPopovers(new Dictionary<string, object> { ["shift"] = 1 }), status, Texts,
             Fake<PulseOffice.UI.Icons.IIconCatalog>());
 
         await Run(commands.GetCommands(), "ledger.cells.insert");
@@ -189,9 +189,10 @@ public class LedgerRound7AuditTests
         var split = new FixedSplit(new Dictionary<CellAddress, CellValue> { [A("A1")] = CellValue.Text("x"), [A("B1")] = CellValue.Text("y") });
         var choice = new Dialogs.TextToColumnsChoice(false, true, false, false, string.Empty, false, Dialogs.TextQualifier.Double, false);
         var commands = new LedgerToolCommands(scene.Context, new Engine.Operations.SheetSnapshots(),
-            Fake<Engine.Operations.ISheetSubtotals>(), split, new AnsweringDialogs(new Dictionary<string, object> { ["options"] = choice }), status,
+            Fake<Engine.Operations.ISheetSubtotals>(), split, Fake<IDialogService>(), status,
             new SheetEditGuard(), Fake<ISheetSortGate>(), Fake<Dialogs.IValidationRules>(), new Engine.Operations.ValidationPlacement(), Fake<Dialogs.ISheetReferenceSources>(),
-            Fake<Dialogs.ISheetReferenceReader>(), Texts, null!, null!, Fake<DataDialogs.ILedgerDialogProbes>(), Fake<ISheetRangeFilters>(), new Round206FixedOverwritePrompt(true));
+            Fake<Dialogs.ISheetReferenceReader>(), Texts, null!, null!, Fake<DataDialogs.ILedgerDialogProbes>(), Fake<ISheetRangeFilters>(), new Round206FixedOverwritePrompt(true),
+            new AnsweringLivePanels(new Dictionary<string, object> { ["options"] = choice }));
 
         await Run(commands.GetCommands(), "ledger.data.textToColumns");
 

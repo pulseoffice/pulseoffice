@@ -19,7 +19,8 @@ public sealed class FolioFormProtectionTests
         null!,
         scene.Services.GetRequiredService<IFolioImages>(),
         scene.Services.GetRequiredService<FolioControlServices>(),
-        Microsoft.Extensions.Logging.Abstractions.NullLogger<FolioContentControls>.Instance);
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<FolioContentControls>.Instance,
+        System.Reflection.DispatchProxy.Create<IFolioChoiceList, NoChoiceListProxy>());
 
     private static IReadOnlyList<ContentControlSpan> Spans(FolioScene scene) => scene.Services.GetRequiredService<IContentControlCatalog>().All(scene.Document);
 
@@ -153,4 +154,9 @@ public sealed class FolioFormProtectionTests
             Assert.Contains(ContentControlKind.CheckBox, kinds);
         }
     }, CancellationToken.None);
+}
+
+public class NoChoiceListProxy : System.Reflection.DispatchProxy
+{
+    protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args) => null;
 }

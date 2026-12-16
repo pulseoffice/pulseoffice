@@ -112,6 +112,21 @@ public sealed class PictureFormatToolsTests
     }, TestContext.Current.CancellationToken);
 
     [Fact]
+    public Task A_rebuilt_replace_colours_section_keeps_the_picked_colour() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var target = new PictureTarget();
+        var pixels = new BitmapPixels();
+        var sections = new PictureFormatSections(new PictureFormatServices(new TextCatalog(UiLanguage.English), pixels, new RasterRecolor(pixels), new ColorCorrectionPresets(), null!));
+        var replace = sections.Sections(target).Single(section => section.Key == "replaceColours");
+
+        ((ReplaceColoursSection)replace.Build()).PickColour(0xFF0000);
+        var rebuilt = (ReplaceColoursSection)replace.Build();
+
+        Assert.Equal(["#FF0000"], rebuilt.Sources);
+        return Task.CompletedTask;
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public void A_picture_gets_the_picture_crop_and_replace_colour_sections()
     {
         var pixels = new BitmapPixels();

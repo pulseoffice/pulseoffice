@@ -31,7 +31,7 @@ public sealed class LedgerToolCommands(
     DataDialogs.ILedgerDialogProbes probes,
     ISheetRangeFilters rangeFilters,
     ICellOverwritePrompt overwrite,
-    PulseOffice.UI.Controls.Panels.ILivePreviewPanels? livePanels = null) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Panels.ILivePreviewPanels livePanels) : LedgerCommandSet(context)
 {
     private static readonly SubtotalFunction[] Functions =
     [
@@ -282,7 +282,7 @@ public sealed class LedgerToolCommands(
                 var planned = textToColumns.Plan(sheet, shown.Request(range));
                 if (planned.Values.Count == 0 || !guard.CanWrite(workbook, sheet, Written(planned))) return;
                 WriteColumns(engine, sheet, planned);
-            }, ct, width: 640).ConfigureAwait(true);
+            }, ct).ConfigureAwait(true);
 
         if (answers?.GetValueOrDefault("options") is not Dialogs.TextToColumnsChoice choice) return;
 
@@ -476,17 +476,10 @@ public sealed class LedgerToolCommands(
         Context.RequestRefresh();
     }
 
-    private async Task<IReadOnlyDictionary<string, object>?> AskAsync(
-        string key, IReadOnlyList<FormField> fields, CancellationToken ct, double width = 480) =>
-        await dialogs.ShowAsync<Dictionary<string, object>>(
-            new FormPromptView(texts[$"tools.{key}.explanation"], fields, texts),
-            new DialogOptions { TitleKey = $"dialog.{key}.title", PreferredWidth = width }, ct)
-            .ConfigureAwait(true);
-
     private async Task<IReadOnlyDictionary<string, object>?> AskLiveAsync(
-        string key, IReadOnlyList<FormField> fields, Action<IReadOnlyDictionary<string, object>> preview, CancellationToken ct, double width = 480)
+        string key, IReadOnlyList<FormField> fields, Action<IReadOnlyDictionary<string, object>> preview, CancellationToken ct)
     {
-        if (livePanels is null || Context.History is not { } history) return await AskAsync(key, fields, ct, width).ConfigureAwait(true);
+        if (Context.History is not { } history) return null;
         var view = new PulseOffice.UI.Controls.Panels.LivePreviewForm(new FormPromptView(texts[$"tools.{key}.explanation"], fields, texts));
         return await livePanels.EditAsync<Dictionary<string, object>>(
             history, key, texts[$"command.ledger.data.{key}.title"], view, preview, ct).ConfigureAwait(true);

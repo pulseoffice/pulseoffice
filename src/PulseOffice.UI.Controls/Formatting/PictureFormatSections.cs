@@ -17,6 +17,7 @@ public sealed class PictureFormatSections(PictureFormatServices services, Interf
     private static readonly ImageColorMode[] Modes = [ImageColorMode.Standard, ImageColorMode.BlackWhite, ImageColorMode.Watermark];
 
     private readonly DesignTokens.Metrics _metrics = DesignTokens.For(density);
+    private readonly ReplaceColoursMemory _colourMemory = new();
     private readonly IFormatFields _fields = fields ?? new FormatFields(services.Texts, DesignTokens.For(density));
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
@@ -24,7 +25,7 @@ public sealed class PictureFormatSections(PictureFormatServices services, Interf
         if (target.Content is not RasterImageObject) yield break;
         yield return new FormatSection("picture", () => Picture(target));
         yield return new FormatSection("crop", () => Crop(target));
-        yield return new FormatSection("replaceColours", () => new ReplaceColoursSection(target, services, _metrics));
+        yield return new FormatSection("replaceColours", () => new ReplaceColoursSection(target, services, _metrics, _colourMemory));
     }
 
     private RasterImageObject? Raster(IFormatTarget target) => target.Content as RasterImageObject;

@@ -30,7 +30,8 @@ public sealed class FolioContentControls(
     IRasterImageFiles images,
     IFolioImages pictures,
     FolioControlServices controls,
-    ILogger<FolioContentControls> logger) : IFolioContentControls
+    ILogger<FolioContentControls> logger,
+    IFolioChoiceList choiceList) : IFolioContentControls
 {
     private const string DefaultDateFormat = "dd/MM/yyyy";
 
@@ -68,16 +69,10 @@ public sealed class FolioContentControls(
             case ContentControlKind.DropDownList or ContentControlKind.ComboBox:
                 var shown = span.Control.ShowingPlaceholder || !span.InOneParagraph ? string.Empty : Shown(editor, span);
                 var options = span.Control.Items.Select(item => item.DisplayText).ToList();
-                List<FormField> fields = [];
-                if (options.Count > 0) fields.Add(new ChoiceField("value", texts["contentControl.field.value"], options, Math.Max(0, options.IndexOf(shown))));
-                if (span.Control.Kind == ContentControlKind.ComboBox || options.Count == 0)
-                    fields.Add(new TextField("typed", texts["contentControl.field.typed"], options.Contains(shown) ? string.Empty : shown));
-                var chosen = await forms.AskAsync("command.folio.contentControl.choose.title", "contentControl.explanation.choose", fields, ct).ConfigureAwait(true);
-                if (chosen is null) return false;
-                var typed = chosen.Text("typed");
-                var value = typed.Length > 0 ? typed : options.Count > 0 ? options[chosen.Choice("value", options.Count)] : string.Empty;
-                if (value.Length == 0 || controls.Catalog.Find(document, span.Id) is null) return false;
-                return editor.Change(() => controls.Editing.Choose(document, editor.History, span.Id, value));
+                if (choiceList.Offer(editor, options, shown.Length > 0 ? shown : null, span.Control.Kind == ContentControlKind.ComboBox) is not { } offered) return false;
+                var selected = await offered.ConfigureAwait(true);
+                if (string.IsNullOrEmpty(selected) || controls.Catalog.Find(document, span.Id) is null) return false;
+                return editor.Change(() => controls.Editing.Choose(document, editor.History, span.Id, selected));
             case ContentControlKind.Date:
                 var picked = await forms.AskAsync("command.folio.contentControl.choose.title", "contentControl.explanation.date",
                     [new CalendarField("date", texts["contentControl.field.date"], span.Control.Date)], ct).ConfigureAwait(true);

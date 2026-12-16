@@ -219,13 +219,14 @@ public class LedgerCommandsRound6Tests
         Assert.Equal([1, 2], applied!.Order());
     }
 
-    private static CommandDefinition PivotCreate(Scene scene, PivotChoice answer)
+    private static CommandDefinition PivotCreate(Scene scene, string sheetName)
     {
         var engine = new Pivot.PivotEngine(new Pivot.PivotAggregator(), new Pivot.PivotGrouping(),
             new Pivot.PivotFormulas(new Engine.Parsing.FormulaParser()));
-        return new LedgerPivotCommands(scene.Context, new Pivot.PivotCoordinator(engine, new Pivot.PivotRenderer()), new AnsweringDialogs(answer),
+        return new LedgerPivotCommands(scene.Context, new Pivot.PivotCoordinator(engine, new Pivot.PivotRenderer()),
                 Status(), Texts, new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()), Kit(), engine,
-                new WorksheetTabPolicy())
+                new WorksheetTabPolicy(), Fake<PulseOffice.UI.Controls.ISidePanelHost>(),
+                new AnsweringPopovers(new Dictionary<string, object> { ["sheet"] = sheetName }), new CalibratedPivotUpdateCost())
             .GetCommands().Single(command => command.Id.Value == "ledger.data.pivotCreate");
     }
 
@@ -233,13 +234,7 @@ public class LedgerCommandsRound6Tests
     public async Task The_new_pivot_sheet_becomes_the_active_sheet()
     {
         var scene = FilterScene();
-        var fields = new List<PulseOffice.Sheets.Pivot.PivotField>
-        {
-            new() { SourceName = "Name", SourceColumnIndex = 0, Area = PulseOffice.Sheets.Pivot.PivotArea.Row },
-            new() { SourceName = "Amount", SourceColumnIndex = 1, Area = PulseOffice.Sheets.Pivot.PivotArea.Value },
-        };
-
-        await PivotCreate(scene, new PivotChoice(fields, "Pivot1")).Execute(null!, CancellationToken.None);
+        await PivotCreate(scene, "Pivot1").Execute(null!, CancellationToken.None);
 
         Assert.Equal(scene.Workbook.Sheets.ToList().FindIndex(sheet => sheet.Name == "Pivot1"), scene.SelectedSheet);
         Assert.NotEqual(0, scene.SelectedSheet);
@@ -252,13 +247,7 @@ public class LedgerCommandsRound6Tests
     public async Task LaTabellaPivotNonCreaUnFoglioConUnNomeNonValido(string name)
     {
         var scene = FilterScene();
-        var fields = new List<PulseOffice.Sheets.Pivot.PivotField>
-        {
-            new() { SourceName = "Name", SourceColumnIndex = 0, Area = PulseOffice.Sheets.Pivot.PivotArea.Row },
-            new() { SourceName = "Amount", SourceColumnIndex = 1, Area = PulseOffice.Sheets.Pivot.PivotArea.Value },
-        };
-
-        await PivotCreate(scene, new PivotChoice(fields, name)).Execute(null!, CancellationToken.None);
+        await PivotCreate(scene, name).Execute(null!, CancellationToken.None);
 
         Assert.Single(scene.Workbook.Sheets);
         Assert.Empty(scene.Workbook.Pivots);
@@ -266,7 +255,7 @@ public class LedgerCommandsRound6Tests
 
     private static CommandDefinition SheetTool(Scene scene, string id) =>
         new LedgerSheetToolsCommands(scene.Context, new Engine.Operations.SheetOutline(), new Engine.Operations.SheetSnapshots(),
-                new AnsweringDialogs(null!), Status(), Texts)
+                new AnsweringPopovers(null), Status(), Texts)
             .GetCommands().Single(command => command.Id.Value == id);
 
     [Theory]

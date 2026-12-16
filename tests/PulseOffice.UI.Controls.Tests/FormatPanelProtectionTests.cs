@@ -62,4 +62,26 @@ public sealed class FormatPanelProtectionTests
         Assert.False(((Control)expander.Content!).IsEnabled);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Protection_takes_effect_even_while_a_field_of_the_panel_has_focus() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var target = new Target();
+        var selection = new Selection(target);
+        var panel = new FormatPanel(new FormatPanelServices(selection, [new Fill()], new FormatEditRounds(), new FormatPanelRequests(), new TextCatalog(UiLanguage.English)));
+        var window = new Window { Content = panel };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var expander = Assert.Single(panel.GetLogicalDescendants().OfType<Expander>());
+        expander.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(panel.GetLogicalDescendants().OfType<TextBox>().Single().Focus());
+
+        target.Protected = true;
+        selection.Raise();
+
+        Assert.NotNull(panel.ProtectionNotice);
+        Assert.False(((Control)Assert.Single(panel.GetLogicalDescendants().OfType<Expander>()).Content!).IsEnabled);
+        window.Close();
+    }, CancellationToken.None);
 }

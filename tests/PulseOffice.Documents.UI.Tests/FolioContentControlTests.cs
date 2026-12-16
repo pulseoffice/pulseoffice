@@ -14,13 +14,19 @@ public sealed class FolioContentControlTests
 {
     private static readonly CommandContext Context = new(ModuleKind.Documents, SelectionKind.None, DocumentState.DocumentOpen);
 
-    private FolioContentControls Controls(FolioScene scene, Dictionary<string, object> answer) => new(
+    private sealed class AnsweringChoiceList(string? answer) : IFolioChoiceList
+    {
+        public Task<string?>? Offer(FolioEditor editor, IReadOnlyList<string> choices, string? current, bool acceptsTyped) => Task.FromResult(answer);
+    }
+
+    private FolioContentControls Controls(FolioScene scene, Dictionary<string, object> answer, IFolioChoiceList? choices = null) => new(
         new AnsweringForms(answer),
         scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
         null!,
         scene.Services.GetRequiredService<IFolioImages>(),
         scene.Services.GetRequiredService<FolioControlServices>(),
-        Microsoft.Extensions.Logging.Abstractions.NullLogger<FolioContentControls>.Instance);
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<FolioContentControls>.Instance,
+        choices ?? new AnsweringChoiceList(null));
 
     private ContentControlSpan Only(FolioScene scene) => Assert.Single(scene.Services.GetRequiredService<IContentControlCatalog>().All(scene.Document));
 
@@ -152,7 +158,7 @@ public sealed class FolioContentControlTests
         Assert.Equal([new ContentControlItem("Uno", "1"), new ContentControlItem("Due", "2")], Only(scene).Control.Items);
 
         scene.Editor.PlaceCaret(new DocumentPosition(scene.Editor.Caret.ParagraphId, 1), false);
-        Assert.True(Controls(scene, new() { ["value"] = 1 }).ChooseAsync(scene.Editor, CancellationToken.None).GetAwaiter().GetResult());
+        Assert.True(Controls(scene, [], new AnsweringChoiceList("Due")).ChooseAsync(scene.Editor, CancellationToken.None).GetAwaiter().GetResult());
         Assert.Equal("Due", scene.Paragraphs[0]);
 
         var plain = Controls(scene, new() { ["placeholder"] = "Vuoto" });
@@ -165,5 +171,66 @@ public sealed class FolioContentControlTests
         scene.Press(Avalonia.Input.Key.Back);
         scene.Press(Avalonia.Input.Key.Back);
         Assert.Equal("Due Vuoto", scene.Paragraphs[0]);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_dropdown_offers_a_searchable_list_at_the_caret_and_the_choice_is_one_undo_step() => FolioScene.Session.Dispatch(async () =>
+    {
+        var scene = new FolioScene();
+        var items = new List<PulseOffice.UI.Controls.Forms.ChoiceItem> { new("Uno", "1"), new("Due", "2"), new("Tre", "3") };
+        Assert.True(Controls(scene, new() { ["items"] = items, ["placeholder"] = "Scegli" }).InsertAsync(scene.Editor, ContentControlKind.DropDownList, CancellationToken.None).GetAwaiter().GetResult());
+        scene.Editor.PlaceCaret(new DocumentPosition(scene.Editor.Caret.ParagraphId, 1), false);
+        var host = new Avalonia.Controls.Border { Width = 200, Height = 100 };
+        var window = new Avalonia.Controls.Window { Content = host };
+        window.Show();
+        var context = new PulseOffice.Documents.UI.ActiveFolioContext();
+        context.Attach(new FolioTarget(scene.Editor, () => default, _ => { }, () => 1, () => Task.CompletedTask, () => Task.CompletedTask, () => Task.CompletedTask)
+        {
+            CaretPlace = () => new PulseOffice.UI.Controls.Formatting.ObjectPlace(host, new Avalonia.Rect(0, 0, 10, 16)),
+        });
+        var list = new FolioChoiceList(context, scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>());
+        var controls = Controls(scene, [], list);
+
+        var escaped = controls.ChooseAsync(scene.Editor, CancellationToken.None);
+        Assert.True(list.Open!.HandleKey(Avalonia.Input.Key.Escape));
+        Assert.False(await escaped);
+        Assert.Equal("Scegli", scene.Paragraphs[0]);
+
+        var choosing = controls.ChooseAsync(scene.Editor, CancellationToken.None);
+        list.Open!.SearchBox!.Text = "tr";
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["Tre"], list.Open.Shown);
+        Assert.True(list.Open.HandleKey(Avalonia.Input.Key.Enter));
+        Assert.True(await choosing);
+        Assert.Equal("Tre", scene.Paragraphs[0]);
+        scene.Editor.History.Undo();
+        Assert.Equal("Scegli", scene.Paragraphs[0]);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_combo_box_without_items_takes_typed_text_in_the_popup() => FolioScene.Session.Dispatch(async () =>
+    {
+        var scene = new FolioScene();
+        Assert.True(Controls(scene, new() { ["items"] = new List<PulseOffice.UI.Controls.Forms.ChoiceItem>(), ["placeholder"] = "Scrivi" })
+            .InsertAsync(scene.Editor, ContentControlKind.ComboBox, CancellationToken.None).GetAwaiter().GetResult());
+        scene.Editor.PlaceCaret(new DocumentPosition(scene.Editor.Caret.ParagraphId, 1), false);
+        var host = new Avalonia.Controls.Border { Width = 200, Height = 100 };
+        var window = new Avalonia.Controls.Window { Content = host };
+        window.Show();
+        var context = new PulseOffice.Documents.UI.ActiveFolioContext();
+        context.Attach(new FolioTarget(scene.Editor, () => default, _ => { }, () => 1, () => Task.CompletedTask, () => Task.CompletedTask, () => Task.CompletedTask)
+        {
+            CaretPlace = () => new PulseOffice.UI.Controls.Formatting.ObjectPlace(host, new Avalonia.Rect(0, 0, 10, 16)),
+        });
+        var list = new FolioChoiceList(context, scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>());
+
+        var choosing = Controls(scene, [], list).ChooseAsync(scene.Editor, CancellationToken.None);
+        list.Open!.SearchBox!.Text = "Libero";
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.True(list.Open.HandleKey(Avalonia.Input.Key.Enter));
+        Assert.True(await choosing);
+        Assert.Equal("Libero", scene.Paragraphs[0]);
+        window.Close();
     }, CancellationToken.None);
 }

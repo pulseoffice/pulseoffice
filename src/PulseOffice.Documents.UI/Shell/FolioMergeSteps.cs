@@ -76,19 +76,7 @@ public sealed class FolioMergeLetters(IBlockTree tree, IMergeValueFormat shown, 
     }
 }
 
-public interface IFolioMergeWizard
-{
-    Task<FolioMergePlan?> AskAsync(TextDocument document, MergeData data, int startRecord, CancellationToken ct);
-}
-
-public sealed class FolioMergeWizard(IDialogService dialogs, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog icons) : IFolioMergeWizard
-{
-    public async Task<FolioMergePlan?> AskAsync(TextDocument document, MergeData data, int startRecord, CancellationToken ct) =>
-        await dialogs.ShowAsync<FolioMergePlan>(new FolioMergeWizardView(document, data, letters, recipients, texts, icons) { StartRecord = startRecord },
-            new DialogOptions { TitleKey = "command.folio.mailMerge.run.title", PreferredWidth = 720, AccessibleDescription = texts["folio.mailMerge.run.explanation"] }, ct).ConfigureAwait(true);
-}
-
-public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class FolioMergeSteps
 {
     private const int PreviewLines = 14;
 
@@ -101,25 +89,14 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
     private readonly ExclusiveChoices _targetChoices = new();
     private readonly Control[] _steps;
     private readonly IReadOnlyList<string> _stepNames;
-    private readonly ContentControl _strip = new();
     private readonly StackPanel _letter = new() { Spacing = 3 };
     private readonly TextBlock _position = new();
     private readonly FolioMergeRecipientsStep _recipientsStep;
     private readonly ComboBox _naming;
-    private readonly Button _back;
-    private readonly Button _next;
-    private readonly Button _merge;
-    private readonly DialogFooter _footer;
-    private readonly bool _stacked;
-    private readonly Panel _host = new();
     private int _record;
-    private int _step;
 
-    public event EventHandler<object?>? Completed;
-
-    public FolioMergeWizardView(TextDocument document, MergeData data, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog? icons, InterfaceDensity density = InterfaceDensity.Compact, bool stacked = false)
+    public FolioMergeSteps(TextDocument document, MergeData data, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog? icons)
     {
-        _stacked = stacked;
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(letters);
@@ -129,7 +106,7 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         _data = data;
         _letters = letters;
         _texts = texts;
-        _metrics = DesignTokens.For(density);
+        _metrics = DesignTokens.For(InterfaceDensity.Compact);
         _naming = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.naming.number"] }.Concat(data.Columns).ToList(), SelectedIndex = 0, MinWidth = 200 };
         AutomationProperties.SetName(_naming, texts["folio.mailMerge.naming"]);
 
@@ -137,34 +114,8 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         _recipientsStep = new FolioMergeRecipientsStep(data, recipients, texts, _metrics, document.MergeSelection);
         _steps = [RecordsStep(icons), _recipientsStep, OutputStep(icons)];
         _steps[0].AttachedToVisualTree += (_, _) => ShowRecord(_record);
-        _steps[0].PropertyChanged += (_, change) =>
-        {
-            if (change.Property == IsVisibleProperty && _steps[0].IsVisible) ShowRecord(_record);
-        };
-
-        _footer = new DialogFooter(density)
-            .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(texts["folio.mailMerge.back"], () => Go(_step - 1), out _back)
-            .WithAction(texts["folio.mailMerge.nextStep"], () => Go(_step + 1), out _next, primary: true)
-            .WithAction(texts["folio.mailMerge.merge"], Finish, out _merge, primary: true);
-
-        Content = new StackPanel
-        {
-            Spacing = _metrics.SpacingMedium,
-            Children = { _strip, _host },
-        };
-        foreach (var step in _steps) _host.Children.Add(step);
-        _recipientsStep.Changed += (_, _) => _merge.IsEnabled = _recipientsStep.Chosen.Count > 0;
-        _merge.IsEnabled = _recipientsStep.Chosen.Count > 0;
         ShowRecord(0);
-        Go(0);
     }
-
-    public Control? Footer => _footer;
-
-    public double? PreferredWidth => 720;
-
-    public int Step => _step;
 
     public int Record => _record;
 
@@ -176,18 +127,6 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
     public IReadOnlyList<string> Letter => [.. _letter.Children.OfType<TextBlock>().Select(line => line.Text ?? string.Empty)];
 
     public IReadOnlyList<ToggleButton> TargetTiles => _targetChoices.Items;
-
-    public void Go(int step)
-    {
-        _step = Math.Clamp(step, 0, _steps.Length - 1);
-        for (var index = 0; index < _steps.Length; index++) _steps[index].IsVisible = index == _step;
-        _strip.Content = new StepStrip(_stepNames, _step, _metrics, _texts["dialog.step.accessible"]);
-        _back.IsVisible = _step > 0;
-        _next.IsVisible = _step < _steps.Length - 1;
-        _merge.IsVisible = _step == _steps.Length - 1;
-        _next.IsDefault = _next.IsVisible;
-        _merge.IsDefault = _merge.IsVisible;
-    }
 
     public void ShowRecord(int record)
     {
@@ -204,38 +143,33 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
     }
 
     private TextBlock PreviewText(string text) =>
-        new() { Text = text.Length == 0 ? " " : text, Foreground = Brushes.Black, FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap };
+        new PulseOffice.UI.Controls.Text.HyphenatingTextBlock { Source = text.Length == 0 ? " " : text, Foreground = Brushes.Black, FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap };
 
-    private Grid PreviewTable(MergePreviewTable table)
+    private Border PreviewTable(MergePreviewTable table)
     {
         var columns = table.Rows.Count == 0 ? 0 : table.Rows.Max(row => row.Count);
-        var grid = new Grid { Margin = new Thickness(0, 2) };
+        var grid = new Grid();
         for (var column = 0; column < columns; column++) grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         for (var row = 0; row < table.Rows.Count; row++)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             for (var column = 0; column < table.Rows[row].Count; column++)
             {
-                var cell = new Border { BorderThickness = new Thickness(0.5), Padding = new Thickness(2), Child = PreviewText(table.Rows[row][column]) }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+                var cell = new Border { BorderThickness = new Thickness(0, 0, 1, 1), BorderBrush = Brushes.Gray, Padding = new Thickness(2), Child = PreviewText(table.Rows[row][column]) };
                 Grid.SetRow(cell, row);
                 Grid.SetColumn(cell, column);
                 grid.Children.Add(cell);
             }
         }
-        return grid;
+        return new Border { BorderThickness = new Thickness(1, 1, 0, 0), BorderBrush = Brushes.Gray, Margin = new Thickness(0, 2), Child = grid };
     }
 
-    public IReadOnlyList<PulseOffice.UI.Controls.Panels.FlowStep> FlowSteps()
-    {
-        _host.Children.Clear();
-        foreach (var step in _steps) step.IsVisible = true;
-        return
-        [
-            new(_stepNames[0], _steps[0]),
-            new(_stepNames[1], _steps[1]) { Ready = () => Chosen.Count > 0 },
-            new(_stepNames[2], _steps[2]) { Ready = () => Chosen.Count > 0 },
-        ];
-    }
+    public IReadOnlyList<PulseOffice.UI.Controls.Panels.FlowStep> FlowSteps() =>
+    [
+        new(_stepNames[0], _steps[0]),
+        new(_stepNames[1], _steps[1]) { Ready = () => Chosen.Count > 0 },
+        new(_stepNames[2], _steps[2]) { Ready = () => Chosen.Count > 0 },
+    ];
 
     public void ChooseTarget(MergeTarget target) => _targetChoices.Select(_targets.ToList().IndexOf(target), notify: true);
 
@@ -256,8 +190,6 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
     public void ApplyFilter(MergeFilter? filter) =>
         _recipientsStep.Apply(_recipientsStep.Selection with { Filter = filter ?? MergeFilter.None });
 
-    private void Finish() => Completed?.Invoke(this, Plan());
-
     private Control RecordsStep(IIconCatalog? icons)
     {
         var navigation = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
@@ -277,7 +209,6 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
             Background = Brushes.White,
             BorderThickness = new Thickness(1),
             Padding = new Thickness(18, 16),
-            Width = 300,
             Height = 300,
             ClipToBounds = true,
             Child = _letter,
@@ -285,24 +216,14 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         AutomationProperties.SetName(paper, _texts["folio.mailMerge.letter"]);
 
-        var left = new StackPanel { Spacing = _metrics.SpacingMedium, Width = _stacked ? double.NaN : 280 };
+        var left = new StackPanel { Spacing = _metrics.SpacingMedium };
         left.Children.Add(new TextBlock { Text = _texts["folio.mailMerge.records.explanation"], TextWrapping = TextWrapping.Wrap, FontSize = _metrics.FontSize }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         left.Children.Add(navigation);
 
         var sunken = new Border { Padding = new Thickness(_metrics.SpacingLarge), CornerRadius = new CornerRadius(_metrics.RadiusTight), Child = paper }
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
-        if (_stacked)
-        {
-            paper.Width = double.NaN;
-            return new StackPanel { Spacing = _metrics.SpacingMedium, Children = { left, sunken } };
-        }
-
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = _metrics.SpacingLarge };
-        Grid.SetColumn(sunken, 1);
-        grid.Children.Add(left);
-        grid.Children.Add(sunken);
-        return grid;
+        return new StackPanel { Spacing = _metrics.SpacingMedium, Children = { left, sunken } };
     }
 
     private Control OutputStep(IIconCatalog? icons)

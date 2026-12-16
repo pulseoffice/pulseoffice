@@ -63,7 +63,11 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
             Margin = new Thickness(_metrics.SpacingSmall, _metrics.SpacingSmall / 2, 0, 0),
         };
 
-        _tabStrip.TabChosen += (_, tab) => Show(tab);
+        _tabStrip.TabChosen += (_, tab) =>
+        {
+            if (!_presenting) _fallbackShown = false;
+            Show(tab);
+        };
         _tabStrip.TabPressed += (_, _) => OpenOverlay();
         _tabStrip.TabDoubleTapped += (_, _) => CollapseToggleRequested?.Invoke(this, EventArgs.Empty);
 
@@ -386,11 +390,15 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         }
     }
 
+    private bool _fallbackShown;
+
+    private bool _presenting;
+
     public void Update(RibbonModel model)
     {
         ArgumentNullException.ThrowIfNull(model);
 
-        var previous = model.Module == _module ? _tabStrip.Current?.Title : null;
+        var previous = model.Module == _module && !_fallbackShown ? _tabStrip.Current?.Title : null;
         var signature = Signature(model);
 
         if (signature == _signature && _tabStrip.Current is { } shown && _groups is not null
@@ -418,7 +426,16 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
             return;
         }
 
-        _tabStrip.Show(model.Tabs, previous);
+        _fallbackShown = previous is null || model.Tabs.All(tab => tab.Title != previous);
+        _presenting = true;
+        try
+        {
+            _tabStrip.Show(model.Tabs, previous);
+        }
+        finally
+        {
+            _presenting = false;
+        }
         PresentCollapseButton();
     }
 

@@ -85,6 +85,7 @@ internal static class ProofingComposition
         services.AddSingleton<IGrammarRule, SpaceBeforePunctuationRule>();
         services.AddSingleton<IGrammarRule, SentenceStartRule>();
         services.AddSingleton<IGrammarChecker, GrammarChecker>();
+        services.AddSingleton<PulseOffice.Text.Spelling.IWordCaseMatch, PulseOffice.Text.Spelling.WordCaseMatch>();
         services.AddSingleton<PulseOffice.UI.Controls.Spelling.TextReviewSession>();
         services.AddSingleton<PulseOffice.UI.Controls.Spelling.ITextReviewSession>(s => s.GetRequiredService<PulseOffice.UI.Controls.Spelling.TextReviewSession>());
         services.AddSingleton<ITextReviewEditWatch, TextReviewEditWatch>();

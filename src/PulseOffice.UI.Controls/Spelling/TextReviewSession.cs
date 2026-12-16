@@ -9,6 +9,8 @@ public sealed record DictionaryLanguage(string Code, string Name);
 public interface IThesaurusPrompt
 {
     Task<string?> AskAsync(string word, IReadOnlyList<ThesaurusChoice> choices, string titleKey, CancellationToken ct);
+
+    void Dismiss();
 }
 
 public interface ILanguagePrompt
@@ -62,7 +64,7 @@ public interface ITextReviewSession
     void Dismiss();
 }
 
-public sealed class TextReviewSession(ISidePanelHost panel) : ITextReviewSession, ISpellingPrompt, IThesaurusPrompt, ILanguagePrompt, IDictionaryNotice
+public sealed class TextReviewSession(ISidePanelHost panel, PulseOffice.Text.Spelling.IWordCaseMatch? cases = null) : ITextReviewSession, ISpellingPrompt, IThesaurusPrompt, ILanguagePrompt, IDictionaryNotice
 {
     public const string PageKey = "textReview";
 
@@ -85,7 +87,9 @@ public sealed class TextReviewSession(ISidePanelHost panel) : ITextReviewSession
     }
 
     public async Task<string?> AskAsync(string word, IReadOnlyList<ThesaurusChoice> choices, string titleKey, CancellationToken ct) =>
-        await WaitAsync(new ThesaurusReviewRequest(word, choices, titleKey), ct).ConfigureAwait(true) as string;
+        await WaitAsync(new ThesaurusReviewRequest(word, choices, titleKey), ct).ConfigureAwait(true) is string chosen
+            ? (cases ?? new PulseOffice.Text.Spelling.WordCaseMatch()).Match(word, chosen)
+            : null;
 
     public async Task<int?> AskAsync(IReadOnlyList<DictionaryLanguage> choices, int current, string titleKey, CancellationToken ct) =>
         await WaitAsync(new LanguageReviewRequest(choices, current, titleKey), ct).ConfigureAwait(true) as int?;

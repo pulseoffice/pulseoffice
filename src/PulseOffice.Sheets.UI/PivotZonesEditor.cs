@@ -27,10 +27,10 @@ public sealed class PivotZonesEditor
     private readonly Control _root;
     private readonly StackPanel _fieldList = new() { Spacing = 0 };
     private readonly Dictionary<PivotArea, (Border Frame, StackPanel Items)> _zones = [];
-    private readonly PanelSearchBox? _search;
+    private readonly PanelSearchBox _search;
     private (int Column, Point Start)? _press;
 
-    public PivotZonesEditor(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, Control root, bool searchable)
+    public PivotZonesEditor(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, Control root)
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
@@ -49,14 +49,11 @@ public sealed class PivotZonesEditor
 
         Zones = zoneGrid;
         var fields = new StackPanel { Spacing = metrics.SpacingSmall, Children = { kit.Caption("pivot.fields") } };
-        if (searchable)
-        {
-            _search = new PanelSearchBox(kit.Icons, metrics, kit["pivot.panel.search"]);
-            _search.TextChanged += (_, _) => Filter();
-            fields.Children.Add(_search);
-        }
+        _search = new PanelSearchBox(kit.Icons, metrics, kit["pivot.panel.search"]);
+        _search.TextChanged += (_, _) => Filter();
+        fields.Children.Add(_search);
 
-        fields.Children.Add(new PanelListFrame(metrics, new ScrollViewer { MaxHeight = searchable ? 200 : 260, Content = _fieldList, Padding = new Thickness(6, 4) }));
+        fields.Children.Add(new PanelListFrame(metrics, new ScrollViewer { MaxHeight = 200, Content = _fieldList, Padding = new Thickness(6, 4) }));
         fields.Children.Add(kit.Note(kit["pivot.dragHint"]));
         Fields = fields;
 
@@ -78,10 +75,10 @@ public sealed class PivotZonesEditor
 
     public string SearchText
     {
-        get => _search?.Text ?? string.Empty;
+        get => _search.Text ?? string.Empty;
         set
         {
-            if (_search is not null) _search.Text = value;
+            _search.Text = value;
         }
     }
 

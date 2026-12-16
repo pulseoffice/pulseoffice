@@ -48,14 +48,13 @@ public sealed class Round208DialogKeyboardWalkTests
         return Task.CompletedTask;
     }, CancellationToken.None);
 
-    private Control ChartEditor()
+    private Control ChartGallery()
     {
         var mapper = new ChartSettingsMapper();
         var chart = new ChartDefinition { Id = "c", Type = ChartType.Column, SourceSheet = "Data", SourceRange = "A1:C3", ChartTitle = "Sales" };
         var data = new ChartData(["North", "South"], [new ChartSeries("Units", [4, 7])]);
         var request = new ChartPickerRequest
         {
-            Mode = ChartPickerMode.Edit,
             Settings = mapper.From(chart),
             Culture = CultureInfo.InvariantCulture,
             Data = _ => data,
@@ -80,7 +79,7 @@ public sealed class Round208DialogKeyboardWalkTests
         _texts);
 
     [Fact]
-    public Task The_chart_editor_tabs_walk_with_tab_and_cancel_with_escape() => Walk(ChartEditor, "dialog.chartEdit.title");
+    public Task The_chart_gallery_tabs_walk_with_tab_and_cancel_with_escape() => Walk(ChartGallery, "dialog.chartGallery.title");
 
     [Fact]
     public Task The_table_look_options_walk_with_tab_and_cancel_with_escape() => Walk(TableLook, "command.deck.table.styleOptions.title");

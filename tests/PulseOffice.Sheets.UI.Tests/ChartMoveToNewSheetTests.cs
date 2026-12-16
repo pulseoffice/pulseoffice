@@ -54,9 +54,9 @@ public sealed class ChartMoveToNewSheetTests
             WriteSelectedObject = _ => { },
         });
         var commands = new LedgerChartCommands(Fake<ISheetFormattingService>(), context, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
-            Fake<ISheetImageInsertion>(), Fake<IChartPicker>(), Fake<IChartEditor>(),
-            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(), Fake<Dialogs.ISheetReferenceSources>(),
-            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English));
+            Fake<ISheetImageInsertion>(), Fake<IChartPicker>(),
+            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(),
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.chart.moveToNewSheet").Execute(null!, CancellationToken.None);
 

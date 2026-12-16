@@ -159,6 +159,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
 
     private PulseOffice.Presentations.UI.Motion.TransitionEditor? _transitionPanel;
     private Slide? _transitionSlide;
+    private (Theme Theme, SlideMaster Master)? _transitionDesign;
     private PulseOffice.Presentations.UI.Motion.AnimationPane? _animationPane;
     private Slide? _animationSlide;
 
@@ -168,11 +169,18 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
 
     private Control TransitionPanel(PulseOffice.Presentations.UI.Motion.IDeckMotionEditors motion, Slide slide)
     {
-        if (_transitionPanel is null || !ReferenceEquals(_transitionSlide, slide))
+        var design = (_deck.ThemeOf(slide), _deck.MasterOf(slide));
+        if (_transitionPanel is null || !ReferenceEquals(_transitionSlide, slide) || _transitionDesign != design)
         {
             _transitionSlide = slide;
+            _transitionDesign = design;
             _transitionPanel = motion.Transition(_deck, slide, PulseOffice.Presentations.UI.Motion.MotionEditorLayout.Panel);
-            _transitionPanel.Changed += (_, transition) => _actions.SetTransition(slide, transition);
+            _transitionPanel.Changed += (_, transition) =>
+            {
+                _actions.SetTransition(slide, transition);
+                _host.PreviewTransition(transition);
+            };
+            _transitionPanel.Hovered += (_, transition) => _host.PreviewTransition(transition);
             _transitionPanel.ApplyToAllRequested += (_, transition) => _actions.SetTransitions([.. _deck.Slides], transition);
         }
         else _transitionPanel.Load(slide.Transition);

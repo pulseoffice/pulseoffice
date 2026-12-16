@@ -152,7 +152,7 @@ internal sealed class GridKeyboardInput(
         notifications.Typing(typed);
     }
 
-    public void DoubleTapped(Avalonia.Input.TappedEventArgs e)
+    public void DoubleTapped(Avalonia.Input.TappedEventArgs e, Avalonia.Point at)
     {
         if (options.PickingReference)
         {
@@ -169,7 +169,7 @@ internal sealed class GridKeyboardInput(
 
         if (objects.Last is { } placed)
         {
-            notifications.Activate(placed);
+            notifications.Activate(placed, at);
             e.Handled = true;
             return;
         }

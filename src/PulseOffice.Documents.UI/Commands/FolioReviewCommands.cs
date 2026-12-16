@@ -36,7 +36,7 @@ public sealed class FolioReviewCommands(
     IFolioViewMarks marks,
     IStatusBarService status,
     ITextCatalog texts,
-    PulseOffice.UI.Controls.Review.ICommentBalloon? balloons = null) : FolioCommandSet(context)
+    PulseOffice.UI.Controls.Review.ICommentBalloon balloons) : FolioCommandSet(context)
 {
     public const string ReviewPage = "review";
 
@@ -339,7 +339,7 @@ public sealed class FolioReviewCommands(
         var last = editor.Document.Comments.Thread(anchor.Comment.Id).Last();
         if (Balloon(PulseOffice.UI.Controls.Review.CommentBalloonKind.Reply, string.Empty) is { } request)
         {
-            balloons!.Show(request, text => Comment(editor, text, () =>
+            balloons.Show(request, text => Comment(editor, text, () =>
             {
                 var signature = author.Sign();
                 comments.Reply(editor.Document, editor.History, last.Id, signature.Author, signature.Date, text);
@@ -358,7 +358,7 @@ public sealed class FolioReviewCommands(
         var id = anchor.Comment.Id;
         if (Balloon(PulseOffice.UI.Controls.Review.CommentBalloonKind.Edit, current) is { } request)
         {
-            balloons!.Show(request, text =>
+            balloons.Show(request, text =>
             {
                 if (text != current) Comment(editor, text, () => comments.Edit(editor.Document, editor.History, id, text));
             });
@@ -370,7 +370,7 @@ public sealed class FolioReviewCommands(
     }
 
     private PulseOffice.UI.Controls.Review.CommentBalloonRequest? Balloon(PulseOffice.UI.Controls.Review.CommentBalloonKind kind, string text) =>
-        balloons is not null && Context.Target?.CommentAnchor() is { } anchor
+        Context.Target?.CommentAnchor() is { } anchor
             ? new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, kind) { Text = text }
             : null;
 

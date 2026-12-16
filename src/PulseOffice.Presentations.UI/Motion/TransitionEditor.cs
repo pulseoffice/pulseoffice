@@ -173,6 +173,8 @@ public sealed class TransitionEditor : UserControl
 
     public event EventHandler<SlideTransition>? ApplyToAllRequested;
 
+    public event EventHandler<SlideTransition?>? Hovered;
+
     public SlideTransition Transition => _transition;
 
     public ThumbnailGallery<TransitionKind> TransitionGallery => _gallery;
@@ -245,6 +247,8 @@ public sealed class TransitionEditor : UserControl
             ChooseKind(kind);
             PlaySelected();
         };
+        gallery.HoverChanged += (_, index) => Hovered?.Invoke(this,
+            index >= 0 && index < gallery.Items.Count ? _services.Catalog.Choose(_transition, gallery.Items[index].Value) : null);
         return gallery;
     }
 

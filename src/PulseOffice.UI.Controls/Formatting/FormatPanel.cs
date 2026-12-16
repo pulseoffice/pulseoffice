@@ -121,7 +121,7 @@ public sealed class FormatPanel : UserControl
             return;
         }
         if (target is null || Equals(target.State, _state)) return;
-        if (FocusInside()) _stale = true;
+        if (FocusInside() && ProtectedNow(target) == (ProtectionNotice is not null)) _stale = true;
         else Rebuild();
     }
 
@@ -131,6 +131,8 @@ public sealed class FormatPanel : UserControl
         _services.Rounds.Close();
         if (_stale) Rebuild();
     }
+
+    private static bool ProtectedNow(IFormatTarget target) => target is IProtectedFormatTarget { Protected: true };
 
     private bool FocusInside() =>
         TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused && (ReferenceEquals(focused, this) || this.IsVisualAncestorOf(focused));

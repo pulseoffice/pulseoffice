@@ -49,9 +49,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private readonly TextBox _valueAxis = new();
     private readonly CheckBox _grid = new();
     private readonly ComboBox _seriesLayout = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly TextBox _range = new();
-    private readonly TextBlock _rangeError = new() { TextWrapping = TextWrapping.Wrap, IsVisible = false };
-    private readonly ChartSeriesRanges? _seriesRanges;
     private readonly ChartEditorFields _fields;
     private readonly ChartAxisScaleEditor _axes;
     private readonly ChartSeriesFormatEditor _seriesFormats;
@@ -69,7 +66,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private int _section;
     private ChartType _type;
     private bool _titleTouched;
-    private string _shownRange = string.Empty;
     private bool _titleFollowsType;
 
     public ChartPickerView(ChartPickerRequest request, ChartPickerServices services)
@@ -85,12 +81,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
             HorizontalAlignment = HorizontalAlignment.Left,
         };
         _data = request.Data(request.Settings);
-        if (request.SeriesRanges is { } seriesRanges)
-        {
-            _seriesRanges = new ChartSeriesRanges(seriesRanges, services.Texts, _metrics);
-            _seriesRanges.Show(request.Settings, _data, perSeries: true);
-            _seriesRanges.Edited += (_, _) => Reload();
-        }
         _fields = new ChartEditorFields(services.Texts, _metrics, request.Culture);
         _axes = new ChartAxisScaleEditor(_fields, request.Settings.CategoryAxisScale, request.Settings.ValueAxisScale, request.Settings.SecondaryValueAxisScale);
         _axes.Changed += (_, _) => Refresh();
@@ -101,18 +91,15 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _pieSplit = new ChartPieSplitEditor(_fields, request.Settings.PieSplit);
         _pieSplit.Changed += (_, _) => Refresh();
         _sections = BuildSections(services.Recommender.Recommend(_data, request.Culture));
-        var editing = request.Mode == ChartPickerMode.Edit;
-        _type = editing ? request.Settings.Type : _sections[0].Types[0];
-        _section = editing
-            ? Math.Max(0, _sections.ToList().FindIndex(section => section.Family == services.Families.FamilyOf(_type)))
-            : 0;
+        _type = _sections[0].Types[0];
+        _section = 0;
 
         Focusable = true;
         Content = Layout();
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(Texts[editing ? "chart.picker.apply" : "chart.picker.insert"], Confirm, primary: true);
+            .WithAction(Texts["chart.picker.insert"], Confirm, primary: true);
 
         ShowSection(_section, keepType: true);
         AttachedToVisualTree += (_, _) => Focus();
@@ -272,7 +259,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         Avalonia.Automation.AutomationProperties.SetName(_categoryAxis, Texts["chart.axis.category"]);
         Avalonia.Automation.AutomationProperties.SetName(_valueAxis, Texts["chart.axis.value"]);
         Avalonia.Automation.AutomationProperties.SetName(_legend, Texts["chart.legend"]);
-        Avalonia.Automation.AutomationProperties.SetName(_range, Texts["chart.range"]);
         Avalonia.Automation.AutomationProperties.SetName(_seriesLayout, Texts["chart.picker.data"]);
 
         _pages.Add(Page(
@@ -324,28 +310,8 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     {
         var stack = new StackPanel { Spacing = _metrics.SpacingSmall };
 
-        if (_request.RangeValidator is not null)
-        {
-            _range.Text = settings.SourceRange ?? string.Empty;
-            _shownRange = RangeText;
-            _range.PlaceholderText = Texts["chart.range"];
-            _range.TextChanged += (_, _) => RangeChanged();
-            _rangeError.Text = Texts["status.analysis.badReference"];
-            _rangeError.FontSize = _metrics.FontSizeSmall;
-            _rangeError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
-            stack.Children.Add(FieldLabel(Texts["chart.range"]));
-            stack.Children.Add(RangeRow(_request.RangeValidator));
-            stack.Children.Add(_rangeError);
-        }
-
         stack.Children.Add(_seriesLayout);
         stack.Children.Add(_header);
-
-        if (_seriesRanges is not null)
-        {
-            stack.Children.Add(Caption(Texts["chart.seriesRanges"]));
-            stack.Children.Add(_seriesRanges);
-        }
 
         return stack;
     }
@@ -363,31 +329,8 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         new(null, "chart.family.recommended",
             recommended.Count > 0 ? recommended : _services.Families.Families.SelectMany(info => info.Types).Take(1).ToList());
 
-    private bool RangeValid =>
-        (_request.RangeValidator is not { } validate || _seriesRanges?.PerSeries == true || validate(RangeText))
-        && _seriesRanges?.Valid != false;
-
-    private string RangeText => (_range.Text ?? string.Empty).Trim();
-
-    private void RangeChanged()
-    {
-        if (RangeText == _shownRange) return;
-        _shownRange = RangeText;
-        if (_seriesRanges is not null && (_request.RangeValidator?.Invoke(RangeText) ?? false))
-            _seriesRanges.Show(CurrentSettings() with { SeriesSources = null }, _data, perSeries: false);
-        Reload();
-    }
-
     private void Reload()
     {
-        var valid = RangeValid;
-        _rangeError.IsVisible = !valid;
-        if (!valid)
-        {
-            Refresh();
-            return;
-        }
-
         _data = _request.Data(CurrentSettings());
         _seriesFormats.ShowSeries(SeriesNames());
         var recommended = RecommendedSection(_services.Recommender.Recommend(_data, _request.Culture));
@@ -410,8 +353,8 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         ShowDataLabels = _dataLabels.ShowsLabels,
         DataLabels = _dataLabels.Options,
         ShowGridLines = _grid.IsChecked == true,
-        SourceRange = _request.RangeValidator is null ? _request.Settings.SourceRange : RangeText,
-        SeriesSources = _seriesRanges is null ? _request.Settings.SeriesSources : _seriesRanges.Sources,
+        SourceRange = _request.Settings.SourceRange,
+        SeriesSources = _request.Settings.SeriesSources,
         ValueAxisScale = _axes.Scale(ChartAxisRole.Value),
         CategoryAxisScale = _axes.Scale(ChartAxisRole.Category),
         SecondaryValueAxisScale = _axes.Scale(ChartAxisRole.SecondaryValue),
@@ -421,27 +364,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     };
 
     private DialogChrome Chrome => _chrome ??= new DialogChrome(_services.Icons, _metrics);
-
-    private Control RangeRow(Func<string, bool> validator)
-    {
-        if (_request.RangePicker is not { } picker) return _range;
-
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
-        var pick = new PulseOffice.UI.Controls.References.ReferencePickButton(picker, Texts, _metrics);
-        pick.Click += async (_, _) =>
-        {
-            var chosen = await picker.PickAsync(new PulseOffice.UI.Controls.References.ReferencePickRequest(
-                Texts["chart.range"], RangeText, validator)).ConfigureAwait(true);
-
-            if (chosen is not null) _range.Text = chosen;
-            _range.Focus();
-        };
-
-        Grid.SetColumn(pick, 1);
-        row.Children.Add(_range);
-        row.Children.Add(pick);
-        return row;
-    }
 
     private TextBlock Caption(string text) =>
         Chrome.Caption(text, new Thickness(0, _metrics.SpacingSmall, 0, 2));
@@ -558,13 +480,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private void Confirm()
     {
-        if (!RangeValid)
-        {
-            _rangeError.IsVisible = true;
-            _range.Focus();
-            return;
-        }
-
         Completed?.Invoke(this, CurrentSettings());
     }
 

@@ -487,7 +487,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     protected override void OnDoubleTapped(TappedEventArgs e)
     {
         base.OnDoubleTapped(e);
-        _parts.Keyboard.DoubleTapped(e);
+        _parts.Keyboard.DoubleTapped(e, e.GetPosition(this));
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -568,7 +568,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<string>? ContextMenuRequested { add => Events.ContextMenuRequested += value; remove => Events.ContextMenuRequested -= value; }
 
-    public event EventHandler<PlacedObject>? ObjectActivated { add => Events.ObjectActivated += value; remove => Events.ObjectActivated -= value; }
+    public event EventHandler<ObjectActivation>? ObjectActivated { add => Events.ObjectActivated += value; remove => Events.ObjectActivated -= value; }
 
     public event EventHandler<string>? ObjectLinkFollowed { add => Events.ObjectLinkFollowed += value; remove => Events.ObjectLinkFollowed -= value; }
 

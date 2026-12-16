@@ -192,9 +192,9 @@ public class LedgerCommandsAuditTests
         var commands = new LedgerChartCommands(
             Fake<ISheetFormattingService>(), context, Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
             Fake<ISheetImageInsertion>(), Fake<PulseOffice.UI.Controls.Charts.IChartPicker>(),
-            Fake<PulseOffice.UI.Controls.Charts.IChartEditor>(), Fake<PulseOffice.Charts.IChartSettingsMapper>(),
-            Fake<PulseOffice.Sheets.Engine.Operations.IChartDataExtractor>(), Fake<Dialogs.ISheetReferenceSources>(),
-            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English));
+            Fake<PulseOffice.Charts.IChartSettingsMapper>(),
+            Fake<PulseOffice.Sheets.Engine.Operations.IChartDataExtractor>(),
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
 
         await commands.GetCommands().Single(c => c.Id == "ledger.chart.delete").Execute(null!, CancellationToken.None);
 

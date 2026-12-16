@@ -86,7 +86,6 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public PulseOffice.UI.Controls.Formatting.IChartPartFocus? ChartParts { get; init; }
 
-    private Point? _lastTap;
 
     public ISheetCopyMarquee? CopyMarquee
     {
@@ -376,11 +375,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             if (!_grid.DesignMode) _sheetEvents.Raise(SheetEventKind.DoubleClicked, _selection.Active);
         }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         _grid.FilterRequested += (_, request) => FilterMenuRequested?.Invoke(this, new FilterMenuRequest(request.Column, _grid, request.Anchor));
-        _grid.AddHandler(DoubleTappedEvent, (_, e) => _lastTap = e.GetPosition(_grid), Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        _grid.ObjectActivated += (_, placed) =>
+        _grid.ObjectActivated += (_, activation) =>
         {
-            if (placed.Content is PulseOffice.Charts.ChartDefinition chart && _lastTap is { } tap)
-                ChartParts?.Point(chart, _grid.ScreenBoundsOf(placed), tap);
+            if (activation.Placed.Content is PulseOffice.Charts.ChartDefinition chart && activation.At is { } tap)
+                ChartParts?.Point(chart, _grid.ScreenBoundsOf(activation.Placed), tap);
             ObjectEditRequested?.Invoke(this, EventArgs.Empty);
         };
         _grid.ObjectLinkFollowed += (_, link) => Links?.Follow(link, GoToPlace);

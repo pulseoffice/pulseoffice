@@ -18,16 +18,18 @@ public sealed class PivotFieldPanel : UserControl
     private readonly IPivotPanelTarget _target;
     private readonly TextBlock _note;
     private readonly CheckBox _deferred;
+    private readonly IPivotUpdateCost _cost;
 
-    public PivotFieldPanel(string pivotId, PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, IPivotPanelTarget target)
+    public PivotFieldPanel(string pivotId, PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, IPivotPanelTarget target, IPivotUpdateCost cost, bool startDeferred = false)
     {
+        _cost = cost;
         PivotId = pivotId ?? throw new ArgumentNullException(nameof(pivotId));
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _target = target ?? throw new ArgumentNullException(nameof(target));
         var metrics = kit.Metrics;
 
-        Editor = new PivotZonesEditor(model, kit, previewer, this, searchable: true);
+        Editor = new PivotZonesEditor(model, kit, previewer, this);
         _note = kit.Note();
         _note.IsVisible = false;
         _deferred = kit.Check("pivot.panel.deferUpdate");
@@ -42,7 +44,7 @@ public sealed class PivotFieldPanel : UserControl
         AutomationProperties.SetName(UpdateButton, kit["pivot.panel.update"]);
         UpdateButton.Click += (_, _) => Commit();
 
-        Settings = new PivotFieldSettingsPanel(model, kit, previewer, stacked: true);
+        Settings = new PivotFieldSettingsPanel(model, kit, previewer);
         var update = new DockPanel { LastChildFill = false, Children = { _deferred, UpdateButton } };
         DockPanel.SetDock(UpdateButton, Dock.Right);
         Content = new StackPanel
@@ -60,6 +62,11 @@ public sealed class PivotFieldPanel : UserControl
             if (!Deferred) Commit();
             Show();
         };
+        if (startDeferred)
+        {
+            _deferred.IsChecked = true;
+            ShowNote(kit["pivot.panel.deferredLarge"]);
+        }
         Show();
     }
 
@@ -92,6 +99,7 @@ public sealed class PivotFieldPanel : UserControl
             return;
         }
 
+        var timer = System.Diagnostics.Stopwatch.StartNew();
         if (_target.Apply(PivotId, Model.Fields(), Model.Options) is { } problem)
         {
             ShowNote(problem);
@@ -99,6 +107,11 @@ public sealed class PivotFieldPanel : UserControl
         }
 
         Pending = false;
+        if (!Deferred && _cost.Slow(timer.Elapsed))
+        {
+            _deferred.IsChecked = true;
+            ShowNote(_kit["pivot.panel.deferredSlow"]);
+        }
         Show();
     }
 

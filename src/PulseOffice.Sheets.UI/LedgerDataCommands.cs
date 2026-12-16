@@ -109,6 +109,7 @@ public sealed class LedgerDataCommands(
     {
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;
+        if (Context.History is not { } history) return;
 
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
@@ -124,7 +125,7 @@ public sealed class LedgerDataCommands(
             return;
         }
 
-        var chosen = await duplicatePrompt.AskAsync(sheet, area, Context.History, shown =>
+        var chosen = await duplicatePrompt.AskAsync(sheet, area, history, shown =>
         {
             if (shown.KeyColumns.Count == 0) return;
             var planned = duplicates.Plan(sheet, new DuplicateRemovalRequest(area, shown.HasHeader) { KeyColumns = shown.KeyColumns, CaseSensitive = shown.CaseSensitive });

@@ -35,30 +35,25 @@ public sealed class FolioMergeWizardTests
     public Task SiScorronoIRecordConLaLetteraUnitaESiSceglieIlRisultato() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene(Letter);
-        var view = new FolioMergeWizardView(scene.Document, People, new FolioMergeLetters(scene.Services.GetRequiredService<IBlockTree>(), new MergeValueFormat(), new PulseOffice.Text.Rich.TextCultures()), new MergeRecipients(), new TextCatalog(UiLanguage.Italian), new PulseOffice.UI.Icons.IconCatalog());
-        object? result = null;
-        view.Completed += (_, value) => result = value;
+        var view = new FolioMergeSteps(scene.Document, People, new FolioMergeLetters(scene.Services.GetRequiredService<IBlockTree>(), new MergeValueFormat(), new PulseOffice.Text.Rich.TextCultures()), new MergeRecipients(), new TextCatalog(UiLanguage.Italian), new PulseOffice.UI.Icons.IconCatalog());
 
         Assert.Equal(["Cara Anna, da Roma", "Saluti"], view.Letter);
         view.ShowRecord(int.MaxValue);
         Assert.Equal(2, view.Record);
         Assert.Equal("Cara Carla, da Torino", view.Letter[0]);
 
-        Assert.Equal(0, view.Step);
-        view.Go(2);
         Assert.Equal(5, view.TargetTiles.Count);
         view.ChooseTarget(MergeTarget.PdfFiles);
         var plan = view.Plan();
         Assert.Equal((MergeTarget.PdfFiles, null), (plan.Target, plan.NameColumn));
         Assert.Equal([0, 1, 2], plan.Rows);
-        Assert.Null(result);
     }, CancellationToken.None);
 
     [Fact]
     public Task Recipients_can_be_excluded_and_filtered() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene(Letter);
-        var view = new FolioMergeWizardView(scene.Document, People, new FolioMergeLetters(scene.Services.GetRequiredService<IBlockTree>(), new MergeValueFormat(), new PulseOffice.Text.Rich.TextCultures()), new MergeRecipients(), new TextCatalog(UiLanguage.Italian), null);
+        var view = new FolioMergeSteps(scene.Document, People, new FolioMergeLetters(scene.Services.GetRequiredService<IBlockTree>(), new MergeValueFormat(), new PulseOffice.Text.Rich.TextCultures()), new MergeRecipients(), new TextCatalog(UiLanguage.Italian), null);
 
         view.Exclude(1, true);
         Assert.Equal([0, 2], view.Plan().Rows);
@@ -78,7 +73,7 @@ public sealed class FolioMergeWizardTests
             new MergeFilter([new MergeCondition("Città", MergeFilterOperator.Equals, "Roma"), new MergeCondition("Città", MergeFilterOperator.Equals, "Torino") { Join = MergeJoin.Or }]),
             [new MergeSort("Nome", true)],
             new HashSet<int> { 0 });
-        var view = new FolioMergeWizardView(scene.Document, People, new FolioMergeLetters(scene.Services.GetRequiredService<IBlockTree>(), new MergeValueFormat(), new PulseOffice.Text.Rich.TextCultures()), new MergeRecipients(), new TextCatalog(UiLanguage.Italian), null);
+        var view = new FolioMergeSteps(scene.Document, People, new FolioMergeLetters(scene.Services.GetRequiredService<IBlockTree>(), new MergeValueFormat(), new PulseOffice.Text.Rich.TextCultures()), new MergeRecipients(), new TextCatalog(UiLanguage.Italian), null);
 
         Assert.Equal(2, view.Recipients.ConditionCount);
         Assert.Equal([2, 0], view.Listed);

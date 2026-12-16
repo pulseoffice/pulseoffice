@@ -30,6 +30,7 @@ public sealed class DeckMotionCommands(
                 Look = RibbonChoiceLook.Band,
                 Band = new RibbonBandSpec(1, 7, 16.0 / 9.0) { PopoverTileWidth = 112, PopoverColumns = 6 },
                 MoreCommandId = "deck.transition.dialog",
+                Hover = PreviewTransition,
             },
             Execute = (ctx, _) => ApplyTransition(ctx.Argument as string),
         },
@@ -131,9 +132,22 @@ public sealed class DeckMotionCommands(
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return Task.CompletedTask;
         if (key is null) t.ShowMotion(DeckMotionPanel.Transition);
-        else if (Enum.TryParse<TransitionKind>(key, out var kind)) t.Actions.SetTransition(slide, transitions.Choose(slide.Transition, kind));
+        else if (Enum.TryParse<TransitionKind>(key, out var kind))
+        {
+            var chosen = transitions.Choose(slide.Transition, kind);
+            t.PreviewTransition(null);
+            t.Actions.SetTransition(slide, chosen);
+            t.PreviewTransition(chosen);
+        }
         return Task.CompletedTask;
     }
+
+    public SlideTransition? TransitionFor(string? key) =>
+        key is not null && Context.Target?.CurrentSlide() is { } slide && Enum.TryParse<TransitionKind>(key, out var kind)
+            ? transitions.Choose(slide.Transition, kind)
+            : null;
+
+    private void PreviewTransition(string? key) => Context.Target?.PreviewTransition(TransitionFor(key));
 
     private CommandDefinition Command(string id, DeckMotionPanel panel) =>
         Prototype(id) with

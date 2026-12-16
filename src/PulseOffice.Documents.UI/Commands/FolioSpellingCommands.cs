@@ -134,6 +134,7 @@ public sealed class FolioSpellingCommands(
 
     private async Task ThesaurusAsync(CancellationToken ct)
     {
+        synonymsPrompt.Dismiss();
         if (Editor is not { } editor || editor.ContentOf(editor.Caret.ParagraphId) is not { } content) return;
         var (start, end) = editor.HasSelection && editor.Selection.Start.ParagraphId == editor.Selection.End.ParagraphId
             ? (editor.Selection.Start.Offset, editor.Selection.End.Offset)

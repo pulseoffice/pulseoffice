@@ -50,15 +50,15 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
                 MinWidth = columns > 0 && showLabels
                     ? Math.Ceiling(_widths.WidestWord(choice.Label, metrics.FontSize) + Chrome) + 2
                     : metrics.ControlHeight + 4,
-                Height = columns > 0 ? double.NaN : metrics.ControlHeight,
+                Height = columns > 0 || showLabels ? double.NaN : metrics.ControlHeight,
                 MinHeight = metrics.ControlHeight,
-                Padding = new Thickness(showLabels ? metrics.SpacingSmall : 0, columns > 0 && showLabels ? 2 : 0),
+                Padding = new Thickness(showLabels ? metrics.SpacingSmall : 0, showLabels ? 2 : 0),
                 CornerRadius = new CornerRadius(metrics.RadiusTight),
                 BorderThickness = new Thickness(0),
                 HorizontalContentAlignment = columns > 0 || showLabels ? HorizontalAlignment.Left : HorizontalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Content = Face(choice, icons, metrics, showLabels, wraps: columns > 0),
+                Content = Face(choice, icons, metrics, showLabels, wraps: columns > 0 || showLabels),
             };
             item.Classes.Add("iconChoice");
             _group.Add(item, choice.Label);

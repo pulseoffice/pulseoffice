@@ -166,13 +166,17 @@ public sealed class DocxBlockWriter(IDirectFormatting formatting, DocxParagraphC
         var properties = new W.TableProperties();
         if (context.Styles.IdOf(StyleFamily.Table, table.StyleName) is { } style) properties.Append(new W.TableStyle { Val = style });
         if (position is not null) properties.Append(position);
+        var percentWide = table.WidthPercent is > 0;
+        var autofit = table.AutoWidth && !percentWide;
         properties.Append(table.WidthPercent is { } percent && percent > 0
             ? new W.TableWidth { Type = W.TableWidthUnitValues.Pct, Width = values.Text((int)Math.Round(Math.Clamp(percent, 1, 1000) * 50)) }
-            : new W.TableWidth { Type = W.TableWidthUnitValues.Auto, Width = "0" });
+            : autofit ? new W.TableWidth { Type = W.TableWidthUnitValues.Auto, Width = "0" }
+            : new W.TableWidth { Type = W.TableWidthUnitValues.Dxa, Width = values.Text(table.Columns.Sum(column => column.Value)) });
         if (table.Alignment != TableAlignment.Left)
             properties.Append(new W.TableJustification { Val = table.Alignment == TableAlignment.Center ? W.TableRowAlignmentValues.Center : W.TableRowAlignmentValues.Right });
         if (table.Alignment == TableAlignment.Left && table.Indent.Value != 0)
             properties.Append(new W.TableIndentation { Width = table.Indent.Value, Type = W.TableWidthUnitValues.Dxa });
+        properties.Append(new W.TableLayout { Type = autofit ? W.TableLayoutValues.Autofit : W.TableLayoutValues.Fixed });
         if (tableStyles.Margins(table.Direct) is { } margins) properties.Append(margins);
         properties.Append(_looks.Write(table.HeaderRows > 0, table.Banding));
         if (table.Name is not null) properties.Append(new W.TableCaption { Val = table.Name });
@@ -237,7 +241,9 @@ public sealed class DocxBlockWriter(IDirectFormatting formatting, DocxParagraphC
     {
         var span = Math.Max(1, cell.ColumnSpan);
         var width = table.Columns.Skip(column).Take(span).Sum(item => item.Value);
-        var properties = new W.TableCellProperties(new W.TableCellWidth { Type = W.TableWidthUnitValues.Dxa, Width = values.Text(width) });
+        var properties = new W.TableCellProperties(table.AutoWidth && table.WidthPercent is not > 0
+            ? new W.TableCellWidth { Type = W.TableWidthUnitValues.Auto, Width = "0" }
+            : new W.TableCellWidth { Type = W.TableWidthUnitValues.Dxa, Width = values.Text(width) });
         if (span > 1) properties.Append(new W.GridSpan { Val = span });
         if (merge is { } value) properties.Append(new W.VerticalMerge { Val = value });
         if (cell.Borders is { } own) properties.Append(borders.Write(new W.TableCellBorders(), own with { PaddingTop = 0, PaddingBottom = 0, PaddingLeft = 0, PaddingRight = 0 }));

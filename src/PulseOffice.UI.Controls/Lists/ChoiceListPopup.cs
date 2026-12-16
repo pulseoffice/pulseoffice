@@ -38,7 +38,7 @@ public sealed class ContainsChoiceListFilter : IChoiceListFilter
     }
 }
 
-public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, string? searchPlaceholder = null) : IChoiceListPopup
+public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, string? searchPlaceholder = null, bool acceptsTyped = false) : IChoiceListPopup
 {
     private const double MaximumHeight = 260;
     private const double MinimumWidth = 140;
@@ -61,12 +61,12 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
         ArgumentNullException.ThrowIfNull(choices);
         ArgumentNullException.ThrowIfNull(chosen);
         Close();
-        if (choices.Count == 0) return;
+        if (choices.Count == 0 && !(acceptsTyped && searchFilter is not null)) return;
 
         var list = new ListBox
         {
             ItemsSource = choices,
-            SelectedIndex = current is null ? 0 : Math.Max(0, IndexOf(choices, current)),
+            SelectedIndex = choices.Count == 0 ? -1 : current is null ? 0 : Math.Max(0, IndexOf(choices, current)),
             MaxHeight = MaximumHeight,
             MinWidth = Math.Max(MinimumWidth, anchor.Width),
             FontSize = _metrics.FontSize,
@@ -99,7 +99,7 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
 
         void Commit()
         {
-            if (list.SelectedItem is not string value) return;
+            if ((list.SelectedItem as string ?? Typed(search)) is not { } value) return;
             Close();
             chosen(value);
         }
@@ -143,7 +143,7 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
         {
             var shown = filter.Filter(choices, box.Text ?? string.Empty);
             list.ItemsSource = shown;
-            list.SelectedIndex = shown.Count > 0 ? 0 : -1;
+            list.SelectedIndex = acceptsTyped ? IndexOf(shown, (box.Text ?? string.Empty).Trim()) : shown.Count > 0 ? 0 : -1;
         };
         box.KeyDown += (_, e) =>
         {
@@ -152,6 +152,9 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
         };
         return box;
     }
+
+    private string? Typed(TextBox? search) =>
+        acceptsTyped && search?.Text?.Trim() is { Length: > 0 } typed ? typed : null;
 
     public void Close()
     {

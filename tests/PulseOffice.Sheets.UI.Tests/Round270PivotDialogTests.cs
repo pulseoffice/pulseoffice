@@ -17,7 +17,9 @@ public sealed class Round270PivotDialogTests
     private static readonly PivotEngine PivotEngine = new(new PivotAggregator(), new PivotGrouping(),
         new PivotFormulas(new Engine.Parsing.FormulaParser()));
 
-    private static PivotPromptView Dialog()
+    private sealed record Fields(PivotLayoutModel Model, PivotFieldSettingsPanel Settings);
+
+    private static Fields Dialog()
     {
         var workbook = Workbook.CreateDefault();
         var data = workbook.Sheets[0];
@@ -41,7 +43,8 @@ public sealed class Round270PivotDialogTests
         var source = new PivotSources().Open(workbook, pivot)!;
         var kit = new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
             new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter());
-        return new PivotPromptView(source.Headers, "Pivot1", kit, new SourcePivotPreviewer(PivotEngine, source, new LedgerPivotLabels(Texts).Create()), pivot);
+        var model = new PivotLayoutModel(source.Headers, pivot);
+        return new Fields(model, new PivotFieldSettingsPanel(model, kit, new SourcePivotPreviewer(PivotEngine, source, new LedgerPivotLabels(Texts).Create())));
     }
 
     [Fact]
@@ -78,10 +81,10 @@ public sealed class Round270PivotDialogTests
         Assert.Contains(items, item => item.Contains("2024", StringComparison.Ordinal));
     }
 
-    private static TextBox Box(PivotPromptView view, string key) =>
+    private static TextBox Box(Fields view, string key) =>
         view.Settings.GetLogicalDescendants().OfType<TextBox>().Single(box => AutomationProperties.GetName(box) == Texts[key]);
 
-    private static ComboBox Choice(PivotPromptView view, string key) =>
+    private static ComboBox Choice(Fields view, string key) =>
         view.Settings.GetLogicalDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == Texts[key]);
 
     private static void Type(TextBox box, string text)

@@ -156,7 +156,6 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<Indexes.IFolioIndexEntries, Indexes.FolioIndexEntries>();
         services.AddSingleton<ITableTextSampler, TableTextSampler>();
         services.AddSingleton<Shell.IFolioMergeLetters, Shell.FolioMergeLetters>();
-        services.AddSingleton<Shell.IFolioMergeWizard, Shell.FolioMergeWizard>();
         services.AddSingleton<Indexes.IFolioIndexGallery, Indexes.FolioIndexGallery>();
         services.AddSingleton<FolioFieldCommands>();
         services.AddSingleton<FolioObjectLinkCommands>();
@@ -310,6 +309,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<FolioObjectInsertCommands>();
         services.AddSingleton<FolioImageCommands>();
         services.AddSingleton<FolioChartCommands>();
+        services.AddSingleton<IFolioChoiceList, FolioChoiceList>();
         services.AddSingleton<IFolioContentControls, FolioContentControls>();
         services.AddSingleton<FolioContentControlCommands>();
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IObjectManipulator, PulseOffice.Drawing.Shapes.ObjectManipulator>();

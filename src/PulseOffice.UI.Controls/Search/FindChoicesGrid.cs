@@ -40,6 +40,7 @@ public sealed class FindChoicesGrid : Expander
                 SelectedIndex = selected.TryGetValue(choice.Key, out var index) && index < choice.Values.Count ? index : 0,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 MinWidth = 0,
+                ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed,
                 IsEnabled = !choice.ForReplacement || !readOnly,
             };
             Avalonia.Automation.AutomationProperties.SetName(box, _texts[choice.LabelKey]);

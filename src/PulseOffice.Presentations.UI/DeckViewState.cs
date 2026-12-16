@@ -27,7 +27,22 @@ internal sealed class DeckViewState(Presentation deck, DeckActions actions, ITex
     public IReadOnlyList<Slide> DraggedSlides(Slide pressed) =>
         Slides.Marks(pressed, Current) ? Slides.Ordered(Deck, Current) : [pressed];
 
-    public SlideElement? Selected { get; set; }
+    private SlideElement? _selected;
+
+    public SlideElement? Selected
+    {
+        get => _selected;
+        set
+        {
+            var before = _selected;
+            _selected = value;
+            if (before?.Id != value?.Id || KindOf(before) != KindOf(value)) SelectedChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    public event EventHandler? SelectedChanged;
+
+    private static Type? KindOf(SlideElement? element) => element is ObjectElement placed ? placed.Content.GetType() : element?.GetType();
 
     public TextElement? SelectedText { get; set; }
 

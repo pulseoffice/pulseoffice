@@ -59,6 +59,7 @@ internal static class LedgerDataComposition
             provider.GetService<PulseOffice.Sheets.Engine.Operations.IChartSourceReferences>() ?? new PulseOffice.Sheets.Engine.Operations.ChartSourceReferences(),
             provider.GetService<PulseOffice.Sheets.Engine.Operations.IChartDataExtractor>() ?? new PulseOffice.Sheets.Engine.Operations.ChartDataExtractor()));
         services.AddSingleton<IPivotCoordinator, PivotCoordinator>();
+        services.AddSingleton<IPivotUpdateCost, CalibratedPivotUpdateCost>(_ => new CalibratedPivotUpdateCost());
         services.AddSingleton<LedgerPivotCommands>();
 
         services.AddSingleton<ISheetStructure, SheetStructure>();

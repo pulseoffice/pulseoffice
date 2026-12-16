@@ -130,9 +130,9 @@ public sealed class GuiBatteryLinuxLTests
         var insertion = Answered<ISheetImageInsertion>();
         var commands = new LedgerChartCommands(Fake<ISheetFormattingService>(),
             Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(0, 0), new CellAddress(2, 1)))),
-            Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), insertion, Fake<IChartPicker>(), Fake<IChartEditor>(),
-            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(), Fake<Dialogs.ISheetReferenceSources>(),
-            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English));
+            Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), insertion, Fake<IChartPicker>(),
+            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(),
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.chart.column").Execute(null!, CancellationToken.None);
 

@@ -69,7 +69,7 @@ public sealed class DeckSpellingCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             DefaultGesture = "Ctrl+F7",
-            EnabledWhen = _ => Context.Target is { } t && t.HasTextTarget() && t.SelectedText() is not null,
+            EnabledWhen = _ => Context.Target is { } t && t.HasTextTarget() && (t.SelectedText() ?? t.LookupWord()) is not null,
             Execute = (_, ct) => ThesaurusAsync(ct),
         },
         Prototype("deck.spelling.hyphenation") with
@@ -85,6 +85,7 @@ public sealed class DeckSpellingCommands(
     private async Task LanguageAsync(CancellationToken ct)
     {
         if (Context.Target is not { } target) return;
+        target.CommitSelection();
         if (await languages.PickAsync(spelling.LanguageOf(target.Deck), "command.deck.spelling.languageAll.title", ct).ConfigureAwait(true) is not { } chosen) return;
 
         target.Actions.SetLanguage(chosen);
@@ -146,7 +147,10 @@ public sealed class DeckSpellingCommands(
 
     private async Task ThesaurusAsync(CancellationToken ct)
     {
-        if (Context.Target is not { } t || t.SelectedText()?.Trim() is not { Length: > 0 } word) return;
+        synonymsPrompt.Dismiss();
+        if (Context.Target is not { } t) return;
+        if (t.SelectedText() is null) t.SelectLookupWord();
+        if (t.SelectedText()?.Trim() is not { Length: > 0 } word) return;
         if (await thesaurus.ForAsync(Language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);

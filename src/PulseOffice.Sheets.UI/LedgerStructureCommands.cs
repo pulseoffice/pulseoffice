@@ -13,7 +13,7 @@ public sealed class LedgerStructureCommands(
     ISheetRangeFilters rangeFilters,
     ITextCatalog texts,
     PulseOffice.UI.Controls.Services.IStatusBarService status,
-    PulseOffice.UI.Controls.Popovers.IPopoverService? popovers = null,
+    PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
     PulseOffice.UI.Icons.IIconCatalog? icons = null) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -37,7 +37,7 @@ public sealed class LedgerStructureCommands(
 
     private async Task AskAsync(string id, StructureAxis axis, CancellationToken ct)
     {
-        if (popovers is null || Context.Workbook is null) return;
+        if (Context.Workbook is null) return;
         var rows = axis == StructureAxis.Rows;
         var selection = Context.Selection;
         IReadOnlyList<PulseOffice.UI.Controls.Choices.IconChoice> places = rows

@@ -127,6 +127,7 @@ public sealed class DialogFooter : UserControl
             CornerRadius = new CornerRadius(_metrics.RadiusTight),
             MinWidth = 96,
             HorizontalContentAlignment = HorizontalAlignment.Center,
+            ContentTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Wrapped,
             IsDefault = primary,
             IsCancel = cancel,
         };

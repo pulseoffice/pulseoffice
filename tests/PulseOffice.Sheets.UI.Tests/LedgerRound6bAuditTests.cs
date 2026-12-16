@@ -140,8 +140,8 @@ public class LedgerRound6bAuditTests
         };
 
         var commands = new LedgerChartCommands(Fake<ISheetFormattingService>(), scene.Context, new RecordingStatus(), Insertion(scene),
-            Fake<PulseOffice.UI.Controls.Charts.IChartPicker>(), Fake<PulseOffice.UI.Controls.Charts.IChartEditor>(),
-            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(), Fake<Dialogs.ISheetReferenceSources>(), Texts);
+            Fake<PulseOffice.UI.Controls.Charts.IChartPicker>(),
+            Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(), Texts, Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
 
         await Run(commands.GetCommands(), "ledger.chart.column", TestContext.Current.CancellationToken);
 

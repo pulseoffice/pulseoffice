@@ -100,7 +100,7 @@ public sealed class TableEditingInPlaceTests
         chrome.AddColumn();
 
         Assert.True(chrome.IsShown);
-        Assert.Equal(new Point(10 + 50 - TableEdgeChrome.ButtonSize / 2, 50 + TableEdgeChrome.Gap), chrome.RowButton);
+        Assert.Equal(new Point(10 - TableEdgeChrome.Gap - TableEdgeChrome.ButtonSize, 50 - TableEdgeChrome.ButtonSize / 2), chrome.RowButton);
         Assert.Equal(new Point(110 + TableEdgeChrome.Gap, 30 - TableEdgeChrome.ButtonSize / 2), chrome.ColumnButton);
         Assert.Equal((1, 2), (rows, columns));
         chrome.Hide();

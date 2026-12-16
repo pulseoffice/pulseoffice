@@ -18,7 +18,7 @@ public sealed class LedgerExternalDataCommands(
     IStatusBarService status,
     ITextCatalog texts,
     Data.IExternalQueryGate documentQueries,
-    PulseOffice.UI.Controls.Panels.ISidePanelDialogs? panels = null) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Panels.ISidePanelDialogs panels) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -48,21 +48,8 @@ public sealed class LedgerExternalDataCommands(
 
     private async Task ImportAsync(CancellationToken ct)
     {
-        if (Context.Workbook is not { } workbook || Context.Engine is not { } engine) return;
-        if (panels is not null && Context.History is { } history)
-        {
-            await GuidedImportAsync(workbook, engine, history, ct).ConfigureAwait(true);
-            return;
-        }
-
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var anchor = Context.Selection.Start;
-
-        var choice = await imports.ChooseAsync(ct).ConfigureAwait(true);
-        if (choice is null) return;
-
-        if (await FetchAsync(workbook, sheet, Binding(choice, anchor, choice.IncludeHeaders), ct).ConfigureAwait(true) is not { } fetched) return;
-        if (Place(workbook, engine, sheet, fetched, Context.History)) Done();
+        if (Context.Workbook is not { } workbook || Context.Engine is not { } engine || Context.History is not { } history) return;
+        await GuidedImportAsync(workbook, engine, history, ct).ConfigureAwait(true);
     }
 
     private async Task GuidedImportAsync(
@@ -111,7 +98,7 @@ public sealed class LedgerExternalDataCommands(
         var confirmed = false;
         try
         {
-            confirmed = await panels!.ShowAsync<object>(PanelKey, flow, ct).ConfigureAwait(true) is not null && placed;
+            confirmed = await panels.ShowAsync<object>(PanelKey, flow, ct).ConfigureAwait(true) is not null && placed;
         }
         finally
         {

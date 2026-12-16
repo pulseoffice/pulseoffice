@@ -50,6 +50,7 @@ public sealed class FormatFields(ITextCatalog texts, DesignTokens.Metrics metric
             SelectedIndex = Math.Max(0, selected),
             FontSize = metrics.FontSize,
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed,
         };
         Avalonia.Automation.AutomationProperties.SetName(box, texts[labelKey]);
         box.SelectionChanged += (_, _) =>

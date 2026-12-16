@@ -45,9 +45,15 @@ public sealed record DeckTarget(
 {
     public Func<int?> TextCaret { get; init; } = () => null;
 
+    public Func<string?> LookupWord { get; init; } = () => null;
+
+    public Action SelectLookupWord { get; init; } = () => { };
+
     public Action<DeckMotionPanel> ShowMotion { get; init; } = _ => { };
 
     public Action<AnimationEffect?> PreviewAnimation { get; init; } = _ => { };
+
+    public Action<SlideTransition?> PreviewTransition { get; init; } = _ => { };
 
     public Func<PulseOffice.Foundation.Units.Twip, PulseOffice.Foundation.Units.Twip, PulseOffice.UI.Controls.Review.CommentPlace?> CommentAnchor { get; init; } = (_, _) => null;
 
