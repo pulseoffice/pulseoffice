@@ -375,6 +375,7 @@ public sealed class CompositionTests : IDisposable
         await using var provider = Register().BuildServiceProvider(ServiceConfiguration.ProviderOptions);
         var registry = new ShellComposition(provider).Compose();
         var window = provider.GetRequiredService<ShellWindow>();
+        window.Width = 1800;
         window.Show();
         var executor = provider.GetRequiredService<CommandExecutor>();
         var workspace = provider.GetRequiredService<IDocumentWorkspace>();
@@ -581,6 +582,31 @@ public sealed class CompositionTests : IDisposable
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         return workspace.Context;
     }
+
+    [Fact]
+    public Task A_command_chosen_in_the_palette_anchors_its_prompts_to_the_title_bar_search() => Session.Dispatch(async () =>
+    {
+        await using var provider = Register().BuildServiceProvider(ServiceConfiguration.ProviderOptions);
+        new ShellComposition(provider).Compose();
+        var window = provider.GetRequiredService<ShellWindow>();
+        window.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        var shown = window.ShowCommandPaletteAsync();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var palette = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<PulseOffice.UI.Controls.CommandPaletteView>().Single();
+        palette.Query = provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()["command.shell.view.statusBar.title"];
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Contains(palette.Entries.OfType<PulseOffice.UI.Controls.CommandPaletteItem>(), item => item.Presentation.IsAvailable);
+        palette.Commit();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        await shown.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var search = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<PulseOffice.UI.Controls.TitleBar>().Single().CommandSearch;
+        Assert.NotNull(search);
+        Assert.Same(search, provider.GetRequiredService<PulseOffice.UI.Controls.Popovers.IPromptAnchor>().Recent());
+        window.Close();
+    }, CancellationToken.None);
 
     private static Microsoft.Extensions.DependencyInjection.ServiceCollection Register() =>
         ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable());

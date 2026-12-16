@@ -29,6 +29,42 @@ public sealed class TextReviewPanelTests
     private static TextReviewPanel Shown(Window window) =>
         Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextReviewPanel>().Single();
 
+    private sealed class FocusableDocument : TextBox, PulseOffice.UI.Controls.Services.IDocumentFocusTarget
+    {
+        protected override Type StyleKeyOverride => typeof(TextBox);
+
+        public void FocusDocument() => Focus();
+    }
+
+    [Fact]
+    public Task Replacing_with_a_synonym_returns_the_keyboard_to_the_document() => MacroEventsViewTests.Session.Dispatch(async () =>
+    {
+        var texts = new TextCatalog(UiLanguage.Italian);
+        var panel = new SidePanelView(texts);
+        var session = new TextReviewSession(panel);
+        panel.Register(new SidePanelPage(TextReviewSession.PageKey, () => new TextReviewPanel(session, texts, new IconCatalog())));
+        var document = new FocusableDocument();
+        var window = new Window { Content = new DockPanel { Children = { panel, document } }, Width = 600, Height = 700 };
+        DockPanel.SetDock(panel, Dock.Right);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var asked = session.AskAsync("casa", [new ThesaurusChoice("abitazione", "n")], "command.deck.spelling.thesaurus.title", CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Shown(window).Actions["apply"].Focus();
+        Assert.True(Shown(window).IsKeyboardFocusWithin, $"focus: {window.FocusManager?.GetFocusedElement()}");
+
+        Shown(window).Actions["apply"].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal("abitazione", await asked);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(document.IsKeyboardFocusWithin);
+        window.Close();
+    }, CancellationToken.None);
+
     [Fact]
     public Task Dismissing_after_an_edit_cancelled_the_thesaurus_clears_the_stale_notice() => MacroEventsViewTests.Session.Dispatch(async () =>
     {

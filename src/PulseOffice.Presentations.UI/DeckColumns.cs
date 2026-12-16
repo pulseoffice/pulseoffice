@@ -9,6 +9,8 @@ public sealed class DeckColumns : Grid
 
     public const double NarrowestWithInspector = 760;
 
+    public const double ComfortableStageBesideInspector = 640;
+
     private readonly Control _rail;
     private readonly Control _inspector;
     private readonly Action<double> _fitRail;
@@ -26,7 +28,7 @@ public sealed class DeckColumns : Grid
 
     protected override Size MeasureOverride(Size constraint)
     {
-        if (double.IsFinite(constraint.Width)) _inspector.IsVisible = constraint.Width >= NarrowestWithInspector;
+        if (double.IsFinite(constraint.Width)) _inspector.IsVisible = InspectorFits(constraint.Width);
         if (_rail.IsVisible && double.IsFinite(constraint.Width))
         {
             _inspector.Measure(constraint);
@@ -34,5 +36,35 @@ public sealed class DeckColumns : Grid
         }
 
         return base.MeasureOverride(constraint);
+    }
+
+    private PulseOffice.UI.Controls.ISidePanelHost? _sidePanel;
+
+    private bool SharesTheRow() => _sidePanel?.IsOpen == true;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _sidePanel = TopLevel.GetTopLevel(this) is { } top
+            ? Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<PulseOffice.UI.Controls.ISidePanelHost>().FirstOrDefault()
+            : null;
+        if (_sidePanel is not null) _sidePanel.Changed += OnSidePanelChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (_sidePanel is not null) _sidePanel.Changed -= OnSidePanelChanged;
+        _sidePanel = null;
+    }
+
+    private void OnSidePanelChanged(object? sender, EventArgs e) => InvalidateMeasure();
+
+    private bool InspectorFits(double width)
+    {
+        if (width < NarrowestWithInspector) return false;
+        if (!_rail.IsVisible || !SharesTheRow()) return true;
+        var inspector = double.IsFinite(_inspector.Width) ? _inspector.Width : 0;
+        return width - inspector - DeckPaneSettings.NarrowestPane >= ComfortableStageBesideInspector;
     }
 }

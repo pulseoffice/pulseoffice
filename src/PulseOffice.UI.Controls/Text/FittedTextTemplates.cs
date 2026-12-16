@@ -19,4 +19,11 @@ public sealed class FittedTextTemplates
         ToolTip.SetTip(block, text);
         return block;
     });
+
+    public TextBlock Words(string text)
+    {
+        var block = new WordFittedTextBlock { Text = text, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
+        ToolTip.SetTip(block, text);
+        return block;
+    }
 }

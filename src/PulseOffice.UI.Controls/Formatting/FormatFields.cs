@@ -37,7 +37,7 @@ public sealed class FormatFields(ITextCatalog texts, DesignTokens.Metrics metric
 
     public Control Check(string labelKey, bool value, Action<bool> change)
     {
-        var box = new CheckBox { Content = texts[labelKey], IsChecked = value, FontSize = metrics.FontSize };
+        var box = new CheckBox { Content = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Words(texts[labelKey]), IsChecked = value, FontSize = metrics.FontSize };
         box.IsCheckedChanged += (_, _) => change(box.IsChecked ?? false);
         return box;
     }

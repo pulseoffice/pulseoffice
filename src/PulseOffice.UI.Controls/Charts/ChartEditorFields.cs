@@ -16,11 +16,16 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
 
     public CultureInfo Culture { get; } = culture ?? throw new ArgumentNullException(nameof(culture));
 
-    public TextBlock Label(string key) => new TextBlock
+    private readonly PulseOffice.UI.Controls.Text.FittedTextTemplates _fitted = new();
+
+    public Avalonia.Controls.Templates.IDataTemplate Trimmed => _fitted.Trimmed;
+
+    public TextBlock Label(string key)
     {
-        Text = Texts[key],
-        FontSize = Metrics.FontSizeSmall,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        var label = _fitted.Words(Texts[key]);
+        label.FontSize = Metrics.FontSizeSmall;
+        return label.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
 
     public Control Field(string key, Control control) => new StackPanel
     {
@@ -32,6 +37,8 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = Metrics.SpacingSmall };
         Grid.SetColumn(second, 1);
+        first.VerticalAlignment = VerticalAlignment.Bottom;
+        second.VerticalAlignment = VerticalAlignment.Bottom;
         grid.Children.Add(first);
         grid.Children.Add(second);
         return grid;
@@ -63,7 +70,7 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
 
     public CheckBox Check(string key, Action changed)
     {
-        var box = new CheckBox { Content = new TextBlock { Text = Texts[key], TextWrapping = TextWrapping.Wrap } };
+        var box = new CheckBox { Content = _fitted.Words(Texts[key]) };
         box.IsCheckedChanged += (_, _) => changed();
         return box;
     }
@@ -74,6 +81,7 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemsSource = itemKeys.Select(key => Texts[key]).ToArray(),
+            ItemTemplate = _fitted.Trimmed,
         };
         box.SelectionChanged += (_, _) => changed();
         Avalonia.Automation.AutomationProperties.SetName(box, Texts[nameKey]);

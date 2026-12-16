@@ -88,8 +88,10 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         Func<IShellWindowHost> windowHost,
         ApplicationQuitTarget applicationQuit,
         IDocumentModuleOf modules,
-        PulseOffice.UI.Controls.Services.IToolTipDismissal toolTips)
+        PulseOffice.UI.Controls.Services.IToolTipDismissal toolTips,
+        PulseOffice.UI.Controls.Popovers.IPromptAnchor? promptAnchor = null)
     {
+        _promptAnchor = promptAnchor;
         _modules = modules ?? throw new ArgumentNullException(nameof(modules));
         _windowHost = windowHost ?? throw new ArgumentNullException(nameof(windowHost));
         _standing = new ShellWindowStanding(this, _windowHost);
@@ -564,8 +566,11 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         if (chosen is null) return;
 
         _paletteSource.Chosen(chosen);
+        if (_titleBar.CommandSearch is { IsEffectivelyVisible: true } search) _promptAnchor?.Note(search);
         _surfaces.Execute(chosen, _context);
     }
+
+    private readonly PulseOffice.UI.Controls.Popovers.IPromptAnchor? _promptAnchor;
 
     private void ShowTitleInChrome(string? title)
     {

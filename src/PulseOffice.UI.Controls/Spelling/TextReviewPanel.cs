@@ -65,7 +65,23 @@ public sealed class TextReviewPanel : UserControl
         _session.Dismiss();
     }
 
-    private void OnChanged(object? sender, EventArgs e) => Rebuild();
+    private void OnChanged(object? sender, EventArgs e)
+    {
+        var answered = _shown is not null && _session.Pending is null && IsKeyboardFocusWithin;
+        Rebuild();
+        if (answered) Avalonia.Threading.Dispatcher.UIThread.Post(ReturnFocusToDocument, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void ReturnFocusToDocument()
+    {
+        if (TopLevel.GetTopLevel(this) is not { } top || _session.Pending is not null) return;
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top)
+            .OfType<PulseOffice.UI.Controls.Services.IDocumentFocusTarget>()
+            .FirstOrDefault(candidate => candidate is Visual { IsEffectivelyVisible: true })
+            ?.FocusDocument();
+    }
+
+    private TextReviewRequest? _shown;
 
     private void Rebuild()
     {
@@ -76,6 +92,7 @@ public sealed class TextReviewPanel : UserControl
         Languages = null;
         LanguageSearch = null;
 
+        _shown = _session.Pending;
         Control content = _session.Pending switch
         {
             SpellingReviewRequest spelling => Spelling(spelling),

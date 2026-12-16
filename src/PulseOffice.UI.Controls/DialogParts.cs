@@ -30,8 +30,9 @@ public sealed class DialogParts(DesignTokens.Metrics metrics, IIconCatalog? icon
     public Control Field(string caption, Control editor)
     {
         var layout = new StackPanel { Spacing = 2 };
-        layout.Children.Add(new TextBlock { Text = caption, FontSize = metrics.FontSizeSmall }
-            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        var label = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Words(caption);
+        label.FontSize = metrics.FontSizeSmall;
+        layout.Children.Add(label.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         layout.Children.Add(editor);
         return layout;
     }

@@ -48,7 +48,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
     {
         _fields = fields ?? throw new ArgumentNullException(nameof(fields));
         _formats = new List<ChartSeriesFormat>(formats ?? Array.Empty<ChartSeriesFormat>());
-        _series = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        _series = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, ItemTemplate = fields.Trimmed };
         _series.SelectionChanged += (_, _) => SeriesChosen();
         Avalonia.Automation.AutomationProperties.SetName(_series, fields.Texts["chart.series.choose"]);
         _lineWidth = fields.Number("chart.series.lineWidth", Edited);

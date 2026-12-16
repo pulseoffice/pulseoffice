@@ -320,7 +320,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private void Check(CheckBox box, string key, bool value, Action changed)
     {
-        box.Content = new TextBlock { Text = Texts[key], TextWrapping = TextWrapping.Wrap };
+        box.Content = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Words(Texts[key]);
         box.IsChecked = value;
         box.IsCheckedChanged += (_, _) => changed();
     }

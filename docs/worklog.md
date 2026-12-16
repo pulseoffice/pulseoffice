@@ -16891,3 +16891,34 @@ balloon or popover is the only path, and those services are required dependencie
 - Verified live on Linux (Xvfb): the dropdown filtered "na" to Napoli and Bologna, Down and Enter chose Bologna, Ctrl+Z
   restored the placeholder; hovering Push in the panel and choosing Wipe on the ribbon played on the stage; an 80 000-row
   CSV opened the new pivot's panel with "Update later" on and its note.
+
+## Area U final recheck leftovers (2026-12-16)
+- Thesaurus and other text-review answers: after Replace, Cancel or a language choice the panel rebuilt and the focused
+  list or button was dropped, so typing went nowhere. `TextReviewPanel` now notices that an answer emptied the pending
+  request while it held the keyboard and, after the command's edit, gives focus to the window's visible
+  `IDocumentFocusTarget` (Deck's inline editor, Folio's page, Ledger's grid). Test:
+  `TextReviewPanelTests.Replacing_with_a_synonym_returns_the_keyboard_to_the_document`. Live (Deck, Italian): "Casa" →
+  "Abitazione", then typed "zz" landed in the title.
+- Pivot creation asked for the destination sheet in a modal with a veil when the command came from the command palette:
+  the palette's own item was the opener, and it is gone once the palette closes. `ShellWindow` now notes the title bar's
+  command search as the opener before running the chosen command, so `PopoverService` places the prompt beside it (ribbon
+  and menu starts already showed a popover). Test: `CompositionTests.A_command_chosen_in_the_palette_anchors_its_prompts_to_the_title_bar_search`.
+- Chart and Format panel fields: labels and check boxes use `FittedTextTemplates.Words` (`WordFittedTextBlock`: wraps
+  only at word boundaries; a single word wider than the room stays on one line with an ellipsis and a tooltip; Avalonia's
+  `Wrap` and `WrapWithOverflow` both break inside a word), chart combo boxes (`ChartEditorFields.Choice`, the series
+  chooser) use the trimmed template with a tooltip, `DialogParts.Field` captions and `FormatFields.Check` use the same
+  label, and paired chart fields align their editors at the bottom so a wrapped label does not shift one of them. Test:
+  `ChartFieldsFittingTests` (Sheets.UI.Tests, which renders with Skia; the headless drawing of UI.Controls.Tests has no
+  real line breaking). Live: German 125 % "Durchge…", "Automati…", "Kategorien…" with tooltips, "Auf der Sekundärachse /
+  darstellen"; Italian 100 % "Esplosione del punto / (%)".
+- Deck at 125 % with a side panel: while the window's shell side panel is open (`DeckColumns` finds the window's
+  `ISidePanelHost` when attached and listens to its `Changed`), the motion pane folds when, beside it and the narrowest
+  slide rail, the slide would get less than 640 px (`ComfortableStageBesideInspector`); it comes back when the panel
+  closes. Without a side panel the old narrow-window rule alone applies, so a 960 px window keeps the pane.
+  Live: German 125 % with the background panel the slide went from 49 % to 74 %. Test:
+  `BatteryU1NarrowInspectorTests.The_motion_inspector_folds_when_a_side_panel_leaves_the_slide_too_little_room`.
+- Deck title under the command palette: not a defect. The inline editor draws only caret and selection; the text is the
+  canvas' live text, which keeps drawing under the veil. On Linux a long title showed on both sides of the palette card;
+  in the Windows screenshot the short title lay entirely behind the opaque card.
+- Mail merge preview with soft hyphens: verified live with a SQLite source (Italian 100 %): line breaks at soft hyphens
+  show a visible hyphen ("Donau-", "kapitäns-"); no change needed.
