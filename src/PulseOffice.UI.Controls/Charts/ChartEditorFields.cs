@@ -47,6 +47,7 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
     public TextBox Number(string nameKey, Action changed)
     {
         var box = new TextBox { PlaceholderText = Texts["chart.scale.automatic"] };
+        TrimPlaceholder(box);
         box.TextChanged += (_, _) => changed();
         Avalonia.Automation.AutomationProperties.SetName(box, Texts[nameKey]);
         return box;
@@ -55,9 +56,21 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
     public TextBox Text(string nameKey, string placeholderKey, Action changed)
     {
         var box = new TextBox { PlaceholderText = Texts[placeholderKey] };
+        TrimPlaceholder(box);
         box.TextChanged += (_, _) => changed();
         Avalonia.Automation.AutomationProperties.SetName(box, Texts[nameKey]);
         return box;
+    }
+
+    private static void TrimPlaceholder(TextBox box)
+    {
+        box.TemplateApplied += (_, e) =>
+        {
+            if (e.NameScope.Find<TextBlock>("PART_Placeholder") is not { } placeholder)
+                return;
+            placeholder.TextTrimming = TextTrimming.CharacterEllipsis;
+            ToolTip.SetTip(box, box.PlaceholderText);
+        };
     }
 
     public string Shown(double? value) => value is { } number ? number.ToString(Culture) : string.Empty;
