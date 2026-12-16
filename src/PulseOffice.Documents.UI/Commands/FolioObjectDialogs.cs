@@ -18,156 +18,25 @@ using PulseOffice.UI.Icons;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public enum ObjectDialogPage
+public interface IFolioPlacementNames
 {
-    Position,
-    Wrap,
-    Options,
-}
+    string Key(WrapMode mode);
 
-public sealed record ObjectPropertiesChoice(
-    ObjectAnchorKind Anchor,
-    DocumentSize Size,
-    ObjectPlacement Placement,
-    double Rotation,
-    WrapMode Wrap,
-    bool Contour,
-    bool FirstParagraph,
-    bool Background,
-    Margins Spacing,
-    string? Name,
-    string? Title,
-    string? Description,
-    ShapeStyle? Style = null,
-    bool? AspectLock = null);
+    string Key(HorizontalRelation relation);
+
+    string Key(VerticalRelation relation);
+}
 
 public interface IFolioObjectDialogs
 {
-    Task<ObjectPropertiesChoice?> PropertiesAsync(AnchoredObject item, ObjectAnchorKind anchor, ObjectDialogPage page, CancellationToken ct);
-
-    Task<string?> NameAsync(string? current, CancellationToken ct);
 
     Task<CaptionRequest?> CaptionAsync(string category, CancellationToken ct);
 
     Task<string?> LinkAsync(IReadOnlyList<AnchoredObject> targets, CancellationToken ct);
 }
 
-public sealed class FolioObjectDialogs(IFolioForms forms, ITabbedForms tabbed, ITextCatalog texts, ICaptions captions, IDialogService dialogs, IShapeStyling styling, IShapeColourChanges colours, IIconCatalog? icons = null) : IFolioObjectDialogs
+public sealed class FolioObjectDialogs(IFolioForms forms, ITextCatalog texts, ICaptions captions, IDialogService dialogs) : IFolioObjectDialogs, IFolioPlacementNames
 {
-    private readonly ObjectAnchorKind[] _anchors = [ObjectAnchorKind.Page, ObjectAnchorKind.Paragraph, ObjectAnchorKind.Character, ObjectAnchorKind.AsCharacter];
-    private readonly WrapMode[] _wraps = [WrapMode.None, WrapMode.Left, WrapMode.Right, WrapMode.Parallel, WrapMode.Through, WrapMode.Optimal];
-    private readonly HorizontalRelation[] _horizontal = [HorizontalRelation.Paragraph, HorizontalRelation.Column, HorizontalRelation.PageArea, HorizontalRelation.Page, HorizontalRelation.Margin, HorizontalRelation.EndMargin, HorizontalRelation.InsideMargin, HorizontalRelation.OutsideMargin, HorizontalRelation.Character];
-    private readonly VerticalRelation[] _vertical = [VerticalRelation.Paragraph, VerticalRelation.ParagraphArea, VerticalRelation.PageArea, VerticalRelation.Page, VerticalRelation.Margin, VerticalRelation.BottomMargin, VerticalRelation.InsideMargin, VerticalRelation.OutsideMargin, VerticalRelation.Line];
-    private readonly (ObjectAlignment Value, string Key)[] _horizontalAligns = [(ObjectAlignment.None, "offset"), (ObjectAlignment.Start, "left"), (ObjectAlignment.Center, "center"), (ObjectAlignment.End, "right"), (ObjectAlignment.Inside, "inside"), (ObjectAlignment.Outside, "outside")];
-    private readonly (ObjectAlignment Value, string Key)[] _verticalAligns = [(ObjectAlignment.None, "offset"), (ObjectAlignment.Start, "top"), (ObjectAlignment.Center, "middle"), (ObjectAlignment.End, "bottom"), (ObjectAlignment.Inside, "inside"), (ObjectAlignment.Outside, "outside")];
-
-    public async Task<ObjectPropertiesChoice?> PropertiesAsync(AnchoredObject item, ObjectAnchorKind anchor, ObjectDialogPage page, CancellationToken ct)
-    {
-        var embedded = (item.Content as EmbeddedContent)?.Value;
-        var spacing = item.WrapSpacing;
-        var wrap = item.Wrap == WrapMode.TopAndBottom ? WrapMode.None : item.Wrap;
-        var position = new List<FormField>
-        {
-            new SizeLockField("size", texts["size.title"], new LockedSize(Centimetres(item.Size.Width), Centimetres(item.Size.Height), embedded?.LocksAspectRatio == true), "cm", 0.05, 500, 0.1, icons),
-            new IconChoiceField("anchor", texts["folio.object.anchor"],
-                [.. _anchors.Select(kind => new IconChoice(Key(kind), $"folio.object.anchor.{Key(kind)}", texts[$"command.folio.object.anchor.{Key(kind)}.title"]))], icons, Math.Max(0, Array.IndexOf(_anchors, anchor))),
-            Aligns("horizontalAlign", "folio.object.align.horizontal", _horizontalAligns, item.Placement.HorizontalAlign),
-            new NumberField("x", texts["folio.object.x"], Centimetres(item.Placement.X), -500, 500, 0.1) { Unit = "cm" },
-            new ChoiceField("horizontal", texts["folio.object.horizontal"], [.. _horizontal.Select(relation => texts[$"folio.object.relation.{Key(relation)}"])], Math.Max(0, Array.IndexOf(_horizontal, item.Placement.Horizontal))),
-            Aligns("verticalAlign", "folio.object.align.vertical", _verticalAligns, item.Placement.VerticalAlign),
-            new NumberField("y", texts["folio.object.y"], Centimetres(item.Placement.Y), -500, 500, 0.1) { Unit = "cm" },
-            new ChoiceField("vertical", texts["folio.object.vertical"], [.. _vertical.Select(relation => texts[$"folio.object.relation.{Key(relation)}"])], Math.Max(0, Array.IndexOf(_vertical, item.Placement.Vertical))),
-            new NumberField("rotation", texts["folio.object.rotation"], Math.Round(item.RotationDegrees, 2), 0, 359.99, 1) { Unit = "°" },
-        };
-        var wrapping = new List<FormField>
-        {
-            new IconChoiceField("wrap", texts["folio.object.wrap"],
-                [.. _wraps.Select(mode => new IconChoice(Key(mode), $"folio.object.wrap.{Key(mode)}", texts[$"command.folio.object.wrap.{Key(mode)}.title"]))], icons, Math.Max(0, Array.IndexOf(_wraps, wrap))),
-            new CheckField("firstParagraph", texts["command.folio.object.wrap.firstParagraph.title"], item.WrapFirstParagraph),
-            new CheckField("background", texts["command.folio.object.wrap.background.title"], item.InBackground),
-            new NumberField("left", texts["folio.object.spacing.left"], Points(spacing.Left), 0, 200, 1) { Unit = "pt" },
-            new NumberField("right", texts["folio.object.spacing.right"], Points(spacing.Right), 0, 200, 1) { Unit = "pt" },
-            new NumberField("top", texts["folio.object.spacing.top"], Points(spacing.Top), 0, 200, 1) { Unit = "pt" },
-            new NumberField("bottom", texts["folio.object.spacing.bottom"], Points(spacing.Bottom), 0, 200, 1) { Unit = "pt" },
-        };
-        if (embedded is not null) wrapping.Insert(1, new CheckField("contour", texts["command.folio.object.wrap.contour.title"], item.WrapContour));
-        var options = new List<FormField> { new TextField("name", texts["folio.object.name"], item.Name ?? string.Empty) };
-        if (embedded is not null)
-        {
-            options.Add(new TextField("title", texts["folio.object.title"], embedded.Title ?? string.Empty));
-            options.Add(new TextField("description", texts["folio.object.description"], embedded.Description ?? string.Empty) { Multiline = true });
-        }
-        var style = embedded is null ? null : styling.Editable(embedded)?.Style;
-        List<FormTab> tabs =
-        [
-            new(texts["folio.object.tab.position"], texts["folio.object.position.explanation"], position),
-            new(texts["folio.object.tab.wrap"], texts["folio.object.wrap.explanation"], wrapping),
-        ];
-        if (style is not null) tabs.Add(new(texts["folio.object.tab.look"], texts["folio.object.look.explanation"], LookFields(style)));
-        tabs.Add(new(texts["folio.object.tab.options"], texts["folio.object.options.explanation"], options));
-        if (await tabbed.AskAsync("command.folio.object.properties.title", tabs, ct, (int)page, 560).ConfigureAwait(true) is not { } values) return null;
-        return new ObjectPropertiesChoice(
-            _anchors[values.Choice("anchor", _anchors.Length)],
-            values.TryGetValue("size", out var sized) && sized is LockedSize size ? new DocumentSize(Twip.FromCentimeters(size.Width), Twip.FromCentimeters(size.Height)) : item.Size,
-            new ObjectPlacement(Twip.FromCentimeters(values.Number("x", Centimetres(item.Placement.X))), Twip.FromCentimeters(values.Number("y", Centimetres(item.Placement.Y))))
-            {
-                Horizontal = _horizontal[values.Choice("horizontal", _horizontal.Length)],
-                Vertical = _vertical[values.Choice("vertical", _vertical.Length)],
-                HorizontalAlign = _horizontalAligns[values.Choice("horizontalAlign", _horizontalAligns.Length)].Value,
-                VerticalAlign = _verticalAligns[values.Choice("verticalAlign", _verticalAligns.Length)].Value,
-            },
-            values.Number("rotation", item.RotationDegrees),
-            _wraps[values.Choice("wrap", _wraps.Length)] is var chosenWrap && chosenWrap == wrap ? item.Wrap : chosenWrap,
-            values.Flag("contour"),
-            values.Flag("firstParagraph"),
-            values.Flag("background"),
-            new Margins(Twip.FromPoints(values.Number("left", 0)), Twip.FromPoints(values.Number("top", 0)), Twip.FromPoints(values.Number("right", 0)), Twip.FromPoints(values.Number("bottom", 0))),
-            Optional(values.Text("name")),
-            embedded is null ? null : Optional(values.Text("title")),
-            embedded is null ? null : Optional(values.Text("description")),
-            style is null ? null : Restyled(style, values),
-            embedded is not null && values.TryGetValue("size", out var locking) && locking is LockedSize lockChoice ? lockChoice.Locked : null);
-    }
-
-    private List<FormField> LookFields(ShapeStyle style) =>
-    [
-        new ColorField("fill", texts["folio.object.look.fill"], colours.FillOf(style) ?? string.Empty),
-        new ColorField("outline", texts["folio.object.look.outline"], colours.OutlineOf(style) ?? string.Empty),
-        new NumberField("outlineWidth", texts["folio.object.look.outlineWidth"], OutlinePoints(style), 0, 100, 0.25) { Unit = "pt" },
-    ];
-
-    private ShapeStyle? Restyled(ShapeStyle style, IReadOnlyDictionary<string, object> values)
-    {
-        var hex = new ColorFieldValue();
-        var next = style;
-        var changed = false;
-        if (hex.Normalize(values.Text("fill")) is var fill && fill != hex.Normalize(colours.FillOf(style)))
-        {
-            next = colours.WithFill(next, fill);
-            changed = true;
-        }
-        if (hex.Normalize(values.Text("outline")) is var outline && outline != hex.Normalize(colours.OutlineOf(style)))
-        {
-            next = colours.WithOutline(next, outline);
-            changed = true;
-        }
-        if (values.Number("outlineWidth", OutlinePoints(style)) is var width && Math.Abs(width - OutlinePoints(style)) > 0.001)
-        {
-            next = next with { Line = next.Line with { Width = Twip.FromPoints(width) } };
-            changed = true;
-        }
-        return changed ? next : null;
-    }
-
-    private double OutlinePoints(ShapeStyle style) => Math.Round(style.Line.Width.ToPoints(), 2);
-
-    public async Task<string?> NameAsync(string? current, CancellationToken ct)
-    {
-        FormField[] fields = [new TextField("name", texts["folio.object.name"], current ?? string.Empty)];
-        if (await forms.AskAsync("command.folio.object.name.title", "folio.object.name.explanation", fields, ct).ConfigureAwait(true) is not { } values) return null;
-        return values.Text("name").Trim();
-    }
-
     public async Task<CaptionRequest?> CaptionAsync(string category, CancellationToken ct)
     {
         var categories = captions.Categories;
@@ -229,10 +98,7 @@ public sealed class FolioObjectDialogs(IFolioForms forms, ITabbedForms tabbed, I
         _ => "none",
     };
 
-    private ChoiceField Aligns(string id, string label, (ObjectAlignment Value, string Key)[] choices, ObjectAlignment current) =>
-        new(id, texts[label], [.. choices.Select(choice => texts[$"folio.object.align.{choice.Key}"])], Math.Max(0, Array.FindIndex(choices, choice => choice.Value == current)));
-
-    private string Key(HorizontalRelation relation) => relation switch
+    public string Key(HorizontalRelation relation) => relation switch
     {
         HorizontalRelation.Column => "column",
         HorizontalRelation.PageArea => "pageArea",
@@ -245,7 +111,7 @@ public sealed class FolioObjectDialogs(IFolioForms forms, ITabbedForms tabbed, I
         _ => "paragraph",
     };
 
-    private string Key(VerticalRelation relation) => relation switch
+    public string Key(VerticalRelation relation) => relation switch
     {
         VerticalRelation.ParagraphArea => "paragraphArea",
         VerticalRelation.PageArea => "pageArea",
@@ -257,10 +123,4 @@ public sealed class FolioObjectDialogs(IFolioForms forms, ITabbedForms tabbed, I
         VerticalRelation.Line => "line",
         _ => "paragraph",
     };
-
-    private double Centimetres(Twip value) => Math.Round(value.Value / 1440.0 * 2.54, 2);
-
-    private double Points(Twip value) => Math.Round(value.ToPoints(), 1);
-
-    private string? Optional(string text) => text.Trim() is { Length: > 0 } trimmed ? trimmed : null;
 }

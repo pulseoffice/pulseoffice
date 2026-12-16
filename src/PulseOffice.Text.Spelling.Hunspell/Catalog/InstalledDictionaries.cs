@@ -158,8 +158,9 @@ public sealed class SystemDictionaryInventory(IDictionaryLocations locations) : 
 
     private SystemDictionary? Classify(string file)
     {
-        var name = Path.GetFileNameWithoutExtension(file);
-        var extension = Path.GetExtension(file);
+        var inner = CompressedText.IsCompressed(file) ? Path.GetFileNameWithoutExtension(file) : Path.GetFileName(file);
+        var name = Path.GetFileNameWithoutExtension(inner);
+        var extension = Path.GetExtension(inner);
 
         if (extension.Equals(".dic", StringComparison.OrdinalIgnoreCase) && name.StartsWith("hyph_", StringComparison.OrdinalIgnoreCase))
             return new SystemDictionary(DictionaryPart.Hyphenation, LanguageTag.Parse(name[5..]), file);

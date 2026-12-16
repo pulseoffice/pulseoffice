@@ -121,6 +121,10 @@ internal static class LedgerDataComposition
         services.AddSingleton<Sheets.UI.Conditional.ConditionalPainting>();
         services.AddSingleton<Sheets.UI.Conditional.IConditionalRuleCompletion, Sheets.UI.Conditional.ConditionalRuleCompletion>();
         services.AddSingleton<Sheets.UI.Conditional.ConditionalEditorServices>();
+        services.AddSingleton<Sheets.UI.Conditional.IConditionalRuleStore, Sheets.UI.Conditional.ConditionalRuleStore>();
+        services.AddSingleton<Sheets.UI.Conditional.IConditionalGallery, Sheets.UI.Conditional.ConditionalGallery>();
+        services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonThumbnailPainter, Sheets.UI.Conditional.ConditionalRibbonThumbnailPainter>();
+        services.AddSingleton<Sheets.UI.ConditionalPanelServices>();
         services.AddSingleton<LedgerFunctionCommands>();
         services.AddSingleton<ISheetTextTransform, SheetTextTransform>();
         services.AddSingleton<IWidthConversion, WidthConversion>();
@@ -132,12 +136,17 @@ internal static class LedgerDataComposition
             provider.GetRequiredService<TextConversionTableReader>()));
         services.AddSingleton<LedgerTextCommands>();
         services.AddSingleton<LedgerScriptCommands>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Panels.LedgerNameSource>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Panels.LedgerScenarioSource>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Panels.LedgerAccessibilitySource>();
+        services.AddSingleton<LedgerAccessibilityCommands>();
         services.AddSingleton<LedgerNameCommands>();
         services.AddSingleton<LedgerViewCommands>();
         services.AddSingleton<LedgerCalculationCommands>();
         services.AddSingleton<ISheetCellShift, SheetCellShift>();
         services.AddSingleton<ISheetRangeMove, SheetRangeMove>();
         services.AddSingleton<LedgerCellShiftCommands>();
+        services.AddSingleton<ILedgerFillToPrompt, LedgerFillToPrompt>();
         services.AddSingleton<LedgerSheetToolsCommands>();
         services.AddSingleton<LedgerInsertCommands>();
         services.AddSingleton<LedgerDataDialogCommands>();

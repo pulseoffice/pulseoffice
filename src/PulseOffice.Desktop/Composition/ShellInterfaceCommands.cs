@@ -88,6 +88,14 @@ public sealed class ShellInterfaceCommands(
             Keywords = ["shortcut", "keyboard", "hotkey", "keybinding"],
             Execute = (ctx, ct) => CustomizeAsync(ctx.Module, ct),
         },
+        new CommandDefinition
+        {
+            Id = new CommandId("shell.help.shortcuts"),
+            MenuPath = "help",
+            DefaultGesture = "F1",
+            Surface = CommandSurface.Menu | CommandSurface.Palette,
+            Execute = (ctx, ct) => dialogs.IsDialogOpen ? Task.CompletedTask : CustomizeAsync(ctx.Module, ct),
+        },
     ];
 
     private Avalonia.Controls.Window? Window() =>

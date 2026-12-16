@@ -2,8 +2,12 @@ using PulseOffice.Foundation.Modules;
 
 namespace PulseOffice.UI.Commands;
 
-public sealed class RibbonProjection(CommandRegistry registry, IRibbonDisplayMap displays)
+public sealed class RibbonProjection(CommandRegistry registry, IRibbonDisplayMap displays, IRibbonContextualTabs contextualTabs)
 {
+    public RibbonProjection(CommandRegistry registry, IRibbonDisplayMap displays) : this(registry, displays, RibbonContextualTabs.None)
+    {
+    }
+
     public RibbonProjection(CommandRegistry registry) : this(registry, RibbonDisplayMap.None)
     {
     }
@@ -24,6 +28,13 @@ public sealed class RibbonProjection(CommandRegistry registry, IRibbonDisplayMap
 
             var tab = BuildTab(tabNode.Segment, groups);
 
+            if (contextualTabs.SelectionFor(TabKey(tabNode)) is { } shownFor)
+            {
+                if ((context.Selection & shownFor) == 0) continue;
+                contextual.Add(tab with { IsContextual = true, AccentHex = tab.AccentHex ?? ModuleAccent(context.Module) });
+                continue;
+            }
+
             if (tab.IsContextual && !tab.Groups.Any(group => group.Items.Any(item => item.IsEnabled)))
                 continue;
 
@@ -32,6 +43,12 @@ public sealed class RibbonProjection(CommandRegistry registry, IRibbonDisplayMap
 
         return new RibbonModel([.. tabs, .. contextual], context.Module);
     }
+
+    private static string TabKey(CommandNode node) =>
+        node.Key.StartsWith("ribbon.", StringComparison.Ordinal) ? node.Key["ribbon.".Length..] : node.Key;
+
+    private static string? ModuleAccent(ModuleKind module) =>
+        module == ModuleKind.Shell ? null : ModuleIdentity.For(module).AccentHex;
 
     private RibbonGroup? BuildGroup(CommandNode node, CommandContext context)
     {

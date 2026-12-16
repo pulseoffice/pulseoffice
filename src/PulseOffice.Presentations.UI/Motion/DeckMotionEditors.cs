@@ -8,7 +8,7 @@ public interface IDeckMotionEditors
 
     TransitionEditor Transition(Presentation deck, Slide slide, MotionEditorLayout layout);
 
-    TransitionDialogView TransitionDialog(Presentation deck, Slide slide);
+    IReadOnlyList<string> SoundsIn(Presentation deck);
 
     AnimationPane Animations(AnimationPaneContext context);
 
@@ -35,8 +35,7 @@ public sealed class DeckMotionEditors(
     public TransitionEditor Transition(Presentation deck, Slide slide, MotionEditorLayout layout) =>
         new(slide.Transition, new TransitionEditorContext(deck, Samples(deck, slide)), transitions, layout);
 
-    public TransitionDialogView TransitionDialog(Presentation deck, Slide slide) =>
-        new(slide.Transition, new TransitionEditorContext(deck, Samples(deck, slide)), transitions);
+    public IReadOnlyList<string> SoundsIn(Presentation deck) => transitions.Catalog.SoundsIn(deck);
 
     public AnimationPane Animations(AnimationPaneContext context) => new(context, animations);
 }

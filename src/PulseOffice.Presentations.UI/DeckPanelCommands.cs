@@ -12,8 +12,12 @@ namespace PulseOffice.Presentations.UI;
 
 public sealed class DeckPanelCommands(
     IActiveDeckContext context,
-    ISidePanelHost panel) : DeckCommandSet(context)
+    ISidePanelHost panel,
+    PulseOffice.UI.Controls.Panels.IListPanels lists,
+    Panels.DeckAccessibilitySource accessibility) : DeckCommandSet(context)
 {
+    public const string AccessibilityPage = "accessibility";
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("deck.view.navigator", _ =>
@@ -24,6 +28,11 @@ public sealed class DeckPanelCommands(
         Command("deck.review.panel", _ =>
         {
             panel.Show("review");
+            return Task.CompletedTask;
+        }),
+        Command("deck.tools.accessibilityCheck", _ =>
+        {
+            lists.Show(AccessibilityPage, () => accessibility);
             return Task.CompletedTask;
         }),
         Command("deck.view.colorBar", _ =>
@@ -42,9 +51,5 @@ public sealed class DeckPanelCommands(
             EnabledWhen = _ => Context.Target is not null,
             Execute = (_, ct) => run(ct),
         };
-
-
-
-
 
 }

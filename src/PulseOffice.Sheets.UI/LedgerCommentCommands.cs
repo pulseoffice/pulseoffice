@@ -1,3 +1,4 @@
+using PulseOffice.Sheets.Addressing;
 using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.Document.Commands;
 using PulseOffice.Foundation.Modules;
@@ -17,7 +18,8 @@ public sealed class LedgerCommentCommands(
     PulseOffice.Foundation.Identity.IUserIdentity identity,
     LedgerReviewSource reviews,
     ICommentMentions mentions,
-    IMentionPickers pickers) : LedgerCommandSet(context)
+    IMentionPickers pickers,
+    ICommentBalloon? balloons = null) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -62,6 +64,15 @@ public sealed class LedgerCommentCommands(
         var existing = sheet.Comments.GetValueOrDefault(address);
 
         var people = ((IReviewSource)reviews).People;
+        if (balloons is not null && Context.CommentAnchorAt(address) is { } anchor)
+        {
+            var kind = existing is null ? CommentBalloonKind.New : CommentBalloonKind.Edit;
+            balloons.Show(new CommentBalloonRequest(anchor, kind) { Text = existing?.Text ?? string.Empty, People = () => people }, typed =>
+            {
+                if (Context.Workbook == workbook && workbook.Sheets.Contains(sheet) && !Protected(sheet)) Store(sheet, address, sheet.Comments.GetValueOrDefault(address), people, typed);
+            });
+            return;
+        }
         var prompt = new TextPromptView(texts["comment.explanation"], existing?.Text ?? string.Empty, texts, multiline: true);
         pickers.Create().Attach(prompt.Editor, () => people);
         var text = await dialogs.ShowAsync<string>(
@@ -70,7 +81,11 @@ public sealed class LedgerCommentCommands(
             .ConfigureAwait(true);
 
         if (text is null) return;
+        Store(sheet, address, existing, people, text);
+    }
 
+    private void Store(Worksheet sheet, CellAddress address, CellComment? existing, IReadOnlyList<string> people, string text)
+    {
         var previous = existing;
         var trimmed = text.Trim();
 

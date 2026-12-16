@@ -32,13 +32,14 @@ public sealed class LedgerChartCommands(
     IChartSourceLayout? sourceLayout = null,
     PulseOffice.Sheets.Formatting.ISpreadsheetLocale? locale = null,
     IChartTableSources? tableSources = null,
-    IChartSelectionShape? selectionShape = null) : LedgerCommandSet(context)
+    IChartSelectionShape? selectionShape = null,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null,
+    ILedgerChartEditSources? editSources = null) : LedgerCommandSet(context)
 {
     private readonly IChartSelectionShape _selectionShape = selectionShape ?? new ChartSelectionShape();
-    private readonly IChartSourceLayout _sourceLayout = sourceLayout ?? new ChartSourceLayout();
     private readonly PulseOffice.Sheets.Formatting.ISpreadsheetLocale _locale = locale ?? new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale();
-    private readonly ChartSourceReferences _references = new();
-    private readonly IChartTableSources _tableSources = tableSources ?? new ChartTableSources();
+    private readonly ILedgerChartEditSources _editSources = editSources ?? new LedgerChartEditSources(chartSettings, chartData, referenceSources, sourceLayout, locale, tableSources);
 
     public IEnumerable<CommandDefinition> GetCommands() => ChartCommands();
 
@@ -230,21 +231,13 @@ public sealed class LedgerChartCommands(
         if (Context.SelectedObject is not { Content: ChartDefinition chart } placed) return;
         if (RefusesObjects(workbook.Sheets[Context.SheetIndex])) return;
 
-        var updated = await chartEditor.EditAsync(chart, new PulseOffice.UI.Controls.Charts.ChartEditSource
+        if (format is not null)
         {
-            Culture = _locale.Culture,
-            Data = definition => chartData.Extract(workbook, definition),
-            RangeValidator = text => CellRange.TryParseA1(text, out _),
-            RangePicker = referenceSources.Picker(Dialogs.ReferenceShape.Range),
-            SeriesRanges = new PulseOffice.UI.Controls.Charts.ChartSeriesRangeEditing(
-                settings => _sourceLayout.Expand(chartSettings.Apply(chart, settings with { SeriesSources = null })),
-                text => SeriesReference(workbook, chart, text),
-                referenceSources.Picker(Dialogs.ReferenceShape.Range),
-                new PulseOffice.UI.Controls.Charts.ChartSeriesTables(
-                    () => [.. _tableSources.Tables(workbook).Select(table => new PulseOffice.UI.Controls.Charts.ChartTableChoice(table.Name, table.Columns))],
-                    text => _tableSources.Describe(text) is { } described ? new PulseOffice.UI.Controls.Charts.ChartTableColumn(described.Table, described.Column) : null,
-                    _tableSources.Reference)),
-        }, ct).ConfigureAwait(true);
+            format.Open(parts?.Take() ?? PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection);
+            return;
+        }
+
+        var updated = await chartEditor.EditAsync(chart, _editSources.For(workbook, chart, Context.SheetIndex), ct).ConfigureAwait(true);
 
         if (updated is null) return;
 
@@ -304,18 +297,6 @@ public sealed class LedgerChartCommands(
 
         Forward();
         Context.History?.Push(new Document.Commands.DelegateAction(texts["command.ledger.chart.moveToNewSheet.title"], redo: Forward, undo: Backward));
-    }
-
-    private string? SeriesReference(Workbook workbook, ChartDefinition chart, string text)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return null;
-        if (_tableSources.Describe(text) is { } table)
-            return workbook.DatabaseRanges.Find(table.Table) is not null ? text.Trim().TrimStart('=') : null;
-        var split = new SheetReferenceText().Split(text);
-        var sheet = split.Sheet ?? (string.IsNullOrEmpty(chart.SourceSheet) ? workbook.Sheets[Context.SheetIndex].Name : chart.SourceSheet);
-        return workbook.FindSheet(sheet) is { } found && CellRange.TryParseA1(split.Local, out var range)
-            ? _references.Write(found.Name, range)
-            : null;
     }
 
     private bool RefusesObjects(Worksheet sheet)

@@ -12,6 +12,7 @@ using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Choices;
 using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Galleries;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Preview;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Tabs;
@@ -27,7 +28,7 @@ public sealed record HeaderFooterServices(
     IDeckSlidePictures Pictures, IPageSketchLayout Pages, IIconCatalog Icons, ITextCatalog Texts,
     IGalleryNavigator Navigator, IHeaderFooterDateFormats DateFormats, PulseOffice.Text.Rich.ITextCultures Cultures);
 
-public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialogFooterOwner, IDialogSizeHint
 {
     private const double PreviewWidth = 320;
 
@@ -59,8 +60,11 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
     private readonly Control _slidesPage;
     private readonly Control _notesPage;
 
-    public HeaderFooterView(Presentation deck, Slide slide, HeaderFooterServices services)
+    private readonly bool _inPanel;
+
+    public HeaderFooterView(Presentation deck, Slide slide, HeaderFooterServices services, bool inPanel = false)
     {
+        _inPanel = inPanel;
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _slide = slide ?? throw new ArgumentNullException(nameof(slide));
         _services = services ?? throw new ArgumentNullException(nameof(services));
@@ -113,6 +117,10 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
     }
 
     public event EventHandler<object?>? Completed;
+
+    public event EventHandler? PreviewChanged;
+
+    public object? PreviewResult() => Result();
 
     public Control? Footer { get; }
 
@@ -203,6 +211,8 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
             BorderThickness = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Top,
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        if (_inPanel)
+            return ReferenceEquals(preview, _slidePreview) ? settings : new StackPanel { Spacing = _metrics.SpacingLarge, Children = { settings, frame } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
         Grid.SetColumn(frame, 1);
         grid.Children.Add(settings);
@@ -233,17 +243,9 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
         _footerRow.IsVisible = settings.ShowFooter;
         _notesHeaderText.IsEnabled = _notesHeader.IsChecked == true;
         _notesFooterText.IsEnabled = _notesFooter.IsChecked == true;
+        PreviewChanged?.Invoke(this, EventArgs.Empty);
 
-        var ratio = _deck.Size.Width.Value > 0 ? (double)_deck.Size.Height.Value / _deck.Size.Width.Value : 9.0 / 16.0;
-        var height = PreviewWidth * ratio;
-        var picture = _services.Pictures.Create(_deck, _slide, PreviewWidth, height, new SlidePictureOptions { HeaderFooter = settings });
-        var overlay = new FooterPlaceholderOverlay(PreviewWidth, height, settings.ShowDate, settings.ShowFooter, settings.ShowSlideNumber);
-        Placeholders = overlay.Boxes;
-        _slidePreview.Children.Clear();
-        _slidePreview.Width = PreviewWidth;
-        _slidePreview.Height = height;
-        _slidePreview.Children.Add(picture);
-        _slidePreview.Children.Add(overlay);
+        if (!_inPanel) ShowSlide(settings);
 
         var header = _notesHeader.IsChecked == true ? _notesHeaderText.Text : null;
         var footer = _notesFooter.IsChecked == true ? _notesFooterText.Text : null;
@@ -254,6 +256,20 @@ public sealed class HeaderFooterView : UserControl, IDialogContent, IDialogFoote
             Footer = new PageSketchBand(8, 4, footer, null, _notesNumber.IsChecked == true ? "1" : null),
             Body = PageSketchBody.TextLines,
         };
+    }
+
+    private void ShowSlide(HeaderFooterSettings settings)
+    {
+        var ratio = _deck.Size.Width.Value > 0 ? (double)_deck.Size.Height.Value / _deck.Size.Width.Value : 9.0 / 16.0;
+        var height = PreviewWidth * ratio;
+        var picture = _services.Pictures.Create(_deck, _slide, PreviewWidth, height, new SlidePictureOptions { HeaderFooter = settings });
+        var overlay = new FooterPlaceholderOverlay(PreviewWidth, height, settings.ShowDate, settings.ShowFooter, settings.ShowSlideNumber);
+        Placeholders = overlay.Boxes;
+        _slidePreview.Children.Clear();
+        _slidePreview.Width = PreviewWidth;
+        _slidePreview.Height = height;
+        _slidePreview.Children.Add(picture);
+        _slidePreview.Children.Add(overlay);
     }
 
     private string DateText(HeaderFooterSettings settings) =>

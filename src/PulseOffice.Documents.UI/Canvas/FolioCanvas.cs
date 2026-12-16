@@ -139,6 +139,8 @@ public sealed class FolioCanvas : Control
 
     public double Scale => _arrangement.Scale;
 
+    public Rect? ObjectBounds(string id) => _objectGestures.ObjectBounds(id);
+
     private CommentInks Inks() => new(Shade(PulseOffice.UI.Theming.Palette.Keys.SurfaceRaised, OnAccent), Shade(PulseOffice.UI.Theming.Palette.Keys.SurfaceSunken, OnAccent),
         this.FindResource(PulseOffice.UI.Theming.Palette.Keys.TextPrimary) as IBrush ?? Brushes.Black);
 
@@ -163,6 +165,8 @@ public sealed class FolioCanvas : Control
     public event EventHandler? MenuRequested;
 
     public event EventHandler? ObjectActivated;
+
+    public (Rect Bounds, Point Point)? LastActivation { get; private set; }
 
     public void SetZoom(ViewZoom zoom)
     {
@@ -417,7 +421,13 @@ public sealed class FolioCanvas : Control
         if (_objectGestures.ObjectAt(point.Position) is { } hit)
         {
             _editor.SelectObject(hit.Box.ObjectId);
-            if (e.ClickCount == 2) ObjectActivated?.Invoke(this, EventArgs.Empty);
+            if (e.ClickCount == 2)
+            {
+                var box = hit.Box.Bounds;
+                LastActivation = (new Rect(box.X, box.Y, box.Width, box.Height),
+                    new Point((point.Position.X - hit.Slot.X) / Scale, (point.Position.Y - hit.Slot.Y) / Scale));
+                ObjectActivated?.Invoke(this, EventArgs.Empty);
+            }
             _objectGestures.PointMember(hit, point.Position);
             if (_objectGestures.BeginObjectGesture(point.Position, e.ClickCount)) e.Pointer.Capture(this);
             e.Handled = true;

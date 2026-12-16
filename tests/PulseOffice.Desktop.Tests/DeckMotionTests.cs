@@ -85,14 +85,62 @@ public sealed class DeckMotionTests : IDisposable
     }
 
     [Fact]
-    public Task Il_dialogo_delle_transizioni_ha_la_galleria_a_gruppi_e_le_opzioni_a_icone() => _session.Dispatch(async () =>
+    public Task The_ribbon_effect_gallery_offers_every_preset_and_adds_one_undo_step() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        var commands = shell.Service<DeckMotionCommands>();
+        var presets = shell.Service<IAnimationPresetRegistry>();
+        var expected = new[] { AnimationCategory.Entrance, AnimationCategory.Emphasis, AnimationCategory.Exit, AnimationCategory.MotionPath }
+            .Sum(category => presets.Presets(category).Count);
+        var choices = commands.AnimationChoices();
+        Assert.Equal(expected, choices.Count);
+        Assert.Equal(4, choices.Select(choice => choice.Section).Distinct().Count());
+
+        var slide = shell.Target.CurrentSlide()!;
+        var key = choices.First(choice => choice.Key.StartsWith("Exit:", StringComparison.Ordinal)).Key;
+        Assert.NotNull(commands.EffectFor(key));
+        Assert.Empty(slide.Animations);
+
+        await shell.Command("deck.anim.gallery").Execute(CommandContext.Empty with { Argument = key }, CancellationToken.None);
+        Assert.Equal(AnimationCategory.Exit, Assert.Single(slide.Animations).Category);
+        shell.Target.Actions.History.Undo();
+        Assert.Empty(slide.Animations);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task The_animation_panel_offers_direction_text_unit_sound_and_play_from_here() => _session.Dispatch(async () =>
     {
         await using var shell = await Open();
         var slide = shell.Target.CurrentSlide()!;
-        var dialog = shell.Service<IDeckMotionEditors>().TransitionDialog(shell.Target.Deck, slide);
-        var window = Host(dialog);
+        var text = slide.Elements.OfType<TextElement>().First();
+        shell.Target.Actions.AddAnimation(slide, new AnimationEffect { Id = "a1", TargetId = text.Id, Category = AnimationCategory.Entrance, Preset = "fly-in" });
+        shell.Settle();
+        var pane = shell.View.AnimationPanelPane!;
+        pane.Select("a1");
+        shell.Settle();
 
-        var editor = dialog.Editor;
+        Assert.Equal(8, pane.DirectionsOf(slide.Animations[0]).Count);
+        Assert.NotNull(pane.PlayFromButton);
+        var boxes = pane.Options.GetVisualDescendants().OfType<ComboBox>().ToList();
+        var names = boxes.Select(Avalonia.Automation.AutomationProperties.GetName).ToList();
+        var texts = shell.Service<PulseOffice.Localization.ITextCatalog>();
+        Assert.Contains(texts["deck.motion.textBy"], names);
+        Assert.Contains(texts["deck.motion.sound"], names);
+
+        boxes[names.IndexOf(texts["deck.motion.textBy"])].SelectedIndex = 1;
+        Assert.Equal(TextIterationUnit.Word, slide.Animations[0].TextBy);
+        shell.Target.Actions.History.Undo();
+        Assert.Null(slide.Animations[0].TextBy);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Il_pannello_delle_transizioni_ha_la_galleria_a_gruppi_e_le_opzioni_a_icone() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        var slide = shell.Target.CurrentSlide()!;
+        var editor = shell.Service<IDeckMotionEditors>().Transition(shell.Target.Deck, slide, MotionEditorLayout.Panel);
+        var window = Host(editor);
+
         Assert.Equal(Enum.GetValues<TransitionKind>().Length, editor.TransitionGallery.Items.Count);
         Assert.Equal(3, editor.TransitionGallery.Items.Select(item => item.Group).Distinct().Count());
         Assert.False(editor.DirectionVisible);
@@ -102,7 +150,6 @@ public sealed class DeckMotionTests : IDisposable
         Assert.True(editor.DirectionVisible);
         Assert.NotNull(editor.Directions);
         Assert.Equal(4, editor.Directions!.Items.Count);
-        Assert.True(dialog.Preview.IsPlaying);
 
         editor.Directions.SelectedIndex = 2;
         Assert.Equal(TransitionDirection.Up, editor.Transition.Direction);

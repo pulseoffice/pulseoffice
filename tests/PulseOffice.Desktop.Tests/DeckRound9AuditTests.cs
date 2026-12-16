@@ -71,6 +71,13 @@ public sealed class DeckRound9AuditTests : IDisposable
         return shell;
     }
 
+    private sealed class ScriptedPanels(Func<Control, Task<object?>> answer) : PulseOffice.Presentations.UI.Design.IDeckPanelEditing
+    {
+        public async Task<T?> EditAsync<T>(DeckTarget target, string key, string description, PulseOffice.UI.Controls.Panels.ILivePreviewContent view,
+            Action<T> preview, CancellationToken ct, string? returnTo = null) where T : class =>
+            await answer((Control)view).ConfigureAwait(true) as T;
+    }
+
     private sealed class ScriptedDialogs(Func<Control, Task<object?>> answer) : IDialogService
     {
         public bool IsDialogOpen => false;
@@ -152,40 +159,14 @@ public sealed class DeckRound9AuditTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task The_animation_dialog_does_not_edit_a_slide_deleted_while_it_is_open() => _session.Dispatch(async () =>
+    public Task The_animation_command_opens_the_side_panel_without_a_modal() => _session.Dispatch(async () =>
     {
         await using var shell = await Open();
-        var target = shell.Target;
-        target.Actions.AddSlide(SlideLayout.TitleOnly, 0);
-        var slide = target.CurrentSlide()!;
-        var element = slide.Elements[0];
-        target.Actions.AddAnimation(slide, new AnimationEffect { Id = "a1", TargetId = element.Id, Category = AnimationCategory.Entrance, Preset = "fade" });
-        var dialogs = new ScriptedDialogs(content =>
-        {
-            target.Actions.DeleteSlide(slide);
-            ((AnimationDialogView)content).Pane.Remove("a1");
-            return Task.FromResult<object?>(null);
-        });
-        var commands = new DeckMotionCommands(shell.Service<IActiveDeckContext>(), shell.Service<IDeckMotionEditors>(),
-            shell.Service<ITransitionCatalog>(), dialogs, shell.Service<PulseOffice.Localization.ITextCatalog>());
-        var command = commands.GetCommands().Single(each => each.Id == new CommandId("deck.animation.dialog"));
-        await command.Execute(null!, CancellationToken.None);
-
-        Assert.Single(slide.Animations);
-        target.Actions.History.Undo();
-        Assert.Contains(slide, target.Deck.Slides);
-        Assert.Single(slide.Animations);
-    }, CancellationToken.None);
-
-    [Fact]
-    public Task The_animation_dialog_is_available_on_a_slide_without_animations() => _session.Dispatch(async () =>
-    {
-        await using var shell = await Open();
-        var commands = new DeckMotionCommands(shell.Service<IActiveDeckContext>(), shell.Service<IDeckMotionEditors>(),
-            shell.Service<ITransitionCatalog>(), new ScriptedDialogs(_ => Task.FromResult<object?>(null)), shell.Service<PulseOffice.Localization.ITextCatalog>());
-        var command = commands.GetCommands().Single(each => each.Id == new CommandId("deck.animation.dialog"));
+        var command = shell.Service<DeckMotionCommands>().GetCommands().Single(each => each.Id == new CommandId("deck.animation.dialog"));
         Assert.Empty(shell.Target.CurrentSlide()!.Animations);
         Assert.True(command.EnabledWhen!(null!));
+        await command.Execute(null!, CancellationToken.None);
+        Assert.Empty(shell.Target.CurrentSlide()!.Animations);
     }, CancellationToken.None);
 
     [Fact]
@@ -204,7 +185,7 @@ public sealed class DeckRound9AuditTests : IDisposable
             shell.Service<PulseOffice.UI.Controls.Forms.IFormDesignMode>(), shell.Service<PulseOffice.Document.Forms.IFormControlInteraction>(),
             shell.Service<PulseOffice.Presentations.Remote.IRemoteSession>(),
             shell.Service<IShowMediaPlayer>(), shell.Service<IShowMediaSessions>(), shell.Service<ShowSetupServices>(),
-            shell.Service<ICustomShowEditing>(), shell.Service<PulseOffice.UI.Controls.Links.ILinkTips>(), shell.Service<IDeckLinkTips>(),
+            shell.Service<PulseOffice.UI.Controls.Links.ILinkTips>(), shell.Service<IDeckLinkTips>(),
             shell.Service<IDeckShowMacros>(), shell.Service<IShowMessagesFactory>());
         var command = commands.GetCommands().Single(each => each.Id == new CommandId("deck.setupShow"));
         await command.Execute(null!, CancellationToken.None);
@@ -227,7 +208,7 @@ public sealed class DeckRound9AuditTests : IDisposable
         var other = target.Deck.Slides.First(slide => !ReferenceEquals(slide, opened));
         var before = target.Deck.MasterOf(other);
         var choices = shell.Service<IThemeChoices>();
-        var dialogs = new ScriptedDialogs(_ =>
+        var dialogs = new ScriptedPanels(_ =>
         {
             target.GoToSlide(target.Deck.IndexOf(other));
             var choice = choices.For(target.Deck).First(each => each.Theme != target.Deck.Theme);

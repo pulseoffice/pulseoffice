@@ -43,6 +43,8 @@ public sealed record SheetTarget
 
     public Func<PulseOffice.UI.Controls.Shapes.ObjectNudge, bool> NudgeObjects { get; init; } = _ => false;
 
+    public Func<PlacedObject, PulseOffice.UI.Controls.Formatting.ObjectPlace?> PlaceOf { get; init; } = _ => null;
+
     public required Action<IEnumerable<PlacedObject>> WriteSelectedObjects { get; init; }
 
     public required Action<int> SelectSheet { get; init; }
@@ -60,6 +62,8 @@ public sealed record SheetTarget
     public Func<string, bool>? InsertIntoEntry { get; init; }
 
     public Action<CellAddress>? Reveal { get; init; }
+
+    public Func<CellAddress, PulseOffice.UI.Controls.Review.CommentPlace?>? CommentAnchor { get; init; }
 }
 
 public enum SheetInputArea { NameBox, FormulaBar, Grid }
@@ -82,6 +86,8 @@ public interface IActiveSheetContext
     void SelectRange(CellRange range);
 
     void RevealCell(CellAddress address) { }
+
+    PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(CellAddress address) => null;
 
     bool ViewOption(string key);
 
@@ -106,6 +112,8 @@ public interface IActiveSheetContext
     void SelectSheet(int index);
 
     bool NudgeObjects(PulseOffice.UI.Controls.Shapes.ObjectNudge nudge) => false;
+
+    PulseOffice.UI.Controls.Formatting.ObjectPlace? PlaceOf(PlacedObject placed) => null;
 
     void Attach(SheetTarget target);
 
@@ -164,6 +172,8 @@ public sealed class ActiveSheetContext : IActiveSheetContext
 
     public void RevealCell(CellAddress address) => _target?.Reveal?.Invoke(address);
 
+    public PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(CellAddress address) => _target?.CommentAnchor?.Invoke(address);
+
     public bool ViewOption(string key) => _target?.ReadViewOption(key) ?? false;
 
     public void ToggleViewOption(string key) => _target?.WriteViewOption(key, !ViewOption(key));
@@ -181,6 +191,8 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     public void SelectSheet(int index) => _target?.SelectSheet(index);
 
     public bool NudgeObjects(PulseOffice.UI.Controls.Shapes.ObjectNudge nudge) => _target?.NudgeObjects(nudge) ?? false;
+
+    public PulseOffice.UI.Controls.Formatting.ObjectPlace? PlaceOf(PlacedObject placed) => _target?.PlaceOf(placed);
 
     public event EventHandler? TargetChanged;
 

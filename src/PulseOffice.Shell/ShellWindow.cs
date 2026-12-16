@@ -45,6 +45,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private readonly DocumentTabsView _documentTabs;
     private readonly Panel _workspaceHost;
     private readonly SidePanelView _sidePanel;
+    private readonly NarrowWindowSidePanel _narrowPanel;
 
     private readonly DialogHost _dialogHost;
     private readonly IShortcutDispatcher _shortcuts;
@@ -188,6 +189,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _ribbon.KeyTipRegions.Add(new PulseOffice.UI.Controls.Ribbon.ButtonKeyTipRegion(_statusBar, _ribbon.KeyTipCollector));
         _workspaceHost = new Panel();
         _sidePanel = sidePanel;
+        _narrowPanel = new NarrowWindowSidePanel(sidePanel);
+        PropertyChanged += (_, change) => { if (change.Property == BoundsProperty) _narrowPanel.Resized(Bounds.Width); };
         _workspaceHost.Themed(Panel.BackgroundProperty, Palette.Keys.Surface);
 
         var workArea = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -535,20 +538,6 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
                     }),
             ];
 
-    public async Task ShowShortcutsAsync()
-    {
-        if (_dialogHost.IsDialogOpen) return;
-
-        await _dialogHost.ShowAsync(
-            new ShortcutsView(_shortcuts.Known(_context), _texts),
-            new DialogOptions
-            {
-                TitleKey = "dialog.shortcuts.title",
-                PreferredWidth = 560,
-                CanCancelWithBackdrop = true,
-            });
-    }
-
     public async Task ShowCommandPaletteAsync()
     {
         if (_dialogHost.IsDialogOpen) return;
@@ -675,6 +664,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         _ribbon.Update(_surfaces.BuildRibbon(context));
 
+        _narrowPanel.ModuleShown(context.Module);
         if (context.Module != ModuleKind.Shell) ShowAccent(context.Module);
         else if (_workspace.Active is null) ShowAccent(ModuleKind.Shell);
 

@@ -10,7 +10,9 @@ public sealed class FolioChartCommands(
     IActiveFolioContext context,
     IFolioObjectEditing objects,
     IChartEditor charts,
-    IInlineChartData data) : FolioCommandSet(context)
+    IInlineChartData data,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -29,6 +31,11 @@ public sealed class FolioChartCommands(
     private async Task EditAsync(CancellationToken ct)
     {
         if (Editor is not { SelectedObjectId: { } id } editor || Chart(editor) is not { } chart) return;
+        if (format is not null)
+        {
+            format.Open(parts?.Take() ?? PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection);
+            return;
+        }
         if (await charts.EditAsync(chart, data.Source(editor.Services.Cultures.For(editor.Document.Language)), ct).ConfigureAwait(true) is not { } updated) return;
         if (editor.Document.Objects.Find(id) is null) return;
 

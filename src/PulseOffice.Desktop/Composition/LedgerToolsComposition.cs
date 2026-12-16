@@ -161,6 +161,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<IChartSheetReferences, ChartSheetReferences>();
         services.AddSingleton<IObjectPlacementMementos, ObjectPlacementMementos>();
         services.AddSingleton<IChartSourceLayout, ChartSourceLayout>();
+        services.AddSingleton<PulseOffice.Sheets.UI.ILedgerChartEditSources, PulseOffice.Sheets.UI.LedgerChartEditSources>();
         services.AddSingleton<IChartSourceReferences, ChartSourceReferences>();
         services.AddSingleton<IDefinedNameRules, DefinedNameRules>();
         services.AddSingleton<ITableRenaming, TableRenaming>();

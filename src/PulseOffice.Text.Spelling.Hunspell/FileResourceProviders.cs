@@ -100,7 +100,11 @@ public static class ResourceFiles
 
             try
             {
-                files = Directory.GetFiles(folder, $"{prefix}_*{extension}", SearchOption.AllDirectories);
+                files =
+                [
+                    .. Directory.GetFiles(folder, $"{prefix}_*{extension}", SearchOption.AllDirectories),
+                    .. Directory.GetFiles(folder, $"{prefix}_*{extension}{CompressedText.Suffix}", SearchOption.AllDirectories),
+                ];
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -119,7 +123,8 @@ public static class ResourceFiles
 
     private static LanguageTag Tag(string file, string prefix)
     {
-        var name = Path.GetFileNameWithoutExtension(file)[(prefix.Length + 1)..];
+        var plain = CompressedText.IsCompressed(file) ? file[..^CompressedText.Suffix.Length] : file;
+        var name = Path.GetFileNameWithoutExtension(plain)[(prefix.Length + 1)..];
 
         var version = name.LastIndexOf("_v", StringComparison.OrdinalIgnoreCase);
         if (version > 0) name = name[..version];

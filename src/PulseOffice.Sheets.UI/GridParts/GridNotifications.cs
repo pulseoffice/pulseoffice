@@ -8,7 +8,7 @@ internal sealed class GridNotifications(object sender)
     public event EventHandler<string>? TypingStarted;
     public event EventHandler<CellAddress>? ChoicesRequested;
     public event EventHandler<SheetGridView.FillRequest>? FillRequested;
-    public event EventHandler<int>? FilterRequested;
+    public event EventHandler<SheetGridView.FilterButtonRequest>? FilterRequested;
     public event EventHandler? ReferenceCommitRequested;
     public event EventHandler? ReferenceCancelRequested;
     public event EventHandler<string>? ContextMenuRequested;
@@ -35,7 +35,7 @@ internal sealed class GridNotifications(object sender)
 
     public void Fill(SheetGridView.FillRequest request) => FillRequested?.Invoke(sender, request);
 
-    public void Filter(int column) => FilterRequested?.Invoke(sender, column);
+    public void Filter(SheetGridView.FilterButtonRequest request) => FilterRequested?.Invoke(sender, request);
 
     public void CommitReference() => ReferenceCommitRequested?.Invoke(sender, EventArgs.Empty);
 

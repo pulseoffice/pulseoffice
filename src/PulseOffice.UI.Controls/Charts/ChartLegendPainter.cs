@@ -9,9 +9,9 @@ public sealed class ChartLegendPainter(ChartText text)
 {
     private const double Swatch = 10;
     private const double Gap = 4;
-    private const double RowHeight = 18;
+    internal const double RowHeight = 18;
     private const double Spacing = 14;
-    private const double SideWidth = 110;
+    internal const double SideWidth = 110;
     private const double FontSize = 10;
 
     public Rect Reserve(LegendPosition position, IReadOnlyList<ChartLegendItem> items, Rect area)

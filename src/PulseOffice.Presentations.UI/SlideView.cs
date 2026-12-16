@@ -37,6 +37,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     private readonly IBrush _drawingInk = new SolidColorBrush(Color.FromArgb(230, 37, 99, 235));
     private readonly IPen _drawingLine = new Pen(new SolidColorBrush(Color.FromArgb(230, 37, 99, 235)), 1.5);
     private const double MinimumGridPixels = 4;
+    private const double OnionSkinOpacity = 0.3;
 
     private Rect _target;
     private double _scale = 1;
@@ -198,6 +199,8 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
     public bool ShowComments { get; set; } = true;
 
+    public Slide? OnionSkin { get; set; }
+
     public SlideOutputQuality Quality { get; set; } = SlideOutputQuality.Color;
 
     public PulseOffice.Document.Forms.IFormControlInteraction? Forms { get; set; }
@@ -336,6 +339,9 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     public Rect Target => _target;
 
     public double Scale => _scale;
+
+    public Rect MarkerAt(PulseOffice.Foundation.Units.Twip x, PulseOffice.Foundation.Units.Twip y) =>
+        new(_target.X + x.Value * _scale, _target.Y + y.Value * _scale, 16, 16);
 
     public const double TwipsPerPixel = 15;
 
@@ -677,6 +683,10 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
             Chrome = Chrome,
             Fields = Fields,
         }, _target);
+
+        if (Editable && OnionSkin is { } under && Deck is { } onionDeck)
+            using (context.PushOpacity(OnionSkinOpacity))
+                _renderer.Render(context, under, Size, _target, onionDeck.ThemeOf(under), onionDeck.MasterOf(under), Palette(), null, Chrome, Fields);
 
         if (Editable && Grid is { } grid)
         {

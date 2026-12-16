@@ -5,6 +5,7 @@ using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Localization;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.TextFormat;
 
 namespace PulseOffice.Documents.UI.StyleCatalog;
@@ -38,8 +39,13 @@ public sealed class FolioStyleDialogs(
     ICharacterSampleLayout samples,
     PulseOffice.UI.Controls.StylePanels.IStyleRenamePrompt renames,
     IFolioTableStyleForm tableStyles,
+    IFormSectionsPanels sections,
+    ILivePreviewPanels panels,
     ITextCatalog texts) : IFolioStyleDialogs
 {
+    private const string PanelKey = "styles.edit";
+    private const string ReturnKey = "styles";
+
     public async Task<string?> NameAsync(FolioEditor editor, StyleFamily family, string? suggestion, string? basis, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(editor);
@@ -109,10 +115,11 @@ public sealed class FolioStyleDialogs(
                 await CharacterAsync(editor, character, ct).ConfigureAwait(true);
                 break;
             case StyleFamily.List when sheet.List.Contains(name):
-                var values = await tabbed.AskAsync("command.folio.list.bulletsNumbering.title", lists.ListTabs(sheet, name, 0, editor.Document.Language), ct).ConfigureAwait(true);
-                if (values is null) return;
-                var (style, levels, _, _) = lists.ReadList(sheet, name, values);
-                Commit(editor, () => styles.Change(editor.Document, editor.History, sheet.List, style, list => list.Levels = levels, "list-style"));
+                await PanelAsync(editor, names.Title(name), lists.ListTabs(sheet, name, 0, editor.Document.Language), values =>
+                {
+                    var (style, levels, _, _) = lists.ReadList(sheet, name, values);
+                    styles.Change(editor.Document, editor.History, sheet.List, style, list => list.Levels = levels, "list-style");
+                }, ct).ConfigureAwait(true);
                 break;
             case StyleFamily.Page when sheet.Page.Contains(name):
                 await pages.EditAsync(editor, name, ct).ConfigureAwait(true);
@@ -127,10 +134,12 @@ public sealed class FolioStyleDialogs(
     {
         var sheet = editor.Document.Styles;
         var effective = resolver.ResolveTableStyle(sheet, style.Name);
-        if (await tabbed.AskAsync("folio.styles.edit.title", tableStyles.Tabs(effective), ct).ConfigureAwait(true) is not { } values) return;
-        var changed = tableStyles.Read(effective, style.Table, values);
-        if (changed == style.Table) return;
-        Commit(editor, () => styles.Change(editor.Document, editor.History, sheet.Table, style.Name, edited => edited.Table = changed, "style-edit"));
+        var original = style.Table;
+        await PanelAsync(editor, names.Title(style.Name), tableStyles.Tabs(effective), values =>
+        {
+            var changed = tableStyles.Read(effective, original, values);
+            if (changed != original) styles.Change(editor.Document, editor.History, sheet.Table, style.Name, edited => edited.Table = changed, "style-edit");
+        }, ct).ConfigureAwait(true);
     }
 
     private async Task ParagraphAsync(FolioEditor editor, ParagraphStyle style, CancellationToken ct)
@@ -157,27 +166,25 @@ public sealed class FolioStyleDialogs(
         var tabs = new List<FormTab> { organizer };
         tabs.AddRange(paragraphs.Tabs(scope).Select(tab => tab with { Fields = [.. tab.Fields.Where(field => field.Key is not ("break" or "pageStyle" or "pageNumber"))] }));
         tabs.AddRange(characters.Tabs(run));
-        if (await tabbed.AskAsync("folio.styles.edit.title", tabs, ct, width: 680).ConfigureAwait(true) is not { } values) return;
-        var paragraphChange = paragraphs.Read(scope, values);
-        var characterChange = characters.Read(run, values);
-        var parentIndex = values.Choice("parent", parents.Count + 1);
-        var nextIndex = values.Choice("next", others.Count + 1);
-        var outline = (int)Math.Round(values.Number("outline", 0));
-        var display = values.Text("display").Trim();
-        var linkChoice = values.Choice("link", partners.Count + 2);
-        StyleLink link = linkChoice switch
+        await PanelAsync(editor, names.Title(style), tabs, values =>
         {
-            0 => new StyleLink.None(),
-            1 => new StyleLink.ToNew(),
-            _ => new StyleLink.ToExisting(partners[linkChoice - 2]),
-        };
-        Commit(editor, () =>
-        {
-            using var step = editor.History.BeginTransaction("style-edit");
+            var paragraphChange = paragraphs.Read(scope, values);
+            var characterChange = characters.Read(run, values);
+            var parentIndex = values.Choice("parent", parents.Count + 1);
+            var nextIndex = values.Choice("next", others.Count + 1);
+            var outline = (int)Math.Round(values.Number("outline", 0));
+            var display = values.Text("display").Trim();
+            var linkChoice = values.Choice("link", partners.Count + 2);
+            StyleLink link = linkChoice switch
+            {
+                0 => new StyleLink.None(),
+                1 => new StyleLink.ToNew(),
+                _ => new StyleLink.ToExisting(partners[linkChoice - 2]),
+            };
             ChangeParagraph(editor, style, paragraphChange, characterChange, parentIndex == 0 ? null : parents[parentIndex - 1],
                 nextIndex == 0 ? null : others[nextIndex - 1], outline, display);
             if (linkChoice != linkedIndex) styles.Link(editor.Document, editor.History, style.Name, link);
-        });
+        }, ct).ConfigureAwait(true);
     }
 
     private void ChangeParagraph(FolioEditor editor, ParagraphStyle style, ParagraphProperties paragraphChange, CharacterChange characterChange,
@@ -209,14 +216,12 @@ public sealed class FolioStyleDialogs(
             ]),
         };
         tabs.AddRange(characters.Tabs(run));
-        if (await tabbed.AskAsync("folio.styles.edit.title", tabs, ct).ConfigureAwait(true) is not { } values) return;
-        var change = characters.Read(run, values);
-        var parentIndex = values.Choice("parent", parents.Count + 1);
-        var display = values.Text("display").Trim();
-        var linkChoice = values.Choice("link", partners.Count + 1);
-        Commit(editor, () =>
+        await PanelAsync(editor, names.Title(style), tabs, values =>
         {
-            using var step = editor.History.BeginTransaction("style-edit");
+            var change = characters.Read(run, values);
+            var parentIndex = values.Choice("parent", parents.Count + 1);
+            var display = values.Text("display").Trim();
+            var linkChoice = values.Choice("link", partners.Count + 1);
             styles.Change(editor.Document, editor.History, sheet.Character, style.Name, edited =>
             {
                 edited.Character = change.Apply(edited.Character);
@@ -226,11 +231,20 @@ public sealed class FolioStyleDialogs(
             if (linkChoice == linkedIndex) return;
             if (linkChoice > 0) styles.Link(editor.Document, editor.History, partners[linkChoice - 1], new StyleLink.ToExisting(style.Name));
             else if (style.LinkedStyleName is { } previous) styles.Link(editor.Document, editor.History, previous, new StyleLink.None());
-        });
+        }, ct).ConfigureAwait(true);
     }
 
-    private void Commit(FolioEditor editor, Action change)
+    private async Task PanelAsync(FolioEditor editor, string title, IReadOnlyList<FormTab> tabs, Action<IReadOnlyDictionary<string, object>> apply,
+        CancellationToken ct)
     {
-        if (!editor.RefusesDocumentEdit()) editor.Change(change);
+        var view = sections.Create(title, tabs);
+        void Apply(IReadOnlyDictionary<string, object> values) => editor.Change(() =>
+        {
+            using var step = editor.History.BeginTransaction("style-edit");
+            apply(values);
+        });
+        var values = await panels.EditAsync<Dictionary<string, object>>(editor.History, PanelKey, "style-edit", view, Apply, ct, ReturnKey)
+            .ConfigureAwait(true);
+        if (values is not null && !editor.RefusesDocumentEdit()) Apply(values);
     }
 }

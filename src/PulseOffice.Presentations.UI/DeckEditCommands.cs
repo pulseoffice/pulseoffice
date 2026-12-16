@@ -13,6 +13,7 @@ public sealed class DeckEditCommands(
     ITextCatalog texts,
     IDeckTextInsertion insertion,
     Design.HeaderFooterServices headerFooter,
+    Design.IDeckPanelEditing panels,
     PulseOffice.UI.Controls.ISymbolRecents? symbols = null) : DeckCommandSet(context)
 {
     private static readonly (string Id, SlideLayout Layout)[] Layouts =
@@ -104,12 +105,16 @@ public sealed class DeckEditCommands(
     private async Task HeaderFooterAsync(CancellationToken ct)
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
-        var result = await dialogs.ShowAsync<Design.HeaderFooterResult>(
-            new Design.HeaderFooterView(t.Deck, slide, headerFooter),
-            new PulseOffice.UI.Controls.Services.DialogOptions { TitleKey = "command.deck.insert.headerFooter.title", PreferredWidth = 780 },
-            ct).ConfigureAwait(true);
+        var title = texts["command.deck.insert.headerFooter.title"];
+        var result = await panels.EditAsync<Design.HeaderFooterResult>(t, "deck.headerFooter", title,
+            new Design.HeaderFooterView(t.Deck, slide, headerFooter, inPanel: true), preview => ApplyHeaderFooter(t, preview), ct).ConfigureAwait(true);
         if (result is null || Context.Target is not { } target) return;
-        using var step = target.Actions.History.BeginTransaction(texts["command.deck.insert.headerFooter.title"]);
+        using var step = target.Actions.History.BeginTransaction(title);
+        ApplyHeaderFooter(target, result);
+    }
+
+    private static void ApplyHeaderFooter(DeckTarget target, Design.HeaderFooterResult result)
+    {
         target.Actions.SetHeaderFooter(result.Slides);
         target.Actions.SetNotesMaster(result.Notes);
         target.Actions.SetHandoutMaster(result.Handout);

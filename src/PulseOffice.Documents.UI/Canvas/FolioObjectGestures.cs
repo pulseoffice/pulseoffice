@@ -84,6 +84,13 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
         else services.Adjusting.Draw(context, adjustable.Shape, adjustable.Frame, AdjustSize);
     }
 
+    public Rect? ObjectBounds(string id)
+    {
+        if (services.Objects.Find(editor.DisplayLayout, id, out var index) is not { } box || index >= canvas.Slots.Count) return null;
+        var slot = canvas.Slots[index];
+        return new Rect(slot.X + box.Bounds.X * canvas.Scale, slot.Y + box.Bounds.Y * canvas.Scale, box.Bounds.Width * canvas.Scale, box.Bounds.Height * canvas.Scale);
+    }
+
     public bool BeginObjectGesture(Point point, int clicks)
     {
         if (clicks > 1 || editor.ReadOnly() || editor.SelectedObjectId is not { } id || editor.Document.Objects.Find(id) is not { } item) return false;

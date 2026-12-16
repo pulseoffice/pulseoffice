@@ -1,0 +1,167 @@
+using PulseOffice.Document.Commands;
+using PulseOffice.Localization;
+using PulseOffice.Sheets.Engine.Operations;
+using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Notifications;
+using PulseOffice.UI.Controls.Panels;
+using PulseOffice.UI.Controls.Services;
+
+namespace PulseOffice.Sheets.UI.Panels;
+
+public sealed class LedgerScenarioSource(
+    IActiveSheetContext context,
+    IScenarioManager scenarios,
+    Dialogs.IScenarioPlanner planner,
+    IDialogService dialogs,
+    IStatusBarService status,
+    Dialogs.ISheetReferenceSources sources,
+    Dialogs.ISheetReferenceReader reader,
+    ISheetEditGuard guard,
+    ITextCatalog texts) : LedgerListSource(context)
+{
+    public const string Duplicate = "duplicate";
+    public const string Up = "up";
+    public const string Down = "down";
+
+    public override string Name => texts["panel.scenarios.title"];
+
+    public override string EmptyText => texts["scenarios.none"];
+
+    public override string? Hint => texts["scenarios.explanation"];
+
+    public override string? DefaultAction => ListPanelActions.Apply;
+
+    public override IReadOnlyList<ListPanelAction> Actions =>
+    [
+        new ListPanelAction(ListPanelActions.Apply, "ui.check", texts["scenarios.show"]),
+        new ListPanelAction(ListPanelActions.New, "panel.style.new", texts["scenarios.add"]) { NeedsRow = false, StartsGroup = true },
+        new ListPanelAction(ListPanelActions.Edit, "panel.style.edit", texts["listPanel.edit"]),
+        new ListPanelAction(Duplicate, "ui.duplicate", texts["scenarios.duplicate"]),
+        new ListPanelAction(ListPanelActions.Delete, "ui.delete", texts["scenarios.delete"]),
+        new ListPanelAction(Up, "ui.chevronUp", texts["scenarios.up"]) { StartsGroup = true },
+        new ListPanelAction(Down, "ui.chevronDown", texts["scenarios.down"]),
+    ];
+
+    protected override IReadOnlyList<ListPanelRow> Rows(Workbook workbook) =>
+        [.. Sheet(workbook).Scenarios.Select((scenario, index) => new ListPanelRow(index.ToString(System.Globalization.CultureInfo.InvariantCulture), scenario.Name,
+            string.IsNullOrWhiteSpace(scenario.Comment) ? scenario.Range.ToString() : scenario.Range + " · " + scenario.Comment))];
+
+    protected override bool CanAct(Workbook workbook, string action, ListPanelRow? row)
+    {
+        var count = Sheet(workbook).Scenarios.Count;
+        var index = Index(row);
+        return action switch
+        {
+            ListPanelActions.New => Context.Engine is not null,
+            Up => index > 0,
+            Down => index >= 0 && index < count - 1,
+            ListPanelActions.Apply => index >= 0 && Context.Engine is not null,
+            _ => index >= 0 && index < count,
+        };
+    }
+
+    protected override async Task ActAsync(Workbook workbook, string action, ListPanelRow? row, CancellationToken ct)
+    {
+        var sheet = Sheet(workbook);
+        var list = sheet.Scenarios.ToList();
+        var index = Index(row);
+        switch (action)
+        {
+            case ListPanelActions.Apply when index >= 0 && index < list.Count:
+                Show(workbook, list[index]);
+                return;
+            case ListPanelActions.New when Context.Engine is { } engine:
+                var next = planner.NextName(list.Select(item => item.Name), texts["scenarios.stem"]);
+                if (await AskAsync(next, string.Empty, Context.Selection, editableRange: true, ct).ConfigureAwait(true) is not { } created) return;
+                list.Add(scenarios.Capture(engine, Context.SheetIndex, created.Range, created.Name, created.Comment));
+                break;
+            case ListPanelActions.Edit when index >= 0:
+                var current = list[index];
+                if (await AskAsync(current.Name, current.Comment ?? string.Empty, current.Range, editableRange: false, ct).ConfigureAwait(true) is not { } edited) return;
+                list[index] = current with { Name = edited.Name, Comment = edited.Comment };
+                break;
+            case Duplicate when index >= 0:
+                list.Insert(index + 1, list[index] with { Name = planner.NextName(list.Select(item => item.Name), list[index].Name + " ") });
+                break;
+            case ListPanelActions.Delete when index >= 0:
+                list.RemoveAt(index);
+                break;
+            case Up when index > 0:
+                (list[index - 1], list[index]) = (list[index], list[index - 1]);
+                break;
+            case Down when index >= 0 && index < list.Count - 1:
+                (list[index + 1], list[index]) = (list[index], list[index + 1]);
+                break;
+            default:
+                return;
+        }
+        Store(sheet, list);
+    }
+
+    protected override void GoTo(Workbook workbook, ListPanelRow row)
+    {
+        var list = Sheet(workbook).Scenarios;
+        if (Index(row) is var index and >= 0 && index < list.Count) Reveal(Context.SheetIndex, list[index].Range);
+    }
+
+    private void Store(Worksheet sheet, List<Scenario> after)
+    {
+        List<Scenario> before = [.. sheet.Scenarios];
+        void Set(List<Scenario> list)
+        {
+            sheet.Scenarios.Clear();
+            sheet.Scenarios.AddRange(list);
+        }
+        Set(after);
+        Context.History?.Push(new DelegateAction(texts["command.ledger.analysis.scenarios.title"], redo: () => Set(after), undo: () => Set(before)));
+    }
+
+    private void Show(Workbook workbook, Scenario chosen)
+    {
+        if (Context.Engine is not { } engine) return;
+        var sheetIndex = Context.SheetIndex;
+        if (!guard.CanWrite(workbook, Sheet(workbook), chosen.Range))
+        {
+            status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
+            return;
+        }
+        var previous = scenarios.Apply(engine, sheetIndex, chosen);
+        Context.History?.Push(new DelegateAction(
+            texts["command.ledger.analysis.scenarios.title"],
+            redo: () =>
+            {
+                scenarios.Apply(engine, sheetIndex, chosen);
+                Context.RequestRefresh();
+            },
+            undo: () =>
+            {
+                scenarios.Restore(engine, sheetIndex, previous);
+                Context.RequestRefresh();
+            }));
+        Context.RequestRefresh();
+        status.Report(texts.Format("status.analysis.scenarioApplied", chosen.Name));
+    }
+
+    private async Task<Dialogs.ScenarioRow?> AskAsync(string name, string comment, Addressing.CellRange range, bool editableRange, CancellationToken ct)
+    {
+        List<FormField> fields =
+        [
+            new TextField("name", texts["scenarios.name"], name),
+            new TextField("comment", texts["scenarios.comment"], comment),
+        ];
+        if (editableRange) fields.Add(new RangeField("range", texts["scenarios.range"], range.ToString(), sources.For(Dialogs.ReferenceShape.Range)));
+        var values = await dialogs.ShowAsync<Dictionary<string, object>>(new FormPromptView(texts["scenarios.explanation"], fields, texts),
+            new DialogOptions { TitleKey = "dialog.scenarios.title" }, ct).ConfigureAwait(true);
+        if (values is null) return null;
+        var row = new Dialogs.ScenarioRow(null, (values["name"] as string ?? string.Empty).Trim(), (values["comment"] as string ?? string.Empty).Trim(),
+            editableRange && Context.Workbook is { } workbook && reader.ReadLocal(workbook, values["range"] as string ?? string.Empty, Context.SheetIndex, Dialogs.ReferenceShape.Range) is { } read ? read : range);
+        if (planner.InvalidRows([row]).Count == 0) return row;
+        status.Report(texts.Format("status.scenarios.badName", 1), NotificationSeverity.Error);
+        return null;
+    }
+
+    private Worksheet Sheet(Workbook workbook) => workbook.Sheets[Context.SheetIndex];
+
+    private static int Index(ListPanelRow? row) =>
+        row is not null && int.TryParse(row.Key, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index) ? index : -1;
+}

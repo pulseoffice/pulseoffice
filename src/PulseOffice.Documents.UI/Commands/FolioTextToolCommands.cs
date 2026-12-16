@@ -18,7 +18,7 @@ public sealed class FolioTextToolCommands(
     ITextRedactor redactor,
     PulseOffice.Text.Spelling.IHyphenationProvider hyphenation,
     IFolioLanguages languages,
-    IFolioForms forms,
+    IFolioToolOptions options,
     IStatusBarService status,
     ITextCatalog texts,
     IMetadataRedaction metadata,
@@ -48,18 +48,16 @@ public sealed class FolioTextToolCommands(
             EnabledWhen = _ => Editor is { } editor && CanRedact(editor),
             Execute = (_, ct) => AutoRedactAsync(ct),
         },
-        Editing("folio.tools.hyphenate") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => HyphenateAsync(ct) },
+        Editing("folio.tools.hyphenate") with { Execute = (_, _) => Hyphenate() },
+        EditingOption(Option("folio.tools.hyphenate.length", () => options.HyphenationLength, value => options.HyphenationLength = value, [5, 6, 7, 8, 10, 12], 4, 30, new OptionFeedback(status, texts).ValueNeeded)),
     ];
 
     private bool CanRedact(FolioEditor editor) => !editor.ReadOnly() && !editor.Services.Guard.ForcesRecording(editor.Document);
 
-    private async Task HyphenateAsync(CancellationToken ct)
+    private Task Hyphenate()
     {
-        if (Editor is null) return;
-        if (await forms.AskAsync("command.folio.tools.hyphenate.title", "folio.hyphenate.explanation",
-                [new PulseOffice.UI.Controls.NumberField("length", texts["folio.hyphenate.length"], 7, 4, 30) { Integer = true }], ct).ConfigureAwait(true) is not { } values
-            || Editor is not { } editor) return;
-        var minimum = (int)values.Number("length", 7);
+        if (Editor is not { } editor) return Task.CompletedTask;
+        var minimum = options.HyphenationLength;
         var missing = false;
         var range = editor.HasSelection ? editor.Selection : null as DocumentRange?;
         var paragraphs = range is { } selected
@@ -88,6 +86,7 @@ public sealed class FolioTextToolCommands(
         });
         status.Report(count > 0 ? texts.Format("folio.hyphenate.done", count) : texts[missing ? "hyphenation.missing" : "folio.hyphenate.nothing"],
             count > 0 ? NotificationSeverity.Success : NotificationSeverity.Warning);
+        return Task.CompletedTask;
     }
 
     private IEnumerable<int> Breaks(string text, int from, int to, int minimum, PulseOffice.Text.Spelling.IHyphenator hyphenator)

@@ -12,6 +12,10 @@ public sealed record DialogOptions
 
     public double PreferredHeight { get; init; } = double.NaN;
 
+    public bool FitsContent { get; init; }
+
+    public bool FillsWindow { get; init; }
+
     public bool CanCancelWithEscape { get; init; } = true;
 
     public bool CanCancelWithBackdrop { get; init; }

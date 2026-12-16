@@ -16,17 +16,21 @@ public sealed record FolioSendServices(
     IOutlinePresentation Presentations,
     IFolioDocumentFactory Documents,
     IDocumentWorkspace Workspace,
-    IFolioForms Forms,
+    IFolioToolOptions Options,
     IStatusBarService Status,
     ITextCatalog Texts);
 
 public sealed class FolioSendCommands(IActiveFolioContext context, FolioSendServices services) : FolioCommandSet(context)
 {
+    private OptionFeedback Feedback => new(services.Status, services.Texts);
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Viewing("folio.file.outlineToPresentation") with { Surface = CommandSurface.Advanced, Execute = (_, _) => OutlineToPresentation() },
-        Viewing("folio.file.abstract") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => AbstractAsync(presentation: false, ct) },
-        Viewing("folio.file.abstractToPresentation") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => AbstractAsync(presentation: true, ct) },
+        Viewing("folio.file.abstract") with { Execute = (_, _) => Abstract(presentation: false) },
+        Viewing("folio.file.abstractToPresentation") with { Execute = (_, _) => Abstract(presentation: true) },
+        Option("folio.file.abstract.levels", () => services.Options.AbstractLevels, value => services.Options.AbstractLevels = value, [1, 2, 3, 4, 5], 1, 10, () => Feedback.ValueNeeded()),
+        Option("folio.file.abstract.paragraphs", () => services.Options.AbstractParagraphs, value => services.Options.AbstractParagraphs = value, [0, 1, 2, 3, 5], 0, 20, () => Feedback.ValueNeeded()),
     ];
 
     private Task OutlineToPresentation()
@@ -37,30 +41,24 @@ public sealed class FolioSendCommands(IActiveFolioContext context, FolioSendServ
         return Task.CompletedTask;
     }
 
-    private async Task AbstractAsync(bool presentation, CancellationToken ct)
+    private Task Abstract(bool presentation)
     {
-        if (Editor is null) return;
-        FormField[] fields =
-        [
-            new NumberField("levels", services.Texts["folio.abstract.levels"], 3, 1, 10) { Integer = true },
-            new NumberField("paragraphs", services.Texts["folio.abstract.paragraphs"], 1, 0, 20) { Integer = true },
-        ];
-        var title = presentation ? "command.folio.file.abstractToPresentation.title" : "command.folio.file.abstract.title";
-        if (await services.Forms.AskAsync(title, "folio.abstract.explanation", fields, ct).ConfigureAwait(true) is not { } values || Editor is not { } editor) return;
-        var lines = services.Abstracts.Lines(editor.Document, (int)values.Number("levels", 3), (int)values.Number("paragraphs", 1));
+        if (Editor is not { } editor) return Task.CompletedTask;
+        var lines = services.Abstracts.Lines(editor.Document, services.Options.AbstractLevels, services.Options.AbstractParagraphs);
         if (presentation)
         {
             Report(services.Presentations.Open(Title(editor), [.. lines.Select(line => new OutlineItem(line.Level, line.Text))]));
-            return;
+            return Task.CompletedTask;
         }
         if (lines.Count == 0)
         {
             Report(false);
-            return;
+            return Task.CompletedTask;
         }
         var created = services.Documents.CreateFrom(services.Abstracts.Document(lines), services.Texts.Format("folio.abstract.name", Title(editor)));
         created.MarkModified();
         services.Workspace.Open(created);
+        return Task.CompletedTask;
     }
 
     private string Title(Editing.FolioEditor editor) =>

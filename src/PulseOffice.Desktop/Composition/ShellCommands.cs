@@ -53,15 +53,6 @@ public sealed class ShellCommands(
 
         new CommandDefinition
         {
-            Id = new CommandId("shell.help.shortcuts"),
-            MenuPath = "help",
-            DefaultGesture = "F1",
-            Surface = CommandSurface.Menu | CommandSurface.Palette,
-            Execute = (_, _) => presenter().ShowShortcutsAsync(),
-        },
-
-        new CommandDefinition
-        {
             Id = new CommandId("shell.file.open"),
             MenuPath = "file",
             DefaultGesture = "Ctrl+O",

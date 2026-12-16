@@ -196,7 +196,7 @@ public sealed class LedgerSpellingCommands(
         var word = cell.Value.AsText().Trim();
         var language = spelling.LanguageOf(workbook, sheet, address);
 
-        if (thesaurus.For(language) is not { } book)
+        if (await thesaurus.ForAsync(language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;

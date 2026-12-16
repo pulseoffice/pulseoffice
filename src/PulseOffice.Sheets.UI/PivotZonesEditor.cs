@@ -1,0 +1,276 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using PulseOffice.Sheets.Pivot;
+using PulseOffice.Sheets.UI.DataDialogs;
+using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
+
+namespace PulseOffice.Sheets.UI;
+
+public sealed class PivotZonesEditor
+{
+    private readonly PivotAggregation[] _aggregations =
+    [
+        PivotAggregation.Sum, PivotAggregation.Count, PivotAggregation.CountNumbers,
+        PivotAggregation.Average, PivotAggregation.Max, PivotAggregation.Min,
+        PivotAggregation.Median, PivotAggregation.DistinctCount,
+    ];
+
+    private readonly LedgerDialogKit _kit;
+    private readonly IPivotPreviewer _previewer;
+    private readonly Control _root;
+    private readonly StackPanel _fieldList = new() { Spacing = 0 };
+    private readonly Dictionary<PivotArea, (Border Frame, StackPanel Items)> _zones = [];
+    private readonly PanelSearchBox? _search;
+    private (int Column, Point Start)? _press;
+
+    public PivotZonesEditor(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, Control root, bool searchable)
+    {
+        Model = model ?? throw new ArgumentNullException(nameof(model));
+        _kit = kit ?? throw new ArgumentNullException(nameof(kit));
+        _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
+        _root = root ?? throw new ArgumentNullException(nameof(root));
+        var metrics = kit.Metrics;
+
+        var zoneGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = metrics.SpacingSmall, RowSpacing = metrics.SpacingSmall };
+        foreach (var (area, index) in Model.Areas.Select((area, index) => (area, index)))
+        {
+            var zone = Zone(area);
+            Grid.SetColumn(zone, index % 2);
+            Grid.SetRow(zone, index / 2);
+            zoneGrid.Children.Add(zone);
+        }
+
+        Zones = zoneGrid;
+        var fields = new StackPanel { Spacing = metrics.SpacingSmall, Children = { kit.Caption("pivot.fields") } };
+        if (searchable)
+        {
+            _search = new PanelSearchBox(kit.Icons, metrics, kit["pivot.panel.search"]);
+            _search.TextChanged += (_, _) => Filter();
+            fields.Children.Add(_search);
+        }
+
+        fields.Children.Add(new PanelListFrame(metrics, new ScrollViewer { MaxHeight = searchable ? 200 : 260, Content = _fieldList, Padding = new Thickness(6, 4) }));
+        fields.Children.Add(kit.Note(kit["pivot.dragHint"]));
+        Fields = fields;
+
+        root.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        root.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Model.Changed += (_, _) => Rebuild();
+        Populate();
+    }
+
+    public PivotLayoutModel Model { get; }
+
+    public Control Fields { get; }
+
+    public Control Zones { get; }
+
+    public IReadOnlyList<CheckBox> FieldBoxes => [.. _fieldList.Children.OfType<CheckBox>()];
+
+    public IReadOnlyList<CheckBox> VisibleFieldBoxes => [.. FieldBoxes.Where(box => box.IsVisible)];
+
+    public string SearchText
+    {
+        get => _search?.Text ?? string.Empty;
+        set
+        {
+            if (_search is not null) _search.Text = value;
+        }
+    }
+
+    public Border ZoneFrame(PivotArea area) => _zones[area].Frame;
+
+    public void Drop(int column, Point point)
+    {
+        foreach (var (area, zone) in _zones)
+        {
+            if (zone.Frame.TranslatePoint(new Point(0, 0), _root) is not { } origin) continue;
+            var bounds = new Rect(origin, zone.Frame.Bounds.Size);
+            if (!bounds.Contains(point)) continue;
+            var index = zone.Items.Children.Count(item => item.TranslatePoint(new Point(0, item.Bounds.Height / 2), _root) is { } centre && centre.Y < point.Y);
+            Model.Place(column, area, index);
+            return;
+        }
+    }
+
+    private Control Zone(PivotArea area)
+    {
+        var items = new StackPanel { Spacing = 2, MinHeight = 52 };
+        var frame = new Border
+        {
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(_kit.Metrics.RadiusTight),
+            Padding = new Thickness(6),
+            MinHeight = 84,
+            Child = new StackPanel
+            {
+                Spacing = 4,
+                Children =
+                {
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 4,
+                        Children =
+                        {
+                            _kit.Icons.Find("pivot.area." + AreaKey(area)) is { } icon
+                                ? new IconView(icon, _kit.Metrics.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
+                                : new TextBlock(),
+                            _kit.Caption("pivot.zone." + AreaKey(area)),
+                        },
+                    },
+                    items,
+                },
+            },
+        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        AutomationProperties.SetName(frame, _kit["pivot.zone." + AreaKey(area)]);
+        _zones[area] = (frame, items);
+        return frame;
+    }
+
+    private void Rebuild()
+    {
+        var focused = TopLevel.GetTopLevel(_root)?.FocusManager?.GetFocusedElement() as Control;
+        var keptField = focused is CheckBox && _fieldList.Children.Contains(focused) ? focused.Tag : null;
+        var keptChip = focused is Button && _zones.Values.Any(zone => zone.Items.Children.Contains(focused)) ? focused.Tag : null;
+        Populate();
+        if (keptField is int field && _fieldList.Children.FirstOrDefault(child => Equals(child.Tag, field)) is { } box)
+            box.Focus(NavigationMethod.Tab);
+        else if (keptChip is int column
+            && _zones.Values.SelectMany(zone => zone.Items.Children).FirstOrDefault(child => Equals(child.Tag, column)) is { } chip)
+            chip.Focus(NavigationMethod.Tab);
+    }
+
+    private void Populate()
+    {
+        _fieldList.Children.Clear();
+        for (var column = 0; column < Model.Columns.Count; column++)
+        {
+            var index = column;
+            var box = new CheckBox { Content = Model.Columns[column], IsChecked = Model.AreaOf(column) != PivotArea.Unused, Tag = index };
+            box.IsCheckedChanged += (_, _) => Model.Toggle(index, box.IsChecked == true, _previewer.IsNumeric);
+            Draggable(box, index);
+            _fieldList.Children.Add(box);
+        }
+
+        foreach (var (area, zone) in _zones)
+        {
+            zone.Items.Children.Clear();
+            foreach (var column in Model.In(area)) zone.Items.Children.Add(Chip(column, area));
+        }
+
+        Filter();
+    }
+
+    private void Filter()
+    {
+        var text = SearchText.Trim();
+        foreach (var box in FieldBoxes)
+            box.IsVisible = text.Length == 0 || (box.Content as string ?? string.Empty).Contains(text, StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    private Control Chip(int column, PivotArea area)
+    {
+        var label = area == PivotArea.Value && !Model.IsCalculated(column)
+            ? _kit.Texts.Format("pivot.valueChip", _kit["pivot.aggregation." + Camel(Model.AggregationOf(column).ToString())], Model.NameOf(column))
+            : Model.NameOf(column);
+        var menu = new ContextMenu();
+        var items = new List<MenuItem>();
+        foreach (var target in Model.Areas.Where(target => target != area && !Model.IsCalculated(column)))
+        {
+            var item = new MenuItem { Header = _kit.Texts.Format("pivot.moveTo", _kit["pivot.zone." + AreaKey(target)]) };
+            item.Click += (_, _) => Model.Place(column, target);
+            items.Add(item);
+        }
+
+        var remove = new MenuItem { Header = _kit["pivot.removeField"] };
+        remove.Click += (_, _) => Model.Place(column, PivotArea.Unused);
+        items.Add(remove);
+        if (area == PivotArea.Value && !Model.IsCalculated(column))
+            foreach (var aggregation in _aggregations)
+            {
+                var item = new MenuItem { Header = _kit["pivot.aggregation." + Camel(aggregation.ToString())] };
+                item.Click += (_, _) => Model.Aggregate(column, aggregation);
+                items.Add(item);
+            }
+
+        menu.ItemsSource = items;
+        var chip = new Button
+        {
+            Content = new TextBlock { Text = label, TextTrimming = TextTrimming.CharacterEllipsis },
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            ContextMenu = menu,
+            Padding = new Thickness(6, 2),
+            Tag = column,
+        };
+        chip.Classes.Add("dialogQuiet");
+        AutomationProperties.SetName(chip, label);
+        AutomationProperties.SetHelpText(chip, _kit["pivot.chipHelp"]);
+        chip.Click += (_, _) => menu.Open(chip);
+        chip.KeyDown += (_, args) =>
+        {
+            if (args.KeyModifiers != KeyModifiers.Alt) return;
+            var areas = Model.Areas.ToList();
+            var position = Model.In(area).ToList().IndexOf(column);
+            switch (args.Key)
+            {
+                case Key.Up: Model.Place(column, area, position - 1); break;
+                case Key.Down: Model.Place(column, area, position + 1); break;
+                case Key.Left: Model.Place(column, areas[(areas.IndexOf(area) + areas.Count - 1) % areas.Count]); break;
+                case Key.Right: Model.Place(column, areas[(areas.IndexOf(area) + 1) % areas.Count]); break;
+                default: return;
+            }
+
+            args.Handled = true;
+        };
+        Draggable(chip, column);
+        return chip;
+    }
+
+    private void Draggable(Control control, int column) =>
+        control.AddHandler(InputElement.PointerPressedEvent, (_, args) =>
+        {
+            if (args.GetCurrentPoint(_root).Properties.IsLeftButtonPressed) _press = (column, args.GetPosition(_root));
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_press is not { } press) return;
+        var point = e.GetPosition(_root);
+        foreach (var zone in _zones.Values)
+            Highlight(zone.Frame, zone.Frame.TranslatePoint(new Point(0, 0), _root) is { } origin && new Rect(origin, zone.Frame.Bounds.Size).Contains(point) && Distance(press.Start, point) > 6);
+    }
+
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_press is not { } press) return;
+        _press = null;
+        foreach (var zone in _zones.Values) Highlight(zone.Frame, false);
+        var point = e.GetPosition(_root);
+        if (Distance(press.Start, point) <= 6) return;
+        Drop(press.Column, point);
+        e.Handled = true;
+    }
+
+    private static void Highlight(Border frame, bool target)
+    {
+        if (frame.Classes.Contains("dropTarget") == target) return;
+        frame.Classes.Set("dropTarget", target);
+        frame.Themed(Border.BorderBrushProperty, target ? "PulseAccent" : Palette.Keys.Border);
+        frame.BorderThickness = new Thickness(target ? 2 : 1);
+    }
+
+    private static double Distance(Point a, Point b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+
+    private static string AreaKey(PivotArea area) => Camel(area.ToString());
+
+    private static string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
+}

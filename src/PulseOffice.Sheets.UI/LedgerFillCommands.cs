@@ -20,8 +20,14 @@ public sealed class LedgerFillCommands(
     ISheetFill fill,
     ISheetFormattingService formatting,
     ISheetEditGuard guard,
-    IStatusBarService status) : LedgerCommandSet(context)
+    IStatusBarService status,
+    PulseOffice.UI.Controls.Popovers.IPopoverService? popovers = null,
+    ISheetUsedAreaVisibility? usedArea = null) : LedgerCommandSet(context)
 {
+    private readonly ISheetUsedAreaVisibility _usedArea = usedArea ?? new SheetUsedAreaVisibility();
+
+    private readonly PulseOffice.UI.Controls.Popovers.IPopoverService _popovers = popovers ?? new PulseOffice.UI.Controls.Popovers.DialogOnlyPopovers(dialogs);
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Fill("ledger.fill.down", FillDirection.Down, "Ctrl+D"),
@@ -50,6 +56,18 @@ public sealed class LedgerFillCommands(
         {
             sheet.Layout.ShowColumns(Context.Selection.Start.Column, Context.Selection.End.Column);
         }),
+
+        Change("ledger.layout.hideOutsideUsedArea", "format/sheet", null, (sheet, _) => _usedArea.HideOutside(sheet)) with
+        {
+            ContextPaths = [],
+            Surface = CommandSurface.Advanced,
+        },
+
+        Change("ledger.layout.showAll", "format/sheet", null, (sheet, _) => _usedArea.ShowAll(sheet)) with
+        {
+            ContextPaths = [],
+            Surface = CommandSurface.Advanced,
+        },
     ];
 
     public IEnumerable<CommandDefinition> GetDialogCommands() =>
@@ -197,7 +215,7 @@ public sealed class LedgerFillCommands(
             ],
             texts);
 
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
+        var values = await _popovers.ShowAsync<Dictionary<string, object>>(
             form,
             new DialogOptions { TitleKey = rows ? "dialog.rowHeight.heading" : "dialog.columnWidth.heading" },
             ct).ConfigureAwait(true);

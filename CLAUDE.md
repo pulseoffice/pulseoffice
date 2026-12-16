@@ -403,6 +403,12 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `dictionaries/` in the output), each with its licence file and a `NOTICE`; all are GPL-3.0 compatible (SCOWL, GPL-3.0,
     GPL-2.0-or-3.0, GPL/LGPL/MPL tri-licence, MPL-2.0). They are searched after the user and system folders, so system
     dictionaries win. Windows and macOS have no system Hunspell folders, which left them without spelling.
+    Since 2026-12-16 MyThes thesauri for the same five languages ship too, gzip-compressed (about 20 MB instead of 92 MB),
+    in `Data/thesauri` (copied to `dictionaries/thesauri/`) with their licence files and `NOTICE`: English from WordNet 3.0
+    (WordNet licence; index tool BSD), Italian GPL-3.0-only, German OpenThesaurus (dual CC-BY-SA-4.0 or
+    LGPL-2.1-or-later, distributed under LGPL-2.1-or-later), Spanish and French LGPL-2.1-or-later. `ResourceFiles` finds
+    `th_*.dat` and `th_*.dat.gz` in the same folder order (user, system, bundled: system wins), `DeclaredEncodingText`
+    decompresses on read, and the thesaurus commands load through `IThesaurusProvider.ForAsync` off the interface thread.
 
 34. **Startup splash** (2026-12-07): after the single-instance hand-off (a second launch that forwards its files never
     shows it) and Avalonia's setup, `SplashStartupLaunch` reads only theme and language from `settings.json`, applies the

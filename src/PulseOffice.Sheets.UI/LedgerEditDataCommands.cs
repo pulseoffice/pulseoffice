@@ -24,7 +24,6 @@ public sealed class LedgerEditDataCommands(
     ISheetRangeFilters rangeFilters,
     IActiveSheetContext context,
     ISheetClipboardService clipboard,
-    IDialogService dialogs,
     IStatusBarService status,
     ISheetEditGuard guard,
     ISheetSortGate sortGate,
@@ -85,32 +84,26 @@ public sealed class LedgerEditDataCommands(
         Prototype("ledger.data.findReplace") with
         {
             MenuPath = "edit",
-            DefaultGesture = "Ctrl+Shift+H",
+            DefaultGesture = "Ctrl+H",
+            MacGesture = "Ctrl+Alt+F",
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => formatting.CanFormat,
-            Execute = (_, ct) => FindDialog(ct),
+            Execute = (_, _) =>
+            {
+                pages.Show(panel, replace: true);
+                return Task.CompletedTask;
+            },
         },
     ];
 
     public PulseOffice.UI.Controls.Search.IFindPanelSource PanelSource() => new PulseOffice.UI.Controls.Search.TargetFindPanelSource(
         () => Context.Workbook is null ? null : FindTarget(),
-        query => FindDialog(CancellationToken.None, query),
         request => { if (Context.Workbook is { } shown) highlights.Show(shown, FindTarget().QueryOf(request)); },
         () => { if (Context.Workbook is { } shown) highlights.Clear(shown); });
 
     private LedgerFindTarget FindTarget(string? query = null) =>
         new(Context, status, texts, guard, search ?? new WorkbookSearch(), workspace.Active?.IsReadOnly == true, scopes: findScope, initialQuery: query);
-
-    private Task FindDialog(CancellationToken ct, string? query = null) => dialogs.ShowAsync(
-        new FindReplaceView(FindTarget(query ?? pages.LastQuery), texts),
-        new DialogOptions
-        {
-            TitleKey = "dialog.findReplace.title",
-            PreferredWidth = 480,
-            AccessibleDescription = texts["dialog.findReplace.description"],
-        },
-        ct);
 
     private void Sort(bool ascending)
     {

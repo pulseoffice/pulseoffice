@@ -25,7 +25,6 @@ public sealed class DeckCommands(
     IShowMediaPlayer media,
     IShowMediaSessions mediaSessions,
     Design.ShowSetupServices showSetup,
-    ICustomShowEditing customShows,
     PulseOffice.UI.Controls.Links.ILinkTips linkTips,
     IDeckLinkTips deckLinkTips,
     IDeckShowMacros showMacros,
@@ -83,7 +82,7 @@ public sealed class DeckCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => workspace.Active?.Model is Presentation,
-            Execute = (_, ct) => ManageCustomShowsAsync(ct),
+            Execute = (_, ct) => SetupShowAsync(ct, 1),
         },
 
         new CommandDefinition
@@ -121,24 +120,27 @@ public sealed class DeckCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => workspace.Active?.Model is Presentation,
-            Execute = (_, ct) => SetupShowAsync(ct),
+            Execute = (_, ct) => SetupShowAsync(ct, 0),
         },
     ];
 
     private int _monitorIndex = -1;
 
-    private async Task SetupShowAsync(CancellationToken ct)
+    private async Task SetupShowAsync(CancellationToken ct, int tab)
     {
         if (deckContext.Target is not { } target) return;
         var deck = target.Deck;
 
         var result = await dialogs.ShowAsync<Design.ShowSetupResult>(
-            new Design.ShowSetupView(deck, _monitorIndex, showSetup),
-            new DialogOptions { TitleKey = "command.deck.setupShow.title", PreferredWidth = 760 }, ct).ConfigureAwait(true);
+            new Design.ShowSetupView(deck, _monitorIndex, showSetup, tab),
+            new DialogOptions { TitleKey = "command.deck.setupShow.title", PreferredWidth = 940 }, ct).ConfigureAwait(true);
         if (result is null) return;
 
         _monitorIndex = result.MonitorIndex;
-        target.Actions.SetShowSetup(result.Setup);
+        target.Actions.SetShowSettings(result.Setup, result.Shows ?? deck.CustomShows);
+
+        if (result.Present is { } show)
+            await Present(deck, ResolvePlaylist(deck, show), 0, withPresenter: false).ConfigureAwait(true);
     }
 
     private int CurrentIndex() =>
@@ -151,24 +153,6 @@ public sealed class DeckCommands(
         var start = _playlists.FromCurrent(deck, _playlists.Main(deck), startIndex, _showStart);
 
         return Present(deck, start.Playlist, start.Position, withPresenter);
-    }
-
-    private async Task ManageCustomShowsAsync(CancellationToken ct)
-    {
-        if (workspace.Active?.Model is not Presentation deck) return;
-        if (deckContext.Target is not { } target) return;
-
-        var result = await dialogs.ShowAsync<CustomShowsResult>(
-            new CustomShowsView(deck, texts, showSetup.Pictures, customShows),
-            new DialogOptions { TitleKey = "command.deck.customShows.title" },
-            ct).ConfigureAwait(true);
-
-        if (result is null) return;
-
-        target.Actions.SetCustomShows(result.Shows);
-
-        if (result.Present is { } show)
-            await Present(deck, ResolvePlaylist(deck, show), 0, withPresenter: false).ConfigureAwait(true);
     }
 
     private async Task PresentCustomAsync(CancellationToken ct)

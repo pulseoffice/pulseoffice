@@ -145,6 +145,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public GridGeometry Geometry => Viewport.Geometry;
 
+    public Rect ObjectBounds(PlacedObject placed) => Viewport.BoundsOf(placed);
+
     public Rect ActiveCellBounds() => Viewport.ToScreen(Viewport.MergedRect(_selection.Active));
 
     public int SheetIndex
@@ -184,6 +186,12 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     {
         get => Options.CellLinks;
         set => Options.CellLinks = value;
+    }
+
+    public ICellEnterMove EnterMove
+    {
+        get => Options.EnterMove;
+        set => Options.EnterMove = value;
     }
 
     public GridParts.ICellErrorTips ErrorTips
@@ -552,7 +560,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<FillRequest>? FillRequested { add => Events.FillRequested += value; remove => Events.FillRequested -= value; }
 
-    public event EventHandler<int>? FilterRequested { add => Events.FilterRequested += value; remove => Events.FilterRequested -= value; }
+    public event EventHandler<FilterButtonRequest>? FilterRequested { add => Events.FilterRequested += value; remove => Events.FilterRequested -= value; }
 
     public event EventHandler? ReferenceCommitRequested { add => Events.ReferenceCommitRequested += value; remove => Events.ReferenceCommitRequested -= value; }
 
@@ -587,6 +595,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public event EventHandler<NoteBoxChange>? NoteBoxChanged { add => Events.NoteBoxChanged += value; remove => Events.NoteBoxChanged -= value; }
 
     public event EventHandler<Outline.OutlineButton>? OutlineRequested { add => Events.OutlineRequested += value; remove => Events.OutlineRequested -= value; }
+
+    public sealed record FilterButtonRequest(int Column, Rect Anchor);
 
     public sealed record FillRequest(CellRange Source, CellRange Target)
     {

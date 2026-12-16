@@ -128,18 +128,41 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         return Task.CompletedTask;
     }, CancellationToken.None);
 
-    private sealed class FixedEditing(ConditionalRule? answer) : IConditionalRuleEditing
+    private sealed class MemoryStore(params ConditionalRule[] rules) : IConditionalRuleStore
     {
-        public Task<ConditionalRule?> EditAsync(ConditionalRule rule, CancellationToken ct) => Task.FromResult(answer);
+        public List<ConditionalRule> Current { get; private set; } = [.. rules];
+
+        public List<string> Steps { get; } = [];
+
+        public PulseOffice.Sheets.Worksheet? Sheet => null;
+
+        public IReadOnlyList<ConditionalRule> Rules() => Current;
+
+        public bool Replace(IReadOnlyList<ConditionalRule> after, string title)
+        {
+            Current = [.. after];
+            Steps.Add(title);
+            return true;
+        }
+    }
+
+    private sealed class FixedEditing(MemoryStore store, ConditionalRule? answer) : IConditionalRuleEditing
+    {
+        public Task<bool> EditAsync(ConditionalRule rule, int position, CancellationToken ct)
+        {
+            if (answer is null) return Task.FromResult(false);
+            store.Replace(position < 0 ? [answer, .. store.Current] : [.. store.Current.Select((known, index) => index == position ? answer : known)], "edit");
+            return Task.FromResult(true);
+        }
     }
 
     private sealed class PendingEditing : IConditionalRuleEditing
     {
         public int Calls { get; private set; }
 
-        public TaskCompletionSource<ConditionalRule?> Answer { get; } = new();
+        public TaskCompletionSource<bool> Answer { get; } = new();
 
-        public Task<ConditionalRule?> EditAsync(ConditionalRule rule, CancellationToken ct)
+        public Task<bool> EditAsync(ConditionalRule rule, int position, CancellationToken ct)
         {
             Calls++;
             return Answer.Task;
@@ -147,12 +170,12 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
     }
 
     [Fact]
-    public Task Invio_sul_gestore_delle_regole_e_gestito_subito_e_non_apre_due_editor() => headless.Session.Dispatch(() =>
+    public Task Invio_sul_pannello_delle_regole_e_gestito_subito_e_non_apre_due_editor() => headless.Session.Dispatch(() =>
     {
         var range = CellRange.Single(CellAddress.First);
         var rule = new ConditionalRuleCatalog().Default(ConditionalRuleKind.DataBar, range);
         var editing = new PendingEditing();
-        var view = new ConditionalRulesManagerView([rule], range, editing, EditorServices(), _texts);
+        var view = new ConditionalRulesPanel(new MemoryStore(rule), () => range, editing, EditorServices(), _texts);
         view.List.SelectedIndex = 0;
 
         var first = new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Enter };
@@ -163,7 +186,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         Assert.True(first.Handled);
         Assert.True(second.Handled);
         Assert.Equal(1, editing.Calls);
-        editing.Answer.SetResult(null);
+        editing.Answer.SetResult(false);
         return Task.CompletedTask;
     }, CancellationToken.None);
 
@@ -172,31 +195,31 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         new GalleryNavigator(), new MeasureUnits(), new IconCatalog());
 
     [Fact]
-    public Task Il_gestore_ordina_duplica_ed_elimina_le_regole() => headless.Session.Dispatch(async () =>
+    public Task Il_pannello_ordina_duplica_ed_elimina_le_regole_un_passo_alla_volta() => headless.Session.Dispatch(async () =>
     {
         var range = CellRange.Single(CellAddress.First);
         var catalog = new ConditionalRuleCatalog();
         var first = catalog.Default(ConditionalRuleKind.DataBar, range) with { Priority = 0 };
         var second = catalog.Default(ConditionalRuleKind.ColorScale, range) with { Priority = 1 };
         var created = catalog.Default(ConditionalRuleKind.IconSet, range);
-        var view = new ConditionalRulesManagerView([first, second], range, new FixedEditing(created), EditorServices(), _texts);
+        var store = new MemoryStore(first, second);
+        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, created), EditorServices(), _texts);
         Assert.Equal(2, view.List.ItemCount);
 
         view.MoveVisible(1, 0);
-        Assert.Same(second, view.Rules[0]);
-        await view.Act(ConditionalRulesManagerView.ActionNew);
-        Assert.Same(created, view.Rules[0]);
+        Assert.Same(second, store.Current[0]);
+        await view.Act(ConditionalRulesPanel.ActionNew);
+        Assert.Same(created, store.Current[0]);
         view.List.SelectedIndex = 0;
-        await view.Act(ConditionalRulesManagerView.ActionDelete);
+        await view.Act(ConditionalRulesPanel.ActionDelete);
         view.List.SelectedIndex = 0;
-        await view.Act(ConditionalRulesManagerView.ActionDown);
-        var result = view.Result();
-        Assert.Equal([first.Visual, second.Visual], result.Select(rule => rule.Visual));
-        Assert.Equal([0, 1], result.Select(rule => rule.Priority));
+        await view.Act(ConditionalRulesPanel.ActionDown);
+        Assert.Equal([first.Visual, second.Visual], store.Current.Select(rule => rule.Visual));
+        Assert.Equal(4, store.Steps.Count);
     }, CancellationToken.None);
 
     [Fact]
-    public Task Il_gestore_sposta_nella_selezione_senza_scavalcare_le_regole_nascoste_e_duplica_sotto() => headless.Session.Dispatch(async () =>
+    public Task Il_pannello_sposta_nella_selezione_senza_scavalcare_le_regole_nascoste_e_duplica_sotto() => headless.Session.Dispatch(async () =>
     {
         var range = CellRange.Single(CellAddress.First);
         var elsewhere = CellRange.Single(new CellAddress(9, 9));
@@ -204,18 +227,34 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         var shown = catalog.Default(ConditionalRuleKind.DataBar, range);
         var hidden = catalog.Default(ConditionalRuleKind.ColorScale, elsewhere);
         var moved = catalog.Default(ConditionalRuleKind.IconSet, range);
-        var view = new ConditionalRulesManagerView([shown, hidden, moved], range, new FixedEditing(null), EditorServices(), _texts);
+        var store = new MemoryStore(shown, hidden, moved);
+        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, null), EditorServices(), _texts);
         view.Scope.SelectedIndex = 0;
         Assert.Equal(2, view.List.ItemCount);
 
         view.List.SelectedIndex = 1;
-        await view.Act(ConditionalRulesManagerView.ActionUp);
-        Assert.Equal([moved, shown, hidden], view.Rules);
+        await view.Act(ConditionalRulesPanel.ActionUp);
+        Assert.Equal([moved.Visual, shown.Visual, hidden.Visual], store.Current.Select(rule => rule.Visual));
 
         view.List.SelectedIndex = 0;
-        await view.Act(ConditionalRulesManagerView.ActionDuplicate);
-        Assert.Equal([moved, moved, shown, hidden], view.Rules);
+        await view.Act(ConditionalRulesPanel.ActionDuplicate);
+        Assert.Equal([moved.Visual, moved.Visual, shown.Visual, hidden.Visual], store.Current.Select(rule => rule.Visual));
         Assert.Equal(1, view.List.SelectedIndex);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Il_pannello_attiva_interrompi_se_vera_come_un_passo() => headless.Session.Dispatch(() =>
+    {
+        var range = CellRange.Single(CellAddress.First);
+        var rule = new ConditionalRuleCatalog().Default(ConditionalRuleKind.CellValue, range);
+        var store = new MemoryStore(rule);
+        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, null), EditorServices(), _texts);
+
+        view.ToggleStop(0);
+
+        Assert.True(store.Current[0].StopIfTrue);
+        Assert.Single(store.Steps);
+        return Task.CompletedTask;
     }, CancellationToken.None);
 
     [Fact]

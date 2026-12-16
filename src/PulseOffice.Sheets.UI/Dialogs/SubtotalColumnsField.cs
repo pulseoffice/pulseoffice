@@ -16,7 +16,7 @@ public sealed record SubtotalColumnsField(
     public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
     {
         var editor = new SubtotalColumnsEditor(this, metrics);
-        return new FormFieldEditor(editor, () => editor.Chosen);
+        return new FormFieldEditor(editor, () => editor.Chosen) { Observe = touched => editor.Changed += (_, _) => touched() };
     }
 }
 
@@ -54,7 +54,12 @@ public sealed class SubtotalColumnsEditor : UserControl
                 MinWidth = metrics.FontSize * 11,
                 FontSize = metrics.FontSize,
             };
-            use.IsCheckedChanged += (_, _) => function.IsEnabled = use.IsChecked == true;
+            use.IsCheckedChanged += (_, _) =>
+            {
+                function.IsEnabled = use.IsChecked == true;
+                Changed?.Invoke(this, EventArgs.Empty);
+            };
+            function.SelectionChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             Grid.SetRow(use, index);
             Grid.SetRow(function, index);
@@ -71,6 +76,8 @@ public sealed class SubtotalColumnsEditor : UserControl
             Padding = new Thickness(0, 0, metrics.SpacingSmall, 0),
         };
     }
+
+    public event EventHandler? Changed;
 
     public IReadOnlyList<SubtotalColumnChoice> Chosen =>
         [.. _rows

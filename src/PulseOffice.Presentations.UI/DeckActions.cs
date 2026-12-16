@@ -278,6 +278,9 @@ public sealed class DeckActions
     public void SetShowSetup(ShowSetup setup) =>
         _show.SetShowSetup(setup);
 
+    public void SetShowSettings(ShowSetup setup, IReadOnlyList<CustomShow> shows) =>
+        _show.SetShowSettings(setup, shows);
+
     public void SetSection(Slide slide, string? name) =>
         _slides.SetSection(slide, name);
 

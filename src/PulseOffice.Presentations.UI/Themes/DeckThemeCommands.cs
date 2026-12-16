@@ -13,7 +13,7 @@ public sealed class DeckThemeCommands(
     IThemeNames names,
     IThemePreviews previews,
     IMasterFactory masters,
-    IDialogService dialogs,
+    Design.IDeckPanelEditing panels,
     PulseOffice.UI.Controls.Fonts.IFontPickerFactory fonts,
     ITextCatalog texts,
     PulseOffice.UI.Controls.Galleries.IGalleryNavigator navigator,
@@ -98,11 +98,15 @@ public sealed class DeckThemeCommands(
         if (Context.Target is not { } t) return;
         var current = t.Deck.Theme;
         var opened = t.CurrentSlide();
-        var result = await dialogs.ShowAsync<ThemeDialogChoice>(
-            new ThemeDialogView(t.Deck, new ThemeDialogServices(choices, names, previews, fonts, texts, navigator)),
-            new DialogOptions { TitleKey = "command.deck.design.themeDialog.title", PreferredWidth = 960, PreferredHeight = 640 }, ct).ConfigureAwait(true);
+        var result = await panels.EditAsync<ThemeDialogChoice>(t, "deck.theme", texts["deck.action.theme"],
+            new ThemeDialogView(t.Deck, new ThemeDialogServices(choices, names, previews, fonts, texts, navigator), inPanel: true),
+            preview => Apply(t, opened, current, preview, remember: false), ct).ConfigureAwait(true);
         if (result is null) return;
+        Apply(t, opened, current, result, remember: true);
+    }
 
+    private void Apply(DeckTarget t, Slide? opened, Theme current, ThemeDialogChoice result, bool remember)
+    {
         var design = choices.Design(t.Deck, result.Choice);
         var theme = design.Theme with { Fonts = result.Fonts };
 
@@ -113,7 +117,7 @@ public sealed class DeckThemeCommands(
             return;
         }
 
-        choices.Remember(t.Deck);
+        if (remember) choices.Remember(t.Deck);
         if (design.Theme == current && result.Fonts == current.Fonts) return;
         t.Actions.ApplyTheme(theme, design.Master with { Theme = theme });
     }

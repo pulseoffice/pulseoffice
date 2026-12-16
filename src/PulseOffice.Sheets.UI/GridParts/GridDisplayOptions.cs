@@ -33,6 +33,8 @@ internal sealed class GridDisplayOptions
 
     public ICellLinkClicking CellLinks { get; set; } = new FixedCellLinkClicking(true);
 
+    public ICellEnterMove EnterMove { get; set; } = new FixedCellEnterMove(EnterMoveDirection.Down);
+
     public Func<CellAddress, bool> ChoicesAvailable { get; set; } = _ => false;
 }
 

@@ -22,6 +22,8 @@ public interface ITextIterationReveal
 {
     TextIterationUnit UnitOf(AnimationEffect effect);
 
+    int IntervalMsOf(AnimationEffect effect);
+
     int UnitCount(SlideElement element, TextIterationUnit unit);
 
     IReadOnlyList<double> Opacities(string text, TextReveal reveal);
@@ -46,11 +48,25 @@ public sealed class TextIterationReveal : ITextIterationReveal
     public TextIterationUnit UnitOf(AnimationEffect effect)
     {
         ArgumentNullException.ThrowIfNull(effect);
+        if (effect.TextBy is { } chosen) return chosen;
         return effect.Native?.Behaviours?.IterateType switch
         {
             "by-letter" => TextIterationUnit.Letter,
             "by-word" => TextIterationUnit.Word,
             _ => TextIterationUnit.None,
+        };
+    }
+
+    public int IntervalMsOf(AnimationEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        if (effect.Native?.Behaviours?.IterateInterval is > 0 and var seconds)
+            return (int)Math.Round(Math.Clamp(seconds, 0, 3600) * 1000);
+        return effect.TextBy switch
+        {
+            TextIterationUnit.Letter => Math.Max(10, effect.DurationMs / 10),
+            TextIterationUnit.Word => Math.Max(20, effect.DurationMs / 4),
+            _ => 0,
         };
     }
 

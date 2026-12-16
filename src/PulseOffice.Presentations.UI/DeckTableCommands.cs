@@ -20,7 +20,8 @@ public sealed class DeckTableCommands(
     PulseOffice.UI.Controls.Sorting.ISortLevelsDialog sortLevels,
     IDeckTableStyleOptions styleOptions,
     PulseOffice.UI.Controls.Tables.ITableLookOptionsDialog lookOptions,
-    IDeckTableCellLayout cellLayout) : DeckCommandSet(context)
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
+    PulseOffice.UI.Controls.Tables.ITableStyleChoices? styleChoices = null) : DeckCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -123,9 +124,16 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
-            Execute = async (_, ct) =>
+            RibbonControl = styleChoices?.Gallery(() => null, "deck.table.style"),
+            Execute = async (ctx, ct) =>
             {
                 if (Context.Target is not { } t || t.Selected() is not ObjectElement { Content: DataTableObject current }) return;
+                if (styleChoices?.Find(ctx.Argument) is { } look)
+                {
+                    if (t.CurrentSlide() is { } at && t.Selected() is ObjectElement { Content: DataTableObject } chosen)
+                        t.Actions.EditTable(at, chosen.Id, table => looks.Apply(table, look, table.Style.HeaderRow, table.Style.ToBanding()));
+                    return;
+                }
                 if (await gallery.AskAsync("command.deck.table.style.title", null, current.Style.HeaderRow, current.Style.ToBanding(), ct).ConfigureAwait(true) is not { } choice) return;
                 if (t.CurrentSlide() is not { } slide || t.Selected() is not ObjectElement { Content: DataTableObject } element) return;
                 t.Actions.EditTable(slide, element.Id, table => looks.Apply(table, choice.Look, choice.HeaderRow, choice.Banding));
@@ -175,35 +183,12 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
-            Execute = async (_, ct) =>
+            Execute = (_, _) =>
             {
-                if (Context.Target is not { } t || t.Selected() is not ObjectElement { Content: DataTableObject current }) return;
-                var now = cellLayout.Of(current, CellsOf());
-                var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-                    new PulseOffice.UI.Controls.FormPromptView(texts["deck.table.cellLayout.explanation"],
-                    [
-                        Margin("left", now.Margins.Left),
-                        Margin("right", now.Margins.Right),
-                        Margin("top", now.Margins.Top),
-                        Margin("bottom", now.Margins.Bottom),
-                        new PulseOffice.UI.Controls.ChoiceField("direction", texts["deck.table.cellLayout.direction"],
-                            [texts["deck.table.cellLayout.horizontal"], texts["deck.table.cellLayout.down"], texts["deck.table.cellLayout.up"], texts["deck.table.cellLayout.stacked"]],
-                            (int)now.Direction),
-                    ], texts),
-                    new PulseOffice.UI.Controls.Services.DialogOptions { TitleKey = "command.deck.table.cellLayout.title", PreferredWidth = 420 }, ct).ConfigureAwait(true);
-                if (values is null || t.CurrentSlide() is not { } slide || t.Selected() is not ObjectElement { Content: DataTableObject } element) return;
-                var chosen = new DeckCellLayout(
-                    new TableCellMargins(Points(values, "left"), Points(values, "right"), Points(values, "top"), Points(values, "bottom")),
-                    values["direction"] is int direction && Enum.IsDefined((CellTextDirection)direction) ? (CellTextDirection)direction : CellTextDirection.Horizontal);
-                t.Actions.EditTable(slide, element.Id, table => cellLayout.Apply(table, CellsOf(), chosen));
+                format?.Open(PulseOffice.UI.Controls.Formatting.TableFormatSections.SizeKey);
+                return Task.CompletedTask;
             },
         };
-
-    private PulseOffice.UI.Controls.NumberField Margin(string side, double points) =>
-        new(side, texts[$"deck.table.cellLayout.{side}"], Math.Round(points, 1), 0, 144, 0.5) { Unit = "pt" };
-
-    private static double Points(IReadOnlyDictionary<string, object> values, string key) =>
-        Math.Clamp(Convert.ToDouble(values[key], System.Globalization.CultureInfo.InvariantCulture), 0, 144);
 
     private CommandDefinition DeleteCommand() =>
         Prototype("deck.table.delete") with
@@ -235,6 +220,7 @@ public sealed class DeckTableCommands(
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
         if (t.Selected() is not ObjectElement { Content: DataTableObject table } element) return;
+        if (t.EditTableCell()) return;
 
         var edited = await dialogs.ShowAsync<PulseOffice.Data.UI.TableEdit>(
             new PulseOffice.Data.UI.TableEditorView(table, texts),

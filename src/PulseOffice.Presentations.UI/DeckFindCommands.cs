@@ -7,7 +7,7 @@ using PulseOffice.UI.Controls.Services;
 namespace PulseOffice.Presentations.UI;
 
 public sealed class DeckFindCommands(
-    IActiveDeckContext context, IDialogService dialogs, ITextCatalog texts, PulseOffice.UI.Controls.ISidePanelHost panel, IFindPanelPages pages, ITextFindHighlights highlights) : DeckCommandSet(context)
+    IActiveDeckContext context, ITextCatalog texts, PulseOffice.UI.Controls.ISidePanelHost panel, IFindPanelPages pages, ITextFindHighlights highlights) : DeckCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -27,15 +27,19 @@ public sealed class DeckFindCommands(
         {
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
-            DefaultGesture = "Ctrl+Shift+H",
+            DefaultGesture = "Ctrl+H",
+            MacGesture = "Ctrl+Alt+F",
             EnabledWhen = _ => Context.Target is not null,
-            Execute = (_, ct) => Dialog(ct),
+            Execute = (_, _) =>
+            {
+                pages.Show(panel, replace: true);
+                return Task.CompletedTask;
+            },
         },
     ];
 
     public IFindPanelSource PanelSource() => new TargetFindPanelSource(
         () => Context.Target is null ? null : new DeckFindTarget(Context, texts),
-        query => Dialog(CancellationToken.None),
         Highlight,
         () => { if (Context.Target is { } shown) highlights.Clear(shown.Deck); });
 
@@ -44,9 +48,4 @@ public sealed class DeckFindCommands(
         if (Context.Target is not { } target) return;
         highlights.Show(target.Deck, new TextFindQuery(request.Query, request.Has(DeckFindTarget.MatchCase), request.Has(DeckFindTarget.WholeWords), request.Has(DeckFindTarget.Regex)));
     }
-
-    private Task Dialog(CancellationToken ct) => dialogs.ShowAsync<object>(
-        new FindReplaceView(new DeckFindTarget(Context, texts), texts),
-        new DialogOptions { TitleKey = "command.deck.edit.findReplace.title", PreferredWidth = 520 },
-        ct);
 }

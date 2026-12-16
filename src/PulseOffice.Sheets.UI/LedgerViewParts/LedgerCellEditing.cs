@@ -58,6 +58,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _overlay = overlay;
         _status = status;
         _texts = texts;
+        Choices = new PulseOffice.UI.Controls.Lists.ChoiceListPopup(new PulseOffice.UI.Controls.Lists.ContainsChoiceListFilter(), texts["ledger.choices.search"]);
         _writer = writer;
         _validator = validator;
         _autoInput = autoInput;
@@ -279,7 +280,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         return true;
     }
 
-    public PulseOffice.UI.Controls.Lists.IChoiceListPopup Choices { get; set; } = new PulseOffice.UI.Controls.Lists.ChoiceListPopup();
+    public PulseOffice.UI.Controls.Lists.IChoiceListPopup Choices { get; set; }
 
     public void ApplyZoom(double zoom) => CellEditor.FontSize = _metrics.FontSize * zoom;
 
@@ -615,7 +616,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
                 }
 
                 ReturnToEditedCell(edited);
-                _selection.Advance(byRow: true, backwards: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                AdvanceOnEnter(e.KeyModifiers.HasFlag(KeyModifiers.Shift));
                 _grid.EnsureVisible(_selection.Active);
                 _grid.Focus();
                 e.Handled = true;
@@ -645,6 +646,11 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         }
     }
 
+    private void AdvanceOnEnter(bool reversed)
+    {
+        if (EnterStep.Of(_grid.EnterMove.Direction, reversed) is { } step) _selection.Advance(step.ByRow, step.Backwards);
+    }
+
     private void OnFormulaKeyDown(object? sender, KeyEventArgs e)
     {
         if (_updatingFromSelection) return;
@@ -671,7 +677,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
                 }
 
                 ReturnToEditedCell(edited);
-                _selection.Advance(byRow: true, backwards: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                AdvanceOnEnter(e.KeyModifiers.HasFlag(KeyModifiers.Shift));
                 _grid.EnsureVisible(_selection.Active);
                 _grid.Focus();
                 e.Handled = true;

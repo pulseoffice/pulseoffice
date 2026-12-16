@@ -7,7 +7,6 @@ public interface IShortcutDispatcher
 {
     CommandDefinition? Resolve(KeyEventArgs key, CommandContext context);
 
-    IReadOnlyList<(CommandPresentation Presentation, ShortcutGesture Gesture)> Known(CommandContext context);
 }
 
 public sealed class ShortcutDispatcher(CommandRegistry registry) : IShortcutDispatcher
@@ -30,16 +29,6 @@ public sealed class ShortcutDispatcher(CommandRegistry registry) : IShortcutDisp
 
         return null;
     }
-
-    public IReadOnlyList<(CommandPresentation Presentation, ShortcutGesture Gesture)> Known(CommandContext context) =>
-    [
-        .. _registry.ActiveGestures(context)
-            .Select(pair => (Presentation: _registry.Present(pair.Value), Gesture: GestureOf(pair.Key)))
-            .Where(entry => entry.Gesture is not null)
-            .Select(entry => (entry.Presentation, entry.Gesture!.Value))
-            .OrderBy(entry => entry.Presentation.Path ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(entry => entry.Presentation.Title, StringComparer.CurrentCultureIgnoreCase),
-    ];
 
     private ShortcutGesture? GestureOf(string text)
     {

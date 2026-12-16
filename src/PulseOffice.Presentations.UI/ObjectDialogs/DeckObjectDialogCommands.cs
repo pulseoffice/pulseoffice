@@ -1,6 +1,5 @@
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
-using PulseOffice.UI.Controls.Charts;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Shapes;
 
@@ -14,42 +13,55 @@ public interface IDeckObjectEditing
 }
 
 public sealed class DeckObjectDialogCommands(
-    IChartEditor charts,
-    IChartSampleData chartSamples,
-    PulseOffice.Charts.IChartFamilyCatalog chartFamilies,
     IActiveDeckContext context,
     IDialogService dialogs,
     IShapeStyling styling,
-    PulseOffice.UI.Controls.Shapes.IShapeStyleEditors editors,
-    PulseOffice.UI.Controls.Objects.IAltTextPrompt altText,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener format,
     ITextCatalog texts,
-    PulseOffice.Text.Rich.ITextCultures cultures,
     IFontworkPrompt fontworks,
-    PulseOffice.UI.Icons.IIconCatalog? icons = null) : IDeckObjectEditing
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null) : IDeckObjectEditing
 {
+    private IEnumerable<DeckFormatPanelCommand> PanelCommands()
+    {
+        bool Styled(SlideElement element) => element is ObjectElement { Content: var content } && styling.Editable(content) is not null;
+        yield return new DeckFormatPanelCommand("deck.object.format", null, CommandSurface.Advanced | CommandSurface.ContextMenu, _ => true, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.style", "fill", CommandSurface.Common, Styled, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.area", "fill", CommandSurface.Advanced, Styled, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.line", "line", CommandSurface.Advanced, Styled, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.effects", "effects", CommandSurface.Advanced, Styled, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.textAttributes", "text", CommandSurface.Advanced, Styled, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.positionSize", "size", CommandSurface.Advanced, _ => true, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.altText", "properties", CommandSurface.Advanced, element => element is ObjectElement, context, format);
+        yield return new DeckFormatPanelCommand("deck.chart.edit", PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection, CommandSurface.Advanced | CommandSurface.ContextMenu, IsChart, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.mediaOptions", "media", CommandSurface.Advanced, element => element is MediaElement, context, format);
+    }
+
     private IEnumerable<DeckObjectDialog> Dialogs()
     {
-        yield return new ShapeStyleDialog("deck.object.style", 0, CommandSurface.Common, styling, editors, context, dialogs, texts);
-        yield return new ShapeStyleDialog("deck.object.area", 0, CommandSurface.Advanced, styling, editors, context, dialogs, texts);
-        yield return new ShapeStyleDialog("deck.object.line", 1, CommandSurface.Advanced, styling, editors, context, dialogs, texts);
-        yield return new ShapeStyleDialog("deck.object.effects", 2, CommandSurface.Advanced, styling, editors, context, dialogs, texts);
-        yield return new ShapeStyleDialog("deck.object.textAttributes", 3, CommandSurface.Advanced, styling, editors, context, dialogs, texts);
-        yield return new PositionSizeDialog(context, dialogs, texts, icons);
-        yield return new AltTextDialog(altText, context, dialogs, texts);
-        yield return new MediaOptionsDialog(context, dialogs, texts);
         yield return new FontworkEditDialog(fontworks, context, dialogs, texts);
-        yield return new ChartEditDialog(charts, new InlineChartData(chartSamples, chartFamilies), context, dialogs, texts, cultures);
     }
+
+    private static bool IsChart(SlideElement element) => element is ObjectElement { Content: PulseOffice.Charts.ChartDefinition };
 
     public bool TryEditSelection()
     {
+        if (context.Target?.Selected() is { } selected && IsChart(selected))
+        {
+            format.Open(parts?.Take() ?? PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection);
+            return true;
+        }
+
         if (Dialogs().FirstOrDefault(dialog => dialog.EditsOnDoubleClick && dialog.CanEditSelection) is not { } dialog) return false;
 
         _ = dialog.RunAsync(CancellationToken.None);
         return true;
     }
 
-    public Task EditStyleAsync(CancellationToken ct) => Dialogs().First(dialog => dialog.Id == "deck.object.style").RunAsync(ct);
+    public Task EditStyleAsync(CancellationToken ct)
+    {
+        format.Open("fill");
+        return Task.CompletedTask;
+    }
 
-    public IEnumerable<CommandDefinition> GetCommands() => Dialogs().Select(dialog => dialog.ToCommand());
+    public IEnumerable<CommandDefinition> GetCommands() => [.. PanelCommands().Select(command => command.ToCommand()), .. Dialogs().Select(dialog => dialog.ToCommand())];
 }

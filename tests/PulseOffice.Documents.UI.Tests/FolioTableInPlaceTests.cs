@@ -1,0 +1,83 @@
+using Avalonia.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using PulseOffice.Documents.Blocks;
+using PulseOffice.Documents.Editing;
+using PulseOffice.Documents.UI.Commands;
+using PulseOffice.Documents.UI.ObjectFormatting;
+using PulseOffice.UI.Controls.Formatting;
+using Xunit;
+
+namespace PulseOffice.Documents.UI.Tests;
+
+public sealed class FolioTableInPlaceTests
+{
+    private static (FolioScene Scene, TableBlock Table, FolioTableFormatTarget Target) Table()
+    {
+        var scene = new FolioScene();
+        scene.Editor.Insert((documents, at) => documents.InsertTable(scene.Document, scene.History, at, 2, 2), "table");
+        var table = scene.Document.Body.Blocks.OfType<TableBlock>().Single();
+        var cell = table.Rows[0].Cells[0].Content.Blocks.OfType<ParagraphBlock>().Single();
+        scene.Editor.PlaceCaret(new DocumentPosition(cell.Id, 0), false);
+        var target = new FolioTableFormatTarget(scene.Editor, scene.Editor.TableAt()!, scene.Services.GetRequiredService<FolioTableEditing>(), new FormatEditRounds());
+        return (scene, table, target);
+    }
+
+    [Fact]
+    public Task Several_row_heights_typed_in_one_round_are_one_undo_step() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, table, target) = Table();
+        var steps = scene.History.DoneDescriptions.Count;
+
+        target.ChangeTable("rowHeight", target.Table with { RowHeight = 2, RowHeightAtLeast = false });
+        target.ChangeTable("rowHeight", target.Table with { RowHeight = 3 });
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(steps + 1, scene.History.DoneDescriptions.Count);
+        Assert.Equal(3, target.Table.RowHeight!.Value, 1);
+        Assert.False(table.Rows[0].MinimumHeight);
+        scene.History.Undo();
+        Assert.Null(table.Rows[0].Height);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Inner_margins_and_direction_reach_the_selected_cell() => FolioScene.Session.Dispatch(() =>
+    {
+        var (_, table, target) = Table();
+
+        target.ChangeTable("padding.left", target.Table with { Padding = new TableCellPadding(9, 5.7, 0, 0) });
+        target.ChangeTable("direction", target.Table with { Direction = 1 });
+
+        Assert.Equal(new CellPadding(0, 0, 9, 5.7), table.Rows[0].Cells[0].Padding);
+        Assert.Equal(CellTextDirection.TopToBottom, table.Rows[0].Cells[0].TextDirection);
+        Assert.Null(table.Rows[1].Cells[1].Padding);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Inserting_from_the_panel_adds_the_count_in_one_step() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, table, target) = Table();
+
+        target.Insert(true, 3, true);
+        target.Insert(false, 2, false);
+
+        Assert.Equal(5, table.Rows.Count);
+        Assert.All(table.Rows, row => Assert.Equal(4, row.Cells.Count));
+        scene.History.Undo();
+        Assert.All(table.Rows, row => Assert.Equal(2, row.Cells.Count));
+        scene.History.Undo();
+        Assert.Equal(2, table.Rows.Count);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task The_table_edge_appends_a_row_and_a_column() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, table, _) = Table();
+        var canvas = new PulseOffice.Documents.UI.Canvas.FolioTableEdges(scene.Editor, null!, new PulseOffice.UI.Controls.Tables.TableEdgeChrome(new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)));
+
+        canvas.Add(table.Id, true);
+        canvas.Add(table.Id, false);
+
+        Assert.Equal(3, table.Rows.Count);
+        Assert.All(table.Rows, row => Assert.Equal(3, row.Cells.Count));
+    }, CancellationToken.None);
+}

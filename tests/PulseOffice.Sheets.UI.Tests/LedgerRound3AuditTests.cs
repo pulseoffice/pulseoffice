@@ -54,7 +54,7 @@ public class LedgerRound3AuditTests
         first.AutoFilter.Activate(new CellRange(new CellAddress(0, 0), new CellAddress(3, 1)));
         first.AutoFilter.Set(new ColumnFilter(0) { Criteria = ">2" });
         var commands = new LedgerFilterCommands(
-            context, new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), Fake<Engine.Operations.ISheetRegions>(), Fake<PulseOffice.UI.Controls.Services.IDialogService>(),
+            context, new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), Fake<Engine.Operations.ISheetRegions>(),
             Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
             new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English),
             null!, Fake<DataDialogs.IFilterColumnFacts>(), Fake<DataDialogs.IFilterCriteriaCodec>(), Fake<Engine.Operations.ISheetSort>(), Fake<ISheetSortGate>());

@@ -17,15 +17,21 @@ public sealed class LedgerNameCommands(
     PulseOffice.Sheets.Engine.Operations.IDefinedNameRules rules,
     PulseOffice.Sheets.Engine.Evaluation.INameAnchoring anchoring,
     Dialogs.ISheetReferenceSources sources,
-    DataDialogs.LedgerDialogKit kit,
-    PulseOffice.Sheets.Engine.Operations.ISheetRangeReferences ranges) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Panels.IListPanels panels,
+    Panels.LedgerNameSource names) : LedgerCommandSet(context)
 {
+    public const string PageKey = "names";
+
     private readonly PulseOffice.Sheets.Engine.Parsing.SheetNameQuoting _quoting = new();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("ledger.name.define", "Ctrl+F3", ct => DefineAsync(ct)),
-        Command("ledger.name.manage", null, ct => ManageAsync(ct)),
+        Command("ledger.name.manage", null, _ =>
+        {
+            panels.Show(PageKey, () => names);
+            return Task.CompletedTask;
+        }),
         Command("ledger.name.fromLabels", null, _ =>
         {
             FromLabels();
@@ -78,48 +84,6 @@ public sealed class LedgerNameCommands(
         Define(workbook, new DefinedName(name, values["reference"] as string is { Length: > 0 } expression
             ? anchoring.FromCell(expression.Trim(), selection.Start)
             : _quoting.Qualified(sheet.Name, Absolute(selection))));
-    }
-
-    private async Task ManageAsync(CancellationToken ct)
-    {
-        if (Context.Workbook is not { } workbook) return;
-
-        var activeCell = Context.Selection.Start;
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var model = new DataDialogs.NameManagerModel(
-            workbook.DefinedNames.Select(name => new DataDialogs.NameEntry(name.Name, anchoring.ToCell(name.Expression, activeCell), name.Scope, name.Name, name.Scope)),
-            rules.IsValid);
-
-        var edited = await dialogs.ShowAsync<DataDialogs.NameManagerModel>(
-            new DataDialogs.NameManagerView(kit, model, new DataDialogs.SheetNameValuePreview(workbook, Context.SheetIndex, ranges),
-                [.. workbook.Sheets.Select(item => item.Name)],
-                _quoting.Qualified(sheet.Name, Absolute(Context.Selection)), sources.ForExpression()),
-            new DialogOptions { TitleKey = "names.manage.heading" }, ct).ConfigureAwait(true);
-
-        if (edited is null) return;
-
-        List<DefinedName> before = [.. workbook.DefinedNames];
-        List<DefinedName> after = [.. edited.Entries.Select(entry =>
-        {
-            var original = before.FirstOrDefault(name => name.Name == entry.Original && name.Scope == entry.OriginalScope);
-            var expression = original is not null && anchoring.ToCell(original.Expression, activeCell) == entry.Expression
-                ? original.Expression
-                : anchoring.FromCell(entry.Expression, activeCell);
-            return new DefinedName(entry.Name, expression, entry.Scope);
-        })];
-
-        if (before.Count == after.Count && before.All(after.Contains)) return;
-
-        void Apply(IReadOnlyList<DefinedName> names)
-        {
-            foreach (var name in workbook.DefinedNames.ToList()) workbook.RemoveName(name.Name, name.Scope);
-            foreach (var name in names) workbook.DefineName(name);
-            Context.RequestRefresh();
-        }
-
-        Apply(after);
-        Context.History?.Push(new DelegateAction(texts["names.manage.heading"], redo: () => Apply(after), undo: () => Apply(before)));
-        status.Report(texts.Format("names.managed", after.Count));
     }
 
     private void FromLabels()

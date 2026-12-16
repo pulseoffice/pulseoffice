@@ -117,20 +117,10 @@ public sealed class WindowAppearanceTests : IDisposable
         Assert.True(((Control)heading.Parent!).Bounds.Width >= 190);
         window.Close();
 
-        var transition = suite.Service<IDeckMotionEditors>().TransitionDialog(deck, deck.Slides[0]);
-        window = Host(transition, 918);
-        Assert.True(transition.Editor.Settings.Bounds.Width >= 263);
-        var columns = transition.Editor.TransitionGallery.Columns;
-        Assert.InRange(columns, 2, 3);
-        foreach (var field in new[] { transition.Editor.Duration, transition.Editor.AdvanceAfter }) AssertApart(field);
-        window.Width = 700;
-        Settle(window);
-        Assert.All(transition.GetVisualDescendants().OfType<MeasureField>(), AssertApart);
-        window.Close();
     }, CancellationToken.None);
 
     [Fact]
-    public Task Text_and_combo_boxes_share_the_accent_focus_ring_in_every_module() => _session.Dispatch(async () =>
+    public Task Text_and_combo_boxes_share_the_focus_ring_accent_in_Ledger_and_Folio_neutral_in_Deck() => _session.Dispatch(async () =>
     {
         await using var suite = await new ExchangeSuiteFactory().Open();
         var text = new TextBox();
@@ -139,9 +129,11 @@ public sealed class WindowAppearanceTests : IDisposable
         foreach (var module in new[] { ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations })
         {
             suite.Service<IAccentService>().SetModule(window, module);
-            var accent = Accent(window);
-            Assert.Equal(accent, Ring(window, text, "PART_BorderElement"));
-            Assert.Equal(accent, Ring(window, combo, "Background"));
+            var expected = module == ModuleKind.Presentations
+                ? Palette.Colors(suite.Service<IThemeService>().Variant)[Palette.Keys.TextSecondary]
+                : Accent(window);
+            Assert.Equal(expected, Ring(window, text, "PART_BorderElement"));
+            Assert.Equal(expected, Ring(window, combo, "Background"));
         }
         Assert.Null(combo.FocusAdorner);
         var application = Application.Current!;
@@ -162,15 +154,6 @@ public sealed class WindowAppearanceTests : IDisposable
         border.Transitions = null;
         Settle(window);
         return Assert.IsAssignableFrom<ISolidColorBrush>(border.BorderBrush).Color;
-    }
-
-    private static void AssertApart(MeasureField field)
-    {
-        var slider = field.GetVisualDescendants().OfType<Slider>().Single();
-        if (!slider.IsVisible) return;
-        var frame = field.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("measureFrame"));
-        Assert.True(slider.TranslatePoint(default, field)!.Value.X >= frame.TranslatePoint(new Point(frame.Bounds.Width, 0), field)!.Value.X);
-        Assert.True(slider.TranslatePoint(new Point(slider.Bounds.Width, 0), field)!.Value.X <= field.Bounds.Width + 0.5);
     }
 
     private static Window Host(Control content, double width)

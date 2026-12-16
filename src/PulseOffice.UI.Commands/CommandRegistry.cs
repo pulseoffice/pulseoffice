@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
+using PulseOffice.UI.Commands.Shortcuts;
 
 namespace PulseOffice.UI.Commands;
 
@@ -11,7 +12,7 @@ public sealed record CommandNode(string Segment, CommandDefinition? Command, IRe
     public string Key { get; init; } = string.Empty;
 }
 
-public sealed class CommandRegistry(ITextCatalog texts)
+public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? gestureChoice = null)
 {
     private readonly Dictionary<string, ICommandLayout> _layouts = [];
 
@@ -149,6 +150,7 @@ public sealed class CommandRegistry(ITextCatalog texts)
 
         foreach (var placement in _placements)
             if (LayoutFor(placement.Prefix) is { } layout) command = placement.Place(command, layout);
+        if (gestureChoice is not null) command = command with { DefaultGesture = gestureChoice.Choose(command) };
 
         if (!_commands.TryAdd(command.Id.Value, command))
             throw new InvalidOperationException($"Duplicate command: '{command.Id}'.");
@@ -256,11 +258,19 @@ public sealed class CommandRegistry(ITextCatalog texts)
         return Present(ctx, CommandSurface.Palette)
             .Select(c => (Command: c, Score: Score(c, query, terms), Enabled: c.IsEnabled(ctx)))
             .Where(x => x.Score > 0)
-            .OrderByDescending(x => x.Enabled)
+            .OrderByDescending(x => IsExactTitle(x.Command, query))
+            .ThenByDescending(x => x.Enabled)
             .ThenByDescending(x => x.Score)
             .ThenBy(x => TitleOf(x.Command), StringComparer.CurrentCultureIgnoreCase)
             .Select(x => x.Command);
     }
+
+    private bool IsExactTitle(CommandDefinition command, string query) =>
+        string.Compare(
+            TitleOf(command).TrimEnd('…', '.', ' '),
+            query.Trim().TrimEnd('…', '.', ' '),
+            System.Globalization.CultureInfo.CurrentCulture,
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) == 0;
 
     private int Score(CommandDefinition command, string query, string[] terms) =>
         _scorer.Score(query, terms, TitleOf(command), KeywordsOf(command), DescriptionOf(command), MenuTrailOf(command));

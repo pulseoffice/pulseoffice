@@ -12,6 +12,8 @@ public interface IThesaurus
 public interface IThesaurusProvider
 {
     IThesaurus? For(LanguageTag language);
+
+    Task<IThesaurus?> ForAsync(LanguageTag language, CancellationToken ct) => Task.Run(() => For(language), ct);
 }
 
 public sealed class MyThesThesaurus : IThesaurus

@@ -44,7 +44,7 @@ public sealed class Round337ShortcutDefaultsTests : IDisposable
         foreach (var (find, replace) in new[] { ("folio.edit.find", "folio.edit.findReplace"), ("ledger.data.find", "ledger.data.findReplace"), ("deck.edit.find", "deck.edit.findReplace") })
         {
             Assert.Equal("Ctrl+F", registry.Find(new CommandId(find))!.DefaultGesture);
-            Assert.Equal("Ctrl+Shift+H", registry.Find(new CommandId(replace))!.DefaultGesture);
+            Assert.Equal("Ctrl+H", registry.Find(new CommandId(replace))!.DefaultGesture);
         }
 
         var nudges = provider.GetRequiredService<IObjectNudgeCommands>();

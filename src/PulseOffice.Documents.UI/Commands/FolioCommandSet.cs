@@ -1,6 +1,9 @@
 using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Foundation.Modules;
+using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls.Notifications;
+using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Documents.UI.Commands;
 
@@ -30,6 +33,33 @@ public abstract class FolioCommandSet(IActiveFolioContext context)
         {
             EnabledWhen = _ => Editor is not null,
         };
+
+    protected CommandDefinition Option(string id, Func<int> current, Action<int> set, IReadOnlyList<double> presets, double minimum, double maximum, Action valueNeeded) =>
+        Viewing(id) with
+        {
+            Surface = CommandSurface.Ribbon,
+            RibbonControl = new NumberBoxSpec(() => current(), presets, minimum, maximum) { Width = 56 },
+            Execute = (ctx, _) =>
+            {
+                if (ctx.Argument is double value) set((int)Math.Round(value));
+                else valueNeeded();
+                return Task.CompletedTask;
+            },
+        };
+
+    protected CommandDefinition EditingOption(CommandDefinition option) =>
+        option with
+        {
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = ctx => Editor is { } editor && !editor.ReadOnly() && (option.EnabledWhen?.Invoke(ctx) ?? true),
+        };
+
+    protected sealed class OptionFeedback(IStatusBarService status, ITextCatalog texts)
+    {
+        public void ValueNeeded() => status.Report(texts["folio.option.valueNeeded"], NotificationSeverity.Warning);
+
+        public void Refuse(string key) => status.Report(texts[key], NotificationSeverity.Warning);
+    }
 
     protected CommandDefinition Action(CommandDefinition definition, Action<FolioEditor> run) =>
         definition with

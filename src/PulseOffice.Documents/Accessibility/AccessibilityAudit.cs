@@ -33,12 +33,11 @@ public sealed class DocumentMetadataRule : IAccessibilityRule
     }
 }
 
-public sealed class AlternativeTextRule : IAccessibilityRule
+public sealed class AlternativeTextRule(PulseOffice.Document.Embedding.IAlternativeTextCheck alternative) : IAccessibilityRule
 {
     public IEnumerable<AccessibilityIssue> Check(TextDocument document) =>
         document.Objects.All
-            .Where(item => item.Content is EmbeddedContent { Value: var value } && value.Kind != PulseOffice.Document.Embedding.EmbeddedObjectKind.FormControl
-                && string.IsNullOrWhiteSpace(value.Description) && string.IsNullOrWhiteSpace(value.Title))
+            .Where(item => item.Content is EmbeddedContent { Value: var value } && alternative.Missing(value))
             .Select(item => new AccessibilityIssue(AccessibilityIssueKind.MissingAltText, ObjectId: item.Id, Detail: item.Name ?? item.Id));
 }
 

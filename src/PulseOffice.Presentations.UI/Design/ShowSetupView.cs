@@ -12,17 +12,18 @@ using PulseOffice.UI.Controls.Choices;
 using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Fields;
 using PulseOffice.UI.Controls.Services;
+using PulseOffice.UI.Controls.Tabs;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI.Design;
 
-public sealed record ShowSetupResult(ShowSetup Setup, int MonitorIndex);
+public sealed record ShowSetupResult(ShowSetup Setup, int MonitorIndex, IReadOnlyList<CustomShow>? Shows = null, CustomShow? Present = null);
 
 public sealed record ShowScreen(string Name, int Width, int Height, bool Primary);
 
-public sealed record ShowSetupServices(IDeckSlidePictures Pictures, IMeasureUnits Units, IIconCatalog Icons, ITextCatalog Texts);
+public sealed record ShowSetupServices(IDeckSlidePictures Pictures, IMeasureUnits Units, IIconCatalog Icons, ITextCatalog Texts, ICustomShowEditing CustomShows);
 
 public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
@@ -52,9 +53,12 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
     private readonly SwatchStrip _pen;
     private readonly ComboBox _screens = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly int _initialMonitor;
+    private readonly CustomShowsView _shows;
+    private readonly PageTabStrip _tabs;
+    private readonly Grid _settings;
     private bool _custom;
 
-    public ShowSetupView(Presentation deck, int monitorIndex, ShowSetupServices services)
+    public ShowSetupView(Presentation deck, int monitorIndex, ShowSetupServices services, int initialTab = 0)
     {
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _services = services ?? throw new ArgumentNullException(nameof(services));
@@ -82,9 +86,12 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
                 new IconChoice("kiosk", "deck.setup.kiosk", Texts["deck.setup.kind.kiosk"]),
             ],
             services.Icons, _metrics, Texts["deck.setup.kind"], (int)setup.Kind, showLabels: true);
-        _customShow.ItemsSource = new[] { Texts["deck.setup.customShow.none"] }.Concat(deck.CustomShows.Select(show => show.Name)).ToList();
-        _customShow.SelectedIndex = setup.CustomShowName is { } named ? Math.Max(0, deck.CustomShows.ToList().FindIndex(show => show.Name == named) + 1) : 0;
-        _customShow.IsEnabled = deck.CustomShows.Count > 0;
+        _shows = new CustomShowsView(deck, services.Texts, services.Pictures, services.CustomShows, embedded: true);
+        _shows.Completed += (_, value) =>
+        {
+            if (value is CustomShowsResult { Present: { } present }) Completed?.Invoke(this, Result() with { Present = present });
+        };
+        RefreshCustomShows(setup.CustomShowName);
         AutomationProperties.SetName(_customShow, Texts["deck.setup.customShow"]);
         _loop.Content = Texts["deck.setup.loop"];
         _loop.IsChecked = setup.Loop;
@@ -130,7 +137,16 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         Grid.SetColumn(right, 1);
         layout.Children.Add(left);
         layout.Children.Add(right);
-        Content = layout;
+        _settings = layout;
+        var pages = new Panel { Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0), Children = { layout, _shows } };
+        _tabs = new PageTabStrip(_metrics, [Texts["deck.setup.tab.settings"], Texts["deck.setup.tab.customShows"]], Math.Clamp(initialTab, 0, 1));
+        _tabs.SelectionChanged += (_, index) => ShowTab(index);
+        var body = new DockPanel();
+        DockPanel.SetDock(_tabs, Dock.Top);
+        body.Children.Add(_tabs);
+        body.Children.Add(pages);
+        Content = body;
+        ShowTab(Math.Clamp(initialTab, 0, 1));
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -145,7 +161,13 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
     public Control? Footer { get; }
 
-    public double? PreferredWidth => 860;
+    public double? PreferredWidth => 940;
+
+    public int Tab { get; private set; }
+
+    public CustomShowsView CustomShows => _shows;
+
+    public ComboBox CustomShowChoice => _customShow;
 
     public bool CustomRange => _custom;
 
@@ -187,8 +209,30 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         _screens.SelectedIndex = Math.Clamp(selected, 0, items.Count - 1);
     }
 
+    public void ShowTab(int index)
+    {
+        Tab = index;
+        _tabs.Select(index);
+        _settings.IsVisible = index == 0;
+        _shows.IsVisible = index == 1;
+        if (index == 0) RefreshCustomShows(SelectedShowName());
+    }
+
+    private string? SelectedShowName() =>
+        _customShow.SelectedIndex > 0 && _customShow.SelectedItem is string name ? name : null;
+
+    private void RefreshCustomShows(string? selected)
+    {
+        var names = _shows.CurrentShows.Select(show => show.Name).ToList();
+        _customShow.ItemsSource = new[] { Texts["deck.setup.customShow.none"] }.Concat(names).ToList();
+        _customShow.SelectedIndex = selected is { } named ? names.IndexOf(named) + 1 : 0;
+        _customShow.IsEnabled = names.Count > 0;
+    }
+
     public ShowSetupResult Result()
     {
+        var shows = _shows.CurrentShows;
+        var chosen = SelectedShowName();
         var from = (int)Math.Round(_from.Value);
         var to = Math.Max(from, (int)Math.Round(_to.Value));
         return new ShowSetupResult(_deck.Setup with
@@ -198,14 +242,12 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
             Advance = _advance.SelectedIndex == 1 ? ShowAdvanceMode.Manual : ShowAdvanceMode.UseTimings,
             Loop = _loop.IsChecked == true,
             Kind = (ShowKind)Math.Clamp(_kind.SelectedIndex, 0, (int)ShowKind.Kiosk),
-            CustomShowName = _customShow.SelectedIndex > 0 && _customShow.SelectedIndex <= _deck.CustomShows.Count
-                ? _deck.CustomShows[_customShow.SelectedIndex - 1].Name
-                : null,
+            CustomShowName = chosen is not null && shows.Any(show => show.Name == chosen) ? chosen : null,
             WithoutAnimation = _withoutAnimation.IsChecked == true,
             LoopPauseMs = Milliseconds(_loopPause.Value),
             KioskRestartMs = Milliseconds(_kioskRestart.Value),
             PenColor = _pen.Value ?? _deck.Setup.PenColor,
-        }, Math.Max(0, _screens.SelectedIndex) - 1);
+        }, Math.Max(0, _screens.SelectedIndex) - 1, shows);
     }
 
     private void BuildCards()

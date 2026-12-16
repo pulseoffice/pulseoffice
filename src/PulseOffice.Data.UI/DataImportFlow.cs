@@ -15,6 +15,8 @@ public interface IDataImportFlow
     Task<DataImportChoice?> ChooseSourceAsync(CancellationToken ct = default);
 
     Task ManageConnectionsAsync(CancellationToken ct = default);
+
+    DataImportView SourceStep();
 }
 
 public sealed class DataImportFlow(
@@ -44,6 +46,9 @@ public sealed class DataImportFlow(
                 new DialogOptions { TitleKey = "data.import.sourceTitle", PreferredWidth = 760 },
                 ct).ConfigureAwait(true)
             : null;
+
+    public DataImportView SourceStep() =>
+        new(connections, providers, loader, texts, diagnostics, icons, InterfaceDensity.Compact, stacked: true);
 
     private async Task<bool> ConnectedAsync(CancellationToken ct)
     {

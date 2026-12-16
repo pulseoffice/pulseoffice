@@ -35,7 +35,7 @@ public sealed class FolioFindCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Viewing("folio.edit.find") with { DefaultGesture = "Ctrl+F", Execute = (_, _) => ShowPanel() },
-        Viewing("folio.edit.findReplace") with { DefaultGesture = "Ctrl+Shift+H", Execute = (_, ct) => FindAsync(null, ct) },
+        Viewing("folio.edit.findReplace") with { DefaultGesture = "Ctrl+H", MacGesture = "Ctrl+Alt+F", Execute = (_, _) => ShowPanel(replace: true) },
         Viewing("folio.edit.findNext") with
         {
             DefaultGesture = "F3",
@@ -52,9 +52,9 @@ public sealed class FolioFindCommands(
 
     public IFindPanelSource PanelSource() => new FolioFindPanelSource(this);
 
-    private Task ShowPanel()
+    private Task ShowPanel(bool replace = false)
     {
-        find.Pages.Show(find.Panel);
+        find.Pages.Show(find.Panel, replace);
         return Task.CompletedTask;
     }
 
@@ -66,17 +66,6 @@ public sealed class FolioFindCommands(
         if (Editor is not { } editor) return;
         if (query is null || query.IsEmpty || !search.IsValid(query)) find.Highlights.Clear(editor);
         else find.Highlights.Show(editor, query);
-    }
-
-    public Task FindAsync(string? query, CancellationToken ct)
-    {
-        if (Editor is not { } editor) return Task.CompletedTask;
-        var initial = query ?? _last?.Text ?? (editor.HasSelection ? editor.SelectedText().Split('\n')[0] : string.Empty);
-        var target = new FolioFindTarget(editor, this, texts, find.StyleNames, initial, _last);
-        return dialogs.ShowAsync<object>(
-            new FindReplaceView(target, texts),
-            new DialogOptions { TitleKey = "command.folio.edit.findReplace.title", PreferredWidth = 520 },
-            ct);
     }
 
     private IReadOnlyList<SearchStory> Stories(FolioEditor editor) => find.Stories.From(editor.Document, editor.Caret.ParagraphId);

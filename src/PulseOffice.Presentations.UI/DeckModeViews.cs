@@ -34,7 +34,6 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     public Control Build(DeckViewMode mode, Control normal) => mode switch
     {
         DeckViewMode.Sorter => BuildSorter(),
-        DeckViewMode.Outline => BuildOutline(),
         DeckViewMode.Notes => BuildNotes(),
         DeckViewMode.Master => _masters.BuildMaster(),
         DeckViewMode.NotesMaster => _masters.BuildPrintMaster(PrintMasterKind.Notes),
@@ -128,12 +127,13 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         return new Border { Child = grid }.Themed(Border.BackgroundProperty, Palette.Keys.Canvas);
     }
 
-    private Control BuildOutline()
+    public Control OutlinePane()
     {
+        if (_outlineEditor is { } shown && shown.IsKeyboardFocusWithin && shown.Parent is Control pane) return pane;
         var editor = new DeckOutlineEditor(_metrics, _texts["command.deck.view.outline.title"])
         {
             Text = BuildOutlineText(),
-            Margin = new Thickness(_metrics.SpacingLarge),
+            Margin = new Thickness(_metrics.SpacingSmall, 0, _metrics.SpacingMedium, _metrics.SpacingMedium),
         };
         editor.LostFocus += (_, _) => ApplyOutline(editor.Text ?? string.Empty);
         editor.AddHandler(InputElement.KeyDownEvent, (_, e) =>

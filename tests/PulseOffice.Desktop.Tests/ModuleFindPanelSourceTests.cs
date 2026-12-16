@@ -18,8 +18,8 @@ public sealed class ModuleFindPanelSourceTests(HeadlessDesktopSession desktop)
     {
         var workspace = new DocumentWorkspace();
         var source = new ModuleFindPanelSource(workspace);
-        source.Register(ModuleKind.Documents, () => new TargetFindPanelSource(() => new Target("find.matchCase", "find.previous"), _ => Task.CompletedTask));
-        source.Register(ModuleKind.Sheets, () => new TargetFindPanelSource(() => new Target("find.matchCase"), _ => Task.CompletedTask));
+        source.Register(ModuleKind.Documents, () => new TargetFindPanelSource(() => new Target("find.matchCase", "find.previous")));
+        source.Register(ModuleKind.Sheets, () => new TargetFindPanelSource(() => new Target("find.matchCase")));
         workspace.Open(new OpenDocument(ModuleKind.Documents, "text", new Panel(), new UndoStack()));
         var view = new FindPanelView(source, new TextCatalog(UiLanguage.English));
         var window = new Window { Content = view };

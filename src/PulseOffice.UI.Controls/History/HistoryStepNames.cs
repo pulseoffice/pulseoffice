@@ -122,7 +122,7 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         ]),
         ("tableFormat",
         [
-            "set-table-banding", "set-table-cell-direction", "set-table-placement", "set-table-width", "cell-number-format",
+            "set-table-banding", "set-table-cell-direction", "set-table-placement", "set-table-width", "cell-number-format", "set-table-cell-padding", "table-format",
         ]),
         ("cellProtection",
         [

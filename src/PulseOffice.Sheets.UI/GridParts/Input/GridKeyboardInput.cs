@@ -66,8 +66,7 @@ internal sealed class GridKeyboardInput(
             case Key.End when sheet is { } rowSheet: Place(viewport.AnchorOf(navigator.RowEnd(rowSheet, extend ? selection.Corner : selection.Active)), extend); break;
             case Key.Up: Navigate(-1, 0, extend); break;
             case Key.Down: Navigate(1, 0, extend); break;
-            case Key.Enter when !selection.IsSingleCell: selection.Advance(byRow: true, backwards: extend); break;
-            case Key.Enter: AdvanceSingle(byRow: true, backwards: extend); break;
+            case Key.Enter: AdvanceOnEnter(extend); break;
             case Key.Left: Navigate(0, -1, extend); break;
             case Key.Right: Navigate(0, 1, extend); break;
             case Key.Tab when !selection.IsSingleCell: selection.Advance(byRow: false, backwards: extend); break;
@@ -208,6 +207,13 @@ internal sealed class GridKeyboardInput(
     {
         if (extend) selection.ExtendTo(target);
         else selection.MoveTo(target);
+    }
+
+    private void AdvanceOnEnter(bool reversed)
+    {
+        if (EnterStep.Of(options.EnterMove.Direction, reversed) is not { } step) return;
+        if (selection.IsSingleCell) AdvanceSingle(step.ByRow, step.Backwards);
+        else selection.Advance(step.ByRow, step.Backwards);
     }
 
     private void AdvanceSingle(bool byRow, bool backwards)

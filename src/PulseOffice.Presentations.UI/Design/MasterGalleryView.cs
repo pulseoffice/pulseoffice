@@ -39,7 +39,7 @@ public sealed class MasterThumbnailPainter(IThemePreviews previews, IReadOnlyLis
     }
 }
 
-public sealed class MasterGalleryView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Panels.ILivePreviewContent, IDialogFooterOwner, IDialogSizeHint
 {
     private const double TileWidth = 156;
 
@@ -48,7 +48,9 @@ public sealed class MasterGalleryView : UserControl, IDialogContent, IDialogFoot
     private readonly TextBox? _name;
     private string? _suggested;
 
-    public MasterGalleryView(MasterGalleryRequest request, MasterGalleryServices services)
+    private readonly string _primary;
+
+    public MasterGalleryView(MasterGalleryRequest request, MasterGalleryServices services, bool inPanel = false)
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
         ArgumentNullException.ThrowIfNull(services);
@@ -65,15 +67,20 @@ public sealed class MasterGalleryView : UserControl, IDialogContent, IDialogFoot
                 ThumbnailWidth = thumbnailWidth,
                 ThumbnailHeight = Math.Round(thumbnailWidth * ratio),
                 FrameRadius = metrics.RadiusTight,
-                Columns = 4,
+                Columns = inPanel ? 1 : 4,
                 Scrolls = true,
                 MaxViewportHeight = 440,
                 AccessibleName = request.Explanation,
             },
             metrics);
         _gallery.Select(Math.Clamp(request.Selected, 0, Math.Max(0, request.Items.Count - 1)));
-        _gallery.SelectionChanged += (_, index) => Suggest(index);
+        _gallery.SelectionChanged += (_, index) =>
+        {
+            Suggest(index);
+            PreviewChanged?.Invoke(this, EventArgs.Empty);
+        };
         var primary = request.Actions.FirstOrDefault(action => action.Primary) ?? request.Actions[^1];
+        _primary = primary.Key;
         _gallery.Invoked += (_, _) => Complete(primary.Key);
 
         var content = new StackPanel
@@ -108,6 +115,11 @@ public sealed class MasterGalleryView : UserControl, IDialogContent, IDialogFoot
     }
 
     public event EventHandler<object?>? Completed;
+
+    public event EventHandler? PreviewChanged;
+
+    public object? PreviewResult() =>
+        _gallery.SelectedIndex < 0 ? null : new MasterGalleryResult(_gallery.SelectedIndex, _primary, (_name?.Text ?? string.Empty).Trim());
 
     public Control? Footer { get; }
 

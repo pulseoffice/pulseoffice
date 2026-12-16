@@ -33,6 +33,8 @@ public interface ITableFormatting
 
     DocumentEdit SetTextDirection(TextDocument document, UndoStack history, TableSelection selection, CellTextDirection direction);
 
+    DocumentEdit SetPadding(TextDocument document, UndoStack history, TableSelection selection, CellPadding? padding);
+
     DocumentEdit SetHeaderRows(TextDocument document, UndoStack history, TableBlock table, int count, bool repeat);
 
     DocumentEdit SetBanding(TextDocument document, UndoStack history, TableBlock table, TableBanding banding);
@@ -104,6 +106,13 @@ public sealed class TableFormatting(ITableGrid grid, IStyleEditing styles, IBloc
     {
         var recorder = new EditRecorder(document, "set-table-cell-direction").Touch(selection.Table);
         foreach (var cell in grid.Cells(selection.Table, selection.Range)) cell.Cell.TextDirection = direction;
+        return recorder.Commit(history);
+    }
+
+    public DocumentEdit SetPadding(TextDocument document, UndoStack history, TableSelection selection, CellPadding? padding)
+    {
+        var recorder = new EditRecorder(document, "set-table-cell-padding").Touch(selection.Table);
+        foreach (var cell in grid.Cells(selection.Table, selection.Range)) cell.Cell.Padding = padding;
         return recorder.Commit(history);
     }
 

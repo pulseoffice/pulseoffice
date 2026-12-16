@@ -31,13 +31,40 @@ public sealed class Round326FindPanelTests
     }, CancellationToken.None);
 
     [Fact]
-    public Task The_dialog_offers_format_choices_and_sends_the_chosen_values() => Session.Dispatch(() =>
+    public Task The_panel_offers_format_choices_and_sends_the_chosen_values() => Session.Dispatch(() =>
     {
         var target = new Target();
-        var view = new FindReplaceView(target, new TextCatalog(UiLanguage.English));
+        var panel = new FindPanelView(new Source(target), new TextCatalog(UiLanguage.English)) { Query = "ago" };
+        panel.Rebuild();
 
-        Assert.Contains("1", view.Summary, StringComparison.Ordinal);
+        Assert.Contains("1", panel.Summary, StringComparison.Ordinal);
         Assert.Equal(string.Empty, target.LastChoice);
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task The_replace_row_is_folded_until_asked_and_then_replaces_one_or_all() => Session.Dispatch(() =>
+    {
+        var target = new Target();
+        var panel = new FindPanelView(new Source(target), new TextCatalog(UiLanguage.English)) { Query = "ago" };
+        panel.Rebuild();
+        Assert.False(panel.ReplaceUnfolded);
+
+        panel.Unfold(replace: true);
+        panel.Replacement = "since";
+        panel.Replace();
+        panel.ReplaceAll();
+
+        Assert.True(panel.ReplaceUnfolded);
+        Assert.Equal(["replace:since", "all:since"], target.Walks);
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task The_panel_can_open_with_the_replace_row_unfolded() => Session.Dispatch(() =>
+    {
+        var panel = new FindPanelView(new Source(new Target()), new TextCatalog(UiLanguage.English), replaceUnfolded: true);
+        Assert.True(panel.ReplaceUnfolded);
         return Task.CompletedTask;
     }, CancellationToken.None);
 
@@ -52,8 +79,6 @@ public sealed class Round326FindPanelTests
         public void Highlight(FindRequest request) => Highlighted = request.Query;
 
         public void ClearHighlights() => Cleared = true;
-
-        public Task OpenReplaceAsync(string query) => Task.CompletedTask;
     }
 
     private sealed class Target : IFindReplaceTarget
@@ -93,6 +118,18 @@ public sealed class Round326FindPanelTests
             return string.Empty;
         }
 
-        public string ReplaceAll(FindRequest request) => string.Empty;
+        public bool SupportsReplace => true;
+
+        public string Replace(FindRequest request)
+        {
+            Walks.Add("replace:" + request.Replacement);
+            return string.Empty;
+        }
+
+        public string ReplaceAll(FindRequest request)
+        {
+            Walks.Add("all:" + request.Replacement);
+            return "done";
+        }
     }
 }

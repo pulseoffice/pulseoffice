@@ -20,6 +20,7 @@ public enum SelectionKind
     Slide = 1 << 11,
     Comment = 1 << 12,
     Field = 1 << 13,
+    PivotTable = 1 << 14,
 
     AnyText = TextCaret | TextRange,
     AnyCell = Cell | CellRange | Row | Column,
@@ -53,6 +54,8 @@ public sealed record CommandContext(
     DocumentState State)
 {
     public object? Argument { get; init; }
+
+    public string? SelectedObject { get; init; }
 
     public static readonly CommandContext Empty =
         new(ModuleKind.Shell, SelectionKind.None, DocumentState.None);

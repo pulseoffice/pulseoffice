@@ -1,0 +1,174 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using PulseOffice.Drawing.Assets;
+using PulseOffice.Drawing.Assets.Filters;
+using PulseOffice.Foundation.Colors;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
+
+namespace PulseOffice.UI.Controls.Formatting;
+
+public sealed class ReplaceColoursSection : UserControl
+{
+    private readonly IFormatTarget _target;
+    private readonly PictureFormatServices _services;
+    private readonly DesignTokens.Metrics _metrics;
+    private readonly RasterImageObject? _original;
+    private readonly Bitmap? _bitmap;
+    private readonly Image _preview = new() { Stretch = Stretch.Uniform, MaxHeight = 140 };
+    private readonly ToggleButton _eyedropper;
+    private readonly StackPanel _rows;
+    private readonly List<ColourRow> _rules = [];
+    private ColourRow? _active;
+
+    public ReplaceColoursSection(IFormatTarget target, PictureFormatServices services, DesignTokens.Metrics metrics)
+    {
+        _target = target;
+        _services = services;
+        _metrics = metrics;
+        _original = target.Content as RasterImageObject;
+        _bitmap = _original is null ? null : services.Pixels.Decode(_original.Data.ToArray());
+        _preview.Source = _bitmap;
+        Avalonia.Automation.AutomationProperties.SetName(_preview, services.Texts["format.section.replaceColours"]);
+        _preview.PointerPressed += (_, e) =>
+        {
+            if (_eyedropper!.IsChecked == true && e.GetCurrentPoint(_preview).Properties.IsLeftButtonPressed) Pick(e.GetPosition(_preview));
+        };
+
+        _eyedropper = new ToggleButton { Content = services.Texts["format.colours.eyedropper"], FontSize = metrics.FontSize };
+        Avalonia.Automation.AutomationProperties.SetName(_eyedropper, services.Texts["format.colours.eyedropper"]);
+        _eyedropper.IsCheckedChanged += (_, _) => _preview.Cursor = new Cursor(_eyedropper.IsChecked == true ? StandardCursorType.Cross : StandardCursorType.Arrow);
+
+        _rows = new StackPanel { Spacing = metrics.SpacingSmall };
+        var parts = new DialogParts(metrics, null);
+        Content = new StackPanel
+        {
+            Spacing = metrics.SpacingSmall,
+            Children =
+            {
+                new Border { Child = _preview, BorderThickness = new Thickness(1), ClipToBounds = true }
+                    .Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+                    .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken),
+                _eyedropper,
+                new TextBlock { Text = services.Texts["format.colours.hint"], TextWrapping = TextWrapping.Wrap, FontSize = metrics.FontSizeSmall }
+                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                _rows,
+                parts.Quiet(services.Texts["format.colours.add"], null, () => Add()),
+            },
+        };
+        Add();
+    }
+
+    public IReadOnlyList<ColorReplacementRule> Rules => [.. _rules.Select(row => row.Rule()).OfType<ColorReplacementRule>()];
+
+    public int RowCount => _rules.Count;
+
+    public void Add()
+    {
+        var row = new ColourRow(this);
+        _rules.Add(row);
+        _rows.Children.Add(row.View);
+        _active = row;
+    }
+
+    public void PickColour(uint colour)
+    {
+        if (_active is null) Add();
+        _active!.SetSource(colour);
+    }
+
+    private void Remove(ColourRow row)
+    {
+        _rules.Remove(row);
+        _rows.Children.Remove(row.View);
+        if (ReferenceEquals(_active, row)) _active = _rules.LastOrDefault();
+        Apply();
+    }
+
+    private void Apply()
+    {
+        if (_original is not { } original) return;
+        var rules = Rules;
+        _target.ChangeContent("replaceColours", content =>
+        {
+            if (content is not RasterImageObject image) return content;
+            if (rules.Count == 0) return image with { Data = original.Data, MediaType = original.MediaType };
+            return _services.Recolor.Apply(original, rules) is { } result ? image with { Data = result.Image.Data, MediaType = result.Image.MediaType } : image;
+        });
+    }
+
+    private void Pick(Point point)
+    {
+        if (_bitmap is null || _preview.Bounds.Width <= 0) return;
+        var size = _bitmap.Size;
+        var scale = Math.Min(_preview.Bounds.Width / size.Width, _preview.Bounds.Height / size.Height);
+        var x = (int)((point.X - (_preview.Bounds.Width - size.Width * scale) / 2) / scale * _bitmap.PixelSize.Width / size.Width);
+        var y = (int)((point.Y - (_preview.Bounds.Height - size.Height * scale) / 2) / scale * _bitmap.PixelSize.Height / size.Height);
+        if (x < 0 || y < 0 || x >= _bitmap.PixelSize.Width || y >= _bitmap.PixelSize.Height) return;
+        var image = _services.Pixels.Read(_bitmap);
+        var offset = (y * image.Width + x) * 4;
+        PickColour((uint)(image.Pixels[offset + 2] << 16 | image.Pixels[offset + 1] << 8 | image.Pixels[offset]));
+        _eyedropper.IsChecked = false;
+    }
+
+    private sealed class ColourRow
+    {
+        private readonly ColorFieldControl _source;
+        private readonly ColorFieldControl _replacement;
+        private readonly NumberBox _tolerance;
+        private readonly CheckBox _transparent;
+
+        public ColourRow(ReplaceColoursSection owner)
+        {
+            var texts = owner._services.Texts;
+            var metrics = owner._metrics;
+            _source = new ColorFieldControl(string.Empty, allowNone: true, texts, metrics);
+            _replacement = new ColorFieldControl("#FFFFFF", allowNone: false, texts, metrics);
+            _tolerance = new NumberBox(new NumberEntry(new NumericBounds(0, 100), false, System.Globalization.CultureInfo.CurrentCulture), 10, metrics, "%", 72);
+            _transparent = new CheckBox { Content = texts["colorReplacer.transparent"], FontSize = metrics.FontSizeSmall };
+            Avalonia.Automation.AutomationProperties.SetName(_source, texts["format.colours.source"]);
+            Avalonia.Automation.AutomationProperties.SetName(_replacement, texts["format.colours.target"]);
+            Avalonia.Automation.AutomationProperties.SetName(_tolerance, texts["colorReplacer.tolerance"]);
+            _source.Changed += (_, _) => owner.Apply();
+            _replacement.Changed += (_, _) => owner.Apply();
+            _tolerance.ValueCommitted += (_, _) => owner.Apply();
+            _transparent.IsCheckedChanged += (_, _) =>
+            {
+                _replacement.IsEnabled = _transparent.IsChecked != true;
+                owner.Apply();
+            };
+            var parts = new DialogParts(metrics, null);
+            var remove = parts.Quiet(texts["format.colours.remove"], null, () => owner.Remove(this));
+            var grid = new StackPanel
+            {
+                Spacing = metrics.SpacingSmall,
+                Children =
+                {
+                    parts.Field(texts["format.colours.source"], _source),
+                    parts.Field(texts["colorReplacer.tolerance"], _tolerance),
+                    parts.Field(texts["format.colours.target"], _replacement),
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { _transparent, remove } },
+                },
+            };
+            View = new Border { Child = grid, Padding = new Thickness(metrics.SpacingSmall), BorderThickness = new Thickness(1) }
+                .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            View.GotFocus += (_, _) => owner._active = this;
+            View.PointerPressed += (_, _) => owner._active = this;
+        }
+
+        public Control View { get; }
+
+        public void SetSource(uint colour) => _source.Select(new ArgbColor(colour).ToHashedHex());
+
+        public ColorReplacementRule? Rule() =>
+            ArgbColor.FromRgbHex(_source.Value?.Trim())?.Rgb is { } source
+                ? new ColorReplacementRule(source, Math.Clamp(_tolerance.Value, 0, 100) / 100,
+                    _transparent.IsChecked == true ? null : ArgbColor.FromRgbHex(_replacement.Value?.Trim())?.Rgb ?? 0xFFFFFF)
+                : null;
+    }
+}

@@ -26,9 +26,11 @@ public sealed class LedgerDataDialogCommands(
     DataDialogs.ILedgerDialogProbes dialogProbes,
     ISheetRangeReferences references,
     ISheetRangeFilters rangeFilters,
-    ISheetRegions? regions = null) : LedgerCommandSet(context)
+    ISheetRegions? regions = null,
+    IStandardFilter? standardFilter = null) : LedgerCommandSet(context)
 {
     private readonly ISheetRegions _regions = regions ?? new SheetRegions();
+    private readonly IStandardFilter _standardFilter = standardFilter ?? new StandardFilter(filters);
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -169,6 +171,11 @@ public sealed class LedgerDataDialogCommands(
             .ConfigureAwait(true);
 
         if (choice is null) return;
+        if (choice.Conditions is { } conditions)
+        {
+            ApplyConditions(workbook, choice, conditions);
+            return;
+        }
 
         var values = new Dictionary<string, object>
         {
@@ -231,11 +238,40 @@ public sealed class LedgerDataDialogCommands(
         status.Report(texts.Format("status.filter.rows", hidden));
     }
 
+    private void ApplyConditions(Workbook workbook, DataDialogs.AdvancedFilterChoice choice, IReadOnlyList<StandardFilterRow> conditions)
+    {
+        var sheetIndex = Context.SheetIndex;
+        var sheet = workbook.Sheets[sheetIndex];
+        var data = references.Parse(workbook, choice.Data, sheetIndex);
+        if (data is null || data.SheetIndex != sheetIndex)
+        {
+            status.Report(texts["status.filter.invalidData"], NotificationSeverity.Error);
+            return;
+        }
+
+        if (sheet.Protection is { IsEnabled: true, AllowFilter: false })
+        {
+            status.Report(texts["status.protection.filter"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
+            return;
+        }
+
+        var condition = _standardFilter.Compose([.. conditions.Where(_standardFilter.Applies)]);
+        var hidden = rangeFilters.Store(Context, sheet, data.Range, true,
+            condition is null && !choice.Unique ? null : new RangeFilter { Condition = condition, UniqueOnly = choice.Unique },
+            texts["command.ledger.data.advancedFilter.title"]);
+
+        status.Report(condition is null && !choice.Unique ? texts["filter.cleared"] : texts.Format("status.filter.rows", hidden));
+    }
+
     private (DataDialogs.AdvancedFilterChoice Choice, string? Notice) Reloaded(Workbook workbook, int sheetIndex, SheetRangeFilter? stored)
     {
         var data = stored?.Range ?? (Context.Selection.IsSingleCell ? _regions.CurrentRegion(workbook.Sheets[sheetIndex], Context.Selection.Start) : Context.Selection);
         if (stored?.Filter is not { } filter)
             return (new DataDialogs.AdvancedFilterChoice(data.ToString(), string.Empty, false, string.Empty), null);
+
+        if (filter.Criteria is null && filter.Condition is { } condition
+            && _standardFilter.Decompose(condition, Dialogs.StandardFilterEditor.MaximumConditions) is { } rows)
+            return (new DataDialogs.AdvancedFilterChoice(data.ToString(), string.Empty, filter.UniqueOnly, string.Empty) { Conditions = rows }, null);
 
         var criteria = filter.Criteria is { } source
             ? references.Qualify(workbook, source.SheetIndex, source.Range.ToString(), sheetIndex)

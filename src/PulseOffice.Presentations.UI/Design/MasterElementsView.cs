@@ -6,6 +6,7 @@ using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.Presentations.UI.Motion;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -14,9 +15,9 @@ namespace PulseOffice.Presentations.UI.Design;
 
 public sealed record MasterElementsServices(IDeckSlidePictures Pictures, ISlideFactory Slides, ITextCatalog Texts);
 
-public sealed class MasterElementsView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class MasterElementsView : UserControl, ILivePreviewContent, IDialogFooterOwner, IDialogSizeHint
 {
-    private const double PreviewWidth = 360;
+    private readonly double _previewWidth;
 
     private readonly MasterElementsServices _services;
     private readonly Presentation _deck;
@@ -26,8 +27,9 @@ public sealed class MasterElementsView : UserControl, IDialogContent, IDialogFoo
     private readonly CheckBox _number = new();
     private readonly Panel _preview = new();
 
-    public MasterElementsView(Presentation deck, SlideMaster master, MasterElementsServices services)
+    public MasterElementsView(Presentation deck, SlideMaster master, MasterElementsServices services, bool inPanel = false)
     {
+        _previewWidth = inPanel ? 240 : 360;
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _master = master ?? throw new ArgumentNullException(nameof(master));
         _services = services ?? throw new ArgumentNullException(nameof(services));
@@ -46,10 +48,20 @@ public sealed class MasterElementsView : UserControl, IDialogContent, IDialogFoo
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         var checks = new StackPanel { Spacing = metrics.SpacingSmall, VerticalAlignment = VerticalAlignment.Center, Children = { _date, _footer, _number } };
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
-        Grid.SetColumn(checks, 1);
-        layout.Children.Add(frame);
-        layout.Children.Add(checks);
+        Control layout;
+        if (inPanel)
+        {
+            frame.HorizontalAlignment = HorizontalAlignment.Left;
+            layout = new StackPanel { Spacing = metrics.SpacingMedium, Children = { checks, frame } };
+        }
+        else
+        {
+            var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
+            Grid.SetColumn(checks, 1);
+            columns.Children.Add(frame);
+            columns.Children.Add(checks);
+            layout = columns;
+        }
         Content = new StackPanel
         {
             Spacing = metrics.SpacingMedium,
@@ -68,6 +80,10 @@ public sealed class MasterElementsView : UserControl, IDialogContent, IDialogFoo
     }
 
     public event EventHandler<object?>? Completed;
+
+    public event EventHandler? PreviewChanged;
+
+    public object? PreviewResult() => Elements;
 
     public Control? Footer { get; }
 
@@ -89,19 +105,20 @@ public sealed class MasterElementsView : UserControl, IDialogContent, IDialogFoo
     private void Refresh()
     {
         var elements = Elements;
+        PreviewChanged?.Invoke(this, EventArgs.Empty);
         var ratio = _deck.Size.Width.Value > 0 ? (double)_deck.Size.Height.Value / _deck.Size.Width.Value : 9.0 / 16.0;
-        var height = PreviewWidth * ratio;
+        var height = _previewWidth * ratio;
         var sample = _services.Slides.Create("master-preview", _master, SlideLayout.TitleAndContent);
         var chrome = new SlideChrome(
             elements.Date ? Texts["deck.master.elements.date"] : null,
             elements.Footer ? Texts["deck.master.elements.footer"] : null,
             elements.SlideNumber ? "‹#›" : null);
-        var picture = _services.Pictures.Create(_deck, sample, PreviewWidth, height,
+        var picture = _services.Pictures.Create(_deck, sample, _previewWidth, height,
             new SlidePictureOptions { Master = _master, Theme = _master.Theme, Chrome = chrome });
-        var overlay = new FooterPlaceholderOverlay(PreviewWidth, height, elements.Date, elements.Footer, elements.SlideNumber);
+        var overlay = new FooterPlaceholderOverlay(_previewWidth, height, elements.Date, elements.Footer, elements.SlideNumber);
         Placeholders = overlay.Boxes;
         _preview.Children.Clear();
-        _preview.Width = PreviewWidth;
+        _preview.Width = _previewWidth;
         _preview.Height = height;
         _preview.Children.Add(new Border { Background = Brushes.White, Child = picture });
         _preview.Children.Add(overlay);

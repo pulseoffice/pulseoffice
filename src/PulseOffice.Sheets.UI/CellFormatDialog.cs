@@ -35,7 +35,7 @@ public sealed class CellFormatDialog(
 
         var updated = await dialogs.ShowAsync<FormatCellsResult>(
             view.Build(tab),
-            new DialogOptions { TitleKey = "command.ledger.format.cells.title", PreferredWidth = 860 },
+            new DialogOptions { TitleKey = "command.ledger.format.cells.title", PreferredWidth = 860, FitsContent = true },
             ct).ConfigureAwait(true);
 
         if (updated is null) return;

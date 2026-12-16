@@ -200,7 +200,7 @@ public sealed class DeckRound8AuditTests
         context.Attach(target);
         Action remove = () => deck.Remove(slide);
         var png = File("a.png", () => new MemoryStream([1, 2, 3]));
-        var commands = new DeckSlideCommands(context, new Files([png], remove), null!, null!, new FakeTextCatalog(), new Dialogs(), null!,
+        var commands = new DeckSlideCommands(context, new Files([png], remove), null!, null!, new FakeTextCatalog(), new Dialogs(), null!, null!,
             new Images(remove), new ChosenFileReader(), new Status());
 
         await commands.GetCommands().Single(each => each.Id == new CommandId("deck.slide.backgroundImage")).Execute(null!, CancellationToken.None);

@@ -4,7 +4,6 @@ using PulseOffice.Documents.Layout.Flow;
 using PulseOffice.Documents.UI.Commands;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.UI.Commands;
-using PulseOffice.UI.Controls;
 using TextParagraph = PulseOffice.Text.Rich.TextParagraph;
 using TextRun = PulseOffice.Text.Rich.TextRun;
 using Xunit;
@@ -29,10 +28,12 @@ public sealed class FolioTitlePageUndoTests
             document.Body.Replace([Paragraph(document, "one"), Paragraph(document, "two", true), Paragraph(document, "three", true)]);
         });
         var services = scene.Services;
-        var command = new FolioTitlePageCommands(services.GetRequiredService<IActiveFolioContext>(), services.GetRequiredService<PulseOffice.Documents.Editing.ITitlePages>(), new InitialForms(),
-                services.GetRequiredService<PulseOffice.Documents.UI.StyleCatalog.IFolioStyleNames>(), services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
-                services.GetRequiredService<PulseOffice.Documents.Editing.IStyleEditing>())
-            .GetCommands().Single();
+        var command = new FolioTitlePageCommands(services.GetRequiredService<IActiveFolioContext>(), services.GetRequiredService<PulseOffice.Documents.Editing.ITitlePages>(), new FolioToolOptions(),
+                services.GetRequiredService<PulseOffice.Documents.UI.StyleCatalog.IFolioStyleNames>(),
+                services.GetRequiredService<PulseOffice.Documents.Editing.IStyleEditing>(),
+                services.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
+                services.GetRequiredService<PulseOffice.Localization.ITextCatalog>())
+            .GetCommands().First(each => each.Id.Value == "folio.format.titlePage");
         string Headers(PulseOffice.Documents.Layout.Tree.DocumentLayout layout) =>
             string.Join("|", layout.Pages.Select(page => string.Join(",", page.Header?.Lines.Select(line => line.ParagraphId) ?? [])));
         scene.Editor.PlaceCaret(new PulseOffice.Documents.Editing.DocumentPosition(scene.Document.Body.Blocks[0].Id, 3), false);
@@ -49,16 +50,4 @@ public sealed class FolioTitlePageUndoTests
         Assert.Equal(before, Headers(services.GetRequiredService<IDocumentLayoutEngine>().Layout(scene.Document)));
         Assert.Equal(before, Headers(scene.Editor.Layout));
     }, CancellationToken.None);
-
-    private sealed class InitialForms : IFolioForms
-    {
-        public Task<IReadOnlyDictionary<string, object>?> AskAsync(string titleKey, string explanationKey, IReadOnlyList<FormField> fields, CancellationToken ct, double width = 460) =>
-            Task.FromResult<IReadOnlyDictionary<string, object>?>(fields.ToDictionary(field => field.Key, field => field switch
-            {
-                CheckField check => (object)check.Initial,
-                ChoiceField choice => choice.Initial,
-                NumberField number => number.Initial,
-                _ => string.Empty,
-            }));
-    }
 }

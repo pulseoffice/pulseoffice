@@ -57,5 +57,5 @@ signs the update checksums and publishes GitHub releases. A `vX.Y.Z` tag makes G
 
 ## License
 
-[GPL-3.0-only](LICENSE). Bundled autocorrect lists and spelling dictionaries keep their own compatible licences (see
+[GPL-3.0-only](LICENSE). Bundled autocorrect lists, spelling dictionaries and thesauri keep their own compatible licences (see
 their `NOTICE` files).

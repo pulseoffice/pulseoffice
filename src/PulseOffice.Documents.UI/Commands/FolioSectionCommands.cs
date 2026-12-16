@@ -1,18 +1,24 @@
 using PulseOffice.Documents.Annotations;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
+using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Foundation.Units;
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Pages;
+using PulseOffice.UI.Controls.Panels;
 
 namespace PulseOffice.Documents.UI.Commands;
 
 public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEditing sections, IFolioForms forms, ITextCatalog texts,
     PulseOffice.Documents.Protection.IProtectionKeys keys, PulseOffice.UI.Controls.Services.IStatusBarService status,
-    IColumnLayoutEditors columns, ITabbedForms tabbed, IFolioColumnLayouts layouts, IPageTextWidth pages) : FolioCommandSet(context)
+    IColumnLayoutEditors columns, IListPanels panels, IFolioColumnLayouts layouts, IPageTextWidth pages) : FolioCommandSet(context)
 {
+    public const string PageKey = "sections";
+
+    private IListPanelSource? _source;
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Editing("folio.insert.section") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => InsertAsync(ct) },
@@ -20,7 +26,11 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
         {
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && sections.Sections(editor.Document).Count > 0,
-            Execute = (_, ct) => EditAsync(ct),
+            Execute = (_, _) =>
+            {
+                panels.Show(PageKey, () => Source);
+                return Task.CompletedTask;
+            },
         },
     ];
 
@@ -30,40 +40,39 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
     private string Lead(SectionBlock section, string fallback) =>
         section.Content.Blocks.FirstOrDefault(block => block is ParagraphBlock) is ParagraphBlock paragraph ? paragraph.Id : fallback;
 
-    private IReadOnlyList<FormField> Fields(SectionSettings settings, double textWidth, bool documentCollects, string prefix = "", bool removable = false)
+    private IReadOnlyList<FormField> Fields(SectionSettings settings, double textWidth, bool documentCollects)
     {
         var columnsTitle = texts["folio.page.tab.columns"];
         var protection = texts["folio.section.group.protection"];
         return
         [
-            new TextField(prefix + "name", texts["folio.section.name"], settings.Name),
-            new ColumnLayoutField(prefix + "columnLayout", columnsTitle, layouts.Layout(settings.Columns, textWidth), "cm", columns)
+            new TextField("name", texts["folio.section.name"], settings.Name),
+            new ColumnLayoutField("columnLayout", columnsTitle, layouts.Layout(settings.Columns, textWidth), "cm", columns)
             {
                 Section = columnsTitle,
             },
-            new CheckField(prefix + "balanced", texts["folio.section.balanced"], settings.Columns.Balanced) { Section = columnsTitle },
-            new CheckField(prefix + "protected", texts["folio.section.protected"], settings.Protected) { Section = protection },
-            new TextField(prefix + "password", texts["folio.section.password"], string.Empty, texts["folio.section.password.placeholder"])
+            new CheckField("balanced", texts["folio.section.balanced"], settings.Columns.Balanced) { Section = columnsTitle },
+            new CheckField("protected", texts["folio.section.protected"], settings.Protected) { Section = protection },
+            new TextField("password", texts["folio.section.password"], string.Empty, texts["folio.section.password.placeholder"])
             {
                 Secret = true,
                 Section = protection,
-                ShownWhen = values => values.Flag(prefix + "protected"),
+                ShownWhen = values => values.Flag("protected"),
             },
-            new CheckField(prefix + "hidden", texts["folio.section.hidden"], settings.Hidden) { Section = protection },
-            .. (removable ? new FormField[] { new CheckField(prefix + "remove", texts["folio.section.remove"], false) { Section = protection } } : []),
-            new CheckField(prefix + "collectEndnotes", texts["folio.section.collectEndnotes"], settings.CollectsEndnotes ?? documentCollects) { Section = texts["folio.section.group.notes"] },
+            new CheckField("hidden", texts["folio.section.hidden"], settings.Hidden) { Section = protection },
+            new CheckField("collectEndnotes", texts["folio.section.collectEndnotes"], settings.CollectsEndnotes ?? documentCollects) { Section = texts["folio.section.group.notes"] },
         ];
     }
 
-    private SectionSettings Read(IReadOnlyDictionary<string, object> values, string fallback, bool documentCollects, byte[]? previous = null, string prefix = "", SectionColumns? before = null)
+    private SectionSettings Read(IReadOnlyDictionary<string, object> values, string fallback, bool documentCollects, byte[]? previous = null, SectionColumns? before = null)
     {
-        var layout = values.TryGetValue(prefix + "columnLayout", out var chosen) && chosen is ColumnLayout picked ? picked : new ColumnLayout(1, 1.25, false);
-        var balanced = values.Flag(prefix + "balanced");
+        var layout = values.TryGetValue("columnLayout", out var chosen) && chosen is ColumnLayout picked ? picked : new ColumnLayout(1, 1.25, false);
+        var balanced = values.Flag("balanced");
         var sectionColumns = layouts.Columns(layout, balanced, before ?? SectionColumns.Single);
-        return new SectionSettings(values.Text(prefix + "name").Trim() is { Length: > 0 } name ? name : fallback, sectionColumns, values.Flag(prefix + "protected"), values.Flag(prefix + "hidden"))
+        return new SectionSettings(values.Text("name").Trim() is { Length: > 0 } name ? name : fallback, sectionColumns, values.Flag("protected"), values.Flag("hidden"))
         {
-            ProtectionKey = values.Text(prefix + "password") is { Length: > 0 } password ? keys.Digest(password) : previous,
-            CollectsEndnotes = values.Flag(prefix + "collectEndnotes") == documentCollects ? null : !documentCollects,
+            ProtectionKey = values.Text("password") is { Length: > 0 } password ? keys.Digest(password) : previous,
+            CollectsEndnotes = values.Flag("collectEndnotes") == documentCollects ? null : !documentCollects,
         };
     }
 
@@ -77,53 +86,47 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
         editor.Change(() => sections.Wrap(editor.Document, editor.History, editor.ParagraphRange(), settings));
     }
 
-    private async Task EditAsync(CancellationToken ct)
+    public IListPanelSource Source => _source ??= new Panels.FolioSectionSource(Context, this, texts);
+
+    public async Task EditAsync(FolioEditor editor, string sectionId, CancellationToken ct)
     {
-        if (Editor is not { } editor) return;
-        var all = sections.Sections(editor.Document);
-        if (all.Count == 0) return;
-        var around = sections.Around(editor.Document, editor.Caret.ParagraphId);
-        var initial = around is null ? 0 : Math.Max(0, all.ToList().IndexOf(around));
-        var tabs = all.Select((section, index) =>
-        {
-            var prefix = Prefix(index);
-            var fields = new List<FormField>();
-            if (section.ProtectionKey is not null)
-                fields.Add(new TextField(prefix + "unlock", texts["folio.section.unlockField"], string.Empty) { Secret = true, Section = texts["folio.section.group.unlock"] });
-            fields.AddRange(Fields(new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { CollectsEndnotes = section.CollectsEndnotes }, TextWidth(editor.Document, Lead(section, editor.Caret.ParagraphId)), Collects(editor.Document), prefix, removable: true));
-            return new FormTab(section.Name, texts["folio.section.explanation"], fields);
-        }).ToList();
-        if (await tabbed.AskAsync("command.folio.format.sections.title", tabs, ct, initial).ConfigureAwait(true) is not { } values) return;
-        var refused = false;
-        var changes = new List<Action>();
-        for (var index = 0; index < all.Count; index++)
-        {
-            var section = all[index];
-            var prefix = Prefix(index);
-            var before = new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { ProtectionKey = section.ProtectionKey, CollectsEndnotes = section.CollectsEndnotes };
-            var after = Read(values, section.Name, Collects(editor.Document), section.ProtectionKey, prefix, section.Columns);
-            var remove = values.Flag(prefix + "remove");
-            if (!remove && Same(before, after)) continue;
-            if (section.ProtectionKey is { } key && !keys.Matches(key, values.Text(prefix + "unlock")))
-            {
-                refused = true;
-                continue;
-            }
-            var id = section.Id;
-            changes.Add(remove
-                ? () => sections.Unwrap(editor.Document, editor.History, id)
-                : () => sections.Change(editor.Document, editor.History, id, after));
-        }
-        if (changes.Count > 0)
-            editor.Change(() =>
-            {
-                using var transaction = editor.History.BeginTransaction("sections");
-                foreach (var change in changes) change();
-            });
-        if (refused) status.Report(texts["protect.wrongPassword"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
+        if (sections.Sections(editor.Document).FirstOrDefault(candidate => candidate.Id == sectionId) is not { } section) return;
+        var fields = new List<FormField>();
+        if (section.ProtectionKey is not null)
+            fields.Add(new TextField("unlock", texts["folio.section.unlockField"], string.Empty) { Secret = true, Section = texts["folio.section.group.unlock"] });
+        fields.AddRange(Fields(new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { CollectsEndnotes = section.CollectsEndnotes },
+            TextWidth(editor.Document, Lead(section, editor.Caret.ParagraphId)), Collects(editor.Document)));
+        if (await forms.AskAsync("command.folio.format.sections.title", "folio.section.explanation", fields, ct).ConfigureAwait(true) is not { } values) return;
+        var before = new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { ProtectionKey = section.ProtectionKey, CollectsEndnotes = section.CollectsEndnotes };
+        var after = Read(values, section.Name, Collects(editor.Document), section.ProtectionKey, before: section.Columns);
+        if (Same(before, after) || !Unlocked(section, values.Text("unlock"))) return;
+        editor.Change(() => sections.Change(editor.Document, editor.History, section.Id, after));
     }
 
-    private string Prefix(int index) => $"section{index}.";
+    public async Task RemoveAsync(FolioEditor editor, string sectionId, CancellationToken ct)
+    {
+        if (sections.Sections(editor.Document).FirstOrDefault(candidate => candidate.Id == sectionId) is not { } section) return;
+        var password = string.Empty;
+        if (section.ProtectionKey is not null)
+        {
+            if (await forms.AskAsync("command.folio.format.sections.title", "folio.section.explanation",
+                [new TextField("unlock", texts["folio.section.unlockField"], string.Empty) { Secret = true }], ct).ConfigureAwait(true) is not { } values) return;
+            password = values.Text("unlock");
+        }
+        if (!Unlocked(section, password)) return;
+        editor.Change(() => sections.Unwrap(editor.Document, editor.History, section.Id));
+    }
+
+    public IReadOnlyList<SectionBlock> All(FolioEditor editor) => sections.Sections(editor.Document);
+
+    public string LeadParagraph(SectionBlock section, string fallback) => Lead(section, fallback);
+
+    private bool Unlocked(SectionBlock section, string password)
+    {
+        if (section.ProtectionKey is not { } key || keys.Matches(key, password)) return true;
+        status.Report(texts["protect.wrongPassword"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
+        return false;
+    }
 
     private bool Collects(TextDocument document) => document.Notes.EndnoteSettings.Placement == NotePlacement.SectionEnd;
 

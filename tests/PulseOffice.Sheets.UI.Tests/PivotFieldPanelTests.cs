@@ -1,0 +1,220 @@
+using Avalonia.Controls;
+using Microsoft.Extensions.DependencyInjection;
+using PulseOffice.Document.Commands;
+using PulseOffice.Sheets.Addressing;
+using PulseOffice.Sheets.Engine.Evaluation.Functions;
+using PulseOffice.Sheets.Pivot;
+using PulseOffice.Sheets.Values;
+using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Services;
+using Xunit;
+
+namespace PulseOffice.Sheets.UI.Tests;
+
+public sealed class PivotFieldPanelTests
+{
+    private static readonly PulseOffice.Testing.UiThreadSession Session = PulseOffice.Testing.UiThreadSession.StartNew(typeof(LedgerHeadlessApp));
+
+    private static readonly Engine.Recalculation.ICalculationEngineFactory Engines =
+        new ServiceCollection().AddSheetsEngine().BuildServiceProvider()
+            .GetRequiredService<Engine.Recalculation.ICalculationEngineFactory>();
+
+    private static readonly PulseOffice.Localization.ITextCatalog Texts =
+        new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English);
+
+    private static readonly PivotEngine PivotEngine = new(new PivotAggregator(), new PivotGrouping(),
+        new PivotFormulas(new Engine.Parsing.FormulaParser()));
+
+    private sealed class RecordingPanelHost : ISidePanelHost
+    {
+        private readonly List<SidePanelPage> _pages = [];
+
+        public Control? Shown { get; private set; }
+
+        public bool IsOpen => Shown is not null;
+
+        public IReadOnlyList<string> Pages => [.. _pages.Select(page => page.Key)];
+
+        public void Register(SidePanelPage page)
+        {
+            _pages.RemoveAll(known => known.Key == page.Key);
+            _pages.Add(page);
+        }
+
+        public void Unregister(string key) => _pages.RemoveAll(page => page.Key == key);
+
+        public void Show(string key) => Shown = _pages.FirstOrDefault(page => page.Key == key)?.Build();
+
+        public void Toggle()
+        {
+        }
+
+        public void Close() => Shown = null;
+
+        public event EventHandler? Changed
+        {
+            add { }
+            remove { }
+        }
+    }
+
+    private sealed class NoDialogs : IDialogService
+    {
+        public bool IsDialogOpen => false;
+
+        public Task<TResult?> ShowAsync<TResult>(Control content, DialogOptions options, CancellationToken ct = default) =>
+            throw new InvalidOperationException("The pivot panel must not open a modal.");
+
+        public Task ShowAsync(Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
+
+        public void Close(object? result)
+        {
+        }
+    }
+
+    private static (Workbook Workbook, UndoStack History, ActiveSheetContext Context) Scene(int sheet, CellRange selection)
+    {
+        var workbook = Workbook.CreateDefault();
+        var engine = Engines.Create(workbook);
+        var data = workbook.Sheets[0];
+        string[][] rows = [["Name", "Region", "Amount"], ["a", "n", "5"], ["b", "s", "3"]];
+        for (var r = 0; r < rows.Length; r++)
+            for (var c = 0; c < 3; c++)
+                data.SetValue(new CellAddress(r, c), r > 0 && c == 2 ? CellValue.Number(double.Parse(rows[r][c], System.Globalization.CultureInfo.InvariantCulture)) : CellValue.Text(rows[r][c]));
+        if (sheet > 0)
+            Assert.True(new PivotCoordinator(PivotEngine, new PivotRenderer()).Apply(workbook, new PivotDefinition
+            {
+                Id = "p", Name = "Pivot1", SourceSheet = data.Name, SourceRange = new CellRange(new(0, 0), new(2, 2)),
+                DestinationSheet = "Pivot1", Destination = CellAddress.First,
+                Fields =
+                [
+                    new PivotField { SourceName = "Name", SourceColumnIndex = 0, Area = PivotArea.Row },
+                    new PivotField { SourceName = "Amount", SourceColumnIndex = 2, Area = PivotArea.Value },
+                ],
+            }, new PivotLabels("Grand total", "{0} total")).Succeeded);
+
+        var history = new UndoStack();
+        var context = new ActiveSheetContext();
+        context.Attach(new SheetTarget
+        {
+            Workbook = workbook, SheetIndex = sheet, History = history, Engine = engine,
+            Selection = () => selection,
+            WriteSelection = _ => { }, ReadViewOption = _ => false, WriteViewOption = (_, _) => { }, Refresh = () => { },
+            FreezePanes = (_, _) => { }, SplitPanes = (_, _) => { }, ReadPanesSplit = () => false, ApplyRowFilter = (_, _) => { },
+            ReadZoom = () => 1, WriteZoom = _ => { }, ReadSelectedObject = () => null, ReadSelectedObjects = () => [],
+            WriteSelectedObjects = _ => { }, SelectSheet = _ => { }, WriteSelectedObject = _ => { },
+        });
+        return (workbook, history, context);
+    }
+
+    private static LedgerPivotCommands Commands(ActiveSheetContext context, ISidePanelHost host) =>
+        new(context, new PivotCoordinator(PivotEngine, new PivotRenderer()), new NoDialogs(),
+            new StatusBarService(TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System),
+                new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System)),
+            Texts, new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
+            new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
+                new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
+            PivotEngine, new WorksheetTabPolicy(), panel: host);
+
+    private static Task Run(LedgerPivotCommands commands, string id) =>
+        commands.GetCommands().Single(command => command.Id.Value == id).Execute(null!, CancellationToken.None);
+
+    [Fact]
+    public async Task Editing_opens_the_field_panel_and_each_move_is_one_undo_step_on_the_live_table()
+    {
+        var (workbook, history, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
+        var host = new RecordingPanelHost();
+        var commands = Commands(context, host);
+
+        await Run(commands, "ledger.pivot.edit");
+        var panel = Assert.IsType<PivotFieldPanel>(host.Shown);
+
+        panel.Model.Place(1, PivotArea.Column);
+
+        Assert.Equal("Region", workbook.Pivots.Single().In(PivotArea.Column).Single().SourceName);
+        Assert.False(panel.Pending);
+        history.Undo();
+        Assert.False(history.CanUndo);
+        Assert.Empty(workbook.Pivots.Single().In(PivotArea.Column));
+    }
+
+    [Fact]
+    public async Task Update_later_holds_the_changes_until_the_update_button()
+    {
+        var (workbook, history, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
+        var host = new RecordingPanelHost();
+        await Run(Commands(context, host), "ledger.pivot.edit");
+        var panel = (PivotFieldPanel)host.Shown!;
+        panel.Deferred = true;
+
+        panel.Model.Place(1, PivotArea.Column);
+        panel.Model.Aggregate(2, PivotAggregation.Max);
+
+        Assert.True(panel.Pending);
+        Assert.True(panel.UpdateButton.IsEnabled);
+        Assert.False(history.CanUndo);
+        panel.Commit();
+        Assert.Equal(PivotAggregation.Max, workbook.Pivots.Single().In(PivotArea.Value).Single().Aggregation);
+        history.Undo();
+        Assert.False(history.CanUndo);
+    }
+
+    [Fact]
+    public async Task Removing_every_value_field_keeps_the_table_and_says_why()
+    {
+        var (workbook, history, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
+        var host = new RecordingPanelHost();
+        await Run(Commands(context, host), "ledger.pivot.edit");
+        var panel = (PivotFieldPanel)host.Shown!;
+
+        panel.Model.Place(2, PivotArea.Unused);
+
+        Assert.Equal(Texts["pivot.needValue"], panel.Note);
+        Assert.False(history.CanUndo);
+        Assert.Single(workbook.Pivots.Single().In(PivotArea.Value));
+    }
+
+    [Fact]
+    public async Task Creating_places_a_starter_table_and_opens_the_panel_on_it()
+    {
+        var (workbook, history, context) = Scene(0, new CellRange(new(0, 0), new(2, 2)));
+        var host = new RecordingPanelHost();
+
+        await Run(Commands(context, host), "ledger.data.pivotCreate");
+
+        var pivot = workbook.Pivots.Single();
+        Assert.Equal("Name", pivot.In(PivotArea.Row).Single().SourceName);
+        Assert.Equal("Amount", pivot.In(PivotArea.Value).Single().SourceName);
+        Assert.Equal(pivot.Id, Assert.IsType<PivotFieldPanel>(host.Shown).PivotId);
+        history.Undo();
+        Assert.Empty(workbook.Pivots);
+    }
+
+    [Fact]
+    public Task The_field_search_hides_the_fields_that_do_not_match() => Session.Dispatch(() =>
+    {
+        var model = new PivotLayoutModel(["Name", "Region", "Amount"]);
+        var kit = new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
+            new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter());
+        var editor = new PivotZonesEditor(model, kit, new FixedPreviewer(), new Border(), searchable: true);
+
+        editor.SearchText = "reg";
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(["Region"], editor.VisibleFieldBoxes.Select(box => (string)box.Content!));
+    }, TestContext.Current.CancellationToken);
+
+    private sealed class FixedPreviewer : IPivotPreviewer
+    {
+        public IReadOnlyList<IReadOnlyList<string>> Preview(IReadOnlyList<PivotField> fields, int rows, int columns) => [];
+
+        public IReadOnlyList<string> Items(PivotField field) => [];
+
+        public string ItemLabel(PivotField field, string key) => key;
+
+        public bool IsNumeric(int column) => false;
+
+        public bool IsFormulaValid(string formula) => true;
+    }
+}

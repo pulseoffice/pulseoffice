@@ -147,7 +147,7 @@ public sealed class DeckSpellingCommands(
     private async Task ThesaurusAsync(CancellationToken ct)
     {
         if (Context.Target is not { } t || t.SelectedText()?.Trim() is not { Length: > 0 } word) return;
-        if (thesaurus.For(Language) is not { } book)
+        if (await thesaurus.ForAsync(Language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;

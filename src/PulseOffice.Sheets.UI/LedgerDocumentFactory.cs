@@ -68,7 +68,10 @@ public sealed class LedgerDocumentFactory(
     IValidationAlertPrompt validationAlerts,
     ILedgerFindHighlights findHighlights,
     ISheetFormatBrush formatBrush,
-    ISheetCopyMarquee copyMarquee) : ILedgerDocumentFactory, IDocumentViewSource
+    ISheetCopyMarquee copyMarquee,
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
+    ICellEnterMove? enterMove = null,
+    ILedgerFillToPrompt? fillTo = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -156,9 +159,11 @@ public sealed class LedgerDocumentFactory(
             EditTexts = editTexts,
             Links = links,
             CellLinks = cellLinks,
+            EnterMove = enterMove ?? new FixedCellEnterMove(EnterMoveDirection.Down),
             ValidationAlerts = validationAlerts,
             FindHighlights = findHighlights,
             CopyMarquee = copyMarquee,
+            ChartParts = chartParts,
         };
 
         view.ObjectEditRequested += (_, _) =>
@@ -180,9 +185,14 @@ public sealed class LedgerDocumentFactory(
             }
             copyMarquee.Clear();
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        view.FilterMenuRequested += (_, column) =>
+        view.FillToRequested += async (_, _) =>
         {
-            if (Editable) _ = filterCommands.ShowMenuAsync(column);
+            if (!Editable || fillTo is null) return;
+            if (await fillTo.AskAsync(view.SelectionRange, CancellationToken.None).ConfigureAwait(true) is { } target) view.FillTo(target);
+        };
+        view.FilterMenuRequested += (_, request) =>
+        {
+            if (Editable) _ = filterCommands.ShowMenuAsync(request);
         };
         return view;
     }

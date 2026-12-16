@@ -557,8 +557,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Web view is a global mode: make the view mode per document view (new HTML document switches every Folio document).
 - Table Properties: Text flow (break, keep with next, repeat heading, allow row to break) and Columns tabs; the preview
   does not follow edits.
-- Split Table checkbox label clipped by its focus border; Convert Table to Text shows "Other character" with Tab
-  selected; right-click in empty cell space offers spelling suggestions of the cell's word.
+- Split Table checkbox label clipped by its focus border; right-click in empty cell space offers spelling suggestions of the cell's word.
 - Delete Row caret, Merge Table from below, the remove-connection second click and the generated documents marked
   modified have no Desktop tests yet.
 - F5.2 battery: opening the command palette drops the Folio multi-object selection (Align Top/Middle/Bottom from the
@@ -924,14 +923,15 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   - The measurement generators do not add images.
 
 ## User-proposed features accepted from issue #5 (2026-12-15)
-- Ledger: Insert Rows/Columns dialog with a count and above/below (left/right).
-- Ledger: search box in validation dropdown lists (shared `ChoiceListPopup`, so every module's choice list gets it).
-- Ledger: setting for the selection move after Enter (down, right, up, left, none).
-- Ledger: "Fill to…" on the fill handle menu, asking for the target cell.
-- Ledger: Hide Outside Used Area (hides rows and columns beyond the data; plain hidden rows and columns, so every format keeps it).
-- Ledger: previous/next sheet buttons in the sheet tab bar.
-- Ledger: friendlier data form (previous/next, new record, search).
-- Deck: onion skin of the previous slide while editing (view only, never saved).
+- Built on 2026-12-16 (worklog "Accepted user proposals from issue #5"); left over:
+  - Folio dropdown content controls choose through a form combo box, not the shared `ChoiceListPopup`, so they have no
+    search box; move them to the shared list if wanted.
+  - Search box focus and keys in a live session (desktop popups are separate windows): verify Up/Down/Enter/Esc from the
+    box and that focus returns to the grid on Esc.
+  - ODS writing of a hidden tail walks every row up to the sheet end in `RowSpans`; measure the save time of a sheet
+    after Hide outside used area.
+  - Onion skin opacity is fixed at 30 %; the previous slide in a custom show or with hidden slides is still the one
+    before in the deck.
 - On hold, user to decide on a design first: a temporary view-only sort with "restore original order" (no format stores a view-only sort), and a "+" row under tables (check first whether typing below a table already extends it).
 ## From Linux battery F6.1–F7.3 (2026-12-15)
 - Auto-Redact reported "segnalibri 0" with a bookmark "segno" present. The model-level redaction of the same file renames
@@ -951,8 +951,6 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 ## From Linux battery Deck D fixes (2026-12-15)
 - Recheck live: field insertion in an edited Deck text box, fontwork arch preview, Media Options volume box, palette
   rows for same-titled commands, GTK chooser start folder.
-- Palette ranking: an enabled command still ranks above a disabled one whose title matches exactly; decide whether an
-  exact title should win.
 - Outlined runs lose their underline and strike lines (the glyph fill is transparent); draw decorations in the ink.
 - Status bar segments are still one shared set: an unfocused window shows what it showed when it lost focus, not live
   values of its own documents (Linux battery X1.1). Per-window segment sets would need writers bound to their window.
@@ -961,3 +959,145 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   paper (`Brushes.White` in TableGridPreview, TablePlacementPreview, TransitionThumbnail, MasterElementsView,
   FolioObjectDialogs, FontworkPreview); decide per preview whether it shows paper (keep) or should follow
   `Palette.Keys.Page` like `ChartPreview` (Linux battery V1.1).
+- Contextual tabs (UX proposal 1): Ledger's table and pivot kinds are refreshed on cell selection changes only, so a
+  pivot created or a table defined under the cursor shows its tab after the next move. Deck text being edited inside a
+  shape keeps the Object tab; no separate Shape tab exists (shapes use Object in all three modules). Verify the tabs
+  live on Linux and check the command sweeps after the join, since several commands changed ribbon paths.
+- UX proposal 16 leftovers (branch `ux-c16`): verify live the Folio ribbon groups (Layout: Title Page, Hyphenation;
+  References: AutoAbstract) fit and reduce well, and that their number boxes read clearly without labels (tooltips
+  only). Deck: verify live the side panel pages (header and footer, background, theme, change master, master elements)
+  at the 280 px panel width, the live preview on the stage, Esc and Enter in the panel, and that switching document
+  while a panel page is open cancels cleanly; the panel's preview history steps flash in the history panel while
+  editing. Theme in a panel still renders its hidden sample previews on each change (wasted work, harmless). Background
+  "Apply to all" previews only the current slide. The outline tab in the slide pane: check width, focus order (F6
+  regions) and that typing in it is never interrupted by a rebuild. `CustomShowsView` keeps its standalone dialog mode
+  only for tests; drop it or its tests. New master and delete master remain modals.
+- Dead code after `ux-a2`: `src/PulseOffice.UI.Controls/ShortcutsView.cs` and `IShortcutDispatcher.Known` are unused;
+  delete them (the agent could not delete files). Text keys `dialog.findReplace.*`, `find.close`, `dialog.shortcuts.title`
+  are unused too.
+- Popovers: verify live that ribbon and status-bar zoom clicks anchor the flyout (the anchor is the clicked `Button`; a
+  control that is not a `Button`, such as a slider or a menu item, falls back to the dialog), and that Enter runs the
+  primary footer action inside the flyout.
+- AutoFilter popup (UX proposal 3): Advanced filter with conditions does not offer copy-to output (criteria-area mode
+  only), and its live count ignores "unique rows". No keyboard gesture opens the column popup from a header cell
+  (Alt+Down); add one with the anchor at the cell's button box. `filter.heading` may now be unused. Verify the popup
+  live on Linux (placement near the window's bottom and right edges, dark theme, Expander styling).
+- UX proposal 5 (comment balloon, branch `ux-b5`): verify live in the three modules; clicking inside the mention
+  picker list may light-dismiss (and so save) the balloon, check and keep the balloon open there; Deck comments still
+  go to the fixed 1 cm position (no click-to-place); the review panel's own reply row still sends with a button, and
+  `IReviewPanelRequests` is no longer requested by Folio's reply and edit commands when a view is visible; decide
+  whether to drop the fallback modals once headless callers pass a place.
+
+
+## User decisions (2026-12-16)
+- Dark theme: previews that show paper (table style, transition thumbnails, number and character previews, master elements, fontwork) stay white; no change.
+- Done 2026-12-16 (q-misc): bundled thesauri, palette exact match, Deck neutral focus ring and narrow-window panel.
+  Leftovers: check live that the Deck field focus ring reads well in light and dark and that 1100 px is the right
+  threshold; the first thesaurus lookup in German still takes a moment (no progress shown); Ledger's thesaurus command
+  awaits the load after reading the cell, so a cell edited meanwhile is not rechecked.
+- Thesaurus: bundle MyThes thesauri for the five interface languages, like the spelling dictionaries, with each licence
+  file and a NOTICE. Licences checked 2026-12-16 from the distribution packages' own files: English (WordNet 3.0 data,
+  WordNet licence, permissive; index tool BSD-3-Clause), Italian GPL-3.0-only, German OpenThesaurus dual
+  CC-BY-SA-4.0 OR LGPL-2.1-or-later (we take LGPL-2.1-or-later), Spanish LGPL-2.1-or-later, French LGPL-2.1-or-later:
+  all GPL-3.0 compatible. Size: about 92 MB uncompressed (German 60 MB, English 22 MB, others 3–5 MB); compress them in
+  the package or load from a compressed copy. User decision: bundle all five, compressed.
+- Command palette: an exact title match ranks first even when that command is disabled; Enter on it shows the reason
+  (option B).
+- Deck: neutral (not red) focus border on fields; keep the red OK button; close the right panel automatically when the window is narrow.
+- Format panel (UX proposal 2), remaining: Deck `ShapeStyleDialog`, `PositionSizeDialog`, `MediaOptionsDialog`,
+  `AltTextDialog` (ObjectDialogs) are dead code and must be deleted (agents cannot delete files), with `IAltTextPrompt`
+  users checked; `IFolioObjectDialogs.NameAsync` is unused. Fill and colour editors were built for a 720 px dialog:
+  verify them live in the 280 px panel (light and dark), and check that the command sweeps accept commands that open a
+  panel.
+- Picture tools (UX proposal 8), leftovers: the old modals `ColorCorrectionView`, `ImageToneView` and
+  `ColorReplacerView` (UI.Controls/Objects) are no longer reachable and must be deleted with their tests
+  (`Round282ImageToneViewTests`, the `ColorCorrectionView` case in `TextReviewPanelTests`, the allowance in
+  `Round225HardCodedColourTests`); keep `ColorCorrectionPresets` (move it to its own file). The crop overlay, the
+  eyedropper and the live colour preview have not been seen live: check them in the three modules, light and dark, at
+  several zoom levels and on a rotated picture (the overlay ignores rotation). The eyedropper picks from a thumbnail in
+  the panel, not from the picture on the canvas. Colour balance (red, green, blue, gamma) and replace colours bake from
+  the pixels the section saw when it opened; reopening the section starts from the baked pixels. Folio
+  `ObjectPropertiesChoice`-era translation keys (`folio.object.tab.*`, `folio.object.*.explanation`) may now be unused.
+  Deck has no icons for its `deck.image.*` commands on the Picture tab.
+- Format panel (UX proposal 2), remaining: Folio object properties modal (anchor kind, contour, first paragraph,
+  background, wrap spacing) still to move into the panel, then remove it; Deck `ShapeStyleDialog`, `PositionSizeDialog`,
+  `MediaOptionsDialog`, `AltTextDialog` (ObjectDialogs) are dead code now and must be deleted (the agent could not delete
+  files), with `IAltTextPrompt` users checked; `IFolioObjectDialogs.NameAsync` is unused. The size section does not
+  refresh the other dimension when the aspect lock changes it until focus leaves the panel. Ledger alt text on a
+  protected sheet is no longer editable (the panel shows nothing for protected sheets; the old modal allowed it).
+  Fill and colour editors were built for a 720 px dialog: verify them live in the 280 px panel (light and dark), and
+  check that the command sweeps accept commands that open a panel. Picture tab entry points belong to proposal 8.
+- Proposal 4 (chart panel, 2026-12-16): delete the now unused `ChartEditDialog` (Deck ObjectDialogs) and, once the
+  Ledger and Folio tests that drive `IChartEditor` are rewritten against the panel, remove the modal fallback in
+  `LedgerChartCommands.EditChartAsync` and `FolioChartCommands.EditAsync` and `ChartEditor` itself. Part hit testing
+  assumes one legend row for top and bottom legends and maps a plot click to the series section without choosing the
+  clicked series; the axes section does not jump to the clicked axis. Deck's double click uses the on-screen element
+  bounds, while the slide renders charts at slide scale: verify the part mapping live. The type section is two combo
+  boxes, not the picker's thumbnail gallery. The panel shows nothing for charts on protected sheets (as for other
+  objects). Verify the sections live at panel width in light and dark.
+- Styles in the panel (UX proposal 12), leftovers: the Folio paragraph style sections are the dialog tabs as they were
+  (two-pane form rows): check them live in the narrow side panel, light and dark, and that their per-tab sample previews
+  are not wanted there. Conditional paragraph styles are not in the model, so there is no Conditions section. Ledger has
+  no cell style editor at all (only new, derive, update, rename, delete): a panel editor built on the Format Cells pages
+  would close the gap. `FormatCellsView` content width comes from a measure at load; verify on the three systems that no
+  tab is clipped. The command sweeps must accept commands that open a side panel page.
+- Deck animations (UX proposal 6, 2026-12-16): delete the unreferenced `Motion/TransitionDialogView.cs` and
+  `Motion/AnimationDialogView.cs`. The transition modal's large preview has no panel equivalent (tiles play instead);
+  consider playing the chosen transition on the slide. Triggers by bookmark and "after previous" text delays between
+  paragraphs are not in the model. The ribbon hover preview runs on the selected object or the first text object: verify
+  live that pointer and keyboard focus start and stop it cleanly, and that the sweeps accept `deck.animation.dialog` and
+  `deck.transition.dialog` now that they reveal the panel instead of opening a modal. Direction names exist only for the
+  subtypes the table offers; native subtypes outside it show their token.
+
+## From UX wave 2, proposal 11: table editing in place (2026-12-16)
+- Deck tables have no drag handles for row height and column width on the slide (Folio keeps its column-edge drag); the
+  shared chrome has only the edge buttons. Add size handles to `TableEdgeChrome` and wire both modules.
+- Deck borders still use the border modal; a ribbon border gallery (`BorderGallerySpec`) for `deck.table.borders` needs a
+  preset-to-`BorderFrame` mapping in `IDeckTableBorders`.
+- The table style ribbon galleries apply on click; there is no hover preview, and the Deck gallery does not mark the
+  current style.
+- Deck's data editor modal remains as the fallback of `deck.table.edit` (merges and column kinds are only edited there).
+- The Folio Format panel follows caret moves between cells only when the shell context or the history changes; check
+  that moving the caret to another cell refreshes the Table section.
+- No Deck test for `DeckTableFormatTarget` and `DeckTableEdges` yet (headless Deck view harness needed).
+- Ledger conditional formatting (UX proposal 10, 2026-12-16): verify live the gallery hover preview (pointer and keyboard)
+  on large selections (the default values scan at most 20000 cells), the value popover placement beside the gallery, and
+  the narrow rule editor in the side panel (kind gallery in three columns, two-pane layout stacking) in light and dark and
+  in Italian and German. The command sweeps must accept `ledger.conditional.condition` and `ledger.conditional.manage`
+  opening side panel pages. The rules panel reloads on every history change; a selection change alone does not refresh
+  the "selection" scope until the next change or reopening.
+
+## From UX wave 2, proposal 13: one print surface (2026-12-16)
+
+- Ledger scaling and fit-to-page are still edited in Page setup; the print surface has no scaling control (the imposition
+  has no scale option). Add a scale/fit choice that feeds the sheet print options.
+- Folio markup (tracked changes shown or not) is not a print option; only comments are.
+- `print.sheet` text is no longer used by the surface; drop it once the localization check confirms no other user.
+- Printer setup without an open document still uses the small form modal.
+- The surface has no live test of `DialogOptions.FillsWindow` sizing in `DialogHost`; check it in the closing GUI battery.
+## From UX wave 2, proposal 9: pivot field panel (2026-12-16)
+- The panel applies every move at once; very large sources rely on the user ticking "Update later". Consider switching it
+  on by default above a source size.
+- Creation names the destination sheet `PivotN`; the panel has no destination field (rename the sheet). Decide whether to
+  drop `PivotPromptView` entirely and rewrite its tests on the panel.
+- Adding a calculated field (`PivotFormulaField`) while the panel is open: check the panel rebuilds from the workbook.
+- No live GUI check of the panel width with the stacked settings; check it in the closing GUI battery.
+- Checks and lists as panels (UX proposal 14, 2026-12-16): delete `NameManagerView.cs`, `ScenarioView.cs`,
+  `AutoTextView.cs` and their tests in `LedgerDataDialogsTests`/`LedgerAnalysisDialogsTests` (now unused); verify live
+  the six panels in light and dark, Italian and German, with screen reader names; the command sweeps must accept the
+  six commands opening side panel pages. Folio accessibility rows reload on every history change (the audit runs on
+  each step; measure on long documents and debounce if slow). Section and scenario rows are keyed by id and index;
+  scenario selection may jump after undo. Deck slide titles can be gone to but not fixed from the panel (no undoable
+  slide-name action is used). AutoText library changes are files, not undo steps, as before. No headless tests of the
+  `ListPanel` view and of the Ledger/Deck accessibility sources yet.
+
+### UX proposal 15 leftovers (2026-12-16)
+- External data import has no "fields" step (column choice): the query decides the columns; consider a column checklist
+  that rewrites the SQL or filters the written result.
+- The external-data preview runs the full query against the database on entering the preview step and again when the
+  headers switch changes; consider reusing the fetched result.
+- Mail merge panel: no live GUI check of the stacked letter preview and recipients list in the narrow side panel.
+- Deck form fields still use the modal data source chooser (`DeckFormFieldCommands`); move it to `DataSourceStep` if a
+  flow is wanted there.
+- Drop the fallback modals (`FolioMergeWizard`, `DataImportFlow.ChooseAsync`, `ChooseSourceAsync`) once the headless
+  command tests compose a side panel host.

@@ -86,13 +86,16 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
     private readonly Button _next;
     private readonly Button _merge;
     private readonly DialogFooter _footer;
+    private readonly bool _stacked;
+    private readonly Panel _host = new();
     private int _record;
     private int _step;
 
     public event EventHandler<object?>? Completed;
 
-    public FolioMergeWizardView(TextDocument document, MergeData data, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog? icons, InterfaceDensity density = InterfaceDensity.Compact)
+    public FolioMergeWizardView(TextDocument document, MergeData data, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog? icons, InterfaceDensity density = InterfaceDensity.Compact, bool stacked = false)
     {
+        _stacked = stacked;
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(letters);
@@ -119,8 +122,9 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         Content = new StackPanel
         {
             Spacing = _metrics.SpacingMedium,
-            Children = { _strip, new Panel { Children = { _steps[0], _steps[1], _steps[2] } } },
+            Children = { _strip, _host },
         };
+        foreach (var step in _steps) _host.Children.Add(step);
         _recipientsStep.Changed += (_, _) => _merge.IsEnabled = _recipientsStep.Chosen.Count > 0;
         _merge.IsEnabled = _recipientsStep.Chosen.Count > 0;
         ShowRecord(0);
@@ -163,6 +167,18 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         _letter.Children.Clear();
         foreach (var line in _letters.Lines(_document, _data, _record, PreviewLines))
             _letter.Children.Add(new TextBlock { Text = line.Length == 0 ? " " : line, Foreground = Brushes.Black, FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap });
+    }
+
+    public IReadOnlyList<PulseOffice.UI.Controls.Panels.FlowStep> FlowSteps()
+    {
+        _host.Children.Clear();
+        foreach (var step in _steps) step.IsVisible = true;
+        return
+        [
+            new(_stepNames[0], _steps[0]),
+            new(_stepNames[1], _steps[1]) { Ready = () => Chosen.Count > 0 },
+            new(_stepNames[2], _steps[2]) { Ready = () => Chosen.Count > 0 },
+        ];
     }
 
     public void ChooseTarget(MergeTarget target) => _targetChoices.Select(_targets.ToList().IndexOf(target), notify: true);
@@ -213,13 +229,19 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         AutomationProperties.SetName(paper, _texts["folio.mailMerge.letter"]);
 
-        var left = new StackPanel { Spacing = _metrics.SpacingMedium, Width = 280 };
+        var left = new StackPanel { Spacing = _metrics.SpacingMedium, Width = _stacked ? double.NaN : 280 };
         left.Children.Add(new TextBlock { Text = _texts["folio.mailMerge.records.explanation"], TextWrapping = TextWrapping.Wrap, FontSize = _metrics.FontSize }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         left.Children.Add(navigation);
 
         var sunken = new Border { Padding = new Thickness(_metrics.SpacingLarge), CornerRadius = new CornerRadius(_metrics.RadiusTight), Child = paper }
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        if (_stacked)
+        {
+            paper.Width = double.NaN;
+            return new StackPanel { Spacing = _metrics.SpacingMedium, Children = { left, sunken } };
+        }
+
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = _metrics.SpacingLarge };
         Grid.SetColumn(sunken, 1);
         grid.Children.Add(left);

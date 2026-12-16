@@ -88,6 +88,8 @@ public sealed record ChoiceSpec(Func<IReadOnlyList<RibbonChoice>> Choices, Func<
 
     public RibbonBandSpec Band { get; init; } = RibbonBandSpec.Default;
 
+    public Action<string?>? Hover { get; init; }
+
     public override bool FillsHeight => Look == RibbonChoiceLook.Band;
 
     public override double InlineWidth => Look == RibbonChoiceLook.Gallery && InlineTiles > 0 ? InlineTiles * (TileWidth + 2) + 22 : Width;

@@ -46,6 +46,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     private readonly FolioViewServices _services;
     private readonly FolioCanvas _canvas;
+    private readonly PulseOffice.Documents.UI.Canvas.FolioTableEdges _tableEdges;
     private readonly TextInputSink _sink = new();
     private readonly InlineImeClient _ime;
     private readonly FolioTarget _target;
@@ -53,6 +54,8 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private readonly ScrollViewer _scroll;
     private readonly PulseOffice.UI.Controls.Forms.InputHelpNote _help = new(DesignTokens.For(InterfaceDensity.Compact), "FormFieldHelp");
     private readonly Avalonia.Controls.Canvas _helpLayer = new() { IsHitTestVisible = false, ClipToBounds = true };
+
+    public PulseOffice.Documents.UI.Canvas.FolioTableEdges TableEdges => _tableEdges;
 
     public FolioView(FolioEditor editor, FolioViewServices services)
     {
@@ -67,6 +70,8 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
             .Themed(FolioCanvas.DeskProperty, Palette.Keys.Canvas);
         _canvas.Bind(FolioCanvas.AccentProperty, _canvas.GetResourceObservable("PulseAccent"));
         scroll.Content = _canvas;
+        _tableEdges = new PulseOffice.Documents.UI.Canvas.FolioTableEdges(editor, _canvas, new PulseOffice.UI.Controls.Tables.TableEdgeChrome(services.Canvas.Texts));
+        _tableEdges.Attach();
         Avalonia.Automation.AutomationProperties.SetName(_sink, services.Canvas.Texts["folio.surface.name"]);
         _sink.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
         _sink.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
@@ -97,6 +102,8 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         _target = new FolioTarget(editor, () => _canvas.Zoom, SetZoom, () => _canvas.Scale / PageDesk.PointsToPixels, CopyAsync, CutAsync, PasteAsync)
         {
             NudgeObject = NudgeSelectedObject,
+            PlaceOf = id => _canvas.IsEffectivelyVisible && _canvas.ObjectBounds(id) is { } bounds ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_canvas, bounds) : null,
+            CommentAnchor = () => _canvas.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_canvas, _canvas.CaretRectangle) : null,
         };
 
         _canvas.PointerPlaced += (_, _) => FocusDocument();
@@ -105,7 +112,9 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         _canvas.DirectCursorRequested += (_, target) => PlaceDirectCursor(target);
         _canvas.ObjectActivated += async (_, _) =>
         {
-            if (services.Activation is { } activation) await activation.ActivateAsync(editor, CancellationToken.None).ConfigureAwait(true);
+            if (services.Activation is not { } activation) return;
+            if (_canvas.LastActivation is { } at) activation.PointChart(editor, at.Bounds, at.Point);
+            await activation.ActivateAsync(editor, CancellationToken.None).ConfigureAwait(true);
         };
         _canvas.Drawn += (_, sketch) => services.Drawing.Place(editor, sketch, services.Tools.Connector);
         _sink.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
@@ -403,6 +412,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         _services.Workspace.UpdateContext(this, context => context with
         {
             Selection = item is not null ? Kind(item) : (selected ? SelectionKind.TextRange : SelectionKind.TextCaret) | table,
+            SelectedObject = item is not null ? _editor.SelectedObjectId : null,
             State = selected ? context.State | DocumentState.HasSelection : context.State & ~DocumentState.HasSelection,
         });
         _services.RibbonState.Notify();
@@ -421,10 +431,11 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private SelectionKind Kind(PulseOffice.Documents.Objects.AnchoredObject item) => item.Content switch
     {
         PulseOffice.Documents.Objects.TextBoxContent => SelectionKind.Frame,
-        PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Assets.RasterImageObject } => SelectionKind.Image,
-        PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Charts.ChartDefinition } => SelectionKind.Chart,
+        PulseOffice.Documents.Objects.EmbeddedContent embedded => ObjectKinds.KindOf(embedded.Value),
         _ => SelectionKind.Shape,
     };
+
+    public PulseOffice.UI.Controls.Objects.IObjectSelectionKinds ObjectKinds { get; init; } = new PulseOffice.UI.Controls.Objects.ObjectSelectionKinds();
 
     private bool NudgeSelectedObject(PulseOffice.UI.Controls.Shapes.ObjectNudge nudge)
     {

@@ -12,7 +12,6 @@ public sealed class LedgerFilterCommands(
     IActiveSheetContext context,
     ISheetRangeFilters rangeFilters,
     ISheetRegions regions,
-    IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
     DataDialogs.LedgerDialogKit kit,
@@ -20,9 +19,13 @@ public sealed class LedgerFilterCommands(
     DataDialogs.IFilterCriteriaCodec codec,
     ISheetSort sorter,
     ISheetSortGate sortGate,
-    DataDialogs.IFilterMenuPreviews? previews = null) : LedgerCommandSet(context)
+    DataDialogs.IFilterMenuPreviews? previews = null,
+    PulseOffice.UI.Controls.IAnchoredPanelPopup? popup = null) : LedgerCommandSet(context)
 {
+    private const double PopupWidth = 340;
+
     private readonly DataDialogs.IFilterMenuPreviews _previews = previews ?? new DataDialogs.FilterMenuPreviews();
+    private readonly PulseOffice.UI.Controls.IAnchoredPanelPopup _popup = popup ?? new PulseOffice.UI.Controls.AnchoredPanelPopup();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -82,11 +85,14 @@ public sealed class LedgerFilterCommands(
         return true;
     }
 
-    public async Task ShowMenuAsync(int columnOffset, CancellationToken ct = default)
+    public async Task ShowMenuAsync(FilterMenuRequest request, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(request);
         if (Context.Workbook is not { } workbook) return;
 
-        var sheet = workbook.Sheets[Context.SheetIndex];
+        var columnOffset = request.Column;
+        var sheetIndex = Context.SheetIndex;
+        var sheet = workbook.Sheets[sheetIndex];
         if (sheet.AutoFilter.Range is not { } range) return;
 
         var header = sheet[new CellAddress(range.Start.Row, range.Start.Column + columnOffset)]
@@ -96,19 +102,25 @@ public sealed class LedgerFilterCommands(
 
         var current = sheet.AutoFilter.For(columnOffset);
         var preview = _previews.For(sheet, range, columnOffset, sheet.AutoFilter.HasHeader, workbook.Styles);
-        var choice = await dialogs.ShowAsync<FilterChoice>(
+        var title = header.Length > 0 ? header : texts["filter.column"];
+        var answer = await _popup.ShowAsync(
+            new PulseOffice.UI.Controls.AnchoredPanelRequest(request.Host, request.Anchor, texts.Format("filter.popup.name", title)) { Width = PopupWidth },
             new FilterMenuView(
-                header.Length > 0 ? header : texts["filter.column"],
+                title,
                 column,
                 current,
                 kit,
                 codec,
                 preview: candidate => preview.ShownRows(Filter(columnOffset, candidate)),
                 passing: preview.PassingValues(current)),
-            new DialogOptions { TitleKey = "filter.heading", PreferredWidth = 380 },
             ct).ConfigureAwait(true);
 
-        if (choice is null || Context.History is null) return;
+        if (answer is not FilterChoice choice || Context.History is null) return;
+        if (!ReferenceEquals(Context.Workbook, workbook) || Context.SheetIndex != sheetIndex || sheet.AutoFilter.Range != range)
+        {
+            status.Report(texts["filter.popup.changed"], NotificationSeverity.Warning);
+            return;
+        }
         if (Refused(sheet)) return;
 
         if (choice.SortDescending is { } descending)
@@ -197,3 +209,5 @@ public sealed class LedgerFilterCommands(
         status.Report(texts.Format("status.filter.rows", rangeFilters.Refresh(Context, sheet)));
     }
 }
+
+public sealed record FilterMenuRequest(int Column, Avalonia.Controls.Control Host, Avalonia.Rect Anchor);

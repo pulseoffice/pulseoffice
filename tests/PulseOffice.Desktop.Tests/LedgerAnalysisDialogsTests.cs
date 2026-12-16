@@ -204,38 +204,6 @@ public sealed class LedgerAnalysisDialogsTests(HeadlessDesktopSession headless)
     }, CancellationToken.None);
 
     [Fact]
-    public Task Gli_scenari_si_aggiungono_si_controllano_e_si_mostrano() => Session.Dispatch(async () =>
-    {
-        await using var provider = Provider();
-        var workbook = Book(out var sheet);
-        Put(sheet, "A1", CellValue.Number(5));
-        var view = new ScenarioView(provider.GetRequiredService<LedgerDialogKit>(), provider.GetRequiredService<ILedgerDialogProbes>().Scenarios(workbook, 0),
-            provider.GetRequiredService<Sheets.UI.Dialogs.IScenarioPlanner>(), [], CellRange.Single(new CellAddress(0, 0)), new Cells());
-        var window = Show(view);
-
-        view.Act("add");
-        view.Act("add");
-        Dispatcher.UIThread.RunJobs();
-        Assert.Equal(2, view.Rows.Count);
-        Assert.Equal("5", view.Sketch.Shown[0][0].Text);
-        view.NameBox.Text = view.Rows[0].Name;
-        Dispatcher.UIThread.RunJobs();
-        Assert.False(view.CanConfirm);
-        view.NameBox.Text = "Ottimista";
-        Dispatcher.UIThread.RunJobs();
-        Assert.True(view.CanConfirm);
-        Assert.True(view.Actions.Press("up"));
-        Assert.Equal("Ottimista", view.Rows[0].Name);
-
-        object? result = null;
-        view.Completed += (_, value) => result = value;
-        view.SecondaryButton!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        var rows = Assert.IsType<ScenarioChoice>(result).Rows;
-        Assert.True(rows[0].Apply);
-        window.Close();
-    }, CancellationToken.None);
-
-    [Fact]
     public Task La_protezione_chiede_la_conferma_e_porta_i_permessi() => Session.Dispatch(async () =>
     {
         await using var provider = Provider();

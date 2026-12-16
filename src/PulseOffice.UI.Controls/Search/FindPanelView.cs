@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using PulseOffice.Localization;
@@ -16,8 +17,6 @@ public interface IFindPanelSource
 
     void ClearHighlights();
 
-    Task OpenReplaceAsync(string query);
-
     event EventHandler? Changed
     {
         add { }
@@ -30,20 +29,30 @@ public sealed class FindPanelView : UserControl
     private readonly IFindPanelSource _source;
     private readonly ITextCatalog _texts;
     private readonly TextBox _query;
+    private readonly TextBox _replacement;
+    private readonly ToggleButton _unfold;
+    private readonly Button _replace;
+    private readonly Button _replaceAll;
+    private readonly StackPanel _replaceRow;
     private readonly StackPanel _options;
+    private readonly FindChoicesGrid _choices;
     private readonly TextBlock _summary;
     private readonly List<(FindOption Option, CheckBox Box)> _boxes = [];
 
     public FindPanelView(
         IFindPanelSource source, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact,
-        string initialQuery = "", Action<string>? queryChanged = null)
+        string initialQuery = "", Action<string>? queryChanged = null, bool replaceUnfolded = false)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         var metrics = DesignTokens.For(density);
         _query = new TextBox { PlaceholderText = texts["find.query"], Text = initialQuery };
         Avalonia.Automation.AutomationProperties.SetName(_query, texts["find.query"]);
+        _replacement = new TextBox { PlaceholderText = texts["find.replacement"] };
+        Avalonia.Automation.AutomationProperties.SetName(_replacement, texts["find.replacement"]);
         _options = new StackPanel { Spacing = metrics.SpacingSmall / 2 };
+        _choices = new FindChoicesGrid(texts, metrics) { ReplacementVisible = replaceUnfolded };
+        _choices.Changed += (_, _) => Refresh();
         _summary = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = Avalonia.Media.TextWrapping.Wrap }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Avalonia.Automation.AutomationProperties.SetLiveSetting(_summary, Avalonia.Automation.AutomationLiveSetting.Polite);
@@ -51,10 +60,15 @@ public sealed class FindPanelView : UserControl
         var previous = new Button { Content = texts["find.previous"] };
         var next = new Button { Content = texts["find.next"] };
         next.Classes.Add("dialogPrimary");
-        var replace = new Button { Content = texts["find.panel.replace"] };
+        _unfold = new ToggleButton { Content = texts["find.panel.replace"], IsChecked = replaceUnfolded };
+        Avalonia.Automation.AutomationProperties.SetName(_unfold, texts["find.panel.replace"]);
+        _replace = new Button { Content = texts["find.replace"] };
+        _replaceAll = new Button { Content = texts["find.replaceAll"] };
         previous.Click += (_, _) => Go(backwards: true);
         next.Click += (_, _) => Go(backwards: false);
-        replace.Click += (_, _) => _ = _source.OpenReplaceAsync(_query.Text ?? string.Empty);
+        _unfold.IsCheckedChanged += (_, _) => Unfold(_unfold.IsChecked == true);
+        _replace.Click += (_, _) => Replace();
+        _replaceAll.Click += (_, _) => ReplaceAll();
 
         _query.TextChanged += (_, _) =>
         {
@@ -67,6 +81,24 @@ public sealed class FindPanelView : UserControl
             Go(backwards: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
             e.Handled = true;
         };
+        _replacement.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) ReplaceAll();
+            else Replace();
+            e.Handled = true;
+        };
+
+        _replaceRow = new StackPanel
+        {
+            Spacing = metrics.SpacingSmall,
+            IsVisible = replaceUnfolded,
+            Children =
+            {
+                _replacement,
+                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall, Children = { _replace, _replaceAll } },
+            },
+        };
 
         Content = new StackPanel
         {
@@ -75,8 +107,10 @@ public sealed class FindPanelView : UserControl
             Children =
             {
                 _query,
-                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall, Children = { previous, next, replace } },
+                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall, Children = { previous, next, _unfold } },
+                _replaceRow,
                 _options,
+                _choices,
                 _summary,
             },
         };
@@ -88,7 +122,25 @@ public sealed class FindPanelView : UserControl
         set => _query.Text = value;
     }
 
+    public string Replacement
+    {
+        get => _replacement.Text ?? string.Empty;
+        set => _replacement.Text = value;
+    }
+
+    public bool ReplaceUnfolded => _replaceRow.IsVisible;
+
     public string Summary => _summary.Text ?? string.Empty;
+
+    public void Unfold(bool replace)
+    {
+        if (_unfold.IsChecked != replace) _unfold.IsChecked = replace;
+        if (_replaceRow.IsVisible == replace) return;
+        _replaceRow.IsVisible = replace;
+        _choices.ReplacementVisible = replace;
+        Rebuild();
+        if (replace && IsAttachedToVisualTree()) _replacement.Focus();
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -110,6 +162,8 @@ public sealed class FindPanelView : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
+    private bool IsAttachedToVisualTree() => TopLevel.GetTopLevel(this) is not null;
+
     private void OnSourceChanged(object? sender, EventArgs e) => Rebuild();
 
     public void Rebuild()
@@ -117,20 +171,27 @@ public sealed class FindPanelView : UserControl
         var checkedKeys = _boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Option.Key).ToHashSet(StringComparer.Ordinal);
         _boxes.Clear();
         _options.Children.Clear();
-        foreach (var option in _source.Target()?.Options ?? Array.Empty<FindOption>())
+        var target = _source.Target();
+        foreach (var option in target?.Options ?? Array.Empty<FindOption>())
         {
             var box = new CheckBox { Content = _texts[option.LabelKey], IsChecked = checkedKeys.Contains(option.Key) || option.Initial };
             box.IsCheckedChanged += (_, _) => Refresh();
             _boxes.Add((option, box));
             _options.Children.Add(box);
         }
+        _choices.Rebuild(target?.Choices ?? [], target?.IsReadOnly ?? true);
+        var writable = target is { IsReadOnly: false };
+        _replacement.IsEnabled = writable;
+        _replace.IsVisible = target?.SupportsReplace ?? false;
+        _replace.IsEnabled = writable;
+        _replaceAll.IsEnabled = writable;
         Refresh();
     }
 
     public void Refresh()
     {
         var request = Request();
-        if (_source.Target() is not { } target || request.Query.Length == 0)
+        if (_source.Target() is not { } target || !Searchable(request))
         {
             _source.ClearHighlights();
             _summary.Text = string.Empty;
@@ -143,13 +204,33 @@ public sealed class FindPanelView : UserControl
     public void Go(bool backwards)
     {
         var request = Request();
-        if (request.Query.Length == 0 || _source.Target() is not { } target) return;
+        if (!Searchable(request) || _source.Target() is not { } target) return;
         _summary.Text = backwards && target.SupportsFindPrevious ? target.FindPrevious(request) : target.FindNext(request);
         if (_summary.Text.Length == 0) _summary.Text = target.Summarize(request) ?? string.Empty;
     }
 
+    public void Replace()
+    {
+        var request = Request();
+        if (!Searchable(request) || _source.Target() is not { IsReadOnly: false, SupportsReplace: true } target) return;
+        _summary.Text = target.Replace(request);
+        if (_summary.Text.Length == 0) _summary.Text = target.Summarize(request) ?? string.Empty;
+    }
+
+    public void ReplaceAll()
+    {
+        var request = Request();
+        if (!Searchable(request) || _source.Target() is not { IsReadOnly: false } target) return;
+        _summary.Text = target.ReplaceAll(request);
+    }
+
+    private bool Searchable(FindRequest request) => request.Query.Length > 0 || _choices.SearchesByFormat(request);
+
     private FindRequest Request() => new(
         _query.Text ?? string.Empty,
-        string.Empty,
-        _boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Option.Key).ToHashSet(StringComparer.Ordinal));
+        _replaceRow.IsVisible ? _replacement.Text ?? string.Empty : string.Empty,
+        _boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Option.Key).ToHashSet(StringComparer.Ordinal))
+    {
+        Choices = _choices.Values(),
+    };
 }

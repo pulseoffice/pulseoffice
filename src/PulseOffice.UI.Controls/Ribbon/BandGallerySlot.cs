@@ -219,6 +219,7 @@ public sealed class BandGallerySlot : RibbonSlot, INarrowingSlot
         button.Classes.Set("checked", selected);
         button.Click += (_, _) => Choose(choice);
         ToolTip.SetTip(button, choice.Title);
+        new RibbonChoiceHover(Spec.Hover).Attach(button, choice.Key);
 
         return button;
     }

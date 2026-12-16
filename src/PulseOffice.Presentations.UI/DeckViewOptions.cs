@@ -24,6 +24,10 @@ public sealed class DeckViewOptions
 
     public bool ColorBar { get; private set; }
 
+    public bool OnionSkin { get; private set; }
+
+    public void ToggleOnionSkin() => Apply(() => OnionSkin = !OnionSkin);
+
     private OpenGroup? _openGroup;
 
     public OpenGroup? OpenGroup

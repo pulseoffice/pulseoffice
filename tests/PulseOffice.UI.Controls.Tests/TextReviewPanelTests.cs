@@ -101,32 +101,6 @@ public sealed class TextReviewPanelTests
     }, CancellationToken.None);
 
     [Fact]
-    public Task La_correzione_colore_parte_dai_preset_e_mostra_il_dopo() => MacroEventsViewTests.Session.Dispatch(() =>
-    {
-        var pixels = new BitmapPixels();
-        var bitmap = pixels.Create(new BgraImage([.. Enumerable.Repeat((byte)128, 64)], 4, 4));
-        var view = new ColorCorrectionView(bitmap, pixels, new ColorCorrectionPresets(), new GalleryNavigator(), new MeasureUnits(), new TextCatalog(UiLanguage.Italian));
-        var window = new Window { Content = view, Width = 900, Height = 700 };
-        window.Show();
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.True(view.Adjustment.IsIdentity);
-        Assert.Same(bitmap, view.After.Source);
-
-        view.Presets.Select(1);
-        view.Apply(new ColorCorrectionPresets().All[1].Adjustment);
-        Assert.Equal(20, view.Adjustment.Brightness);
-        Assert.NotSame(bitmap, view.After.Source);
-
-        object? result = null;
-        view.Completed += (_, value) => result = value;
-        view.Apply(new ColorAdjustment(Contrast: 10, Gamma: 1.2));
-        Assert.Equal(1.2, view.Adjustment.Gamma, 3);
-        window.Close();
-        Assert.Null(result);
-    }, CancellationToken.None);
-
-    [Fact]
     public Task Se_il_documento_cambia_mentre_aspetta_la_domanda_si_rifa_e_il_pannello_lo_dice() => MacroEventsViewTests.Session.Dispatch(async () =>
     {
         var (session, _, window) = Open();

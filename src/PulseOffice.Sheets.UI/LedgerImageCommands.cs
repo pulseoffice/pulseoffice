@@ -15,17 +15,25 @@ namespace PulseOffice.Sheets.UI;
 public sealed class LedgerImageCommands(
     IActiveSheetContext context,
     IRasterImageFiles images,
-    IRasterRecolor recolor,
-    IRasterColorAdjust colorAdjust,
-    IDialogService dialogs,
     IStatusBarService status,
-    PulseOffice.UI.Controls.Objects.IAltTextPrompt altText,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener format,
+    PulseOffice.UI.Controls.Formatting.IPictureTools pictures,
     ITextCatalog texts,
-    PulseOffice.UI.Icons.IIconCatalog icons,
     IPictureCompression compression) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
+        Prototype("ledger.object.format") with
+        {
+            MenuPath = "format/image",
+            ContextPaths = ["sheetobject/object"],
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => ObjectsEditable && Context.SelectedObject is not null,
+            Execute = (_, _) => OpenFormat(null),
+        },
+
         Prototype("ledger.object.positionSize") with
         {
             MenuPath = "format/image",
@@ -34,7 +42,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is not null,
-            Execute = (_, ct) => PositionSizeAsync(ct),
+            Execute = (_, _) => OpenFormat("size"),
         },
 
         Command("ledger.image.originalSize", (_, placed, raster) =>
@@ -82,12 +90,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
-            Execute = async (_, ct) =>
-            {
-                if (Context.SelectedObject is not { Content: RasterImageObject raster }) return;
-                if (await colorAdjust.AskAsync(raster, "command.ledger.image.color.title", ct).ConfigureAwait(true) is { } adjusted)
-                    ApplyRaster("command.ledger.image.color.title", _ => adjusted);
-            },
+            Execute = (_, _) => OpenFormat("picture"),
         },
 
         Prototype("ledger.image.tone") with
@@ -98,12 +101,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
-            Execute = async (_, ct) =>
-            {
-                if (Context.SelectedObject is not { Content: RasterImageObject raster }) return;
-                if (await colorAdjust.ToneAsync(raster, "command.ledger.image.tone.title", ct).ConfigureAwait(true) is { } toned)
-                    ApplyRaster("command.ledger.image.tone.title", _ => toned);
-            },
+            Execute = (_, _) => OpenFormat("picture"),
         },
 
         Prototype("ledger.image.colorReplacer") with
@@ -114,7 +112,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
-            Execute = (_, ct) => RecolorAsync(ct),
+            Execute = (_, _) => OpenFormat("replaceColours"),
         },
 
         Prototype("ledger.image.compress") with
@@ -136,7 +134,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is not null,
-            Execute = (_, ct) => AltTextAsync(ct),
+            Execute = (_, _) => OpenFormat("properties"),
         },
 
         Prototype("ledger.image.crop") with
@@ -147,9 +145,19 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
-            Execute = (_, ct) => CropAsync(ct),
+            Execute = (_, _) =>
+            {
+                if (Context.SelectedObject is not null) pictures.Crop();
+                return Task.CompletedTask;
+            },
         },
     ];
+
+    private Task OpenFormat(string? section)
+    {
+        if (Context.SelectedObject is not null) format.Open(section);
+        return Task.CompletedTask;
+    }
 
     private CommandDefinition Command(
         string id, Func<Worksheet, PlacedObject, RasterImageObject, PlacedObject> change) =>
@@ -180,43 +188,6 @@ public sealed class LedgerImageCommands(
         var updated = change(sheet, placed, raster);
 
         Replace(sheet, index, placed, updated, texts[$"command.{id}.title"]);
-    }
-
-    private readonly ObjectAnchoring[] _anchorings = [ObjectAnchoring.MoveAndSize, ObjectAnchoring.Move, ObjectAnchoring.Fixed];
-
-    private async Task PositionSizeAsync(CancellationToken ct)
-    {
-        if (Context.Workbook is not { } workbook || Context.SelectedObject is not { } placed) return;
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var index = sheet.Objects.IndexOf(placed);
-        if (index < 0) return;
-        var view = new FormPromptView(texts["ledger.object.positionSize.explanation"],
-        [
-            new PulseOffice.UI.Controls.Fields.SizeLockField("size", texts["size.title"],
-                new PulseOffice.UI.Controls.Fields.LockedSize(Math.Round(placed.Size.Width.ToCentimeters(), 2), Math.Round(placed.Size.Height.ToCentimeters(), 2), placed.Content.LocksAspectRatio),
-                "cm", 0.05, 500, 0.1, icons),
-            new NumberField("x", texts["ledger.object.offsetX"], Math.Round(placed.OffsetX.ToCentimeters(), 2), 0, 500, 0.1) { Unit = "cm" },
-            new NumberField("y", texts["ledger.object.offsetY"], Math.Round(placed.OffsetY.ToCentimeters(), 2), 0, 500, 0.1) { Unit = "cm" },
-            new ChoiceField("anchoring", texts["ledger.object.anchoring"],
-                [.. _anchorings.Select(mode => texts[$"ledger.object.anchoring.{mode.ToString().ToLowerInvariant()}"])],
-                Math.Max(0, Array.IndexOf(_anchorings, placed.Anchoring))),
-        ], texts);
-        if (await dialogs.ShowAsync<Dictionary<string, object>>(view, new DialogOptions { TitleKey = "command.ledger.object.positionSize.title" }, ct).ConfigureAwait(true) is not { } values) return;
-        var size = values["size"] is PulseOffice.UI.Controls.Fields.LockedSize locked
-            ? new DocumentSize(Twip.FromCentimeters(locked.Width), Twip.FromCentimeters(locked.Height))
-            : placed.Size;
-        var updated = placed with
-        {
-            Content = values["size"] is PulseOffice.UI.Controls.Fields.LockedSize chosenLock ? placed.Content.WithAspectLock(chosenLock.Locked) : placed.Content,
-            Size = size,
-            OffsetX = Twip.FromCentimeters(Convert.ToDouble(values["x"], System.Globalization.CultureInfo.InvariantCulture)),
-            OffsetY = Twip.FromCentimeters(Convert.ToDouble(values["y"], System.Globalization.CultureInfo.InvariantCulture)),
-            Anchoring = values.TryGetValue("anchoring", out var chosen) && chosen is int mode && mode >= 0 && mode < _anchorings.Length
-                ? _anchorings[mode]
-                : placed.Anchoring,
-        };
-        if (updated == placed) return;
-        Replace(sheet, index, placed, updated, texts["command.ledger.object.positionSize.title"]);
     }
 
     private void Replace(
@@ -255,15 +226,6 @@ public sealed class LedgerImageCommands(
     {
         if (await images.PickAsync(ct).ConfigureAwait(true) is not { } source) return;
         ApplyRaster("command.ledger.image.replace.title", raster => images.Replace(raster, source));
-    }
-
-    private async Task RecolorAsync(CancellationToken ct)
-    {
-        if (Context.SelectedObject is not { Content: RasterImageObject raster }) return;
-        if (await recolor.AskAsync(raster, "command.ledger.image.colorReplacer.title", ct).ConfigureAwait(true) is not { } result) return;
-
-        if (result.Replaced > 0) ApplyRaster("command.ledger.image.colorReplacer.title", _ => result.Image);
-        status.Report(texts.Format("colorReplacer.done", result.Replaced), NotificationSeverity.Success);
     }
 
     private async Task CompressAsync(CancellationToken ct)
@@ -306,72 +268,4 @@ public sealed class LedgerImageCommands(
 
         Replace(sheet, index, placed, placed with { Content = change(raster) }, texts[titleKey]);
     }
-
-    private async Task AltTextAsync(CancellationToken ct)
-    {
-        if (Context.Workbook is not { } workbook) return;
-        if (Context.SelectedObject is not { } placed) return;
-
-        var answer = await altText.AskAsync(
-            new PulseOffice.UI.Controls.Objects.AltText(placed.Content.Title, placed.Content.Description),
-            "command.ledger.image.altText.title", ct).ConfigureAwait(true);
-        if (answer is null) return;
-
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var index = sheet.Objects.IndexOf(placed);
-        if (index < 0) return;
-
-        Replace(
-            sheet, index, placed,
-            placed with
-            {
-                Content = placed.Content with
-                {
-                    Title = answer.Title,
-                    Description = answer.Description,
-                },
-            },
-            texts["command.ledger.image.altText.title"]);
-    }
-
-    private async Task CropAsync(CancellationToken ct)
-    {
-        if (Context.Workbook is not { } workbook) return;
-        if (Context.SelectedObject is not { Content: RasterImageObject raster } placed) return;
-
-        var form = new FormPromptView(
-            texts["dialog.crop.explanation"],
-            [
-                new NumberField("left", texts["dialog.crop.left"], raster.Crop.Left * 100, 0, 49),
-                new NumberField("right", texts["dialog.crop.right"], raster.Crop.Right * 100, 0, 49),
-                new NumberField("top", texts["dialog.crop.top"], raster.Crop.Top * 100, 0, 49),
-                new NumberField("bottom", texts["dialog.crop.bottom"], raster.Crop.Bottom * 100, 0, 49),
-            ],
-            texts);
-
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-            form, new DialogOptions { TitleKey = "dialog.crop.heading" }, ct).ConfigureAwait(true);
-
-        if (values is null) return;
-
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var index = sheet.Objects.IndexOf(placed);
-        if (index < 0) return;
-
-        Replace(
-            sheet, index, placed,
-            placed with
-            {
-                Content = raster with
-                {
-                    Crop = (
-                        Fraction(values["left"]), Fraction(values["top"]),
-                        Fraction(values["right"]), Fraction(values["bottom"])),
-                },
-            },
-            texts["command.ledger.image.crop.title"]);
-    }
-
-    private static double Fraction(object value) =>
-        Math.Clamp(Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture) / 100, 0, 0.49);
 }

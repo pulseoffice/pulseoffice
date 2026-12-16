@@ -89,18 +89,17 @@ public sealed class FolioCommentCommandTests : IDisposable
     }
 
     [Fact]
-    public Task Edit_comment_opens_the_comments_tab_with_the_text_even_when_the_panel_is_open() => Session.Dispatch(async () =>
+    public Task Edit_comment_opens_the_balloon_with_the_text_even_when_a_reply_balloon_is_open() => Session.Dispatch(async () =>
     {
         await using var folio = await OpenCommented();
 
         await folio.Run("folio.comment.reply");
         var edit = await folio.Run("folio.comment.edit");
 
-        var panel = folio.Panel;
+        var balloon = Assert.IsType<PulseOffice.UI.Controls.Review.CommentBalloon>(folio.Service<PulseOffice.UI.Controls.Review.ICommentBalloon>());
         Assert.Equal(CommandOutcomeKind.Ran, edit.Kind);
-        Assert.True(panel.ShowingComments);
-        Assert.True(panel.IsEditing);
-        Assert.Equal("Nota", panel.ReplyBox.Text);
+        Assert.True(balloon.IsOpen);
+        Assert.Equal("Nota", balloon.Editor!.Text);
     }, CancellationToken.None);
 
     [Fact]

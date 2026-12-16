@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 
 namespace PulseOffice.Text.Spelling.Hunspell;
@@ -27,7 +28,7 @@ public sealed class DeclaredEncodingText : IDeclaredEncodingText
     {
         ArgumentNullException.ThrowIfNull(path);
 
-        var bytes = File.ReadAllBytes(path);
+        var bytes = ReadAllBytes(path);
         var encoding = Declared(bytes) ?? new UTF8Encoding(false);
 
         using var reader = new StreamReader(new MemoryStream(bytes), encoding, detectEncodingFromByteOrderMarks: true);
@@ -36,6 +37,17 @@ public sealed class DeclaredEncodingText : IDeclaredEncodingText
         while (reader.ReadLine() is { } line) lines.Add(line);
 
         return lines;
+    }
+
+    private static byte[] ReadAllBytes(string path)
+    {
+        if (!CompressedText.IsCompressed(path)) return File.ReadAllBytes(path);
+
+        using var source = File.OpenRead(path);
+        using var gzip = new GZipStream(source, CompressionMode.Decompress);
+        using var buffer = new MemoryStream();
+        gzip.CopyTo(buffer);
+        return buffer.ToArray();
     }
 
     private static Encoding? Declared(byte[] bytes)

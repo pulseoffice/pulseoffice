@@ -30,7 +30,8 @@ public sealed class LedgerToolCommands(
     DataDialogs.LedgerDialogKit kit,
     DataDialogs.ILedgerDialogProbes probes,
     ISheetRangeFilters rangeFilters,
-    ICellOverwritePrompt overwrite) : LedgerCommandSet(context)
+    ICellOverwritePrompt overwrite,
+    PulseOffice.UI.Controls.Panels.ILivePreviewPanels? livePanels = null) : LedgerCommandSet(context)
 {
     private static readonly SubtotalFunction[] Functions =
     [
@@ -176,7 +177,7 @@ public sealed class LedgerToolCommands(
         var headers = Headers(sheet, range);
 
         var functionNames = Functions.Select(function => texts[$"subtotal.{Camel(function.ToString())}"]).ToList();
-        var answers = await AskAsync("subtotals",
+        var answers = await AskLiveAsync("subtotals",
         [
             new ChoiceField("group", texts["tools.groupColumn"], headers),
             new ChoiceField("then1", texts["tools.subtotals.thenBy"], [texts["tools.subtotals.none"], .. headers]),
@@ -188,20 +189,54 @@ public sealed class LedgerToolCommands(
             new CheckField("outline", texts["tools.subtotals.outline"], true),
             new CheckField("breaks", texts["tools.subtotals.pageBreaks"]),
             new CheckField("below", texts["tools.subtotals.summaryBelow"], true),
-        ], ct).ConfigureAwait(true);
+        ],
+            preview =>
+            {
+                if (SubtotalFrom(preview, range) is { } shown && subtotals.Plan(sheet, shown).Rows.Count > 0
+                    && !subtotals.SplitsArrays(workbook, Context.SheetIndex, shown))
+                    ApplySubtotals(engine, sheet, shown);
+            }, ct).ConfigureAwait(true);
 
         if (answers is null) return;
 
-        var values = answers["values"] as IReadOnlyList<Dialogs.SubtotalColumnChoice> ?? [];
-        if (values.Count == 0)
+        if (SubtotalFrom(answers, range) is not { } request)
         {
             status.Report(texts["tools.subtotals.noColumns"], NotificationSeverity.Warning);
             return;
         }
 
+        if (subtotals.Plan(sheet, request).Rows.Count == 0)
+        {
+            status.Report(texts["status.tools.nothing"], NotificationSeverity.Warning);
+            return;
+        }
+
+        if (subtotals.SplitsArrays(workbook, Context.SheetIndex, request))
+        {
+            status.Report(texts["status.structure.arrays"], NotificationSeverity.Error);
+            return;
+        }
+
+        var inserted = ApplySubtotals(engine, sheet, request);
+        status.Report(texts.Format("status.tools.subtotals", inserted), NotificationSeverity.Success);
+    }
+
+    private int ApplySubtotals(Engine.Recalculation.CalculationEngine engine, Worksheet sheet, SubtotalRequest request)
+    {
+        var before = snapshots.Capture(sheet);
+        var inserted = subtotals.Apply(engine, Context.SheetIndex, request).Inserted;
+        Record(engine, sheet, before, texts["command.ledger.data.subtotals.title"]);
+        return inserted;
+    }
+
+    private SubtotalRequest? SubtotalFrom(IReadOnlyDictionary<string, object> answers, CellRange range)
+    {
+        var values = answers["values"] as IReadOnlyList<Dialogs.SubtotalColumnChoice> ?? [];
+        if (values.Count == 0) return null;
+
         var functions = values.ToDictionary(value => range.Start.Column + value.Offset, value => Functions[value.Function]);
         var distinct = functions.Values.Distinct().ToList();
-        var request = new SubtotalRequest(
+        return new SubtotalRequest(
             range,
             GroupColumn: range.Start.Column + (int)answers["group"],
             ValueColumns: [.. functions.Keys])
@@ -219,24 +254,6 @@ public sealed class LedgerToolCommands(
             FunctionLabel = distinct.Count == 1 ? texts[$"subtotal.{Camel(distinct[0].ToString())}"] : texts["tools.subtotals.result"],
             GrandTotalLabel = texts["pivot.grandTotal"],
         };
-
-        if (subtotals.Plan(sheet, request).Rows.Count == 0)
-        {
-            status.Report(texts["status.tools.nothing"], NotificationSeverity.Warning);
-            return;
-        }
-
-        if (subtotals.SplitsArrays(workbook, Context.SheetIndex, request))
-        {
-            status.Report(texts["status.structure.arrays"], NotificationSeverity.Error);
-            return;
-        }
-
-        var before = snapshots.Capture(sheet);
-        var inserted = subtotals.Apply(engine, Context.SheetIndex, request).Inserted;
-
-        Record(engine, sheet, before, texts["command.ledger.data.subtotals.title"]);
-        status.Report(texts.Format("status.tools.subtotals", inserted), NotificationSeverity.Success);
     }
 
     private async Task TextToColumnsAsync(CancellationToken ct)
@@ -257,8 +274,15 @@ public sealed class LedgerToolCommands(
             .Select(value => value.AsText())
             .ToList();
 
-        var answers = await AskAsync("textToColumns",
-            [new Dialogs.TextToColumnsField("options", sample, range, textToColumns)], ct, width: 640).ConfigureAwait(true);
+        var answers = await AskLiveAsync("textToColumns",
+            [new Dialogs.TextToColumnsField("options", sample, range, textToColumns)],
+            preview =>
+            {
+                if (preview.GetValueOrDefault("options") is not Dialogs.TextToColumnsChoice shown || shown.Separators().Count == 0) return;
+                var planned = textToColumns.Plan(sheet, shown.Request(range));
+                if (planned.Values.Count == 0 || !guard.CanWrite(workbook, sheet, Written(planned))) return;
+                WriteColumns(engine, sheet, planned);
+            }, ct, width: 640).ConfigureAwait(true);
 
         if (answers?.GetValueOrDefault("options") is not Dialogs.TextToColumnsChoice choice) return;
 
@@ -276,10 +300,7 @@ public sealed class LedgerToolCommands(
             return;
         }
 
-        var written = new CellRange(
-            new CellAddress(plan.Values.Min(entry => entry.Key.Row), plan.Values.Min(entry => entry.Key.Column)),
-            new CellAddress(plan.Values.Max(entry => entry.Key.Row), plan.Values.Max(entry => entry.Key.Column)));
-        if (!guard.CanWrite(workbook, sheet, written))
+        if (!guard.CanWrite(workbook, sheet, Written(plan)))
         {
             status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;
@@ -293,14 +314,21 @@ public sealed class LedgerToolCommands(
                 || !ReferenceEquals(workbook.Sheets.ElementAtOrDefault(Context.SheetIndex), sheet)) return;
         }
 
-        var before = snapshots.Capture(sheet);
-
-        foreach (var (address, value) in plan.Values)
-            engine.SetValue(new SheetCell(Context.SheetIndex, address), value);
-
-        Record(engine, sheet, before, texts["command.ledger.data.textToColumns.title"]);
+        WriteColumns(engine, sheet, plan);
         status.Report(texts.Format("status.tools.textToColumns", plan.WidestRow));
     }
+
+    private void WriteColumns(Engine.Recalculation.CalculationEngine engine, Worksheet sheet, TextToColumnsPlan plan)
+    {
+        var before = snapshots.Capture(sheet);
+        foreach (var (address, value) in plan.Values)
+            engine.SetValue(new SheetCell(Context.SheetIndex, address), value);
+        Record(engine, sheet, before, texts["command.ledger.data.textToColumns.title"]);
+    }
+
+    private static CellRange Written(TextToColumnsPlan plan) => new(
+        new CellAddress(plan.Values.Min(entry => entry.Key.Row), plan.Values.Min(entry => entry.Key.Column)),
+        new CellAddress(plan.Values.Max(entry => entry.Key.Row), plan.Values.Max(entry => entry.Key.Column)));
 
     private async Task ValidationAsync(CancellationToken ct)
     {
@@ -454,6 +482,15 @@ public sealed class LedgerToolCommands(
             new FormPromptView(texts[$"tools.{key}.explanation"], fields, texts),
             new DialogOptions { TitleKey = $"dialog.{key}.title", PreferredWidth = width }, ct)
             .ConfigureAwait(true);
+
+    private async Task<IReadOnlyDictionary<string, object>?> AskLiveAsync(
+        string key, IReadOnlyList<FormField> fields, Action<IReadOnlyDictionary<string, object>> preview, CancellationToken ct, double width = 480)
+    {
+        if (livePanels is null || Context.History is not { } history) return await AskAsync(key, fields, ct, width).ConfigureAwait(true);
+        var view = new PulseOffice.UI.Controls.Panels.LivePreviewForm(new FormPromptView(texts[$"tools.{key}.explanation"], fields, texts));
+        return await livePanels.EditAsync<Dictionary<string, object>>(
+            history, key, texts[$"command.ledger.data.{key}.title"], view, preview, ct).ConfigureAwait(true);
+    }
 
     private bool Protected(Worksheet sheet)
     {

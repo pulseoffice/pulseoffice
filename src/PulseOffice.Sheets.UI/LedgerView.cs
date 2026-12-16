@@ -84,6 +84,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public PulseOffice.UI.Controls.Links.ILinkFollower? Links { get; init; }
 
+    public PulseOffice.UI.Controls.Formatting.IChartPartFocus? ChartParts { get; init; }
+
+    private Point? _lastTap;
+
     public ISheetCopyMarquee? CopyMarquee
     {
         get => _grid.CopyMarquee;
@@ -100,6 +104,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     {
         get => _grid.CellLinks;
         init => _grid.CellLinks = value;
+    }
+
+    public ICellEnterMove EnterMove
+    {
+        get => _grid.EnterMove;
+        init => _grid.EnterMove = value;
     }
 
     public bool GoToPlace(string place)
@@ -249,6 +259,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             connectors ?? new SheetConnectors(), binding, _writer);
         _operations = new LedgerCellOperations(_workbook, _engine, _grid, _selection, _history, _status, _texts, _writer, new Outline.OutlineGutter());
         _fillOptions = new LedgerFillOptions(_grid, _operations, _texts, new PulseOffice.UI.Icons.IconCatalog());
+        _fillOptions.FillToRequested += (_, _) => FillToRequested?.Invoke(this, EventArgs.Empty);
         var textEditing = shapeTextEditing ?? new Drawing.Shapes.ShapeTextEditing();
         _shapeText = new LedgerShapeTextSession(_workbook, _grid, _overlay, this, _texts,
             shapeTextStyle ?? new ShapeText.ShapeTextCellStyle(textEditing), textEditing,
@@ -363,12 +374,20 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         {
             if (!_grid.DesignMode) _sheetEvents.Raise(SheetEventKind.DoubleClicked, _selection.Active);
         }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
-        _grid.FilterRequested += (_, column) => FilterMenuRequested?.Invoke(this, column);
-        _grid.ObjectActivated += (_, _) => ObjectEditRequested?.Invoke(this, EventArgs.Empty);
+        _grid.FilterRequested += (_, request) => FilterMenuRequested?.Invoke(this, new FilterMenuRequest(request.Column, _grid, request.Anchor));
+        _grid.AddHandler(DoubleTappedEvent, (_, e) => _lastTap = e.GetPosition(_grid), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        _grid.ObjectActivated += (_, placed) =>
+        {
+            if (placed.Content is PulseOffice.Charts.ChartDefinition chart && _lastTap is { } tap)
+                ChartParts?.Point(chart, _grid.ScreenBoundsOf(placed), tap);
+            ObjectEditRequested?.Invoke(this, EventArgs.Empty);
+        };
         _grid.ObjectLinkFollowed += (_, link) => Links?.Follow(link, GoToPlace);
 
         _grid.SelectedObjectChanged += (_, placed) => _workspace.UpdateContext(this, context => context with
         {
+            Selection = CurrentSelectionKind(),
+            SelectedObject = placed?.Id,
             State = _objects.ObjectFacts(context.State, placed),
         });
         var chartTables = new Engine.Operations.ChartTableLossWatch(_workbook);
@@ -480,6 +499,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public event EventHandler? SheetRenameRequested;
 
+    public event EventHandler? FillToRequested;
+
+    public bool FillTo(CellAddress target) => _operations.FillTo(target);
+
+    public CellRange SelectionRange => _selection.Range;
+
     public event EventHandler? PointerSelectionEnded
     {
         add => _grid.PointerSelectionEnded += value;
@@ -488,7 +513,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public SheetTabSurface TabSurface => _tabSurface;
 
-    public event EventHandler<int>? FilterMenuRequested;
+    public event EventHandler<FilterMenuRequest>? FilterMenuRequested;
 
     private void ShowContextMenu(string root, Rect? anchor = null)
     {
@@ -501,16 +526,22 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     private void PublishSelectionContext()
     {
-        var kind = _selection.IsSingleCell ? SelectionKind.Cell : SelectionKind.CellRange;
+        var kind = CurrentSelectionKind();
 
         _workspace.UpdateContext(this, context => context with
         {
             Selection = kind,
+            SelectedObject = _grid.SelectedObject?.Id,
             State = context.State | DocumentState.HasSelection,
         });
 
         RibbonState?.Notify();
     }
+
+    public ILedgerSelectionKinds SelectionKinds { get; init; } = new LedgerSelectionKinds(new PulseOffice.UI.Controls.Objects.ObjectSelectionKinds());
+
+    private SelectionKind CurrentSelectionKind() =>
+        SelectionKinds.Of(_workbook, _grid.SheetIndex, _selection.Range, _grid.SelectedObject);
 
     private SheetTarget CurrentTarget() => new SheetTarget
         {
@@ -526,6 +557,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
                 _selection.ExtendTo(range.End);
             },
             Reveal = _grid.EnsureVisible,
+            PlaceOf = placed => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.ObjectBounds(placed)) : null,
+            CommentAnchor = address => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, _grid.CellBounds(address)) : null,
             ReadViewOption = key => key switch
             {
                 "formulas" => _grid.ShowFormulas,

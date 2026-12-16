@@ -331,49 +331,6 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
     }, CancellationToken.None);
 
     [Fact]
-    public Task Il_gestore_dei_nomi_cerca_modifica_aggiunge_ed_elimina() => Session.Dispatch(async () =>
-    {
-        await using var provider = Provider();
-        var model = new NameManagerModel(
-        [
-            new NameEntry("Ricavi", "$Dati.$B$2:$B$9", null, "Ricavi"),
-            new NameEntry("Aliquota", "$Dati.$E$1", "Dati", "Aliquota", "Dati"),
-        ], name => name.Length > 0 && char.IsLetter(name[0]) && !name.Contains(' ', StringComparison.Ordinal));
-        var view = new NameManagerView(provider.GetRequiredService<LedgerDialogKit>(), model, new FixedValues(), ["Dati", "Note"], "$Dati.$A$1", new FixedReferences());
-        var window = Show(view);
-
-        Assert.Equal(["Aliquota", "Ricavi"], view.ShownNames);
-        Assert.Equal("Aliquota", view.NameBox.Text);
-        Assert.Equal(1, view.Scope.SelectedIndex);
-
-        view.Search.Text = "ric";
-        Dispatcher.UIThread.RunJobs();
-        Assert.Equal(["Ricavi"], view.ShownNames);
-        view.Search.Text = string.Empty;
-        Dispatcher.UIThread.RunJobs();
-
-        view.NameBox.Text = "con spazio";
-        Dispatcher.UIThread.RunJobs();
-        Assert.NotEmpty(view.Problem);
-        Assert.False(view.Confirm.IsEnabled);
-        view.NameBox.Text = "Iva";
-        Dispatcher.UIThread.RunJobs();
-        Assert.Empty(view.Problem);
-
-        Assert.True(view.Actions.Press("new"));
-        Assert.Equal("Nome1", view.NameBox.Text);
-        Assert.True(view.Actions.Press("delete"));
-        Assert.Equal(["Iva", "Ricavi"], [.. model.Entries.Select(entry => entry.Name).Order()]);
-        Assert.Equal("Dati", model.Entries.Single(entry => entry.Name == "Iva").Scope);
-        window.Close();
-    }, CancellationToken.None);
-
-    private sealed class FixedValues : INameValuePreview
-    {
-        public string Value(string expression) => expression.Length.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    }
-
-    [Fact]
     public Task La_pivot_si_compone_trascinando_nelle_zone_con_anteprima() => Session.Dispatch(async () =>
     {
         await using var provider = Provider();

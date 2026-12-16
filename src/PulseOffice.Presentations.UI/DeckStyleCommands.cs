@@ -21,9 +21,11 @@ public sealed class DeckStyleCommands(
     IStatusBarService status,
     PulseOffice.UI.Controls.Shapes.IShapeStyleEditors editors,
     IStyleRenamePrompt renames,
+    Design.IDeckPanelEditing panels,
     ITextCatalog texts) : DeckCommandSet(context)
 {
     private const string PanelKey = "styles";
+    private const string EditKey = "styles.edit";
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -86,11 +88,7 @@ public sealed class DeckStyleCommands(
     private async Task EditAsync(CancellationToken ct)
     {
         if (Context.Target is not { } t || await ChooseAsync(t, "command.deck.style.edit.title", Styled(t)?.StyleName, ct).ConfigureAwait(true) is not { } chosen) return;
-        var edited = await dialogs.ShowAsync<StyledOutline>(
-            editors.Create(new StyledOutline(geometry.Outline(ShapeKind.RoundedRectangle), chosen.Style)),
-            new DialogOptions { TitleKey = "command.deck.style.edit.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
-        if (edited is null) return;
-        Redefine(t, chosen.Name, edited.Style, "command.deck.style.edit.title");
+        await EditInPanelAsync(t, chosen, ct).ConfigureAwait(true);
     }
 
     private async Task ManagerAsync(CancellationToken ct)
@@ -151,11 +149,16 @@ public sealed class DeckStyleCommands(
     public async Task EditNamedAsync(string name, CancellationToken ct)
     {
         if (Context.Target is not { } t || t.Deck.GraphicStyles.Find(name) is not { } chosen) return;
-        var edited = await dialogs.ShowAsync<StyledOutline>(
-            editors.Create(new StyledOutline(geometry.Outline(ShapeKind.RoundedRectangle), chosen.Style)),
-            new DialogOptions { TitleKey = "command.deck.style.edit.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
-        if (edited is null) return;
-        Redefine(t, chosen.Name, edited.Style, "command.deck.style.edit.title");
+        await EditInPanelAsync(t, chosen, ct).ConfigureAwait(true);
+    }
+
+    private async Task EditInPanelAsync(DeckTarget target, GraphicStyle chosen, CancellationToken ct)
+    {
+        var view = editors.CreatePanel(new StyledOutline(geometry.Outline(ShapeKind.RoundedRectangle), chosen.Style));
+        var edited = await panels.EditAsync<StyledOutline>(target, EditKey, texts["command.deck.style.edit.title"], view,
+            preview => Redefine(target, chosen.Name, preview.Style, "command.deck.style.edit.title"), ct, PanelKey).ConfigureAwait(true);
+        if (edited is null || edited.Style == chosen.Style) return;
+        Redefine(target, chosen.Name, edited.Style, "command.deck.style.edit.title");
     }
 
     public bool CanRename(string name) => Context.Target is { } target && target.Deck.GraphicStyles.Find(name) is not null;

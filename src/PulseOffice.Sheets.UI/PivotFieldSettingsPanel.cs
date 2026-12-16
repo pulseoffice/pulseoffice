@@ -37,7 +37,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
     private string _signature = string.Empty;
     private bool _filling;
 
-    public PivotFieldSettingsPanel(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, Control? destination = null)
+    public PivotFieldSettingsPanel(PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, Control? destination = null, bool stacked = false)
     {
         _model = model ?? throw new ArgumentNullException(nameof(model));
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
@@ -52,16 +52,24 @@ public sealed class PivotFieldSettingsPanel : UserControl
         };
 
         var options = TableOptions(destination);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = kit.Metrics.SpacingLarge };
         var fieldColumn = new StackPanel
         {
             Spacing = kit.Metrics.SpacingSmall,
             Children = { kit.Caption("pivot.settings.title"), Row("pivot.settings.field", _field), _editor },
         };
-        grid.Children.Add(fieldColumn);
-        Grid.SetColumn(options, 1);
-        grid.Children.Add(options);
-        Content = grid;
+        if (stacked)
+        {
+            _field.MinWidth = 0;
+            Content = new StackPanel { Spacing = kit.Metrics.SpacingLarge, Children = { fieldColumn, options } };
+        }
+        else
+        {
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = kit.Metrics.SpacingLarge };
+            grid.Children.Add(fieldColumn);
+            Grid.SetColumn(options, 1);
+            grid.Children.Add(options);
+            Content = grid;
+        }
 
         _model.Changed += (_, _) => Refresh();
         Refresh();

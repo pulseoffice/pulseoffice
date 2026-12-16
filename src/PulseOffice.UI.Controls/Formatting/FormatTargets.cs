@@ -1,0 +1,84 @@
+using Avalonia.Controls;
+using PulseOffice.Document.Embedding;
+
+namespace PulseOffice.UI.Controls.Formatting;
+
+public sealed record ObjectFrame(double X, double Y, double Width, double Height, bool LockAspect, double? Rotation);
+
+public sealed record ObjectFrameLimits(string XKey, string YKey, double MinimumPosition, double MaximumPosition, double MaximumSize);
+
+public sealed record ObjectLabels(string? Name, string? Title, string? Description);
+
+public sealed record FormatChoice(string Key, string LabelKey, IReadOnlyList<string> OptionKeys, int Selected);
+
+public sealed record MediaPlaybackOptions(
+    bool AutoPlay, bool Loop, bool Muted, double Volume, TimeSpan TrimStart, TimeSpan TrimEnd, TimeSpan FadeIn, TimeSpan FadeOut);
+
+public interface IFormatTarget
+{
+    string Identity { get; }
+
+    object State { get; }
+
+    EmbeddedObject? Content { get; }
+
+    void ChangeContent(string field, Func<EmbeddedObject, EmbeddedObject> change);
+}
+
+public interface IProtectedFormatTarget : IFormatTarget
+{
+    bool Protected { get; }
+}
+
+public interface IFramedFormatTarget : IFormatTarget
+{
+    ObjectFrame Frame { get; }
+
+    ObjectFrameLimits Limits { get; }
+
+    void ChangeFrame(string field, ObjectFrame frame);
+}
+
+public interface ILabelledFormatTarget : IFormatTarget
+{
+    bool HasName { get; }
+
+    ObjectLabels Labels { get; }
+
+    void ChangeLabels(string field, ObjectLabels labels);
+}
+
+public interface IPlacedFormatTarget : IFormatTarget
+{
+    IReadOnlyList<FormatChoice> Placement { get; }
+
+    void ChoosePlacement(string key, int index);
+}
+
+public interface IMediaFormatTarget : IFormatTarget
+{
+    MediaPlaybackOptions Media { get; }
+
+    void ChangeMedia(string field, MediaPlaybackOptions options);
+}
+
+public interface IFormatTargetSource
+{
+    IFormatTarget? Current { get; }
+}
+
+public interface IFormatSelection
+{
+    IFormatTarget? Current { get; }
+
+    bool ReadOnly { get; }
+
+    event EventHandler? Changed;
+}
+
+public sealed record FormatSection(string Key, Func<Control> Build, bool OpenUnderProtection = false);
+
+public interface IFormatSectionProvider
+{
+    IEnumerable<FormatSection> Sections(IFormatTarget target);
+}

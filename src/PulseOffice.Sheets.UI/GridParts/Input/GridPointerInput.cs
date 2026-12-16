@@ -345,9 +345,10 @@ internal sealed class GridPointerInput(
         if (viewport.HitTest(point) is not { Part: SheetGridView.GridPart.Cell, Address: { } address }) return false;
         if (decorations.FilterButtonAt(sheet, address) is not { } offset) return false;
 
-        if (!decorations.FilterButtonBox(viewport.CellRect(address)).Contains(point)) return false;
+        var box = decorations.FilterButtonBox(viewport.CellRect(address));
+        if (!box.Contains(point)) return false;
 
-        notifications.Filter(offset);
+        notifications.Filter(new SheetGridView.FilterButtonRequest(offset, box));
         return true;
     }
 

@@ -15,6 +15,8 @@ public sealed record ChartEditSource
     public PulseOffice.UI.Controls.References.IReferencePicker? RangePicker { get; init; }
 
     public ChartSeriesRangeEditing? SeriesRanges { get; init; }
+
+    public Func<ChartDefinition, ChartDefinition> Settle { get; init; } = chart => chart;
 }
 
 public interface IChartEditor

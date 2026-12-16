@@ -131,13 +131,19 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
 
     private Grid TabBand(SheetTabStrip sheetTabs)
     {
-        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
+        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*") };
+        var previous = ScrollButton("\u21E4", "sheet.tabs.previousSheet", () => sheetTabs.StepSheet(-1));
         var back = ScrollButton("\u2039", "sheet.tabs.scrollBack", () => sheetTabs.ScrollTabs(-1));
         var forward = ScrollButton("\u203A", "sheet.tabs.scrollForward", () => sheetTabs.ScrollTabs(1));
-        Grid.SetColumn(forward, 1);
-        Grid.SetColumn(sheetTabs, 2);
+        var next = ScrollButton("\u21E5", "sheet.tabs.nextSheet", () => sheetTabs.StepSheet(1));
+        Grid.SetColumn(back, 1);
+        Grid.SetColumn(forward, 2);
+        Grid.SetColumn(next, 3);
+        Grid.SetColumn(sheetTabs, 4);
+        band.Children.Add(previous);
         band.Children.Add(back);
         band.Children.Add(forward);
+        band.Children.Add(next);
         band.Children.Add(sheetTabs);
         return band;
     }

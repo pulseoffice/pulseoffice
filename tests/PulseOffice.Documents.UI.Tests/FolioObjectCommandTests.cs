@@ -14,17 +14,13 @@ namespace PulseOffice.Documents.UI.Tests;
 
 public sealed class FolioObjectCommandTests
 {
-    private static readonly FixedAltTextPrompt Prompt = new();
+    private static readonly RecordingFormatOpener Opener = new();
 
-    private sealed class FixedAltTextPrompt : PulseOffice.UI.Controls.Objects.IAltTextPrompt
+    private sealed class RecordingFormatOpener : PulseOffice.UI.Controls.Formatting.IFormatPanelOpener
     {
-        public string? AskedTitleKey { get; private set; }
+        public string? Section { get; private set; }
 
-        public Task<PulseOffice.UI.Controls.Objects.AltText?> AskAsync(PulseOffice.UI.Controls.Objects.AltText current, string titleKey, CancellationToken ct)
-        {
-            AskedTitleKey = titleKey;
-            return Task.FromResult<PulseOffice.UI.Controls.Objects.AltText?>(new("Logo", "Blue ellipse"));
-        }
+        public void Open(string? section = null) => Section = section;
     }
     private static readonly CommandContext Context = new(ModuleKind.Documents, FolioObjectCommands.ObjectSelection, DocumentState.DocumentOpen);
 
@@ -37,8 +33,7 @@ public sealed class FolioObjectCommandTests
             scene.Services.GetRequiredService<ICaptions>(),
             scene.Services.GetRequiredService<IFrameChains>(),
             scene.Services.GetRequiredService<IFolioObjectCycle>(),
-            null!,
-            Prompt).GetCommands()];
+            Opener).GetCommands()];
 
     private static void Run(FolioScene scene, string id)
     {
@@ -90,7 +85,7 @@ public sealed class FolioObjectCommandTests
     }, CancellationToken.None);
 
     [Fact]
-    public Task AltTextUsesTheSharedPromptInOneUndoStep() => FolioScene.Session.Dispatch(() =>
+    public Task AltTextOpensTheFormatPanelAndEachFieldRoundIsOneUndoStep() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene();
         scene.Type("Testo");
@@ -98,9 +93,23 @@ public sealed class FolioObjectCommandTests
 
         Run(scene, "folio.object.altText");
 
-        Assert.Equal("command.folio.object.altText.title", Prompt.AskedTitleKey);
+        Assert.Equal("properties", Opener.Section);
+        var target = (PulseOffice.UI.Controls.Formatting.ILabelledFormatTarget)new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatSource(
+            scene.Services.GetRequiredService<IActiveFolioContext>(),
+            new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatServices(
+                scene.Services.GetRequiredService<IFolioObjectEditing>(),
+                new FolioObjectDialogs(null!, null!, null!, null!),
+                new PulseOffice.UI.Controls.Formatting.FormatEditRounds(),
+                null!)).Current!;
+        target.ChangeLabels("title", target.Labels with { Title = "Lo" });
+        target.ChangeLabels("title", target.Labels with { Title = "Logo" });
+        target.ChangeLabels("description", target.Labels with { Description = "Blue ellipse" });
+        Dispatcher.UIThread.RunJobs();
         var content = ((EmbeddedContent)scene.Document.Objects.Find(item.Id)!.Content).Value;
         Assert.Equal(("Logo", "Blue ellipse"), (content.Title, content.Description));
+        scene.History.Undo();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Logo", ((EmbeddedContent)scene.Document.Objects.Find(item.Id)!.Content).Value.Title);
         scene.History.Undo();
         Dispatcher.UIThread.RunJobs();
         Assert.Null(((EmbeddedContent)scene.Document.Objects.Find(item.Id)!.Content).Value.Title);
@@ -131,6 +140,32 @@ public sealed class FolioObjectCommandTests
         Assert.False(Enabled(scene, "folio.object.wrap.optimal"));
         Assert.False(Enabled(scene, "folio.object.anchor.page"));
         Assert.False(Enabled(scene, "folio.object.properties"));
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task WrapOptionsAndAnchorLiveInTheFormatPanel() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Type("Testo");
+        var item = Shape(scene);
+        var target = (PulseOffice.Documents.UI.ObjectFormatting.FolioFormatTarget)new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatSource(
+            scene.Services.GetRequiredService<IActiveFolioContext>(),
+            new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatServices(
+                scene.Services.GetRequiredService<IFolioObjectEditing>(),
+                new FolioObjectDialogs(null!, null!, null!, null!),
+                new PulseOffice.UI.Controls.Formatting.FormatEditRounds(),
+                scene.Services.GetRequiredService<IFolioObjectMover>())).Current!;
+
+        Run(scene, "folio.object.wrapDialog");
+        Assert.Equal("wrapOptions", Opener.Section);
+        Assert.Equal("anchor", target.Placement[0].Key);
+        target.ChangeWrapping("background", each => each.InBackground = true);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(scene.Document.Objects.Find(item.Id)!.InBackground);
+        scene.History.Undo();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(scene.Document.Objects.Find(item.Id)!.InBackground);
     }, CancellationToken.None);
 
     [Fact]

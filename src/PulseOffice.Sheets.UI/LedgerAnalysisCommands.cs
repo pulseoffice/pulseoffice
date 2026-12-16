@@ -16,10 +16,8 @@ public sealed class LedgerAnalysisCommands(
     IActiveSheetContext context,
     IGoalSeek goalSeek,
     ISolver solver,
-    IScenarioManager scenarios,
     IDependencyTracer tracer,
     Analysis.ISolverConstraintRows constraintRows,
-    Dialogs.IScenarioPlanner planner,
     IDialogService dialogs,
     IStatusBarService status,
     Dialogs.ISheetReferenceSources sources,
@@ -29,13 +27,21 @@ public sealed class LedgerAnalysisCommands(
     DataDialogs.ILedgerDialogProbes probes,
     ISheetEditGuard guard,
     PulseOffice.UI.Controls.Preview.IDebounceTimerFactory timers,
-    IInvalidDataFinder invalidData) : LedgerCommandSet(context)
+    IInvalidDataFinder invalidData,
+    PulseOffice.UI.Controls.Panels.IListPanels panels,
+    Panels.LedgerScenarioSource scenarioList) : LedgerCommandSet(context)
 {
+    public const string ScenarioPageKey = "scenarios";
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Analysis("ledger.analysis.goalSeek", ct => GoalSeekAsync(ct)),
         Analysis("ledger.analysis.solver", ct => SolveAsync(ct)),
-        Analysis("ledger.analysis.scenarios", ct => ScenariosAsync(ct)),
+        Analysis("ledger.analysis.scenarios", _ =>
+        {
+            panels.Show(ScenarioPageKey, () => scenarioList);
+            return Task.CompletedTask;
+        }),
 
         Trace("ledger.trace.precedents", (engine, cell) => tracer.Precedents(engine, cell)),
         Trace("ledger.trace.dependents", (engine, cell) => tracer.Dependents(engine, cell)),
@@ -371,81 +377,6 @@ public sealed class LedgerAnalysisCommands(
             texts["command.ledger.analysis.solver.title"])) return;
 
         status.Report(texts.Format("status.analysis.solver", outcome.Objective), NotificationSeverity.Success);
-    }
-
-    private async Task ScenariosAsync(CancellationToken ct)
-    {
-        if (Context.Engine is not { } engine || Context.Workbook is not { } workbook) return;
-
-        var sheetIndex = Context.SheetIndex;
-        var sheet = workbook.Sheets[sheetIndex];
-        var initial = sheet.Scenarios
-            .Select(scenario => new Dialogs.ScenarioRow(scenario, scenario.Name, scenario.Comment ?? string.Empty, scenario.Range))
-            .ToList();
-
-        var choice = await dialogs.ShowAsync<DataDialogs.ScenarioChoice>(
-            new DataDialogs.ScenarioView(kit, probes.Scenarios(workbook, sheetIndex), planner, initial, Context.Selection, sources.For(Dialogs.ReferenceShape.Range)),
-            new DialogOptions { TitleKey = "dialog.scenarios.title" }, ct)
-            .ConfigureAwait(true);
-
-        if (choice?.Rows is not { } rows) return;
-
-        if (planner.InvalidRows(rows) is [var invalid, ..])
-        {
-            status.Report(texts.Format("status.scenarios.badName", invalid + 1), NotificationSeverity.Error);
-            return;
-        }
-
-        var outcome = planner.Build(rows,
-            (range, name, comment) => scenarios.Capture(engine, sheetIndex, range, name, comment));
-
-        if (outcome.Apply is { } shown && !guard.CanWrite(workbook, sheet, shown.Range))
-        {
-            status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
-            return;
-        }
-
-        List<Scenario> before = [.. sheet.Scenarios];
-        List<Scenario> after = [.. outcome.Scenarios];
-
-        void Set(List<Scenario> list)
-        {
-            sheet.Scenarios.Clear();
-            sheet.Scenarios.AddRange(list);
-        }
-
-        var title = texts["command.ledger.analysis.scenarios.title"];
-        using (Context.History?.BeginTransaction(title))
-        {
-            if (!before.SequenceEqual(after))
-            {
-                Set(after);
-                Context.History?.Push(new DelegateAction(title, redo: () => Set(after), undo: () => Set(before)));
-            }
-
-            if (outcome.Apply is { } chosen)
-            {
-                var previous = scenarios.Apply(engine, sheetIndex, chosen);
-
-                Context.History?.Push(new DelegateAction(
-                    title,
-                    redo: () =>
-                    {
-                        scenarios.Apply(engine, sheetIndex, chosen);
-                        Context.RequestRefresh();
-                    },
-                    undo: () =>
-                    {
-                        scenarios.Restore(engine, sheetIndex, previous);
-                        Context.RequestRefresh();
-                    }));
-            }
-        }
-
-        Context.RequestRefresh();
-        status.Report(outcome.Apply is { } applied
-            ? texts.Format("status.analysis.scenarioApplied", applied.Name)
-            : texts.Format("status.scenarios.saved", after.Count));
     }
 
     private async Task<IReadOnlyDictionary<string, object>?> AskAsync(

@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
+using PulseOffice.UI.Controls.Tabs;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
@@ -36,7 +37,9 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     private SlideView? _currentThumbnail;
     private Control? _currentThumbnailFrame;
     private bool _filmstripHadFocus;
-    private TextBlock? _slidesCaption;
+    private PageTabStrip? _paneTabs;
+    private ScrollViewer? _slidesScroll;
+    private readonly Border _paneHost = new();
     private readonly SlideFrameCache<SlideTile> _thumbnails = new();
     private readonly DeckSectionHeaders _headers = sectionHeaders;
     private readonly SlideStripLayout _layout = layout;
@@ -51,23 +54,33 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
 
     public void RefreshCaption()
     {
-        if (_slidesCaption is not null) _slidesCaption.Text = _texts["deck.slides"].ToUpperInvariant();
+        _paneTabs?.Show(PaneTitles(), _paneTabs.Selected);
         _grip?.Rename(_texts["deck.slides.resize"]);
     }
+
+    public Control? Pane => _paneHost.Child;
+
+    public void ShowPane(Control? pane)
+    {
+        if (!ReferenceEquals(_paneHost.Child, pane)) _paneHost.Child = pane;
+        _paneHost.IsVisible = pane is not null;
+        if (_slidesScroll is not null) _slidesScroll.IsVisible = pane is null;
+        _paneTabs?.Select(pane is null ? 0 : 1);
+    }
+
+    private IReadOnlyList<string> PaneTitles() => [_texts["deck.slides"], _texts["deck.slides.outline"]];
 
     public Border BuildRail()
     {
 
         var rail = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
 
-        var caption = new TextBlock
+        var caption = new PageTabStrip(_metrics, PaneTitles(), 0)
         {
-            Text = _texts["deck.slides"].ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
-            LetterSpacing = 0.6,
-            Margin = new Thickness(_metrics.SpacingMedium, _metrics.SpacingMedium, 0, _metrics.SpacingSmall),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _slidesCaption = caption;
+            Margin = new Thickness(_metrics.SpacingSmall, _metrics.SpacingSmall, _metrics.SpacingMedium, _metrics.SpacingSmall),
+        };
+        caption.SelectionChanged += (_, index) => _host.SetViewMode(index == 1 ? DeckViewMode.Outline : DeckViewMode.Normal);
+        _paneTabs = caption;
 
         _filmstrip.AddHandler(InputElement.KeyDownEvent, OnFilmstripKey, Avalonia.Interactivity.RoutingStrategies.Bubble);
         Avalonia.Automation.AutomationProperties.SetName(_filmstrip, _texts["deck.slides"]);
@@ -82,10 +95,14 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
 
+        _slidesScroll = scroll;
+        _paneHost.IsVisible = false;
         Grid.SetRow(caption, 0);
         Grid.SetRow(scroll, 1);
+        Grid.SetRow(_paneHost, 1);
         rail.Children.Add(caption);
         rail.Children.Add(scroll);
+        rail.Children.Add(_paneHost);
 
         _wantedWidth = Math.Clamp(sizes.SlidePane, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane);
         var grip = new PulseOffice.UI.Controls.Panels.PaneGrip(_texts["deck.slides.resize"], () => FittingWidth(_wantedWidth), Resize,

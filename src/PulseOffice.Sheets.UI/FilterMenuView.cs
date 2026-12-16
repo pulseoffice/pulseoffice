@@ -39,6 +39,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     private readonly TextBlock _empty;
     private readonly TextBlock _more;
     private readonly List<ToggleButton> _colourButtons = [];
+    private readonly List<Expander> _folds = [];
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private bool _syncing;
     private readonly Func<FilterChoice, int>? _preview;
@@ -139,7 +140,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
                 title,
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { SortAscending, SortDescendingButton } },
                 Section("filter.section.values", new StackPanel { Spacing = metrics.SpacingSmall, Children = { Search, listFrame } }),
-                Section(facts.Numeric ? "filter.byNumber" : "filter.byText", new StackPanel
+                Folded(facts.Numeric ? "filter.byNumber" : "filter.byText", current?.Criteria is not null, new StackPanel
                 {
                     Spacing = metrics.SpacingSmall,
                     Children =
@@ -152,9 +153,9 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
             },
         };
         if (facts.Numeric || current?.Top is not null)
-            layout.Children.Add(Section("filter.byTop", new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { TopMode, TopCount, TopUnit } }));
-        if (dates) layout.Children.Add(Section("filter.byPeriod", Period));
-        if (colours.Children.Count > 0) layout.Children.Add(Section("filter.byColour", colours));
+            layout.Children.Add(Folded("filter.byTop", current?.Top is not null, new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { TopMode, TopCount, TopUnit } }));
+        if (dates) layout.Children.Add(Folded("filter.byPeriod", current?.Period is not null, Period));
+        if (colours.Children.Count > 0) layout.Children.Add(Folded("filter.byColour", current?.Color is not null, colours));
         layout.Children.Add(_summary);
         Content = layout;
 
@@ -308,6 +309,23 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     {
         Grid.SetColumn(value, 1);
         return new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = _kit.Metrics.SpacingSmall, Children = { condition, value } };
+    }
+
+    public IReadOnlyList<Expander> Folds => _folds;
+
+    private Expander Folded(string titleKey, bool open, Control body)
+    {
+        var fold = new Expander
+        {
+            Header = _kit.Caption(titleKey),
+            Content = body,
+            IsExpanded = open,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
+        AutomationProperties.SetName(fold, _kit[titleKey]);
+        _folds.Add(fold);
+        return fold;
     }
 
     private Control Section(string titleKey, Control body) => new StackPanel

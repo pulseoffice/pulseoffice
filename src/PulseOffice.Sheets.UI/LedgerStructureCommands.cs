@@ -12,7 +12,9 @@ public sealed class LedgerStructureCommands(
     IWorkbookCheckpoints checkpoints,
     ISheetRangeFilters rangeFilters,
     ITextCatalog texts,
-    PulseOffice.UI.Controls.Services.IStatusBarService status) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Services.IStatusBarService status,
+    PulseOffice.UI.Controls.Popovers.IPopoverService? popovers = null,
+    PulseOffice.UI.Icons.IIconCatalog? icons = null) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -22,7 +24,52 @@ public sealed class LedgerStructureCommands(
         Structural("ledger.sheet.insertColumnsBefore", StructureAxis.Columns, insertion: true, selection => (selection.Start.Column, selection.ColumnCount)),
         Structural("ledger.sheet.insertColumnsAfter", StructureAxis.Columns, insertion: true, selection => (selection.End.Column + 1, selection.ColumnCount)),
         Structural("ledger.sheet.deleteColumns", StructureAxis.Columns, insertion: false, selection => (selection.Start.Column, selection.ColumnCount)),
+        Counted("ledger.sheet.insertRows", StructureAxis.Rows),
+        Counted("ledger.sheet.insertColumns", StructureAxis.Columns),
     ];
+
+    private CommandDefinition Counted(string id, StructureAxis axis) =>
+        Structural(id, axis, insertion: true, selection => (0, 0)) with
+        {
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            Execute = (_, ct) => AskAsync(id, axis, ct),
+        };
+
+    private async Task AskAsync(string id, StructureAxis axis, CancellationToken ct)
+    {
+        if (popovers is null || Context.Workbook is null) return;
+        var rows = axis == StructureAxis.Rows;
+        var selection = Context.Selection;
+        IReadOnlyList<PulseOffice.UI.Controls.Choices.IconChoice> places = rows
+            ?
+            [
+                new("before", "ledger.sheet.insertRowsAbove", texts["ledger.insertCount.above"]),
+                new("after", "ledger.sheet.insertRowsBelow", texts["ledger.insertCount.below"]),
+            ]
+            :
+            [
+                new("before", "ledger.sheet.insertColumnsBefore", texts["ledger.insertCount.left"]),
+                new("after", "ledger.sheet.insertColumnsAfter", texts["ledger.insertCount.right"]),
+            ];
+        var limit = rows ? PulseOffice.Sheets.Addressing.CellAddress.MaxRows : PulseOffice.Sheets.Addressing.CellAddress.MaxColumns;
+        var form = new PulseOffice.UI.Controls.FormPromptView(
+            texts[rows ? "ledger.insertCount.rowsExplanation" : "ledger.insertCount.columnsExplanation"],
+            [
+                new PulseOffice.UI.Controls.NumberField("count", texts["ledger.insertCount.count"], rows ? selection.RowCount : selection.ColumnCount, 1, limit, 1) { Integer = true },
+                new PulseOffice.UI.Controls.Choices.IconChoiceField("place", texts["ledger.insertCount.place"], places, icons) { ShowLabels = true, Columns = 2 },
+            ],
+            texts);
+        var values = await popovers.ShowAsync<Dictionary<string, object>>(
+            form, new PulseOffice.UI.Controls.Services.DialogOptions { TitleKey = $"command.{id}.title" }, ct).ConfigureAwait(true);
+        if (values is null) return;
+
+        var count = (int)Math.Clamp(Convert.ToDouble(values["count"], System.Globalization.CultureInfo.InvariantCulture), 1, limit);
+        var after = Convert.ToInt64(values["place"], System.Globalization.CultureInfo.InvariantCulture) == 1;
+        var index = rows
+            ? after ? selection.End.Row + 1 : selection.Start.Row
+            : after ? selection.End.Column + 1 : selection.Start.Column;
+        Run(id, axis, insertion: true, index, Math.Min(count, limit - index));
+    }
 
     private void Change(CalculationEngine engine, int sheetIndex, StructureAxis axis, bool insertion, int index, int count)
     {
@@ -59,33 +106,39 @@ public sealed class LedgerStructureCommands(
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, _) =>
             {
-                if (Context.Workbook is not { } workbook) return Task.CompletedTask;
-                if (Context.Engine is not { } engine) return Task.CompletedTask;
-
-                var sheetIndex = Context.SheetIndex;
-                var sheet = workbook.Sheets[sheetIndex];
-                if (!Allowed(sheet.Protection, id))
-                {
-                    status.Report(texts["status.protection.format"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
-                    return Task.CompletedTask;
-                }
-
                 var (index, count) = span(Context.Selection);
-                if (structure.BreaksArrays(workbook, sheetIndex, axis, index, count, insertion))
-                {
-                    status.Report(texts["status.structure.arrays"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
-                    return Task.CompletedTask;
-                }
-
-                Checkpointed(checkpoints, texts[$"command.{id}.title"], () =>
-                {
-                    Change(engine, sheetIndex, axis, insertion, index, count);
-                    if (Filtered(workbook, sheetIndex)) rangeFilters.Refresh(Context, sheet);
-                    return true;
-                });
-
-                Context.RequestRefresh();
+                Run(id, axis, insertion, index, count);
                 return Task.CompletedTask;
             },
         };
+
+    private void Run(string id, StructureAxis axis, bool insertion, int index, int count)
+    {
+        if (Context.Workbook is not { } workbook) return;
+        if (Context.Engine is not { } engine) return;
+        if (count <= 0) return;
+
+        var sheetIndex = Context.SheetIndex;
+        var sheet = workbook.Sheets[sheetIndex];
+        if (!Allowed(sheet.Protection, id))
+        {
+            status.Report(texts["status.protection.format"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
+            return;
+        }
+
+        if (structure.BreaksArrays(workbook, sheetIndex, axis, index, count, insertion))
+        {
+            status.Report(texts["status.structure.arrays"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
+            return;
+        }
+
+        Checkpointed(checkpoints, texts[$"command.{id}.title"], () =>
+        {
+            Change(engine, sheetIndex, axis, insertion, index, count);
+            if (Filtered(workbook, sheetIndex)) rangeFilters.Refresh(Context, sheet);
+            return true;
+        });
+
+        Context.RequestRefresh();
+    }
 }

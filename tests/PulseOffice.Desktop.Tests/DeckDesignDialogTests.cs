@@ -147,6 +147,25 @@ public sealed class DeckDesignDialogTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task Custom_shows_are_a_tab_of_the_show_settings_and_return_with_them() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        shell.Deck.AddCustomShow(new CustomShow("Short", [shell.Deck.Slides[0].Id]));
+        var view = new ShowSetupView(shell.Deck, -1, shell.Service<ShowSetupServices>(), initialTab: 1);
+        var window = Host(view);
+
+        Assert.Equal(1, view.Tab);
+        Assert.True(view.CustomShows.IsVisible);
+        view.ShowTab(0);
+        view.CustomShowChoice.SelectedIndex = 1;
+        var result = view.Result();
+
+        Assert.Equal("Short", result.Setup.CustomShowName);
+        Assert.Equal("Short", Assert.Single(result.Shows!).Name);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Imposta_presentazione_usa_schede_campioni_e_schermi() => _session.Dispatch(async () =>
     {
         await using var shell = await Open();

@@ -62,7 +62,7 @@ public sealed record ChecklistField(
     public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
     {
         var control = new ChecklistControl(new ChecklistModel(Options, Checked), texts, metrics);
-        return new FormFieldEditor(control, () => control.Model.Checked);
+        return new FormFieldEditor(control, () => control.Model.Checked) { Observe = touched => control.Changed += (_, _) => touched() };
     }
 }
 

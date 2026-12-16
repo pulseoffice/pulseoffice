@@ -59,6 +59,8 @@ public sealed record AnimationEffect
 
     public bool Rewind { get; init; }
 
+    public TextIterationUnit? TextBy { get; init; }
+
     public bool IsTriggered => !string.IsNullOrEmpty(TriggerShapeId);
 
     public NativeAnimation? Native { get; init; }
@@ -74,7 +76,8 @@ public sealed record NativeAnimation(string Format, string Xml, AnimationCategor
 
     public bool Describes(AnimationEffect effect) =>
         effect.Category == Category && effect.Preset == Preset && effect.Subtype == Subtype
-        && effect.DurationMs == DurationMs && effect.Repeat == Repeat && effect.RepeatUntil == RepeatUntil && effect.MotionPath == MotionPath;
+        && effect.DurationMs == DurationMs && effect.Repeat == Repeat && effect.RepeatUntil == RepeatUntil && effect.MotionPath == MotionPath
+        && effect.TextBy is null;
 }
 
 public sealed record InteractiveAction

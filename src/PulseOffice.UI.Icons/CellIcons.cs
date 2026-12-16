@@ -5,6 +5,8 @@ public sealed class CellIcons() : DictionaryIconCatalog(Shapes)
     private static readonly (string, string)[] Shapes =
     [
         ("ledger.sheet.insertRowsAbove", "M3 12h18 M3 16h18 M3 20h18 M12 2v7 M9 5l3-3 3 3"),
+        ("ledger.sheet.insertRows", "M3 12h18 M3 16h18 M3 20h18 M6 3v6 M3 6h6 M14 4h6 M14 8h6"),
+        ("ledger.sheet.insertColumns", "M12 3v18 M16 3v18 M20 3v18 M3 6h6 M6 3v6 M4 14v6 M8 14v6"),
         ("ledger.sheet.insertRowsBelow", "M3 4h18 M3 8h18 M3 12h18 M12 22v-7 M9 19l3 3 3-3"),
         ("ledger.sheet.insertColumnsBefore", "M12 3v18 M16 3v18 M20 3v18 M2 12h7 M5 9l-3 3 3 3"),
         ("ledger.sheet.insertColumnsAfter", "M4 3v18 M8 3v18 M12 3v18 M22 12h-7 M19 9l3 3-3 3"),
@@ -18,6 +20,8 @@ public sealed class CellIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.format.optimalRowHeight", "M4 5h16 M4 19h16 M12 9v6 M9 12l3-3 3 3 M9 16l3 3 3-3 M4 12h4 M16 12h4"),
         ("ledger.format.optimalColumnWidth", "M5 4v16 M19 4v16 M9 12h6 M12 9l-3 3 3 3 M12 15l3-3-3-3 M12 4v4 M12 16v4"),
         ("ledger.layout.hideRows", "M3 6h18 M3 18h18 M7 12h10 M3 3l18 18"),
+        ("ledger.layout.hideOutsideUsedArea", "M3 3h10v10H3z M16 3v18 M3 16h18 M19 6l2 2 M19 8l2-2"),
+        ("ledger.layout.showAll", "M3 3h18v18H3z M3 9h18 M3 15h18 M9 3v18 M15 3v18"),
         ("ledger.layout.hideColumns", "M6 3v18 M18 3v18 M12 7v10 M3 3l18 18"),
         ("ledger.layout.showRows", "M3 5h18 M3 12h18 M3 19h18 M8 8l4 0 M8 15h8"),
         ("ledger.layout.showColumns", "M5 3v18 M12 3v18 M19 3v18 M8 8v4 M15 8v8"),
@@ -30,6 +34,7 @@ public sealed class CellIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.align.justify", "M4 6h16 M4 10h16 M4 14h16 M4 18h16"),
         ("ledger.print.downThenAcross", "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z M7 10v4 M10 16l4-7"),
         ("ledger.print.acrossThenDown", "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z M10 7h4 M8 14l8-4"),
+        ("ledger.conditional.gallery", "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z M6 8h3 M15 6v3 M6 17l1.5-2 1.5 2 M15 16h3"),
         ("ledger.conditional.manage", "M4 5h16v14H4z M4 10h16 M4 15h16 M7 7.5h3 M7 12.5h5 M7 17.5h2 M15 12l2 2 3-4"),
         ("ledger.align.fill", "M3 5v14 M21 5v14 M6 9h12 M6 15h12 M9 12h6"),
         ("ledger.format.superscript", "M4 6l8 12 M12 6l-8 12 M16 9a2 2 0 1 1 4 0c0 1.5-4 2.5-4 4h4"),

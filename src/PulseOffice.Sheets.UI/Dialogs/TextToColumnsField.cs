@@ -54,7 +54,7 @@ public sealed record TextToColumnsField(
     {
         var editor = new TextToColumnsEditor(this, texts, metrics);
         Attached?.Invoke(editor);
-        return new FormFieldEditor(editor, () => editor.Choice, Labelled: false);
+        return new FormFieldEditor(editor, () => editor.Choice, Labelled: false) { Observe = touched => editor.Changed += (_, _) => touched() };
     }
 }
 
@@ -204,9 +204,12 @@ public sealed class TextToColumnsEditor : UserControl
         FontWeight = FontWeight.SemiBold,
     }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
+    public event EventHandler? Changed;
+
     private void Update()
     {
         if (_preview is null || _summary is null || _qualifier is null || _numbers is null) return;
+        Changed?.Invoke(this, EventArgs.Empty);
 
         var request = Choice.Request(_field.Range);
         var rows = _sample.Select(line => _field.Splitter.Split(line, request)).ToList();

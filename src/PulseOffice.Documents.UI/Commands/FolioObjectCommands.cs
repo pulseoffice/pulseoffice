@@ -15,8 +15,7 @@ public sealed class FolioObjectCommands(
     ICaptions captions,
     IFrameChains chains,
     IFolioObjectCycle cycle,
-    PulseOffice.UI.Controls.Shapes.IShapeStyling styling,
-    PulseOffice.UI.Controls.Objects.IAltTextPrompt altText) : FolioCommandSet(context)
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener format) : FolioCommandSet(context)
 {
     public const SelectionKind ObjectSelection = SelectionKind.Image | SelectionKind.Shape | SelectionKind.Frame | SelectionKind.Chart;
 
@@ -82,11 +81,12 @@ public sealed class FolioObjectCommands(
         Action(Contextual("folio.object.rotateReset", item => Math.Abs(item.RotationDegrees) > 0.01), editor => objects.Rotate(editor, 0, false)),
         Action(Contextual("folio.object.flipHorizontal", item => objects.CanFlip(Editor!)), editor => objects.Flip(editor, true)),
         Action(Contextual("folio.object.flipVertical", item => objects.CanFlip(Editor!)), editor => objects.Flip(editor, false)),
-        Dialog("folio.object.properties", _ => true, (editor, ct) => PropertiesAsync(editor, ObjectDialogPage.Position, ct)),
-        Dialog("folio.object.positionSize", _ => true, (editor, ct) => PropertiesAsync(editor, ObjectDialogPage.Position, ct)),
-        Dialog("folio.object.wrapDialog", Floating, (editor, ct) => PropertiesAsync(editor, ObjectDialogPage.Wrap, ct)),
-        Dialog("folio.object.altText", item => item.Content is EmbeddedContent, AltTextAsync),
-        Dialog("folio.object.name", _ => true, NameAsync),
+        Dialog("folio.object.properties", _ => true, (_, _) => Open("placement")),
+        Dialog("folio.object.positionSize", _ => true, (_, _) => Open("size")),
+        Dialog("folio.object.format", _ => true, (_, _) => Open(null)),
+        Dialog("folio.object.wrapDialog", Floating, (_, _) => Open("wrapOptions")),
+        Dialog("folio.object.altText", item => item.Content is EmbeddedContent, (_, _) => Open("properties")),
+        Dialog("folio.object.name", _ => true, (_, _) => Open("properties")),
         Dialog("folio.object.link", item => item.Content is TextBoxContent && Editor is { } editor && objects.LinkTargets(editor).Count > 0, LinkAsync),
         Action(Contextual("folio.object.unlink", item => Editor is { } editor && chains.Chained(editor.Document, item)), editor => objects.Unlink(editor)),
         Editing("folio.object.caption") with
@@ -133,49 +133,10 @@ public sealed class FolioObjectCommands(
             },
         };
 
-    private async Task PropertiesAsync(FolioEditor editor, ObjectDialogPage page, CancellationToken ct)
+    private Task Open(string? section)
     {
-        if (objects.Selected(editor) is not { } item) return;
-        var anchor = Kind(item);
-        if (await dialogs.PropertiesAsync(item, anchor, page, ct).ConfigureAwait(true) is not { } choice) return;
-        using (editor.History.BeginTransaction("object-properties"))
-        {
-            var moved = choice.Anchor != anchor && mover.Reanchor(editor, item.Id, choice.Anchor);
-            objects.Change(editor, target =>
-            {
-                target.Size = choice.Size;
-                if (!moved) target.Placement = choice.Placement;
-                target.RotationDegrees = ((choice.Rotation % 360) + 360) % 360;
-                target.Wrap = choice.Wrap;
-                target.WrapContour = choice.Contour && target.Content is EmbeddedContent;
-                target.WrapFirstParagraph = choice.FirstParagraph;
-                target.InBackground = choice.Background;
-                target.WrapSpacing = choice.Spacing;
-                target.Name = choice.Name;
-            });
-            if (choice.Contour && item.Contour is null) objects.Contour(editor, true);
-            if (item.Content is EmbeddedContent) objects.Replace(editor, content => Restyled((choice.AspectLock is { } locked ? content.WithAspectLock(locked) : content) with { Title = choice.Title, Description = choice.Description }, choice.Style));
-        }
-    }
-
-    private EmbeddedObject Restyled(EmbeddedObject content, PulseOffice.Drawing.Shapes.ShapeStyle? style) =>
-        style is null ? content : styling.Restyle(content, _ => style) ?? content;
-
-    private async Task AltTextAsync(FolioEditor editor, CancellationToken ct)
-    {
-        if (objects.Selected(editor) is not { Content: EmbeddedContent embedded }) return;
-        var answer = await altText.AskAsync(
-            new PulseOffice.UI.Controls.Objects.AltText(embedded.Value.Title, embedded.Value.Description),
-            "command.folio.object.altText.title", ct).ConfigureAwait(true);
-        if (answer is null) return;
-        objects.Replace(editor, content => content with { Title = answer.Title, Description = answer.Description });
-    }
-
-    private async Task NameAsync(FolioEditor editor, CancellationToken ct)
-    {
-        if (objects.Selected(editor) is not { } item) return;
-        if (await dialogs.NameAsync(item.Name, ct).ConfigureAwait(true) is not { } name) return;
-        objects.Change(editor, target => target.Name = name.Length == 0 ? null : name);
+        format.Open(section);
+        return Task.CompletedTask;
     }
 
     private async Task LinkAsync(FolioEditor editor, CancellationToken ct)

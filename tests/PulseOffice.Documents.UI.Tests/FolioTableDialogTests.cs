@@ -37,22 +37,6 @@ public sealed class FolioTableDialogTests
     }
 
     [Fact]
-    public async Task LeProprietaDellOggettoConfermateSenzaModificheNonPerdonoSopraESotto()
-    {
-        var item = new PulseOffice.Documents.Objects.AnchoredObject("o1", new PulseOffice.Documents.Objects.ParagraphAnchor("p"),
-            new PulseOffice.Documents.Objects.TextBoxContent(new BlockContainer()), new PulseOffice.Foundation.Units.DocumentSize(Twip.FromCentimeters(4), Twip.FromCentimeters(3)))
-        {
-            Wrap = PulseOffice.Documents.Objects.WrapMode.TopAndBottom,
-        };
-        var dialogs = new FolioObjectDialogs(null!, new InitialAnswers(), new TextCatalog(UiLanguage.Italian), null!, null!, null!, null!);
-
-        var choice = await dialogs.PropertiesAsync(item, PulseOffice.Documents.UI.Editing.ObjectAnchorKind.Paragraph, ObjectDialogPage.Position, CancellationToken.None);
-
-        Assert.NotNull(choice);
-        Assert.Equal(PulseOffice.Documents.Objects.WrapMode.TopAndBottom, choice.Wrap);
-    }
-
-    [Fact]
     public async Task LeColonneOltreLaZetaHannoLettereDistinte()
     {
         const int columns = 30;

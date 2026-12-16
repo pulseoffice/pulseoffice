@@ -9,6 +9,7 @@ public sealed class PanelIcons() : DictionaryIconCatalog(Shapes)
         ("panel.page.textReview", "M3 15L7 5l4 10 M4.5 11.5h5 M13 17l3 3 5-7"),
         ("panel.page.history", "M4 12a8 8 0 1 0 2.4-5.7 M4 4v5h5 M12 8v4.5l3 2"),
         ("panel.page.styles", "M5 6V4h14v2 M12 4v16 M9 20h6"),
+        ("panel.page.format", "M4 4h9v9H4z M15 6h5 M15 10h5 M4 16h16 M4 20h10"),
         ("panel.page.find", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21"),
         ("panel.page.indexEntry", "M5 4h14v16H5z M8 8h5 M16 8h.01 M8 12h5 M16 12h.01 M8 16h5 M16 16h.01"),
         ("panel.family.paragraph", "M10 4h9 M14 4v16 M18 4v16 M14 4h-4a4 4 0 0 0 0 8h4"),

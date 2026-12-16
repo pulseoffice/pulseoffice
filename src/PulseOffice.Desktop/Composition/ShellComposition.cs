@@ -176,6 +176,17 @@ public sealed class ShellComposition(IServiceProvider services)
         navigatorSources.Register(ModuleKind.Sheets, _services.GetRequiredService<Sheets.UI.LedgerNavigatorSource>());
         panel.Register(new PulseOffice.UI.Controls.SidePanelPage("navigator", () => new PulseOffice.UI.Controls.Navigation.NavigatorPanel(
             navigatorSources, _services.GetRequiredService<IIconCatalog>(), _services.GetRequiredService<ITextCatalog>())));
+        var formatSources = _services.GetRequiredService<PulseOffice.Shell.Formatting.IModuleFormatSources>();
+        formatSources.Register(ModuleKind.Documents, _services.GetRequiredService<PulseOffice.Documents.UI.ObjectFormatting.FolioFormatSource>());
+        formatSources.Register(ModuleKind.Sheets, _services.GetRequiredService<Sheets.UI.ObjectFormatting.LedgerFormatSource>());
+        formatSources.Register(ModuleKind.Presentations, _services.GetRequiredService<PulseOffice.Presentations.UI.ObjectFormatting.DeckFormatSource>());
+        panel.Register(new PulseOffice.UI.Controls.SidePanelPage(PulseOffice.UI.Controls.Formatting.FormatPanel.PageKey, () => new PulseOffice.UI.Controls.Formatting.FormatPanel(
+            new PulseOffice.UI.Controls.Formatting.FormatPanelServices(
+                _services.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatSelection>(),
+                [.. _services.GetServices<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>()],
+                _services.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatEditRounds>(),
+                _services.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatPanelRequests>(),
+                _services.GetRequiredService<ITextCatalog>()))));
         var findSources = _services.GetRequiredService<PulseOffice.Shell.Navigation.ModuleFindPanelSource>();
         findSources.Register(ModuleKind.Documents, () => _services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioFindCommands>().PanelSource());
         findSources.Register(ModuleKind.Sheets, () => _services.GetRequiredService<Sheets.UI.LedgerEditDataCommands>().PanelSource());
@@ -221,6 +232,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<LedgerTextCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerScriptCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerNameCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<LedgerAccessibilityCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerViewCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerCalculationCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerCellShiftCommands>().GetCommands());

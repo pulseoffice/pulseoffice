@@ -144,5 +144,23 @@ public sealed class DeckShowActions(Presentation deck, ITextCatalog texts, DeckA
             () => { deck.Setup = before; deck.Raise(); });
     }
 
+    public void SetShowSettings(ShowSetup setup, IReadOnlyList<CustomShow> shows)
+    {
+        var beforeSetup = deck.Setup;
+        var beforeShows = deck.CustomShows.ToList();
+        var afterShows = shows.ToList();
+        var sameShows = SameShows(beforeShows, afterShows);
+        if (beforeSetup == setup && sameShows) return;
+        if (sameShows)
+        {
+            SetShowSetup(setup);
+            return;
+        }
+
+        Do(texts[beforeSetup == setup ? "deck.action.customShows" : "deck.action.setupShow"],
+            () => { ReplaceShows(afterShows); deck.Setup = setup; deck.Raise(); },
+            () => { ReplaceShows(beforeShows); deck.Setup = beforeSetup; deck.Raise(); });
+    }
+
     private void Do(string description, Action redo, Action undo) => recorder.Do(description, redo, undo);
 }

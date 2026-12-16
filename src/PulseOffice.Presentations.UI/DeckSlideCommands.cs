@@ -14,6 +14,7 @@ public sealed class DeckSlideCommands(
     ITextCatalog texts,
     PulseOffice.UI.Controls.Services.IDialogService dialogs,
     Design.SlideBackgroundServices backgrounds,
+    Design.IDeckPanelEditing panels,
     PulseOffice.UI.Controls.Objects.IRasterImageFiles images,
     PulseOffice.UI.Controls.Objects.IChosenFileReader reader,
     PulseOffice.UI.Controls.Services.IStatusBarService status) : DeckCommandSet(context)
@@ -127,9 +128,9 @@ public sealed class DeckSlideCommands(
     private async Task BackgroundFillAsync(CancellationToken ct)
     {
         if (Context.Target is not { } target || target.CurrentSlide() is not { } slide) return;
-        var result = await dialogs.ShowAsync<Design.SlideBackgroundResult>(
-            new Design.SlideBackgroundView(target.Deck, slide, backgrounds),
-            new PulseOffice.UI.Controls.Services.DialogOptions { TitleKey = "command.deck.slide.backgroundFill.title", PreferredWidth = 860 }, ct).ConfigureAwait(true);
+        var result = await panels.EditAsync<Design.SlideBackgroundResult>(target, "deck.background", texts["deck.action.background"],
+            new Design.SlideBackgroundView(target.Deck, slide, backgrounds, inPanel: true),
+            preview => target.Actions.SetBackgrounds([slide], preview.Choice), ct).ConfigureAwait(true);
         if (result is null || (!result.AllSlides && !Holds(target, slide))) return;
         target.Actions.SetBackgrounds(result.AllSlides ? [.. target.Deck.Slides] : [slide], result.Choice);
     }

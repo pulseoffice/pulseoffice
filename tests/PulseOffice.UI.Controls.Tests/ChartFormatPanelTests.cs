@@ -1,0 +1,120 @@
+using Avalonia;
+using PulseOffice.Charts;
+using PulseOffice.Document.Commands;
+using PulseOffice.Document.Embedding;
+using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Charts;
+using PulseOffice.UI.Controls.Formatting;
+using Xunit;
+
+namespace PulseOffice.UI.Controls.Tests;
+
+public sealed class ChartFormatPanelTests
+{
+    private static readonly ChartDefinition Chart = new()
+    {
+        Id = "c", Type = ChartType.Column, SourceSheet = string.Empty, SourceRange = string.Empty, ChartTitle = "Sales", Legend = LegendPosition.Right,
+    };
+
+    private sealed class Target(ChartDefinition chart, bool chartSource = true) : IChartFormatTarget
+    {
+        private readonly UndoStack _history = new();
+        private readonly FormatEditRounds _rounds = new();
+
+        public ChartDefinition Current { get; private set; } = chart;
+
+        public UndoStack History => _history;
+
+        public FormatEditRounds Rounds => _rounds;
+
+        public string Identity => "chart";
+
+        public object State => Current;
+
+        public EmbeddedObject? Content => Current;
+
+        public ChartEditSource? ChartSource => chartSource
+            ? new ChartEditSource { Data = _ => ChartData.Empty, Culture = System.Globalization.CultureInfo.InvariantCulture, DataLayoutEditable = false }
+            : null;
+
+        public void ChangeContent(string field, Func<EmbeddedObject, EmbeddedObject> change)
+        {
+            var before = Current;
+            var after = (ChartDefinition)change(Current);
+            using (_history.BeginTransaction("chart", _rounds.Key(Identity, field)))
+            {
+                Current = after;
+                _history.Push(new DelegateAction("chart", () => Current = after, () => Current = before));
+            }
+        }
+    }
+
+    private static ChartFormatSections Sections() => new(new ChartSettingsMapper(), new ChartFamilyCatalog(), new TextCatalog(UiLanguage.English));
+
+    [Fact]
+    public void A_chart_target_gets_every_chart_section_in_order()
+    {
+        var keys = Sections().Sections(new Target(Chart)).Select(section => section.Key).ToArray();
+
+        Assert.Equal(["chartType", "chartTitles", "chartLegend", "chartAxes", "chartSeries", "chartLabels", "chartData"], keys);
+    }
+
+    [Fact]
+    public void A_target_without_a_chart_source_gets_no_chart_section()
+    {
+        Assert.Empty(Sections().Sections(new Target(Chart, chartSource: false)));
+    }
+
+    [Fact]
+    public void Typing_a_title_is_one_undo_step_and_undo_restores_the_chart()
+    {
+        var target = new Target(Chart);
+        var binding = new ChartBinding(target, target.ChartSource!, new ChartSettingsMapper());
+
+        binding.Change("title", settings => settings with { Title = "S" });
+        binding.Change("title", settings => settings with { Title = "Sa" });
+        binding.Change("title", settings => settings with { Title = "Sales 2026" });
+
+        Assert.Equal("Sales 2026", target.Current.ChartTitle);
+        Assert.Single(target.History.DoneDescriptions);
+        target.History.Undo();
+        Assert.Equal("Sales", target.Current.ChartTitle);
+    }
+
+    [Fact]
+    public void Changing_another_field_starts_a_new_step()
+    {
+        var target = new Target(Chart);
+        var binding = new ChartBinding(target, target.ChartSource!, new ChartSettingsMapper());
+
+        binding.Change("title", settings => settings with { Title = "T" });
+        binding.Change("legend", settings => settings with { Legend = LegendPosition.Bottom });
+
+        Assert.Equal(LegendPosition.Bottom, target.Current.Legend);
+        Assert.Equal(2, target.History.DoneDescriptions.Count);
+    }
+
+    [Theory]
+    [InlineData(200, 15, ChartPart.Title)]
+    [InlineData(560, 200, ChartPart.Legend)]
+    [InlineData(300, 200, ChartPart.Plot)]
+    [InlineData(300, 385, ChartPart.CategoryAxis)]
+    [InlineData(30, 200, ChartPart.ValueAxis)]
+    public void A_point_on_the_chart_names_its_part(double x, double y, ChartPart expected)
+    {
+        Assert.Equal(expected, new ChartRenderer().PartAt(Chart, new Rect(0, 0, 600, 400), new Point(x, y)));
+    }
+
+    [Fact]
+    public void Each_part_opens_its_panel_section()
+    {
+        var requests = new FormatPanelRequests();
+        var focus = new ChartPartFocus(requests);
+
+        focus.Point(Chart, new Rect(0, 0, 600, 400), new Point(560, 200));
+
+        Assert.Equal("chartLegend", requests.Requested);
+        Assert.Equal("chartLegend", focus.Take());
+        Assert.Null(focus.Take());
+    }
+}

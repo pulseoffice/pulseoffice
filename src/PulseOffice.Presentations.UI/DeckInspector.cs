@@ -189,10 +189,27 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
                 () => _state.Selected,
                 id => _names.Of(slide, id),
                 animations => _actions.ReplaceAnimations(slide, animations),
-                _player.TogglePlay));
+                _player.TogglePlay)
+            {
+                Sounds = () => motion.SoundsIn(_deck),
+                PlayFrom = _player.PlayFrom,
+            });
         }
         else _animationPane.Refresh();
         return _animationPane;
+    }
+
+    public void Reveal(DeckMotionPanel panel)
+    {
+        BuildInspector();
+        Control? section = panel == DeckMotionPanel.Transition ? _transitionPanel : _animationPane;
+        if (section is null) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            section.BringIntoView();
+            Control? first = panel == DeckMotionPanel.Transition ? _transitionPanel?.TransitionGallery : _animationPane?.Rows.FirstOrDefault() ?? (Control?)_animationPane?.AddButton;
+            first?.Focus(NavigationMethod.Tab);
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
     private Control Caption(string text) =>

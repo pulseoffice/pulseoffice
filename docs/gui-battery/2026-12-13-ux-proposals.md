@@ -9,22 +9,22 @@ Ordered by expected impact. Proposals 1 and 2 are foundations for several of the
 
 | # | Proposal | Modules | Effort | Decision |
 |---|---|---|---|---|
-| 1 | Contextual ribbon tabs for the selected object | all | M | |
-| 2 | One "Format" side panel with live preview | all | L | |
-| 3 | AutoFilter as a popup on the column header | Ledger | M | |
-| 4 | Chart editing in a side panel, on the real chart | all | L | |
-| 5 | Comments typed in the balloon | all | M | |
-| 6 | Animations in a side panel with a ribbon gallery | Deck | M | |
-| 7 | One Find panel, no separate Find and Replace modal | all | S | |
-| 8 | Picture tools on the picture | all | M | |
-| 9 | Pivot table panel beside the live table | Ledger | L | |
-| 10 | Conditional formatting gallery and rules panel | Ledger | M | |
-| 11 | Table editing in place | Folio, Deck | M | |
-| 12 | Styles edited in a panel with live preview | all | M | |
-| 13 | One print surface | all | M | |
-| 14 | Checks and lists as panels | all | M | |
-| 15 | Guided flows for data | Folio, Ledger | L | |
-| 16 | Small modals removed | all | S | |
+| 1 | Contextual ribbon tabs for the selected object | all | M | Approved 2026-12-16 |
+| 2 | One "Format" side panel with live preview | all | L | Approved 2026-12-16 |
+| 3 | AutoFilter as a popup on the column header | Ledger | M | Approved 2026-12-16 |
+| 4 | Chart editing in a side panel, on the real chart | all | L | Approved 2026-12-16 |
+| 5 | Comments typed in the balloon | all | M | Approved 2026-12-16 |
+| 6 | Animations in a side panel with a ribbon gallery | Deck | M | Approved 2026-12-16 |
+| 7 | One Find panel, no separate Find and Replace modal | all | S | Approved 2026-12-16 |
+| 8 | Picture tools on the picture | all | M | Approved 2026-12-16 |
+| 9 | Pivot table panel beside the live table | Ledger | L | Approved 2026-12-16 |
+| 10 | Conditional formatting gallery and rules panel | Ledger | M | Approved 2026-12-16 |
+| 11 | Table editing in place | Folio, Deck | M | Approved 2026-12-16 |
+| 12 | Styles edited in a panel with live preview | all | M | Approved 2026-12-16 |
+| 13 | One print surface | all | M | Approved 2026-12-16 |
+| 14 | Checks and lists as panels | all | M | Approved 2026-12-16 |
+| 15 | Guided flows for data | Folio, Ledger | L | Approved 2026-12-16 |
+| 16 | Small modals removed | all | S | Approved 2026-12-16 |
 
 ## 1. Contextual ribbon tabs for the selected object
 

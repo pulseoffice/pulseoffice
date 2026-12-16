@@ -7,6 +7,12 @@ namespace PulseOffice.Presentations.UI;
 
 public enum DeckViewMode { Normal, Sorter, Outline, Notes, Master, NotesMaster, HandoutMaster }
 
+public enum DeckMotionPanel
+{
+    Transition,
+    Animations,
+}
+
 public sealed record DeckTarget(
     Presentation Deck,
     DeckActions Actions,
@@ -39,6 +45,14 @@ public sealed record DeckTarget(
 {
     public Func<int?> TextCaret { get; init; } = () => null;
 
+    public Action<DeckMotionPanel> ShowMotion { get; init; } = _ => { };
+
+    public Action<AnimationEffect?> PreviewAnimation { get; init; } = _ => { };
+
+    public Func<PulseOffice.Foundation.Units.Twip, PulseOffice.Foundation.Units.Twip, PulseOffice.UI.Controls.Review.CommentPlace?> CommentAnchor { get; init; } = (_, _) => null;
+
+    public Func<string, PulseOffice.UI.Controls.Formatting.ObjectPlace?> PlaceOf { get; init; } = _ => null;
+
     public Func<PulseOffice.Foundation.Units.DocumentPoint?> TakeDropAim { get; init; } = () => null;
 
     public Func<IReadOnlyList<Slide>> SelectedSlides { get; init; } = () => [];
@@ -69,6 +83,8 @@ public sealed record DeckTarget(
     };
 
     public Action<string> EditText { get; init; } = _ => { };
+
+    public Func<bool> EditTableCell { get; init; } = () => false;
 
     public Func<IReadOnlyList<TextParagraph>, string?, bool> InsertParagraphsAtCaret { get; init; } = (_, _) => false;
 

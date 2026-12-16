@@ -177,7 +177,7 @@ public sealed class AccentService : IAccentService
             [AccentKey] = new SolidColorBrush(accent),
             [AccentTextKey] = new SolidColorBrush(module == ModuleKind.Shell ? Palette.Colors(variant)[Palette.Keys.TextPrimary] : text),
             [AccentSubtleKey] = new SolidColorBrush(accent, variant == PaletteVariant.Light ? DesignTokens.SubtleAccentOpacity : DesignTokens.SubtleAccentOpacityOnDark),
-            [FocusRingKey] = new SolidColorBrush(variant == PaletteVariant.HighContrast ? Color.Parse(Palette.HighContrastFocus) : accent),
+            [FocusRingKey] = new SolidColorBrush(FocusRing(module, variant, accent)),
             ["SystemAccentColor"] = accent,
             ["SystemAccentColorLight1"] = Shift(accent, 0.18),
             ["SystemAccentColorLight2"] = Shift(accent, 0.34),
@@ -187,6 +187,13 @@ public sealed class AccentService : IAccentService
             ["SystemAccentColorDark3"] = Shift(accent, -0.38),
         };
     }
+
+    private static Color FocusRing(ModuleKind module, PaletteVariant variant, Color accent) => variant switch
+    {
+        PaletteVariant.HighContrast => Color.Parse(Palette.HighContrastFocus),
+        _ when module == ModuleKind.Presentations => Palette.Colors(variant)[Palette.Keys.TextSecondary],
+        _ => accent,
+    };
 
     private static Color Shift(Color color, double amount)
     {

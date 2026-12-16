@@ -30,6 +30,18 @@ public sealed class SheetTabStrip : TabStrip<Worksheet>
 
     public int Selected => SelectedIndex;
 
+    public int Neighbour(int step)
+    {
+        for (var index = SelectedIndex + step; index >= 0 && index < Items.Count; index += step)
+            if (Visible(Items[index])) return index;
+        return -1;
+    }
+
+    public void StepSheet(int step)
+    {
+        if (Neighbour(step) is var index and >= 0) SheetChosen?.Invoke(this, index);
+    }
+
     protected override TabGeometry Geometry =>
         new(0, Metrics.SpacingLarge - Metrics.SpacingSmall, Metrics.SpacingSmall / 2, Metrics.FontSize);
 

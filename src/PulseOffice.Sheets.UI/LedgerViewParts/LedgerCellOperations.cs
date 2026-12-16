@@ -35,7 +35,17 @@ internal sealed class LedgerCellOperations(
         return true;
     }
 
-    public void ClearContents(CellRange range)
+    public bool FillTo(CellAddress target)
+    {
+        var refill = _lastFill is { } last && ReferenceEquals(history.StatePoint, last.State) && history.CanUndo;
+        var request = refill ? _lastFill!.Value.Request : new SheetGridView.FillRequest(selection.Range, selection.Range) { Mode = FillMode.Automatic };
+        if (FillReach.Toward(request.Source, target) is not { } reach) return false;
+        if (refill) history.Undo();
+        ApplyFill(request with { Target = reach });
+        return true;
+    }
+
+        public void ClearContents(CellRange range)
     {
         if (!writer.CanEdit()) return;
 

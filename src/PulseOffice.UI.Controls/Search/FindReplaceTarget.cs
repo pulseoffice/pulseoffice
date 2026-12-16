@@ -1,0 +1,43 @@
+namespace PulseOffice.UI.Controls.Search;
+
+public sealed record FindOption(string Key, string LabelKey, bool Initial = false);
+
+public sealed record FindChoiceValue(string Value, string Label);
+
+public sealed record FindChoice(string Key, string LabelKey, IReadOnlyList<FindChoiceValue> Values, bool ForReplacement = false);
+
+public sealed record FindRequest(string Query, string Replacement, IReadOnlySet<string> Options)
+{
+    public IReadOnlyDictionary<string, string> Choices { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    public bool Has(string option) => Options.Contains(option);
+
+    public string? Choice(string key) => Choices.TryGetValue(key, out var value) && value.Length > 0 ? value : null;
+}
+
+public interface IFindReplaceTarget
+{
+    IReadOnlyList<FindOption> Options { get; }
+
+    string InitialQuery { get; }
+
+    bool IsReadOnly { get; }
+
+    bool SupportsFindNext { get; }
+
+    string? Summarize(FindRequest request);
+
+    string FindNext(FindRequest request);
+
+    string ReplaceAll(FindRequest request);
+
+    bool SupportsReplace => false;
+
+    string Replace(FindRequest request) => FindNext(request);
+
+    IReadOnlyList<FindChoice> Choices => [];
+
+    bool SupportsFindPrevious => false;
+
+    string FindPrevious(FindRequest request) => FindNext(request);
+}

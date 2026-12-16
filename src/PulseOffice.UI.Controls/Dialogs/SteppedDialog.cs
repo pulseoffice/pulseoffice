@@ -11,12 +11,14 @@ namespace PulseOffice.UI.Controls.Dialogs;
 
 public sealed class StepStrip : UserControl
 {
-    public StepStrip(IReadOnlyList<string> steps, int current, DesignTokens.Metrics metrics, string accessibleFormat)
+    public StepStrip(IReadOnlyList<string> steps, int current, DesignTokens.Metrics metrics, string accessibleFormat, Action<int>? go = null, bool wrap = false)
     {
         ArgumentNullException.ThrowIfNull(steps);
         Steps = steps;
         Current = Math.Clamp(current, 0, steps.Count - 1);
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        Panel row = wrap
+            ? new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall }
+            : new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
         for (var index = 0; index < steps.Count; index++)
         {
             if (index > 0)
@@ -50,7 +52,19 @@ public sealed class StepStrip : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
             }.Themed(TextBlock.ForegroundProperty, active ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary);
 
-            row.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { dot, label } });
+            var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { dot, label } };
+            if (go is null || !done)
+            {
+                row.Children.Add(face);
+                continue;
+            }
+
+            var target = index;
+            var back = new Button { Content = face, Padding = new Thickness(2), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
+            back.Classes.Add("dialogQuiet");
+            AutomationProperties.SetName(back, steps[index]);
+            back.Click += (_, _) => go(target);
+            row.Children.Add(back);
         }
 
         AutomationProperties.SetName(this, string.Format(System.Globalization.CultureInfo.CurrentCulture, accessibleFormat, Current + 1, steps.Count, steps[Current]));

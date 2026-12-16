@@ -133,9 +133,11 @@ public sealed class CompositionTests : IDisposable
         var registry = new ShellComposition(provider).Compose();
         var icons = provider.GetRequiredService<PulseOffice.UI.Icons.IIconCatalog>();
 
-        Assert.Empty(registry.All
+        var missing = registry.All
             .Where(command => command.Surface.HasFlag(PulseOffice.UI.Commands.CommandSurface.Ribbon) && !icons.Contains(command.Id.Value))
-            .Select(command => command.Id.Value));
+            .Select(command => command.Id.Value)
+            .ToList();
+        Assert.True(missing.Count == 0, string.Join(", ", missing));
     }, CancellationToken.None);
 
     [Fact]

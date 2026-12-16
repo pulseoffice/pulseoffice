@@ -54,6 +54,17 @@ public sealed class DataFormModel
     public IReadOnlyDictionary<int, IReadOnlyList<string>> Edits() =>
         Enumerable.Range(0, _current.Count).Where(Changed).ToDictionary(index => index, index => (IReadOnlyList<string>)_current[index]);
 
+    public int? Find(Func<IReadOnlyList<string>, bool> match, int step)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        for (var offset = 1; offset <= _current.Count; offset++)
+        {
+            var index = ((Position + step * offset) % _current.Count + _current.Count) % _current.Count;
+            if (!IsNew(index) && match(_current[index])) return index;
+        }
+        return null;
+    }
+
     private IEnumerable<string> Normalized(IReadOnlyList<string> record) =>
         Enumerable.Range(0, Headers.Count).Select(index => index < record.Count ? record[index] ?? string.Empty : string.Empty);
 }
@@ -62,12 +73,32 @@ public sealed class DataFormView : LedgerDialogView
 {
     private readonly List<TextBox> _fields = [];
     private readonly TextBlock _position;
+    private readonly TextBlock _found;
+    private readonly string[] _criteria;
+    private readonly IDataFormMatcher _matcher;
     private bool _loading;
 
-    public DataFormView(LedgerDialogKit kit, DataFormModel model)
+    public DataFormView(LedgerDialogKit kit, DataFormModel model, IDataFormMatcher? matcher = null)
         : base(kit, "dataForm.explanation")
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
+        _matcher = matcher ?? new DataFormMatcher(System.Globalization.CultureInfo.CurrentCulture);
+        _criteria = new string[model.Headers.Count].Select(_ => string.Empty).ToArray();
+        _found = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+        Search = new TextBox { MinWidth = 180, PlaceholderText = kit["dataForm.search.placeholder"] };
+        Avalonia.Automation.AutomationProperties.SetName(Search, kit["dataForm.search.placeholder"]);
+        Search.KeyDown += (_, args) =>
+        {
+            if (args.Key != Key.Enter) return;
+            FindNext(args.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1);
+            args.Handled = true;
+        };
+        FindPrevious = Nav("dataForm.findPrevious", "dataForm.nav.previous", () => FindNext(-1));
+        FindNextButton = Nav("dataForm.findNext", "dataForm.nav.next", () => FindNext(1));
+        Criteria = new Avalonia.Controls.Primitives.ToggleButton { Content = kit["dataForm.criteria"] };
+        ToolTip.SetTip(Criteria, kit["dataForm.criteria.tip"]);
+        Avalonia.Automation.AutomationProperties.SetName(Criteria, kit["dataForm.criteria"]);
+        Criteria.IsCheckedChanged += (_, _) => Load();
         _position = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontWeight = Avalonia.Media.FontWeight.SemiBold, MinWidth = 120 };
         First = Nav("dataForm.first", "dataForm.nav.first", () => Go(0));
         Previous = Nav("dataForm.previous", "dataForm.nav.previous", () => Go(Model.Position - 1));
@@ -94,6 +125,8 @@ public sealed class DataFormView : LedgerDialogView
             {
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = kit.Metrics.SpacingSmall, Children = { First, Previous, _position, Next, Last } },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = kit.Metrics.SpacingSmall, Children = { New, Restore } },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = kit.Metrics.SpacingSmall, Children = { Search, FindPrevious, FindNextButton, Criteria } },
+                _found,
             },
         };
         Layout.Preview = PreviewPane("dataForm.preview", 280, Sketch);
@@ -108,6 +141,11 @@ public sealed class DataFormView : LedgerDialogView
             box.TextChanged += (_, _) =>
             {
                 if (_loading) return;
+                if (InCriteria)
+                {
+                    _criteria[field] = box.Text ?? string.Empty;
+                    return;
+                }
                 Model.Set(field, box.Text ?? string.Empty);
                 Show();
             };
@@ -144,6 +182,37 @@ public sealed class DataFormView : LedgerDialogView
 
     public CellGridSketch Sketch { get; }
 
+    public TextBox Search { get; }
+
+    public Button FindPrevious { get; }
+
+    public Button FindNextButton { get; }
+
+    public Avalonia.Controls.Primitives.ToggleButton Criteria { get; }
+
+    public string FoundText => _found.Text ?? string.Empty;
+
+    private bool InCriteria => Criteria.IsChecked == true;
+
+    public bool FindNext(int step)
+    {
+        var query = Search.Text ?? string.Empty;
+        if (query.Trim().Length == 0 && _criteria.All(criterion => criterion.Trim().Length == 0))
+        {
+            _found.Text = string.Empty;
+            return false;
+        }
+        if (Model.Find(record => _matcher.Matches(record, query, _criteria), step) is not { } index)
+        {
+            _found.Text = Kit["dataForm.search.none"];
+            return false;
+        }
+        _found.Text = string.Empty;
+        Criteria.IsChecked = false;
+        Go(index);
+        return true;
+    }
+
     public string PositionText => _position.Text ?? string.Empty;
 
     public void Go(int position)
@@ -167,7 +236,7 @@ public sealed class DataFormView : LedgerDialogView
     private void Load()
     {
         _loading = true;
-        var record = Model.Record(Model.Position);
+        IReadOnlyList<string> record = InCriteria ? _criteria : Model.Record(Model.Position);
         for (var index = 0; index < _fields.Count; index++) _fields[index].Text = record[index];
         _loading = false;
         Show();
@@ -175,7 +244,7 @@ public sealed class DataFormView : LedgerDialogView
 
     private void Show()
     {
-        _position.Text = Model.IsNew(Model.Position)
+        _position.Text = InCriteria ? Kit["dataForm.criteria"] : Model.IsNew(Model.Position)
             ? Kit["dataForm.newRecord"]
             : Kit.Texts.Format("dataForm.position", Model.Position + 1, Model.Count);
         First.IsEnabled = Previous.IsEnabled = Model.Position > 0;

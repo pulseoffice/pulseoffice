@@ -9,6 +9,7 @@ using PulseOffice.Presentations;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Fonts;
 using PulseOffice.UI.Controls.Galleries;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -27,7 +28,7 @@ public sealed record ThemeDialogServices(
     IThemeChoices Choices, IThemeNames Names, IThemePreviews Previews, IFontPickerFactory Fonts, ITextCatalog Texts,
     IGalleryNavigator? Navigator = null);
 
-public sealed class ThemeDialogView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogFooterOwner
 {
     private const double TileWidth = 168;
     private const double PreviewWidth = 360;
@@ -49,8 +50,11 @@ public sealed class ThemeDialogView : UserControl, IDialogContent, IDialogFooter
 
     private int _selected;
 
-    public ThemeDialogView(Presentation deck, ThemeDialogServices services)
+    private readonly bool _inPanel;
+
+    public ThemeDialogView(Presentation deck, ThemeDialogServices services, bool inPanel = false)
     {
+        _inPanel = inPanel;
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _options = services.Choices.For(deck);
@@ -62,6 +66,25 @@ public sealed class ThemeDialogView : UserControl, IDialogContent, IDialogFooter
         _minor.FamilyChanged += (_, _) => Refresh();
 
         _gallery = Gallery();
+        _scope.SelectionChanged += (_, _) => PreviewChanged?.Invoke(this, EventArgs.Empty);
+        if (inPanel)
+        {
+            _gallery.Height = 280;
+            Content = new StackPanel { Spacing = _metrics.SpacingMedium, Children = { _gallery, Details() } };
+        }
+        else
+            Content = Columns();
+
+        Footer = new DialogFooter()
+            .WithCancel(services.Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
+            .WithNote(services.Texts["deck.themeDialog.explanation"])
+            .WithAction(services.Texts["deck.themeDialog.apply"], () => Completed?.Invoke(this, Result()), primary: true);
+
+        Select(_selected, resetFonts: false);
+    }
+
+    private Grid Columns()
+    {
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
         var gallery = _gallery;
         var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0) }
@@ -72,17 +95,14 @@ public sealed class ThemeDialogView : UserControl, IDialogContent, IDialogFooter
         layout.Children.Add(gallery);
         layout.Children.Add(divider);
         layout.Children.Add(details);
-        Content = layout;
-
-        Footer = new DialogFooter()
-            .WithCancel(services.Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithNote(services.Texts["deck.themeDialog.explanation"])
-            .WithAction(services.Texts["deck.themeDialog.apply"], () => Completed?.Invoke(this, Result()), primary: true);
-
-        Select(_selected, resetFonts: false);
+        return layout;
     }
 
     public event EventHandler<object?>? Completed;
+
+    public event EventHandler? PreviewChanged;
+
+    public object? PreviewResult() => Result();
 
     public Control? Footer { get; }
 
@@ -136,24 +156,23 @@ public sealed class ThemeDialogView : UserControl, IDialogContent, IDialogFooter
 
         var stack = new StackPanel
         {
-            Width = PreviewWidth,
             Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
             Spacing = _metrics.SpacingSmall,
-            Children =
-            {
-                _name,
-                Caption(Texts["deck.themeDialog.scope"]),
-                Scope(),
-                Caption(Texts["deck.themeDialog.preview"]),
-                Framed(_titlePreview),
-                Framed(_contentPreview),
-                Caption(Texts["deck.themeDialog.colours"]),
-                _swatches,
-                Caption(Texts["deck.themeDialog.fonts"]),
-                FontRow(Texts["deck.themeDialog.major"], _major, _majorSample),
-                FontRow(Texts["deck.themeDialog.minor"], _minor, _minorSample),
-            },
+            Children = { _name, Caption(Texts["deck.themeDialog.scope"]), Scope() },
         };
+        if (!_inPanel)
+        {
+            stack.Width = PreviewWidth;
+            stack.Children.Add(Caption(Texts["deck.themeDialog.preview"]));
+            stack.Children.Add(Framed(_titlePreview));
+            stack.Children.Add(Framed(_contentPreview));
+        }
+        stack.Children.Add(Caption(Texts["deck.themeDialog.colours"]));
+        stack.Children.Add(_swatches);
+        stack.Children.Add(Caption(Texts["deck.themeDialog.fonts"]));
+        stack.Children.Add(FontRow(Texts["deck.themeDialog.major"], _major, _majorSample));
+        stack.Children.Add(FontRow(Texts["deck.themeDialog.minor"], _minor, _minorSample));
+        if (_inPanel) return stack;
 
         return new ScrollViewer
         {
@@ -236,6 +255,7 @@ public sealed class ThemeDialogView : UserControl, IDialogContent, IDialogFooter
         var height = _deck.Size.Width.Value > 0 ? width * _deck.Size.Height.Value / _deck.Size.Width.Value : width * 9 / 16;
 
         _name.Text = _services.Names.Display(choice);
+        PreviewChanged?.Invoke(this, EventArgs.Empty);
         _titlePreview.Content = _services.Previews.Create(theme, master, _deck.Size,
             new ThemeSample(SlideLayout.TitleSlide, Texts["deck.themeDialog.sample.title"], Texts["deck.themeDialog.sample.subtitle"]),
             width, height);

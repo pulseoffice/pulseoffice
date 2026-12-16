@@ -62,12 +62,18 @@ internal static class CommandingComposition
         services.AddSingleton<IPlacementPolicy, PlacementPolicy>();
         services.AddSingleton<IPlacementPixelMapper, PlacementPixelMapper>();
         services.AddSingleton<WindowPlacementCoordinator>();
+        services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IDefaultGestureChoice>(provider =>
+            provider.GetRequiredService<PulseOffice.Platform.IHostSystem>().IsMacOS
+                ? new PulseOffice.UI.Commands.Shortcuts.MacDefaultGestureChoice()
+                : new PulseOffice.UI.Commands.Shortcuts.PcDefaultGestureChoice());
         services.AddSingleton<CommandRegistry>();
         services.AddSingleton<ICommandEffectChecks, CommandEffectChecks>();
         services.AddSingleton<PulseOffice.UI.Controls.Services.IDialogResultAdmission, PulseOffice.Shell.WorkspaceDialogAdmission>();
         services.AddSingleton<CommandExecutor>();
         services.AddSingleton<RibbonProjection>(provider => new RibbonProjection(
-            provider.GetRequiredService<CommandRegistry>(), provider.GetRequiredService<IRibbonDisplayMap>()));
+            provider.GetRequiredService<CommandRegistry>(), provider.GetRequiredService<IRibbonDisplayMap>(),
+            provider.GetRequiredService<IRibbonContextualTabs>()));
+        services.AddSingleton<IRibbonContextualTabs>(_ => PulseContextualTabs.Build());
         services.AddSingleton<IRibbonDisplayMap>(_ => PulseRibbonLayout.Displays());
         services.AddSingleton<IRibbonPaletteBuilder, RibbonPaletteBuilder>();
         services.AddSingleton<IRibbonReductionPlanner, RibbonReductionPlanner>();
@@ -119,6 +125,7 @@ internal static class CommandingComposition
             provider.GetService<PulseOffice.UI.Controls.Fonts.IDisplayFonts>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.IFlyoutDismissal>()));
         services.AddSingleton<PulseOffice.UI.Controls.IFlyoutDismissal, PulseOffice.UI.Controls.FlyoutDismissal>();
+        services.AddTransient<PulseOffice.UI.Controls.IAnchoredPanelPopup, PulseOffice.UI.Controls.AnchoredPanelPopup>();
         services.AddSingleton<IMenuPlanner>(_ => new MenuPlanner(alwaysFolded: ["menu.file.new", "menu.file.remote", "menu.file.export", "menu.file.send", "menu.tools.forms"]));
         services.AddSingleton<CommandSurfaceFactory>();
         services.AddSingleton<IContextMenuFactory>(s => s.GetRequiredService<CommandSurfaceFactory>());

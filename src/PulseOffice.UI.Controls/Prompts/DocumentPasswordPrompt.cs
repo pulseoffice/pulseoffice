@@ -52,51 +52,52 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         return new SecretKeyAnswer(answers.GetValueOrDefault("key") as string ?? string.Empty, answers.GetValueOrDefault("passphrase") as string ?? string.Empty);
     }
 
-    public async Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct)
-    {
-        var method = problem == OpenPgpKeyProblem.None
-            ? await dialogs.ShowAsync<object>(
-                new ChoicePromptView(
-                    texts.Format("encrypt.question", documentName),
-                    texts["encrypt.explanation"],
-                    [
-                        new PromptChoice(texts["close.cancel"], false, IsCancel: true),
-                        new PromptChoice(texts["encrypt.recipients"], Method.Recipients) { Description = texts["encrypt.recipients.description"], Icon = "users" },
-                        new PromptChoice(texts["encrypt.password"], Method.Password, IsDefault: true) { Description = texts["encrypt.password.description"], Icon = "lock" },
-                        .. isProtected
-                            ? new[] { new PromptChoice(texts["encrypt.remove"], Method.Remove) { Description = texts["encrypt.remove.description"], Icon = "unlock" } }
-                            : [],
-                    ],
-                    texts),
-                new DialogOptions { TitleKey = "password.save.title", PreferredWidth = 480, CanCancelWithEscape = true },
-                ct).ConfigureAwait(true)
-            : Method.Recipients;
+    public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct) =>
+        problem == OpenPgpKeyProblem.None
+            ? AskProtectionFormAsync(documentName, isProtected, mismatch: false, ct)
+            : AskRecipientsAsync(documentName, problem, ct);
 
-        return method switch
+    private async Task<ProtectionRequest?> AskProtectionFormAsync(string documentName, bool isProtected, bool mismatch, CancellationToken ct)
+    {
+        List<Method> methods = [Method.Password, Method.Recipients, .. isProtected ? new[] { Method.Remove } : []];
+        var choices = methods.Select(method => method switch
         {
-            Method.Password => await AskNewPasswordAsync(documentName, mismatch: false, ct).ConfigureAwait(true),
-            Method.Recipients => await AskRecipientsAsync(documentName, problem, ct).ConfigureAwait(true),
-            Method.Remove => new PasswordRequest(null),
-            _ => null,
-        };
-    }
+            Method.Password => new Choices.IconChoice("password", "lock", texts["encrypt.password"]),
+            Method.Recipients => new Choices.IconChoice("recipients", "users", texts["encrypt.recipients"]),
+            _ => new Choices.IconChoice("remove", "unlock", texts["encrypt.remove"]),
+        }).ToList();
+        bool Chosen(IReadOnlyDictionary<string, object> values, Method method) =>
+            values.TryGetValue("method", out var value) && Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture) is var index
+            && index >= 0 && index < methods.Count && methods[index] == method;
 
-    private async Task<ProtectionRequest?> AskNewPasswordAsync(string documentName, bool mismatch, CancellationToken ct)
-    {
+        var explanation = mismatch
+            ? texts.Format("password.save.mismatch", documentName)
+            : texts.Format("encrypt.question", documentName) + Environment.NewLine + texts["encrypt.explanation"];
         var answers = await AskFormAsync(
-            texts.Format(mismatch ? "password.save.mismatch" : "password.save.explanation", documentName),
+            explanation,
             [
-                new TextField("password", texts["password.field"]) { Secret = true },
-                new TextField("confirm", texts["password.confirm"]) { Secret = true },
+                new Choices.IconChoiceField("method", texts["encrypt.method"], choices, null) { ShowLabels = true, Columns = choices.Count },
+                new TextField("password", texts["password.field"]) { Secret = true, ShownWhen = values => Chosen(values, Method.Password) },
+                new TextField("confirm", texts["password.confirm"]) { Secret = true, ShownWhen = values => Chosen(values, Method.Password) },
+                new PathField("keys", texts["openPgp.publicKeys"], string.Empty, BrowseManyAsync, texts["openPgp.publicKeys.placeholder"])
+                {
+                    ShownWhen = values => Chosen(values, Method.Recipients),
+                },
             ],
             "password.save.title", ct).ConfigureAwait(true);
-
         if (answers is null) return null;
+
+        if (Chosen(answers, Method.Remove)) return new PasswordRequest(null);
+        if (Chosen(answers, Method.Recipients)) return new RecipientsRequest(Paths(answers));
         var password = answers.GetValueOrDefault("password") as string ?? string.Empty;
         var confirm = answers.GetValueOrDefault("confirm") as string ?? string.Empty;
-        if (password != confirm) return await AskNewPasswordAsync(documentName, mismatch: true, ct).ConfigureAwait(true);
+        if (password != confirm) return await AskProtectionFormAsync(documentName, isProtected, mismatch: true, ct).ConfigureAwait(true);
         return new PasswordRequest(password.Length == 0 ? null : password);
     }
+
+    private IReadOnlyList<string> Paths(IReadOnlyDictionary<string, object> answers) =>
+        (answers.GetValueOrDefault("keys") as string ?? string.Empty)
+            .Split(PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private async Task<ProtectionRequest?> AskRecipientsAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct)
     {
@@ -104,10 +105,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
             texts.Format(ProblemKey(problem, "openPgp.recipients.explanation"), documentName),
             [new PathField("keys", texts["openPgp.publicKeys"], string.Empty, BrowseManyAsync, texts["openPgp.publicKeys.placeholder"])],
             "openPgp.recipients.title", ct).ConfigureAwait(true);
-        if (answers is null) return null;
-        var paths = (answers.GetValueOrDefault("keys") as string ?? string.Empty)
-            .Split(PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return new RecipientsRequest(paths);
+        return answers is null ? null : new RecipientsRequest(Paths(answers));
     }
 
     private string ProblemKey(OpenPgpKeyProblem problem, string fallback) => problem switch

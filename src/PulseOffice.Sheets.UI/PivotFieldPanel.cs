@@ -1,0 +1,113 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using PulseOffice.Sheets.Pivot;
+using PulseOffice.Sheets.UI.DataDialogs;
+
+namespace PulseOffice.Sheets.UI;
+
+public interface IPivotPanelTarget
+{
+    string? Apply(string pivotId, IReadOnlyList<PivotField> fields, PivotTableOptions options);
+}
+
+public sealed class PivotFieldPanel : UserControl
+{
+    private readonly LedgerDialogKit _kit;
+    private readonly IPivotPanelTarget _target;
+    private readonly TextBlock _note;
+    private readonly CheckBox _deferred;
+
+    public PivotFieldPanel(string pivotId, PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, IPivotPanelTarget target)
+    {
+        PivotId = pivotId ?? throw new ArgumentNullException(nameof(pivotId));
+        Model = model ?? throw new ArgumentNullException(nameof(model));
+        _kit = kit ?? throw new ArgumentNullException(nameof(kit));
+        _target = target ?? throw new ArgumentNullException(nameof(target));
+        var metrics = kit.Metrics;
+
+        Editor = new PivotZonesEditor(model, kit, previewer, this, searchable: true);
+        _note = kit.Note();
+        _note.IsVisible = false;
+        _deferred = kit.Check("pivot.panel.deferUpdate");
+        AutomationProperties.SetHelpText(_deferred, kit["pivot.panel.deferHelp"]);
+        _deferred.IsCheckedChanged += (_, _) =>
+        {
+            if (!Deferred && Pending) Commit();
+            Show();
+        };
+        UpdateButton = new Button { Content = kit["pivot.panel.update"], IsEnabled = false };
+        UpdateButton.Classes.Add("dialogQuiet");
+        AutomationProperties.SetName(UpdateButton, kit["pivot.panel.update"]);
+        UpdateButton.Click += (_, _) => Commit();
+
+        Settings = new PivotFieldSettingsPanel(model, kit, previewer, stacked: true);
+        var update = new DockPanel { LastChildFill = false, Children = { _deferred, UpdateButton } };
+        DockPanel.SetDock(UpdateButton, Dock.Right);
+        Content = new StackPanel
+        {
+            Spacing = metrics.SpacingMedium,
+            Margin = new Thickness(0, 0, metrics.SpacingSmall, 0),
+            Children = { kit.Note(kit["pivot.panel.explanation"]), Editor.Fields, Editor.Zones, _note, update, Settings },
+        };
+        HorizontalAlignment = HorizontalAlignment.Stretch;
+        AutomationProperties.SetName(this, kit["panel.pivotFields.title"]);
+
+        Model.Changed += (_, _) =>
+        {
+            Pending = true;
+            if (!Deferred) Commit();
+            Show();
+        };
+        Show();
+    }
+
+    public string PivotId { get; }
+
+    public PivotLayoutModel Model { get; }
+
+    public PivotZonesEditor Editor { get; }
+
+    public PivotFieldSettingsPanel Settings { get; }
+
+    public Button UpdateButton { get; }
+
+    public bool Pending { get; private set; }
+
+    public string Note => _note.IsVisible ? _note.Text ?? string.Empty : string.Empty;
+
+    public bool Deferred
+    {
+        get => _deferred.IsChecked == true;
+        set => _deferred.IsChecked = value;
+    }
+
+    public void Commit()
+    {
+        _note.IsVisible = false;
+        if (!Model.Fields().Any(field => field.Area == PivotArea.Value))
+        {
+            ShowNote(_kit["pivot.needValue"]);
+            return;
+        }
+
+        if (_target.Apply(PivotId, Model.Fields(), Model.Options) is { } problem)
+        {
+            ShowNote(problem);
+            return;
+        }
+
+        Pending = false;
+        Show();
+    }
+
+    private void ShowNote(string text)
+    {
+        _note.Text = text;
+        _note.IsVisible = true;
+        Show();
+    }
+
+    private void Show() => UpdateButton.IsEnabled = Pending;
+}

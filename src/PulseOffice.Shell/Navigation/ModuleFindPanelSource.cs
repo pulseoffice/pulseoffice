@@ -37,8 +37,6 @@ public sealed class ModuleFindPanelSource : IFindPanelSource
         _highlighting = null;
     }
 
-    public Task OpenReplaceAsync(string query) => Active?.OpenReplaceAsync(query) ?? Task.CompletedTask;
-
     private IFindPanelSource? Active
     {
         get

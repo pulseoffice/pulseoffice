@@ -67,7 +67,9 @@ internal sealed class LedgerFillOptions
 
     public IChoiceListPopup List { get; set; } = new ChoiceListPopup();
 
-    public IReadOnlyList<string> Labels => [.. _options.Select(option => _texts[option.Key])];
+    public IReadOnlyList<string> Labels => [.. _options.Select(option => _texts[option.Key]), _texts["ledger.fillOptions.fillTo"]];
+
+    public event EventHandler? FillToRequested;
 
     public bool IsShown => _popup.IsOpen;
 
@@ -80,6 +82,12 @@ internal sealed class LedgerFillOptions
 
     public bool Choose(int index)
     {
+        if (index == _options.Count)
+        {
+            Hide();
+            FillToRequested?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
         if (index < 0 || index >= _options.Count) return false;
         Hide();
         return _operations.RefillAs(_options[index].Mode);

@@ -45,6 +45,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
     public Avalonia.Controls.Control? Footer { get; private set; }
 
     private readonly string _confirmKey;
+    private readonly bool _stacked;
 
     public DataImportView(
         IConnectionDirectory connections,
@@ -55,8 +56,10 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         IIconCatalog? icons = null,
         InterfaceDensity density = InterfaceDensity.Compact,
         string confirmKey = "data.import.insert",
-        IDatabaseProviderNames? providerNames = null)
+        IDatabaseProviderNames? providerNames = null,
+        bool stacked = false)
     {
+        _stacked = stacked;
         _confirmKey = confirmKey;
         _providerNames = providerNames ?? new DatabaseProviderNames();
         _connections = connections ?? throw new ArgumentNullException(nameof(connections));
@@ -79,6 +82,18 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
             .WithCancel(_texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(_texts[_confirmKey], Confirm, primary: true);
 
+        var sidebar = Sidebar();
+        if (_stacked)
+        {
+            sidebar.Height = 150;
+            _outcome.FontSize = _metrics.FontSizeSmall;
+            _outcome.TextWrapping = TextWrapping.Wrap;
+            _outcome.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            var query = QueryArea();
+            query.Height = 420;
+            return new StackPanel { Spacing = _metrics.SpacingMedium, Children = { sidebar, query, _outcome } };
+        }
+
         var layout = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("200,*"),
@@ -87,12 +102,11 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
             Height = 420,
         };
 
-        var sidebar = Sidebar();
         Grid.SetColumn(sidebar, 0);
         Grid.SetRowSpan(sidebar, 2);
 
-        var query = QueryArea();
-        Grid.SetColumn(query, 1);
+        var queryArea = QueryArea();
+        Grid.SetColumn(queryArea, 1);
 
         _outcome.FontSize = _metrics.FontSizeSmall;
         _outcome.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
@@ -102,7 +116,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         Grid.SetRow(_outcome, 1);
 
         layout.Children.Add(sidebar);
-        layout.Children.Add(query);
+        layout.Children.Add(queryArea);
         layout.Children.Add(_outcome);
 
         return layout;
@@ -199,6 +213,10 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
 
         return layout;
     }
+
+    public string Outcome => _outcome.Text ?? string.Empty;
+
+    public void Reload() => LoadConnections();
 
     private void LoadConnections()
     {
@@ -307,16 +325,21 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
 
     private async Task ConfirmAsync()
     {
-        if (Chosen() is not { } connection) return;
-        if (_sql.Text is not { Length: > 0 } sql) return;
+        if (await ChoiceAsync().ConfigureAwait(true) is { } choice) Completed?.Invoke(this, choice);
+    }
+
+    public async Task<DataImportChoice?> ChoiceAsync()
+    {
+        if (Chosen() is not { } connection) return null;
+        if (_sql.Text is not { Length: > 0 } sql) return null;
 
         if (_previewed != (connection.Id, sql)) await GuardedPreviewAsync().ConfigureAwait(true);
-        if (_previewed != (connection.Id, sql) || _sql.Text != sql || Chosen()?.Id != connection.Id) return;
+        if (_previewed != (connection.Id, sql) || _sql.Text != sql || Chosen()?.Id != connection.Id) return null;
 
-        Completed?.Invoke(this, new DataImportChoice(
+        return new DataImportChoice(
             _tables.SelectedItem as string ?? connection.DisplayName,
             new DataQuerySource { ConnectionId = connection.Id, Sql = sql },
             _snapshot,
-            _headers.IsChecked ?? true));
+            _headers.IsChecked ?? true);
     }
 }

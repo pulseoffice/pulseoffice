@@ -118,10 +118,10 @@ public sealed class GuiBatteryL21Tests
         scene.Engine.SetValue(new SheetCell(0, new CellAddress(0, 1)), CellValue.Number(2));
         scene.Engine.SetFormula(new SheetCell(0, new CellAddress(0, 0)), "=B1*2");
         var commands = new LedgerAnalysisCommands(scene.Context, Fake<Engine.Operations.IGoalSeek>(), Fake<Engine.Operations.ISolver>(),
-            Fake<Engine.Operations.IScenarioManager>(), new Engine.Operations.DependencyTracer(), Fake<Analysis.ISolverConstraintRows>(),
-            Fake<Dialogs.IScenarioPlanner>(), Fake<IDialogService>(), scene.Status, Fake<Dialogs.ISheetReferenceSources>(),
+            new Engine.Operations.DependencyTracer(), Fake<Analysis.ISolverConstraintRows>(),
+            Fake<IDialogService>(), scene.Status, Fake<Dialogs.ISheetReferenceSources>(),
             Fake<Dialogs.ISheetReferenceReader>(), Texts, null!, Fake<DataDialogs.ILedgerDialogProbes>(), new SheetEditGuard(),
-            Fake<PulseOffice.UI.Controls.Preview.IDebounceTimerFactory>(), Fake<Engine.Operations.IInvalidDataFinder>());
+            Fake<PulseOffice.UI.Controls.Preview.IDebounceTimerFactory>(), Fake<Engine.Operations.IInvalidDataFinder>(), null!, null!);
 
         await Run(commands.GetCommands(), "ledger.trace.fillMode");
         Assert.True(commands.FillMode);
@@ -144,11 +144,56 @@ public sealed class GuiBatteryL21Tests
         scene.Selection = new CellRange(new CellAddress(0, 0), new CellAddress(2, 1));
         var commands = new LedgerNameCommands(scene.Context, Fake<IDialogService>(), scene.Status, Texts,
             new Engine.Operations.DefinedNameRules(), Fake<Engine.Evaluation.INameAnchoring>(), Fake<Dialogs.ISheetReferenceSources>(),
-            null!, new Engine.Operations.SheetRangeReferences());
+            null!, null!);
 
         await Run(commands.GetCommands(), "ledger.name.fromLabels");
 
         Assert.Equal(Texts.Format("names.created", 1), scene.Status.Messages.Last());
+    }
+
+    [Fact]
+    public async Task The_names_panel_deletes_a_name_as_one_undo_step()
+    {
+        var scene = new Scene();
+        scene.Workbook.DefineName(new DefinedName("Price", "$Sheet1.$A$2:$A$3"));
+        var source = new Panels.LedgerNameSource(scene.Context, Fake<IDialogService>(), scene.Status, Texts, new Engine.Operations.DefinedNameRules(),
+            Fake<Engine.Evaluation.INameAnchoring>(), Fake<Dialogs.ISheetReferenceSources>(), new Engine.Operations.SheetRangeReferences());
+        using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
+        model.Attach();
+
+        Assert.Equal("Price", Assert.Single(model.Rows).Title);
+        Assert.True(await model.ActAsync(PulseOffice.UI.Controls.Panels.ListPanelActions.Delete, CancellationToken.None));
+        Assert.Empty(scene.Workbook.DefinedNames);
+        Assert.Empty(model.Rows);
+
+        scene.Context.History!.Undo();
+        Assert.Single(scene.Workbook.DefinedNames);
+        Assert.Single(model.Rows);
+    }
+
+    [Fact]
+    public async Task The_scenarios_panel_reorders_and_deletes_one_step_at_a_time()
+    {
+        var scene = new Scene();
+        var sheet = scene.Workbook.Sheets[0];
+        var range = CellRange.Single(CellAddress.First);
+        sheet.Scenarios.AddRange([new Scenario { Name = "Low", Range = range, Values = new Dictionary<CellAddress, CellValue>() }, new Scenario { Name = "High", Range = range, Values = new Dictionary<CellAddress, CellValue>() }]);
+        var source = new Panels.LedgerScenarioSource(scene.Context, Fake<Engine.Operations.IScenarioManager>(), new Dialogs.ScenarioPlanner(), Fake<IDialogService>(),
+            scene.Status, Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), new SheetEditGuard(), Texts);
+        using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
+        model.Attach();
+
+        model.Select(1);
+        Assert.True(await model.ActAsync(Panels.LedgerScenarioSource.Up, CancellationToken.None));
+        Assert.Equal(["High", "Low"], sheet.Scenarios.Select(scenario => scenario.Name));
+        model.Select(0);
+        Assert.True(await model.ActAsync(PulseOffice.UI.Controls.Panels.ListPanelActions.Delete, CancellationToken.None));
+        Assert.Equal(["Low"], model.Rows.Select(row => row.Title));
+
+        scene.Context.History!.Undo();
+        Assert.Equal(["High", "Low"], model.Rows.Select(row => row.Title));
+        scene.Context.History.Undo();
+        Assert.Equal(["Low", "High"], sheet.Scenarios.Select(scenario => scenario.Name));
     }
 
     [Fact]

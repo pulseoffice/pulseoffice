@@ -254,6 +254,49 @@ dei blocchi".
    setup: D consumes them through the interface and, if B is not yet merged, leaves that tab as it is until the merge.
 3. Every block updates `docs/worklog.md` and, at the end, this table (status column to be added).
 
+## Interaction redesign, wave 2 (approved 2026-12-16)
+
+The user approved all sixteen proposals of `docs/gui-battery/2026-12-13-ux-proposals.md` (sub-area V2.1 of the GUI
+battery). Each is built for all the modules it names, as shared components (working rule 10), with tests, both themes and
+the five languages; each modal it replaces is removed only when its panel or popup covers every option it had.
+
+Order, in phases (at most two agents at a time, each in its own worktree):
+
+| Phase | Proposals | Why first |
+|---|---|---|
+| A | 1 contextual object tabs, 7 one Find panel, 16 small modals removed | frequent tasks, no dependencies, small |
+| B | 3 AutoFilter popup, 5 comments in the balloon | frequent tasks, independent of the Format panel |
+| C | 2 Format side panel with live preview | foundation for 4, 8 and 12 |
+| D | 8 picture tools on the picture, 4 chart editing in a panel | build on 2 |
+| E | 12 styles panel, 11 table editing in place | build on 1 and 2 |
+| F | 6 animations panel and gallery, 10 conditional formatting gallery and rules panel | galleries with live preview |
+| G | 13 one print surface, 14 checks and lists as panels | surfaces replacing modals |
+| H | 9 pivot panel beside the live table, 15 guided data flows | largest, data heavy |
+
+User decision (2026-12-16): all eight phases are built first, and the tests run only after phase H. During the phases
+agents build (compile) and write the tests for what they change, but run no test suite; at the end one
+`tools/run-tests.py --changed main --sweeps` run, fixes, then a Linux visual pass over the whole redesign; Windows is
+rechecked when the VM is available. Progress goes to `docs/worklog.md`, leftovers to `docs/audit-queue.md`.
+
+### Closing GUI battery for the redesign (user rule, 2026-12-16)
+
+Because wave 2 restructures parts of the interface, it ends with a dedicated GUI battery run on **Windows (the VM)** and
+on **Linux**, after the final test run and its fixes. It is written as a new area **U** in `docs/gui-battery.md` (same
+method, PASS/FAIL/SKIP, results in `docs/gui-battery/<date>-<os>-U*.md`) and covers, per proposal and per module:
+
+- the new surface itself: opening from ribbon, menu, context menu, palette and shortcut; placement near window edges;
+  keyboard (Tab, Enter, Esc, arrows), focus return, screen-reader names; light and dark themes; HiDPI;
+- every option of each removed modal, found again in its new panel, popup or ribbon place (a checklist per modal);
+- one undo step per committed change, redo, and nothing applied when the document changed under a non-modal surface;
+- live preview correctness against the saved file (ODF and OOXML round trip of what the panel changed);
+- contextual tabs appearing and leaving with the selection, never stealing the current tab;
+- macros, the MCP agent and the command sweeps reaching the same command ids;
+- the five languages for clipped or overflowing labels (at least Italian and German);
+- platform specifics: Windows shortcuts and popups over the snap layouts, Linux X11 popups and file choosers; macOS is
+  listed for the user (area M).
+
+Defects found go to the fix round, then a recheck of the failed items on both systems.
+
 ## Reference captures
 
 The 30 captures of the survey were kept only in a session scratchpad and are gone. What they showed is described in

@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
+using PulseOffice.Platform;
 using PulseOffice.Presentations;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Choices;
@@ -29,14 +30,22 @@ public sealed record AnimationPaneServices(
     IMeasureUnits Units,
     IIconCatalog Icons,
     ITextCatalog Texts,
-    IGalleryNavigator Navigator);
+    IGalleryNavigator Navigator,
+    IAnimationSubtypeTable? Subtypes = null,
+    ITextIterationReveal? Iteration = null,
+    IFileDialogService? Files = null);
 
 public sealed record AnimationPaneContext(
     Slide Slide,
     Func<SlideElement?> Selection,
     Func<string, string> TargetName,
     Action<IReadOnlyList<AnimationEffect>> Replace,
-    Action Play);
+    Action Play)
+{
+    public Func<IReadOnlyList<string>> Sounds { get; init; } = () => [];
+
+    public Action<string> PlayFrom { get; init; } = _ => { };
+}
 
 public sealed class AnimationPane : UserControl
 {
@@ -50,6 +59,7 @@ public sealed class AnimationPane : UserControl
     private readonly ContentControl _options = new();
     private readonly Border _dropMarker = new() { Height = 2, IsHitTestVisible = false, IsVisible = false };
     private readonly List<Button> _rows = [];
+    private readonly AnimationEffectOptions _optionsBuilder;
     private string? _selectedId;
     private int _dragFrom = -1;
     private Point _dragOrigin;
@@ -61,6 +71,7 @@ public sealed class AnimationPane : UserControl
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _dropMarker.Themed(Border.BackgroundProperty, "PulseAccent");
+        _optionsBuilder = new AnimationEffectOptions(this, _context, _services, _metrics);
 
         var add = new Button
         {
@@ -117,6 +128,10 @@ public sealed class AnimationPane : UserControl
 
     public ContentControl Options => _options;
 
+    public Button? PlayFromButton => _optionsBuilder.PlayFromButton;
+
+    public IReadOnlyList<string> DirectionsOf(AnimationEffect effect) => _optionsBuilder.Directions(effect);
+
     private ITextCatalog Texts => _services.Texts;
 
     private IReadOnlyList<AnimationEffect> Effects => [.. _context.Slide.Animations];
@@ -144,7 +159,7 @@ public sealed class AnimationPane : UserControl
             _list.Children.Add(button);
         }
 
-        _options.Content = view.Rows.FirstOrDefault(row => row.Effect.Id == _selectedId)?.Effect is { } selected ? OptionsFor(selected) : null;
+        _options.Content = view.Rows.FirstOrDefault(row => row.Effect.Id == _selectedId)?.Effect is { } selected ? _optionsBuilder.Build(selected) : null;
     }
 
     public void Select(string id)
@@ -271,138 +286,7 @@ public sealed class AnimationPane : UserControl
 
     private string Seconds(int milliseconds) => (milliseconds / 1000.0).ToString("0.##", CultureInfo.CurrentCulture);
 
-    private Control OptionsFor(AnimationEffect effect)
-    {
-        var section = new DialogSection(Texts["deck.motion.effectOptions"], _metrics);
-        Grid.SetIsSharedSizeScope(section, true);
-
-        var change = new Button
-        {
-            Content = ChoiceFace(_services.Looks.PresetName(effect.Preset)),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-        };
-        AutomationProperties.SetName(change, Texts["deck.animationDialog.preset"]);
-        change.Flyout = GalleryFlyout(choice => Edit(_services.Ordering.Rechosen(effect, choice.Category, choice.Preset)), effect);
-        section.Add(Texts["deck.animationDialog.preset"], change);
-
-        var triggers = Enum.GetValues<AnimationTrigger>();
-        var start = new IconChoiceGroup(
-            [.. triggers.Select(trigger => new IconChoice(trigger.ToString(),
-                $"deck.motion.trigger.{char.ToLowerInvariant(trigger.ToString()[0])}{trigger.ToString()[1..]}", _services.Looks.TriggerName(trigger)))],
-            _services.Icons, _metrics, Texts["deck.animationDialog.trigger"], Array.IndexOf(triggers, effect.Trigger));
-        start.SelectionChanged += (_, index) => Edit(effect with { Trigger = triggers[index] });
-        section.Add(Texts["deck.animationDialog.trigger"], start);
-
-        section.Add(Texts["deck.motion.triggerShape"], TriggerShapes(effect));
-
-        var rewind = new CheckBox { Content = Texts["deck.motion.rewind"], IsChecked = effect.Rewind };
-        rewind.IsCheckedChanged += (_, _) =>
-        {
-            if ((rewind.IsChecked == true) != effect.Rewind) Edit(effect with { Rewind = rewind.IsChecked == true });
-        };
-        section.Add(null, rewind, DialogRowKind.Wide);
-
-        var duration = Measure("s", effect.DurationMs / 1000.0, 0.05, 600, 0.25, Texts["deck.motion.duration"]);
-        duration.ValueCommitted += (_, value) => Edit(effect with { DurationMs = (int)Math.Round(value * 1000) });
-        Scrubbed(section.Add(Texts["deck.motion.duration"], duration), duration);
-
-        var delay = Measure("s", effect.DelayMs / 1000.0, 0, 600, 0.25, Texts["deck.motion.delay"]);
-        delay.ValueCommitted += (_, value) => Edit(effect with { DelayMs = (int)Math.Round(value * 1000) });
-        Scrubbed(section.Add(Texts["deck.motion.delay"], delay), delay);
-
-        var repeat = Measure("×", effect.Repeat, 1, 100, 1, Texts["deck.animationDialog.repeat"], integer: true);
-        repeat.ValueCommitted += (_, value) => Edit(effect with { Repeat = Math.Max(1, (int)Math.Round(value)) });
-        Scrubbed(section.Add(Texts["deck.animationDialog.repeat"], repeat), repeat);
-        repeat.IsEnabled = !effect.RepeatsIndefinitely;
-        section.Add(Texts["deck.motion.repeatUntil"], RepeatEnds(effect));
-
-        var index = Effects.ToList().FindIndex(candidate => candidate.Id == effect.Id);
-        var earlier = Action("deck.motion.moveEarlier", Texts["deck.animationDialog.earlier"], () => Move(index, index - 1));
-        earlier.IsEnabled = index > 0;
-        var later = Action("deck.motion.moveLater", Texts["deck.animationDialog.later"], () => Move(index, index + 1));
-        later.IsEnabled = index >= 0 && index < Effects.Count - 1;
-        var remove = Action("deck.motion.remove", Texts["deck.animationDialog.remove"], () => Remove(effect.Id));
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { earlier, later, remove } };
-        section.Add(null, actions, DialogRowKind.Wide);
-        return section;
-    }
-
-    private Control ChoiceFace(string name)
-    {
-        var face = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
-        var chevron = new IconView(InterfaceGlyphs.ChevronDown, 10) { VerticalAlignment = VerticalAlignment.Center }
-            .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary);
-        Grid.SetColumn(chevron, 1);
-        face.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
-        face.Children.Add(chevron);
-        return face;
-    }
-
-    private ComboBox RepeatEnds(AnimationEffect effect)
-    {
-        var ends = Enum.GetValues<AnimationRepeatEnd>();
-        var box = new ComboBox
-        {
-            ItemsSource = ends.Select(end => Texts[$"deck.motion.repeatUntil.{char.ToLowerInvariant(end.ToString()[0])}{end.ToString()[1..]}"]).ToList(),
-            SelectedIndex = Array.IndexOf(ends, effect.RepeatUntil),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            MinWidth = 0,
-        };
-        AutomationProperties.SetName(box, Texts["deck.motion.repeatUntil"]);
-        box.SelectionChanged += (_, _) =>
-        {
-            if (box.SelectedIndex < 0 || box.SelectedIndex >= ends.Length) return;
-            if (ends[box.SelectedIndex] != effect.RepeatUntil) Edit(effect with { RepeatUntil = ends[box.SelectedIndex] });
-        };
-        return box;
-    }
-
-    private ComboBox TriggerShapes(AnimationEffect effect)
-    {
-        var shapes = _context.Slide.InZOrder().Select(element => element.Id).ToList();
-        if (effect.TriggerShapeId is { } current && !shapes.Contains(current, StringComparer.Ordinal)) shapes.Add(current);
-        var items = new List<string?> { null };
-        items.AddRange(shapes);
-        var box = new ComboBox
-        {
-            ItemsSource = items.Select(id => id is null ? Texts["deck.motion.triggerSequence"] : Texts.Format("deck.motion.triggeredBy", _context.TargetName(id))).ToList(),
-            SelectedIndex = Math.Max(0, items.IndexOf(effect.TriggerShapeId)),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            MinWidth = 0,
-        };
-        AutomationProperties.SetName(box, Texts["deck.motion.triggerShape"]);
-        box.SelectionChanged += (_, _) =>
-        {
-            if (box.SelectedIndex < 0 || box.SelectedIndex >= items.Count) return;
-            var chosen = items[box.SelectedIndex];
-            if (!string.Equals(chosen, effect.TriggerShapeId, StringComparison.Ordinal)) Edit(effect with { TriggerShapeId = chosen });
-        };
-        return box;
-    }
-
-    private void Scrubbed(DialogRow row, MeasureField field)
-    {
-        if (row.Label is { } label) field.AttachScrubber(label);
-    }
-
-    private MeasureField Measure(string unit, double value, double minimum, double maximum, double step, string name, bool integer = false) =>
-        new(new MeasureEntry(new MeasureOptions(unit, minimum, maximum, step) { Integer = integer, LargeStep = integer ? 5 : 1 },
-            _services.Units, CultureInfo.CurrentCulture), value, Texts, _metrics, name, boxWidth: 56)
-        {
-            HorizontalAlignment = HorizontalAlignment.Left,
-        };
-
-    private Button Action(string icon, string label, Action run)
-    {
-        var button = new Button { Content = Icon(icon), Padding = new Thickness(_metrics.SpacingSmall, 2) };
-        AutomationProperties.SetName(button, label);
-        ToolTip.SetTip(button, label);
-        button.Click += (_, _) => run();
-        return button;
-    }
-
-    private Flyout GalleryFlyout(Action<AnimationPresetChoice> chosen, AnimationEffect? current)
+    internal Flyout GalleryFlyout(Action<AnimationPresetChoice> chosen, AnimationEffect? current)
     {
         var flyout = new Flyout { Placement = PlacementMode.LeftEdgeAlignedTop };
         flyout.Opening += (_, _) =>
@@ -513,7 +397,7 @@ public sealed class AnimationPane : UserControl
 
     private void Later(Action run) => Avalonia.Threading.Dispatcher.UIThread.Post(run);
 
-    private Control Icon(string key, string? colorKey = null, double scale = 0.8)
+    internal Control Icon(string key, string? colorKey = null, double scale = 0.8)
     {
         if (_services.Icons.Find(key) is not { } geometry) return new Border { Width = _metrics.IconSize * scale };
         return new IconView(geometry, _metrics.IconSize * scale) { VerticalAlignment = VerticalAlignment.Center }

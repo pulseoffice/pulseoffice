@@ -15,7 +15,8 @@ public sealed class DeckMasterCommands(
     ITextCatalog texts,
     Themes.IThemeNames names,
     Design.MasterGalleryServices gallery,
-    Design.MasterElementsServices elementViews) : DeckCommandSet(context)
+    Design.MasterElementsServices elementViews,
+    Design.IDeckPanelEditing panels) : DeckCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -77,7 +78,7 @@ public sealed class DeckMasterCommands(
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
         var available = t.Deck.Masters.ToList();
-        var result = await dialogs.ShowAsync<Design.MasterGalleryResult>(
+        var result = await panels.EditAsync<Design.MasterGalleryResult>(t, "deck.masterChange", texts["command.deck.master.change.title"],
             new Design.MasterGalleryView(new Design.MasterGalleryRequest(
                 [.. available.Select(master => new Design.MasterGalleryItem(master, Label(master)))],
                 Math.Max(0, available.IndexOf(t.Deck.MasterOf(slide))),
@@ -85,8 +86,11 @@ public sealed class DeckMasterCommands(
                 [
                     new Design.MasterGalleryAction("all", texts["deck.motion.applyAll"]),
                     new Design.MasterGalleryAction("slide", texts["deck.motion.apply"], Primary: true),
-                ], t.Deck.Size), gallery),
-            new DialogOptions { TitleKey = "command.deck.master.change.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
+                ], t.Deck.Size), gallery, inPanel: true),
+            preview =>
+            {
+                if (preview.Index >= 0 && preview.Index < available.Count && t.Deck.Slides.Contains(slide)) t.Actions.Layouts.ChangeMaster([slide], available[preview.Index]);
+            }, ct).ConfigureAwait(true);
         if (result is null || result.Index < 0 || result.Index >= available.Count || !t.Deck.Masters.Contains(available[result.Index])) return;
         if (result.Action != "all" && !Holds(t, slide)) return;
         IReadOnlyList<Slide> targets = result.Action == "all" ? [.. t.Deck.Slides] : [slide];
@@ -98,9 +102,12 @@ public sealed class DeckMasterCommands(
         if (Context.Target is not { } t) return;
         var master = t.ViewMode() == DeckViewMode.Master ? t.EditedMaster() : t.CurrentSlide() is { } slide ? t.Deck.MasterOf(slide) : null;
         if (master is null) return;
-        var elements = await dialogs.ShowAsync<MasterElements>(
-            new Design.MasterElementsView(t.Deck, master, elementViews),
-            new DialogOptions { TitleKey = "command.deck.master.elements.title", PreferredWidth = 660 }, ct).ConfigureAwait(true);
+        var elements = await panels.EditAsync<MasterElements>(t, "deck.masterElements", texts["deck.action.masterElements"],
+            new Design.MasterElementsView(t.Deck, master, elementViews, inPanel: true),
+            preview =>
+            {
+                if (t.Deck.Masters.Contains(master)) t.Actions.ReplaceMaster(master with { Elements = preview });
+            }, ct).ConfigureAwait(true);
         if (elements is null || !t.Deck.Masters.Contains(master)) return;
         t.Actions.ReplaceMaster(master with { Elements = elements });
     }

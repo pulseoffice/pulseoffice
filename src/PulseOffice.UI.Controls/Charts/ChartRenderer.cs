@@ -11,7 +11,7 @@ public enum ChartRenderMode
     Thumbnail,
 }
 
-public sealed class ChartRenderer
+public sealed partial class ChartRenderer
 {
     private readonly IReadOnlyList<Plots.IChartPlot> _plots;
     private readonly Plots.IChartPlot _fallback;

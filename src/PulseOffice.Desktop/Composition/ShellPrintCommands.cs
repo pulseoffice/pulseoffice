@@ -48,7 +48,7 @@ public sealed class ShellPrintCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => operations.For(workspace.Active) is not null,
-            Execute = (_, ct) => PrintAsync(ct),
+            Execute = (_, ct) => PrintSurfaceAsync(focusPages: false, ct),
         },
 
         new CommandDefinition
@@ -59,7 +59,7 @@ public sealed class ShellPrintCommands(
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => operations.For(workspace.Active) is not null,
-            Execute = (_, ct) => PreviewAsync(ct),
+            Execute = (_, ct) => PrintSurfaceAsync(focusPages: true, ct),
         },
 
         new CommandDefinition
@@ -98,30 +98,6 @@ public sealed class ShellPrintCommands(
     {
         document.CommitPendingEdits();
         return document;
-    }
-
-    private async Task PreviewAsync(CancellationToken ct)
-    {
-        if (Active() is not { } active) return;
-
-        if (active.Operations.BuildPrintable(active.Document) is not { } printable)
-        {
-            status.Report(texts["status.print.empty"], NotificationSeverity.Warning);
-            return;
-        }
-
-        var print = false;
-        await dialogs.ShowAsync(
-            new PulseOffice.UI.Controls.Printing.PrintPreviewView(printable, texts, canvases, print: () => print = true),
-            new DialogOptions
-            {
-                TitleKey = "command.shell.file.printPreview.title",
-                PreferredWidth = 1240,
-                PreferredHeight = 900,
-            },
-            ct).ConfigureAwait(true);
-
-        if (print) await PrintAsync(ct).ConfigureAwait(true);
     }
 
     private async Task ExportPdfAsync(bool direct, CancellationToken ct)
@@ -223,7 +199,7 @@ public sealed class ShellPrintCommands(
             written is null ? null : new CallbackNotificationAction(texts["notification.action.open"], () => opener.OpenFile(written)));
     }
 
-    private async Task PrintAsync(CancellationToken ct)
+    private async Task PrintSurfaceAsync(bool focusPages, CancellationToken ct)
     {
         if (Active() is not { } active) return;
 
@@ -246,18 +222,28 @@ public sealed class ShellPrintCommands(
             return built;
         }
 
+        var exportPdf = false;
         var choice = await dialogs.ShowAsync<PrintChoice>(
-            new PrintPromptView(new PrintPromptRequest(targets, capabilities, Build, imposition, ranges)
+            new PrintSurfaceView(new PrintPromptRequest(targets, capabilities, Build, imposition, ranges)
             {
                 InitialCopies = preferences.Copies,
                 InitialDuplex = preferences.Duplex,
+                InitialCollate = preferences.Collate,
+                SaveDefaults = chosen => SaveDefaults(chosen, targets),
+                ExportPdf = () => exportPdf = true,
                 Papers = papers.All,
                 SupportsComments = active.Operations.SupportsPrintComments(active.Document),
                 InitialComments = active.Operations.PrintCommentsByDefault,
                 Profile = active.Operations.Print(active.Document),
-            }, texts, canvases),
-            new DialogOptions { TitleKey = "dialog.print.title", PreferredWidth = 860 }, ct)
+            }, texts, canvases, focusPages: focusPages),
+            new DialogOptions { TitleKey = "dialog.print.title", PreferredWidth = 1240, FillsWindow = true }, ct)
             .ConfigureAwait(true);
+
+        if (exportPdf)
+        {
+            await ExportPdfAsync(direct: false, ct).ConfigureAwait(true);
+            return;
+        }
 
         if (choice is null) return;
 
@@ -320,8 +306,24 @@ public sealed class ShellPrintCommands(
             preferred is null ? printer.IsDefault : printer.Id == preferred))];
     }
 
+    private void SaveDefaults(PrintChoice choice, IReadOnlyList<PrintTarget> targets)
+    {
+        if (!choice.ToFile && choice.PrinterId is { } id) preferences.PrinterId = id;
+        preferences.Copies = choice.Options.Copies;
+        preferences.Collate = choice.Options.Collate;
+        preferences.Duplex = choice.Options.Duplex != DuplexMode.None;
+        var name = targets.FirstOrDefault(target => target.Id == preferences.PrinterId)?.Name;
+        status.Report(name is null ? texts["print.defaultsSaved"] : texts.Format("printer.chosen", name), NotificationSeverity.Success);
+    }
+
     private async Task PrinterSetupAsync(CancellationToken ct)
     {
+        if (Active() is not null)
+        {
+            await PrintSurfaceAsync(focusPages: false, ct).ConfigureAwait(true);
+            return;
+        }
+
         var service = printing.Current;
         var available = await service.PrintersAsync(ct).ConfigureAwait(true);
 

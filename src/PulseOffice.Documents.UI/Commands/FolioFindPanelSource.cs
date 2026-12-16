@@ -4,7 +4,7 @@ namespace PulseOffice.Documents.UI.Commands;
 
 public sealed class FolioFindPanelSource(FolioFindCommands commands) : IFindPanelSource
 {
-    public IFindReplaceTarget? Target() => commands.Target(withFormats: false);
+    public IFindReplaceTarget? Target() => commands.Target();
 
     public void Highlight(FindRequest request)
     {
@@ -13,6 +13,4 @@ public sealed class FolioFindPanelSource(FolioFindCommands commands) : IFindPane
     }
 
     public void ClearHighlights() => commands.Highlight(null);
-
-    public Task OpenReplaceAsync(string query) => commands.FindAsync(query.Length > 0 ? query : null, CancellationToken.None);
 }

@@ -55,6 +55,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public void RevealCell(CellAddress address) => Current.RevealCell(address);
 
+    public PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(CellAddress address) => Current.CommentAnchorAt(address);
+
     public bool ViewOption(string key) => Current.ViewOption(key);
 
     public void ToggleViewOption(string key) => Current.ToggleViewOption(key);
@@ -66,6 +68,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
     public void SelectSheet(int index) => Current.SelectSheet(index);
 
     public bool NudgeObjects(PulseOffice.UI.Controls.Shapes.ObjectNudge nudge) => Current.NudgeObjects(nudge);
+
+    public PulseOffice.UI.Controls.Formatting.ObjectPlace? PlaceOf(PlacedObject placed) => Current.PlaceOf(placed);
 
     public void Attach(SheetTarget target)
     {

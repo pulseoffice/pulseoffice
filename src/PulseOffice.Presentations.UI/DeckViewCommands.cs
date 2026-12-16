@@ -35,6 +35,7 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
         Option("deck.view.slidePane", o => o.ToggleSlidePane(), o => o.SlidePane),
         Option("deck.view.notesPane", o => o.ToggleNotesPane(), o => o.NotesPane),
         Option("deck.view.comments", o => o.ToggleComments(), o => o.ShowComments),
+        Option("deck.view.onionSkin", o => o.ToggleOnionSkin(), o => o.OnionSkin),
         Option("deck.view.qualityColor", o => o.SetQuality(SlideOutputQuality.Color), o => o.Quality == SlideOutputQuality.Color, o => o.Quality != SlideOutputQuality.Color),
         Option("deck.view.qualityGrayscale", o => o.SetQuality(SlideOutputQuality.Grayscale), o => o.Quality == SlideOutputQuality.Grayscale, o => o.Quality != SlideOutputQuality.Grayscale),
         Option("deck.view.qualityBlackWhite", o => o.SetQuality(SlideOutputQuality.BlackAndWhite), o => o.Quality == SlideOutputQuality.BlackAndWhite, o => o.Quality != SlideOutputQuality.BlackAndWhite),

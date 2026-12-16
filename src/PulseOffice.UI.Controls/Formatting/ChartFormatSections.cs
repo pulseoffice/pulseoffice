@@ -1,0 +1,205 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+using PulseOffice.Charts;
+using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Charts;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
+
+namespace PulseOffice.UI.Controls.Formatting;
+
+public sealed class ChartFormatSections(
+    IChartSettingsMapper mapper,
+    IChartFamilyCatalog families,
+    ITextCatalog texts,
+    ChartRenderer? renderer = null,
+    InterfaceDensity density = InterfaceDensity.Compact) : IFormatSectionProvider
+{
+    private static readonly LegendPosition[] LegendPositions =
+    [
+        LegendPosition.None, LegendPosition.Right, LegendPosition.Left, LegendPosition.Top, LegendPosition.Bottom,
+    ];
+
+    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(density);
+    private readonly ChartRenderer _renderer = renderer ?? new ChartRenderer();
+
+    public IEnumerable<FormatSection> Sections(IFormatTarget target)
+    {
+        if (target is not IChartFormatTarget { ChartSource: { } source } chartTarget || target.Content is not ChartDefinition) yield break;
+        var binding = new ChartBinding(chartTarget, source, mapper);
+        yield return new FormatSection(ChartPartFocus.TypeSection, () => TypeSection(binding));
+        yield return new FormatSection("chartTitles", () => TitlesSection(binding));
+        yield return new FormatSection("chartLegend", () => LegendSection(binding));
+        yield return new FormatSection("chartAxes", () => AxesSection(binding));
+        yield return new FormatSection("chartSeries", () => SeriesSection(binding));
+        yield return new FormatSection("chartLabels", () => LabelsSection(binding));
+        yield return new FormatSection("chartData", () => new ChartDataFormatSection(binding, Fields(binding), _metrics));
+    }
+
+    private ChartEditorFields Fields(ChartBinding binding) => new(texts, _metrics, binding.Source.Culture);
+
+    private StackPanel Stack() => new() { Spacing = _metrics.SpacingSmall };
+
+    private Control TypeSection(ChartBinding binding)
+    {
+        var fields = Fields(binding);
+        var type = binding.Settings.Type;
+        var infos = families.Families;
+        var familyIndex = Math.Max(0, infos.ToList().FindIndex(info => info.Family == families.FamilyOf(type)));
+        var ready = false;
+        ComboBox? types = null;
+        ComboBox? family = null;
+        family = fields.Choice("chart.panel.family", infos.Select(info => $"chart.family.{fields.Lower(info.Family.ToString())}"), () =>
+        {
+            if (!ready || types is null) return;
+            ready = false;
+            Fill(types, infos[FamilyIndex()].Types, null);
+            ready = true;
+            Chosen();
+        });
+        family.SelectedIndex = familyIndex;
+        types = fields.Choice("chart.panel.type", [], Chosen);
+        Fill(types, infos[familyIndex].Types, type);
+        ready = true;
+
+        int FamilyIndex() => Math.Clamp(family?.SelectedIndex ?? 0, 0, infos.Count - 1);
+
+        void Fill(ComboBox box, IReadOnlyList<ChartType> list, ChartType? selected)
+        {
+            box.ItemsSource = list.Select(item => texts[$"chart.type.{fields.Lower(item.ToString())}"]).ToArray();
+            box.SelectedIndex = selected is { } chosen ? Math.Max(0, list.ToList().IndexOf(chosen)) : 0;
+        }
+
+        void Chosen()
+        {
+            if (!ready || types is null) return;
+            var list = infos[FamilyIndex()].Types;
+            var chosen = list[Math.Clamp(types.SelectedIndex, 0, list.Count - 1)];
+            binding.Change("type", settings => settings with { Type = chosen });
+        }
+
+        var stack = Stack();
+        stack.Children.Add(fields.Field("chart.panel.family", family));
+        stack.Children.Add(fields.Field("chart.panel.type", types));
+        return stack;
+    }
+
+    private Control TitlesSection(ChartBinding binding)
+    {
+        var fields = Fields(binding);
+        var settings = binding.Settings;
+        var stack = Stack();
+        stack.Children.Add(fields.Field("chart.title", Text(fields, "chart.title", settings.Title, value => binding.Change("title", current => current with { Title = value }))));
+        var axes = _renderer.DrawsAxes(settings.Type);
+        var category = Text(fields, "chart.axis.category", settings.CategoryAxisTitle, value => binding.Change("categoryTitle", current => current with { CategoryAxisTitle = value }));
+        var value = Text(fields, "chart.axis.value", settings.ValueAxisTitle, text => binding.Change("valueTitle", current => current with { ValueAxisTitle = text }));
+        category.IsEnabled = axes;
+        value.IsEnabled = axes;
+        stack.Children.Add(fields.Field("chart.axis.category", category));
+        stack.Children.Add(fields.Field("chart.axis.value", value));
+        return stack;
+    }
+
+    private static TextBox Text(ChartEditorFields fields, string key, string? value, Action<string?> change)
+    {
+        var box = new TextBox { Text = value ?? string.Empty };
+        Avalonia.Automation.AutomationProperties.SetName(box, fields.Texts[key]);
+        box.TextChanged += (_, _) => change(string.IsNullOrEmpty(box.Text) ? null : box.Text);
+        return box;
+    }
+
+    private Control LegendSection(ChartBinding binding)
+    {
+        var fields = Fields(binding);
+        var ready = false;
+        ComboBox? legend = null;
+        legend = fields.Choice("chart.legend", LegendPositions.Select(position => $"chart.legend.{fields.Lower(position.ToString())}"), () =>
+        {
+            if (!ready || legend is null) return;
+            var position = LegendPositions[Math.Clamp(legend.SelectedIndex, 0, LegendPositions.Length - 1)];
+            binding.Change("legend", settings => settings with { Legend = position });
+        });
+        legend.SelectedIndex = Math.Max(0, Array.IndexOf(LegendPositions, binding.Settings.Legend));
+        ready = true;
+        var stack = Stack();
+        stack.Children.Add(fields.Field("chart.legend", legend));
+        return stack;
+    }
+
+    private Control AxesSection(ChartBinding binding)
+    {
+        var fields = Fields(binding);
+        var settings = binding.Settings;
+        var grid = fields.Check("chart.showGridLines", () => { });
+        grid.IsChecked = settings.ShowGridLines;
+        grid.IsCheckedChanged += (_, _) => binding.Change("grid", current => current with { ShowGridLines = grid.IsChecked == true });
+        grid.IsEnabled = _renderer.DrawsAxes(settings.Type);
+        var axes = new ChartAxisScaleEditor(fields, settings.CategoryAxisScale, settings.ValueAxisScale, settings.SecondaryValueAxisScale)
+        {
+            IsEnabled = _renderer.ScalesValues(settings.Type),
+        };
+        axes.Changed += (_, _) => binding.Change($"axis.{axes.Shown}", current => current with
+        {
+            CategoryAxisScale = axes.Scale(ChartAxisRole.Category),
+            ValueAxisScale = axes.Scale(ChartAxisRole.Value),
+            SecondaryValueAxisScale = axes.Scale(ChartAxisRole.SecondaryValue),
+        });
+        var stack = Stack();
+        stack.Children.Add(grid);
+        stack.Children.Add(axes);
+        return stack;
+    }
+
+    private Control SeriesSection(ChartBinding binding)
+    {
+        var fields = Fields(binding);
+        var settings = binding.Settings;
+        var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames());
+        series.Changed += (_, _) => binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats });
+        var split = new ChartPieSplitEditor(fields, settings.PieSplit) { IsEnabled = settings.Type is ChartType.PieOfPie or ChartType.BarOfPie };
+        split.Changed += (_, _) => binding.Change("pieSplit", current => current with { PieSplit = split.Split });
+        var stack = Stack();
+        stack.Children.Add(series);
+        stack.Children.Add(Caption("chart.pieSplit"));
+        stack.Children.Add(split);
+        return stack;
+    }
+
+    private Control LabelsSection(ChartBinding binding)
+    {
+        var fields = Fields(binding);
+        var settings = binding.Settings;
+        var labels = new ChartDataLabelEditor(fields, settings.ShowDataLabels, settings.DataLabels);
+        labels.Changed += (_, _) => binding.Change("labels", current => current with { ShowDataLabels = labels.ShowsLabels, DataLabels = labels.Options });
+        return labels;
+    }
+
+    private TextBlock Caption(string key) => new TextBlock
+    {
+        Text = texts[key],
+        FontSize = _metrics.FontSizeSmall,
+        FontWeight = FontWeight.SemiBold,
+        Margin = new Avalonia.Thickness(0, _metrics.SpacingSmall, 0, 0),
+    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+}
+
+public sealed class ChartBinding(IChartFormatTarget target, ChartEditSource source, IChartSettingsMapper mapper)
+{
+    public ChartEditSource Source => source;
+
+    public ChartDefinition? Chart => target.Content as ChartDefinition;
+
+    public ChartSettings Settings => Chart is { } chart ? mapper.From(chart) : new ChartSettings { Type = ChartType.Column };
+
+    public ChartData Data(ChartSettings settings) =>
+        Chart is { } chart && mapper.Apply(chart, settings) is var applied ? applied.Coloured(source.Data(applied)) : ChartData.Empty;
+
+    public IReadOnlyList<string> SeriesNames() => [.. Data(Settings).Series.Select(series => series.Name)];
+
+    public void Change(string field, Func<ChartSettings, ChartSettings> edit)
+    {
+        if (Chart is not { } chart) return;
+        var updated = source.Settle(mapper.Apply(chart, edit(mapper.From(chart))));
+        target.ChangeContent($"chart.{field}", content => content is ChartDefinition ? updated : content);
+    }
+}

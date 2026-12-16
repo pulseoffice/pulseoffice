@@ -31,15 +31,13 @@ public sealed class LedgerShapeCommands(
     ISheetConnectors connectors,
     IQueryRefreshRunner queryRefresh,
     ISheetGrouping grouping,
-    IShapeStyling styling,
-    PulseOffice.UI.Controls.Shapes.IShapeStyleEditors shapeEditors,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener format,
     ITextCatalog texts,
     PulseOffice.UI.Controls.Objects.IChosenFileReader reader,
     IDimensionLineTemplate dimensions,
     PulseOffice.UI.Controls.Drawing.IDrawingToolState drawing,
     IShapeChooser shapes,
-    IConnectorSitesDialog connectorSites,
-    ShapeText.ILedgerShapeFitting? fitting = null) : LedgerCommandSet(context)
+    IConnectorSitesDialog connectorSites) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() => ShapeCommands();
 
@@ -116,7 +114,7 @@ public sealed class LedgerShapeCommands(
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => ObjectsEditable && Context.SelectedObject?.Content
                 is ShapeObject or Drawing.Freeform.FreeformObject,
-            Execute = (_, ct) => EditShapeAsync(ct),
+            Execute = (_, _) => OpenFormat(),
         },
 
         Prototype("ledger.connector.sites") with
@@ -571,38 +569,9 @@ public sealed class LedgerShapeCommands(
         return true;
     }
 
-    private async Task EditShapeAsync(CancellationToken ct)
+    private Task OpenFormat()
     {
-        if (Context.Workbook is not { } workbook || !ObjectsEditable) return;
-        if (Context.SelectedObject is not { } placed) return;
-
-        var editable = styling.Editable(placed.Content);
-        if (editable is null) return;
-
-        var updated = await dialogs.ShowAsync<StyledOutline>(
-            shapeEditors.Create(editable),
-            new DialogOptions { TitleKey = "dialog.shapeEdit.title", PreferredWidth = 720 }, ct)
-            .ConfigureAwait(true);
-
-        if (updated is null) return;
-
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var index = sheet.Objects.IndexOf(placed);
-        if (index < 0) return;
-
-        var content = styling.Apply(placed.Content, updated);
-        if (content is null) return;
-
-        var replacement = (fitting ?? new ShapeText.LedgerShapeFitting()).Fit(placed with { Content = content });
-
-        sheet.Objects[index] = replacement;
-
-        Context.History?.Push(new Document.Commands.DelegateAction(
-            texts["history.shape.edit"],
-            redo: () => sheet.Objects[index] = replacement,
-            undo: () => sheet.Objects[index] = placed));
-
-        Context.SelectObject(replacement);
-        Context.RequestRefresh();
+        if (ObjectsEditable && Context.SelectedObject is not null) format.Open("fill");
+        return Task.CompletedTask;
     }
 }

@@ -22,16 +22,17 @@ public sealed record FolioShapeServices(
     PulseOffice.UI.Controls.Shapes.IShapeStyleEditors Editors,
     IDialogService Dialogs,
     ITextCatalog Texts,
-    PulseOffice.UI.Controls.Objects.IBitmapPixels Pixels);
+    PulseOffice.UI.Controls.Objects.IBitmapPixels Pixels,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? Format = null);
 
 public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeServices services) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Style("folio.object.area", 0),
-        Style("folio.object.line", 1),
-        Style("folio.object.textAttributes", 3),
-        Style("folio.object.connectorAttributes", 1, connectors: true),
+        Style("folio.object.area", "fill"),
+        Style("folio.object.line", "line"),
+        Style("folio.object.textAttributes", "text"),
+        Style("folio.object.connectorAttributes", "line", connectors: true),
         Editing("folio.object.fontwork") with
         {
             Surface = CommandSurface.Advanced,
@@ -81,13 +82,17 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
     private EmbeddedObject? Content(FolioEditor editor) =>
         services.Objects.Selected(editor) is { Content: EmbeddedContent { Value: var value } } ? value : null;
 
-    private CommandDefinition Style(string id, int section, bool connectors = false) =>
+    private CommandDefinition Style(string id, string section, bool connectors = false) =>
         Editing(id) with
         {
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Content(editor) is { } content
                 && services.Styling.Editable(content) is not null && (!connectors || content is ConnectorObject),
-            Execute = (_, ct) => StyleAsync(section, ct),
+            Execute = (_, _) =>
+        {
+            services.Format?.Open(section);
+            return Task.CompletedTask;
+        },
         };
 
     private IReadOnlyList<string> _entered = [];
@@ -168,22 +173,6 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         };
         var y = (height - item.Size.Height.ToPoints()) * fraction;
         services.Objects.Change(editor, target => target.Placement = target.Placement with { Y = Twip.FromPoints(y), VerticalAlign = ObjectAlignment.None });
-    }
-
-    private async Task StyleAsync(int section, CancellationToken ct)
-    {
-        if (Editor is not { } editor || Content(editor) is not { } content || services.Styling.Editable(content) is not { } editable) return;
-        var storyText = services.Objects.StoryText(editor);
-        if (storyText is not null) editable = editable with { Text = storyText };
-        var updated = await services.Dialogs.ShowAsync<StyledOutline>(
-            services.Editors.Create(editable, section),
-            new DialogOptions { TitleKey = "dialog.shapeEdit.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
-        if (updated is null || Editor is not { } current) return;
-        if (storyText is not null && services.Objects.StoryText(current) is not null)
-            services.Objects.ReplaceWithStoryText(current, value => services.Styling.Apply(value, updated with { Text = (value as ShapeObject)?.Text }) ?? value, updated.Text ?? string.Empty);
-        else services.Objects.Replace(current, value => services.Styling.Apply(value, updated) ?? value);
-        if (Math.Abs(updated.RotationDegrees - (services.Objects.Selected(current)?.RotationDegrees ?? 0)) > 0.01)
-            services.Objects.Rotate(current, updated.RotationDegrees, relative: false);
     }
 
     private async Task FontworkAsync(CancellationToken ct)

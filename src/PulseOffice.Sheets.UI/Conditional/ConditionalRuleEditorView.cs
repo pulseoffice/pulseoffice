@@ -35,7 +35,7 @@ public sealed class ConditionalEditorServices(
     public IIconCatalog Icons { get; } = icons ?? throw new ArgumentNullException(nameof(icons));
 }
 
-public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Controls.Panels.ILivePreviewContent, IDialogFooterOwner
 {
     private const double FieldWidth = 260;
     private const double PairedFieldWidth = 120;
@@ -58,7 +58,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
     private string[] _operands;
     private string _formula;
 
-    public ConditionalRuleEditorView(ConditionalRule initial, string displayFormula, IReferenceSource ranges, ConditionalEditorServices services, ITextCatalog texts)
+    public ConditionalRuleEditorView(ConditionalRule initial, string displayFormula, IReferenceSource ranges, ConditionalEditorServices services, ITextCatalog texts, bool narrow = false)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -80,7 +80,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
                 TileWidth = 96,
                 ThumbnailHeight = 52,
                 FrameRadius = _metrics.RadiusTight,
-                Columns = 6,
+                Columns = narrow ? 3 : 6,
                 AccessibleName = texts["conditional.kind"],
             },
             _metrics);
@@ -92,6 +92,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
         _preview.Rule = _rule;
 
         _range = new RangeFieldControl(new RangeField("range", texts["conditional.appliesTo"], initial.RangeText, ranges), texts, _metrics);
+        _range.TextChanged += (_, _) => PreviewChanged?.Invoke(this, EventArgs.Empty);
 
         _parameters.Spacing = _metrics.SpacingSmall;
         _appearance.Spacing = _metrics.SpacingSmall;
@@ -103,13 +104,13 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
 
         var layout = new TwoPaneDialogLayout(_metrics) { Preview = _preview };
         var type = layout.AddSection(texts["conditional.kind"]);
-        type.Add(null, _kinds, DialogRowKind.Wide, editorWidth: 600);
+        type.Add(null, _kinds, DialogRowKind.Wide, editorWidth: narrow ? 300 : 600);
         var condition = layout.AddSection(texts["conditional.section.condition"]);
         condition.Add(texts["conditional.appliesTo"], _range, editorWidth: 260);
-        condition.Add(null, _parameters, DialogRowKind.Wide, editorWidth: 460);
+        condition.Add(null, _parameters, DialogRowKind.Wide, editorWidth: narrow ? 300 : 460);
         var look = layout.AddSection(texts["conditional.section.format"]);
-        look.Add(null, _appearance, DialogRowKind.Wide, editorWidth: 460);
-        look.Add(null, _message, DialogRowKind.Wide, editorWidth: 460);
+        look.Add(null, _appearance, DialogRowKind.Wide, editorWidth: narrow ? 300 : 460);
+        look.Add(null, _message, DialogRowKind.Wide, editorWidth: narrow ? 300 : 460);
 
         _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -121,6 +122,10 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
     }
 
     public event EventHandler<object?>? Completed;
+
+    public event EventHandler? PreviewChanged;
+
+    public object? PreviewResult() => Draft;
 
     public Control? Footer => _footer;
 
@@ -204,6 +209,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
         _rule = rule;
         _preview.Rule = rule;
         _message.IsVisible = false;
+        PreviewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void Build()
@@ -283,7 +289,11 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
             case ConditionalRuleKind.Formula:
                 var formula = new TextBox { Text = _formula, PlaceholderText = _texts["conditional.formula.placeholder"], FontFamily = new FontFamily("Menlo, Consolas, monospace") };
                 AutomationProperties.SetName(formula, _texts["condition.formula"]);
-                formula.TextChanged += (_, _) => _formula = formula.Text ?? string.Empty;
+                formula.TextChanged += (_, _) =>
+                {
+                    _formula = formula.Text ?? string.Empty;
+                    PreviewChanged?.Invoke(this, EventArgs.Empty);
+                };
                 _parameters.Children.Add(Labelled(_texts["condition.formula"], formula));
                 break;
         }
@@ -319,6 +329,7 @@ public sealed class ConditionalRuleEditorView : UserControl, IDialogContent, IDi
     {
         if (_operands.Length <= position) Array.Resize(ref _operands, position + 1);
         _operands[position] = value;
+        PreviewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void BuildStyle()

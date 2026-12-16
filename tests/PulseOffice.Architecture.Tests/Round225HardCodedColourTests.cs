@@ -6,7 +6,7 @@ namespace PulseOffice.Architecture.Tests;
 public sealed class Round225HardCodedColourTests
 {
     private static readonly Regex Literal = new(
-        @"Color\.FromRgb\(|Color\.FromArgb\(|Color\.Parse\(""#|Colors\.(?!Transparent\b)[A-Z]\w*|Brushes\.(?!Transparent\b)[A-Z]\w*",
+        @"Color\.FromRgb\(|Color\.FromArgb\(|Color\.Parse\(""#|(?<!\w)Colors\.(?!Transparent\b)[A-Z]\w*|(?<!\w)Brushes\.(?!Transparent\b)[A-Z]\w*",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly IReadOnlyDictionary<string, int> Allowed = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -99,7 +99,6 @@ public sealed class Round225HardCodedColourTests
         ["PulseOffice.UI.Controls/Formulas/FormulaObjectRenderer.cs"] = 1,
         ["PulseOffice.UI.Controls/Formulas/FormulaRenderer.cs"] = 1,
         ["PulseOffice.UI.Controls/IconView.cs"] = 1,
-        ["PulseOffice.UI.Controls/Objects/ColorCorrectionView.cs"] = 1,
         ["PulseOffice.UI.Controls/Objects/ContourEditorView.cs"] = 6,
         ["PulseOffice.UI.Controls/Objects/ExternalLinksView.cs"] = 2,
         ["PulseOffice.UI.Controls/Objects/ImageMapEditorView.cs"] = 1,

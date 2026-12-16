@@ -110,10 +110,12 @@ public class LedgerRound6bAuditTests
         scene.Workbook.Sheets[0].Protection = new SheetProtection { IsEnabled = true };
         var status = new RecordingStatus();
 
-        var commands = new LedgerConditionCommands(scene.Context, Fake<ISheetFormattingService>(), new AnsweringDialogs(null), status,
+        var gate = new SheetFormatGate(new SheetEditGuard(), status, Texts);
+        var commands = new LedgerConditionCommands(scene.Context, Fake<ISheetFormattingService>(), status,
             null!, Fake<Engine.Localization.IFormulaLocalization>(), Fake<Conditional.IConditionalRuleCompletion>(),
-            Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), Texts,
-            new SheetFormatGate(new SheetEditGuard(), status, Texts));
+            Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), Texts, gate,
+            new ConditionalPanelServices(Fake<PulseOffice.UI.Controls.ISidePanelHost>(), Fake<PulseOffice.UI.Controls.Panels.ILivePreviewPanels>(),
+                Fake<PulseOffice.UI.Controls.Popovers.IPopoverService>(), new Conditional.ConditionalRuleStore(scene.Context, gate), Fake<Conditional.IConditionalGallery>()));
 
         await Run(commands.GetCommands(), "ledger.conditional.manage", TestContext.Current.CancellationToken);
 
@@ -292,10 +294,10 @@ public class LedgerRound6bAuditTests
         var sources = new Dialogs.SheetReferenceSources(scene.Context, reader, new Engine.Operations.SheetRangeReferences(), Fake<PulseOffice.UI.Controls.References.IReferencePickers>());
         var kit = new DataDialogs.LedgerDialogKit(Texts, Fake<PulseOffice.UI.Icons.IIconCatalog>(), new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter());
 
-        var commands = new LedgerAnalysisCommands(scene.Context, new FixedGoalSeek(), Fake<Engine.Operations.ISolver>(), Fake<Engine.Operations.IScenarioManager>(),
-            Fake<Engine.Operations.IDependencyTracer>(), Fake<Analysis.ISolverConstraintRows>(), Fake<Dialogs.IScenarioPlanner>(),
+        var commands = new LedgerAnalysisCommands(scene.Context, new FixedGoalSeek(), Fake<Engine.Operations.ISolver>(),
+            Fake<Engine.Operations.IDependencyTracer>(), Fake<Analysis.ISolverConstraintRows>(),
             new AnsweringDialogs(new DataDialogs.GoalSeekChoice("A1", 10, "Other!A1")), status, sources, reader, Texts, kit,
-            System.Reflection.DispatchProxy.Create<DataDialogs.ILedgerDialogProbes, Probes>(), new SheetEditGuard(), new PulseOffice.UI.Controls.Preview.DispatcherDebounceTimerFactory(), new Engine.Operations.InvalidDataFinder(new Engine.Operations.DataValidator()));
+            System.Reflection.DispatchProxy.Create<DataDialogs.ILedgerDialogProbes, Probes>(), new SheetEditGuard(), new PulseOffice.UI.Controls.Preview.DispatcherDebounceTimerFactory(), new Engine.Operations.InvalidDataFinder(new Engine.Operations.DataValidator()), null!, null!);
 
         await Run(commands.GetCommands(), "ledger.analysis.goalSeek", TestContext.Current.CancellationToken);
 

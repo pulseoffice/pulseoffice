@@ -29,7 +29,8 @@ public sealed class DeckInsertCommands(
     IDimensionLineTemplate dimensions,
     PulseOffice.Text.Rich.ITextCultures cultures,
     IDeckDrawingState drawing,
-    IShapeChooser shapes) : DeckCommandSet(context)
+    IShapeChooser shapes,
+    PulseOffice.UI.Controls.Review.ICommentBalloon? balloons = null) : DeckCommandSet(context)
 {
     private static readonly (string Id, ShapeKind Kind)[] Shapes =
     [
@@ -183,6 +184,13 @@ public sealed class DeckInsertCommands(
     private async Task CommentAsync(CancellationToken ct)
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
+        var x = PulseOffice.Foundation.Units.Twip.FromCentimeters(1);
+        var y = PulseOffice.Foundation.Units.Twip.FromCentimeters(1);
+        if (balloons is not null && t.CommentAnchor(x, y) is { } anchor)
+        {
+            balloons.Show(new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, PulseOffice.UI.Controls.Review.CommentBalloonKind.New), typed => AddComment(t, slide, typed, x, y));
+            return;
+        }
 
         var form = new FormPromptView(
             texts["deck.comment.explanation"],
@@ -194,15 +202,19 @@ public sealed class DeckInsertCommands(
             .ConfigureAwait(true);
         if (values is null) return;
 
-        if ((values["text"] as string ?? string.Empty).Trim() is not { Length: > 0 } text) return;
+        AddComment(t, slide, values["text"] as string ?? string.Empty, x, y);
+    }
 
+    private void AddComment(DeckTarget t, Slide slide, string typed, PulseOffice.Foundation.Units.Twip x, PulseOffice.Foundation.Units.Twip y)
+    {
+        if (typed.Trim() is not { Length: > 0 } text || Context.Target != t || !Holds(t, slide)) return;
         t.Actions.AddComment(slide, new PulseOffice.Presentations.SlideComment
         {
             Id = NewId(),
             Author = identity.Name,
             Text = text,
-            X = PulseOffice.Foundation.Units.Twip.FromCentimeters(1),
-            Y = PulseOffice.Foundation.Units.Twip.FromCentimeters(1),
+            X = x,
+            Y = y,
         });
     }
 

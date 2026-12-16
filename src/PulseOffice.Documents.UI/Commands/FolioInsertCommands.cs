@@ -31,7 +31,8 @@ public sealed class FolioInsertCommands(
     PulseOffice.Foundation.Identity.IUserIdentity identity,
     IFolioBookmarkActions bookmarkActions,
     PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null,
-    ISymbolRecents? symbols = null) : FolioCommandSet(context)
+    ISymbolRecents? symbols = null,
+    PulseOffice.UI.Controls.Review.ICommentBalloon? balloons = null) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, string Text, string? Gesture)> _characters =
     [
@@ -172,12 +173,22 @@ public sealed class FolioInsertCommands(
     private async Task CommentAsync(CancellationToken ct)
     {
         if (Editor is not { } editor) return;
-        FormField[] fields = [new TextField("text", texts["folio.comment.text"]) { Multiline = true }];
-        if (await forms.AskAsync("command.folio.insert.comment.title", "folio.comment.explanation", fields, ct).ConfigureAwait(true) is not { } values) return;
-        if (values.Text("text").Trim() is not { Length: > 0 } text) return;
-        var author = editor.Document.Properties.Author is { Length: > 0 } known ? known : identity.Name;
         if (editor.Gate.RefusesComment()) return;
         var range = editor.CharacterRange();
+        if (balloons is not null && Context.Target?.CommentAnchor() is { } anchor)
+        {
+            balloons.Show(new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, PulseOffice.UI.Controls.Review.CommentBalloonKind.New), text => AddComment(editor, range, text));
+            return;
+        }
+        FormField[] fields = [new TextField("text", texts["folio.comment.text"]) { Multiline = true }];
+        if (await forms.AskAsync("command.folio.insert.comment.title", "folio.comment.explanation", fields, ct).ConfigureAwait(true) is not { } values) return;
+        AddComment(editor, range, values.Text("text"));
+    }
+
+    private void AddComment(FolioEditor editor, DocumentRange range, string typed)
+    {
+        if (typed.Trim() is not { Length: > 0 } text || Editor != editor || editor.Gate.RefusesComment()) return;
+        var author = editor.Document.Properties.Author is { Length: > 0 } known ? known : identity.Name;
         editor.Change(() => editor.Services.Editor.AddComment(editor.Document, editor.History, range, author, DateTimeOffset.Now, text));
     }
 

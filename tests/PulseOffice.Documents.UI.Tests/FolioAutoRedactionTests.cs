@@ -28,7 +28,7 @@ public sealed class FolioAutoRedactionTests
     {
         var services = scene.Services;
         var commands = new FolioTextToolCommands(services.GetRequiredService<IActiveFolioContext>(), null!, new AgreeingRedaction(), new TextRedactor(),
-            new SyllableHyphenation(), services.GetRequiredService<IFolioLanguages>(), new AnsweringForms(new Dictionary<string, object>()),
+            new SyllableHyphenation(), services.GetRequiredService<IFolioLanguages>(), new FolioToolOptions(),
             services.GetRequiredService<IStatusBarService>(), services.GetRequiredService<ITextCatalog>(), services.GetRequiredService<IMetadataRedaction>(), services.GetRequiredService<IDirectDocumentEditor>());
         commands.GetCommands().Single(command => command.Id.Value == "folio.tools.autoRedact").Execute(Context, CancellationToken.None).GetAwaiter().GetResult();
     }

@@ -1,0 +1,32 @@
+using PulseOffice.Sheets.Pivot;
+
+namespace PulseOffice.Sheets.UI;
+
+public interface IPivotStarterLayout
+{
+    void Seed(PivotLayoutModel model, Func<int, bool> numeric);
+}
+
+public sealed class PivotStarterLayout : IPivotStarterLayout
+{
+    public void Seed(PivotLayoutModel model, Func<int, bool> numeric)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(numeric);
+        var columns = Enumerable.Range(0, model.Columns.Count).ToList();
+        if (columns.Count == 0) return;
+        var label = columns.FirstOrDefault(column => !numeric(column), -1);
+        var value = columns.FirstOrDefault(column => numeric(column) && column != label, -1);
+        if (label >= 0) model.Place(label, PivotArea.Row);
+        if (value >= 0)
+        {
+            model.Place(value, PivotArea.Value);
+            return;
+        }
+
+        var counted = label >= 0 ? label : columns[0];
+        if (label >= 0 && columns.FirstOrDefault(column => column != label, -1) is var other and >= 0) counted = other;
+        model.Place(counted, PivotArea.Value);
+        model.Aggregate(counted, PivotAggregation.Count);
+    }
+}

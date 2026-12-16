@@ -149,7 +149,6 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.ISlideGroupEditing, PulseOffice.Presentations.SlideGroupEditing>();
         services.AddSingleton<PulseOffice.Presentations.ISlideGroupDecomposition, PulseOffice.Presentations.SlideGroupDecomposition>();
         services.AddSingleton<PulseOffice.Drawing.Layout.IBoxDistribution, PulseOffice.Drawing.Layout.BoxDistribution>();
-        services.AddSingleton<PulseOffice.UI.Controls.Objects.IRasterColorAdjust, PulseOffice.UI.Controls.Objects.RasterColorAdjust>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IColorCorrectionPresets, PulseOffice.UI.Controls.Objects.ColorCorrectionPresets>();
         services.AddSingleton<PulseOffice.Drawing.Freeform.IShapeConversion>(_ => new PulseOffice.Drawing.Freeform.ShapeConversion());
         services.AddSingleton<PulseOffice.Presentations.INativeAnimationPresetTable, PulseOffice.Presentations.NativeAnimationPresetTable>();
@@ -182,6 +181,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFontworkCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMotionCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckStyleCommands>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Panels.DeckAccessibilitySource>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckPanelCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckExtraInsertCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMasterCommands>();

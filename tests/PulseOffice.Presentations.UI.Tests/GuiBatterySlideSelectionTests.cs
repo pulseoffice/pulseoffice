@@ -31,7 +31,7 @@ public sealed class GuiBatterySlideSelectionTests
     }
 
     private static Task Run(ActiveDeckContext context, string id) =>
-        new DeckEditCommands(context, null!, null!, new FakeTextCatalog(), null!, null!).GetCommands()
+        new DeckEditCommands(context, null!, null!, new FakeTextCatalog(), null!, null!, null!).GetCommands()
             .Single(command => command.Id == new CommandId(id)).Execute(null!, CancellationToken.None);
 
     [Fact]

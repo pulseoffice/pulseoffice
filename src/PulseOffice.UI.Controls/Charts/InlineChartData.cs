@@ -21,5 +21,5 @@ public sealed class InlineChartData(IChartSampleData samples, IChartFamilyCatalo
     public ChartDefinition Settle(ChartDefinition chart) =>
         _errorValues.Refresh(chart.InlineData is null ? chart with { InlineData = For(chart) } : chart);
 
-    public ChartEditSource Source(System.Globalization.CultureInfo culture) => new() { Data = For, Culture = culture, DataLayoutEditable = false };
+    public ChartEditSource Source(System.Globalization.CultureInfo culture) => new() { Data = For, Culture = culture, DataLayoutEditable = false, Settle = Settle };
 }

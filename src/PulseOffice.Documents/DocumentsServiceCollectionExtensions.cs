@@ -176,6 +176,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Editing.IParagraphSorting, Editing.ParagraphSorting>();
         services.AddSingleton<Editing.IEnvelopes, Editing.Envelopes>();
         services.AddSingleton<Accessibility.IAccessibilityRule, Accessibility.DocumentMetadataRule>();
+        services.TryAddSingleton<PulseOffice.Document.Embedding.IAlternativeTextCheck, PulseOffice.Document.Embedding.AlternativeTextCheck>();
         services.AddSingleton<Accessibility.IAccessibilityRule, Accessibility.AlternativeTextRule>();
         services.AddSingleton<Accessibility.IAccessibilityRule, Accessibility.HeadingOrderRule>();
         services.AddSingleton<Accessibility.IAccessibilityRule, Accessibility.SpacingParagraphsRule>();

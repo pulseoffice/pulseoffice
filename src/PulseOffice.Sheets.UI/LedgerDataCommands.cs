@@ -105,7 +105,7 @@ public sealed class LedgerDataCommands(
             : (StructureAxis.Columns, sheet.ColumnGroups, column);
     }
 
-        private async Task RemoveDuplicatesAsync(CancellationToken ct)
+    private async Task RemoveDuplicatesAsync(CancellationToken ct)
     {
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;
@@ -124,7 +124,13 @@ public sealed class LedgerDataCommands(
             return;
         }
 
-        if (await duplicatePrompt.AskAsync(sheet, area, ct).ConfigureAwait(true) is not { } choice) return;
+        var chosen = await duplicatePrompt.AskAsync(sheet, area, Context.History, shown =>
+        {
+            if (shown.KeyColumns.Count == 0) return;
+            var planned = duplicates.Plan(sheet, new DuplicateRemovalRequest(area, shown.HasHeader) { KeyColumns = shown.KeyColumns, CaseSensitive = shown.CaseSensitive });
+            if (planned.RowsToRemove.Count > 0) RemoveRows(engine, sheetIndex, area, planned.RowsToRemove);
+        }, ct).ConfigureAwait(true);
+        if (chosen is not { } choice) return;
         if (choice.KeyColumns.Count == 0)
         {
             status.Report(texts["status.duplicates.noColumns"], NotificationSeverity.Warning);
@@ -141,16 +147,22 @@ public sealed class LedgerDataCommands(
             return;
         }
 
+        RemoveRows(engine, sheetIndex, area, plan.RowsToRemove);
+
+        status.Report(texts.Format("status.duplicates.removed", plan.RowsToRemove.Count), NotificationSeverity.Success);
+        Context.RequestRefresh();
+    }
+
+    private void RemoveRows(Engine.Recalculation.CalculationEngine engine, int sheetIndex, CellRange area, IReadOnlyCollection<int> rows)
+    {
         Checkpointed(checkpoints, texts["command.ledger.data.removeDuplicates.title"], () =>
         {
-            foreach (var (first, count) in Blocks(plan.RowsToRemove))
+            foreach (var (first, count) in Blocks(rows))
                 shifts.Delete(engine, sheetIndex,
                     new CellRange(new CellAddress(first, area.Start.Column), new CellAddress(first + count - 1, area.End.Column)),
                     CellShift.Down);
             return true;
         });
-
-        status.Report(texts.Format("status.duplicates.removed", plan.RowsToRemove.Count), NotificationSeverity.Success);
         Context.RequestRefresh();
     }
 

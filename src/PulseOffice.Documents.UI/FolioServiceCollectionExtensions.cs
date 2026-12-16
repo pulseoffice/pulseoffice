@@ -226,6 +226,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<FolioClipboardCommands>();
         services.AddSingleton<FolioBreakCommands>();
         services.AddSingleton<FolioNavigationCommands>();
+        services.AddSingleton<IFolioToolOptions, FolioToolOptions>();
         services.AddSingleton<FolioTextToolCommands>();
         services.AddSingleton<FolioShapeServices>();
         services.AddSingleton<FolioShapeCommands>();
@@ -235,9 +236,11 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioNumberRecognition, FolioNumberRecognition>();
         services.AddSingleton<FolioCellCommands>();
         services.AddSingleton<IFolioAccessibilityMonitor, FolioAccessibilityMonitor>();
+        services.AddSingleton<Panels.FolioAccessibilitySource>();
         services.AddSingleton<FolioAccessibilityCommands>();
         services.TryAddSingleton<PulseOffice.Platform.IAtomicFileWriter, PulseOffice.Platform.AtomicFileWriter>();
         services.AddSingleton<IAutoTextLibrary, AutoTextLibrary>();
+        services.AddSingleton<Panels.FolioAutoTextSource>();
         services.AddSingleton<FolioAutoTextCommands>();
         services.AddSingleton<FolioDrawCommands>();
         services.AddSingleton<FolioViewCommandServices>();
@@ -301,7 +304,9 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.UI.Controls.Objects.IImageContourTracer, PulseOffice.UI.Controls.Objects.ImageContourTracer>();
         services.AddSingleton<IFolioObjectEditing, FolioObjectEditing>();
         services.AddSingleton<IFolioObjectActivation, FolioObjectActivation>();
-        services.AddSingleton<IFolioObjectDialogs, FolioObjectDialogs>();
+        services.AddSingleton<FolioObjectDialogs>();
+        services.AddSingleton<IFolioObjectDialogs>(provider => provider.GetRequiredService<FolioObjectDialogs>());
+        services.AddSingleton<IFolioPlacementNames>(provider => provider.GetRequiredService<FolioObjectDialogs>());
         services.AddSingleton<FolioObjectInsertCommands>();
         services.AddSingleton<FolioImageCommands>();
         services.AddSingleton<FolioChartCommands>();

@@ -5,6 +5,8 @@ public interface IAnimationSubtypeTable
     string? FromOoxml(AnimationCategory category, int presetId, int subtype);
 
     int ToOoxml(AnimationCategory category, int presetId, string? subtype);
+
+    IReadOnlyList<string> Directions(AnimationCategory category, int presetId);
 }
 
 public sealed class AnimationSubtypeTable : IAnimationSubtypeTable
@@ -54,6 +56,25 @@ public sealed class AnimationSubtypeTable : IAnimationSubtypeTable
         new(288, "out-slightly"),
         new(528, "in-from-screen-center"),
     ];
+
+    private readonly IReadOnlyDictionary<int, int[]> _directional = new Dictionary<int, int[]>
+    {
+        [2] = [1, 2, 4, 8, 3, 6, 9, 12],
+        [3] = [5, 10],
+        [5] = [5, 10],
+        [7] = [1, 2, 4, 8],
+        [12] = [1, 2, 4, 8],
+        [16] = [21, 26, 37, 42],
+        [17] = [10, 5],
+        [18] = [3, 6, 9, 12],
+        [22] = [1, 2, 4, 8],
+    };
+
+    public IReadOnlyList<string> Directions(AnimationCategory category, int presetId)
+    {
+        if (category is not (AnimationCategory.Entrance or AnimationCategory.Exit) || !_directional.TryGetValue(presetId, out var codes)) return [];
+        return [.. codes.Select(code => FromOoxml(category, presetId, code)).OfType<string>().Distinct(StringComparer.Ordinal)];
+    }
 
     public string? FromOoxml(AnimationCategory category, int presetId, int subtype)
     {

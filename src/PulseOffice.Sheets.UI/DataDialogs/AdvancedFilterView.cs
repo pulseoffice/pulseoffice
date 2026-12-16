@@ -11,13 +11,18 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
 
-public sealed record AdvancedFilterChoice(string Data, string Criteria, bool Unique, string Output);
+public sealed record AdvancedFilterChoice(string Data, string Criteria, bool Unique, string Output)
+{
+    public IReadOnlyList<Engine.Operations.StandardFilterRow>? Conditions { get; init; }
+}
 
 public sealed record AdvancedFilterProbe(IReadOnlyList<IReadOnlyList<string>> CriteriaRows, int? Passing, int Total);
 
 public interface IAdvancedFilterProbe
 {
     AdvancedFilterProbe Probe(AdvancedFilterChoice choice);
+
+    IReadOnlyList<string> Fields(string data) => [];
 }
 
 public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
@@ -29,6 +34,12 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
     private readonly Grid _criteriaTable = new();
     private readonly TextBlock _count;
     private readonly DialogRow _outputRow;
+    private readonly DialogRow _criteriaRow;
+    private readonly DialogRow _conditionsRow;
+    private readonly DialogRow _actionRow;
+    private readonly ContentControl _conditionsHost = new();
+    private readonly IReadOnlyList<Engine.Operations.StandardFilterRow> _initialConditions;
+    private string? _fieldsKey;
 
     public AdvancedFilterView(LedgerDialogKit kit, IAdvancedFilterProbe probe, string data, IReferenceSource ranges)
         : this(kit, probe, new AdvancedFilterChoice(data, string.Empty, false, string.Empty), null, ranges)
@@ -49,6 +60,12 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
             ("inPlace", "ledger.data.advancedFilter", "advancedFilter.inPlace"),
             ("copy", "sort.level.copy", "advancedFilter.copyTo"),
         ], initial.Output.Length > 0 ? 1 : 0, showLabels: true);
+        Source = kit.Choices("advancedFilter.source",
+        [
+            ("range", "ledger.data.advancedFilter", "advancedFilter.fromRange"),
+            ("conditions", "ledger.data.standardFilter", "advancedFilter.fromConditions"),
+        ], initial.Conditions is null ? 0 : 1, showLabels: true);
+        _initialConditions = initial.Conditions ?? [];
         Unique = kit.Check("advancedFilter.unique", initial.Unique);
         Notice = notice is null ? null : kit.Note(notice);
         _count = kit.Note();
@@ -74,9 +91,11 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
         };
         var ranges2 = layout.AddSection(kit["advancedFilter.section.ranges"]);
         ranges2.Add(kit["advancedFilter.data"], Data);
-        ranges2.Add(kit["advancedFilter.criteria"], Criteria);
+        ranges2.Add(null, Source, DialogRowKind.Wide);
+        _criteriaRow = ranges2.Add(kit["advancedFilter.criteria"], Criteria);
+        _conditionsRow = ranges2.Add(null, _conditionsHost, DialogRowKind.Wide);
         var result = layout.AddSection(kit["advancedFilter.section.result"]);
-        result.Add(null, Action, DialogRowKind.Wide);
+        _actionRow = result.Add(null, Action, DialogRowKind.Wide);
         _outputRow = result.Add(kit["advancedFilter.output"], Output);
         result.Add(null, Unique, DialogRowKind.Indented);
         Layout = layout;
@@ -87,6 +106,10 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
         Output.TextChanged += (_, _) => Refresh();
         Unique.IsCheckedChanged += (_, _) => Refresh();
         Action.SelectionChanged += (_, _) => Refresh();
+        Source.SelectionChanged += (_, _) => Refresh();
+        _conditionsHost.AddHandler(Avalonia.Controls.Primitives.SelectingItemsControl.SelectionChangedEvent, (_, _) => Refresh());
+        _conditionsHost.AddHandler(TextBox.TextChangedEvent, (_, _) => Refresh());
+        _conditionsHost.AddHandler(Button.ClickEvent, (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(Refresh));
 
         Footer = new DialogFooter()
             .WithCancel(kit["dialog.cancel"], () => Completed?.Invoke(this, null))
@@ -115,24 +138,48 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
 
     public CheckBox Unique { get; }
 
+    public IconChoiceGroup Source { get; }
+
+    public Dialogs.StandardFilterEditor? Conditions { get; private set; }
+
+    private bool ByConditions => Source.SelectedIndex == 1;
+
     public Button Confirm { get; }
 
     public string CountText => _count.Text ?? string.Empty;
 
     public int CriteriaCells => _criteriaTable.Children.Count;
 
-    public AdvancedFilterChoice Choice => new(Data.Text, Criteria.Text, Unique.IsChecked == true, Action.SelectedIndex == 1 ? Output.Text : string.Empty);
+    public AdvancedFilterChoice Choice => ByConditions
+        ? new(Data.Text, string.Empty, Unique.IsChecked == true, string.Empty) { Conditions = Conditions?.Rows ?? _initialConditions }
+        : new(Data.Text, Criteria.Text, Unique.IsChecked == true, Action.SelectedIndex == 1 ? Output.Text : string.Empty);
+
+    private void EnsureConditions()
+    {
+        var fields = _probe.Fields(Data.Text);
+        var key = string.Join('\u001f', fields);
+        if (Conditions is not null && key == _fieldsKey) return;
+
+        _fieldsKey = key;
+        Conditions = new Dialogs.StandardFilterEditor(_kit.Texts, _kit.Metrics, fields, Conditions?.Rows ?? _initialConditions);
+        _conditionsHost.Content = Conditions;
+    }
 
     private void Refresh()
     {
-        _outputRow.IsVisible = Action.SelectedIndex == 1;
+        var byConditions = ByConditions;
+        if (byConditions) EnsureConditions();
+        _criteriaRow.IsVisible = !byConditions;
+        _conditionsRow.IsVisible = byConditions;
+        _actionRow.IsVisible = !byConditions;
+        _outputRow.IsVisible = !byConditions && Action.SelectedIndex == 1;
         var choice = Choice;
         var probe = _probe.Probe(choice);
         ShowCriteria(probe.CriteriaRows);
         _count.Text = probe.Passing is { } passing
             ? _kit.Texts.Format("advancedFilter.passing", passing, probe.Total)
             : _kit["advancedFilter.incomplete"];
-        Confirm.IsEnabled = probe.Passing is not null && (Action.SelectedIndex == 0 || Output.Text.Length > 0 && Output.IsValid);
+        Confirm.IsEnabled = probe.Passing is not null && (byConditions || Action.SelectedIndex == 0 || Output.Text.Length > 0 && Output.IsValid);
     }
 
     private void ShowCriteria(IReadOnlyList<IReadOnlyList<string>> rows)
@@ -172,12 +219,35 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
 
 public sealed class SheetAdvancedFilterProbe(
     Workbook workbook, int sheetIndex, Engine.Operations.ISheetFilter filters, Engine.Operations.ISheetRangeReferences references,
-    Engine.Operations.IShiftedFormulaEvaluator? formulas = null) : IAdvancedFilterProbe
+    Engine.Operations.IShiftedFormulaEvaluator? formulas = null, Engine.Operations.IStandardFilter? standard = null) : IAdvancedFilterProbe
 {
+    private readonly Engine.Operations.IStandardFilter _standard = standard ?? new Engine.Operations.StandardFilter(filters);
+
+    public IReadOnlyList<string> Fields(string data)
+    {
+        if (references.Parse(workbook, data, sheetIndex) is not { } parsed || parsed.SheetIndex != sheetIndex) return [];
+
+        var sheet = workbook.Sheets[sheetIndex];
+        var range = parsed.Range;
+        return [.. Enumerable.Range(range.Start.Column, range.ColumnCount)
+            .Select(column => sheet[new Addressing.CellAddress(range.Start.Row, column)].Value.AsText() is { Length: > 0 } header
+                ? header
+                : Addressing.CellAddress.ColumnName(column))];
+    }
+
     public AdvancedFilterProbe Probe(AdvancedFilterChoice choice)
     {
         ArgumentNullException.ThrowIfNull(choice);
         var data = references.Parse(workbook, choice.Data, sheetIndex);
+        if (choice.Conditions is { } conditions)
+        {
+            if (data is null || data.SheetIndex != sheetIndex || data.Range.RowCount < 2) return new AdvancedFilterProbe([], null, 0);
+
+            var applying = conditions.Where(_standard.Applies).ToList();
+            var count = data.Range.RowCount - 1;
+            return new AdvancedFilterProbe([], count - _standard.RowsToHide(workbook.Sheets[sheetIndex], data.Range, applying).Count, count);
+        }
+
         var criteria = references.Parse(workbook, choice.Criteria, sheetIndex);
         IReadOnlyList<IReadOnlyList<string>> rows = criteria is null ? [] : Rows(workbook.Sheets[criteria.SheetIndex], criteria.Range);
         if (data is null || criteria is null || data.SheetIndex != sheetIndex || data.Range.RowCount < 2) return new AdvancedFilterProbe(rows, null, 0);
@@ -204,8 +274,8 @@ public interface IAdvancedFilterProbes
     IAdvancedFilterProbe For(Workbook workbook, int sheetIndex, Engine.Operations.IShiftedFormulaEvaluator? formulas = null);
 }
 
-public sealed class AdvancedFilterProbes(Engine.Operations.ISheetFilter filters, Engine.Operations.ISheetRangeReferences references) : IAdvancedFilterProbes
+public sealed class AdvancedFilterProbes(Engine.Operations.ISheetFilter filters, Engine.Operations.ISheetRangeReferences references, Engine.Operations.IStandardFilter? standard = null) : IAdvancedFilterProbes
 {
     public IAdvancedFilterProbe For(Workbook workbook, int sheetIndex, Engine.Operations.IShiftedFormulaEvaluator? formulas = null) =>
-        new SheetAdvancedFilterProbe(workbook, sheetIndex, filters, references, formulas);
+        new SheetAdvancedFilterProbe(workbook, sheetIndex, filters, references, formulas, standard);
 }

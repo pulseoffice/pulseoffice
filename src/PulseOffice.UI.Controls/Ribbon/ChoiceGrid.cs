@@ -38,7 +38,7 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
                 Width = band.PopoverColumns * (tileWidth + gap),
             };
 
-            foreach (var choice in entries) grid.Children.Add(Tile(choice, choice.Key == current, tileWidth, band.CurrentAspect, choose));
+            foreach (var choice in entries) grid.Children.Add(Tile(choice, choice.Key == current, tileWidth, band.CurrentAspect, choose, spec.Hover));
 
             layout.Children.Add(grid);
         }
@@ -80,7 +80,7 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
         return sections;
     }
 
-    private Button Tile(RibbonChoice choice, bool selected, double width, double aspect, Action<RibbonChoice> choose)
+    private Button Tile(RibbonChoice choice, bool selected, double width, double aspect, Action<RibbonChoice> choose, Action<string?>? hover)
     {
         var thumbnailWidth = width - 10;
         var thumbnailHeight = thumbnailWidth / (aspect > 0 ? aspect : 1);
@@ -113,6 +113,7 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
         button.VerticalContentAlignment = VerticalAlignment.Top;
         button.Classes.Set("checked", selected);
         button.Click += (_, _) => choose(choice);
+        new RibbonChoiceHover(hover).Attach(button, choice.Key);
         ToolTip.SetTip(button, choice.Preview is { } preview ? $"{choice.Title}\n{preview}" : choice.Title);
 
         return button;

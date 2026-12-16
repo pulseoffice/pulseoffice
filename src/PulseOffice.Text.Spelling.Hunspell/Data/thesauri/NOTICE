@@ -1,0 +1,12 @@
+Bundled MyThes thesauri, taken from the Fedora mythes-* distribution packages and stored gzip-compressed.
+Each thesaurus keeps its own licence, given in full in the LICENSE-<code> file next to it.
+
+en_US  English, generated from Princeton WordNet 3.0  WordNet 3.0 licence (LICENSE-en_US); the index
+       generator used to build it is under the BSD licence in LICENSE-en_US-index-tool
+it_IT  Italian  GPL-3.0-only (LICENSE-it_IT)
+de_DE  German, from OpenThesaurus (openthesaurus.de)  offered under CC-BY-SA-4.0 or LGPL-2.1-or-later;
+       PulseOffice distributes it under LGPL-2.1-or-later (LICENSE-de_DE)
+es_ES  Spanish  LGPL-2.1-or-later (LICENSE-es_ES)
+fr_FR  French, by Frédéric Labbé and contributors (Dicollecte)  LGPL-2.1-or-later (LICENSE-fr_FR)
+
+WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.

@@ -61,6 +61,18 @@ public sealed class PaletteSearchTests
     }
 
     [Fact]
+    public void An_exact_title_ranks_first_even_when_its_command_is_disabled()
+    {
+        var registry = Registry(
+            Command("deck.data", "Data") with { RequiredSelection = SelectionKind.TextRange },
+            Command("deck.dataFormat", "Data format"));
+
+        var results = registry.Search("data", Deck()).ToList();
+
+        Assert.Equal(["deck.data", "deck.dataFormat"], results.Select(command => command.Id.Value));
+    }
+
+    [Fact]
     public void La_ricerca_ignora_maiuscole_e_accenti()
     {
         var registry = Registry(Command("deck.present", "Présentation à l'écran"));

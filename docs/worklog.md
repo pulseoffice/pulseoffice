@@ -16144,3 +16144,500 @@ From docs/gui-battery/2026-12-15-linux-F3.1.md to F5.2.md.
   caption (seen on Ledger Home); the ribbon body keeps one group gap after the last group. Test in
   `LinuxBatteryControlsTests`.
 - Not done: white previews in dark theme (queued).
+
+### UX wave 2, proposal 1: contextual object tabs (2026-12-16)
+
+- `IRibbonContextualTabs` (UI.Commands) declares tabs shown only for a selection kind; `RibbonProjection` adds such a
+  tab, marked contextual with the module accent, only while `context.Selection` has its kind, whatever the enabled
+  state of its commands. The table is `PulseContextualTabs` (Desktop): object = any object, picture = image,
+  chart = chart, table = table, pivot = the new `SelectionKind.PivotTable`; it also holds the ribbon placements of the
+  commands that newly enter the ribbon (`Placements`, appended to `PulseRibbonLayout`'s rules). The tab strip keeps the
+  current tab by title, so a tab appearing never takes focus; when the current contextual tab goes away the strip falls
+  back to the first tab.
+- Shared `IObjectSelectionKinds` (UI.Controls) maps an embedded object to its kind (pictures raster and vector, charts,
+  data tables as table and shape, everything else shape); Folio, Ledger and Deck use it.
+- Ledger now publishes object kinds with the cell kind (`ILedgerSelectionKinds`), plus table when the cursor is in a
+  database range and pivot when it is in a pivot output. Deck publishes the selected element's kind (slide when
+  nothing is selected); `DeckDocumentFactory` gives the view the workspace.
+- Moved, ids unchanged: Folio picture commands from Object to Picture; Ledger arrange and shape style from Layout,
+  picture crop and sizes from Insert, chart edit from Insert, pivot refresh/edit/chart from Insert to their tabs, table
+  rename to Table; Deck object style, order, align and rotate from Home to Object. Newly on the ribbon (menus unchanged):
+  Folio and Deck chart edit, Deck picture and table commands, Ledger picture adjustments, chart delete and move, pivot
+  calculated field and delete, table refresh, object position and delete. New group and tab titles in five languages.
+- Tests (not run, per the phase rule): `RibbonContextualTabsTests`, `LedgerSelectionKindsTests`,
+  `ObjectSelectionKindsTests`.
+## UX wave 2, phase A: one Find panel (proposal 7) and small modals removed (proposal 16, first part) — 2026-12-16
+
+Branch `ux-a2`. Built and compiled only; tests written, not run (user decision for the phases).
+
+- **One Find panel** (proposal 7). `FindPanelView` (UI.Controls) gains a folded Replace row: a "Replace" toggle unfolds the
+  replacement field with Replace and Replace all (Enter replaces, Shift+Enter replaces all); the format choices of the old
+  modal (Folio paragraph style, character style, emphasis, for finding and for replacing) moved to `FindChoicesGrid`, an
+  expander in the panel whose replacement column shows only while the row is unfolded. Options (match case, whole words,
+  regular expressions, wildcards, Ledger's search scopes) were already in the panel. The Find and Replace modal
+  (`FindReplaceView`) is removed in Folio, Ledger and Deck: `folio.edit.findReplace`, `ledger.data.findReplace` and
+  `deck.edit.findReplace` keep their ids and open the panel unfolded (`IFindPanelPages.Show(panel, replace: true)`);
+  `IFindPanelSource.OpenReplaceAsync` is gone. The target contracts stay in `Search/FindReplaceTarget.cs`; Folio's panel
+  source now gives the target with format choices.
+- **Per-system default shortcuts**: `CommandDefinition.MacGesture` and `IDefaultGestureChoice` (`PcDefaultGestureChoice`,
+  `MacDefaultGestureChoice`, chosen from `IHostSystem.IsMacOS` in `CommandingComposition`) let `CommandRegistry` bind a
+  different factory gesture on macOS. Replace is Ctrl+H on Windows and Linux and Cmd+Option+F on macOS, where Cmd+H hides
+  the app (it was Ctrl+Shift+H everywhere).
+- **Popovers beside their control** (proposal 16). `IPopoverService`/`PopoverService` (UI.Controls/Popovers) shows a prompt
+  content in a flyout under the button that was clicked within the last 750 ms (`PromptAnchor`, a class handler on
+  `Button.ClickEvent`); with no fresh anchor (palette, shortcut, macro, sweep) it falls back to the modal dialog. Escape
+  closes it, results pass the same `IDialogResultAdmission` ticket as dialogs. Wired into zoom (`ZoomPrompt`, all three
+  modules), Ledger column width and row height, insert and delete cells and go to sheet; the classes take the service as an
+  optional last parameter (`DialogOnlyPopovers` when absent).
+- **Password protection in one dialog**: `DocumentPasswordPrompt.AskProtectionAsync` shows one form with the method
+  (password, recipients' keys, remove when protected) and only the fields of the chosen method; a mismatch asks again in
+  the same form. New text `encrypt.method` in the five languages.
+- **Keyboard shortcuts in one dialog**: `shell.help.shortcuts` (F1) opens the shortcut editor, which lists and searches every
+  shortcut; the read-only list (`ShortcutsView`, `IShellPresenter.ShowShortcutsAsync`) is no longer used.
+- **Resolution check in the status bar**: Folio's and Deck's image size check report in the status bar (information when
+  all pictures are fine, a warning listing the low ones) instead of a modal.
+- Tests: `Round326FindPanelTests` (replace row folded, unfolded, replace one and all, format choices), `DefaultGestureChoiceTests`,
+  `PopoverServiceTests`, `ProtectionPromptTests`; `Round337ShortcutDefaultsTests` expects Ctrl+H; the Find and Replace
+  dialog walk tests were removed with the dialog.
+- Not done (queued): hyphenation, title page and abstract as ribbon options; Deck header and footer, background, theme and
+  masters as panels; outline view as a tab of the slide pane; custom shows inside the show settings.
+
+## UX proposal 3: AutoFilter popup on the column header (2026-12-16)
+
+- Shared `IAnchoredPanelPopup` / `AnchoredPanelPopup` (UI.Controls, registered transient): shows any `IDialogContent`
+  with its footer in a light-dismiss popup anchored to a rectangle on a host control (below, flipping above and sliding
+  inside the window), with an automation name; Esc or a click outside answers nothing, Enter presses the footer's default
+  button (not from a multi-line box or an open drop-down), focus returns to the host when it closes.
+- Ledger's AutoFilter button now opens `FilterMenuView` in that popup under the button: the grid reports the button box
+  (`SheetGridView.FilterButtonRequest`), `LedgerView` forwards `FilterMenuRequest(column, host, anchor)`. The modal is
+  gone: the popup carries every option it had (sort, search, value list with counts, select all, blanks, conditions,
+  top items, relative periods, colours, clear, apply). Conditions, top items, periods and colours are folded `Expander`
+  sections, unfolded only when the stored filter uses them. The popup is not modal, so the answer is applied only if
+  the workbook, the sheet and the AutoFilter range are those seen at opening; otherwise the status bar says nothing was
+  applied. Command ids unchanged.
+- Standard and Advanced filter share one condition builder: Advanced filter gets a criteria source choice (criteria
+  area or conditions); conditions use the same `StandardFilterEditor` over the data range headers, the probe counts the
+  rows they keep, and confirming stores a `RangeFilter` with the composed condition (and unique rows), one undo step. A
+  range with a standard filter reopens Advanced filter on its conditions instead of the old "replaces" notice.
+- Tests (not run, per the phase rule): `AutoFilterPopupTests`.
+## UX proposal 5: comments typed in the balloon (branch ux-b5, 2026-12-16)
+
+- Shared `ICommentBalloon` / `CommentBalloon` (`PulseOffice.UI.Controls/Review`, registered in `SharedControlsComposition`):
+  a light-dismiss popup placed to the right of a `CommentPlace` (host control + rectangle), caret in an empty or
+  prefilled box, mention picker attached when the module gives people. Click outside or Ctrl/Cmd+Enter saves, Esc gives
+  up; the answer is dropped when the document state changed meanwhile (`IDialogResultAdmission`). `Show` does not block
+  the command, so the command finishes and the balloon stays non-modal.
+- Folio: `folio.insert.comment`, `folio.comment.reply` and `folio.comment.edit` open the balloon at the caret
+  (`FolioTarget.CommentAnchor`); an empty text creates nothing; one undo step per committed comment, reply or edit.
+- Ledger: `ledger.comment.edit` opens the balloon beside the cell (`SheetTarget.CommentAnchor`,
+  `IActiveSheetContext.CommentAnchorAt`), new or prefilled; clearing an existing comment still removes it, as before.
+- Deck: `deck.insert.comment` opens the balloon at the comment marker position (`SlideView.MarkerAt`).
+- The comment modals are no longer reached from a visible view; they remain only as the fallback when no view can
+  place the balloon (headless runs). Command ids are unchanged.
+- Tests (not run): `CommentBalloonTests` in `PulseOffice.UI.Controls.Tests`.
+
+## UX proposal 2: one Format side panel with live preview (2026-12-16)
+
+- Framework in `PulseOffice.UI.Controls/Formatting`: `FormatPanel` (a `SidePanelView` page, key `format`) shows folded
+  `Expander` sections for the selected object; `IFormatSelection` says which object is selected, `IFormatSectionProvider`s
+  contribute sections, and an object exposes what it supports through capability interfaces (`IFormatTarget` for its
+  content, `IFramedFormatTarget` size and position, `IPlacedFormatTarget` anchoring and wrap choices,
+  `IMediaFormatTarget` playback options, `ILabelledFormatTarget` name and alt text). Later proposals (4 chart, 8 picture,
+  12 styles) add a provider or a capability, not a panel. `IFormatPanelOpener.Open(section)` shows the page and unfolds
+  the section (`IFormatPanelRequests`).
+- Live preview: every field applies at once to the object in the document. One round of changes to one field is one
+  undo step: each edit runs in an `UndoStack` transaction with a `FormatEditRound` merge key (object, field, round);
+  `FormatEditRounds` starts a new round when the field or the object changes, or when focus leaves the panel. The panel
+  rebuilds when the selected object changes, and after undo or an outside edit once focus is not inside it (so typing is
+  never interrupted). Read-only documents show the sections disabled.
+- Shell `ModuleFormatSelection` (Strategy per module, like the navigator) follows the active document, its history and
+  the command context; `CommandContext.SelectedObject` (new) carries the selected object id so that moving from one
+  object to another of the same kind refreshes the panel. Module strategies: `DeckFormatSource` (objects, media,
+  other elements), `LedgerFormatSource` (placed objects on unprotected sheets), `FolioFormatSource` (anchored objects).
+- Sections: fill, line, effects and text box come from the shape style editor, whose four sections were extracted into
+  `ShapeStyleSections` (shared by the old `ShapeStyleView`, still used for Deck's default styles); size and position
+  (width, height, aspect lock, x and y, rotation where the module has it); anchoring and wrap (Ledger anchoring; Folio
+  wrap, horizontal and vertical alignment and relation); media (auto play, loop, mute, volume, trims, fades); name and
+  alt text.
+- Commands now opening the panel (ids unchanged): Deck `deck.object.style`, `.area`, `.line`, `.effects`,
+  `.textAttributes`, `.positionSize`, `.altText`, `.mediaOptions`; Ledger `ledger.shape.edit`, `ledger.object.positionSize`,
+  `ledger.image.altText`; Folio `folio.object.area`, `.line`, `.textAttributes`, `.connectorAttributes`, `.positionSize`,
+  `.altText`, `.name`. New `deck.object.format`, `ledger.object.format`, `folio.object.format` (Format menu, context menu,
+  Object contextual tab). Folio `folio.object.properties` stays a modal: anchor kind, contour, first paragraph,
+  background and wrap spacing are not in the panel yet.
+- Tests (not run, per the phase rule): `FormatPanelFrameworkTests`; `FolioObjectCommandTests` alt text now through the
+  panel target (two rounds, two undo steps); `LedgerRound112AnchoringTests` anchoring through the panel target.
+## UX proposal 16, remaining part (branch ux-c16, 2026-12-16)
+- Folio: hyphenation, title page and AutoAbstract are ribbon options; their modals are gone. Session options live in
+  `IFolioToolOptions` (`FolioToolOptions`); `FolioCommandSet.Option` builds ribbon-only number boxes. Layout tab:
+  "Title Page" group (`folio.format.titlePage` inserts, new `folio.format.titlePage.convert` converts the first
+  existing pages; count, page style choice, restart toggle and start number) and "Hyphenation" group
+  (`folio.tools.hyphenate` plus minimum word length). References tab: "AutoAbstract" group (`folio.file.abstract`,
+  `folio.file.abstractToPresentation`, outline levels, paragraphs per level). Menu and palette run the commands
+  directly with the current options; the option boxes are ribbon-only. Every option the modals had is covered.
+- Deck custom shows moved into the show settings: `ShowSetupView` has two tabs (Settings, Custom shows); the custom
+  shows editor is the embedded `CustomShowsView` (no footer of its own), its Present button closes the settings and
+  starts the show. `deck.customShows` opens the settings on the second tab; settings and shows are applied as one undo
+  step (`DeckShowActions.SetShowSettings`). The separate custom shows modal is gone.
+- Deck outline view is a tab of the slide pane: the rail caption became a `PageTabStrip` (Slides, Outline). The
+  Outline mode keeps the normal layout (stage, notes, inspector) and shows the outline editor in the rail
+  (`DeckFilmstrip.ShowPane`, `DeckModeViews.OutlinePane`); the editor is rebuilt on deck changes only while it does not
+  have focus. `deck.view.outline` and the rail tab switch the same mode.
+- Deck header and footer, background fill, theme, change master and master elements open as side panel pages with the
+  slide on the stage as the live preview. Shared pieces in `PulseOffice.UI.Controls/Panels`: `ILivePreviewContent`
+  (dialog content that raises `PreviewChanged` and gives `PreviewResult`) and `ISidePanelDialogs`/`SidePanelDialogs`
+  (registers a temporary page that hosts a dialog content with its footer, Esc cancels, leaving the page or the panel
+  cancels). Deck side: `IDeckPanelEditing`/`DeckPanelEditing` with `LivePreviewSession`, which applies each preview as
+  one history step that replaces the previous preview and is undone (redo dropped) on cancel or before the final
+  apply, so a confirmed edit is one undo step and a cancelled one leaves no trace. The views gained an `inPanel` mode
+  (no internal slide preview, one column). No edit of the shared side panel files was needed.
+- Kept as modals: new master and delete master (choices, not edits of the shown slide).
+- Tests (not run): `FolioRibbonOptionTests`, `FolioTextToolTests` (length option), `LivePreviewSessionTests`,
+  `SidePanelDialogsTests`, `DeckDesignDialogTests.Custom_shows_are_a_tab_of_the_show_settings_and_return_with_them`.
+
+## Picture tools on the picture and the rest of the Format panel (UX proposals 8 and 2, 2026-12-16)
+
+- Crop on the picture, in Folio, Ledger and Deck: `*.image.crop` (ids unchanged) starts `PictureCropSession`
+  (UI.Controls/Formatting), which places `PictureCropOverlay` as an adorner on the module surface over the selected
+  picture. The overlay shows the whole picture (dashed), dims the parts to remove and has eight handles; Enter, a click
+  outside the kept area or focus leaving applies, Esc cancels; the change is one undo step through the format target.
+  Module targets give their screen place through `IPlacedOnScreenFormatTarget` (`ObjectPlace(Host, Bounds)`): Deck
+  `DeckTarget.PlaceOf` (slide view bounds), Ledger `SheetTarget.PlaceOf` / `IActiveSheetContext.PlaceOf` (grid
+  viewport bounds), Folio `FolioTarget.PlaceOf` (canvas slot and scale). The crop fractions mapping is `PictureCrop`.
+  Without a place (picture off screen) the command opens the numeric Crop section.
+- Format panel sections for pictures (`PictureFormatSections`): Picture (corrections presets, brightness, contrast,
+  transparency, colour mode, greyscale, red, green, blue, gamma, reset), Crop (on-picture button and four percentages),
+  Replace colours (`ReplaceColoursSection`: one row with colour, tolerance, replacement or transparent, remove,
+  "add another", and an eyedropper that takes the colour from a picture thumbnail). Every field previews live on the
+  object and a round of edits to one field is one undo step. `*.image.color`, `*.image.tone` open the Picture section and
+  `*.image.colorReplacer` the Replace colours section (ids unchanged; colour replacement added to the Picture tabs).
+  Modals no longer used: the crop form, `ColorCorrectionView`, `ImageToneView`, `ColorReplacerView`
+  (`IRasterColorAdjust` removed, `IRasterRecolor.AskAsync` and the four `IRasterImageOperations` methods removed); the
+  view files remain until they can be deleted (queue).
+- Folio object properties: `folio.object.properties` now opens the panel at Anchoring and wrap, which gained the anchor
+  kind (through `IFolioObjectMover.Reanchor`); `folio.object.wrapDialog` opens the new Wrap options section
+  (`FolioWrapSections`: contour, first paragraph only, in background, four wrap spacings). The tabbed properties modal,
+  `ObjectPropertiesChoice` and `ObjectDialogPage` are removed.
+- Protection: Ledger shows the panel on protected sheets again. `IProtectedFormatTarget.Protected`
+  (`SheetProtection.BlocksObjects`) disables every section except those marked `OpenUnderProtection` (name and alt
+  text), and the target refuses geometry and style edits while allowing labels.
+- Aspect lock: changing width or height in the Size section refreshes the other field at once.
+- Tests (not run, per the phase rule): `PictureFormatToolsTests` (crop mapping, overlay clamping, aspect-lock refresh,
+  protection flags, replace colour rows, picture sections); `LedgerRound112AnchoringTests` protected-sheet alt text;
+  `FolioObjectCommandTests` wrap options and anchor in the panel. The modal-only test of the Folio properties dialog was
+  removed with the dialog.
+## UX wave 2, proposal 4: chart editing in the Format side panel (2026-12-16)
+
+- The chart in the document is the preview: a selected chart in Ledger, Folio or Deck gets chart sections in the shared
+  Format panel (`ChartFormatSections`, `PulseOffice.UI.Controls/Formatting`): chart type (family and type), titles (chart,
+  category and value axis), legend, axes (grid lines and the decision 25 axis scales through `ChartAxisScaleEditor`),
+  series (per-series format, trendline, error bars, point overrides through `ChartSeriesFormatEditor`, pie split), data
+  labels, data (range with reference picker, series in rows or columns, header row, per-series sources of decision 25
+  through `ChartSeriesRanges`, in `ChartDataFormatSection`). Every edit goes through `ChartBinding.Change`, which maps the
+  settings with `IChartSettingsMapper`, settles inline data (`ChartEditSource.Settle`) and replaces the content through the
+  target's `ChangeContent`, keyed by `FormatEditRounds`, so a round of changes to one field is one undo step and the chart
+  redraws at once.
+- Targets: `IChartFormatTarget` (`ChartSource`) is implemented by `LedgerFormatTarget` (sources from the new
+  `ILedgerChartEditSources`/`LedgerChartEditSources`, extracted from `LedgerChartCommands`), `FolioFormatTarget` and
+  `DeckObjectFormatTarget` (both through `IInlineChartData`).
+- Parts: `ChartRenderer.PartAt` (new partial `ChartRenderer.Parts.cs`) names title, legend, category axis, value axis or
+  plot at a point with the renderer's own layout; `IChartPartFocus`/`ChartPartFocus` maps the part to a section and asks
+  the panel to open it. A double click on a chart opens the panel on the part clicked: Ledger (`LedgerView`, tunnel
+  handler records the point, `SheetGridView.ScreenBoundsOf`), Folio (`FolioCanvas.LastActivation` in page units,
+  `IFolioObjectActivation.PointChart`, activation opens the panel) and Deck (`DeckView`, `SlideView.BoundsOf`).
+- Entry points keep their command ids: `ledger.chart.edit`, `folio.chart.edit` and `deck.chart.edit` (Chart contextual
+  tab, context menu, menus) open the panel. Deck's `ChartEditDialog` is no longer registered (`deck.chart.edit` is a
+  `DeckFormatPanelCommand`). Ledger and Folio keep the modal only as the fallback when no panel opener is composed
+  (headless test compositions); the chart picker stays for inserting charts.
+- Tests (not run): `ChartFormatPanelTests` (sections, one undo step per field round, part hit testing, part to section).
+
+## UX proposal 12: styles edited in the side panel with live preview (2026-12-16)
+
+- Shared pieces (UI.Controls/Panels): `FormSectionsPanel` (`IFormSectionsPanels`) shows a set of `FormTab`s as stacked
+  expander sections (first one open) with Cancel and OK, validates every section on OK and opens the first invalid one;
+  `ILivePreviewPanels`/`LivePreviewPanels` runs any `ILivePreviewContent` as a side panel page, applies every change
+  through `LivePreviewSession` (moved here from Deck; one replaceable history step) and reverts it when the page closes,
+  so the caller commits the answer as one undo step and cancel leaves no trace. `ISidePanelDialogs.ShowAsync` gained a
+  `returnTo` page: the style editor goes back to the Styles page instead of closing the panel. `IDeckPanelEditing` now
+  delegates to `ILivePreviewPanels`.
+- Folio: editing a paragraph, character, list or table style (`folio.style.edit`, styles panel Edit, every existing
+  command id) opens the style in the side panel (page `styles.edit`, title "Edit style") with the same fields as the
+  former tabbed modal, each former tab now a section (organizer plus whatever `IFolioParagraphTabs`,
+  `IFolioCharacterTabs`, `IFolioListForms` and `IFolioTableStyleForm` provide). The document is the preview: every
+  change restyles every paragraph and run using the style. The tabbed style editor modal is gone (every option is in the
+  panel); naming a new style and page styles keep their modals (page styles go through the page dialog).
+- Deck: graphic style edit (`deck.style.edit`, styles panel Edit) opens `ShapeStyleView` in panel mode (fill, outline,
+  effects, text as sections, no preview box) and restyles every shape using the style live; the modal is gone.
+- Ledger: cell styles have no edit surface (create, derive, update from selection, rename, delete), so nothing moved.
+  Format Cells stays a modal but sizes itself to its content (`DialogOptions.FitsContent`: the frame is measured on
+  load and capped at the former 860 px).
+- New texts: `panel.styles.edit.title` in the five languages.
+- Tests (not run, per the phase rule): `StyleEditingPanelTests` (sections, values and confirm; live preview applied as one
+  step and reverted on cancel; return to the Styles page); `LivePreviewSessionTests` moved to the shared namespace.
+
+## UX proposal 6: Deck animations from a ribbon gallery and the side panel (2026-12-16)
+- Ribbon: new `deck.anim.gallery` (Animations tab, effects group) is a band gallery of every preset of the shared preset
+  registry for entrance, emphasis, exit and motion paths, one section per category, each tile a moving
+  `AnimationPresetThumbnail` (`AnimationRibbonThumbnail` and its painter). Pointing at a tile, or focusing it with the
+  keyboard, plays that effect once on the slide on the selected object (or the first text object), without changing the
+  document (`DeckAnimationPlayer.Preview`, ended by `EndPreview` so a user-started play is not cut). Choosing a tile adds
+  the effect as one undo step and shows the animations panel. The hover hook is shared: `ChoiceSpec.Hover` plus
+  `RibbonChoiceHover`, wired into the band gallery and the popover grid of every module's band galleries.
+- Panel (the existing inspector column beside the slide): the animation list already reordered by drag and Alt+Up/Down
+  and edited preset, start, trigger shape, rewind, duration, delay, repeat and repeat end; it now also offers the
+  direction of directional presets (`IAnimationSubtypeTable.Directions`: data rows per OOXML preset id, mapped through
+  the existing subtype table), "animate text" all at once / by word / by letter for text targets, sound (sounds of the
+  deck, browse) and "Play from here" (`DeckAnimationPlayer.PlayFrom`: the slide's schedule started at that effect).
+  The options moved into `AnimationEffectOptions` to keep `AnimationPane` small. Every change is one
+  `ReplaceAnimations` step.
+- Model: `AnimationEffect.TextBy` (null keeps the preset or file iteration). Setting it makes `NativeAnimation.Describes`
+  false, so writers rebuild through `AnimationBehaviourResolver`, which keeps the native behaviour nodes and writes the
+  chosen iteration (ODF `anim:iterate`, OOXML `p:iterate`; read back as native behaviours, so no new format field and no
+  loss). `ITextIterationReveal.IntervalMsOf` gives the unit delay (native interval, else a tenth or a quarter of the
+  duration) to the scheduler.
+- Modals: `deck.animation.dialog` and `deck.transition.dialog` keep their ids but now reveal and focus the animation or
+  transition section of the panel. The Animation modal only hosted the same pane. The Transition modal's options (kind,
+  direction, duration, advance, after time, sound, loop, stop at next slide, apply to all) are all in the transition
+  panel, whose gallery tiles play the transition; its large preview is the only thing not carried over.
+  `IDeckMotionEditors.TransitionDialog` is gone; `TransitionDialogView.cs` and `AnimationDialogView.cs` are now
+  unreferenced and must be deleted (file deletion is not allowed to the agent).
+- New texts in the five languages: gallery title and description, play from here, animate text and its three choices,
+  direction default and 28 direction names (`deck.animDirection.*`).
+- Tests (not run): `AnimationPanelModelTests` (directions, text unit override, resolver, scheduler spread);
+  `DeckMotionTests` gallery (every preset, one undo step) and panel options (direction, text unit, sound, play from
+  here, one undo step); the transition test now drives the panel editor; `DeckRound9AuditTests` checks the animation
+  command opens no modal.
+## UX wave 2, proposal 11: table editing in place (2026-12-16)
+- Shared table chrome: `TableEdgeChrome` (`ITableEdgeChrome`, `PulseOffice.UI.Controls/Tables`) puts two round "+"
+  buttons in the host's adorner layer, below the table (add a row at the end) and right of it (add a column at the end),
+  themed, focusable, with tooltips and screen-reader names in the five languages. Deck shows it on a selected table
+  (`DeckTableEdges`, normal view, not read-only; position follows `SlideView.BoundsOf`), Folio on the table holding the
+  caret (`FolioTableEdges`, last page fragment of the table from the layout). Each click is one undo step.
+- Table sections in the Format panel: `TableFormatSections` with `ITableFormatTarget`/`TableFormatValues`. "Table": row
+  height (cm), "at least this height" (Folio), column width (cm), inner margins (pt) and text direction of the selected
+  cells, every change at once and one undo step per field round (`FormatEditRounds`). "Insert rows and columns": a count
+  and four buttons (rows above, rows below, columns before, columns after), one undo step per click. Targets:
+  `FolioTableFormatTarget` (when the caret is in a table and no object is selected; new engine edit
+  `ITableFormatting.SetPadding`) and `DeckTableFormatTarget` (a selected Deck table: row heights in `TableLayout`, element
+  height follows; column width through `IColumnWidths.Resize`; margins and direction through `IDeckTableCellLayout`).
+- Styles in the contextual Table tab: `TableStyleChoices` (`ITableStyleChoices`) turns the table presets into a ribbon
+  gallery (`ChoiceSpec`, sample tiles in the preset's header, ink and border colours); `folio.table.style` and
+  `deck.table.style` apply the clicked style at once and keep the full gallery modal as their "more" entry (header row
+  and banding stay with it and with `deck.table.styleOptions`).
+- Deck cells: `deck.table.edit` now starts the in-place cell editor on the selected cell (or the first one) through
+  `DeckTarget.EditTableCell`; the data editor modal remains only as the fallback when no slide view can edit in place.
+- Modals removed (command ids kept, they open the panel section): Folio `folio.table.rowHeight`,
+  `folio.table.columnWidth` (Table section), `folio.table.insertRows`, `folio.table.insertColumns` (Insert section), Deck
+  `deck.table.cellLayout` (Table section). Their texts were removed from the five catalogs. Modals kept: Deck borders
+  (diagonals, inner lines and line styles have no ribbon place yet; Folio's border presets already sit on the Table tab),
+  table style gallery as "more", Folio table properties, split, sort, formula and conversions.
+- Contextual tab placements: `deck.table.cellLayout` moved to table/size, `deck.table.styleOptions` (design) and
+  `deck.table.edit` (data) added.
+- Tests (not run): `TableEditingInPlaceTests` (UI.Controls: sections, live row height, insert buttons, edge chrome,
+  style choices) and `FolioTableInPlaceTests` (Documents.UI: one undo step per round, margins and direction, panel insert,
+  edge append).
+
+## UX proposal 10: Ledger conditional formatting gallery and rules panel (2026-12-16)
+- Ribbon: new `ledger.conditional.gallery` (Home, styles, conditional group; also format/conditional menu and palette) is
+  a band gallery built by `IConditionalGallery` (`ConditionalGallery`): highlight cells (greater than, less than,
+  between, equal to, text that contains, a date occurring, duplicates), top and bottom (top/bottom N, top/bottom N%,
+  above/below average), data bars (gradient and solid in the six bar colours), the eight colour scales and every icon
+  set. Each tile is drawn by `ConditionalRulePreview` (`ConditionalRibbonThumbnail` and its painter). Pointing at a tile
+  or focusing it shows the rule on the selected cells through a `LivePreviewSession` (reverted on leave, so nothing is
+  written); value rules start from the selection (average, thirds of the span, the active cell, the first text, ten).
+  Choosing adds the rule on top as one undo step; rules that need a value open `ConditionalValuePrompt` in a popover
+  beside the gallery (value or values, period, count, and the format preset), previewed live while typing; Enter
+  confirms, Esc cancels. "More" opens the rules panel.
+- Panel: `ConditionalRulesPanel` (side panel page `conditionalRules`, registered when shown, removed when no workbook is
+  active) lists the rules of the selection or of the whole sheet with their sample, reorders them (buttons, Alt+Up/Down,
+  drag), toggles stop-if-true per row (check box or Space), duplicates and deletes; every change is one undo step through
+  `IConditionalRuleStore` (`ConditionalRuleStore`, which also renumbers priorities) and the list follows undo and redo.
+  New and Edit open the same rule editor as before (`ConditionalRuleEditorView`, now `ILivePreviewContent` with a
+  narrow layout) as the side panel page `conditionalRule` through `ILivePreviewPanels`: every edit is shown on the sheet
+  live, confirm writes one step and returns to the rules list, cancel reverts.
+- Modals: `ledger.conditional.condition` and `ledger.conditional.manage` keep their ids and now open the editor or the
+  rules list in the panel. The editor is the modal's own view, so every rule type and format option is kept (eleven
+  kinds, operators, values, deviations, periods, formula, style presets and custom colours, bar options, scales, icon
+  rules, reverse, show value, stop if true); the manager's scope, order, duplicate, delete and edit are in the panel.
+  The modal hosts are gone (`ConditionalRulesManagerView` became `ConditionalRulesPanel`).
+- New texts in the five languages: gallery title and description, panel titles, gallery sections and entries, data bar
+  tile title, prompt title and "Format with", short stop-if-true label.
+- Tests (not run): `ConditionalGalleryTests` (coverage of the four visuals, value defaults from the selection, no prompt
+  for duplicates); `LedgerFormatSurfacesTests` panel tests (Enter handled once, order, duplicate, delete, one step per
+  change, stop-if-true); `LedgerRound6bAuditTests` (protected sheet refused by the manage command).
+## UX wave 2, proposal 13: one print surface (2026-12-16)
+
+- `shell.file.print` (Ctrl+P), `shell.file.printPreview` (Ctrl+Shift+O) and `shell.file.printerSetup` now open one
+  full-window surface, `PrintSurfaceView` (UI.Controls/Printing, was `PrintPromptView`), shown through the dialog host
+  with the new `DialogOptions.FillsWindow` (the frame follows the host size, veil kept, Esc returns to the document).
+  Left: printer from the native list (`IPrintService.PrintersAsync`) plus "PDF file", copies, collation, page range,
+  odd/even, reverse, pages per sheet and order, borders, brochure, paper, orientation, duplex, graphics, black text and
+  the module options from `PrintProfile` (Ledger layouts, Deck handouts/notes, include hidden) and comments (Folio,
+  Ledger). Right: `PrintPreviewPane` (was `PrintPreviewView`, no longer a modal), the shared `PrintPagesView` canvas with
+  first/previous/next/last, single/facing/grid/book layout, zoom, keyboard paging and Ctrl+wheel; it shows the imposed
+  pages and is refreshed on every option change. Preview opens with the pages focused, Print with the printer field.
+- Footer: Close, "Save as default" (printer, copies, collation, duplex into `IPrintPreferences`: what printer setup did),
+  "Export PDF…" (runs the existing `shell.file.exportPdf` flow after closing), Print (existing services: imposition, PDF,
+  `IPrintService.PrintAsync` with `PrintPageRasterizer` pages).
+- Removed: the separate print preview modal and print modal. Kept: the printer setup form only when no document is open
+  (the surface needs pages).
+- Tests (not run): `PrintSurfaceViewTests` (UI.Controls: live range update of the pages, confirm result).
+
+## UX wave 2, proposal 9: pivot table field panel beside the live table (2026-12-16)
+- `ledger.data.pivotCreate` now places a starter table at once (`PivotStarterLayout`: first text column in Rows, first
+  number column summed in Values, or a count when the source has no numbers) on a new `PivotN` sheet, one undo step, and
+  opens the side panel page `pivotFields` on it. `ledger.pivot.edit` opens the same page for the pivot under the cursor.
+- `PivotFieldPanel` (Sheets.UI): field list with search and check-to-add, the four zones (drag, chip menu "Move to …",
+  Alt+arrows), the field settings stacked (summary function, show values as, base field and item, number format,
+  grouping, sorting, item filter, top filter, subtotals) and the table options (report layout, grand totals, repeat
+  labels). Every model change is applied to the sheet at once as one "Edit pivot table" undo step; "Update later" holds
+  the changes and enables Update. Without a value field the table stays as it was and the panel says why. An undo or
+  redo that changes the pivot rebuilds the page from the workbook; a pivot that disappears closes it.
+- Shared pieces: the field list, zones, chips and drag logic moved from `PivotPromptView` to `PivotZonesEditor`, used by
+  the panel and by the modal; `PivotFieldSettingsPanel` gained a stacked layout for narrow panels.
+- The pivot modal (`PivotPromptView`) is no longer reached in the app: the commands use the panel whenever an
+  `ISidePanelHost` is composed, and keep the modal only as the fallback without one (headless command tests). Its one
+  option the panel lacks is the destination sheet name on creation; the sheet is renamed instead.
+- Tests (not run): `PivotFieldPanelTests` (Sheets.UI: live move in one undo step, update later, no value field, create
+  then panel, field search).
+
+## Checks and lists as side panels (UX proposal 14, 2026-12-16)
+
+- Shared component in `PulseOffice.UI.Controls/Panels`: `ListPanel` (search box, action bar with "Go to" first, list
+  with a title and a secondary line per row and a go-to button on each row, empty text, hint), its UI-free
+  `ListPanelModel` (filtering, selection that survives reloads, action enabling, reload on every `UndoStack.Changed` and
+  `ChangedOutsideHistory` of the source's history, rewatching when the source reports another document) and the
+  `IListPanelSource` strategy each feature implements; `IListPanels` (`ListPanels`, registered in the shell window
+  composition) registers and shows a source as a side panel page titled `panel.<key>.title`. Keyboard: Enter runs the
+  source's default action (otherwise Go to), Delete deletes, F2 renames or edits; the search box moves down into the
+  list. Module bases: `FolioListSource` (follows the focused editor) and `LedgerListSource` (follows the sheet target).
+- Accessibility (all three modules): Folio's audit list (`folio.tools.accessibilityCheck`) is now the panel
+  (`FolioAccessibilitySource`); new commands `ledger.tools.accessibilityCheck` (`LedgerAccessibilitySource`: missing
+  workbook title, objects without alternative text on any sheet) and `deck.tools.accessibilityCheck`
+  (`DeckAccessibilitySource`: missing title, slides without a title, objects without alternative text), both under
+  Tools > Document. "Fix" asks for the missing title, language (Folio) or alternative text and writes it as one undo
+  step; Go to selects the paragraph, object, sheet object or slide. The alternative-text rule is shared:
+  `IAlternativeTextCheck` in `PulseOffice.Document.Embedding`, used by Folio's `AlternativeTextRule` too.
+- Ledger: named ranges (`ledger.name.manage`, `LedgerNameSource`: new, edit name/scope/reference, delete, go to the
+  range) and scenarios (`ledger.analysis.scenarios`, `LedgerScenarioSource`: show, new, edit name and comment, duplicate,
+  delete, up, down, go to the range). Each change is one undo step; showing a scenario is one step as before.
+- Folio: bibliography database (`folio.tools.bibliography`, `FolioBibliographySource`: new, edit, cite at the cursor,
+  delete as a row command instead of the old check box, go to the first citation), AutoText (`folio.tools.autoText`,
+  `FolioAutoTextSource`: insert, new from the selection, rename or move, delete, with categories as one level of
+  subfolders of the AutoText folder; `IAutoTextLibrary.Entries` and `Rename`), and sections (`folio.format.sections`,
+  `FolioSectionSource`: edit one section with the same fields as before, remove keeping the text, go to its first
+  paragraph; protected sections still ask for the password).
+- Modals: the name manager, scenario manager, AutoText dialog, bibliography chooser, tabbed sections dialog and the
+  accessibility choice list are no longer opened. The single-item forms that remain (define or edit a name, edit a
+  scenario or section, bibliography source, AutoText name and category, fix value) are the per-row editors. Lost on
+  purpose: the scenario dialog's cell sketch (Go to shows the real cells) and the AutoText dialog's paper preview (the
+  row shows the first words). The view files `NameManagerView.cs`, `ScenarioView.cs` and `AutoTextView.cs` and their
+  dialog tests are now unused and should be deleted at the join (agents may not delete files).
+- Texts in the five languages: list panel labels, six panel titles, accessibility fix labels and hint, Deck slide labels,
+  the two new command titles, section, bibliography, AutoText and scenario empty texts.
+- Tests (not run): `ListPanelModelTests` (selection after delete, undo/redo refresh, search, go to, history switch,
+  detach); `FolioBibliographyUndoTests` (row delete is one undo step and the list follows undo);
+  `GuiBatteryL21Tests` (names panel delete and undo, scenario reorder and delete with undo).
+### UX wave 2, proposal 15: guided flows for data (2026-12-16)
+
+- Shared stepper: `StepFlowView` (UI.Controls/Panels) hosts `FlowStep`s (title, body, optional `LeaveAsync`
+  validation/loading, `Ready`, `Entered`) with the `StepStrip` on top (finished steps are now clickable to go back; the
+  strip wraps in narrow panels), Back / Next / finish and Cancel in the footer, Enter on the default button, Alt+Left /
+  Alt+Right between steps, an accessible "step n of m" name. Shown in the side panel through `ISidePanelDialogs`.
+- Shared live form: `LivePreviewForm` wraps a `FormPromptView` as `ILivePreviewContent`; the checklist, text-to-columns
+  and subtotal column editors now report changes (`FormFieldEditor.Observe`), so every edit re-previews.
+- Shared data source step: `DataSourceStep` (Data.UI) embeds `DataImportView` (new stacked layout, public
+  `ChoiceAsync`, `Reload`) with a button to the connection manager (credentials stay in the system store) and an optional
+  "keep the current source" switch.
+- Folio mail merge: `FolioMailMergeFlow` opens the "Mail merge" panel with five steps: source, fields (insert a column
+  at the caret, each insertion one undo step), preview (letter per record), recipients (filter, sort, exclude), result
+  (output target and file naming). `folio.mailMerge.source`, `.insertField` and `.run` open it at the source, fields and
+  preview step; the merge output runs after Finish as before. The record navigation commands are unchanged.
+- Ledger external data: `data.import` opens the "Import data" panel: source (connection, table, SQL, sample), preview
+  (the query result is placed on the sheet at the active cell as a replaceable preview, headers switch re-places it),
+  result. Finish keeps the placed data as one undo step; Cancel or closing the panel removes it.
+- Ledger text to columns, remove duplicates and subtotals: shown in a side panel through `ILivePreviewPanels`; each
+  change previews the effect on the sheet (one replaceable transaction), Cancel leaves nothing, confirming applies the
+  operation once as one undo step (text to columns still asks before overwriting occupied cells on confirm).
+- Modals kept only as fallbacks when no side panel is composed (headless command tests): the source chooser and
+  `FolioMergeWizard`, `DataImportFlow.ChooseAsync`, the three data-tool forms. The connection manager stays a modal
+  (it edits stored credentials and is its own command, `data.connections`). Command ids unchanged.
+- Tests (not run): `StepFlowViewTests` (UI.Controls), `GuidedDataPreviewTests` (Sheets.UI: cancel leaves sheet and
+  history untouched, confirm after preview is one undo step).
+
+## Bundled thesauri, palette exact match, Deck focus and narrow panel (2026-12-16, branch q-misc)
+User decisions of 2026-12-16 from the audit queue.
+- Thesauri: MyThes data for en_US, it_IT, de_DE, es_ES, fr_FR from the distribution packages, stored as
+  `th_<code>_v2.dat.gz` in `PulseOffice.Text.Spelling.Hunspell/Data/thesauri` with `LICENSE-<code>` files (WordNet 3.0
+  licence text from Princeton's licence page, the index tool's BSD licence, GPL-3.0, LGPL-2.1) and a `NOTICE`. Found by
+  `ResourceFiles` after user and system folders; decompressed by `DeclaredEncodingText`; the inventory classifies
+  `.dat.gz`. The three thesaurus commands now call `IThesaurusProvider.ForAsync` (a default method running `For` on the
+  thread pool), so parsing the 55 MB German file no longer blocks the interface. Decision 33 updated.
+- Command palette: `CommandRegistry.Search` ranks an exact title match (case and accents ignored, trailing ellipsis
+  dropped) first even when disabled; Enter on it already shows its reason instead of running another command.
+- Deck: `PulseFocusRing` is the neutral secondary text colour in Deck (accent elsewhere, high-contrast colour kept), so
+  focused fields no longer turn red; the red primary button stays. `NarrowWindowSidePanel` (Shell) closes the side panel
+  in Deck when the window is narrower than 1100 px and reopens it on widening only if it closed it.
+- Folio Convert Table to Text: the "Other character" field shows only when that separator is chosen.
+- Tests written, not run: `BundledThesauriTests`, `PaletteSearchTests.An_exact_title_ranks_first_even_when_its_command_is_disabled`,
+  `NarrowWindowSidePanelTests`, and `WindowAppearanceTests` updated for the neutral Deck ring.
+
+## Accepted user proposals from issue #5 (2026-12-16)
+
+Built on branch `q-ledger`; compiled only, tests written and not run (user decision for the wave).
+- Ledger Insert rows… / Insert columns… (`ledger.sheet.insertRows`, `ledger.sheet.insertColumns`, Home ▸ Cells ▸ Insert,
+  Sheet ▸ Structure, row and column context menus): a popover beside the button (modal fallback through
+  `IPopoverService`) with a count (defaulting to the selected rows or columns) and the side (above/below, left/right);
+  one undo step through the same checkpointed path as the fixed commands, which now share `Run`.
+- Search in choice lists: `ChoiceListPopup` takes an optional `IChoiceListFilter` (`ContainsChoiceListFilter`: matches at
+  the start first, then inside, case ignored) and shows a search box that takes focus; Up/Down/Page keys, Enter/Tab and
+  Esc keep working from the box. Ledger validation and pick lists (Alt+Down) use it; formula completion, mentions and
+  the fill options list stay without a box because the typing already happens in the editor.
+- Setting `ledger.entry.enterMove` (Settings ▸ Documents ▸ Spreadsheets): down (default), right, up, left, none. Grid
+  Enter, cell editor Enter and formula bar Enter follow it; Shift+Enter goes the opposite way (`EnterStep`).
+- Fill to…: a sixth entry of the fill options menu after a drag fill asks for the last cell (`LedgerFillToPrompt`, a
+  cell `RangeField` with the reference picker) and replaces the last fill with one reaching that cell (`FillReach`
+  picks the side), so the history keeps one fill step; with no fill to replace it fills from the selection.
+- Hide outside used area (`ledger.layout.hideOutsideUsedArea`) and Show all rows and columns (`ledger.layout.showAll`,
+  rows hidden by a filter stay hidden), Home ▸ Cells ▸ Format, one undo step each. They are plain hidden rows and
+  columns. ODS writes them as repeated collapsed rows and columns. XLSX would have written one `row` element per hidden
+  row up to row 1,048,576, so a hidden run reaching the last row is now written as `sheetFormatPr/@zeroHeight="1"` with
+  every visible row before it listed (`XlsxHiddenRowTail`), as spreadsheet applications store it; the reader hides the
+  rows a `zeroHeight` sheet does not list.
+- Previous/next sheet buttons at the left end of the sheet tab bar (`SheetTabStrip.StepSheet`, hidden sheets skipped),
+  beside the existing tab scroll buttons.
+- Data form: a search box (any field contains the text; Enter / Shift+Enter find next / previous) and a Criteria toggle
+  that turns the fields into per-field conditions (text contained, or `>`, `<`, `>=`, `<=`, `=`, `<>` with a number
+  or text, `DataFormMatcher`); finding wraps around and skips the new record. Previous/next and New record were there.
+- Deck onion skin (`deck.view.onionSkin`, View ▸ Grid group and menu): a view option in `DeckViewOptions`, never
+  saved; the stage draws the previous slide at 30 % opacity over the edited slide, below grid, guides and selection.
+  It is drawn over, not under, because the edited slide's background is opaque.
+- Modals: none removed; the Insert rows/columns prompt is new and uses the popover service.
+- Tests (not run): `IssueFiveInsertCountTests`, `IssueFiveSheetTabTests`, `IssueFiveFillToTests`, `CellEnterMoveTests`,
+  `SheetUsedAreaVisibilityTests`, `DataFormSearchTests` (Sheets.UI), `ChoiceListSearchTests` (UI.Controls),
+  `XlsxHiddenOutsideUsedAreaTests`, `OdsHiddenOutsideUsedAreaTests`, `OnionSkinTests` (Presentations.UI).
+
+## Join fixes for the UX redesign tests (2026-12-16, branch fix-ux-tests)
+
+The join run of the UX redesign (`--sweeps --changed main`) had 27 failures; their causes and fixes:
+- Folio ribbon value fields (`folio.file.abstract.levels/paragraphs`, `folio.tools.hyphenate.length`,
+  `folio.format.titlePage.count/style/start`) did nothing when run without a value (palette, macro, sweep): they now
+  refuse with `folio.option.valueNeeded` in the status bar (`FolioCommandSet.Option`). The title page fields and the
+  hyphenation length feed commands that change the document, so they are disabled in read-only documents
+  (`EditingOption`). `folio.format.titlePage.convert` on a document with no page after the title pages now says so
+  (`folio.titlePage.nothingToConvert`) instead of doing nothing. This cleared all twelve Folio sweep slices.
+- Icons for the commands the redesign put on ribbons (Deck table, image, object and animation tools, Ledger image and
+  object tools, `ledger.database.refresh`, `folio.chart.edit`, the Folio value fields), reusing the sibling module's
+  shape where one existed.
+- Format sections, `FormatFields`, `ShapeStyleSections` and `LedgerChartCommands` take their parts, fields and chart
+  edit sources as constructor dependencies (defaulting to the plain implementation) instead of building them in field
+  initializers. The colour-literal rule matched `BarColors.Select` as `Colors.Select`; it now matches only the
+  `Colors` and `Brushes` classes.
+- XLSX hidden tail: `XlsxHiddenRowTail.WrittenHeightRows` stopped the whole sequence (`yield break`) at the first run
+  inside the tail, so the visible rows before it were not listed and came back hidden; it now stops only the run loop.
+- History step names for `set-table-cell-padding` and `table-format`.
+- Tests that encoded the old behaviour: reserved shortcuts are checked against each system's own default gesture
+  (`MacGesture` exists now, Find & Replace is Ctrl+H on PC and Ctrl+Alt+F on macOS); editing a comment opens the
+  comment balloon, not the review panel form; the search, criteria and page-range tests run the dispatcher after
+  setting text (TextBox raises `TextChanged` deferred); the row-height test types the decimal in the current culture;
+  the auto-filter popup test moved to `Desktop.Tests`, whose themed session can open popups.

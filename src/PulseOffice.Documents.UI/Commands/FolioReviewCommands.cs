@@ -35,7 +35,8 @@ public sealed class FolioReviewCommands(
     IFolioCommentFocus focus,
     IFolioViewMarks marks,
     IStatusBarService status,
-    ITextCatalog texts) : FolioCommandSet(context)
+    ITextCatalog texts,
+    PulseOffice.UI.Controls.Review.ICommentBalloon? balloons = null) : FolioCommandSet(context)
 {
     public const string ReviewPage = "review";
 
@@ -336,6 +337,15 @@ public sealed class FolioReviewCommands(
     {
         if (Editor is not { } editor || anchors.At(editor.Document, editor.Caret) is not { } anchor) return Task.CompletedTask;
         var last = editor.Document.Comments.Thread(anchor.Comment.Id).Last();
+        if (Balloon(PulseOffice.UI.Controls.Review.CommentBalloonKind.Reply, string.Empty) is { } request)
+        {
+            balloons!.Show(request, text => Comment(editor, text, () =>
+            {
+                var signature = author.Sign();
+                comments.Reply(editor.Document, editor.History, last.Id, signature.Author, signature.Date, text);
+            }));
+            return Task.CompletedTask;
+        }
         panel.Show(ReviewPage);
         requests.Request(new ReviewPanelRequest(ReviewPanelRequestKind.Reply, last.Id, string.Empty));
         return Task.CompletedTask;
@@ -345,9 +355,29 @@ public sealed class FolioReviewCommands(
     {
         if (Editor is not { } editor || anchors.At(editor.Document, editor.Caret) is not { } anchor) return Task.CompletedTask;
         var current = string.Join("\n", anchor.Comment.Content.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Select(paragraph => paragraph.Text));
+        var id = anchor.Comment.Id;
+        if (Balloon(PulseOffice.UI.Controls.Review.CommentBalloonKind.Edit, current) is { } request)
+        {
+            balloons!.Show(request, text =>
+            {
+                if (text != current) Comment(editor, text, () => comments.Edit(editor.Document, editor.History, id, text));
+            });
+            return Task.CompletedTask;
+        }
         panel.Show(ReviewPage);
         requests.Request(new ReviewPanelRequest(ReviewPanelRequestKind.Edit, anchor.Comment.Id, current));
         return Task.CompletedTask;
+    }
+
+    private PulseOffice.UI.Controls.Review.CommentBalloonRequest? Balloon(PulseOffice.UI.Controls.Review.CommentBalloonKind kind, string text) =>
+        balloons is not null && Context.Target?.CommentAnchor() is { } anchor
+            ? new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, kind) { Text = text }
+            : null;
+
+    private void Comment(FolioEditor editor, string text, Action change)
+    {
+        if (text.Length == 0 || Editor != editor || editor.ReadOnly() || !guard.CanComment(editor.Document)) return;
+        editor.Change(change);
     }
 
     private void ToggleResolved(FolioEditor editor)

@@ -8,6 +8,7 @@ using PulseOffice.Localization;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Panels;
 
 namespace PulseOffice.Documents.UI.Commands;
 
@@ -25,8 +26,11 @@ public sealed class FolioIndexCommands(
     PulseOffice.Documents.UI.Indexes.IFolioIndexGallery gallery,
     PulseOffice.Documents.UI.Indexes.IFolioIndexEntries entries,
     PulseOffice.UI.Controls.Services.IStatusBarService status,
-    PulseOffice.Documents.UI.Indexes.IFolioIndexStyleCandidates candidates) : FolioCommandSet(context)
+    PulseOffice.Documents.UI.Indexes.IFolioIndexStyleCandidates candidates,
+    IListPanels lists) : FolioCommandSet(context)
 {
+    private IListPanelSource? _bibliography;
+
     public const string NavigatorPage = "navigator";
 
     private readonly IReadOnlyList<CaptionDisplay> _captions = Enum.GetValues<CaptionDisplay>();
@@ -81,7 +85,12 @@ public sealed class FolioIndexCommands(
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.EffectiveRun().Field == TextFieldKind.Citation,
             Execute = (_, ct) => EditCitationAsync(ct),
         },
-        Editing("folio.tools.bibliography") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => DatabaseAsync(ct) },
+        Editing("folio.tools.bibliography") with { Surface = CommandSurface.Advanced, Execute = (_, _) =>
+            {
+                lists.Show(BibliographyPage, () => Bibliography);
+                return Task.CompletedTask;
+            },
+        },
         Viewing("folio.view.fieldShadings") with
         {
             DefaultGesture = "Ctrl+F8",
@@ -356,30 +365,24 @@ public sealed class FolioIndexCommands(
         if (await AskSourceAsync(source, ct).ConfigureAwait(true) is { } edited) Save(editor, source, edited);
     }
 
-    private async Task DatabaseAsync(CancellationToken ct)
+    public const string BibliographyPage = "bibliography";
+
+    public IListPanelSource Bibliography => _bibliography ??= new Panels.FolioBibliographySource(Context, this, texts);
+
+    public async Task EditSourceAsync(FolioEditor editor, string? identifier, CancellationToken ct)
     {
-        if (Editor is not { } editor) return;
-        while (true)
-        {
-            var sources = editor.Document.Bibliography.All.ToList();
-            var labels = sources.Select(source => source.Identifier + " — " + source.Value("author") + ", " + source.Value("title")).Append(texts["folio.bibliography.new"]).ToList();
-            var values = await forms.AskAsync("command.folio.tools.bibliography.title", "folio.bibliography.explanation",
-            [
-                new ChoiceField("source", texts["folio.bibliography.source"], labels),
-                new CheckField("delete", texts["folio.bibliography.delete"]),
-            ], ct, 520).ConfigureAwait(true);
-            if (values is null) return;
-            var choice = values.Choice("source", labels.Count);
-            if (choice < sources.Count && values.Flag("delete"))
-            {
-                Store(editor, sources[choice].Identifier, null);
-                continue;
-            }
-            var current = choice < sources.Count ? sources[choice] : null;
-            if (await AskSourceAsync(current, ct).ConfigureAwait(true) is not { } edited) return;
-            Save(editor, current, edited);
-        }
+        var current = identifier is null ? null : editor.Document.Bibliography.All.FirstOrDefault(source => source.Identifier == identifier);
+        if (await AskSourceAsync(current, ct).ConfigureAwait(true) is { } edited) Save(editor, current, edited);
     }
+
+    public void DeleteSource(FolioEditor editor, string identifier) => Store(editor, identifier, null);
+
+    public void Cite(FolioEditor editor, string identifier) =>
+        editor.Insert((documents, position) =>
+            documents.InsertField(editor.Document, editor.History, position, TextFieldKind.Citation, "[" + identifier + "]", identifier), "insert-citation");
+
+    public string? FirstCitation(FolioEditor editor, string identifier) =>
+        editor.Services.Stories.Paragraphs(editor.Document).FirstOrDefault(paragraph => paragraph.Content.Runs.Any(run => Cites(run, identifier)))?.Id;
 
     private async Task<BibliographySource?> AskSourceAsync(BibliographySource? current, CancellationToken ct)
     {

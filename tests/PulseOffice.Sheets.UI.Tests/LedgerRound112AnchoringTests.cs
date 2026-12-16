@@ -87,7 +87,7 @@ public class LedgerRound112AnchoringTests
     }
 
     [Fact]
-    public Task The_position_and_size_dialog_sets_the_anchoring_and_undo_restores_it() => Session.Dispatch(async () =>
+    public Task The_format_panel_sets_the_anchoring_and_undo_restores_it() => Session.Dispatch(() =>
     {
         var placed = new PlacedObject
         {
@@ -97,24 +97,42 @@ public class LedgerRound112AnchoringTests
             Size = new DocumentSize(Twip.FromCentimeters(2), Twip.FromCentimeters(1)),
         };
         var (workbook, context, history) = Ledger(placed);
-        var dialogs = new AnsweringDialogs(_ => new Dictionary<string, object>
-        {
-            ["size"] = new LockedSize(2, 1, false),
-            ["x"] = 0.0,
-            ["y"] = 0.0,
-            ["anchoring"] = 2,
-        });
-        var commands = new LedgerImageCommands(context, Fake<IRasterImageFiles>(), Fake<IRasterRecolor>(), Fake<IRasterColorAdjust>(),
-            dialogs, Fake<IStatusBarService>(), Fake<PulseOffice.UI.Controls.Objects.IAltTextPrompt>(), _texts, new IconCatalog(), Fake<IPictureCompression>());
+        var target = (PulseOffice.UI.Controls.Formatting.IPlacedFormatTarget)new PulseOffice.Sheets.UI.ObjectFormatting.LedgerFormatSource(
+            context, new PulseOffice.UI.Controls.Formatting.FormatEditRounds(), _texts, new PulseOffice.Sheets.UI.ShapeText.LedgerShapeFitting()).Current!;
 
-        await commands.GetCommands().Single(command => command.Id == "ledger.object.positionSize").Execute(null!, CancellationToken.None);
+        var choice = Assert.Single(target.Placement);
+        Assert.Equal(1, choice.Selected);
+        Assert.Equal("ledger.object.anchoring.fixed", choice.OptionKeys[^1]);
+        target.ChoosePlacement("anchoring", 2);
 
-        var choice = Assert.Single(dialogs.Shown).GetLogicalDescendants().OfType<ComboBox>().Last();
-        Assert.Equal(1, choice.SelectedIndex);
-        Assert.Equal(_texts["ledger.object.anchoring.fixed"], ((IEnumerable<string>)choice.ItemsSource!).Last());
         Assert.Equal(ObjectAnchoring.Fixed, workbook.Sheets[0].Objects[0].Anchoring);
         history.Undo();
         Assert.Equal(ObjectAnchoring.Move, workbook.Sheets[0].Objects[0].Anchoring);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task On_a_protected_sheet_the_format_panel_edits_alt_text_but_not_geometry() => Session.Dispatch(() =>
+    {
+        var placed = new PlacedObject
+        {
+            Id = "s1",
+            Content = new ShapeObject { Id = "s1", Shape = ShapeKind.Rectangle },
+            Anchor = new CellAddress(1, 1),
+            Size = new DocumentSize(Twip.FromCentimeters(2), Twip.FromCentimeters(1)),
+        };
+        var (workbook, context, _) = Ledger(placed);
+        workbook.Sheets[0].Protection = new SheetProtection { IsEnabled = true };
+        var target = new PulseOffice.Sheets.UI.ObjectFormatting.LedgerFormatSource(
+            context, new PulseOffice.UI.Controls.Formatting.FormatEditRounds(), _texts, new PulseOffice.Sheets.UI.ShapeText.LedgerShapeFitting()).Current;
+
+        Assert.True(Assert.IsAssignableFrom<PulseOffice.UI.Controls.Formatting.IProtectedFormatTarget>(target).Protected);
+        var framed = (PulseOffice.UI.Controls.Formatting.IFramedFormatTarget)target!;
+        framed.ChangeFrame("width", framed.Frame with { Width = 5 });
+        var labelled = (PulseOffice.UI.Controls.Formatting.ILabelledFormatTarget)target!;
+        labelled.ChangeLabels("title", labelled.Labels with { Title = "Logo" });
+
+        Assert.Equal(Twip.FromCentimeters(2), workbook.Sheets[0].Objects[0].Size.Width);
+        Assert.Equal("Logo", workbook.Sheets[0].Objects[0].Content.Title);
     }, TestContext.Current.CancellationToken);
 
     [Fact]

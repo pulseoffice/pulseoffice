@@ -53,7 +53,9 @@ public sealed class DeckDocumentFactory(
     IDeckLinkTips linkTips,
     PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges,
     PulseOffice.UI.Controls.Search.ITextFindHighlights findHighlights,
-    IDeckPaneSizes paneSizes) : IDeckDocumentFactory, IDocumentViewSource
+    IDeckPaneSizes paneSizes,
+    IDocumentWorkspace workspace,
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -109,10 +111,12 @@ public sealed class DeckDocumentFactory(
         {
             RibbonState = ribbonState,
             ObjectEditing = objectEditing,
+            ChartParts = chartParts,
             DictionaryChanges = dictionaryChanges,
             RichInsertion = richInsertion,
             MotionEditors = motionEditors,
             FindHighlights = findHighlights,
+            Workspace = workspace,
         };
         return view;
     }

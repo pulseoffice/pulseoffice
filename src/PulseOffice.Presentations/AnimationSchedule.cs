@@ -94,8 +94,7 @@ public sealed class AnimationScheduler : IAnimationScheduler
         return Saturated(duration + (long)Interval(effect) * Math.Max(0, units - 1));
     }
 
-    private int Interval(AnimationEffect effect) =>
-        (int)Math.Round(Math.Clamp(effect.Native?.Behaviours?.IterateInterval ?? 0, 0, 3600) * 1000);
+    private int Interval(AnimationEffect effect) => _iteration.IntervalMsOf(effect);
 
     private List<ScheduledEffect> Plan(IReadOnlyList<AnimationEffect> effects, Slide? slide = null)
     {
@@ -225,13 +224,13 @@ public sealed class AnimationScheduler : IAnimationScheduler
         if (effect.Category is not (AnimationCategory.Entrance or AnimationCategory.Exit) || timeMs >= scheduled.EndMs || scheduled.LoopsAt(timeMs)) return null;
         var unit = _iteration.UnitOf(effect);
         if (unit == TextIterationUnit.None) return null;
-        var behaviours = effect.Native!.Behaviours!;
+        var backwards = effect.Native?.Behaviours?.IterateBackwards ?? false;
         var span = Math.Max(1, scheduled.SpanMs > 0 ? scheduled.SpanMs : effect.DurationMs);
         var elapsed = Math.Max(0, timeMs - scheduled.StartMs) % span;
         var motion = _motions.For(effect);
         Func<double, double>? opacity = motion is StillMotion ? null : progress => motion.Visual(progress, ElementVisual.Shown).Opacity;
         Func<double, ElementVisual>? moving = Moves(motion) ? progress => motion.Visual(progress, ElementVisual.Shown) : null;
-        return new TextReveal(unit, behaviours.IterateBackwards, effect.Category == AnimationCategory.Exit, elapsed, Interval(effect), Math.Max(1, effect.DurationMs), opacity, moving);
+        return new TextReveal(unit, backwards, effect.Category == AnimationCategory.Exit, elapsed, Interval(effect), Math.Max(1, effect.DurationMs), opacity, moving);
     }
 
     private bool Moves(EffectMotion motion)

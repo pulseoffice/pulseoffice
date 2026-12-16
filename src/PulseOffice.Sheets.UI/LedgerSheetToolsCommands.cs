@@ -15,8 +15,11 @@ public sealed class LedgerSheetToolsCommands(
     ISheetSnapshots snapshots,
     IDialogService dialogs,
     IStatusBarService status,
-    ITextCatalog texts) : LedgerCommandSet(context)
+    ITextCatalog texts,
+    PulseOffice.UI.Controls.Popovers.IPopoverService? popovers = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.UI.Controls.Popovers.IPopoverService _popovers = popovers ?? new PulseOffice.UI.Controls.Popovers.DialogOnlyPopovers(dialogs);
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Change("ledger.break.insertRow", "sheet/breaks", sheet =>
@@ -168,7 +171,7 @@ public sealed class LedgerSheetToolsCommands(
             [new ChoiceField("sheet", texts["sheet.goTo.label"], names, Context.SheetIndex)],
             texts);
 
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
+        var values = await _popovers.ShowAsync<Dictionary<string, object>>(
             form, new DialogOptions { TitleKey = "command.ledger.worksheet.goTo.title" }, ct)
             .ConfigureAwait(true);
 

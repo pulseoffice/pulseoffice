@@ -20,14 +20,16 @@ public sealed class FolioBibliographyUndoTests
     }
 
     private static CommandDefinition Command(FolioScene scene, string id, IReadOnlyDictionary<string, object> form, IReadOnlyDictionary<string, object> tabs) =>
+        Commands(scene, form, tabs).GetCommands().Single(command => command.Id.Value == id);
+
+    private static FolioIndexCommands Commands(FolioScene scene, IReadOnlyDictionary<string, object> form, IReadOnlyDictionary<string, object> tabs) =>
         new FolioIndexCommands(
                 scene.Services.GetRequiredService<IActiveFolioContext>(), new AnsweringForms(form), new FixedTabs(tabs),
                 scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!,
                 scene.Services.GetRequiredService<PulseOffice.Documents.UI.Editing.IFolioFieldRefresh>(), null!,
                 scene.Services.GetRequiredService<BibliographyFieldNames>(), null!, null!, null!, null!,
                 scene.Services.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
-                scene.Services.GetRequiredService<PulseOffice.Documents.UI.Indexes.IFolioIndexStyleCandidates>())
-            .GetCommands().Single(command => command.Id.Value == id);
+                scene.Services.GetRequiredService<PulseOffice.Documents.UI.Indexes.IFolioIndexStyleCandidates>(), null!);
 
     private static readonly CommandContext Open = new(ModuleKind.Documents, SelectionKind.None, DocumentState.DocumentOpen);
 
@@ -87,5 +89,29 @@ public sealed class FolioBibliographyUndoTests
 
         Assert.Empty(scene.Document.Bibliography.All);
         Assert.Equal("Vedi ", scene.Paragraphs[0]);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task IlPannelloEliminaUnaFonteConUnComandoDiRigaInUnSoloPasso() => FolioScene.Session.Dispatch(async () =>
+    {
+        var scene = new FolioScene(document => document.Body.Replace([new ParagraphBlock("p1", "Vedi ")]));
+        scene.Editor.PlaceCaret(new DocumentPosition("p1", 5), false);
+        var commands = Commands(scene, new Dictionary<string, object> { ["source"] = 0 },
+            new Dictionary<string, object> { ["identifier"] = "Eco1980", ["type"] = 0, ["title"] = "Il nome della rosa" });
+        await commands.GetCommands().Single(command => command.Id.Value == "folio.insert.bibliographyEntry").Execute(Open, CancellationToken.None);
+        var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(commands.Bibliography);
+        model.Attach();
+
+        var row = Assert.Single(model.Rows);
+        Assert.Equal("Eco1980", row.Title);
+        Assert.True(row.CanGoTo);
+        model.Select(0);
+        Assert.True(await model.ActAsync(PulseOffice.UI.Controls.Panels.ListPanelActions.Delete, CancellationToken.None));
+        Assert.Empty(scene.Document.Bibliography.All);
+        Assert.Empty(model.Rows);
+
+        scene.History.Undo();
+        Assert.Single(model.Rows);
+        model.Detach();
     }, CancellationToken.None);
 }

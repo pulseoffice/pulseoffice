@@ -506,12 +506,26 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         var width = Math.Max(240, bounds.Width - margin);
         var height = Math.Max(200, bounds.Height - margin);
 
-        frame.Width = Math.Min(options.PreferredWidth, width);
+        if (options.FillsWindow)
+        {
+            frame.Width = width;
+            frame.Height = height;
+            return;
+        }
+
+        frame.Width = Math.Min(options.FitsContent ? ContentWidth(frame, options.PreferredWidth, height) : options.PreferredWidth, width);
 
         if (!double.IsNaN(options.PreferredHeight))
             frame.Height = Math.Min(options.PreferredHeight, height);
         else
             frame.MaxHeight = height;
+    }
+
+    private static double ContentWidth(Border frame, double cap, double height)
+    {
+        if (frame.Child is not { } child) return cap;
+        child.Measure(new Size(double.PositiveInfinity, height));
+        return Math.Clamp(Math.Ceiling(child.DesiredSize.Width), Dialogs.DialogLayoutMeasures.MinimumDialogWidth, cap);
     }
 
     private Control BuildFrameContent(Control content, DialogOptions options, DesignTokens.Metrics metrics)

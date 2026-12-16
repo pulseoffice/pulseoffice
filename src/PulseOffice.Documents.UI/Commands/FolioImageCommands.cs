@@ -14,11 +14,11 @@ public sealed class FolioImageCommands(
     IActiveFolioContext context,
     IFolioObjectEditing objects,
     IRasterImageOperations operations,
+    PulseOffice.UI.Controls.Formatting.IPictureTools tools,
     IPictureCompression compression,
     IRasterImageFiles images,
     IEmbeddedFileLauncher launcher,
     PulseOffice.UI.Embedding.IPackagedObjectUpdate updates,
-    IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
     IDiagnosticTexts diagnostics) : FolioCommandSet(context)
@@ -29,7 +29,7 @@ public sealed class FolioImageCommands(
     [
         .. Enum.GetValues<ImageFilter>().Where(filter => filter != ImageFilter.None).Select(filter =>
             Image($"folio.image.filter{filter}", (image, _) => Task.FromResult(operations.Baked(image, filter == ImageFilter.Grayscale && image.Filter == ImageFilter.Grayscale ? ImageFilter.None : filter)))),
-        Image("folio.image.crop", operations.CropAsync),
+        Tool("folio.image.crop", tools.Crop),
         Image("folio.image.replace", operations.ReplaceAsync),
         Editing("folio.image.compress") with
         {
@@ -38,9 +38,9 @@ public sealed class FolioImageCommands(
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Picture() is not null,
             Execute = (_, ct) => CompressAsync(ct),
         },
-        Image("folio.image.color", (image, ct) => operations.ColorAsync(image, "command.folio.image.color.title", ct)),
-        Image("folio.image.tone", (image, ct) => operations.ToneAsync(image, "command.folio.image.tone.title", ct)),
-        Image("folio.image.colorReplacer", (image, ct) => operations.RecolorAsync(image, "command.folio.image.colorReplacer.title", ct)),
+        Tool("folio.image.color", () => tools.Open("picture")),
+        Tool("folio.image.tone", () => tools.Open("picture")),
+        Tool("folio.image.colorReplacer", () => tools.Open("replaceColours")),
         Image("folio.image.imageMap", (image, ct) => operations.ImageMapAsync(image, "command.folio.image.imageMap.title", ct)),
         Viewing("folio.image.save") with
         {
@@ -72,7 +72,7 @@ public sealed class FolioImageCommands(
         {
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && editor.Document.Objects.All.Any(item => item.Content is EmbeddedContent { Value: RasterImageObject }),
-            Execute = (_, ct) => SizeCheckAsync(ct),
+            Execute = (_, _) => SizeCheckAsync(),
         },
         Viewing("folio.object.openPackaged") with
         {
@@ -100,6 +100,19 @@ public sealed class FolioImageCommands(
     private RasterImageObject? Picture() =>
         Editor is { } editor && objects.Selected(editor) is { Content: EmbeddedContent { Value: RasterImageObject image } } ? image : null;
 
+    private CommandDefinition Tool(string id, Action open) =>
+        Editing(id) with
+        {
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            RequiredSelection = FolioObjectCommands.ObjectSelection,
+            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Picture() is not null,
+            Execute = (_, _) =>
+            {
+                if (Picture() is not null) open();
+                return Task.CompletedTask;
+            },
+        };
+
     private CommandDefinition Image(string id, Func<RasterImageObject, CancellationToken, Task<RasterImageObject?>> change) =>
         Editing(id) with
         {
@@ -126,9 +139,9 @@ public sealed class FolioImageCommands(
         objects.ReplaceContents(editor, changed.ToDictionary(pair => pair.Key, pair => (EmbeddedObject)pair.Value, StringComparer.Ordinal));
     }
 
-    private async Task SizeCheckAsync(CancellationToken ct)
+    private Task SizeCheckAsync()
     {
-        if (Editor is not { } editor) return;
+        if (Editor is not { } editor) return Task.CompletedTask;
         var lines = new List<string>();
         foreach (var item in editor.Document.Objects.All)
         {
@@ -139,8 +152,9 @@ public sealed class FolioImageCommands(
             if (dpi < MinimumDpi) lines.Add(texts.Format("folio.imageCheck.low", item.Name ?? image.Name ?? item.Id, Math.Round(dpi)));
         }
         var message = texts.Format(lines.Count == 0 ? "imageCheck.ok" : "imageCheck.header", MinimumDpi);
-        var listed = lines.Select((line, index) => (FormField)new PulseOffice.UI.Controls.Forms.InfoField($"image{index}", string.Empty, line)).ToList();
-        await dialogs.ShowAsync<object>(new FormPromptView(message, listed, texts),
-            new DialogOptions { TitleKey = "command.folio.image.sizeCheck.title", PreferredWidth = 520 }, ct).ConfigureAwait(true);
+        status.Report(
+            lines.Count == 0 ? message : message + " " + string.Join("; ", lines),
+            lines.Count == 0 ? PulseOffice.UI.Controls.Notifications.NotificationSeverity.Info : PulseOffice.UI.Controls.Notifications.NotificationSeverity.Warning);
+        return Task.CompletedTask;
     }
 }

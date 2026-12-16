@@ -34,7 +34,9 @@ public sealed class FolioTableCommands(
     ITableStylePresets presets,
     IStatusBarService status,
     ITextCatalog texts,
-    ITableBorderFraming framing) : FolioCommandSet(context)
+    ITableBorderFraming framing,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
+    ITableStyleChoices? styleChoices = null) : FolioCommandSet(context)
 {
     private readonly CellBorderPreset[] _borders = [CellBorderPreset.All, CellBorderPreset.Outer, CellBorderPreset.Inner, CellBorderPreset.OuterThickInnerThin, CellBorderPreset.None];
 
@@ -47,8 +49,8 @@ public sealed class FolioTableCommands(
         Table("folio.table.deleteRow", DeleteRow),
         Table("folio.table.deleteColumn", (editor, at) => editing.Tables.DeleteColumn(editor.Document, editor.History, at.At)),
         Table("folio.table.delete", (editor, at) => editing.Tables.DeleteTable(editor.Document, editor.History, at.At)),
-        Dialog("folio.table.insertRows", (editor, at, ct) => InsertAsync(editor, at, true, ct)),
-        Dialog("folio.table.insertColumns", (editor, at, ct) => InsertAsync(editor, at, false, ct)),
+        Panel("folio.table.insertRows", PulseOffice.UI.Controls.Formatting.TableFormatSections.InsertKey),
+        Panel("folio.table.insertColumns", PulseOffice.UI.Controls.Formatting.TableFormatSections.InsertKey),
         Select("folio.table.selectCell", at => new TableCellRange(at.At.Row, at.At.Column, at.At.Row, at.At.Column)),
         Select("folio.table.selectRow", at => new TableCellRange(at.Range.Top, 0, at.Range.Bottom, at.Table.ColumnCount - 1)),
         Select("folio.table.selectColumn", at => new TableCellRange(0, at.Range.Left, at.Table.Rows.Count - 1, at.Range.Right)),
@@ -58,15 +60,15 @@ public sealed class FolioTableCommands(
         Dialog("folio.table.splitTable", SplitTableAsync, at => at.At.Row > 0),
         Table("folio.table.mergeTable", (editor, at) => editing.Conversion.MergeWithNext(editor.Document, editor.History, editing.Conversion.MergeTarget(at.At)!), at => editing.Conversion.MergeTarget(at.At) is not null)
             with { UnavailableReasonKeyWhen = _ => Editor?.TableAt() is { } at && editing.Conversion.MergeTarget(at.At) is null ? "folio.table.mergeTable.noNeighbour" : null },
-        Dialog("folio.table.rowHeight", RowHeightAsync),
+        Panel("folio.table.rowHeight", PulseOffice.UI.Controls.Formatting.TableFormatSections.SizeKey),
         Table("folio.table.optimalRowHeight", (editor, at) => editing.Geometry.SetRowHeight(editor.Document, editor.History, at, null, true)),
         Table("folio.table.minimalRowHeight", (editor, at) => editing.Geometry.SetRowHeight(editor.Document, editor.History, at, null, true)),
         Table("folio.table.distributeRows", (editor, at) => editing.Geometry.DistributeRows(editor.Document, editor.History, Rows(at), RowHeights(editor, at.Table))),
-        Dialog("folio.table.columnWidth", ColumnWidthAsync),
+        Panel("folio.table.columnWidth", PulseOffice.UI.Controls.Formatting.TableFormatSections.SizeKey),
         Table("folio.table.optimalColumnWidth", (editor, at) => Fit(editor, at, TableMeasureKind.Optimal, "optimal-table-columns")),
         Table("folio.table.minimalColumnWidth", (editor, at) => Fit(editor, at, TableMeasureKind.Minimal, "minimal-table-columns")),
         Table("folio.table.distributeColumns", (editor, at) => editing.Geometry.DistributeColumns(editor.Document, editor.History, at)),
-        Dialog("folio.table.style", StyleAsync),
+        StyleCommand(),
         .. _borders.Select(preset => Table($"folio.table.borders.{Key(preset)}", (editor, at) => editing.Formatting.SetBorders(editor.Document, editor.History, at, preset, Line(editor, at)))),
         Table("folio.table.alignTop", (editor, at) => editing.Formatting.SetVerticalAlign(editor.Document, editor.History, at, CellVerticalAlign.Top), checkedWhen: at => at.Table.Cell(at.At.Row, at.At.Column).VerticalAlign == CellVerticalAlign.Top),
         Table("folio.table.alignMiddle", (editor, at) => editing.Formatting.SetVerticalAlign(editor.Document, editor.History, at, CellVerticalAlign.Middle), checkedWhen: at => at.Table.Cell(at.At.Row, at.At.Column).VerticalAlign == CellVerticalAlign.Middle),
@@ -119,6 +121,34 @@ public sealed class FolioTableCommands(
                     await run(editor, at, ct).ConfigureAwait(true);
                     Settle(editor);
                 }
+            },
+        };
+
+    private CommandDefinition Panel(string id, string section) =>
+        Contextual(id, null) with
+        {
+            Execute = (_, _) =>
+            {
+                format?.Open(section);
+                return Task.CompletedTask;
+            },
+        };
+
+    private CommandDefinition StyleCommand() =>
+        Contextual("folio.table.style", null) with
+        {
+            RibbonControl = styleChoices?.Gallery(() => Editor?.TableAt() is { } at ? presets.Named(at.Table.StyleName)?.Key : null, "folio.table.style"),
+            Execute = async (ctx, ct) =>
+            {
+                if (Editor is not { } editor || editor.ReadOnly() || editor.TableAt() is not { } at) return;
+                if (styleChoices?.Find(ctx.Argument) is { } look)
+                {
+                    looks.Apply(editor, at.Table, look, at.Table.HeaderRows > 0, at.Table.Banding);
+                    Settle(editor);
+                    return;
+                }
+                await StyleAsync(editor, at, ct).ConfigureAwait(true);
+                Settle(editor);
             },
         };
 
@@ -228,36 +258,11 @@ public sealed class FolioTableCommands(
             editing.Cells.Split(editor.Document, editor.History, at, split.Parts, split.Horizontally);
     }
 
-    private async Task InsertAsync(FolioEditor editor, TableSelection at, bool rows, CancellationToken ct)
-    {
-        if (await dialogs.InsertAsync(rows, ct).ConfigureAwait(true) is not { } choice) return;
-        using var transaction = editor.History.BeginTransaction(rows ? "insert-table-rows" : "insert-table-columns");
-        for (var index = 0; index < choice.Count; index++)
-        {
-            if (rows) editing.Tables.InsertRow(editor.Document, editor.History, at.At with { Row = choice.After ? at.Range.Bottom : at.Range.Top }, choice.After);
-            else editing.Tables.InsertColumn(editor.Document, editor.History, at.At with { Column = choice.After ? at.Range.Right : at.Range.Left }, choice.After);
-        }
-    }
-
     private async Task SplitTableAsync(FolioEditor editor, TableSelection at, CancellationToken ct)
     {
         if (await dialogs.SplitTableAsync(at.Table.HeaderRows > 0, ct).ConfigureAwait(true) is not { } heading) return;
         var result = editing.Conversion.SplitTable(editor.Document, editor.History, at.At, heading);
         Place(editor, result.FirstParagraphId);
-    }
-
-    private async Task RowHeightAsync(FolioEditor editor, TableSelection at, CancellationToken ct)
-    {
-        if (await dialogs.RowHeightAsync(at.Table.Rows[at.At.Row], ct).ConfigureAwait(true) is { } choice)
-            editing.Geometry.SetRowHeight(editor.Document, editor.History, at, choice.Points, choice.Minimum);
-    }
-
-    private async Task ColumnWidthAsync(FolioEditor editor, TableSelection at, CancellationToken ct)
-    {
-        var column = at.Range.Left;
-        var current = column < at.Table.Columns.Count ? at.Table.Columns[column].ToPoints() : 72;
-        if (await dialogs.ColumnWidthAsync(current, ct).ConfigureAwait(true) is { } width)
-            editor.Cells.ResizeColumn(at.Table, column, width);
     }
 
     private async Task StyleAsync(FolioEditor editor, TableSelection at, CancellationToken ct)

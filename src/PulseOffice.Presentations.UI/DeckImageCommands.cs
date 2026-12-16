@@ -13,9 +13,9 @@ namespace PulseOffice.Presentations.UI;
 
 public sealed class DeckImageCommands(
     IActiveDeckContext context,
-    IDialogService dialogs,
     IRasterImageFiles images,
     IRasterImageOperations operations,
+    PulseOffice.UI.Controls.Formatting.IPictureTools pictures,
     IPictureCompression compression,
     PulseOffice.UI.Controls.Objects.IEmbeddedFileLauncher launcher,
     PulseOffice.UI.Embedding.IPackagedObjectUpdate updates,
@@ -41,7 +41,7 @@ public sealed class DeckImageCommands(
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target is { } t && t.Deck.Slides.Any(slide => slide.Elements.Any(e => e is ObjectElement { Content: RasterImageObject })),
-            Execute = (_, ct) => SizeCheckAsync(ct),
+            Execute = (_, _) => SizeCheckAsync(),
         },
         Prototype("deck.object.openPackaged") with
         {
@@ -55,11 +55,15 @@ public sealed class DeckImageCommands(
 
     private const double MinimumDpi = 150;
 
-    private async Task ColorAsync(CancellationToken ct) =>
-        await Edit(image => operations.ColorAsync(image, "command.deck.image.color.title", ct), "command.deck.image.color.title").ConfigureAwait(true);
+    private Task ColorAsync(CancellationToken ct) => Show("picture");
 
-    private async Task ToneAsync(CancellationToken ct) =>
-        await Edit(image => operations.ToneAsync(image, "command.deck.image.tone.title", ct), "command.deck.image.tone.title").ConfigureAwait(true);
+    private Task ToneAsync(CancellationToken ct) => Show("picture");
+
+    private Task Show(string section)
+    {
+        if (Selected() is not null) pictures.Open(section);
+        return Task.CompletedTask;
+    }
 
     private async Task Edit(Func<RasterImageObject, Task<RasterImageObject?>> change, string labelKey)
     {
@@ -69,9 +73,9 @@ public sealed class DeckImageCommands(
             target.Actions.EditImage(slide, element.Id, _ => changed, labelKey);
     }
 
-    private async Task SizeCheckAsync(CancellationToken ct)
+    private Task SizeCheckAsync()
     {
-        if (Context.Target is not { } t) return;
+        if (Context.Target is not { } t) return Task.CompletedTask;
         var lines = new List<string>();
         for (var index = 0; index < t.Deck.Slides.Count; index++)
             foreach (var element in t.Deck.Slides[index].Elements.OfType<ObjectElement>())
@@ -85,9 +89,10 @@ public sealed class DeckImageCommands(
             }
 
         var message = texts.Format(lines.Count == 0 ? "imageCheck.ok" : "imageCheck.header", MinimumDpi);
-        var listed = lines.Select((line, index) => (FormField)new PulseOffice.UI.Controls.Forms.InfoField($"image{index}", string.Empty, line)).ToList();
-        await dialogs.ShowAsync<object>(new FormPromptView(message, listed, texts),
-            new DialogOptions { TitleKey = "command.deck.image.sizeCheck.title", PreferredWidth = 520 }, ct).ConfigureAwait(true);
+        status.Report(
+            lines.Count == 0 ? message : message + " " + string.Join("; ", lines),
+            lines.Count == 0 ? PulseOffice.UI.Controls.Notifications.NotificationSeverity.Info : PulseOffice.UI.Controls.Notifications.NotificationSeverity.Warning);
+        return Task.CompletedTask;
     }
 
     private async Task OpenPackagedAsync(CancellationToken ct)
@@ -115,8 +120,7 @@ public sealed class DeckImageCommands(
         await operations.ExternalEditAsync(image, edited => target.Actions.EditImage(slide, element.Id, _ => edited, "command.deck.image.externalEdit.title"), ct).ConfigureAwait(true);
     }
 
-    private Task RecolorAsync(CancellationToken ct) =>
-        Edit(image => operations.RecolorAsync(image, "command.deck.image.colorReplacer.title", ct), "command.deck.image.colorReplacer.title");
+    private Task RecolorAsync(CancellationToken ct) => Show("replaceColours");
 
     private Task ImageMapAsync(CancellationToken ct) =>
         Edit(image => operations.ImageMapAsync(image, "command.deck.image.imageMap.title", ct), "command.deck.image.imageMap.title");
@@ -187,8 +191,11 @@ public sealed class DeckImageCommands(
     private CommandDefinition Crop() =>
         Image("deck.image.crop", CropAsync);
 
-    private Task CropAsync(CancellationToken ct) =>
-        Edit(image => operations.CropAsync(image, ct), "command.deck.image.crop.title");
+    private Task CropAsync(CancellationToken ct)
+    {
+        if (Selected() is not null) pictures.Crop();
+        return Task.CompletedTask;
+    }
 
     private CommandDefinition Image(string id, Func<CancellationToken, Task> run, bool edits = true) =>
         Prototype(id) with

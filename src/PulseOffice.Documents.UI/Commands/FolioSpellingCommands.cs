@@ -145,7 +145,7 @@ public sealed class FolioSpellingCommands(
         }
         var word = content.Text[start..end];
         var language = LanguageTag.Parse(languages.At(editor.Document, content, start));
-        if (thesaurus.For(language) is not { } book)
+        if (await thesaurus.ForAsync(language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;

@@ -16,12 +16,16 @@ public interface IFolioObjectActivation
     Task<bool> EditFontworkAsync(FolioEditor editor, CancellationToken ct);
 
     Task<bool> ActivateAsync(FolioEditor editor, CancellationToken ct);
+
+    void PointChart(FolioEditor editor, Avalonia.Rect bounds, Avalonia.Point point);
 }
 
 public sealed class FolioObjectActivation(
     IFolioObjectEditing objects,
     PulseOffice.Formulas.Editor.IFormulaPrompt? formulas = null,
-    IFontworkPrompt? fontworks = null) : IFolioObjectActivation
+    IFontworkPrompt? fontworks = null,
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null) : IFolioObjectActivation
 {
     public bool CanEditFormula(FolioEditor editor) => formulas is not null && !editor.ReadOnly() && Formula(editor) is not null;
 
@@ -46,7 +50,22 @@ public sealed class FolioObjectActivation(
     public Task<bool> ActivateAsync(FolioEditor editor, CancellationToken ct) =>
         CanEditFormula(editor) ? EditFormulaAsync(editor, ct)
         : CanEditFontwork(editor) ? EditFontworkAsync(editor, ct)
-        : Task.FromResult(false);
+        : Task.FromResult(OpenChart(editor));
+
+    public void PointChart(FolioEditor editor, Avalonia.Rect bounds, Avalonia.Point point)
+    {
+        if (Chart(editor) is { } chart) parts?.Point(chart, bounds, point);
+    }
+
+    private bool OpenChart(FolioEditor editor)
+    {
+        if (format is null || editor.ReadOnly() || Chart(editor) is null) return false;
+        format.Open(parts?.Take() ?? PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection);
+        return true;
+    }
+
+    private PulseOffice.Charts.ChartDefinition? Chart(FolioEditor editor) =>
+        objects.Selected(editor) is { Content: EmbeddedContent { Value: PulseOffice.Charts.ChartDefinition chart } } ? chart : null;
 
     private FormulaObject? Formula(FolioEditor editor) =>
         objects.Selected(editor) is { Content: EmbeddedContent { Value: FormulaObject formula } } ? formula : null;

@@ -26,6 +26,8 @@ public interface IAnimationLooks
     string PresetName(string preset);
 
     string TriggerName(AnimationTrigger trigger);
+
+    string DirectionName(string subtype);
 }
 
 public sealed class AnimationLooks(ITextCatalog texts) : IAnimationLooks
@@ -47,6 +49,12 @@ public sealed class AnimationLooks(ITextCatalog texts) : IAnimationLooks
     {
         var key = $"deck.preset.{preset}";
         return texts.Contains(key) ? texts[key] : preset;
+    }
+
+    public string DirectionName(string subtype)
+    {
+        var key = $"deck.animDirection.{subtype}";
+        return texts.Contains(key) ? texts[key] : subtype;
     }
 
     public string TriggerName(AnimationTrigger trigger) =>

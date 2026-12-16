@@ -24,7 +24,7 @@ public sealed class AccessibilityAndEnvelopeTests
         ]);
         var audit = new AccessibilityAudit(
         [
-            new DocumentMetadataRule(), new AlternativeTextRule(), new HeadingOrderRule(_f.Outline), new SpacingParagraphsRule(_f.Tree),
+            new DocumentMetadataRule(), new AlternativeTextRule(new PulseOffice.Document.Embedding.AlternativeTextCheck()), new HeadingOrderRule(_f.Outline), new SpacingParagraphsRule(_f.Tree),
             new TableHeaderRule(_f.Tree), new ContrastRule(_f.Tree), new LinkTextRule(_f.Tree),
         ]);
 

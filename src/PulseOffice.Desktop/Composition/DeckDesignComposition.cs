@@ -114,7 +114,12 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.UI.Controls.Fields.IMeasureUnits>(),
             provider.GetRequiredService<IIconCatalog>(),
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
-            provider.GetRequiredService<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>()));
+            provider.GetRequiredService<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(),
+            provider.GetRequiredService<PulseOffice.Presentations.IAnimationSubtypeTable>(),
+            provider.GetRequiredService<PulseOffice.Presentations.ITextIterationReveal>(),
+            provider.GetService<IFileDialogService>()));
+        services.AddSingleton<PulseOffice.Presentations.IAnimationSubtypeTable, PulseOffice.Presentations.AnimationSubtypeTable>();
+        services.AddSingleton<PulseOffice.Presentations.ITextIterationReveal, PulseOffice.Presentations.TextIterationReveal>();
         services.AddSingleton<PulseOffice.Presentations.UI.Motion.IDeckMotionEditors, PulseOffice.Presentations.UI.Motion.DeckMotionEditors>();
         services.AddSingleton<PulseOffice.Presentations.ISlideBackgrounds, PulseOffice.Presentations.SlideBackgrounds>();
         services.AddSingleton(provider => new PulseOffice.Presentations.UI.Design.ImageExportServices(
@@ -137,6 +142,7 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.Presentations.UI.Themes.IThemePreviews>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(),
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+        services.AddSingleton<PulseOffice.Presentations.UI.Design.IDeckPanelEditing, PulseOffice.Presentations.UI.Design.DeckPanelEditing>();
         services.AddSingleton(provider => new PulseOffice.Presentations.UI.Design.MasterElementsServices(
             provider.GetRequiredService<PulseOffice.Presentations.UI.Motion.IDeckSlidePictures>(),
             provider.GetRequiredService<PulseOffice.Presentations.ISlideFactory>(),
@@ -145,7 +151,8 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.Presentations.UI.Motion.IDeckSlidePictures>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.Fields.IMeasureUnits>(),
             provider.GetRequiredService<IIconCatalog>(),
-            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            provider.GetRequiredService<PulseOffice.Presentations.ICustomShowEditing>()));
         services.TryAddSingleton<PulseOffice.Presentations.ISlideResize, PulseOffice.Presentations.SlideResize>();
         services.AddSingleton(provider => new PulseOffice.Presentations.UI.Design.SlideSizeServices(
             provider.GetRequiredService<PulseOffice.Presentations.ISlideResize>(),
@@ -169,6 +176,7 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.Presentations.ISlideFactory>(),
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonThumbnailPainter, PulseOffice.Presentations.UI.Motion.TransitionRibbonThumbnailPainter>();
+        services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonThumbnailPainter, PulseOffice.Presentations.UI.Motion.AnimationRibbonThumbnailPainter>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationScheduler, PulseOffice.Presentations.AnimationScheduler>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckPaneSizes, PulseOffice.Presentations.UI.RememberedDeckPaneSizes>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckDocumentFactory>();

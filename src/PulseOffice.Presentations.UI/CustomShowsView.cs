@@ -78,7 +78,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
 
     public CustomShowsView(
         Presentation deck, ITextCatalog texts, Motion.IDeckSlidePictures pictures, ICustomShowEditing editing,
-        InterfaceDensity density = InterfaceDensity.Compact, ICustomShowNaming? naming = null)
+        InterfaceDensity density = InterfaceDensity.Compact, ICustomShowNaming? naming = null, bool embedded = false)
     {
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         for (var index = 0; index < deck.Slides.Count; index++)
@@ -117,10 +117,13 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
             if (!_refreshing) SelectShow(_showList.SelectedIndex);
         };
 
-        var footer = new DialogFooter(density);
-        footer.WithCancel(texts["dialog.cancel"], () => Completed?.Invoke(this, null));
-        footer.WithAction(texts["dialog.confirm"], Confirm, true);
-        Footer = footer;
+        if (!embedded)
+        {
+            var footer = new DialogFooter(density);
+            footer.WithCancel(texts["dialog.cancel"], () => Completed?.Invoke(this, null));
+            footer.WithAction(texts["dialog.confirm"], Confirm, true);
+            Footer = footer;
+        }
 
         Content = BuildBody();
         BuildDeckRows();
@@ -422,6 +425,8 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
     }
 
     private void Confirm() => Completed?.Invoke(this, new CustomShowsResult(Shows(), null));
+
+    public IReadOnlyList<CustomShow> CurrentShows => Shows();
 
     private IReadOnlyList<CustomShow> Shows() =>
         _naming.Distinct([.. _shows.Select(s => s.ToShow())], _texts["deck.customShows.unnamed"]);

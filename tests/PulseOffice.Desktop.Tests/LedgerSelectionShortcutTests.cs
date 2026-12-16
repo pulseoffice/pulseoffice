@@ -43,11 +43,15 @@ public sealed class LedgerSelectionShortcutTests : IDisposable
         var registry = new ShellComposition(provider).Compose();
         var parser = new GestureChordParser();
 
-        foreach (var reserved in new[] { ReservedShortcutTable.ForSystem(macOS: true), ReservedShortcutTable.ForSystem(macOS: false) })
+        foreach (var (reserved, choice) in new (IReservedShortcuts, PulseOffice.UI.Commands.Shortcuts.IDefaultGestureChoice)[]
+        {
+            (ReservedShortcutTable.ForSystem(macOS: true), new PulseOffice.UI.Commands.Shortcuts.MacDefaultGestureChoice()),
+            (ReservedShortcutTable.ForSystem(macOS: false), new PulseOffice.UI.Commands.Shortcuts.PcDefaultGestureChoice()),
+        })
         {
             var clashes = registry.All
-                .Where(command => command.DefaultGesture is { } gesture && parser.Parse(gesture) is { } chord && reserved.IsReserved(chord))
-                .Select(command => $"{command.Id.Value} {command.DefaultGesture}")
+                .Where(command => choice.Choose(command) is { } gesture && parser.Parse(gesture) is { } chord && reserved.IsReserved(chord))
+                .Select(command => $"{command.Id.Value} {choice.Choose(command)}")
                 .ToList();
             Assert.Empty(clashes);
         }

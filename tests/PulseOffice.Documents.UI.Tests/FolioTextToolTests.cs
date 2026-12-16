@@ -39,11 +39,11 @@ public sealed class FolioTextToolTests
 {
     private static readonly CommandContext Context = new(ModuleKind.Documents, SelectionKind.None, DocumentState.DocumentOpen);
 
-    private static void Run(FolioScene scene, string id, IReadOnlyDictionary<string, object>? answer = null)
+    private static void Run(FolioScene scene, string id, FolioToolOptions? options = null)
     {
         var services = scene.Services;
         var commands = new FolioTextToolCommands(services.GetRequiredService<IActiveFolioContext>(), null!, new AgreeingRedaction(), new TextRedactor(),
-            new SyllableHyphenation(), services.GetRequiredService<IFolioLanguages>(), new AnsweringForms(answer ?? new Dictionary<string, object>()),
+            new SyllableHyphenation(), services.GetRequiredService<IFolioLanguages>(), options ?? new FolioToolOptions(),
             services.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(), services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
             services.GetRequiredService<IMetadataRedaction>(), services.GetRequiredService<IDirectDocumentEditor>());
         commands.GetCommands().Single(command => command.Id.Value == id).Execute(Context, CancellationToken.None).GetAwaiter().GetResult();
@@ -94,7 +94,7 @@ public sealed class FolioTextToolTests
         scene.Editor.Select(new DocumentPosition(id, 5), new DocumentPosition(id, 12));
         var services = scene.Services;
         var commands = new FolioTextToolCommands(services.GetRequiredService<IActiveFolioContext>(), null!, new AgreeingRedaction(), new TextRedactor(),
-            new SyllableHyphenation(), services.GetRequiredService<IFolioLanguages>(), new AnsweringForms(new Dictionary<string, object>()),
+            new SyllableHyphenation(), services.GetRequiredService<IFolioLanguages>(), new FolioToolOptions(),
             services.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(), services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
             services.GetRequiredService<IMetadataRedaction>(), services.GetRequiredService<IDirectDocumentEditor>()).GetCommands().ToList();
 
@@ -155,9 +155,23 @@ public sealed class FolioTextToolTests
         scene.Type("un risultato straordinario");
         scene.Editor.Select(scene.Editor.Caret, scene.Editor.Caret);
 
-        Run(scene, "folio.tools.hyphenate", new Dictionary<string, object> { ["length"] = 8.0 });
+        Run(scene, "folio.tools.hyphenate", new FolioToolOptions { HyphenationLength = 8 });
 
         Assert.Equal("un risu­ltato stra­ordinario", scene.Paragraphs[0]);
         return Task.CompletedTask;
     });
+
+    [Fact]
+    public async Task The_ribbon_length_box_sets_the_hyphenation_option_within_its_limits()
+    {
+        var options = new FolioToolOptions();
+        var command = new FolioTextToolCommands(new ActiveFolioContext(), null!, null!, null!, null!, null!, options, null!, null!, null!, null!)
+            .GetCommands().Single(candidate => candidate.Id.Value == "folio.tools.hyphenate.length");
+
+        await command.Execute(Context with { Argument = 9.0 }, CancellationToken.None);
+        Assert.Equal(9, options.HyphenationLength);
+        await command.Execute(Context with { Argument = 99.0 }, CancellationToken.None);
+        Assert.Equal(30, options.HyphenationLength);
+        Assert.Equal(CommandSurface.Ribbon, command.Surface);
+    }
 }

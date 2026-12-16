@@ -231,6 +231,7 @@ internal sealed class SheetFormatSection : WorksheetSection
         {
             DefaultRowHeight = Math.Round(sheet.Layout.DefaultRowHeight.ToPoints(), 2),
             CustomHeight = sheet.Layout.DefaultRowHeightManual ? true : null,
+            ZeroHeight = new XlsxHiddenRowTail().Start(sheet) is null ? null : true,
             DefaultColumnWidth = context.Columns.ToCharacters(sheet.Layout.DefaultColumnWidth),
         });
 }
@@ -289,6 +290,8 @@ internal sealed class ColumnsSection : WorksheetSection
 
 internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : WorksheetSection
 {
+    private readonly XlsxHiddenRowTail _tail = new();
+
     public override void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context) => Append(part, new SheetData());
 
     public void Stream(WorksheetPart part, Sheet sheet, XlsxWriteContext context)
@@ -318,8 +321,9 @@ internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : Workshe
         var cells = new CellRowIndex(sheet.CellAddresses);
         var tables = dataTables.Plan(sheet);
         var sheetIndex = context.Workbook.IndexOf(sheet);
+        var tail = _tail.Start(sheet);
         var rows = cells.Rows
-            .Concat(sheet.Layout.RowHeights.Keys)
+            .Concat(_tail.WrittenHeightRows(sheet, tail))
             .Concat(sheet.Layout.AutomaticRowHeights.Keys)
             .Concat(sheet.Layout.OptimalRows)
             .Concat(sheet.Layout.RowStyles.Keys)
@@ -581,6 +585,8 @@ internal sealed class SheetCellsState(SharedFormulaTable shared)
     public SharedFormulaTable Shared => shared;
 
     public int LastRow { get; set; } = -1;
+
+    public List<int> ListedRows { get; } = [];
 }
 
 internal sealed class SheetDataReader(OoxmlAttributeSanitizer sanitizer) : IXlsxSheetPartReader
@@ -648,6 +654,7 @@ internal sealed class SheetDataReader(OoxmlAttributeSanitizer sanitizer) : IXlsx
                     ? target[member] with { SpillRange = spill.CellCount > 1 ? spill : null, ImplicitIntersection = false, UsesArrays = true }
                     : target[member] with { IsSpilled = !target[member].HasFormula };
 
+        if (worksheet.GetFirstChild<SheetFormatProperties>()?.ZeroHeight?.Value == true) new XlsxHiddenRowTail().HideUnlisted(target, state.ListedRows);
         context.Outlines.Rebuild(state.RowLevels, target.RowGroups, target.Layout.IsRowHidden);
         context.Outlines.Rebuild(columnLevels, target.ColumnGroups, target.Layout.IsColumnHidden);
     }
@@ -665,6 +672,7 @@ internal sealed class SheetDataReader(OoxmlAttributeSanitizer sanitizer) : IXlsx
         var rowIndex = uint.TryParse(row.RowIndex?.InnerText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var explicitRow) && explicitRow > 0 ? (int)Math.Min(explicitRow, (uint)CellAddress.MaxRows + 1) - 1 : state.LastRow + 1;
         if (rowIndex < 0 || rowIndex >= CellAddress.MaxRows) return;
         state.LastRow = rowIndex;
+        state.ListedRows.Add(rowIndex);
         try
         {
             ReadCells(row, rowIndex, target, state, context);

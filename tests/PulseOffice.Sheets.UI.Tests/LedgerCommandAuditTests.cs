@@ -122,7 +122,7 @@ public class LedgerCommandAuditTests
         var sheet = harness.Workbook.Sheets[0];
         sheet.AutoFilter.Activate(new CellRange(A("A1"), A("A4")));
         sheet.AutoFilter.Set(new ColumnFilter(0) { AllowedValues = new HashSet<string> { "x" } });
-        var commands = new LedgerFilterCommands(harness.Context, new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), null!, null!,
+        var commands = new LedgerFilterCommands(harness.Context, new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), null!,
             harness.Status, harness.Texts, null!, null!, null!, null!, null!);
 
         await Run(commands.GetCommands(), "ledger.data.filterClear");
@@ -141,7 +141,7 @@ public class LedgerCommandAuditTests
         sheet.AutoFilter.Activate(new CellRange(A("A1"), A("A4")));
         sheet.AutoFilter.Set(new ColumnFilter(0) { AllowedValues = new HashSet<string> { "x" } });
         sheet.Protection = new SheetProtection { IsEnabled = true };
-        var commands = new LedgerFilterCommands(harness.Context, new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), null!, null!,
+        var commands = new LedgerFilterCommands(harness.Context, new SheetRangeFilters(new Engine.Operations.RangeFilterEvaluator(new Engine.Operations.SheetFilterService())), null!,
             harness.Status, harness.Texts, null!, null!, null!, null!, null!);
 
         await Run(commands.GetCommands(), "ledger.data.filterClear");

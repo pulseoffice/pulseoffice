@@ -7,6 +7,7 @@ using PulseOffice.Presentations;
 using PulseOffice.Presentations.UI.Motion;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Fills;
+using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -18,7 +19,7 @@ public sealed record SlideBackgroundResult(SlideBackgroundChoice Choice, bool Al
 public sealed record SlideBackgroundServices(
     IFillEditors Fills, ISlideBackgrounds Backgrounds, IDeckSlidePictures Pictures, ISlideFactory Slides, ITextCatalog Texts);
 
-public sealed class SlideBackgroundView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class SlideBackgroundView : UserControl, ILivePreviewContent, IDialogFooterOwner, IDialogSizeHint
 {
     private const double PreviewWidth = 320;
 
@@ -33,8 +34,11 @@ public sealed class SlideBackgroundView : UserControl, IDialogContent, IDialogFo
     private readonly ContentControl _preview = new();
     private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
-    public SlideBackgroundView(Presentation deck, Slide slide, SlideBackgroundServices services)
+    private readonly bool _inPanel;
+
+    public SlideBackgroundView(Presentation deck, Slide slide, SlideBackgroundServices services, bool inPanel = false)
     {
+        _inPanel = inPanel;
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _slide = slide ?? throw new ArgumentNullException(nameof(slide));
         _services = services ?? throw new ArgumentNullException(nameof(services));
@@ -45,33 +49,37 @@ public sealed class SlideBackgroundView : UserControl, IDialogContent, IDialogFo
         _hideGraphics.IsChecked = !slide.ShowMasterObjects;
         _hideGraphics.IsCheckedChanged += (_, _) => Refresh();
 
-        var caption = new TextBlock
+        if (inPanel)
+            Content = new StackPanel { Spacing = _metrics.SpacingMedium, Children = { _editor, _hideGraphics } };
+        else
         {
-            Text = Texts["deck.motion.preview"].ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
-            LetterSpacing = 0.6,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            var caption = new TextBlock
+            {
+                Text = Texts["deck.motion.preview"].ToUpperInvariant(),
+                FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
+                LetterSpacing = 0.6,
+            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var frame = new Border
-        {
-            Child = _preview,
-            Padding = new Thickness(_metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-            BorderThickness = new Thickness(1),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            var frame = new Border
+            {
+                Child = _preview,
+                Padding = new Thickness(_metrics.SpacingMedium),
+                CornerRadius = new CornerRadius(_metrics.RadiusTight),
+                BorderThickness = new Thickness(1),
+            }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        var right = new StackPanel
-        {
-            Spacing = _metrics.SpacingSmall,
-            Width = PreviewWidth + 2 * _metrics.SpacingMedium + 2,
-            Children = { caption, frame, _hideGraphics },
-        };
-
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
-        Grid.SetColumn(right, 1);
-        layout.Children.Add(_editor);
-        layout.Children.Add(right);
-        Content = layout;
+            var right = new StackPanel
+            {
+                Spacing = _metrics.SpacingSmall,
+                Width = PreviewWidth + 2 * _metrics.SpacingMedium + 2,
+                Children = { caption, frame, _hideGraphics },
+            };
+            var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
+            Grid.SetColumn(right, 1);
+            layout.Children.Add(_editor);
+            layout.Children.Add(right);
+            Content = layout;
+        }
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -84,6 +92,10 @@ public sealed class SlideBackgroundView : UserControl, IDialogContent, IDialogFo
     }
 
     public event EventHandler<object?>? Completed;
+
+    public event EventHandler? PreviewChanged;
+
+    public object? PreviewResult() => new SlideBackgroundResult(Choice(), false);
 
     public Control? Footer { get; }
 
@@ -101,6 +113,8 @@ public sealed class SlideBackgroundView : UserControl, IDialogContent, IDialogFo
 
     private void Refresh()
     {
+        PreviewChanged?.Invoke(this, EventArgs.Empty);
+        if (_inPanel) return;
         var sample = _services.Slides.Clone(_slide, _slide.Id);
         var choice = Choice();
         sample.BackgroundFill = choice.Image is null ? choice.Fill : null;

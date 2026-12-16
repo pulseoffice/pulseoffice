@@ -19,7 +19,26 @@ public interface IChoiceListPopup
     bool HandleKey(Key key);
 }
 
-public sealed class ChoiceListPopup : IChoiceListPopup
+public interface IChoiceListFilter
+{
+    IReadOnlyList<string> Filter(IReadOnlyList<string> choices, string query);
+}
+
+public sealed class ContainsChoiceListFilter : IChoiceListFilter
+{
+    public IReadOnlyList<string> Filter(IReadOnlyList<string> choices, string query)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        var trimmed = query?.Trim() ?? string.Empty;
+        if (trimmed.Length == 0) return choices;
+        var starting = choices.Where(choice => choice.StartsWith(trimmed, StringComparison.CurrentCultureIgnoreCase));
+        var containing = choices.Where(choice => !choice.StartsWith(trimmed, StringComparison.CurrentCultureIgnoreCase)
+            && choice.Contains(trimmed, StringComparison.CurrentCultureIgnoreCase));
+        return [.. starting, .. containing];
+    }
+}
+
+public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, string? searchPlaceholder = null) : IChoiceListPopup
 {
     private const double MaximumHeight = 260;
     private const double MinimumWidth = 140;
@@ -28,6 +47,11 @@ public sealed class ChoiceListPopup : IChoiceListPopup
     private Popup? _popup;
     private ListBox? _list;
     private Action? _commit;
+    private TextBox? _search;
+
+    public TextBox? SearchBox => _search;
+
+    public IReadOnlyList<string> Shown => _list?.ItemsSource as IReadOnlyList<string> ?? [];
 
     public bool IsOpen => _popup?.IsOpen == true;
 
@@ -49,6 +73,7 @@ public sealed class ChoiceListPopup : IChoiceListPopup
             Background = Brushes.Transparent,
         };
         list.Classes.Add("choiceList");
+        var search = SearchBoxFor(list, choices);
 
         var surface = new Border
         {
@@ -56,7 +81,7 @@ public sealed class ChoiceListPopup : IChoiceListPopup
             BorderThickness = new Thickness(1),
             Padding = new Thickness(2),
             BoxShadow = BoxShadows.Parse("0 8 22 -6 #40101828"),
-            Child = list,
+            Child = search is null ? list : new DockPanel { Children = { search, list } },
         };
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);
         surface.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
@@ -87,6 +112,7 @@ public sealed class ChoiceListPopup : IChoiceListPopup
                 _popup = null;
                 _list = null;
                 _commit = null;
+                _search = null;
             }
             ((ISetLogicalParent)popup).SetParent(null);
             closed?.Invoke();
@@ -96,8 +122,35 @@ public sealed class ChoiceListPopup : IChoiceListPopup
         _popup = popup;
         _list = list;
         _commit = Commit;
+        _search = search;
         popup.IsOpen = true;
         if (list.SelectedItem is { } selected) list.ScrollIntoView(selected);
+        search?.Focus();
+    }
+
+    private TextBox? SearchBoxFor(ListBox list, IReadOnlyList<string> choices)
+    {
+        if (searchFilter is not { } filter) return null;
+        var box = new TextBox
+        {
+            PlaceholderText = searchPlaceholder,
+            FontSize = _metrics.FontSize,
+            Margin = new Thickness(0, 0, 0, 2),
+        };
+        DockPanel.SetDock(box, Dock.Top);
+        if (searchPlaceholder is not null) Avalonia.Automation.AutomationProperties.SetName(box, searchPlaceholder);
+        box.TextChanged += (_, _) =>
+        {
+            var shown = filter.Filter(choices, box.Text ?? string.Empty);
+            list.ItemsSource = shown;
+            list.SelectedIndex = shown.Count > 0 ? 0 : -1;
+        };
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key is Key.Home or Key.End || e.KeyModifiers != KeyModifiers.None) return;
+            if (HandleKey(e.Key)) e.Handled = true;
+        };
+        return box;
     }
 
     public void Close()

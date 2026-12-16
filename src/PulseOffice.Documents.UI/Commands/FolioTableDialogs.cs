@@ -15,8 +15,6 @@ namespace PulseOffice.Documents.UI.Commands;
 
 public sealed record CellSplit(int Parts, bool Horizontally);
 
-public sealed record RowHeightChoice(double? Points, bool Minimum);
-
 public sealed record TablePropertiesChoice(
     string? Name,
     int HeaderRows,
@@ -41,13 +39,7 @@ public interface IFolioTableDialogs
 {
     Task<CellSplit?> SplitAsync(CancellationToken ct);
 
-    Task<(int Count, bool After)?> InsertAsync(bool rows, CancellationToken ct);
-
     Task<bool?> SplitTableAsync(bool hasHeading, CancellationToken ct);
-
-    Task<RowHeightChoice?> RowHeightAsync(TableRow row, CancellationToken ct);
-
-    Task<double?> ColumnWidthAsync(double current, CancellationToken ct);
 
     Task<IReadOnlyList<TableSortKey>?> SortAsync(TableBlock table, TableCellRange range, CancellationToken ct);
 
@@ -82,48 +74,11 @@ public sealed class FolioTableDialogs(
         return new CellSplit((int)Math.Round(values.Number("parts", 2)), values.Choice("direction", 2) == 0);
     }
 
-    public async Task<(int Count, bool After)?> InsertAsync(bool rows, CancellationToken ct)
-    {
-        var kind = rows ? "rows" : "columns";
-        FormField[] fields =
-        [
-            new NumberField("count", texts["folio.table.insert.count"], 1, 1, 99) { Integer = true },
-            new ChoiceField("position", texts["folio.table.insert.position"], [texts[$"folio.table.insert.{kind}.before"], texts[$"folio.table.insert.{kind}.after"]], 1),
-        ];
-        if (await forms.AskAsync($"command.folio.table.insert{(rows ? "Rows" : "Columns")}.title", "folio.table.insert.explanation", fields, ct).ConfigureAwait(true) is not { } values) return null;
-        return ((int)Math.Round(values.Number("count", 1)), values.Choice("position", 2) == 1);
-    }
-
     public async Task<bool?> SplitTableAsync(bool hasHeading, CancellationToken ct)
     {
         FormField[] fields = [new CheckField("heading", texts["folio.table.splitTable.heading"], hasHeading)];
         return await forms.AskAsync("command.folio.table.splitTable.title", "folio.table.splitTable.explanation", fields, ct).ConfigureAwait(true) is { } values
             ? values.Flag("heading")
-            : null;
-    }
-
-    private const double PointsPerCentimetre = 72 / 2.54;
-
-    private static double Centimetres(double points) => Math.Round(points / PointsPerCentimetre, 2);
-
-    private static double Points(double centimetres) => centimetres * PointsPerCentimetre;
-
-    public async Task<RowHeightChoice?> RowHeightAsync(TableRow row, CancellationToken ct)
-    {
-        FormField[] fields =
-        [
-            new NumberField("height", texts["folio.table.rowHeight.height"], Centimetres(row.Height?.ToPoints() ?? 18), Centimetres(2), Centimetres(1000), 0.05) { Unit = "cm" },
-            new CheckField("fit", texts["folio.table.rowHeight.fit"], row.Height is null || row.MinimumHeight),
-        ];
-        if (await forms.AskAsync("command.folio.table.rowHeight.title", "folio.table.rowHeight.explanation", fields, ct).ConfigureAwait(true) is not { } values) return null;
-        return new RowHeightChoice(Points(values.Number("height", Centimetres(18))), values.Flag("fit"));
-    }
-
-    public async Task<double?> ColumnWidthAsync(double current, CancellationToken ct)
-    {
-        FormField[] fields = [new NumberField("width", texts["folio.table.columnWidth.width"], Centimetres(current), Centimetres(14), Centimetres(2000), 0.1) { Unit = "cm" }];
-        return await forms.AskAsync("command.folio.table.columnWidth.title", "folio.table.columnWidth.explanation", fields, ct).ConfigureAwait(true) is { } values
-            ? Points(values.Number("width", Centimetres(current)))
             : null;
     }
 
@@ -170,7 +125,7 @@ public sealed class FolioTableDialogs(
         FormField[] fields =
         [
             new ChoiceField("separator", texts["folio.table.convert.separator"], [.. _separators.Select(Separator)], 0),
-            new TextField("custom", texts["folio.table.convert.custom"], ","),
+            new TextField("custom", texts["folio.table.convert.custom"], ",") { ShownWhen = current => current.Choice("separator", _separators.Length) == _separators.Length - 1 },
         ];
         if (await forms.AskAsync("command.folio.table.toText.title", "folio.table.toText.explanation", fields, ct).ConfigureAwait(true) is not { } values) return null;
         return new TextTableOptions(_separators[values.Choice("separator", _separators.Length)], Custom(values.Text("custom")));

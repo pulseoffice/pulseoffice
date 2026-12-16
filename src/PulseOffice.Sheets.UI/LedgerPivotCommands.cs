@@ -3,7 +3,9 @@ using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Pivot;
+using PulseOffice.Document.Commands;
 using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Sheets.UI;
@@ -21,8 +23,16 @@ public sealed class LedgerPivotCommands(
     Queries.IPivotSourceRefresher? externalSources = null,
     IPivotSources? pivotSources = null,
     IPivotFormulas? pivotFormulas = null,
-    PulseOffice.Sheets.Engine.Operations.ISheetRegions? regions = null) : LedgerCommandSet(context)
+    PulseOffice.Sheets.Engine.Operations.ISheetRegions? regions = null,
+    ISidePanelHost? panel = null,
+    IPivotStarterLayout? starter = null) : LedgerCommandSet(context), IPivotPanelTarget
 {
+    public const string FieldsPageKey = "pivotFields";
+
+    private PivotFieldPanel? _shown;
+    private UndoStack? _watched;
+    private bool _applying;
+    private bool _wired;
     private readonly IPivotSources _pivotSources = pivotSources ?? new PivotSources();
     private readonly PulseOffice.Sheets.Engine.Operations.ISheetRegions _regions = regions ?? new PulseOffice.Sheets.Engine.Operations.SheetRegions();
 
@@ -90,6 +100,12 @@ public sealed class LedgerPivotCommands(
             return;
         }
 
+        if (panel is not null)
+        {
+            ShowFields(definition.Id);
+            return;
+        }
+
         var choice = await dialogs.ShowAsync<PivotChoice>(
             new PivotPromptView(source.Headers, definition.DestinationSheet, kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas), definition),
             new DialogOptions { TitleKey = "dialog.pivot.editTitle" }, ct)
@@ -106,6 +122,84 @@ public sealed class LedgerPivotCommands(
             ? texts.Format("status.pivot.edited", current.Name)
             : Describe(result.Diagnostics[0]), result.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
         Context.RequestRefresh();
+    }
+
+    public PivotFieldPanel? ShownPanel => _shown;
+
+    public void ShowFields(string pivotId)
+    {
+        if (panel is null) return;
+        Wire();
+        panel.Register(new SidePanelPage(FieldsPageKey, () => BuildPanel(pivotId)));
+        panel.Show(FieldsPageKey);
+    }
+
+    string? IPivotPanelTarget.Apply(string pivotId, IReadOnlyList<PivotField> fields, PivotTableOptions options)
+    {
+        if (Context.Workbook is not { } workbook || workbook.Pivots.FirstOrDefault(pivot => pivot.Id == pivotId) is not { } current)
+            return texts["pivot.panel.gone"];
+        if (workbook.FindSheet(current.DestinationSheet)?.Protection.IsEnabled == true) return texts["status.protection.locked"];
+
+        var updated = options.ApplyTo(current with { Fields = fields });
+        if (updated.Fields.SequenceEqual(current.Fields) && updated with { Fields = current.Fields } == current) return null;
+
+        _applying = true;
+        try
+        {
+            var result = Checkpointed(checkpoints, texts["command.ledger.pivot.edit.title"], () => pivots.Apply(workbook, updated, Labels()), outcome => outcome.Succeeded);
+            Context.RequestRefresh();
+            return result.Succeeded ? null : Describe(result.Diagnostics[0]);
+        }
+        finally
+        {
+            _applying = false;
+        }
+    }
+
+    private Avalonia.Controls.Control BuildPanel(string pivotId)
+    {
+        _shown = null;
+        if (Context.Workbook is not { } workbook
+            || workbook.Pivots.FirstOrDefault(pivot => pivot.Id == pivotId) is not { } definition
+            || _pivotSources.Open(workbook, definition) is not { } source)
+            return kit.Note(texts["pivot.panel.gone"]);
+
+        var model = new PivotLayoutModel(source.Headers, definition);
+        _shown = new PivotFieldPanel(pivotId, model, kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas), this);
+        return _shown;
+    }
+
+    private void Wire()
+    {
+        if (_wired) return;
+        _wired = true;
+        Context.TargetChanged += (_, _) => Retarget();
+        Retarget();
+    }
+
+    private void Retarget()
+    {
+        if (_watched is not null) _watched.Changed -= OnHistoryChanged;
+        _watched = Context.History;
+        if (_watched is not null) _watched.Changed += OnHistoryChanged;
+        if (_shown is null || panel is null) return;
+        if (Context.Workbook?.Pivots.Any(pivot => pivot.Id == _shown.PivotId) == true) return;
+        _shown = null;
+        panel.Unregister(FieldsPageKey);
+    }
+
+    private void OnHistoryChanged(object? sender, EventArgs e)
+    {
+        if (_applying || _shown is not { } shown || panel is null || shown.Pending) return;
+        if (Context.Workbook?.Pivots.FirstOrDefault(pivot => pivot.Id == shown.PivotId) is not { } current)
+        {
+            _shown = null;
+            panel.Unregister(FieldsPageKey);
+            return;
+        }
+
+        if (current.Fields.SequenceEqual(shown.Model.Fields()) && PivotTableOptions.Of(current) == shown.Model.Options) return;
+        if (panel.IsOpen && panel.Pages.Contains(FieldsPageKey)) ShowFields(shown.PivotId);
     }
 
     private async Task RefreshAsync(CancellationToken ct)
@@ -162,6 +256,11 @@ public sealed class LedgerPivotCommands(
         }
 
         var source = new RangePivotSource(sheet, range.Value);
+        if (panel is not null)
+        {
+            CreateInPanel(workbook, sheet, range.Value, source);
+            return;
+        }
 
         var choice = await dialogs.ShowAsync<PivotChoice>(
             new PivotPromptView(source.Headers, UniqueSheetName(workbook), kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas)),
@@ -177,28 +276,42 @@ public sealed class LedgerPivotCommands(
             return;
         }
 
+        Place(workbook, sheet, range.Value, choice.DestinationSheet, choice.Fields, choice.Options);
+    }
+
+    private void CreateInPanel(Workbook workbook, Worksheet sheet, CellRange range, IPivotSource source)
+    {
+        var previewer = new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas);
+        var model = new PivotLayoutModel(source.Headers);
+        (starter ?? new PivotStarterLayout()).Seed(model, previewer.IsNumeric);
+        if (Place(workbook, sheet, range, UniqueSheetName(workbook), model.Fields(), null) is { } id) ShowFields(id);
+    }
+
+    private string? Place(Workbook workbook, Worksheet sheet, CellRange range, string destinationSheet, IReadOnlyList<PivotField> fields, PivotTableOptions? options)
+    {
         var definition = new PivotDefinition
         {
             Id = Guid.NewGuid().ToString("N"),
-            Name = choice.DestinationSheet,
+            Name = destinationSheet,
             SourceSheet = sheet.Name,
-            SourceRange = range.Value,
-            DestinationSheet = choice.DestinationSheet,
+            SourceRange = range,
+            DestinationSheet = destinationSheet,
             Destination = CellAddress.First,
-            Fields = choice.Fields,
+            Fields = fields,
         };
-        if (choice.Options is { } options) definition = options.ApplyTo(definition);
+        if (options is not null) definition = options.ApplyTo(definition);
 
         var result = Checkpointed(checkpoints, texts["command.ledger.data.pivotCreate.title"], () => pivots.Apply(workbook, definition, Labels()), outcome => outcome.Succeeded);
 
         status.Report(result.Succeeded
-            ? texts.Format("status.pivot.created", choice.DestinationSheet)
+            ? texts.Format("status.pivot.created", destinationSheet)
             : Describe(result.Diagnostics[0]), result.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
 
-        if (result.Succeeded && workbook.Sheets.ToList().FindIndex(target => target.Name == choice.DestinationSheet) is var destination and >= 0)
+        if (result.Succeeded && workbook.Sheets.ToList().FindIndex(target => target.Name == destinationSheet) is var destination and >= 0)
             Context.SelectSheet(destination);
 
         Context.RequestRefresh();
+        return result.Succeeded ? definition.Id : null;
     }
 
     private CellRange? SourceRange(Worksheet sheet)

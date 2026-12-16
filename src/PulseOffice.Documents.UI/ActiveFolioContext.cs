@@ -17,6 +17,10 @@ public sealed record FolioTarget(
     public ZoomSubject ZoomSubject => new(Zoom, EffectiveZoom, SetZoom, ZoomLimits.Pages);
 
     public Func<PulseOffice.UI.Controls.Shapes.ObjectNudge, bool> NudgeObject { get; init; } = _ => false;
+
+    public Func<PulseOffice.UI.Controls.Review.CommentPlace?> CommentAnchor { get; init; } = () => null;
+
+    public Func<string, PulseOffice.UI.Controls.Formatting.ObjectPlace?> PlaceOf { get; init; } = _ => null;
 }
 
 public interface IActiveFolioContext

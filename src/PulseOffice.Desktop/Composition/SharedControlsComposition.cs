@@ -67,7 +67,10 @@ internal static class SharedControlsComposition
         services.AddSingleton<IForegroundDialogs, ForegroundDialogs>();
         services.AddSingleton<PulseOffice.Shell.FocusedDialogs>();
         services.AddSingleton<IDialogService>(s => s.GetRequiredService<PulseOffice.Shell.FocusedDialogs>());
+        services.AddSingleton<PulseOffice.UI.Controls.Popovers.IPromptAnchor, PulseOffice.UI.Controls.Popovers.PromptAnchor>();
+        services.AddSingleton<PulseOffice.UI.Controls.Popovers.IPopoverService, PulseOffice.UI.Controls.Popovers.PopoverService>();
         services.AddSingleton<ITabbedForms, TabbedForms>();
+        services.AddSingleton<PulseOffice.UI.Controls.Panels.IFormSectionsPanels, PulseOffice.UI.Controls.Panels.FormSectionsPanels>();
         services.AddSingleton<PulseOffice.UI.Controls.Galleries.IGalleryNavigator, PulseOffice.UI.Controls.Galleries.GalleryNavigator>();
         services.AddSingleton<PulseOffice.UI.Controls.Themes.IThemePaletteGallery, PulseOffice.UI.Controls.Themes.ThemePaletteGallery>();
         services.AddSingleton<PulseOffice.UI.Controls.Preview.IDebounceTimerFactory, PulseOffice.UI.Controls.Preview.DispatcherDebounceTimerFactory>();
@@ -82,9 +85,71 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Links.ILinkTips, PulseOffice.UI.Controls.Links.LinkTips>();
         services.AddSingleton<PulseOffice.UI.Controls.Review.IMentionQuery, PulseOffice.UI.Controls.Review.MentionQuery>();
         services.AddSingleton<PulseOffice.UI.Controls.Review.IMentionPickers, PulseOffice.UI.Controls.Review.MentionPickers>();
+        services.AddSingleton<PulseOffice.UI.Controls.Review.ICommentBalloon, PulseOffice.UI.Controls.Review.CommentBalloon>();
         services.AddSingleton<PulseOffice.Shell.StylePanels.ModuleStylesSource>();
         services.AddSingleton<PulseOffice.UI.Controls.StylePanels.IStyleRenamePrompt, PulseOffice.UI.Controls.StylePanels.StyleRenamePrompt>();
         services.AddSingleton<PulseOffice.Shell.Navigation.ModuleNavigatorSource>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatEditRounds, PulseOffice.UI.Controls.Formatting.FormatEditRounds>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatPanelRequests, PulseOffice.UI.Controls.Formatting.FormatPanelRequests>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener, PulseOffice.UI.Controls.Formatting.FormatPanelOpener>();
+        services.AddSingleton<PulseOffice.Shell.Formatting.ModuleFormatSelection>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSelection>(provider => provider.GetRequiredService<PulseOffice.Shell.Formatting.ModuleFormatSelection>());
+        services.AddSingleton<PulseOffice.Shell.Formatting.IModuleFormatSources>(provider => provider.GetRequiredService<PulseOffice.Shell.Formatting.ModuleFormatSelection>());
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IChartPartFocus>(provider => new PulseOffice.UI.Controls.Formatting.ChartPartFocus(
+            provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatPanelRequests>()));
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.ChartFormatSections(
+            provider.GetRequiredService<PulseOffice.Charts.IChartSettingsMapper>(),
+            provider.GetRequiredService<PulseOffice.Charts.IChartFamilyCatalog>(),
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.ShapeFormatSections(
+            provider.GetRequiredService<PulseOffice.UI.Controls.Shapes.IShapeStyling>(),
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Fonts.IFontPickerFactory>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Fills.IFillEditors>(),
+            provider.GetService<PulseOffice.UI.Controls.Objects.IRasterImageFiles>()));
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IPictureCropSession, PulseOffice.UI.Controls.Formatting.PictureCropSession>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IPictureTools, PulseOffice.UI.Controls.Formatting.PictureTools>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.PictureFormatSections(
+            new PulseOffice.UI.Controls.Formatting.PictureFormatServices(
+                provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+                provider.GetRequiredService<PulseOffice.UI.Controls.Objects.IBitmapPixels>(),
+                provider.GetRequiredService<PulseOffice.UI.Controls.Objects.IRasterRecolor>(),
+                provider.GetRequiredService<PulseOffice.UI.Controls.Objects.IColorCorrectionPresets>(),
+                provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IPictureCropSession>())));
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.TableFormatSections(
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+        services.AddSingleton<PulseOffice.UI.Controls.Tables.ITableStyleChoices, PulseOffice.UI.Controls.Tables.TableStyleChoices>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.ObjectFormatSections(
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+        services.AddSingleton(provider => new PulseOffice.Presentations.UI.ObjectFormatting.DeckFormatSource(
+            provider.GetRequiredService<PulseOffice.Presentations.UI.IActiveDeckContext>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatEditRounds>(),
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Charts.IInlineChartData>(),
+            provider.GetRequiredService<PulseOffice.Text.Rich.ITextCultures>(),
+            new PulseOffice.Presentations.UI.ObjectFormatting.DeckTableFormatServices(
+                provider.GetRequiredService<PulseOffice.Presentations.UI.IDeckTableCellLayout>(),
+                new PulseOffice.Document.Embedding.TableStructure(new PulseOffice.Document.Tables.TableSpans(), new PulseOffice.Document.Tables.ColumnWidths()),
+                new PulseOffice.Document.Tables.ColumnWidths())));
+        services.AddSingleton(provider => new PulseOffice.Sheets.UI.ObjectFormatting.LedgerFormatSource(
+            provider.GetRequiredService<PulseOffice.Sheets.UI.IActiveSheetContext>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatEditRounds>(),
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            new PulseOffice.Sheets.UI.ShapeText.LedgerShapeFitting(),
+            provider.GetRequiredService<PulseOffice.Sheets.UI.ILedgerChartEditSources>()));
+        services.AddSingleton(provider => new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatSource(
+            provider.GetRequiredService<PulseOffice.Documents.UI.IActiveFolioContext>(),
+            new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatServices(
+                provider.GetRequiredService<PulseOffice.Documents.UI.Editing.IFolioObjectEditing>(),
+                provider.GetRequiredService<PulseOffice.Documents.UI.Commands.IFolioPlacementNames>(),
+                provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatEditRounds>(),
+                provider.GetRequiredService<PulseOffice.Documents.UI.Editing.IFolioObjectMover>(),
+                provider.GetRequiredService<PulseOffice.UI.Controls.Charts.IInlineChartData>())
+            {
+                Tables = provider.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioTableEditing>(),
+            }));
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.Documents.UI.ObjectFormatting.FolioWrapSections(
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.Shell.Navigation.ModuleReviewSource>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckNavigatorSource>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckReviewSource>();
