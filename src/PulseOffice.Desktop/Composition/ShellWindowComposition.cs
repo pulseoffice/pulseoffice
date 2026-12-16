@@ -119,6 +119,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutBindingStore>(_ => new ShortcutBindingStore(paths.Configuration("shortcuts.json")));
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutCustomization, PulseOffice.UI.Commands.Shortcuts.ShortcutCustomization>();
         services.AddSingleton<ShortcutEditorServices>();
+        services.AddSingleton<PulseOffice.UI.Controls.Services.IToolTipDismissal, PulseOffice.UI.Controls.Services.ToolTipDismissal>();
         services.AddSingleton<PulseOffice.UI.Controls.Text.ITextEditingRouter, PulseOffice.UI.Controls.Text.TextEditingRouter>();
         services.AddSingleton<PulseOffice.UI.Controls.Services.IDocumentKeyScope, PulseOffice.UI.Controls.Services.DocumentKeyScope>();
 

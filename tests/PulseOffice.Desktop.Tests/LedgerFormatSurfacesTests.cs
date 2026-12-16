@@ -190,6 +190,23 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         return Task.CompletedTask;
     }, CancellationToken.None);
 
+    [Fact]
+    public Task The_selection_scope_follows_a_selection_change_without_a_history_step() => headless.Session.Dispatch(() =>
+    {
+        var range = CellRange.Single(CellAddress.First);
+        var rule = new ConditionalRuleCatalog().Default(ConditionalRuleKind.DataBar, range);
+        var view = new ConditionalRulesPanel(new MemoryStore(rule), () => range, new PendingEditing(), EditorServices(), _texts);
+        Assert.Equal(0, view.Scope.SelectedIndex);
+        Assert.Single((System.Collections.IEnumerable)view.List.ItemsSource!);
+
+        range = CellRange.Single(new CellAddress(4, 2));
+        view.FollowSelection();
+
+        Assert.Empty((System.Collections.IEnumerable)view.List.ItemsSource!);
+        Assert.Equal(_texts.Format("conditional.scope.selection", range.ToString()), Avalonia.Automation.AutomationProperties.GetName(view.Scope.Items[0]));
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
     private ConditionalEditorServices EditorServices() => new(
         new ConditionalRuleCatalog(), new ConditionalPainting(new PulseOffice.Drawing.ConditionalIcons.ConditionalIconCatalog(), new IconPainter()),
         new GalleryNavigator(), new MeasureUnits(), new IconCatalog());

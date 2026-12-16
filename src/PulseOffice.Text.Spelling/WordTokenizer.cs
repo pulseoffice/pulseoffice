@@ -42,10 +42,10 @@ public sealed class WordTokenizer : IWordTokenizer
 
             index = end;
 
-            var word = text[start..end];
+            var word = Spelled(text[start..end]);
 
             if (Spellable(word) && !skipped.Any(area => start < area.End && area.Start < end))
-                words.Add(new WordSpan(start, word.Length, word));
+                words.Add(new WordSpan(start, end - start, word));
 
             if (index == start) index += Width(text, start);
         }
@@ -78,9 +78,19 @@ public sealed class WordTokenizer : IWordTokenizer
     {
         if (IsCore(text, index)) return true;
 
+        if (Ignorable(text, index)) return index + 1 < text.Length && IsCore(text, index + 1);
+
         if (text[index] is not ('\'' or '’' or '-')) return false;
 
         return index + 1 < text.Length && IsLetter(text, index + 1);
+    }
+
+    private bool Ignorable(string text, int index) => Category(text, index) == System.Globalization.UnicodeCategory.Format;
+
+    private string Spelled(string word)
+    {
+        if (!word.Any(character => char.GetUnicodeCategory(character) == System.Globalization.UnicodeCategory.Format)) return word;
+        return string.Concat(word.Where(character => char.GetUnicodeCategory(character) != System.Globalization.UnicodeCategory.Format));
     }
 
     private bool Spellable(string word)

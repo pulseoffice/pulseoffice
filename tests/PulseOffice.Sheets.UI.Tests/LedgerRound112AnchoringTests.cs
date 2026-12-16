@@ -111,6 +111,27 @@ public class LedgerRound112AnchoringTests
     }, TestContext.Current.CancellationToken);
 
     [Fact]
+    public Task A_late_panel_commit_after_a_cell_click_does_not_reselect_the_object() => Session.Dispatch(() =>
+    {
+        var placed = new PlacedObject
+        {
+            Id = "s1",
+            Content = new ShapeObject { Id = "s1", Shape = ShapeKind.Rectangle },
+            Anchor = new CellAddress(1, 1),
+            Size = new DocumentSize(Twip.FromCentimeters(2), Twip.FromCentimeters(1)),
+        };
+        var (workbook, context, _) = Ledger(placed);
+        var labelled = (PulseOffice.UI.Controls.Formatting.ILabelledFormatTarget)new PulseOffice.Sheets.UI.ObjectFormatting.LedgerFormatSource(
+            context, new PulseOffice.UI.Controls.Formatting.FormatEditRounds(), _texts, new PulseOffice.Sheets.UI.ShapeText.LedgerShapeFitting()).Current!;
+
+        context.SelectObject(null);
+        labelled.ChangeLabels("title", labelled.Labels with { Title = "Vendite" });
+
+        Assert.Equal("Vendite", workbook.Sheets[0].Objects[0].Content.Title);
+        Assert.Null(context.SelectedObject);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public Task On_a_protected_sheet_the_format_panel_edits_alt_text_but_not_geometry() => Session.Dispatch(() =>
     {
         var placed = new PlacedObject

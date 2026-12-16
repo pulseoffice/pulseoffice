@@ -24,15 +24,20 @@ public sealed class TextReviewEditWatch(IDocumentWorkspace workspace, ITextRevie
 
     private void OnActiveChanged(object? sender, OpenDocument document)
     {
-        if (!ReferenceEquals(document, _watched) && session.Pending is not null) session.Dismiss();
+        if (!ReferenceEquals(document, _watched)) DismissShown();
         Watch(document);
     }
 
     private void OnClosed(object? sender, OpenDocument document)
     {
         if (!ReferenceEquals(document, _watched)) return;
-        if (session.Pending is not null) session.Dismiss();
+        DismissShown();
         Watch(workspace.Active);
+    }
+
+    private void DismissShown()
+    {
+        if (session.Pending is not null || session.Invalidated) session.Dismiss();
     }
 
     private void Watch(OpenDocument? document)

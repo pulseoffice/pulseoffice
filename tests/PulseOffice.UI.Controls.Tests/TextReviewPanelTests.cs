@@ -30,6 +30,22 @@ public sealed class TextReviewPanelTests
         Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextReviewPanel>().Single();
 
     [Fact]
+    public Task Dismissing_after_an_edit_cancelled_the_thesaurus_clears_the_stale_notice() => MacroEventsViewTests.Session.Dispatch(async () =>
+    {
+        var (session, _, window) = Open();
+        var asked = session.AskAsync("casa", [new ThesaurusChoice("abitazione", "n")], "command.folio.thesaurus.title", CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+        session.Invalidate();
+        await asked;
+        Assert.NotNull(Shown(window).Notice);
+
+        session.Dismiss();
+
+        Assert.Null(Shown(window).Notice);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task The_spelling_panel_offers_a_language_choice_only_when_the_module_handles_it() => MacroEventsViewTests.Session.Dispatch(async () =>
     {
         var (session, _, window) = Open();
@@ -81,7 +97,7 @@ public sealed class TextReviewPanelTests
     {
         var (session, _, window) = Open();
 
-        var synonym = session.AskAsync("bello", [new ThesaurusChoice("carino", "agg."), new ThesaurusChoice("grazioso", "agg.")], "command.folio.spelling.thesaurus.title", CancellationToken.None);
+        var synonym = session.AskAsync("bello", [new ThesaurusChoice("carino", "agg."), new ThesaurusChoice("grazioso", "agg.", "termine simile")], "command.folio.spelling.thesaurus.title", CancellationToken.None);
         Dispatcher.UIThread.RunJobs();
         var view = Shown(window);
         view.Suggestions!.SelectedIndex = 2;
@@ -124,6 +140,13 @@ public sealed class TextReviewPanelTests
         Assert.Null(await synonym);
         Dispatcher.UIThread.RunJobs();
         Assert.NotNull(Shown(window).Notice);
+
+        var names = new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English)));
+        var language = session.AskAsync([names.For("it-IT")], 0, "command.deck.spelling.languageAll.title", CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(Shown(window).Notice);
+        session.Dismiss();
+        await language;
         window.Close();
     }, CancellationToken.None);
 

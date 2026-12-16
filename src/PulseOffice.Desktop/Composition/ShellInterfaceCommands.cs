@@ -131,7 +131,6 @@ public sealed class ShellInterfaceCommands(
                 TitleKey = "command.shell.tools.customize.title",
                 PreferredWidth = 1040,
                 PreferredHeight = 720,
-                CanCancelWithEscape = false,
             },
             ct).ConfigureAwait(true);
 

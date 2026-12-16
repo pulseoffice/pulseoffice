@@ -105,6 +105,21 @@ public sealed class WindowAppearanceTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task Document_adorners_sit_under_the_dialog_host_so_the_palette_veil_covers_them() => _session.Dispatch(async () =>
+    {
+        await using var suite = await new ExchangeSuiteFactory().Open();
+        suite.Activate(ModuleKind.Documents);
+        var view = suite.Document(ModuleKind.Documents).View;
+
+        var adorners = Avalonia.Controls.Primitives.AdornerLayer.GetAdornerLayer(view);
+
+        Assert.NotNull(adorners);
+        var host = suite.Window.GetVisualDescendants().OfType<DialogHost>().First();
+        Assert.Contains(host, adorners!.GetVisualAncestors());
+        Assert.NotSame(Avalonia.Controls.Primitives.AdornerLayer.GetAdornerLayer(host), adorners);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Deck_dialogs_give_their_fields_and_titles_room() => _session.Dispatch(async () =>
     {
         await using var suite = await new ExchangeSuiteFactory().Open();
@@ -112,7 +127,7 @@ public sealed class WindowAppearanceTests : IDisposable
         var texts = suite.Service<PulseOffice.Localization.ITextCatalog>();
         var shows = new CustomShowsView(deck, texts, suite.Service<IDeckSlidePictures>(), suite.Service<ICustomShowEditing>());
         shows.AddShow();
-        var window = Host(shows, shows.PreferredWidth!.Value - 40);
+        var window = Host(shows, 880);
         var heading = shows.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == texts["deck.customShows.inDeck"].ToUpperInvariant());
         Assert.True(((Control)heading.Parent!).Bounds.Width >= 190);
         window.Close();

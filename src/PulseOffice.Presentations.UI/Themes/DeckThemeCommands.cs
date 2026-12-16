@@ -20,6 +20,7 @@ public sealed class DeckThemeCommands(
     ThemeMasterLookup lookup) : DeckCommandSet(context)
 {
     private readonly Dictionary<(Theme, SlideSize), SlideMaster> _masters = [];
+    private PulseOffice.UI.Controls.Panels.LivePreviewSession? _hover;
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -43,6 +44,7 @@ public sealed class DeckThemeCommands(
                 Look = RibbonChoiceLook.Band,
                 Band = new RibbonBandSpec(1, 6, 16.0 / 9.0) { PopoverTileWidth = 176, PopoverColumns = 4, Proportion = Proportion },
                 MoreCommandId = "deck.design.themeDialog",
+                Hover = Preview,
             },
             Execute = (ctx, ct) => ctx.Argument is string key ? Apply(key) : DialogAsync(ct),
         },
@@ -80,12 +82,30 @@ public sealed class DeckThemeCommands(
     private string Key(ThemeChoice choice, int index) =>
         choice.Origin == ThemeOrigin.Document ? $"document:{index}" : choice.Theme.Name;
 
+    public void Preview(string? key)
+    {
+        if (_hover is not null && !_hover.Showing) _hover = null;
+        _hover?.Revert();
+        _hover = null;
+        if (key is null || Context.Target is not { } t || Chosen(t, key) is not { } chosen) return;
+        _hover = new PulseOffice.UI.Controls.Panels.LivePreviewSession(t.Actions.History, texts["deck.action.theme"]);
+        _hover.Show(() =>
+        {
+            var design = choices.Design(t.Deck, chosen);
+            t.Actions.ApplyTheme(design.Theme, design.Master);
+        });
+    }
+
+    private ThemeChoice? Chosen(DeckTarget t, string key)
+    {
+        var chosen = choices.For(t.Deck).Select((choice, index) => (choice, index)).FirstOrDefault(entry => Key(entry.choice, entry.index) == key).choice;
+        return chosen is null || chosen.Theme == t.Deck.Theme ? null : chosen;
+    }
+
     private Task Apply(string key)
     {
-        if (Context.Target is not { } t) return Task.CompletedTask;
-        var options = choices.For(t.Deck);
-        var chosen = options.Select((choice, index) => (choice, index)).FirstOrDefault(entry => Key(entry.choice, entry.index) == key).choice;
-        if (chosen is null || chosen.Theme == t.Deck.Theme) return Task.CompletedTask;
+        Preview(null);
+        if (Context.Target is not { } t || Chosen(t, key) is not { } chosen) return Task.CompletedTask;
 
         choices.Remember(t.Deck);
         var design = choices.Design(t.Deck, chosen);

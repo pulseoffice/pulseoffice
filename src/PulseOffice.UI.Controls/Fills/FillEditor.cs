@@ -77,7 +77,7 @@ public sealed class FillEditor : UserControl
         }
 
         var settings = new StackPanel { Spacing = metrics.SpacingSmall };
-        settings.Children.Add(segments is null ? strip : segments);
+        settings.Children.Add(segments is null ? new NarrowPageChooser(strip) : segments);
         settings.Children.Add(host);
         if (model.Options.ShowTransparency)
             settings.Children.Add(Row("fillEditor.transparency", new StackPanel

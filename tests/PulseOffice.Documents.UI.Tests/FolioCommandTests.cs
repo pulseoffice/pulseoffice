@@ -152,6 +152,23 @@ public sealed class FolioCommandTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_ribbon_margin_preset_is_the_one_the_page_setup_gallery_marks() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Type("Testo");
+        var command = All(scene).Single(command => command.Id.Value == "folio.page.margins");
+
+        command.Execute(Context with { Argument = "moderate" }, CancellationToken.None).GetAwaiter().GetResult();
+
+        Assert.Equal("moderate", Assert.IsType<ChoiceSpec>(command.RibbonControl).Current());
+        var catalog = new PulseOffice.UI.Controls.Pages.MarginPresetCatalog(new PulseOffice.UI.Controls.Fields.MeasureUnits());
+        var styles = new FolioPageStyles(new PulseOffice.Documents.Blocks.BlockTree());
+        var margins = styles.Read(styles.Current(scene.Editor)).Margins;
+        var shown = new PulseOffice.UI.Controls.Pages.PageMargins(margins.Top.ToCentimeters(), margins.Bottom.ToCentimeters(), margins.Left.ToCentimeters(), margins.Right.ToCentimeters());
+        Assert.Equal("moderate", catalog.Matching(catalog.Presets("cm", true), shown)?.Key);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task IComandiDiTabellaValgonoSoloInUnaCella() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene();

@@ -96,7 +96,12 @@ public sealed class PivotFieldPanelTests
 
         var history = new UndoStack();
         var context = new ActiveSheetContext();
-        context.Attach(new SheetTarget
+        context.Attach(Target(workbook, history, engine, sheet, selection));
+        return (workbook, history, context);
+    }
+
+    private static SheetTarget Target(Workbook workbook, UndoStack history, Engine.Recalculation.CalculationEngine engine, int sheet, CellRange selection) =>
+        new()
         {
             Workbook = workbook, SheetIndex = sheet, History = history, Engine = engine,
             Selection = () => selection,
@@ -104,9 +109,7 @@ public sealed class PivotFieldPanelTests
             FreezePanes = (_, _) => { }, SplitPanes = (_, _) => { }, ReadPanesSplit = () => false, ApplyRowFilter = (_, _) => { },
             ReadZoom = () => 1, WriteZoom = _ => { }, ReadSelectedObject = () => null, ReadSelectedObjects = () => [],
             WriteSelectedObjects = _ => { }, SelectSheet = _ => { }, WriteSelectedObject = _ => { },
-        });
-        return (workbook, history, context);
-    }
+        };
 
     private static LedgerPivotCommands Commands(ActiveSheetContext context, ISidePanelHost host) =>
         new(context, new PivotCoordinator(PivotEngine, new PivotRenderer()), new NoDialogs(),
@@ -137,6 +140,21 @@ public sealed class PivotFieldPanelTests
         history.Undo();
         Assert.False(history.CanUndo);
         Assert.Empty(workbook.Pivots.Single().In(PivotArea.Column));
+    }
+
+    [Fact]
+    public async Task Showing_another_sheet_of_the_workbook_drops_the_field_panel()
+    {
+        var (workbook, history, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
+        var host = new RecordingPanelHost();
+        var commands = Commands(context, host);
+        await Run(commands, "ledger.pivot.edit");
+        Assert.NotNull(commands.ShownPanel);
+
+        context.Attach(Target(workbook, history, context.Engine!, 0, CellRange.Single(CellAddress.First)));
+
+        Assert.Null(commands.ShownPanel);
+        Assert.DoesNotContain(LedgerPivotCommands.FieldsPageKey, host.Pages);
     }
 
     [Fact]

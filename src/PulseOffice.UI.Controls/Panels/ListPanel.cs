@@ -79,6 +79,7 @@ public sealed class ListPanel : UserControl
         AutomationProperties.SetName(this, source.Name);
 
         _model.Refreshed += (_, _) => Fill();
+        _model.ActionsChanged += (_, _) => UpdateActions();
         AttachedToVisualTree += (_, _) => _model.Attach();
         DetachedFromVisualTree += (_, _) => _model.Detach();
         Fill();

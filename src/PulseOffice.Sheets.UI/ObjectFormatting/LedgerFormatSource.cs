@@ -33,7 +33,7 @@ public sealed class LedgerFormatTarget(
 
     private PlacedObject? Placed => Index is >= 0 and var index ? sheet.Objects[index] : null;
 
-    public object State => Placed ?? (object)id;
+    public object State => (Placed ?? (object)id, Protected);
 
     public EmbeddedObject? Content => Placed?.Content;
 
@@ -64,6 +64,8 @@ public sealed class LedgerFormatTarget(
     public ObjectPlace? Place => Placed is { } placed ? context.PlaceOf(placed) : null;
 
     public bool Protected => sheet.Protection.BlocksObjects;
+
+    public string ProtectedNoticeKey => "format.protectedObject.sheet";
 
     public bool HasName => false;
 
@@ -100,7 +102,7 @@ public sealed class LedgerFormatTarget(
                     redo: () => sheet.Objects[index] = updated,
                     undo: () => sheet.Objects[index] = previous));
         }
-        context.SelectObject(updated);
+        if (context.SelectedObject?.Id == updated.Id) context.SelectObject(updated);
         context.RequestRefresh();
     }
 }

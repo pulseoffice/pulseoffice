@@ -154,6 +154,13 @@ public sealed class ConditionalRulesPanel : UserControl
         Refresh(Math.Min(selected, _rules.Count - 1));
     }
 
+    public void FollowSelection()
+    {
+        if (_scope.SelectedIndex == 1) return;
+        var selected = _list.SelectedIndex >= 0 && _list.SelectedIndex < _visible.Count ? _visible[_list.SelectedIndex] : -1;
+        Refresh(selected);
+    }
+
     public async Task Act(string key)
     {
         var selected = _list.SelectedIndex;
@@ -250,6 +257,7 @@ public sealed class ConditionalRulesPanel : UserControl
 
     private void Refresh(int focusRule)
     {
+        _scope.Relabel(0, _texts.Format("conditional.scope.selection", _selection().ToString()));
         var sheetScope = _scope.SelectedIndex == 1;
         _visible = [.. Enumerable.Range(0, _rules.Count).Where(index => sheetScope || Covers(_rules[index]))];
         _list.ItemsSource = _visible.Select(index => Row(_rules[index], index)).ToList();

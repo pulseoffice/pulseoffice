@@ -183,7 +183,10 @@ public sealed class LedgerPivotCommands(
         _watched = Context.History;
         if (_watched is not null) _watched.Changed += OnHistoryChanged;
         if (_shown is null || panel is null) return;
-        if (Context.Workbook?.Pivots.Any(pivot => pivot.Id == _shown.PivotId) == true) return;
+        if (Context.Workbook is { } workbook
+            && workbook.Pivots.FirstOrDefault(pivot => pivot.Id == _shown.PivotId) is { } shown
+            && Context.SheetIndex < workbook.Sheets.Count
+            && workbook.Sheets[Context.SheetIndex].Name == shown.DestinationSheet) return;
         _shown = null;
         panel.Unregister(FieldsPageKey);
     }

@@ -14,7 +14,7 @@ namespace PulseOffice.Presentations.UI;
 
 public sealed record CustomShowsResult(IReadOnlyList<CustomShow> Shows, CustomShow? Present);
 
-public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class CustomShowsView : UserControl, IDialogContent
 {
     private sealed class WorkingShow
     {
@@ -47,10 +47,6 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
 
     private readonly ICustomShowNaming _naming;
 
-    public Control? Footer { get; private set; }
-
-    public double? PreferredWidth => 920;
-
     private readonly Presentation _deck;
     private readonly ITextCatalog _texts;
     private readonly DesignTokens.Metrics _metrics;
@@ -78,7 +74,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
 
     public CustomShowsView(
         Presentation deck, ITextCatalog texts, Motion.IDeckSlidePictures pictures, ICustomShowEditing editing,
-        InterfaceDensity density = InterfaceDensity.Compact, ICustomShowNaming? naming = null, bool embedded = false)
+        InterfaceDensity density = InterfaceDensity.Compact, ICustomShowNaming? naming = null)
     {
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         for (var index = 0; index < deck.Slides.Count; index++)
@@ -116,14 +112,6 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
         {
             if (!_refreshing) SelectShow(_showList.SelectedIndex);
         };
-
-        if (!embedded)
-        {
-            var footer = new DialogFooter(density);
-            footer.WithCancel(texts["dialog.cancel"], () => Completed?.Invoke(this, null));
-            footer.WithAction(texts["dialog.confirm"], Confirm, true);
-            Footer = footer;
-        }
 
         Content = BuildBody();
         BuildDeckRows();
@@ -423,8 +411,6 @@ public sealed class CustomShowsView : UserControl, IDialogContent, IDialogFooter
         if (index < 0 || shows[index].SlideIds.Count == 0) return;
         Completed?.Invoke(this, new CustomShowsResult(shows, shows[index]));
     }
-
-    private void Confirm() => Completed?.Invoke(this, new CustomShowsResult(Shows(), null));
 
     public IReadOnlyList<CustomShow> CurrentShows => Shows();
 

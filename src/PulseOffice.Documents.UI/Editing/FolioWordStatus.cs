@@ -29,7 +29,7 @@ public sealed class FolioWordStatus : IFolioWordStatus
         _statistics = statistics;
         _tally = tally;
         _texts = texts;
-        Segment = status.Register(SegmentId, StatusSegmentKind.Contextual);
+        Segment = status.Register(SegmentId, StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Documents);
         Segment.CommandId = "folio.tools.wordCount";
         context.Changed += (_, _) => Watch();
         texts.LanguageChanged += (_, _) => Update();

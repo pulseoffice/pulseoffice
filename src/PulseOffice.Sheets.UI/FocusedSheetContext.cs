@@ -12,9 +12,21 @@ public sealed class FocusedSheetContext : IActiveSheetContext
     public FocusedSheetContext(IWindowScopedSlots<ActiveSheetContext> slots)
     {
         _slots = slots ?? throw new ArgumentNullException(nameof(slots));
-        foreach (var slot in slots.All) slot.TargetChanged += OnSlotChanged;
-        slots.SlotCreated += (_, slot) => slot.TargetChanged += OnSlotChanged;
-        slots.SlotDropped += (_, slot) => slot.TargetChanged -= OnSlotChanged;
+        foreach (var slot in slots.All)
+        {
+            slot.TargetChanged += OnSlotChanged;
+            slot.SelectionChanged += OnSlotSelectionChanged;
+        }
+        slots.SlotCreated += (_, slot) =>
+        {
+            slot.TargetChanged += OnSlotChanged;
+            slot.SelectionChanged += OnSlotSelectionChanged;
+        };
+        slots.SlotDropped += (_, slot) =>
+        {
+            slot.TargetChanged -= OnSlotChanged;
+            slot.SelectionChanged -= OnSlotSelectionChanged;
+        };
         slots.FocusChanged += (_, _) => TargetChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -25,6 +37,19 @@ public sealed class FocusedSheetContext : IActiveSheetContext
     private void OnSlotChanged(object? sender, EventArgs e)
     {
         if (ReferenceEquals(sender, Current)) TargetChanged?.Invoke(this, e);
+    }
+
+    public event EventHandler? SelectionChanged;
+
+    private void OnSlotSelectionChanged(object? sender, EventArgs e)
+    {
+        if (ReferenceEquals(sender, Current)) SelectionChanged?.Invoke(this, e);
+    }
+
+    public void NotifySelectionChanged(Control owner)
+    {
+        foreach (var slot in _slots.All)
+            if (ReferenceEquals(_slots.OwnerOf(slot), owner)) slot.NotifySelectionChanged(owner);
     }
 
     public Workbook? Workbook => Current.Workbook;

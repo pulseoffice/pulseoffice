@@ -61,6 +61,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         _gate = gate;
         _panels = panels ?? throw new ArgumentNullException(nameof(panels));
         context.TargetChanged += (_, _) => Retarget();
+        context.SelectionChanged += (_, _) => _shown?.FollowSelection();
     }
 
     public IEnumerable<CommandDefinition> GetCommands() =>

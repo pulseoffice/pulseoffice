@@ -18,6 +18,8 @@ public sealed class ListPanelModel : IDisposable
 
     public event EventHandler? Refreshed;
 
+    public event EventHandler? ActionsChanged;
+
     public IListPanelSource Source => _source;
 
     public IReadOnlyList<ListPanelRow> Rows { get; private set; } = [];
@@ -45,6 +47,7 @@ public sealed class ListPanelModel : IDisposable
         if (_attached) return;
         _attached = true;
         _source.Changed += OnSourceChanged;
+        _source.ActionsChanged += OnActionsChanged;
         Watch();
         Reload();
     }
@@ -54,6 +57,7 @@ public sealed class ListPanelModel : IDisposable
         if (!_attached) return;
         _attached = false;
         _source.Changed -= OnSourceChanged;
+        _source.ActionsChanged -= OnActionsChanged;
         Unwatch();
     }
 
@@ -118,6 +122,8 @@ public sealed class ListPanelModel : IDisposable
     }
 
     private void OnHistory(object? sender, EventArgs e) => Reload();
+
+    private void OnActionsChanged(object? sender, EventArgs e) => ActionsChanged?.Invoke(this, EventArgs.Empty);
 
     private void Watch()
     {

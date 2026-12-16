@@ -20,7 +20,7 @@ public sealed class DialogFooter : UserControl
 
     private readonly ILabelWidth _widths;
     private readonly StackPanel _left;
-    private readonly StackPanel _right;
+    private readonly WrapPanel _right;
     private readonly StackPanel _notes;
 
     public DialogFooter(InterfaceDensity density = InterfaceDensity.Compact, ILabelWidth? widths = null)
@@ -35,10 +35,11 @@ public sealed class DialogFooter : UserControl
             HorizontalAlignment = HorizontalAlignment.Left,
         };
 
-        _right = new StackPanel
+        _right = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
+            ItemSpacing = _metrics.SpacingSmall,
+            LineSpacing = _metrics.SpacingSmall,
             HorizontalAlignment = HorizontalAlignment.Right,
         };
 
@@ -46,17 +47,18 @@ public sealed class DialogFooter : UserControl
         {
             Spacing = 2,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(_metrics.SpacingMedium, 0),
+            Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall),
+            IsVisible = false,
         };
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+        var layout = new DockPanel();
 
-        Grid.SetColumn(_left, 0);
-        Grid.SetColumn(_notes, 1);
-        Grid.SetColumn(_right, 2);
+        DockPanel.SetDock(_notes, Dock.Top);
+        DockPanel.SetDock(_left, Dock.Left);
+        DockPanel.SetDock(_right, Dock.Right);
 
-        layout.Children.Add(_left);
         layout.Children.Add(_notes);
+        layout.Children.Add(_left);
         layout.Children.Add(_right);
 
         Content = layout;
@@ -109,6 +111,7 @@ public sealed class DialogFooter : UserControl
             TextWrapping = TextWrapping.Wrap,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _notes.Children.Add(block);
+        _notes.IsVisible = true;
 
         return this;
     }

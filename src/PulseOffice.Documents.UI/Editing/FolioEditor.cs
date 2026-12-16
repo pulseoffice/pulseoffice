@@ -171,19 +171,11 @@ public sealed class FolioEditor : IDisposable
         _tracker.Dispose();
     }
 
-    public string? SelectedObjectId
-    {
-        get;
-        private set
-        {
-            field = value;
-            _others.Clear();
-        }
-    }
+    public string? SelectedObjectId { get => _picks.Primary; private set => _picks.Only(value); }
 
-    private readonly List<string> _others = [];
+    private readonly FolioObjectPicks _picks = new();
 
-    public IReadOnlyList<string> SelectedObjectIds => SelectedObjectId is { } primary ? [primary, .. _others] : [];
+    public IReadOnlyList<string> SelectedObjectIds => _picks.All;
 
     public void ToggleObject(string objectId)
     {
@@ -193,20 +185,14 @@ public sealed class FolioEditor : IDisposable
             SelectObject(objectId);
             return;
         }
-        if (objectId == SelectedObjectId)
-        {
-            var rest = _others.ToList();
-            SelectedObjectId = rest.FirstOrDefault();
-            _others.AddRange(rest.Skip(1));
-        }
-        else if (!_others.Remove(objectId)) _others.Add(objectId);
+        _picks.Toggle(objectId);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void SelectObject(string? objectId)
     {
         var next = objectId is not null && Document.Objects.Find(objectId) is not null ? objectId : null;
-        if (next == SelectedObjectId && _others.Count == 0) return;
+        if (_picks.IsOnly(next)) return;
         SelectedObjectId = next;
         if (next is not null)
         {
@@ -500,13 +486,13 @@ public sealed class FolioEditor : IDisposable
     public bool Replace(DocumentRange range, string text)
     {
         if (ReadOnly() || _services.Guard.Check(Document, range.Start.ParagraphId) != PulseOffice.Documents.Protection.EditVerdict.Allowed || Shielded(range)) return false;
-        var end = _tracker.Track(range.Start);
+        var end = _tracker.Track(range.End);
         try
         {
             using (History.BeginTransaction("replace"))
             {
+                if (text.Length > 0) _services.Editor.InsertText(Document, History, range.End, text);
                 if (!range.IsCollapsed) _services.Editor.Delete(Document, History, range);
-                if (text.Length > 0) _services.Editor.InsertText(Document, History, range.Start, text);
             }
             Select(end.Position, end.Position);
         }
@@ -805,7 +791,7 @@ public sealed class FolioEditor : IDisposable
 
     private void OnDocumentChanged(object? sender, EventArgs e)
     {
-        if (SelectedObjectId is { } selected && Document.Objects.Find(selected) is null) SelectedObjectId = null;
+        _picks.Keep(id => Document.Objects.Find(id) is not null);
         _dirty = true;
         _live = null;
         Normalize();

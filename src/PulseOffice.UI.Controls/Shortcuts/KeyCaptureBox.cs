@@ -72,9 +72,8 @@ public sealed class KeyCaptureBox : Border, IKeyCaptureTarget
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift) return;
-        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None) return;
-
         e.Handled = true;
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None) return;
         if (_capture.Chord(e.Key, e.KeyModifiers) is { } chord) Captured?.Invoke(this, chord);
     }
 

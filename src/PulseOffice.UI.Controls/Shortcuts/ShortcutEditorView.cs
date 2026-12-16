@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands.Shortcuts;
@@ -101,6 +102,9 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
     }
 
     public event EventHandler<object?>? Completed;
+
+    public bool KeepsEscape(object? source) =>
+        source is Visual visual && visual.GetSelfAndVisualAncestors().Any(ancestor => ancestor is KeyCaptureBox);
 
     public Control? Footer { get; }
 

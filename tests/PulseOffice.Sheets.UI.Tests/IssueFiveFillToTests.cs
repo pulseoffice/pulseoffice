@@ -29,7 +29,7 @@ public sealed class IssueFiveFillToTests
                 new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System));
             var presenter = new PulseOffice.Sheets.Formatting.CellPresenter(new PulseOffice.Sheets.Formatting.NumberFormatter(
                 System.Globalization.CultureInfo.InvariantCulture, serial => new DateTime(1899, 12, 30).AddDays(serial)));
-            var selection = new SheetSelection();
+            var selection = Selection = new SheetSelection();
             var grid = Grid = new SheetGridView(engine, presenter, new ConditionalFormattingEvaluator(provider.GetRequiredService<Evaluator>()), selection);
             var writer = new LedgerCellWriter(Workbook, engine, History, status, texts, new PulseOffice.Shell.DocumentWorkspace(), grid,
                 null, null, null, null);
@@ -38,6 +38,8 @@ public sealed class IssueFiveFillToTests
         }
 
         public SheetGridView Grid { get; }
+
+        public SheetSelection Selection { get; }
 
         public Workbook Workbook { get; } = Workbook.CreateDefault();
 
@@ -51,6 +53,27 @@ public sealed class IssueFiveFillToTests
 
         public double[] Column(int rows) => [.. Enumerable.Range(0, rows).Select(row => Sheet.GetValue(new CellAddress(row, 0)).AsNumber())];
     }
+
+    [Fact]
+    public Task Alt_down_on_a_filter_header_opens_the_column_filter_popup() => Session.Dispatch(() =>
+    {
+        var parts = new Parts();
+        parts.Sheet.AutoFilter.Activate(new CellRange(CellAddress.First, new CellAddress(4, 2)));
+        SheetGridView.FilterButtonRequest? opened = null;
+        CellAddress? choices = null;
+        parts.Grid.FilterRequested += (_, request) => opened = request;
+        parts.Grid.ChoicesRequested += (_, address) => choices = address;
+        var selection = parts.Selection;
+
+        selection.MoveTo(new CellAddress(0, 1));
+        parts.Grid.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Down, KeyModifiers = Avalonia.Input.KeyModifiers.Alt });
+        Assert.Equal(1, opened?.Column);
+        Assert.Null(choices);
+
+        selection.MoveTo(new CellAddress(2, 1));
+        parts.Grid.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Down, KeyModifiers = Avalonia.Input.KeyModifiers.Alt });
+        Assert.Equal(new CellAddress(2, 1), choices);
+    }, TestContext.Current.CancellationToken);
 
     [Fact]
     public Task Fill_to_extends_the_last_fill_to_the_chosen_cell_in_one_undo_step() => Session.Dispatch(() =>

@@ -97,6 +97,8 @@ public sealed class FormatPanel : UserControl
         Take(_services.Requests.Requested);
         if (_services.Requests.Requested is { } key && _shown.TryGetValue(key, out var expander))
         {
+            foreach (var (other, shown) in _shown)
+                if (other != key) shown.IsExpanded = false;
             expander.IsExpanded = true;
             expander.BringIntoView();
         }
@@ -104,7 +106,9 @@ public sealed class FormatPanel : UserControl
 
     private void Take(string? requested)
     {
-        if (requested is not null) _expanded.Add(requested);
+        if (requested is null) return;
+        _expanded.Clear();
+        _expanded.Add(requested);
     }
 
     private void OnSelectionChanged(object? sender, EventArgs e)
@@ -131,9 +135,12 @@ public sealed class FormatPanel : UserControl
     private bool FocusInside() =>
         TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused && (ReferenceEquals(focused, this) || this.IsVisualAncestorOf(focused));
 
+    public TextBlock? ProtectionNotice { get; private set; }
+
     private void Rebuild()
     {
         _stale = false;
+        ProtectionNotice = null;
         _sections.Children.Clear();
         _shown.Clear();
         var target = _services.Selection.Current;
@@ -155,6 +162,17 @@ public sealed class FormatPanel : UserControl
         var sections = _services.Providers.SelectMany(provider => provider.Sections(target)).ToList();
         if (sections.Count > 0 && !sections.Any(section => _expanded.Contains(section.Key))) _expanded.Add(sections[0].Key);
         var protectedTarget = target is IProtectedFormatTarget { Protected: true };
+        if (protectedTarget)
+        {
+            ProtectionNotice = new TextBlock
+            {
+                Text = _services.Texts[((IProtectedFormatTarget)target).ProtectedNoticeKey],
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = _metrics.FontSizeSmall,
+                Margin = new Thickness(0, _metrics.SpacingSmall),
+            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
+            _sections.Children.Add(ProtectionNotice);
+        }
         foreach (var section in sections) _sections.Children.Add(Expander(section, !_services.Selection.ReadOnly && (!protectedTarget || section.OpenUnderProtection)));
     }
 

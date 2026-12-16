@@ -87,6 +87,8 @@ public sealed record CommandDefinition
 
     public bool AcceptsDoubleClick { get; init; }
 
+    public bool ReportsFindings { get; init; }
+
     public required Func<CommandContext, CancellationToken, Task> Execute { get; init; }
 
     private const DocumentState PresenceStates = DocumentState.DocumentOpen;

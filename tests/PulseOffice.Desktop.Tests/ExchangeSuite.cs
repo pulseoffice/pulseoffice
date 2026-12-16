@@ -36,6 +36,8 @@ public sealed class ExchangeSuite(ServiceProvider provider, CommandRegistry regi
 {
     public T Service<T>() where T : notnull => provider.GetRequiredService<T>();
 
+    public ShellWindow Window => window;
+
     public IObjectExchange Exchange => Service<IObjectExchange>();
 
     public OpenDocument Document(ModuleKind module) => documents[module];

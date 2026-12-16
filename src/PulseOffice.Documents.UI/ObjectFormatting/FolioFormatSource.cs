@@ -15,14 +15,50 @@ public sealed record FolioFormatServices(IFolioObjectEditing Objects, IFolioPlac
     public FolioTableEditing? Tables { get; init; }
 }
 
-public sealed class FolioFormatSource(IActiveFolioContext context, FolioFormatServices services) : IFormatTargetSource
+public sealed class FolioFormatSource : IObservableFormatTargetSource
 {
+    private readonly IActiveFolioContext _context;
+    private readonly FolioFormatServices _services;
+    private FolioEditor? _editor;
+    private object? _cell;
+
+    public FolioFormatSource(IActiveFolioContext context, FolioFormatServices services)
+    {
+        _context = context;
+        _services = services;
+        context.Changed += (_, _) => Follow();
+        Follow();
+    }
+
+    public event EventHandler? Changed;
+
+    private void Follow()
+    {
+        var editor = _context.Target?.Editor;
+        if (ReferenceEquals(editor, _editor)) return;
+        if (_editor is not null) _editor.Changed -= OnEdited;
+        _editor = editor;
+        if (_editor is not null) _editor.Changed += OnEdited;
+        _cell = Cell();
+    }
+
+    private void OnEdited(object? sender, EventArgs e)
+    {
+        var cell = Cell();
+        if (Equals(cell, _cell)) return;
+        _cell = cell;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private object? Cell() =>
+        _services.Tables is not null && _editor?.SelectedObjectId is null && _editor?.TableAt() is { } at ? (at.Table.Id, at.At.Row, at.At.Column, at.Range) : null;
+
     public IFormatTarget? Current =>
-        context.Target is { Editor: { } editor } folio
-            ? services.Objects.Selected(editor) is { } item
-                ? new FolioFormatTarget(editor, item.Id, services with { Place = folio.PlaceOf })
-                : services.Tables is { } tables && editor.TableAt() is { } at
-                    ? new FolioTableFormatTarget(editor, at, tables, services.Rounds)
+        _context.Target is { Editor: { } editor } folio
+            ? _services.Objects.Selected(editor) is { } item
+                ? new FolioFormatTarget(editor, item.Id, _services with { Place = folio.PlaceOf })
+                : _services.Tables is { } tables && editor.TableAt() is { } at
+                    ? new FolioTableFormatTarget(editor, at, tables, _services.Rounds)
                     : null
             : null;
 }

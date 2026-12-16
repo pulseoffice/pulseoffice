@@ -10,10 +10,10 @@ internal sealed class LedgerStatusSegments(
     IStatusBarService status, ITextCatalog texts, SheetSelection selection, ISelectionSummary summary, CalculationEngine engine)
 {
     private readonly CircularReferenceReport _circularReport = new();
-    private readonly StatusSegment _circular = status.Register("ledger.circular", StatusSegmentKind.Contextual);
+    private readonly StatusSegment _circular = status.Register("ledger.circular", StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Sheets);
 
-    private readonly StatusSegment _summary = status.Register("ledger.summary", StatusSegmentKind.Contextual);
-    private readonly StatusSegment _mode = status.Register("ledger.mode", StatusSegmentKind.Contextual);
+    private readonly StatusSegment _summary = status.Register("ledger.summary", StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Sheets);
+    private readonly StatusSegment _mode = status.Register("ledger.mode", StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Sheets);
     private LedgerEntryMode _shownMode;
 
     private bool _listening;

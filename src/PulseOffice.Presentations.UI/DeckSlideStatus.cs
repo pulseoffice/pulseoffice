@@ -23,7 +23,7 @@ public sealed class DeckSlideStatus : IDeckSlideStatus
         ArgumentNullException.ThrowIfNull(status);
         _context = context;
         _texts = texts;
-        Segment = status.Register(SegmentId, StatusSegmentKind.Contextual);
+        Segment = status.Register(SegmentId, StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Presentations);
         context.Changed += (_, _) => Update();
         texts.LanguageChanged += (_, _) => Update();
         Update();

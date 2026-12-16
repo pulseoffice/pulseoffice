@@ -30,10 +30,10 @@ public sealed class SidePanelDialogs(ISidePanelHost host) : ISidePanelDialogs
         await using var registration = ct.Register(() => finished.TrySetResult(null)).ConfigureAwait(true);
         var result = await finished.Task.ConfigureAwait(true);
         page.Detach();
+        var returned = page.ClosedByContent && host.IsOpen && returnTo is not null && host.Pages.Contains(returnTo);
+        if (returned) host.Show(returnTo!);
         host.Unregister(key);
-        if (!page.ClosedByContent || !host.IsOpen) return result as T;
-        if (returnTo is not null && host.Pages.Contains(returnTo)) host.Show(returnTo);
-        else host.Close();
+        if (page.ClosedByContent && !returned && host.IsOpen) host.Close();
         return result as T;
     }
 }

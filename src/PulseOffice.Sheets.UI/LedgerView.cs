@@ -324,6 +324,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             _editing.CommitFormulaBar();
             OnSelectionChanged();
             PublishSelectionContext();
+            _sheetContext.NotifySelectionChanged(this);
             _referencePick?.SelectionChanged();
             _sheetEvents.Raise(SheetEventKind.SelectionChanged, _selection.Active);
         };
@@ -455,7 +456,13 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public bool IsSharedModelReleased { get; private set; }
 
-    private void OnHistoryChanged(object? sender, EventArgs e) => RefreshEverything();
+    private void OnHistoryChanged(object? sender, EventArgs e)
+    {
+        RefreshEverything();
+        if (_publishedKind is { } published && CurrentSelectionKind() != published) PublishSelectionContext();
+    }
+
+    private SelectionKind? _publishedKind;
 
     private void OnHistoryCheckCharts(object? sender, EventArgs e) => _chartTables?.Check();
 
@@ -527,6 +534,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private void PublishSelectionContext()
     {
         var kind = CurrentSelectionKind();
+        _publishedKind = kind;
 
         _workspace.UpdateContext(this, context => context with
         {

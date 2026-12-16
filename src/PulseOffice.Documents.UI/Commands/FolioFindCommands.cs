@@ -61,11 +61,20 @@ public sealed class FolioFindCommands(
     public FolioFindTarget? Target(string initial = "", bool withFormats = true) =>
         Editor is { } editor ? new FolioFindTarget(editor, this, texts, find.StyleNames, initial, _last, withFormats) : null;
 
+    private WeakReference<FolioEditor>? _highlighted;
+
     public void Highlight(SearchQuery? query)
     {
-        if (Editor is not { } editor) return;
+        var editor = Editor;
+        if (_highlighted is not null && _highlighted.TryGetTarget(out var previous) && !ReferenceEquals(previous, editor)) find.Highlights.Clear(previous);
+        _highlighted = null;
+        if (editor is null) return;
         if (query is null || query.IsEmpty || !search.IsValid(query)) find.Highlights.Clear(editor);
-        else find.Highlights.Show(editor, query);
+        else
+        {
+            find.Highlights.Show(editor, query);
+            _highlighted = new WeakReference<FolioEditor>(editor);
+        }
     }
 
     private IReadOnlyList<SearchStory> Stories(FolioEditor editor) => find.Stories.From(editor.Document, editor.Caret.ParagraphId);

@@ -63,6 +63,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
         _title.FontSize = _metrics.FontSizeSmall;
         _title.FontWeight = FontWeight.SemiBold;
+        _title.TextWrapping = TextWrapping.Wrap;
         _title.VerticalAlignment = VerticalAlignment.Center;
         _title.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
@@ -104,6 +105,8 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
         Width = 280;
         IsVisible = false;
+        Styles.Add(new Avalonia.Styling.Style(selector => Avalonia.Styling.Selectors.OfType<ComboBox>(selector)) { Setters = { new Avalonia.Styling.Setter(MinWidthProperty, 0d) } });
+        Styles.Add(new Avalonia.Styling.Style(selector => Avalonia.Styling.Selectors.OfType<NumericUpDown>(selector)) { Setters = { new Avalonia.Styling.Setter(MinWidthProperty, 0d) } });
 
         Content = layout;
 
@@ -148,7 +151,16 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
     {
         _pages.RemoveAll(page => page.Key == key);
 
-        if (_current == key) _current = null;
+        if (_current == key)
+        {
+            _current = null;
+            if (IsVisible)
+            {
+                Close();
+                RebuildTabs();
+                return;
+            }
+        }
 
         RebuildTabs();
     }
@@ -199,6 +211,6 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         _tabs.IsVisible = _pages.Count > 1;
         var selected = _pages.FindIndex(page => page.Key == _current);
         _tabs.Show([.. _pages.Select(page => _texts[$"panel.{page.Key}.title"])], Math.Max(0, selected),
-            [.. _pages.Select(page => _icons?.Find($"panel.page.{page.Key}"))]);
+            [.. _pages.Select(page => _icons?.Find($"panel.page.{page.Key}") ?? _icons?.Find("panel.page.generic"))]);
     }
 }

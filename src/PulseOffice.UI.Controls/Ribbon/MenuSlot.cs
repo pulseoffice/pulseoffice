@@ -109,6 +109,22 @@ public sealed class MenuSlot : RibbonSlot
 
         foreach (var entry in Entries)
         {
+            if (entry.Control is ChoiceSpec { FillsHeight: true } gallery)
+            {
+                layout.Children.Add(new ChoiceGrid(Context).Build(gallery, entry.Title,
+                    choice =>
+                    {
+                        flyout?.Hide();
+                        Context.Invoke(entry.Command, choice.Key);
+                    },
+                    gallery.MoreCommandId is { } more ? () =>
+                    {
+                        flyout?.Hide();
+                        Context.Invoke(more);
+                    } : null));
+                continue;
+            }
+
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
 
             if (Context.Icon(entry.Command.Id.Value) is { } icon)

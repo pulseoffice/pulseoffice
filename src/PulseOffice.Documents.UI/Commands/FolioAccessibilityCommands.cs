@@ -83,7 +83,7 @@ public sealed class FolioAccessibilityMonitor(IActiveFolioContext context, IAcce
             return;
         }
         var count = audit.Check(editor.Document).Count;
-        status.Register(Segment, StatusSegmentKind.Contextual).Text = texts.Format("folio.accessibility.count", count);
+        status.Register(Segment, StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Documents).Text = texts.Format("folio.accessibility.count", count);
     }
 }
 

@@ -3,9 +3,11 @@ using Avalonia.Controls;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckColumns : Grid
+public sealed class DeckColumns : Grid
 {
     public const double NarrowestStage = 320;
+
+    public const double NarrowestWithInspector = 760;
 
     private readonly Control _rail;
     private readonly Control _inspector;
@@ -24,6 +26,7 @@ internal sealed class DeckColumns : Grid
 
     protected override Size MeasureOverride(Size constraint)
     {
+        if (double.IsFinite(constraint.Width)) _inspector.IsVisible = constraint.Width >= NarrowestWithInspector;
         if (_rail.IsVisible && double.IsFinite(constraint.Width))
         {
             _inspector.Measure(constraint);

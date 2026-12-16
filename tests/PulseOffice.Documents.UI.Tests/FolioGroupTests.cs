@@ -63,6 +63,25 @@ public sealed class FolioGroupTests
     });
 
     [Fact]
+    public Task Undo_drops_only_the_selected_objects_it_removes() => FolioScene.RunAsync(() =>
+    {
+        var scene = new FolioScene();
+        var first = Shape(scene, 100, 100);
+        var second = Shape(scene, 200, 180);
+        var third = Shape(scene, 300, 260);
+        scene.Editor.SelectObject(third);
+        scene.Editor.ToggleObject(first);
+        scene.Editor.ToggleObject(second);
+
+        scene.History.Undo();
+        scene.History.Undo();
+
+        Assert.Null(scene.Document.Objects.Find(third));
+        Assert.Equal([first, second], scene.Editor.SelectedObjectIds);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task GroupingKeepsChildRotationAndWrapAcrossUngroupAndRegroup() => FolioScene.RunAsync(() =>
     {
         var scene = new FolioScene();

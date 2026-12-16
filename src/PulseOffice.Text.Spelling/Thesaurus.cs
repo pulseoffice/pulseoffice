@@ -1,6 +1,39 @@
 namespace PulseOffice.Text.Spelling;
 
-public sealed record ThesaurusMeaning(string PartOfSpeech, IReadOnlyList<string> Synonyms);
+public sealed record ThesaurusMeaning(string PartOfSpeech, IReadOnlyList<string> Synonyms)
+{
+    public IReadOnlyList<ThesaurusTerm> Terms => [.. Synonyms.Select(synonym => new ThesaurusTerm(synonym))];
+}
+
+public sealed record ThesaurusTerm
+{
+    public ThesaurusTerm(string entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        var word = entry.Trim();
+        var notes = new List<string>();
+        while (word.Length > 0)
+        {
+            if (word[^1] == ')' && word.LastIndexOf('(') is var open and > 0)
+            {
+                notes.Insert(0, word[(open + 1)..^1].Trim());
+                word = word[..open].TrimEnd();
+            }
+            else if (word[0] == '(' && word.IndexOf(')') is var close && close > 0 && close < word.Length - 1)
+            {
+                notes.Add(word[1..close].Trim());
+                word = word[(close + 1)..].TrimStart();
+            }
+            else break;
+        }
+        Word = word.Length > 0 ? word : entry.Trim();
+        Note = word.Length > 0 ? string.Join(", ", notes.Where(note => note.Length > 0)) : string.Empty;
+    }
+
+    public string Word { get; }
+
+    public string Note { get; }
+}
 
 public interface IThesaurus
 {
@@ -77,6 +110,7 @@ public sealed class MyThesThesaurus : IThesaurus
             if (parts.Length == 0) continue;
 
             var part = parts[0].Trim('(', ')');
+            if (!part.Any(char.IsLetter)) part = string.Empty;
             var synonyms = parts.Skip(1).Where(word => word.Length > 0).ToList();
 
             if (synonyms.Count > 0)

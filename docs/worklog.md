@@ -16641,3 +16641,129 @@ The join run of the UX redesign (`--sweeps --changed main`) had 27 failures; the
   comment balloon, not the review panel form; the search, criteria and page-range tests run the dispatcher after
   setting text (TextBox raises `TextChanged` deferred); the row-height test types the decimal in the current culture;
   the auto-filter popup test moved to `Desktop.Tests`, whose themed session can open popups.
+
+## GUI battery U1 fixes (2026-12-16)
+
+Fixes for the area U battery (UX redesign wave 2) on Windows and Linux.
+
+- Side panel and status bar follow the active document: `FocusedSidePanelHost` records the active document when a page
+  is registered and unregisters it when another document becomes active or it closes (shell pages registered at
+  composition have no owner); `SidePanelView.Unregister` of the shown page closes the panel instead of leaving its
+  body. `StatusSegment.Module` scopes contextual segments; `IStatusBarService.ActiveModule` (set by `ShellWindow` on
+  activation and on the start page) and `IsShown` hide the segments of other modules. The start page's "Ready" is a
+  Shell-scoped segment, so Ledger no longer shows it beside its own mode.
+- Popovers: `PopoverPlacement.For` (pure: anchor rectangle and window size to a placement) opens them towards the
+  window's inside; `PromptAnchor` notes the control that opened a flyout, context menu or menu bar item, so commands
+  run from ribbon drop-downs and menus open beside their ribbon button or menu title instead of as a dialog.
+- A band gallery placed in a ribbon drop-down (Ledger conditional formatting) is drawn as its tile grid with hover
+  preview inside the drop-down (`MenuSlot`), instead of a plain menu entry; placing it directly in Home › Styles
+  collapsed the number group at narrow widths.
+- Format panel: a requested section (double-clicked chart part) is the only one open.
+- Shortcut editor: Esc closes it unless a key capture box has focus (`KeepsEscape`).
+- Mail merge preview: `IFolioMergeLetters.Blocks` returns lines and tables with merged values; the wizard draws tables.
+- New windows: `WorkAreaPlacement.Fit` (pure) sizes and places a torn-off window inside the screen's work area.
+- Document adorners (Folio table edge buttons) live in an `AdornerDecorator` around the document area, below the
+  palette, dialogs and side panel.
+- Narrow side panels: every page gets a tab icon (generic glyph when it has none), Find's format choices stack label
+  over boxes, `DialogFooter` wraps its buttons, combos and number boxes may shrink.
+- Find highlights are cleared in the editor they were drawn in, not the active one.
+- Tooltips are closed when a shell window closes or deactivates and when the side panel changes.
+- Previous/next sheet use single-step arrows; Deck animation tiles show a glyph per preset where one exists; Deck's
+  inspector steps aside below 760 px.
+- Linux second pass: icon tab strips turn every tab into an icon before falling back to elided text; fill-type tabs
+  become a drop-down list when their labels do not fit (`NarrowPageChooser`, shared); dialog footer notes sit above the
+  buttons; mail merge recipient rows wrap; the merge preview refreshes whenever its step is shown; side panel titles wrap.
+- Leftovers in docs/audit-queue.md, "GUI battery U1 fixes leftovers".
+
+`PopoverPlacement.For` and `WorkAreaPlacement.Fit` (GUI battery U1 fixes) are static on purpose: each is a pure
+rectangle computation (anchor, popup size and window bounds in, position out; window size and screen work area in, fitted
+rectangle out) with no state, services or side effects, which is the only kind of static that working rule 1 allows.
+## Area U second pass fixes (2026-12-16, branch fix-u2)
+Defects from the Linux second pass of the area U battery (docs/gui-battery/2026-12-16-linux-U1.*.md):
+- Thesaurus (medium): MyThes entries carry annotations ("(generic term)", "(similar term)" from the WordNet
+  converter, "(ugs.)", "(Oberbegriff)" in the German data), and the whole string was inserted. `ThesaurusTerm` splits
+  leading and trailing parenthesised notes from the word (`ThesaurusMeaning.Terms`); `ThesaurusChoice.Note` is shown as
+  secondary text in the review panel and only the word is inserted, in all three modules. A part of speech without
+  letters ("-") no longer makes a group header. Folio's `FolioEditor.Replace` now inserts after the old text and then
+  deletes it, so the new text takes the replaced run's language and formatting (it used to take the preceding run's).
+- Spell check after hyphenation: the tokenizer keeps format characters (soft hyphen, joiners) inside a word and
+  spells the word without them; the span still covers the original text.
+- Format panel and protection: the Ledger target's state includes the sheet protection, `ModuleFormatSelection` also
+  listens to `ChangedOutsideHistory` (protection is outside the history), and a protected target shows
+  `format.protectedObject` above the disabled sections.
+- List panels: `IListPanelSource.ActionsChanged` (raised by Folio sources on editor changes) makes the panel
+  re-evaluate its actions, so AutoText "New from selection" follows the selection.
+- Deck themes: the ribbon theme gallery previews the hovered theme through a `LivePreviewSession` (`ChoiceSpec.Hover`).
+  The theme panel's slide jump (1 to 5 while previewing) did not reproduce headlessly: a test that opens the real panel
+  on a seven-slide deck, previews the fifth theme and accepts keeps slide 1, so it is queued for a live recheck.
+- Ledger chart selection: a format panel field committed on focus loss after a cell click reselected the object;
+  `LedgerFormatTarget.Replace` reselects only if the object is still the selected one.
+- Texts: `thesaurus.noSynonyms` (word, not cell) in Folio and Deck; history step names drop a trailing menu ellipsis
+  (`HistoryStepNames.Phrase`); the text review session clears a stale "document changed" banner when a new language or
+  thesaurus request starts.
+- Log: `CommandDefinition.ReportsFindings` makes `CommandExecutor` treat warnings as results, not refusals; set on
+  `folio.image.sizeCheck` and `deck.image.sizeCheck`.
+- Tests: `ThesaurusTermTests`, `WordTokenizerTests.SoftHyphensAndJoinersStayInsideTheWordButNotInItsSpelling`,
+  `HistoryStepNamesTests`, `FormatPanelProtectionTests`, `TextReviewPanelTests` (notes, stale banner),
+  `FolioEditorRound17Tests.ReplacingAWordKeepsItsLanguageAndFormatting`, `FolioAutoTextActionsTests`,
+  `LedgerRound112AnchoringTests.A_late_panel_commit_after_a_cell_click_does_not_reselect_the_object`,
+  `ContextRefusalTests.A_picture_resolution_warning_is_a_finding_not_a_refusal`, `DeckRound9AuditTests` (hover preview,
+  panel preview keeps the slide).
+
+### UX wave 2 leftovers, minor items (2026-12-16, branch fix-u3)
+- Deck "title text disappears under the palette": traced live on Linux (Xvfb) with logging of the inline editor; the
+  editor neither commits nor changes its live text when the palette opens. The title simply lies behind the palette
+  card (centred, opaque), while the wider dashed frame shows on both sides. Not a defect; removed from the queue.
+- Ledger pivot field panel: `LedgerPivotCommands.Retarget` drops the page when the active sheet is not the pivot's
+  destination sheet (sheet switches re-attach the context, so `TargetChanged` already fires).
+- Ledger contextual tabs: `LedgerView` republishes the selection kind after a history step when it changed (table or
+  pivot defined under the cursor).
+- AutoFilter: Alt+Down on a filter header cell opens the column popup anchored at the cell's button box; elsewhere it
+  keeps opening the pick list.
+- Outlined shape text: underline, strike and overline take the ink as their own stroke, since the glyph fill is
+  transparent.
+- Folio margins: the ribbon presets now come from the shared `IMarginPresetCatalog` (Word's per-side values), so the
+  page setup gallery marks the preset the ribbon applied.
+- Folio object selection after undo or redo keeps every selected object still present (it cleared all when the
+  primary one went, and kept vanished secondary ones).
+- Format panel protection notice: generic object wording; `IProtectedFormatTarget.ProtectedNoticeKey` lets Ledger keep
+  the sheet wording.
+- Conditional formatting rules panel follows selection changes (`IActiveSheetContext.SelectionChanged`, raised by
+  `LedgerView` through `NotifySelectionChanged`, forwarded by `FocusedSheetContext` for the focused window).
+- Texts `print.sheet` and `filter.heading` removed (unused).
+- Checked without change: the size section already refreshes the other dimension under the aspect lock; adding a
+  calculated field changes the pivot's fields, which rebuilds an open field panel; Deck object selection is kept by
+  id after undo. Rechecked live: Ledger chart handles and Chart tab go away on a plain cell click; the Deck theme panel
+  slide jump did not reproduce (five slides, slide 1, preview and apply).
+- Tests: `PivotFieldPanelTests.Showing_another_sheet_of_the_workbook_drops_the_field_panel`,
+  `LedgerContextAfterHistoryTests`, `IssueFiveFillToTests.Alt_down_on_a_filter_header_opens_the_column_filter_popup`,
+  `RunEffectsPaintingTests.Outlined_text_keeps_its_underline_and_strike_lines`,
+  `FolioCommandTests.A_ribbon_margin_preset_is_the_one_the_page_setup_gallery_marks`,
+  `FolioGroupTests.Undo_drops_only_the_selected_objects_it_removes`, `FormatPanelProtectionTests` (wording),
+  `LedgerFormatSurfacesTests.The_selection_scope_follows_a_selection_change_without_a_history_step`.
+
+## UX wave 2 and area U leftovers, round U4 (2026-12-16)
+
+- Queue hygiene: the dead-code entries (shortcuts view, Deck object dialogs, picture modals, Deck motion dialogs, Ledger
+  name manager, scenario and AutoText views, `IShortcutDispatcher.Known`, `IFolioObjectDialogs.NameAsync`) were already
+  gone and are dropped from the queue. `CustomShowsView` lost its standalone dialog mode (footer, confirm, size hint);
+  only the embedded use in the show setup remains. `IAltTextPrompt` had no users: its registration is removed and
+  `src/PulseOffice.UI.Controls/Objects/AltTextPrompt.cs` is left for deletion. The Folio object properties tab and
+  explanation texts were unused and are removed from the five catalogs.
+- Text review: switching or closing the document now also dismisses a review the last edit cancelled, so the
+  "cancelled" notice no longer lingers (`TextReviewSession.Dismiss` raises `Changed` when only the notice was shown).
+- Format panel: `IObservableFormatTargetSource` lets a module source report a new target; `FolioFormatSource` follows
+  the editor and raises it when the caret enters another table cell or cell range, so the Table section refreshes.
+- Deck's table style gallery marks the current style: `IDeckTableLooks.Shows` recognises a preset whose look the cells
+  still carry (accent and grid first, then fills, ink, bold and borders of every cell).
+- `IconChoiceGroup.Relabel` updates a choice's text, tooltip and accessible name; the conditional rules panel's
+  selection scope now names the current range.
+- Shortcut editor: Esc inside a key capture box still closed the editor, because the footer's cancel button
+  (`IsCancel`) took the key at the window; the capture box now marks Esc handled. Tooltip closing moved from
+  `ShellWindow` into the shared `IToolTipDismissal` (side panel change, deactivation, closing).
+- Tests: `ShortcutEditorEscapeTests`, `ToolTipDismissalTests`, `DeckTableLooksTests`,
+  `FolioTableInPlaceTests.Moving_the_caret_to_another_cell_tells_the_format_panel_once`,
+  `TextReviewPanelTests.Dismissing_after_an_edit_cancelled_the_thesaurus_clears_the_stale_notice`,
+  `TextReviewEditWatchTests.Switching_document_dismisses_a_cancelled_review_notice`,
+  `WindowAppearanceTests.Document_adorners_sit_under_the_dialog_host_so_the_palette_veil_covers_them`, and the scope
+  label check in `LedgerFormatSurfacesTests`.

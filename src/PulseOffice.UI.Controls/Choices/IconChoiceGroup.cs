@@ -102,6 +102,16 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
 
     public string? SelectedKey => _group.Selected >= 0 ? _choices[_group.Selected].Key : null;
 
+    public void Relabel(int index, string label)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        if (index < 0 || index >= Items.Count) return;
+        var item = Items[index];
+        AutomationProperties.SetName(item, label);
+        ToolTip.SetTip(item, label);
+        if ((item.Content as TextBlock ?? (item.Content as Panel)?.Children.OfType<TextBlock>().FirstOrDefault()) is { } text) text.Text = label;
+    }
+
     public void SelectKey(string key)
     {
         var index = _choices.ToList().FindIndex(choice => choice.Key == key);

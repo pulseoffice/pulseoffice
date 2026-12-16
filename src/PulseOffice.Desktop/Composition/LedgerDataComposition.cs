@@ -85,7 +85,6 @@ internal static class LedgerDataComposition
         services.AddSingleton<LedgerExternalDataCommands>();
         services.AddSingleton<ISheetMerge, SheetMerge>();
         services.AddSingleton<LedgerMergeCommands>();
-        services.AddSingleton<PulseOffice.UI.Controls.Objects.IAltTextPrompt, PulseOffice.UI.Controls.Objects.AltTextPrompt>();
         services.AddSingleton<LedgerImageCommands>();
         services.AddSingleton<LedgerFillCommands>();
         services.AddSingleton<LedgerPasteCommands>();

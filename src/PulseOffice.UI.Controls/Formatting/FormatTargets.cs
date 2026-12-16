@@ -28,6 +28,8 @@ public interface IFormatTarget
 public interface IProtectedFormatTarget : IFormatTarget
 {
     bool Protected { get; }
+
+    string ProtectedNoticeKey => "format.protectedObject";
 }
 
 public interface IFramedFormatTarget : IFormatTarget
@@ -65,6 +67,11 @@ public interface IMediaFormatTarget : IFormatTarget
 public interface IFormatTargetSource
 {
     IFormatTarget? Current { get; }
+}
+
+public interface IObservableFormatTargetSource : IFormatTargetSource
+{
+    event EventHandler? Changed;
 }
 
 public interface IFormatSelection

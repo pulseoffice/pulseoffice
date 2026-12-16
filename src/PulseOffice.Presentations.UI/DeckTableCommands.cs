@@ -117,6 +117,11 @@ public sealed class DeckTableCommands(
             },
         };
 
+    private string? CurrentStyle() =>
+        styleChoices is not null && Context.Target?.Selected() is ObjectElement { Content: DataTableObject table }
+            ? styleChoices.Choices().FirstOrDefault(choice => styleChoices.Find(choice.Key) is { } look && looks.Shows(table, look))?.Key
+            : null;
+
     private CommandDefinition StyleCommand() =>
         Prototype("deck.table.style") with
         {
@@ -124,7 +129,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
-            RibbonControl = styleChoices?.Gallery(() => null, "deck.table.style"),
+            RibbonControl = styleChoices?.Gallery(CurrentStyle, "deck.table.style"),
             Execute = async (ctx, ct) =>
             {
                 if (Context.Target is not { } t || t.Selected() is not ObjectElement { Content: DataTableObject current }) return;

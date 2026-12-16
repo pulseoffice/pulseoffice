@@ -82,7 +82,7 @@ public sealed class AnimationPresetThumbnail : UserControl
         _size = size;
 
         var glyphSize = Math.Min(size.Width, size.Height) * 0.5;
-        Control glyph = icons.Find(looks.IconKey(choice.Category)) is { } geometry
+        Control glyph = (icons.Find($"deck.motion.preset.{choice.Preset}") ?? icons.Find(looks.IconKey(choice.Category))) is { } geometry
             ? new IconView(geometry, glyphSize).Themed(IconView.ForegroundProperty, looks.ColorKey(choice.Category))
             : new Border { Width = glyphSize, Height = glyphSize }.Themed(Border.BackgroundProperty, looks.ColorKey(choice.Category));
         glyph.HorizontalAlignment = HorizontalAlignment.Center;

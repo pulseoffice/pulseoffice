@@ -111,6 +111,27 @@ public sealed class ContextRefusalTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_picture_resolution_warning_is_a_finding_not_a_refusal() => Session.Dispatch(async () =>
+    {
+        await using var folio = await Open("documents");
+        var editor = folio.Service<PulseOffice.Documents.UI.IActiveFolioContext>().Target!.Editor;
+        var size = new PulseOffice.Foundation.Units.DocumentSize(Twip.FromCentimeters(4), Twip.FromCentimeters(4));
+        var image = new PulseOffice.Drawing.Assets.RasterImageObject
+        {
+            Id = "low", MediaType = "image/png", NaturalSize = size,
+            Data = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="),
+        };
+        var first = editor.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().First().Id;
+        editor.Document.Objects.Add(new PulseOffice.Documents.Objects.AnchoredObject("o1", new PulseOffice.Documents.Objects.ParagraphAnchor(first),
+            new PulseOffice.Documents.Objects.EmbeddedContent(image), size));
+
+        var outcome = await folio.Run("folio.image.sizeCheck");
+
+        Assert.Equal(CommandOutcomeKind.Ran, outcome.Kind);
+        Assert.NotEmpty(outcome.Messages!);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Annullare_dopo_aver_protetto_il_foglio_non_cambia_le_celle_bloccate() => Session.Dispatch(async () =>
     {
         await using var ledger = await Open("sheets");

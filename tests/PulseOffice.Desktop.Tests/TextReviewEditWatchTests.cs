@@ -34,6 +34,7 @@ public sealed class TextReviewEditWatchTests
         {
             Dismissed++;
             Pending = null;
+            Invalidated = false;
         }
     }
 
@@ -68,6 +69,24 @@ public sealed class TextReviewEditWatchTests
         new TextReviewEditWatch(workspace, session).Start();
 
         workspace.Close(document);
+
+        Assert.Equal(1, session.Dismissed);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Switching_document_dismisses_a_cancelled_review_notice() => _session.Dispatch(() =>
+    {
+        var workspace = new DocumentWorkspace();
+        var first = Document("primo");
+        var second = Document("secondo");
+        workspace.Open(first);
+        workspace.Open(second);
+        workspace.Activate(first);
+        var session = new Session { Pending = null };
+        new TextReviewEditWatch(workspace, session).Start();
+        session.Invalidate();
+
+        workspace.Activate(second);
 
         Assert.Equal(1, session.Dismissed);
     }, CancellationToken.None);

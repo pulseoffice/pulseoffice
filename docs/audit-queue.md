@@ -940,18 +940,13 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 - Folio: Convert Text to Table and the editor's plain Insert Table use the default table style, which draws no
   borders; decide whether they should take a bordered preset as the Insert Table dialog does.
-- Folio page setup: the margin presets in the dialog do not show which preset matches the current margins (the
-  ribbon choice does).
 - Folio: the modified mark cleared after undoing Title Page (F3.2) was not reproduced at model level; recheck live.
 - Folio: caret and hit testing on a rotated group member's text use the unrotated lines.
 - DOCX: the F3.1 case (a 2-column section inserted in sections-columns-001.odt, saved as DOCX, reopened as one
   column) was not reproduced with model round trips of before, after and adjacent sections; recheck live with the saved file.
-- Text/Review side panel keeps a stale thesaurus message after switching document tab (Linux battery).
-- Undo/redo clearing selected objects no longer present: done for Ledger; check Deck and Folio for the same defect.
 ## From Linux battery Deck D fixes (2026-12-15)
 - Recheck live: field insertion in an edited Deck text box, fontwork arch preview, Media Options volume box, palette
   rows for same-titled commands, GTK chooser start folder.
-- Outlined runs lose their underline and strike lines (the glyph fill is transparent); draw decorations in the ink.
 - Status bar segments are still one shared set: an unfocused window shows what it showed when it lost focus, not live
   values of its own documents (Linux battery X1.1). Per-window segment sets would need writers bound to their window.
 - Deck drop aim covers native, object, table and sheet-object drops; an image-only drop still uses the default placement.
@@ -959,8 +954,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   paper (`Brushes.White` in TableGridPreview, TablePlacementPreview, TransitionThumbnail, MasterElementsView,
   FolioObjectDialogs, FontworkPreview); decide per preview whether it shows paper (keep) or should follow
   `Palette.Keys.Page` like `ChartPreview` (Linux battery V1.1).
-- Contextual tabs (UX proposal 1): Ledger's table and pivot kinds are refreshed on cell selection changes only, so a
-  pivot created or a table defined under the cursor shows its tab after the next move. Deck text being edited inside a
+- Contextual tabs (UX proposal 1): Deck text being edited inside a
   shape keeps the Object tab; no separate Shape tab exists (shapes use Object in all three modules). Verify the tabs
   live on Linux and check the command sweeps after the join, since several commands changed ribbon paths.
 - UX proposal 16 leftovers (branch `ux-c16`): verify live the Folio ribbon groups (Layout: Title Page, Hyphenation;
@@ -970,17 +964,12 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   while a panel page is open cancels cleanly; the panel's preview history steps flash in the history panel while
   editing. Theme in a panel still renders its hidden sample previews on each change (wasted work, harmless). Background
   "Apply to all" previews only the current slide. The outline tab in the slide pane: check width, focus order (F6
-  regions) and that typing in it is never interrupted by a rebuild. `CustomShowsView` keeps its standalone dialog mode
-  only for tests; drop it or its tests. New master and delete master remain modals.
-- Dead code after `ux-a2`: `src/PulseOffice.UI.Controls/ShortcutsView.cs` and `IShortcutDispatcher.Known` are unused;
-  delete them (the agent could not delete files). Text keys `dialog.findReplace.*`, `find.close`, `dialog.shortcuts.title`
-  are unused too.
+  regions) and that typing in it is never interrupted by a rebuild. New master and delete master remain modals.
 - Popovers: verify live that ribbon and status-bar zoom clicks anchor the flyout (the anchor is the clicked `Button`; a
   control that is not a `Button`, such as a slider or a menu item, falls back to the dialog), and that Enter runs the
   primary footer action inside the flyout.
 - AutoFilter popup (UX proposal 3): Advanced filter with conditions does not offer copy-to output (criteria-area mode
-  only), and its live count ignores "unique rows". No keyboard gesture opens the column popup from a header cell
-  (Alt+Down); add one with the anchor at the cell's button box. `filter.heading` may now be unused. Verify the popup
+  only), and its live count ignores "unique rows". Verify the popup
   live on Linux (placement near the window's bottom and right edges, dark theme, Expander styling).
 - UX proposal 5 (comment balloon, branch `ux-b5`): verify live in the three modules; clicking inside the mention
   picker list may light-dismiss (and so save) the balloon, check and keep the balloon open there; Deck comments still
@@ -1004,30 +993,17 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Command palette: an exact title match ranks first even when that command is disabled; Enter on it shows the reason
   (option B).
 - Deck: neutral (not red) focus border on fields; keep the red OK button; close the right panel automatically when the window is narrow.
-- Format panel (UX proposal 2), remaining: Deck `ShapeStyleDialog`, `PositionSizeDialog`, `MediaOptionsDialog`,
-  `AltTextDialog` (ObjectDialogs) are dead code and must be deleted (agents cannot delete files), with `IAltTextPrompt`
-  users checked; `IFolioObjectDialogs.NameAsync` is unused. Fill and colour editors were built for a 720 px dialog:
-  verify them live in the 280 px panel (light and dark), and check that the command sweeps accept commands that open a
-  panel.
-- Picture tools (UX proposal 8), leftovers: the old modals `ColorCorrectionView`, `ImageToneView` and
-  `ColorReplacerView` (UI.Controls/Objects) are no longer reachable and must be deleted with their tests
-  (`Round282ImageToneViewTests`, the `ColorCorrectionView` case in `TextReviewPanelTests`, the allowance in
-  `Round225HardCodedColourTests`); keep `ColorCorrectionPresets` (move it to its own file). The crop overlay, the
+- Picture tools (UX proposal 8), leftovers: the crop overlay, the
   eyedropper and the live colour preview have not been seen live: check them in the three modules, light and dark, at
   several zoom levels and on a rotated picture (the overlay ignores rotation). The eyedropper picks from a thumbnail in
   the panel, not from the picture on the canvas. Colour balance (red, green, blue, gamma) and replace colours bake from
-  the pixels the section saw when it opened; reopening the section starts from the baked pixels. Folio
-  `ObjectPropertiesChoice`-era translation keys (`folio.object.tab.*`, `folio.object.*.explanation`) may now be unused.
-  Deck has no icons for its `deck.image.*` commands on the Picture tab.
+  the pixels the section saw when it opened; reopening the section starts from the baked pixels.
 - Format panel (UX proposal 2), remaining: Folio object properties modal (anchor kind, contour, first paragraph,
-  background, wrap spacing) still to move into the panel, then remove it; Deck `ShapeStyleDialog`, `PositionSizeDialog`,
-  `MediaOptionsDialog`, `AltTextDialog` (ObjectDialogs) are dead code now and must be deleted (the agent could not delete
-  files), with `IAltTextPrompt` users checked; `IFolioObjectDialogs.NameAsync` is unused. The size section does not
-  refresh the other dimension when the aspect lock changes it until focus leaves the panel. Ledger alt text on a
+  background, wrap spacing) still to move into the panel, then remove it. Ledger alt text on a
   protected sheet is no longer editable (the panel shows nothing for protected sheets; the old modal allowed it).
   Fill and colour editors were built for a 720 px dialog: verify them live in the 280 px panel (light and dark), and
   check that the command sweeps accept commands that open a panel. Picture tab entry points belong to proposal 8.
-- Proposal 4 (chart panel, 2026-12-16): delete the now unused `ChartEditDialog` (Deck ObjectDialogs) and, once the
+- Proposal 4 (chart panel, 2026-12-16): once the
   Ledger and Folio tests that drive `IChartEditor` are rewritten against the panel, remove the modal fallback in
   `LedgerChartCommands.EditChartAsync` and `FolioChartCommands.EditAsync` and `ChartEditor` itself. Part hit testing
   assumes one legend row for top and bottom legends and maps a plot click to the series section without choosing the
@@ -1041,8 +1017,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   no cell style editor at all (only new, derive, update, rename, delete): a panel editor built on the Format Cells pages
   would close the gap. `FormatCellsView` content width comes from a measure at load; verify on the three systems that no
   tab is clipped. The command sweeps must accept commands that open a side panel page.
-- Deck animations (UX proposal 6, 2026-12-16): delete the unreferenced `Motion/TransitionDialogView.cs` and
-  `Motion/AnimationDialogView.cs`. The transition modal's large preview has no panel equivalent (tiles play instead);
+- Deck animations (UX proposal 6, 2026-12-16): the transition modal's large preview has no panel equivalent (tiles play instead);
   consider playing the chosen transition on the slide. Triggers by bookmark and "after previous" text delays between
   paragraphs are not in the model. The ribbon hover preview runs on the selected object or the first text object: verify
   live that pointer and keyboard focus start and stop it cleanly, and that the sweeps accept `deck.animation.dialog` and
@@ -1054,25 +1029,20 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   shared chrome has only the edge buttons. Add size handles to `TableEdgeChrome` and wire both modules.
 - Deck borders still use the border modal; a ribbon border gallery (`BorderGallerySpec`) for `deck.table.borders` needs a
   preset-to-`BorderFrame` mapping in `IDeckTableBorders`.
-- The table style ribbon galleries apply on click; there is no hover preview, and the Deck gallery does not mark the
-  current style.
+- The table style ribbon galleries apply on click; there is no hover preview.
 - Deck's data editor modal remains as the fallback of `deck.table.edit` (merges and column kinds are only edited there).
-- The Folio Format panel follows caret moves between cells only when the shell context or the history changes; check
-  that moving the caret to another cell refreshes the Table section.
 - No Deck test for `DeckTableFormatTarget` and `DeckTableEdges` yet (headless Deck view harness needed).
 - Ledger conditional formatting (UX proposal 10, 2026-12-16): verify live the gallery hover preview (pointer and keyboard)
   on large selections (the default values scan at most 20000 cells), the value popover placement beside the gallery, and
   the narrow rule editor in the side panel (kind gallery in three columns, two-pane layout stacking) in light and dark and
   in Italian and German. The command sweeps must accept `ledger.conditional.condition` and `ledger.conditional.manage`
-  opening side panel pages. The rules panel reloads on every history change; a selection change alone does not refresh
-  the "selection" scope until the next change or reopening.
+  opening side panel pages.
 
 ## From UX wave 2, proposal 13: one print surface (2026-12-16)
 
 - Ledger scaling and fit-to-page are still edited in Page setup; the print surface has no scaling control (the imposition
   has no scale option). Add a scale/fit choice that feeds the sheet print options.
 - Folio markup (tracked changes shown or not) is not a print option; only comments are.
-- `print.sheet` text is no longer used by the surface; drop it once the localization check confirms no other user.
 - Printer setup without an open document still uses the small form modal.
 - The surface has no live test of `DialogOptions.FillsWindow` sizing in `DialogHost`; check it in the closing GUI battery.
 ## From UX wave 2, proposal 9: pivot field panel (2026-12-16)
@@ -1080,10 +1050,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   on by default above a source size.
 - Creation names the destination sheet `PivotN`; the panel has no destination field (rename the sheet). Decide whether to
   drop `PivotPromptView` entirely and rewrite its tests on the panel.
-- Adding a calculated field (`PivotFormulaField`) while the panel is open: check the panel rebuilds from the workbook.
 - No live GUI check of the panel width with the stacked settings; check it in the closing GUI battery.
-- Checks and lists as panels (UX proposal 14, 2026-12-16): delete `NameManagerView.cs`, `ScenarioView.cs`,
-  `AutoTextView.cs` and their tests in `LedgerDataDialogsTests`/`LedgerAnalysisDialogsTests` (now unused); verify live
+- Checks and lists as panels (UX proposal 14, 2026-12-16): verify live
   the six panels in light and dark, Italian and German, with screen reader names; the command sweeps must accept the
   six commands opening side panel pages. Folio accessibility rows reload on every history change (the audit runs on
   each step; measure on long documents and debounce if slow). Section and scenario rows are keyed by id and index;
@@ -1101,3 +1069,17 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   flow is wanted there.
 - Drop the fallback modals (`FolioMergeWizard`, `DataImportFlow.ChooseAsync`, `ChooseSourceAsync`) once the headless
   command tests compose a side panel host.
+
+### GUI battery U1 fixes leftovers (2026-12-16)
+- Tooltip closing on window deactivation has no automated test (headless windows do not deactivate on demand); side
+  panel change and window closing are covered by `ToolTipDismissalTests`.
+- Live check of the new placements on Windows and Linux: popovers flipping towards the window's inside, popovers
+  anchored to the ribbon or menu bar item that opened a menu, conditional formatting band on the Home ribbon, wrapped
+  footers and icon tabs in narrow side panels.
+### Area U second pass leftovers (2026-12-16)
+- Deck theme panel: clicking a theme to preview moved the current slide from 1 to 5 on Linux (Xvfb, Italian). Not
+  reproduced headlessly (`DeckRound9AuditTests.Previewing_a_theme_in_the_panel_keeps_the_current_slide`); recheck live,
+  in particular with the filmstrip focused before opening the panel, and find what selects the slide. Rechecked live
+  on 2026-12-16 (five slides, thumbnail 1 clicked, theme previewed, then applied): stayed on slide 1; the original
+  steps are needed to go further.
+

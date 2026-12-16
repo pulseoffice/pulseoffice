@@ -87,7 +87,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         PulseOffice.UI.Controls.Services.IInterfaceLock interfaceLock,
         Func<IShellWindowHost> windowHost,
         ApplicationQuitTarget applicationQuit,
-        IDocumentModuleOf modules)
+        IDocumentModuleOf modules,
+        PulseOffice.UI.Controls.Services.IToolTipDismissal toolTips)
     {
         _modules = modules ?? throw new ArgumentNullException(nameof(modules));
         _windowHost = windowHost ?? throw new ArgumentNullException(nameof(windowHost));
@@ -190,16 +191,18 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _workspaceHost = new Panel();
         _sidePanel = sidePanel;
         _narrowPanel = new NarrowWindowSidePanel(sidePanel);
+        (toolTips ?? throw new ArgumentNullException(nameof(toolTips))).Attach(this, sidePanel);
         PropertyChanged += (_, change) => { if (change.Property == BoundsProperty) _narrowPanel.Resized(Bounds.Width); };
         _workspaceHost.Themed(Panel.BackgroundProperty, Palette.Keys.Surface);
 
         var workArea = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         _workArea = workArea;
 
-        Grid.SetColumn(_workspaceHost, 0);
+        var documentLayer = new Avalonia.Controls.Primitives.VisualLayerManager { Child = _workspaceHost, EnableAdornerLayer = true };
+        Grid.SetColumn(documentLayer, 0);
         Grid.SetColumn(_sidePanel, 1);
 
-        workArea.Children.Add(_workspaceHost);
+        workArea.Children.Add(documentLayer);
         workArea.Children.Add(_sidePanel);
 
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto") };
@@ -347,18 +350,18 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     public void Show(PixelPoint? position)
     {
-        if (position is { } at)
+        var anchor = position ?? Screens.Primary?.WorkingArea.Center;
+        if (anchor is { } at && (Screens.ScreenFromPoint(at) ?? Screens.Primary) is { } screen)
         {
+            var placed = WorkAreaPlacement.Fit(screen.WorkingArea, screen.Scaling, new Size(Width, Height), position);
             WindowStartupLocation = WindowStartupLocation.Manual;
-            Position = OnScreen(at);
+            Width = placed.Size.Width;
+            Height = placed.Size.Height;
+            Position = placed.Position;
         }
 
         Show();
     }
-
-    private PixelPoint OnScreen(PixelPoint at) => (Screens.ScreenFromPoint(at) ?? Screens.Primary) is not { } screen ? at : new PixelPoint(
-        Math.Clamp(at.X, screen.WorkingArea.X, Math.Max(screen.WorkingArea.X, screen.WorkingArea.Right - (int)(Width * screen.Scaling))),
-        Math.Clamp(at.Y, screen.WorkingArea.Y, Math.Max(screen.WorkingArea.Y, screen.WorkingArea.Bottom - (int)(Height * screen.Scaling))));
 
     public bool Contains(PixelPoint screenPoint) =>
         IsVisible && new PixelRect(Position, PixelSize.FromSize(ClientSize, RenderScaling)).Contains(screenPoint);
@@ -429,6 +432,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private void ShowDocumentName(OpenDocument document)
     {
         _documentTabs.Refresh();
+        _status.ActiveModule = document.Module;
         _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(document.Path);
 
         var title = TitleOf(document);
@@ -708,10 +712,11 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         ApplyVisibility();
 
+        _status.ActiveModule = PulseOffice.Foundation.Modules.ModuleKind.Shell;
         _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(null);
         ShowTitleInChrome(null);
         Title = "PulseOffice";
-        _status.Report(_texts["status.ready"]);
+        _status.Register("shell.ready", StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Shell).Text = _texts["status.ready"];
         _statusBar.Refresh();
     }
 

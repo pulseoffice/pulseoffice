@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using PulseOffice.Foundation.Modules;
 using PulseOffice.UI.Controls.Notifications;
 
 namespace PulseOffice.UI.Controls.Services;
@@ -39,6 +40,8 @@ public sealed class StatusSegment(string id, StatusSegmentKind kind) : INotifyPr
         get => _isVisible;
         set => Set(ref _isVisible, value);
     }
+
+    public ModuleKind? Module { get; set; }
 
     public string? CommandId { get; set; }
 
@@ -104,7 +107,17 @@ public interface IStatusBarService
 
     event EventHandler? Changed;
 
+    ModuleKind ActiveModule { get => ModuleKind.Shell; set { } }
+
+    bool IsShown(StatusSegment segment) => segment.IsVisible;
+
     StatusSegment Register(string id, StatusSegmentKind kind);
+    StatusSegment Register(string id, StatusSegmentKind kind, ModuleKind module)
+    {
+        var segment = Register(id, kind);
+        segment.Module = module;
+        return segment;
+    }
     void Remove(string id);
 
     void Report(string message, TimeSpan? duration = null);
@@ -141,6 +154,22 @@ public sealed class StatusBarService(TimeProvider time, INotificationCenter noti
     private long _transientGeneration;
 
     public event EventHandler? Changed;
+
+    private ModuleKind _activeModule;
+
+    public ModuleKind ActiveModule
+    {
+        get => _activeModule;
+        set
+        {
+            if (_activeModule == value) return;
+            _activeModule = value;
+            Announce();
+        }
+    }
+
+    public bool IsShown(StatusSegment segment) =>
+        segment.IsVisible && (segment.Module is not { } module || module == _activeModule);
 
     private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Announce();
 

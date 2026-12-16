@@ -39,6 +39,7 @@ public sealed class FindChoicesGrid : Expander
                 ItemsSource = choice.Values.Select(value => value.Label).ToList(),
                 SelectedIndex = selected.TryGetValue(choice.Key, out var index) && index < choice.Values.Count ? index : 0,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
+                MinWidth = 0,
                 IsEnabled = !choice.ForReplacement || !readOnly,
             };
             Avalonia.Automation.AutomationProperties.SetName(box, _texts[choice.LabelKey]);
@@ -64,26 +65,28 @@ public sealed class FindChoicesGrid : Expander
     {
         var grid = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions(ReplacementVisible ? "Auto,*,*" : "Auto,*"),
+            ColumnDefinitions = new ColumnDefinitions(ReplacementVisible ? "*,*" : "*"),
             ColumnSpacing = _metrics.SpacingSmall,
             RowSpacing = _metrics.SpacingSmall / 2,
         };
         grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        grid.Children.Add(ColumnHeader(_texts["find.format.find"], 1));
-        if (ReplacementVisible) grid.Children.Add(ColumnHeader(_texts["find.format.replace"], 2));
+        grid.Children.Add(ColumnHeader(_texts["find.format.find"], 0));
+        if (ReplacementVisible) grid.Children.Add(ColumnHeader(_texts["find.format.replace"], 1));
         var rows = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var (choice, box) in _choices)
         {
             if (!rows.TryGetValue(choice.LabelKey, out var row))
             {
                 grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                row = rows[choice.LabelKey] = grid.RowDefinitions.Count - 1;
-                var label = new TextBlock { Text = _texts[choice.LabelKey], FontSize = _metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center };
-                Grid.SetRow(label, row);
+                var label = new TextBlock { Text = _texts[choice.LabelKey], FontSize = _metrics.FontSizeSmall, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
+                Grid.SetRow(label, grid.RowDefinitions.Count - 1);
+                Grid.SetColumnSpan(label, grid.ColumnDefinitions.Count);
                 grid.Children.Add(label);
+                grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                row = rows[choice.LabelKey] = grid.RowDefinitions.Count - 1;
             }
             Grid.SetRow(box, row);
-            Grid.SetColumn(box, choice.ForReplacement ? 2 : 1);
+            Grid.SetColumn(box, choice.ForReplacement ? 1 : 0);
             grid.Children.Add(box);
         }
         return grid;

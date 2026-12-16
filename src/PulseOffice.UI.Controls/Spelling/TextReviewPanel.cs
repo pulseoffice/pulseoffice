@@ -247,7 +247,7 @@ public sealed class TextReviewPanel : UserControl
 
             foreach (var choice in group)
             {
-                list.Items.Add(new ListBoxItem { Content = choice.Synonym });
+                list.Items.Add(new ListBoxItem { Content = ThesaurusEntry(choice) });
                 entries.Add(choice);
             }
         }
@@ -277,6 +277,20 @@ public sealed class TextReviewPanel : UserControl
             Caption(_texts["thesaurus.synonyms"]),
             new PanelListFrame(_metrics, list),
             Row(Action("apply", "textReview.replace", Choose, primary: true), Action("cancel", "prompt.cancel", _session.Dismiss)));
+    }
+
+    private Control ThesaurusEntry(ThesaurusChoice choice)
+    {
+        if (choice.Note.Length == 0) return new TextBlock { Text = choice.Synonym };
+        var note = Secondary(choice.Note);
+        note.TextWrapping = TextWrapping.NoWrap;
+        note.VerticalAlignment = VerticalAlignment.Center;
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Children = { new TextBlock { Text = choice.Synonym, VerticalAlignment = VerticalAlignment.Center }, note },
+        };
     }
 
     private Control Language(LanguageReviewRequest request)

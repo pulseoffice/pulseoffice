@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
 using PulseOffice.Documents.UI.Commands;
+using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Documents.UI.ObjectFormatting;
 using PulseOffice.UI.Controls.Formatting;
 using Xunit;
@@ -21,6 +22,27 @@ public sealed class FolioTableInPlaceTests
         var target = new FolioTableFormatTarget(scene.Editor, scene.Editor.TableAt()!, scene.Services.GetRequiredService<FolioTableEditing>(), new FormatEditRounds());
         return (scene, table, target);
     }
+
+    [Fact]
+    public Task Moving_the_caret_to_another_cell_tells_the_format_panel_once() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, table, _) = Table();
+        var source = new FolioFormatSource(scene.Services.GetRequiredService<IActiveFolioContext>(),
+            new FolioFormatServices(scene.Services.GetRequiredService<IFolioObjectEditing>(), new FolioObjectDialogs(null!, null!, null!, null!), new FormatEditRounds(), null!)
+            {
+                Tables = scene.Services.GetRequiredService<FolioTableEditing>(),
+            });
+        var changes = 0;
+        source.Changed += (_, _) => changes++;
+        var first = source.Current!.Identity;
+
+        scene.Editor.PlaceCaret(new DocumentPosition(table.Rows[0].Cells[0].Content.Blocks.OfType<ParagraphBlock>().Single().Id, 0), false);
+        Assert.Equal(0, changes);
+        scene.Editor.PlaceCaret(new DocumentPosition(table.Rows[1].Cells[1].Content.Blocks.OfType<ParagraphBlock>().Single().Id, 0), false);
+
+        Assert.Equal(1, changes);
+        Assert.NotEqual(first, source.Current!.Identity);
+    }, CancellationToken.None);
 
     [Fact]
     public Task Several_row_heights_typed_in_one_round_are_one_undo_step() => FolioScene.Session.Dispatch(() =>

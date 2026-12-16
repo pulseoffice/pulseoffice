@@ -85,7 +85,13 @@ The command names below are the English titles of the command registry (`command
 | S5.2 | Notifications, modals, recovery, unsaved changes, status bar | Win, Linux, Mac | 40 min | |
 | S5.3 | Edit mode, undo, redo, repeat, history | Win, Linux, Mac | 25 min | |
 | S6.1 | AutoCorrect, dictionaries, fonts, correct while typing | Win, Linux, Mac | 35 min | |
-| S6.2 | Macro manager, macro IDE, recorder, macro security | Win, Linux, Mac | 60 min | |
+| S6.2 | U1.1 | UX wave 2: shell surfaces | Win, Linux, Mac | 60 min | |
+| U1.2 | UX wave 2: Format panel, pictures, charts | Win, Linux, Mac | 60 min | |
+| U1.3 | UX wave 2: Folio | Win, Linux, Mac | 60 min | |
+| U1.4 | UX wave 2: Ledger | Win, Linux, Mac | 75 min | |
+| U1.5 | UX wave 2: Deck | Win, Linux, Mac | 60 min | |
+| U1.6 | Recheck of the Linux fixes on Windows | Win | 60 min | |
+| Macro manager, macro IDE, recorder, macro security | Win, Linux, Mac | 60 min | |
 | S6.3 | Agent settings and confirmations | Win, Linux, Mac | 30 min | |
 | S6.4 | Updates and About | Win, Linux | 25 min | |
 | S6.5 | Form design mode (shared) | Win, Linux, Mac | 30 min | |
@@ -1069,6 +1075,85 @@ V2.1, whose findings are proposals for the user to decide.
   disclosure of advanced options, inline validation, fewer steps. Write each proposal with the surface, the current flow,
   the proposed flow and its expected benefit, ordered by impact, in `docs/gui-battery/<date>-ux-proposals.md`. Nothing is
   changed without the user's decision.
+
+## U — UX redesign, wave 2 (user rule, 2026-12-16)
+
+Run on Windows and Linux (macOS by the user) after the redesign of `docs/ux-plan.md` ("Interaction redesign, wave 2")
+and its automated tests. Every new surface is checked against this common list, then the sub-area items:
+
+- **Common checks for every new surface:** opens from ribbon, menu, context menu, command palette and shortcut where it
+  has one; placement near window edges and on a narrow window; Tab, Enter, Esc and arrows; focus returns to the document;
+  screen-reader names; light and dark themes; 125% scale where the platform allows; Italian and German labels not clipped.
+- **Removed modals:** every option of the old modal is found again in its new place (the redesign log in
+  `docs/worklog.md` lists what moved where); nothing applies when the document changed under a non-modal surface.
+- **History:** one undo step per committed change, redo works, a cancelled preview leaves nothing in the history.
+- **Files:** what a panel changed survives a save and reopen in ODF and in OOXML.
+- **Automation:** macros and the MCP agent still reach the same command ids.
+
+### U1.1 Shell surfaces
+
+- [ ] Contextual ribbon tabs (Object, Picture, Chart, Table, Pivot) appear and leave with the selection in the three
+  modules and never take the current tab; Folio's Object tab only with an object selected.
+- [ ] Document tab context menu (close, close others, close to the right, move to a new window) and View › Move to New
+  Window; the new window works, closes, and its status bar does not show another window's state.
+- [ ] One Find panel with the folded Replace row in the three modules; Ctrl+H opens it unfolded; format and style choices;
+  Replace and Replace all are one undo step each.
+- [ ] Popovers beside their button: zoom, column width and row height, insert and delete cells, go to sheet; from the
+  palette or keyboard the old dialog still appears.
+- [ ] Password protection in one dialog; F1 opens the shortcut editor; picture resolution check in the status bar.
+- [ ] One print surface for Print, Print preview and Printer setup: options left, live pages right, Esc back; print to
+  PDF; Export PDF; Save as default.
+- [ ] Command palette: an exact title ranks first even when disabled, Enter shows the reason; each row shows its place.
+
+### U1.2 Format panel, pictures and charts (all modules)
+
+- [ ] Format panel sections follow the selection (fill, line, effects, text box, size and position, anchoring and wrap,
+  wrap options, media, name and alt text); live changes; aspect lock updates the other field at once.
+- [ ] Protected Ledger sheet: only name and alt text editable.
+- [ ] Crop with handles on the picture (Enter, click outside, Esc); numeric crop in the panel; Picture section
+  (corrections, colour, transparency, greyscale); Replace colours rows, add another, eyedropper.
+- [ ] Chart panel: type, titles, legend, axes, series, labels, data; double click on a chart part opens its section.
+
+### U1.3 Folio
+
+- [ ] Styles panel: paragraph, character, list and table styles edited in sections with the document as preview;
+  cancel restores; confirm is one step; returns to the Styles page.
+- [ ] Tables in place: edge "+" buttons, Table and Insert sections of the Format panel, style gallery on the Table tab;
+  new tables have borders.
+- [ ] Comments typed in the balloon (insert, reply, edit); Esc gives up; an empty comment is never created.
+- [ ] Ribbon options: hyphenation, title page, AutoAbstract groups and their number boxes.
+- [ ] List panels: accessibility check (fix), bibliography (delete as a row command), AutoText (categories), sections.
+- [ ] Mail merge as a stepped side panel (source, fields, preview, recipients, result) with going back.
+
+### U1.4 Ledger
+
+- [ ] AutoFilter popup under the column button (sort, search, values with counts, folded conditions, colours, top items);
+  Esc and click outside close; Enter applies. Standard and Advanced filter share the condition builder.
+- [ ] Conditional formatting gallery with hover preview on the cells, value popover; rules panel (order, stop if true,
+  duplicate, delete, edit with preview).
+- [ ] Pivot: create places a starter table and opens the field panel; zones, drag and keyboard moves, value settings,
+  update later.
+- [ ] List panels: named ranges, scenarios, accessibility check.
+- [ ] Guided flows: Import data (source, preview, result); text to columns, remove duplicates and subtotals preview on
+  the sheet.
+- [ ] Issue #5 features: Insert rows/columns with a count; search box in validation lists; selection move after Enter
+  setting; Fill to…; Hide outside used area and Show all (save and reopen in ODS and XLSX); previous/next sheet buttons;
+  data form search and criteria.
+
+### U1.5 Deck
+
+- [ ] Animations: ribbon gallery with slide preview on hover; panel with direction, animate text, sound, play from here;
+  transition options all in the panel.
+- [ ] Tables in place: cell editing on the slide, edge "+" buttons, Table section.
+- [ ] Design panels with the slide as preview: header and footer, background, theme, masters; outline as a tab of the
+  slide pane; custom shows inside the show settings.
+- [ ] Onion skin of the previous slide (View); neutral focus ring on fields; the right panel closes on a narrow window and
+  reopens when wide again.
+- [ ] Thesaurus works in the five languages without system packages (also in Folio and Ledger).
+
+### U1.6 Recheck of the Linux battery fixes on Windows
+
+- [ ] Every item that FAILed in `docs/gui-battery/2026-12-15-linux-*.md` and was fixed since: recheck it on Windows.
 
 ---
 

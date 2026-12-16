@@ -141,6 +141,10 @@ public interface IActiveSheetContext
 
     event EventHandler? TargetChanged;
 
+    event EventHandler? SelectionChanged { add { } remove { } }
+
+    void NotifySelectionChanged(Avalonia.Controls.Control owner) { }
+
     ISheetTabSurface? Tabs => null;
 
     ShapeText.ISheetShapeText? ShapeText => null;
@@ -195,6 +199,13 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     public PulseOffice.UI.Controls.Formatting.ObjectPlace? PlaceOf(PlacedObject placed) => _target?.PlaceOf(placed);
 
     public event EventHandler? TargetChanged;
+
+    public event EventHandler? SelectionChanged;
+
+    public void NotifySelectionChanged(Avalonia.Controls.Control owner)
+    {
+        if (_target is not null) SelectionChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     public void Attach(SheetTarget target)
     {

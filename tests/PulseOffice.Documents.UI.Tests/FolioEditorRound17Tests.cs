@@ -47,6 +47,24 @@ public sealed class FolioEditorRound17Tests
     }, CancellationToken.None);
 
     [Fact]
+    public Task ReplacingAWordKeepsItsLanguageAndFormatting() => FolioScene.Session.Dispatch(() =>
+    {
+        var content = new PulseOffice.Text.Rich.TextParagraph("la casa")
+        {
+            Runs = [new PulseOffice.Text.Rich.TextRun("la ") { Language = "en-US" }, new PulseOffice.Text.Rich.TextRun("casa") { Language = "it-IT", Bold = true }],
+        };
+        var scene = new FolioScene(document => document.Body.Replace([new ParagraphBlock("uno", content)]));
+
+        Assert.True(scene.Editor.Replace(DocumentRange.In("uno", 3, 7), "dimora"));
+
+        var runs = scene.Document.Body.Blocks.OfType<ParagraphBlock>().Single().Content.Runs;
+        var replaced = Assert.Single(runs, run => run.Text == "dimora");
+        Assert.Equal("it-IT", replaced.Language);
+        Assert.True(replaced.Bold);
+        Assert.Equal(new DocumentPosition("uno", 9), scene.Editor.Caret);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task AnObjectAnchoredInAProtectedSectionDoesNotMove() => FolioScene.Session.Dispatch(() =>
     {
         var scene = WithProtectedPicture();

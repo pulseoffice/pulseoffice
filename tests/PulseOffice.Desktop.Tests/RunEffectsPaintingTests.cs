@@ -33,6 +33,15 @@ public sealed class RunEffectsPaintingTests(HeadlessDesktopSession headless)
         Assert.InRange(outlined, 1, plain * 0.9);
     }, CancellationToken.None);
 
+    [Fact]
+    public Task Outlined_text_keeps_its_underline_and_strike_lines() => headless.Session.Dispatch(() =>
+    {
+        var outlined = Ink(new TextRun("HHHH") { Bold = true, Outline = true });
+        var decorated = Ink(new TextRun("HHHH") { Bold = true, Outline = true, Underline = true, Strikethrough = true });
+
+        Assert.True(decorated > outlined * 1.1, $"{decorated} vs {outlined}");
+    }, CancellationToken.None);
+
     private int Ink(TextRun run)
     {
         var text = new RichText(PlaceholderRole.Body, [new TextParagraph(run.Text) { FontSize = 20, Runs = [run] }]);

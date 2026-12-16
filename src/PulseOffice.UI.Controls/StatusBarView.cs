@@ -144,7 +144,7 @@ public sealed class StatusBarView : ContentControl
         _left.Children.Clear();
         _right.Children.Clear();
 
-        foreach (var segment in _status.Segments.Where(s => s.IsVisible))
+        foreach (var segment in _status.Segments.Where(_status.IsShown))
         {
             if (segment.Accept is not null)
             {

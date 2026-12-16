@@ -197,7 +197,9 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         return phrase.Length == 0 ? phrase : char.ToUpper(phrase[0], CultureInfo.CurrentCulture) + phrase[1..];
     }
 
-    public string Phrase(string description)
+    public string Phrase(string description) => WithoutEllipsis(Named(description));
+
+    private string Named(string description)
     {
         ArgumentNullException.ThrowIfNull(description);
         if (texts.Contains("history.folio." + description)) return texts["history.folio." + description];
@@ -210,6 +212,14 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         texts.Contains("history.folio." + description) || Families.ContainsKey(description) || ScriptSteps.ContainsKey(description);
 
     public bool IsTyping(string description) => description == TypingStep;
+
+    private static string WithoutEllipsis(string phrase)
+    {
+        var trimmed = phrase.TrimEnd();
+        while (trimmed.EndsWith('…') || trimmed.EndsWith("...", StringComparison.Ordinal))
+            trimmed = trimmed[..^(trimmed.EndsWith('…') ? 1 : 3)].TrimEnd();
+        return trimmed.Length > 0 ? trimmed : phrase;
+    }
 
     private static bool IsIdentifier(string description) =>
         description.Contains('-') && description.All(character => character is '-' or (>= 'a' and <= 'z'));

@@ -2,7 +2,7 @@ using PulseOffice.Localization;
 
 namespace PulseOffice.UI.Controls.Spelling;
 
-public sealed record ThesaurusChoice(string Synonym, string PartOfSpeech);
+public sealed record ThesaurusChoice(string Synonym, string PartOfSpeech, string Note = "");
 
 public sealed record DictionaryLanguage(string Code, string Name);
 
@@ -68,6 +68,7 @@ public sealed class TextReviewSession(ISidePanelHost panel) : ITextReviewSession
 
     private readonly object _stale = new();
     private TaskCompletionSource<object?>? _waiting;
+    private Type? _invalidated;
 
     public bool Invalidated { get; private set; }
 
@@ -97,7 +98,14 @@ public sealed class TextReviewSession(ISidePanelHost panel) : ITextReviewSession
 
     public void Dismiss()
     {
+        var invalidated = Invalidated;
         Invalidated = false;
+        if (_waiting is null && Pending is null)
+        {
+            if (invalidated) Changed?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
         Complete(null);
     }
 
@@ -114,12 +122,14 @@ public sealed class TextReviewSession(ISidePanelHost panel) : ITextReviewSession
     {
         if (_waiting is null) return;
         Invalidated = true;
+        _invalidated = Pending?.GetType();
         Complete(_stale);
     }
 
     private async Task<object?> WaitAsync(TextReviewRequest request, CancellationToken ct)
     {
         Complete(null);
+        if (request.GetType() != _invalidated || request is not SpellingReviewRequest) Invalidated = false;
 
         if (!IsDisplayed || !panel.IsOpen) panel.Show(PageKey);
 

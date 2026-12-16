@@ -80,7 +80,7 @@ public sealed class FolioPageStatus : IFolioPageStatus
         _context = context;
         _jump = jump;
         _texts = texts;
-        Segment = status.Register(SegmentId, StatusSegmentKind.Contextual);
+        Segment = status.Register(SegmentId, StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Documents);
         Segment.Accept = Accept;
         context.Changed += (_, _) => Watch();
         texts.LanguageChanged += (_, _) => Update();

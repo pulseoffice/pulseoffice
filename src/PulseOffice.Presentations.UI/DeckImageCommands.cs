@@ -39,6 +39,7 @@ public sealed class DeckImageCommands(
         Prototype("deck.image.sizeCheck") with
         {
             Surface = CommandSurface.Advanced,
+            ReportsFindings = true,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target is { } t && t.Deck.Slides.Any(slide => slide.Elements.Any(e => e is ObjectElement { Content: RasterImageObject })),
             Execute = (_, _) => SizeCheckAsync(),

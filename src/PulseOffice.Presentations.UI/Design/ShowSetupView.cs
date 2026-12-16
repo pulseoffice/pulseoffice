@@ -86,7 +86,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
                 new IconChoice("kiosk", "deck.setup.kiosk", Texts["deck.setup.kind.kiosk"]),
             ],
             services.Icons, _metrics, Texts["deck.setup.kind"], (int)setup.Kind, showLabels: true);
-        _shows = new CustomShowsView(deck, services.Texts, services.Pictures, services.CustomShows, embedded: true);
+        _shows = new CustomShowsView(deck, services.Texts, services.Pictures, services.CustomShows);
         _shows.Completed += (_, value) =>
         {
             if (value is CustomShowsResult { Present: { } present }) Completed?.Invoke(this, Result() with { Present = present });

@@ -95,6 +95,8 @@ public abstract class TabStrip<TItem> : ThemedSurface
 
     public bool CanScrollBack => _first > 0;
 
+    public double NaturalWidth => Place(double.PositiveInfinity) is { Count: > 0 } placed ? placed[^1].Bounds.Right : 0;
+
     public bool CanScrollForward
     {
         get
@@ -244,7 +246,19 @@ public abstract class TabStrip<TItem> : ThemedSurface
         var wanted = named is null ? 0 : named.Width + FittedPadding * 2;
         var iconWidth = iconTabs == 0 ? 0 : Math.Clamp((room - wanted) / iconTabs, NarrowestIconTab, WidestIconTab);
         var free = room - iconTabs * iconWidth;
-        if (named is not null && free < WidestIconTab) return null;
+        if (named is not null && free < WidestIconTab)
+        {
+            if (Icon(_selected) is null || room / texts.Count < NarrowestIconTab) return null;
+            var even = Math.Min(WidestIconTab, room / texts.Count);
+            var all = new List<PlacedTab>();
+            var left = geometry.Start;
+            foreach (var (index, _) in texts)
+            {
+                all.Add(new PlacedTab(index, new Rect(left, 0, even, Height), texts.Find(entry => entry.Index == index).Text, Icon(index)));
+                left += even + geometry.Gap;
+            }
+            return all;
+        }
         var nameWidth = named is null ? 0 : Math.Min(named.Width + geometry.Padding * 2, free);
         if (named is not null && named.Width > nameWidth - FittedPadding * 2) Trim(named, nameWidth - FittedPadding * 2);
 

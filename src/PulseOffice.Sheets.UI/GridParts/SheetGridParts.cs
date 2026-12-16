@@ -106,7 +106,7 @@ internal sealed class SheetGridPartsFactory
 
         var keyboard = new GridKeyboardInput(
             viewport, selection, options, surface, notifications, objects, services, drawing, chords,
-            dependencies.Nudges);
+            dependencies.Nudges, decorations);
 
         return new SheetGridParts(
             viewport, notifications, services, options, objects, drawing,

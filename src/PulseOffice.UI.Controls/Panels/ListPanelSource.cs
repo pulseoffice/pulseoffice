@@ -39,6 +39,12 @@ public interface IListPanelSource
     void GoTo(ListPanelRow row);
 
     event EventHandler? Changed;
+
+    event EventHandler? ActionsChanged
+    {
+        add { }
+        remove { }
+    }
 }
 
 public static class ListPanelActions

@@ -8,16 +8,12 @@ using PulseOffice.UI.Controls;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageStyles pages, IFolioPageDialog dialog, PulseOffice.Documents.Editing.IStyleEditing styles, ITextCatalog texts, IFolioHeaderTarget headers)
+public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageStyles pages, IFolioPageDialog dialog, PulseOffice.Documents.Editing.IStyleEditing styles, ITextCatalog texts, IFolioHeaderTarget headers,
+    PulseOffice.UI.Controls.Pages.IMarginPresetCatalog? marginPresets = null)
     : FolioCommandSet(context)
 {
-    private readonly IReadOnlyList<(string Key, double Centimetres)> _margins =
-    [
-        ("narrow", 1.27),
-        ("normal", 2.0),
-        ("moderate", 2.54),
-        ("wide", 3.18),
-    ];
+    private readonly IReadOnlyList<PulseOffice.UI.Controls.Pages.MarginPreset> _margins =
+        (marginPresets ?? new PulseOffice.UI.Controls.Pages.MarginPresetCatalog(new PulseOffice.UI.Controls.Fields.MeasureUnits())).Presets("cm", mirrored: false);
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -30,8 +26,8 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
                 MoreCommandId = "folio.page.setup",
                 Width = 96,
             },
-            Execute = (ctx, ct) => ctx.Argument is string key && _margins.FirstOrDefault(entry => entry.Key == key) is { Key: not null } chosen
-                ? Change(geometry => geometry with { Margins = Margins.Uniform(Twip.FromCentimeters(chosen.Centimetres)) }, "page-margins")
+            Execute = (ctx, ct) => ctx.Argument is string key && _margins.FirstOrDefault(entry => entry.Key == key) is { } chosen
+                ? Change(geometry => geometry with { Margins = new Margins(Twip.FromCentimeters(chosen.Margins.Left), Twip.FromCentimeters(chosen.Margins.Top), Twip.FromCentimeters(chosen.Margins.Right), Twip.FromCentimeters(chosen.Margins.Bottom)) }, "page-margins")
                 : SetupAsync(ct),
         },
         Editing("folio.page.columns") with
@@ -108,7 +104,7 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
         [.. Enumerable.Range(1, 3).Select(count => new RibbonChoice(count.ToString(System.Globalization.CultureInfo.InvariantCulture), texts[$"folio.page.columns.{count}"]))];
 
     private string? MarginKey(Margins margins) =>
-        _margins.FirstOrDefault(entry => Near(entry.Centimetres, margins.Left) && Near(entry.Centimetres, margins.Right) && Near(entry.Centimetres, margins.Top) && Near(entry.Centimetres, margins.Bottom)).Key;
+        _margins.FirstOrDefault(entry => Near(entry.Margins.Left, margins.Left) && Near(entry.Margins.Right, margins.Right) && Near(entry.Margins.Top, margins.Top) && Near(entry.Margins.Bottom, margins.Bottom))?.Key;
 
     private bool Near(double centimetres, Twip value) => Math.Abs(centimetres - value.ToCentimeters()) < 0.02;
 }

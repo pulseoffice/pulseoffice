@@ -24,7 +24,15 @@ public sealed class ModuleFormatSelection : IFormatSelection, IModuleFormatSourc
 
     public event EventHandler? Changed;
 
-    public void Register(ModuleKind module, IFormatTargetSource source) => _sources[module] = source;
+    public void Register(ModuleKind module, IFormatTargetSource source)
+    {
+        _sources[module] = source;
+        if (source is IObservableFormatTargetSource observable)
+            observable.Changed += (_, _) =>
+            {
+                if (_workspace.Active?.Module == module && ReferenceEquals(_sources.GetValueOrDefault(module), source)) Raise();
+            };
+    }
 
     public IFormatTarget? Current =>
         _workspace.Active is { IsLoading: false } document && _sources.TryGetValue(document.Module, out var source) ? source.Current : null;
@@ -33,9 +41,17 @@ public sealed class ModuleFormatSelection : IFormatSelection, IModuleFormatSourc
 
     private void Refollow()
     {
-        if (_history is not null) _history.Changed -= OnEdited;
+        if (_history is not null)
+        {
+            _history.Changed -= OnEdited;
+            _history.ChangedOutsideHistory -= OnEdited;
+        }
         _history = _workspace.Active?.History;
-        if (_history is not null) _history.Changed += OnEdited;
+        if (_history is not null)
+        {
+            _history.Changed += OnEdited;
+            _history.ChangedOutsideHistory += OnEdited;
+        }
         Raise();
     }
 

@@ -11,6 +11,7 @@ public sealed class PanelIcons() : DictionaryIconCatalog(Shapes)
         ("panel.page.styles", "M5 6V4h14v2 M12 4v16 M9 20h6"),
         ("panel.page.format", "M4 4h9v9H4z M15 6h5 M15 10h5 M4 16h16 M4 20h10"),
         ("panel.page.find", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16.2 16.2L21 21"),
+        ("panel.page.generic", "M4 4h16v16H4z M14 4v16 M16.5 8h1 M16.5 12h1"),
         ("panel.page.indexEntry", "M5 4h14v16H5z M8 8h5 M16 8h.01 M8 12h5 M16 12h.01 M8 16h5 M16 16h.01"),
         ("panel.family.paragraph", "M10 4h9 M14 4v16 M18 4v16 M14 4h-4a4 4 0 0 0 0 8h4"),
         ("panel.family.character", "M4 20l6-16 6 16 M6.5 14h7 M17 13.5a2.5 2.5 0 1 0 5 0v3a2.5 2.5 0 1 1-5 0z M22 11v9"),

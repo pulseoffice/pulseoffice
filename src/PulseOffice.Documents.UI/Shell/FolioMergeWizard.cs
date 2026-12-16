@@ -26,29 +26,53 @@ public sealed record FolioMergePlan(MergeTarget Target, IReadOnlyList<int> Rows,
 
 public sealed record FolioMergeRecipient(int Row, string Summary);
 
+public abstract record MergePreviewBlock;
+
+public sealed record MergePreviewLine(string Text) : MergePreviewBlock;
+
+public sealed record MergePreviewTable(IReadOnlyList<IReadOnlyList<string>> Rows) : MergePreviewBlock;
+
 public interface IFolioMergeLetters
 {
-    IReadOnlyList<string> Lines(TextDocument document, MergeData data, int row, int maximum);
+    IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int maximum);
 }
 
 public sealed class FolioMergeLetters(IBlockTree tree, IMergeValueFormat shown, ITextCultures cultures) : IFolioMergeLetters
 {
-    public IReadOnlyList<string> Lines(TextDocument document, MergeData data, int row, int maximum)
+    public IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int maximum)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(data);
-        var lines = new List<string>();
-        foreach (var paragraph in tree.Paragraphs(document.Body))
+        var blocks = new List<MergePreviewBlock>();
+        foreach (var block in document.Body.Blocks)
         {
-            if (lines.Count >= maximum) break;
-            var text = new StringBuilder();
-            foreach (var run in paragraph.Content.Runs)
-                text.Append(run.Field == TextFieldKind.Database && run.FieldArgument is { } column
-                    ? shown.Shown(data.Value(row, column), run.FieldDetail, cultures.For(run.Language, document.Language))
-                    : run.Text);
-            lines.Add(text.ToString().ReplaceLineEndings(" "));
+            if (blocks.Count >= maximum) break;
+            switch (block)
+            {
+                case ParagraphBlock paragraph:
+                    blocks.Add(new MergePreviewLine(Merged(paragraph, document, data, row)));
+                    break;
+                case TableBlock table:
+                    blocks.Add(new MergePreviewTable([.. table.Rows.Select(tableRow => (IReadOnlyList<string>)[.. tableRow.Cells.Select(cell =>
+                        string.Join(" ", tree.Paragraphs(cell.Content).Select(paragraph => Merged(paragraph, document, data, row))))])]));
+                    break;
+                default:
+                    foreach (var paragraph in tree.Paragraphs(new BlockContainer([block])))
+                        blocks.Add(new MergePreviewLine(Merged(paragraph, document, data, row)));
+                    break;
+            }
         }
-        return lines;
+        return blocks;
+    }
+
+    private string Merged(ParagraphBlock paragraph, TextDocument document, MergeData data, int row)
+    {
+        var text = new StringBuilder();
+        foreach (var run in paragraph.Content.Runs)
+            text.Append(run.Field == TextFieldKind.Database && run.FieldArgument is { } column
+                ? shown.Shown(data.Value(row, column), run.FieldDetail, cultures.For(run.Language, document.Language))
+                : run.Text);
+        return text.ToString().ReplaceLineEndings(" ");
     }
 }
 
@@ -112,6 +136,11 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         _stepNames = [texts["folio.mailMerge.step.letters"], texts["folio.mailMerge.step.records"], texts["folio.mailMerge.step.output"]];
         _recipientsStep = new FolioMergeRecipientsStep(data, recipients, texts, _metrics, document.MergeSelection);
         _steps = [RecordsStep(icons), _recipientsStep, OutputStep(icons)];
+        _steps[0].AttachedToVisualTree += (_, _) => ShowRecord(_record);
+        _steps[0].PropertyChanged += (_, change) =>
+        {
+            if (change.Property == IsVisibleProperty && _steps[0].IsVisible) ShowRecord(_record);
+        };
 
         _footer = new DialogFooter(density)
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -165,8 +194,35 @@ public sealed class FolioMergeWizardView : UserControl, IDialogContent, IDialogF
         _record = Math.Clamp(record, 0, Math.Max(0, _data.Rows.Count - 1));
         _position.Text = _texts.Format("folio.mailMerge.record", _record + 1, _data.Rows.Count);
         _letter.Children.Clear();
-        foreach (var line in _letters.Lines(_document, _data, _record, PreviewLines))
-            _letter.Children.Add(new TextBlock { Text = line.Length == 0 ? " " : line, Foreground = Brushes.Black, FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap });
+        foreach (var block in _letters.Blocks(_document, _data, _record, PreviewLines))
+            _letter.Children.Add(block switch
+            {
+                MergePreviewTable table => PreviewTable(table),
+                MergePreviewLine line => PreviewText(line.Text),
+                _ => PreviewText(string.Empty),
+            });
+    }
+
+    private TextBlock PreviewText(string text) =>
+        new() { Text = text.Length == 0 ? " " : text, Foreground = Brushes.Black, FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap };
+
+    private Grid PreviewTable(MergePreviewTable table)
+    {
+        var columns = table.Rows.Count == 0 ? 0 : table.Rows.Max(row => row.Count);
+        var grid = new Grid { Margin = new Thickness(0, 2) };
+        for (var column = 0; column < columns; column++) grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        for (var row = 0; row < table.Rows.Count; row++)
+        {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            for (var column = 0; column < table.Rows[row].Count; column++)
+            {
+                var cell = new Border { BorderThickness = new Thickness(0.5), Padding = new Thickness(2), Child = PreviewText(table.Rows[row][column]) }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+                Grid.SetRow(cell, row);
+                Grid.SetColumn(cell, column);
+                grid.Children.Add(cell);
+            }
+        }
+        return grid;
     }
 
     public IReadOnlyList<PulseOffice.UI.Controls.Panels.FlowStep> FlowSteps()

@@ -140,7 +140,7 @@ public sealed class FolioSpellingCommands(
             : words.Around(content.Text, editor.Caret.Offset);
         if (end <= start)
         {
-            status.Report(texts["thesaurus.noWord"], NotificationSeverity.Warning);
+            status.Report(texts["thesaurus.noSynonyms"], NotificationSeverity.Warning);
             return;
         }
         var word = content.Text[start..end];
@@ -150,14 +150,14 @@ public sealed class FolioSpellingCommands(
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;
         }
-        var synonyms = book.Lookup(word).SelectMany(meaning => meaning.Synonyms.Select(synonym => (Synonym: synonym, meaning.PartOfSpeech)))
-            .DistinctBy(item => item.Synonym).Take(40).ToList();
+        var synonyms = book.Lookup(word).SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note)))
+            .DistinctBy(choice => choice.Synonym).Take(40).ToList();
         if (synonyms.Count == 0)
         {
-            status.Report(texts["thesaurus.noWord"], NotificationSeverity.Warning);
+            status.Report(texts["thesaurus.noSynonyms"], NotificationSeverity.Warning);
             return;
         }
-        if (await synonymsPrompt.AskAsync(word, [.. synonyms.Select(item => new ThesaurusChoice(item.Synonym, item.PartOfSpeech))],
+        if (await synonymsPrompt.AskAsync(word, synonyms,
                 "command.folio.spelling.thesaurus.title", ct).ConfigureAwait(true) is not { } replacement) return;
         editor.Replace(DocumentRange.In(editor.Caret.ParagraphId, start, end), replacement);
     }

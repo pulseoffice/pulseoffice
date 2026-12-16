@@ -36,7 +36,7 @@ public sealed class PopoverService(
         var completion = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var flyout = new Flyout
         {
-            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            Placement = PlacementBeside(beside),
             ShowMode = FlyoutShowMode.Standard,
             Content = Frame(content, options),
         };
@@ -74,6 +74,11 @@ public sealed class PopoverService(
         }
     }
 
+    private static PlacementMode PlacementBeside(Control beside) =>
+        TopLevel.GetTopLevel(beside) is { } window && beside.TranslatePoint(default, window) is { } origin
+            ? PopoverPlacement.For(new Rect(origin, beside.Bounds.Size), window.Bounds.Size)
+            : PlacementMode.BottomEdgeAlignedLeft;
+
     private Control Frame(Control content, DialogOptions options)
     {
         var metrics = DesignTokens.For(InterfaceDensity.Compact);
@@ -91,4 +96,20 @@ public sealed class PopoverService(
 
     private static InputElement? FirstField(Control content) =>
         content.GetLogicalDescendants().OfType<InputElement>().FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled && element is TextBox or NumericUpDown or ComboBox or ListBox or RadioButton or Avalonia.Controls.Primitives.ToggleButton);
+}
+
+public static class PopoverPlacement
+{
+    public static PlacementMode For(Rect anchor, Size window)
+    {
+        var below = anchor.Center.Y <= window.Height / 2;
+        var fromLeft = anchor.Center.X <= window.Width / 2;
+        return (below, fromLeft) switch
+        {
+            (true, true) => PlacementMode.BottomEdgeAlignedLeft,
+            (true, false) => PlacementMode.BottomEdgeAlignedRight,
+            (false, true) => PlacementMode.TopEdgeAlignedLeft,
+            _ => PlacementMode.TopEdgeAlignedRight,
+        };
+    }
 }

@@ -71,6 +71,7 @@ public sealed class FolioImageCommands(
         Viewing("folio.image.sizeCheck") with
         {
             Surface = CommandSurface.Advanced,
+            ReportsFindings = true,
             EnabledWhen = _ => Editor is { } editor && editor.Document.Objects.All.Any(item => item.Content is EmbeddedContent { Value: RasterImageObject }),
             Execute = (_, _) => SizeCheckAsync(),
         },

@@ -87,18 +87,18 @@ public sealed class RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, 
         if (run.AsianFont is { Length: > 0 } asian)
             foreach (var span in scripts.Split(text, start, length).Where(span => span.Asian))
                 formatted.SetFontFamily(new FontFamily($"{asian}, {family}, Inter, Helvetica, Arial"), span.Start, span.Length);
-        formatted.SetForegroundBrush(run.Outline ? Brushes.Transparent : new SolidColorBrush(
-            Color.FromUInt32(links.Ink(run, theme))), start, length);
+        var ink = new SolidColorBrush(Color.FromUInt32(links.Ink(run, theme)));
+        formatted.SetForegroundBrush(run.Outline ? Brushes.Transparent : ink, start, length);
 
-        if (Decorations(run) is { Count: > 0 } decorations) formatted.SetTextDecorations(decorations, start, length);
+        if (Decorations(run, run.Outline ? ink : null) is { Count: > 0 } decorations) formatted.SetTextDecorations(decorations, start, length);
     }
 
-    private TextDecorationCollection Decorations(TextRun run)
+    private TextDecorationCollection Decorations(TextRun run, IBrush? stroke)
     {
         var decorations = new TextDecorationCollection();
-        if (links.Underlined(run)) decorations.Add(new TextDecoration { Location = TextDecorationLocation.Underline });
-        if (run.Strikethrough) decorations.Add(new TextDecoration { Location = TextDecorationLocation.Strikethrough });
-        if (run.Overline) decorations.Add(new TextDecoration { Location = TextDecorationLocation.Overline });
+        if (links.Underlined(run)) decorations.Add(new TextDecoration { Location = TextDecorationLocation.Underline, Stroke = stroke });
+        if (run.Strikethrough) decorations.Add(new TextDecoration { Location = TextDecorationLocation.Strikethrough, Stroke = stroke });
+        if (run.Overline) decorations.Add(new TextDecoration { Location = TextDecorationLocation.Overline, Stroke = stroke });
         return decorations;
     }
 }

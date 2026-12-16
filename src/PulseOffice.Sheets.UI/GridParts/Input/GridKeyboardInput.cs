@@ -14,7 +14,8 @@ internal sealed class GridKeyboardInput(
     GridRenderServices services,
     FreeformDrawing drawing,
     PulseOffice.UI.Controls.Shortcuts.TypingChordGuard chords,
-    PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges)
+    PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges,
+    PulseOffice.Sheets.UI.GridParts.Painting.CellDecorationPainter decorations)
 {
     private static readonly PulseOffice.UI.Controls.Shapes.NudgeSteps PixelSteps = new(5, 1);
 
@@ -43,7 +44,10 @@ internal sealed class GridKeyboardInput(
 
         if (e.Key == Key.Down && e.KeyModifiers == KeyModifiers.Alt && sheet is not null)
         {
-            notifications.Choices(viewport.AnchorOf(selection.Active));
+            var anchor = viewport.AnchorOf(selection.Active);
+            if (decorations.FilterButtonAt(sheet, anchor) is { } column)
+                notifications.Filter(new SheetGridView.FilterButtonRequest(column, decorations.FilterButtonBox(viewport.CellRect(anchor))));
+            else notifications.Choices(anchor);
             e.Handled = true;
             return true;
         }

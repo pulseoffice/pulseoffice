@@ -19,6 +19,16 @@ public sealed class WordTokenizerTests
     }
 
     [Fact]
+    public void SoftHyphensAndJoinersStayInsideTheWordButNotInItsSpelling()
+    {
+        var words = _tokenizer.Words("la di\u00ADmo\u00ADra e\u200Dco\u00AD");
+
+        Assert.Equal(["la", "dimora", "eco"], words.Select(word => word.Text));
+        Assert.Equal((3, 8), (words[1].Start, words[1].Length));
+        Assert.Equal(4, words[2].Length);
+    }
+
+    [Fact]
     public void LaPunteggiaturaNonEntraNellaParola()
     {
         var words = _tokenizer.Words("Ciao, mondo!");

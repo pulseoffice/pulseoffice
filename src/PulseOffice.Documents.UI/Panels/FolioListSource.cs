@@ -13,16 +13,27 @@ public abstract class FolioListSource : IListPanelSource
     protected FolioListSource(IActiveFolioContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
-        _seen = Editor;
+        Follow(Editor);
         _context.Changed += (_, _) =>
         {
             if (ReferenceEquals(_seen, Editor)) return;
-            _seen = Editor;
+            Follow(Editor);
             Changed?.Invoke(this, EventArgs.Empty);
         };
     }
 
     public event EventHandler? Changed;
+
+    public event EventHandler? ActionsChanged;
+
+    private void Follow(FolioEditor? editor)
+    {
+        if (_seen is not null) _seen.Changed -= OnEditorChanged;
+        _seen = editor;
+        if (_seen is not null) _seen.Changed += OnEditorChanged;
+    }
+
+    private void OnEditorChanged(object? sender, EventArgs e) => ActionsChanged?.Invoke(this, EventArgs.Empty);
 
     protected FolioEditor? Editor => _context.Target?.Editor;
 

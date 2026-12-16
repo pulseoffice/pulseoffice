@@ -119,7 +119,7 @@ public sealed class DeckSpellingCommands(
             var paragraphs = element.Text.Paragraphs;
             if (found.Paragraph >= paragraphs.Count) continue;
             var current = paragraphs[found.Paragraph].Text;
-            if (word.Start + word.Length > current.Length || current.Substring(word.Start, word.Length) != word.Text) continue;
+            if (word.Start + word.Length > current.Length || !string.Concat(current.Substring(word.Start, word.Length).Where(character => char.GetUnicodeCategory(character) != System.Globalization.UnicodeCategory.Format)).Equals(word.Text, StringComparison.Ordinal)) continue;
 
             t.GoToSlide(t.Deck.IndexOf(found.Slide));
             t.Select([element]);
@@ -157,9 +157,13 @@ public sealed class DeckSpellingCommands(
         if (slide is null || selection is null) return;
 
         var choices = book.Lookup(word)
-            .SelectMany(meaning => meaning.Synonyms.Select(synonym => new ThesaurusChoice(synonym, meaning.PartOfSpeech)))
+            .SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note)))
             .DistinctBy(choice => choice.Synonym).Take(40).ToList();
-        if (choices.Count == 0) return;
+        if (choices.Count == 0)
+        {
+            status.Report(texts["thesaurus.noSynonyms"], NotificationSeverity.Warning);
+            return;
+        }
 
         if (await synonymsPrompt.AskAsync(word, choices, "command.deck.spelling.thesaurus.title", ct).ConfigureAwait(true) is not { } replacement) return;
 

@@ -8,6 +8,8 @@ namespace PulseOffice.Presentations.UI;
 public interface IDeckTableLooks
 {
     DataTableObject Apply(DataTableObject table, TableLook look, bool headerRow, TableBanding banding);
+
+    bool Shows(DataTableObject table, TableLook look);
 }
 
 public sealed class DeckTableLooks : IDeckTableLooks
@@ -61,6 +63,18 @@ public sealed class DeckTableLooks : IDeckTableLooks
                 OwnLook = true,
             },
         };
+    }
+
+    public bool Shows(DataTableObject table, TableLook look)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(look);
+        if (!table.Style.OwnLook || table.Style.Grid != look.InnerLines || table.Style.AccentHex != Hex(look.HeaderFill ?? look.BorderColor)) return false;
+        var actual = table.CellFormats.ToDictionary(format => (format.Row, format.Column), format => format.Look);
+        return Apply(table, look, table.Style.HeaderRow, table.Style.ToBanding()).CellFormats.All(expected =>
+            actual.TryGetValue((expected.Row, expected.Column), out var have) && have is not null && expected.Look is { } want
+            && have.FillHex == want.FillHex && have.TextHex == want.TextHex && have.Bold == want.Bold
+            && have.Top == want.Top && have.Bottom == want.Bottom && have.Left == want.Left && have.Right == want.Right);
     }
 
     private string Hex(uint argb) => new ArgbColor(argb).ToHashedHex();

@@ -224,4 +224,54 @@ public sealed class DeckRound9AuditTests : IDisposable
         Assert.Same(before, target.Deck.MasterOf(other));
         Assert.NotSame(before, target.Deck.MasterOf(opened));
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Hovering_the_theme_gallery_previews_the_theme_and_keeps_the_current_slide() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        var target = shell.Target;
+        for (var i = 0; i < 4; i++) target.Actions.AddSlide(SlideLayout.TitleOnly, target.Deck.Slides.Count);
+        Dispatcher.UIThread.RunJobs();
+        target.GoToSlide(0);
+        Dispatcher.UIThread.RunJobs();
+        var original = target.Deck.Theme;
+        var spec = (PulseOffice.UI.Commands.ChoiceSpec)shell.Service<CommandRegistry>().Find(new CommandId("deck.design.themes"))!.RibbonControl!;
+        var other = spec.Choices().First(choice => choice.Key != spec.Current());
+
+        spec.Hover!(other.Key);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotEqual(original, target.Deck.Theme);
+        Assert.Equal(0, target.Deck.IndexOf(target.CurrentSlide()!));
+
+        spec.Hover(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(original, target.Deck.Theme);
+        Assert.Equal(0, target.Deck.IndexOf(target.CurrentSlide()!));
+        Assert.False(target.Actions.History.CanRedo);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Previewing_a_theme_in_the_panel_keeps_the_current_slide() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        var target = shell.Target;
+        for (var i = 0; i < 6; i++) target.Actions.AddSlide(SlideLayout.TitleOnly, target.Deck.Slides.Count);
+        Dispatcher.UIThread.RunJobs();
+        target.GoToSlide(0);
+        Dispatcher.UIThread.RunJobs();
+        var workspace = shell.Service<IDocumentWorkspace>();
+        var running = shell.Service<CommandExecutor>().ExecuteAsync(shell.Service<CommandRegistry>().Find(new CommandId("deck.design.themeDialog"))!, workspace.Context);
+        Dispatcher.UIThread.RunJobs();
+        var view = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(shell.Service<ShellWindow>())
+            .OfType<PulseOffice.Presentations.UI.Themes.ThemeDialogView>().Single();
+
+        view.ThemeGallery.Select(4);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, target.Deck.IndexOf(target.CurrentSlide()!));
+
+        view.ThemeGallery.Invoke();
+        await running;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, target.Deck.IndexOf(target.CurrentSlide()!));
+    }, CancellationToken.None);
 }

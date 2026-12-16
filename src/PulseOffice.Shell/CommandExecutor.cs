@@ -82,7 +82,7 @@ public sealed class CommandExecutor(
 
         Executed?.Invoke(this, command);
         var messages = heard.Select(notification => notification.Message).ToList();
-        var refusals = heard.Where(notification => notification.Severity is NotificationSeverity.Warning or NotificationSeverity.Error).ToList();
+        var refusals = heard.Where(notification => !command.ReportsFindings && notification.Severity is NotificationSeverity.Warning or NotificationSeverity.Error).ToList();
         if (refusals.Count > 0 || checks.Refused)
         {
             logger.LogDebug("Command {Command} was refused", command.Id);
