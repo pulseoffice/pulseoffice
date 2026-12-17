@@ -8,14 +8,34 @@ public interface ILivePreviewPanels
         CancellationToken ct, string? returnTo = null) where T : class;
 }
 
+public interface ILivePreviewModals
+{
+    Task<T?> EditAsync<T>(UndoStack history, string titleKey, string description, ILivePreviewContent view, Action<T> preview,
+        CancellationToken ct) where T : class;
+}
+
 public sealed class LivePreviewPanels(ISidePanelDialogs panels) : ILivePreviewPanels
 {
-    public async Task<T?> EditAsync<T>(UndoStack history, string key, string description, ILivePreviewContent view, Action<T> preview,
-        CancellationToken ct, string? returnTo = null) where T : class
+    public Task<T?> EditAsync<T>(UndoStack history, string key, string description, ILivePreviewContent view, Action<T> preview,
+        CancellationToken ct, string? returnTo = null) where T : class =>
+        new LivePreviewRun<T>(history, description, view, preview).RunAsync(() => panels.ShowAsync<T>(key, view, ct, returnTo));
+}
+
+public sealed class LivePreviewModals(IFlowModals modals) : ILivePreviewModals
+{
+    public Task<T?> EditAsync<T>(UndoStack history, string titleKey, string description, ILivePreviewContent view, Action<T> preview,
+        CancellationToken ct) where T : class =>
+        new LivePreviewRun<T>(history, description, view, preview).RunAsync(() => modals.ShowAsync<T>(view, titleKey, ct));
+}
+
+public sealed class LivePreviewRun<T>(UndoStack history, string description, ILivePreviewContent view, Action<T> preview) where T : class
+{
+    public async Task<T?> RunAsync(Func<Task<T?>> show)
     {
         ArgumentNullException.ThrowIfNull(history);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(preview);
+        ArgumentNullException.ThrowIfNull(show);
         var session = new LivePreviewSession(history, description);
         void OnChanged(object? sender, EventArgs e)
         {
@@ -24,7 +44,7 @@ public sealed class LivePreviewPanels(ISidePanelDialogs panels) : ILivePreviewPa
         view.PreviewChanged += OnChanged;
         try
         {
-            return await panels.ShowAsync<T>(key, view, ct, returnTo).ConfigureAwait(true);
+            return await show().ConfigureAwait(true);
         }
         finally
         {

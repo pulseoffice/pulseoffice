@@ -671,7 +671,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     {
         _shown = _documentation.Search(Module, _search.Text ?? string.Empty);
 
-        _topics.ItemsSource = _shown.Select(topic => topic.Title).ToList();
+        _topics.ItemsSource = _shown.Select((topic, index) => _detail.TopicItem(_shown, index)).ToList();
         _topics.FontSize = _metrics.FontSizeSmall;
 
         if (_shown.Count > 0) _topics.SelectedIndex = 0;

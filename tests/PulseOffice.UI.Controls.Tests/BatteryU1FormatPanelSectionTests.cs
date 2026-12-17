@@ -46,4 +46,20 @@ public sealed class BatteryU1FormatPanelSectionTests
         window.Close();
         return Task.CompletedTask;
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Opening_a_section_by_hand_closes_the_open_one() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var panel = new FormatPanel(new FormatPanelServices(new Selection(), [new ChartSections()], new FormatEditRounds(), new FormatPanelRequests(), new TextCatalog(UiLanguage.English)));
+        var window = new Window { Width = 300, Height = 400, Content = panel };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(panel).OfType<Expander>().Last().IsExpanded = true;
+
+        Assert.True(panel.IsExpanded("chartTitles"));
+        Assert.False(panel.IsExpanded("chartType"));
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
 }

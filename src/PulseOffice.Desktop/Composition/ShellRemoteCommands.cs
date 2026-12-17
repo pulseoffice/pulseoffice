@@ -81,11 +81,11 @@ public sealed class ShellRemoteCommands(
 
     private async Task<RemoteChoice?> ChooseAsync(bool saving, string? suggested, CancellationToken ct) =>
         await dialogs.ShowAsync<RemoteChoice>(
-            new RemoteBrowserView(connections, storages, credentials, fileNames, texts, diagnostics, saving, suggested, signIn, icons),
+            new RemoteBrowserView(connections, storages, credentials, fileNames, texts, diagnostics, saving, icons, suggested, signIn),
             new DialogOptions
             {
                 TitleKey = saving ? "remote.save.title" : "remote.open.title",
-                PreferredWidth = 620,
+                PreferredWidth = 820,
             },
             ct).ConfigureAwait(true);
 

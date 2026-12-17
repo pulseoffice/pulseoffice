@@ -32,6 +32,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
     private readonly IDatabaseProviderNames _providerNames;
     private readonly ListBox _tables = new();
     private readonly TextBox _sql = new() { AcceptsReturn = true, Height = 76 };
+    private readonly TextBlock _advanceHint = new() { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
     private readonly CheckBox _headers = new() { IsChecked = true };
     private readonly TextBlock _outcome = new() { TextWrapping = TextWrapping.Wrap };
     private readonly DataPreviewControl _preview;
@@ -176,6 +177,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
 
         actions.Children.Add(load);
         actions.Children.Add(_headers);
+        actions.Children.Add(_advanceHint);
 
         var previewCaption = _parts.Caption(_texts["data.import.preview"]);
         previewCaption.Margin = new Thickness(0, _metrics.SpacingMedium, 0, _metrics.SpacingSmall / 2);
@@ -209,6 +211,15 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         layout.Children.Add(plate);
 
         return layout;
+    }
+
+    public string AdvanceHint => _advanceHint.IsVisible ? _advanceHint.Text ?? string.Empty : string.Empty;
+
+    public void ShowAdvanceHint(string text)
+    {
+        _advanceHint.Text = text;
+        _advanceHint.IsVisible = text.Length > 0;
+        Avalonia.Automation.AutomationProperties.SetHelpText(_sql, text);
     }
 
     public string Outcome => _outcome.Text ?? string.Empty;

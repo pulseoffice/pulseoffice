@@ -45,7 +45,28 @@ public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwn
             .WithAction(texts["dialog.step.back"], () => Go(Current - 1), out _back)
             .WithAction(texts["dialog.step.next"], () => _ = AdvanceAsync(), out _next, primary: true)
             .WithAction(finishLabel, () => _ = FinishAsync(), out _done, primary: true);
-        Content = new StackPanel { Spacing = _metrics.SpacingMedium, Children = { _strip, _body } };
+        _strip.Margin = new Avalonia.Thickness(0, 0, 0, _metrics.SpacingMedium);
+        DockPanel.SetDock(_strip, Dock.Top);
+        Content = new DockPanel
+        {
+            Children =
+            {
+                _strip,
+                new ScrollViewer
+                {
+                    Content = _body,
+                    HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+                    VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+                },
+            },
+        };
+        AddHandler(KeyDownEvent, (_, args) =>
+        {
+            if (args.Key != Key.Enter || args.KeyModifiers is not (KeyModifiers.Control or KeyModifiers.Meta)) return;
+            args.Handled = true;
+            if (Current < _steps.Count - 1) _ = AdvanceAsync();
+            else _ = FinishAsync();
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         KeyDown += (_, args) =>
         {
             if (args.KeyModifiers != KeyModifiers.Alt) return;

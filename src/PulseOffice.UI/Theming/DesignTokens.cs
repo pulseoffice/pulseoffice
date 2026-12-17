@@ -4,7 +4,7 @@ public enum InterfaceDensity { Compact, Comfortable, Touch }
 
 public static class DesignTokens
 {
-    public const string ShellAccent = "#6B7280";
+    public const string ShellAccent = "#5D5FEF";
 
     public const double SubtleAccentOpacity = 0.14;
 

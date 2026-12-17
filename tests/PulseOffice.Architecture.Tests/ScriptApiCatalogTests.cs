@@ -131,6 +131,36 @@ public sealed class ScriptApiCatalogTests
         Assert.Equal(new TextCatalog(UiLanguage.German)["api.application.summary"], german);
         Assert.Equal(german, api.Catalog.Roots[0].Documentation);
     }
+
+    [Fact]
+    public void Diagnostic_members_come_after_every_documented_member()
+    {
+        var catalog = new ScriptApiCatalog();
+        ApiSymbol Root(string name) => new()
+        {
+            Name = name,
+            Kind = ApiSymbolKind.Class,
+            QualifiedName = name,
+            Module = PulseOffice.Foundation.Modules.ModuleKind.Sheets,
+            Members =
+            [
+                new ApiSymbol { Kind = ApiSymbolKind.Method, Name = "Info", QualifiedName = name + ".Info", IsDiagnostic = true },
+                new ApiSymbol { Kind = ApiSymbolKind.Property, Name = "Value", QualifiedName = name + ".Value" },
+            ],
+        };
+        catalog.Register(Root("first"));
+        catalog.Register(Root("second"));
+
+        var titles = new ScriptDocumentation(new FixedApi(catalog)).Topics(PulseOffice.Foundation.Modules.ModuleKind.Sheets).Select(topic => topic.Title);
+
+        Assert.Equal(["first", "first.Value", "second", "second.Value", "first.Info", "second.Info"], titles);
+    }
+
+    private sealed class FixedApi(ScriptApiCatalog catalog) : IScriptApiProvider
+    {
+        public ScriptApiCatalog Catalog => catalog;
+    }
+
     [Theory]
     [InlineData(UiLanguage.Italian)]
     [InlineData(UiLanguage.English)]

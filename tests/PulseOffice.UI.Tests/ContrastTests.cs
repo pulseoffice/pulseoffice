@@ -50,6 +50,15 @@ public sealed class ContrastTests
         }
     }
 
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public void Without_a_module_primary_buttons_keep_the_brand_accent_instead_of_grey(bool dark)
+    {
+        var (fill, _) = new ReadableAccentPalette(_contrast).For(Color.Parse(DesignTokens.ShellAccent), dark ? PaletteVariant.Dark : PaletteVariant.Light);
+        var hsv = fill.ToHsv();
+        Assert.True(hsv.S >= 0.4, $"shell accent {fill} saturation {hsv.S:0.00}");
+    }
+
     [Fact]
     public void Il_rapporto_segue_la_formula_WCAG() =>
         Assert.Equal(21.0, _contrast.Ratio(Colors.Black, Colors.White), 3);

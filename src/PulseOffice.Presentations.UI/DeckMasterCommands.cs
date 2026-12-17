@@ -102,8 +102,8 @@ public sealed class DeckMasterCommands(
         if (Context.Target is not { } t) return;
         var master = t.ViewMode() == DeckViewMode.Master ? t.EditedMaster() : t.CurrentSlide() is { } slide ? t.Deck.MasterOf(slide) : null;
         if (master is null) return;
-        var elements = await panels.EditAsync<MasterElements>(t, "deck.masterElements", texts["deck.action.masterElements"],
-            new Design.MasterElementsView(t.Deck, master, elementViews, inPanel: true),
+        var elements = await panels.EditInModalAsync<MasterElements>(t, "deck.action.masterElements", texts["deck.action.masterElements"],
+            new Design.MasterElementsView(t.Deck, master, elementViews),
             preview =>
             {
                 if (t.Deck.Masters.Contains(master)) t.Actions.ReplaceMaster(master with { Elements = preview });

@@ -297,6 +297,24 @@ method, PASS/FAIL/SKIP, results in `docs/gui-battery/<date>-<os>-U*.md`) and cov
 
 Defects found go to the fix round, then a recheck of the failed items on both systems.
 
+### Side panel or modal: the rule (user decision, 2026-12-17)
+
+After trying wave 2 the user found the mail merge, as a narrow stepped side panel, worse than a modal, and asked for every
+side panel to be reviewed. The rule now is:
+
+- **Side panel**: what the user works with while looking at and editing the document, page after page, without
+  finishing anything: the Format panel, styles and style editing, Find, comments and review, navigator, history,
+  spelling and text review, animations and transitions, conditional formatting rules and the rule editor, the pivot
+  field list beside the live table, the index entry marker, the lists of sections, names, scenarios, bibliography,
+  AutoText and accessibility checks, and Deck's visual galleries with live preview on the slide (theme, background,
+  change master).
+- **Integrated modal with veil** (`IFlowModals`, 760 px, the shared `StepFlowView` inside where there are steps;
+  `ILivePreviewModals` where the document shows each change behind the veil): multi-step wizards and one-shot set-up
+  tasks that need room, block work until finished, and need no editing of the document meanwhile: Folio mail merge,
+  Ledger data import, text to columns, subtotals and remove duplicates, Deck header and footer and master elements.
+
+A new surface picks its host by this rule; both hosts take the same `IDialogContent`, so moving one is a one-line change.
+
 ## Reference captures
 
 The 30 captures of the survey were kept only in a session scratchpad and are gone. What they showed is described in

@@ -57,6 +57,8 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
     {
         var body = bounds.Deflate(new Thickness(0, 3, 0, 0));
         var radius = new CornerRadius(Metrics.RadiusSoft, Metrics.RadiusSoft, 0, 0);
+        var look = ContextualLook(item, selected, hovered, ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+        var band = new Rect(body.X + Metrics.RadiusSoft / 2, body.Y, body.Width - Metrics.RadiusSoft, AccentBar + (look is not null && selected ? 1 : 0));
 
         if (selected)
         {
@@ -64,13 +66,16 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
             var baseline = Bounds.Height - 0.5;
             var accent = this.FindResource("PulseAccent") as IBrush ?? Brushes.SteelBlue;
             context.DrawRectangle(surface, BorderPen(), new RoundedRect(body, radius));
+            if (look is { } tinted) context.DrawRectangle(new SolidColorBrush(tinted.Tint), null, new RoundedRect(body, radius));
             context.DrawLine(SeamPen(surface), new Point(body.X + 1, baseline), new Point(body.Right - 1, baseline));
-
-            var contextual = item is { IsContextual: true, AccentHex: { } hex } && Color.TryParse(hex, out var parsed)
-                ? new SolidColorBrush(parsed)
-                : null;
-            context.FillRectangle(contextual ?? accent, new Rect(body.X + Metrics.RadiusSoft / 2, body.Y, body.Width - Metrics.RadiusSoft, AccentBar));
-            text.SetForegroundBrush(contextual ?? this.FindResource("PulseAccentText") as IBrush ?? accent);
+            context.FillRectangle(look is { } banded ? new SolidColorBrush(banded.Band) : accent, band);
+            text.SetForegroundBrush(look is { } inked ? new SolidColorBrush(inked.Text) : this.FindResource("PulseAccentText") as IBrush ?? accent);
+        }
+        else if (look is { } tinted)
+        {
+            context.DrawRectangle(new SolidColorBrush(tinted.Tint), null, new RoundedRect(body, radius));
+            context.FillRectangle(new SolidColorBrush(tinted.Band), band);
+            text.SetForegroundBrush(new SolidColorBrush(tinted.Text));
         }
         else
         {
@@ -80,6 +85,18 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
 
         context.DrawText(text, new Point(bounds.X + (bounds.Width - text.Width) / 2, bounds.Y + (bounds.Height - text.Height) / 2 + 1));
     }
+
+    public static ContextualTabLook? ContextualLook(RibbonTab item, bool selected, bool hovered, bool dark)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (item is not { IsContextual: true, AccentHex: { } hex } || !Color.TryParse(hex, out var accent)) return null;
+        var strength = (dark ? 0.20 : 0.10) + (hovered && !selected ? 0.10 : 0);
+        var tint = new Color((byte)Math.Round(255 * strength), accent.R, accent.G, accent.B);
+        var text = dark ? new Color(255, Lighten(accent.R), Lighten(accent.G), Lighten(accent.B)) : accent;
+        return new ContextualTabLook(accent, tint, text);
+    }
+
+    private static byte Lighten(byte channel) => (byte)(channel + (255 - channel) * 0.45);
 
     private Pen BorderPen()
     {
@@ -104,3 +121,5 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
 
     protected override void DoubleTappedOn(int index, RibbonTab item) => TabDoubleTapped?.Invoke(this, item);
 }
+
+public sealed record ContextualTabLook(Color Band, Color Tint, Color Text);

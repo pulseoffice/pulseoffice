@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/PulseOffice.UI.Controls/PulseOffice.UI.Controls.csproj" />
+    <ProjectReference Include="../../src/PulseOffice.Remote.UI/PulseOffice.Remote.UI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

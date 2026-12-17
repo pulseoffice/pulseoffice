@@ -26,6 +26,7 @@ public sealed record SignatureRequest(SignatureRequestKind Kind, X509Certificate
 public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterOwner
 {
     private readonly CertificatePicker _picker;
+    private readonly PulseOffice.UI.Controls.Panels.ExpanderAccordion _details = new();
     private bool _signing;
 
     public SignaturesView(IReadOnlyList<SignatureRow> rows, ICertificateChoices certificates, ITextCatalog texts,
@@ -138,12 +139,12 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
             table.Children.Add(content);
         }
 
-        return new Expander
+        return _details.Add(new Expander
         {
             Header = texts["signature.detail.heading"],
             Content = table,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Margin = new Thickness(0, metrics.SpacingSmall, 0, 0),
-        };
+        });
     }
 }

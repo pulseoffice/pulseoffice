@@ -25,7 +25,8 @@ public sealed class DataImportFlow(
     PulseOffice.UI.Icons.IIconCatalog icons,
     ITextCatalog texts,
     IDiagnosticTexts diagnostics,
-    Microsoft.Extensions.Logging.ILogger<DataImportFlow> logger) : IDataImportFlow
+    Microsoft.Extensions.Logging.ILogger<DataImportFlow> logger,
+    PulseOffice.UI.Commands.Shortcuts.IGestureNotation notation) : IDataImportFlow
 {
     public bool HasConnections => connections.All.Count > 0;
 
@@ -37,8 +38,13 @@ public sealed class DataImportFlow(
                 ct).ConfigureAwait(true)
             : null;
 
-    public DataImportView SourceStep() =>
-        new(connections, providers, loader, texts, diagnostics, icons, InterfaceDensity.Compact, stacked: true);
+    public DataImportView SourceStep()
+    {
+        var view = new DataImportView(connections, providers, loader, texts, diagnostics, icons, InterfaceDensity.Compact, stacked: true);
+        var gesture = notation.Display(new PulseOffice.UI.Commands.Shortcuts.GestureChord(PulseOffice.UI.Commands.Shortcuts.ChordModifiers.Primary, "Enter"));
+        view.ShowAdvanceHint(texts.Format("data.import.sql.advance", gesture));
+        return view;
+    }
 
     private async Task<bool> ConnectedAsync(CancellationToken ct)
     {

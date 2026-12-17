@@ -27,9 +27,9 @@ public sealed class MasterElementsView : UserControl, ILivePreviewContent, IDial
     private readonly CheckBox _number = new();
     private readonly Panel _preview = new();
 
-    public MasterElementsView(Presentation deck, SlideMaster master, MasterElementsServices services, bool inPanel = false)
+    public MasterElementsView(Presentation deck, SlideMaster master, MasterElementsServices services)
     {
-        _previewWidth = inPanel ? 240 : 360;
+        _previewWidth = 360;
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _master = master ?? throw new ArgumentNullException(nameof(master));
         _services = services ?? throw new ArgumentNullException(nameof(services));
@@ -48,20 +48,10 @@ public sealed class MasterElementsView : UserControl, ILivePreviewContent, IDial
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         var checks = new StackPanel { Spacing = metrics.SpacingSmall, VerticalAlignment = VerticalAlignment.Center, Children = { _date, _footer, _number } };
-        Control layout;
-        if (inPanel)
-        {
-            frame.HorizontalAlignment = HorizontalAlignment.Left;
-            layout = new StackPanel { Spacing = metrics.SpacingMedium, Children = { checks, frame } };
-        }
-        else
-        {
-            var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
-            Grid.SetColumn(checks, 1);
-            columns.Children.Add(frame);
-            columns.Children.Add(checks);
-            layout = columns;
-        }
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
+        Grid.SetColumn(checks, 1);
+        layout.Children.Add(frame);
+        layout.Children.Add(checks);
         Content = new StackPanel
         {
             Spacing = metrics.SpacingMedium,

@@ -16922,3 +16922,111 @@ balloon or popover is the only path, and those services are required dependencie
   in the Windows screenshot the short title lay entirely behind the opaque card.
 - Mail merge preview with soft hyphens: verified live with a SQLite source (Italian 100 %): line breaks at soft hyphens
   show a visible hyphen ("Donau-", "kapitäns-"); no change needed.
+
+## UX round 1: contextual tab highlight and one-open-section accordions (2026-12-17)
+
+- **Contextual ribbon tabs are highlighted** as in other office suites: `RibbonTabStrip` asks `ContextualLook` (a pure
+  computation over the tab's accent, selection, hover and theme) for a band, a tint and a text colour. A contextual tab
+  (Picture, Table, Chart, Object… in all three modules, accent of the owning module) always shows a 2 px accent band on
+  top, an accent tint behind the header (10% light, 20% dark, 10 points more on hover) and accent text (lightened by 45%
+  towards white in the dark theme for contrast); selected, it keeps the raised surface plus the tint and a 3 px band.
+  Normal tabs are unchanged.
+- **Accordions open one section at a time**: the shared `ExpanderAccordion` (UI.Controls, Panels) collapses the other
+  members when one opens and, on adding an already open member while another is open, closes the new one, so the first
+  (or the previously open, or the requested) section stays the one open. Wired into every stacked group of expanders:
+  the Format side panel (`FormatPanel`, one accordion per rebuild; the remembered section follows), `FormSectionsPanel`
+  (sectioned form modals and panels), the stacked pages of `ShapeStyleView` (shape fill, line, effects…), the Ledger
+  filter menu's criteria folds (`FilterMenuView`) and the per-signature details in `SignaturesView`. Single expanders
+  (`FindChoicesGrid`) need no group. Keyboard access and automation names are those of the plain `Expander`.
+- Tests: `RibbonContextualHighlightTests` (look of contextual tabs in both themes and on hover; the accordion rule) and
+  `BatteryU1FormatPanelSectionTests.Opening_a_section_by_hand_closes_the_open_one`.
+- Live on Linux (Xvfb, Italian interface): Ledger chart (Oggetto, Grafico tabs in green), Folio table (Tabella in blue)
+  and Deck shape (Oggetto in red) show tinted, banded, coloured contextual tabs in light and dark themes, selected and
+  not; the Format panel of a Ledger chart keeps one section open (Tipo di grafico, then Legenda, then Dati).
+## UX wave 2 review: guided flows and set-up forms back to modals (2026-12-17)
+
+The user found the mail merge, as a narrow stepped side panel, worse than a modal, and asked for every side panel page
+to be reviewed. The rule is now in `docs/ux-plan.md` ("Side panel or modal: the rule").
+
+- Inventory and decision. Kept as side panels (worked with while editing): Format, styles and style edit, Find,
+  navigator, review/comments, history, text review, index entry, sections, names, scenarios, bibliography, AutoText,
+  accessibility, conditional formatting rules and rule editor, pivot fields, animations, Deck theme, background and
+  change master (visual galleries with live preview on the slide). Moved to integrated modals with veil: Folio mail
+  merge, Ledger data import, text to columns, subtotals, remove duplicates (guided flows or one-shot set-up tasks that
+  need room and no editing meanwhile), Deck header and footer and master elements (set-up forms with their own
+  preview).
+- Shared pieces (UI.Controls/Panels): `IFlowModals`/`FlowModals` shows any `IDialogContent` (a `StepFlowView` with
+  steps) through `IDialogService` at 760 px with a title key; `ILivePreviewModals`/`LivePreviewModals` is the modal
+  twin of `ILivePreviewPanels`, both now running the shared `LivePreviewRun<T>` (preview applied and reverted through
+  `LivePreviewSession`, the caller commits one undo step). Dialog titles reuse the existing `panel.<page>.title` keys
+  (`command.deck.insert.headerFooter.title` and `deck.action.masterElements` for Deck). `IDeckPanelEditing` gained
+  `EditInModalAsync`. The Deck header and footer and master elements views lost their unused narrow panel layout
+  (`inPanel`); the seven panel page icons of the moved surfaces were removed from `PanelIcons`.
+- Live on Linux (display :96, offline, Italian, then German and dark): mail merge end to end with a SQLite source
+  (connection added in the stacked data connections modal, table, preview of the rows, field inserted, preview of
+  record 1 and 2, recipients, result by Enter, merged document with 3 pages); subtotals (live rows behind the veil,
+  Esc reverts, OK applies, one Ctrl+Z restores); remove duplicates, text to columns; data import end to end (rows
+  placed behind the veil, Insert, one Ctrl+Z); Deck header and footer and master elements in the dark theme; mail
+  merge labels in German fit. Note: in the data source step Enter in the SQL box adds a line (multi-line box), so
+  Next is reached by click or Tab; the modal height follows each step.
+- Tests: `FlowModalsTests` (title key and width; live preview shown during the modal, reverted after, no step left).
+  Fakes updated: `AnsweringLivePanels` (both interfaces), Deck `ScriptedPanels`, `IconCatalogTests` page list.
+- Follow-up (same day): the step-flow modal has a fixed height (`FlowModals.FlowHeight`, 720 px, clamped to the
+  window). The step body scrolls inside it, so the size no longer jumps between steps. Ctrl+Enter (⌘↩ on macOS)
+  advances or finishes from anywhere in a `StepFlowView`, multi-line boxes included; plain Enter still adds a line in
+  the SQL box. A hint beside it (`data.import.sql.advance`, five languages, key name from `IGestureNotation`) says so.
+  Verified live in German. Test: `FlowModalsTests` (height; Enter versus Ctrl+Enter in a multi-line box).
+## Remote archive modal redesign (2026-12-17)
+
+The "Open from remote storage" modal showed two empty grey boxes, a bare back arrow, "New archive / Edit" links and a
+disabled "OK". It is rebuilt from three parts, and the same view serves "Save to remote storage" (one view, two modes):
+- `RemoteArchiveList` (Remote.UI): archives with the service icon (server for WebDAV, cloud for the cloud services) and
+  a status line (WebDAV host, "signed in" or "sign-in needed"); edit and delete buttons appear on hover or on the
+  selected row, F2 and Delete do the same from the keyboard, and the context menu offers both. Deleting keeps the
+  password in memory and offers "Undo" in the note line, which saves the archive and its password back.
+- `RemoteFolderPane` (Remote.UI): a clickable breadcrumb (archive › folder › subfolder) instead of the back arrow, a
+  filter box, a table with Name, Modified and Size columns, folders first; double click or Enter opens a file or enters
+  a folder, Backspace goes up, Down in the filter moves into the list. Reading shows an indeterminate bar, a failed
+  listing an error with the server's message and "Retry"; an older read finishing late is ignored. Rows carry
+  screen-reader names (name, size, date or "folder").
+- Two new shared components in `PulseOffice.UI.Controls`: `BreadcrumbBar` (Navigation) and `ListStateView` (Lists: empty,
+  loading and error states with an optional action), for any list that loads.
+- Without archives the whole body is a welcome state: icon, one line naming the services, primary "Add archive".
+  The footer's primary button says "Open" (or "Save") and is enabled only with a file selected (or, saving, with a name
+  and an archive read). Sign-in services that are not signed in show a "Sign in to …" state with the sign-in action.
+- Dialog 820 px wide, body 420 px high, minimum 640 px. Eight unused text keys removed, twenty-four added in the five
+  languages.
+Test: `RemoteBrowserRedesignTests` (UI.Controls.Tests, which now references Remote.UI): welcome state, Open enabled only
+on files, Enter/Backspace/breadcrumb navigation, filter, error with retry, delete and undo, Save label.
+- Two defects found by the tests and fixed: choosing the archive on reload read the folder twice (selection change and
+  explicit call), and the filter box's deferred text-changed event after a failed read replaced the error with "folder
+  empty". While adding the first archive the empty archive column is hidden; the saved note mentions the keychain only
+  when a password was stored (`remote.savedWithoutPassword`).
+- Live on Linux (virtual display, offline, a local WebDAV server started inside the app's network namespace): welcome
+  state, archive added through the editor, listing with columns, breadcrumb navigation into a subfolder, Open enabled on
+  a file only, error with the server's message after stopping the server, loading bar against a server that never
+  answers, dark theme, German labels (open and save modal; "Erneut versuchen", "Diesen Ordner filtern" fit).
+  Dates in the list still follow the system region, as before.
+
+## Remote dates, shell accent and Deck stage beside the inspector (2026-12-17)
+
+- **Remote archive dates** followed the system region: the Modified column of `RemoteFolderPane` formatted with
+  `CultureInfo.CurrentCulture`, so a German interface on an Italian system showed "17 dic 2026". It now formats with
+  `InterfaceCulture` (the interface language's culture, the system region kept only when its language matches), as
+  the dictionary manager does. Live, German interface under `it_IT`: "17 Dez. 2026". Test:
+  `RemoteBrowserRedesignTests.The_modified_column_follows_the_interface_language_not_the_system_region`.
+- **Primary buttons were grey with no module open**: the shell accent (`DesignTokens.ShellAccent`) was a neutral grey,
+  `#6B7280`, so "Open", "Retry", "Add archive" and the focus ring on the welcome page and in modals opened from it read
+  as disabled. The shell accent is now the brand indigo `#5D5FEF` (the splash bar uses the same token); the first choice,
+  the mark's `#4F46E5`, failed the 3:1 fill contrast on dark surfaces (2.83), `#5D5FEF` keeps white text at 4.83:1 and
+  3:1 on every dark background. The shell no longer forces the accent text to the primary text colour. Live, light and
+  dark: indigo "Öffnen" in the remote modal, indigo focus ring on the welcome search box. Test:
+  `ContrastTests.Without_a_module_primary_buttons_keep_the_brand_accent_instead_of_grey`.
+- **Deck motion inspector beside the Format panel**: the transitions/animations column is Deck's permanent inspector
+  (shown whenever the window is wide enough), not a pane opened by inserting a shape; inserting a rectangle opens
+  nothing by itself. The defect was in `DeckColumns`: it decided to keep the inspector assuming the slide rail would
+  shrink to its narrowest width, but fitted the rail leaving the stage only 320 px, so at 1366 px with the Format panel
+  open the slide got 619 px instead of the promised 640. The rail is now fitted leaving
+  `ComfortableStageBesideInspector` whenever the inspector shares the row with a side panel (it narrows and returns to
+  its remembered width when the panel closes). Live at 1366×900: stage 619 → 641 px. Test:
+  `BatteryU1NarrowInspectorTests.Beside_a_side_panel_the_slide_keeps_a_comfortable_width_while_the_inspector_shows`.

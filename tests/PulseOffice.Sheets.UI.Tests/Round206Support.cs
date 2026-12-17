@@ -106,8 +106,11 @@ internal sealed class Round206Scene
     };
 }
 
-internal sealed class AnsweringLivePanels(object? answer) : PulseOffice.UI.Controls.Panels.ILivePreviewPanels
+internal sealed class AnsweringLivePanels(object? answer) : PulseOffice.UI.Controls.Panels.ILivePreviewPanels, PulseOffice.UI.Controls.Panels.ILivePreviewModals
 {
+    public Task<T?> EditAsync<T>(UndoStack history, string titleKey, string description, PulseOffice.UI.Controls.Panels.ILivePreviewContent view,
+        Action<T> preview, CancellationToken ct) where T : class => EditAsync(history, titleKey, description, view, preview, ct, null);
+
     public List<string> Keys { get; } = [];
 
     public Task<T?> EditAsync<T>(UndoStack history, string key, string description, PulseOffice.UI.Controls.Panels.ILivePreviewContent view,

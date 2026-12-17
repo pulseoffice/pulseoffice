@@ -39,7 +39,7 @@ public sealed class SplashWindow : Window, IStartupProgressDisplay
             Height = 6,
             MinHeight = 6,
             CornerRadius = new CornerRadius(3),
-            Foreground = new SolidColorBrush(Color.Parse("#4F46E5")),
+            Foreground = new SolidColorBrush(Color.Parse(DesignTokens.ShellAccent)),
         };
 
         var name = new TextBlock

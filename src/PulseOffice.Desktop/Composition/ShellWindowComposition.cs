@@ -66,6 +66,8 @@ internal static class ShellWindowComposition
         services.AddSingleton<ISidePanelHost>(provider => new FocusedSidePanelHost(provider.GetRequiredService<IShellWindowFocus>()));
         services.AddSingleton<PulseOffice.UI.Controls.Panels.ISidePanelDialogs>(provider => new PulseOffice.UI.Controls.Panels.SidePanelDialogs(provider.GetRequiredService<ISidePanelHost>()));
         services.AddSingleton<PulseOffice.UI.Controls.Panels.ILivePreviewPanels, PulseOffice.UI.Controls.Panels.LivePreviewPanels>();
+        services.AddSingleton<PulseOffice.UI.Controls.Panels.IFlowModals, PulseOffice.UI.Controls.Panels.FlowModals>();
+        services.AddSingleton<PulseOffice.UI.Controls.Panels.ILivePreviewModals, PulseOffice.UI.Controls.Panels.LivePreviewModals>();
         services.AddSingleton<PulseOffice.UI.Controls.Panels.IListPanels, PulseOffice.UI.Controls.Panels.ListPanels>();
         services.AddSingleton<PulseOffice.Documents.UI.Shell.FolioMailMergeFlow>();
         services.AddSingleton<IRecentCommands>(provider => new RecentCommands(

@@ -45,4 +45,26 @@ public sealed class BatteryU1NarrowInspectorTests
         window.Close();
         return Task.CompletedTask;
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Beside_a_side_panel_the_slide_keeps_a_comfortable_width_while_the_inspector_shows() => Session.Dispatch(() =>
+    {
+        var inspector = new Border { Width = 240 };
+        var stage = new Border();
+        var rail = new Border { Width = 260 };
+        var columns = new DeckColumns(rail, stage, inspector, room => rail.Width = Math.Clamp(room, DeckPaneSettings.NarrowestPane, 260));
+        var side = new PulseOffice.UI.Controls.SidePanelView(new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.Italian));
+        side.Register(new PulseOffice.UI.Controls.SidePanelPage("page", () => new Border()));
+        DockPanel.SetDock(side, Dock.Right);
+        var window = new Window { Width = 1400, Height = 600, Content = new DockPanel { Children = { side, columns } } };
+        window.Show();
+        side.Show("page");
+        window.UpdateLayout();
+        window.UpdateLayout();
+
+        Assert.True(inspector.IsVisible);
+        Assert.True(stage.Bounds.Width >= DeckColumns.ComfortableStageBesideInspector, $"stage {stage.Bounds.Width}");
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
 }

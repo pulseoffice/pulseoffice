@@ -1086,8 +1086,14 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 ## User decisions (2026-12-16, later)
 - New Folio tables already get bordered cells (decision of 2026-12-16); no separate change to the default table style.
-- The two issue #5 ideas on hold (view-only sort, "+" row under tables) are discussed with the user at the end.
+- The two issue #5 ideas on hold: the view-only sort is rejected (user decision, 2026-12-17); the "+" row under tables is rejected too (2026-12-17): the table edge "+" buttons already cover it.
 - Done 2026-12-16 (worklog, "Fallback modals removed"; Deck's table data editor kept for merges and column kinds): remove the fallback modals kept only for headless tests and no-view paths (mail merge wizard, data import chooser,
   text to columns, remove duplicates, subtotals, `PivotPromptView`, comment modal, chart editor `IChartEditor` fallback,
   Deck data editor fallback where the panel covers it), rewriting their tests on the panels; the agent lists the files
   and the coordinator deletes them with `git rm` (user authorization 2026-12-16).
+
+## Remote open modal redesign (user approved, 2026-12-17)
+- "Open from remote archive" modal: empty state with icon, explanation and a prominent "Add archive" button; archive list
+  with service-type icon and status, edit/delete on hover; right side with clickable breadcrumb path and search, file
+  list with type icon, name, date and size, double click opens; primary button "Open", enabled only with a selected
+  file; loading indicator while the archive is read. Starts when one of the two running agents finishes.

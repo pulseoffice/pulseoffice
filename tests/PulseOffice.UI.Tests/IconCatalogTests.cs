@@ -18,9 +18,8 @@ public class IconCatalogTests
         string[] pages =
         [
             "navigator", "review", "textReview", "history", "styles", "format", "find", "indexEntry", "accessibility", "autoText",
-            "bibliography", "conditionalRules", "conditionalRule", "deck.background", "deck.headerFooter", "deck.masterChange",
-            "deck.masterElements", "deck.styles", "deck.theme", "externalData", "mailMerge", "names", "pivotFields",
-            "removeDuplicates", "scenarios", "sections", "styles.edit", "subtotals", "textToColumns",
+            "bibliography", "conditionalRules", "conditionalRule", "deck.background", "deck.masterChange",
+            "deck.styles", "deck.theme", "names", "pivotFields", "scenarios", "sections", "styles.edit",
         ];
         var icons = new PanelIcons();
 

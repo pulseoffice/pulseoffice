@@ -32,7 +32,7 @@ public sealed class DeckColumns : Grid
         if (_rail.IsVisible && double.IsFinite(constraint.Width))
         {
             _inspector.Measure(constraint);
-            _fitRail(constraint.Width - _inspector.DesiredSize.Width - NarrowestStage);
+            _fitRail(constraint.Width - _inspector.DesiredSize.Width - StageReserve());
         }
 
         return base.MeasureOverride(constraint);
@@ -57,6 +57,8 @@ public sealed class DeckColumns : Grid
         if (_sidePanel is not null) _sidePanel.Changed -= OnSidePanelChanged;
         _sidePanel = null;
     }
+
+    private double StageReserve() => _inspector.IsVisible && SharesTheRow() ? ComfortableStageBesideInspector : NarrowestStage;
 
     private void OnSidePanelChanged(object? sender, EventArgs e) => InvalidateMeasure();
 

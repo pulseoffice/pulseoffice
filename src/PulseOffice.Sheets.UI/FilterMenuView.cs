@@ -40,6 +40,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     private readonly TextBlock _more;
     private readonly List<ToggleButton> _colourButtons = [];
     private readonly List<Expander> _folds = [];
+    private readonly PulseOffice.UI.Controls.Panels.ExpanderAccordion _foldGroup = new();
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private bool _syncing;
     private readonly Func<FilterChoice, int>? _preview;
@@ -324,7 +325,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(fold, _kit[titleKey]);
-        _folds.Add(fold);
+        _folds.Add(_foldGroup.Add(fold));
         return fold;
     }
 

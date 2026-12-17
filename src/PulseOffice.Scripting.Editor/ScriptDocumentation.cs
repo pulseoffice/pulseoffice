@@ -29,6 +29,7 @@ public sealed class ScriptDocumentation(IScriptApiProvider api) : IScriptDocumen
     public IReadOnlyList<DocumentationTopic> Topics(ModuleKind module)
     {
         var topics = new List<DocumentationTopic>();
+        var diagnostics = new List<DocumentationTopic>();
 
         foreach (var root in api.Catalog.RootsFor(module).Where(symbol => !symbol.IsAlias))
         {
@@ -40,8 +41,8 @@ public sealed class ScriptDocumentation(IScriptApiProvider api) : IScriptDocumen
                 root.Name,
                 root.Name));
 
-            foreach (var member in root.Members.OrderBy(member => member.IsDiagnostic))
-                topics.Add(new DocumentationTopic(
+            foreach (var member in root.Members)
+                (member.IsDiagnostic ? diagnostics : topics).Add(new DocumentationTopic(
                     $"{root.Name}.{member.Name}",
                     member.Signature ?? member.Name,
                     member.Documentation ?? string.Empty,
@@ -57,6 +58,7 @@ public sealed class ScriptDocumentation(IScriptApiProvider api) : IScriptDocumen
                 });
         }
 
+        topics.AddRange(diagnostics);
         return topics;
     }
 

@@ -15,10 +15,10 @@ public interface IDuplicateRemovalPrompt
 }
 
 public sealed class DuplicateRemovalPrompt(
-    IHeaderRowDetector headers, ITextCatalog texts, PulseOffice.UI.Controls.Panels.ILivePreviewPanels live)
+    IHeaderRowDetector headers, ITextCatalog texts, PulseOffice.UI.Controls.Panels.ILivePreviewModals live)
     : IDuplicateRemovalPrompt
 {
-    public const string PanelKey = "removeDuplicates";
+    public const string TitleKey = "panel.removeDuplicates.title";
 
     public async Task<DuplicateRemovalChoice?> AskAsync(
         Worksheet sheet, CellRange range, PulseOffice.Document.Commands.UndoStack history, Action<DuplicateRemovalChoice> preview, CancellationToken ct)
@@ -37,7 +37,7 @@ public sealed class DuplicateRemovalPrompt(
             new CheckField("case", texts["duplicates.caseSensitive"], false),
         ], texts);
 
-        var answers = await live.EditAsync<Dictionary<string, object>>(history, PanelKey, texts["command.ledger.data.removeDuplicates.title"],
+        var answers = await live.EditAsync<Dictionary<string, object>>(history, TitleKey, texts["command.ledger.data.removeDuplicates.title"],
             new PulseOffice.UI.Controls.Panels.LivePreviewForm(form), shown => preview(Choice(shown, labels, range)), ct).ConfigureAwait(true);
 
         return answers is null ? null : Choice(answers, labels, range);

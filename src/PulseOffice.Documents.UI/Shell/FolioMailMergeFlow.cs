@@ -20,9 +20,9 @@ public sealed record FolioMailMergeFlowRequest(TextDocument Document, MergeData?
 public sealed record FolioMailMergeOutcome(MergeData Data, FolioMergePlan Plan);
 
 public sealed class FolioMailMergeFlow(
-    ISidePanelDialogs panels, IDataImportFlow sources, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog icons)
+    IFlowModals modals, IDataImportFlow sources, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog icons)
 {
-    public const string PanelKey = "mailMerge";
+    public const string TitleKey = "panel.mailMerge.title";
     public const int SourceStep = 0;
     public const int FieldsStep = 1;
     public const int PreviewStep = 2;
@@ -30,7 +30,7 @@ public sealed class FolioMailMergeFlow(
     public async Task<FolioMailMergeOutcome?> RunAsync(FolioMailMergeFlowRequest request, CancellationToken ct)
     {
         var view = Build(request, ct, out var state);
-        if (await panels.ShowAsync<FolioMergePlan>(PanelKey, view, ct).ConfigureAwait(true) is not { } plan || state.Data is not { } data) return null;
+        if (await modals.ShowAsync<FolioMergePlan>(view, TitleKey, ct).ConfigureAwait(true) is not { } plan || state.Data is not { } data) return null;
         return new FolioMailMergeOutcome(data, plan);
     }
 
@@ -77,7 +77,7 @@ public sealed class FolioMailMergeFlow(
             new FlowStep(texts["folio.mailMerge.step.records"], previews[1]) { Ready = () => flowState.Wizard is { Chosen.Count: > 0 } },
             new FlowStep(texts["flow.step.result"], previews[2]) { Ready = () => flowState.Wizard is { Chosen.Count: > 0 } },
         ], texts["folio.mailMerge.merge"], () => Task.FromResult<object?>(flowState.Wizard?.Plan()), texts, start: start);
-        AutomationProperties.SetName(flow, texts["panel.mailMerge.title"]);
+        AutomationProperties.SetName(flow, texts[TitleKey]);
         return flow;
     }
 

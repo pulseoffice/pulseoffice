@@ -76,6 +76,10 @@ public sealed class DeckRound9AuditTests : IDisposable
         public async Task<T?> EditAsync<T>(DeckTarget target, string key, string description, PulseOffice.UI.Controls.Panels.ILivePreviewContent view,
             Action<T> preview, CancellationToken ct, string? returnTo = null) where T : class =>
             await answer((Control)view).ConfigureAwait(true) as T;
+
+        public async Task<T?> EditInModalAsync<T>(DeckTarget target, string titleKey, string description, PulseOffice.UI.Controls.Panels.ILivePreviewContent view,
+            Action<T> preview, CancellationToken ct) where T : class =>
+            await answer((Control)view).ConfigureAwait(true) as T;
     }
 
     private sealed class ScriptedDialogs(Func<Control, Task<object?>> answer) : IDialogService

@@ -48,6 +48,7 @@ public sealed class FormatPanel : UserControl
     private readonly StackPanel _sections;
     private readonly HashSet<string> _expanded = [];
     private readonly Dictionary<string, Expander> _shown = [];
+    private PulseOffice.UI.Controls.Panels.ExpanderAccordion _accordion = new();
 
     private string? _identity;
     private object? _state;
@@ -145,6 +146,7 @@ public sealed class FormatPanel : UserControl
         ProtectionNotice = null;
         _sections.Children.Clear();
         _shown.Clear();
+        _accordion = new();
         var target = _services.Selection.Current;
         _identity = target?.Identity;
         _state = target?.State;
@@ -204,6 +206,7 @@ public sealed class FormatPanel : UserControl
             else _expanded.Remove(section.Key);
             Fill();
         };
+        _accordion.Add(expander);
         Fill();
         _shown[section.Key] = expander;
         return expander;

@@ -114,6 +114,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
     private StackPanel Stacked(Control[] pages, string[] titles, int initialSection)
     {
         var stack = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var accordion = new PulseOffice.UI.Controls.Panels.ExpanderAccordion();
         var first = Math.Clamp(initialSection, 0, pages.Length - 1);
         for (var index = 0; index < pages.Length; index++)
         {
@@ -131,7 +132,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
                 IsExpanded = index == first,
             };
             Avalonia.Automation.AutomationProperties.SetName(expander, _texts[titles[index]]);
-            stack.Children.Add(expander);
+            stack.Children.Add(accordion.Add(expander));
         }
         return stack;
     }

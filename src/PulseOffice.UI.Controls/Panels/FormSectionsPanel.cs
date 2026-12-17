@@ -23,6 +23,7 @@ public sealed class FormSectionsPanel : UserControl, ILivePreviewContent, IDialo
 {
     private readonly List<FormPromptView> _panels = [];
     private readonly List<Expander> _sections = [];
+    private readonly ExpanderAccordion _accordion = new();
     private readonly FormValuesFeed _feed = new();
     private bool _confirming;
 
@@ -54,7 +55,7 @@ public sealed class FormSectionsPanel : UserControl, ILivePreviewContent, IDialo
                 IsExpanded = _sections.Count == 0,
             };
             AutomationProperties.SetName(expander, section.Title);
-            _sections.Add(expander);
+            _sections.Add(_accordion.Add(expander));
             stack.Children.Add(expander);
         }
         _feed.Changed += (_, _) => PreviewChanged?.Invoke(this, EventArgs.Empty);

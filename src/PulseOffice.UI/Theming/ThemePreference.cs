@@ -175,7 +175,7 @@ public sealed class AccentService : IAccentService
         return new Dictionary<string, object>(StringComparer.Ordinal)
         {
             [AccentKey] = new SolidColorBrush(accent),
-            [AccentTextKey] = new SolidColorBrush(module == ModuleKind.Shell ? Palette.Colors(variant)[Palette.Keys.TextPrimary] : text),
+            [AccentTextKey] = new SolidColorBrush(text),
             [AccentSubtleKey] = new SolidColorBrush(accent, variant == PaletteVariant.Light ? DesignTokens.SubtleAccentOpacity : DesignTokens.SubtleAccentOpacityOnDark),
             [FocusRingKey] = new SolidColorBrush(FocusRing(module, variant, accent)),
             ["SystemAccentColor"] = accent,

@@ -60,11 +60,9 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
     private readonly Control _slidesPage;
     private readonly Control _notesPage;
 
-    private readonly bool _inPanel;
 
-    public HeaderFooterView(Presentation deck, Slide slide, HeaderFooterServices services, bool inPanel = false)
+    public HeaderFooterView(Presentation deck, Slide slide, HeaderFooterServices services)
     {
-        _inPanel = inPanel;
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _slide = slide ?? throw new ArgumentNullException(nameof(slide));
         _services = services ?? throw new ArgumentNullException(nameof(services));
@@ -211,8 +209,6 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
             BorderThickness = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Top,
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
-        if (_inPanel)
-            return ReferenceEquals(preview, _slidePreview) ? settings : new StackPanel { Spacing = _metrics.SpacingLarge, Children = { settings, frame } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
         Grid.SetColumn(frame, 1);
         grid.Children.Add(settings);
@@ -245,7 +241,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         _notesFooterText.IsEnabled = _notesFooter.IsChecked == true;
         PreviewChanged?.Invoke(this, EventArgs.Empty);
 
-        if (!_inPanel) ShowSlide(settings);
+        ShowSlide(settings);
 
         var header = _notesHeader.IsChecked == true ? _notesHeaderText.Text : null;
         var footer = _notesFooter.IsChecked == true ? _notesFooterText.Text : null;

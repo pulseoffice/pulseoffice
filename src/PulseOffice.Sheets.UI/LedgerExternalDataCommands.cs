@@ -18,7 +18,7 @@ public sealed class LedgerExternalDataCommands(
     IStatusBarService status,
     ITextCatalog texts,
     Data.IExternalQueryGate documentQueries,
-    PulseOffice.UI.Controls.Panels.ISidePanelDialogs panels) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Panels.IFlowModals modals) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -44,7 +44,7 @@ public sealed class LedgerExternalDataCommands(
         },
     ];
 
-    public const string PanelKey = "externalData";
+    public const string TitleKey = "panel.externalData.title";
 
     private async Task ImportAsync(CancellationToken ct)
     {
@@ -98,7 +98,7 @@ public sealed class LedgerExternalDataCommands(
         var confirmed = false;
         try
         {
-            confirmed = await panels.ShowAsync<object>(PanelKey, flow, ct).ConfigureAwait(true) is not null && placed;
+            confirmed = await modals.ShowAsync<object>(flow, TitleKey, ct).ConfigureAwait(true) is not null && placed;
         }
         finally
         {

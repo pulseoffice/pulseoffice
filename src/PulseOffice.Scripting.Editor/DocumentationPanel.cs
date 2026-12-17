@@ -216,4 +216,24 @@ public sealed class DocumentationPanel : UserControl
 
         return run.ThemedInline(Avalonia.Controls.Documents.Run.ForegroundProperty, colourKey);
     }
+
+    public Control TopicItem(IReadOnlyList<DocumentationTopic> shown, int index)
+    {
+        var topic = shown[index];
+        var text = new TextBlock { Text = topic.Title };
+        if (!topic.IsDiagnostic)
+            return text;
+        text.Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
+        if (index == 0 || shown[index - 1].IsDiagnostic)
+            return text;
+        var divided = new Border
+        {
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Padding = new Thickness(0, _metrics.SpacingSmall, 0, 0),
+            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
+            Child = text,
+        };
+        divided.Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
+        return divided;
+    }
 }

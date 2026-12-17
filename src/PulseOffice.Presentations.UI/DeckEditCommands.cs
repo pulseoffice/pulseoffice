@@ -106,8 +106,8 @@ public sealed class DeckEditCommands(
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
         var title = texts["command.deck.insert.headerFooter.title"];
-        var result = await panels.EditAsync<Design.HeaderFooterResult>(t, "deck.headerFooter", title,
-            new Design.HeaderFooterView(t.Deck, slide, headerFooter, inPanel: true), preview => ApplyHeaderFooter(t, preview), ct).ConfigureAwait(true);
+        var result = await panels.EditInModalAsync<Design.HeaderFooterResult>(t, "command.deck.insert.headerFooter.title", title,
+            new Design.HeaderFooterView(t.Deck, slide, headerFooter), preview => ApplyHeaderFooter(t, preview), ct).ConfigureAwait(true);
         if (result is null || Context.Target is not { } target) return;
         using var step = target.Actions.History.BeginTransaction(title);
         ApplyHeaderFooter(target, result);

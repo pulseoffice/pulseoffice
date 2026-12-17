@@ -1,0 +1,95 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
+
+namespace PulseOffice.UI.Controls.Lists;
+
+public enum ListState { Hidden, Empty, Loading, Error }
+
+public sealed class ListStateView : UserControl
+{
+    private readonly IIconCatalog? _icons;
+    private readonly DesignTokens.Metrics _metrics;
+    private readonly ContentControl _glyph = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly ProgressBar _progress = new() { IsIndeterminate = true, Width = 160, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly TextBlock _title = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontWeight = FontWeight.SemiBold };
+    private readonly TextBlock _line = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+    private readonly Button _action;
+    private Action? _run;
+
+    public ListStateView(DesignTokens.Metrics metrics, IIconCatalog? icons)
+    {
+        _metrics = metrics;
+        _icons = icons;
+        _title.FontSize = metrics.FontSize + 1;
+        _line.FontSize = metrics.FontSize;
+        _line.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+
+        _action = new Button
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            FontSize = metrics.FontSize,
+            FontWeight = FontWeight.SemiBold,
+            Padding = new Thickness(metrics.SpacingLarge, metrics.SpacingSmall),
+            MinHeight = metrics.ControlHeight,
+            CornerRadius = new CornerRadius(metrics.RadiusTight),
+        };
+        _action.Classes.Add("dialogPrimary");
+        _action.Click += (_, _) => _run?.Invoke();
+
+        Content = new StackPanel
+        {
+            Spacing = metrics.SpacingMedium,
+            MaxWidth = 340,
+            Margin = new Thickness(metrics.SpacingLarge),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { _glyph, _progress, _title, _line, _action },
+        };
+
+        Show(ListState.Hidden, null, string.Empty, string.Empty, null, null);
+    }
+
+    public ListState State { get; private set; }
+
+    public string Message => _line.Text ?? string.Empty;
+
+    public Button Action => _action;
+
+    public void ShowEmpty(string icon, string title, string line, string? actionLabel = null, Action? run = null) =>
+        Show(ListState.Empty, icon, title, line, actionLabel, run);
+
+    public void ShowLoading(string line) => Show(ListState.Loading, null, string.Empty, line, null, null);
+
+    public void ShowError(string title, string line, string retryLabel, Action retry) =>
+        Show(ListState.Error, "ui.notice.error", title, line, retryLabel, retry);
+
+    public void Hide() => Show(ListState.Hidden, null, string.Empty, string.Empty, null, null);
+
+    private void Show(ListState state, string? icon, string title, string line, string? actionLabel, Action? run)
+    {
+        State = state;
+        IsVisible = state != ListState.Hidden;
+
+        _glyph.Content = icon is not null && _icons?.Find(icon) is { } geometry
+            ? new IconView(geometry, _metrics.IconSize * 2.5).Themed(IconView.ForegroundProperty, state == ListState.Error ? Palette.Keys.Danger : Palette.Keys.TextSecondary)
+            : null;
+        _glyph.IsVisible = _glyph.Content is not null;
+        _progress.IsVisible = state == ListState.Loading;
+        _title.Text = title;
+        _title.IsVisible = title.Length > 0;
+        _line.Text = line;
+        _line.IsVisible = line.Length > 0;
+        _run = run;
+        _action.Content = actionLabel;
+        _action.IsVisible = actionLabel is not null && run is not null;
+
+        AutomationProperties.SetName(this, title.Length > 0 ? $"{title}. {line}" : line);
+        AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
+    }
+}

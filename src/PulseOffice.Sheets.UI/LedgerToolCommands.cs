@@ -31,7 +31,7 @@ public sealed class LedgerToolCommands(
     DataDialogs.ILedgerDialogProbes probes,
     ISheetRangeFilters rangeFilters,
     ICellOverwritePrompt overwrite,
-    PulseOffice.UI.Controls.Panels.ILivePreviewPanels livePanels) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Panels.ILivePreviewModals liveModals) : LedgerCommandSet(context)
 {
     private static readonly SubtotalFunction[] Functions =
     [
@@ -481,8 +481,8 @@ public sealed class LedgerToolCommands(
     {
         if (Context.History is not { } history) return null;
         var view = new PulseOffice.UI.Controls.Panels.LivePreviewForm(new FormPromptView(texts[$"tools.{key}.explanation"], fields, texts));
-        return await livePanels.EditAsync<Dictionary<string, object>>(
-            history, key, texts[$"command.ledger.data.{key}.title"], view, preview, ct).ConfigureAwait(true);
+        return await liveModals.EditAsync<Dictionary<string, object>>(
+            history, $"panel.{key}.title", texts[$"command.ledger.data.{key}.title"], view, preview, ct).ConfigureAwait(true);
     }
 
     private bool Protected(Worksheet sheet)
