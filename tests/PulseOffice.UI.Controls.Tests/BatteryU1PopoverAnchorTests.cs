@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 using PulseOffice.Testing;
 using PulseOffice.UI.Controls.Popovers;
 using Xunit;
@@ -25,6 +27,28 @@ public sealed class BatteryU1PopoverAnchorTests
         _ = new Menu { Items = { root } };
 
         Assert.Same(root, new PromptAnchor(() => 0).OpenerOf(entry));
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_context_menu_entry_remembers_where_the_menu_opened_on_its_target() => Session.Dispatch(() =>
+    {
+        var entry = new MenuItem { Header = "Insert rows" };
+        var grid = new Border { Width = 600, Height = 400, ContextMenu = new ContextMenu { Items = { entry } } };
+        var window = new Window { Width = 600, Height = 400, Content = grid };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var anchor = new PromptAnchor();
+        anchor.NotePress(window, new Point(150, 120));
+        grid.ContextMenu!.Open(grid);
+        Dispatcher.UIThread.RunJobs();
+
+        entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+        Assert.Same(grid, anchor.Recent());
+        Assert.Equal(new Point(150, 120), anchor.RecentSpot());
+        grid.ContextMenu.Close();
+        window.Close();
         return Task.CompletedTask;
     }, CancellationToken.None);
 }

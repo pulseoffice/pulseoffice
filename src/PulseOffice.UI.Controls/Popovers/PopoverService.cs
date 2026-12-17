@@ -50,6 +50,7 @@ public sealed class PopoverService(
         }
         if (content is IDialogContent dialogContent) dialogContent.Completed += Completed;
         content.AddHandler(InputElement.KeyDownEvent, Escape, RoutingStrategies.Tunnel);
+        if (anchor.RecentSpot() is { } spot) AtSpot(flyout, spot);
         flyout.Closed += (_, _) => completion.TrySetResult(null);
         flyout.ShowAt(beside);
         Dispatcher.UIThread.Post(() => FirstField(content)?.Focus(), DispatcherPriority.Loaded);
@@ -82,6 +83,15 @@ public sealed class PopoverService(
                 new Setter(Layoutable.MaxHeightProperty, double.PositiveInfinity),
             },
         };
+    }
+
+    private static void AtSpot(Flyout flyout, Point spot)
+    {
+        flyout.Placement = PlacementMode.AnchorAndGravity;
+        flyout.PlacementAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
+        flyout.PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+        flyout.HorizontalOffset = spot.X;
+        flyout.VerticalOffset = spot.Y;
     }
 
     private static PlacementMode PlacementBeside(Control beside) =>
