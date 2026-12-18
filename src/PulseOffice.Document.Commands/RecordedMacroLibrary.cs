@@ -2,7 +2,7 @@ using PulseOffice.Document.Forms;
 
 namespace PulseOffice.Document.Commands;
 
-public sealed class RecordedMacroLibrary(IMacroLibrary inner, UndoStack history, string description) : IMacroLibrary
+public sealed class RecordedMacroLibrary(IMacroLibrary inner, UndoStack history, string description, IMacroReferences? references = null) : IMacroLibrary
 {
     public IReadOnlyList<DocumentMacro> All => inner.All;
 
@@ -31,11 +31,17 @@ public sealed class RecordedMacroLibrary(IMacroLibrary inner, UndoStack history,
 
         var replaced = string.Equals(previous.Name, renamed.Name, StringComparison.OrdinalIgnoreCase) ? null : inner.Find(renamed.Name);
         inner.Rename(previous.Name, renamed);
+        var rebound = Rebind(previous.Name, renamed.Name);
         history.Push(new DelegateAction(
             description,
-            () => inner.Rename(previous.Name, renamed),
             () =>
             {
+                inner.Rename(previous.Name, renamed);
+                rebound = Rebind(previous.Name, renamed.Name);
+            },
+            () =>
+            {
+                rebound?.Invoke();
                 inner.Rename(renamed.Name, previous);
                 if (replaced is not null) inner.Store(replaced);
             }));
@@ -59,6 +65,9 @@ public sealed class RecordedMacroLibrary(IMacroLibrary inner, UndoStack history,
         add => inner.Changed += value;
         remove => inner.Changed -= value;
     }
+
+    private Action? Rebind(string from, string to) =>
+        string.Equals(from, to, StringComparison.Ordinal) ? null : references?.Rename(from, to);
 
     private void Restore(string name, DocumentMacro? previous)
     {

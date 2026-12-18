@@ -45,6 +45,7 @@ public sealed class FolioExchange(
         var fragment = cut ? editor.Cut() : editor.Copy();
         if (fragment is null) return null;
 
+        var covered = selected is null && string.IsNullOrWhiteSpace(text) ? Inline(fragment) : [];
         var embedded = selected is null ? null : portable.Portable(selected.Content);
         var picture = embedded is null ? null : pictures.Png(embedded, selected!.Size, editor.Services.Cultures.For(editor.Document.Language));
         var representations = embedded is RasterImageObject { MediaType: "image/png" } && picture is not null
@@ -54,7 +55,8 @@ public sealed class FolioExchange(
         {
             Id = id,
             Origin = Module,
-            Content = embedded is null ? null : new ObjectsContent([new ExchangedObject(embedded, selected!.Size)]),
+            Content = embedded is not null ? new ObjectsContent([new ExchangedObject(embedded, selected!.Size)])
+                : covered.Count > 0 ? new ObjectsContent(covered) : null,
             Native = new FolioNative(fragment),
             Representations = representations,
         };
@@ -100,6 +102,12 @@ public sealed class FolioExchange(
             _ => false,
         };
     }
+
+    private List<ExchangedObject> Inline(DocumentFragment fragment) =>
+        [.. fragment.Objects.Where(item => item.Anchor is AsCharacterAnchor)
+            .Select(item => (Portable: portable.Portable(item.Content), item.Size))
+            .Where(pair => pair.Portable is not null)
+            .Select(pair => new ExchangedObject(pair.Portable!, pair.Size))];
 
     private ExchangePackage Formatted(ExchangePackage package) => package with
     {

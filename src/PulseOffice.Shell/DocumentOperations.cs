@@ -31,6 +31,10 @@ public interface IDocumentOperations
 
     bool PrintCommentsByDefault => false;
 
+    bool SupportsPrintMarkup(OpenDocument document) => false;
+
+    bool PrintMarkupByDefault(OpenDocument document) => false;
+
     PulseOffice.Document.Metadata.DocumentProperties? Properties(OpenDocument document);
 
     IReadOnlyList<DocumentStatistic> Statistics(OpenDocument document) => [];

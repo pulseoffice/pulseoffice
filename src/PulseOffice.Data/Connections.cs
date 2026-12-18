@@ -54,6 +54,8 @@ public interface IDatabaseProvider
     string QuoteIdentifier(string identifier);
 
     string QuoteListedTable(string listedTable);
+
+    FieldSelectionDialect FieldSelection { get; }
 }
 
 public interface ICredentialStore

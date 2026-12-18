@@ -154,6 +154,22 @@ public sealed class ClipboardTests
     }
 
     [Fact]
+    public void An_inline_object_starting_the_copied_range_is_carried_and_pasted_back()
+    {
+        _f.Type("Uno", "Due");
+        var item = new AnchoredObject("o1", new AsCharacterAnchor(_f.First.Id), new EmbeddedContent(new PulseOffice.Document.Embedding.PackagedObject { Id = "img", FileName = "a.png", MediaType = "image/png", Data = new byte[] { 1 } }),
+            new DocumentSize(Twip.FromCentimeters(1), Twip.FromCentimeters(1)));
+        _f.Editor.InsertObject(_f.Document, _f.History, item, _f.At(0, 0));
+
+        var fragment = _clipboard.Copy(_f.Document, DocumentRange.In(_f.First.Id, 0, 2));
+        Assert.Single(fragment.Objects);
+        _clipboard.Paste(_f.Document, _f.History, _f.At(1, 3), fragment);
+
+        Assert.Equal(2, _f.Document.Objects.All.Count);
+        Assert.Contains(_f.Paragraph(1).Marks, mark => mark is ObjectMark o && o.ObjectId == _f.Document.Objects.All[1].Id);
+    }
+
+    [Fact]
     public void GliOggettiAncoratiSeguonoIlParagrafoCopiato()
     {
         _f.Type("Uno", "Due");

@@ -18,7 +18,9 @@ public sealed class LedgerStyleCommands(
     PulseOffice.UI.Controls.Galleries.IGalleryNavigator navigator,
     ICellStyleReferences references,
     PulseOffice.UI.Controls.StylePanels.IStyleRenamePrompt renames,
-    ITextCatalog texts) : LedgerCommandSet(context)
+    ITextCatalog texts,
+    CellFormat.ILedgerCellStyleEditor? editor = null,
+    INamedStyleEditing? editing = null) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -156,6 +158,22 @@ public sealed class LedgerStyleCommands(
         if (Context.Workbook is not { } workbook || workbook.NamedStyles.Find(name) is not { IsBuiltIn: false } || Refuses(workbook, name)) return;
         if (references.Delete(workbook, name) is not { } relink) return;
         Record(workbook, relink, texts["styles.panel.delete"]);
+    }
+
+    public bool CanEdit(string name) =>
+        editor is not null && editing is not null && Context.Workbook is { } workbook && workbook.NamedStyles.Find(name) is not null;
+
+    public async Task EditAsync(string name, CancellationToken ct)
+    {
+        if (editor is null || editing is null || Context.Workbook is not { } workbook || workbook.NamedStyles.Find(name) is not { } named || Refuses(workbook, named.Name)) return;
+        if (await editor.EditAsync(workbook, named, Title(named), ct).ConfigureAwait(true) is not { } look) return;
+        if (Context.Workbook is not { } current || !ReferenceEquals(current, workbook) || Refuses(workbook, named.Name)) return;
+        if (editing.Edit(workbook, named.Name, look) is not { } edit) return;
+        editing.Apply(workbook, edit);
+        Context.History?.Push(new PulseOffice.Document.Commands.DelegateAction(texts["panel.styles.edit.title"],
+            redo: () => editing.Apply(workbook, edit),
+            undo: () => editing.Revert(workbook, edit)));
+        Context.RequestRefresh();
     }
 
     public bool CanRename(string name) =>

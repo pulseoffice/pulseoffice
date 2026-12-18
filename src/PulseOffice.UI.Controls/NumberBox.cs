@@ -36,6 +36,10 @@ public sealed class NumberBox : UserControl
         _box.Classes.Add("settingsNumber");
         _box.Classes.Add("measure");
         _box.LostFocus += (_, _) => Accept();
+        _box.TextChanged += (_, _) =>
+        {
+            if (_box.IsFocused && _entry.TryParse(_box.Text, out var typed)) ValueTyped?.Invoke(this, typed);
+        };
         _box.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter)
@@ -81,6 +85,8 @@ public sealed class NumberBox : UserControl
 
     public event EventHandler<double>? ValueCommitted;
 
+    public event EventHandler<double>? ValueTyped;
+
     public double Value
     {
         get => _value;
@@ -117,6 +123,7 @@ public sealed class NumberBox : UserControl
 
     private void Accept()
     {
+        if (_box.Text == _entry.Format(_value)) return;
         if (!_entry.TryParse(_box.Text, out var typed))
         {
             Show();

@@ -172,6 +172,10 @@ public sealed class TableGeometry
         return (x, y, columns.Skip(firstColumn).Take(lastColumn - firstColumn + 1).Sum(), rows.Skip(firstRow).Take(lastRow - firstRow + 1).Sum());
     }
 
+    public IReadOnlyList<double> ColumnShares(DataTableObject table) => Columns(table);
+
+    public IReadOnlyList<double> RowHeights(DataTableObject table) => Rows(table);
+
     private double[] Columns(DataTableObject table)
     {
         var count = table.Snapshot.Columns.Count;

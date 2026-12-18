@@ -13,6 +13,12 @@ public interface ISheetPrintDocumentBuilder
     IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range);
 
     IPrintableDocument? BuildActiveSheet(string documentName);
+
+    IPrintableDocument? Build(string documentName, PrintScaling? scaling) => Build(documentName);
+
+    IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range, PrintScaling? scaling) => BuildRange(documentName, range);
+
+    IPrintableDocument? BuildActiveSheet(string documentName, PrintScaling? scaling) => BuildActiveSheet(documentName);
 }
 
 public sealed class SheetPrintDocumentBuilder(
@@ -30,26 +36,32 @@ public sealed class SheetPrintDocumentBuilder(
     ISheetPrintOptionsFactory options,
     ISheetCommentPrinter comments) : ISheetPrintDocumentBuilder
 {
-    public IPrintableDocument? Build(string documentName) =>
-        context.Workbook is { } workbook ? Build(workbook, context.Engine, documentName, _ => true) : null;
+    public IPrintableDocument? Build(string documentName) => Build(documentName, null);
 
-    public IPrintableDocument? Build(Workbook workbook, string documentName) => Build(workbook, null, documentName, _ => true);
+    public IPrintableDocument? Build(string documentName, PrintScaling? scaling) =>
+        context.Workbook is { } workbook ? Build(workbook, context.Engine, documentName, _ => true, scaling) : null;
 
-    public IPrintableDocument? BuildActiveSheet(string documentName) =>
+    public IPrintableDocument? Build(Workbook workbook, string documentName) => Build(workbook, null, documentName, _ => true, null);
+
+    public IPrintableDocument? BuildActiveSheet(string documentName) => BuildActiveSheet(documentName, null);
+
+    public IPrintableDocument? BuildActiveSheet(string documentName, PrintScaling? scaling) =>
         context.Workbook is { } workbook && context.SheetIndex >= 0 && context.SheetIndex < workbook.Sheets.Count
-            ? Build(workbook, context.Engine, documentName, index => index == context.SheetIndex)
+            ? Build(workbook, context.Engine, documentName, index => index == context.SheetIndex, scaling)
             : null;
 
-    public IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range)
+    public IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range) => BuildRange(documentName, range, null);
+
+    public IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range, PrintScaling? scaling)
     {
         if (context.Workbook is not { } workbook || context.SheetIndex < 0 || context.SheetIndex >= workbook.Sheets.Count) return null;
 
         var images = new SheetObjectRasterizer(workbook, charts, chartData, capture, drawings, paths, locale.Culture, originals);
-        var part = Parts(workbook, context.Engine, context.SheetIndex, documentName, images, [range]).Single();
+        var part = Parts(workbook, context.Engine, context.SheetIndex, documentName, images, [range], scaling: scaling).Single();
         return part.PageCount > 0 ? part : null;
     }
 
-    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, string documentName, Func<int, bool> chosen)
+    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, string documentName, Func<int, bool> chosen, PrintScaling? scaling)
     {
         ArgumentNullException.ThrowIfNull(workbook);
 
@@ -61,7 +73,7 @@ public sealed class SheetPrintDocumentBuilder(
         {
             if (workbook.Sheets[index].IsHidden || !chosen(index)) continue;
             var startsSection = true;
-            foreach (var part in Parts(workbook, engine, index, documentName, images, numbering: numbering))
+            foreach (var part in Parts(workbook, engine, index, documentName, images, numbering: numbering, scaling: scaling))
             {
                 if (part.PageCount == 0) continue;
                 numbered.Add(new NumberedPart(part, startsSection, part.Setup.FirstPageNumber));
@@ -74,14 +86,17 @@ public sealed class SheetPrintDocumentBuilder(
         return new CompositePrintDocument([.. numbered.Select(part => part.Document)]);
     }
 
-    private IEnumerable<SheetPrintDocument> Parts(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, int index, string documentName, SheetObjectRasterizer images, IReadOnlyList<Addressing.CellRange?>? chosen = null, IJobPageNumbering? numbering = null)
+    private IEnumerable<SheetPrintDocument> Parts(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, int index, string documentName, SheetObjectRasterizer images, IReadOnlyList<Addressing.CellRange?>? chosen = null, IJobPageNumbering? numbering = null, PrintScaling? scaling = null)
     {
         var sheet = workbook.Sheets[index];
         IConditionalAppearanceSource appearance = engine is not null
             ? new Engine.Operations.EngineConditionalAppearance(conditional, engine, index)
             : new NoConditionalAppearance();
 
-        return _options.For(workbook, sheet, documentName, chosen).Select(options => new SheetPrintDocument(
+        return _options.For(workbook, sheet, documentName, chosen).Select(options => scaling is null ? options : options with
+        {
+            Setup = options.Setup with { Scale = scaling.Scale, FitToWidthPages = scaling.PagesWide, FitToHeightPages = scaling.PagesTall },
+        }).Select(options => new SheetPrintDocument(
             sheet, workbook.Styles, presenter, fields, options, conditional: appearance, images: images, numbering: numbering, comments: comments));
     }
 

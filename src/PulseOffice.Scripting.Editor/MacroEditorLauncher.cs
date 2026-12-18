@@ -14,7 +14,8 @@ public sealed record MacroEditorRequest(
     string TitleKey,
     PulseOffice.Document.Commands.UndoStack? History = null,
     string SampleKey = "macro.sample",
-    string? OpenMacro = null);
+    string? OpenMacro = null,
+    IMacroReferences? References = null);
 
 public interface IMacroEditorLauncher
 {
@@ -31,7 +32,8 @@ public sealed class MacroEditorLauncher(
     IMacroPermissionPolicy policy,
     IMacroWriteAccess writeAccess,
     IGuardedMacroRuns runs,
-    ILogger<MacroEditorLauncher> logger) : IMacroEditorLauncher
+    ILogger<MacroEditorLauncher> logger,
+    IUnsavedWorkRegistry? unsavedWork = null) : IMacroEditorLauncher
 {
     public async Task ShowAsync(MacroEditorRequest request, CancellationToken ct)
     {
@@ -54,7 +56,7 @@ public sealed class MacroEditorLauncher(
             output,
             Texts(),
             request.Library is { } library && request.History is { } history
-                ? new PulseOffice.Document.Commands.RecordedMacroLibrary(library, history, texts["history.macro"])
+                ? new PulseOffice.Document.Commands.RecordedMacroLibrary(library, history, texts["history.macro"], request.References)
                 : request.Library,
             request.History is { } undo ? () => runs.Begin(undo) : null,
             writeAccess,
@@ -70,6 +72,7 @@ public sealed class MacroEditorLauncher(
             OpenMacro = request.OpenMacro,
         };
 
+        using var registration = unsavedWork?.Register(view);
         await dialogs.ShowAsync(
             view,
             new DialogOptions

@@ -18,7 +18,7 @@ public sealed class WindowsUpdateInstaller(string executableDirectory, string ex
           Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
           exit 1
         }
-        $run = Start-Process -FilePath $Installer -ArgumentList '/S' -Verb RunAs -Wait -PassThru -ErrorAction SilentlyContinue
+        $run = Start-Process -FilePath $Installer -ArgumentList '/UPDATE' -Verb RunAs -Wait -PassThru -ErrorAction SilentlyContinue
         if (Test-Path -LiteralPath $Application) { Start-Process -FilePath $Application }
         Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
         """;

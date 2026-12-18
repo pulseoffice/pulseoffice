@@ -99,7 +99,9 @@ public sealed class FolioPageStatus : IFolioPageStatus
             return;
         }
         Segment.IsVisible = true;
-        Segment.Text = _texts.Format("folio.goToPage.position", _jump.PageOf(editor, editor.Caret), editor.Layout.Pages.Count);
+        Segment.Text = editor.Progressive is { IsPending: true } pending
+            ? _texts.Format("folio.goToPage.counting", _jump.PageOf(editor, editor.Caret), Math.Max(pending.PagesSoFar, editor.Layout.Pages.Count))
+            : _texts.Format("folio.goToPage.position", _jump.PageOf(editor, editor.Caret), editor.Layout.Pages.Count);
     }
 
     private bool Accept(string typed)

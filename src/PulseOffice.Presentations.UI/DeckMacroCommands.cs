@@ -25,7 +25,8 @@ public sealed class DeckMacroCommands(
             Execute = (_, ct) => Context.Target is { } t
                 ? editor.ShowAsync(
                     new MacroEditorRequest(ModuleKind.Presentations, globals.Globals, api.Catalog,
-                        t.Deck.Macros, "command.deck.macro.editor.title", t.Actions.History, "macro.sample.deck"),
+                        t.Deck.Macros, "command.deck.macro.editor.title", t.Actions.History, "macro.sample.deck",
+                        References: new PresentationMacroReferences(t.Deck)),
                     ct)
                 : Task.CompletedTask,
         };

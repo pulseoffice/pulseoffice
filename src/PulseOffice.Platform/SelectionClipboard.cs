@@ -19,3 +19,23 @@ public sealed class NoSelectionClipboard : ISelectionClipboard
 
     public Task<string?> ReadAsync(CancellationToken ct = default) => Task.FromResult<string?>(null);
 }
+
+public interface IClipboardOwner
+{
+    bool IsAvailable { get; }
+
+    bool Owns { get; }
+
+    void Own(string text, IReadOnlyDictionary<string, byte[]> targets);
+}
+
+public sealed class NoClipboardOwner : IClipboardOwner
+{
+    public bool IsAvailable => false;
+
+    public bool Owns => false;
+
+    public void Own(string text, IReadOnlyDictionary<string, byte[]> targets)
+    {
+    }
+}

@@ -42,6 +42,8 @@ public sealed class SidePanelDialogPage : UserControl
 {
     private readonly IDialogContent _content;
     private bool _done;
+    private IInputElement? _returnFocus;
+    private TopLevel? _top;
 
     public SidePanelDialogPage(IDialogContent content)
     {
@@ -62,7 +64,12 @@ public sealed class SidePanelDialogPage : UserControl
         });
         Content = body;
         content.Completed += OnCompleted;
-        DetachedFromVisualTree += (_, _) => Finish(null, byContent: false);
+        DetachedFromVisualTree += (_, _) =>
+        {
+            Finish(null, byContent: false);
+            ReturnFocus();
+        };
+        AttachedToVisualTree += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(FocusInside, Avalonia.Threading.DispatcherPriority.Loaded);
         KeyDown += (_, args) =>
         {
             if (args.Key != Key.Escape || _content.KeepsEscape(args.Source)) return;
@@ -72,6 +79,27 @@ public sealed class SidePanelDialogPage : UserControl
     }
 
     public event EventHandler<object?>? Finished;
+
+    public void FocusInside()
+    {
+        if (_done || IsKeyboardFocusWithin || VisualRoot is null) return;
+        _top = TopLevel.GetTopLevel(this);
+        _returnFocus = _top?.FocusManager?.GetFocusedElement();
+        var chosen = _content is IDialogInitialFocus { InitialFocus: { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } initial } ? initial : null;
+        var first = chosen ?? Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(this).OfType<InputElement>()
+            .FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible && element is not ScrollViewer);
+        if (first?.Focus(NavigationMethod.Tab) == true) return;
+        Focusable = true;
+        Focus();
+    }
+
+    private void ReturnFocus()
+    {
+        if (_returnFocus is not Visual target || TopLevel.GetTopLevel(target) is null || _top?.FocusManager is not { } focus) return;
+        var current = focus.GetFocusedElement() as Visual;
+        if (current is not null && TopLevel.GetTopLevel(current) is not null && !ReferenceEquals(current, this) && !Avalonia.VisualTree.VisualExtensions.IsVisualAncestorOf(this, current)) return;
+        (target as IInputElement)?.Focus();
+    }
 
     public bool ClosedByContent { get; private set; }
 

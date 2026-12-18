@@ -23,6 +23,7 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
 
         var layout = new StackPanel { Spacing = context.Metrics.SpacingSmall };
         var sections = Sections(choices);
+        var tiles = new List<Button>();
 
         if (sections.Count == 1 && sections[0].Title is null) layout.Children.Add(context.Caption(title));
 
@@ -38,7 +39,12 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
                 Width = band.PopoverColumns * (tileWidth + gap),
             };
 
-            foreach (var choice in entries) grid.Children.Add(Tile(choice, choice.Key == current, tileWidth, band.CurrentAspect, choose, spec.Hover));
+            foreach (var choice in entries)
+            {
+                var tile = Tile(choice, choice.Key == current, tileWidth, band.CurrentAspect, choose, spec.Hover);
+                tiles.Add(tile);
+                grid.Children.Add(tile);
+            }
 
             layout.Children.Add(grid);
         }
@@ -62,6 +68,7 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
             layout.Children.Add(button);
         }
 
+        new TileKeyboard(layout, tiles).Attach(Math.Max(0, tiles.FindIndex(tile => tile.Classes.Contains("checked"))));
         return layout;
     }
 

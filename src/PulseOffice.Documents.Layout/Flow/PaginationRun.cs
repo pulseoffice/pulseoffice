@@ -698,6 +698,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
         {
             Backdrop = _owner.Backdrops.Build(_geometry),
         });
+        _request.Observer.Paged(_pages.Count);
         _lines.Clear();
         _tables.Clear();
         _columnAreas.Clear();

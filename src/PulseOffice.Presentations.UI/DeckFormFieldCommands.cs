@@ -15,7 +15,7 @@ public sealed class DeckFormFieldCommands(
     IActiveDeckContext context,
     IDataImportFlow data,
     IFormControlCatalog catalog,
-    IDialogService dialogs,
+    PulseOffice.UI.Controls.Panels.IFlowModals modals,
     IStatusBarService status,
     ITextCatalog texts,
     PulseOffice.Text.Rich.ITextCultures cultures) : DeckCommandSet(context)
@@ -36,21 +36,32 @@ public sealed class DeckFormFieldCommands(
 
     private async Task AddAsync(CancellationToken ct)
     {
-        if (await data.ChooseAsync(ct).ConfigureAwait(true) is not { } choice) return;
+        var source = new DataSourceStep(data, texts);
+        var fields = new QueryFieldList(texts);
+        var explanation = new Avalonia.Controls.TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        PulseOffice.UI.Controls.Panels.StepFlowView? flow = null;
+        void ShowFields()
+        {
+            var names = source.Choice?.Preview.Columns.Take(MaxFields).Select(column => column.Name).ToList();
+            explanation.Text = source.Choice is { } shown ? texts.Format("form.field.explanation", shown.DisplayName) : string.Empty;
+            fields.Show(names, true);
+        }
+        fields.Changed += (_, _) => flow?.Refresh();
+        flow = new PulseOffice.UI.Controls.Panels.StepFlowView(
+        [
+            source.Step(texts["flow.step.source"]),
+            new PulseOffice.UI.Controls.Panels.FlowStep(texts["flow.step.fields"],
+                new Avalonia.Controls.StackPanel { Spacing = 8, Children = { explanation, fields } })
+            {
+                Entered = ShowFields,
+                Ready = () => fields.Kept.Count > 0,
+            },
+        ], texts["command.deck.form.addField.title"], () => Task.FromResult<object?>(true), texts);
+        if (await modals.ShowAsync<object>(flow, "command.deck.form.addField.title", ct).ConfigureAwait(true) is null) return;
+        if (source.Choice is not { } choice || Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
         var columns = choice.Preview.Columns;
-        if (columns.Count == 0) return;
-
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-            new FormPromptView(
-                texts.Format("form.field.explanation", choice.DisplayName),
-                [.. columns.Take(MaxFields).Select((column, index) => (FormField)new CheckField($"c{index}", column.Name, true))],
-                texts),
-            new DialogOptions { TitleKey = "command.deck.form.addField.title", PreferredWidth = 460 }, ct).ConfigureAwait(true);
-        if (values is null) return;
-        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
-
-        var chosen = columns.Take(MaxFields).Select((column, index) => (column, index))
-            .Where(entry => values.TryGetValue($"c{entry.index}", out var on) && on is true).ToList();
+        var kept = fields.Kept.ToHashSet();
+        var chosen = columns.Take(MaxFields).Select((column, index) => (column, index)).Where(entry => kept.Contains(entry.index)).ToList();
         if (chosen.Count == 0) return;
 
         var first = choice.Preview.Rows.FirstOrDefault();

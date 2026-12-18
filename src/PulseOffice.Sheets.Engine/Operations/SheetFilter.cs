@@ -34,6 +34,9 @@ public interface ISheetFilter
 
     IReadOnlyList<(CellAddress Address, Cell Cell)> CopyMatches(
         Worksheet sheet, AdvancedFilterRequest request, CellAddress output);
+
+    IReadOnlyList<(CellAddress Address, Cell Cell)> CopyRows(
+        Worksheet sheet, CellRange data, IReadOnlySet<int> hidden, CellAddress output);
 }
 
 public sealed class SheetFilterService(NumericText numbers, IFilterRowKey rowKeys) : ISheetFilter
@@ -92,18 +95,26 @@ public sealed class SheetFilterService(NumericText numbers, IFilterRowKey rowKey
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(request);
 
-        var hidden = RowsToHide(sheet, request);
+        return CopyRows(sheet, request.Data, RowsToHide(sheet, request), output);
+    }
+
+    public IReadOnlyList<(CellAddress Address, Cell Cell)> CopyRows(
+        Worksheet sheet, CellRange data, IReadOnlySet<int> hidden, CellAddress output)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(hidden);
+
         var result = new List<(CellAddress, Cell)>();
         var target = output.Row;
 
-        for (var row = request.Data.Start.Row; row <= request.Data.End.Row; row++)
+        for (var row = data.Start.Row; row <= data.End.Row; row++)
         {
             if (hidden.Contains(row)) continue;
 
-            for (var column = request.Data.Start.Column; column <= request.Data.End.Column; column++)
+            for (var column = data.Start.Column; column <= data.End.Column; column++)
             {
                 var source = new CellAddress(row, column);
-                var destination = new CellAddress(target, output.Column + column - request.Data.Start.Column);
+                var destination = new CellAddress(target, output.Column + column - data.Start.Column);
                 if (!destination.IsValid) continue;
 
                 var cell = sheet[source];

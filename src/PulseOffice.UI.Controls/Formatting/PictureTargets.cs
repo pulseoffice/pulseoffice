@@ -39,3 +39,22 @@ public sealed record PictureCrop(double Left, double Top, double Right, double B
 
     private static double Clamp(double fraction) => double.IsFinite(fraction) ? Math.Round(Math.Clamp(fraction, 0, Maximum), 4) : 0;
 }
+
+public static class PictureCropFrame
+{
+    public static ObjectFrame Keeping(ObjectFrame frame, Rect visible, Rect kept)
+    {
+        if (visible.Width <= 0 || visible.Height <= 0) return frame;
+        var scaleX = frame.Width / visible.Width;
+        var scaleY = frame.Height / visible.Height;
+        var shift = kept.Center - visible.Center;
+        var angle = (frame.Rotation ?? 0) * Math.PI / 180;
+        var turnedX = shift.X * Math.Cos(angle) - shift.Y * Math.Sin(angle);
+        var turnedY = shift.X * Math.Sin(angle) + shift.Y * Math.Cos(angle);
+        var width = kept.Width * scaleX;
+        var height = kept.Height * scaleY;
+        var centerX = frame.X + frame.Width / 2 + turnedX * scaleX;
+        var centerY = frame.Y + frame.Height / 2 + turnedY * scaleY;
+        return frame with { X = centerX - width / 2, Y = centerY - height / 2, Width = width, Height = height };
+    }
+}

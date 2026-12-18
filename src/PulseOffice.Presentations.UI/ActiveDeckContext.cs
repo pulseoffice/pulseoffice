@@ -57,6 +57,8 @@ public sealed record DeckTarget(
 
     public Func<PulseOffice.Foundation.Units.Twip, PulseOffice.Foundation.Units.Twip, PulseOffice.UI.Controls.Review.CommentPlace?> CommentAnchor { get; init; } = (_, _) => null;
 
+    public Func<PulseOffice.Foundation.Units.DocumentPoint?> CommentPoint { get; init; } = () => null;
+
     public Func<string, PulseOffice.UI.Controls.Formatting.ObjectPlace?> PlaceOf { get; init; } = _ => null;
 
     public Func<PulseOffice.Foundation.Units.DocumentPoint?> TakeDropAim { get; init; } = () => null;

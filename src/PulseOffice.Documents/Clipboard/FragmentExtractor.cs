@@ -56,6 +56,9 @@ public sealed class FragmentExtractor(IContentTrails trails, IParagraphText text
             var begin = from?.Point.Offset ?? 0;
             var head = text.Split(state, stop).Left;
             var piece = text.Split(head, begin).Right;
+            if (begin == 0)
+                foreach (var leading in head.Marks.OfType<ObjectMark>().Where(mark => mark.Offset == 0 && !piece.Marks.Contains(mark)))
+                    piece = text.AddMark(piece, leading);
             return [new ParagraphBlock(paragraph.Id, piece.Content) { Marks = piece.Marks }];
         }
         var start = from is not null && At(block, from, first: true) ? null : from;

@@ -111,6 +111,13 @@ public sealed class FolioReviewSource : IReviewSource
         }
         : ReviewAbilities.None;
 
+    public IReadOnlyList<string> People => Editor is { } editor
+        ? [.. editor.Document.Comments.All.Select(comment => comment.Author)
+            .Concat(editor.Document.Changes.All.Select(change => change.Author))
+            .Append(_author.Sign().Author)
+            .Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.Ordinal)]
+        : [];
+
     public IReadOnlyList<ReviewItem> Changes
     {
         get

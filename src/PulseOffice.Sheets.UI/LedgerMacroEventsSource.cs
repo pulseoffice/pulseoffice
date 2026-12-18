@@ -19,10 +19,11 @@ public sealed class LedgerMacroEventsSource(
         if (context.Workbook is not { } workbook || context.History is not { } history) return null;
 
         var request = new MacroEditorRequest(
-            ModuleKind.Sheets, facades.Globals, api.Catalog, workbook.Macros, "command.ledger.macro.editor.title", history);
+            ModuleKind.Sheets, facades.Globals, api.Catalog, workbook.Macros, "command.ledger.macro.editor.title", history,
+            References: new WorkbookMacroReferences(workbook));
 
         return new MacroEventsContext(
-            new RecordedMacroLibrary(workbook.Macros, history, texts["history.macro"]),
+            new RecordedMacroLibrary(workbook.Macros, history, texts["history.macro"], request.References),
             new MacroEditorGateway(editor, request),
             readOnly);
     }

@@ -9,13 +9,32 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Tables;
 
-public sealed record TableEdgeActions(Action AddRow, Action AddColumn);
+public sealed record TableEdgeLine(int Index, double Position, double Size);
+
+public sealed record TableEdgeGrid(IReadOnlyList<TableEdgeLine> Columns, IReadOnlyList<TableEdgeLine> Rows)
+{
+    public static TableEdgeGrid None { get; } = new([], []);
+
+    public bool Same(TableEdgeGrid other) =>
+        other is not null && Columns.SequenceEqual(other.Columns) && Rows.SequenceEqual(other.Rows);
+}
+
+public sealed record TableEdgeActions(Action AddRow, Action AddColumn)
+{
+    public TableEdgeGrid Grid { get; init; } = TableEdgeGrid.None;
+
+    public Action<int, double>? ResizeColumn { get; init; }
+
+    public Action<int, double>? ResizeRow { get; init; }
+}
 
 public interface ITableEdgeChrome
 {
     bool IsShown { get; }
 
     Rect? Table { get; }
+
+    TableEdgeGrid Grid { get; }
 
     void Show(Control host, Rect table, TableEdgeActions actions);
 
@@ -24,6 +43,10 @@ public interface ITableEdgeChrome
     void AddRow();
 
     void AddColumn();
+
+    void ResizeColumn(int index, double size);
+
+    void ResizeRow(int index, double size);
 }
 
 public sealed class TableEdgeChrome : ITableEdgeChrome
@@ -37,6 +60,7 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
     private readonly Button _column;
     private Control? _host;
     private TableEdgeActions? _actions;
+    private readonly TableSizeHandles _handles;
 
     public TableEdgeChrome(ITextCatalog texts)
     {
@@ -45,12 +69,19 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         _column = Edge("table.edge.addColumn", () => AddColumn());
         _layer.Children.Add(_row);
         _layer.Children.Add(_column);
+        _handles = new TableSizeHandles(_layer, texts, (column, index, size) =>
+        {
+            if (column) ResizeColumn(index, size);
+            else ResizeRow(index, size);
+        });
         _texts.LanguageChanged += (_, _) => Name();
     }
 
     public bool IsShown => _host is not null;
 
     public Rect? Table { get; private set; }
+
+    public TableEdgeGrid Grid => _actions?.Grid ?? TableEdgeGrid.None;
 
     public Point RowButton => new(Canvas.GetLeft(_row), Canvas.GetTop(_row));
 
@@ -65,6 +96,7 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         Canvas.SetTop(_row, table.Bottom - ButtonSize / 2);
         Canvas.SetLeft(_column, table.Right + Gap);
         Canvas.SetTop(_column, table.Y + table.Height / 2 - ButtonSize / 2);
+        _handles.Place(table, actions);
         if (ReferenceEquals(_host, host)) return;
         Hide();
         if (AdornerLayer.GetAdornerLayer(host) is not { } layer) return;
@@ -86,6 +118,18 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
     public void AddRow() => _actions?.AddRow();
 
     public void AddColumn() => _actions?.AddColumn();
+
+    public IReadOnlyList<Control> SizeHandles => _handles.Handles;
+
+    public void ResizeColumn(int index, double size)
+    {
+        if (size > 0) _actions?.ResizeColumn?.Invoke(index, size);
+    }
+
+    public void ResizeRow(int index, double size)
+    {
+        if (size > 0) _actions?.ResizeRow?.Invoke(index, size);
+    }
 
     private Button Edge(string key, Action run)
     {

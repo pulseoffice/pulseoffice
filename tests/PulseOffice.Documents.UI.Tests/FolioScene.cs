@@ -154,6 +154,7 @@ public sealed class FolioScene
             .AddSingleton<PulseOffice.Scripting.IMacroPermissionPolicy, PulseOffice.Scripting.MacroPermissionPolicy>()
             .AddSingleton<PulseOffice.UI.Commands.ICommandEffectChecks, PulseOffice.UI.Commands.CommandEffectChecks>()
             .AddSingleton<PulseOffice.Scripting.Editor.IGuardedMacroRuns, PulseOffice.Scripting.Editor.GuardedMacroRuns>()
+            .AddSingleton<PulseOffice.Scripting.Editor.IBoundMacroNotices, PulseOffice.Scripting.Editor.BoundMacroNotices>()
             .AddSingleton<PulseOffice.Scripting.IMacroFileFolder>(new PulseOffice.Scripting.MacroFileFolder(Path.Combine(Path.GetTempPath(), "pulseoffice-folio-macros")))
             .AddSingleton<PulseOffice.Platform.IFileSystemLinks, PulseOffice.Platform.FileSystemLinks>()
             .AddSingleton<PulseOffice.Platform.IConfinedFileWriter, PulseOffice.Platform.ConfinedFileWriter>()

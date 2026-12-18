@@ -36,7 +36,6 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
     private readonly DialogRow _outputRow;
     private readonly DialogRow _criteriaRow;
     private readonly DialogRow _conditionsRow;
-    private readonly DialogRow _actionRow;
     private readonly ContentControl _conditionsHost = new();
     private readonly IReadOnlyList<Engine.Operations.StandardFilterRow> _initialConditions;
     private string? _fieldsKey;
@@ -95,7 +94,7 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
         _criteriaRow = ranges2.Add(kit["advancedFilter.criteria"], Criteria);
         _conditionsRow = ranges2.Add(null, _conditionsHost, DialogRowKind.Wide);
         var result = layout.AddSection(kit["advancedFilter.section.result"]);
-        _actionRow = result.Add(null, Action, DialogRowKind.Wide);
+        result.Add(null, Action, DialogRowKind.Wide);
         _outputRow = result.Add(kit["advancedFilter.output"], Output);
         result.Add(null, Unique, DialogRowKind.Indented);
         Layout = layout;
@@ -151,7 +150,7 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
     public int CriteriaCells => _criteriaTable.Children.Count;
 
     public AdvancedFilterChoice Choice => ByConditions
-        ? new(Data.Text, string.Empty, Unique.IsChecked == true, string.Empty) { Conditions = Conditions?.Rows ?? _initialConditions }
+        ? new(Data.Text, string.Empty, Unique.IsChecked == true, Action.SelectedIndex == 1 ? Output.Text : string.Empty) { Conditions = Conditions?.Rows ?? _initialConditions }
         : new(Data.Text, Criteria.Text, Unique.IsChecked == true, Action.SelectedIndex == 1 ? Output.Text : string.Empty);
 
     private void EnsureConditions()
@@ -171,15 +170,14 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
         if (byConditions) EnsureConditions();
         _criteriaRow.IsVisible = !byConditions;
         _conditionsRow.IsVisible = byConditions;
-        _actionRow.IsVisible = !byConditions;
-        _outputRow.IsVisible = !byConditions && Action.SelectedIndex == 1;
+        _outputRow.IsVisible = Action.SelectedIndex == 1;
         var choice = Choice;
         var probe = _probe.Probe(choice);
         ShowCriteria(probe.CriteriaRows);
         _count.Text = probe.Passing is { } passing
             ? _kit.Texts.Format("advancedFilter.passing", passing, probe.Total)
             : _kit["advancedFilter.incomplete"];
-        Confirm.IsEnabled = probe.Passing is not null && (byConditions || Action.SelectedIndex == 0 || Output.Text.Length > 0 && Output.IsValid);
+        Confirm.IsEnabled = probe.Passing is not null && (Action.SelectedIndex == 0 || Output.Text.Length > 0 && Output.IsValid);
     }
 
     private void ShowCriteria(IReadOnlyList<IReadOnlyList<string>> rows)
@@ -219,9 +217,11 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
 
 public sealed class SheetAdvancedFilterProbe(
     Workbook workbook, int sheetIndex, Engine.Operations.ISheetFilter filters, Engine.Operations.ISheetRangeReferences references,
-    Engine.Operations.IShiftedFormulaEvaluator? formulas = null, Engine.Operations.IStandardFilter? standard = null) : IAdvancedFilterProbe
+    Engine.Operations.IShiftedFormulaEvaluator? formulas = null, Engine.Operations.IStandardFilter? standard = null,
+    Engine.Operations.IRangeFilterEvaluator? ranges = null) : IAdvancedFilterProbe
 {
     private readonly Engine.Operations.IStandardFilter _standard = standard ?? new Engine.Operations.StandardFilter(filters);
+    private readonly Engine.Operations.IRangeFilterEvaluator _ranges = ranges ?? new Engine.Operations.RangeFilterEvaluator(filters);
 
     public IReadOnlyList<string> Fields(string data)
     {
@@ -243,9 +243,11 @@ public sealed class SheetAdvancedFilterProbe(
         {
             if (data is null || data.SheetIndex != sheetIndex || data.Range.RowCount < 2) return new AdvancedFilterProbe([], null, 0);
 
-            var applying = conditions.Where(_standard.Applies).ToList();
             var count = data.Range.RowCount - 1;
-            return new AdvancedFilterProbe([], count - _standard.RowsToHide(workbook.Sheets[sheetIndex], data.Range, applying).Count, count);
+            var condition = _standard.Compose([.. conditions.Where(_standard.Applies)]);
+            var excluded = _ranges.RowsToHide(workbook, workbook.Sheets[sheetIndex], data.Range, true,
+                new RangeFilter { Condition = condition, UniqueOnly = choice.Unique }, formulas);
+            return new AdvancedFilterProbe([], count - excluded.Count, count);
         }
 
         var criteria = references.Parse(workbook, choice.Criteria, sheetIndex);

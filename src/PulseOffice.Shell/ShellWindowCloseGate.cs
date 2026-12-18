@@ -30,7 +30,7 @@ public sealed class ShellWindowCloseGate(
 
         var documents = window.Workspace.Documents.ToList();
         foreach (var document in documents) document.CommitPendingEdits();
-        if (!documents.Any(document => document.IsModified)) return;
+        if (!documents.Any(document => document.IsModified) && !guard.HasPendingWork) return;
 
         args.Cancel = true;
         if (window is IShellWindowScopeOwner owner) focus.Focus(owner.Scope);
@@ -43,7 +43,8 @@ public sealed class ShellWindowCloseGate(
         bool allowed;
         try
         {
-            allowed = await guard.ConfirmCloseAsync(documents).ConfigureAwait(true);
+            allowed = await guard.ConfirmPendingWorkAsync().ConfigureAwait(true)
+                && await guard.ConfirmCloseAsync(documents).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

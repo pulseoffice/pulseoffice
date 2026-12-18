@@ -30,7 +30,8 @@ public sealed class DeckInsertCommands(
     PulseOffice.Text.Rich.ITextCultures cultures,
     IDeckDrawingState drawing,
     IShapeChooser shapes,
-    PulseOffice.UI.Controls.Review.ICommentBalloon balloons) : DeckCommandSet(context)
+    PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
+    IDeckCommentPlacement? commentPlacement = null) : DeckCommandSet(context)
 {
     private static readonly (string Id, ShapeKind Kind)[] Shapes =
     [
@@ -184,8 +185,7 @@ public sealed class DeckInsertCommands(
     private void Comment()
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
-        var x = PulseOffice.Foundation.Units.Twip.FromCentimeters(1);
-        var y = PulseOffice.Foundation.Units.Twip.FromCentimeters(1);
+        var (x, y) = (commentPlacement ?? new DeckCommentPlacement()).Place(t.Deck.Size, t.CommentPoint(), t.Selected());
         if (t.CommentAnchor(x, y) is not { } anchor) return;
         balloons.Show(new PulseOffice.UI.Controls.Review.CommentBalloonRequest(anchor, PulseOffice.UI.Controls.Review.CommentBalloonKind.New), typed => AddComment(t, slide, typed, x, y));
     }

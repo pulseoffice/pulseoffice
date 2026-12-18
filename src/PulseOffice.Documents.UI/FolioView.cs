@@ -147,6 +147,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     public void ReleaseSharedModel()
     {
+        _editor.Progressive?.Cancel();
         _editor.Dispose();
         IsSharedModelReleased = true;
     }
@@ -327,7 +328,11 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     {
         e.Handled = true;
         if (string.IsNullOrEmpty(e.Text) || e.Text.All(char.IsControl)) return;
-        if (_editor.SelectedObjectId is { } selected && !_editor.Objects.EnterFrame(selected, null)) return;
+        if (_editor.SelectedObjectId is { } selected && !_editor.Objects.EnterFrame(selected, null))
+        {
+            _editor.Objects.ReplaceWithText(e.Text);
+            return;
+        }
         if (!_editor.Type(e.Text)) return;
         if (_services.Recorder is { IsRecording: true } recorder)
             recorder.NoteCall(_editor.Document, new PulseOffice.Shell.ScriptCallStep("doc", "InsertText", [e.Text], AppendsText: true));
@@ -379,6 +384,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
                 e.Handled = true;
                 return;
             }
+            if (e.Key is Key.Home or Key.End) _editor.Objects.LeaveToText();
         }
         if (_services.Keys.Resolve(e.Key, e.KeyModifiers) is not { } action) return;
         e.Handled = true;

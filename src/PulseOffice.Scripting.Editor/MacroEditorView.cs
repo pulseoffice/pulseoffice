@@ -14,7 +14,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Scripting.Editor;
 
-public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDialogFooterOwner, PulseOffice.UI.Controls.Services.IDialogContent, PulseOffice.UI.Controls.Text.ITextEditingTarget
+public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDialogFooterOwner, PulseOffice.UI.Controls.Services.IDialogContent, PulseOffice.UI.Controls.Text.ITextEditingTarget, PulseOffice.UI.Controls.Services.IUnsavedWork
 {
     private readonly IReadOnlyList<IScriptEngine> _engines;
     private readonly Func<IScriptEngine, string, ScriptContext> _contexts;
@@ -388,29 +388,33 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
     private DocumentMacro Edited() => new((_name.Text ?? string.Empty).Trim(), Language(), _editor.Text);
 
+    public bool HasUnsavedWork => HasUnsavedCode;
+
+    public Task<bool> ResolveUnsavedWorkAsync() => ResolvedAsync(abandon: true);
+
     private async Task LeaveCodeAsync(Action leave)
     {
         if (_asking) return;
-        if (HasUnsavedCode && _unsaved is not null)
-        {
-            _asking = true;
-            try
-            {
-                var name = Edited().Name is { Length: > 0 } typed ? typed : _open ?? _texts["untitled"];
-                var decision = await _unsaved.AskAsync(name).ConfigureAwait(true);
-                if (decision == UnsavedMacroDecision.Cancel || (decision == UnsavedMacroDecision.Save && !Save()))
-                {
-                    ReloadMacros();
-                    return;
-                }
-            }
-            finally
-            {
-                _asking = false;
-            }
-        }
+        if (await ResolvedAsync(abandon: false).ConfigureAwait(true)) leave();
+        else ReloadMacros();
+    }
 
-        leave();
+    private async Task<bool> ResolvedAsync(bool abandon)
+    {
+        if (!HasUnsavedCode || _unsaved is null) return true;
+        if (_asking) return false;
+        _asking = true;
+        try
+        {
+            var name = Edited().Name is { Length: > 0 } typed ? typed : _open ?? _texts["untitled"];
+            var decision = await _unsaved.AskAsync(name).ConfigureAwait(true);
+            if (decision == UnsavedMacroDecision.Discard) _abandoned |= abandon;
+            return decision == UnsavedMacroDecision.Discard || decision == UnsavedMacroDecision.Save && Save();
+        }
+        finally
+        {
+            _asking = false;
+        }
     }
 
     private void Finish()

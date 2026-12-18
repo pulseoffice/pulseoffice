@@ -86,6 +86,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<ILayoutLines, LayoutLines>();
         services.AddSingleton<IParagraphOrder, ParagraphOrder>();
         services.AddSingleton<IInlineObjectCoverage, InlineObjectCoverage>();
+        services.AddSingleton<IInlineObjectStops, InlineObjectStops>();
         services.TryAddSingleton<PulseOffice.Platform.ISelectionClipboard, PulseOffice.Platform.NoSelectionClipboard>();
         services.TryAddSingleton<PulseOffice.Text.Rich.ITextClusters, PulseOffice.Text.Rich.TextClusters>();
         services.TryAddSingleton<PulseOffice.Text.Rich.IWordMotion, PulseOffice.Text.Rich.WordMotion>();
@@ -171,6 +172,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<Func<FolioViewServices>>(provider => provider.GetRequiredService<FolioViewServices>);
         services.TryAddSingleton<PulseOffice.Localization.IInterfaceCulture>(provider =>
             new PulseOffice.Localization.InterfaceCulture(provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+        services.AddSingleton<IFolioProgressivePlan, FolioProgressivePlan>();
         services.AddSingleton<FolioDocumentFactory>();
         services.AddSingleton<IFolioDocumentFactory>(provider => provider.GetRequiredService<FolioDocumentFactory>());
         services.AddSingleton<PulseOffice.Shell.IDocumentViewSource>(provider => provider.GetRequiredService<FolioDocumentFactory>());

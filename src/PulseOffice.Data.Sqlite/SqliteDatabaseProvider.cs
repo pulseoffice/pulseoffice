@@ -38,6 +38,8 @@ public sealed class SqliteDatabaseProvider(ICredentialStore credentials) : AdoDa
         return ((SqliteConnection)connection).BeginTransaction(deferred: true);
     }
 
+    public override FieldSelectionDialect FieldSelection { get; } = new(FieldSelectionStyle.Positional, false);
+
     public override string QuoteIdentifier(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }

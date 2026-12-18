@@ -58,6 +58,10 @@ public sealed record PaginationRequest(
 public interface IPaginationObserver
 {
     void Advanced(int flowIndex, int flowCount);
+
+    void Paged(int pages)
+    {
+    }
 }
 
 public sealed class PaginationObserver(IProgress<double>? progress, CancellationToken token) : IPaginationObserver

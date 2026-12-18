@@ -31,7 +31,8 @@ public sealed class LedgerMacroCommands(
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, ct) => editor.ShowAsync(
                 new MacroEditorRequest(ModuleKind.Sheets, facades.Globals, api.Catalog,
-                    Context.Workbook?.Macros, "command.ledger.macro.editor.title", Context.History),
+                    Context.Workbook?.Macros, "command.ledger.macro.editor.title", Context.History,
+                    References: Context.Workbook is { } workbook ? new WorkbookMacroReferences(workbook) : null),
                 ct),
         };
 }

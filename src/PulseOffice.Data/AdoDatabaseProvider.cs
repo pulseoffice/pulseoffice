@@ -24,6 +24,8 @@ public abstract class AdoDatabaseProvider(ICredentialStore credentials) : IDatab
 
     protected virtual bool ListsSchemaQualifiedTables => true;
 
+    public virtual FieldSelectionDialect FieldSelection => FieldSelectionDialect.NamesOnly;
+
     public string QuoteListedTable(string listedTable)
     {
         var dot = ListsSchemaQualifiedTables ? listedTable.IndexOf('.', StringComparison.Ordinal) : -1;

@@ -17030,3 +17030,91 @@ on files, Enter/Backspace/breadcrumb navigation, filter, error with retry, delet
   `ComfortableStageBesideInspector` whenever the inspector shares the row with a side panel (it narrows and returns to
   its remembered width when the panel closes). Live at 1366×900: stage 619 → 641 px. Test:
   `BatteryU1NarrowInspectorTests.Beside_a_side_panel_the_slide_keeps_a_comfortable_width_while_the_inspector_shows`.
+
+## Audit queue leftovers, build-a (2026-12-18)
+- **Table size handles**: `TableEdgeChrome` draws a thin handle on every edge the module passes in a `TableEdgeGrid`
+  (drag, or the arrow keys by 4 px; tooltip and screen reader name per row or column); one drag or key press is one
+  undo step. Deck passes the inner column edges and every row edge and applies them through `ITableEdgeResizing`
+  (Document: column shares between neighbours with a 2 % floor, row heights in points with a 4 pt floor;
+  `DeckElementActions.EditTable` grows the frame). Folio passes row edges from its layout boxes and sets the row height
+  with `ITableGeometryEditing.SetRowHeight`; it keeps its own column-edge drag.
+- **Deck border gallery**: `deck.table.borders` carries a `BorderGallerySpec` (13 presets, thin/medium/thick, theme
+  palette); `IDeckTableBorders.Preset` maps a preset onto the current `BorderFrame`. The border modal stays for the
+  command run without an argument (menus, context menu, palette), since it edits each side's stroke separately.
+- **Table style hover preview**: `ITableStyleChoices.Gallery` takes a hover action; Folio and Deck show the hovered style
+  through a `LivePreviewSession` and revert it before applying the clicked one. Ledger has no table style ribbon gallery.
+- **Deck comment placement**: `IDeckCommentPlacement` puts a new comment where the user last pressed on the current slide,
+  else at the selected object's top-right corner, else 1 cm in; positions already round-trip in ODP and PPTX.
+- **Ledger cell style editor**: Edit in the styles panel opens the Format Cells pages in the side panel
+  (`LedgerCellStyleEditor`); `INamedStyleEditing` redefines the style and restyles every cell of the style and of its
+  children with `ICellStyleDelta`, so direct formatting stays; one undo step. Both formats write named styles from the
+  catalog, so ODS and XLSX follow.
+- **Print scaling**: `PrintProfile.InitialScaling` turns on a Scaling section (`PrintScalingSection`) in the print surface;
+  a changed value travels in `PrintContent.Scaling` and Ledger's builder applies it to each part's page setup for the job.
+- **Lazy Deck strips**: filmstrip and sorter hold one `ViewportLazySlot` per slide and build the tile only when the slot
+  nears the viewport (or when it is the current slide); drag, focus and accessibility names use the slots.
+- **External data fields**: a Fields step (`QueryFieldList`, Data.UI) after the source; `IQueryFieldSelection` wraps the
+  SQL with the provider's identifier quoting and filters the fetched rows, so the query runs once per source and the
+  headers switch reuses it. Deck form fields use the same source and fields steps instead of the two modals.
+- **Advanced filter**: conditions mode offers copy-to output (`ISheetFilter.CopyRows`) and its live count goes through
+  `IRangeFilterEvaluator`, so "unique rows" counts.
+- Tests written, not run (user decision): `TableEditingInPlaceTests`, `TableEdgeResizingTests`,
+  `FolioTableInPlaceTests`, `DeckTableBorderPresetTests`, `DeckCommentPlacementTests`, `NamedStyleEditingTests`,
+  `PrintSurfaceViewTests`, `SlideSorterStripTests`, `QueryFieldSelectionTests`, `QueryFieldListTests`,
+  `AutoFilterPopupTests`.
+
+## Windows W-verify fixes (2026-12-18)
+- Picture crop (all modules): after Enter the frame becomes the kept part, computed by `PictureCropFrame.Keeping` (pure
+  geometry, hence static: centre shift turned by the frame's rotation, scaled to model units) and applied through
+  `IFramedFormatTarget.ChangeFrame` under the same "crop" round as the content change, so undo restores both at once.
+  The overlay takes the rotation and draws and hit-tests in the picture's frame.
+- Mentions: `MentionPicker` closes on focus loss only when focus did not go into its list
+  (`IChoiceListPopup.HasFocusWithin`); `CommentBalloon` falls back to the active module's review source for people, and
+  Folio (comment and change authors) and Deck (comment authors) now expose `People`.
+- Ribbon choice grids in popovers take focus and walk tiles with arrow keys, Home and End (`TileKeyboard`); focusing a
+  tile previews it as hovering does.
+- `SidePanelDialogPage` moves focus inside when shown, so Esc reaches it (the master change page did not close).
+- `TabStrip` lets the selected tab keep up to 70 % of the strip before trimming; trimmed tabs keep their tooltip.
+- `NumberEntry` shows at most two decimals for whole steps; `NumberBox` no longer re-parses unchanged text.
+- `flow.import.placed` takes the insert button's label; `MenuSlot.MenuTip` drops the entry equal to the button title;
+  `NumberBox.ValueTyped` drives the format panel's live preview while typing.
+- Tests written, not run: `PictureFormatToolsTests` (three new), `CommentMentionPickerTests`, `WindowsVerifyFixTests`,
+  `NumberBoxTests` (one new).
+## Audit queue leftovers, build-b (2026-12-18)
+Built on branch `build-b`; tests written, not run (user decision 2026-12-16); the solution builds without warnings.
+- Folio printing: tracked-change markup is a print option on the shared print surface beside comments
+  (`PrintPromptRequest.SupportsMarkup`, `PrintContent.Markup`); when it differs from the screen, the pages are laid out
+  from a copy of the document with the other markup setting, so the open document is untouched.
+- Folio object properties modal and dropdown content controls: both were already done (Format panel sections, shared
+  `ChoiceListPopup`); the queue entries were stale and are closed.
+- Folio inline objects: a caret stop before an inline object (`IInlineObjectStops`, `FolioEditor.CaretBeforeObject`):
+  Left from after it, Right onto it and Home at a paragraph starting with it stop before it; typing and Enter there put
+  the text before the object in the same undo step; Backspace there deletes the previous character and Delete removes
+  the object. With an inline picture selected, Home and End return to the text and typing replaces the picture in one
+  undo step (`FolioSelectedObject.ReplaceWithText`, `LeaveToText`). The caret is drawn before the object's width.
+- Folio copy: an inline object at the start of a copied range is carried by the fragment (it used to be split off);
+  a selection with only inline objects is also offered as `ObjectsContent`, so Ledger and Deck paste the objects.
+- Folio progressive display: documents with 400 or more top-level blocks open with the layout of their first 120 blocks
+  (`IFolioProgressivePlan`); the whole document is paginated in the background on its own engine over a frozen copy
+  (`FolioProgressiveLayout`, an `IPaginationObserver` that now also hears `Paged`). The editor is read-only until it
+  adopts the whole layout (`FolioEditor.Adopt`, which invalidates the engine caches); the page status shows "Page x of
+  n… (laying out)" as pages are counted; closing the view cancels the run; print, PDF and statistics wait for the whole
+  layout.
+- Macros: renaming rebinds every reference (`IMacroReferences` per model: `WorkbookMacroReferences` for sheet events
+  and form controls, `PresentationMacroReferences` for run-macro interactions and form controls,
+  `TextDocumentMacroReferences` for Folio form controls) inside the rename's undo step (`RecordedMacroLibrary`).
+  Closing a window or quitting first resolves unsaved macro editor code through `IUnsavedWorkRegistry` (save, discard,
+  cancel), then the documents. Failures of macros bound to sheet events and form controls (Ledger and Folio) and
+  missing bound macros show a warning notification (`IBoundMacroNotices`).
+- Linux clipboard: a copy that carries text takes the X11 CLIPBOARD selection with our own owner (the PRIMARY owner,
+  parameterised by selection): UTF8_STRING, TEXT, `text/plain;charset=utf-8`, Latin-1 `STRING` and `text/plain`, plus
+  HTML, RTF, PNG and the document package types (`IExchangeClipboardTargets`); while we own it the app reads back the
+  copied package itself. PRIMARY is wired into the Ledger cell editor and into Ledger and Deck shape text through the
+  shared `TextBoxPrimarySelection`.
+- External data fields step: columns are chosen by position through a CTE with a column list, so unnamed and
+  duplicate-named columns can be picked; a query that has its own CTEs gets ours appended; on SQL Server an outer
+  ORDER BY without TOP or OFFSET gets `OFFSET 0 ROWS`. ODBC keeps name-based selection.
+- New tests: `QueryFieldSelectionTests` (extended), `SqlServerFieldSelectionTests`, `BoundMacroFailureTests`,
+  `MacroRenameBindingsTests`, `MacroRenameInteractionsTests`, `UnsavedWorkCloseTests`, `FolioPrintMarkupTests`,
+  `FolioInlineObjectStopTests`, `ClipboardTests` (inline object at the range start), `LinuxClipboardOwnershipTests`,
+  `FolioProgressiveLayoutTests`.

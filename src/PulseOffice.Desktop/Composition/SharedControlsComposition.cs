@@ -62,6 +62,7 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationCenter, PulseOffice.UI.Controls.Notifications.NotificationCenter>();
         services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationHistory, PulseOffice.UI.Controls.Notifications.NotificationHistory>();
         services.AddSingleton<IStatusBarService, StatusBarService>();
+        services.AddSingleton<IUnsavedWorkRegistry, UnsavedWorkRegistry>();
         services.AddSingleton<IDialogHostFactory, DialogHostFactory>();
         services.AddSingleton(provider => provider.GetRequiredService<IDialogHostFactory>().Create());
         services.AddSingleton<IForegroundDialogs, ForegroundDialogs>();
@@ -85,7 +86,11 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Links.ILinkTips, PulseOffice.UI.Controls.Links.LinkTips>();
         services.AddSingleton<PulseOffice.UI.Controls.Review.IMentionQuery, PulseOffice.UI.Controls.Review.MentionQuery>();
         services.AddSingleton<PulseOffice.UI.Controls.Review.IMentionPickers, PulseOffice.UI.Controls.Review.MentionPickers>();
-        services.AddSingleton<PulseOffice.UI.Controls.Review.ICommentBalloon, PulseOffice.UI.Controls.Review.CommentBalloon>();
+        services.AddSingleton<PulseOffice.UI.Controls.Review.ICommentBalloon>(provider => new PulseOffice.UI.Controls.Review.CommentBalloon(
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            provider.GetService<PulseOffice.UI.Controls.Review.IMentionPickers>(),
+            provider.GetService<PulseOffice.UI.Controls.Services.IDialogResultAdmission>(),
+            provider.GetRequiredService<PulseOffice.Shell.Navigation.ModuleReviewSource>()));
         services.AddSingleton<PulseOffice.Shell.StylePanels.ModuleStylesSource>();
         services.AddSingleton<PulseOffice.UI.Controls.StylePanels.IStyleRenamePrompt, PulseOffice.UI.Controls.StylePanels.StyleRenamePrompt>();
         services.AddSingleton<PulseOffice.Shell.Navigation.ModuleNavigatorSource>();

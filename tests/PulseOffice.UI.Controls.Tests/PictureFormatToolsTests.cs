@@ -57,6 +57,39 @@ public sealed class PictureFormatToolsTests
     }
 
     [Fact]
+    public void Cropping_shrinks_the_frame_to_the_kept_part_instead_of_stretching_it()
+    {
+        var frame = new ObjectFrame(1, 2, 4, 2, true, null);
+        var cropped = PictureCropFrame.Keeping(frame, new Rect(0, 0, 400, 200), new Rect(100, 0, 300, 200));
+
+        Assert.Equal(2, cropped.X, 6);
+        Assert.Equal(2, cropped.Y, 6);
+        Assert.Equal(3, cropped.Width, 6);
+        Assert.Equal(2, cropped.Height, 6);
+    }
+
+    [Fact]
+    public void A_rotated_crop_moves_the_frame_along_the_rotated_axes()
+    {
+        var frame = new ObjectFrame(0, 0, 4, 4, true, 90);
+        var cropped = PictureCropFrame.Keeping(frame, new Rect(0, 0, 400, 400), new Rect(200, 0, 200, 400));
+
+        Assert.Equal(2, cropped.Width, 6);
+        Assert.Equal(4, cropped.Height, 6);
+        Assert.Equal(2, cropped.X + cropped.Width / 2, 6);
+        Assert.Equal(3, cropped.Y + cropped.Height / 2, 6);
+    }
+
+    [Fact]
+    public Task A_rotated_overlay_hit_tests_in_the_picture_frame() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var kept = new Rect(0, 0, 100, 50);
+        var overlay = new PictureCropOverlay(kept, kept, "crop", 90);
+
+        Assert.Equal(CropEdges.Right, overlay.EdgesAt(overlay.Local(new Point(50, 75))));
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public Task The_overlay_keeps_the_crop_inside_the_full_picture() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var kept = new Rect(10, 10, 80, 30);

@@ -25,14 +25,15 @@ public sealed class FolioMacroEventsSource(
     public MacroEditorRequest? Request() =>
         context.Target?.Editor is { } target
             ? new MacroEditorRequest(ModuleKind.Documents, globals.Globals, api.Catalog, target.Document.Macros,
-                "command.folio.macro.editor.title", target.History, "macro.sample.folio")
+                "command.folio.macro.editor.title", target.History, "macro.sample.folio",
+                References: new PulseOffice.Documents.Objects.TextDocumentMacroReferences(target.Document))
             : null;
 
     public MacroEventsContext? Create(bool readOnly)
     {
         if (context.Target?.Editor is not { } target || Request() is not { } request) return null;
         return new MacroEventsContext(
-            new RecordedMacroLibrary(target.Document.Macros, target.History, texts["history.macro"]),
+            new RecordedMacroLibrary(target.Document.Macros, target.History, texts["history.macro"], request.References),
             new MacroEditorGateway(editor, request),
             readOnly);
     }
@@ -143,6 +144,7 @@ public sealed class FolioFormEvents(
     IScriptExecutionPermissions permissions,
     IMacroPermissionPolicy policy,
     PulseOffice.Scripting.Editor.IGuardedMacroRuns runs,
+    PulseOffice.Scripting.Editor.IBoundMacroNotices notices,
     ILogger<FolioFormEvents> logger) : IFolioFormEvents
 {
     public bool Activate(FolioEditor editor, FolioControlPress press)
@@ -153,6 +155,7 @@ public sealed class FolioFormEvents(
         if (editor.Document.Macros.Find(name) is not { } macro)
         {
             logger.LogWarning("Control {Control} refers to a missing macro: {Macro}", control.Properties.Name, name);
+            notices.Missing(name);
             return true;
         }
         var language = macro.Language == MacroLanguage.Python ? ScriptLanguage.Python : ScriptLanguage.JavaScript;
@@ -196,6 +199,7 @@ public sealed class FolioFormEvents(
             if (!result.Succeeded)
                 logger.LogWarning("Macro of control {Control} failed: {Diagnostics}", control,
                     string.Join("; ", result.Diagnostics.Select(diagnostic => diagnostic.Message)));
+            notices.Report(name, result);
         }
         finally
         {

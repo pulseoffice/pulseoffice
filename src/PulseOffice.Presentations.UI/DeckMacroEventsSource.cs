@@ -21,10 +21,11 @@ public sealed class DeckMacroEventsSource(
         var history = target.Actions.History;
         var request = new MacroEditorRequest(
             ModuleKind.Presentations, globals.Globals, api.Catalog, target.Deck.Macros,
-            "command.deck.macro.editor.title", history, "macro.sample.deck");
+            "command.deck.macro.editor.title", history, "macro.sample.deck",
+            References: new PresentationMacroReferences(target.Deck));
 
         return new MacroEventsContext(
-            new RecordedMacroLibrary(target.Deck.Macros, history, texts["history.macro"]),
+            new RecordedMacroLibrary(target.Deck.Macros, history, texts["history.macro"], request.References),
             new MacroEditorGateway(editor, request),
             readOnly);
     }

@@ -14,7 +14,8 @@ public interface IFormEventRunner
 public sealed class FormEventRunner(
     Scripting.IScriptGlobals globals,
     IActiveSheetContext context,
-    IDocumentMacroRunner runner) : IFormEventRunner
+    IDocumentMacroRunner runner,
+    IBoundMacroNotices notices) : IFormEventRunner
 {
     public async Task<bool> RaiseAsync(
         FormControlProperties control, FormControlEvent raised, CancellationToken ct = default)
@@ -23,6 +24,7 @@ public sealed class FormEventRunner(
 
         if (control.MacroFor(raised) is not { } name) return true;
         if (context.Workbook is not { } workbook) return true;
+        if (workbook.Macros.Find(name) is null) notices.Missing(name);
 
         var result = await runner.RunAsync(
             new DocumentMacroCall(workbook, workbook.Macros, name, ModuleKind.Sheets, new Dictionary<string, object>
@@ -33,6 +35,7 @@ public sealed class FormEventRunner(
                 ["event"] = raised.ToString(),
             }),
             ct).ConfigureAwait(true);
+        notices.Report(name, result);
 
         if (raised != FormControlEvent.Approve) return true;
         return result is { Succeeded: true, Value: not false } || (result is null && workbook.Macros.Find(name) is null);
@@ -46,7 +49,8 @@ public interface ISheetEventRunner
 
 public sealed class SheetEventRunner(
     Scripting.IScriptGlobals globals,
-    IDocumentMacroRunner runner) : ISheetEventRunner
+    IDocumentMacroRunner runner,
+    IBoundMacroNotices notices) : ISheetEventRunner
 {
     public async Task RaiseAsync(Workbook workbook, Worksheet sheet, SheetEventKind kind, CellAddress? cell, CancellationToken ct = default)
     {
@@ -64,7 +68,13 @@ public sealed class SheetEventRunner(
         };
         if (cell is { } address) bound["cell"] = address.ToString();
 
-        await runner.RunAsync(new DocumentMacroCall(workbook, workbook.Macros, name, ModuleKind.Sheets, bound), ct)
+        if (workbook.Macros.Find(name) is null)
+        {
+            notices.Missing(name);
+            return;
+        }
+        var result = await runner.RunAsync(new DocumentMacroCall(workbook, workbook.Macros, name, ModuleKind.Sheets, bound), ct)
             .ConfigureAwait(true);
+        notices.Report(name, result);
     }
 }

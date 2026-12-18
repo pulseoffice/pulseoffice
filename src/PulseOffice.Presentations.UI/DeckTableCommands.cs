@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Colors;
 using PulseOffice.Document.Tables;
 using PulseOffice.Document.Embedding;
 using PulseOffice.Foundation.Modules;
@@ -21,8 +22,13 @@ public sealed class DeckTableCommands(
     IDeckTableStyleOptions styleOptions,
     PulseOffice.UI.Controls.Tables.ITableLookOptionsDialog lookOptions,
     PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
-    PulseOffice.UI.Controls.Tables.ITableStyleChoices? styleChoices = null) : DeckCommandSet(context)
+    PulseOffice.UI.Controls.Tables.ITableStyleChoices? styleChoices = null,
+    IRibbonPaletteBuilder? palettes = null) : DeckCommandSet(context)
 {
+    private PulseOffice.UI.Controls.Panels.LivePreviewSession? _styleHover;
+    private string _lastBorder = "all";
+    private RibbonBorderPen _borderPen = new("thin", ArgbColor.Black.ToHashedHex());
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Table("deck.table.addRow", AddRow),
@@ -129,9 +135,10 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
-            RibbonControl = styleChoices?.Gallery(CurrentStyle, "deck.table.style"),
+            RibbonControl = styleChoices?.Gallery(CurrentStyle, "deck.table.style", PreviewStyle),
             Execute = async (ctx, ct) =>
             {
+                PreviewStyle(null);
                 if (Context.Target is not { } t || t.Selected() is not ObjectElement { Content: DataTableObject current }) return;
                 if (styleChoices?.Find(ctx.Argument) is { } look)
                 {
@@ -170,9 +177,20 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
-            Execute = async (_, ct) =>
+            RibbonControl = new BorderGallerySpec(
+                [.. borders.Presets.Select(preset => new RibbonChoice(preset, texts[$"command.ledger.border.{preset}.title"]) { IconKey = $"border.{preset}" })],
+                [.. borders.Lines.Select(line => new RibbonChoice(line, texts[$"border.{line}"]))],
+                BorderPalette,
+                () => _borderPen,
+                () => _lastBorder),
+            Execute = async (ctx, ct) =>
             {
                 if (Context.Target is not { } t || t.Selected() is not ObjectElement { Content: DataTableObject current }) return;
+                if (ctx.Argument is RibbonBorder chosen)
+                {
+                    ApplyPreset(chosen);
+                    return;
+                }
                 var target = borders.Target(current, CellsOf());
                 var before = borders.FrameOf(current, target);
                 if (await borderDialog.AskAsync("command.deck.table.borders.title", borders.Scope(target), before, ct).ConfigureAwait(true) is not { } after || after == before) return;
@@ -180,6 +198,46 @@ public sealed class DeckTableCommands(
                 t.Actions.EditTable(slide, element.Id, table => borders.Apply(table, borders.Target(table, CellsOf()), before, after));
             },
         };
+
+    public void PreviewStyle(string? key)
+    {
+        if (_styleHover is not null && !_styleHover.Showing) _styleHover = null;
+        _styleHover?.Revert();
+        _styleHover = null;
+        if (key is null || styleChoices?.Find(key) is not { } look || Context.Target is not { } t || t.Actions.IsReadOnly
+            || t.CurrentSlide() is not { } slide || t.Selected() is not ObjectElement { Content: DataTableObject } element) return;
+        _styleHover = new PulseOffice.UI.Controls.Panels.LivePreviewSession(t.Actions.History, texts["deck.action.editTable"]);
+        _styleHover.Show(() => t.Actions.EditTable(slide, element.Id, table => looks.Apply(table, look, table.Style.HeaderRow, table.Style.ToBanding())));
+    }
+
+    public void ApplyPreset(RibbonBorder chosen)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        _lastBorder = chosen.Preset;
+        _borderPen = new RibbonBorderPen(chosen.Line, chosen.ColorHex);
+        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide || t.Selected() is not ObjectElement { Content: DataTableObject } element) return;
+        t.Actions.EditTable(slide, element.Id, table =>
+        {
+            var target = borders.Target(table, CellsOf());
+            var before = borders.FrameOf(table, target);
+            var after = borders.Preset(before, target, chosen.Preset, chosen.Line, chosen.ColorHex);
+            return after == before ? table : borders.Apply(table, target, before, after);
+        });
+    }
+
+    private RibbonPalette BorderPalette()
+    {
+        if (palettes is null) return RibbonPalette.Empty;
+        var scheme = Context.Target is { } t && t.CurrentSlide() is { } slide ? t.Deck.ThemeOf(slide).Colors : new ColorScheme();
+        return palettes.Build(
+        [
+            Hex(scheme.Background), Hex(scheme.Text), Hex(scheme.Background2), Hex(scheme.Text2),
+            Hex(scheme.Accent1), Hex(scheme.Accent2), Hex(scheme.Accent3),
+            Hex(scheme.Accent4), Hex(scheme.Accent5), Hex(scheme.Accent6),
+        ]);
+    }
+
+    private string Hex(uint argb) => new ArgbColor(argb).ToHashedHex();
 
     private CommandDefinition CellLayoutCommand() =>
         Prototype("deck.table.cellLayout") with

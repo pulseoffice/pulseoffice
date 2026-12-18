@@ -803,7 +803,8 @@ public sealed class FolioCanvas : Control
         var layout = _editor.DisplayLayout;
         if (_services.Queries.Caret(layout, _editor.DisplayCaret) is not { } caret || caret.Page >= _arrangement.Pages.Count) return null;
         var slot = _arrangement.Pages[caret.Page];
-        return new Rect(slot.X + caret.X * Scale, slot.Y + caret.Y * Scale, Math.Max(1, Scale), Math.Max(4, caret.Height * Scale));
+        var x = _editor.CaretBeforeObject && _editor.Preedit is null ? caret.X - _editor.Services.ObjectStops.Width(_editor.Document, _editor.Caret) : caret.X;
+        return new Rect(slot.X + x * Scale, slot.Y + caret.Y * Scale, Math.Max(1, Scale), Math.Max(4, caret.Height * Scale));
     }
 
     private void PaintCaret(DrawingContext context, DocumentLayout layout)

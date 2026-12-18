@@ -26,6 +26,11 @@ public sealed class DeckReviewSource : IReviewSource
 
     public IReadOnlyList<ReviewItem> Changes => [];
 
+    public IReadOnlyList<string> People => _context.Target is { } target
+        ? [.. target.Deck.Slides.SelectMany(Threaded).Select(entry => entry.Comment.Author).Append(_identity.Name)
+            .Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.Ordinal)]
+        : [];
+
     public IReadOnlyList<ReviewItem> Comments
     {
         get

@@ -45,7 +45,7 @@ public interface ICommentBalloon
     TextBox? Editor { get; }
 }
 
-public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions = null, IDialogResultAdmission? admission = null) : ICommentBalloon
+public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions = null, IDialogResultAdmission? admission = null, IReviewSource? reviews = null) : ICommentBalloon
 {
     private const double Width = 260;
 
@@ -75,7 +75,7 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
             PlaceholderText = texts[$"comment.balloon.{request.Kind.ToString().ToLowerInvariant()}"],
         };
         Avalonia.Automation.AutomationProperties.SetName(editor, texts[$"comment.balloon.{request.Kind.ToString().ToLowerInvariant()}"]);
-        if (mentions is not null && request.People is { } people) mentions.Create().Attach(editor, people);
+        if (mentions is not null && (request.People ?? (reviews is null ? null : () => reviews.People)) is { } people) mentions.Create().Attach(editor, people);
         var hint = new TextBlock { Text = texts["comment.balloon.hint"], FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var surface = new Border

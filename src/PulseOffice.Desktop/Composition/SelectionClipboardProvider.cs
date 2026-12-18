@@ -8,4 +8,7 @@ public sealed class SelectionClipboardProvider(IHostSystem host, IEnvironmentVar
 {
     public ISelectionClipboard Select() =>
         host.IsLinux ? new X11SelectionClipboard(environment, logger) : new NoSelectionClipboard();
+
+    public IClipboardOwner Clipboard() =>
+        host.IsLinux ? new X11SelectionClipboard(environment, logger, "CLIPBOARD") : new NoClipboardOwner();
 }

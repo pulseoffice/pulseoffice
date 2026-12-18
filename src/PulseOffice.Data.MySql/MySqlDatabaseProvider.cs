@@ -25,6 +25,8 @@ public sealed class MySqlDatabaseProvider(ICredentialStore credentials) : AdoDat
 
     protected override string ListTablesSql => "SELECT CONCAT(table_schema,'.',table_name) FROM information_schema.tables WHERE table_schema NOT IN ('mysql','performance_schema','information_schema','sys') ORDER BY 1";
 
+    public override FieldSelectionDialect FieldSelection { get; } = new(FieldSelectionStyle.Positional, false);
+
     public override string QuoteIdentifier(string identifier) =>
         "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`";
 }

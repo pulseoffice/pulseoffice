@@ -26,6 +26,16 @@ public sealed class NumberBoxTests
     }
 
     [Fact]
+    public void A_whole_step_shows_at_most_two_decimals_without_trailing_zeros()
+    {
+        var entry = new NumberEntry(new NumericBounds(0, 500, 1), integer: false, Italian);
+
+        Assert.Equal("11,34", entry.Format(11.3386));
+        Assert.Equal("12", entry.Format(12.0001));
+        Assert.Equal("6,5", entry.Format(6.5));
+    }
+
+    [Fact]
     public void EntryParsesInTheCultureClampsAndRounds()
     {
         var entry = new NumberEntry(new NumericBounds(0, 10, 0.5), integer: false, Italian);

@@ -27,8 +27,10 @@ public sealed class LedgerDataDialogCommands(
     ISheetRangeReferences references,
     ISheetRangeFilters rangeFilters,
     ISheetRegions? regions = null,
-    IStandardFilter? standardFilter = null) : LedgerCommandSet(context)
+    IStandardFilter? standardFilter = null,
+    IRangeFilterEvaluator? rangeFilterEvaluator = null) : LedgerCommandSet(context)
 {
+    private readonly IRangeFilterEvaluator _rangeEvaluator = rangeFilterEvaluator ?? new RangeFilterEvaluator(filters);
     private readonly ISheetRegions _regions = regions ?? new SheetRegions();
     private readonly IStandardFilter _standardFilter = standardFilter ?? new StandardFilter(filters);
 
@@ -249,13 +251,26 @@ public sealed class LedgerDataDialogCommands(
             return;
         }
 
+        var condition = _standardFilter.Compose([.. conditions.Where(_standardFilter.Applies)]);
+        if (choice.Output.Trim().Length > 0)
+        {
+            if (references.Parse(workbook, choice.Output, sheetIndex) is not { } output)
+            {
+                status.Report(texts["status.filter.invalidOutput"], NotificationSeverity.Error);
+                return;
+            }
+            var hiddenRows = _rangeEvaluator.RowsToHide(workbook, sheet, data.Range, true, new RangeFilter { Condition = condition, UniqueOnly = choice.Unique },
+                Context.Engine is { } engine ? new EngineShiftedFormulas(engine) : null);
+            Copy(workbook, output, filters.CopyRows(sheet, data.Range, hiddenRows, output.Range.Start), data.Range.ColumnCount);
+            return;
+        }
+
         if (sheet.Protection is { IsEnabled: true, AllowFilter: false })
         {
             status.Report(texts["status.protection.filter"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;
         }
 
-        var condition = _standardFilter.Compose([.. conditions.Where(_standardFilter.Applies)]);
         var hidden = rangeFilters.Store(Context, sheet, data.Range, true,
             condition is null && !choice.Unique ? null : new RangeFilter { Condition = condition, UniqueOnly = choice.Unique },
             texts["command.ledger.data.advancedFilter.title"]);
@@ -282,9 +297,13 @@ public sealed class LedgerDataDialogCommands(
 
     private void CopyResults(Workbook workbook, Worksheet source, AdvancedFilterRequest request, SheetRangeReference output)
     {
-        var target = workbook.Sheets[output.SheetIndex];
-        var cells = filters.CopyMatches(source, request with { Formulas = Context.Engine is { } engine ? new EngineShiftedFormulas(engine) : null }, output.Range.Start);
+        Copy(workbook, output, filters.CopyMatches(source, request with { Formulas = Context.Engine is { } engine ? new EngineShiftedFormulas(engine) : null }, output.Range.Start),
+            request.Data.ColumnCount);
+    }
 
+    private void Copy(Workbook workbook, SheetRangeReference output, IReadOnlyList<(CellAddress Address, Cell Cell)> cells, int columns)
+    {
+        var target = workbook.Sheets[output.SheetIndex];
         if (target.Protection.IsEnabled
             && cells.Any(pair => workbook.Styles.Get(target.StyleIdAt(pair.Address)).Locked))
         {
@@ -305,7 +324,7 @@ public sealed class LedgerDataDialogCommands(
         }
 
         Context.RequestRefresh();
-        status.Report(texts.Format("status.filter.copied", Math.Max(0, cells.Count / Math.Max(1, request.Data.ColumnCount) - 1)));
+        status.Report(texts.Format("status.filter.copied", Math.Max(0, cells.Count / Math.Max(1, columns) - 1)));
     }
 
     private void Write(

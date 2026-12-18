@@ -234,6 +234,8 @@ public sealed class ShellPrintCommands(
                 Papers = papers.All,
                 SupportsComments = active.Operations.SupportsPrintComments(active.Document),
                 InitialComments = active.Operations.PrintCommentsByDefault,
+                SupportsMarkup = active.Operations.SupportsPrintMarkup(active.Document),
+                InitialMarkup = active.Operations.PrintMarkupByDefault(active.Document),
                 Profile = active.Operations.Print(active.Document),
             }, texts, canvases, focusPages: focusPages),
             new DialogOptions { TitleKey = "dialog.print.title", PreferredWidth = 1240, FillsWindow = true }, ct)

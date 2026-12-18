@@ -15,11 +15,61 @@ public interface IDeckTableBorders
     BorderFrame FrameOf(DataTableObject table, DeckTableBorderTarget target);
 
     DataTableObject Apply(DataTableObject table, DeckTableBorderTarget target, BorderFrame before, BorderFrame after);
+
+    IReadOnlyList<string> Presets { get; }
+
+    IReadOnlyList<string> Lines { get; }
+
+    BorderFrame Preset(BorderFrame before, DeckTableBorderTarget target, string preset, string line, string colorHex);
 }
 
 public sealed class DeckTableBorders(IBorderFrameResolver resolver, IDeckTableLookSeed seed) : IDeckTableBorders
 {
     private const string Black = "#000000";
+
+    private static readonly IReadOnlyDictionary<string, double> Widths = new Dictionary<string, double>
+    {
+        ["thin"] = 0.75,
+        ["medium"] = 1.5,
+        ["thick"] = 2.25,
+    };
+
+    private static readonly BorderPosition[] Outside = [BorderPosition.Top, BorderPosition.Bottom, BorderPosition.Left, BorderPosition.Right];
+
+    private static readonly BorderPosition[] Inside = [BorderPosition.InsideHorizontal, BorderPosition.InsideVertical];
+
+    public IReadOnlyList<string> Presets { get; } =
+        ["none", "all", "outside", "thickOutside", "inside", "insideHorizontal", "insideVertical", "left", "right", "top", "bottom", "topBottom", "thickBottom"];
+
+    public IReadOnlyList<string> Lines { get; } = ["thin", "medium", "thick"];
+
+    public BorderFrame Preset(BorderFrame before, DeckTableBorderTarget target, string preset, string line, string colorHex)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(target);
+        var colour = string.IsNullOrEmpty(colorHex) ? Black : colorHex;
+        var stroke = new BorderStroke(BorderDash.Solid, Widths.GetValueOrDefault(line, Widths["thin"]), colour);
+        var thick = stroke with { WidthPoints = Widths["thick"] };
+        var scope = Scope(target);
+        (BorderPosition[] Positions, BorderStroke? Stroke) change = preset switch
+        {
+            "none" => ([.. Outside, .. Inside], null),
+            "all" => ([.. Outside, .. Inside], stroke),
+            "outside" => (Outside, stroke),
+            "thickOutside" => (Outside, thick),
+            "inside" => (Inside, stroke),
+            "insideHorizontal" => ([BorderPosition.InsideHorizontal], stroke),
+            "insideVertical" => ([BorderPosition.InsideVertical], stroke),
+            "left" => ([BorderPosition.Left], stroke),
+            "right" => ([BorderPosition.Right], stroke),
+            "top" => ([BorderPosition.Top], stroke),
+            "bottom" => ([BorderPosition.Bottom], stroke),
+            "topBottom" => ([BorderPosition.Top, BorderPosition.Bottom], stroke),
+            "thickBottom" => ([BorderPosition.Bottom], thick),
+            _ => ([], null),
+        };
+        return change.Positions.Where(scope.Allows).Aggregate(before, (frame, position) => frame.With(position, change.Stroke));
+    }
 
     public DeckTableBorderTarget Target(DataTableObject table, TableCellRange? cells)
     {

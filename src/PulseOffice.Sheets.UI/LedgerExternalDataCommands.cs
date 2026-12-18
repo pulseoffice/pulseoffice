@@ -18,7 +18,8 @@ public sealed class LedgerExternalDataCommands(
     IStatusBarService status,
     ITextCatalog texts,
     Data.IExternalQueryGate documentQueries,
-    PulseOffice.UI.Controls.Panels.IFlowModals modals) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Panels.IFlowModals modals,
+    Data.IQueryFieldSelection? fields = null) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -64,23 +65,55 @@ public sealed class LedgerExternalDataCommands(
         Avalonia.Automation.AutomationProperties.SetLiveSetting(summary, Avalonia.Automation.AutomationLiveSetting.Polite);
         var result = new Avalonia.Controls.TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         var placed = false;
+        var columns = new QueryFieldList(texts);
         PulseOffice.UI.Controls.Panels.StepFlowView? flow = null;
+        DataImportChoice? fetchedFor = null;
+        Task<Queries.QueryFetched?>? pending = null;
+
+        Task<Queries.QueryFetched?> FetchedAsync()
+        {
+            if (source.Choice is not { } choice) return Task.FromResult<Queries.QueryFetched?>(null);
+            if (pending is not null && Equals(fetchedFor, choice)) return pending;
+            fetchedFor = choice;
+            return pending = FetchColumnsAsync(choice);
+        }
+
+        async Task<Queries.QueryFetched?> FetchColumnsAsync(DataImportChoice choice)
+        {
+            summary.Text = columns.Status = texts["status.query.refreshing"];
+            var fetched = await FetchAsync(workbook, sheet, Binding(choice, anchor, true), ct).ConfigureAwait(true);
+            if (fetched is null) fetchedFor = null;
+            columns.Show(fetched?.Result, fetched?.Result is { } rows && fields?.CanChoose(choice.Query.ConnectionId, rows) == true);
+            columns.Status = fetched is null ? texts["status.query.cancelled"] : string.Empty;
+            flow?.Refresh();
+            return fetched;
+        }
 
         async Task ShowAsync()
         {
             session.Revert();
             placed = false;
-            if (source.Choice is not { } choice) return;
-            summary.Text = texts["status.query.refreshing"];
-            if (await FetchAsync(workbook, sheet, Binding(choice, anchor, headers.IsChecked == true), ct).ConfigureAwait(true) is not { } fetched)
+            if (await FetchedAsync().ConfigureAwait(true) is not { } basis || source.Choice is not { } choice)
             {
                 summary.Text = texts["status.query.cancelled"];
                 flow?.Refresh();
                 return;
             }
-            session.Show(() => placed = Place(workbook, engine, sheet, fetched, history));
+            var chosen = basis.Result is { } rows && fields is not null
+                ? fields.Choose(choice.Query.ConnectionId, basis.Binding.Query.Sql, rows, columns.Kept)
+                : null;
+            var shown = basis with
+            {
+                Result = chosen?.Result ?? basis.Result,
+                Binding = basis.Binding with
+                {
+                    IncludeHeaders = headers.IsChecked == true,
+                    Query = basis.Binding.Query with { Sql = chosen?.Sql ?? basis.Binding.Query.Sql },
+                },
+            };
+            session.Show(() => placed = Place(workbook, engine, sheet, shown, history));
             summary.Text = placed
-                ? texts.Format("flow.import.placed", fetched.Result?.Rows.Count ?? 0, anchor.ToA1())
+                ? texts.Format("flow.import.placed", shown.Result?.Rows.Count ?? 0, anchor.ToA1(), texts["data.import.insert"])
                 : texts.Format("status.query.failed", 1);
             result.Text = summary.Text;
             flow?.Refresh();
@@ -91,9 +124,11 @@ public sealed class LedgerExternalDataCommands(
         flow = new PulseOffice.UI.Controls.Panels.StepFlowView(
         [
             source.Step(texts["flow.step.source"]),
+            new PulseOffice.UI.Controls.Panels.FlowStep(texts["flow.step.fields"], columns) { Entered = () => _ = FetchedAsync(), Ready = () => columns.Kept.Count > 0 },
             new PulseOffice.UI.Controls.Panels.FlowStep(texts["flow.step.preview"], preview) { Entered = () => _ = ShowAsync(), Ready = () => placed },
             new PulseOffice.UI.Controls.Panels.FlowStep(texts["flow.step.result"], result) { Ready = () => placed },
         ], texts["data.import.insert"], () => Task.FromResult<object?>(true), texts);
+        columns.Changed += (_, _) => flow.Refresh();
 
         var confirmed = false;
         try

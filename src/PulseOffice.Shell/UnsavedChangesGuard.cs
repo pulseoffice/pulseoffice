@@ -21,6 +21,10 @@ public interface IUnsavedChangesGuard
 
     Task<bool> ConfirmCloseAllAsync(CancellationToken ct = default);
 
+    bool HasPendingWork => false;
+
+    Task<bool> ConfirmPendingWorkAsync(CancellationToken ct = default) => Task.FromResult(true);
+
     Task<bool> ConfirmReloadAsync(OpenDocument document, CancellationToken ct = default) =>
         ConfirmCloseAsync([document], ct);
 }
@@ -29,19 +33,35 @@ public sealed class UnsavedChangesGuard(
     IDocumentWorkspace workspace,
     IEnumerable<IDocumentSaver> savers,
     IDialogService dialogs,
-    ITextCatalog texts) : IUnsavedChangesGuard
+    ITextCatalog texts,
+    IUnsavedWorkRegistry? work = null) : IUnsavedChangesGuard
 {
     public bool HasUnsaved
     {
         get
         {
+            if (work?.Pending.Count > 0) return true;
             foreach (var document in workspace.Documents) document.CommitPendingEdits();
             return workspace.Documents.Any(document => document.IsModified);
         }
     }
 
-    public Task<bool> ConfirmCloseAllAsync(CancellationToken ct = default) =>
-        ConfirmCloseAsync(workspace.Documents, ct);
+    public async Task<bool> ConfirmCloseAllAsync(CancellationToken ct = default) =>
+        await ConfirmPendingWorkAsync(ct).ConfigureAwait(true)
+        && await ConfirmCloseAsync(workspace.Documents, ct).ConfigureAwait(true);
+
+    public bool HasPendingWork => work?.Pending.Count > 0;
+
+    public async Task<bool> ConfirmPendingWorkAsync(CancellationToken ct = default)
+    {
+        if (work is null) return true;
+        foreach (var pending in work.Pending)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!await pending.ResolveUnsavedWorkAsync().ConfigureAwait(true)) return false;
+        }
+        return true;
+    }
 
     public async Task<bool> ConfirmReloadAsync(OpenDocument document, CancellationToken ct = default)
     {

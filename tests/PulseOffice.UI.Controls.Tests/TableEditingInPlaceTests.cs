@@ -85,6 +85,31 @@ public sealed class TableEditingInPlaceTests
     }, TestContext.Current.CancellationToken);
 
     [Fact]
+    public Task Size_handles_follow_the_grid_and_resize_by_key_once_per_press() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var chrome = new TableEdgeChrome(Texts);
+        var resized = new List<(string Kind, int Index, double Size)>();
+        var host = new Border { Width = 200, Height = 100 };
+        new Window { Content = host }.Show();
+        Dispatcher.UIThread.RunJobs();
+        var grid = new TableEdgeGrid([new TableEdgeLine(0, 60, 50)], [new TableEdgeLine(0, 30, 20), new TableEdgeLine(1, 50, 20)]);
+
+        chrome.Show(host, new Rect(10, 10, 100, 40), new TableEdgeActions(() => { }, () => { })
+        {
+            Grid = grid,
+            ResizeColumn = (index, size) => resized.Add(("column", index, size)),
+            ResizeRow = (index, size) => resized.Add(("row", index, size)),
+        });
+        chrome.SizeHandles[0].RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Right });
+        chrome.SizeHandles[2].RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Up });
+        chrome.ResizeRow(0, 0);
+
+        Assert.Equal(3, chrome.SizeHandles.Count);
+        Assert.True(chrome.Grid.Same(grid));
+        Assert.Equal([("column", 0, 54.0), ("row", 1, 16.0)], resized);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public Task The_edge_buttons_run_the_actions_they_were_shown_with_and_nothing_once_hidden() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var chrome = new TableEdgeChrome(Texts);

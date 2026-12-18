@@ -73,6 +73,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     public PulseOffice.UI.Controls.Search.ITextFindHighlights? FindHighlights { get; init; }
 
+    public PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? PrimarySelection { init { if (value is not null) _shapes.Editor.Attach(value); } }
+
     public IRichTextInsertion? RichInsertion { get; init; }
 
     public PulseOffice.Presentations.UI.Motion.IDeckMotionEditors? MotionEditors
@@ -181,6 +183,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _cellEditor = cellEditor;
         _tableEdges = new DeckTableEdges(_state,
             new PulseOffice.Document.Embedding.TableStructure(new PulseOffice.Document.Tables.TableSpans(), new PulseOffice.Document.Tables.ColumnWidths()),
+            new PulseOffice.Document.Embedding.TableEdgeResizing(new PulseOffice.Document.Tables.ColumnWidths(), new PulseOffice.Document.Embedding.TableGeometry()),
+            new PulseOffice.Document.Embedding.TableGeometry(),
             tableEdges ?? new PulseOffice.UI.Controls.Tables.TableEdgeChrome(texts));
         _stageKeys = new DeckStageKeys(_state, this, _text, _shapes, _canvasEditing, drawing, keyNavigation,
             keys ?? new PulseOffice.UI.Controls.Services.DocumentKeyScope(), _chords, nudges ?? new PulseOffice.UI.Controls.Shapes.ObjectNudgeKeys(),
@@ -452,6 +456,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         LookupWord = _text.WordForLookup,
         SelectLookupWord = _text.SelectWordForLookup,
         CommentAnchor = CommentAnchorAt,
+        CommentPoint = () => _pressed is { } pressed && _state.Current is { } current && pressed.SlideId == current.Id ? pressed.Point : null,
         ShowMotion = _inspector.Reveal,
         PreviewAnimation = effect =>
         {
@@ -488,6 +493,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             if (_state.Current?.Find(id) is TextElement element) _text.BeginEdit(element);
         },
     };
+
+    private (string SlideId, PulseOffice.Foundation.Units.DocumentPoint Point)? _pressed;
 
     private PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(PulseOffice.Foundation.Units.Twip x, PulseOffice.Foundation.Units.Twip y) =>
         _canvas.IsEffectivelyVisible && _canvas.Slide is not null ? new PulseOffice.UI.Controls.Review.CommentPlace(_canvas, _canvas.MarkerAt(x, y)) : null;
@@ -609,6 +616,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private void OnStagePressed(object? sender, PointerPressedEventArgs e)
     {
+        _pressed = _state.Current is { } pressedSlide && _canvas.SlidePointAt(e.GetPosition(_canvas)) is { } pressedPoint ? (pressedSlide.Id, pressedPoint) : null;
         if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed && _menus.OpenCanvasMenu(e)) return;
         if (_navigation.HandleTool(e)) return;
 

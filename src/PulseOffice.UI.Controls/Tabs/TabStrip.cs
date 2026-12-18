@@ -317,7 +317,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
     {
         var chosen = texts.FindIndex(entry => entry.Index == _selected);
         var others = texts.Count - (chosen >= 0 ? 1 : 0);
-        var kept = chosen >= 0 ? Math.Min(texts[chosen].Text.Width + padding * 2, room / 2) : 0;
+        var kept = chosen >= 0 ? Math.Min(texts[chosen].Text.Width + padding * 2, Math.Max(room / 2, Math.Min(room * 0.7, room - others * (padding * 2 + 8)))) : 0;
         var share = others > 0 ? Math.Max(padding * 2 + 8, (room - kept) / others) : room;
         for (var i = 0; i < texts.Count; i++)
         {

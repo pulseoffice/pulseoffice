@@ -102,4 +102,38 @@ public sealed class FolioTableInPlaceTests
         Assert.Equal(3, table.Rows.Count);
         Assert.All(table.Rows, row => Assert.Equal(3, row.Cells.Count));
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Dragging_a_row_edge_sets_that_row_height_in_one_undo_step() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, table, _) = Table();
+        var edges = new PulseOffice.Documents.UI.Canvas.FolioTableEdges(scene.Editor, null!, new PulseOffice.UI.Controls.Tables.TableEdgeChrome(new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)));
+        var steps = scene.History.DoneDescriptions.Count;
+
+        edges.ResizeRow(table.Id, 1, 36);
+
+        Assert.Equal(steps + 1, scene.History.DoneDescriptions.Count);
+        Assert.Equal(36, table.Rows[1].Height!.Value.ToPoints(), 1);
+        Assert.Null(table.Rows[0].Height);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Hovering_a_table_style_previews_it_and_leaving_restores_the_table() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, table, _) = Table();
+        var presets = new PulseOffice.Document.Tables.TableStylePresets();
+        var texts = new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English);
+        var commands = new FolioTableCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), scene.Services.GetRequiredService<FolioTableEditing>(), null!, null!,
+            scene.Services.GetRequiredService<IFolioTableLooks>(), presets, null!, texts, null!, null, new PulseOffice.UI.Controls.Tables.TableStyleChoices(presets, texts));
+        var style = table.StyleName;
+        var steps = scene.History.DoneDescriptions.Count;
+
+        commands.PreviewStyle(presets.All[2].Key);
+        Assert.NotEqual(style, table.StyleName);
+        commands.PreviewStyle(null);
+
+        Assert.Equal(style, table.StyleName);
+        Assert.Equal(steps, scene.History.DoneDescriptions.Count);
+        Assert.False(scene.History.CanRedo);
+    }, CancellationToken.None);
 }

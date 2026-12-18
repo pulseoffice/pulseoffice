@@ -27,6 +27,7 @@ public sealed class FolioEditor : IDisposable
     private DocumentPosition _liveAt;
     private double? _preferredX;
     private bool _pastControlEnd;
+    private bool _beforeObject;
     private bool _dirty;
     private bool _unsettled;
 
@@ -39,6 +40,7 @@ public sealed class FolioEditor : IDisposable
     public FolioEditor(FolioPreparation prepared, UndoStack history, FolioEditingServices services, Func<bool> readOnly)
         : this(prepared.Document, prepared.Engine, prepared.Layout, history, services, readOnly)
     {
+        Progressive = prepared.Pending;
     }
 
     private FolioEditor(TextDocument document, IDocumentLayoutEngine engine, DocumentLayout? layout, UndoStack history, FolioEditingServices services, Func<bool> readOnly)
@@ -83,6 +85,8 @@ public sealed class FolioEditor : IDisposable
     public DocumentPosition Caret => _caret.Position;
 
     public bool HasSelection => Anchor != Caret;
+
+    public bool CaretBeforeObject => _beforeObject && !HasSelection && _services.ObjectStops.At(Document, Caret).Count > 0;
 
     public DocumentRange Selection =>
         _services.Order.Compare(Document, Anchor, Caret) <= 0 ? new DocumentRange(Anchor, Caret) : new DocumentRange(Caret, Anchor);
@@ -247,7 +251,7 @@ public sealed class FolioEditor : IDisposable
         _anchor.Position = Clamp(anchor);
         _caret.Position = Clamp(caret);
         _preferredX = null;
-        _pastControlEnd = false;
+        _pastControlEnd = _beforeObject = false;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -284,8 +288,15 @@ public sealed class FolioEditor : IDisposable
             Select(edge, edge);
             return;
         }
+        if (!extend && !HasSelection && _services.ObjectStops.Step(Document, Caret, CaretBeforeObject, motion) is { } stop)
+        {
+            _beforeObject = stop;
+            Changed?.Invoke(this, EventArgs.Empty);
+            return;
+        }
         var from = Caret;
         var target = _services.Navigator.Move(Document, Layout, Caret, motion, _preferredX, pageLines);
+        _beforeObject = !extend && _services.ObjectStops.Lands(Document, from, target.Position, motion);
         _anchor.Position = extend ? Anchor : target.Position;
         _caret.Position = target.Position;
         _preferredX = target.PreferredX;
@@ -337,15 +348,18 @@ public sealed class FolioEditor : IDisposable
         if (FillPlaceholder(text)) return true;
         if (!HasSelection && !Typable(Caret, text)) return !_services.Controls.Forms.Restricts(Document) && Beside(text);
         var pending = HasSelection ? null : _pending.Take(Caret);
+        var before = CaretBeforeObject && !text.Contains('\n');
         using (transaction())
         {
             DeleteSelection();
             var start = Caret;
             _services.Editor.InsertText(Document, History, start, text);
+            if (before) _services.ObjectStops.Follow(Document, History, start, start with { Offset = start.Offset + text.Length });
             if (pending is not null && !text.Contains('\n') && !text.Contains('\r'))
                 _services.Editor.SetCharacter(Document, History, new DocumentRange(start, start with { Offset = start.Offset + text.Length }), pending);
             Recalculate();
         }
+        _beforeObject = before;
         Collapse();
         if (!assisted) return true;
         if (text.Length == 1 && _services.Boundary.IsBoundary(text[0])) Correct();
@@ -393,15 +407,17 @@ public sealed class FolioEditor : IDisposable
     {
         if (RefusesFilling() || !HasSelection && Caret.Offset == 0 && Neighbour(Caret.ParagraphId, -1) is { } previous && Gate.Generated(previous.Id)) return false;
         if (_services.Assist.RemoveNumberAtItemStart(this)) return true;
+        return Deleting(BackspaceCore);
+    }
+
+    private bool Deleting(Func<bool> core)
+    {
         using (History.BeginTransaction("delete"))
         {
-            var done = BackspaceCore();
-            if (done)
-            {
-                Recalculate();
-                Refill();
-            }
-            return done;
+            if (!core()) return false;
+            Recalculate();
+            Refill();
+            return true;
         }
     }
 
@@ -411,7 +427,7 @@ public sealed class FolioEditor : IDisposable
         var caret = Caret;
         if (Paragraph(caret.ParagraphId).Marks.OfType<PulseOffice.Documents.Marks.NoteMark>().LastOrDefault(mark => mark.Offset == caret.Offset) is { } note)
             return !Gate.RefusesShielded(DocumentRange.At(caret)) && _services.Editor.RemoveNote(Document, History, note.NoteId) is not null;
-        if (Paragraph(caret.ParagraphId).Marks.OfType<PulseOffice.Documents.Marks.ObjectMark>().LastOrDefault(mark => mark.Offset == caret.Offset && Document.Objects.Find(mark.ObjectId)?.Anchor is PulseOffice.Documents.Objects.AsCharacterAnchor) is { } inline)
+        if (!CaretBeforeObject && Paragraph(caret.ParagraphId).Marks.OfType<PulseOffice.Documents.Marks.ObjectMark>().LastOrDefault(mark => mark.Offset == caret.Offset && Document.Objects.Find(mark.ObjectId)?.Anchor is PulseOffice.Documents.Objects.AsCharacterAnchor) is { } inline)
             return !Gate.RefusesShielded(DocumentRange.At(caret)) && _services.Editor.RemoveObject(Document, History, inline.ObjectId) is not null;
         if (caret.Offset > 0)
         {
@@ -431,22 +447,14 @@ public sealed class FolioEditor : IDisposable
     public bool DeleteForward()
     {
         if (RefusesFilling() || !HasSelection && Caret.Offset >= Paragraph(Caret.ParagraphId).Length && Neighbour(Caret.ParagraphId, 1) is { } next && Gate.Generated(next.Id)) return false;
-        using (History.BeginTransaction("delete"))
-        {
-            var done = DeleteForwardCore();
-            if (done)
-            {
-                Recalculate();
-                Refill();
-            }
-            return done;
-        }
+        return Deleting(DeleteForwardCore);
     }
 
     private bool DeleteForwardCore()
     {
         if (HasSelection) return !Gate.RefusesShielded(Selection) && Erase();
         var caret = Caret;
+        if (CaretBeforeObject) return !Gate.RefusesShielded(DocumentRange.At(caret)) && _services.Editor.RemoveObject(Document, History, _services.ObjectStops.At(Document, caret)[0]) is not null;
         var text = Paragraph(caret.ParagraphId).Text;
         if (caret.Offset < text.Length)
         {
@@ -474,7 +482,9 @@ public sealed class FolioEditor : IDisposable
             DeleteSelection();
             var formatted = Caret.ParagraphId;
             var applied = _services.Assist.FormatBeforeSplit(this);
+            var (before, at) = (CaretBeforeObject, Caret);
             _services.Editor.SplitParagraph(Document, History, Caret);
+            if (before) _services.ObjectStops.Follow(Document, History, at, Caret);
             _services.Assist.SettleAfterSplit(this, applied, formatted);
         }
         Collapse();
@@ -604,22 +614,25 @@ public sealed class FolioEditor : IDisposable
 
     public FolioEditingServices Services => _services;
 
-    public bool Apply(Action<IDocumentEditor, DocumentRange> change, DocumentRange range)
+    public bool Apply(Action<IDocumentEditor, DocumentRange> change, DocumentRange range) => !RefusesEdit(range) && Done(() => change(_services.Editor, range));
+
+    public bool Change(Action change) => !ReadOnly() && Done(change);
+
+    private bool Done(Action change)
     {
-        if (RefusesEdit(range)) return false;
-        change(_services.Editor, range);
+        change();
         Normalize();
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }
 
-    public bool Change(Action change)
+    public PulseOffice.Documents.UI.Editing.IFolioProgressiveLayout? Progressive { get; }
+
+    public void Adopt(DocumentLayout layout)
     {
-        if (ReadOnly()) return false;
-        change();
-        Normalize();
+        _engine.Invalidate();
+        (_layout, _unsettled, _live) = (layout, true, null);
         Changed?.Invoke(this, EventArgs.Empty);
-        return true;
     }
 
     public bool Insert(Action<IDocumentEditor, DocumentPosition> change, string description) => Insert(change, description, null);

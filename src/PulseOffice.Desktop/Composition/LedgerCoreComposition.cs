@@ -83,6 +83,8 @@ internal static class LedgerCoreComposition
         services.AddSingleton<PulseOffice.Sheets.Styling.IBorderPresets, PulseOffice.Sheets.Styling.BorderPresets>();
         services.AddSingleton<PulseOffice.Sheets.Styling.ICellStyleDelta, PulseOffice.Sheets.Styling.CellStyleDelta>();
         services.AddSingleton<ICellFormatDialog, CellFormatDialog>();
+        services.AddSingleton<PulseOffice.Sheets.Styling.INamedStyleEditing, PulseOffice.Sheets.Styling.NamedStyleEditing>();
+        services.AddSingleton<Sheets.UI.CellFormat.ILedgerCellStyleEditor, Sheets.UI.CellFormat.LedgerCellStyleEditor>();
         services.AddSingleton<PulseOffice.Sheets.Formatting.INumberFormatDesigner, PulseOffice.Sheets.Formatting.NumberFormatDesigner>();
         services.AddSingleton<PulseOffice.UI.Controls.Fields.IAngleDialGeometry, PulseOffice.UI.Controls.Fields.AngleDialGeometry>();
         services.AddSingleton<Sheets.UI.CellFormat.ICellCharacterFormat, Sheets.UI.CellFormat.CellCharacterFormat>();
@@ -109,7 +111,9 @@ internal static class LedgerCoreComposition
         services.AddSingleton<PulseOffice.UI.Controls.Services.IExchangeDataTransfers, PulseOffice.UI.Controls.Services.ExchangeDataTransfers>();
         services.AddSingleton(s => new PulseOffice.UI.Controls.Services.SystemClipboard(
             () => Avalonia.Controls.TopLevel.GetTopLevel(s.GetRequiredService<ShellWindow>())?.Clipboard,
-            s.GetRequiredService<PulseOffice.UI.Controls.Services.IExchangeDataTransfers>()));
+            s.GetRequiredService<PulseOffice.UI.Controls.Services.IExchangeDataTransfers>(),
+            s.GetRequiredService<SelectionClipboardProvider>().Clipboard(),
+            s.GetRequiredService<PulseOffice.UI.Controls.Services.IExchangeDataTransfers>() as PulseOffice.UI.Controls.Services.IExchangeClipboardTargets));
         services.AddSingleton<PulseOffice.UI.Controls.Services.ISystemClipboardText>(s => s.GetRequiredService<PulseOffice.UI.Controls.Services.SystemClipboard>());
         services.AddSingleton<PulseOffice.Exchange.IExchangeClipboard>(s => s.GetRequiredService<PulseOffice.UI.Controls.Services.SystemClipboard>());
         services.AddSingleton<PulseOffice.Exchange.IExchangePasteNotices, PulseOffice.UI.Controls.Services.StatusBarPasteNotices>();

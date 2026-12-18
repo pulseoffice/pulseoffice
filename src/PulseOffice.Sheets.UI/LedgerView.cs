@@ -65,6 +65,16 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private readonly LedgerFillOptions _fillOptions;
     private readonly LedgerShapeTextSession _shapeText;
 
+    public PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? PrimarySelection
+    {
+        init
+        {
+            if (value is null) return;
+            value.Attach(_editing.CellEditor);
+            _shapeText.Editor.Attach(value);
+        }
+    }
+
     private readonly IActiveSheetContext _sheetContext;
     private readonly IDocumentWorkspace _workspace;
 

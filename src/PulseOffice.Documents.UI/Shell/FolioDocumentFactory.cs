@@ -18,7 +18,8 @@ public interface IFolioDocumentFactory
 }
 
 public sealed class FolioDocumentFactory(
-    ITextDocumentFactory documents, FolioEditingServices editing, IFolioWordTally words, Func<FolioViewServices> views, PulseOffice.Localization.IInterfaceCulture culture, INewDocumentNames names) : IFolioDocumentFactory, IDocumentViewSource
+    ITextDocumentFactory documents, FolioEditingServices editing, IFolioWordTally words, Func<FolioViewServices> views, PulseOffice.Localization.IInterfaceCulture culture, INewDocumentNames names,
+    IFolioProgressivePlan? progressive = null) : IFolioDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Documents;
 
@@ -58,13 +59,33 @@ public sealed class FolioDocumentFactory(
             words.Words(document, editing.Order.StoryOf(document, first.Id));
         ct.ThrowIfCancellationRequested();
         var engine = editing.Engines();
+        if (progressive?.Head(document) is { } head)
+        {
+            var whole = document.Clone();
+            var background = editing.Engines();
+            var pending = new FolioProgressiveLayout(observer => background.Layout(whole, observer));
+            return new FolioPreparation(document, engine, engine.Layout(head, new PaginationObserver(progress, ct)), pending);
+        }
         return new FolioPreparation(document, engine, engine.Layout(document, new PaginationObserver(progress, ct)));
     }
 
     public OpenDocument CreateFrom(FolioPreparation prepared, string title)
     {
         ArgumentNullException.ThrowIfNull(prepared);
-        return Open(prepared.Document, title, (history, readOnly) => new FolioEditor(prepared, history, editing, readOnly));
+        FolioEditor? editor = null;
+        var open = Open(prepared.Document, title, (history, readOnly) => editor = new FolioEditor(prepared, history, editing,
+            () => readOnly() || prepared.Pending is { IsPending: true }));
+        if (prepared.Pending is { } pending && editor is { } shown) Follow(pending, shown);
+        return open;
+    }
+
+    private static void Follow(IFolioProgressiveLayout pending, FolioEditor editor)
+    {
+        pending.Advanced += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(editor.Refresh);
+        pending.Completed.ContinueWith(task =>
+        {
+            if (task.IsCompletedSuccessfully) Avalonia.Threading.Dispatcher.UIThread.Post(() => editor.Adopt(task.Result));
+        }, TaskScheduler.Default);
     }
 
     private void Settle(TextDocument document)

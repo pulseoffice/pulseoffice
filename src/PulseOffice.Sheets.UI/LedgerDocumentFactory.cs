@@ -71,7 +71,8 @@ public sealed class LedgerDocumentFactory(
     ISheetCopyMarquee copyMarquee,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
     ICellEnterMove? enterMove = null,
-    ILedgerFillToPrompt? fillTo = null) : ILedgerDocumentFactory, IDocumentViewSource
+    ILedgerFillToPrompt? fillTo = null,
+    PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -164,6 +165,7 @@ public sealed class LedgerDocumentFactory(
             FindHighlights = findHighlights,
             CopyMarquee = copyMarquee,
             ChartParts = chartParts,
+            PrimarySelection = primarySelection,
         };
 
         view.ObjectEditRequested += (_, _) =>

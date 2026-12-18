@@ -28,6 +28,8 @@ public sealed class SqlServerDatabaseProvider(ICredentialStore credentials) : Ad
 
     protected override string ListTablesSql => "SELECT TABLE_SCHEMA + '.' + TABLE_NAME FROM INFORMATION_SCHEMA.TABLES ORDER BY TABLE_SCHEMA, TABLE_NAME";
 
+    public override FieldSelectionDialect FieldSelection { get; } = new(FieldSelectionStyle.Positional, true);
+
     public override string QuoteIdentifier(string identifier) =>
         "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]";
 }

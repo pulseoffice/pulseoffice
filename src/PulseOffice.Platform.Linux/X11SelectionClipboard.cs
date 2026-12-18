@@ -6,7 +6,8 @@ using PulseOffice.Platform;
 
 namespace PulseOffice.Platform.Linux;
 
-public sealed class X11SelectionClipboard(IEnvironmentVariables environment, ILogger<X11SelectionClipboard> logger) : ISelectionClipboard, IDisposable
+public sealed class X11SelectionClipboard(IEnvironmentVariables environment, ILogger<X11SelectionClipboard> logger, string selection = "PRIMARY")
+    : ISelectionClipboard, IClipboardOwner, IDisposable
 {
     private const string Library = "libX11.so.6";
     private const int SelectionClear = 29;
@@ -28,17 +29,29 @@ public sealed class X11SelectionClipboard(IEnvironmentVariables environment, ILo
     private nint _text;
     private nint _property;
     private string? _owned;
+    private readonly Dictionary<nint, byte[]> _extraByAtom = [];
+    private nint _plain;
+    private nint _plainUtf8;
+    private volatile bool _owning;
     private TaskCompletionSource<string?>? _pending;
     private bool _failed;
 
     public bool IsAvailable => !_failed && !string.IsNullOrEmpty(environment.Get("DISPLAY"));
 
-    public void Offer(string text)
+    public bool Owns => _owning;
+
+    public void Offer(string text) => Own(text, new Dictionary<string, byte[]>());
+
+    public void Own(string text, IReadOnlyDictionary<string, byte[]> targets)
     {
+        ArgumentNullException.ThrowIfNull(targets);
         if (!IsAvailable || string.IsNullOrEmpty(text) || !Start()) return;
+        _owning = true;
         _work.Add(() =>
         {
             _owned = text;
+            _extraByAtom.Clear();
+            foreach (var (name, bytes) in targets) _extraByAtom[XInternAtom(_display, name, 0)] = bytes;
             _ = XSetSelectionOwner(_display, _primary, _window, 0);
             _ = XFlush(_display);
         });
@@ -86,7 +99,9 @@ public sealed class X11SelectionClipboard(IEnvironmentVariables environment, ILo
                     return false;
                 }
                 _window = XCreateSimpleWindow(_display, XDefaultRootWindow(_display), 0, 0, 1, 1, 0, 0, 0);
-                _primary = XInternAtom(_display, "PRIMARY", 0);
+                _primary = XInternAtom(_display, selection, 0);
+                _plain = XInternAtom(_display, "text/plain", 0);
+                _plainUtf8 = XInternAtom(_display, "text/plain;charset=utf-8", 0);
                 _targets = XInternAtom(_display, "TARGETS", 0);
                 _utf8 = XInternAtom(_display, "UTF8_STRING", 0);
                 _text = XInternAtom(_display, "TEXT", 0);
@@ -126,6 +141,7 @@ public sealed class X11SelectionClipboard(IEnvironmentVariables environment, ILo
         {
             case SelectionClear:
                 _owned = null;
+                _owning = false;
                 break;
             case SelectionRequest:
                 Answer(buffer);
@@ -160,20 +176,25 @@ public sealed class X11SelectionClipboard(IEnvironmentVariables environment, ILo
     {
         if (target == _targets)
         {
-            nint[] offered = [_targets, _utf8, _text, StringType];
+            nint[] offered = [_targets, _utf8, _text, StringType, _plainUtf8, _plain, .. _extraByAtom.Keys];
             _ = XChangeProperty(requestor, property, AtomType, 32, offered, offered.Length);
             return true;
         }
-        if (target == _utf8 || target == _text)
+        if (target == _utf8 || target == _text || target == _plainUtf8)
         {
             var bytes = Encoding.UTF8.GetBytes(text);
-            _ = XChangeBytes(_display, requestor, property, _utf8, 8, ReplaceMode, bytes, bytes.Length);
+            _ = XChangeBytes(_display, requestor, property, target == _plainUtf8 ? _plainUtf8 : _utf8, 8, ReplaceMode, bytes, bytes.Length);
             return true;
         }
-        if (target == StringType)
+        if (_extraByAtom.TryGetValue(target, out var extra))
+        {
+            _ = XChangeBytes(_display, requestor, property, target, 8, ReplaceMode, extra, extra.Length);
+            return true;
+        }
+        if (target == StringType || target == _plain)
         {
             var bytes = Encoding.GetEncoding("ISO-8859-1", new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback).GetBytes(text);
-            _ = XChangeBytes(_display, requestor, property, StringType, 8, ReplaceMode, bytes, bytes.Length);
+            _ = XChangeBytes(_display, requestor, property, target, 8, ReplaceMode, bytes, bytes.Length);
             return true;
         }
         return false;

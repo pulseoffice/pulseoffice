@@ -405,8 +405,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 
 ## From the GUI battery, S3.1 on Windows (2026-12-08)
-- Folio print options for markup (tracked changes shown or not) and hidden text: Folio's print path reuses the screen
-  layout, so both need a layout built with other view marks; not done in the fix round.
+- Done 2026-12-18 (build-b): tracked-change markup is a print option. Left: hidden text as a print option (needs a
+  layout built with other view marks, as markup now does from a copy).
 - Deck outline printing: no outline page builder exists yet (`DeckExportLayout` has slides, notes and handouts only).
 - Printer properties button (the driver's own settings: `DocumentProperties` on Windows, native panel on macOS, CUPS
   options on Linux): needs a new `IPrintService` capability and a per-system implementation that keeps the returned
@@ -866,19 +866,16 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Linux without a compositor: menus show an opaque white band where the shadow should be; check on a real desktop first.
 
 ## Linux GUI battery S5.1 to S6.2, fixes (2026-12-13; docs/worklog.md)
-- Renaming a macro does not update what is bound to it (events, buttons, Deck interactions): they keep the old name.
-- Closing the window or quitting with the macro editor open asks only about the documents, not about unsaved macro code.
+- Done 2026-12-18 (build-b): renaming a macro rebinds sheet events, form controls and Deck run-macro interactions in one undo step. Left: Folio and Deck document-level events, if added later, need their own `IMacroReferences` entries.
+- Done 2026-12-18 (build-b): window close and quit resolve unsaved macro editor code first (`IUnsavedWorkRegistry`). Left: closing one window asks about an editor open in another window too.
 - CPython with no Python installed: the list of standalone builds is read from its host before the download question is asked.
 - The Dictionaries window reads the online dictionary lists when it opens (kept in a local cache).
-- Macros bound to sheet events and to form controls write their failure only to the log; the Deck show now tells the user.
+- Done 2026-12-18 (build-b): sheet event and form control macro failures (Ledger and Folio) show a warning notification (`IBoundMacroNotices`).
 - Recording in Folio and Deck does not record the caret or the selected object.
 - Deck show: the remote control and the presenter buttons still move the show while a question is open over it.
 
 ## Large-file opening (2026-12-15)
-- Folio: the first pagination runs on the interface thread inside `FolioView` construction (2.4 s for 1,177 pages, 3.3–3.4 s
-  freeze in all). Paginate in the background and show the first pages first, with the page count updating; this needs
-  the layout singletons (paginator, story composer, measurers and their caches) made safe to run beside the interface
-  thread, which was not verified in this round.
+- Done 2026-12-18 (build-b): long Folio documents (400+ top-level blocks) show the layout of their first 120 blocks while the whole document is paginated in the background on a frozen copy; read-only until adopted, page status counts pages. Left: pages after the head are not shown (blank) until the whole layout arrives; print, PDF and statistics block until it does; not measured live on the 1,177-page file.
 - Folio: word completion learning (`FolioEditingServices.Assist.Learn`) over the whole document (0.2 s for 20,000 paragraphs) can move into preparation.
 - Deck: 1.4–1.8 s freeze on a 300-slide deck; the filmstrip builds and renders every tile eagerly. Build tiles lazily as
   they scroll into view.
@@ -889,9 +886,9 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 ## From Linux battery F1.1 fixes (2026-12-15)
 
-- Folio: no caret stop before an inline object at the start of a paragraph (typing at offset 0 goes after it); a second caret stop or objects as characters would fix it.
-- Folio: copying a selection does not yet carry the inline objects it covers.
-- PRIMARY selection is wired into Folio only; Ledger cell editor and Deck shape text still lack it.
+- Done 2026-12-18 (build-b): caret stop before inline objects (Left, Right, Home), typing and Enter there go before the object; Home/End leave a selected inline picture; typing replaces it in one step. Left: a click on the left half of an inline object does not yet place the caret before it.
+- Done 2026-12-18 (build-b): an inline object starting a copied range is carried; object-only selections are offered as objects to the other modules.
+- Done 2026-12-18 (build-b): PRIMARY in the Ledger cell editor and in Ledger and Deck shape text (`TextBoxPrimarySelection`). Not seen live.
 - Not seen live: file-list paste and the `STRING` Latin-1 target (no X clipboard tool on the test machine); ruby base edit and font no-match message have no automated test.
 
 - Round 2 (2026-12-15) closed Folio's first pagination, word learning and counting (now in preparation), lazy Deck tile
@@ -906,15 +903,15 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
     runs in preparation, behind the status-bar bar.
 ## From Linux battery F1.1 recheck to F2.4 fixes (2026-12-15)
 
-- Linux `STRING` clipboard target: Avalonia 12.1.2 encodes it as ASCII (non-Latin-1-safe); owning CLIPBOARD for text or an upstream fix is needed for Latin-1.
+- Done 2026-12-18 (build-b): CLIPBOARD owned by our X11 owner for copies with text (Latin-1 STRING, UTF-8 targets, HTML, RTF, PNG, packages). Left: deferred PNG representations are not served by our owner; not verified live with an X clipboard tool; Wayland-only sessions keep Avalonia's clipboard.
 - Folio: a line of a right-aligned paragraph not drawn while a modal veil is shown (seen twice, not reproduced here).
 - DOCX: page-style breaks inside a multi-column region (`SectionBlock` with columns) are still written only as the region's own section.
 - Folio: typing over a selected inline picture (Word replaces it) and End with an object selected are not handled; only paste no longer selects.
 
 - Round 3 (2026-12-15) closed the per-document loading surface and Folio's activation freeze (now 0.17–0.19 s). Still
   open:
-  - Deck still freezes 0.35–0.38 s then 0.48–0.55 s on 300 slides: `DeckView` construction (0.16 s, filmstrip 0.05 s),
-    attaching the 300 tile frames (0.15 s) and the first layout; virtualize the filmstrip and sorter strips.
+  - Done 2026-12-18 (build-a): filmstrip and sorter tiles are built only when their slot nears the viewport
+    (`ViewportLazySlot`); 300 light slots remain (no container recycling). Leftover: measure the 300-slide open again.
   - Progressive Folio display: needs a read-only partial-layout view and a pass that does not race edits; the page-count
     convergence can still move early pages.
   - While a document loads the ribbon shows only the shell tabs; when it is replaced the ribbon keeps the View tab
@@ -924,8 +921,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 ## User-proposed features accepted from issue #5 (2026-12-15)
 - Built on 2026-12-16 (worklog "Accepted user proposals from issue #5"); left over:
-  - Folio dropdown content controls choose through a form combo box, not the shared `ChoiceListPopup`, so they have no
-    search box; move them to the shared list if wanted.
+  - Done before 2026-12-18 (commit ee25bbed): Folio dropdown content controls already use the shared `ChoiceListPopup` with its search box.
   - Search box focus and keys in a live session (desktop popups are separate windows): verify Up/Down/Enter/Esc from the
     box and that focus returns to the grid on Esc.
   - ODS writing of a hidden tail walks every row up to the sheet end in `RowSpans`; measure the save time of a sheet
@@ -968,12 +964,12 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Popovers: verify live that ribbon and status-bar zoom clicks anchor the flyout (the anchor is the clicked `Button`; a
   control that is not a `Button`, such as a slider or a menu item, falls back to the dialog), and that Enter runs the
   primary footer action inside the flyout.
-- AutoFilter popup (UX proposal 3): Advanced filter with conditions does not offer copy-to output (criteria-area mode
-  only), and its live count ignores "unique rows". Verify the popup
+- Done 2026-12-18 (build-a): advanced filter conditions offer copy-to output and the live count respects unique rows.
+- AutoFilter popup (UX proposal 3): verify the popup
   live on Linux (placement near the window's bottom and right edges, dark theme, Expander styling).
 - UX proposal 5 (comment balloon, branch `ux-b5`): verify live in the three modules; clicking inside the mention
-  picker list may light-dismiss (and so save) the balloon, check and keep the balloon open there; Deck comments still
-  go to the fixed 1 cm position (no click-to-place); the review panel's own reply row still sends with a button, and
+  picker list may light-dismiss (and so save) the balloon, check and keep the balloon open there; Deck comments go
+  where the user last pressed on the slide, else beside the selected object, else 1 cm (done 2026-12-18); the review panel's own reply row still sends with a button, and
   `IReviewPanelRequests` is no longer requested by Folio's reply and edit commands when a view is visible; decide
   whether to drop the fallback modals once headless callers pass a place.
 
@@ -998,8 +994,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   several zoom levels and on a rotated picture (the overlay ignores rotation). The eyedropper picks from a thumbnail in
   the panel, not from the picture on the canvas. Colour balance (red, green, blue, gamma) and replace colours bake from
   the pixels the section saw when it opened; reopening the section starts from the baked pixels.
-- Format panel (UX proposal 2), remaining: Folio object properties modal (anchor kind, contour, first paragraph,
-  background, wrap spacing) still to move into the panel, then remove it. Ledger alt text on a
+- Format panel (UX proposal 2): the Folio object properties modal was already moved into the panel and removed (commit 1f9aba4b, ids kept). Remaining:
+  Ledger alt text on a
   protected sheet is no longer editable (the panel shows nothing for protected sheets; the old modal allowed it).
   Fill and colour editors were built for a 720 px dialog: verify them live in the 280 px panel (light and dark), and
   check that the command sweeps accept commands that open a panel. Picture tab entry points belong to proposal 8.
@@ -1014,8 +1010,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Styles in the panel (UX proposal 12), leftovers: the Folio paragraph style sections are the dialog tabs as they were
   (two-pane form rows): check them live in the narrow side panel, light and dark, and that their per-tab sample previews
   are not wanted there. Conditional paragraph styles are not in the model, so there is no Conditions section. Ledger has
-  no cell style editor at all (only new, derive, update, rename, delete): a panel editor built on the Format Cells pages
-  would close the gap. `FormatCellsView` content width comes from a measure at load; verify on the three systems that no
+  a cell style editor in the side panel since 2026-12-18 (Edit in the styles panel: the Format Cells pages, one undo
+  step that restyles the cells of the style and its children; verify the pages live at panel width). `FormatCellsView` content width comes from a measure at load; verify on the three systems that no
   tab is clipped. The command sweeps must accept commands that open a side panel page.
 - Deck animations (UX proposal 6, 2026-12-16): the transition modal's large preview has no panel equivalent (tiles play instead);
   consider playing the chosen transition on the slide. Triggers by bookmark and "after previous" text delays between
@@ -1025,11 +1021,10 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   subtypes the table offers; native subtypes outside it show their token.
 
 ## From UX wave 2, proposal 11: table editing in place (2026-12-16)
-- Deck tables have no drag handles for row height and column width on the slide (Folio keeps its column-edge drag); the
-  shared chrome has only the edge buttons. Add size handles to `TableEdgeChrome` and wire both modules.
-- Deck borders still use the border modal; a ribbon border gallery (`BorderGallerySpec`) for `deck.table.borders` needs a
-  preset-to-`BorderFrame` mapping in `IDeckTableBorders`.
-- The table style ribbon galleries apply on click; there is no hover preview.
+- Done 2026-12-18 (build-a): size handles in `TableEdgeChrome` (Deck rows and inner column edges, Folio rows; Folio
+  keeps its own column-edge drag), Deck ribbon border gallery (the border modal stays for per-side custom strokes from
+  menus and the palette), hover preview of the Folio and Deck table style galleries. Leftovers: verify the handles live
+  (cursor, drag feel at several zooms, keyboard arrows) and that the gallery hover reverts on pointer exit.
 - Deck's data editor modal remains as the fallback of `deck.table.edit` (merges and column kinds are only edited there).
 - No Deck test for `DeckTableFormatTarget` and `DeckTableEdges` yet (headless Deck view harness needed).
 - Ledger conditional formatting (UX proposal 10, 2026-12-16): verify live the gallery hover preview (pointer and keyboard)
@@ -1040,9 +1035,9 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 ## From UX wave 2, proposal 13: one print surface (2026-12-16)
 
-- Ledger scaling and fit-to-page are still edited in Page setup; the print surface has no scaling control (the imposition
-  has no scale option). Add a scale/fit choice that feeds the sheet print options.
-- Folio markup (tracked changes shown or not) is not a print option; only comments are.
+- Done 2026-12-18 (build-a): the print surface has a Scaling section for Ledger (percent or pages wide by tall), starting
+  from the active sheet's page setup and applied to the job only; the sheet's own page setup is not changed by printing.
+- Done 2026-12-18 (build-b): Folio markup is a print option beside comments (`PrintContent.Markup`).
 - Printer setup without an open document still uses the small form modal.
 - The surface has no live test of `DialogOptions.FillsWindow` sizing in `DialogHost`; check it in the closing GUI battery.
 ## From UX wave 2, proposal 9: pivot field panel (2026-12-16)
@@ -1060,13 +1055,12 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   `ListPanel` view and of the Ledger/Deck accessibility sources yet.
 
 ### UX proposal 15 leftovers (2026-12-16)
-- External data import has no "fields" step (column choice): the query decides the columns; consider a column checklist
-  that rewrites the SQL or filters the written result.
-- The external-data preview runs the full query against the database on entering the preview step and again when the
-  headers switch changes; consider reusing the fetched result.
+- Done 2026-12-18 (build-a): Fields step (`QueryFieldList`); the SQL is wrapped as `SELECT <quoted columns> FROM (...)
+  pulse_fields` so refreshes keep the columns, and the preview filters the fetched rows in memory; the query runs once
+  per chosen source. Leftover: SQL Server rejects ORDER BY inside a derived table without TOP, so such a query with
+  fewer columns fails on refresh; columns with missing or repeated names cannot be chosen one by one.
 - Mail merge panel: no live GUI check of the stacked letter preview and recipients list in the narrow side panel.
-- Deck form fields still use the modal data source chooser (`DeckFormFieldCommands`); move it to `DataSourceStep` if a
-  flow is wanted there.
+- Done 2026-12-18 (build-a): Deck form fields use the shared source and fields steps in a flow modal.
 - Drop the fallback modals (`FolioMergeWizard`, `DataImportFlow.ChooseAsync`, `ChooseSourceAsync`) once the headless
   command tests compose a side panel host.
 
@@ -1097,3 +1091,20 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   with service-type icon and status, edit/delete on hover; right side with clickable breadcrumb path and search, file
   list with type icon, name, date and size, double click opens; primary button "Open", enabled only with a selected
   file; loading indicator while the archive is read. Starts when one of the two running agents finishes.
+
+## Windows live verification W-verify fixes (2026-12-18)
+Done 2026-12-18: picture crop shrinks and moves the frame to the kept part (`PictureCropFrame`, one undo step through the
+shared "crop" round, rotated overlay drawn and hit-tested in the picture's frame); mention picker keeps its list open when
+clicked and Folio and Deck balloons offer the module's reviewers; ribbon choice grids take arrow keys without Tab
+(`TileKeyboard`); side panel dialog pages take focus so Esc closes them; the selected side panel tab keeps up to 70 % of
+the strip; whole-step lengths show at most two decimals and an untouched field no longer rewrites its value; import
+result text names the actual button; ribbon menu tooltips name the button once; typed digits in format panel numbers
+preview at once.
+- Leftover (minor): Deck slide behind a veil losing its title and picture was not reproduced from the code. The
+  screenshots show the canvas zoomed to 118 % and 137 % and scrolled, which hides the title; the missing picture is
+  unexplained. Recheck on Windows at 100 % zoom with the picture unselected.
+- Leftover (cosmetic): the "Crop {}" report in Ledger could not be traced; the crop is stored in the model
+  (`RasterImageObject.Crop`) and described by `ContentDescription`. Recheck after the frame fix.
+
+## Build-b leftovers (2026-12-18)
+- External data fields step: positional selection uses a CTE with a column list (`WITH pulse_fields (...)`); SQL Server ordered queries get `OFFSET 0 ROWS`. ODBC keeps name-based selection. Not run against live SQL Server, PostgreSQL or MySQL servers.

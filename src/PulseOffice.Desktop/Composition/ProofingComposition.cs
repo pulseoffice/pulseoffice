@@ -75,7 +75,8 @@ internal static class ProofingComposition
         services.AddSingleton<PulseOffice.UI.Controls.AutoCorrection.AutoCorrectViewServices>();
         services.AddSingleton<ShellAutoCorrectCommands>();
         services.AddSingleton<IStyleCatalogAccess, StyleCatalogAccess>();
-        services.AddSingleton<IAutoSpellSettings, AutoSpellSettings>();
+        services.AddSingleton<IAutoSpellSettings, PulseOffice.UI.Controls.Spelling.SettingsAutoSpell>();
+        services.AddSingleton<PulseOffice.Settings.ISettingsProvider, PulseOffice.UI.Controls.Spelling.AutoSpellSettingDefinitions>();
         services.AddSingleton<ISheetSpelling, SheetSpelling>();
         services.AddSingleton<PulseOffice.Presentations.IDeckSpelling, PulseOffice.Presentations.DeckSpelling>();
         services.AddSingleton<ISpellChecker, SpellChecker>();

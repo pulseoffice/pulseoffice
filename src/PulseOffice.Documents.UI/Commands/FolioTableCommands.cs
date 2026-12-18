@@ -38,6 +38,7 @@ public sealed class FolioTableCommands(
     PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
     ITableStyleChoices? styleChoices = null) : FolioCommandSet(context)
 {
+    private PulseOffice.UI.Controls.Panels.LivePreviewSession? _styleHover;
     private readonly CellBorderPreset[] _borders = [CellBorderPreset.All, CellBorderPreset.Outer, CellBorderPreset.Inner, CellBorderPreset.OuterThickInnerThin, CellBorderPreset.None];
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -137,9 +138,10 @@ public sealed class FolioTableCommands(
     private CommandDefinition StyleCommand() =>
         Contextual("folio.table.style", null) with
         {
-            RibbonControl = styleChoices?.Gallery(() => Editor?.TableAt() is { } at ? presets.Named(at.Table.StyleName)?.Key : null, "folio.table.style"),
+            RibbonControl = styleChoices?.Gallery(() => Editor?.TableAt() is { } at ? presets.Named(at.Table.StyleName)?.Key : null, "folio.table.style", PreviewStyle),
             Execute = async (ctx, ct) =>
             {
+                PreviewStyle(null);
                 if (Editor is not { } editor || editor.ReadOnly() || editor.TableAt() is not { } at) return;
                 if (styleChoices?.Find(ctx.Argument) is { } look)
                 {
@@ -202,6 +204,21 @@ public sealed class FolioTableCommands(
         var origin = at.Table.Rows[at.Range.Top].Cells[at.Range.Left].Content.Blocks.OfType<ParagraphBlock>().FirstOrDefault();
         if (origin is not null) editor.Select(new DocumentPosition(origin.Id, 0), new DocumentPosition(origin.Id, 0));
         return edit;
+    }
+
+    public void PreviewStyle(string? key)
+    {
+        if (_styleHover is not null && !_styleHover.Showing) _styleHover = null;
+        if (_styleHover is not null && Editor is { } shown)
+        {
+            _styleHover.Revert();
+            Settle(shown);
+        }
+        _styleHover = null;
+        if (key is null || styleChoices?.Find(key) is not { } look || Editor is not { } editor || editor.ReadOnly() || editor.TableAt() is not { } at) return;
+        _styleHover = new PulseOffice.UI.Controls.Panels.LivePreviewSession(editor.History, texts["history.format.tableStyle"]);
+        _styleHover.Show(() => looks.Apply(editor, at.Table, look, at.Table.HeaderRows > 0, at.Table.Banding));
+        Settle(editor);
     }
 
     private void Settle(FolioEditor editor)

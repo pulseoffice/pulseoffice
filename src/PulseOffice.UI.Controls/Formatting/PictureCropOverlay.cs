@@ -27,11 +27,16 @@ public sealed class PictureCropOverlay : Control
     private Point _start;
     private Rect _startKept;
     private bool _finished;
+    private readonly Matrix _toScreen;
+    private readonly Matrix _toLocal;
 
-    public PictureCropOverlay(Rect full, Rect kept, string automationName)
+    public PictureCropOverlay(Rect full, Rect kept, string automationName, double rotationDegrees = 0)
     {
         _full = full;
         _kept = kept;
+        var pivot = kept.Center;
+        _toScreen = Matrix.CreateTranslation(-pivot.X, -pivot.Y) * Matrix.CreateRotation(rotationDegrees * Math.PI / 180) * Matrix.CreateTranslation(pivot.X, pivot.Y);
+        _toLocal = _toScreen.TryInvert(out var inverse) ? inverse : Matrix.Identity;
         Focusable = true;
         ClipToBounds = false;
         Cursor = new Cursor(StandardCursorType.Arrow);
@@ -41,6 +46,8 @@ public sealed class PictureCropOverlay : Control
     public Rect Kept => _kept;
 
     public event EventHandler<bool>? Finished;
+
+    public Point Local(Point screen) => screen.Transform(_toLocal);
 
     public CropEdges EdgesAt(Point point)
     {
@@ -103,7 +110,7 @@ public sealed class PictureCropOverlay : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        var point = e.GetPosition(this);
+        var point = Local(e.GetPosition(this));
         e.Handled = true;
         var edges = EdgesAt(point);
         if (edges == CropEdges.None)
@@ -120,7 +127,7 @@ public sealed class PictureCropOverlay : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        var point = e.GetPosition(this);
+        var point = Local(e.GetPosition(this));
         if (_dragging != CropEdges.None) Drag(_dragging, _startKept, point - _start);
         else Cursor = new Cursor(CursorFor(EdgesAt(point)));
     }
@@ -140,6 +147,7 @@ public sealed class PictureCropOverlay : Control
         var accent = this.FindResource("PulseAccent") as IBrush;
         var surface = this.FindResource(Palette.Keys.Surface) as IBrush;
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        using var rotated = context.PushTransform(_toScreen);
         if (scrim is not null)
         {
             context.FillRectangle(scrim, new Rect(_full.TopLeft, new Point(_full.Right, _kept.Y)));

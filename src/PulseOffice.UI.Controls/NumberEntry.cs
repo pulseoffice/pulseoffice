@@ -31,7 +31,8 @@ public sealed class NumberEntry(NumericBounds bounds, bool integer, CultureInfo 
     {
         get
         {
-            if (Bounds.Step is <= 0 or >= 1 || !double.IsFinite(Bounds.Step)) return 6;
+            if (Bounds.Step <= 0 || !double.IsFinite(Bounds.Step)) return 6;
+            if (Bounds.Step >= 1) return 2;
             var stepDecimals = 0;
             var step = Bounds.Step;
             while (stepDecimals < 6 && Math.Abs(step - Math.Round(step)) > 1e-9)

@@ -40,7 +40,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     private PageTabStrip? _paneTabs;
     private ScrollViewer? _slidesScroll;
     private readonly Border _paneHost = new();
-    private readonly SlideFrameCache<SlideTile> _thumbnails = new();
+    private readonly SlideFrameCache<LazySlideTile> _thumbnails = new();
     private readonly DeckSectionHeaders _headers = sectionHeaders;
     private readonly SlideStripLayout _layout = layout;
 
@@ -158,7 +158,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         _currentThumbnailFrame = null;
 
         var entries = _thumbnails.Refresh(_deck, _state.Current, Thumbnail);
-        _frames = [.. entries.Select(entry => entry.Frame)];
+        _frames = [.. entries.Select(entry => entry.Slot)];
         var children = new List<Control>(entries.Count);
         _headers.Begin();
         foreach (var item in _layout.Items(_deck))
@@ -170,7 +170,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             }
             var entry = entries[item.SlideIndex];
             Refresh(entry, item.SlideIndex);
-            children.Add(entry.Frame);
+            children.Add(entry.Slot);
         }
         _headers.End();
 
@@ -224,17 +224,26 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         _host.GoToSlide(target);
     }
 
-    private void Refresh(SlideTile entry, int index)
+    private void Refresh(LazySlideTile entry, int index)
     {
-        _tiles.Mark(entry);
-        Avalonia.Automation.AutomationProperties.SetName(entry.Frame, SlideAccessibleName(entry.Slide, index));
+        if (entry.Built is { } built) _tiles.Mark(built);
+        Avalonia.Automation.AutomationProperties.SetName(entry.Slot, SlideAccessibleName(entry.Slide, index));
         if (!ReferenceEquals(entry.Slide, _state.Current)) return;
-        _currentThumbnail = entry.Thumb;
-        _currentThumbnailFrame = entry.Frame;
-        entry.Thumb.LiveText = _host.LiveEditing();
+        var tile = entry.Tile;
+        _currentThumbnail = tile.Thumb;
+        _currentThumbnailFrame = tile.Frame;
+        tile.Thumb.LiveText = _host.LiveEditing();
     }
 
-    private SlideTile Thumbnail(Slide slide, int index)
+    private LazySlideTile Thumbnail(Slide slide, int index)
+    {
+        var aspect = (double)_deck.Size.Height.Value / _deck.Size.Width.Value;
+        var entry = new LazySlideTile(slide, () => Build(slide, index), width => Math.Max(0, width - 3 * _metrics.FontSizeSmall) * aspect + _metrics.SpacingSmall + 4);
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(entry.Slot, Avalonia.Automation.Peers.AutomationControlType.ListItem);
+        return entry;
+    }
+
+    private SlideTile Build(Slide slide, int index)
     {
         var tile = _tiles.Create(slide, index);
         var frame = tile.Frame;
@@ -243,7 +252,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         frame.FocusAdorner = null;
         frame.GotFocus += (_, _) => frame.Themed(Border.BackgroundProperty, Palette.Keys.Pressed);
         frame.LostFocus += (_, _) => frame.Background = Brushes.Transparent;
-        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(frame, Avalonia.Automation.Peers.AutomationControlType.ListItem);
+        Avalonia.Automation.AutomationProperties.SetName(frame, SlideAccessibleName(slide, index));
 
         frame.PointerPressed += (_, e) =>
         {

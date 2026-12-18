@@ -74,6 +74,7 @@ public sealed class LedgerStylesSource : IStylesPanelSource
         StylePanelAction.Delete => style is not null && workbook.NamedStyles.Find(style) is { IsBuiltIn: false },
         StylePanelAction.Derive => style is not null && workbook.NamedStyles.Find(style) is not null,
         StylePanelAction.Rename => style is not null && _commands.CanRename(style),
+        StylePanelAction.Edit => style is not null && _commands.CanEdit(style),
         _ => false,
     };
 
@@ -94,6 +95,9 @@ public sealed class LedgerStylesSource : IStylesPanelSource
                 break;
             case StylePanelAction.Delete when style is not null:
                 _commands.Delete(style);
+                break;
+            case StylePanelAction.Edit when style is not null:
+                await _commands.EditAsync(style, ct).ConfigureAwait(true);
                 break;
             case StylePanelAction.Rename when style is not null:
                 await _commands.RenameAsync(style, ct).ConfigureAwait(true);

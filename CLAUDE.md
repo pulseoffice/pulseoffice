@@ -434,8 +434,10 @@ Central package management in `Directory.Packages.props`: **versions are never w
     disabled), cancels the load when closed and is replaced in place by the ready document
     (`IDocumentWorkspace.Replace`); the status-bar bar remains only for reads that open no tab. The pipeline preloads the
     module language's spelling dictionary on the worker, the shell coalesces context refreshes and fills menus on
-    opening, and slide tiles build their slide view only when realized. Folio still shows its pages only after the whole
-    pagination pass (no progressive display: see the queue). Log: docs/worklog.md, "Large-file opening pipeline",
+    opening, and slide tiles build their slide view only when realized. Since 2026-12-18 long Folio documents (400+
+    top-level blocks) show the layout of their first 120 blocks while the whole document is paginated in the background
+    on a frozen copy (`IFolioProgressiveLayout`); they stay read-only until the whole layout is adopted, and print, PDF and
+    statistics wait for it. Log: docs/worklog.md, "Large-file opening pipeline",
     "Large-file opening, round 2" and "Large-file opening, round 3".
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,

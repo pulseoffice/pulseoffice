@@ -12,6 +12,8 @@ public interface IChoiceListPopup
 {
     bool IsOpen { get; }
 
+    bool HasFocusWithin => false;
+
     void Show(Control host, Rect anchor, IReadOnlyList<string> choices, string? current, Action<string> chosen, Action? closed = null);
 
     void Close();
@@ -54,6 +56,8 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
     public IReadOnlyList<string> Shown => _list?.ItemsSource as IReadOnlyList<string> ?? [];
 
     public bool IsOpen => _popup?.IsOpen == true;
+
+    public bool HasFocusWithin => _popup?.Child?.IsKeyboardFocusWithin == true || _list?.IsPointerOver == true;
 
     public void Show(Control host, Rect anchor, IReadOnlyList<string> choices, string? current, Action<string> chosen, Action? closed = null)
     {

@@ -69,6 +69,8 @@ internal static class DataAccessComposition
                 provider.GetRequiredService<Data.ICredentialStore>(),
                 privateFiles: provider.GetRequiredService<PulseOffice.Platform.IPrivateFiles>()));
         services.AddSingleton<Data.IReadOnlySqlPolicy, Data.ReadOnlySqlPolicy>();
+        services.AddSingleton<Data.ISqlTopLevelScanner, Data.SqlTopLevelScanner>();
+        services.AddSingleton<Data.IQueryFieldSelection, Data.QueryFieldSelection>();
         services.AddSingleton<Data.IExternalQueryConsentLedger, Data.ExternalQueryConsentLedger>();
         services.AddSingleton<Data.IExternalQueryGate, Data.UI.ExternalQueryConsent>();
         services.AddSingleton<Sheets.Queries.IQueryRefresher>(provider =>

@@ -28,7 +28,7 @@ public sealed class FolioDocumentOperations(
             new("properties.stat.charactersNoSpaces", counted.CharactersWithoutSpaces),
             new("properties.stat.paragraphs", counted.Paragraphs),
         ];
-        if (document.View is FolioView view) rows.Add(new("properties.stat.pages", view.Editor.Layout.Pages.Count));
+        if (document.View is FolioView view) rows.Add(new("properties.stat.pages", Whole(view.Editor).Pages.Count));
         return rows;
     }
 
@@ -54,7 +54,25 @@ public sealed class FolioDocumentOperations(
     public IPrintableDocument? BuildPrintable(OpenDocument document) => BuildPrintable(document, marks.PrintComments);
 
     public IPrintableDocument? BuildPrintable(OpenDocument document, bool comments) =>
-        document?.View is FolioView view ? printables.From(paginated.Of(view.Editor.Document, view.Editor.Layout), view.Editor.Document, comments) : null;
+        document?.View is FolioView view ? printables.From(paginated.Of(view.Editor.Document, Whole(view.Editor)), view.Editor.Document, comments) : null;
+
+    private static PulseOffice.Documents.Layout.Tree.DocumentLayout Whole(PulseOffice.Documents.UI.Editing.FolioEditor editor) =>
+        editor.Progressive is { IsPending: true } pending ? pending.Completed.GetAwaiter().GetResult() : editor.Layout;
+
+    public IPrintableDocument? BuildPrintable(OpenDocument document, PrintContent content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (document?.View is not FolioView view) return null;
+        var text = view.Editor.Document;
+        if (content.Markup is not { } markup || markup == text.Changes.ShowChanges) return BuildPrintable(document, content.Comments);
+        var copy = text.Clone();
+        copy.Changes.ShowChanges = markup;
+        return printables.From(paginated.Layout(copy), copy, content.Comments);
+    }
+
+    public bool SupportsPrintMarkup(OpenDocument document) => document.Model is TextDocument { Changes.All.Count: > 0 };
+
+    public bool PrintMarkupByDefault(OpenDocument document) => document.Model is TextDocument text && text.Changes.ShowChanges;
 
     public IPrintableDocument? PreviewFile(string path)
     {

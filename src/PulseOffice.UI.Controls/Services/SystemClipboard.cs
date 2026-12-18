@@ -22,8 +22,39 @@ public interface IExchangeDataTransfers
     Task<ExchangeRepresentation?> ReadNativeAsync(IAsyncDataTransfer transfer);
 }
 
-public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats) : IExchangeDataTransfers
+public interface IExchangeClipboardTargets
 {
+    IReadOnlyDictionary<string, byte[]> Targets(IReadOnlyList<ExchangeRepresentation> representations);
+}
+
+public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats) : IExchangeDataTransfers, IExchangeClipboardTargets
+{
+    public IReadOnlyDictionary<string, byte[]> Targets(IReadOnlyList<ExchangeRepresentation> representations)
+    {
+        ArgumentNullException.ThrowIfNull(representations);
+        var names = formats.Current;
+        var targets = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var representation in representations.Where(item => !item.IsDeferred && !item.Data.IsEmpty))
+        {
+            switch (representation.Flavor)
+            {
+                case ExchangeFlavor.Html:
+                    targets[names.HtmlFormat] = names.EncodeHtml(representation.AsText());
+                    break;
+                case ExchangeFlavor.Rtf:
+                    targets[names.RtfFormat] = names.EncodeRtf(representation.AsText());
+                    break;
+                case ExchangeFlavor.Png:
+                    targets["image/png"] = representation.Data.ToArray();
+                    break;
+                case ExchangeFlavor.OpenDocument or ExchangeFlavor.OpenXml when representation.MediaType is { } mediaType:
+                    targets[names.StandardPackageFormat(mediaType)] = representation.Data.ToArray();
+                    break;
+            }
+        }
+        return targets;
+    }
+
     private readonly IReadOnlyList<string> _packages =
     [
         ExchangeMediaTypes.Spreadsheet, ExchangeMediaTypes.Text, ExchangeMediaTypes.Presentation,
@@ -144,27 +175,43 @@ public sealed class ExchangeDataTransfers(IRichClipboardFormatsProvider formats)
         mediaType.StartsWith("application/vnd.oasis", StringComparison.Ordinal) ? ExchangeFlavor.OpenDocument : ExchangeFlavor.OpenXml;
 }
 
-public sealed class SystemClipboard(Func<IClipboard?> clipboard, IExchangeDataTransfers transfers) : ISystemClipboardText, IExchangeClipboard
+public sealed class SystemClipboard(Func<IClipboard?> clipboard, IExchangeDataTransfers transfers, IClipboardOwner? owner = null, IExchangeClipboardTargets? targets = null)
+    : ISystemClipboardText, IExchangeClipboard
 {
+    private IReadOnlyList<ExchangeRepresentation>? _owned;
+
     public bool IsAvailable => clipboard() is not null;
 
     public async Task<string?> GetTextAsync() =>
-        clipboard() is { } system ? await system.TryGetTextAsync().ConfigureAwait(true) : null;
+        Owned() is { } owned ? owned.FirstOrDefault(item => item.Flavor == ExchangeFlavor.Text)?.AsText()
+        : clipboard() is { } system ? await system.TryGetTextAsync().ConfigureAwait(true) : null;
+
+    private IReadOnlyList<ExchangeRepresentation>? Owned() => owner is { Owns: true } ? _owned : null;
 
     public async Task SetTextAsync(string text)
     {
         if (clipboard() is { } system) await system.SetValueAsync(DataFormat.Text, text).ConfigureAwait(true);
+        Own(text, [ExchangeRepresentation.OfText(ExchangeFlavor.Text, text)]);
+    }
+
+    private void Own(string? text, IReadOnlyList<ExchangeRepresentation> representations)
+    {
+        _owned = null;
+        if (owner is not { IsAvailable: true } || string.IsNullOrEmpty(text)) return;
+        owner.Own(text, targets?.Targets(representations) ?? new Dictionary<string, byte[]>());
+        _owned = representations;
     }
 
     public async Task WriteAsync(IReadOnlyList<ExchangeRepresentation> representations, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(representations);
-        if (clipboard() is not { } system) return;
-        await system.SetDataAsync(transfers.Write(representations)).ConfigureAwait(true);
+        if (clipboard() is { } system) await system.SetDataAsync(transfers.Write(representations)).ConfigureAwait(true);
+        Own(representations.FirstOrDefault(item => item.Flavor == ExchangeFlavor.Text && !item.IsDeferred)?.AsText(), representations);
     }
 
     public async Task<IReadOnlyList<ExchangeRepresentation>> ReadAsync(CancellationToken ct = default)
     {
+        if (Owned() is { } owned) return owned;
         if (clipboard() is not { } system) return [];
         using var data = await system.TryGetDataAsync().ConfigureAwait(true);
         return data is null ? [] : await transfers.ReadAsync(data).ConfigureAwait(true);
@@ -175,6 +222,7 @@ public sealed class SystemClipboard(Func<IClipboard?> clipboard, IExchangeDataTr
 
     public async Task<ExchangeRepresentation?> ReadNativeAsync(CancellationToken ct = default)
     {
+        if (Owned() is { } owned) return owned.FirstOrDefault(item => item.Flavor == ExchangeFlavor.Native);
         if (clipboard() is not { } system) return null;
         using var data = await system.TryGetDataAsync().ConfigureAwait(true);
         return data is null ? null : await transfers.ReadNativeAsync(data).ConfigureAwait(true);

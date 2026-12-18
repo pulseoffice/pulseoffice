@@ -35,6 +35,37 @@ public sealed class FolioSelectedObject(FolioEditor editor)
         return true;
     }
 
+    public bool ReplaceWithText(string text)
+    {
+        if (Inline() is not { } at) return false;
+        using (editor.History.BeginTransaction("typing"))
+        {
+            editor.SelectObject(null);
+            editor.Services.Editor.RemoveObject(editor.Document, editor.History, at.Id);
+            editor.PlaceCaret(at.Position, false);
+            editor.Type(text);
+        }
+        return true;
+    }
+
+    public bool LeaveToText()
+    {
+        if (editor.SelectedObjectId is null || Inline() is not { } at) return false;
+        editor.SelectObject(null);
+        editor.PlaceCaret(at.Position, false);
+        return true;
+    }
+
+    private (string Id, DocumentPosition Position)? Inline()
+    {
+        if (editor.ReadOnly() || editor.SelectedObjectId is not { } id || editor.Document.Objects.Find(id) is not { Anchor: AsCharacterAnchor anchor } item
+            || item.Content.Story is not null || Locked(item)) return null;
+        var paragraph = editor.Services.Stories.Find(editor.Document, anchor.ParagraphId).Paragraph;
+        return paragraph.Marks.OfType<PulseOffice.Documents.Marks.ObjectMark>().FirstOrDefault(mark => mark.ObjectId == id) is { } mark
+            ? (id, new DocumentPosition(anchor.ParagraphId, mark.Offset))
+            : null;
+    }
+
     public bool Resize(DocumentSize size) =>
         Change(item => item.Size != size, item => item.Size = size);
 

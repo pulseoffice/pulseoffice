@@ -19,7 +19,10 @@ public sealed class MentionPicker(IMentionQuery query, IChoiceListPopup popup)
         {
             if (popup.IsOpen && popup.HandleKey(args.Key)) args.Handled = true;
         }, RoutingStrategies.Tunnel);
-        box.LostFocus += (_, _) => popup.Close();
+        box.LostFocus += (_, _) =>
+        {
+            if (!popup.HasFocusWithin) popup.Close();
+        };
     }
 
     private void Offer(TextBox box, IReadOnlyList<string> people)

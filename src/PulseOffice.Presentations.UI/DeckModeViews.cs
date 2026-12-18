@@ -57,13 +57,15 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     {
         if (_sorterStrip is null || _sorterView is null)
         {
-            _sorterStrip = new SlideSorterStrip(new Thickness(_metrics.SpacingLarge), SorterFrame, sectionHeaders, stripLayout);
+            _sorterStrip = new SlideSorterStrip(new Thickness(_metrics.SpacingLarge), SorterFrame, sectionHeaders, stripLayout,
+                () => sizes.SorterSlide, new Thickness(_metrics.SpacingSmall), (double)_deck.Size.Height.Value / _deck.Size.Width.Value);
             _drag = new SlideDragSession(sectionHeaders, _deck, _actions, horizontal: true) { Companions = _state.DraggedSlides };
             _sorterView = new SlideSorterView(_sorterStrip, _metrics, _texts["deck.sorter.size"], sizes);
         }
         _sorterStrip.Update(_deck, _state.Current);
-        foreach (var frame in _sorterStrip.Frames.OfType<Border>()) _tiles.Mark(_sorterTiles[frame]);
-        foreach (var gone in _sorterTiles.Keys.Except(_sorterStrip.Frames.OfType<Border>()).ToList()) _sorterTiles.Remove(gone);
+        var live = _sorterStrip.Frames.OfType<PulseOffice.UI.Controls.Panels.ViewportLazySlot>().Where(slot => slot.IsRealized).Select(slot => slot.Content).OfType<Border>().ToHashSet();
+        foreach (var gone in _sorterTiles.Keys.Where(frame => !live.Contains(frame)).ToList()) _sorterTiles.Remove(gone);
+        foreach (var tile in _sorterTiles.Values) _tiles.Mark(tile);
         return _sorterView;
     }
 
@@ -71,8 +73,6 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     {
         var tile = _tiles.Create(slide, _deck.IndexOf(slide));
         var frame = tile.Frame;
-        frame.Width = sizes.SorterSlide;
-        frame.Margin = new Thickness(_metrics.SpacingSmall);
         _sorterTiles[frame] = tile;
 
         frame.PointerPressed += (_, e) =>

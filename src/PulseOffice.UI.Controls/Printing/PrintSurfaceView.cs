@@ -36,6 +36,10 @@ public sealed record PrintPromptRequest(
 
     public bool InitialComments { get; init; }
 
+    public bool SupportsMarkup { get; init; }
+
+    public bool InitialMarkup { get; init; }
+
     public IReadOnlyList<PaperSize> Papers { get; init; } = [];
 
     public PrintProfile Profile { get; init; } = new(string.Empty, []);
@@ -70,11 +74,13 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
     private readonly ComboBox _orientation = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _duplex = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _comments = new();
+    private readonly CheckBox _markup = new();
     private readonly ComboBox _layout = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox _hidden = new();
     private readonly CheckBox _graphics = new() { IsChecked = true };
     private readonly CheckBox _black = new();
     private readonly PrintPreviewPane _sheet;
+    private readonly PulseOffice.UI.Controls.Printing.PrintScalingSection? _scaling;
     private readonly Button _confirm;
     private IPrintableDocument? _imposed;
     private PrintContent? _contentBuilt;
@@ -117,6 +123,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         _duplex.ItemsSource = new[] { texts["print.duplex.none"], texts["print.duplex.long"], texts["print.duplex.short"] };
         _duplex.SelectedIndex = request.InitialDuplex && request.Capabilities.Duplex ? 1 : 0;
         _comments.IsChecked = request.InitialComments;
+        _markup.IsChecked = request.InitialMarkup;
         _collate.IsChecked = request.InitialCollate;
         Avalonia.Automation.AutomationProperties.SetName(_printer, texts["print.printer"]);
         Avalonia.Automation.AutomationProperties.SetName(_range, texts["print.range"]);
@@ -145,9 +152,16 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
             Check(_borders, texts["print.borders"]),
             Check(_brochure, texts["print.brochure"]),
             request.Capabilities.Duplex ? parts.Field(texts["print.duplex"], _duplex) : new Border()));
+        if (request.Profile.InitialScaling is { } scaling)
+        {
+            _scaling = new PulseOffice.UI.Controls.Printing.PrintScalingSection(scaling, texts, metrics);
+            _scaling.ScalingChanged += (_, _) => Update();
+            form.Children.Add(Section(texts["page.section.scaling"], metrics, [.. _scaling.Fields]));
+        }
         var content = Section(texts["print.section.content"], metrics,
             Check(_graphics, texts["print.graphics"]),
             Check(_black, texts["print.blackText"]));
+        if (request.SupportsMarkup) ((StackPanel)((Border)content).Child!).Children.Add(Check(_markup, texts["print.markup"]));
         if (request.SupportsComments) ((StackPanel)((Border)content).Child!).Children.Add(Check(_comments, texts["print.comments"]));
         form.Children.Add(content);
 
@@ -178,7 +192,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         if (!request.Capabilities.NativeCopies) footer = footer.WithNote(texts["print.renderedPages"]);
         Footer = footer;
 
-        foreach (var box in new[] { _collate, _reverse, _borders, _brochure, _comments, _graphics, _black, _hidden })
+        foreach (var box in new[] { _collate, _reverse, _borders, _brochure, _comments, _markup, _graphics, _black, _hidden })
             box.IsCheckedChanged += (_, _) => Update();
         foreach (var combo in new[] { _paper, _orientation, _subset, _perSheet, _order, _duplex, _printer, _layout })
             combo.SelectionChanged += (_, _) => Update();
@@ -251,7 +265,13 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
     }
 
     private PrintContent ChosenContent(PrintJobOptions options) =>
-        new(Math.Max(0, _layout.SelectedIndex), options.Comments, _request.Profile.IncludeHiddenLabel is not null && _hidden.IsChecked == true);
+        new(Math.Max(0, _layout.SelectedIndex), options.Comments, _request.Profile.IncludeHiddenLabel is not null && _hidden.IsChecked == true)
+        {
+            Scaling = _scaling?.Chosen,
+            Markup = _request.SupportsMarkup ? _markup.IsChecked == true : null,
+        };
+
+    public PulseOffice.UI.Controls.Printing.PrintScalingSection? Scaling => _scaling;
 
     private string PaperName(PaperSize paper) =>
         _texts.Format("print.paper.size", paper.Id.ToUpperInvariant(), (paper.Size.Width.ToCentimeters() * 10).ToString("0", System.Globalization.CultureInfo.CurrentCulture), (paper.Size.Height.ToCentimeters() * 10).ToString("0", System.Globalization.CultureInfo.CurrentCulture));

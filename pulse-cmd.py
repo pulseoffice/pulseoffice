@@ -422,6 +422,7 @@ class WindowsPackager:
             ManifestDPIAware true
             !include "MUI2.nsh"
             !include "x64.nsh"
+            !include "FileFunc.nsh"
             {icon_lines}
             Name "{APP_NAME} {version}"
             OutFile "{ARTIFACTS / self.installer_name(version, architecture)}"
@@ -440,9 +441,13 @@ class WindowsPackager:
             VIAddVersionKey "CompanyName" "{PUBLISHER}"
             VIAddVersionKey "FileDescription" "{APP_NAME} Setup"
             VIAddVersionKey "LegalCopyright" "{PUBLISHER}"
+            Var UpdateMode
+            !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
             !insertmacro MUI_PAGE_LICENSE "{LICENSE_FILE}"
+            !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
             !insertmacro MUI_PAGE_DIRECTORY
             !insertmacro MUI_PAGE_INSTFILES
+            !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
             !insertmacro MUI_PAGE_FINISH
             !insertmacro MUI_UNPAGE_CONFIRM
             !insertmacro MUI_UNPAGE_INSTFILES
@@ -457,8 +462,26 @@ class WindowsPackager:
             LangString Requires64 ${{LANG_GERMAN}} "{APP_NAME} erfordert ein 64-Bit-Windows."
             LangString Requires64 ${{LANG_SPANISH}} "{APP_NAME} requiere Windows de 64 bits."
             LangString Requires64 ${{LANG_FRENCH}} "{APP_NAME} nécessite Windows 64 bits."
+            Function SkipWhenUpdating
+              ${{If}} $UpdateMode == 1
+                Abort
+              ${{EndIf}}
+            FunctionEnd
             Function .onInit
-              !insertmacro MUI_LANGDLL_DISPLAY
+              ${{GetParameters}} $R0
+              ClearErrors
+              ${{GetOptions}} $R0 "/UPDATE" $R1
+              ${{IfNot}} ${{Errors}}
+                StrCpy $UpdateMode 1
+                SetAutoClose true
+                SetRegView 64
+                ReadRegStr $R2 HKLM "Software\\{APP_NAME}" "InstallerLanguage"
+                ${{If}} $R2 != ""
+                  StrCpy $LANGUAGE $R2
+                ${{EndIf}}
+              ${{Else}}
+                !insertmacro MUI_LANGDLL_DISPLAY
+              ${{EndIf}}
               ${{IfNot}} ${{RunningX64}}
                 MessageBox MB_ICONSTOP "$(Requires64)"
                 Abort

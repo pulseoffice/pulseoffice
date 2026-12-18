@@ -31,6 +31,7 @@ public sealed class FormatFields(ITextCatalog texts, DesignTokens.Metrics metric
             double.IsFinite(value) ? value : minimum, metrics, unit, 96);
         Avalonia.Automation.AutomationProperties.SetName(box, texts[labelKey]);
         box.ValueCommitted += (_, current) => change(current);
+        box.ValueTyped += (_, typed) => change(typed);
         created?.Invoke(box);
         return _parts.Field(texts[labelKey], box);
     }

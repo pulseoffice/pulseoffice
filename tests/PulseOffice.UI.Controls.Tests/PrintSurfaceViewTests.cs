@@ -75,4 +75,28 @@ public sealed class PrintSurfaceViewTests
         Assert.False(choice.ToFile);
         Assert.Equal("1", choice.Options.PageRange);
     }, CancellationToken.None);
+
+    [Fact]
+    public Task A_changed_scale_or_fit_reaches_the_built_content_and_an_unchanged_one_does_not() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var built = new List<PrintContent>();
+        var ranges = new PageRangeParser();
+        var request = new PrintPromptRequest([], new PrintCapabilities(true, false, false, false, true), content =>
+        {
+            built.Add(content);
+            return new Pages(2);
+        }, new PrintImposition(ranges), ranges)
+        {
+            Profile = new PrintProfile(string.Empty, []) { InitialScaling = new PrintScaling(1, null, null) },
+        };
+        var view = new PrintSurfaceView(request, new TextCatalog(UiLanguage.English), new AvaloniaPageCanvasFactory(new DefaultDisplayFonts()));
+
+        Assert.Null(built[^1].Scaling);
+        view.Scaling!.Set(80, 1, 0);
+        Assert.Equal(new PrintScaling(0.8, null, null), built[^1].Scaling);
+        view.Scaling.Mode = 1;
+        Assert.Equal(new PrintScaling(1, 1, null), built[^1].Scaling);
+        view.Scaling.Set(80, 2, 3);
+        Assert.Equal(new PrintScaling(1, 2, 3), built[^1].Scaling);
+    }, CancellationToken.None);
 }

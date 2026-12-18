@@ -77,15 +77,25 @@ public sealed class LedgerDocumentOperations(
         context.HasTarget && Addressing.CellRange.TryParseA1(reference, out var range) ? builder.BuildRange(SuggestedName(document), range) : null;
 
     public PrintProfile Print(OpenDocument document) =>
-        new(texts["ledger.print.scope"], [texts["ledger.print.scope.all"], texts["ledger.print.scope.active"], texts["ledger.print.scope.selection"]]);
+        new(texts["ledger.print.scope"], [texts["ledger.print.scope.all"], texts["ledger.print.scope.active"], texts["ledger.print.scope.selection"]])
+        {
+            InitialScaling = ActiveScaling(),
+        };
 
     public IPrintableDocument? BuildPrintable(OpenDocument document, PrintContent content) =>
         !context.HasTarget ? null : content.Layout switch
         {
-            1 => builder.BuildActiveSheet(SuggestedName(document)),
-            2 => builder.BuildRange(SuggestedName(document), context.Selection),
-            _ => builder.Build(SuggestedName(document)),
+            1 => builder.BuildActiveSheet(SuggestedName(document), content.Scaling),
+            2 => builder.BuildRange(SuggestedName(document), context.Selection, content.Scaling),
+            _ => builder.Build(SuggestedName(document), content.Scaling),
         };
+
+    private PrintScaling ActiveScaling()
+    {
+        if (context.Workbook is not { } workbook || context.SheetIndex < 0 || context.SheetIndex >= workbook.Sheets.Count) return new PrintScaling(1, null, null);
+        var setup = workbook.PageStyles.For(workbook.Sheets[context.SheetIndex]).Setup;
+        return new PrintScaling(setup.Scale, setup.FitToWidthPages, setup.FitToHeightPages);
+    }
 
     public PdfExportProfile PdfExport(OpenDocument document) => new(HasHeadings: false, LayoutLabel: string.Empty, Layouts: []);
 

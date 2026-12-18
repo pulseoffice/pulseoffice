@@ -21,7 +21,9 @@ public sealed class PictureCropSession(ITextCatalog texts, IFormatEditRounds rou
 
         var crop = new PictureCrop(raster.Crop);
         var full = crop.Full(place.Bounds);
-        var overlay = new PictureCropOverlay(full, place.Bounds, texts["format.crop.onPicture"]);
+        var framed = target as IFramedFormatTarget;
+        var frame = framed?.Frame;
+        var overlay = new PictureCropOverlay(full, place.Bounds, texts["format.crop.onPicture"], frame?.Rotation ?? 0);
         _active = overlay;
         overlay.Finished += (_, commit) =>
         {
@@ -32,6 +34,7 @@ public sealed class PictureCropSession(ITextCatalog texts, IFormatEditRounds rou
             if (chosen == crop) return;
             rounds.Close();
             target.ChangeContent("crop", content => content is RasterImageObject image ? image with { Crop = chosen.Values } : content);
+            if (framed is not null && frame is not null) framed.ChangeFrame("crop", PictureCropFrame.Keeping(frame, place.Bounds, overlay.Kept));
             rounds.Close();
         };
         AdornerLayer.SetIsClipEnabled(overlay, false);

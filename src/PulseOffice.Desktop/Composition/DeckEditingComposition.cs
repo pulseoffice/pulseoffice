@@ -108,6 +108,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.ObjectDialogs.IDeckObjectEditing>(provider =>
             provider.GetRequiredService<PulseOffice.Presentations.UI.ObjectDialogs.DeckObjectDialogCommands>());
         services.AddSingleton<PulseOffice.Presentations.IFreeAreaPlacement, PulseOffice.Presentations.FreeAreaPlacement>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IDeckCommentPlacement, PulseOffice.Presentations.UI.DeckCommentPlacement>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckInsertCommands>();
         services.AddSingleton<PulseOffice.Presentations.IDeckConnectors, PulseOffice.Presentations.DeckConnectors>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckConnectorCommands>();

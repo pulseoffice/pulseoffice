@@ -42,7 +42,7 @@ public sealed class MenuSlot : RibbonSlot
     protected override void Update()
     {
         if (_button is null) return;
-        ToolTip.SetTip(_button, string.Join("\n", Entries.Select(entry => entry.Title).Prepend(Item.Title)));
+        ToolTip.SetTip(_button, MenuTip(Item.Title, Entries.Select(entry => entry.Title)));
     }
 
     private Button Large()
@@ -160,4 +160,7 @@ public sealed class MenuSlot : RibbonSlot
 
         return layout;
     }
+
+    public static string MenuTip(string title, IEnumerable<string> entries) =>
+        string.Join("\n", entries.Where(entry => !string.Equals(entry, title, StringComparison.CurrentCulture)).Distinct(StringComparer.CurrentCulture).Prepend(title));
 }
