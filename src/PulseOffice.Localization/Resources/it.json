@@ -8359,6 +8359,7 @@
   "flow.source.keep": "Mantieni l'origine attuale ({0})",
   "flow.fields.insert": "Inserisci al cursore",
   "flow.import.placed": "{0} righe inserite in {1}. {2} le mantiene; Annulla le rimuove.",
+  "flow.import.previewed": "{0} righe inserite in {1}.",
   "panel.mailMerge.title": "Stampa unione",
   "panel.externalData.title": "Importa dati",
   "panel.textToColumns.title": "Testo in colonne",

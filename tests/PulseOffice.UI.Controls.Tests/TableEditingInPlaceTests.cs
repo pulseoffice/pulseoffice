@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using PulseOffice.Document.Embedding;
@@ -107,6 +108,34 @@ public sealed class TableEditingInPlaceTests
         Assert.Equal(3, chrome.SizeHandles.Count);
         Assert.True(chrome.Grid.Same(grid));
         Assert.Equal([("column", 0, 54.0), ("row", 1, 16.0)], resized);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task A_mouse_drag_on_an_inner_edge_resizes_and_never_reaches_the_canvas_below() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var chrome = new TableEdgeChrome(Texts);
+        var resized = new List<(int Index, double Size)>();
+        var pressed = 0;
+        var host = new Border { Width = 200, Height = 100, Background = Avalonia.Media.Brushes.White };
+        host.PointerPressed += (_, _) => pressed++;
+        var window = new Window { Content = host, Width = 200, Height = 100 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        chrome.Show(host, new Rect(10, 10, 100, 40), new TableEdgeActions(() => { }, () => { })
+        {
+            Grid = new TableEdgeGrid([new TableEdgeLine(0, 60, 50)], []),
+            ResizeColumn = (index, size) => resized.Add((index, size)),
+        });
+        Dispatcher.UIThread.RunJobs();
+        var edge = host.TranslatePoint(new Point(60, 30), window)!.Value;
+        window.MouseMove(edge);
+        window.MouseDown(edge, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(edge + new Point(20, 0));
+        window.MouseUp(edge + new Point(20, 0), Avalonia.Input.MouseButton.Left);
+
+        Assert.Equal(0, pressed);
+        Assert.Equal([(0, 70.0)], resized);
     }, TestContext.Current.CancellationToken);
 
     [Fact]

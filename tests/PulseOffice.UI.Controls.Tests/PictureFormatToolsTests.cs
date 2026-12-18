@@ -81,6 +81,17 @@ public sealed class PictureFormatToolsTests
     }
 
     [Fact]
+    public Task A_tiny_picture_gives_each_crop_handle_to_its_nearer_edge() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var kept = new Rect(100, 100, 12, 12);
+        var overlay = new PictureCropOverlay(kept, kept, "crop");
+
+        Assert.Equal(CropEdges.Right, overlay.EdgesAt(new Point(112, 106)));
+        Assert.Equal(CropEdges.Left, overlay.EdgesAt(new Point(100, 106)));
+        Assert.Equal(CropEdges.Right | CropEdges.Bottom, overlay.EdgesAt(new Point(113, 113)));
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public Task A_rotated_overlay_hit_tests_in_the_picture_frame() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var kept = new Rect(0, 0, 100, 50);

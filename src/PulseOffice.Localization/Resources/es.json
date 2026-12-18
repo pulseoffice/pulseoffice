@@ -8359,6 +8359,7 @@
   "flow.source.keep": "Mantener el origen actual ({0})",
   "flow.fields.insert": "Insertar en el cursor",
   "flow.import.placed": "{0} filas colocadas en {1}. {2} las conserva; Cancelar las quita.",
+  "flow.import.previewed": "{0} filas colocadas en {1}.",
   "panel.mailMerge.title": "Combinar correspondencia",
   "panel.externalData.title": "Importar datos",
   "panel.textToColumns.title": "Texto en columnas",

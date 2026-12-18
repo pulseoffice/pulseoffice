@@ -106,6 +106,7 @@ public sealed class ScriptModelDescription(IEnumerable<IScriptValueFormatter> fo
             {
                 return value switch
                 {
+                    System.Runtime.CompilerServices.ITuple tuple when value.GetType().IsValueType => Tuple(tuple, null, depth),
                     IDictionary dictionary => Dictionary(dictionary, depth),
                     IEnumerable sequence => Sequence(sequence, depth),
                     _ => Object(value, depth),
@@ -153,6 +154,15 @@ public sealed class ScriptModelDescription(IEnumerable<IScriptValueFormatter> fo
             return result;
         }
 
+        private JsonObject Tuple(System.Runtime.CompilerServices.ITuple tuple, IList<string?>? names, int depth)
+        {
+            var result = new JsonObject();
+            for (var index = 0; index < tuple.Length; index++)
+                if (Node(tuple[index], depth + 1) is { } node)
+                    result[names is not null && index < names.Count && names[index] is { } name ? name : $"Item{index + 1}"] = node;
+            return result;
+        }
+
         private JsonObject Object(object value, int depth)
         {
             var result = new JsonObject();
@@ -172,7 +182,10 @@ public sealed class ScriptModelDescription(IEnumerable<IScriptValueFormatter> fo
                 {
                     continue;
                 }
-                if (Node(content, depth + 1) is not { } node) continue;
+                var node = content is System.Runtime.CompilerServices.ITuple tuple && content.GetType().IsValueType
+                    ? Tuple(tuple, property.GetCustomAttribute<System.Runtime.CompilerServices.TupleElementNamesAttribute>()?.TransformNames, depth + 1)
+                    : Node(content, depth + 1);
+                if (node is null) continue;
                 if (node is JsonArray { Count: 0 } or JsonObject { Count: 0 } && content is IEnumerable and not string) continue;
                 result[property.Name] = node;
             }

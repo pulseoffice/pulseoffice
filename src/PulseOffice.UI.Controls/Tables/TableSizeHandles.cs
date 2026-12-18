@@ -19,6 +19,9 @@ internal sealed class TableSizeHandles
     private readonly Canvas _layer;
     private readonly ITextCatalog _texts;
     private readonly Action<bool, int, double> _resize;
+    private static readonly Avalonia.Controls.Templates.FuncControlTemplate<Thumb> Bar = new((thumb, _) =>
+        new Border { [!Border.BackgroundProperty] = thumb[!TemplatedControl.BackgroundProperty] });
+
     private readonly List<Thumb> _handles = [];
 
     public TableSizeHandles(Canvas layer, ITextCatalog texts, Action<bool, int, double> resize)
@@ -55,6 +58,7 @@ internal sealed class TableSizeHandles
             IsTabStop = true,
             Cursor = new Cursor(column ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth),
             Tag = line,
+            Template = Bar,
         }.Themed(Thumb.BackgroundProperty, Palette.Keys.BorderStrong);
         ToolTip.SetTip(handle, name);
         AutomationProperties.SetName(handle, name);

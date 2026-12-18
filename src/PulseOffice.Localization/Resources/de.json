@@ -8359,6 +8359,7 @@
   "flow.source.keep": "Aktuelle Quelle beibehalten ({0})",
   "flow.fields.insert": "An der Einfügemarke einfügen",
   "flow.import.placed": "{0} Zeilen bei {1} eingefügt. {2} behält sie, Abbrechen entfernt sie.",
+  "flow.import.previewed": "{0} Zeilen bei {1} eingefügt.",
   "panel.mailMerge.title": "Serienbrief",
   "panel.externalData.title": "Daten importieren",
   "panel.textToColumns.title": "Text in Spalten",

@@ -118,6 +118,20 @@ public sealed class FolioTableInPlaceTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task Dragging_a_column_edge_handle_widens_that_column_in_one_undo_step() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, table, _) = Table();
+        var edges = new PulseOffice.Documents.UI.Canvas.FolioTableEdges(scene.Editor, null!, new PulseOffice.UI.Controls.Tables.TableEdgeChrome(new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)));
+        var widths = table.Columns.Select(column => column.ToPoints()).ToList();
+        var steps = scene.History.DoneDescriptions.Count;
+
+        edges.ResizeColumn(table.Id, 0, 20, widths.Sum());
+
+        Assert.Equal(steps + 1, scene.History.DoneDescriptions.Count);
+        Assert.Equal(widths[0] + 20, table.Columns[0].ToPoints(), 1);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Hovering_a_table_style_previews_it_and_leaving_restores_the_table() => FolioScene.Session.Dispatch(() =>
     {
         var (scene, table, _) = Table();

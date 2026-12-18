@@ -112,10 +112,13 @@ public sealed class LedgerExternalDataCommands(
                 },
             };
             session.Show(() => placed = Place(workbook, engine, sheet, shown, history));
+            var count = shown.Result?.Rows.Count ?? 0;
             summary.Text = placed
-                ? texts.Format("flow.import.placed", shown.Result?.Rows.Count ?? 0, anchor.ToA1(), texts["data.import.insert"])
+                ? texts.Format("flow.import.previewed", count, anchor.ToA1())
                 : texts.Format("status.query.failed", 1);
-            result.Text = summary.Text;
+            result.Text = placed
+                ? texts.Format("flow.import.placed", count, anchor.ToA1(), texts["data.import.insert"])
+                : summary.Text;
             flow?.Refresh();
         }
 

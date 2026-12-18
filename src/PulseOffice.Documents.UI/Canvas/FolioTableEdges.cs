@@ -42,6 +42,7 @@ public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITab
         {
             Grid = grid,
             ResizeRow = (row, size) => ResizeRow(id, row, size / canvas.Scale),
+            ResizeColumn = (column, size) => ResizeColumn(id, column, (size - (grid.Columns.FirstOrDefault(line => line.Index == column)?.Size ?? size)) / canvas.Scale, bounds.Width / canvas.Scale),
         });
     }
 
@@ -60,7 +61,17 @@ public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITab
                     return new TableEdgeLine(group.Key, slot.Y + bottom * canvas.Scale, (bottom - top) * canvas.Scale);
                 })
                 .ToList();
-            return new TableEdgeGrid([], rows);
+            var table = editor.TableAt() is { } at && at.Table.Id == id ? at.Table : null;
+            List<TableEdgeLine> columns = table is null ? [] : [.. box.Cells.Where(cell => cell.TableId == id && cell.Row < table.Rows.Count)
+                .GroupBy(cell => cell.Column + Math.Max(1, table.Rows[cell.Row].Cells.ElementAtOrDefault(cell.Column)?.ColumnSpan ?? 1) - 1)
+                .OrderBy(group => group.Key)
+                .Select(group =>
+                {
+                    var right = group.Max(cell => cell.Bounds.X + cell.Bounds.Width);
+                    var width = group.Key < table.Columns.Count ? table.Columns[group.Key].ToPoints() : 0;
+                    return new TableEdgeLine(group.Key, slot.X + right * canvas.Scale, width * canvas.Scale);
+                })];
+            return new TableEdgeGrid(columns, rows);
         }
         return TableEdgeGrid.None;
     }
@@ -72,6 +83,14 @@ public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITab
         editor.Tables.Geometry.SetRowHeight(editor.Document, editor.History, selection, Math.Round(Math.Max(4, points), 2), true);
         editor.Normalize();
         editor.Select(editor.Anchor, editor.Caret);
+    }
+
+    public void ResizeColumn(string tableId, int column, double displayedDelta, double displayedWidth)
+    {
+        if (editor.ReadOnly() || editor.TableAt() is not { } at || at.Table.Id != tableId || column < 0 || column >= at.Table.Columns.Count) return;
+        var table = at.Table;
+        var current = table.Columns[column].ToPoints();
+        editor.Cells.ResizeColumn(table, column, Math.Max(4, current + editor.Tables.Geometry.StoredColumnDelta(table, displayedDelta, displayedWidth)));
     }
 
     public void Add(string tableId, bool row)

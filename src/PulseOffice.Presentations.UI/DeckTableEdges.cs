@@ -10,7 +10,7 @@ internal sealed class DeckTableEdges(DeckViewState state, ITableStructure struct
 
     public void Attach()
     {
-        state.Canvas.SelectionChanged += (_, _) => Refresh();
+        state.SelectedChanged += (_, _) => Refresh();
         state.Canvas.LayoutUpdated += (_, _) => Refresh();
         state.Canvas.DetachedFromVisualTree += (_, _) => chrome.Hide();
     }

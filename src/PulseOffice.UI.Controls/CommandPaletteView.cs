@@ -99,8 +99,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
         Content = layout;
 
         _query.TextChanged += (_, _) => Refresh();
-        _query.KeyDown += OnKeyDown;
-        _results.KeyDown += OnKeyDown;
+        AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         _results.PointerReleased += (_, e) =>
         {
             if (e.InitialPressMouseButton == MouseButton.Left) Commit();

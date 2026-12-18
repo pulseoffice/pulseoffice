@@ -56,11 +56,18 @@ public sealed class PictureCropOverlay : Control
         var insideX = point.X >= _kept.X - reach && point.X <= _kept.Right + reach;
         var insideY = point.Y >= _kept.Y - reach && point.Y <= _kept.Bottom + reach;
         if (!insideX || !insideY) return edges;
-        if (Math.Abs(point.X - _kept.X) <= reach) edges |= CropEdges.Left;
-        else if (Math.Abs(point.X - _kept.Right) <= reach) edges |= CropEdges.Right;
-        if (Math.Abs(point.Y - _kept.Y) <= reach) edges |= CropEdges.Top;
-        else if (Math.Abs(point.Y - _kept.Bottom) <= reach) edges |= CropEdges.Bottom;
+        edges |= Nearer(point.X, _kept.X, _kept.Right, reach, CropEdges.Left, CropEdges.Right);
+        edges |= Nearer(point.Y, _kept.Y, _kept.Bottom, reach, CropEdges.Top, CropEdges.Bottom);
         return edges;
+    }
+
+    private static CropEdges Nearer(double at, double start, double end, double reach, CropEdges first, CropEdges second)
+    {
+        reach = Math.Min(reach, Math.Max(2, (end - start) / 3));
+        var toStart = Math.Abs(at - start);
+        var toEnd = Math.Abs(at - end);
+        if (Math.Min(toStart, toEnd) > reach) return CropEdges.None;
+        return toEnd < toStart || (toEnd == toStart && at > (start + end) / 2) ? second : first;
     }
 
     public void Drag(CropEdges edges, Rect from, Vector delta)
@@ -116,6 +123,7 @@ public sealed class PictureCropOverlay : Control
         if (edges == CropEdges.None)
         {
             if (!_kept.Contains(point)) Finish(true);
+            else e.Pointer.Capture(this);
             return;
         }
         _dragging = edges;

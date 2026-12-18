@@ -107,4 +107,19 @@ public sealed class CommandPaletteViewTests
         Assert.Equal("g", (chosen as CommandDefinition)?.Id.Value);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Enter_commits_even_when_the_search_box_swallows_the_key() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var (palette, window) = Open(_ => [new CommandPaletteSection(null, [Item("import", "Importa dati esterni")])]);
+        CommandDefinition? chosen = null;
+        palette.Completed += (_, command) => chosen = command as CommandDefinition;
+        var box = palette.GetVisualDescendants().OfType<TextBox>().First();
+        box.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) => e.Handled = true, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+
+        box.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Enter, Source = box });
+
+        Assert.Equal("import", chosen?.Id.Value);
+        window.Close();
+    }, CancellationToken.None);
 }
