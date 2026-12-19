@@ -26,7 +26,6 @@ public sealed record DeckTarget(
     Action<IReadOnlyList<SlideElement>> Select,
     Action<int> GoToSlide,
     Func<string?> SelectedText,
-    Func<System.Threading.Tasks.Task> InsertFormula,
     Action<DeckViewMode> SetViewMode,
     Func<DeckViewMode> ViewMode,
     Func<int?> LastEditedIndex,
@@ -67,6 +66,8 @@ public sealed record DeckTarget(
 
     public Func<bool> SlidePaneFocused { get; init; } = () => false;
 
+    public Func<Slide?> OnionSkinSlide { get; init; } = () => null;
+
     public Action<int, int> SelectNotes { get; init; } = (_, _) => { };
 
     public Func<PulseOffice.UI.Controls.Shapes.ObjectNudge, bool> NudgeObjects { get; init; } = _ => false;
@@ -100,10 +101,25 @@ public sealed record DeckTarget(
 
     public Func<(int Start, int End)?> ShapeRange { get; init; } = () => null;
 
-    public RichText? ReadText() => ShapeText() ?? TextTarget()?.Text;
+    public Func<(RichText Text, int Start, int End)?> TextProbe { get; init; } = () => null;
+
+    public string? ThemeFont()
+    {
+        if (CurrentSlide() is not { } slide) return null;
+        var fonts = Deck.ThemeOf(slide).Fonts;
+        if (ReadText() is not { } text) return fonts.Minor;
+        var major = text.Paragraphs.Count > 0
+            ? text.Paragraphs.All(paragraph => paragraph.MajorFont)
+            : text.Role is PlaceholderRole.Title;
+        return major ? fonts.Major : fonts.Minor;
+    }
+
+    public RichText? ReadText() => ShapeText() ?? TextProbe()?.Text ?? TextTarget()?.Text;
 
     public (int Start, int End)? ReadRange() =>
-        ShapeText() is not null ? ShapeRange() : TextRange() ?? (TextCaret() is { } caret ? (caret, caret) : null);
+        ShapeText() is not null ? ShapeRange()
+        : TextProbe() is { } probe ? (probe.Start, probe.End)
+        : TextRange() ?? (TextCaret() is { } caret ? (caret, caret) : null);
 }
 
 public sealed record TextSelection(string ElementId, int Start, int End);

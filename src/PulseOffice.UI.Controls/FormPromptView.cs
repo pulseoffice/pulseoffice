@@ -67,7 +67,10 @@ public sealed record ChoiceField(
     string Key, string Label, IReadOnlyList<string> Options, int Initial = 0) : FormField(Key, Label);
 
 public sealed record FontField(string Key, string Label, string Initial, PulseOffice.UI.Controls.Fonts.IFontPickerFactory Fonts)
-    : FormField(Key, Label);
+    : FormField(Key, Label)
+{
+    public string? Inherited { get; init; }
+}
 
 public sealed record PathField(string Key, string Label, string Initial, Func<CancellationToken, Task<string?>> Browse, string? Placeholder = null)
     : FormField(Key, Label);
@@ -318,6 +321,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
 
             case FontField font:
                 var picker = font.Fonts.Create(font.Initial);
+                picker.Inherited = font.Inherited;
                 _fields.Add((field, () => picker.Family));
                 picker.FamilyChanged += (_, _) => Touched();
                 return new DialogRow(field.Label, picker, metrics, editorWidth: 240);

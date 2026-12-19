@@ -37,10 +37,10 @@ public sealed class DeckSlideCommands(
             ContextPaths = ["slide"],
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target?.CurrentSlide() is not null,
+            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null && !EditsMaster(t),
             Execute = (_, _) =>
             {
-                if (Context.Target is { } t && t.CurrentSlide() is { } slide)
+                if (Context.Target is { } t && !EditsMaster(t) && t.CurrentSlide() is { } slide)
                     t.Actions.SetMasterDisplay(slide, !slide.ShowMasterBackground, slide.ShowMasterObjects);
                 return Task.CompletedTask;
             },
@@ -51,10 +51,10 @@ public sealed class DeckSlideCommands(
             ContextPaths = ["slide"],
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target?.CurrentSlide() is not null,
+            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null && !EditsMaster(t),
             Execute = (_, _) =>
             {
-                if (Context.Target is { } t && t.CurrentSlide() is { } slide)
+                if (Context.Target is { } t && !EditsMaster(t) && t.CurrentSlide() is { } slide)
                     t.Actions.SetMasterDisplay(slide, slide.ShowMasterBackground, !slide.ShowMasterObjects);
                 return Task.CompletedTask;
             },
@@ -150,6 +150,9 @@ public sealed class DeckSlideCommands(
             PixelHeight = source.PixelHeight,
         });
     }
+
+    private static bool EditsMaster(DeckTarget target) =>
+        target.ViewMode() is DeckViewMode.Master or DeckViewMode.NotesMaster or DeckViewMode.HandoutMaster;
 
     private CommandDefinition Move(string id, bool toStart) =>
         Prototype(id) with

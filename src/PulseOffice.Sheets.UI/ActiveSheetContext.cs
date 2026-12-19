@@ -19,6 +19,8 @@ public sealed record SheetTarget
 
     public required Action<CellRange> WriteSelection { get; init; }
 
+    public Func<CellAddress>? ActiveCell { get; init; }
+
     public required Action<string, bool> WriteViewOption { get; init; }
 
     public required Func<string, bool> ReadViewOption { get; init; }
@@ -82,6 +84,8 @@ public interface IActiveSheetContext
     Workbook? Workbook { get; }
     int SheetIndex { get; }
     CellRange Selection { get; }
+
+    CellAddress ActiveCell => Selection.Start;
 
     void SelectRange(CellRange range);
 
@@ -171,6 +175,8 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     public Engine.Recalculation.CalculationEngine? Engine => _target?.Engine;
 
     public CellRange Selection => _target?.Selection() ?? CellRange.Single(CellAddress.First);
+
+    public CellAddress ActiveCell => _target?.ActiveCell?.Invoke() is { } active && Selection.Contains(active) ? active : Selection.Start;
 
     public void SelectRange(CellRange range) => _target?.WriteSelection(range);
 

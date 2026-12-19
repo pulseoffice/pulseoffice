@@ -238,15 +238,7 @@ public sealed class DeckRibbonCommands(
     private CharacterFormat? Character() =>
         Context.Target is { } t && t.ReadText() is { } text ? formatter.ReadCharacter(text, t.ReadRange()) : null;
 
-    private string? ThemeFont()
-    {
-        if (Context.Target is not { } t || t.ReadText() is not { } text || t.CurrentSlide() is not { } slide) return null;
-        var fonts = t.Deck.ThemeOf(slide).Fonts;
-        var major = text.Paragraphs.Count > 0
-            ? text.Paragraphs.All(paragraph => paragraph.MajorFont)
-            : text.Role is PlaceholderRole.Title;
-        return major ? fonts.Major : fonts.Minor;
-    }
+    private string? ThemeFont() => Context.Target?.ThemeFont();
 
     private ParagraphFormat? Paragraph() =>
         Context.Target is { } t && t.ReadText() is { } text ? formatter.ReadParagraph(text, t.ReadRange()) : null;

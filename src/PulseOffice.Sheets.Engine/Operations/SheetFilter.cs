@@ -55,6 +55,8 @@ public sealed class SheetFilterService(NumericText numbers, IFilterRowKey rowKey
 
     private readonly TopItemsRanking _ranking = new();
 
+    private readonly FilterColumnAverage _averages = new();
+
     private readonly NumericText _canonical = new(PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale.Invariant());
 
     private readonly Evaluation.Functions.TextRules _rules = new(CalculationSettings.Default);
@@ -224,6 +226,8 @@ public sealed class SheetFilterService(NumericText numbers, IFilterRowKey rowKey
         var firstRow = range.Start.Row + (hasHeader ? 1 : 0);
         var ranked = filters.Where(filter => filter.Top is not null).Distinct()
             .ToDictionary(filter => filter, filter => _ranking.Qualifying(sheet, range, firstRow, filter));
+        var averages = filters.Where(filter => filter.Average is not null).Distinct()
+            .ToDictionary(filter => filter, filter => _averages.Of(sheet, range.Start.Column + filter.ColumnOffset, firstRow, range.End.Row));
         var matchers = filters.Where(filter => filter.Conditions.Count > 0).Distinct()
             .ToDictionary(filter => filter, filter => new ColumnConditions(
                 [.. filter.Conditions.Select(criteria => CriteriaMatcher.Parse(CellValue.Text(criteria), _canonical, _rules))], filter.Join));
@@ -231,11 +235,19 @@ public sealed class SheetFilterService(NumericText numbers, IFilterRowKey rowKey
         for (var row = firstRow; row <= range.End.Row; row++)
         {
             var passes = filters.All(filter => Passes(sheet, range, row, filter, styles, matchers.GetValueOrDefault(filter))
-                && (!ranked.TryGetValue(filter, out var qualifying) || qualifying.Contains(row)));
+                && (!ranked.TryGetValue(filter, out var qualifying) || qualifying.Contains(row))
+                && (!averages.TryGetValue(filter, out var average) || PassesAverage(sheet, range, row, filter, average)));
             if (!passes) hidden.Add(row);
         }
 
         return hidden;
+    }
+
+    private bool PassesAverage(Worksheet sheet, CellRange range, int row, ColumnFilter filter, double? average)
+    {
+        var value = sheet[new CellAddress(row, range.Start.Column + filter.ColumnOffset)].Value;
+        if (average is not { } mean || value.Kind != ValueKind.Number) return false;
+        return filter.Average == AverageFilter.Above ? value.AsNumber() > mean : value.AsNumber() < mean;
     }
 
     public IReadOnlyList<string> DistinctValues(

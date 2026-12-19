@@ -98,7 +98,7 @@ public sealed class FolioRibbonCommands(
             RibbonControl = new ColorSplitSpec(Palette, () => _shading, "ribbon.colour.none")
             {
                 MoreCommandId = "folio.paragraph.shading",
-                Selected = () => Editor?.EffectiveParagraph().Background is { } argb ? Hex(argb) : null,
+                Selected = () => Editor?.EffectiveParagraph().Fill?.SolidArgb is { } argb && argb >> 24 != 0 ? Hex(argb | 0xFF000000) : null,
             },
             Execute = async (ctx, ct) =>
             {
@@ -107,7 +107,7 @@ public sealed class FolioRibbonCommands(
                 memory.Remember("folio.paragraph.shading", colour.Hex);
                 if (Editor is { } editor)
                     editor.Apply((documents, range) => documents.MapParagraphs(editor.Document, editor.History, range, "shading",
-                        paragraph => paragraph with { Background = colour.Hex is { } hex ? Argb(hex) : null }), editor.ParagraphRange());
+                        paragraph => paragraph with { Fill = colour.Hex is { } hex ? PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(Argb(hex)) : null }), editor.ParagraphRange());
             },
         },
         Editing("folio.paragraph.lineSpacing") with

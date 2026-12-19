@@ -231,6 +231,25 @@ public sealed class PathEditingTests
     {
         Assert.False(_editing.ToggleClosed(Square(), 0).Figures[0].Closed);
     }
+
+    [Fact]
+    public void Opening_the_last_closed_figure_clears_the_fill_and_closing_draws_a_straight_edge()
+    {
+        var filled = Square() with { Filled = true };
+        var opened = _editing.ToggleClosed(filled, 0);
+        Assert.False(opened.Filled);
+
+        var curvedEnds = opened with
+        {
+            Figures = [opened.Figures[0] with
+            {
+                Nodes = [.. opened.Figures[0].Nodes.Select(n => n with { Before = n.Point, After = n.Point })],
+            }],
+        };
+        var closed = _editing.ToggleClosed(curvedEnds, 0);
+        Assert.True(closed.Filled);
+        Assert.IsType<LineSegment>(closed.ToOutline().Figures[0].Segments[^2]);
+    }
 }
 
 public sealed class PathNormalizerTests

@@ -43,6 +43,25 @@ public sealed class CellStylePrintRound125Tests
     }
 
     [Fact]
+    public void A_cell_hidden_when_printing_is_left_out_of_the_page()
+    {
+        var styles = new StyleCatalog();
+        var sheet = new Worksheet("Sheet1");
+        sheet.SetValue(new CellAddress(0, 0), CellValue.Text("y"));
+        sheet.SetValue(new CellAddress(1, 0), CellValue.Text("x"));
+        sheet.SetStyle(new CellAddress(1, 0), styles.Intern(CellStyle.Default with { HideWhenPrinting = true }));
+        var document = new SheetPrintDocument(sheet, styles,
+            new CellPresenter(new NumberFormatter(CultureInfo.InvariantCulture, serial => DateTime.MinValue)),
+            new HeaderFooterFields(CultureInfo.InvariantCulture),
+            new SheetPrintOptions { Setup = new PageSetup { Paper = new PaperCatalog().Default } });
+        var recorder = new Recorder();
+        document.PaintPage(0, recorder);
+
+        Assert.Contains(recorder.Texts, text => text.Text == "y");
+        Assert.DoesNotContain(recorder.Texts, text => text.Text == "x");
+    }
+
+    [Fact]
     public void An_indented_cell_prints_its_text_further_in_as_on_screen()
     {
         var plain = Printed(CellStyle.Default);

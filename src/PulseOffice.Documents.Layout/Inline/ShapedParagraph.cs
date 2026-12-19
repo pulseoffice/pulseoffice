@@ -3,7 +3,10 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Documents.Layout.Inline;
 
-public sealed record ShapedRun(TextRun Style, FontKey Font, double Shift, FontMetrics Metrics, int Start, int End, double HyphenWidth);
+public sealed record ShapedRun(TextRun Style, FontKey Font, double Shift, FontMetrics Metrics, int Start, int End, double HyphenWidth)
+{
+    public double TurnedLength { get; init; }
+}
 
 public sealed record ShapedLabel(string Text, FontKey Font, FontMetrics Metrics, IReadOnlyList<double> Advances, double Position)
 {
@@ -69,6 +72,8 @@ public sealed class ShapedParagraph(
     public DropShape? Drop { get; init; }
 
     public PulseOffice.Text.Rich.Bidi.TextDirection? Direction { get; init; }
+
+    public IReadOnlyList<double>? TurnedAdvances { get; init; }
 
     public IReadOnlyDictionary<int, InlineGlyph> Inlines { get; init; } = new Dictionary<int, InlineGlyph>();
 

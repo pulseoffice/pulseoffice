@@ -42,6 +42,12 @@ public sealed record PageSketch(double Width, double Height)
     public uint Paper { get; init; } = 0xFFFFFFFF;
 
     public string? Watermark { get; init; }
+
+    public double WatermarkAngle { get; init; } = 45;
+
+    public uint? WatermarkColor { get; init; }
+
+    public double WatermarkTransparency { get; init; } = 50;
 }
 
 public readonly record struct SketchRect(double X, double Y, double Width, double Height)

@@ -279,6 +279,8 @@ public sealed class XlsxStyleReader
 
     private readonly XlsxStyleIncludes _includes = new();
 
+    private readonly XlsxCellExtension _extension = new();
+
     private Func<CellFormat, PulseOffice.Sheets.Styling.CellStyle> Reading(Stylesheet stylesheet)
     {
         _colours.UsePalette(stylesheet);
@@ -286,7 +288,7 @@ public sealed class XlsxStyleReader
         var fills = new StyleTable<Fill>(stylesheet.Fills ?? new Fills(), _ => { });
         var borders = new StyleTable<Border>(stylesheet.Borders ?? new Borders(), _ => { });
 
-        return format => new PulseOffice.Sheets.Styling.CellStyle
+        return format => _extension.Read(format, new PulseOffice.Sheets.Styling.CellStyle
         {
             Font = _fonts.Read(fonts.At(format.FontId?.Value)),
             BackgroundHex = _fills.Read(fills.At(format.FillId?.Value)),
@@ -305,7 +307,7 @@ public sealed class XlsxStyleReader
                 2 => CellTextDirection.RightToLeft,
                 _ => CellTextDirection.Context,
             },
-        };
+        });
     }
 
     public IReadOnlyList<string?> ReadStyleNames(Stylesheet? stylesheet)

@@ -83,6 +83,26 @@ internal sealed class OdfColorFilterCodec
     }
 }
 
+internal sealed class OdfAverageFilterCodec
+{
+    private readonly XName _average = XNamespace.Get("urn:pulseoffice:spreadsheet") + "average";
+
+    public XElement Write(int column, AverageFilter average, double? mean) =>
+        new(Namespaces.Table + "filter-condition",
+            new XAttribute(Namespaces.Table + "field-number", column),
+            new XAttribute(Namespaces.Table + "value", (mean ?? 0).ToString("R", System.Globalization.CultureInfo.InvariantCulture)),
+            new XAttribute(Namespaces.Table + "operator", average == AverageFilter.Above ? ">" : "<"),
+            new XAttribute(Namespaces.Table + "data-type", "number"),
+            new XAttribute(_average, average == AverageFilter.Above ? "above" : "below"));
+
+    public AverageFilter? Read(XElement condition) => (string?)condition.Attribute(_average) switch
+    {
+        "above" => AverageFilter.Above,
+        "below" => AverageFilter.Below,
+        _ => null,
+    };
+}
+
 internal sealed class OdfDatabaseRangeMapper
 {
     private const string AnonymousPrefix = "__Anonymous_Sheet_DB__";
@@ -97,6 +117,8 @@ internal sealed class OdfDatabaseRangeMapper
     private readonly FilterColumnDates _dates = new();
     private readonly OdfSortCodec _sorts = new();
     private readonly OdfRelativePeriodCodec _periods = new();
+    private readonly OdfAverageFilterCodec _averageCodec = new();
+    private readonly FilterColumnAverage _averages = new();
 
     public XElement? Build(Workbook workbook)
     {
@@ -140,13 +162,14 @@ internal sealed class OdfDatabaseRangeMapper
         if (buttons) element.Add(new XAttribute(Namespaces.Table + "display-filter-buttons", "true"));
         var conditions = filters.SelectMany(filter => Conditions(filter, filter.AllowedValues is { Count: > 0 }
             ? _dates.Read(workbook, workbook.Sheets[sheetIndex], range, filter.ColumnOffset, header)
-            : new Dictionary<string, DateTime>(), workbook.Calculation)).ToList();
+            : new Dictionary<string, DateTime>(), workbook.Calculation,
+            filter.Average is null ? null : _averages.Of(workbook.Sheets[sheetIndex], range.Start.Column + filter.ColumnOffset, range.Start.Row + (header ? 1 : 0), range.End.Row))).ToList();
         if (_rangeFilters.Filter(workbook, sheetIndex, range, header, conditions, stored) is { } filter) element.Add(filter);
         if (_sorts.Build(sort, range) is { } sorting) element.Add(_sorts.Orientation(sort), sorting);
         return element;
     }
 
-    private IEnumerable<XElement> Conditions(ColumnFilter filter, IReadOnlyDictionary<string, DateTime> dates, CalculationSettings calculation)
+    private IEnumerable<XElement> Conditions(ColumnFilter filter, IReadOnlyDictionary<string, DateTime> dates, CalculationSettings calculation, double? mean)
     {
         if (filter.Color is { } color)
             yield return new XElement(Namespaces.Table + "filter-condition",
@@ -181,6 +204,9 @@ internal sealed class OdfDatabaseRangeMapper
 
         if (filter.Period is { } period)
             foreach (var bound in _periods.Write(filter.ColumnOffset, period, DateTime.Today, calculation)) yield return bound;
+
+        if (filter.Average is { } average)
+            yield return _averageCodec.Write(filter.ColumnOffset, average, mean);
 
         var criteria = filter.Conditions.Select(condition => Condition(filter.ColumnOffset, condition)).ToList();
         if (criteria.Count > 1 && filter.Join == CriteriaJoin.Or)
@@ -301,6 +327,8 @@ internal sealed class OdfDatabaseRangeMapper
                 var value = (string?)condition.Attribute(Namespaces.Table + "value") ?? string.Empty;
                 if (_periods.Read(condition) is { } period)
                     filter = filter with { Period = period };
+                else if (_averageCodec.Read(condition) is { } average)
+                    filter = filter with { Average = average };
                 else if (_colors.FromOdf((string?)condition.Attribute(Namespaces.Loext + "data-type"), value) is { } color)
                     filter = filter with { Color = color };
                 else if (_top.FromOdf(op, value) is { } top)

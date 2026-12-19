@@ -344,6 +344,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     {
         if (!_writer.CanEdit()) return;
 
+        _grid.CopyMarquee?.Clear();
+
         _grid.EnsureVisible(_selection.Active);
 
         var sheet = _workbook.Sheets[_grid.SheetIndex];

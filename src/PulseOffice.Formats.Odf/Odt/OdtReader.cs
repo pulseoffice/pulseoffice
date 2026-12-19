@@ -29,9 +29,9 @@ public sealed class OdtReader : ITextDocumentReader
         var names = new OdtStyleNames();
         var vocabulary = new OdtVocabulary();
         var direct = new DirectFormatting();
-        var characters = new OdtCharacterCodec(measure, new OdtLanguageTag());
         var borders = new OdtBorders(measure);
-        var paragraphCodec = new OdtParagraphCodec(measure, borders, names);
+        var characters = new OdtCharacterCodec(measure, new OdtLanguageTag(), borders);
+        var paragraphCodec = new OdtParagraphCodec(measure, borders, names, new OdtParagraphFill(new OdfShapeStyleMapper(), measure));
         var frames = new OdtFrameCodec(measure);
         var columns = new OdtColumnsCodec(measure);
         var lookup = new OdtStyleLookup(characters, paragraphCodec);
@@ -43,13 +43,13 @@ public sealed class OdtReader : ITextDocumentReader
         var blocks = new OdtBlockReader(
             new OdtParagraphReader(lookup, inline, direct, new StyleResolver()),
             new OdtTableReader(measure, names, vocabulary, borders, new OdtTableFormulas(new PulseOffice.Document.Tables.TableFormulaParser(), new PulseOffice.Document.Tables.WriterFormulaSyntax(), new PulseOffice.Document.Tables.CanonicalFormulaSyntax(), new PulseOffice.Text.Rich.TextCultures()), new OdtCellNumbers(new PulseOffice.Documents.Editing.Tables.CellValueText(), new PulseOffice.Text.Rich.TextCultures()), new TableGridRepair(), new OdtCellDirections()),
-            new OdtSectionReader(columns, new OdtIndexCodec(new OdtStyleNames(), new PulseOffice.Documents.Indexes.IndexStyles())),
+            new OdtSectionReader(columns, new OdtIndexCodec(new OdtStyleNames(), new PulseOffice.Documents.Indexes.IndexStyles()), measure),
             objects);
 
         var changeReader = new OdtChangeReader(new OdtCommentReader(), new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText());
         _reader = new OdtDocumentReader(
             blocks,
-            new OdtStylesReader(characters, paragraphCodec, frames, columns, measure, names, new OdtNumberFormats(), vocabulary, borders, new OdtWatermarks(measure, new OdfFontworkText(new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText())), changeReader, new OdfListPictures(measure, new OdfImageTypes())),
+            new OdtStylesReader(new OdtTextGrid(measure), characters, paragraphCodec, frames, columns, measure, names, new OdtNumberFormats(), vocabulary, borders, new OdtWatermarks(measure, new OdfFontworkText(new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText())), changeReader, new OdfListPictures(measure, new OdfImageTypes())),
             changeReader,
             new OdtFontFaceIndex(),
             names,

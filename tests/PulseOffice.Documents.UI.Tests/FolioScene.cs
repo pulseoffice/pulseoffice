@@ -180,6 +180,7 @@ public sealed class FolioScene
             .AddSingleton<PulseOffice.Scripting.Editor.Facades.IScriptClipboardOperations, PulseOffice.Scripting.Editor.Facades.ScriptClipboardOperations>()
             .AddSingleton<PulseOffice.Scripting.IScriptEngine, PulseOffice.Scripting.JavaScript.JavaScriptEngine>()
             .AddSingleton<PulseOffice.Shell.INewDocumentNames, SceneDocumentNames>()
+            .AddSingleton<PulseOffice.Drawing.Assets.IVectorRasterizer, PulseOffice.Drawing.Assets.NoVectorRasterizer>()
             .AddFolioUI()
             .AddSingleton<PulseOffice.UI.Controls.Pages.IPageNumberPositionGalleries>(_ => null!)
             .AddSingleton(new PulseOffice.Documents.UI.Commands.FolioToolViews(null!, null!, null!, null!, null!))

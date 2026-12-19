@@ -98,7 +98,7 @@ public sealed class ParagraphDecorator(IBorderStrokes strokes) : IParagraphDecor
         var w = width - entry.Frame.MarginLeft - entry.Frame.MarginRight + decoration.Inset(BorderSide.Left) + decoration.Inset(BorderSide.Right);
         var rect = new LayoutRect(x, top, Math.Max(0, w), Math.Max(0, bottom - top));
         var boxes = new List<DecorationBox>();
-        if (decoration.Background is not null) boxes.Add(new DecorationBox(DecorationKind.ParagraphBackground, rect, decoration.Background, 0) { Owner = entry.Block.Id });
+        if (decoration.Fill is { } fill) boxes.Add(new DecorationBox(DecorationKind.ParagraphBackground, rect, fill.RepresentativeArgb, 0) { Owner = entry.Block.Id, Area = fill is { Kind: PulseOffice.Drawing.Shapes.ShapeFillKind.Solid, Opacity: >= 1 } ? null : fill });
         foreach (var line in strokes.Lines(rect, borders, first.Line.IsFirst, last.Line.IsLast))
             boxes.Add(new DecorationBox(DecorationKind.ParagraphBorder, line.Bounds, line.Line.Color, line.Line.Width) { Owner = entry.Block.Id, LineStyle = line.Line.Style });
         return boxes;

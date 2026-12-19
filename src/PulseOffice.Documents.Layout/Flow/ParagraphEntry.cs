@@ -25,7 +25,7 @@ public sealed record ParagraphFlow(
     public string? NextPageStyleName { get; init; }
 }
 
-public sealed record ParagraphDecoration(uint? Background, BoxBorders Borders)
+public sealed record ParagraphDecoration(PulseOffice.Drawing.Shapes.ShapeFill? Fill, BoxBorders Borders)
 {
     public double Inset(BorderSide side) => Borders.Inset(side);
 }

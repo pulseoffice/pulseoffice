@@ -78,10 +78,14 @@ internal sealed class GridOverlayPainter(
         }
     }
 
+    private int _copyFramePhase;
+
+    public void AdvanceCopyFrame() => _copyFramePhase = (_copyFramePhase + 1) % 5;
+
     public void PaintCopyFrame(DrawingContext context, CellRange range, IBrush accent)
     {
         using (context.PushClip(viewport.GridArea()))
-            context.DrawRectangle(new Pen(accent, 2) { DashStyle = new DashStyle([3, 2], 0) }, viewport.SpanRect(range));
+            context.DrawRectangle(new Pen(accent, 2) { DashStyle = new DashStyle([3, 2], -_copyFramePhase) }, viewport.SpanRect(range));
     }
 
     public void PaintViewAids(DrawingContext context, VisibleRange visible, IBrush lineBrush, IBrush foreground)
@@ -100,9 +104,16 @@ internal sealed class GridOverlayPainter(
         var colour = (warning as ISolidColorBrush)?.Color ?? Colors.Transparent;
         var fill = new ImmutableSolidColorBrush(colour, 0.3);
         var frame = new Pen(warning, 1);
+        var geometry = viewport.Geometry;
+        var bandRows = geometry.FrozenRows > 0 ? viewport.BandRows() : (First: 0, Last: -1);
+        var bandColumns = geometry.FrozenColumns > 0 ? viewport.BandColumns() : (First: 0, Last: -1);
         foreach (var address in found)
         {
-            if (!visible.Contains(address)) continue;
+            var rowShown = address.Row >= visible.FirstRow && address.Row <= visible.LastRow
+                || address.Row >= bandRows.First && address.Row <= bandRows.Last;
+            var columnShown = address.Column >= visible.FirstColumn && address.Column <= visible.LastColumn
+                || address.Column >= bandColumns.First && address.Column <= bandColumns.Last;
+            if (!rowShown || !columnShown) continue;
             var cell = viewport.MergedRect(address);
             context.FillRectangle(fill, cell);
             context.DrawRectangle(frame, cell.Deflate(0.5));

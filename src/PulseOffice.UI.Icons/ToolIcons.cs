@@ -4,6 +4,7 @@ public sealed class ToolIcons() : DictionaryIconCatalog(Shapes)
 {
     private static readonly (string, string)[] Shapes =
     [
+        ("shell.tools.fonts", "M4 19l5-14 5 14 M6 14h6 M15 19l3-8 3 8 M16 16h4"),
         ("shell.tools.recordMacro", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"),
         ("ledger.macro.editor", "M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14"),
         ("deck.macro.editor", "M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14"),

@@ -25,7 +25,7 @@ public sealed class IncrementalTests(ITestOutputHelper output)
             var keep = i % 37 == 0;
             var drop = i % 41 == 0 ? new DropCap(3, 1) : null;
             var framed = i % 23 == 0 ? BoxBorders.Uniform(new BorderLine(1, 0xFF336699), 3) : null;
-            f.Add(Text(_random.Next(5, 80)), p => p with { KeepWithNext = keep, SpaceAfter = 6, Explicit = ParagraphOverrides.SpaceAfter, DropCap = drop, Borders = framed, Background = framed is null ? null : 0xFFEEF2FF });
+            f.Add(Text(_random.Next(5, 80)), p => p with { KeepWithNext = keep, SpaceAfter = 6, Explicit = ParagraphOverrides.SpaceAfter, DropCap = drop, Borders = framed, Fill = framed is null ? null : PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFEEF2FF) });
         }
         return f;
     }

@@ -17,7 +17,8 @@ public sealed class LedgerDataCommands(
     IWorkbookCheckpoints checkpoints,
     ITextCatalog texts,
     DataDialogs.IDuplicateRemovalPrompt duplicatePrompt,
-    ISheetRegions? regions = null) : LedgerCommandSet(context)
+    ISheetRegions? regions = null,
+    PulseOffice.Sheets.Pivot.IPivotItemGrouping? pivotGrouping = null) : LedgerCommandSet(context)
 {
     private readonly ISheetRegions _regions = regions ?? new SheetRegions();
 
@@ -53,6 +54,10 @@ public sealed class LedgerDataCommands(
 
         Sheet("ledger.outline.groupRows", "data/outline", sheet =>
         {
+            var pivot = pivotGrouping?.Group(Context.Workbook!, sheet.Name, Context.Selection, new LedgerPivotLabels(texts).Create(), texts["pivot.groupPrefix"])
+                ?? PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot;
+            if (pivot == PulseOffice.Sheets.Pivot.PivotGroupingOutcome.Refused) status.Report(texts["status.pivot.groupRefused"], NotificationSeverity.Warning);
+            if (pivot != PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot) return;
             outline.Group(sheet, StructureAxis.Rows, Context.Selection.Start.Row, Context.Selection.End.Row);
         }),
 
@@ -64,6 +69,10 @@ public sealed class LedgerDataCommands(
 
         Sheet("ledger.outline.ungroupRows", "data/outline", sheet =>
         {
+            var pivot = pivotGrouping?.Ungroup(Context.Workbook!, sheet.Name, Context.Selection, new LedgerPivotLabels(texts).Create())
+                ?? PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot;
+            if (pivot == PulseOffice.Sheets.Pivot.PivotGroupingOutcome.Refused) status.Report(texts["status.pivot.ungroupRefused"], NotificationSeverity.Warning);
+            if (pivot != PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot) return;
             outline.Ungroup(sheet, StructureAxis.Rows, Context.Selection.Start.Row, Context.Selection.End.Row);
         }),
 

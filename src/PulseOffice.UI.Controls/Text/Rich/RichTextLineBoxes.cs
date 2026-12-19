@@ -35,7 +35,7 @@ public sealed class RichTextLineBoxes : IRichTextLineBoxes
                 body = body is { } known ? known.Union(area) : area;
             }
             var label = line.Label is { } shown
-                ? new Rect(composed.Left(index) + line.LabelX, composed.Tops[index], shown.WidthIncludingTrailingWhitespace, shown.Height)
+                ? new Rect(composed.Left(index) + line.LabelX, composed.Tops[index] + line.LabelY, shown.WidthIncludingTrailingWhitespace, shown.Height)
                 : (Rect?)null;
             if (body is { } bounds) boxes.Add(new RichTextLineBox(paragraph, label, bounds) { Placement = composed.Placement });
         }

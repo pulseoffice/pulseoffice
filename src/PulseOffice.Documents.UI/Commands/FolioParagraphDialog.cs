@@ -13,15 +13,21 @@ namespace PulseOffice.Documents.UI.Commands;
 public sealed record ParagraphDialogScope(TextParagraph Current, IReadOnlyList<string> PageStyles)
 {
     public double? DefaultTabInterval { get; init; }
+
+    public IReadOnlyList<string> ListStyles { get; init; } = [];
 }
 
 public sealed record ParagraphPageClear(bool Style, bool Restart);
+
+public sealed record ParagraphOutlineChange(int? OutlineLevel, string? ListStyleName, int? ListRestart);
 
 public sealed record ParagraphDialogAnswer(ParagraphProperties Properties, double? DefaultTabInterval)
 {
     public ParagraphPageClear? PageClear { get; init; }
 
-    public bool IsEmpty => Properties == ParagraphProperties.None && PageClear is null;
+    public ParagraphOutlineChange? Outline { get; init; }
+
+    public bool IsEmpty => Properties == ParagraphProperties.None && PageClear is null && Outline is null;
 }
 
 public interface IFolioParagraphTabs
@@ -33,6 +39,8 @@ public interface IFolioParagraphTabs
     double? DefaultTabInterval(ParagraphDialogScope scope, IReadOnlyDictionary<string, object> values);
 
     ParagraphPageClear? PageClear(ParagraphDialogScope scope, IReadOnlyDictionary<string, object> values);
+
+    ParagraphOutlineChange? Outline(ParagraphDialogScope scope, IReadOnlyDictionary<string, object> values);
 
     Avalonia.Controls.Control Preview(IFormValuesFeed feed, ParagraphDialogScope scope);
 }
@@ -52,15 +60,18 @@ public sealed class FolioParagraphTabs(IParagraphFormatTabs shared, ITextCatalog
 
     public const int DropCapTab = 4;
 
+    public const int OutlineTab = 5;
+
+    private const int OutlineLevels = 10;
+
     private readonly BorderFrameScope _scope = new(false, false, false);
 
     public FolioParagraphTabs(IParagraphFormatTabs shared, ITextCatalog texts) : this(shared, texts, new BorderEditors(texts), new BoxBorderFrames(), new PulseOffice.UI.Controls.Fills.FillEditors(texts))
     {
     }
 
-    private const uint Transparent = 0x00FFFFFF;
+    private readonly PulseOffice.UI.Controls.Fills.FillEditorOptions _areaPages = new([.. Enum.GetValues<PulseOffice.UI.Controls.Fills.FillPage>()]);
 
-    private readonly ColorFieldValue _colors = new();
 
     private readonly BorderSide[] _sides = [BorderSide.Top, BorderSide.Bottom, BorderSide.Left, BorderSide.Right];
 
@@ -94,7 +105,7 @@ public sealed class FolioParagraphTabs(IParagraphFormatTabs shared, ITextCatalog
             [
                 new BorderEditorField("borders", texts["folio.paragraph.tab.borders"], borderEditors, _scope, frames.Frame(borders)),
                 new NumberField("border.padding", texts["folio.border.padding"], _sides.Select(borders.Padding).Max(), 0, 200) { Unit = "pt" },
-                new PulseOffice.UI.Controls.Fills.SolidBackgroundField("background", texts["folio.paragraph.background"], fills, current.Background is { } fill && fill >> 24 != 0 ? _colors.Hex(fill) : null),
+                new PulseOffice.UI.Controls.Fills.FillEditorField("background", texts["folio.paragraph.background"], fills, current.Fill is { IsVisible: true } fill ? fill : PulseOffice.Drawing.Shapes.ShapeFill.None, _areaPages),
             ]),
             new FormTab(texts["folio.paragraph.tab.dropCap"], texts["folio.paragraph.dropCap.explanation"],
             [
@@ -104,7 +115,36 @@ public sealed class FolioParagraphTabs(IParagraphFormatTabs shared, ITextCatalog
                 new NumberField("drop.lines", texts["folio.paragraph.dropCap.lines"], Math.Max(2, drop?.Lines ?? 3), 2, 9) { Integer = true },
                 new NumberField("drop.distance", texts["folio.paragraph.dropCap.distance"], drop?.Distance ?? 0, 0, 100) { Unit = "pt" },
             ]),
+            OutlineTabOf(scope),
         ];
+    }
+
+    private FormTab OutlineTabOf(ParagraphDialogScope scope)
+    {
+        var current = scope.Current;
+        var level = Math.Clamp(current.OutlineLevel ?? 0, 0, OutlineLevels);
+        var list = current.ListStyleName is { } name && scope.ListStyles.ToList().IndexOf(name) is var found and >= 0 ? found + 1 : 0;
+        return new FormTab(texts["folio.paragraph.tab.outline"], texts["folio.paragraph.outline.explanation"],
+        [
+            new ChoiceField("outlineLevel", texts["folio.paragraph.outline.level"],
+                [texts["folio.paragraph.outline.body"], .. Enumerable.Range(1, OutlineLevels).Select(item => string.Format(System.Globalization.CultureInfo.CurrentCulture, texts["folio.paragraph.outline.levelN"], item))], level),
+            new ChoiceField("listStyle", texts["folio.paragraph.outline.listStyle"], [texts["folio.paragraph.outline.noList"], .. scope.ListStyles], list),
+            new CheckField("listRestart", texts["folio.paragraph.outline.restart"], current.ListRestart is not null),
+            new NumberField("listStart", texts["folio.paragraph.outline.startAt"], current.ListRestart ?? 1, 0, 9999) { Integer = true },
+        ]);
+    }
+
+    public ParagraphOutlineChange? Outline(ParagraphDialogScope scope, IReadOnlyDictionary<string, object> values)
+    {
+        if (!values.ContainsKey("outlineLevel")) return null;
+        var current = scope.Current;
+        var chosenLevel = values.Choice("outlineLevel", OutlineLevels + 1);
+        int? level = chosenLevel == 0 ? null : chosenLevel;
+        var listIndex = values.Choice("listStyle", scope.ListStyles.Count + 1);
+        var list = listIndex == 0 ? null : scope.ListStyles[listIndex - 1];
+        int? restart = values.Flag("listRestart") ? (int)Math.Round(values.Number("listStart", current.ListRestart ?? 1)) : null;
+        var unchangedLevel = level == current.OutlineLevel || (level is null && current.OutlineLevel is null or 0);
+        return unchangedLevel && list == current.ListStyleName && restart == current.ListRestart ? null : new ParagraphOutlineChange(level, list, restart);
     }
 
     public ParagraphProperties Read(ParagraphDialogScope scope, IReadOnlyDictionary<string, object> values)
@@ -150,9 +190,12 @@ public sealed class FolioParagraphTabs(IParagraphFormatTabs shared, ITextCatalog
             changes = changes with { TabStops = stops };
         var borders = Borders(current, values);
         if (borders != (current.Borders ?? new BoxBorders())) changes = changes with { Borders = borders };
-        var background = _colors.Argb(values.Text("background"));
-        var visible = current.Background is { } fill && fill >> 24 != 0 ? fill : (uint?)null;
-        if (background != visible) changes = changes with { Background = background ?? Transparent };
+        if (values.TryGetValue("background", out var chosen) && chosen is PulseOffice.Drawing.Shapes.ShapeFill area)
+        {
+            var visible = current.Fill is { IsVisible: true } fill ? fill : PulseOffice.Drawing.Shapes.ShapeFill.None;
+            var picked = area.IsVisible ? area : PulseOffice.Drawing.Shapes.ShapeFill.None;
+            if (picked != visible) changes = changes with { Fill = picked };
+        }
         var drop = DropCap(values, current.DropCap);
         if (drop != current.DropCap && !(drop is null && current.DropCap is null)) changes = changes with { DropCap = drop ?? new DropCap(1, 0) };
         return changes;
@@ -243,6 +286,6 @@ public sealed class FolioParagraphDialog(IFolioParagraphTabs tabs, ITabbedForms 
 {
     public async Task<ParagraphDialogAnswer?> AskAsync(ParagraphDialogScope scope, string titleKey, CancellationToken ct, int initialTab = 0) =>
         await forms.AskAsync(titleKey, tabs.Tabs(scope), ct, initialTab).ConfigureAwait(true) is { } values
-            ? new ParagraphDialogAnswer(tabs.Read(scope, values), tabs.DefaultTabInterval(scope, values)) { PageClear = tabs.PageClear(scope, values) }
+            ? new ParagraphDialogAnswer(tabs.Read(scope, values), tabs.DefaultTabInterval(scope, values)) { PageClear = tabs.PageClear(scope, values), Outline = tabs.Outline(scope, values) }
             : null;
 }

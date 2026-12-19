@@ -317,7 +317,7 @@ public class LedgerCommandsRound6Tests
             Fake<ILedgerTableLooks>(), Fake<PulseOffice.UI.Controls.Themes.IThemePaletteGallery>(), null!, Fake<INumberFormatCodeEditor>(), new SheetFormatBrush());
         var paintbrush = commands.GetCommands().Single(command => command.Id.Value == "ledger.format.paintbrush");
 
-        await paintbrush.Execute(null!, CancellationToken.None);
+        await paintbrush.Execute(CommandContext.Empty, CancellationToken.None);
 
         var target = new Scene();
         target.Workbook.NumberFormats.Register("#,##0.0");
@@ -345,7 +345,7 @@ public class LedgerCommandsRound6Tests
             WriteSelectedObject = _ => { },
         });
 
-        await paintbrush.Execute(null!, CancellationToken.None);
+        await paintbrush.Execute(CommandContext.Empty, CancellationToken.None);
 
         var applied = formatting.Applied!(PulseOffice.Sheets.Styling.CellStyle.Default);
         Assert.Equal("0.000", target.Workbook.NumberFormats.CodeOf(applied.NumberFormatId));

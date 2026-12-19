@@ -162,6 +162,23 @@ public sealed class XlsxOdsParityTests
     }
 
     [Fact]
+    public void Hide_when_printing_and_Asian_typography_cross_both_formats()
+    {
+        var workbook = Workbook.CreateDefault();
+        var sheet = workbook.Sheets[0];
+        var wanted = CellStyle.Default with { HideWhenPrinting = true, Asian = new CellAsianLayout(false, true, false) };
+        sheet.SetValue(new CellAddress(0, 0), CellValue.Text("x"));
+        sheet.SetStyle(new CellAddress(0, 0), workbook.Styles.Intern(wanted));
+
+        foreach (var read in new[] { ThroughOds(workbook), ThroughXlsx(workbook) })
+        {
+            var style = read.Styles.Get(read.Sheets[0].StyleIdAt(new CellAddress(0, 0)));
+            Assert.True(style.HideWhenPrinting);
+            Assert.Equal(wanted.Asian, style.Asian);
+        }
+    }
+
+    [Fact]
     public void LeMatriciDinamicheSiRileggonoComeTaliNeiDueFormati()
     {
         var workbook = Workbook.CreateDefault();

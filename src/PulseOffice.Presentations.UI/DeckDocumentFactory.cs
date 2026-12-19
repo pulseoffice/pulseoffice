@@ -55,6 +55,7 @@ public sealed class DeckDocumentFactory(
     PulseOffice.UI.Controls.Search.ITextFindHighlights findHighlights,
     IDeckPaneSizes paneSizes,
     IDocumentWorkspace workspace,
+    Themes.IThemeNames themeNames,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null) : IDeckDocumentFactory, IDocumentViewSource
 {
@@ -76,7 +77,7 @@ public sealed class DeckDocumentFactory(
     public OpenDocument CreateEmpty()
     {
         var theme = themes.Default;
-        var master = masters.CreateStandard(theme);
+        var master = masters.CreateStandard(theme) with { Name = themeNames.Display(theme) };
 
         var deck = new Presentation { Theme = theme, Master = master };
         deck.AddExisting(slides.Create(deck.NextId(), master, SlideLayout.TitleSlide));

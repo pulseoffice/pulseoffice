@@ -16,9 +16,9 @@ large enough for its own round (said in the item), unless the item says otherwis
   highlight; whole words, regular expressions, table cell selection and notes replacement not tried live. (331, 336)
 - The iterated reveal, the pause countdown and the last-slide sound cut extension have not been seen live or opened in
   PowerPoint. (286)
-- An iterated zoom still scales each unit about the element's centre, not the unit's own centre: the reveal works on
-  character ranges and the renderer has no per-unit glyph bounds to scale about (needs the composed line geometry of
-  the text painters). (292, 297)
+- Done 2026-12-19 (queue block D1): an iterated zoom of a text placeholder or text box scales each unit about its own
+  centre (`RevealUnitCentres` over the composed frame). Left: drawn shapes with iterated text still scale about the
+  shape centre (their text is composed by the shape text painter). (292, 297)
 - Deck table cell rich editing: shared editor, overlay, per-paragraph alignment, struck runs and turned or stacked cell
   editing not seen live. (311, 316)
 - The PPTX "PulseOffice Grid" table style and the ODP grid template have not been opened in PowerPoint or the
@@ -35,8 +35,8 @@ large enough for its own round (said in the item), unless the item says otherwis
 - Media "start automatically" is checked only by round trips in our own reader and writer; PowerPoint and the
   reference suite have not opened such a file here. (194)
 - The built-in media player has not run live on any system (Windows and macOS cannot be tested here). (193)
-- Mongolian lines are not mirrored inside shape or text box columns, and list labels of mirrored Mongolian paragraphs
-  stay at the paragraph top. None of the East Asian, stacked or Mongolian modes has been seen live. Upright cells are
+- Done 2026-12-19 (queue block D1): Mongolian lines are mirrored per column and list labels and pictures follow the
+  mirrored band (`TextLineMirror.Columns`, `TypesetLine.LabelY`). Left: None of the East Asian, stacked or Mongolian modes has been seen live. Upright cells are
   widened by enlarging the hidden cluster's font size, which also makes East Asian vertical lines (columns) about a
   fifth thicker than the line height of the font; only the full-width punctuation that stands upright gets a vertical
   form (the dash and ellipsis turn with the line). (225, 230, 234)
@@ -241,8 +241,8 @@ large enough for its own round (said in the item), unless the item says otherwis
   reference in the filter rows above a pivot (as many rows as it has filter fields, plus one) on a sheet with several
   pivots, besides the sheet's only pivot. Left: a shift without filter fields on a sheet with several pivots; it needs
   the battery file to see what the converter wrote (correcting the location from the cells would be a guess).
-- Sheet zoom and grid lines are per-sheet model state now but not part of the undo history and not marked as a
-  modification when changed from the view, as before; check whether a zoom change should mark the document modified.
+- Closed 2026-12-19 (block L1, user decision): sheet zoom and grid lines stay view state, outside the undo history and
+  without marking the document modified; the code already behaved so.
 - Object names: Ledger objects take their name from `draw:name`/`cNvPr name` when it does not look generated, and the
   name is written as the visible name when unique on the sheet; the rename command, macros and the agent were not
   rechecked live with names read from foreign files.
@@ -250,11 +250,10 @@ large enough for its own round (said in the item), unless the item says otherwis
   (1–1.2 GB) and passes with 3 GB: the recorded peak in the test cache is too low for it. Left (2026-12-19): the test
   must read past the 2,000,000-cell document cap, so its memory is inherent; the runner records a killed chunk's cap as
   its peak and gives it 1.5 times as much on the next run, so the cache corrects itself after one failure.
-- Find and replace (331, 336): values found through the displayed text are replaced in the stored text, so a match on
-  formatting characters (thousands separator, currency) replaces nothing; the find highlights ignore the selection
-  restriction (336); text in drawn
-  shapes is neither searched nor highlighted; highlights inside frozen panes use the scrolled visible range; the
-  format filter cache of the highlights follows cell revisions, not style-only changes. (331)
+- Closed 2026-12-19 (block L1): find and replace substitutes in the displayed text and reads the result back in the
+  spreadsheet locale (thousands separators and currency accepted); highlights honour the selection scope, are drawn in
+  frozen panes, and their cache also follows row and column style changes and new styles. Left by choice: text in drawn
+  shapes is not searched, as in Excel's Find (shapes are not part of the cell search scope).
 - Sparklines (335): Edit Group rewrites a group as one block laid out from the bounding ranges of its data and cells; a
   sparkline whose source sheet or rows are deleted is dropped instead of kept with a `#REF!` source as in Excel (undo
   restores it). (335)
@@ -284,9 +283,10 @@ large enough for its own round (said in the item), unless the item says otherwis
   which other ODF applications ignore (they keep objects locked); Folio's exact character hit skips rotated text frames; none of this was
   built, run or opened in Excel, Word, PowerPoint or the reference suite. (236)
 
-- Round 261 (Ledger pivots), open: manual groups, label and value filters and slicers not modelled; ungrouped dates
-  written as serials without format; compact layout keeps empty per-field columns, tabular parents on their own row,
-  no blank lines; XLSX `rowItems`/`colItems` not written and not opened in Excel. (261)
+- Round 261 (Ledger pivots), open: slicers not modelled; ungrouped dates written as serials without format; XLSX
+  `rowItems`/`colItems` (written since queue block L2, not for date or range-grouped axes) not opened in Excel. Manual
+  groups keep one level (the grouped field replaces the base one). Closed in L2: manual groups, label and value
+  filters, compact single label column, tabular parents, blank lines. (261)
 - Round 266 (Ledger pivots), open: XLSX grouping (`fieldGroup`, derived years and days levels, date shared items) not
   yet opened in Excel; hidden items of a grouped field still declared (XLSX030). (266)
 - Round 264 (Ledger pivots), open: Excel "Months" without years reads as month-and-year items; the x14 show-as
@@ -301,8 +301,8 @@ large enough for its own round (said in the item), unless the item says otherwis
   Excel's. (284)
 - Round 267 (Ledger pivots), open: ODS hidden members and named base items carry item names, so a text item that reads
   as a number or boolean ("5", "TRUE") cannot be told from the number or boolean there (the reference suite conflates
-  them too); hidden members named "TRUE" or "5" are read as hiding both. GETPIVOTDATA canonicalises items only for row
-  and column fields and the reduced table of filter fields; percentOfParentCol, next and named base items not opened in
+  them too); hidden members named "TRUE" or "5" are read as hiding both. GETPIVOTDATA canonicalises filter-field items
+  through the reduced table (checked in queue block L2); percentOfParentCol, next and named base items not opened in
   Excel. (267)
 
 ## Accessibility
@@ -407,7 +407,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 ## From the GUI battery, S3.1 on Windows (2026-12-08)
 - Done 2026-12-18 (build-b): tracked-change markup is a print option. Left: hidden text as a print option (needs a
   layout built with other view marks, as markup now does from a copy).
-- Deck outline printing: no outline page builder exists yet (`DeckExportLayout` has slides, notes and handouts only).
+- Done 2026-12-19 (queue block D3): Deck outline printing: `DeckExportLayout.Outline` and `DeckOutlinePrintable` (numbered titles, body levels, flowing pages, PDF headings) in print and PDF export.
 - Printer properties button (the driver's own settings: `DocumentProperties` on Windows, native panel on macOS, CUPS
   options on Linux): needs a new `IPrintService` capability and a per-system implementation that keeps the returned
   `DEVMODE` for the job; too large for the fix round.
@@ -490,8 +490,12 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Paste Special in Folio now lists each formatted flavour the clipboard holds (OpenDocument text, Word text, RTF,
   HTML) beside the native, formatted, unformatted and image modes (2026-12-19). Left: the entries have a label each but
   no second descriptive line (the shared choice field has none).
-- Format > Character in Folio: Borders, Highlighting and Hyperlink tabs, rotation and scaling are missing and the
-  preview is small; check model support first and declare what has no mapping.
+- Format > Character in Folio (block F1, 2026-12-19): a Hyperlink tab (address, screen tip; empty address removes the
+  link) was added; highlighting and scaling were already there. Character border and rotation (0/90/270) were added to
+  the model (`CharacterBorder`, `Rotation`), ODT (`fo:border`/`fo:padding`, `style:text-rotation-angle`) and DOCX
+  (`w:bdr`, `w:eastAsianLayout w:vert`; 270 is written as 90, declared DOCX275), with a "Border and rotation" tab.
+  Block F1b (2026-12-19): a rotated run keeps its natural advances for drawing, takes the font's height as advance and
+  raises its line to the turned length. Left: the dialog preview is still small.
 - Outline text is drawn as a ring of ink copies under a fill that now takes the page, paragraph or cell background
   (2026-12-19); a true glyph stroke on screen and a PDF text render mode would be exact.
 - Windows recheck: sticky Clone Formatting (double-click on the ribbon brush, Esc), font box first open and
@@ -505,9 +509,12 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## GUI battery F1.2–F2.2 leftovers (2026-12-08)
 - Symbol picker: font choice (show and insert in a chosen font); recents are kept per session only.
-- Deck formula objects cannot be reopened for editing (Folio and Ledger can).
+- Done 2026-12-19 (queue block D2): Deck formula objects reopen in the shared formula editor (double click, Edit Formula, and Insert Formula on a selected formula).
 - Find and Replace: "Current selection only" and similarity search options.
-- Paragraph dialog: Outline & List tab (outline level, list style, numbering restart); Area and Transparency tabs.
+- Paragraph dialog (block F1, 2026-12-19): Outline and list tab done (outline level, list style, restart and start
+  number). Done in block F1b: the paragraph area is the shared `ShapeFill` (solid, gradient, hatch, bitmap,
+  transparency) edited with the shared fill editor; ODT `draw:fill*` on the paragraph properties, DOCX `w:shd` with
+  stripe hatches mapped to shading patterns and the rest declared (DOCX276).
 - Load Styles from Template: confirmation label clipped inside its focus frame.
 - Field Names (Ctrl+F9): labels of neighbouring short fields overlap.
 - Done 2026-12-19 (queue-b): Edit Field date and time format lists drop a format whose sample equals an earlier one in
@@ -520,7 +527,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   dialogs no longer re-centring, find panel focus and light-theme button.
 - Folio connectors in DOCX: write wps connectors with `a:stCxn`/`a:endCxn` instead of the declared loss DOCX002.
 - Folio glued connectors anchored to paragraphs (read from other suites' ODT) are not rerouted; only page-placed ones are.
-- Deck and Ledger hit-test connectors and lines by bounds; reuse `IStrokeHit` there.
+- Done 2026-12-19 (queue block D2): Deck and Ledger hit-test connectors and straight lines by their stroke through the shared `IObjectStrokeHit` (Folio uses it too).
 - Windows recheck of F2.3: fontwork editing in the three modules, connector glue and hit test, empty frame boundary.
 
 ## GUI battery F2.4 and F3.1 leftovers (2026-12-08)
@@ -530,13 +537,18 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   following a link; needs per-view visited state. The link style colour does not follow the theme in documents that
   carry no link style (the built-in navy fallback is used).
 - Caption dialog: numbering format (1, i, A…), separator (":", ".", "–") and include-chapter-number option.
-- Page setup: Layout (mirrored/left/right pages, page numbering format), Area, Footnote (maximum height, separator) and
-  Text grid tabs; the preview ignores margins and the watermark angle and colour.
+- Page setup (block F1, 2026-12-19): Layout and the margins in the preview were already done; a Footnote tab edits the
+  separator (length, thickness, space above and below; both formats already carry it); the preview draws the
+  watermark's angle, colour and transparency. Done in block F1b: footnote area maximum height (`style:footnote-max-height`,
+  DOCX277 declared) and a Text grid tab (`style:layout-grid-*`, DOCX `w:docGrid`, DOCX278 for what Word lacks; lines
+  snap to the grid pitch).
 - Page setup Columns tab: verify on Windows that widths, spacing and separator show (it uses the shared column layout
   editor of the section dialog; they appear with two or more columns).
-- Borders and background swatch grid clipped on the right; the watermark colour popup once closed without applying on a
-  swatch click.
-- Sections dialog: uneven checkbox indent, no section indent options.
+- Borders and background swatch grid and the watermark colour popup: checked live on Linux in block F1b (2026-12-19);
+  the page background swatch grid shows all twelve columns, the paragraph area now uses the full fill editor, and a
+  swatch click in the watermark colour popup applies the colour and updates the preview. Closed.
+- Sections dialog: the checkboxes line up in one column (checked live in block F1b, closed). Section indents done in block F1b (model, ODT `fo:margin-left/right` on the
+  section style, DOCX in PulseOffice's block-properties part with DOCX279, narrower columns in layout, dialog fields).
 - Hyphenation: no hyphenation patterns ship with the app (they are only downloadable from the dictionary catalog), so
   Windows and macOS report "No hyphenation for this language"; bundle licence-compatible patterns for the five languages.
 - Insert Section with a collapsed caret once did nothing (page-setup-001): not reproduced from the code path, recheck.
@@ -580,8 +592,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   thesaurus source configured, so one must be added there. The dark-theme margin comment cards have no pixel test.
 - F7.1–F7.3 battery (Windows), still open: the vertical ruler is drawn only beside the caret's page; the Navigator
   tab strip is clipped (shared side-panel tab strip, same as the F4.1 index panel); Draft View has no ribbon button;
-  Formatting Marks is one global view preference (applies to every open Folio document; decide whether it should be
-  per view). The accessibility check dialog has no fix action ("Add alt text…" for images at least). The AutoText
+  Formatting Marks: done in block F1, one global preference persisted in settings (`folio.view.formattingMarks`). The accessibility check dialog has no fix action ("Add alt text…" for images at least). The AutoText
   dialog has no categories. Live checks still owed on Windows: the native picker lock, the zoom dialog Enter after
   a slider drag, Fit Page showing the caret's whole page, the Navigator drop indicator and the upper-third reveal.
 
@@ -589,32 +600,36 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - FIXED (fix-l13): MAJOR: Sheet Right-To-Left sets the flag (check mark, undo step) but grid, headers and tabs are not mirrored: no grid or tab code reads Worksheet.RightToLeft.
 - FIXED (fix-l13): Delete sheet asks no confirmation even when the sheet holds data.
 - FIXED (fix-l13): Duplicate sheet names the copy "Prova12" (UniqueSheetName glues the sheet count); Move or Copy uses "X (2)": use one naming rule.
-- Move or Copy Sheet cannot target another open document. (Still open: needs a cross-workbook copy of styles, names and formula references through the exchange channel; too large for the L1.3 fix round.)
+- Closed 2026-12-19 (block L3): Move or Copy Sheet cannot target another open document. Now a "To book" choice lists the other open, editable Ledger workbooks; `SheetBookTransfer` carries cells, styles, number formats, column widths, manual row heights, merges, tab colour and direction, with one undo step in each book. Since the second pass the transfer (`SheetBookTransfer`, Sheets.Engine, also used by Insert Sheet from File) duplicates the whole sheet (objects and charts, comments, conditional formats, validations, sparklines, sheet-scoped and sheet-referring names, pivots fed by the sheet itself), re-interns styles in the target book and turns references to sheets the target lacks into file references to the saved source book. (Still open: needs a cross-workbook copy of styles, names and formula references through the exchange channel; too large for the L1.3 fix round.)
 - FIXED (fix-l13): Fill Sheets list: scrolled rows drawn over the filter box and the Select all/None row; names lose their first underscore (mnemonic handling).
 - FIXED (fix-l13): Tab bar: no drag to reorder, no scroll buttons (tabs beyond the window edge unreachable).
 - FIXED (fix-l13): Select data area does nothing from an empty cell next to data.
 - FIXED (fix-l13): Rename error message drawn over the status bar text with no background.
-- Notes (fix-l13 fixed: Italian plurals, Reload tab position, status-bar sum with hidden rows; still open: Insert Sheet from File sheet choice, grouped-tab highlight, external-file formula warning): Insert Sheet from File offers no sheet choice; only the active tab highlighted with several sheets selected; Italian plurals "1 fogli selezionati"; Reload moves the tab to the end; status-bar sum counts hidden rows; a formula referencing another file evaluates empty with no warning.
+- Closed 2026-12-19 (block L3: Insert Sheet from File asks which sheets to take, grouped sheet tabs are drawn as selected, and inserted formulas that refer to other files give a warning). Notes (fix-l13 fixed: Italian plurals, Reload tab position, status-bar sum with hidden rows; still open: Insert Sheet from File sheet choice, grouped-tab highlight, external-file formula warning): Insert Sheet from File offers no sheet choice; only the active tab highlighted with several sheets selected; Italian plurals "1 fogli selezionati"; Reload moves the tab to the end; status-bar sum counts hidden rows; a formula referencing another file evaluates empty with no warning.
 ## GUI battery L1.1 and L1.2 leftovers (2026-12-08)
 
-- Format Cells Protection: "Hide when printing" (ODS `style:print-content="false"`; XLSX has no per-cell
+- Closed 2026-12-19 (block L3: `CellStyle.HideWhenPrinting`, ODS `style:print-content`, XLSX our `urn:pulseoffice:spreadsheet:cell` xf extension; printing leaves such cells out). Format Cells Protection: "Hide when printing" (ODS `style:print-content="false"`; XLSX has no per-cell
   equivalent, so it needs an extension or a declared loss) and the print path that skips such cells.
-- Format Cells: Asian typography tab (punctuation and spacing rules), mapped in both formats.
+- Closed 2026-12-19 (block L3): Format Cells Asian Typography tab (`CellAsianLayout`: forbidden characters, hanging punctuation, Asian spacing), ODS `style:line-break`/`style:punctuation-wrap`/`style:text-autospace`, XLSX the same xf extension. The grid applies them (`CellAsianText`): forbidden characters are glued with word joiners, Asian and Latin text get a six-per-em space, hanging punctuation may exceed the wrap width by one character.
 - Format Cells Borders: the battery saw a solid line in the preview for the dashed style; the shared border painter
   draws `[3, 2]` dashes, so check on Windows at 100% scale whether the thin pen or overlapping segments hide them.
-- Number format box shows a "12" glyph instead of the current format's name.
+- Closed 2026-12-19 (block L3): the number format box keeps its name even in the compact ribbon (`ChoiceSpec.KeepsTitle`) and shows "Custom" for formats outside the list.
 - Sidebar tab strip clipped ("Cronolo…"), shared side panel, same as F4.1/F7.1.
-- Cells with a right-to-left text direction are not yet drawn right-aligned under General alignment in the grid.
-- Clone Formatting: a double-click to keep the brush on for several targets.
-- The copy frame is static dashes, not animated, and is cleared only by Esc or by pasting a cut.
+- Closed 2026-12-19 (block L3): right-to-left cells (explicit, or context with a first strong right-to-left letter) are right-aligned under General and overflow to the left.
+- Closed 2026-12-19 (block L3): Ledger Clone Formatting double-click keeps the brush on until Esc or another click.
+- Closed 2026-12-19 (block L3): the copy frame marches (dash phase every 120 ms) and is cleared also when a cell edit starts.
 
 ## GUI battery L3.1 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.1.md)
 
-- AutoFilter above/below average: the model has no such criterion; XLSX maps it to `dynamicFilter` aboveAverage and
-  belowAverage, ODS has no native form (would need our extension or a computed condition). Not started.
-- AutoFilter "between" is still two conditions joined by And; a single between entry in the condition list is not there.
+- Closed 2026-12-19 (block L1): AutoFilter above/below average is a model criterion (`ColumnFilter.Average`), recomputed
+  from the data; XLSX `dynamicFilter` aboveAverage/belowAverage with the current average, ODS a computed `>`/`<`
+  condition on the average plus our `urn:pulseoffice:spreadsheet` `average` attribute, so other readers still filter by
+  the saved value. The filter dropdown offers it next to top/bottom items.
+- Closed 2026-12-19 (block L1): the number condition list has a single "between" entry (stored as `>=` and `<=` joined
+  by And; a stored pair of that shape opens as between).
 - Natural sort in XLSX is kept only by our extension; other spreadsheet applications sort plainly.
-- The sort dialog has no active-cell notion when a range is selected: "Sort by" starts at the range's first column.
+- Closed 2026-12-19 (block L1): the sort dialog starts from the active cell's column (or row) also with a range
+  selected (`IActiveSheetContext.ActiveCell`).
 - The run stopped at the blocking defect: warning and information alerts, Mark Invalid Data, Remove duplicates, Text
   to columns, Data Form, Random Numbers, Shuffle, Find and the dark theme re-check are to be run again.
 
@@ -630,18 +645,17 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Ctrl+H for Find and replace: a command has one default gesture, and Ctrl+H is the macOS Hide shortcut (reserved);
   binding it on Windows and Linux needs per-platform or alternate default gestures in `CommandDefinition`. Ctrl+Shift+H
   stays the binding for now.
-- Text to columns: fixed-width mode and per-column type (General, Text, Date, Skip) are not there yet.
+- Closed 2026-12-19 (block L1): Text to columns has a fixed-width mode (break positions typed as character positions)
+  and a per-column type (General, Text, Date, Skip) above each preview column; dates get the short date format.
+  Left: breaks are typed, not dragged on a ruler in the preview.
 - Closed 2026-12-19 (queue-b): the shared find panel has no Find all list any more; Find next and Replace scroll.
 - Recheck live on Windows: Find scrolling, Replace button, Find panel query memory, dark error-alert preview.
 
 ## GUI battery L3.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.2.md)
 
-- Pivot dialog has no source range field (the source is taken from the selection or current region only); needs a
-  range field in `PivotPromptView` and the edit path.
-- Pivot filter (page) fields get no page-field cell above the table: the renderer has no page area; needs layout and
-  ODS/XLSX mapping of the page-field rows.
-- Group rows on pivot items creates a sheet outline group: pivot item grouping is not in the pivot model.
-- Pivot preview omits the row-total column; pivot values do not take the source number format.
+- Closed in queue block L2 (2026-12-19): source range field in the pivot field panel; page-field rows above the
+  table (XLSX `rowPageCount`, ODS inside the target range); Group Rows on pivot items makes a pivot item group; the
+  preview keeps the total row and column; values take the source number format.
 - Closed (user decision, 2026-12-13): outline level changes stay undo steps, because they hide rows and are saved in
   the file.
 
@@ -685,54 +699,56 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   redo shows the changed one.
 - Ledger: no headless test yet for Ctrl/Alt+PageUp/PageDown, Ctrl+Enter fill and Alt+Enter line break; check them on
   the VM (and the macOS Cmd/Option equivalents).
-- Deck: vertical layouts draw text horizontally: placeholders carry `Vertical` but the frame composer is not told; check
-  the ODP/PPTX `vert` round trip at the same time.
-- Deck: sections cannot be collapsed in the slide pane (chevron on the header, Collapse all / Expand all).
-- Deck: the ribbon's checked state does not show a pending caret format; no headless test of the pending format yet.
-- Deck: Shadow and Outline character effects are saved but not drawn; small capitals are drawn as full capitals
-  (needs a reduced size for lowercase letters in the run typesetter).
-- Done 2026-12-19 (queue-b): Deck Increase/Decrease font size step along the standard sizes (`StepSize`). Left (cosmetic): Character dialog shows "Default font"
-  while the ribbon shows the theme font; Georgia bold looks regular.
+- Done 2026-12-19 (queue block D1): vertical layouts give their placeholders a vertical frame flow (the unused
+  `TextParagraph.Vertical` is gone); `VerticalLayoutFlowTests` checks the PPTX `vert` and ODP round trip.
+- Done 2026-12-19 (queue block D3): Deck sections fold in the slide pane and the sorter (chevron on the header, Collapse all / Expand all in its menu; view state in `SlideStripLayout`; the section of the current slide unfolds).
+- Done 2026-12-19 (queue block D3): the ribbon shows a pending caret format in placeholders too (`DeckTarget.TextProbe`); headless test in `DeckEditorTests`.
+- Done 2026-12-19 (queue block D1): Shadow and Outline were already drawn (`RunEffectsPainter`); small capitals now
+  draw lowercase letters as capitals at 80 % size (`RunStyler.ReduceSmallCapitals`).
+- Done 2026-12-19 (queue-b): Deck Increase/Decrease font size step along the standard sizes (`StepSize`). Done 2026-12-19 (queue block D1): the Character dialog shows the inherited theme font
+  (`CharacterFormatRequest.InheritedFont`, `FontPicker.Inherited`). Left: Georgia bold looks regular (bold maps to
+  SemiBold, which Georgia lacks; needs a check of the font weight fallback on Windows).
 
 ## GUI battery D1.2-D2.2
 
-- Deck: after switching a paragraph to right-to-left, spelling squiggles stay at the left-to-right positions (spell
-  spans not re-laid out).
-- Deck: point-editing commands show disabled in the command palette; the cause (lost handle or selection while the
-  palette is open) is not yet found.
-- Deck: Glue Points mode blocks object selection on click.
-- Deck: opening a closed path with Close or Open Path keeps the fill and draws the closing edge curved; opening the
-  last closed figure should also clear the fill.
-- Deck: Fontwork reported as not selected after insertion although the command selects it; needs a live check.
-- Deck: Symbol Shapes and Flowchart Shapes open a bare icon picker; use the labelled Shape gallery with Insert.
-- Deck: Edit Field dialog does not highlight the current field kind.
+- Deck: after switching a paragraph to right-to-left, spelling squiggles stay at the left-to-right positions. Checked
+  2026-12-19 (queue block D1): the squiggles are drawn from the same composed right-to-left segment as the text
+  (`RightToLeftHighlightTests`); needs a live recheck on the VM while editing.
+- Closed 2026-12-19 (queue block D2, live check): point-editing commands are enabled in the palette once a point is chosen; disabled before that by design.
+- Done 2026-12-19 (queue block D2): Glue Points mode lets a click away from a glue point select objects.
+- Done 2026-12-19 (queue block D2): Close/Open Path clears the fill when the last closed figure opens, fills a path whose first figure closes, and draws the closing edge straight.
+- Closed 2026-12-19 (queue block D2, live check): an inserted Fontwork is selected.
+- Done 2026-12-19 (queue block D2): Symbol, Flowchart (and the other family) shape commands of the three modules open the shared Shape gallery on their section.
+- Done 2026-12-19 (queue block D2): Edit Field highlights the current field kind.
 - Done 2026-12-19 (queue-b): "Banded rows" stays chosen with a table style that has no band fill (banded rows then use
   the body fill).
-- Deck: empty title and subtitle prompts vanish while an image overlaps them.
-- Deck: table Merge, Split and vertical alignment exist only inside Edit table; expose them as commands (palette,
-  table context menu).
+- Closed 2026-12-19 (queue block D1): empty placeholder prompts are drawn in z-order, so an image above them covers
+  them, as in PowerPoint; the inserted image is selected (`DeckObjectInsertion`).
+- Done 2026-12-19 (queue block D2): `deck.table.merge`, `deck.table.split` and `deck.table.valign{Top,Center,Bottom}` commands (palette, context menu, Table tab) over the shared `ITableCellMerging`.
 - Open Embedded Object hands documents PulseOffice can open (such as .docx) to the system handler instead of opening
   them in this instance.
-- Deck: no headless test yet for the unfilled freehand line style, the shape text editor's real fields or text editing
-  kept alive through the palette.
+- Deck: no headless test yet for the unfilled freehand line style (needs pointer-driven drawing in the harness) or the
+  shape text editor's real fields. Text editing kept alive across commands is covered by the 2026-12-19 pending-format
+  test.
 
 ## GUI battery D3.1-D4.2
 
-- Minor: Convert to curve / polygon / metafile / contour drops the shape's flip, rotation and text.
-- Minor/cosmetic: Convert to 3D rotation object draws an extra shaded band; Convert to bitmap shows overflow text the
-  canvas clips.
+- Done 2026-12-19 (queue block D2): Convert to curve / polygon / contour / metafile keeps flip and rotation; a shape with text traced to a curve, polygon or contour stays a shape with a literal custom geometry (ODF enhanced path, PPTX custGeom read back with its text), so the text survives.
+- Done 2026-12-19 (queue block D2): the lathe (3D rotation) extrusion no longer draws the extra shaded band; Convert to bitmap renders at slide scale (text was drawn at the wrong size and unwrapped), checked live.
 - Check: marquee selection on the Deck canvas selected nothing in the run (automation or real).
-- Minor: handout master view toggles (master background / objects) change the first handout frame.
-- Cosmetic: theme masters named in English rather than the localized theme name; theme gallery highlight stale after
-  Change master; slide format preset tiles stay landscape in portrait; Banner size label overflows; Edit style preview
-  always a rounded rectangle.
-- Minor: animation effect gallery popup drawn under the side pane or dialog.
-- Minor (large): animation effect options (direction/variant) and text animation by paragraph/word/letter in pane and
-  dialog, over the existing `IterateType` (codecs already round-trip it); needs model editing, UI and show playback.
-- Cosmetic: transition gallery thumbnails without names; "Reveal" thumbnail blank and no palette command; "Morph" vs
-  "Morphing". Note: Escape closes the Animation dialog outright; "Add effect" targets the title when the selection is lost.
-- Minor: presenter view slide picker; system-player fallback logs the refusal twice per click.
-- Cosmetic: Set Up Show combo clips "Custom slide show".
+- Done 2026-12-19 (queue block D3): the slide master-display toggles are disabled in the master, notes master and handout master views.
+- Done 2026-12-19 (queue block D3): theme masters take the localized theme name; the theme gallery highlights the current slide's theme;
+  slide size preset tiles turn with the orientation and their labels shrink to fit (Banner); the style editor previews
+  the shape that uses the style.
+- Closed 2026-12-19 (queue block D3): stale. The Animation modal is gone (UX proposal 6) and the gallery opens as a desktop popup from the ribbon or the panel.
+- Done 2026-12-19 (queue block D3): effect options: direction and word/letter came with UX proposal 6; "Group text: as one object / by
+  paragraph" splits an effect into per-paragraph effects (`AnimationParagraphGrouping`, `AnimationEffect.Paragraph`, which
+  both codecs already carry) and the show plays each paragraph on its own (`ElementVisual.Paragraphs`).
+- Done 2026-12-19 (queue block D3): ribbon transition tiles carry names (single-row bands); "Reveal" has a palette command and icon; Morph
+  is "Morphing" (it) and "Transformación" (es) in both places; the Animation modal is gone; "Add effect" in the panel
+  targets the object selected when its gallery opened.
+- Done 2026-12-19 (queue block D3): presenter view has a slide picker; a decoder that throws logs once instead of twice.
+- Set Up Show combo clipping "Custom slide show" (2026-12-09): not found in the code (the label wraps, the combo stretches). Check again live.
 - Verify on Windows: video pacing (`MediaFramePacer`), pen, presenter in front, windowed show, first input after the show
   opens, thumbnails.
 
@@ -783,7 +799,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   one changes what the user opened, so it needs a decision.
 - Deck primary buttons stay in the module's red; only field focus became neutral. Changing the brand colour of OK is a
   user decision.
-- Deck ribbon: "Default font…" and "Line spacing…" are still cut in the combo boxes when no text is selected.
+- Done 2026-12-19 (queue block D3): with no text the Deck font box shows the slide's theme body font; a narrow ribbon choice box with no current value shows its icon instead of a cut title (shared `ChoiceSlot`).
 - With an index entry tab open (seven tabs), the German "Verzeichniseintrag" still does not fit in the 280-wide panel; the
   panel heading and the tooltip show it whole.
 - The command sweeps were not run on this branch: run them at the join (shared controls and command classes changed).
@@ -796,15 +812,15 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   for the user's decision on V2.1.
 
 ## GUI battery V1.2 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.2.md)
-- Folio's Object tab is always shown, all disabled without an object. Making it contextual, like Table, hides commands the user
-  may look for: it needs a decision.
+- Folio's Object tab: closed, already contextual since 2026-12-16 (`PulseContextualTabs`, object = any object), as the
+  user decided on 2026-12-19.
 - Ledger declares only Paste and Table as main ribbon commands, so at 1000 px most of its groups become icons only. Choosing
   the main ones (page setup, sort, comment, record changes) also changes the full-width layout: it needs a decision.
 - Bullets and numbering still scrolls at 900 px of height; its redesign is in the V2.1 list.
 - Fontwork thumbnails "Arch down" and "Wave" overlap their letters: it is the renderer's warp, not the dialog.
 - Image context menu: 24 entries in one level; the text menu has two entries called "Paragraph".
 - Special note: the mark field can be edited while the custom mark is off.
-- Page setup: the watermark shows in the preview only after typing.
+- Page setup: the watermark shows in the preview only after typing. Fixed in block F1 (the preview falls back to the style's watermark).
 - New style opens tall and mostly empty. The page margin marker covers the ruler's last number. In the Styles panel the
   selected row moves by 3 px. The comment format preview uses very small text; Ruby draws three nested frames.
 - Comment balloons on a crowded page still cut replies at six lines: scrolling or collapsing them is a V2.1 topic.
@@ -815,12 +831,12 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - The command sweeps were not run on this branch: run them at the join.
 
 ## GUI battery V1.3 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.3.md)
-- L14: no contextual tab for chart, shape, picture, table and pivot: user decision.
+- Closed 2026-12-19 (block L3, verified): Ledger contextual tabs for object/shape, picture, chart, table and pivot exist since 2026-12-16 (`PulseContextualTabs`, `LedgerSelectionKinds`).
 - L27: contour and surface are drawn as a heat map, network and stem-and-leaf as columns, on the sheet as in the gallery: the
   thumbnails are faithful, the plots are missing in `ChartRenderer`.
-- L21: Format Cells keeps one height for all its tabs, so Protection looks empty; validation changes height with the type.
+- Closed 2026-12-19 (block L3, by design: a fixed-size Format Cells dialog, as in Excel; Protection now has three options and the Asian tab was added). L21: Format Cells keeps one height for all its tabs, so Protection looks empty; validation changes height with the type.
 - The AutoFilter menu is still a centred modal: the popup on the header is in the V2.1 list.
-- Text that overflows into an empty cell with another fill keeps the ink chosen for its own cell.
+- Closed 2026-12-19 (block L3): overflowing text picks its ink against every fill it crosses.
 - Not looked at after the fix: Format Cells font and background tabs, currency symbols, header and footer icons, validation
   previews and the list over the input message, audio object, connections, solver constraint rows, the View tab at 1000 px.
 - Closed (2026-12-13): the app did not start when the user's inotify instances were exhausted (Linux, limit 128). The
@@ -838,9 +854,9 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - PDF export to a file was not opened: print preview, which uses the same page canvas, was checked.
 
 ## Windows recheck of area V, Ledger fixes (2026-12-13; docs/worklog.md)
-- Clearing a whole legacy array formula leaves `ArrayFormulaRange` on its cells: row insertion and subtotals stay refused, and
+- Closed 2026-12-19 (block L3: `CalculationEngine.ClearArrayFormula`, undo restores the array; clearing part of an array is refused). Clearing a whole legacy array formula leaves `ArrayFormulaRange` on its cells: row insertion and subtotals stay refused, and
   undoing the clear restores the first cell as a plain formula that shows `#SPILL!`.
-- Four commands name an icon missing from the catalogues, so their entries show none: `ledger.image.externalEdit`,
+- Closed 2026-12-19 (block L3: icons added, `IconNameTests` also checks `IconKey`). Four commands name an icon missing from the catalogues, so their entries show none: `ledger.image.externalEdit`,
   `ledger.image.imageMap`, `ledger.object.openPackaged`, `shell.tools.fonts`. `IconNameTests` covers only `icons.Find` calls.
 
 ## Windows recheck of area V, Folio, Deck and shell fixes (2026-12-13; docs/worklog.md)
@@ -880,7 +896,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - The Dictionaries window reads the online dictionary lists when it opens (kept in a local cache).
 - Done 2026-12-18 (build-b): sheet event and form control macro failures (Ledger and Folio) show a warning notification (`IBoundMacroNotices`).
 - Recording in Folio and Deck does not record the caret or the selected object.
-- Deck show: the remote control and the presenter buttons still move the show while a question is open over it.
+- Done 2026-12-19 (queue block D3): remote control, presenter buttons and the show tool bar no longer move the show while a question is open over it.
 
 ## Large-file opening (2026-12-15)
 - Done 2026-12-18 (build-b): long Folio documents (400+ top-level blocks) show the layout of their first 120 blocks while the whole document is paginated in the background on a frozen copy; read-only until adopted, page status counts pages. Pages after the head are no longer left blank: since 2026-12-19 a localized "laying out the rest of the document… n pages so far" notice is drawn after the last laid-out page while the run is pending. Left: print, PDF and statistics block until it does; not measured live on the 1,177-page file.
@@ -935,8 +951,8 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
     box and that focus returns to the grid on Esc.
   - ODS writing of a hidden tail walks every row up to the sheet end in `RowSpans`; measure the save time of a sheet
     after Hide outside used area.
-  - Onion skin opacity is fixed at 30 %; the previous slide in a custom show or with hidden slides is still the one
-    before in the deck.
+  - Done 2026-12-19 (queue block D3): onion skin opacity is a View ribbon box (5–90 %); the onion slide is the previous one in the
+    chosen custom show, skipping hidden slides.
 - On hold, user to decide on a design first: a temporary view-only sort with "restore original order" (no format stores a view-only sort), and a "+" row under tables (check first whether typing below a table already extends it).
 ## From Linux battery F6.1–F7.3 (2026-12-15)
 - Auto-Redact reported "segnalibri 0" with a bookmark "segno" present. The model-level redaction of the same file renames
@@ -967,9 +983,10 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   only). Deck: verify live the side panel pages (header and footer, background, theme, change master, master elements)
   at the 280 px panel width, the live preview on the stage, Esc and Enter in the panel, and that switching document
   while a panel page is open cancels cleanly; the panel's preview history steps flash in the history panel while
-  editing. Theme in a panel still renders its hidden sample previews on each change (wasted work, harmless). Background
-  "Apply to all" previews only the current slide. The outline tab in the slide pane: check width, focus order (F6
-  regions) and that typing in it is never interrupted by a rebuild. New master and delete master remain modals.
+  editing. Done 2026-12-19 (queue block D3): the theme panel no longer renders its hidden sample previews; background
+  "Apply to all" is a footer action, so the live preview is of the current slide by design. The outline tab in the slide pane: check width, focus order (F6
+  regions) and that typing in it is never interrupted by a rebuild. New master and delete master are side panel pages
+  since 2026-12-19 (queue block D3).
 - Popovers: verify live that ribbon and status-bar zoom clicks anchor the flyout (the anchor is the clicked `Button`; a
   control that is not a `Button`, such as a slider or a menu item, falls back to the dialog), and that Enter runs the
   primary footer action inside the flyout.
@@ -1022,8 +1039,8 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   a cell style editor in the side panel since 2026-12-18 (Edit in the styles panel: the Format Cells pages, one undo
   step that restyles the cells of the style and its children; verify the pages live at panel width). `FormatCellsView` content width comes from a measure at load; verify on the three systems that no
   tab is clipped. The command sweeps must accept commands that open a side panel page.
-- Deck animations (UX proposal 6, 2026-12-16): the transition modal's large preview has no panel equivalent (tiles play instead);
-  consider playing the chosen transition on the slide. Triggers by bookmark and "after previous" text delays between
+- Deck animations (UX proposal 6, 2026-12-16): the chosen or pointed transition already plays on the slide
+  (`StageTransitionPreview`; checked 2026-12-19). Triggers by bookmark and "after previous" text delays between
   paragraphs are not in the model. The ribbon hover preview runs on the selected object or the first text object: verify
   live that pointer and keyboard focus start and stop it cleanly, and that the sweeps accept `deck.animation.dialog` and
   `deck.transition.dialog` now that they reveal the panel instead of opening a modal. Direction names exist only for the
@@ -1035,7 +1052,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   menus and the palette), hover preview of the Folio and Deck table style galleries. Leftovers: verify the handles live
   (cursor, drag feel at several zooms, keyboard arrows) and that the gallery hover reverts on pointer exit.
 - Deck's data editor modal remains as the fallback of `deck.table.edit` (merges and column kinds are only edited there).
-- No Deck test for `DeckTableFormatTarget` and `DeckTableEdges` yet (headless Deck view harness needed).
+- Done 2026-12-19 (queue block D3): `DeckTableFormatTargetTests` and the table edge test in `DeckEditorTests`.
 - Ledger conditional formatting (UX proposal 10, 2026-12-16): verify live the gallery hover preview (pointer and keyboard)
   on large selections (the default values scan at most 20000 cells), the value popover placement beside the gallery, and
   the narrow rule editor in the side panel (kind gallery in three columns, two-pane layout stacking) in light and dark and
@@ -1050,8 +1067,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Printer setup without an open document still uses the small form modal.
 - The surface has no live test of `DialogOptions.FillsWindow` sizing in `DialogHost`; check it in the closing GUI battery.
 ## From UX wave 2, proposal 9: pivot field panel (2026-12-16)
-- The panel applies every move at once; very large sources rely on the user ticking "Update later". Consider switching it
-  on by default above a source size.
+- Closed (L2, user decision 2026-12-19): "Update later" starts on above 100,000 source cells.
 - Creation names the destination sheet `PivotN`; the panel has no destination field (rename the sheet). Decide whether to
   drop `PivotPromptView` entirely and rewrite its tests on the panel.
 - No live GUI check of the panel width with the stacked settings; check it in the closing GUI battery.
@@ -1119,13 +1135,13 @@ preview at once.
 - Done 2026-12-19 (live checks): external data fields step run against live PostgreSQL 16, MySQL 8.0 and 5.7, MariaDB 11 and SQL Server 2022; MySQL before 8.0 falls back to names, MariaDB ordered queries get an order-keeping LIMIT. Left: SQL Server before 2012 (no OFFSET) not handled; ODBC keeps name-based selection.
 
 ## User decisions (2026-12-19)
-- Ledger Ctrl+Plus / Ctrl+Minus insert and delete cells, as in Excel; zoom stays on Ctrl+wheel and the status bar.
-- Ledger Ctrl+Shift+A inside a formula inserts the function's argument names, as in Excel; sorting stays in menus, ribbon and palette.
-- Ledger zoom and grid-line changes are view state: they neither mark the document modified nor add an undo step (still saved when the file is saved).
-- Ledger LEN counts UTF-16 units, as in Excel (an emoji counts 2).
+- Done 2026-12-19 (block L1): Ledger Ctrl+Plus / Ctrl+Minus insert and delete cells, as in Excel; zoom stays on Ctrl+wheel and the status bar.
+- Done 2026-12-19 (block L1): Ledger Ctrl+Shift+A inside a formula inserts the function's argument names, as in Excel; sorting stays in menus, ribbon and palette.
+- Done 2026-12-19 (block L1, already so): Ledger zoom and grid-line changes are view state: they neither mark the document modified nor add an undo step (still saved when the file is saved).
+- Done 2026-12-19 (block L1): Ledger LEN counts UTF-16 units, as in Excel (an emoji counts 2); LEFT, MID, RIGHT, FIND and REPLACE count the same way.
 - Folio "Formatting Marks" is one global preference, persisted across documents and restarts.
 - The Folio Object ribbon tab is contextual: shown only with an object selected.
-- Ledger gets contextual ribbon tabs for chart, shape, picture, table and pivot, as in Excel.
+- Done (verified in block L3, already since 2026-12-16): Ledger gets contextual ribbon tabs for chart, shape, picture, table and pivot, as in Excel.
 - The pivot panel turns "Update later" on by itself above 100,000 source cells; the user can turn it off.
 - The comment balloon fallback modals are removed once every caller passes a place.
 - All pending V2.1 redesign proposals are approved: dated dialogs, AutoFilter popup, Deck animation gallery, bullets, comment balloon scrolling.

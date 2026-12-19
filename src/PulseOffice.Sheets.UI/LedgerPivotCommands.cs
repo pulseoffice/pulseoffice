@@ -26,7 +26,8 @@ public sealed class LedgerPivotCommands(
     IPivotSources? pivotSources = null,
     IPivotFormulas? pivotFormulas = null,
     PulseOffice.Sheets.Engine.Operations.ISheetRegions? regions = null,
-    IPivotStarterLayout? starter = null) : LedgerCommandSet(context), IPivotPanelTarget
+    IPivotStarterLayout? starter = null,
+    PulseOffice.Sheets.Engine.Operations.ISheetRangeReferences? references = null) : LedgerCommandSet(context), IPivotPanelTarget
 {
     public const string FieldsPageKey = "pivotFields";
 
@@ -35,6 +36,7 @@ public sealed class LedgerPivotCommands(
     private bool _applying;
     private bool _wired;
     private readonly IPivotSources _pivotSources = pivotSources ?? new PivotSources();
+    private readonly PulseOffice.Sheets.Engine.Operations.ISheetRangeReferences _references = references ?? new PulseOffice.Sheets.Engine.Operations.SheetRangeReferences();
     private readonly PulseOffice.Sheets.Engine.Operations.ISheetRegions _regions = regions ?? new PulseOffice.Sheets.Engine.Operations.SheetRegions();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -145,13 +147,61 @@ public sealed class LedgerPivotCommands(
 
         var model = new PivotLayoutModel(source.Headers, definition);
         _shown = new PivotFieldPanel(pivotId, model, kit, new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas), this,
-            pivotUpdateCost, pivotUpdateCost.StartsDeferred(source.RowCount, source.Headers.Count));
+            pivotUpdateCost, pivotUpdateCost.StartsDeferred(source.RowCount, source.Headers.Count), SourceReference(workbook, definition));
         return new Avalonia.Controls.ScrollViewer
         {
             Content = _shown,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         };
+    }
+
+    private string? SourceReference(Workbook workbook, PivotDefinition definition) =>
+        definition.IsExternal || workbook.FindSheet(definition.SourceSheet) is not { } sheet
+            ? null
+            : _references.Qualify(workbook, workbook.IndexOf(sheet), definition.SourceRange.ToString(), -1);
+
+    string? IPivotPanelTarget.ChangeSource(string pivotId, string reference)
+    {
+        if (Context.Workbook is not { } workbook || workbook.Pivots.FirstOrDefault(pivot => pivot.Id == pivotId) is not { } current)
+            return texts["pivot.panel.gone"];
+        if (workbook.FindSheet(current.DestinationSheet)?.Protection.IsEnabled == true) return texts["status.protection.locked"];
+        var home = workbook.FindSheet(current.SourceSheet) is { } homeSheet ? workbook.IndexOf(homeSheet) : Context.SheetIndex;
+        if (current.IsExternal || _references.Parse(workbook, reference, home) is not { } parsed
+            || parsed.Range.End.Row <= parsed.Range.Start.Row)
+            return texts["pivot.panel.badSource"];
+
+        var sheet = workbook.Sheets[parsed.SheetIndex];
+        var headers = new RangePivotSource(sheet, parsed.Range).Headers;
+        var oldHeaders = _pivotSources.Open(workbook, current)?.Headers ?? [];
+        var fields = current.Fields
+            .Select(field => field.IsCalculated ? field : Remapped(field, oldHeaders, headers))
+            .OfType<PivotField>()
+            .ToList();
+        var updated = current with { SourceSheet = sheet.Name, SourceRange = parsed.Range, Fields = fields };
+        if (!updated.IsValid) return texts["pivot.needValue"];
+
+        _applying = true;
+        try
+        {
+            var result = Checkpointed(checkpoints, texts["command.ledger.pivot.edit.title"], () => pivots.Apply(workbook, updated, Labels()), outcome => outcome.Succeeded);
+            Context.RequestRefresh();
+            if (!result.Succeeded) return Describe(result.Diagnostics[0]);
+        }
+        finally
+        {
+            _applying = false;
+        }
+
+        ShowFields(pivotId);
+        return null;
+    }
+
+    private PivotField? Remapped(PivotField field, IReadOnlyList<string> oldHeaders, IReadOnlyList<string> headers)
+    {
+        var name = field.SourceColumnIndex >= 0 && field.SourceColumnIndex < oldHeaders.Count ? oldHeaders[field.SourceColumnIndex] : field.SourceName;
+        var index = headers.ToList().FindIndex(header => string.Equals(header, name, StringComparison.CurrentCultureIgnoreCase));
+        return index < 0 ? null : field with { SourceColumnIndex = index, SourceName = headers[index] };
     }
 
     private void Wire()

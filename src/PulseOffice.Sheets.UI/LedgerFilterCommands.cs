@@ -150,6 +150,7 @@ public sealed class LedgerFilterCommands(
         Color = choice.Color,
         Period = choice.Period,
         Top = choice.Top,
+        Average = choice.Average,
     };
 
     private void Record(Worksheet sheet, AutoFilterMemento before)

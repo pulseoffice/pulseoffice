@@ -1,0 +1,101 @@
+using PulseOffice.Sheets.Addressing;
+
+namespace PulseOffice.Sheets.Pivot;
+
+public sealed record PivotSheetRow(int SheetRow, int TableRow, IReadOnlyList<int> CarriedRows);
+
+public sealed record PivotSheetGeometry(
+    CellAddress Origin,
+    int PageRows,
+    CellAddress Body,
+    int HeaderRows,
+    int RowHeaderColumns,
+    IReadOnlyList<PivotSheetRow> Rows,
+    int ColumnCount)
+{
+    public int FirstDataRow => Body.Row + HeaderRows;
+
+    public int FirstDataColumn => Body.Column + RowHeaderColumns;
+
+    public int LastRow => Rows.Count == 0 ? FirstDataRow : Rows[^1].SheetRow;
+
+    public int LastColumn => FirstDataColumn + Math.Max(ColumnCount - 1, 0);
+
+    public CellRange Extent => new(Origin, new CellAddress(LastRow, LastColumn));
+
+    public CellRange BodyRange => new(Body, new CellAddress(LastRow, LastColumn));
+
+    public int SheetRowOf(int tableRow) =>
+        Rows.FirstOrDefault(row => row.TableRow == tableRow || row.CarriedRows.Contains(tableRow))?.SheetRow ?? -1;
+
+    public IReadOnlyDictionary<int, int> SheetRowsByTableRow()
+    {
+        var map = new Dictionary<int, int>();
+        foreach (var row in Rows)
+        {
+            map.TryAdd(row.TableRow, row.SheetRow);
+            foreach (var carried in row.CarriedRows) map.TryAdd(carried, row.SheetRow);
+        }
+        return map;
+    }
+}
+
+public interface IPivotSheetLayout
+{
+    PivotSheetGeometry Plan(PivotTable table, PivotDefinition definition);
+
+    int LabelColumn(PivotSheetGeometry geometry, PivotDefinition definition, int depth);
+}
+
+public sealed class PivotSheetLayout : IPivotSheetLayout
+{
+    public PivotSheetGeometry Plan(PivotTable table, PivotDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(definition);
+
+        var origin = definition.Destination;
+        var pageRows = definition.PageRowCount;
+        var body = new CellAddress(origin.Row + pageRows, origin.Column);
+        var headerRows = Math.Max(definition.In(PivotArea.Column).Count(), 1);
+        var rowFields = definition.In(PivotArea.Row).Count();
+        var rowHeaderColumns = definition.Layout == PivotLayout.Compact ? 1 : Math.Max(rowFields, 1);
+
+        var rows = new List<PivotSheetRow>();
+        var next = body.Row + headerRows;
+        var carried = new List<int>();
+        for (var index = 0; index < table.Rows.Count; index++)
+        {
+            var node = table.Rows[index];
+            if (definition.Layout == PivotLayout.Tabular && node.Kind == PivotNodeKind.Item && node.Path.Count < rowFields)
+            {
+                carried.Add(index);
+                continue;
+            }
+
+            rows.Add(new PivotSheetRow(next++, index, [.. carried]));
+            carried.Clear();
+            if (definition.InsertBlankRows && EndsItem(table.Rows, index, rowFields)) next++;
+        }
+
+        return new PivotSheetGeometry(origin, pageRows, body, headerRows, rowHeaderColumns, rows, table.Columns.Count);
+    }
+
+    public int LabelColumn(PivotSheetGeometry geometry, PivotDefinition definition, int depth)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        ArgumentNullException.ThrowIfNull(definition);
+        return definition.Layout == PivotLayout.Compact
+            ? geometry.Body.Column
+            : geometry.Body.Column + Math.Clamp(depth, 0, geometry.RowHeaderColumns - 1);
+    }
+
+    private static bool EndsItem(IReadOnlyList<PivotNode> nodes, int index, int rowFields)
+    {
+        if (rowFields < 2 || nodes[index].Kind == PivotNodeKind.GrandTotal) return false;
+        var next = index + 1 < nodes.Count ? nodes[index + 1] : null;
+        if (next is null || next.Kind == PivotNodeKind.GrandTotal) return true;
+        var outer = nodes[index].Path.Count > 0 ? nodes[index].Path[0] : null;
+        return next.Path.Count > 0 && !string.Equals(next.Path[0], outer, StringComparison.Ordinal);
+    }
+}

@@ -62,5 +62,8 @@ public sealed class DrawingIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.image.color", "M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-1-2 0-3 2-3h2a3.5 3.5 0 0 0 3.5-3.5C21 7 17 3 12 3z M7.5 11h.01 M10 7h.01 M15 7h.01"),
         ("ledger.image.tone", "M12 7a5 5 0 1 0 0 10z M12 7a5 5 0 0 1 0 10 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4"),
         ("ledger.object.positionSize", "M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5 M9 9h6v6H9z"),
+        ("ledger.image.externalEdit", "M4 5h10v8H4z M4 13l3-3 3 2 M14 4h6v6 M20 4l-8 8 M14 20H4v-4"),
+        ("ledger.image.imageMap", "M3 5h18v14H3z M7 9h4v4H7z M14 11a2 2 0 1 0 0 .01 M16 15l2 2"),
+        ("ledger.object.openPackaged", "M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8 M15 3l3-1v3"),
     ];
 }

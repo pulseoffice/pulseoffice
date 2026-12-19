@@ -446,19 +446,7 @@ public sealed class CalculationEngine
         });
     }
 
-    public void SetFormula(SheetCell cell, string formula)
-    {
-        _writing++;
-        try
-        {
-            SetFormulaCore(cell, formula);
-        }
-        finally
-        {
-            _writing--;
-        }
-        Notify();
-    }
+    public void SetFormula(SheetCell cell, string formula) => Writing(() => SetFormulaCore(cell, formula));
 
     private void SetFormulaCore(SheetCell cell, string formula)
     {
@@ -485,19 +473,7 @@ public sealed class CalculationEngine
         RecalculateFrom(owner is { } anchor ? [cell, anchor] : [cell]);
     }
 
-    public void SetArrayFormula(SheetCell anchor, CellRange area, string formula)
-    {
-        _writing++;
-        try
-        {
-            SetArrayFormulaCore(anchor, area, formula);
-        }
-        finally
-        {
-            _writing--;
-        }
-        Notify();
-    }
+    public void SetArrayFormula(SheetCell anchor, CellRange area, string formula) => Writing(() => SetArrayFormulaCore(anchor, area, formula));
 
     private void SetArrayFormulaCore(SheetCell anchor, CellRange area, string formula)
     {
@@ -523,19 +499,7 @@ public sealed class CalculationEngine
         RecalculateFrom([anchor]);
     }
 
-    public void SetValue(SheetCell cell, CellValue value)
-    {
-        _writing++;
-        try
-        {
-            SetValueCore(cell, value);
-        }
-        finally
-        {
-            _writing--;
-        }
-        Notify();
-    }
+    public void SetValue(SheetCell cell, CellValue value) => Writing(() => SetValueCore(cell, value));
 
     private void SetValueCore(SheetCell cell, CellValue value)
     {
@@ -554,6 +518,44 @@ public sealed class CalculationEngine
         _circular.Remove(cell);
 
         RecalculateFrom(owner is { } anchor ? [cell, anchor] : [cell]);
+    }
+
+    public void ClearArrayFormula(SheetCell anchor)
+    {
+        var sheet = SheetAt(anchor.SheetIndex) ?? throw new ArgumentOutOfRangeException(nameof(anchor));
+        if (sheet[anchor.Address] is not { IsArrayAnchor: true, ArrayFormulaRange: { } area })
+            throw new ArgumentException("The cell does not anchor an array formula.", nameof(anchor));
+
+        Writing(() =>
+        {
+            var members = area.Cells().Select(address => new SheetCell(anchor.SheetIndex, address)).ToList();
+            foreach (var member in members)
+            {
+                var previous = sheet[member.Address];
+                Track(member, previous, CellValue.Empty, null);
+                sheet[member.Address] = previous with { Value = CellValue.Empty, Formula = null, ArrayFormulaRange = null, IsArrayAnchor = false, ImplicitIntersection = false };
+                _formulas.Remove(member);
+                _aggregates.Forget(member);
+                _values.Remove(member);
+                _graph.ClearPrecedents(member);
+                _circular.Remove(member);
+            }
+            RecalculateFrom(members);
+        });
+    }
+
+    private void Writing(Action write)
+    {
+        _writing++;
+        try
+        {
+            write();
+        }
+        finally
+        {
+            _writing--;
+        }
+        Notify();
     }
 
     public IReadOnlyList<CellValue> EvaluateExpression(string formula, SheetCell origin)
@@ -635,19 +637,7 @@ public sealed class CalculationEngine
         _spills.ClearStale();
     }
 
-    public void RecalculateFrom(IEnumerable<SheetCell> changed)
-    {
-        _writing++;
-        try
-        {
-            RecalculateFromCore(changed);
-        }
-        finally
-        {
-            _writing--;
-        }
-        Notify();
-    }
+    public void RecalculateFrom(IEnumerable<SheetCell> changed) => Writing(() => RecalculateFromCore(changed));
 
     private readonly List<SheetCell> _batched = [];
 

@@ -35,6 +35,7 @@ public sealed class FolioDialogCommands(IActiveFolioContext context, IFolioForms
         var scope = new ParagraphDialogScope(editor.EffectiveParagraph(), [.. editor.Document.Styles.Page.All.Select(style => style.Name)])
         {
             DefaultTabInterval = editor.Document.Styles.DefaultTabInterval,
+            ListStyles = [.. editor.Document.Styles.List.All.Select(style => style.Name)],
         };
         if (await paragraphs.AskAsync(scope, "command.folio.format.paragraph.title", ct, tab).ConfigureAwait(true) is not { } answer) return;
         if (answer.DefaultTabInterval is { } interval) DefaultTabs(editor, interval);
@@ -44,7 +45,30 @@ public sealed class FolioDialogCommands(IActiveFolioContext context, IFolioForms
             using var transaction = editor.History.BeginTransaction("paragraph-format");
             if (answer.Properties != ParagraphProperties.None) documents.SetParagraph(editor.Document, editor.History, range, answer.Properties);
             if (answer.PageClear is { } clear) ClearPageStart(editor, range, clear);
+            if (answer.Outline is { } outline) SetOutline(editor, range, outline);
         }, editor.ParagraphRange());
+    }
+
+    private void SetOutline(FolioEditor editor, PulseOffice.Documents.Editing.DocumentRange range, ParagraphOutlineChange outline)
+    {
+        var paragraphs = editor.Services.Order.Between(editor.Document, range.Start, range.End).ToList();
+        if (paragraphs.Count == 0) return;
+        var recorder = new PulseOffice.Documents.Editing.EditRecorder(editor.Document, "paragraph-outline");
+        foreach (var (paragraph, index) in paragraphs.Select((paragraph, index) => (paragraph, index)))
+        {
+            recorder.Touch(paragraph);
+            paragraph.State = paragraph.State with
+            {
+                Content = paragraph.Content with
+                {
+                    OutlineLevel = outline.OutlineLevel,
+                    ListStyleName = outline.ListStyleName,
+                    ListSuppressed = false,
+                    ListRestart = index == 0 ? outline.ListRestart : paragraph.Content.ListRestart,
+                },
+            };
+        }
+        recorder.Commit(editor.History);
     }
 
     private void ClearPageStart(FolioEditor editor, PulseOffice.Documents.Editing.DocumentRange range, ParagraphPageClear clear)

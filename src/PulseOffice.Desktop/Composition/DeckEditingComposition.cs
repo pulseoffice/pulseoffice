@@ -152,6 +152,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Drawing.Layout.IBoxDistribution, PulseOffice.Drawing.Layout.BoxDistribution>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IColorCorrectionPresets, PulseOffice.UI.Controls.Objects.ColorCorrectionPresets>();
         services.AddSingleton<PulseOffice.Drawing.Freeform.IShapeConversion>(_ => new PulseOffice.Drawing.Freeform.ShapeConversion());
+        services.AddSingleton<PulseOffice.Drawing.Shapes.Geometry.ILiteralPathGeometry>(_ => new PulseOffice.Drawing.Shapes.Geometry.LiteralPathGeometry());
         services.AddSingleton<PulseOffice.Presentations.INativeAnimationPresetTable, PulseOffice.Presentations.NativeAnimationPresetTable>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationPresetRegistry, PulseOffice.Presentations.AnimationPresetRegistry>();
         services.AddSingleton<PulseOffice.Drawing.Freeform.IPathEditing, PulseOffice.Drawing.Freeform.PathEditing>();

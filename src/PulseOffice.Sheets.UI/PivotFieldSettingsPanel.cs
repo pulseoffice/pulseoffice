@@ -322,6 +322,77 @@ public sealed class PivotFieldSettingsPanel : UserControl
         _editor.Children.Add(count);
         _editor.Children.Add(direction.Row);
         _editor.Children.Add(by.Row);
+        BuildItemFilters(column, field, values);
+    }
+
+    private static readonly PivotLabelFilterKind[] LabelKinds = Enum.GetValues<PivotLabelFilterKind>();
+    private static readonly PivotValueFilterKind[] ValueKinds = Enum.GetValues<PivotValueFilterKind>();
+
+    private void BuildItemFilters(int column, PivotField field, IReadOnlyList<string> values)
+    {
+        var labelKind = Choice("pivot.settings.labelFilter",
+            LabelKinds.Select(kind => _kit["pivot.filter." + Camel(kind.ToString())]).Prepend(_kit["pivot.filter.none"]),
+            field.LabelFilter is { } label ? Array.IndexOf(LabelKinds, label.Kind) + 1 : 0);
+        var labelValue = new TextBox { Text = field.LabelFilter?.Value ?? string.Empty };
+        var labelSecond = new TextBox { Text = field.LabelFilter?.Second ?? string.Empty };
+        AutomationProperties.SetName(labelValue, _kit["pivot.settings.filterValue"]);
+        AutomationProperties.SetName(labelSecond, _kit["pivot.settings.filterSecond"]);
+        void Relabel() => _model.Configure(column, settings => settings with
+        {
+            LabelFilter = labelKind.Box.SelectedIndex <= 0 ? null
+                : new PivotLabelFilter(LabelKinds[labelKind.Box.SelectedIndex - 1], labelValue.Text ?? string.Empty,
+                    LabelKinds[labelKind.Box.SelectedIndex - 1] is PivotLabelFilterKind.Between or PivotLabelFilterKind.NotBetween ? labelSecond.Text ?? string.Empty : null),
+        });
+        labelKind.Box.SelectionChanged += (_, _) => Relabel();
+        Committed(labelValue, Relabel);
+        Committed(labelSecond, Relabel);
+        _editor.Children.Add(labelKind.Row);
+        _editor.Children.Add(Row("pivot.settings.filterValue", labelValue));
+        _editor.Children.Add(Row("pivot.settings.filterSecond", labelSecond));
+
+        var valueKind = Choice("pivot.settings.valueFilter",
+            ValueKinds.Select(kind => _kit["pivot.filter." + Camel(kind.ToString())]).Prepend(_kit["pivot.filter.none"]),
+            field.ValueFilter is { } byValue ? Array.IndexOf(ValueKinds, byValue.Kind) + 1 : 0);
+        var valueBy = Choice("pivot.settings.valueBy", values, Math.Clamp(field.ValueFilter?.ValueField ?? 0, 0, values.Count - 1));
+        var valueFirst = new TextBox { Text = field.ValueFilter?.Value.ToString(CultureInfo.CurrentCulture) ?? string.Empty };
+        var valueSecond = new TextBox { Text = field.ValueFilter?.Second?.ToString(CultureInfo.CurrentCulture) ?? string.Empty };
+        AutomationProperties.SetName(valueFirst, _kit["pivot.settings.filterValue"]);
+        AutomationProperties.SetName(valueSecond, _kit["pivot.settings.filterSecond"]);
+        void Revalue() => _model.Configure(column, settings => settings with
+        {
+            ValueFilter = valueKind.Box.SelectedIndex > 0
+                && double.TryParse(valueFirst.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var first)
+                ? new PivotValueFilter(ValueKinds[valueKind.Box.SelectedIndex - 1], Math.Max(0, valueBy.Box.SelectedIndex), first,
+                    double.TryParse(valueSecond.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var second) ? second : null)
+                : null,
+        });
+        valueKind.Box.SelectionChanged += (_, _) => Revalue();
+        valueBy.Box.SelectionChanged += (_, _) => Revalue();
+        Committed(valueFirst, Revalue);
+        Committed(valueSecond, Revalue);
+        _editor.Children.Add(valueKind.Row);
+        _editor.Children.Add(valueBy.Row);
+        _editor.Children.Add(Row("pivot.settings.filterValue", valueFirst));
+        _editor.Children.Add(Row("pivot.settings.filterSecond", valueSecond));
+    }
+
+    private void Committed(TextBox box, Action commit)
+    {
+        var committed = box.Text;
+        void Commit()
+        {
+            if (box.Text == committed) return;
+            committed = box.Text;
+            commit();
+        }
+
+        box.LostFocus += (_, _) => Commit();
+        box.AddHandler(InputElement.KeyDownEvent, (_, args) =>
+        {
+            if (args.Key != Key.Enter) return;
+            Commit();
+            args.Handled = true;
+        }, RoutingStrategies.Tunnel);
     }
 
     private void BuildItems(int column, PivotField field)
@@ -360,12 +431,14 @@ public sealed class PivotFieldSettingsPanel : UserControl
         columns.IsCheckedChanged += (_, _) => _model.Options = _model.Options with { GrandTotalColumns = columns.IsChecked == true };
         var repeat = _kit.Check("pivot.settings.repeatLabels", options.RepeatLabels);
         repeat.IsCheckedChanged += (_, _) => _model.Options = _model.Options with { RepeatLabels = repeat.IsChecked == true };
+        var blank = _kit.Check("pivot.settings.blankRows", options.BlankRows);
+        blank.IsCheckedChanged += (_, _) => _model.Options = _model.Options with { BlankRows = blank.IsChecked == true };
         var panel = new StackPanel
         {
             Spacing = _kit.Metrics.SpacingSmall,
             Children = { _kit.Caption("pivot.settings.table") },
         };
-        panel.Children.AddRange([layout.Row, rows, columns, repeat]);
+        panel.Children.AddRange([layout.Row, rows, columns, repeat, blank]);
         return panel;
     }
 

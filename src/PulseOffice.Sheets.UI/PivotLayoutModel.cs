@@ -2,14 +2,14 @@ using PulseOffice.Sheets.Pivot;
 
 namespace PulseOffice.Sheets.UI;
 
-public sealed record PivotTableOptions(PivotLayout Layout, bool GrandTotalRows, bool GrandTotalColumns, bool RepeatLabels)
+public sealed record PivotTableOptions(PivotLayout Layout, bool GrandTotalRows, bool GrandTotalColumns, bool RepeatLabels, bool BlankRows = false)
 {
     public static PivotTableOptions Default { get; } = new(PivotLayout.Compact, true, true, false);
 
     public static PivotTableOptions Of(PivotDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return new(definition.Layout, definition.ShowGrandTotalRows, definition.ShowGrandTotalColumns, definition.RepeatItemLabels);
+        return new(definition.Layout, definition.ShowGrandTotalRows, definition.ShowGrandTotalColumns, definition.RepeatItemLabels, definition.InsertBlankRows);
     }
 
     public PivotDefinition ApplyTo(PivotDefinition definition)
@@ -21,6 +21,7 @@ public sealed record PivotTableOptions(PivotLayout Layout, bool GrandTotalRows, 
             ShowGrandTotalRows = GrandTotalRows,
             ShowGrandTotalColumns = GrandTotalColumns,
             RepeatItemLabels = RepeatLabels,
+            InsertBlankRows = BlankRows,
         };
     }
 }

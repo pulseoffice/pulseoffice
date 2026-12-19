@@ -59,14 +59,24 @@ public sealed class SourcePivotPreviewer(IPivotEngine engine, IPivotSource sourc
         var rowFields = fields.Where(field => field.Area == PivotArea.Row).OrderBy(field => field.AreaOrder).ToList();
         var columnFields = fields.Where(field => field.Area == PivotArea.Column).OrderBy(field => field.AreaOrder).ToList();
 
+        var shownColumns = Kept(table.Columns.Count, columns - 1, index => table.Columns[index].Node.Kind == PivotNodeKind.GrandTotal);
+        var shownRows = Kept(table.Rows.Count, rows - 1, index => table.Rows[index].Kind == PivotNodeKind.GrandTotal);
         var result = new List<IReadOnlyList<string>>
         {
-            (List<string>)[string.Empty, .. table.Columns.Take(columns - 1).Select(column => fields.Any(field => field.Area == PivotArea.Column) ? Header(column, columnFields) : column.Field.Label)],
+            (List<string>)[string.Empty, .. shownColumns.Select(column => columnFields.Count > 0 ? Header(table.Columns[column], columnFields) : table.Columns[column].Field.Label)],
         };
-        for (var row = 0; row < Math.Min(table.Rows.Count, rows - 1); row++)
+        foreach (var row in shownRows)
             result.Add((List<string>)[new string(' ', table.Rows[row].Depth * 2) + Label(table.Rows[row], rowFields),
-                .. Enumerable.Range(0, Math.Min(table.Columns.Count, columns - 1)).Select(column => Written(table.Value(row, column), table.Columns[column].Field))]);
+                .. shownColumns.Select(column => Written(table.Value(row, column), table.Columns[column].Field))]);
         return result;
+    }
+
+    private List<int> Kept(int count, int room, Func<int, bool> isTotal)
+    {
+        if (room <= 0) return [];
+        if (count <= room) return [.. Enumerable.Range(0, count)];
+        var totals = Enumerable.Range(0, count).Where(isTotal).TakeLast(Math.Max(room - 1, 0)).ToList();
+        return [.. Enumerable.Range(0, count).Where(index => !isTotal(index)).Take(room - totals.Count), .. totals];
     }
 
     private string Written(Values.CellValue value, PivotField field)

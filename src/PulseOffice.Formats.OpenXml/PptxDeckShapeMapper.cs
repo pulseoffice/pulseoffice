@@ -31,7 +31,7 @@ public sealed class PptxDeckShapeMapper
         _vectors = new DeckVectorPictureCodec(fallback, new DrawingML.OoxmlSvgBlip());
         var styles = new XlsxShapeStyleMapper();
         _shapes = new DeckPresetShapeCodec(styles, new ShapePresets());
-        _freeforms = new DeckFreeformReader(styles);
+        _freeforms = new DeckFreeformReader(styles, new PulseOffice.Drawing.Shapes.Geometry.LiteralPathGeometry());
         _fontwork = new DeckFontworkCodec(styles);
         _connections = new DeckConnectionShapeReader(styles, new ConnectorPresetPaths(), new OoxmlConnectionSites());
         _scenes = new DeckSceneCodec(styles);
@@ -52,7 +52,7 @@ public sealed class PptxDeckShapeMapper
 
     public ObjectElement? ReadGeometry(P.Shape shape, string id) => Locked(_freeforms.Read(shape, id), shape);
 
-    public ObjectElement? ReadShape(P.Shape shape, string id) => Locked(_shapes.Read(shape, id), shape);
+    public ObjectElement? ReadShape(P.Shape shape, string id) => Locked(_shapes.Read(shape, id) ?? _freeforms.Read(shape, id), shape);
 
     public ObjectElement? ReadScene(P.Shape shape, string id) => Locked(_scenes.Read(shape, id) ?? _shapes.Read(shape, id), shape);
 

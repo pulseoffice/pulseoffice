@@ -46,7 +46,7 @@ internal sealed class OdtStyleLookup(OdtCharacterCodec characters, OdtParagraphC
             return new AutomaticParagraph(name is null ? null : context.StyleNames.Resolve(name), ParagraphProperties.None, CharacterProperties.None, null, false);
 
         var text = style.Element(Style + "text-properties");
-        var paragraph = paragraphs.Read(style.Element(Style + "paragraph-properties"), text);
+        var paragraph = paragraphs.Read(style.Element(Style + "paragraph-properties"), text, context.Drawings);
         var character = characters.Read(text, context.FontFaces).Properties;
         var parent = (string?)style.Attribute(Style + "parent-style-name") is { } p ? context.StyleNames.Resolve(p) : null;
         var master = (string?)style.Attribute(Style + "master-page-name") is { Length: > 0 } m ? context.PageNames.Resolve(m) : null;
@@ -993,8 +993,11 @@ internal sealed class OdtTableReader(OdtMeasure measure, OdtStyleNames names, Od
     }
 }
 
-internal sealed class OdtSectionReader(OdtColumnsCodec columns, OdtIndexCodec indexes) : OdtXml
+internal sealed class OdtSectionReader(OdtColumnsCodec columns, OdtIndexCodec indexes, OdtMeasure measure) : OdtXml
 {
+    private PulseOffice.Foundation.Units.Twip Indent(XElement? properties, string side) =>
+        measure.Twips((string?)properties?.Attribute(Fo + side)) is { Value: > 0 and < 1440 * 50 } indent ? indent : PulseOffice.Foundation.Units.Twip.Zero;
+
     public bool HandlesIndex(XName name) => indexes.Handles(name);
 
     public SectionBlock ReadIndex(XElement element, OdtReadContext context, OdtBlockReader blocks)
@@ -1045,6 +1048,8 @@ internal sealed class OdtSectionReader(OdtColumnsCodec columns, OdtIndexCodec in
             CollectsEndnotes = properties?.Elements(Text + "notes-configuration").Any(configuration => (string?)configuration.Attribute(Text + "note-class") == "endnote") == true,
             Condition = (string?)element.Attribute(Text + "condition"),
             StartsInNextColumn = (string?)element.Attribute(Pt + "starts-in-next-column") == "true",
+            IndentLeft = Indent(properties, "margin-left"),
+            IndentRight = Indent(properties, "margin-right"),
             LinkedFile = (string?)element.Element(Text + "section-source")?.Attribute(Xlink + "href") is { } source ? new LinkedFiles().FromPackageHref(source) : null,
         };
     }

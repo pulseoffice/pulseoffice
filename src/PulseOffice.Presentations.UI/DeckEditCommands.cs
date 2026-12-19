@@ -47,6 +47,7 @@ public sealed class DeckEditCommands(
         ("push", TransitionKind.Push),
         ("wipe", TransitionKind.Wipe),
         ("split", TransitionKind.Split),
+        ("reveal", TransitionKind.Reveal),
         ("cover", TransitionKind.Cover),
         ("uncover", TransitionKind.Uncover),
         ("cut", TransitionKind.Cut),

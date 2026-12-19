@@ -23,7 +23,7 @@ public sealed class Round234EmptySectionTests
     [Fact]
     public void The_strip_layout_shows_empty_sections_as_headers_in_place()
     {
-        var items = new SlideStripLayout().Items(_deck);
+        var items = new SlideStripLayout().Items(_deck, null);
 
         Assert.Equal(["slide", "Empty", "slide", "slide", "Tail"], items.Select(item => item.Header?.Name ?? "slide"));
         Assert.True(items[1].Header!.IsEmpty);

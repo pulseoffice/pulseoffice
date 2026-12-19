@@ -54,7 +54,7 @@ public sealed class CharacterFormatTabs(
         var font = texts["textFormat.section.font"];
         var effects = texts["textFormat.section.effects"];
         var main = new List<FormField>();
-        if (request.Offers(CharacterFeatures.Font)) main.Add(new FontField("font", texts["textFormat.character.font"], current.Font, fonts) { Section = font });
+        if (request.Offers(CharacterFeatures.Font)) main.Add(new FontField("font", texts["textFormat.character.font"], current.Font, fonts) { Section = font, Inherited = request.InheritedFont });
         if (request.Offers(CharacterFeatures.Style))
             main.Add(new IconChoiceField("fontStyle", texts["textFormat.character.style"], StyleChoices(), icons, (current.Bold ? 1 : 0) + (current.Italic ? 2 : 0)) { ShowLabels = true, Section = font });
         if (request.Offers(CharacterFeatures.Size))

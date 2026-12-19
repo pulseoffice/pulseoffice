@@ -128,6 +128,8 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         if (section.CollectsEndnotes is { } collects) entry.Add(new XAttribute("endnotes", collects ? "collect" : "keep"));
         if (section.Condition is { } condition) entry.Add(new XAttribute("condition", condition));
         if (section.LinkedFile is { } link) entry.Add(new XAttribute("link", link));
+        if (section.IndentLeft.Value > 0) entry.Add(new XAttribute("indent-left", section.IndentLeft.Value.ToString(CultureInfo.InvariantCulture)));
+        if (section.IndentRight.Value > 0) entry.Add(new XAttribute("indent-right", section.IndentRight.Value.ToString(CultureInfo.InvariantCulture)));
         Mark(first, last, entry, writing);
     }
 
@@ -190,7 +192,12 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         section.CollectsEndnotes = entry.Attribute("endnotes")?.Value switch { "collect" => true, "keep" => false, _ => null };
         section.Condition = entry.Attribute("condition")?.Value;
         section.LinkedFile = entry.Attribute("link")?.Value;
+        section.IndentLeft = Indent(entry.Attribute("indent-left")?.Value);
+        section.IndentRight = Indent(entry.Attribute("indent-right")?.Value);
     }
+
+    private PulseOffice.Foundation.Units.Twip Indent(string? text) =>
+        int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var twips) && twips is > 0 and < 1440 * 50 ? new(twips) : PulseOffice.Foundation.Units.Twip.Zero;
 
     private byte[]? Key(string? text)
     {

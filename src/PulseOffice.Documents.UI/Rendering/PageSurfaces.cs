@@ -18,6 +18,11 @@ public interface IPageSurface
 {
     void Fill(LayoutRect rect, uint argb);
 
+    void Area(LayoutRect rect, PulseOffice.Drawing.Shapes.ShapeFill fill)
+    {
+        if (fill.RepresentativeArgb is { } argb && argb >> 24 != 0) Fill(rect, argb);
+    }
+
     void Line(double x1, double y1, double x2, double y2, uint argb, double thickness, PageStroke stroke = PageStroke.Solid);
 
     void Frame(LayoutRect rect, uint argb, double thickness, PageStroke stroke = PageStroke.Solid);
@@ -57,15 +62,23 @@ public interface IPageSurfaceFactory
 }
 
 public sealed class PageSurfaceFactory(
-    IRunPainting runs, PulseOffice.UI.Embedding.IContentPainter painter, IEmbeddedRasterizer rasterizer, PulseOffice.Drawing.Printing.IObjectPathBuilder paths) : IPageSurfaceFactory
+    IRunPainting runs, PulseOffice.UI.Embedding.IContentPainter painter, IEmbeddedRasterizer rasterizer, PulseOffice.Drawing.Printing.IObjectPathBuilder paths,
+    PulseOffice.UI.Controls.Shapes.IShapeBrushes brushes) : IPageSurfaceFactory
 {
-    public IPageSurface Screen(DrawingContext context, string? language = null) => new DrawingSurface(context, runs, painter, language);
+    public IPageSurface Screen(DrawingContext context, string? language = null) => new DrawingSurface(context, runs, painter, language, brushes);
 
     public IPageSurface Print(IPageCanvas canvas, string? language = null) => new CanvasSurface(canvas, rasterizer, paths, language);
 }
 
-public sealed class DrawingSurface(DrawingContext context, IRunPainting runs, PulseOffice.UI.Embedding.IContentPainter painter, string? language = null) : IPageSurface
+public sealed class DrawingSurface(DrawingContext context, IRunPainting runs, PulseOffice.UI.Embedding.IContentPainter painter, string? language = null,
+    PulseOffice.UI.Controls.Shapes.IShapeBrushes? brushes = null) : IPageSurface
 {
+    public void Area(LayoutRect rect, PulseOffice.Drawing.Shapes.ShapeFill fill)
+    {
+        if (brushes?.Fill(fill, Rect(rect)) is { } brush) context.FillRectangle(brush, Rect(rect));
+        else if (fill.RepresentativeArgb is { } argb && argb >> 24 != 0) Fill(rect, argb);
+    }
+
     private readonly Stack<DrawingContext.PushedState?> _turns = new();
 
     private PulseOffice.UI.Controls.Shapes.ShapeSurroundings _backdrop = new() { Language = language };
@@ -162,6 +175,20 @@ public sealed class CanvasSurface(IPageCanvas canvas, IEmbeddedRasterizer raster
     }
 
     public void Fill(LayoutRect rect, uint argb) => canvas.FillRectangle(Rect(_turns.Bounds(rect)), Color(argb));
+
+    private readonly PulseOffice.Drawing.Shapes.ShapeOutline _rectangle = new([new PulseOffice.Drawing.Shapes.ShapeFigure(
+        [new PulseOffice.Drawing.Shapes.MoveSegment(new(0, 0)), new PulseOffice.Drawing.Shapes.LineSegment(new(1, 0)), new PulseOffice.Drawing.Shapes.LineSegment(new(1, 1)),
+            new PulseOffice.Drawing.Shapes.LineSegment(new(0, 1)), PulseOffice.Drawing.Shapes.CloseSegment.Instance])]);
+
+    public void Area(LayoutRect rect, PulseOffice.Drawing.Shapes.ShapeFill fill)
+    {
+        if (!fill.IsVisible || fill.RepresentativeArgb is not { } argb) return;
+        var gradient = fill.Kind == PulseOffice.Drawing.Shapes.ShapeFillKind.Gradient
+            ? new PrintGradient(PrintColor.FromHex(fill.Gradient.StartHex), PrintColor.FromHex(fill.Gradient.EndHex), fill.Gradient.AngleDegrees,
+                fill.Gradient.Kind is not PulseOffice.Drawing.Shapes.GradientKind.Linear and not PulseOffice.Drawing.Shapes.GradientKind.Axial)
+            : null;
+        canvas.DrawPath(new PrintPath(_rectangle, Rect(_turns.Bounds(rect))) { Fill = Color(argb), Gradient = gradient, FillOpacity = Math.Clamp(fill.Opacity, 0, 1), Stroke = null, StrokeWidth = PulseOffice.Foundation.Units.Twip.Zero });
+    }
 
     public void Line(double x1, double y1, double x2, double y2, uint argb, double thickness, PageStroke stroke = PageStroke.Solid)
     {

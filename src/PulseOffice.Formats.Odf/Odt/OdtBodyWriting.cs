@@ -108,7 +108,7 @@ internal sealed class OdtParagraphWriter(
             : null;
         var lineNumber = content.LineNumberRestart ?? impliedLineNumber;
 
-        var paragraphElement = codec.Paragraph(properties);
+        var paragraphElement = codec.Paragraph(properties, session);
         if (lineNumber is { } restart)
         {
             paragraphElement ??= new XElement(Style + "paragraph-properties");
@@ -787,7 +787,7 @@ internal sealed class OdtTableFormulas(ITableFormulaParser parser, ITableFormula
         cell.Content.Blocks.OfType<ParagraphBlock>().SelectMany(paragraph => paragraph.Content.Runs).Select(run => run.Language).FirstOrDefault(language => !string.IsNullOrEmpty(language));
 }
 
-internal sealed class OdtSectionWriter(OdtColumnsCodec columns, OdtIndexCodec indexes, ISectionNoteCollection collection) : OdtXml
+internal sealed class OdtSectionWriter(OdtColumnsCodec columns, OdtIndexCodec indexes, ISectionNoteCollection collection, OdtMeasure measure) : OdtXml
 {
     private readonly OdtNextColumnBreak _breaks = new();
 
@@ -795,6 +795,8 @@ internal sealed class OdtSectionWriter(OdtColumnsCodec columns, OdtIndexCodec in
     {
         var properties = new XElement(Style + "section-properties", columns.Write(section.Columns));
         if (!section.Columns.Balanced) properties.Add(new XAttribute(Text + "dont-balance-text-columns", "true"));
+        if (section.IndentLeft.Value > 0) properties.Add(new XAttribute(Fo + "margin-left", measure.Length(section.IndentLeft)));
+        if (section.IndentRight.Value > 0) properties.Add(new XAttribute(Fo + "margin-right", measure.Length(section.IndentRight)));
         if (section.Index is null && session.Document.Body.Blocks.Contains(section) && collection.CollectsEndnotes(session.Document, section))
             properties.Add(new XElement(Text + "notes-configuration", new XAttribute(Text + "note-class", "endnote")));
         if (section.Index is { } index) return indexes.Write(section, index, sink.Register("section", null, [properties], "Sect"), sink, session, blocks);

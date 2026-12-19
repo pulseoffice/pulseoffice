@@ -20,6 +20,9 @@ public sealed class XlsxPivotMapper
     private readonly XlsxPivotExternalSources _external = new();
     private readonly XlsxPivotGroupReader _groups = new();
     private readonly XlsxPivotGroupWriter _groupWriter = new();
+    private readonly XlsxPivotItemsWriter _items = new();
+    private readonly XlsxPivotFilters _filters = new();
+    private readonly XlsxPivotNumberFormats _formats = new();
     private PulseOffice.Sheets.CalculationSettings _calendar = PulseOffice.Sheets.CalculationSettings.Default;
     private const int DataLayoutField = -2;
 
@@ -71,7 +74,7 @@ public sealed class XlsxPivotMapper
         if (field.Area == PivotArea.Value)
             return _aggregations.ContainsKey(field.Aggregation)
                 && (field.DisplayMode == ValueDisplayMode.Normal || _displayModes.ContainsKey(field.DisplayMode) || _extendedModes.ContainsKey(field.DisplayMode));
-        return field.DateGrouping == DateGrouping.None && field.NumericGroupInterval is null;
+        return field.DateGrouping == DateGrouping.None && field.NumericGroupInterval is null && field.ManualGroups.Count == 0;
     }
 
     public bool Describes(PivotField field, IEnumerable<CellValue> sourceValues)
@@ -132,7 +135,7 @@ public sealed class XlsxPivotMapper
 
             var tablePart = destinationPart.AddNewPart<PivotTablePart>();
             tablePart.AddPart(cachePart);
-            tablePart.PivotTableDefinition = Definition(pivot, columns, groups, cacheId, new PivotFormatTarget(workbook.NumberFormats, styles));
+            tablePart.PivotTableDefinition = Definition(pivot, columns, groups, cacheId, new PivotFormatTarget(workbook.NumberFormats, styles), BuiltTable(workbook, pivot));
             tablePart.PivotTableDefinition.Save();
 
             caches.AppendChild(new PivotCache { CacheId = cacheId, Id = workbookPart.GetIdOfPart(cachePart) });
@@ -267,12 +270,45 @@ public sealed class XlsxPivotMapper
         return records;
     }
 
-    private PivotTableDefinition Definition(PivotDefinition pivot, List<CacheColumn> columns, XlsxPivotGroups groups, uint cacheId, PivotFormatTarget formats)
+    private PivotTable? BuiltTable(Workbook workbook, PivotDefinition pivot)
+    {
+        if (!pivot.IsValid || new PivotSources().Open(workbook, pivot) is not { } source) return null;
+        var engine = new PivotEngine(new PivotAggregator(), new PivotGrouping(_calendar.DateOf),
+            new PivotFormulas(new PulseOffice.Sheets.Engine.Parsing.FormulaParser()));
+        var table = engine.Build(pivot, source);
+        return table.IsEmpty ? null : table;
+    }
+
+    private Func<int, string, int?> ItemIndexer(PivotDefinition pivot, List<CacheColumn> columns, XlsxPivotGroups groups, List<int> axis) =>
+        ItemIndexer(columns, groups, axis, new Dictionary<int, Dictionary<string, int>>());
+
+    private Func<int, string, int?> ItemIndexer(List<CacheColumn> columns, XlsxPivotGroups groups, List<int> axis, Dictionary<int, Dictionary<string, int>> discrete) =>
+        (level, key) =>
+        {
+            if (level >= axis.Count || axis[level] < 0) return null;
+            var field = axis[level];
+            if (groups.DiscreteItemsOf(field) is { } named)
+            {
+                if (!discrete.TryGetValue(field, out var positions))
+                {
+                    positions = new Dictionary<string, int>(StringComparer.Ordinal);
+                    for (var position = 0; position < named.Count; position++) positions.TryAdd(named[position], position);
+                    discrete[field] = positions;
+                }
+                return positions.TryGetValue(PivotValues.NameOf(key), out var at) ? at : null;
+            }
+            if (groups.IsRangeGrouped(field) || field >= columns.Count) return null;
+            var found = columns[field].IndexOfKey(key);
+            return found >= 0 ? found : null;
+        };
+
+    private PivotTableDefinition Definition(PivotDefinition pivot, List<CacheColumn> columns, XlsxPivotGroups groups, uint cacheId, PivotFormatTarget formats, PivotTable? table)
     {
         var compact = pivot.Layout == PivotLayout.Compact;
         var outline = pivot.Layout != PivotLayout.Tabular;
         var placed = pivot.Fields.Where(field => !field.IsCalculated).ToList();
-        var location = pivot.OutputRange ?? new CellRange(pivot.Destination, pivot.Destination);
+        var output = pivot.OutputRange ?? new CellRange(pivot.Destination, pivot.Destination);
+        var location = new CellRange(new CellAddress(Math.Min(output.Start.Row + pivot.PageRowCount, output.End.Row), output.Start.Column), output.End);
 
         var definition = new PivotTableDefinition
         {
@@ -307,7 +343,9 @@ public sealed class XlsxPivotMapper
             Reference = location.ToString(),
             FirstHeaderRow = 1u,
             FirstDataRow = (uint)Math.Max(pivot.In(PivotArea.Column).Count(), 1),
-            FirstDataColumn = (uint)Math.Max(Expanded(Axis(pivot, columns, PivotArea.Row), groups).Count, 1),
+            FirstDataColumn = (uint)(compact ? 1 : Math.Max(Expanded(Axis(pivot, columns, PivotArea.Row), groups).Count, 1)),
+            RowPageCount = pivot.PageRowCount > 0 ? (uint)(pivot.PageRowCount - 1) : null,
+            ColumnsPerPage = pivot.PageRowCount > 0 ? 1u : null,
         });
 
         var fields = new PivotFields { Count = (uint)(columns.Count + groups.DerivedCount) };
@@ -322,8 +360,13 @@ public sealed class XlsxPivotMapper
 
         if (rows.Count > 0)
             definition.AppendChild(new RowFields(rows.Select(index => new Field { Index = index })) { Count = (uint)rows.Count });
+        if (rows.Count != pivot.In(PivotArea.Row).Count() || columnAxis.Count - (values.Count > 1 ? 1 : 0) != pivot.In(PivotArea.Column).Count()) table = null;
+        if (table is not null && _items.RowItems(table, pivot.In(PivotArea.Row).ToList(), ItemIndexer(pivot, columns, groups, rows)) is { } rowItems)
+            definition.AppendChild(rowItems);
         if (columnAxis.Count > 0)
             definition.AppendChild(new ColumnFields(columnAxis.Select(index => new Field { Index = index })) { Count = (uint)columnAxis.Count });
+        if (table is not null && _items.ColumnItems(table, pivot.In(PivotArea.Column).ToList(), values.Count, ItemIndexer(pivot, columns, groups, Expanded(Axis(pivot, columns, PivotArea.Column), groups))) is { } columnItems)
+            definition.AppendChild(columnItems);
 
         var pages = Axis(pivot, columns, PivotArea.Filter);
         if (pages.Count > 0)
@@ -342,7 +385,7 @@ public sealed class XlsxPivotMapper
             ShowLastColumn = true,
         });
 
-        if (TopFilters(pivot, columns) is { } topFilters) definition.AppendChild(topFilters);
+        if (_filters.Write(pivot, field => IndexOf(field, columns), groups) is { } itemFilters) definition.AppendChild(itemFilters);
 
         return definition;
     }
@@ -354,7 +397,7 @@ public sealed class XlsxPivotMapper
     {
         var sourceIndex = groups.BaseOf(index);
         var derived = groups.IsDerived(index);
-        var axisField = pivot.Fields.FirstOrDefault(field => !field.IsCalculated && field.Area is PivotArea.Row or PivotArea.Column or PivotArea.Filter
+        var axisField = groups.IsDiscreteBase(index) ? null : pivot.Fields.FirstOrDefault(field => !field.IsCalculated && field.Area is PivotArea.Row or PivotArea.Column or PivotArea.Filter
             && IndexOf(field, columns) == sourceIndex);
         var isData = !derived && pivot.Fields.Any(field => !field.IsCalculated && field.Area == PivotArea.Value && IndexOf(field, columns) == index);
 
@@ -376,27 +419,31 @@ public sealed class XlsxPivotMapper
             PivotArea.Column => PivotTableAxisValues.AxisColumn,
             _ => PivotTableAxisValues.AxisPage,
         };
-        if (!derived && axisField.DisplayName is { Length: > 0 } label) element.Name = label;
+        if ((!derived || axisField.ManualGroups.Count > 0) && axisField.DisplayName is { Length: > 0 } label) element.Name = label;
         if (axisField.SortDescending) element.SortType = FieldSortValues.Descending;
         else element.SortType = FieldSortValues.Ascending;
         if (!axisField.ShowSubtotals) element.DefaultSubtotal = false;
+        if (pivot.InsertBlankRows && axisField.Area == PivotArea.Row) element.InsertBlankRow = true;
         if (axisField.Area == PivotArea.Filter && axisField.ExcludedValues.Count > 0) element.MultipleItemSelectionAllowed = true;
 
         var items = new Items();
         if (groupItems >= 0)
             for (var item = 0; item < groupItems; item++) items.AppendChild(new Item { Index = (uint)item });
         else
+        {
+            var excluded = axisField.ExcludedValues.ToHashSet(StringComparer.Ordinal);
             for (var item = 0; item < column.Items.Count; item++)
                 items.AppendChild(new Item
                 {
                     Index = (uint)item,
-                    Hidden = axisField.ExcludedValues.Contains(KeyOf(column.Items[item])) ? true : null,
+                    Hidden = excluded.Contains(KeyOf(column.Items[item])) ? true : null,
                 });
+        }
         if (axisField.ShowSubtotals) items.AppendChild(new Item { ItemType = ItemValues.Default });
         items.Count = (uint)items.ChildElements.Count;
         element.AppendChild(items);
 
-        if (!derived && axisField.SortByValue is { } byValue && WrittenDataIndex(pivot, byValue) is { } dataIndex)
+        if (!derived && axisField.SortByValue is { } byValue && _filters.WrittenDataIndex(pivot, byValue) is { } dataIndex)
             element.AppendChild(new AutoSortScope(new DocumentFormat.OpenXml.Spreadsheet.PivotArea(
                 new PivotAreaReferences(new PivotAreaReference(new FieldItem { Val = dataIndex })
                 { Field = DataReferenceField, Count = 1u, Selected = false })
@@ -423,7 +470,7 @@ public sealed class XlsxPivotMapper
             BaseItem = 0u,
         };
 
-        if (field.NumberFormat is { Length: > 0 } code && FileFormatId(code, formats) is { } formatId)
+        if (field.NumberFormat is { Length: > 0 } code && _formats.FileFormatId(code, formats) is { } formatId)
             data.NumberFormatId = formatId;
 
         var standard = _displayModes.TryGetValue(field.DisplayMode, out var mode);
@@ -482,7 +529,7 @@ public sealed class XlsxPivotMapper
     {
         if (item.Kind == PivotBaseItemKind.Next) return NextBaseItem;
         if (item.Kind != PivotBaseItemKind.Named || column is null) return PreviousBaseItem;
-        var position = column.Items.FindIndex(value => string.Equals(KeyOf(value), item.Key, StringComparison.Ordinal));
+        var position = item.Key is { } key ? column.IndexOfKey(key) : -1;
         return position < 0 ? PreviousBaseItem : (uint)position;
     }
 
@@ -515,75 +562,11 @@ public sealed class XlsxPivotMapper
             ?? axes.FirstOrDefault();
     }
 
-    private uint? FileFormatId(string code, PivotFormatTarget formats)
-    {
-        foreach (var (id, builtIn) in PulseOffice.Sheets.Formatting.NumberFormatCatalog.BuiltInFormats)
-            if (string.Equals(builtIn, code, StringComparison.OrdinalIgnoreCase)) return (uint)id;
-        if (formats.Styles is null) return null;
-        var custom = formats.Catalog.Register(code);
-        return formats.Styles.DeclareNumberFormat(custom, code);
-    }
-
-    private string? FormatCodeOf(uint? fileId, IReadOnlyDictionary<uint, string> codes)
-    {
-        if (fileId is not { } id || id == 0) return null;
-        if (codes.TryGetValue(id, out var code)) return code;
-        return PulseOffice.Sheets.Formatting.NumberFormatCatalog.BuiltInFormats.TryGetValue((int)id, out var builtIn) ? builtIn : null;
-    }
-
-    private Dictionary<uint, string> FormatCodes(WorkbookPart workbookPart)
-    {
-        var codes = new Dictionary<uint, string>();
-        foreach (var format in workbookPart.WorkbookStylesPart?.Stylesheet?.NumberingFormats?.Elements<NumberingFormat>() ?? [])
-            if (format.NumberFormatId?.Value is { } id && format.FormatCode?.Value is { Length: > 0 } code) codes.TryAdd(id, code);
-        return codes;
-    }
-
-    private uint? WrittenDataIndex(PivotDefinition pivot, int valueIndex)
-    {
-        var values = pivot.In(PivotArea.Value).ToList();
-        if (valueIndex < 0 || valueIndex >= values.Count || values[valueIndex].IsCalculated) return null;
-        return (uint)values.Take(valueIndex).Count(field => !field.IsCalculated);
-    }
-
-    private int? ModelValueIndex(List<PivotField> fields, uint dataIndex)
-    {
-        var values = fields.Where(field => field.Area == PivotArea.Value).OrderBy(field => field.AreaOrder).ToList();
-        return dataIndex < values.Count ? (int)dataIndex : null;
-    }
-
     private uint? SortedByData(DocumentFormat.OpenXml.Spreadsheet.PivotField? field) =>
         field?.GetFirstChild<AutoSortScope>()?.Descendants<PivotAreaReference>()
             .Where(reference => reference.Field?.Value == DataReferenceField)
             .Select(reference => reference.Elements<FieldItem>().FirstOrDefault()?.Val?.Value)
             .FirstOrDefault();
-
-    private PivotFilters? TopFilters(PivotDefinition pivot, List<CacheColumn> columns)
-    {
-        var filters = new PivotFilters();
-        var id = 1u;
-        foreach (var field in pivot.Fields.Where(candidate => !candidate.IsCalculated && candidate.Area is PivotArea.Row or PivotArea.Column))
-        {
-            if (field.TopFilter is not { Count: > 0 } top || WrittenDataIndex(pivot, top.ValueField) is not { } measure) continue;
-            if (IndexOf(field, columns) is not (var at and >= 0)) continue;
-            filters.AppendChild(new PivotFilter(new AutoFilter(new FilterColumn(new Top10
-            {
-                Val = top.Count,
-                FilterValue = top.Count,
-                Top = top.FromBottom ? false : null,
-            }) { ColumnId = 0u }) { Reference = "A1" })
-            {
-                Field = (uint)at,
-                Type = PivotFilterValues.Count,
-                EvaluationOrder = -1,
-                Id = id++,
-                MeasureField = measure,
-            });
-        }
-        if (!filters.HasChildren) return null;
-        filters.Count = (uint)filters.ChildElements.Count;
-        return filters;
-    }
 
     private const string FillDownExtension = "{2946ED86-A175-432a-8AC1-64E0C546D7DE}";
 
@@ -612,7 +595,7 @@ public sealed class XlsxPivotMapper
 
         var sheets = workbookPart.Workbook?.Sheets?.Elements<DocumentFormat.OpenXml.Spreadsheet.Sheet>().ToList() ?? [];
         var sources = new XlsxPivotSourceResolver(workbookPart);
-        var formatCodes = FormatCodes(workbookPart);
+        var formatCodes = _formats.FormatCodes(workbookPart);
         var external = 0;
 
         foreach (var sheet in sheets)
@@ -682,7 +665,7 @@ public sealed class XlsxPivotMapper
                 DisplayMode = ExtendedModeOf(data) ?? (mode is { } shown ? _displayModes.FirstOrDefault(pair => pair.Value == shown, new(ValueDisplayMode.Normal, shown)).Key : ValueDisplayMode.Normal),
                 BaseField = BaseNameOf(data, cacheFields),
                 BaseItem = BaseItemOf(data, cacheFields, pivotFields),
-                NumberFormat = FormatCodeOf(data.NumberFormatId?.Value, formatCodes),
+                NumberFormat = _formats.FormatCodeOf(data.NumberFormatId?.Value, formatCodes),
                 DisplayName = caption is null || caption == DefaultCaption(aggregation, name) || caption == "Sum of " + name || caption == "Count of " + name ? null : caption,
             });
         }
@@ -690,7 +673,7 @@ public sealed class XlsxPivotMapper
         for (var at = 0; at < fields.Count; at++)
         {
             if (fields[at].Area is not (PivotArea.Row or PivotArea.Column) || fields[at].SourceColumnIndex >= pivotFields.Count) continue;
-            if (SortedByData(pivotFields[fields[at].SourceColumnIndex]) is { } sortData && ModelValueIndex(fields, sortData) is { } sortIndex)
+            if (SortedByData(pivotFields[fields[at].SourceColumnIndex]) is { } sortData && _filters.ModelValueIndex(fields, sortData) is { } sortIndex)
                 fields[at] = fields[at] with { SortByValue = sortIndex };
         }
         foreach (var filter in definition.GetFirstChild<PivotFilters>()?.Elements<PivotFilter>() ?? [])
@@ -698,11 +681,12 @@ public sealed class XlsxPivotMapper
             if (filter.Type?.Value != PivotFilterValues.Count || filter.Field?.Value is not { } filtered) continue;
             var top10 = filter.Descendants<Top10>().FirstOrDefault();
             if (top10?.Val?.Value is not { } count || count <= 0) continue;
-            var measure = ModelValueIndex(fields, filter.MeasureField?.Value ?? 0u);
+            var measure = _filters.ModelValueIndex(fields, filter.MeasureField?.Value ?? 0u);
             var target = fields.FindIndex(field => field.Area is PivotArea.Row or PivotArea.Column && field.SourceColumnIndex == (int)filtered);
             if (measure is null || target < 0) continue;
             fields[target] = fields[target] with { TopFilter = new PivotTopFilter((int)count, measure.Value, top10.Top?.Value == false) };
         }
+        _filters.Read(definition, fields, cacheFields.Count, cacheFields);
         if (fields.Count == 0) return null;
 
         var compact = definition.Compact?.Value != false;
@@ -716,8 +700,9 @@ public sealed class XlsxPivotMapper
             SourceRange = sourceRange,
             ExternalSource = external,
             DestinationSheet = destinationSheet,
-            Destination = location.Start,
-            OutputRange = location,
+            Destination = PageOrigin(location, fields),
+            OutputRange = new CellRange(PageOrigin(location, fields), location.End),
+            InsertBlankRows = definition.RowFields?.Elements<Field>().Any(field => field.Index?.Value is >= 0 and var at && at < pivotFields.Count && pivotFields[at].InsertBlankRow?.Value == true) == true,
             Fields = external is null ? fields : [.. fields.Select(field => Rebound(field, external.Cache.Headers))],
             Layout = compact ? PivotLayout.Compact : outline ? PivotLayout.Outline : PivotLayout.Tabular,
             ShowGrandTotalColumns = definition.RowGrandTotals?.Value != false,
@@ -726,6 +711,12 @@ public sealed class XlsxPivotMapper
             AutoRefreshOnOpen = cache.RefreshOnLoad?.Value == true,
             RepeatItemLabels = repeat,
         };
+    }
+
+    private CellAddress PageOrigin(CellRange location, List<PivotField> fields)
+    {
+        var pages = fields.Count(field => field.Area == PivotArea.Filter);
+        return pages == 0 ? location.Start : new CellAddress(Math.Max(0, location.Start.Row - pages - 1), location.Start.Column);
     }
 
     private HashSet<string>? Selected(CacheField cacheField, DocumentFormat.OpenXml.Spreadsheet.PivotField? pivotField, uint item)
@@ -775,7 +766,7 @@ public sealed class XlsxPivotMapper
                 ShowItemsWithNoData = pivotField?.ShowAll?.Value != false,
                 SortDescending = pivotField?.SortType?.Value == FieldSortValues.Descending,
                 ExcludedValues = excluded,
-            }, groupField));
+            }, groupField, SharedKey, shared));
         }
         _groups.MergeDateLevels(fields);
     }
@@ -806,6 +797,19 @@ public sealed class XlsxPivotMapper
         {
             _positions ??= Items.Select((item, position) => (item, position)).ToDictionary(pair => pair.item, pair => pair.position);
             return _positions.TryGetValue(value, out var position) ? position : -1;
+        }
+
+        private Dictionary<string, int>? _keyPositions;
+
+        public int IndexOfKey(string key)
+        {
+            if (_keyPositions is null)
+            {
+                _keyPositions = new Dictionary<string, int>(StringComparer.Ordinal);
+                for (var position = 0; position < Items.Count; position++)
+                    _keyPositions.TryAdd(PivotValues.KeyOf(Items[position]), position);
+            }
+            return _keyPositions.TryGetValue(key, out var found) ? found : -1;
         }
     }
 }

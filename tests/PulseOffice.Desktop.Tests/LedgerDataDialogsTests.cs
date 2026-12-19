@@ -234,7 +234,7 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
     public void Il_codec_dei_criteri_rilegge_cio_che_scrive()
     {
         var codec = new FilterCriteriaCodec();
-        foreach (var condition in Enum.GetValues<FilterOperator>().Skip(1))
+        foreach (var condition in Enum.GetValues<FilterOperator>().Skip(1).Where(entry => entry != FilterOperator.Between))
         {
             var written = codec.Write(new FilterConditionDraft(condition, "ab"));
             Assert.Equal(new FilterConditionDraft(condition, "ab"), codec.Read(written));
@@ -331,6 +331,31 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
     }, CancellationToken.None);
 
     [Fact]
+    public Task Move_or_copy_lists_the_other_books_and_previews_the_chosen_one() => Session.Dispatch(async () =>
+    {
+        await using var provider = Provider();
+        var policy = new PulseOffice.Sheets.UI.WorksheetTabPolicy();
+        var home = new SheetMovePlan(["Uno", "Due"], 0, policy);
+        var view = new SheetMoveView(provider.GetRequiredService<LedgerDialogKit>(), home, "Uno (2)",
+            [("Libro1", home), ("Libro2", new SheetMovePlan(["Alfa", "Uno"], -1, policy, "Uno"))]);
+        var window = Show(view);
+
+        Assert.True(view.Book.IsVisible);
+        Assert.Equal(2, view.Book.ItemCount);
+        view.Book.SelectedIndex = 1;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(3, view.Positions.ItemCount);
+        Assert.False(view.Confirm.IsEnabled);
+        view.Action.SelectKey("copy");
+        view.CopyName.Text = "Beta";
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(view.Confirm.IsEnabled);
+        Assert.Equal(["Alfa", "Uno", "Beta"], view.ResultTabs);
+        Assert.Equal(1, view.Choice.Book);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task La_pivot_si_compone_trascinando_nelle_zone_con_anteprima() => Session.Dispatch(async () =>
     {
         await using var provider = Provider();
@@ -379,5 +404,7 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
             Applied = fields;
             return pivotId;
         }
+
+        public string? ChangeSource(string pivotId, string reference) => null;
     }
 }

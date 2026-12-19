@@ -21,6 +21,8 @@ public sealed class Round203PivotKeyboardTests(HeadlessDesktopSession headless)
     private sealed class Target : IPivotPanelTarget
     {
         public string? Apply(string pivotId, IReadOnlyList<PivotField> fields, PivotTableOptions options) => pivotId;
+
+        public string? ChangeSource(string pivotId, string reference) => null;
     }
 
     [Fact]

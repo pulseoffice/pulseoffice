@@ -46,6 +46,14 @@ public sealed class DocxBorders(DocxValues values)
         };
     }
 
+    public W.Border WriteRun(BorderLine? line, double padding) => (W.Border)Side(new W.Border(), line, padding);
+
+    public CharacterBorder ReadRun(W.Border border)
+    {
+        var (line, space) = Side(border);
+        return new CharacterBorder(line, space);
+    }
+
     private int Lines(BorderLineStyle style) => style == BorderLineStyle.Double ? 3 : 1;
 
     private W.BorderType Side(W.BorderType border, BorderLine? line, double padding)

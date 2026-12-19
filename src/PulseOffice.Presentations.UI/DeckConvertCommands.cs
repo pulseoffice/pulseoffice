@@ -15,11 +15,13 @@ public sealed class DeckConvertCommands(
     IShapeConversion conversion,
     IShapeGeometry geometry,
     IDrawingObjectRenderer renderer,
-    PulseOffice.UI.Controls.Objects.IBitmapPixels pixels) : DeckCommandSet(context)
+    PulseOffice.UI.Controls.Objects.IBitmapPixels pixels,
+    PulseOffice.Drawing.Shapes.Geometry.ILiteralPathGeometry literal) : DeckCommandSet(context)
 {
     private const double PixelsPerTwip = 2.0 / 15;
 
     private const int MaxBitmapSide = 4096;
+
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -65,14 +67,34 @@ public sealed class DeckConvertCommands(
 
     private (ShapeOutline Outline, ShapeStyle Style)? SourceOf(ObjectElement element) => element.Content switch
     {
-        ShapeObject shape => (geometry.Outline(shape), shape.Style),
+        ShapeObject { FlipHorizontal: false, FlipVertical: false } shape => (geometry.Outline(shape), shape.Style),
+        ShapeObject shape => (Mirrored(FreeformPath.FromOutline(geometry.Outline(shape)), shape.FlipHorizontal, shape.FlipVertical).ToOutline(), shape.Style),
         FreeformObject freeform => (freeform.Path.ToOutline(), freeform.Style),
         _ => null,
     };
 
+    private FreeformPath Mirrored(FreeformPath path, bool horizontal, bool vertical)
+    {
+        ShapePoint Flip(ShapePoint point) => new(horizontal ? 1 - point.X : point.X, vertical ? 1 - point.Y : point.Y);
+        ShapePoint? FlipOptional(ShapePoint? point) => point is { } at ? Flip(at) : null;
+        return path with
+        {
+            Figures = [.. path.Figures.Select(figure => figure with
+            {
+                Nodes = [.. figure.Nodes.Select(node => node with { Point = Flip(node.Point), Before = FlipOptional(node.Before), After = FlipOptional(node.After) })],
+            })],
+        };
+    }
+
     private Func<ObjectElement, EmbeddedObject> Wrap(Func<ShapeOutline, ShapeStyle, FreeformObject> build) =>
         element =>
         {
+            if (element.Content is ShapeObject { Dimension: null } shape && HasText(shape))
+            {
+                var traced = build(geometry.Outline(shape), shape.Style);
+                return shape with { Computed = literal.From(traced.Path.ToOutline()), Style = traced.Style };
+            }
+
             var (outline, style) = SourceOf(element)!.Value;
             return build(outline, style) with
             {
@@ -80,8 +102,11 @@ public sealed class DeckConvertCommands(
                 Name = element.Content.Name,
                 Title = element.Content.Title,
                 Description = element.Content.Description,
+                RotationDegrees = element.Content is ShapeObject source ? source.RotationDegrees : (element.Content as FreeformObject)?.RotationDegrees ?? 0,
             };
         };
+
+    private bool HasText(ShapeObject shape) => !string.IsNullOrEmpty(shape.Text) || shape.Runs is { Count: > 0 };
 
     private CommandDefinition Outline(string id, Func<ShapeOutline, ShapeStyle, FreeformObject> build) =>
         Command(id, element => SourceOf(element) is not null, Wrap(build));
@@ -114,7 +139,8 @@ public sealed class DeckConvertCommands(
         var inset = margin * scale;
         using var bitmap = new RenderTargetBitmap(new PixelSize(width, height));
         using (var drawing = bitmap.CreateDrawingContext())
-            renderer.Render(drawing, element.Content, new Rect(inset, inset, element.Bounds.Width.Value * scale, element.Bounds.Height.Value * scale));
+        using (drawing.PushTransform(Matrix.CreateScale(scale * PulseOffice.Foundation.Units.Twip.PerPoint, scale * PulseOffice.Foundation.Units.Twip.PerPoint) * Matrix.CreateTranslation(inset, inset)))
+            renderer.Render(drawing, element.Content, new Rect(0, 0, element.Bounds.Width.Value / PulseOffice.Foundation.Units.Twip.PerPoint, element.Bounds.Height.Value / PulseOffice.Foundation.Units.Twip.PerPoint));
 
         return element with { Bounds = bounds, Content = new RasterImageObject
         {

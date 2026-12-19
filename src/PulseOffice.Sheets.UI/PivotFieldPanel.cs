@@ -10,6 +10,8 @@ namespace PulseOffice.Sheets.UI;
 public interface IPivotPanelTarget
 {
     string? Apply(string pivotId, IReadOnlyList<PivotField> fields, PivotTableOptions options);
+
+    string? ChangeSource(string pivotId, string reference);
 }
 
 public sealed class PivotFieldPanel : UserControl
@@ -20,7 +22,7 @@ public sealed class PivotFieldPanel : UserControl
     private readonly CheckBox _deferred;
     private readonly IPivotUpdateCost _cost;
 
-    public PivotFieldPanel(string pivotId, PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, IPivotPanelTarget target, IPivotUpdateCost cost, bool startDeferred = false)
+    public PivotFieldPanel(string pivotId, PivotLayoutModel model, LedgerDialogKit kit, IPivotPreviewer previewer, IPivotPanelTarget target, IPivotUpdateCost cost, bool startDeferred = false, string? sourceReference = null)
     {
         _cost = cost;
         PivotId = pivotId ?? throw new ArgumentNullException(nameof(pivotId));
@@ -44,6 +46,21 @@ public sealed class PivotFieldPanel : UserControl
         AutomationProperties.SetName(UpdateButton, kit["pivot.panel.update"]);
         UpdateButton.Click += (_, _) => Commit();
 
+        Source = new TextBox { Text = sourceReference ?? string.Empty, IsVisible = sourceReference is not null };
+        AutomationProperties.SetName(Source, kit["pivot.panel.source"]);
+        AutomationProperties.SetHelpText(Source, kit["pivot.panel.sourceHelp"]);
+        ToolTip.SetTip(Source, kit["pivot.panel.sourceHelp"]);
+        _sourceReference = sourceReference ?? string.Empty;
+        Source.KeyDown += (_, e) =>
+        {
+            if (e.Key != Avalonia.Input.Key.Enter) return;
+            e.Handled = true;
+            CommitSource();
+        };
+        Source.LostFocus += (_, _) => CommitSource();
+        var sourceCaption = kit.Caption("pivot.panel.source");
+        sourceCaption.IsVisible = Source.IsVisible;
+
         Settings = new PivotFieldSettingsPanel(model, kit, previewer);
         var update = new DockPanel { LastChildFill = false, Children = { _deferred, UpdateButton } };
         DockPanel.SetDock(UpdateButton, Dock.Right);
@@ -51,7 +68,7 @@ public sealed class PivotFieldPanel : UserControl
         {
             Spacing = metrics.SpacingMedium,
             Margin = new Thickness(0, 0, metrics.SpacingSmall, 0),
-            Children = { kit.Note(kit["pivot.panel.explanation"]), Editor.Fields, Editor.Zones, _note, update, Settings },
+            Children = { kit.Note(kit["pivot.panel.explanation"]), sourceCaption, Source, Editor.Fields, Editor.Zones, _note, update, Settings },
         };
         HorizontalAlignment = HorizontalAlignment.Stretch;
         AutomationProperties.SetName(this, kit["panel.pivotFields.title"]);
@@ -77,6 +94,24 @@ public sealed class PivotFieldPanel : UserControl
     public PivotZonesEditor Editor { get; }
 
     public PivotFieldSettingsPanel Settings { get; }
+
+    public TextBox Source { get; }
+
+    private string _sourceReference;
+
+    public void CommitSource()
+    {
+        var typed = (Source.Text ?? string.Empty).Trim();
+        if (!Source.IsVisible || string.Equals(typed, _sourceReference, StringComparison.Ordinal)) return;
+        if (_target.ChangeSource(PivotId, typed) is { } problem)
+        {
+            ShowNote(problem);
+            return;
+        }
+
+        _sourceReference = typed;
+        _note.IsVisible = false;
+    }
 
     public Button UpdateButton { get; }
 

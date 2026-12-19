@@ -315,6 +315,16 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         }
     }
 
+    public (RichText Text, int Start, int End)? PendingProbe()
+    {
+        if (_pending is not { } pending || _editor is not { } editor || _state.Editing is not { } editing || _state.Current is null) return null;
+        var typed = editor.Text ?? string.Empty;
+        if (typed != pending.Before || editor.CaretIndex != pending.Caret || editor.SelectionStart != editor.SelectionEnd) return null;
+        var live = _state.Current.Find(editing.Id) as TextElement ?? editing;
+        var probed = _splice.Apply(live.Text, typed.Insert(pending.Caret, PulseOffice.UI.Controls.Shapes.ShapeTextProbe.Character));
+        return (pending.Transform(probed, (pending.Caret, pending.Caret + 1)), pending.Caret, pending.Caret + 1);
+    }
+
     private RichText Pended(RichText spliced, string typedText) => Pended(spliced, typedText, _pending);
 
     private RichText Pended(RichText spliced, string typedText, PendingTextFormat? pending)

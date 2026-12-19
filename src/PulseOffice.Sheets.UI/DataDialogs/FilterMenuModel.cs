@@ -97,7 +97,7 @@ public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText v
     }
 }
 
-public enum FilterOperator { None, Equal, NotEqual, Greater, GreaterOrEqual, Less, LessOrEqual, Contains, NotContains, BeginsWith, EndsWith }
+public enum FilterOperator { None, Equal, NotEqual, Greater, GreaterOrEqual, Less, LessOrEqual, Contains, NotContains, BeginsWith, EndsWith, Between }
 
 public sealed record FilterConditionDraft(FilterOperator Condition, string Value);
 
@@ -119,7 +119,7 @@ public sealed class FilterCriteriaCodec(Engine.Operations.IFilterValueText value
     private readonly IReadOnlyList<FilterOperator> _numeric =
     [
         FilterOperator.None, FilterOperator.Equal, FilterOperator.NotEqual, FilterOperator.Greater,
-        FilterOperator.GreaterOrEqual, FilterOperator.Less, FilterOperator.LessOrEqual,
+        FilterOperator.GreaterOrEqual, FilterOperator.Less, FilterOperator.LessOrEqual, FilterOperator.Between,
     ];
 
     private readonly IReadOnlyList<FilterOperator> _text =

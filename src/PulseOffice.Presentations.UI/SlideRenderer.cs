@@ -75,6 +75,7 @@ public sealed class SlideRenderer : ISlideRenderer
         _text = new TextElementPainter(texts, new ListLabels());
         _content = new StandardContentPainters(objects, texts);
         _iteration = new TextIterationReveal();
+        _centres = new PulseOffice.Presentations.UI.Rendering.RevealUnitCentres(new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new ListLabels()));
         _ink = new PulseOffice.Drawing.Shapes.ShapeTextInk();
     }
 
@@ -141,6 +142,7 @@ public sealed class SlideRenderer : ISlideRenderer
     private readonly PulseOffice.Drawing.Assets.ImageHeader _header = new();
 
     private readonly ITextIterationReveal _iteration;
+    private readonly PulseOffice.Presentations.UI.Rendering.IRevealUnitCentres _centres;
 
     private readonly PulseOffice.Drawing.Shapes.IShapeTextInk _ink;
 
@@ -210,6 +212,12 @@ public sealed class SlideRenderer : ISlideRenderer
         using var rotation = element.RotationDegrees == 0 ? default : context.PushTransform(placement.Rotated(element.RotationDegrees));
 
         var scene = new SlideScene(context, bounds, scale, theme, palette, fields) { Backdrop = backdrop with { Language = fields.Language, Painted = palette.Painted } };
+        if (visual.Reveal.IsWhole && visual.Paragraphs is { Count: > 0 } && element is TextElement { Text.Paragraphs.Count: > 0 } paragraphed)
+        {
+            PaintParagraphs(context, paragraphed, placement, scene, theme, visual);
+            return;
+        }
+
         if (visual.Reveal.IsWhole)
         {
             element.Accept(new ElementPaintVisitor(scene, _text, _media, _content));
@@ -228,20 +236,54 @@ public sealed class SlideRenderer : ISlideRenderer
         {
             if (layer.Visual.Opacity <= 0.001) continue;
             using var unitOpacity = context.PushOpacity(layer.Visual.Opacity);
+            if (layer.Visual.Scale != 1 && element is TextElement own && layer.Reveal.Layer is { Count: > 0 } units)
+            {
+                PaintUnitsAboutTheirCentres(own, layer, units, placement, scene, theme, fields, ink);
+                continue;
+            }
             using var unitMotion = context.PushTransform(placement.Animated(layer.Visual));
             _iteration.Layered(element, layer.Reveal, theme, ink).Accept(new ElementPaintVisitor(scene, _text, _media, _content));
         }
     }
 
+    private void PaintUnitsAboutTheirCentres(
+        TextElement element, RevealLayer layer, IReadOnlySet<int> units, ElementPlacement placement, SlideScene scene, Theme theme, TextFields fields, string? ink)
+    {
+        var centres = _centres.Centres(element.Text, _iteration.UnitIndices(element, layer.Reveal.Unit), units, placement.Bounds, theme, fields, placement.Scale);
+        foreach (var unit in units)
+        {
+            using var unitMotion = scene.Context.PushTransform(placement.Animated(layer.Visual, centres.TryGetValue(unit, out var centre) ? centre : placement.Bounds.Center));
+            _iteration.Layered(element, layer.Reveal with { Layer = new HashSet<int> { unit } }, theme, ink).Accept(new ElementPaintVisitor(scene, _text, _media, _content));
+        }
+    }
+
+    private void PaintParagraphs(DrawingContext context, TextElement element, ElementPlacement placement, SlideScene scene, Theme theme, ElementVisual visual)
+    {
+        if (element.Backdrop is not null)
+            (element with { Text = Isolated(element, [], theme) }).Accept(new ElementPaintVisitor(scene, _text, _media, _content));
+        for (var paragraph = 0; paragraph < element.Text.Paragraphs.Count; paragraph++)
+        {
+            var own = visual.OfParagraph(paragraph);
+            if (own.Opacity <= 0.001) continue;
+            using var opacity = own.IsIdentity ? default : context.PushOpacity(own.Opacity);
+            using var motion = own.IsIdentity ? default : context.PushTransform(placement.Animated(own));
+            (element with { Text = Isolated(element, [paragraph], theme), Backdrop = null }).Accept(new ElementPaintVisitor(scene, _text, _media, _content));
+        }
+    }
+
+    private PulseOffice.Text.Rich.RichText Isolated(TextElement element, HashSet<int> shown, Theme theme) =>
+        _iteration.Reveal(element.Text, new TextReveal(TextIterationUnit.Paragraph, false, false, 0, 0, Layer: shown), theme);
+
     private readonly record struct ElementPlacement(Rect Bounds, double Scale)
     {
-        public Matrix Animated(ElementVisual visual)
+        public Matrix Animated(ElementVisual visual) => Animated(visual, Bounds.Center);
+
+        public Matrix Animated(ElementVisual visual, Point centre)
         {
             var dx = visual.OffsetX * Scale;
             var dy = visual.OffsetY * Scale;
             if (visual.Scale == 1) return Matrix.CreateTranslation(dx, dy);
 
-            var centre = Bounds.Center;
             return Matrix.CreateTranslation(-centre.X, -centre.Y)
                 * Matrix.CreateScale(visual.Scale, visual.Scale)
                 * Matrix.CreateTranslation(centre.X + dx, centre.Y + dy);

@@ -82,5 +82,7 @@ public sealed record CharacterFormatState
 
 public sealed record CharacterFormatRequest(CharacterFormatState Current, CharacterFeatures Features, string Sample)
 {
+    public string? InheritedFont { get; init; }
+
     public bool Offers(CharacterFeatures feature) => (Features & feature) == feature;
 }

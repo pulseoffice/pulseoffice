@@ -95,11 +95,13 @@ public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Pan
 
         if (request.NamePrompt is { } prompt)
         {
-            _name = new TextBox { Width = 280, HorizontalAlignment = HorizontalAlignment.Left };
+            _name = inPanel
+                ? new TextBox { HorizontalAlignment = HorizontalAlignment.Stretch }
+                : new TextBox { Width = 280, HorizontalAlignment = HorizontalAlignment.Left };
             AutomationProperties.SetName(_name, prompt);
             var row = new StackPanel
             {
-                Orientation = Orientation.Horizontal,
+                Orientation = inPanel ? Orientation.Vertical : Orientation.Horizontal,
                 Spacing = metrics.SpacingMedium,
                 Children = { new TextBlock { Text = prompt, FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), _name },
             };

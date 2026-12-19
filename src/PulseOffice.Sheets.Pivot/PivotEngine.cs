@@ -8,8 +8,10 @@ public interface IPivotEngine
     PivotTable Build(PivotDefinition definition, IPivotSource source);
 }
 
-public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas) : IPivotEngine
+public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas, IPivotItemFilters? itemFilters = null) : IPivotEngine
 {
+    private readonly IPivotItemFilters _itemFilters = itemFilters ?? new PivotItemFilters();
+
     private readonly ValueDisplays _displays = new();
 
     private sealed record SourceRow(IReadOnlyList<string> RowPath, IReadOnlyList<string> ColumnPath, int Index);
@@ -81,7 +83,22 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
 
         _displays.Apply(cells, rowNodes, columns, rowFields);
 
-        return new PivotTable(rowNodes, columns, cells);
+        return new PivotTable(rowNodes, columns, cells, Pages(source, filterFields));
+    }
+
+    private List<PivotPage> Pages(IPivotSource source, IReadOnlyList<PivotField> filterFields)
+    {
+        var pages = new List<PivotPage>();
+        foreach (var field in filterFields)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (var index = 0; index < source.RowCount; index++) seen.Add(KeyOf(source, index, field));
+            var all = seen.ToList();
+            all.Sort((left, right) => Compare(left, right, field));
+            var kept = all.Where(key => !field.ExcludedValues.Contains(key)).ToList();
+            pages.Add(new PivotPage(field, kept, kept.Count == all.Count));
+        }
+        return pages;
     }
 
     private Dictionary<(int Row, int Column), List<SourceRow>> Buckets(
@@ -193,6 +210,18 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
                     if (field.SortDescending) byValue = -byValue;
                     return byValue != 0 ? byValue : labelOrder[left].CompareTo(labelOrder[right]);
                 });
+            }
+
+            if (field.LabelFilter is not null || field.ValueFilter is not null)
+            {
+                var kept = items.Where(item =>
+                    (field.LabelFilter is not { } byLabel || _itemFilters.KeepsLabel(byLabel, item))
+                    && (field.ValueFilter is not { } byValue || byValue.ValueField < 0 || byValue.ValueField >= valueFields.Count
+                        || _itemFilters.KeepsValue(byValue, Measured(source, groups[item], valueFields[byValue.ValueField]))))
+                    .ToHashSet(StringComparer.Ordinal);
+                foreach (var item in items.Where(item => !kept.Contains(item)))
+                    hidden.Add(new List<string>(prefix) { item });
+                items = [.. items.Where(kept.Contains)];
             }
 
             if (field.TopFilter is { Count: > 0 } top && top.ValueField >= 0 && top.ValueField < valueFields.Count && top.Count < items.Count)

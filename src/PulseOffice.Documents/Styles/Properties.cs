@@ -42,6 +42,10 @@ public sealed record CharacterProperties
 
     public bool? Kerning { get; init; }
 
+    public PulseOffice.Text.Rich.CharacterBorder? Border { get; init; }
+
+    public int? Rotation { get; init; }
+
     public TextCase? Case { get; init; }
 
     public FontRelief? Relief { get; init; }
@@ -70,6 +74,8 @@ public sealed record CharacterProperties
         LetterSpacing = LetterSpacing ?? under.LetterSpacing,
         ScaleWidth = ScaleWidth ?? under.ScaleWidth,
         Kerning = Kerning ?? under.Kerning,
+        Border = Border ?? under.Border,
+        Rotation = Rotation ?? under.Rotation,
         Case = Case ?? under.Case,
         Relief = Relief ?? under.Relief,
         Hidden = Hidden ?? under.Hidden,
@@ -125,7 +131,7 @@ public sealed record ParagraphProperties
 
     public PulseOffice.Text.Rich.Bidi.TextDirection? Direction { get; init; }
 
-    public uint? Background { get; init; }
+    public PulseOffice.Drawing.Shapes.ShapeFill? Fill { get; init; }
 
     public BoxBorders? Borders { get; init; }
 
@@ -153,7 +159,7 @@ public sealed record ParagraphProperties
         Hyphenation = Hyphenation ?? under.Hyphenation,
         ContextualSpacing = ContextualSpacing ?? under.ContextualSpacing,
         Direction = Direction ?? under.Direction,
-        Background = Background ?? under.Background,
+        Fill = Fill ?? under.Fill,
         Borders = Borders ?? under.Borders,
         DropCap = DropCap ?? under.DropCap,
     };

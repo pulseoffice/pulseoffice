@@ -125,6 +125,43 @@ internal sealed class CellProtectProperty : OdfCellProperty
             : style;
 }
 
+internal sealed class PrintContentProperty : OdfCellProperty
+{
+    public override bool Write(CellStyle style, XElement properties)
+    {
+        if (!style.HideWhenPrinting) return false;
+        properties.Add(new XAttribute(Namespaces.Style + "print-content", "false"));
+        return true;
+    }
+
+    public override CellStyle Read(XElement properties, CellStyle style) =>
+        properties.Attribute(Namespaces.Style + "print-content")?.Value is { } printed
+            ? style with { HideWhenPrinting = printed == "false" }
+            : style;
+}
+
+internal sealed class OdfAsianLayout
+{
+    private static readonly XName PunctuationWrap = Namespaces.Style + "punctuation-wrap";
+    private static readonly XName LineBreak = Namespaces.Style + "line-break";
+    private static readonly XName TextAutospace = Namespaces.Style + "text-autospace";
+
+    public void Write(CellAsianLayout layout, XElement paragraph)
+    {
+        if (layout == CellAsianLayout.Default) return;
+        paragraph.Add(
+            new XAttribute(PunctuationWrap, layout.HangingPunctuation ? "hanging" : "simple"),
+            new XAttribute(LineBreak, layout.ForbiddenRules ? "strict" : "normal"),
+            new XAttribute(TextAutospace, layout.AsianSpacing ? "ideograph-alpha" : "none"));
+    }
+
+    public CellAsianLayout Read(XElement? paragraph) =>
+        paragraph is null ? CellAsianLayout.Default : new CellAsianLayout(
+            paragraph.Attribute(PunctuationWrap)?.Value != "simple",
+            paragraph.Attribute(LineBreak)?.Value != "normal",
+            paragraph.Attribute(TextAutospace)?.Value != "none");
+}
+
 internal sealed class BordersProperty(IBorderPresets presets) : OdfCellProperty
 {
     private const double WidestBorder = 72;
@@ -330,7 +367,9 @@ internal sealed class OdfCellStyleProperties
 
     public IReadOnlyList<OdfCellProperty> Cell { get; } =
         [new BackgroundProperty(), new BordersProperty(new BorderPresets()), new WrapProperty(), new VerticalAlignmentProperty(),
-         new AlignSourceProperty(), new RepeatContentProperty(), new RotationProperty(), new CellProtectProperty()];
+         new AlignSourceProperty(), new RepeatContentProperty(), new RotationProperty(), new CellProtectProperty(), new PrintContentProperty()];
+
+    public OdfAsianLayout Asian { get; } = new();
 
     public IReadOnlyList<OdfTextProperty> Text { get; } =
     [

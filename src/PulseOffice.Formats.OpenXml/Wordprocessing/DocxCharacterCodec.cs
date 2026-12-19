@@ -5,7 +5,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 
 namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
-public sealed class DocxCharacterCodec(DocxValues values)
+public sealed class DocxCharacterCodec(DocxValues values, DocxBorders borders)
 {
     private const int LargestHalfPoints = 3276;
     private const int LargestSpacing = 31680;
@@ -54,6 +54,7 @@ public sealed class DocxCharacterCodec(DocxValues values)
         if (properties.Kerning is { } kerning) yield return new W.Kern { Val = kerning ? 2u : 0u };
         if (properties.FontSize is { } size) yield return new W.FontSize { Val = values.Text((int)Math.Round(size * 2)) };
         if (Underline(properties) is { } underline) yield return new W.Underline { Val = underline };
+        if (properties.Border is { } border) yield return borders.WriteRun(border.Line, border.Padding);
         if (properties.Highlight is { } highlight)
             yield return new W.Shading { Val = W.ShadingPatternValues.Clear, Color = "auto", Fill = values.Color(highlight) };
         if (properties.Baseline is { } baseline)
@@ -68,6 +69,7 @@ public sealed class DocxCharacterCodec(DocxValues values)
             };
         if (properties.RightToLeft is { } rightToLeft) yield return new W.RightToLeftText { Val = rightToLeft };
         if (properties.Language is { } language) yield return new W.Languages { Val = language };
+        if (properties.Rotation is { } rotation) yield return new W.EastAsianLayout { Vertical = rotation is 90 or 270 };
     }
 
     public CharacterProperties Read(OpenXmlElement? container)
@@ -99,6 +101,8 @@ public sealed class DocxCharacterCodec(DocxValues values)
             LetterSpacing = container.GetFirstChild<W.Spacing>()?.Val?.Value is { } spacing ? values.Bounded(spacing, -LargestSpacing, LargestSpacing) / 20.0 : null,
             ScaleWidth = container.GetFirstChild<W.CharacterScale>()?.Val?.Value is { } scale ? values.Bounded(scale, 1, LargestScale) : null,
             Kerning = container.GetFirstChild<W.Kern>()?.Val?.Value is { } kern ? kern > 0 : null,
+            Border = container.GetFirstChild<W.Border>() is { } runBorder ? borders.ReadRun(runBorder) : null,
+            Rotation = container.GetFirstChild<W.EastAsianLayout>()?.Vertical?.Value is { } upright ? upright ? 90 : 0 : null,
             Case = values.Flag(container.GetFirstChild<W.Caps>()) is { } caps ? caps ? TextCase.Upper : TextCase.None : null,
             Relief = Relief(container),
             Hidden = values.Flag(container.GetFirstChild<W.Vanish>()),

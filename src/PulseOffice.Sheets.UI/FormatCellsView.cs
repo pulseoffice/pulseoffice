@@ -16,7 +16,7 @@ using PulseOffice.Sheets.UI.CellFormat;
 
 namespace PulseOffice.Sheets.UI;
 
-public enum FormatCellsTab { Numbers, Font, Alignment, Borders, Background, Protection }
+public enum FormatCellsTab { Numbers, Font, Alignment, AsianTypography, Borders, Background, Protection }
 
 public sealed record FormatCellsResult(CellStyle Style, BorderFrame BordersBefore, BorderFrame BordersAfter);
 
@@ -79,6 +79,7 @@ public sealed class FormatCellsView
                 new DialogTab(_texts["format.tab.numbers"], Numbers),
                 new DialogTab(_texts["format.tab.font"], Font),
                 new DialogTab(_texts["format.tab.alignment"], Alignment),
+                new DialogTab(_texts["format.tab.asian"], AsianTypography),
                 new DialogTab(_texts["format.tab.borders"], () => WithPreview(Borders())),
                 new DialogTab(_texts["format.tab.background"], () => WithPreview(Background())),
                 new DialogTab(_texts["format.tab.protection"], () => WithPreview(Protection())),
@@ -230,6 +231,27 @@ public sealed class FormatCellsView
 
         layout.Children.Add(Toggle(_texts["format.protection.hideFormula"], _style.HideFormula,
             value => _style = _style with { HideFormula = value }));
+
+        layout.Children.Add(Toggle(_texts["format.protection.hideWhenPrinting"], _style.HideWhenPrinting,
+            value => _style = _style with { HideWhenPrinting = value }));
+
+        return layout;
+    }
+
+    private Control AsianTypography()
+    {
+        var layout = new StackPanel { Spacing = _metrics.SpacingSmall };
+
+        layout.Children.Add(Label(_texts["format.asian.explanation"]));
+
+        layout.Children.Add(Toggle(_texts["format.asian.forbiddenRules"], _style.Asian.ForbiddenRules,
+            value => _style = _style with { Asian = _style.Asian with { ForbiddenRules = value } }));
+
+        layout.Children.Add(Toggle(_texts["format.asian.hangingPunctuation"], _style.Asian.HangingPunctuation,
+            value => _style = _style with { Asian = _style.Asian with { HangingPunctuation = value } }));
+
+        layout.Children.Add(Toggle(_texts["format.asian.spacing"], _style.Asian.AsianSpacing,
+            value => _style = _style with { Asian = _style.Asian with { AsianSpacing = value } }));
 
         return layout;
     }

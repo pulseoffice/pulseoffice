@@ -30,14 +30,14 @@ public sealed class Round128RtfParagraphBoxTests
     {
         var document = TextInterchange.Read(Encoding.ASCII.GetBytes(@"{\rtf1\ansi{\colortbl;\red255\green255\blue0;}\pard\cbpat1 Shaded\par\pard Plain\par}"), _formats.RtfReader);
 
-        Assert.Equal(0xFFFFFF00u, ((ParagraphBlock)document.Body[0]).Content.Background);
-        Assert.Null(((ParagraphBlock)document.Body[1]).Content.Background);
+        Assert.Equal(0xFFFFFF00u, ((ParagraphBlock)document.Body[0]).Content.Fill?.SolidArgb);
+        Assert.Null(((ParagraphBlock)document.Body[1]).Content.Fill?.SolidArgb);
     }
 
     [Fact]
     public void Paragraph_shading_survives_an_rtf_round_trip()
     {
-        Assert.Equal(0xFF2563EBu, RoundTrip(new TextParagraph("x") { Runs = [new TextRun("x")], Background = 0xFF2563EB }).Background);
+        Assert.Equal(0xFF2563EBu, RoundTrip(new TextParagraph("x") { Runs = [new TextRun("x")], Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFF2563EB) }).Fill?.SolidArgb);
     }
 
     [Fact]
@@ -46,6 +46,6 @@ public sealed class Round128RtfParagraphBoxTests
         var document = TextInterchange.Read(Encoding.ASCII.GetBytes(
             @"{\rtf1\ansi{\colortbl;\red255\green0\blue0;}\trowd\clcbpat1\cellx2000\pard\intbl A\cell\row\pard After\par}"), _formats.RtfReader);
 
-        Assert.All(document.Body.Blocks.OfType<ParagraphBlock>(), block => Assert.Null(block.Content.Background));
+        Assert.All(document.Body.Blocks.OfType<ParagraphBlock>(), block => Assert.Null(block.Content.Fill?.SolidArgb));
     }
 }

@@ -161,7 +161,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         _frames = [.. entries.Select(entry => entry.Slot)];
         var children = new List<Control>(entries.Count);
         _headers.Begin();
-        foreach (var item in _layout.Items(_deck))
+        foreach (var item in _layout.Items(_deck, _state.Current))
         {
             if (item.Header is { } header)
             {

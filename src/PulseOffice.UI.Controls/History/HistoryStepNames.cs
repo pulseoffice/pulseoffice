@@ -46,7 +46,7 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         ]),
         ("paragraphFormat",
         [
-            "page-start",
+            "page-start", "paragraph-outline",
         ]),
         ("list",
         [

@@ -272,7 +272,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         base.OnAttachedToVisualTree(e);
         if (Options.Spelling is { } spelling) spelling.Changed += SpellingChanged;
         if (FindHighlights is { } found) found.Changed += SpellingChanged;
-        if (CopyMarquee is { } marquee) marquee.Changed += SpellingChanged;
+        if (CopyMarquee is { } marquee) marquee.Changed += MarqueeChanged;
+        March();
         _parts.Drawing.Link();
     }
 
@@ -280,12 +281,35 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     {
         if (Options.Spelling is { } spelling) spelling.Changed -= SpellingChanged;
         if (FindHighlights is { } found) found.Changed -= SpellingChanged;
-        if (CopyMarquee is { } marquee) marquee.Changed -= SpellingChanged;
+        if (CopyMarquee is { } marquee) marquee.Changed -= MarqueeChanged;
+        _marching?.Stop();
         _parts.Drawing.Unlink();
         base.OnDetachedFromVisualTree(e);
     }
 
     private void SpellingChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+    private Avalonia.Threading.DispatcherTimer? _marching;
+
+    private void MarqueeChanged(object? sender, EventArgs e)
+    {
+        March();
+        InvalidateVisual();
+    }
+
+    private void March()
+    {
+        if (CopyMarquee is { IsShown: true } && this.IsAttachedToVisualTree())
+        {
+            _marching ??= new Avalonia.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(120), Avalonia.Threading.DispatcherPriority.Background, (_, _) =>
+            {
+                _parts.Overlay.AdvanceCopyFrame();
+                InvalidateVisual();
+            });
+            _marching.Start();
+        }
+        else _marching?.Stop();
+    }
 
     public ISheetCopyMarquee? CopyMarquee
     {
@@ -294,9 +318,10 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         {
             if (ReferenceEquals(field, value)) return;
             var attached = this.IsAttachedToVisualTree();
-            if (attached && field is { } previous) previous.Changed -= SpellingChanged;
+            if (attached && field is { } previous) previous.Changed -= MarqueeChanged;
             field = value;
-            if (attached && value is not null) value.Changed += SpellingChanged;
+            if (attached && value is not null) value.Changed += MarqueeChanged;
+            March();
             InvalidateVisual();
         }
     }
@@ -308,9 +333,10 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         {
             if (ReferenceEquals(field, value)) return;
             var attached = this.IsAttachedToVisualTree();
-            if (attached && field is { } previous) previous.Changed -= SpellingChanged;
+            if (attached && field is { } previous) previous.Changed -= MarqueeChanged;
             field = value;
-            if (attached && value is not null) value.Changed += SpellingChanged;
+            if (attached && value is not null) value.Changed += MarqueeChanged;
+            March();
             InvalidateVisual();
         }
     }

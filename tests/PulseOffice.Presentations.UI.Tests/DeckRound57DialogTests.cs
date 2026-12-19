@@ -24,8 +24,7 @@ public sealed class DeckRound57DialogTests
         var actions = new DeckActions(deck, new UndoStack(), new SlideFactory(), new FakeTextCatalog());
         var context = new ActiveDeckContext();
         context.Attach(new DeckTarget(deck, actions, () => deck.Slides.Count > 0 ? deck.Slides[0] : null, () => 0, () => { },
-            _ => { }, () => false, () => shape, () => [shape], _ => { }, _ => { }, () => null,
-            () => Task.CompletedTask, _ => { }, () => DeckViewMode.Normal, () => null,
+            _ => { }, () => false, () => shape, () => [shape], _ => { }, _ => { }, () => null, _ => { }, () => DeckViewMode.Normal, () => null,
             () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
             new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null));
         return (deck, new DialogAdmissionHarness(ModuleKind.Presentations, new DeckStateWitness(context)));

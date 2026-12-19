@@ -34,7 +34,7 @@ public sealed class PresentedCellSearchText(ICellPresenter presenter, ISpreadshe
     }
 
     public CellValue Parse(string text) =>
-        double.TryParse(text, NumberStyles.Float, locale.Culture, out var number)
+        double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands | NumberStyles.AllowCurrencySymbol, locale.Culture, out var number)
             ? CellValue.Number(number)
             : CellValue.Text(text);
 }

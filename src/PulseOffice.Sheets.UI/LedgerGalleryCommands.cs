@@ -7,6 +7,7 @@ using PulseOffice.Sheets.Addressing;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Services;
+using PulseOffice.UI.Controls.Shapes;
 
 namespace PulseOffice.Sheets.UI;
 
@@ -19,15 +20,14 @@ public sealed class LedgerGalleryCommands(
     PulseOffice.UI.Controls.Prompts.IQrCodePrompt qrCodes,
     IAssetLibrary assets,
     ISidePanelHost panel,
-    ISheetImageInsertion insertion) : LedgerCommandSet(context)
+    ISheetImageInsertion insertion,
+    IShapeChooser shapes) : LedgerCommandSet(context)
 {
-    private static readonly ShapeKind[] Callouts = [ShapeKind.Callout];
-
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Gallery("ledger.gallery.symbolShapes", ShapeFamilies.Symbols),
-        Gallery("ledger.gallery.calloutShapes", Callouts),
-        Gallery("ledger.gallery.flowChartShapes", ShapeFamilies.FlowChart),
+        Gallery("ledger.gallery.symbolShapes", ShapeSection.Symbols),
+        Gallery("ledger.gallery.calloutShapes", ShapeSection.Callouts),
+        Gallery("ledger.gallery.flowChartShapes", ShapeSection.FlowChart),
 
         Insert("ledger.insert.textBox", _ => TextBox()),
         Insert("ledger.insert.fontwork", ct => FontworkAsync(ct)),
@@ -69,7 +69,7 @@ public sealed class LedgerGalleryCommands(
         },
     ];
 
-    private CommandDefinition Gallery(string id, IReadOnlyList<ShapeKind> kinds) => Prototype(id) with
+    private CommandDefinition Gallery(string id, ShapeSection section) => Prototype(id) with
     {
         IconKey = id,
         MenuPath = "insert/shape",
@@ -79,11 +79,7 @@ public sealed class LedgerGalleryCommands(
         EnabledWhen = _ => Context.HasTarget,
         Execute = async (_, ct) =>
         {
-            var chosen = await dialogs.ShowAsync<object>(
-                new PulseOffice.UI.Controls.Shapes.ShapeGalleryView(texts, kinds),
-                new DialogOptions { TitleKey = "dialog.shapeGallery.title", PreferredWidth = 560 }, ct).ConfigureAwait(true);
-
-            if (chosen is not ShapeKind kind) return;
+            if (await shapes.ChooseAsync([], section, ct).ConfigureAwait(true) is not { } kind) return;
 
             Place(new ShapeObject { Id = Guid.NewGuid().ToString("N"), Shape = kind }, 4, 3);
         },

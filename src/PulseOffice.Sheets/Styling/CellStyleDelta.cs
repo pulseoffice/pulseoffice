@@ -36,6 +36,8 @@ public sealed class CellStyleDelta : ICellStyleDelta
             NumberFormatId = Pick(before.NumberFormatId, after.NumberFormatId, target.NumberFormatId),
             Locked = Pick(before.Locked, after.Locked, target.Locked),
             HideFormula = Pick(before.HideFormula, after.HideFormula, target.HideFormula),
+            HideWhenPrinting = Pick(before.HideWhenPrinting, after.HideWhenPrinting, target.HideWhenPrinting),
+            Asian = Pick(before.Asian, after.Asian, target.Asian),
             Direction = Pick(before.Direction, after.Direction, target.Direction),
             Language = Pick(before.Language, after.Language, target.Language),
         };

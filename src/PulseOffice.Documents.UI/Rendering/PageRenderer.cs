@@ -52,6 +52,14 @@ public interface IFolioViewMarks
 
 public sealed class FolioViewMarks : IFolioViewMarks
 {
+    private readonly IFormattingMarksPreference _formattingMarks;
+
+    public FolioViewMarks(IFormattingMarksPreference formattingMarks)
+    {
+        _formattingMarks = formattingMarks;
+        _formattingMarks.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public bool FieldShadings
     {
         get;
@@ -89,13 +97,8 @@ public sealed class FolioViewMarks : IFolioViewMarks
 
     public bool FormattingMarks
     {
-        get;
-        set
-        {
-            if (field == value) return;
-            field = value;
-            Changed?.Invoke(this, EventArgs.Empty);
-        }
+        get => _formattingMarks.Show;
+        set => _formattingMarks.Show = value;
     }
 
     public bool Boundaries
@@ -338,6 +341,9 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 surface.Fill(BesideText(run, x, baseline, line), FieldShade);
             surface.EndArtifact();
             if (style?.Highlight is { } highlight && highlight >> 24 != 0) surface.Fill(new LayoutRect(x, line.Top, run.Width, line.Line.Height), highlight);
+            if (style?.Border is { Line: { Width: > 0 } edge } && run.Kind == GlyphRunKind.Text)
+                surface.Frame(new LayoutRect(x, line.Top, run.Width, line.Line.Height), edge.Color, edge.Width,
+                    edge.Style switch { PulseOffice.Text.Rich.BorderLineStyle.Dotted => PageStroke.Dotted, PulseOffice.Text.Rich.BorderLineStyle.Dashed => PageStroke.Dashed, _ => PageStroke.Solid });
             surface.BeginArtifact();
             if (run.Kind == GlyphRunKind.Text && style?.Field is { } named && named != PulseOffice.Text.Rich.TextFieldKind.None && marks.FieldName?.Invoke(style) is { Length: > 0 } label)
                 FieldLabel(run, label, x, line);
@@ -418,8 +424,24 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 Hollow(run, x, baseline, ink);
                 return;
             }
-            surface.Glyphs(run, x, baseline, style?.Relief is PulseOffice.Text.Rich.FontRelief.Embossed or PulseOffice.Text.Rich.FontRelief.Engraved ? Paper(ink) : ink);
+            var color = style?.Relief is PulseOffice.Text.Rich.FontRelief.Embossed or PulseOffice.Text.Rich.FontRelief.Engraved ? Paper(ink) : ink;
+            switch (style?.Rotation)
+            {
+                case 90:
+                    surface.RotatedGlyphs(Turned(run), x + run.Width * 0.75, baseline, color, 90);
+                    break;
+                case 270:
+                    surface.RotatedGlyphs(Turned(run), x + run.Width * 0.25, baseline - Natural(run), color, 270);
+                    break;
+                default:
+                    surface.Glyphs(run, x, baseline, color);
+                    break;
+            }
         }
+
+        private double Natural(LayoutGlyphRun run) => run.TurnedAdvances?.Sum() ?? run.Font.Size * 0.6 * run.Text.Length;
+
+        private LayoutGlyphRun Turned(LayoutGlyphRun run) => run.TurnedAdvances is { } natural ? run with { Advances = natural } : run;
 
         private readonly List<(LayoutRect Bounds, uint Fill)> _fills = [];
 
@@ -448,6 +470,9 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
             var bounds = decoration.Bounds;
             switch (decoration.Kind)
             {
+                case DecorationKind.ParagraphBackground when decoration.Area is { } area:
+                    surface.Area(bounds, area);
+                    break;
                 case DecorationKind.ParagraphBackground or DecorationKind.CellBackground or DecorationKind.PageBackground when decoration.Color is { } fill && fill >> 24 != 0:
                     surface.Fill(bounds, fill);
                     if (fill >> 24 == 0xFF) _fills.Add((bounds, fill));

@@ -21,7 +21,8 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
     {
         var brush = Ink(presented, style, ink, painted ?? []);
 
-        var text = Layout(presented.Text, brush, style.Font);
+        var shown = services.AsianText.Prepare(presented.Text, style.Asian);
+        var text = Layout(shown, brush, style.Font);
 
         var padding = 3.0 + style.Indent * 8;
 
@@ -30,7 +31,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             CellHorizontalAlignment.Right => true,
             CellHorizontalAlignment.Left or CellHorizontalAlignment.Justify
                 or CellHorizontalAlignment.Fill or CellHorizontalAlignment.Center => false,
-            _ => presented.AlignRight,
+            _ => style.GeneralAlignsRight(presented.AlignRight, presented.Text),
         };
 
         var x = style.Horizontal == CellHorizontalAlignment.Center
@@ -45,11 +46,12 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         if (style.WrapText && style.RotationDegrees % 360 == 0 && !presented.AlignRight
             && text.Width > bounds.Width - padding * 2)
         {
-            services.TextComposer.Wrap(text, bounds.Width - padding * 2, style.Horizontal);
+            var hanging = services.AsianText.Hangs(presented.Text, style.Asian) ? text.Height * 0.8 : 0;
+            services.TextComposer.Wrap(text, bounds.Width - padding * 2 + hanging, style.Horizontal);
             var wrappedOrigin = new Point(bounds.X + padding, placement.Top(box, text.Height, style.Vertical, 1));
             using (context.PushClip(bounds))
             {
-                DrawAnnotated(context, text, presented.Text, address, wrappedOrigin);
+                DrawAnnotated(context, text, shown, address, wrappedOrigin);
                 viewport.DrawText(context, text, wrappedOrigin);
             }
             return;
@@ -69,7 +71,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             return;
         }
 
-        if (alignRight && text.Width > bounds.Width - padding * 2)
+        if (presented.AlignRight && alignRight && text.Width > bounds.Width - padding * 2)
         {
             var hash = Layout("#", brush, style.Font).Width;
             var count = hash > 0 ? Math.Max((int)Math.Floor((bounds.Width - padding * 2) / hash), 1) : 1;
@@ -99,11 +101,11 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         {
             if (style.Font.Shadow)
             {
-                var shadow = Layout(presented.Text, services.Paints.Brush(ShadowInk), style.Font);
+                var shadow = Layout(shown, services.Paints.Brush(ShadowInk), style.Font);
                 viewport.DrawText(context, shadow, new Point(x + ShadowOffset, top + ShadowOffset));
             }
 
-            DrawAnnotated(context, text, presented.Text, address, new Point(x, top));
+            DrawAnnotated(context, text, shown, address, new Point(x, top));
             if (style.Font.Outline) viewport.DrawOutlinedText(context, text, new Point(x, top), brush);
             else viewport.DrawText(context, text, new Point(x, top));
 

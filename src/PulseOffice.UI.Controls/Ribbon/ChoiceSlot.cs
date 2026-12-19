@@ -42,6 +42,8 @@ public sealed class ChoiceSlot : RibbonSlot
 
     private ChoiceSpec Spec => (ChoiceSpec)Item.Control!;
 
+    private const double NarrowTitleWidth = 100;
+
     private const string SampleText = "AaBbCc";
 
     private readonly SampleTypeScale _scale = new();
@@ -75,9 +77,9 @@ public sealed class ChoiceSlot : RibbonSlot
             layout.Children.Add(chevron);
         }
 
-        var compact = Form == RibbonForm.Compact;
+        var compact = Form == RibbonForm.Compact && !Spec.KeepsTitle;
 
-        var button = Context.Flat(layout, width: compact ? null : Spec.Width);
+        var button = Context.Flat(layout, width: compact ? null : Form == RibbonForm.Compact ? Spec.Width * 0.75 : Spec.Width);
         button.Classes.Add("field");
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
@@ -131,7 +133,7 @@ public sealed class ChoiceSlot : RibbonSlot
         {
             var chosen = choices.FirstOrDefault(choice => choice.Key == current);
 
-            _face.Content = Form == RibbonForm.Compact && Context.Icon(Item.Command.Id.Value) is { } icon
+            _face.Content = ((Form == RibbonForm.Compact && !Spec.KeepsTitle) || (chosen is null && Spec.Width < NarrowTitleWidth)) && Context.Icon(Item.Command.Id.Value) is { } icon
                 ? icon
                 : chosen?.Sample is { } sample
                     ? Sampled(chosen.Title, sample)

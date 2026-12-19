@@ -29,7 +29,7 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
             Objects = decoration.Master,
             Layouts = [.. master.Layouts.Select(layout => Decorated(layout, decoration) with
             {
-                Placeholders = [.. layout.Placeholders.Select(placeholder => placeholder with { Frame = frames.For(layout.Kind, placeholder.Role) })],
+                Placeholders = [.. layout.Placeholders.Select(placeholder => placeholder with { Frame = frames.For(layout.Kind, placeholder.Role) with { Layout = placeholder.Frame.Layout } })],
             })],
         };
     }
@@ -173,8 +173,8 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
                 [
                     Placeholder(PlaceholderRole.Title, 1.9, 1.0, 30.0, 2.4,
                         Seed(32, true, TextAlign.Left, ColorRole.Text, major: true)),
-                    Placeholder(PlaceholderRole.Body, 1.9, 4.0, 30.0, 13.5,
-                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text, Vertical = true }),
+                    Vertical(Placeholder(PlaceholderRole.Body, 1.9, 4.0, 30.0, 13.5,
+                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text })),
                 ],
             },
 
@@ -185,10 +185,10 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
                 Kind = SlideLayout.VerticalTitleAndText,
                 Placeholders =
                 [
-                    Placeholder(PlaceholderRole.Title, 22.0, 1.0, 9.9, 16.5,
-                        new TextParagraph(string.Empty) { FontSize = 32, Bold = true, ColorRole = ColorRole.Text, MajorFont = true, Vertical = true }),
-                    Placeholder(PlaceholderRole.Body, 1.9, 1.0, 19.6, 16.5,
-                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text, Vertical = true }),
+                    Vertical(Placeholder(PlaceholderRole.Title, 22.0, 1.0, 9.9, 16.5,
+                        new TextParagraph(string.Empty) { FontSize = 32, Bold = true, ColorRole = ColorRole.Text, MajorFont = true })),
+                    Vertical(Placeholder(PlaceholderRole.Body, 1.9, 1.0, 19.6, 16.5,
+                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text })),
                 ],
             },
 
@@ -298,10 +298,10 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
                 Kind = SlideLayout.VerticalTitleTextChart,
                 Placeholders =
                 [
-                    Placeholder(PlaceholderRole.Title, 22.0, 1.0, 9.9, 16.5,
-                        new TextParagraph(string.Empty) { FontSize = 32, Bold = true, ColorRole = ColorRole.Text, MajorFont = true, Vertical = true }),
-                    Placeholder(PlaceholderRole.Body, 1.9, 1.0, 19.6, 8.0,
-                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text, Vertical = true }),
+                    Vertical(Placeholder(PlaceholderRole.Title, 22.0, 1.0, 9.9, 16.5,
+                        new TextParagraph(string.Empty) { FontSize = 32, Bold = true, ColorRole = ColorRole.Text, MajorFont = true })),
+                    Vertical(Placeholder(PlaceholderRole.Body, 1.9, 1.0, 19.6, 8.0,
+                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text })),
                     Box(1.9, 9.5, 19.6, 8.0),
                 ],
             },
@@ -314,10 +314,10 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
                 Placeholders =
                 [
                     TitleTop(),
-                    Placeholder(PlaceholderRole.Body, 1.9, 4.0, 14.5, 13.5,
-                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text, Vertical = true }),
-                    Placeholder(PlaceholderRole.Body, 17.4, 4.0, 14.5, 13.5,
-                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text, Vertical = true }),
+                    Vertical(Placeholder(PlaceholderRole.Body, 1.9, 4.0, 14.5, 13.5,
+                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text })),
+                    Vertical(Placeholder(PlaceholderRole.Body, 17.4, 4.0, 14.5, 13.5,
+                        new TextParagraph(string.Empty) { FontSize = 20, Bullet = true, ColorRole = ColorRole.Text })),
                 ],
             },
 
@@ -336,6 +336,9 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
             new DocumentRect(Twip.FromCentimeters(left), Twip.FromCentimeters(top),
                 Twip.FromCentimeters(width), Twip.FromCentimeters(height)),
             seed);
+
+    private PlaceholderTemplate Vertical(PlaceholderTemplate placeholder) =>
+        placeholder with { Frame = placeholder.Frame with { Layout = placeholder.Frame.Layout with { Flow = TextFlow.Vertical } } };
 
     private TextParagraph Seed(
         double size, bool bold, TextAlign align, ColorRole role, bool major = false) =>

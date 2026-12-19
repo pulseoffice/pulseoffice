@@ -18,8 +18,6 @@ public readonly record struct TableSelection(int FirstRow, int LastRow, int Firs
         cell.Row >= FirstRow && cell.Row <= LastRow && cell.Column >= FirstColumn && cell.Column <= LastColumn;
 
     public bool IsSingle => FirstRow == LastRow && FirstColumn == LastColumn;
-
-    public bool MixesHeaderAndBody => FirstRow == TableCellFormat.HeaderRow && LastRow >= 0;
 }
 
 public sealed class TableEditorSheet
@@ -92,7 +90,10 @@ public sealed class TableEditorSheet
         Math.Min(Anchor.Row, Active.Row), Math.Max(Anchor.Row, Active.Row),
         Math.Min(Anchor.Column, Active.Column), Math.Max(Anchor.Column, Active.Column));
 
-    public bool CanMerge => Selection is { IsSingle: false, MixesHeaderAndBody: false };
+    public bool CanMerge => _model.Merging.CanMerge(Range(Selection));
+
+    private PulseOffice.Document.Tables.TableCellRange Range(TableSelection selection) =>
+        new(selection.FirstRow, selection.FirstColumn, selection.LastRow, selection.LastColumn);
 
     public bool CanSplit => _index.Owner(Active) is not null;
 
@@ -179,9 +180,9 @@ public sealed class TableEditorSheet
         var s = Selection;
         Restructure(() =>
         {
-            _merges.RemoveAll(m => m.Row <= s.LastRow && m.Row + Math.Max(1, m.RowSpan) - 1 >= s.FirstRow
-                && m.Column <= s.LastColumn && m.Column + m.ColumnSpan - 1 >= s.FirstColumn);
-            _merges.Add(new TableMerge(s.FirstRow, s.FirstColumn, s.LastRow - s.FirstRow + 1, s.LastColumn - s.FirstColumn + 1));
+            var merged = _model.Merging.Merged(_merges, Range(s));
+            _merges.Clear();
+            _merges.AddRange(merged);
             Anchor = Active = new TableCellRef(s.FirstRow, s.FirstColumn);
         });
     }
@@ -191,7 +192,9 @@ public sealed class TableEditorSheet
         if (_index.Owner(Active) is not { } owner) return;
         Restructure(() =>
         {
-            _merges.RemoveAll(m => m.Row == owner.Row && m.Column == owner.Column);
+            var split = _model.Merging.Split(_merges, owner.Row, owner.Column);
+            _merges.Clear();
+            _merges.AddRange(split);
             Anchor = Active = new TableCellRef(owner.Row, owner.Column);
         });
     }

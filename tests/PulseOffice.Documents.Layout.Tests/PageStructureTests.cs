@@ -283,7 +283,7 @@ public sealed class PageStructureTests
     public void BordoESfondoDelParagrafoRientranoIlTesto()
     {
         var f = new LayoutFixture(width: 200, height: 200);
-        var block = f.Add("cornice", p => p with { Background = 0xFFEEEEEE, Borders = BoxBorders.Uniform(new BorderLine(1, 0xFF000000), 3) });
+        var block = f.Add("cornice", p => p with { Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFEEEEEE), Borders = BoxBorders.Uniform(new BorderLine(1, 0xFF000000), 3) });
 
         var layout = f.Layout();
         var page = layout.Pages[0];

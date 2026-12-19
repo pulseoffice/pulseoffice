@@ -16,7 +16,7 @@ using PulseOffice.Text.Rich;
 namespace PulseOffice.Presentations.UI;
 
 public sealed class DeckInsertCommands(
-    IActiveDeckContext context, IDialogService dialogs, ITextCatalog texts,
+    IActiveDeckContext context, ITextCatalog texts,
     IDeckFileInsertion insertion,
     PulseOffice.UI.Controls.Prompts.IQrCodePrompt qrCodes,
     PulseOffice.UI.Controls.Charts.IEmbeddedChartPrompt charts,
@@ -31,6 +31,7 @@ public sealed class DeckInsertCommands(
     IDeckDrawingState drawing,
     IShapeChooser shapes,
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
+    PulseOffice.Formulas.Editor.IFormulaPrompt formulas,
     IDeckCommentPlacement? commentPlacement = null) : DeckCommandSet(context)
 {
     private static readonly (string Id, ShapeKind Kind)[] Shapes =
@@ -76,8 +77,8 @@ public sealed class DeckInsertCommands(
             EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
             Execute = (_, ct) => ChooseShapeAsync(ct),
         },
-        Gallery("deck.insert.symbolShapes", ShapeFamilies.Symbols),
-        Gallery("deck.insert.flowChartShapes", ShapeFamilies.FlowChart),
+        Gallery("deck.insert.symbolShapes", ShapeSection.Symbols),
+        Gallery("deck.insert.flowChartShapes", ShapeSection.FlowChart),
 
         Prototype("deck.insert.image") with
         {
@@ -94,7 +95,7 @@ public sealed class DeckInsertCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
-            Execute = (_, _) => Context.Target?.InsertFormula() ?? Task.CompletedTask,
+            Execute = (_, ct) => FormulaAsync(ct),
         },
 
         Prototype("deck.insert.chart") with
@@ -268,14 +269,14 @@ public sealed class DeckInsertCommands(
             : texts.Format("link.place.slide.untitled", number);
     }
 
-    private CommandDefinition Gallery(string id, IReadOnlyList<ShapeKind> kinds) =>
+    private CommandDefinition Gallery(string id, ShapeSection section) =>
         Prototype(id) with
         {
             Surface = CommandSurface.Palette,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
-            Execute = (_, ct) => GalleryAsync(ct, kinds),
+            Execute = (_, ct) => ChooseShapeAsync(ct, section),
         };
 
     private async Task QrAsync(CancellationToken ct)
@@ -286,22 +287,9 @@ public sealed class DeckInsertCommands(
         InsertContent(t, slide, code with { Id = NewId() }, 6, 6);
     }
 
-    private async Task GalleryAsync(CancellationToken ct, IReadOnlyList<ShapeKind>? kinds = null)
+    private async Task ChooseShapeAsync(CancellationToken ct, ShapeSection? section = null)
     {
-        var chosen = await dialogs.ShowAsync<object>(
-            new ShapeGalleryView(texts, kinds),
-            new DialogOptions { TitleKey = "dialog.shapeGallery.title", PreferredWidth = 560 },
-            ct).ConfigureAwait(true);
-
-        if (chosen is not ShapeKind kind) return;
-        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
-
-        InsertContent(t, slide, new ShapeObject { Id = NewId(), Shape = kind }, 8, 5);
-    }
-
-    private async Task ChooseShapeAsync(CancellationToken ct)
-    {
-        if (await shapes.ChooseAsync(ShapeTools(), ct).ConfigureAwait(true) is not { } kind) return;
+        if (await shapes.ChooseAsync(ShapeTools(), section, ct).ConfigureAwait(true) is not { } kind) return;
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
 
         InsertContent(t, slide, new ShapeObject { Id = NewId(), Shape = kind }, 8, 5);
@@ -390,6 +378,22 @@ public sealed class DeckInsertCommands(
             new DocumentSize(t.Deck.Size.Width, t.Deck.Size.Height),
             new DocumentSize(width, height),
             slide.Elements.Select(element => element.Bounds));
+
+    private async Task FormulaAsync(CancellationToken ct)
+    {
+        var existing = Context.Target?.Selected() as ObjectElement is { Content: FormulaObject chosen } ? chosen.Expression : string.Empty;
+        if (await formulas.AskAsync(existing, "command.deck.insert.formula.title", ct).ConfigureAwait(true) is not { } expression) return;
+        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
+
+        if (t.Selected() is ObjectElement { Content: FormulaObject formula } placed)
+        {
+            if (formula.Expression != expression)
+                t.Actions.ReplaceElement(slide, placed with { Content = formula with { Expression = expression } }, "history.formula.edit");
+            return;
+        }
+
+        InsertContent(t, slide, new FormulaObject { Id = NewId(), Expression = expression, NaturalSize = FormulaObject.StandardSize }, 8, 3);
+    }
 
     private void InsertContent(DeckTarget t, Slide slide, EmbeddedObject content, double widthCm, double heightCm)
     {

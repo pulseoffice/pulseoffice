@@ -18,13 +18,14 @@ public sealed class LedgerCellShiftCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Command("ledger.cells.insert", insert: true),
-        Command("ledger.cells.delete", insert: false),
+        Command("ledger.cells.insert", "Ctrl+Plus", insert: true),
+        Command("ledger.cells.delete", "Ctrl+Minus", insert: false),
     ];
 
-    private CommandDefinition Command(string id, bool insert) =>
+    private CommandDefinition Command(string id, string gesture, bool insert) =>
         Prototype(id) with
         {
+            DefaultGesture = gesture,
             MenuPath = "sheet/structure",
             ContextPaths = ["cell/cells/block"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

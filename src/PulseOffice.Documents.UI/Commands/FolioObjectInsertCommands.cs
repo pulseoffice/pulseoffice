@@ -33,21 +33,21 @@ public sealed class FolioObjectInsertCommands(
     IShapeChooser shapes,
     IFolioObjectActivation activation) : FolioCommandSet(context)
 {
-    private readonly IReadOnlyList<(string Key, IReadOnlyList<ShapeKind> Kinds)> _families =
+    private readonly IReadOnlyList<(string Key, ShapeSection Section)> _families =
     [
-        ("basicShapes", ShapeFamilies.Basic),
-        ("arrowShapes", ShapeFamilies.Arrows),
-        ("symbolShapes", ShapeFamilies.Symbols),
-        ("starShapes", ShapeFamilies.Stars),
-        ("calloutShapes", ShapeFamilies.Callouts),
-        ("flowChartShapes", ShapeFamilies.FlowChart),
+        ("basicShapes", ShapeSection.Basic),
+        ("arrowShapes", ShapeSection.Arrows),
+        ("symbolShapes", ShapeSection.Symbols),
+        ("starShapes", ShapeSection.Stars),
+        ("calloutShapes", ShapeSection.Callouts),
+        ("flowChartShapes", ShapeSection.FlowChart),
     ];
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Action(Insertion("folio.insert.textFrame"), editor => objects.InsertTextFrame(editor, Size(8, 3))),
         Asynchronous("folio.insert.shape", ChooseShapeAsync),
-        .. _families.Select(family => Asynchronous($"folio.insert.{family.Key}", ct => ShapeAsync(family.Kinds, ct)) with { Surface = CommandSurface.Palette }),
+        .. _families.Select(family => Asynchronous($"folio.insert.{family.Key}", ct => ShapeAsync(family.Section, ct)) with { Surface = CommandSurface.Palette }),
         Action(Insertion("folio.insert.line") with { Surface = CommandSurface.Palette }, InsertLine),
         Action(Insertion("folio.insert.dimensionLine") with { Surface = CommandSurface.Palette }, InsertDimensionLine),
         Asynchronous("folio.insert.chart", ChartAsync),
@@ -92,13 +92,9 @@ public sealed class FolioObjectInsertCommands(
 
     private string Slug(FormControlKind kind) => char.ToLowerInvariant(kind.ToString()[0]) + kind.ToString()[1..];
 
-    private async Task ShapeAsync(IReadOnlyList<ShapeKind>? kinds, CancellationToken ct)
+    private async Task ShapeAsync(ShapeSection section, CancellationToken ct)
     {
-        var chosen = await dialogs.ShowAsync<object>(
-            new ShapeGalleryView(texts, kinds),
-            new DialogOptions { TitleKey = "dialog.shapeGallery.title", PreferredWidth = 560 },
-            ct).ConfigureAwait(true);
-        if (chosen is ShapeKind kind) InsertShape(kind);
+        if (await shapes.ChooseAsync(ShapeTools(), section, ct).ConfigureAwait(true) is { } kind) InsertShape(kind);
     }
 
     private async Task ChooseShapeAsync(CancellationToken ct)

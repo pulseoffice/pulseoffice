@@ -21,6 +21,7 @@ public sealed class DeckTableCommands(
     PulseOffice.UI.Controls.Sorting.ISortLevelsDialog sortLevels,
     IDeckTableStyleOptions styleOptions,
     PulseOffice.UI.Controls.Tables.ITableLookOptionsDialog lookOptions,
+    ITableCellMerging merging,
     PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
     PulseOffice.UI.Controls.Tables.ITableStyleChoices? styleChoices = null,
     IRibbonPaletteBuilder? palettes = null) : DeckCommandSet(context)
@@ -46,6 +47,13 @@ public sealed class DeckTableCommands(
         StyleOptionsCommand(),
         BordersCommand(),
         CellLayoutCommand(),
+        Table("deck.table.merge", table => CellsOf() is { } range ? table with { Merges = merging.Merged(table.Merges, range) } : table,
+            _ => CellsOf() is { } range && merging.CanMerge(range)),
+        Table("deck.table.split", table => CellsOf() is { } range ? table with { Merges = merging.Split(table.Merges, range.Top, range.Left) } : table,
+            table => CellsOf() is { } range && merging.OwnerAt(table.Merges, range.Top, range.Left) is not null),
+        VerticalAlign("deck.table.valignTop", CellVerticalAlign.Top),
+        VerticalAlign("deck.table.valignCenter", CellVerticalAlign.Center),
+        VerticalAlign("deck.table.valignBottom", CellVerticalAlign.Bottom),
         EditCommand(),
         DeleteCommand(),
         .. sizings.Select(Sizing),
@@ -238,6 +246,13 @@ public sealed class DeckTableCommands(
     }
 
     private string Hex(uint argb) => new ArgbColor(argb).ToHashedHex();
+
+    private CommandDefinition VerticalAlign(string id, CellVerticalAlign align) =>
+        Table(id, table => table with
+        {
+            CellFormats = merging.WithVerticalAlign(table.CellFormats,
+                CellsOf() ?? new TableCellRange(0, 0, table.Snapshot.Rows.Count - 1, table.Snapshot.Columns.Count - 1), align),
+        });
 
     private CommandDefinition CellLayoutCommand() =>
         Prototype("deck.table.cellLayout") with

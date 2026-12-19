@@ -61,7 +61,7 @@ public sealed class LedgerEditDataCommands(
 
     private IEnumerable<CommandDefinition> DataCommands() =>
     [
-        Data("ledger.data.sortAscending", "Ctrl+Shift+A",
+        Data("ledger.data.sortAscending", null,
             () => Sort(ascending: true)),
 
         Data("ledger.data.sortDescending", null,

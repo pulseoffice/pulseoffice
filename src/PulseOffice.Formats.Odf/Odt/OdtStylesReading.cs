@@ -28,6 +28,7 @@ internal sealed class OdtFontFaceIndex : OdtXml
 }
 
 internal sealed class OdtStylesReader(
+    OdtTextGrid grids,
     OdtCharacterCodec characters,
     OdtParagraphCodec paragraphs,
     OdtFrameCodec frames,
@@ -67,7 +68,7 @@ internal sealed class OdtStylesReader(
         if (styles?.Elements(Style + "default-style").FirstOrDefault(d => (string?)d.Attribute(Style + "family") == "paragraph") is { } defaults)
         {
             var text = defaults.Element(Style + "text-properties");
-            sheet.DefaultParagraph = paragraphs.Read(defaults.Element(Style + "paragraph-properties"), text).Over(sheet.DefaultParagraph);
+            sheet.DefaultParagraph = paragraphs.Read(defaults.Element(Style + "paragraph-properties"), text, context.Drawings).Over(sheet.DefaultParagraph);
             sheet.DefaultCharacter = characters.Read(text, context.FontFaces).Properties.Over(sheet.DefaultCharacter);
             if (measure.Points((string?)defaults.Element(Style + "paragraph-properties")?.Attribute(Style + "tab-stop-distance")) is { } distance && double.IsFinite(distance) && distance >= 0)
                 sheet.DefaultTabInterval = distance;
@@ -261,6 +262,7 @@ internal sealed class OdtStylesReader(
             page.Background = measure.Fill((string?)properties.Attribute(Fo + "background-color"));
             page.Borders = borders.Read(properties) is { HasLines: true } box ? box : null;
             page.Columns = columns.Read(properties);
+            grids.Read(properties, page);
         }
 
         page.Usage = vocabulary.Usage.Value((string?)layout.Attribute(Style + "page-usage"));
@@ -307,7 +309,7 @@ internal sealed class OdtStylesReader(
         var text = element.Element(Style + "text-properties");
         var reading = characters.Read(text, context.FontFaces);
         if (reading.RelativeSize is { } factor) relative["p:" + name] = factor;
-        var paragraph = paragraphs.Read(element.Element(Style + "paragraph-properties"), text);
+        var paragraph = paragraphs.Read(element.Element(Style + "paragraph-properties"), text, context.Drawings);
         if ((string?)element.Attribute(Style + "master-page-name") is { Length: > 0 } master)
             paragraph = paragraph with { PageStyleName = context.PageNames.Resolve(master) };
 

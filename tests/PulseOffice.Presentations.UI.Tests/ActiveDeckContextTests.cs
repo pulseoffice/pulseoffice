@@ -13,8 +13,7 @@ public sealed class ActiveDeckContextTests
         var actions = new DeckActions(deck, new UndoStack(), new SlideFactory(), new FakeTextCatalog());
 
         return new DeckTarget(deck, actions, () => null, () => 0, () => { },
-            _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null,
-            () => Task.CompletedTask, _ => { }, () => DeckViewMode.Normal, () => null,
+            _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null, _ => { }, () => DeckViewMode.Normal, () => null,
             () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
             new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null);
     }

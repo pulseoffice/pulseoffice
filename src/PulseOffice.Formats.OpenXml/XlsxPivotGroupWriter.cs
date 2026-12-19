@@ -29,6 +29,9 @@ public sealed class XlsxPivotGroupWriter
     {
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(values);
+        if (field.ManualGroups.Count > 0)
+            return field.DateGrouping == DateGrouping.None && field.NumericGroupInterval is null
+                && field.Area is PivotArea.Row or PivotArea.Column && field.ExcludedValues.Count == 0;
         if (field.DateGrouping == DateGrouping.None && field.NumericGroupInterval is null) return true;
         if (field.Area is not (PivotArea.Row or PivotArea.Column) || field.ExcludedValues.Count > 0) return false;
         var present = values.Where(value => !value.IsEmpty).ToList();
@@ -51,6 +54,11 @@ public sealed class XlsxPivotGroupWriter
             var column = indexOf(field);
             if (column < 0 || !planned.Add(column)) continue;
             var values = valuesOf(column);
+            if (field.ManualGroups.Count > 0)
+            {
+                if (CanWrite(field, values)) PlanDiscrete(groups, column, field, values);
+                continue;
+            }
             if (field.DateGrouping == DateGrouping.None && field.NumericGroupInterval is null || !CanWrite(field, values)) continue;
             var numbers = values.Where(value => value.Kind == ValueKind.Number).Select(value => value.AsNumber()).ToList();
             if (field.DateGrouping != DateGrouping.None) PlanDates(groups, column, field.DateGrouping, numbers, calendar);
@@ -58,6 +66,25 @@ public sealed class XlsxPivotGroupWriter
         }
 
         return groups;
+    }
+
+    private void PlanDiscrete(XlsxPivotGroups groups, int column, PivotField field, IReadOnlyList<CellValue> values)
+    {
+        var items = new List<string>();
+        var positions = new Dictionary<string, int>(StringComparer.Ordinal);
+        var groupOf = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var group in field.ManualGroups)
+            foreach (var member in group.Items)
+                groupOf.TryAdd(member, group.Name);
+        var map = new List<int>();
+        foreach (var value in values.Distinct())
+        {
+            var key = PivotValues.KeyOf(value);
+            var name = groupOf.TryGetValue(key, out var grouped) ? grouped : PivotValues.NameOf(key);
+            if (!positions.TryGetValue(name, out var at)) { at = items.Count; items.Add(name); positions[name] = at; }
+            map.Add(at);
+        }
+        groups.AddDiscrete(column, new XlsxPivotGroupLevel(field.SourceName + "2", null, items, map));
     }
 
     private void PlanRange(XlsxPivotGroups groups, int column, double interval, List<double> numbers)
@@ -126,18 +153,19 @@ public sealed class XlsxPivotGroupWriter
     }
 }
 
-public sealed record XlsxPivotGroupLevel(string? DerivedName, RangeProperties Range, IReadOnlyList<string> Items);
+public sealed record XlsxPivotGroupLevel(string? DerivedName, RangeProperties? Range, IReadOnlyList<string> Items, IReadOnlyList<int>? Discrete = null);
 
 public sealed class XlsxPivotGroups(int columnCount)
 {
     private readonly Dictionary<int, List<XlsxPivotGroupLevel>> _levels = [];
     private readonly List<(int Base, XlsxPivotGroupLevel Level)> _derived = [];
+    private readonly Dictionary<int, int> _discrete = [];
 
     public int DerivedCount => _derived.Count;
 
     public bool IsGrouped(int column) => _levels.ContainsKey(column);
 
-    public bool HasDates(int column) => _levels.TryGetValue(column, out var levels) && levels[0].Range.GroupBy?.Value is { } by && by != GroupByValues.Range;
+    public bool HasDates(int column) => _levels.TryGetValue(column, out var levels) && levels[0].Range?.GroupBy?.Value is { } by && by != GroupByValues.Range;
 
     public void Add(int column, XlsxPivotGroupLevel level)
     {
@@ -146,11 +174,26 @@ public sealed class XlsxPivotGroups(int columnCount)
         if (levels.Count > 1) _derived.Add((column, level));
     }
 
+    public bool IsDiscreteBase(int field) => _discrete.ContainsKey(field);
+
+    public bool IsRangeGrouped(int field) => _levels.ContainsKey(BaseOf(field));
+
+    public IReadOnlyList<string>? DiscreteItemsOf(int field) =>
+        IsDerived(field) && _derived[field - columnCount].Level is { Discrete: not null } level ? level.Items : null;
+
+    public void AddDiscrete(int column, XlsxPivotGroupLevel level)
+    {
+        _discrete[column] = _derived.Count;
+        _derived.Add((column, level));
+    }
+
     public FieldGroup? GroupOf(int column) =>
-        _levels.TryGetValue(column, out var levels) ? Group(column, levels[0], ParentOf(column, 0)) : null;
+        _levels.TryGetValue(column, out var levels) ? Group(column, levels[0], ParentOf(column, 0))
+        : _discrete.TryGetValue(column, out var derived) ? new FieldGroup { ParentId = (uint)(columnCount + derived), Base = (uint)column }
+        : null;
 
     public IEnumerable<CacheField> DerivedFields() =>
-        _derived.Select((entry, index) => new CacheField(Group(entry.Base, entry.Level, ParentOf(entry.Base, _levels[entry.Base].IndexOf(entry.Level))))
+        _derived.Select((entry, index) => new CacheField(Group(entry.Base, entry.Level, entry.Level.Discrete is null ? ParentOf(entry.Base, _levels[entry.Base].IndexOf(entry.Level)) : null))
         {
             Name = entry.Level.DerivedName,
             NumberFormatId = 0,
@@ -168,6 +211,7 @@ public sealed class XlsxPivotGroups(int columnCount)
 
     public IReadOnlyList<int> Expand(int column)
     {
+        if (_discrete.TryGetValue(column, out var derived)) return [columnCount + derived];
         if (!_levels.TryGetValue(column, out var levels) || levels.Count == 1) return [column];
         var outer = levels.Skip(1).Reverse().Select(level => columnCount + _derived.FindIndex(entry => ReferenceEquals(entry.Level, level)));
         return [.. outer, column];
@@ -183,6 +227,9 @@ public sealed class XlsxPivotGroups(int columnCount)
     private FieldGroup Group(int column, XlsxPivotGroupLevel level, uint? parent)
     {
         var items = new GroupItems(level.Items.Select(item => new StringItem { Val = item })) { Count = (uint)level.Items.Count };
-        return new FieldGroup((RangeProperties)level.Range.CloneNode(true), items) { Base = (uint)column, ParentId = parent };
+        if (level.Discrete is { } discrete)
+            return new FieldGroup(new DiscreteProperties(discrete.Select(at => new FieldItem { Val = (uint)at })) { Count = (uint)discrete.Count }, items)
+            { Base = (uint)column };
+        return new FieldGroup((RangeProperties)level.Range!.CloneNode(true), items) { Base = (uint)column, ParentId = parent };
     }
 }

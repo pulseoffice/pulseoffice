@@ -9,6 +9,7 @@ public enum TextIterationUnit
     None,
     Letter,
     Word,
+    Paragraph,
 }
 
 public readonly record struct TextReveal(
@@ -37,6 +38,8 @@ public interface ITextIterationReveal
     IReadOnlyList<RevealLayer> Layers(SlideElement element, TextReveal reveal);
 
     SlideElement Layered(SlideElement element, TextReveal layer, ITextTheme theme, string? inkHex = null);
+
+    IReadOnlyList<int> UnitIndices(SlideElement element, TextIterationUnit unit);
 }
 
 public sealed record RevealLayer(ElementVisual Visual, TextReveal Reveal);
@@ -94,6 +97,12 @@ public sealed class TextIterationReveal : ITextIterationReveal
         }
 
         return [.. moving.Select(entry => new RevealLayer(motion((double)entry.Key / reveal.UnitMs), reveal with { Layer = entry.Value }))];
+    }
+
+    public IReadOnlyList<int> UnitIndices(SlideElement element, TextIterationUnit unit)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return Units(Content(element), unit);
     }
 
     public SlideElement Layered(SlideElement element, TextReveal layer, ITextTheme theme, string? inkHex = null)
@@ -219,7 +228,7 @@ public sealed class TextIterationReveal : ITextIterationReveal
             }
 
             offset++;
-            var labelShown = reveal.Layer is null && labelled;
+            var labelShown = (reveal.Layer is null || reveal.Unit == TextIterationUnit.Paragraph) && labelled;
             var revealed = paragraph with { Runs = labelShown ? pieces : [.. pieces.Select(piece => Pinned(piece, paragraph, theme))] };
             paragraphs.Add(pieces.Count == 0 || labelShown ? revealed : revealed with
             {
@@ -337,6 +346,22 @@ public sealed class TextIterationReveal : ITextIterationReveal
     private int[] Units(string text, TextIterationUnit unit)
     {
         var units = new int[text.Length];
+        if (unit == TextIterationUnit.Paragraph)
+        {
+            var paragraph = 0;
+            for (var index = 0; index < text.Length; index++)
+            {
+                if (text[index] != '\n')
+                {
+                    units[index] = paragraph;
+                    continue;
+                }
+                units[index] = -1;
+                paragraph++;
+            }
+            return units;
+        }
+
         var next = 0;
         var inWord = false;
         for (var index = 0; index < text.Length; index++)

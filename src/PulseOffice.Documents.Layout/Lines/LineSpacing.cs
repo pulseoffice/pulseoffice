@@ -43,3 +43,14 @@ public sealed record LeadingSpacing(double Extra) : LineSpacingRule
         return new(height, ascent + height - (ascent + descent));
     }
 }
+
+public sealed record GridSpacing(LineSpacingRule Inner, double Pitch) : LineSpacingRule
+{
+    public override LineGeometry Apply(double ascent, double descent)
+    {
+        var inner = Inner.Apply(ascent, descent);
+        if (!double.IsFinite(Pitch) || Pitch <= 0 || !double.IsFinite(inner.Height) || inner.Height <= 0) return inner;
+        var height = Math.Max(1, Math.Ceiling(inner.Height / Pitch - 1e-6)) * Pitch;
+        return new LineGeometry(height, inner.Ascent + (height - inner.Height) / 2);
+    }
+}

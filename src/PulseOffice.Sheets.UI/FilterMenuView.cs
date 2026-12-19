@@ -24,6 +24,8 @@ public sealed record FilterChoice(IReadOnlySet<string>? AllowedValues, string? C
     public RelativeDatePeriod? Period { get; init; }
 
     public TopItemsCriterion? Top { get; init; }
+
+    public AverageFilter? Average { get; init; }
 }
 
 public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
@@ -32,6 +34,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     private readonly IFilterCriteriaCodec _codec;
     private readonly IFilterSwatchColours _swatches;
     private readonly IReadOnlyList<FilterOperator> _conditions;
+    private readonly Grid _secondRow;
     private readonly StackPanel _list = new() { Spacing = 0 };
     private readonly CheckBox _all;
     private readonly CheckBox _blanks;
@@ -88,8 +91,15 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         _conditions = codec.For(facts.Numeric);
         var dates = Model.IsDateColumn;
         var label = kit[facts.Numeric ? "filter.byNumber" : "filter.byText"];
-        (Condition, ConditionValue) = ConditionRow(codec.Read(current?.Criteria, dates), label);
-        (SecondCondition, SecondConditionValue) = ConditionRow(codec.Read(current?.SecondCriteria, dates), label);
+        var firstDraft = codec.Read(current?.Criteria, dates);
+        var secondDraft = codec.Read(current?.SecondCriteria, dates);
+        var between = _conditions.Contains(FilterOperator.Between) && current?.Join != CriteriaJoin.Or
+            && firstDraft.Condition == FilterOperator.GreaterOrEqual && secondDraft.Condition == FilterOperator.LessOrEqual;
+        BetweenUpper = new TextBox { Text = between ? secondDraft.Value : string.Empty, PlaceholderText = kit["filter.between.upper"] };
+        AutomationProperties.SetName(BetweenUpper, kit["filter.between.upper"]);
+        (Condition, ConditionValue) = ConditionRow(between ? firstDraft with { Condition = FilterOperator.Between } : firstDraft, label, _conditions);
+        (SecondCondition, SecondConditionValue) = ConditionRow(between ? new FilterConditionDraft(FilterOperator.None, string.Empty) : secondDraft, label,
+            [.. _conditions.Where(entry => entry != FilterOperator.Between)]);
         Join = new ComboBox
         {
             ItemsSource = new[] { kit["filter.and"], kit["filter.or"] },
@@ -112,8 +122,8 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
         TopMode = new ComboBox
         {
-            ItemsSource = new[] { kit["filter.top.none"], kit["filter.top.top"], kit["filter.top.bottom"] },
-            SelectedIndex = current?.Top is { } top ? (top.Bottom ? 2 : 1) : 0,
+            ItemsSource = new[] { kit["filter.top.none"], kit["filter.top.top"], kit["filter.top.bottom"], kit["filter.average.above"], kit["filter.average.below"] },
+            SelectedIndex = current?.Top is { } top ? (top.Bottom ? 2 : 1) : current?.Average is { } average ? (average == AverageFilter.Above ? 3 : 4) : 0,
             MinWidth = 110,
         };
         AutomationProperties.SetName(TopMode, kit["filter.byTop"]);
@@ -128,10 +138,11 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
             MinWidth = 100,
         };
         AutomationProperties.SetName(TopUnit, kit["filter.top.unit"]);
-        TopMode.SelectionChanged += (_, _) => TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex > 0;
-        TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex > 0;
+        TopMode.SelectionChanged += (_, _) => TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex is 1 or 2;
+        TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex is 1 or 2;
 
         _summary = kit.Note();
+        _secondRow = Pair(SecondCondition, SecondConditionValue);
 
         var layout = new StackPanel
         {
@@ -147,20 +158,24 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
                     Children =
                     {
                         Pair(Condition, ConditionValue),
+                        BetweenUpper,
                         Join,
-                        Pair(SecondCondition, SecondConditionValue),
+                        _secondRow,
                     },
                 }),
             },
         };
-        if (facts.Numeric || current?.Top is not null)
-            layout.Children.Add(Folded("filter.byTop", current?.Top is not null, new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { TopMode, TopCount, TopUnit } }));
+        if (facts.Numeric || current?.Top is not null || current?.Average is not null)
+            layout.Children.Add(Folded("filter.byTop", current?.Top is not null || current?.Average is not null, new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { TopMode, TopCount, TopUnit } }));
         if (dates) layout.Children.Add(Folded("filter.byPeriod", current?.Period is not null, Period));
         if (colours.Children.Count > 0) layout.Children.Add(Folded("filter.byColour", current?.Color is not null, colours));
         layout.Children.Add(_summary);
         Content = layout;
 
+        Condition.SelectionChanged += (_, _) => ShowBetween();
+        ShowBetween();
         foreach (var box in new[] { Condition, SecondCondition, Join, Period, TopMode, TopUnit }) box.SelectionChanged += (_, _) => Summarize();
+        BetweenUpper.TextChanged += (_, _) => Summarize();
         foreach (var text in new[] { ConditionValue, SecondConditionValue }) text.TextChanged += (_, _) => Summarize();
         TopCount.ValueCommitted += (_, _) => Summarize();
         foreach (var button in _colourButtons) button.IsCheckedChanged += (_, _) => Summarize();
@@ -204,6 +219,19 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
     public ComboBox SecondCondition { get; }
 
+    public TextBox BetweenUpper { get; }
+
+    private bool IsBetween => Operator(Condition) == FilterOperator.Between;
+
+    private void ShowBetween()
+    {
+        BetweenUpper.IsVisible = IsBetween;
+        Join.IsVisible = _secondRow.IsVisible = !IsBetween;
+    }
+
+    private FilterOperator Operator(ComboBox condition) =>
+        condition.Tag is IReadOnlyList<FilterOperator> list ? list[Math.Clamp(condition.SelectedIndex, 0, list.Count - 1)] : FilterOperator.None;
+
     public TextBox SecondConditionValue { get; }
 
     public CheckBox SelectAll => _all;
@@ -218,8 +246,13 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     {
         get
         {
-            var first = Written(Condition, ConditionValue);
-            var second = Written(SecondCondition, SecondConditionValue);
+            var between = IsBetween;
+            var first = between
+                ? _codec.Write(new FilterConditionDraft(FilterOperator.GreaterOrEqual, ConditionValue.Text ?? string.Empty))
+                : Written(Condition, ConditionValue);
+            var second = between
+                ? _codec.Write(new FilterConditionDraft(FilterOperator.LessOrEqual, BetweenUpper.Text ?? string.Empty))
+                : Written(SecondCondition, SecondConditionValue);
             return new FilterChoice(
                 Model.Allowed(),
                 first ?? second,
@@ -227,9 +260,10 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
                 _colourButtons.FirstOrDefault(button => button.IsChecked == true)?.Tag as ColorFilterCriterion)
             {
                 SecondCriteria = first is null ? null : second,
-                Join = Join.SelectedIndex == 1 ? CriteriaJoin.Or : CriteriaJoin.And,
+                Join = !between && Join.SelectedIndex == 1 ? CriteriaJoin.Or : CriteriaJoin.And,
                 Period = Model.IsDateColumn && Period.SelectedIndex > 0 ? (RelativeDatePeriod)(Period.SelectedIndex - 1) : null,
-                Top = TopMode.SelectedIndex > 0 && TopCount.Value is > 0 and var count
+                Average = TopMode.SelectedIndex switch { 3 => AverageFilter.Above, 4 => AverageFilter.Below, _ => null },
+                Top = TopMode.SelectedIndex is 1 or 2 && TopCount.Value is > 0 and var count
                     ? new TopItemsCriterion(TopMode.SelectedIndex == 2, TopUnit.SelectedIndex == 1, (double)count)
                     : null,
             };
@@ -237,14 +271,15 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     }
 
     private string? Written(ComboBox condition, TextBox value) =>
-        _codec.Write(new FilterConditionDraft(_conditions[Math.Max(condition.SelectedIndex, 0)], value.Text ?? string.Empty));
+        _codec.Write(new FilterConditionDraft(Operator(condition), value.Text ?? string.Empty));
 
-    private (ComboBox Condition, TextBox Value) ConditionRow(FilterConditionDraft draft, string label)
+    private (ComboBox Condition, TextBox Value) ConditionRow(FilterConditionDraft draft, string label, IReadOnlyList<FilterOperator> operators)
     {
         var condition = new ComboBox
         {
-            ItemsSource = _conditions.Select(entry => _kit[entry == FilterOperator.None ? "filter.condition.none" : "filter.condition." + Camel(entry.ToString())]).ToList(),
-            SelectedIndex = Math.Max(0, _conditions.ToList().IndexOf(draft.Condition)),
+            Tag = operators,
+            ItemsSource = operators.Select(entry => _kit[entry == FilterOperator.None ? "filter.condition.none" : "filter.condition." + Camel(entry.ToString())]).ToList(),
+            SelectedIndex = Math.Max(0, operators.ToList().IndexOf(draft.Condition)),
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(condition, label);

@@ -8,7 +8,7 @@ namespace PulseOffice.Formats.Odf.Odt;
 
 internal sealed record CharacterReading(CharacterProperties Properties, double? RelativeSize);
 
-internal sealed class OdtCharacterCodec(OdtMeasure measure, OdtLanguageTag languages) : OdtXml
+internal sealed class OdtCharacterCodec(OdtMeasure measure, OdtLanguageTag languages, OdtBorders borders) : OdtXml
 {
     private readonly TokenMap<TextCase> _cases = new(TextCase.None, "none",
         (TextCase.None, "none"), (TextCase.Upper, "uppercase"), (TextCase.Lower, "lowercase"), (TextCase.Capitalize, "capitalize"));
@@ -42,6 +42,13 @@ internal sealed class OdtCharacterCodec(OdtMeasure measure, OdtLanguageTag langu
         if (properties.LetterSpacing is { } spacing) yield return new XAttribute(Fo + "letter-spacing", spacing == 0 ? "normal" : measure.Points(spacing));
         if (properties.ScaleWidth is { } scale) yield return new XAttribute(Style + "text-scale", measure.Percent(scale / 100));
         if (properties.Kerning is { } kerning) yield return new XAttribute(Style + "letter-kerning", kerning ? "true" : "false");
+        if (properties.Border is { } border)
+        {
+            var holder = new XElement("border");
+            borders.Write(holder, BoxBorders.Uniform(border.Line, border.Padding));
+            foreach (var attribute in holder.Attributes()) yield return attribute;
+        }
+        if (properties.Rotation is { } rotation) yield return new XAttribute(Style + "text-rotation-angle", rotation.ToString(CultureInfo.InvariantCulture));
         if (properties.Case is { } textCase) yield return new XAttribute(Fo + "text-transform", _cases.Token(textCase));
         if (properties.Relief is { } relief) yield return new XAttribute(Style + "font-relief", _reliefs.Token(relief));
         if (properties.Hidden is { } hidden) yield return new XAttribute(Text + "display", hidden ? "none" : "true");
@@ -94,6 +101,8 @@ internal sealed class OdtCharacterCodec(OdtMeasure measure, OdtLanguageTag langu
             LetterSpacing = (string?)properties.Attribute(Fo + "letter-spacing") is { } spacing ? spacing == "normal" ? 0 : measure.Points(spacing) : null,
             ScaleWidth = measure.Percent((string?)properties.Attribute(Style + "text-scale")) is { } scale ? scale * 100 : null,
             Kerning = (string?)properties.Attribute(Style + "letter-kerning") is { } kerning ? kerning == "true" : null,
+            Border = borders.Read(properties) is { } box ? new CharacterBorder(box.Top, box.PaddingTop) : null,
+            Rotation = int.TryParse((string?)properties.Attribute(Style + "text-rotation-angle"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var angle) ? ((angle % 360) + 360) % 360 : null,
             Case = (string?)properties.Attribute(Fo + "text-transform") is { } transform ? _cases.Value(transform) : null,
             Relief = (string?)properties.Attribute(Style + "font-relief") is { } relief ? _reliefs.Value(relief) : null,
             Hidden = (string?)properties.Attribute(Text + "display") is { } display ? display == "none" : null,
@@ -130,7 +139,7 @@ internal sealed class OdtCharacterCodec(OdtMeasure measure, OdtLanguageTag langu
     }
 }
 
-internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, OdtStyleNames names) : OdtXml
+internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, OdtStyleNames names, OdtParagraphFill fills) : OdtXml
 {
     private readonly TokenMap<TextAlign> _align = new(TextAlign.Left, "start",
         (TextAlign.Left, "start"), (TextAlign.Center, "center"), (TextAlign.Right, "end"), (TextAlign.Justify, "justify"));
@@ -139,7 +148,7 @@ internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, 
 
     private readonly PulseOffice.Formats.Odf.TextCodecs.OdfTabStops _tabs = new();
 
-    public XElement? Paragraph(ParagraphProperties properties)
+    public XElement? Paragraph(ParagraphProperties properties, OdtWriteSession session)
     {
         var element = new XElement(Style + "paragraph-properties");
         if (properties.Align is { } align) element.Add(new XAttribute(Fo + "text-align", _align.Token(align)));
@@ -164,7 +173,7 @@ internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, 
             } is { } breakBefore) element.Add(new XAttribute(Fo + "break-before", breakBefore));
         if (properties.PageNumberRestart is { } restart) element.Add(new XAttribute(Style + "page-number", restart));
         if (properties.ContextualSpacing is { } contextual) element.Add(new XAttribute(Style + "contextual-spacing", contextual ? "true" : "false"));
-        if (properties.Background is { } background) element.Add(new XAttribute(Fo + "background-color", measure.Fill(background)));
+        if (properties.Fill is { } fill) fills.Write(element, fill, session.Drawing.Deck.ShapeStyles, session.Drawing.Deck.NextStyle("parea"));
         if (properties.Borders is { } box) borders.Write(element, box);
         if (properties.Hyphenation is { } hyphenation)
             element.Add(new XAttribute(Fo + "hyphenation-ladder-count", hyphenation.MaximumConsecutive <= 0 ? "no-limit" : hyphenation.MaximumConsecutive.ToString(CultureInfo.InvariantCulture)));
@@ -234,7 +243,7 @@ internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, 
         };
     }
 
-    public ParagraphProperties Read(XElement? paragraph, XElement? text)
+    public ParagraphProperties Read(XElement? paragraph, XElement? text, IReadOnlyDictionary<string, XElement> drawings)
     {
         if (paragraph is null && text is null) return ParagraphProperties.None;
         var p = paragraph ?? new XElement(Style + "paragraph-properties");
@@ -278,7 +287,7 @@ internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, 
             ColumnBreakBefore = (string?)p.Attribute(Fo + "break-before") == "column" ? true : null,
             PageNumberRestart = measure.Integer((string?)p.Attribute(Style + "page-number")),
             ContextualSpacing = (string?)p.Attribute(Style + "contextual-spacing") is { } contextual ? contextual == "true" : null,
-            Background = measure.Fill((string?)p.Attribute(Fo + "background-color")),
+            Fill = fills.Read(p, drawings),
             Borders = borders.Read(p),
             DropCap = ReadDropCap(p.Element(Style + "drop-cap")),
             TabStops = _tabs.Read(p, measure.Points),

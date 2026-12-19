@@ -9,6 +9,12 @@ public sealed record PivotLabels(string GrandTotal, string SubtotalFormat, strin
 {
     public string Quarter { get; init; } = "Q{1} {0}";
 
+    public string All { get; init; } = "(All)";
+
+    public string MultipleItems { get; init; } = "(Multiple Items)";
+
+    public string RowLabels { get; init; } = "Row Labels";
+
     public System.Globalization.CultureInfo? Culture { get; init; }
 
     public string SubtotalOf(string item) => string.Format(
@@ -19,16 +25,20 @@ public interface IPivotRenderer
 {
     CellRange Render(
         PivotTable table, PivotDefinition definition, Worksheet destination,
-        StyleCatalog styles, PivotLabels labels, NumberFormatCatalog? formats = null);
+        StyleCatalog styles, PivotLabels labels, NumberFormatCatalog? formats = null,
+        IReadOnlyDictionary<int, int>? sourceFormats = null);
 
     CellRange Measure(PivotTable table, PivotDefinition definition);
 }
 
-public sealed class PivotRenderer : IPivotRenderer
+public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRenderer
 {
+    private readonly IPivotSheetLayout _layout = layout ?? new PivotSheetLayout();
+
     public CellRange Render(
         PivotTable table, PivotDefinition definition, Worksheet destination,
-        StyleCatalog styles, PivotLabels labels, NumberFormatCatalog? formats = null)
+        StyleCatalog styles, PivotLabels labels, NumberFormatCatalog? formats = null,
+        IReadOnlyDictionary<int, int>? sourceFormats = null)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(definition);
@@ -36,7 +46,7 @@ public sealed class PivotRenderer : IPivotRenderer
         ArgumentNullException.ThrowIfNull(styles);
         ArgumentNullException.ThrowIfNull(labels);
 
-        var origin = definition.Destination;
+        var geometry = _layout.Plan(table, definition);
         var headerStyle = styles.Intern(CellStyle.Default with
         {
             Font = CellFont.Default with { Bold = true },
@@ -48,11 +58,13 @@ public sealed class PivotRenderer : IPivotRenderer
             Font = CellFont.Default with { Bold = true },
         });
 
-        var columnFields = definition.In(PivotArea.Column).ToList();
-        var headerRows = Math.Max(columnFields.Count, 1);
+        WritePages(table, geometry, destination, headerStyle, labels);
 
-        var rowHeaderColumns = Math.Max(definition.In(PivotArea.Row).Count(), 1);
+        var columnFields = definition.In(PivotArea.Column).ToList();
+        var rowFields = definition.In(PivotArea.Row).ToList();
+        var headerRows = geometry.HeaderRows;
         var multipleValues = definition.In(PivotArea.Value).Count() > 1;
+        var body = geometry.Body;
 
         for (var level = 0; level < headerRows; level++)
         {
@@ -76,7 +88,7 @@ public sealed class PivotRenderer : IPivotRenderer
                     typed = null;
                 }
 
-                var address = new CellAddress(origin.Row + level, origin.Column + rowHeaderColumns + c);
+                var address = new CellAddress(body.Row + level, geometry.FirstDataColumn + c);
 
                 if (typed is { } item) destination.SetValue(address, item);
                 else if (text.Length > 0) destination.SetValue(address, CellValue.Text(text));
@@ -84,22 +96,29 @@ public sealed class PivotRenderer : IPivotRenderer
             }
         }
 
-        for (var level = 0; level < rowHeaderColumns; level++)
+        for (var level = 0; level < geometry.RowHeaderColumns; level++)
         {
-            var address = new CellAddress(origin.Row + headerRows - 1, origin.Column + level);
-            var fields = definition.In(PivotArea.Row).ToList();
+            var address = new CellAddress(body.Row + headerRows - 1, body.Column + level);
+            var caption = definition.Layout == PivotLayout.Compact && rowFields.Count > 1 ? labels.RowLabels
+                : level < rowFields.Count ? rowFields[level].Label
+                : null;
 
-            if (level < fields.Count) destination.SetValue(address, CellValue.Text(fields[level].Label));
+            if (caption is not null) destination.SetValue(address, CellValue.Text(caption));
             destination.SetStyle(address, headerStyle);
         }
 
-        var rowFields = definition.In(PivotArea.Row).ToList();
-        var columnPerField = definition.Layout != PivotLayout.Compact;
-
-        for (var r = 0; r < table.Rows.Count; r++)
+        foreach (var placed in geometry.Rows)
         {
+            var r = placed.TableRow;
             var node = table.Rows[r];
-            var row = origin.Row + headerRows + r;
+            var row = placed.SheetRow;
+
+            foreach (var carried in placed.CarriedRows)
+            {
+                var parent = table.Rows[carried];
+                destination.SetValue(new CellAddress(row, _layout.LabelColumn(geometry, definition, parent.Depth)),
+                    _items.Value(parent.Label, FieldAt(rowFields, parent.Depth), labels));
+            }
 
             var label = node.Kind switch
             {
@@ -108,19 +127,14 @@ public sealed class PivotRenderer : IPivotRenderer
                 _ => _items.Value(node.Label, FieldAt(rowFields, node.Depth), labels),
             };
 
-            var labelColumn = columnPerField
-                ? origin.Column + Math.Min(node.Depth, rowHeaderColumns - 1)
-                : origin.Column;
-
-            var indent = columnPerField ? 0 : node.Depth;
-
-            var labelAddress = new CellAddress(row, labelColumn);
+            var labelAddress = new CellAddress(row, _layout.LabelColumn(geometry, definition, node.Depth));
             destination.SetValue(labelAddress, label);
 
-            if (columnPerField && definition.RepeatItemLabels && node.Kind == PivotNodeKind.Item)
-                for (var level = 0; level < node.Depth && level < rowHeaderColumns - 1; level++)
-                    destination.SetValue(new CellAddress(row, origin.Column + level), _items.Value(node.Path[level], FieldAt(rowFields, level), labels));
+            if (definition.Layout != PivotLayout.Compact && definition.RepeatItemLabels && node.Kind == PivotNodeKind.Item)
+                for (var level = 0; level < node.Depth && level < geometry.RowHeaderColumns - 1; level++)
+                    destination.SetValue(new CellAddress(row, body.Column + level), _items.Value(node.Path[level], FieldAt(rowFields, level), labels));
 
+            var indent = definition.Layout == PivotLayout.Compact ? node.Depth : 0;
             if (node.Kind == PivotNodeKind.Item && indent > 0)
                 destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { Indent = indent }));
             else if (node.Kind != PivotNodeKind.Item)
@@ -128,7 +142,7 @@ public sealed class PivotRenderer : IPivotRenderer
 
             for (var c = 0; c < table.Columns.Count; c++)
             {
-                var address = new CellAddress(row, origin.Column + rowHeaderColumns + c);
+                var address = new CellAddress(row, geometry.FirstDataColumn + c);
                 var value = table.Value(r, c);
 
                 if (value.IsEmpty && definition.EmptyCellText is { } empty)
@@ -137,7 +151,7 @@ public sealed class PivotRenderer : IPivotRenderer
                     destination.SetValue(address, value);
 
                 var isTotal = node.Kind != PivotNodeKind.Item || table.Columns[c].Node.Kind != PivotNodeKind.Item;
-                var formatId = FormatIdOf(table.Columns[c].Field, formats);
+                var formatId = FormatIdOf(table.Columns[c].Field, formats, sourceFormats);
                 if (formatId != 0)
                     destination.SetStyle(address, styles.Intern(CellStyle.Default with
                     {
@@ -149,7 +163,23 @@ public sealed class PivotRenderer : IPivotRenderer
             }
         }
 
-        return Measure(table, definition);
+        return geometry.Extent;
+    }
+
+    private void WritePages(PivotTable table, PivotSheetGeometry geometry, Worksheet destination, int headerStyle, PivotLabels labels)
+    {
+        for (var index = 0; index < table.Pages.Count; index++)
+        {
+            var page = table.Pages[index];
+            var row = geometry.Origin.Row + index;
+            var caption = new CellAddress(row, geometry.Origin.Column);
+            destination.SetValue(caption, CellValue.Text(page.Field.Label));
+            destination.SetStyle(caption, headerStyle);
+            var shown = page.All ? CellValue.Text(labels.All)
+                : page.Kept.Count == 1 ? _items.Value(page.Kept[0], page.Field, labels)
+                : CellValue.Text(labels.MultipleItems);
+            destination.SetValue(new CellAddress(row, geometry.Origin.Column + 1), shown);
+        }
     }
 
     private readonly PivotItemCells _items = new();
@@ -162,10 +192,23 @@ public sealed class PivotRenderer : IPivotRenderer
         ValueDisplayMode.PercentOfParent, ValueDisplayMode.PercentOfParentColumn, ValueDisplayMode.PercentDifferenceFrom, ValueDisplayMode.PercentRunningTotal,
     };
 
-    private int FormatIdOf(PivotField field, NumberFormatCatalog? formats)
+    private readonly IReadOnlySet<PivotAggregation> _sourceShaped = new HashSet<PivotAggregation>
+    {
+        PivotAggregation.Sum, PivotAggregation.Average, PivotAggregation.Max, PivotAggregation.Min,
+        PivotAggregation.Median, PivotAggregation.First, PivotAggregation.Last,
+    };
+
+    private readonly IReadOnlySet<ValueDisplayMode> _sourceShapedModes = new HashSet<ValueDisplayMode>
+    {
+        ValueDisplayMode.Normal, ValueDisplayMode.DifferenceFrom, ValueDisplayMode.RunningTotal,
+    };
+
+    private int FormatIdOf(PivotField field, NumberFormatCatalog? formats, IReadOnlyDictionary<int, int>? sourceFormats)
     {
         if (field.NumberFormat is { Length: > 0 } code && formats is not null) return formats.Register(code);
-        return _percentModes.Contains(field.DisplayMode) ? PercentFormatId : 0;
+        if (_percentModes.Contains(field.DisplayMode)) return PercentFormatId;
+        return !field.IsCalculated && _sourceShaped.Contains(field.Aggregation) && _sourceShapedModes.Contains(field.DisplayMode)
+            && sourceFormats is not null && sourceFormats.TryGetValue(field.SourceColumnIndex, out var source) ? source : 0;
     }
 
     private PivotField? FieldAt(IReadOnlyList<PivotField> fields, int level) =>
@@ -175,16 +218,7 @@ public sealed class PivotRenderer : IPivotRenderer
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(definition);
-
-        var origin = definition.Destination;
-        var headerRows = Math.Max(definition.In(PivotArea.Column).Count(), 1);
-        var rowHeaderColumns = Math.Max(definition.In(PivotArea.Row).Count(), 1);
-
-        return new CellRange(
-            origin,
-            new CellAddress(
-                origin.Row + headerRows + Math.Max(table.Rows.Count - 1, 0),
-                origin.Column + rowHeaderColumns + Math.Max(table.Columns.Count - 1, 0)));
+        return _layout.Plan(table, definition).Extent;
     }
 }
 

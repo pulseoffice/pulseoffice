@@ -55,7 +55,7 @@ public sealed class LedgerFindTarget(
     public LedgerFindQuery QueryOf(FindRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return new LedgerFindQuery(request.Query, OptionsOf(request), context.SheetIndex);
+        return new LedgerFindQuery(request.Query, OptionsOf(request), context.SheetIndex, ScopeOf(request));
     }
 
     public string? Summarize(FindRequest request)

@@ -85,7 +85,7 @@ public sealed class CharacterUnits : TextUnits
 {
     protected override int WidthOf(string text, int index, out int span)
     {
-        span = char.IsHighSurrogate(text[index]) && index + 1 < text.Length && char.IsLowSurrogate(text[index + 1]) ? 2 : 1;
+        span = 1;
         return 1;
     }
 }

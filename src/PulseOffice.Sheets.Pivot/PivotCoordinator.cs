@@ -66,7 +66,7 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
 
         destination ??= workbook.AddSheet(definition.DestinationSheet);
 
-        var written = renderer.Render(table, definition, destination, workbook.Styles, labels, workbook.NumberFormats);
+        var written = renderer.Render(table, definition, destination, workbook.Styles, labels, workbook.NumberFormats, SourceFormats(workbook, source, definition));
 
         var stored = definition with { OutputRange = written };
 
@@ -116,6 +116,28 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
     private static bool Linked(Workbook workbook, string name) =>
         workbook.Sheets.SelectMany(sheet => sheet.Objects).Any(placed =>
             placed.Content is PulseOffice.Charts.ChartDefinition { PivotSource: { } link } && string.Equals(link.PivotName, name, StringComparison.OrdinalIgnoreCase));
+
+    private Dictionary<int, int>? SourceFormats(Workbook workbook, Worksheet? source, PivotDefinition definition)
+    {
+        if (source is null) return null;
+        var formats = new Dictionary<int, int>();
+        var range = definition.SourceRange;
+        foreach (var field in definition.In(PivotArea.Value).Where(field => !field.IsCalculated))
+        {
+            var column = range.Start.Column + field.SourceColumnIndex;
+            if (formats.ContainsKey(field.SourceColumnIndex) || column > range.End.Column) continue;
+            var last = Math.Min(range.End.Row, source.LastUsedRow);
+            for (var row = range.Start.Row + 1; row <= last; row++)
+            {
+                var address = new CellAddress(row, column);
+                if (source.GetValue(address).Kind != Values.ValueKind.Number) continue;
+                var id = workbook.Styles.Get(source.StyleIdAt(address)).NumberFormatId;
+                if (id != 0) formats[field.SourceColumnIndex] = id;
+                break;
+            }
+        }
+        return formats;
+    }
 
     private OperationResult<CellRange> KeepLastResult(Workbook workbook, PivotDefinition definition)
     {

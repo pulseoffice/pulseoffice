@@ -7,7 +7,10 @@ namespace PulseOffice.Documents.Layout.Inline;
 
 public sealed record TypesetSpan(int Start, int End, FontKey Font);
 
-public sealed record TypesetRun(string Text, IReadOnlyList<TypesetSpan> Spans, double[] Advances);
+public sealed record TypesetRun(string Text, IReadOnlyList<TypesetSpan> Spans, double[] Advances)
+{
+    public double[]? TurnedAdvances { get; init; }
+}
 
 public interface ITextCaseMapping
 {
@@ -71,8 +74,8 @@ public sealed class RunTypesetter(
             var measured = measurer.Advances(span.Font, text[span.Start..span.End]);
             for (var i = 0; i < measured.Count; i++) advances[span.Start + i] = measured[i];
         }
-        Adjust(run, text, advances);
-        return new TypesetRun(text, spans, advances);
+        var turned = Adjust(run, text, advances, font);
+        return new TypesetRun(text, spans, advances) { TurnedAdvances = turned };
     }
 
     private IReadOnlyList<TypesetSpan> Covered(IReadOnlyList<TypesetSpan> spans, string text)
@@ -149,20 +152,32 @@ public sealed class RunTypesetter(
         return spans;
     }
 
-    private void Adjust(TextRun run, string text, double[] advances)
+    private double[]? Adjust(TextRun run, string text, double[] advances, FontKey font)
     {
         if (run.Hidden == true)
         {
             Array.Clear(advances);
-            return;
+            return null;
         }
         var scale = run.ScaleWidth is { } percent && percent > 0 ? percent / 100 : 1;
         var spacing = run.LetterSpacing ?? 0;
-        if (scale == 1 && spacing == 0) return;
+        if (scale != 1 || spacing != 0)
+            for (var i = 0; i < advances.Length; i++)
+            {
+                if (char.IsLowSurrogate(text[i]) || text[i] is '­' or '​' or '\t') continue;
+                advances[i] = Math.Max(0, advances[i] * scale + spacing);
+            }
+        if (run.Rotation is not (90 or 270)) return null;
+        var natural = (double[])advances.Clone();
+        var metrics = measurer.Metrics(font);
+        Upright(text, advances, metrics.Ascent + metrics.Descent);
+        return natural;
+    }
+
+    private void Upright(string text, double[] advances, double lineHeight)
+    {
+        var counted = Enumerable.Range(0, advances.Length).Count(i => !char.IsLowSurrogate(text[i]));
         for (var i = 0; i < advances.Length; i++)
-        {
-            if (char.IsLowSurrogate(text[i]) || text[i] is '­' or '​' or '\t') continue;
-            advances[i] = Math.Max(0, advances[i] * scale + spacing);
-        }
+            advances[i] = char.IsLowSurrogate(text[i]) || counted == 0 ? 0 : lineHeight / counted;
     }
 }

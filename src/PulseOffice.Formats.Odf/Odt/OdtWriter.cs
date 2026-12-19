@@ -28,9 +28,9 @@ public sealed class OdtWriter : ITextDocumentWriter
         var vocabulary = new OdtVocabulary();
         var direct = new DirectFormatting();
         var resolver = new StyleResolver();
-        var characters = new OdtCharacterCodec(measure, new OdtLanguageTag());
         var borders = new OdtBorders(measure);
-        var paragraphCodec = new OdtParagraphCodec(measure, borders, names);
+        var characters = new OdtCharacterCodec(measure, new OdtLanguageTag(), borders);
+        var paragraphCodec = new OdtParagraphCodec(measure, borders, names, new OdtParagraphFill(new OdfShapeStyleMapper(), measure));
         var frames = new OdtFrameCodec(measure);
         var columns = new OdtColumnsCodec(measure);
         var altText = new OdfAltTextMapper();
@@ -57,14 +57,14 @@ public sealed class OdtWriter : ITextDocumentWriter
             catalog,
             new PulseOffice.Documents.Marks.MarkOrder());
         var paragraphs = new OdtParagraphWriter(paragraphCodec, direct, resolver, names, inline);
-        var blocks = new OdtBlockWriter(paragraphs, new OdtTableWriter(measure, names, vocabulary, borders, new TableAppearance(resolver), new OdtTableFormulas(new PulseOffice.Document.Tables.TableFormulaParser(), new PulseOffice.Document.Tables.WriterFormulaSyntax(), new PulseOffice.Document.Tables.CanonicalFormulaSyntax(), new PulseOffice.Text.Rich.TextCultures()), new OdtCellNumbers(new PulseOffice.Documents.Editing.Tables.CellValueText(), new PulseOffice.Text.Rich.TextCultures()), new OdtCellDirections()), new OdtSectionWriter(columns, new OdtIndexCodec(names, new PulseOffice.Documents.Indexes.IndexStyles()), new PulseOffice.Documents.Annotations.SectionNoteCollection()), resolver, names);
+        var blocks = new OdtBlockWriter(paragraphs, new OdtTableWriter(measure, names, vocabulary, borders, new TableAppearance(resolver), new OdtTableFormulas(new PulseOffice.Document.Tables.TableFormulaParser(), new PulseOffice.Document.Tables.WriterFormulaSyntax(), new PulseOffice.Document.Tables.CanonicalFormulaSyntax(), new PulseOffice.Text.Rich.TextCultures()), new OdtCellNumbers(new PulseOffice.Documents.Editing.Tables.CellValueText(), new PulseOffice.Text.Rich.TextCultures()), new OdtCellDirections()), new OdtSectionWriter(columns, new OdtIndexCodec(names, new PulseOffice.Documents.Indexes.IndexStyles()), new PulseOffice.Documents.Annotations.SectionNoteCollection(), measure), resolver, names);
 
         var changeWriter = new OdtChangeWriter(new OdfParagraphText());
         _writer = new OdtDocumentWriter(
             blocks,
             marks,
             drawings,
-            new OdtStylesWriter(characters, paragraphCodec, frames, columns, measure, names, new OdtNumberFormats(), vocabulary, borders, new OdtWatermarks(measure, new OdfFontworkText(new OdfParagraphText())), changeWriter, new OdfListPictures(measure, new OdfImageTypes())),
+            new OdtStylesWriter(new OdtTextGrid(measure), characters, paragraphCodec, frames, columns, measure, names, new OdtNumberFormats(), vocabulary, borders, new OdtWatermarks(measure, new OdfFontworkText(new OdfParagraphText())), changeWriter, new OdfListPictures(measure, new OdfImageTypes())),
             changeWriter,
             new PulseOffice.Documents.Editing.StoryCatalog(new PulseOffice.Documents.Blocks.BlockTree()));
     }

@@ -22,6 +22,7 @@ public sealed class FolioFormattingDialogTests
             ChoiceField choice => choice.Initial,
             ColorField color => new ColorFieldValue().Normalize(color.Initial),
             PulseOffice.UI.Controls.Fills.SolidBackgroundField background => new ColorFieldValue().Normalize(background.InitialHex),
+            PulseOffice.UI.Controls.Fills.FillEditorField area => area.Initial,
             FontField font => font.Initial,
             TabStopsField tabs => tabs.Initial,
             PulseOffice.UI.Controls.Borders.BorderEditorField borders => borders.Initial,
@@ -92,7 +93,7 @@ public sealed class FolioFormattingDialogTests
             Borders = BoxBorders.Uniform(new BorderLine(1, 0xFF112233), 2),
             DropCap = new DropCap(3, 2),
             TabStops = [new TabStop(50) { Alignment = TabAlignment.Center }],
-            Background = 0xFFEEEEEE,
+            Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFEEEEEE),
         }, ["Standard", "Landscape"]);
 
         Assert.Equal(ParagraphProperties.None, tabs.Read(scope, Answers(tabs.Tabs(scope))));
@@ -102,13 +103,13 @@ public sealed class FolioFormattingDialogTests
     public void LaFinestraDelParagrafoScriveBordiCapoletteraEFlusso()
     {
         var tabs = Paragraphs();
-        var scope = new ParagraphDialogScope(new TextParagraph("x") { Background = 0xFFEEEEEE }, ["Standard", "Landscape"]);
+        var scope = new ParagraphDialogScope(new TextParagraph("x") { Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFEEEEEE) }, ["Standard", "Landscape"]);
         var answers = Answers(tabs.Tabs(scope));
         answers["borders"] = PulseOffice.Document.Borders.BorderFrame.Empty.With(
             PulseOffice.Document.Borders.BorderPosition.Bottom,
             new PulseOffice.Document.Borders.BorderStroke(PulseOffice.Document.Borders.BorderDash.Double, 1.5, "#000000"));
         answers["border.padding"] = 3.0;
-        answers["background"] = string.Empty;
+        answers["background"] = PulseOffice.Drawing.Shapes.ShapeFill.None;
         answers["drop"] = true;
         answers["drop.lines"] = 2.0;
         answers["pageStyle"] = 2;
@@ -121,7 +122,7 @@ public sealed class FolioFormattingDialogTests
         var change = tabs.Read(scope, answers);
 
         Assert.Equal(new BoxBorders { Bottom = new BorderLine(1.5, 0xFF000000) { Style = BorderLineStyle.Double }, PaddingBottom = 3 }, change.Borders);
-        Assert.Equal(0x00FFFFFFu, change.Background);
+        Assert.Equal(PulseOffice.Drawing.Shapes.ShapeFill.None, change.Fill);
         Assert.Equal(new DropCap(2, 1), change.DropCap);
         Assert.Equal("Landscape", change.PageStyleName);
         Assert.True(change.KeepTogether);

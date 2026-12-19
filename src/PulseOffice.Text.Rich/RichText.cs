@@ -160,6 +160,10 @@ public sealed record TextRun(string Text)
 
     public bool? Kerning { get; init; }
 
+    public CharacterBorder? Border { get; init; }
+
+    public int? Rotation { get; init; }
+
     public TextCase? Case { get; init; }
 
     public FontRelief? Relief { get; init; }
@@ -227,8 +231,6 @@ public sealed record TextParagraph(string Text)
 
     public bool MajorFont { get; init; }
 
-    public bool Vertical { get; init; }
-
     public double LineSpacing
     {
         get;
@@ -291,7 +293,7 @@ public sealed record TextParagraph(string Text)
 
     public PulseOffice.Text.Rich.Bidi.TextDirection? Direction { get; init; }
 
-    public uint? Background { get; init; }
+    public PulseOffice.Drawing.Shapes.ShapeFill? Fill { get; init; }
 
     public BoxBorders? Borders { get; init; }
 

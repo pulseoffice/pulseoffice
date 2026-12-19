@@ -6,7 +6,7 @@ namespace PulseOffice.Architecture.Tests;
 
 public sealed class IconNameTests
 {
-    private readonly Regex _lookup = new("[Ii]cons\\??\\.Find\\(\"(?<key>[^\"]+)\"\\)", RegexOptions.CultureInvariant);
+    private readonly Regex _lookup = new("(?:[Ii]cons\\??\\.Find\\(|IconKey = )\"(?<key>[^\"]+)\"(?!\\s*\\+)", RegexOptions.CultureInvariant);
 
     [Fact]
     public void Every_icon_asked_for_by_name_exists()
@@ -21,7 +21,7 @@ public sealed class IconNameTests
             .ToList();
 
         Assert.NotEmpty(asked);
-        Assert.DoesNotContain(asked, lookup => !known.Any(catalog => catalog.Contains(lookup.Key)));
+        Assert.Empty(asked.Where(lookup => !known.Any(catalog => catalog.Contains(lookup.Key))).Select(lookup => $"{lookup.Name}: {lookup.Key}"));
     }
 
     private static DirectoryInfo Sources()

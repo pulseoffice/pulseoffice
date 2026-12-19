@@ -24,6 +24,21 @@ public class CellOverflowTests
     }
 
     [Fact]
+    public void Right_to_left_text_under_General_aligns_right_and_overflows_to_the_left()
+    {
+        var sheet = new Worksheet("Foglio1");
+        sheet.SetValue(new CellAddress(0, 5), CellValue.Text("שלום עולם"));
+
+        var span = new CellOverflow().Span(sheet, new CellAddress(0, 5), CellStyle.Default, 50, 60, Width);
+
+        Assert.True(span.Left < 50);
+        Assert.Equal(60, span.Right);
+        Assert.True(CellStyle.Default.GeneralAlignsRight(false, "שלום"));
+        Assert.True((CellStyle.Default with { Direction = CellTextDirection.RightToLeft }).GeneralAlignsRight(false, "abc"));
+        Assert.False(CellStyle.Default.GeneralAlignsRight(false, "abc"));
+    }
+
+    [Fact]
     public void UnaCellaVuotaMaFormattataNonFermaIlTrabocco()
     {
         var sheet = new Worksheet("Foglio1");

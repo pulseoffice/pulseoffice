@@ -33,8 +33,7 @@ public sealed class DeckFacadeContractTests
             Actions.AddSlide(SlideLayout.TitleAndContent, 0);
             var context = new ActiveDeckContext();
             context.Attach(new DeckTarget(Deck, Actions, () => null, () => _current, () => { },
-                _ => { }, () => false, () => null, () => [], _ => { }, index => _current = index, () => null,
-                () => Task.CompletedTask, _ => { }, () => DeckViewMode.Normal, () => null,
+                _ => { }, () => false, () => null, () => [], _ => { }, index => _current = index, () => null, _ => { }, () => DeckViewMode.Normal, () => null,
                 () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
                 new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null));
             Facade = new DeckFacadeFactory().Create(new DirectDispatcher(), context, Permissions);

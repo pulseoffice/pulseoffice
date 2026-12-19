@@ -104,10 +104,21 @@ public sealed record TextToColumnsRequest(CellRange Range)
     public bool MergeSeparators { get; init; }
 
     public bool DetectNumbers { get; init; } = true;
+
+    public IReadOnlyList<int>? FixedBreaks { get; init; }
+
+    public IReadOnlyList<SplitColumnType> ColumnTypes { get; init; } = [];
+
+    public SplitColumnType TypeOf(int column) => column < ColumnTypes.Count ? ColumnTypes[column] : SplitColumnType.General;
 }
 
+public enum SplitColumnType { General, Text, Date, Skip }
+
 public sealed record TextToColumnsPlan(
-    IReadOnlyDictionary<CellAddress, CellValue> Values, int WidestRow);
+    IReadOnlyDictionary<CellAddress, CellValue> Values, int WidestRow)
+{
+    public IReadOnlySet<CellAddress> Dates { get; init; } = new HashSet<CellAddress>();
+}
 
 public interface ITextToColumns
 {
@@ -120,6 +131,7 @@ public sealed class TextToColumns(IDelimitedText delimited, PulseOffice.Sheets.F
 {
     private readonly IDelimitedText _delimited = delimited;
     private readonly SeparatorUnifier _unifier = new();
+    private readonly FixedWidthSplitter _fixed = new();
     private readonly SplitNumberReader _numbers = new(new Evaluation.Functions.NumericText(locale));
 
     public TextToColumns(IDelimitedText delimited) : this(delimited, new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale(), new SelectionWorkArea())
@@ -132,8 +144,10 @@ public sealed class TextToColumns(IDelimitedText delimited, PulseOffice.Sheets.F
         ArgumentNullException.ThrowIfNull(request);
 
         var values = new Dictionary<CellAddress, CellValue>();
+        var dates = new HashSet<CellAddress>();
         var widest = 0;
         if (workArea.Bound(request.Range, sheet.UsedRange()) is not { } rows) return new TextToColumnsPlan(values, widest);
+        var calculation = sheet.Owner?.Calculation ?? CalculationSettings.Default;
 
         for (var row = rows.Start.Row; row <= rows.End.Row; row++)
         {
@@ -141,14 +155,26 @@ public sealed class TextToColumns(IDelimitedText delimited, PulseOffice.Sheets.F
             if (source.Kind != ValueKind.Text) continue;
 
             var parts = Split(source.AsText(), request);
-            widest = Math.Max(widest, parts.Count);
-
+            var written = 0;
             for (var index = 0; index < parts.Count; index++)
-                values[new CellAddress(row, request.Range.Start.Column + index)] =
-                    Interpret(parts[index], request.DetectNumbers);
+            {
+                var type = request.TypeOf(index);
+                if (type == SplitColumnType.Skip) continue;
+                var address = new CellAddress(row, request.Range.Start.Column + written++);
+                if (type == SplitColumnType.Date && _numbers.TryReadDate(parts[index].Trim(), out var moment))
+                {
+                    values[address] = CellValue.Number(Math.Floor(calculation.SerialOf(moment)));
+                    dates.Add(address);
+                }
+                else
+                    values[address] = type == SplitColumnType.Text
+                        ? parts[index].Length == 0 ? CellValue.Empty : CellValue.Text(parts[index])
+                        : Interpret(parts[index], request.DetectNumbers);
+            }
+            widest = Math.Max(widest, written);
         }
 
-        return new TextToColumnsPlan(values, widest);
+        return new TextToColumnsPlan(values, widest) { Dates = dates };
     }
 
     public IReadOnlyList<string> Split(string text, TextToColumnsRequest request)
@@ -156,6 +182,7 @@ public sealed class TextToColumns(IDelimitedText delimited, PulseOffice.Sheets.F
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(request);
 
+        if (request.FixedBreaks is { } breaks) return _fixed.Split(text, breaks);
         if (request.Separators.Count == 0) return [text];
 
         var primary = request.Separators[0];
@@ -173,6 +200,24 @@ public sealed class TextToColumns(IDelimitedText delimited, PulseOffice.Sheets.F
         : detectNumbers && _numbers.TryRead(text, out var number)
             ? CellValue.Number(number)
             : CellValue.Text(text);
+}
+
+internal sealed class FixedWidthSplitter
+{
+    public IReadOnlyList<string> Split(string text, IReadOnlyList<int> breaks)
+    {
+        var parts = new List<string>();
+        var start = 0;
+        foreach (var end in breaks.Where(position => position > 0).Distinct().Order())
+        {
+            if (start >= text.Length) break;
+            var stop = Math.Min(end, text.Length);
+            parts.Add(text[start..stop].Trim());
+            start = stop;
+        }
+        if (start < text.Length || parts.Count == 0) parts.Add(text[Math.Min(start, text.Length)..].Trim());
+        return parts;
+    }
 }
 
 internal sealed class SeparatorUnifier
@@ -198,6 +243,8 @@ internal sealed class SeparatorUnifier
 
 internal sealed class SplitNumberReader(Evaluation.Functions.NumericText numbers)
 {
+    public bool TryReadDate(string text, out DateTime value) => numbers.TryReadDate(text, out value);
+
     public bool TryRead(string text, out double number)
     {
         number = 0;

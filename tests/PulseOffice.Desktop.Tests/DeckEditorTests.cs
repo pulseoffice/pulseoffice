@@ -258,6 +258,78 @@ public sealed class DeckEditorTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task The_ribbon_shows_a_pending_caret_format_in_a_placeholder() => Session.Dispatch(async () =>
+    {
+        await using var deck = await Open();
+        deck.Target.Actions.SetSlideText(deck.Slide, PlaceholderRole.Subtitle, "T");
+        var title = deck.Slide.Elements.OfType<TextElement>().First(element => element.Text.Role is PlaceholderRole.Subtitle);
+        deck.Target.EditText(title.Id);
+        Dispatcher.UIThread.RunJobs();
+        deck.Window.KeyTextInput("Ciao ");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(deck.IsChecked("deck.format.bold"));
+        await deck.Run("deck.format.bold");
+        Assert.True(deck.IsChecked("deck.format.bold"));
+        await deck.Run("deck.format.bold");
+        Assert.False(deck.IsChecked("deck.format.bold"));
+        await deck.Run("deck.format.italic");
+        deck.Window.KeyTextInput("Deck");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(deck.IsChecked("deck.format.italic"));
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Slide_master_display_toggles_are_off_in_master_views() => Session.Dispatch(async () =>
+    {
+        await using var deck = await Open();
+        Assert.True(deck.CanRun("deck.slide.masterBackground"));
+        deck.Target.SetViewMode(DeckViewMode.HandoutMaster);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(deck.CanRun("deck.slide.masterBackground"));
+        Assert.False(deck.CanRun("deck.slide.masterObjects"));
+        Assert.True(deck.Slide.ShowMasterBackground);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_selected_table_shows_its_edge_buttons_and_each_adds_one_undo_step() => Session.Dispatch(async () =>
+    {
+        await using var deck = await Open();
+        var element = new ObjectElement
+        {
+            Id = deck.Target.Deck.NextId(),
+            Bounds = new DocumentRect(Twip.FromCentimeters(2), Twip.FromCentimeters(2), Twip.FromCentimeters(8), Twip.FromCentimeters(3)),
+            ZOrder = deck.Slide.Elements.Count,
+            Content = new PulseOffice.Document.Embedding.DataTableObject
+            {
+                Id = "edges",
+                Query = new PulseOffice.Document.Embedding.DataQuerySource { ConnectionId = string.Empty, Sql = string.Empty },
+                Snapshot = new PulseOffice.Document.Embedding.DataSnapshot
+                {
+                    Columns = [new PulseOffice.Document.Embedding.DataColumn("A", PulseOffice.Document.Embedding.DataValueKind.Text)],
+                    Rows = [["1"]],
+                },
+            },
+        };
+        deck.Target.Actions.InsertElement(deck.Slide, element);
+        deck.Target.Select([element]);
+        deck.Window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+
+        var view = deck.Window.GetVisualDescendants().OfType<DeckView>().Single();
+        Assert.True(view.TableEdges.IsShown);
+        view.TableEdges.AddRow();
+        view.TableEdges.AddColumn();
+        var table = (PulseOffice.Document.Embedding.DataTableObject)((ObjectElement)deck.Find(element.Id)).Content;
+        Assert.Equal((2, 2), (table.Snapshot.Rows.Count, table.Snapshot.Columns.Count));
+
+        await deck.Run("shell.edit.undo");
+        table = (PulseOffice.Document.Embedding.DataTableObject)((ObjectElement)deck.Find(element.Id)).Content;
+        Assert.Equal((2, 1), (table.Snapshot.Rows.Count, table.Snapshot.Columns.Count));
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Le_miniature_si_scorrono_da_tastiera_e_hanno_un_nome_accessibile() => Session.Dispatch(async () =>
     {
         await using var deck = await Open();

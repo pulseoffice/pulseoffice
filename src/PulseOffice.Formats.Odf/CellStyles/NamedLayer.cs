@@ -42,8 +42,12 @@ internal sealed class OdfNamedStyleLayer(OdfPropertySetPlacement placement)
         Cell(CellStyleProperties.Wrap, Namespaces.Fo + "wrap-option", "no-wrap"),
         Cell(CellStyleProperties.Rotation, Namespaces.Style + "rotation-angle", "0"),
         Cell(CellStyleProperties.Locked, Namespaces.Style + "cell-protect", "protected"),
+        Cell(CellStyleProperties.Locked, Namespaces.Style + "print-content", "true"),
         new(CellStyleProperties.Indent, ParagraphSet, Namespaces.Fo + "margin-left", "0pt", []),
         new(CellStyleProperties.Direction, ParagraphSet, Namespaces.Style + "writing-mode", "page", []),
+        new(CellStyleProperties.Asian, ParagraphSet, Namespaces.Style + "punctuation-wrap", "hanging", []),
+        new(CellStyleProperties.Asian, ParagraphSet, Namespaces.Style + "line-break", "strict", []),
+        new(CellStyleProperties.Asian, ParagraphSet, Namespaces.Style + "text-autospace", "ideograph-alpha", []),
     ];
 
     public CellStyleProperties Declared(XElement style)

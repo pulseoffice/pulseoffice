@@ -600,7 +600,7 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
         if (properties.PageBreakBefore is true) css.Append("page-break-before:always;");
         if (properties.KeepWithNext is true) css.Append("page-break-after:avoid;");
         if (properties.KeepTogether is true) css.Append("page-break-inside:avoid;");
-        if (properties.Background is { } background) css.Append("background-color:").Append(Color(background)).Append(';');
+        if (properties.Fill?.RepresentativeArgb is { } background) css.Append("background-color:").Append(Color(background)).Append(';');
         if (rightToLeft) css.Append("direction:rtl;");
         return css.ToString();
     }

@@ -5,24 +5,29 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
+using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, DesignTokens.Metrics metrics)
+public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, DesignTokens.Metrics metrics, SlideStripLayout folding, Presentation deck)
 {
     private sealed record Entry(SlideSectionHeader Header, Control Control);
 
-    private Dictionary<SlideSectionHeader, Entry> _entries = [];
-    private Dictionary<SlideSectionHeader, Entry> _next = [];
+    private sealed record EntryKey(SlideSectionHeader Header, bool Folded);
+
+    private Dictionary<EntryKey, Entry> _entries = [];
+    private Dictionary<EntryKey, Entry> _next = [];
 
     public void Begin() => _next = [];
 
     public Control For(SlideSectionHeader header)
     {
-        var entry = _entries.TryGetValue(header, out var kept) ? kept : new Entry(header, Build(header));
-        _next[header] = entry;
+        var key = new EntryKey(header, folding.IsFolded(header));
+        var entry = _entries.TryGetValue(key, out var kept) ? kept : new Entry(header, Build(header));
+        _next[key] = entry;
         return entry.Control;
     }
 
@@ -56,9 +61,33 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
             TextTrimming = TextTrimming.CharacterEllipsis,
         }.Themed(TextBlock.ForegroundProperty, section.IsEmpty ? Palette.Keys.TextDisabled : Palette.Keys.TextSecondary);
 
+        var row = new DockPanel { LastChildFill = true };
+        if (!section.IsEmpty)
+        {
+            var folded = folding.IsFolded(section);
+            var chevron = new Button
+            {
+                Content = new IconView(folded ? InterfaceGlyphs.ChevronRight : InterfaceGlyphs.ChevronDown, 10)
+                    .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
+                Padding = new Thickness(2),
+                Margin = new Thickness(0, 0, metrics.SpacingSmall / 2, 0),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Focusable = false,
+            };
+            Avalonia.Automation.AutomationProperties.SetName(chevron,
+                texts[folded ? "deck.section.expand" : "deck.section.collapse"]);
+            ToolTip.SetTip(chevron, texts[folded ? "deck.section.expand" : "deck.section.collapse"]);
+            chevron.Click += (_, e) => { folding.Toggle(section); e.Handled = true; };
+            DockPanel.SetDock(chevron, Dock.Left);
+            row.Children.Add(chevron);
+        }
+        row.Children.Add(label);
+
         var header = new Border
         {
-            Child = label,
+            Child = row,
             Padding = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall),
             Margin = new Thickness(0, metrics.SpacingSmall, 0, 0),
             CornerRadius = new CornerRadius(metrics.RadiusTight),
@@ -67,20 +96,27 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
         Avalonia.Automation.AutomationProperties.SetName(header, section.Name);
 
-        header.DoubleTapped += (_, _) => Rename(section, header, label);
-        header.ContextMenu = Menu(section, header, label);
+        header.DoubleTapped += (_, _) => Rename(section, header, row);
+        header.ContextMenu = Menu(section, header, row);
         return header;
     }
 
-    private ContextMenu Menu(SlideSectionHeader section, Border header, TextBlock label)
+    private ContextMenu Menu(SlideSectionHeader section, Border header, Control content)
     {
         var rename = new MenuItem { Header = texts["command.deck.section.rename.title"] };
-        rename.Click += (_, _) => Rename(section, header, label);
+        rename.Click += (_, _) => Rename(section, header, content);
         var remove = new MenuItem { Header = texts["command.deck.section.remove.title"] };
         remove.Click += (_, _) => Remove(section);
+        var collapseAll = new MenuItem { Header = texts["deck.section.collapseAll"] };
+        collapseAll.Click += (_, _) => folding.FoldAll(deck);
+        var expandAll = new MenuItem { Header = texts["deck.section.expandAll"] };
+        expandAll.Click += (_, _) => folding.UnfoldAll();
         var menu = new ContextMenu();
         menu.Items.Add(rename);
         menu.Items.Add(remove);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(collapseAll);
+        menu.Items.Add(expandAll);
         return menu;
     }
 
@@ -96,7 +132,7 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
         else if (section.StartSlide is { } slide) actions.SetSection(slide, name);
     }
 
-    private void Rename(SlideSectionHeader section, Border header, TextBlock label)
+    private void Rename(SlideSectionHeader section, Border header, Control content)
     {
         var box = new TextBox
         {
@@ -112,7 +148,7 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
             if (finished) return;
             finished = true;
             var name = box.Text?.Trim();
-            header.Child = label;
+            header.Child = content;
             if (commit && !string.IsNullOrEmpty(name) && name != section.Name) Commit(section, name);
         }
 

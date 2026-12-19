@@ -138,11 +138,86 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
                 new NumberField("markTransparency", texts["folio.page.watermark.transparency"], watermark?.Transparency ?? 50, 0, 100) { Unit = "%", Integer = true, ShowSlider = true },
                 new ColorField("markColor", texts["folio.character.color"], _colors.Hex(watermark?.Color ?? 0xFFC0C0C0), AllowNone: false),
             ]), style),
+            FootnoteTab(style.FootnoteSeparator ?? new PulseOffice.Documents.Annotations.NoteSeparator(), style.FootnoteMaximumHeight),
+            GridTab(style.TextGrid),
         ];
+    }
+
+    private FormTab FootnoteTab(PulseOffice.Documents.Annotations.NoteSeparator separator, Twip maximum) =>
+        new(Texts["folio.page.tab.footnote"], Texts["folio.page.footnote.explanation"],
+        [
+            new NumberField("noteMaximum", Texts["folio.page.footnote.maximum"], Math.Round(maximum.ToCentimeters(), 2), 0, 50, 0.1) { Unit = "cm" },
+            new NumberField("noteLength", Texts["folio.page.footnote.length"], Math.Round(separator.RelativeLength * 100), 0, 100) { Unit = "%", Integer = true, Presets = [0, 25, 33, 50, 100] },
+            new NumberField("noteThickness", Texts["folio.page.footnote.thickness"], Math.Round(separator.Thickness, 2), 0, 10, 0.25) { Unit = "pt" },
+            new NumberField("noteBefore", Texts["folio.page.footnote.before"], Math.Round(separator.SpaceBefore, 1), 0, 72, 0.5) { Unit = "pt" },
+            new NumberField("noteAfter", Texts["folio.page.footnote.after"], Math.Round(separator.SpaceAfter, 1), 0, 72, 0.5) { Unit = "pt" },
+        ]);
+
+    private FormTab GridTab(PageTextGrid? grid)
+    {
+        var shown = grid ?? new PageTextGrid { Mode = TextGridMode.None };
+        return new(Texts["folio.page.tab.grid"], Texts["folio.page.grid.explanation"],
+        [
+            new ChoiceField("gridMode", Texts["folio.page.grid.mode"], [Texts["folio.page.grid.none"], Texts["folio.page.grid.lines"], Texts["folio.page.grid.both"]], (int)shown.Mode),
+            new NumberField("gridLines", Texts["folio.page.grid.linesPerPage"], shown.LinesPerPage, 1, 999) { Integer = true, ShownWhen = Gridded },
+            new NumberField("gridBase", Texts["folio.page.grid.baseHeight"], Math.Round(shown.BaseHeight, 1), 1, 500, 0.5) { Unit = "pt", ShownWhen = Gridded },
+            new NumberField("gridRuby", Texts["folio.page.grid.rubyHeight"], Math.Round(shown.RubyHeight, 1), 0, 500, 0.5) { Unit = "pt", ShownWhen = Gridded },
+            new NumberField("gridWidth", Texts["folio.page.grid.characterWidth"], Math.Round(shown.CharacterWidth, 1), 1, 500, 0.5) { Unit = "pt", ShownWhen = Gridded },
+            new CheckField("gridSnap", Texts["folio.page.grid.snap"], shown.SnapToCharacters) { ShownWhen = Gridded },
+            new CheckField("gridDisplay", Texts["folio.page.grid.display"], shown.Display) { ShownWhen = Gridded },
+            new CheckField("gridPrint", Texts["folio.page.grid.print"], shown.Print) { ShownWhen = Gridded },
+            new ColorField("gridColor", Texts["folio.page.grid.color"], _colors.Hex(shown.Color), AllowNone: false) { ShownWhen = Gridded },
+        ]);
+    }
+
+    private bool Gridded(IReadOnlyDictionary<string, object> values) => values.Choice("gridMode", 3) != 0;
+
+    private PageTextGrid? TextGrid(PageStyle style, IReadOnlyDictionary<string, object> values)
+    {
+        if (!values.ContainsKey("gridMode")) return style.TextGrid;
+        var mode = (TextGridMode)values.Choice("gridMode", 3);
+        if (mode == TextGridMode.None) return null;
+        var current = style.TextGrid ?? new PageTextGrid();
+        return new PageTextGrid
+        {
+            Mode = mode,
+            LinesPerPage = (int)Math.Round(values.Number("gridLines", current.LinesPerPage)),
+            BaseHeight = values.Number("gridBase", current.BaseHeight),
+            RubyHeight = values.Number("gridRuby", current.RubyHeight),
+            CharacterWidth = values.Number("gridWidth", current.CharacterWidth),
+            SnapToCharacters = values.Flag("gridSnap"),
+            Display = values.Flag("gridDisplay"),
+            Print = values.Flag("gridPrint"),
+            Color = _colors.Argb(values.Text("gridColor")) ?? current.Color,
+        };
+    }
+
+    private static PulseOffice.Documents.Annotations.NoteSeparator? FootnoteSeparator(PageStyle style, IReadOnlyDictionary<string, object> values)
+    {
+        if (!values.ContainsKey("noteLength")) return style.FootnoteSeparator;
+        var current = style.FootnoteSeparator ?? new PulseOffice.Documents.Annotations.NoteSeparator();
+        var chosen = new PulseOffice.Documents.Annotations.NoteSeparator
+        {
+            RelativeLength = values.Number("noteLength", Math.Round(current.RelativeLength * 100)) / 100,
+            Thickness = values.Number("noteThickness", Math.Round(current.Thickness, 2)),
+            SpaceBefore = values.Number("noteBefore", Math.Round(current.SpaceBefore, 1)),
+            SpaceAfter = values.Number("noteAfter", Math.Round(current.SpaceAfter, 1)),
+        };
+        var rounded = current with
+        {
+            RelativeLength = Math.Round(current.RelativeLength * 100) / 100,
+            Thickness = Math.Round(current.Thickness, 2),
+            SpaceBefore = Math.Round(current.SpaceBefore, 1),
+            SpaceAfter = Math.Round(current.SpaceAfter, 1),
+        };
+        return chosen == rounded ? style.FootnoteSeparator : chosen;
     }
 
     public void Write(PageStyle style, IReadOnlyList<string> others, IReadOnlyDictionary<string, object> values)
     {
+        style.FootnoteSeparator = FootnoteSeparator(style, values);
+        if (values.ContainsKey("noteMaximum")) style.FootnoteMaximumHeight = Twip.FromCentimeters(Math.Max(0, values.Number("noteMaximum", 0)));
+        style.TextGrid = TextGrid(style, values);
         var (width, height) = Size(style, values);
         style.Size = new DocumentSize(Twip.FromCentimeters(width), Twip.FromCentimeters(height));
         style.Orientation = values.Choice("orientation", 2) == 1 ? PageOrientation.Landscape : PageOrientation.Portrait;
@@ -194,7 +269,10 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
             Columns = Math.Clamp(columns.Count, 1, 10),
             ColumnGap = columns.Gap,
             Paper = _colors.Argb(values.Text("pbackground")) ?? 0xFFFFFFFF,
-            Watermark = values.Text("mark").Trim() is { Length: > 0 } mark ? mark : null,
+            Watermark = (values.ContainsKey("mark") ? values.Text("mark").Trim() : style.Watermark?.Text) is { Length: > 0 } mark ? mark : null,
+            WatermarkAngle = values.Number("markAngle", style.Watermark?.Angle ?? 45),
+            WatermarkTransparency = values.Number("markTransparency", style.Watermark?.Transparency ?? 50),
+            WatermarkColor = _colors.Argb(values.Text("markColor")) ?? style.Watermark?.Color ?? 0xFFC0C0C0,
         };
     }
 

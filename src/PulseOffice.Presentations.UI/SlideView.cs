@@ -37,7 +37,6 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     private readonly IBrush _drawingInk = new SolidColorBrush(Color.FromArgb(230, 37, 99, 235));
     private readonly IPen _drawingLine = new Pen(new SolidColorBrush(Color.FromArgb(230, 37, 99, 235)), 1.5);
     private const double MinimumGridPixels = 4;
-    private const double OnionSkinOpacity = 0.3;
 
     private Rect _target;
     private double _scale = 1;
@@ -88,8 +87,11 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         }
     }
 
-    public SlideView(ISlideRenderer renderer, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe? animatedImages = null, IPathAuthoring? authoring = null, IObjectManipulator? manipulator = null, IPathNormalizer? normalizer = null, IPathEditing? pathEditing = null, PulseOffice.UI.Controls.Objects.IBitmapPixels? pixels = null, ISlideGroupUnits? units = null, ISlideGroupEditing? groupEditing = null, PulseOffice.UI.Controls.Shapes.IAdjustHandleChrome? adjusting = null, IObjectSnapping? snapping = null, PulseOffice.UI.Controls.Shapes.IObjectFrameChrome? frame = null, Rendering.ISlideFoundCells? foundCells = null)
+    private readonly IObjectStrokeHit _strokes;
+
+    public SlideView(ISlideRenderer renderer, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe? animatedImages = null, IPathAuthoring? authoring = null, IObjectManipulator? manipulator = null, IPathNormalizer? normalizer = null, IPathEditing? pathEditing = null, PulseOffice.UI.Controls.Objects.IBitmapPixels? pixels = null, ISlideGroupUnits? units = null, ISlideGroupEditing? groupEditing = null, PulseOffice.UI.Controls.Shapes.IAdjustHandleChrome? adjusting = null, IObjectSnapping? snapping = null, PulseOffice.UI.Controls.Shapes.IObjectFrameChrome? frame = null, Rendering.ISlideFoundCells? foundCells = null, IObjectStrokeHit? strokes = null)
     {
+        _strokes = strokes ?? new ObjectStrokeHit(new StrokeHit());
         _foundCells = foundCells ?? new Rendering.SlideFoundCells();
         _snapping = snapping ?? new ObjectSnapping();
         _adjusting = adjusting ?? new PulseOffice.UI.Controls.Shapes.AdjustHandleChrome();
@@ -200,6 +202,8 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     public bool ShowComments { get; set; } = true;
 
     public Slide? OnionSkin { get; set; }
+
+    public double OnionSkinOpacity { get; set; } = 0.3;
 
     public SlideOutputQuality Quality { get; set; } = SlideOutputQuality.Color;
 
@@ -398,10 +402,14 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         if (Slide is null || _scale <= 0) return null;
 
         foreach (var element in Slide.InZOrder().Where(element => !element.Hidden).Reverse())
-            if (BoundsOf(element).Contains(point)) return element;
+            if (BoundsOf(element) is var bounds && bounds.Contains(point) && StrokeHit(element, bounds, point)) return element;
 
         return null;
     }
+
+    private bool StrokeHit(SlideElement element, Rect bounds, Point point) =>
+        element is not ObjectElement { Content: var content }
+        || _strokes.Hits(content, new StrokeFrame(bounds.X, bounds.Y, bounds.Width, bounds.Height), point.X, point.Y, new StrokeHolder(false, false, element.RotationDegrees));
 
     private bool PressControl(Point point, PointerPressedEventArgs e)
     {
@@ -1124,16 +1132,22 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     private bool PressGlue(Point point, PointerPressedEventArgs e)
     {
         if (_drawing is not { GluePoints: true } drawing) return false;
-        e.Handled = true;
 
         var hit = GlueTargets().Where(t => Point.Distance(t.At, point) <= 8)
             .OrderBy(t => Point.Distance(t.At, point)).Select(t => ((ObjectElement, ConnectorSite)?)(t.Element, t.Site)).FirstOrDefault();
 
         if (hit is not { } found)
         {
-            drawing.GlueStart = null;
+            if (drawing.GlueStart is not null)
+            {
+                drawing.GlueStart = null;
+                InvalidateVisual();
+            }
+            return false;
         }
-        else if (drawing.GlueStart is { } start && start.ObjectId != found.Item1.Id)
+
+        e.Handled = true;
+        if (drawing.GlueStart is { } start && start.ObjectId != found.Item1.Id)
         {
             drawing.GlueStart = null;
             GlueConnectRequested?.Invoke(this, (start.ObjectId, start.Site, found.Item1.Id, found.Item2));

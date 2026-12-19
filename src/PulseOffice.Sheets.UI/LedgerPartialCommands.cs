@@ -24,8 +24,13 @@ public sealed class LedgerPartialCommands(
     DataDialogs.ISeriesPreviewers previewers,
     ISheetValueWrites writes,
     IWorksheetTabPolicy tabs,
-    ISheetRegions? regions = null) : LedgerCommandSet(context)
+    ISheetRegions? regions = null,
+    PulseOffice.Shell.IDocumentWorkspace? workspace = null,
+    IWorkbookCheckpoints? checkpoints = null,
+    ISheetBookTransfer? transfer = null) : LedgerCommandSet(context)
 {
+    private readonly ISheetBookTransfer _transfer = transfer ?? new SheetBookTransfer();
+
     private readonly ISheetRegions _regions = regions ?? new SheetRegions();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -109,14 +114,23 @@ public sealed class LedgerPartialCommands(
         if (Context.Workbook is not { } workbook) return;
         if (RefuseStructureChange(status, texts)) return;
 
+        var home = new DataDialogs.SheetMovePlan([.. workbook.Sheets.Select(sheet => sheet.Name)], Context.SheetIndex, tabs);
+        var others = OtherBooks(workbook);
+        var arriving = workbook.Sheets[Context.SheetIndex].Name;
         var choice = await dialogs.ShowAsync<DataDialogs.SheetMoveChoice>(
-            new DataDialogs.SheetMoveView(kit,
-                new DataDialogs.SheetMovePlan([.. workbook.Sheets.Select(sheet => sheet.Name)], Context.SheetIndex, tabs),
-                tabs.UniqueName(workbook, workbook.Sheets[Context.SheetIndex].Name, keepWhenFree: false)),
+            new DataDialogs.SheetMoveView(kit, home,
+                tabs.UniqueName(workbook, arriving, keepWhenFree: false),
+                [(workspace?.Active?.Title ?? string.Empty, home),
+                 .. others.Select(book => (book.Document.Title, new DataDialogs.SheetMovePlan([.. book.Workbook.Sheets.Select(sheet => sheet.Name)], -1, tabs, arriving)))]),
             new DialogOptions { TitleKey = "command.ledger.sheet.moveOrCopy.title" },
             ct).ConfigureAwait(true);
 
         if (choice is null) return;
+        if (choice.Book > 0)
+        {
+            ToOtherBook(workbook, others[choice.Book - 1], choice);
+            return;
+        }
 
         var target = choice.Position;
         var copy = choice.Copy;
@@ -168,6 +182,58 @@ public sealed class LedgerPartialCommands(
 
         Context.SelectSheet(to);
         Context.RequestRefresh();
+    }
+
+    private sealed record OtherBook(PulseOffice.Shell.OpenDocument Document, Workbook Workbook, Engine.Recalculation.CalculationEngine Engine);
+
+    private List<OtherBook> OtherBooks(Workbook workbook) =>
+        workspace is null || checkpoints is null ? [] :
+        [.. workspace.Documents
+            .Where(document => document is { Module: ModuleKind.Sheets, IsLoading: false, IsReadOnly: false })
+            .Where(document => document.Model is Workbook other && !ReferenceEquals(other, workbook) && document.View is LedgerView)
+            .Select(document => new OtherBook(document, (Workbook)document.Model!, ((LedgerView)document.View).Engine))];
+
+    private void ToOtherBook(Workbook workbook, OtherBook book, DataDialogs.SheetMoveChoice choice)
+    {
+        var source = workbook.Sheets[Context.SheetIndex];
+        var name = choice.Copy && choice.Name.Length > 0 ? choice.Name : tabs.UniqueName(book.Workbook, source.Name);
+        if (book.Workbook.FindSheet(name) is not null || !tabs.NameAllowed(name))
+        {
+            status.Report(texts.Format("status.sheet.nameTaken", name), NotificationSeverity.Error);
+            return;
+        }
+        if (!choice.Copy && workbook.Sheets.Count(sheet => !sheet.IsHidden) <= 1)
+        {
+            status.Report(texts["status.sheet.lastVisible"], NotificationSeverity.Error);
+            return;
+        }
+
+        var steps = checkpoints!;
+        var targetBefore = steps.Capture(book.Workbook);
+        _transfer.Copy(workbook, source, book.Workbook, name, Math.Clamp(choice.Position, 0, book.Workbook.Sheets.Count), workspace?.Active?.Path);
+        book.Engine.RecalculateAll();
+        var targetAfter = steps.Capture(book.Workbook);
+        book.Document.History.Push(new Document.Commands.DelegateAction(
+            texts["history.sheet.duplicate"],
+            redo: () => steps.Restore(book.Engine, book.Workbook, targetAfter),
+            undo: () => steps.Restore(book.Engine, book.Workbook, targetBefore)));
+
+        if (!choice.Copy && Context.Engine is { } engine && Context.History is { } history)
+        {
+            var before = steps.Capture(workbook);
+            workbook.RemoveSheet(source);
+            engine.RecalculateAll();
+            var after = steps.Capture(workbook);
+            history.Push(new Document.Commands.DelegateAction(
+                texts["history.sheet.move"],
+                redo: () => steps.Restore(engine, workbook, after),
+                undo: () => steps.Restore(engine, workbook, before)));
+            Context.SelectSheet(Math.Min(Context.SheetIndex, workbook.Sheets.Count - 1));
+        }
+
+        Context.RequestRefresh();
+        workspace!.Activate(book.Document);
+        status.Report(texts.Format("sheet.move.toBook", name, book.Document.Title));
     }
 
     private async Task StandardFilterAsync(CancellationToken ct)

@@ -55,12 +55,13 @@ public sealed class DeckFieldCommands(
     {
         if (Context.Target is not { } t || FieldElement(t) is not { } element || t.CurrentSlide() is not { } slide) return;
         var live = _choices.OfType<LiveField>().ToList();
+        var current = element.Text.Paragraphs.SelectMany(p => p.Runs).First(run => run.Field != TextFieldKind.None).Field;
 
         var picked = await dialogs.ShowAsync<string>(
             new ChoicePromptView(
                 texts["deck.field.modify"], texts["deck.field.chooseHint"],
                 [
-                    .. live.Select(choice => new PromptChoice(texts[$"deck.field.{choice.Key}"], choice.Key) { Icon = $"deck.field.{choice.Key}" }),
+                    .. live.Select(choice => new PromptChoice(texts[$"deck.field.{choice.Key}"], choice.Key, IsDefault: choice.Kind == current) { Icon = $"deck.field.{choice.Key}" }),
                     new PromptChoice(texts["dialog.cancel"], string.Empty, IsCancel: true),
                 ],
                 texts, icons: icons),

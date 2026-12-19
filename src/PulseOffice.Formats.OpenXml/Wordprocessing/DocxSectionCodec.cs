@@ -79,6 +79,13 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
 
         section.Append(columns);
         if (style.FirstPageDifferent) section.Append(new W.TitlePage());
+        if (style.TextGrid is { Mode: not TextGridMode.None } grid)
+            section.Append(new W.DocGrid
+            {
+                Type = grid.Mode == TextGridMode.Lines ? W.DocGridValues.Lines : grid.SnapToCharacters ? W.DocGridValues.SnapToChars : W.DocGridValues.LinesAndChars,
+                LinePitch = (int)Math.Round(grid.Pitch * 20),
+                CharacterSpace = grid.Mode == TextGridMode.Lines ? null : (int)Math.Round((grid.CharacterWidth - (context.Document.Styles.DefaultCharacter.FontSize ?? 12)) * 4096),
+            });
         return section;
     }
 
@@ -133,7 +140,27 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
         if (numbering?.Format?.Value is { } format)
             style.NumberFormat = formats.Model(format) is { } known and not NumberFormat.Bullet ? known : NumberFormat.Arabic;
         restart = numbering?.Start?.Value is { } start ? values.Bounded(start, 0, LargestStart) : null;
+        style.TextGrid = Grid(section.GetFirstChild<W.DocGrid>(), style, context.Document.Styles.DefaultCharacter.FontSize ?? 12);
         return style;
+    }
+
+    private PageTextGrid? Grid(W.DocGrid? grid, PageStyle style, double fontSize)
+    {
+        var mode = grid?.Type?.Value;
+        if (grid is null || mode is null || mode == W.DocGridValues.Default) return null;
+        var pitch = (grid.LinePitch?.Value ?? 360) / 20.0;
+        if (!double.IsFinite(pitch) || pitch < 1 || pitch > 500) pitch = 18;
+        var body = (style.Height - style.Margins.Top - style.Margins.Bottom).ToPoints();
+        var lines = mode == W.DocGridValues.Lines;
+        return new PageTextGrid
+        {
+            Mode = lines ? TextGridMode.Lines : TextGridMode.LinesAndCharacters,
+            BaseHeight = pitch,
+            LinesPerPage = Math.Clamp((int)Math.Floor(body / pitch), 1, 999),
+            CharacterWidth = lines ? fontSize : Math.Clamp(fontSize + (grid.CharacterSpace?.Value ?? 0) / 4096.0, 1, 500),
+            SnapToCharacters = mode == W.DocGridValues.SnapToChars,
+            Display = false,
+        };
     }
 
     public int? LineNumberRestart(W.SectionProperties section) =>

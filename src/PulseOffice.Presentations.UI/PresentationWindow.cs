@@ -316,11 +316,14 @@ public sealed class PresentationWindow : Window, IShowSteering
         e.Handled = true;
     }
 
-    void IShowSteering.Previous() => Back();
+    void IShowSteering.Previous() => BackExternal();
 
-    void IShowSteering.Next() => Advance();
+    void IShowSteering.Next() => AdvanceExternal();
 
-    void IShowSteering.Show(Slide slide) => GoToSlide(candidate => ReferenceEquals(candidate, slide));
+    void IShowSteering.Show(Slide slide)
+    {
+        if (!Suspended) GoToSlide(candidate => ReferenceEquals(candidate, slide));
+    }
 
     void IShowSteering.ToggleBlack()
     {
@@ -336,9 +339,15 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     bool IShowSteering.Blank => _keypad.IsBlanked;
 
-    public void AdvanceExternal() => Advance();
+    public void AdvanceExternal()
+    {
+        if (!Suspended) Advance();
+    }
 
-    public void BackExternal() => Back();
+    public void BackExternal()
+    {
+        if (!Suspended) Back();
+    }
 
     public int SlidePosition => _controller.SlideIndex;
 
@@ -346,6 +355,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     public void FirstExternal()
     {
+        if (Suspended) return;
         _controller.GoTo(0);
         _controller.Back();
         Jump();
@@ -353,6 +363,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     public void LastExternal()
     {
+        if (Suspended) return;
         _controller.GoTo(Playlist.Count - 1);
         Jump();
     }

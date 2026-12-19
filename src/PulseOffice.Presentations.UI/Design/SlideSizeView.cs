@@ -22,7 +22,7 @@ public sealed record SlideSizeResult(SlideSize Size, bool FitContents, int First
 
 public sealed record SlideSizeServices(ISlideResize Resize, IMeasureUnits Units, IIconCatalog Icons, ITextCatalog Texts, IGalleryNavigator Navigator);
 
-public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog texts, Func<SlideSize> custom) : IThumbnailPainter<SlideSizePreset>
+public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog texts, Func<SlideSize> custom, Func<bool> portrait) : IThumbnailPainter<SlideSizePreset>
 {
     public Control Create(SlideSizePreset item, Size size)
     {
@@ -33,12 +33,12 @@ public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog tex
 
     public void Repaint(Control thumbnail, SlideSizePreset item)
     {
-        if (item == SlideSizePreset.Custom && thumbnail is Border frame) Draw(frame, item);
+        if (thumbnail is Border frame) Draw(frame, item);
     }
 
     private void Draw(Border frame, SlideSizePreset item)
     {
-        var slide = item == SlideSizePreset.Custom ? custom() : resize.For(item);
+        var slide = item == SlideSizePreset.Custom ? custom() : Oriented(resize.For(item));
         var ratio = (double)Math.Max(1, slide.Width.Value) / Math.Max(1, slide.Height.Value);
         var width = Math.Min(frame.Width - 12, (frame.Height - 12) * ratio);
         frame.Child = new Border
@@ -49,16 +49,24 @@ public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog tex
             CornerRadius = new CornerRadius(2),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock
+            Child = new Viewbox
             {
-                Text = Label(slide),
-                FontSize = 10,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                Stretch = Stretch.Uniform,
+                StretchDirection = StretchDirection.DownOnly,
+                Margin = new Thickness(2, 1),
+                Child = new TextBlock
+                {
+                    Text = Label(slide),
+                    FontSize = 10,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            },
         }.Themed(Border.BorderBrushProperty, item == SlideSizePreset.Custom ? "PulseAccent" : Palette.Keys.BorderStrong)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
     }
+
+    private SlideSize Oriented(SlideSize size) => portrait() && !resize.IsPortrait(size) ? resize.Rotated(size) : size;
 
     private string Label(SlideSize slide)
     {
@@ -66,7 +74,10 @@ public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog tex
         var height = slide.Height.ToCentimeters();
         var ratio = width / Math.Max(0.01, height);
         foreach (var (wide, tall) in new[] { (16, 9), (16, 10), (4, 3) })
+        {
             if (Math.Abs(ratio - (double)wide / tall) < 0.01) return $"{wide}:{tall}";
+            if (Math.Abs(ratio - (double)tall / wide) < 0.01) return $"{tall}:{wide}";
+        }
         return texts.Format("deck.slideSize.cm", width.ToString("0.#", CultureInfo.CurrentCulture), height.ToString("0.#", CultureInfo.CurrentCulture));
     }
 }
@@ -92,7 +103,8 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
         var presets = Enum.GetValues<SlideSizePreset>();
         _gallery = new ThumbnailGallery<SlideSizePreset>(
             [.. presets.Select(preset => new ThumbnailGalleryItem<SlideSizePreset>(preset, Texts[$"deck.slideSize.preset.{Key(preset)}"]))],
-            new SlideProportionPainter(services.Resize, services.Texts, () => _width is null || _height is null ? current : Size),
+            new SlideProportionPainter(services.Resize, services.Texts, () => _width is null || _height is null ? current : Size,
+                () => _orientation is null ? services.Resize.IsPortrait(current) : _orientation.SelectedIndex == 1),
             services.Navigator,
             new ThumbnailGalleryOptions
             {

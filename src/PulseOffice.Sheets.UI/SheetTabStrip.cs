@@ -30,6 +30,16 @@ public sealed class SheetTabStrip : TabStrip<Worksheet>
 
     public int Selected => SelectedIndex;
 
+    public IReadOnlySet<int> Grouped
+    {
+        get;
+        set
+        {
+            field = value ?? new HashSet<int>();
+            InvalidateVisual();
+        }
+    } = new HashSet<int>();
+
     public int Neighbour(int step)
     {
         for (var index = SelectedIndex + step; index >= 0 && index < Items.Count; index += step)
@@ -55,7 +65,8 @@ public sealed class SheetTabStrip : TabStrip<Worksheet>
     {
         var shape = new RoundedRect(bounds.Deflate(new Thickness(0, 2, 0, 0)), new CornerRadius(Metrics.Radius, Metrics.Radius, 0, 0));
 
-        if (selected) context.DrawRectangle(Themed(Palette.Keys.Surface, Brushes.White), new Pen(Themed(Palette.Keys.Border, Brushes.Gray), 1), shape);
+        var grouped = !selected && Grouped.Count > 1 && Grouped.Any(index => index < Items.Count && ReferenceEquals(Items[index], item));
+        if (selected || grouped) context.DrawRectangle(Themed(Palette.Keys.Surface, Brushes.White), new Pen(Themed(Palette.Keys.Border, Brushes.Gray), 1), shape);
         else if (hovered) context.DrawRectangle(Themed(Palette.Keys.Hover, Brushes.Transparent), null, shape);
 
         if (item.TabColorHex is { } hex && Color.TryParse(hex, out var colour))
@@ -63,7 +74,7 @@ public sealed class SheetTabStrip : TabStrip<Worksheet>
                 new SolidColorBrush(colour),
                 new Rect(bounds.X + _colourBar, bounds.Bottom - _colourBar, bounds.Width - _colourBar * 2, _colourBar));
 
-        text.SetForegroundBrush(selected
+        text.SetForegroundBrush(selected || grouped
             ? this.FindResource("PulseAccentText") as IBrush ?? Brushes.SteelBlue
             : Themed(Palette.Keys.TextSecondary, Brushes.Gray));
         context.DrawText(text, new Point(bounds.X + Geometry.Padding, bounds.Y + (bounds.Height - text.Height) / 2));

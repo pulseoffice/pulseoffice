@@ -388,10 +388,21 @@ public sealed class FontPicker : UserControl
         ShowFamily();
     }
 
+    public string? Inherited
+    {
+        get;
+        set
+        {
+            field = value;
+            ShowFamily();
+        }
+    }
+
     private void ShowFamily()
     {
-        _name.Text = Family.Length == 0 ? _services.Descriptions.Texts["font.picker.default"] : Family;
-        _name.FontFamily = _services.Display.Resolve(Family);
+        var shown = Family.Length > 0 ? Family : Inherited ?? string.Empty;
+        _name.Text = shown.Length == 0 ? _services.Descriptions.Texts["font.picker.default"] : shown;
+        _name.FontFamily = _services.Display.Resolve(shown);
     }
 
     private sealed record PickerRow(string Title, FontFamilyInfo? Font)

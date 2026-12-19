@@ -16,6 +16,8 @@ public interface IThemeChoices
 
     int IndexOfCurrent(Presentation deck, IReadOnlyList<ThemeChoice> choices);
 
+    int IndexOf(Theme theme, IReadOnlyList<ThemeChoice> choices);
+
     DocumentDesign Design(Presentation deck, ThemeChoice choice);
 
     void Remember(Presentation deck);
@@ -33,10 +35,18 @@ public sealed class ThemeChoices(IThemeCatalog catalog, IMasterFactory masters) 
 
     public int IndexOfCurrent(Presentation deck, IReadOnlyList<ThemeChoice> choices)
     {
-        var exact = choices.ToList().FindIndex(choice => choice.Theme == deck.Theme);
+        ArgumentNullException.ThrowIfNull(deck);
+        return IndexOf(deck.Theme, choices);
+    }
+
+    public int IndexOf(Theme theme, IReadOnlyList<ThemeChoice> choices)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        ArgumentNullException.ThrowIfNull(choices);
+        var exact = choices.ToList().FindIndex(choice => choice.Theme == theme);
         return exact >= 0
             ? exact
-            : choices.ToList().FindIndex(choice => string.Equals(choice.Theme.Name, deck.Theme.Name, StringComparison.OrdinalIgnoreCase));
+            : choices.ToList().FindIndex(choice => string.Equals(choice.Theme.Name, theme.Name, StringComparison.OrdinalIgnoreCase));
     }
 
     public DocumentDesign Design(Presentation deck, ThemeChoice choice) =>

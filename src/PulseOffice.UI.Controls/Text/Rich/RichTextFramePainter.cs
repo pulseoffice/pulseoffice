@@ -52,7 +52,7 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
         for (var index = 0; index < composed.Lines.Count; index++)
         {
             var line = composed.Lines[index];
-            if (line.Label is { } label) scene.Context.DrawText(label, new Point(composed.Left(index) + line.LabelX, composed.Tops[index]));
+            if (line.Label is { } label) scene.Context.DrawText(label, new Point(composed.Left(index) + line.LabelX, composed.Tops[index] + line.LabelY));
             if (line.Picture is { } picture) PaintPicture(scene, picture, picture.Box.Translate(new Vector(composed.Left(index), composed.Tops[index])), line);
             var words = scene.Proofing is { } proofing && line.Paragraph.EffectiveRuns().All(run => run.Field == TextFieldKind.None)
                 ? proofing(line.Paragraph.Text)

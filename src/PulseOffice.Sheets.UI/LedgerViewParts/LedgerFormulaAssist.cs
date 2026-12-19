@@ -108,6 +108,12 @@ internal sealed class LedgerFormulaAssist
             return true;
         }
 
+        if (e.Key == Key.A && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && InsertArgumentNames())
+        {
+            e.Handled = true;
+            return true;
+        }
+
         if (e.Key == Key.Tab && e.KeyModifiers == KeyModifiers.None && OpenTypedFunction())
         {
             e.Handled = true;
@@ -137,6 +143,57 @@ internal sealed class LedgerFormulaAssist
         List.Close();
         _box.Focus();
         Refresh();
+    }
+
+    public bool InsertArgumentNames()
+    {
+        var text = _box.Text ?? string.Empty;
+        var caret = _box.CaretIndex;
+        var nameEnd = caret > 0 && text[caret - 1] == '(' ? caret - 1 : caret;
+        var start = Completion.NameStart(text, nameEnd);
+        if (start < 0 || nameEnd == start || _vocabulary.FunctionShownAs(text[start..nameEnd]) is not { } function) return false;
+        var opened = nameEnd < caret;
+        if (!opened && caret < text.Length && text[caret] == '(') return false;
+
+        var separator = _vocabulary.ArgumentSeparator;
+        var labels = ArgumentLabels(text[start..nameEnd], function, 0);
+        var arguments = string.Join(separator, labels);
+        if (function.MaxArguments is int.MaxValue) arguments += labels.Count > 0 ? separator + "…" : "…";
+        var inserted = (opened ? string.Empty : "(") + arguments + ")";
+        _accepting = true;
+        try
+        {
+            _box.Text = text[..caret] + inserted + text[caret..];
+            var first = labels.Count > 0 ? labels[0].Length : 0;
+            var selectionStart = caret + (opened ? 0 : 1);
+            _box.CaretIndex = selectionStart + first;
+            _box.SelectionStart = selectionStart;
+            _box.SelectionEnd = selectionStart + first;
+        }
+        finally
+        {
+            _accepting = false;
+        }
+        Shown = [];
+        List.Close();
+        return true;
+    }
+
+    private List<string> ArgumentLabels(string shown, FunctionDefinition function, int current)
+    {
+        var canonical = _vocabulary.CanonicalName(shown);
+        var slots = function.MaxArguments is int.MaxValue or > 8
+            ? Math.Max(Math.Max(function.MinArguments, Signatures.Arguments(canonical).Count), current + 1)
+            : function.MaxArguments;
+        var labels = new List<string>(slots);
+        for (var index = 0; index < slots; index++)
+        {
+            var label = ArgumentNames.Localize(Signatures.ArgumentName(canonical, index), _texts.Language.ToCode());
+            if (label.Length == 0) label = _texts.Format("functions.argument", index + 1);
+            if (index >= function.MinArguments) label = "[" + label + "]";
+            labels.Add(label);
+        }
+        return labels;
     }
 
     private bool OpenTypedFunction()
@@ -198,18 +255,12 @@ internal sealed class LedgerFormulaAssist
             return;
         }
 
-        var canonical = _vocabulary.CanonicalName(call.Name);
-        var slots = function.MaxArguments is int.MaxValue or > 8
-            ? Math.Max(Math.Max(function.MinArguments, Signatures.Arguments(canonical).Count), call.Argument + 1)
-            : function.MaxArguments;
+        var labels = ArgumentLabels(call.Name, function, call.Argument);
         var inlines = new InlineCollection { new Run(call.Name + "(") };
-        for (var index = 0; index < slots; index++)
+        for (var index = 0; index < labels.Count; index++)
         {
             if (index > 0) inlines.Add(new Run(separator + " "));
-            var label = ArgumentNames.Localize(Signatures.ArgumentName(canonical, index), _texts.Language.ToCode());
-            if (label.Length == 0) label = _texts.Format("functions.argument", index + 1);
-            if (index >= function.MinArguments) label = "[" + label + "]";
-            var run = new Run(label);
+            var run = new Run(labels[index]);
             if (index == call.Argument) run.FontWeight = FontWeight.Bold;
             inlines.Add(run);
         }

@@ -261,6 +261,19 @@ internal sealed class LedgerCellWriter(
             }));
     }
 
+    public void ClearArray(SheetCell anchor)
+    {
+        var owner = engine;
+        var cell = workbook.Sheets[anchor.SheetIndex][anchor.Address];
+        if (cell is not { IsArrayAnchor: true, ArrayFormulaRange: { } area, Formula: { } formula }) return;
+
+        owner.ClearArrayFormula(anchor);
+        history.Push(new PulseOffice.Document.Commands.DelegateAction(
+            texts["history.cell.clear"],
+            redo: () => owner.ClearArrayFormula(anchor),
+            undo: () => owner.SetArrayFormula(anchor, area, formula)));
+    }
+
     private Cell Entered(Cell previous, string text, Worksheet sheet, CellAddress address)
     {
         var input = Inputs.Recognize(text);

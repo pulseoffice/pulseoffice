@@ -38,11 +38,34 @@ public sealed record ColumnLayout(int Count, double Gap, bool Balanced, bool Sep
 
     private bool Uneven => Count > 1 && Shares.Count == Count && Shares.Sum(share => Math.Max(0, share.Weight)) > 0;
 
-    public double Spacing(double total) => Count <= 1 || !double.IsFinite(Gap) ? 0 : Math.Clamp(Gap, 0, Math.Max(0, (total - NarrowestColumn * Count) / (Count - 1)));
+    public double IndentLeft { get; init; }
 
-    public double Width(double total) => Uneven ? Width(total, 0) : EqualWidth(total);
+    public double IndentRight { get; init; }
 
-    public double Width(double total, int index)
+    public double Spacing(double total) => InnerSpacing(Room(total));
+
+    public double Width(double total) => Uneven ? InnerWidth(Room(total), 0) : EqualWidth(Room(total));
+
+    public double Width(double total, int index) => InnerWidth(Room(total), index);
+
+    public double GapBefore(double total, int index) => InnerGapBefore(Room(total), index);
+
+    public double Left(double x, double total, int index)
+    {
+        var room = Room(total);
+        var left = x + Math.Clamp(Finite(IndentLeft), 0, Math.Max(0, total - NarrowestColumn));
+        if (!Uneven) return left + index * (EqualWidth(room) + InnerSpacing(room));
+        for (var column = 0; column < Math.Min(index, Count); column++) left += InnerWidth(room, column) + InnerGapBefore(room, column + 1);
+        return left;
+    }
+
+    private double Finite(double value) => double.IsFinite(value) ? value : 0;
+
+    private double Room(double total) => Math.Max(NarrowestColumn, total - Math.Max(0, Finite(IndentLeft)) - Math.Max(0, Finite(IndentRight)));
+
+    private double InnerSpacing(double total) => Count <= 1 || !double.IsFinite(Gap) ? 0 : Math.Clamp(Gap, 0, Math.Max(0, (total - NarrowestColumn * Count) / (Count - 1)));
+
+    private double InnerWidth(double total, int index)
     {
         if (!Uneven) return EqualWidth(total);
         var gaps = Gaps(total);
@@ -51,27 +74,19 @@ public sealed record ColumnLayout(int Count, double Gap, bool Balanced, bool Sep
         return Math.Max(NarrowestColumn, room * Math.Max(0, Shares[Math.Clamp(index, 0, Count - 1)].Weight) / weights);
     }
 
-    public double GapBefore(double total, int index)
+    private double InnerGapBefore(double total, int index)
     {
         if (index <= 0) return 0;
-        return Uneven ? Gaps(total)[Math.Min(index, Count) - 1] : Spacing(total);
-    }
-
-    public double Left(double x, double total, int index)
-    {
-        if (!Uneven) return x + index * (EqualWidth(total) + Spacing(total));
-        var left = x;
-        for (var column = 0; column < Math.Min(index, Count); column++) left += Width(total, column) + GapBefore(total, column + 1);
-        return left;
+        return Uneven ? Gaps(total)[Math.Min(index, Count) - 1] : InnerSpacing(total);
     }
 
     public bool Equals(ColumnLayout? other) =>
         other is not null && Count == other.Count && Gap.Equals(other.Gap) && Balanced == other.Balanced && Separator == other.Separator && SeparatorLine == other.SeparatorLine
-        && Shares.SequenceEqual(other.Shares);
+        && Shares.SequenceEqual(other.Shares) && IndentLeft.Equals(other.IndentLeft) && IndentRight.Equals(other.IndentRight);
 
     public override int GetHashCode() => HashCode.Combine(Count, Gap, Balanced, Separator, Shares.Count);
 
-    private double EqualWidth(double total) => Count <= 1 ? total : Math.Max(NarrowestColumn, (total - Spacing(total) * (Count - 1)) / Count);
+    private double EqualWidth(double total) => Count <= 1 ? total : Math.Max(NarrowestColumn, (total - InnerSpacing(total) * (Count - 1)) / Count);
 
     private double[] Gaps(double total)
     {

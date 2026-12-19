@@ -11,6 +11,7 @@ using OdfListPictures = PulseOffice.Formats.Odf.TextCodecs.OdfListPictures;
 namespace PulseOffice.Formats.Odf.Odt;
 
 internal sealed class OdtStylesWriter(
+    OdtTextGrid grids,
     OdtCharacterCodec characters,
     OdtParagraphCodec paragraphs,
     OdtFrameCodec frames,
@@ -33,7 +34,7 @@ internal sealed class OdtStylesWriter(
         var sheet = document.Styles;
         var styles = new XElement(Office + "styles");
 
-        var defaultParagraph = paragraphs.Paragraph(sheet.DefaultParagraph) ?? new XElement(Style + "paragraph-properties");
+        var defaultParagraph = paragraphs.Paragraph(sheet.DefaultParagraph, session) ?? new XElement(Style + "paragraph-properties");
         defaultParagraph.SetAttributeValue(Style + "tab-stop-distance", measure.Points(sheet.DefaultTabInterval));
         styles.Add(new XElement(Style + "default-style",
             new XAttribute(Style + "family", "paragraph"),
@@ -156,6 +157,7 @@ internal sealed class OdtStylesWriter(
         if (page.Background is { } background) properties.Add(new XAttribute(Fo + "background-color", measure.Fill(background)));
         if (page.Borders is { } box) borders.Write(properties, box);
         if (page.Columns.Count > 1 || page.Columns.Separator) properties.Add(columns.Write(page.Columns));
+        grids.Write(properties, page);
         properties.Add(new XElement(Style + "footnote-sep",
             new XAttribute(Style + "width", measure.Points(separator.Thickness)),
             new XAttribute(Style + "rel-width", (separator.RelativeLength * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%"),
@@ -190,7 +192,7 @@ internal sealed class OdtStylesWriter(
     private XElement ParagraphStyle(ParagraphStyle style, OdtWriteSession session)
     {
         var element = Named(style, "paragraph", style.NextStyleName,
-            paragraphs.Paragraph(style.Paragraph),
+            paragraphs.Paragraph(style.Paragraph, session),
             TextProperties(style.Character, style.Paragraph, session));
         if (style.OutlineLevel is { } outline) element.Add(new XAttribute(Style + "default-outline-level", outline));
         if (style.ListStyleName is { } list) element.Add(new XAttribute(Style + "list-style-name", names.Encode(list)));

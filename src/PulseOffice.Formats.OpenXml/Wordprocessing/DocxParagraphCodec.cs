@@ -10,7 +10,7 @@ public sealed record DocxParagraphExtras(string? StyleId, int? ListId, int ListL
     public IReadOnlyList<double> ClearedTabs { get; init; } = [];
 }
 
-public sealed class DocxParagraphCodec(DocxValues values, DocxBorders boxes)
+public sealed class DocxParagraphCodec(DocxValues values, DocxBorders boxes, DocxShadingFill shading)
 {
     private readonly IReadOnlyDictionary<TabLeader, W.TabStopLeaderCharValues> _leaders = new Dictionary<TabLeader, W.TabStopLeaderCharValues>
     {
@@ -48,8 +48,7 @@ public sealed class DocxParagraphCodec(DocxValues values, DocxBorders boxes)
                 new W.NumberingLevelReference { Val = Math.Clamp(extras.ListLevel, 0, DocxNumberingCodec.WordLevels - 1) },
                 new W.NumberingId { Val = listId });
         if (properties.Borders is { } borders) yield return boxes.Write(new W.ParagraphBorders(), borders);
-        if (properties.Background is { } background)
-            yield return new W.Shading { Val = W.ShadingPatternValues.Clear, Color = "auto", Fill = background >> 24 == 0 ? "auto" : values.Color(background) };
+        if (properties.Fill is { } fill) yield return shading.Write(fill);
         if (properties.TabStops is { Count: > 0 } || extras.ClearedTabs.Count > 0)
             yield return new W.Tabs(extras.ClearedTabs.Select(position => new W.TabStop { Val = W.TabStopValues.Clear, Position = (int)Math.Round(position * 20) })
                 .Concat((properties.TabStops ?? []).Select(stop => new W.TabStop
@@ -95,7 +94,7 @@ public sealed class DocxParagraphCodec(DocxValues values, DocxBorders boxes)
             ContextualSpacing = values.Flag(container.GetFirstChild<W.ContextualSpacing>()),
             Direction = values.Flag(container.GetFirstChild<W.BiDi>()) is { } bidi ? bidi ? PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft : PulseOffice.Text.Rich.Bidi.TextDirection.LeftToRight : null,
             Hyphenation = suppress is null ? null : suppress.Value ? ParagraphHyphenation.Off : ParagraphHyphenation.On,
-            Background = values.Color(container.GetFirstChild<W.Shading>()?.Fill?.Value),
+            Fill = shading.Read(container.GetFirstChild<W.Shading>()),
             TabStops = container.GetFirstChild<W.Tabs>() is { } tabs ? [.. tabs.Elements<W.TabStop>().Where(stop => stop.Val?.Value != W.TabStopValues.Clear).Select(Tab)] : null,
             Borders = container.GetFirstChild<W.ParagraphBorders>() is { } borders ? boxes.Read(borders) : null,
         };

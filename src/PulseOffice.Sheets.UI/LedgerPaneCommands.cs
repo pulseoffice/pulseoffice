@@ -62,12 +62,12 @@ public sealed class LedgerPaneCommands(
 
         View("ledger.view.unsplit", () => Context.SplitPanes(0, 0), () => Context.PanesAreSplit),
 
-        Zoom("ledger.view.zoomIn", "Ctrl+Plus", () => zoomLadder.StepIn(Context.Zoom)),
-        Zoom("ledger.view.zoomOut", "Ctrl+Minus", () => zoomLadder.StepOut(Context.Zoom)),
+        Zoom("ledger.view.zoomIn", null, () => zoomLadder.StepIn(Context.Zoom)),
+        Zoom("ledger.view.zoomOut", null, () => zoomLadder.StepOut(Context.Zoom)),
         Zoom("ledger.view.zoomReset", "Ctrl+0", () => 1),
     ];
 
-    private CommandDefinition Zoom(string id, string gesture, Func<double> zoom) =>
+    private CommandDefinition Zoom(string id, string? gesture, Func<double> zoom) =>
         Prototype(id) with
         {
             MenuPath = "view/zoom",

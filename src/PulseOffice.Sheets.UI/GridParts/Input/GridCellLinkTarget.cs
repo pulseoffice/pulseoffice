@@ -65,7 +65,7 @@ internal sealed class GridCellLinkTarget(
 
         var span = overflows
             ? area.Spilled(bounds.X, bounds.Right, services.Overflow.Span(sheet, address, style, bounds.X, bounds.Right, viewport.Geometry.ColumnWidth), text.Width, padding, style.Horizontal)
-            : own ? area.Span(bounds.X, bounds.Right, text.Width, padding, style.Horizontal, presented.AlignRight, wraps) : null;
+            : own ? area.Span(bounds.X, bounds.Right, text.Width, padding, style.Horizontal, style.GeneralAlignsRight(presented.AlignRight, presented.Text), wraps) : null;
         return span is not null && span.Contains(point.X) && point.Y >= bounds.Y && point.Y <= bounds.Bottom ? link : null;
     }
 }

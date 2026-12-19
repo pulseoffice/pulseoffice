@@ -18,6 +18,15 @@ public sealed class PivotGrouping(Func<double, DateTime>? serialToDate = null) :
     public string KeyOf(CellValue value, PivotField field)
     {
         ArgumentNullException.ThrowIfNull(field);
+        var key = UngroupedKeyOf(value, field);
+        if (field.ManualGroups.Count == 0) return key;
+        foreach (var group in field.ManualGroups)
+            if (group.Items.Contains(key, StringComparer.Ordinal)) return PivotValues.TextKeyOf(group.Name);
+        return key;
+    }
+
+    private string UngroupedKeyOf(CellValue value, PivotField field)
+    {
 
         if (field.DateGrouping != DateGrouping.None && value.TryCoerceToNumber(out var serial) && serial is > MinimumSerial and < MaximumSerial)
             return DateKey(_serialToDate(serial), field.DateGrouping);

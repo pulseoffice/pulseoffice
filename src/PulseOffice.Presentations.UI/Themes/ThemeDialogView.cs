@@ -256,13 +256,16 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
 
         _name.Text = _services.Names.Display(choice);
         PreviewChanged?.Invoke(this, EventArgs.Empty);
-        _titlePreview.Content = _services.Previews.Create(theme, master, _deck.Size,
-            new ThemeSample(SlideLayout.TitleSlide, Texts["deck.themeDialog.sample.title"], Texts["deck.themeDialog.sample.subtitle"]),
-            width, height);
-        _contentPreview.Content = _services.Previews.Create(theme, master, _deck.Size,
-            new ThemeSample(SlideLayout.TitleAndContent, Texts["deck.themeDialog.sample.heading"],
-                string.Join('\n', Texts["deck.themeDialog.sample.point1"], Texts["deck.themeDialog.sample.point2"], Texts["deck.themeDialog.sample.point3"])),
-            width, height);
+        if (!_inPanel)
+        {
+            _titlePreview.Content = _services.Previews.Create(theme, master, _deck.Size,
+                new ThemeSample(SlideLayout.TitleSlide, Texts["deck.themeDialog.sample.title"], Texts["deck.themeDialog.sample.subtitle"]),
+                width, height);
+            _contentPreview.Content = _services.Previews.Create(theme, master, _deck.Size,
+                new ThemeSample(SlideLayout.TitleAndContent, Texts["deck.themeDialog.sample.heading"],
+                    string.Join('\n', Texts["deck.themeDialog.sample.point1"], Texts["deck.themeDialog.sample.point2"], Texts["deck.themeDialog.sample.point3"])),
+                width, height);
+        }
 
         _majorSample.FontFamily = new FontFamily(theme.Fonts.Major);
         _minorSample.FontFamily = new FontFamily(theme.Fonts.Minor);

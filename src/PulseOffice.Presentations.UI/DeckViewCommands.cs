@@ -16,6 +16,8 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
         ("handoutMaster", DeckViewMode.HandoutMaster),
     ];
 
+    private static readonly double[] OnionSteps = [15, 30, 50, 70];
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         .. Modes.Select(entry => Prototype($"deck.view.{entry.Id}") with
@@ -36,6 +38,28 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
         Option("deck.view.notesPane", o => o.ToggleNotesPane(), o => o.NotesPane),
         Option("deck.view.comments", o => o.ToggleComments(), o => o.ShowComments),
         Option("deck.view.onionSkin", o => o.ToggleOnionSkin(), o => o.OnionSkin),
+        Prototype("deck.view.onionSkinOpacity") with
+        {
+            Surface = CommandSurface.Ribbon | CommandSurface.Palette,
+            RequiredState = DocumentState.DocumentOpen,
+            EnabledWhen = _ => Context.Target is { } target && target.ViewMode() == DeckViewMode.Normal && target.OnionSkinSlide() is not null,
+            RibbonControl = new NumberBoxSpec(
+                () => Context.Target is { } t ? Math.Round(t.Options.OnionSkinOpacity * 100) : null, [15, 30, 50, 70], 5, 90)
+            {
+                Suffix = "%",
+                Width = 64,
+            },
+            Execute = (ctx, _) =>
+            {
+                if (Context.Target is not { } t) return Task.CompletedTask;
+                var percent = ctx.Argument is double given && double.IsFinite(given)
+                    ? given
+                    : OnionSteps.FirstOrDefault(step => step > Math.Round(t.Options.OnionSkinOpacity * 100), OnionSteps[0]);
+                t.Options.SetOnionSkinOpacity(percent / 100);
+                Context.Attach(t);
+                return Task.CompletedTask;
+            },
+        },
         Option("deck.view.qualityColor", o => o.SetQuality(SlideOutputQuality.Color), o => o.Quality == SlideOutputQuality.Color, o => o.Quality != SlideOutputQuality.Color),
         Option("deck.view.qualityGrayscale", o => o.SetQuality(SlideOutputQuality.Grayscale), o => o.Quality == SlideOutputQuality.Grayscale, o => o.Quality != SlideOutputQuality.Grayscale),
         Option("deck.view.qualityBlackWhite", o => o.SetQuality(SlideOutputQuality.BlackAndWhite), o => o.Quality == SlideOutputQuality.BlackAndWhite, o => o.Quality != SlideOutputQuality.BlackAndWhite),

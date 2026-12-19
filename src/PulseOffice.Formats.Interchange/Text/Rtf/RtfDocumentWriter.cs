@@ -470,7 +470,7 @@ internal sealed class RtfWriteSession(TextDocument document, IParagraphSemantics
         if (properties.PageBreakBefore is true) rtf.Append(@"\pagebb");
         if (properties.Direction is { } direction) rtf.Append(direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft ? @"\rtlpar" : @"\ltrpar");
         if (properties.Borders is { } borders) ParagraphBox(borders, rtf);
-        if (properties.Background is { } shading) rtf.Append(@"\cbpat").Append(Color(shading));
+        if (properties.Fill?.RepresentativeArgb is { } shading) rtf.Append(@"\cbpat").Append(Color(shading));
         return rtf.ToString();
     }
 

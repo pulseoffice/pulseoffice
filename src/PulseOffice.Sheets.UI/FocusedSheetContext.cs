@@ -58,6 +58,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public CellRange Selection => Current.Selection;
 
+    public CellAddress ActiveCell => Current.ActiveCell;
+
     public UndoStack? History => Current.History;
 
     public Engine.Recalculation.CalculationEngine? Engine => Current.Engine;

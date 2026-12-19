@@ -514,6 +514,12 @@ public sealed class SheetPrintDocument : IPrintableDocument
         var appearance = _conditional.At(_sheet, address);
         var style = appearance.Over(_styles.Get(cell.StyleId));
 
+        if (style.HideWhenPrinting)
+        {
+            if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn);
+            return;
+        }
+
         if (style.BackgroundHex is { } background)
             canvas.FillRectangle(bounds, PrintColor.FromHex(background));
 

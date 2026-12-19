@@ -58,6 +58,8 @@ internal static class SettingsComposition
         services.AddSingleton<ISettingsProvider, PulseOffice.Updates.UpdateSettings>();
         services.AddSingleton<ISettingsProvider, PulseOffice.Documents.UI.Editing.FolioChangeSettings>();
         services.AddSingleton<PulseOffice.Documents.Layout.Flow.IMoveDisplayOptions, PulseOffice.Documents.UI.Editing.SettingsMoveDisplayOptions>();
+        services.AddSingleton<ISettingsProvider, PulseOffice.Documents.UI.Rendering.FolioViewSettings>();
+        services.AddSingleton<PulseOffice.Documents.UI.Rendering.IFormattingMarksPreference, PulseOffice.Documents.UI.Rendering.SettingsFormattingMarksPreference>();
         services.AddSingleton<ISettingsProvider, LedgerLinkSettings>();
         services.AddSingleton<ISettingsProvider, PulseOffice.Presentations.UI.DeckPaneSettings>();
         services.AddSingleton<ICellLinkClicking, SettingsCellLinkClicking>();

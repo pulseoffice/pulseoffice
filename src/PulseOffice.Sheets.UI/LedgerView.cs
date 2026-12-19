@@ -510,6 +510,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _editing.ApplyZoom(zoom);
     }
 
+    public void ShowGroupedSheets(IReadOnlySet<int> sheets) => _sheetTabs.Grouped = sheets;
+
     public event EventHandler? ObjectEditRequested;
 
     public event EventHandler? SheetRenameRequested;
@@ -567,6 +569,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             History = _history,
             Engine = _engine,
             Selection = () => _workbook.Sheets[_grid.SheetIndex].Merges.Expand(_selection.Range),
+            ActiveCell = () => _selection.Active,
             WriteSelection = range =>
             {
                 _selection.MoveTo(range.Start);

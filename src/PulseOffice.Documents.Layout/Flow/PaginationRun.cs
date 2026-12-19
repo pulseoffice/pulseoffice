@@ -247,7 +247,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 Advance();
                 return true;
             }
-            if (section.Columns.Count == _region.Count && section.Columns.Gap.Equals(_region.Gap) && section.Columns.Shares.SequenceEqual(_region.Shares))
+            if (section.Columns.Count == _region.Count && section.Columns.Gap.Equals(_region.Gap) && section.Columns.Shares.SequenceEqual(_region.Shares) && section.Columns.IndentLeft.Equals(_region.IndentLeft) && section.Columns.IndentRight.Equals(_region.IndentRight))
             {
                 _sections.Push(_region);
                 _flowIndex++;

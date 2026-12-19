@@ -28,4 +28,24 @@ public sealed class Round331LedgerFindHighlightTests
         Assert.Empty(highlights.Found(workbook, 0));
         Assert.Equal(2, changes);
     }
+
+    [Fact]
+    public void Highlights_honour_the_scope_and_follow_style_only_changes()
+    {
+        var workbook = new Workbook();
+        var sheet = workbook.AddSheet("One");
+        sheet[new CellAddress(0, 0)] = new Cell { Value = CellValue.Text("x") };
+        sheet[new CellAddress(5, 0)] = new Cell { Value = CellValue.Text("x") };
+        var highlights = new LedgerFindHighlights();
+
+        highlights.Show(workbook, new LedgerFindQuery("x", SearchOptions.Default, 0, new CellRange(new CellAddress(0, 0), new CellAddress(2, 2))));
+        Assert.Equal(new CellAddress(0, 0), Assert.Single(highlights.Found(workbook, 0)));
+
+        var bold = new SearchOptions { Style = new StyleFilter { Bold = true } };
+        highlights.Show(workbook, new LedgerFindQuery("x", bold, 0));
+        Assert.Empty(highlights.Found(workbook, 0));
+        var boldStyle = workbook.Styles.Intern(new PulseOffice.Sheets.Styling.CellStyle { Font = new() { Bold = true } });
+        sheet.Layout.SetRowStyles(5, 5, boldStyle);
+        Assert.Equal(new CellAddress(5, 0), Assert.Single(highlights.Found(workbook, 0)));
+    }
 }

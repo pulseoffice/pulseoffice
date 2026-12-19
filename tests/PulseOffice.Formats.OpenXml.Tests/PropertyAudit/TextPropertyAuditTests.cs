@@ -37,6 +37,9 @@ public sealed class TextPropertyAuditTests
         ["LineHeight.Value"] = 1.5,
         ["*.Width"] = 1.0,
         ["DropCap.WholeWord"] = false,
+        ["Border.Padding"] = 2.0,
+        ["Rotation"] = 90,
+        ["Fill"] = new object[] { new PulseOffice.Drawing.Shapes.ShapeFill { ColorHex = "#3366CC" } },
     });
 
     private TextDocument Character(object properties)

@@ -159,6 +159,7 @@ internal sealed class FootnoteFlow(PaginationRun run, PaginationRequest request,
         var separator = _notes.Any(note => note.Area == area) ? 0 : Separator;
         var used = area >= 0 ? _columnNotes[area] : _noteHeight;
         var limit = geometry.Body.Height - geometry.Content.Height * options.BodyReserve - used - separator;
+        if (request.FootnoteMaximumHeight?.Invoke(geometry.StyleName) is double maximum and > 0) limit = Math.Min(limit, Math.Max(0, maximum - used - separator));
         var space = Math.Min(geometry.Body.Bottom - _noteHeight - (area >= 0 ? _columnNotes[area] : 0) - separator - contentBottom, limit);
         var backward = from > 0 ? Notice(request.ContinuationBackward, width) : null;
         var lead = backward?.Height ?? 0;

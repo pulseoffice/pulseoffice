@@ -34,11 +34,16 @@ public sealed class LedgerFinalCommands(
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Command("ledger.format.paintbrush", "edit/clipboard", _ =>
+        Command("ledger.format.paintbrush", "edit/clipboard", _ => Task.CompletedTask) with
         {
-            CopyFormat();
-            return Task.CompletedTask;
-        }),
+            AcceptsDoubleClick = true,
+            CheckedWhen = _ => CopiedFormat is not null,
+            Execute = (command, _) =>
+            {
+                CopyFormat(command.Argument is DoubleClickInvocation);
+                return Task.CompletedTask;
+            },
+        },
 
         Command("ledger.format.thousands", "format/number", _ =>
         {
@@ -96,29 +101,31 @@ public sealed class LedgerFinalCommands(
         Execute = (_, ct) => run(ct),
     };
 
-    private void CopyFormat()
+    private void CopyFormat(bool sticky)
     {
         if (Context.Workbook is not { } workbook) return;
 
         var sheet = workbook.Sheets[Context.SheetIndex];
 
-        if (CopiedFormat is null)
+        if (CopiedFormat is null || sticky)
         {
+            if (brush.IsArmed) brush.Disarm();
             CopiedFormat = workbook.Styles.Get(sheet.StyleIdAt(Context.Selection.Start));
             _copiedFormatCode = workbook.NumberFormats.CodeOf(CopiedFormat.NumberFormatId);
-            brush.Arm(PaintCopied, () => CopiedFormat = null);
+            brush.Arm(PaintCopied, () => CopiedFormat = null, sticky);
             status.Report(texts["paintbrush.copied"]);
             return;
         }
 
-        if (brush.IsArmed) brush.SelectionEnded();
+        if (brush.IsSticky) brush.Disarm();
+        else if (brush.IsArmed) brush.SelectionEnded();
         else PaintCopied();
     }
 
     private void PaintCopied()
     {
         if (CopiedFormat is not { } format) return;
-        CopiedFormat = null;
+        if (!brush.IsSticky) CopiedFormat = null;
         if (Context.Workbook is not { } workbook) return;
         var copied = format with { NumberFormatId = workbook.NumberFormats.Register(_copiedFormatCode) };
         formatting.ApplyToSelection(texts["history.format.paintbrush"], _ => copied);

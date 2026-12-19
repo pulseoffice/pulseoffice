@@ -78,7 +78,7 @@ public sealed class FormattingRoundTripTests
         var paragraph = _sample.Paragraph(document, "incorniciato").Content;
 
         Assert.Equal("Paragrafo incorniciato con capolettera e tabulazioni\tqui", _sample.Paragraph(document, "incorniciato").Text);
-        Assert.Equal(0xFFEEF2FF, paragraph.Background);
+        Assert.Equal(0xFFEEF2FFu, paragraph.Fill?.SolidArgb);
         var borders = paragraph.Borders!;
         Assert.Equal(1, borders.Top!.Width, 1);
         Assert.Equal(0xFF336699u, borders.Top.Color);

@@ -33,7 +33,8 @@ public sealed record AnimationPaneServices(
     IGalleryNavigator Navigator,
     IAnimationSubtypeTable? Subtypes = null,
     ITextIterationReveal? Iteration = null,
-    IFileDialogService? Files = null);
+    IFileDialogService? Files = null,
+    IAnimationParagraphGrouping? Grouping = null);
 
 public sealed record AnimationPaneContext(
     Slide Slide,
@@ -80,7 +81,10 @@ public sealed class AnimationPane : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Center,
         };
         AutomationProperties.SetName(add, Texts["deck.motion.addEffect"]);
-        add.Flyout = GalleryFlyout(choice => Add(choice), null);
+        SlideElement? aimed = null;
+        var gallery = GalleryFlyout(choice => Add(choice, aimed), null);
+        gallery.Opening += (_, _) => aimed = _context.Selection();
+        add.Flyout = gallery;
         AddButton = add;
 
         var play = new Button { Content = Icon("deck.anim.play"), Padding = new Thickness(_metrics.SpacingSmall, 2) };
@@ -169,9 +173,11 @@ public sealed class AnimationPane : UserControl
         _rows.FirstOrDefault(row => row.Tag as string == id)?.Focus();
     }
 
-    public void Add(AnimationPresetChoice choice)
+    public void Add(AnimationPresetChoice choice) => Add(choice, _context.Selection());
+
+    private void Add(AnimationPresetChoice choice, SlideElement? aimed)
     {
-        var target = _context.Selection() ?? _context.Slide.InZOrder().OfType<TextElement>().FirstOrDefault() ?? _context.Slide.InZOrder().FirstOrDefault();
+        var target = (aimed is not null ? _context.Slide.Find(aimed.Id) : null) ?? _context.Selection() ?? _context.Slide.InZOrder().OfType<TextElement>().FirstOrDefault() ?? _context.Slide.InZOrder().FirstOrDefault();
         if (target is null) return;
         var effect = new AnimationEffect
         {
@@ -192,6 +198,14 @@ public sealed class AnimationPane : UserControl
         _selectedId = effects[from].Id;
         _context.Replace(_services.Ordering.Move(effects, from, to));
     }
+
+    public void ReplaceAll(IReadOnlyList<AnimationEffect> effects, string selectedId)
+    {
+        _selectedId = selectedId;
+        _context.Replace(effects);
+    }
+
+    public IReadOnlyList<AnimationEffect> CurrentEffects => Effects;
 
     public void Edit(AnimationEffect edited)
     {

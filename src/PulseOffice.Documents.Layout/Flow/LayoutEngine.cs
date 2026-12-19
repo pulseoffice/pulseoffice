@@ -199,6 +199,7 @@ public sealed class DocumentLayoutEngine(
             },
             Separator = document.Notes.FootnoteSeparator,
             PageSeparator = name => document.Styles.Page.Find(name)?.FootnoteSeparator,
+            FootnoteMaximumHeight = name => document.Styles.Page.Find(name)?.FootnoteMaximumHeight.ToPoints() ?? 0,
             Usage = name => document.Styles.Page.Find(name)?.Usage ?? PageUsage.All,
             FootnotesBelowText = document.Notes.FootnoteSettings.Placement == NotePlacement.BelowText,
             ContinuationForward = document.Notes.FootnoteSettings.ContinuationForward,

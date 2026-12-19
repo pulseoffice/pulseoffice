@@ -143,7 +143,7 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
         foreach (var match in matches)
         {
             var previous = sheet[match.Address];
-            var updated = Replace(previous, matcher, replacement, options);
+            var updated = Replace(sheet, previous, matcher, replacement, options);
 
             if (previous == updated) continue;
 
@@ -160,11 +160,11 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
         return replaced;
     }
 
-    private Cell Replace(Cell cell, TextMatcher matcher, string replacement, SearchOptions options)
+    private Cell Replace(Worksheet sheet, Cell cell, TextMatcher matcher, string replacement, SearchOptions options)
     {
         if (cell.HasFormula && !options.SearchFormulas) return cell;
 
-        var text = TextOf(cell, options);
+        var text = SearchedText(sheet, cell, options);
         var updated = matcher.Substitute(text, replacement);
 
         if (updated == text) return cell;
@@ -179,9 +179,6 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
 
     private string SearchedText(Worksheet sheet, Cell cell, SearchOptions options) =>
         options.SearchFormulas && cell.HasFormula ? cell.Formula! : cellText.Text(sheet, cell);
-
-    private string TextOf(Cell cell, SearchOptions options) =>
-        options.SearchFormulas && cell.HasFormula ? cell.Formula! : cell.Value.ToString();
 }
 
 internal sealed class TextMatchers

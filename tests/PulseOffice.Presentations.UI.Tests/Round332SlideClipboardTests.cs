@@ -22,7 +22,7 @@ public sealed class Round332SlideClipboardTests
     private static DeckTarget Target(Presentation deck, DeckActions actions, Func<Slide?> current, DeckViewMode mode, SlideSelection? selection = null, bool paneFocused = false) =>
         new(deck, actions, current, () => current() is { } shown ? deck.IndexOf(shown) : -1, () => { },
             _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null,
-            () => Task.CompletedTask, _ => { }, () => mode, () => null,
+            _ => { }, () => mode, () => null,
             () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
             new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null)
         {

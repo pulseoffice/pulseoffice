@@ -29,7 +29,7 @@ public sealed class HtmlFromOtherAppsTests
         Assert.All(runs, run => Assert.Null(run.Highlight));
         Assert.All(runs, run => Assert.True(run.FontSize is null or (>= 1 and <= 400)));
         Assert.All(runs.Skip(1), run => Assert.Null(run.Font));
-        Assert.All(paragraphs, paragraph => Assert.Null(paragraph.Background));
+        Assert.All(paragraphs, paragraph => Assert.Null(paragraph.Fill));
         Assert.All(paragraphs, paragraph => Assert.True(paragraph.SpaceBefore >= 0 && (paragraph.MarginLeft ?? 0) >= 0));
     }
 
@@ -46,7 +46,7 @@ public sealed class HtmlFromOtherAppsTests
         Assert.Equal([false, true], google.Select(run => run.Bold));
         Assert.Equal([null, 0xFFFFFF00u], google.Select(run => run.Highlight));
         Assert.Equal("Liberation Serif", paragraphs[1].Runs[0].Font);
-        Assert.Equal(0xFFDDDDDDu, paragraphs[1].Background);
+        Assert.Equal(0xFFDDDDDDu, paragraphs[1].Fill?.SolidArgb);
     }
 
     [Fact]

@@ -13,8 +13,10 @@ public interface IPivotChartLinks
     int Detach(Workbook workbook, PivotDefinition pivot);
 }
 
-public sealed class PivotChartLinks(IChartSourceReferences references, IChartDataExtractor extractor, IChartCategoryGroups groups) : IPivotChartLinks
+public sealed class PivotChartLinks(IChartSourceReferences references, IChartDataExtractor extractor, IChartCategoryGroups groups, IPivotSheetLayout? layout = null) : IPivotChartLinks
 {
+    private readonly IPivotSheetLayout _layout = layout ?? new PivotSheetLayout();
+
     public PivotChartLinks() : this(new ChartSourceReferences(), new ChartDataExtractor())
     {
     }
@@ -29,38 +31,38 @@ public sealed class PivotChartLinks(IChartSourceReferences references, IChartDat
         ArgumentNullException.ThrowIfNull(pivot);
         ArgumentNullException.ThrowIfNull(table);
 
-        var origin = pivot.Destination;
+        var geometry = _layout.Plan(table, pivot);
         var rowFields = pivot.In(PivotArea.Row).Count();
         var columnFields = pivot.In(PivotArea.Column).Count();
-        var headerRows = Math.Max(columnFields, 1);
-        var rowHeaderColumns = Math.Max(rowFields, 1);
+        var headerRows = geometry.HeaderRows;
 
-        var leafRows = Leaves(table.Rows, rowFields);
+        var sheetRows = geometry.SheetRowsByTableRow();
+        var leafRows = Leaves(table.Rows, rowFields).Select(row => sheetRows.TryGetValue(row, out var sheetRow) ? sheetRow : -1).Where(row => row >= 0).ToList();
         var leafColumns = Leaves([.. table.Columns.Select(column => column.Node)], columnFields);
         if (leafRows.Count == 0 || leafColumns.Count == 0) return chart;
 
-        var categoryColumn = pivot.Layout == PivotLayout.Tabular ? origin.Column + rowHeaderColumns - 1 : origin.Column;
-        var lastRow = origin.Row + headerRows + leafRows[^1];
-        var nameRow = origin.Row + headerRows - 1;
+        var categoryColumn = _layout.LabelColumn(geometry, pivot, rowFields - 1);
+        var lastRow = leafRows[^1];
+        var nameRow = geometry.Body.Row + headerRows - 1;
         var sheet = pivot.DestinationSheet;
         var runs = Runs(leafRows);
 
-        var categories = Lane(sheet, runs, origin.Row + headerRows, categoryColumn);
+        var categories = Lane(sheet, runs, 0, categoryColumn);
         var sources = leafColumns.Select(index =>
         {
-            var column = origin.Column + rowHeaderColumns + index;
-            var names = Enumerable.Range(origin.Row, headerRows)
+            var column = geometry.FirstDataColumn + index;
+            var names = Enumerable.Range(geometry.Body.Row, headerRows)
                 .Select(row => new ChartSourceReference(sheet, new CellRange(new CellAddress(row, column), new CellAddress(row, column))))
                 .ToList();
             return new ChartSeriesSource(
                 names.Count == 1 ? references.Write(sheet, names[0].Range) : references.Write(names),
-                Lane(sheet, runs, origin.Row + headerRows, column),
+                Lane(sheet, runs, 0, column),
                 categories);
         }).ToList();
 
         var span = new CellRange(
             new CellAddress(nameRow, categoryColumn),
-            new CellAddress(lastRow, origin.Column + rowHeaderColumns + leafColumns[^1]));
+            new CellAddress(lastRow, geometry.FirstDataColumn + leafColumns[^1]));
 
         return chart with
         {
@@ -72,7 +74,7 @@ public sealed class PivotChartLinks(IChartSourceReferences references, IChartDat
             FirstRowIsHeader = true,
             FirstColumnIsCategory = true,
             PivotSource = (chart.PivotSource ?? new ChartPivotSource(pivot.Name)) with { PivotName = pivot.Name },
-            CategoryLevels = rowFields > 1 ? groups.Compact([.. leafRows.Select(row => table.Rows[row].Path)], rowFields - 1) : null,
+            CategoryLevels = rowFields > 1 ? groups.Compact([.. Leaves(table.Rows, rowFields).Select(row => table.Rows[row].Path)], rowFields - 1) : null,
         };
     }
 

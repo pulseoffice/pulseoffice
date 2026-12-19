@@ -146,7 +146,7 @@ public sealed class DeckTextDialogCommands(IActiveDeckContext context, IRichText
         var range = target.ReadRange();
         var before = dialogs.Formats.Character(formatter.RunsIn(text, range).FirstOrDefault() ?? new TextRun(string.Empty));
         var sample = string.Concat(formatter.RunsIn(text, range).Select(run => run.Text)).Split('\n', 2)[0].Trim();
-        var request = new CharacterFormatRequest(before, Characters, sample.Length > 40 ? sample[..40] : sample);
+        var request = new CharacterFormatRequest(before, Characters, sample.Length > 40 ? sample[..40] : sample) { InheritedFont = target.ThemeFont() };
         if (await dialogs.Characters.AskAsync(request, "command.deck.format.character.title", ct).ConfigureAwait(true) is not { } after || after == before) return;
         target.ApplyText((slideText, applied) => formatter.MapRuns(slideText, applied, run => dialogs.Formats.Apply(run, before, after)));
     }

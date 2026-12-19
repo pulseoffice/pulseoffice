@@ -13,6 +13,8 @@ public enum CriteriaJoin { And, Or }
 
 public sealed record TopItemsCriterion(bool Bottom, bool Percent, double Count);
 
+public enum AverageFilter { Above, Below }
+
 public sealed record ColumnFilter(int ColumnOffset)
 {
     public ColorFilterCriterion? Color { get; init; }
@@ -20,6 +22,8 @@ public sealed record ColumnFilter(int ColumnOffset)
     public TopItemsCriterion? Top { get; init; }
 
     public RelativeDatePeriod? Period { get; init; }
+
+    public AverageFilter? Average { get; init; }
 
     public IReadOnlySet<string>? AllowedValues { get; init; }
 
@@ -34,7 +38,7 @@ public sealed record ColumnFilter(int ColumnOffset)
 
     public bool IncludeBlanks { get; init; } = true;
 
-    public bool IsEmpty => AllowedValues is null && IncludeBlanks && string.IsNullOrEmpty(Criteria) && string.IsNullOrEmpty(SecondCriteria) && Color is null && Top is null && Period is null;
+    public bool IsEmpty => AllowedValues is null && IncludeBlanks && string.IsNullOrEmpty(Criteria) && string.IsNullOrEmpty(SecondCriteria) && Color is null && Top is null && Period is null && Average is null;
 }
 
 public sealed class AutoFilterState
@@ -100,4 +104,22 @@ public sealed class AutoFilterState
 public sealed record AutoFilterMemento(CellRange? Range, bool HasHeader, IReadOnlyList<ColumnFilter> Filters)
 {
     public SortSettings? Sort { get; init; }
+}
+
+public sealed class FilterColumnAverage
+{
+    public double? Of(Worksheet sheet, int column, int firstRow, int lastRow)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var sum = 0.0;
+        var count = 0;
+        for (var row = firstRow; row <= Math.Min(lastRow, sheet.LastUsedRow); row++)
+        {
+            var value = sheet[new CellAddress(row, column)].Value;
+            if (value.Kind != Values.ValueKind.Number) continue;
+            sum += value.AsNumber();
+            count++;
+        }
+        return count == 0 ? null : sum / count;
+    }
 }

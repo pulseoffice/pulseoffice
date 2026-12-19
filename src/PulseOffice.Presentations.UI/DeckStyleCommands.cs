@@ -154,11 +154,21 @@ public sealed class DeckStyleCommands(
 
     private async Task EditInPanelAsync(DeckTarget target, GraphicStyle chosen, CancellationToken ct)
     {
-        var view = editors.CreatePanel(new StyledOutline(geometry.Outline(ShapeKind.RoundedRectangle), chosen.Style));
+        var view = editors.CreatePanel(new StyledOutline(SampleOutline(target, chosen.Name), chosen.Style));
         var edited = await panels.EditAsync<StyledOutline>(target, EditKey, texts["command.deck.style.edit.title"], view,
             preview => Redefine(target, chosen.Name, preview.Style, "command.deck.style.edit.title"), ct, PanelKey).ConfigureAwait(true);
         if (edited is null || edited.Style == chosen.Style) return;
         Redefine(target, chosen.Name, edited.Style, "command.deck.style.edit.title");
+    }
+
+    private PulseOffice.Drawing.Shapes.ShapeOutline SampleOutline(DeckTarget target, string styleName)
+    {
+        var selected = target.SelectedMany().OfType<ObjectElement>().Select(element => element.Content);
+        var onSlide = target.CurrentSlide()?.Elements.OfType<ObjectElement>().Select(element => element.Content) ?? [];
+        return selected.Concat(onSlide).OfType<PulseOffice.Drawing.Shapes.ShapeObject>()
+            .FirstOrDefault(shape => shape.StyleName == styleName && shape.Dimension is null) is { } user
+            ? geometry.Outline(user)
+            : geometry.Outline(ShapeKind.RoundedRectangle);
     }
 
     public bool CanRename(string name) => Context.Target is { } target && target.Deck.GraphicStyles.Find(name) is not null;

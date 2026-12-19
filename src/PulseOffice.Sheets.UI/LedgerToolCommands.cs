@@ -89,9 +89,10 @@ public sealed class LedgerToolCommands(
             .Select(row => texts.Format("sort.levels.rowNumber", row + 1))
             .ToList();
         var leftToRight = remembered?.LeftToRight == true;
+        var active = Context.ActiveCell;
         var start = leftToRight
-            ? Math.Clamp(Context.Selection.Start.Row - bounded.Start.Row, 0, bounded.RowCount - 1)
-            : Math.Clamp(Context.Selection.Start.Column - bounded.Start.Column, 0, bounded.ColumnCount - 1);
+            ? Math.Clamp(active.Row - bounded.Start.Row, 0, bounded.RowCount - 1)
+            : Math.Clamp(active.Column - bounded.Start.Column, 0, bounded.ColumnCount - 1);
 
         var choice = await sorting.Dialog.AskAsync(new PulseOffice.UI.Controls.Sorting.SortLevelsRequest(
             "command.ledger.data.sort.title", headers, letters)
@@ -104,7 +105,7 @@ public sealed class LedgerToolCommands(
             RowHeaders = RowHeaders(sheet, bounded),
             RowLetters = rowLetters,
             LeftToRight = leftToRight,
-            Initial = InitialLevels(remembered, orders, start, Context.Selection.IsSingleCell),
+            Initial = InitialLevels(remembered, orders, start, fromActiveCell: true),
             ExplanationKey = "tools.sort.explanation",
         }, ct).ConfigureAwait(true);
 
@@ -278,7 +279,7 @@ public sealed class LedgerToolCommands(
             [new Dialogs.TextToColumnsField("options", sample, range, textToColumns)],
             preview =>
             {
-                if (preview.GetValueOrDefault("options") is not Dialogs.TextToColumnsChoice shown || shown.Separators().Count == 0) return;
+                if (preview.GetValueOrDefault("options") is not Dialogs.TextToColumnsChoice shown || !shown.IsUsable) return;
                 var planned = textToColumns.Plan(sheet, shown.Request(range));
                 if (planned.Values.Count == 0 || !guard.CanWrite(workbook, sheet, Written(planned))) return;
                 WriteColumns(engine, sheet, planned);
@@ -286,7 +287,7 @@ public sealed class LedgerToolCommands(
 
         if (answers?.GetValueOrDefault("options") is not Dialogs.TextToColumnsChoice choice) return;
 
-        if (choice.Separators().Count == 0)
+        if (!choice.IsUsable)
         {
             status.Report(texts["textToColumns.noSeparator"], NotificationSeverity.Warning);
             return;
@@ -323,8 +324,13 @@ public sealed class LedgerToolCommands(
         var before = snapshots.Capture(sheet);
         foreach (var (address, value) in plan.Values)
             engine.SetValue(new SheetCell(Context.SheetIndex, address), value);
+        if (sheet.Owner is { } workbook)
+            foreach (var address in plan.Dates)
+                sheet.SetStyle(address, workbook.Styles.Derive(sheet.StyleIdAt(address), style => style with { NumberFormatId = ShortDateFormatId }));
         Record(engine, sheet, before, texts["command.ledger.data.textToColumns.title"]);
     }
+
+    private const int ShortDateFormatId = 14;
 
     private static CellRange Written(TextToColumnsPlan plan) => new(
         new CellAddress(plan.Values.Min(entry => entry.Key.Row), plan.Values.Min(entry => entry.Key.Column)),

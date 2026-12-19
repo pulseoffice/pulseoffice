@@ -15,7 +15,7 @@ public sealed class Round245SlideDragSessionTests
         deck.Master = new MasterFactory().CreateStandard(deck.Theme);
         for (var i = 0; i < 3; i++) deck.AddExisting(factory.Create(deck.NextId(), deck.Master, SlideLayout.Blank));
         var actions = new DeckActions(deck, new UndoStack(), factory, new FakeTextCatalog());
-        var headers = new DeckSectionHeaders(actions, new FakeTextCatalog(), DesignTokens.For(InterfaceDensity.Compact));
+        var headers = new DeckSectionHeaders(actions, new FakeTextCatalog(), DesignTokens.For(InterfaceDensity.Compact), new SlideStripLayout(), deck);
         var session = new SlideDragSession(headers, deck, actions, horizontal: false);
         var empty = new EmptySection("Later", "s1", null);
 

@@ -6,13 +6,18 @@ using PulseOffice.UI.Controls.TextFormat;
 
 namespace PulseOffice.Documents.UI.Commands;
 
+public sealed record HyperlinkChange(string Target, string? Tip);
+
 public sealed record CharacterChange(CharacterProperties Set, bool ClearHighlight, bool AutomaticColor, bool DefaultLanguage = false)
 {
-    public bool IsEmpty => Set == CharacterProperties.None && !ClearHighlight && !AutomaticColor && !DefaultLanguage;
+    public HyperlinkChange? Link { get; init; }
+
+    public bool IsEmpty => Set == CharacterProperties.None && !ClearHighlight && !AutomaticColor && !DefaultLanguage && Link is null;
 
     public TextRun Apply(IDirectFormatting direct, TextRun run)
     {
         var changed = direct.Set(run, Set);
+        if (Link is { } link) changed = link.Target.Length == 0 ? changed with { Hyperlink = null, HyperlinkTip = null } : changed with { Hyperlink = link.Target, HyperlinkTip = link.Tip };
         if (ClearHighlight) changed = changed with { Highlight = null };
         if (AutomaticColor) changed = changed with { Color = null, ColorRole = null };
         if (DefaultLanguage) changed = changed with { Language = null };
@@ -101,12 +106,60 @@ public sealed class FolioCharacterTabs(ICharacterFormatTabs shared) : IFolioChar
     };
 }
 
-public sealed class FolioCharacterDialog(IFolioCharacterTabs tabs, ITabbedForms forms) : IFolioCharacterDialog
+public sealed class FolioCharacterDialog(IFolioCharacterTabs tabs, ITabbedForms forms, ITextCatalog texts) : IFolioCharacterDialog
 {
     private const int SampleLength = 40;
 
-    public async Task<CharacterChange?> AskAsync(TextRun current, string sample, string titleKey, CancellationToken ct) =>
-        await forms.AskAsync(titleKey, tabs.Tabs(current, Trim(sample)), ct).ConfigureAwait(true) is { } values ? tabs.Read(current, values) : null;
+    private readonly ColorFieldValue _colors = new();
+
+    private readonly (string Key, BorderLineStyle Style)[] _borderStyles =
+        [("solid", BorderLineStyle.Solid), ("dotted", BorderLineStyle.Dotted), ("dashed", BorderLineStyle.Dashed), ("double", BorderLineStyle.Double)];
+
+    private readonly int[] _rotations = [0, 90, 270];
+
+    private CharacterProperties BorderAndRotation(TextRun current, IReadOnlyDictionary<string, object> values, CharacterProperties set)
+    {
+        if (!values.ContainsKey("borderStyle")) return set;
+        var styleIndex = values.Choice("borderStyle", _borderStyles.Length + 1);
+        var chosen = styleIndex == 0
+            ? new CharacterBorder(null, values.Number("borderPadding", 0))
+            : new CharacterBorder(new BorderLine(values.Number("borderWidth", 0.5), _colors.Argb(values.Text("borderColor")) ?? 0xFF000000) { Style = _borderStyles[styleIndex - 1].Style },
+                values.Number("borderPadding", 0));
+        var before = current.Border ?? new CharacterBorder(null);
+        var sameBorder = chosen.IsVisible == before.IsVisible && (!chosen.IsVisible || chosen == before) && Math.Abs(chosen.Padding - before.Padding) < 0.001;
+        if (!sameBorder) set = set with { Border = chosen };
+        var rotation = _rotations[values.Choice("rotation", _rotations.Length)];
+        if (rotation != (current.Rotation ?? 0)) set = set with { Rotation = rotation };
+        return set;
+    }
+
+    public async Task<CharacterChange?> AskAsync(TextRun current, string sample, string titleKey, CancellationToken ct)
+    {
+        FormTab link = new(texts["textFormat.character.tab.hyperlink"], texts["textFormat.character.hyperlink.explanation"],
+        [
+            new TextField("hyperlink", texts["textFormat.character.hyperlink.target"], current.Hyperlink ?? string.Empty, "https://"),
+            new TextField("hyperlinkTip", texts["textFormat.character.hyperlink.tip"], current.HyperlinkTip ?? string.Empty),
+        ]);
+        var edge = current.Border?.Line;
+        FormTab border = new(texts["textFormat.character.tab.border"], texts["textFormat.character.border.explanation"],
+        [
+            new ChoiceField("borderStyle", texts["textFormat.character.border.style"], [texts["textFormat.character.border.none"], .. _borderStyles.Select(item => texts[$"textFormat.character.border.{item.Key}"])],
+                edge is { Width: > 0 } ? Array.FindIndex(_borderStyles, item => item.Style == edge.Style) + 1 : 0),
+            new NumberField("borderWidth", texts["textFormat.character.border.width"], edge?.Width ?? 0.5, 0.25, 6, 0.25) { Unit = "pt" },
+            new ColorField("borderColor", texts["textFormat.character.border.color"], _colors.Hex(edge?.Color ?? 0xFF000000), AllowNone: false),
+            new NumberField("borderPadding", texts["textFormat.character.border.padding"], current.Border?.Padding ?? 0, 0, 31) { Unit = "pt" },
+            new ChoiceField("rotation", texts["textFormat.character.rotation"], [.. _rotations.Select(angle => $"{angle}°")], Math.Max(0, Array.IndexOf(_rotations, current.Rotation ?? 0))),
+        ]);
+        if (await forms.AskAsync(titleKey, [.. tabs.Tabs(current, Trim(sample)), border, link], ct).ConfigureAwait(true) is not { } values) return null;
+        var change = tabs.Read(current, values);
+        var answers = new FormAnswers(values);
+        change = change with { Set = BorderAndRotation(current, values, change.Set) };
+        var target = answers.Text("hyperlink").Trim();
+        var tip = answers.Text("hyperlinkTip").Trim();
+        return target == (current.Hyperlink ?? string.Empty) && tip == (current.HyperlinkTip ?? string.Empty)
+            ? change
+            : change with { Link = new HyperlinkChange(target, tip.Length == 0 ? null : tip) };
+    }
 
     private string Trim(string sample)
     {

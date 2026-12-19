@@ -66,8 +66,7 @@ public sealed class Round127DeckTableCellTests
         var options = new DeckViewOptions();
         var scene = new Scene { Deck = deck, History = history, Commands = commands, Options = options };
         context.Attach(new DeckTarget(deck, actions, () => deck.Slides[0], () => 0, () => { },
-            _ => { }, () => false, () => scene.Selected is { } selected ? deck.Slides[0].Find(selected.Id) : null, () => scene.Selected is { } s ? [s] : [], _ => { }, _ => { }, () => null,
-            () => Task.CompletedTask, _ => { }, () => DeckViewMode.Normal, () => null,
+            _ => { }, () => false, () => scene.Selected is { } selected ? deck.Slides[0].Find(selected.Id) : null, () => scene.Selected is { } s ? [s] : [], _ => { }, _ => { }, () => null, _ => { }, () => DeckViewMode.Normal, () => null,
             () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
             options, _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null));
         scene.Selected = element;

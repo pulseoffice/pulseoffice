@@ -28,7 +28,7 @@ internal sealed class FormattingSample
                 Left = null,
                 PaddingLeft = 0,
             },
-            Background = 0xFFEEF2FF,
+            Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFEEF2FF),
             DropCap = new DropCap(3, 1) { Distance = 6 },
             TabStops = [new TabStop(200) { Alignment = TabAlignment.Right, Leader = TabLeader.Dots }],
             KeepTogether = true,

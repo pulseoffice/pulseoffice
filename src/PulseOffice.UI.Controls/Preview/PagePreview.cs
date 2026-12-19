@@ -56,7 +56,7 @@ public sealed class PagePreview : Control
             if (geometry.Footer is { } footer) Band(context, Rect(footer), _sketch.Footer!);
             foreach (var column in geometry.Columns) Body(context, Rect(column), geometry.Scale);
             if (!_sketch.Margins.IsEmpty && !geometry.Content.IsEmpty) context.DrawRectangle(null, _guide, Rect(geometry.Content));
-            if (_sketch.Watermark is { Length: > 0 } watermark) Watermark(context, page, watermark);
+            if (_sketch.Watermark is { Length: > 0 } watermark) Watermark(context, page, watermark, _sketch);
         }
     }
 
@@ -121,10 +121,13 @@ public sealed class PagePreview : Control
         }
     }
 
-    private void Watermark(DrawingContext context, Rect page, string watermark)
+    private void Watermark(DrawingContext context, Rect page, string watermark, PageSketch sketch)
     {
-        var formatted = new FormattedText(watermark, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, Math.Max(6, page.Width / 8), _ink);
-        using (context.PushTransform(Matrix.CreateTranslation(-formatted.Width / 2, -formatted.Height / 2) * Matrix.CreateRotation(-Math.PI / 5) * Matrix.CreateTranslation(page.Center.X, page.Center.Y)))
+        IBrush ink = sketch.WatermarkColor is { } argb
+            ? new SolidColorBrush(Color.FromUInt32(argb), Math.Clamp(1 - sketch.WatermarkTransparency / 100, 0.05, 1))
+            : _ink;
+        var formatted = new FormattedText(watermark, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, Math.Max(6, page.Width / 8), ink);
+        using (context.PushTransform(Matrix.CreateTranslation(-formatted.Width / 2, -formatted.Height / 2) * Matrix.CreateRotation(-sketch.WatermarkAngle * Math.PI / 180) * Matrix.CreateTranslation(page.Center.X, page.Center.Y)))
             context.DrawText(formatted, default);
     }
 }

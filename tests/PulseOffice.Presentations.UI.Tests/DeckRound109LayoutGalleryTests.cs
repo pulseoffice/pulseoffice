@@ -68,8 +68,7 @@ public sealed class DeckRound109LayoutGalleryTests
         var commands = new DeckLayoutCommands(context, choices, new NoDialogs(), texts);
         var scene = new Scene { Deck = deck, History = history, Actions = actions, Commands = commands, Choices = choices };
         context.Attach(new DeckTarget(deck, actions, () => scene.Current, () => scene.CurrentIndex, () => { },
-            _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null,
-            () => Task.CompletedTask, mode => scene.Mode = mode, () => scene.Mode, () => null,
+            _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null, mode => scene.Mode = mode, () => scene.Mode, () => null,
             () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
             new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null)
         {

@@ -75,6 +75,8 @@ public class DeepAuditLedgerFunctionsRound51Tests(EngineFixture fixture) : IClas
     [InlineData("=NUMBERVALUE(\"2.5%\",\".\")", 0.025)]
     [InlineData("=NUMBERVALUE(\"3%%\",\".\")", 0.0003)]
     [InlineData("=UNICODE(\"😀\")", 128512)]
+    [InlineData("=LEN(\"a😀\")", 3)]
+    [InlineData("=FIND(\"b\",\"😀b\")", 3)]
     [InlineData("=LEN(TRIM(\"  a   b  \"))", 3)]
     [InlineData("=LEN(CLEAN(CHAR(7)&\"a\"&CHAR(10)))", 1)]
     [InlineData("=MROUND(-10,-3)", -9)]

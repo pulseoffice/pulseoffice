@@ -958,7 +958,7 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
             PageBreakBefore = paragraph.PageBreakBefore is true || _pageBreak ? true : null,
             Direction = paragraph.Direction,
             Borders = paragraph.Borders is { } borders && (borders.HasLines || borders.HasSpace) ? Box(borders) : null,
-            Background = paragraph.Shading is { } shading ? Color(shading) : null,
+            Fill = paragraph.Shading is { } shading && Color(shading) is { } shade ? PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(shade) : null,
         };
         _pageBreak = false;
         if (paragraph.InTable && style is null) style = DefaultStyleNames.TableContents;

@@ -717,7 +717,7 @@ internal sealed class HtmlReadSession(TextDocumentAssembler assembler, ICssDecla
             PageBreakBefore = style.GetValueOrDefault("page-break-before") is "always" || style.GetValueOrDefault("break-before") is "page" ? true : null,
             KeepWithNext = style.GetValueOrDefault("page-break-after") is "avoid" || style.GetValueOrDefault("break-after") is "avoid" ? true : null,
             KeepTogether = style.GetValueOrDefault("page-break-inside") is "avoid" || style.GetValueOrDefault("break-inside") is "avoid" ? true : null,
-            Background = css.Background(style.GetValueOrDefault("background-color") ?? style.GetValueOrDefault("background")),
+            Fill = css.Background(style.GetValueOrDefault("background-color") ?? style.GetValueOrDefault("background")) is { } shade ? PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(shade) : null,
         };
         var named = tag.Attribute("data-style") is { Length: > 0 } styleName ? shape with { StyleName = styleName } : shape;
         if (tag.Name == "li" && tag.Attribute("data-list-header") is "true") named = named with { ListHeader = true };

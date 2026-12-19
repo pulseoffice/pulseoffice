@@ -8,11 +8,18 @@ public interface IPivotUpdateCost
 
     bool Slow(TimeSpan update) => update > Limit;
 
-    bool StartsDeferred(int rows, int columns) => Slow(Estimate(rows, columns));
+    long DeferredAboveCells { get; }
+
+    bool StartsDeferred(int rows, int columns) =>
+        (long)Math.Max(0, rows) * Math.Max(1, columns) > DeferredAboveCells;
 }
 
-public sealed class CalibratedPivotUpdateCost(double secondsPerCell = CalibratedPivotUpdateCost.MeasuredSecondsPerCell, double limitSeconds = 0.3) : IPivotUpdateCost
+public sealed class CalibratedPivotUpdateCost(double secondsPerCell = CalibratedPivotUpdateCost.MeasuredSecondsPerCell, double limitSeconds = 0.3, long deferredAboveCells = CalibratedPivotUpdateCost.DefaultDeferredAboveCells) : IPivotUpdateCost
 {
+    public const long DefaultDeferredAboveCells = 100_000;
+
+    public long DeferredAboveCells => deferredAboveCells;
+
     public const double MeasuredSecondsPerCell = 1e-6;
 
     public TimeSpan Limit => TimeSpan.FromSeconds(limitSeconds);

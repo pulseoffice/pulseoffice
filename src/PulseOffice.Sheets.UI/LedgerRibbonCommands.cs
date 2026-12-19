@@ -145,6 +145,7 @@ public sealed class LedgerRibbonCommands(
             {
                 MoreCommandId = "ledger.number.more",
                 Width = 128,
+                KeepsTitle = true,
             },
             Execute = (ctx, ct) => ctx.Argument is string key && LocalNumberFormats().FirstOrDefault(entry => entry.Key == key).Code is { } code
                 ? ApplyNumberFormat(code)
@@ -225,16 +226,19 @@ public sealed class LedgerRibbonCommands(
         return Task.CompletedTask;
     }
 
+    private const string CustomNumberFormat = "custom";
+
     private IReadOnlyList<RibbonChoice> NumberChoices()
     {
         var value = Context.Workbook is { } workbook
             ? workbook.Sheets[Context.SheetIndex][Context.Selection.Start].Value
             : Values.CellValue.Empty;
 
-        return [.. LocalNumberFormats().Select(entry => new RibbonChoice(entry.Key, texts[$"ribbon.number.{entry.Key}"])
+        IReadOnlyList<RibbonChoice> known = [.. LocalNumberFormats().Select(entry => new RibbonChoice(entry.Key, texts[$"ribbon.number.{entry.Key}"])
         {
             Preview = Preview(value, entry.Code),
         })];
+        return CurrentNumberFormat() == CustomNumberFormat ? [.. known, new RibbonChoice(CustomNumberFormat, texts["ribbon.number.custom"])] : known;
     }
 
     private string Preview(Values.CellValue value, string code)
@@ -256,7 +260,7 @@ public sealed class LedgerRibbonCommands(
         if (Context.Workbook is not { } workbook || Current() is not { } style) return null;
 
         var code = workbook.NumberFormats.CodeOf(style.NumberFormatId);
-        return LocalNumberFormats().FirstOrDefault(entry => entry.Code == code).Key ?? (style.NumberFormatId == 0 ? "general" : null);
+        return LocalNumberFormats().FirstOrDefault(entry => entry.Code == code).Key ?? (style.NumberFormatId == 0 ? "general" : CustomNumberFormat);
     }
 
     private IEnumerable<(string Key, string Code)> LocalNumberFormats() =>

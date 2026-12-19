@@ -21,6 +21,7 @@ public sealed class XlsxStyleMapper
     private readonly FillCodec _fillCodec;
     private readonly BorderCodec _borderCodec;
     private readonly AlignmentCodec _alignment;
+    private readonly XlsxCellExtension _extension = new();
 
     private readonly Dictionary<(int StyleId, string? Named, int Inferred), uint> _styleIndex = [];
     private readonly Dictionary<string, uint> _namedIndex = new(StringComparer.OrdinalIgnoreCase);
@@ -88,6 +89,7 @@ public sealed class XlsxStyleMapper
             _includes.Write(format, declared);
             if (_alignment.Build(style) is { } alignment) format.Alignment = alignment;
             if ((declared & CellStyleProperties.Locked) != 0) format.Protection = new Protection { Locked = style.Locked, Hidden = style.HideFormula ? true : null };
+            _extension.Write(style, format);
             _namedFormats.AppendChild(format);
             _namedStyles.AppendChild(new DocumentFormat.OpenXml.Spreadsheet.CellStyle
             {
@@ -147,6 +149,7 @@ public sealed class XlsxStyleMapper
             format.ApplyProtection = true;
         }
 
+        _extension.Write(style, format);
         if (NamedFormatOf(namedStyle) is { } namedIndex) format.FormatId = namedIndex;
 
         var index = _cellFormatCount;

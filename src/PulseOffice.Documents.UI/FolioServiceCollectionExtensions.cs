@@ -58,9 +58,12 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IBulletPictureObjects, BulletPictureObjects>();
         services.AddSingleton<IFolioChangeBars, FolioChangeBars>();
         services.TryAddSingleton<PulseOffice.UI.Theming.IColorContrast, PulseOffice.UI.Theming.WcagColorContrast>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Objects.IBitmapPixels, PulseOffice.UI.Controls.Objects.BitmapPixels>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Shapes.IShapeBrushes, PulseOffice.UI.Controls.Shapes.ShapeBrushes>();
         services.TryAddSingleton<PulseOffice.UI.Theming.IInterfaceFont, PulseOffice.UI.Theming.ThemeInterfaceFont>();
         services.AddSingleton<IFolioCommentMargin, FolioCommentMargin>();
         services.AddSingleton<IFolioCommentSheet, FolioCommentSheet>();
+        services.TryAddSingleton<IFormattingMarksPreference, SessionFormattingMarksPreference>();
         services.AddSingleton<IFolioViewMarks, FolioViewMarks>();
         services.AddSingleton<IFolioViewLayout, FolioViewLayout>();
         services.AddSingleton<IFolioDrawingTools, FolioDrawingTools>();
@@ -283,6 +286,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioCaretSpeech, FolioCaretSpeech>();
         services.AddSingleton<IFolioObjectCycle, FolioObjectCycle>();
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IStrokeHit, PulseOffice.Drawing.Shapes.StrokeHit>();
+        services.TryAddSingleton<PulseOffice.Drawing.Shapes.IObjectStrokeHit, PulseOffice.Drawing.Shapes.ObjectStrokeHit>();
         services.AddSingleton<IFolioObjectHits, FolioObjectHits>();
         services.AddSingleton<IFolioObjectMover, FolioObjectMover>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Shapes.IDrawingObjectRenderer>(_ => new PulseOffice.UI.Controls.Shapes.DrawingObjectRenderer());

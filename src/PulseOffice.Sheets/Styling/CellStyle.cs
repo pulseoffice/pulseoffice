@@ -8,6 +8,11 @@ public enum CellVerticalAlignment { Top, Middle, Bottom }
 
 public enum CellTextDirection { Context, LeftToRight, RightToLeft }
 
+public sealed record CellAsianLayout(bool HangingPunctuation, bool ForbiddenRules, bool AsianSpacing)
+{
+    public static readonly CellAsianLayout Default = new(true, true, true);
+}
+
 public sealed record BorderEdge(BorderStyle Style, string ColorHex, Twip Width)
 {
     public static readonly BorderEdge None = new(BorderStyle.None, "#000000", Twip.Zero);
@@ -79,6 +84,10 @@ public sealed record CellStyle
 
     public bool HideFormula { get; init; }
 
+    public bool HideWhenPrinting { get; init; }
+
+    public CellAsianLayout Asian { get; init; } = CellAsianLayout.Default;
+
     public CellTextDirection Direction { get; init; }
 
     public string? Language { get; init; }
@@ -86,4 +95,20 @@ public sealed record CellStyle
     public static readonly CellStyle Default = new();
 
     public bool IsDefault => Equals(Default);
+
+    public bool ReadsRightToLeft(string text) =>
+        Direction == CellTextDirection.RightToLeft
+        || (Direction == CellTextDirection.Context && FirstStrongIsRightToLeft(text));
+
+    public bool GeneralAlignsRight(bool numeric, string text) => numeric || ReadsRightToLeft(text);
+
+    private static bool FirstStrongIsRightToLeft(string text)
+    {
+        foreach (var character in text)
+        {
+            if (character is (>= '\u0590' and <= '\u08FF') or (>= '\uFB1D' and <= '\uFDFF') or (>= '\uFE70' and <= '\uFEFF')) return true;
+            if (char.IsLetter(character)) return false;
+        }
+        return false;
+    }
 }

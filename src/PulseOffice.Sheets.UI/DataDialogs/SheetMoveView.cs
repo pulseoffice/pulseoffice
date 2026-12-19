@@ -13,37 +13,44 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
 
-public sealed record SheetMoveChoice(int Position, bool Copy, string Name);
+public sealed record SheetMoveChoice(int Position, bool Copy, string Name, int Book = 0);
 
 public sealed class SheetMovePlan
 {
     private readonly IWorksheetTabPolicy _names;
 
-    public SheetMovePlan(IReadOnlyList<string> sheets, int source, IWorksheetTabPolicy names)
+    public SheetMovePlan(IReadOnlyList<string> sheets, int source, IWorksheetTabPolicy names, string? arriving = null)
     {
         Sheets = sheets ?? throw new ArgumentNullException(nameof(sheets));
         Source = source;
         _names = names ?? throw new ArgumentNullException(nameof(names));
+        Arriving = arriving;
     }
 
     public IReadOnlyList<string> Sheets { get; }
 
     public int Source { get; }
 
+    public string? Arriving { get; }
+
+    public bool Foreign => Arriving is not null;
+
+    public string Moved(bool copy, string copyName) => copy ? copyName : Arriving ?? Sheets[Source];
+
     public IReadOnlyList<string> Result(int position, bool copy, string copyName)
     {
         var order = Sheets.ToList();
-        var moved = copy ? copyName : order[Source];
-        if (!copy) order.RemoveAt(Source);
-        var at = copy || position <= Source ? position : position - 1;
+        var moved = Moved(copy, copyName);
+        if (!copy && !Foreign) order.RemoveAt(Source);
+        var at = copy || Foreign || position <= Source ? position : position - 1;
         order.Insert(Math.Clamp(at, 0, order.Count), moved);
         return order;
     }
 
     public string? NameProblem(string name, bool copy)
     {
-        if (!copy) return null;
-        var trimmed = name.Trim();
+        if (!copy && !Foreign) return null;
+        var trimmed = copy ? name.Trim() : Arriving!;
         if (trimmed.Length == 0) return null;
         if (!_names.NameAllowed(trimmed)) return "sheet.name.invalid";
         return Sheets.Contains(trimmed, StringComparer.CurrentCultureIgnoreCase) ? "sheet.name.taken" : null;
@@ -53,16 +60,18 @@ public sealed class SheetMovePlan
 public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
     private readonly LedgerDialogKit _kit;
-    private readonly SheetMovePlan _plan;
+    private SheetMovePlan _plan;
+    private readonly IReadOnlyList<(string Title, SheetMovePlan Plan)> _books;
     private readonly string _suggested;
     private readonly WrapPanel _tabs = new() { Orientation = Orientation.Horizontal };
     private readonly TextBlock _nameError;
     private readonly DialogRow _nameRow;
 
-    public SheetMoveView(LedgerDialogKit kit, SheetMovePlan plan, string suggestedCopyName)
+    public SheetMoveView(LedgerDialogKit kit, SheetMovePlan plan, string suggestedCopyName, IReadOnlyList<(string Title, SheetMovePlan Plan)>? books = null)
     {
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _plan = plan ?? throw new ArgumentNullException(nameof(plan));
+        _books = books is { Count: > 1 } ? books : [(string.Empty, plan)];
         _suggested = suggestedCopyName;
 
         Action = kit.Choices("sheet.move.action",
@@ -71,12 +80,16 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
             ("copy", "sort.level.copy", "sheet.move.copyAction"),
         ], 0, showLabels: true);
 
-        Positions = new ListBox
+        Positions = new ListBox { MaxHeight = 200 };
+        Book = new ComboBox
         {
-            ItemsSource = (List<string>)[.. plan.Sheets.Select(name => kit.Texts.Format("sheet.move.before", name)), kit["sheet.move.last"]],
-            SelectedIndex = plan.Sheets.Count,
-            MaxHeight = 200,
+            ItemsSource = (List<string>)[.. _books.Select(book => book.Title)],
+            SelectedIndex = 0,
+            MinWidth = 220,
+            IsVisible = _books.Count > 1,
         };
+        AutomationProperties.SetName(Book, kit["sheet.move.book"]);
+        FillPositions();
         AutomationProperties.SetName(Positions, kit["sheet.move.position"]);
 
         CopyName = new TextBox { PlaceholderText = suggestedCopyName, MinWidth = 220 };
@@ -92,6 +105,7 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
         var what = layout.AddSection(kit["sheet.move.action"]);
         what.Add(null, Action, DialogRowKind.Wide);
         var where = layout.AddSection(kit["sheet.move.position"]);
+        if (_books.Count > 1) where.Add(kit["sheet.move.book"], Book);
         where.Add(null, new PanelListFrame(kit.Metrics, Positions), DialogRowKind.Wide);
         _nameRow = where.Add(kit["sheet.move.name"], new StackPanel { Spacing = 2, Children = { CopyName, _nameError } });
         Layout = layout;
@@ -99,6 +113,12 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
 
         Action.SelectionChanged += (_, _) => Refresh();
         Positions.SelectionChanged += (_, _) => Refresh();
+        Book.SelectionChanged += (_, _) =>
+        {
+            _plan = _books[Math.Max(Book.SelectedIndex, 0)].Plan;
+            FillPositions();
+            Refresh();
+        };
         CopyName.TextChanged += (_, _) => Refresh();
 
         Footer = new DialogFooter()
@@ -120,26 +140,34 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
 
     public ListBox Positions { get; }
 
+    public ComboBox Book { get; }
+
+    private void FillPositions()
+    {
+        Positions.ItemsSource = (List<string>)[.. _plan.Sheets.Select(name => _kit.Texts.Format("sheet.move.before", name)), _kit["sheet.move.last"]];
+        Positions.SelectedIndex = _plan.Sheets.Count;
+    }
+
     public TextBox CopyName { get; }
 
     public Button Confirm { get; }
 
     public IReadOnlyList<string> ResultTabs => [.. _tabs.Children.OfType<Border>().Select(tab => (tab.Child as TextBlock)?.Text ?? string.Empty)];
 
-    public SheetMoveChoice Choice => new(Math.Max(Positions.SelectedIndex, 0), Action.SelectedIndex == 1, (CopyName.Text ?? string.Empty).Trim());
+    public SheetMoveChoice Choice => new(Math.Max(Positions.SelectedIndex, 0), Action.SelectedIndex == 1, (CopyName.Text ?? string.Empty).Trim(), Math.Max(Book.SelectedIndex, 0));
 
     private void Refresh()
     {
         var choice = Choice;
         _nameRow.IsVisible = choice.Copy;
-        var problem = _plan.NameProblem(choice.Name, choice.Copy);
+        var problem = _plan.NameProblem(choice.Copy && choice.Name.Length == 0 && _plan.Foreign ? _suggested : choice.Name, choice.Copy);
         _nameError.Text = problem is null ? string.Empty : _kit.Texts.Format(problem, choice.Name);
         _nameError.IsVisible = problem is not null;
         Confirm.IsEnabled = problem is null;
 
         var shownName = choice.Name.Length > 0 ? choice.Name : _suggested;
         var result = _plan.Result(choice.Position, choice.Copy, shownName);
-        var moved = choice.Copy ? shownName : _plan.Sheets[_plan.Source];
+        var moved = _plan.Moved(choice.Copy, shownName);
         _tabs.Children.Clear();
         foreach (var name in result)
         {

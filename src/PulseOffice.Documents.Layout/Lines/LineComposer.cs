@@ -119,6 +119,7 @@ public sealed class LineComposer(ILineBidi bidi, ILineBreakOpportunities opportu
         runs.Add(new GlyphRun(kind, run.Font, paragraph.Text[from..to], x, run.Shift, paragraph.SourceOf(from), advances)
         {
             Style = run.Style,
+            TurnedAdvances = run.TurnedLength > 0 && paragraph.TurnedAdvances is { } turned ? turned.Skip(from).Take(to - from).ToArray() : null,
             Leader = kind == GlyphRunKind.Tab ? span.Leaders.GetValueOrDefault(from) : TabLeader.None,
             Level = directions?.LevelAt(from) ?? 0,
         });

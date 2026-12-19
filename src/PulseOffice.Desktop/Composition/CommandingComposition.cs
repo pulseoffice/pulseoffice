@@ -159,6 +159,7 @@ internal static class CommandingComposition
         services.AddSingleton<PulseOffice.Shell.IDocumentOperationsCatalog, PulseOffice.Shell.DocumentOperationsCatalog>();
         services.AddSingleton<PulseOffice.Shell.IDocumentOperations, LedgerDocumentOperations>();
         services.AddSingleton<PulseOffice.Shell.IDocumentOperations, PulseOffice.Presentations.UI.DeckDocumentOperations>();
+        services.TryAddSingleton<PulseOffice.Printing.ITextWrapper, PulseOffice.Printing.TextWrapper>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckPublisher, PulseOffice.Presentations.UI.DeckPublisher>();
         services.AddSingleton<DocumentWorkspace>();
         services.AddSingleton<IDocumentWorkspace, FocusedDocumentWorkspace>();

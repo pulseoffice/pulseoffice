@@ -107,7 +107,7 @@ public sealed class StyleResolver(IStyleChain chain, IDirectFormatting direct) :
             Hyphenation = format.Hyphenation,
             ContextualSpacing = format.ContextualSpacing,
             Direction = format.Direction,
-            Background = format.Background,
+            Fill = format.Fill,
             Borders = format.Borders,
             DropCap = format.DropCap,
             ListStyleName = paragraph.ListSuppressed ? null : paragraph.ListStyleName ?? style.ListStyleName,

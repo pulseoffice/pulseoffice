@@ -471,9 +471,9 @@ public sealed class DocxComposer
 
     private Composition Parts()
     {
-        var characters = new DocxCharacterCodec(_values);
+        var characters = new DocxCharacterCodec(_values, new DocxBorders(_values));
         var borders = new DocxBorders(_values);
-        var paragraphs = new DocxParagraphCodec(_values, borders);
+        var paragraphs = new DocxParagraphCodec(_values, borders, new DocxShadingFill(_values));
         var fields = new DocxFieldInstructions(new PreservedFieldTable(), new WordDatePictures());
         var shapeStyles = new XlsxShapeStyleMapper();
         var vectorPaths = new OoxmlVectorPaths();

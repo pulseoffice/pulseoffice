@@ -38,6 +38,7 @@ public sealed class DeckDocumentOperations(
         (texts["deck.export.layout.handout4"], DeckExportLayout.Handout4),
         (texts["deck.export.layout.handout6"], DeckExportLayout.Handout6),
         (texts["deck.export.layout.handout9"], DeckExportLayout.Handout9),
+        (texts["deck.export.layout.outline"], DeckExportLayout.Outline),
     ];
 
     private string? IncludeHiddenLabel(Presentation deck) =>

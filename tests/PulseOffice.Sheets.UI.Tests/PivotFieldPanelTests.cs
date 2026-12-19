@@ -255,11 +255,11 @@ public sealed class PivotFieldPanelTests
     }
 
     [Fact]
-    public void The_estimate_grows_with_source_cells_and_crosses_the_limit_only_for_large_sources()
+    public void Update_later_starts_on_above_one_hundred_thousand_source_cells()
     {
         IPivotUpdateCost cost = new CalibratedPivotUpdateCost();
-        Assert.False(cost.StartsDeferred(1_000, 5));
-        Assert.True(cost.StartsDeferred(200_000, 5));
+        Assert.False(cost.StartsDeferred(20_000, 5));
+        Assert.True(cost.StartsDeferred(20_001, 5));
     }
 
     [Fact]
@@ -267,7 +267,7 @@ public sealed class PivotFieldPanelTests
     {
         var (workbook, _, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
         var host = new RecordingPanelHost();
-        await Run(Commands(context, host, new CalibratedPivotUpdateCost(secondsPerCell: 1)), "ledger.pivot.edit");
+        await Run(Commands(context, host, new CalibratedPivotUpdateCost(deferredAboveCells: 0)), "ledger.pivot.edit");
         var panel = (PivotFieldPanel)host.Shown!;
 
         Assert.True(panel.Deferred);
@@ -292,5 +292,28 @@ public sealed class PivotFieldPanelTests
         Assert.Equal("Region", workbook.Pivots.Single().In(PivotArea.Column).Single().SourceName);
         Assert.True(panel.Deferred);
         Assert.Equal(Texts["pivot.panel.deferredSlow"], panel.Note);
+    }
+
+    [Fact]
+    public async Task The_source_range_field_changes_the_source_and_keeps_fields_by_name()
+    {
+        var (workbook, history, context) = Scene(1, new CellRange(new(1, 0), new(1, 0)));
+        var host = new RecordingPanelHost();
+        await Run(Commands(context, host), "ledger.pivot.edit");
+        var panel = (PivotFieldPanel)host.Shown!;
+        Assert.EndsWith("A1:C3", panel.Source.Text);
+
+        panel.Source.Text = "Sheet1!B1:C2";
+        panel.CommitSource();
+
+        var pivot = workbook.Pivots.Single();
+        Assert.Equal(new CellRange(new(0, 1), new(1, 2)), pivot.SourceRange);
+        Assert.Equal(("Amount", 1), (pivot.Fields.Single().SourceName, pivot.Fields.Single().SourceColumnIndex));
+        Assert.True(history.CanUndo);
+
+        var reopened = (PivotFieldPanel)host.Shown!;
+        reopened.Source.Text = "nowhere";
+        reopened.CommitSource();
+        Assert.Equal(Texts["pivot.panel.badSource"], reopened.Note);
     }
 }

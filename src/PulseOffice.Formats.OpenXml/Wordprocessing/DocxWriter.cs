@@ -20,6 +20,8 @@ public sealed class DocxFidelityRules(DocxDrawingCodec drawings, DocxBibliograph
 
     private readonly DocxNoteSettingsCodec _noteSettings = new();
 
+    private readonly DocxShadingFill _shading = new(new DocxValues());
+
     private readonly DocxMirroredMargins _mirrored = new();
 
     private readonly DocxBlockCarriers _carriers = new();
@@ -85,6 +87,16 @@ public sealed class DocxFidelityRules(DocxDrawingCodec drawings, DocxBibliograph
             Diagnostic.Warning("DOCX013", "Automatic focus and the data source of forms have no Word equivalent; they are dropped in DOCX and kept in ODT. Open in design mode is kept.")),
         new(document => document.Versions.Count > 0,
             Diagnostic.Warning("DOCX005", "Document versions have no OOXML equivalent; they are dropped in DOCX and kept in ODT.")),
+        new(document => Paragraphs(document).Select(paragraph => paragraph.Fill).Concat(document.Styles.Paragraph.All.Select(style => style.Paragraph.Fill)).Any(fill => fill is not null && !_shading.Expressible(fill)),
+            Diagnostic.Info("DOCX276", "Word shades paragraphs with one opaque colour or a stripe pattern: a paragraph area with a gradient, a picture, a hatch at another angle or transparency is written as its main colour in DOCX. ODT keeps it.")),
+        new(document => UsedPageStyles(document).Any(style => style.FootnoteMaximumHeight.Value > 0),
+            Diagnostic.Info("DOCX277", "Word has no maximum height for the footnote area: the limit set on a page style is not written to DOCX and footnotes take the room they need. ODT keeps it.")),
+        new(document => UsedPageStyles(document).Any(style => style.TextGrid is { Mode: not TextGridMode.None } grid && (grid.RubyHeight > 0 || grid.Print || !grid.Display || grid.Color != new PageTextGrid().Color)),
+            Diagnostic.Info("DOCX278", "Word's document grid keeps only its kind, line pitch and character pitch: ruby height, grid colour and whether the grid is shown or printed are not written to DOCX. ODT keeps them.")),
+        new(document => Blocks(document.Body).OfType<SectionBlock>().Any(section => section.IndentLeft.Value > 0 || section.IndentRight.Value > 0),
+            Diagnostic.Info("DOCX279", "Word sections have no indents: a section indent is kept in PulseOffice's own part of the DOCX file and read back here, but Word and other applications show the section at the full text width. ODT keeps it.")),
+        new(document => Runs(document).Any(run => run.Rotation == 270) || document.Styles.Character.All.Any(style => style.Character.Rotation == 270),
+            Diagnostic.Info("DOCX275", "Word turns characters only one way (East Asian vertical layout): text rotated by 270 degrees is written as rotated by 90 degrees in DOCX. ODT keeps the angle.")),
         new(document => Runs(document).Any(run => run.Overline) || document.Styles.Character.All.Any(style => style.Character.Overline == true),
             Diagnostic.Warning("DOCX007", "Overline has no Word equivalent and is dropped in DOCX.")),
         new(document => Runs(document).Any(run => run.Case is TextCase.Lower or TextCase.Capitalize)

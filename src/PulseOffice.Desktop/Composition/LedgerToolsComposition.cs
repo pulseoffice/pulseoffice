@@ -167,6 +167,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<IDefinedNameRules, DefinedNameRules>();
         services.AddSingleton<ITableRenaming, TableRenaming>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableStructure, PulseOffice.Document.Embedding.TableStructure>();
+        services.AddSingleton<PulseOffice.Document.Embedding.ITableCellMerging, PulseOffice.Document.Embedding.TableCellMerging>();
         services.AddSingleton<IGoalSeek, GoalSeek>();
         services.AddSingleton<ISolver, Solver>();
         services.AddSingleton<PulseOffice.Sheets.UI.Analysis.ISolverConstraintRows>(_ => new PulseOffice.Sheets.UI.Analysis.SolverConstraintRows(System.Globalization.CultureInfo.CurrentCulture));

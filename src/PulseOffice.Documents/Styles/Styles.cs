@@ -229,6 +229,36 @@ public sealed record PageWatermark(string Text)
     public double Angle { get; init; } = 45;
 }
 
+public enum TextGridMode
+{
+    None,
+    Lines,
+    LinesAndCharacters,
+}
+
+public sealed record PageTextGrid
+{
+    public TextGridMode Mode { get; init; } = TextGridMode.Lines;
+
+    public int LinesPerPage { get; init; } = 40;
+
+    public double BaseHeight { get; init; } = 14;
+
+    public double RubyHeight { get; init; }
+
+    public double CharacterWidth { get; init; } = 10.5;
+
+    public uint Color { get; init; } = 0xFFC0C0C0;
+
+    public bool Display { get; init; } = true;
+
+    public bool Print { get; init; }
+
+    public bool SnapToCharacters { get; init; } = true;
+
+    public double Pitch => BaseHeight + RubyHeight;
+}
+
 public enum PageUsage
 {
     All,
@@ -269,6 +299,10 @@ public sealed class PageStyle(string name) : DocumentStyle(name)
 
     public PulseOffice.Documents.Annotations.NoteSeparator? FootnoteSeparator { get; set { field = value; Touch(); } }
 
+    public Twip FootnoteMaximumHeight { get; set { field = value; Touch(); } } = Twip.Zero;
+
+    public PageTextGrid? TextGrid { get; set { field = value; Touch(); } }
+
     public HeaderFooterContent Header { get; private set; } = new();
 
     public HeaderFooterContent Footer { get; private set; } = new();
@@ -304,6 +338,8 @@ public sealed class PageStyle(string name) : DocumentStyle(name)
         Borders = Borders,
         Watermark = Watermark,
         FootnoteSeparator = FootnoteSeparator,
+        FootnoteMaximumHeight = FootnoteMaximumHeight,
+        TextGrid = TextGrid,
         Header = Header.Clone(),
         Footer = Footer.Clone(),
         FirstPageDifferent = FirstPageDifferent,

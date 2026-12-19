@@ -254,24 +254,6 @@ public sealed class ShapeRenderer : IShapeRenderer
             using (context.PushTransform(Matrix.CreateTranslation(dx, dy)))
                 context.DrawGeometry(new SolidColorBrush(tone), null, geometry);
         }
-
-        if (lathe)
-        {
-            var shading = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
-                GradientStops =
-                {
-                    new Avalonia.Media.GradientStop(Color.FromArgb(90, 0, 0, 0), 0),
-                    new Avalonia.Media.GradientStop(Color.FromArgb(70, 255, 255, 255), 0.35),
-                    new Avalonia.Media.GradientStop(Color.FromArgb(0, 0, 0, 0), 0.6),
-                    new Avalonia.Media.GradientStop(Color.FromArgb(110, 0, 0, 0), 1),
-                },
-            };
-            using (context.PushTransform(Matrix.CreateTranslation(0, depth)))
-                context.DrawGeometry(shading, null, geometry);
-        }
     }
 
     private void DrawShadow(

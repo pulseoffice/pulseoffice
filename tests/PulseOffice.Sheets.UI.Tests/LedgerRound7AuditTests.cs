@@ -218,6 +218,16 @@ public class LedgerRound7AuditTests
     }
 
     [Fact]
+    public void A_sheet_arriving_from_another_book_is_inserted_and_its_name_checked()
+    {
+        var plan = new DataDialogs.SheetMovePlan(["A", "B"], -1, new WorksheetTabPolicy(), "B");
+
+        Assert.Equal(["A", "B", "B"], plan.Result(1, copy: false, "B"));
+        Assert.Equal("sheet.name.taken", plan.NameProblem(string.Empty, copy: false));
+        Assert.Null(plan.NameProblem("C", copy: true));
+    }
+
+    [Fact]
     public async Task IlModuloDatiNonScriveUnNuovoRecordSopraUnaRigaOccupata()
     {
         var scene = new Scene();

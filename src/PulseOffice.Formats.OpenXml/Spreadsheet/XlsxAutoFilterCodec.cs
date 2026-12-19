@@ -32,6 +32,8 @@ internal sealed class XlsxAutoFilterCodec
 
     private readonly XlsxDateEpochs _epochs = new();
 
+    private readonly FilterColumnAverage _averages = new();
+
     public AutoFilter? Build(Workbook workbook, Sheet sheet, XlsxConditionalMapper formats)
     {
         if (sheet.AutoFilter.Range is not { } range) return null;
@@ -73,6 +75,8 @@ internal sealed class XlsxAutoFilterCodec
                 });
             else if (column.Period is { } period)
                 element.Append(_dynamic.Build(period, DateTime.Today, FileCalculation(source)));
+            else if (column.Average is { } average)
+                element.Append(_dynamic.Build(average, source is null ? null : _averages.Of(source.Sheet, range.Start.Column + column.ColumnOffset, range.Start.Row + (source.HasHeader ? 1 : 0), range.End.Row)));
             else if (column.Conditions is { Count: > 0 } conditions)
             {
                 var custom = new CustomFilters(conditions.Select(Custom));

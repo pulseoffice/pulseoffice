@@ -25,6 +25,22 @@ public class GuiBatteryArrayRowTests(EngineFixture fixture) : IClassFixture<Engi
     }
 
     [Fact]
+    public void Clearing_a_legacy_array_drops_its_area_and_setting_it_again_restores_it()
+    {
+        var (workbook, engine) = Sample();
+        var anchor = new SheetCell(0, A(1, 2));
+
+        engine.ClearArrayFormula(anchor);
+
+        Assert.All(new CellRange(A(1, 2), A(3, 2)).Cells(), address => Assert.False(workbook.Sheets[0][address].IsPartOfArrayFormula));
+        Assert.True(workbook.Sheets[0][A(2, 2)].Value.IsEmpty);
+        Assert.False(_structure.BreaksArrays(workbook, 0, StructureAxis.Rows, 3, 1, insertion: true));
+
+        engine.SetArrayFormula(anchor, new CellRange(A(1, 2), A(3, 2)), "=B2:B4*2");
+        Assert.Equal(CellValue.Number(60), workbook.Sheets[0][A(3, 2)].Value);
+    }
+
+    [Fact]
     public void Whole_rows_inside_an_array_area_break_it_and_rows_outside_do_not()
     {
         var (workbook, _) = Sample();

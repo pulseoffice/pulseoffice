@@ -170,7 +170,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         var stillImages = new PulseOffice.UI.Controls.Objects.StillImageProbe();
         var stripLayout = new SlideStripLayout();
         var sizes = paneSizes ?? new SessionDeckPaneSizes();
-        _filmstrip = new DeckFilmstrip(_state, this, renderer, keyNavigation, contextMenus, stillImages, new DeckSectionHeaders(actions, texts, _state.Metrics), stripLayout, sizes);
+        _filmstrip = new DeckFilmstrip(_state, this, renderer, keyNavigation, contextMenus, stillImages, new DeckSectionHeaders(actions, texts, _state.Metrics, stripLayout, _deck), stripLayout, sizes);
         var richShapes = shapeRichText ?? new PulseOffice.Drawing.Shapes.ShapeRichText();
         _shapes = new DeckShapeTextEditing(_state, this, _filmstrip,
             new PulseOffice.UI.Controls.Shapes.ShapeTextEditor(shapeTextEditing ?? new PulseOffice.Drawing.Shapes.ShapeTextEditing(), new PulseOffice.Drawing.Shapes.ShapeTextInk(), new PulseOffice.UI.Controls.Shapes.ShapeBrushes(), focus, word),
@@ -201,8 +201,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
-            new DeckSectionHeaders(actions, texts, _state.Metrics), stripLayout, sizes);
-        _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), _modeHost);
+            new DeckSectionHeaders(actions, texts, _state.Metrics, stripLayout, _deck), stripLayout, sizes);
+        _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()));
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _text.Attach();
@@ -231,6 +231,12 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             _state.Current = replacement.After;
             Sync();
             AttachContext();
+        };
+
+        stripLayout.FoldingChanged += (_, _) =>
+        {
+            _filmstrip.BuildFilmstrip();
+            if (_state.Mode == DeckViewMode.Sorter) RefreshMode();
         };
 
         _state.Current = _deck.Slides.Count > 0 ? _deck.Slides[0] : null;
@@ -443,7 +449,6 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         SelectElements,
         GoToSlide,
         () => _text.Editor?.SelectedText is { Length: > 0 } s ? s : null,
-        _insertion.InsertFormulaAsync,
         SetViewMode,
         () => _state.Mode,
         LastEditedIndex,
@@ -461,6 +466,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _text.EditorRange)
     {
         TextCaret = () => _text.Editor?.CaretIndex,
+        TextProbe = _text.PendingProbe,
         LookupWord = _text.WordForLookup,
         SelectLookupWord = _text.SelectWordForLookup,
         CommentAnchor = CommentAnchorAt,
@@ -477,6 +483,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             : null,
         SelectedSlides = () => _state.Slides.Ordered(_deck, _state.Current),
         SlidePaneFocused = () => _filmstrip.HasFocus,
+        OnionSkinSlide = () => _onion.Under(_deck, _state.Current),
         SelectNotes = SelectNotesRange,
         NudgeObjects = nudge => _stageKeys.Nudge(nudge),
         TakeDropAim = () =>
@@ -605,6 +612,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         if (!_notesPane.IsKeyboardFocusWithin) _notesPane.Text = _state.Current?.Notes ?? string.Empty;
         _canvas.ShowComments = _options.ShowComments;
         _canvas.OnionSkin = _options.OnionSkin ? _onion.Under(_deck, _state.Current) : null;
+        _canvas.OnionSkinOpacity = _options.OnionSkinOpacity;
         _canvas.TableSelection = _options.TableCells;
         _canvas.Quality = _options.Quality;
         _canvas.OpenSlideGroupId = _options.OpenGroup?.SlideGroupId;

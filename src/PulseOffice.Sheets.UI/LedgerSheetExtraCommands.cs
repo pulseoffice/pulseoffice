@@ -31,9 +31,9 @@ public sealed class LedgerSheetExtraCommands(
     ISheetValueWrites writes,
     PulseOffice.Formats.ISpreadsheetFormatRegistry formats,
     IWorksheetTabPolicy tabs,
-    ISheetCellTransplant? cellTransplant = null) : LedgerCommandSet(context)
+    ISheetBookTransfer? transfer = null) : LedgerCommandSet(context)
 {
-    private readonly ISheetCellTransplant _cells = cellTransplant ?? new SheetCellTransplant();
+    private readonly ISheetBookTransfer _transfer = transfer ?? new SheetBookTransfer();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -107,18 +107,33 @@ public sealed class LedgerSheetExtraCommands(
             return;
         }
 
+        var names = source.Sheets.Select(sheet => sheet.Name).ToList();
+        var picked = names;
+        if (names.Count > 1)
+        {
+            var answers = await dialogs.ShowAsync<Dictionary<string, object>>(
+                new FormPromptView(texts.Format("sheet.fromFile.choose", System.IO.Path.GetFileName(chosen.Path)),
+                    [new PulseOffice.UI.Controls.Lists.ChecklistField("sheets", texts["sheet.fromFile.sheets"], names, names)], texts),
+                new DialogOptions { TitleKey = "command.ledger.sheet.fromFile.title" },
+                ct).ConfigureAwait(true);
+            if (answers?.GetValueOrDefault("sheets") is not IReadOnlyList<string> { Count: > 0 } chosenNames) return;
+            picked = [.. names.Where(chosenNames.Contains)];
+        }
+        var taken = source.Sheets.Where(sheet => picked.Contains(sheet.Name)).ToList();
+
         Checkpointed(checkpoints, texts["command.ledger.sheet.fromFile.title"], () =>
         {
-            foreach (var sheet in source.Sheets)
+            foreach (var sheet in taken)
             {
-                var copy = workbook.AddSheet(tabs.UniqueName(workbook, sheet.Name));
-                _cells.Copy(source, sheet, workbook, copy);
+                _transfer.Copy(source, sheet, workbook, tabs.UniqueName(workbook, sheet.Name), workbook.Sheets.Count, chosen.Path);
             }
 
             engine.RecalculateAll();
-            return source.Sheets.Count;
+            return taken.Count;
         });
-        status.Report(texts.Format("sheet.fromFile.added", source.Sheets.Count), NotificationSeverity.Success);
+        var external = taken.Any(sheet => sheet.NonEmptyCells().Any(pair => pair.Value.Formula is { } formula && formula.Contains("'file:", StringComparison.OrdinalIgnoreCase)));
+        status.Report(texts.Format(external ? "sheet.fromFile.addedExternal" : "sheet.fromFile.added", taken.Count),
+            external ? NotificationSeverity.Warning : NotificationSeverity.Success);
     }
 
     private async Task FillSheetsAsync()

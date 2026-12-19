@@ -123,7 +123,17 @@ public sealed class PathEditing : IPathEditing
 
         if (figure < 0 || figure >= path.Figures.Count) return path;
 
-        return WithFigure(path, figure, path.Figures[figure] with { Closed = !path.Figures[figure].Closed });
+        var current = path.Figures[figure];
+        var nodes = current.Nodes.ToList();
+        if (nodes.Count > 0)
+        {
+            nodes[^1] = nodes[^1] with { After = null };
+            nodes[0] = nodes[0] with { Before = null };
+        }
+
+        var toggled = WithFigure(path, figure, current with { Nodes = nodes, Closed = !current.Closed });
+        var anyClosed = toggled.Figures.Any(f => f.Closed);
+        return toggled with { Filled = anyClosed && (path.Filled || !path.Figures.Any(f => f.Closed)) };
     }
 
     private NodeKindBehaviour KindOf(PathNodeKind kind) => _kinds.TryGetValue(kind, out var behaviour) ? behaviour : _kinds[PathNodeKind.Corner];

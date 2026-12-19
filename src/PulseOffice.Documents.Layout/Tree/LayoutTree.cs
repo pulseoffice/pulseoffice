@@ -164,6 +164,8 @@ public sealed record GlyphRun(
 
     public double Ascent { get; init; }
 
+    public IReadOnlyList<double>? TurnedAdvances { get; init; }
+
     public byte Level { get; init; }
 
     public bool RightToLeft => (Level & 1) == 1;
@@ -250,6 +252,8 @@ public sealed class DecorationBox(DecorationKind kind, LayoutRect bounds, uint? 
 
     public string? Owner { get; init; }
 
+    public PulseOffice.Drawing.Shapes.ShapeFill? Area { get; init; }
+
     public PulseOffice.Text.Rich.BorderLineStyle LineStyle { get; init; }
 
     public override LayoutRect Bounds { get; } = bounds;
@@ -258,7 +262,7 @@ public sealed class DecorationBox(DecorationKind kind, LayoutRect bounds, uint? 
 
     public override void Accept(ILayoutVisitor visitor) => visitor.VisitDecoration(this);
 
-    public override LayoutBox Moved(double dx, double dy) => new DecorationBox(Kind, Bounds.Offset(dx, dy), Color, StrokeWidth) { Owner = Owner, LineStyle = LineStyle };
+    public override LayoutBox Moved(double dx, double dy) => new DecorationBox(Kind, Bounds.Offset(dx, dy), Color, StrokeWidth) { Owner = Owner, LineStyle = LineStyle, Area = Area };
 }
 
 public static class RotatedRect

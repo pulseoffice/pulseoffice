@@ -17208,3 +17208,230 @@ Second pass, same day:
   AutoCorrect entries (`IAutoCorrectEntries` over the saved AutoCorrect profile, then the word is replaced).
 - New tests: `GlyphMappingTests` (one), `FolioOutlineTextPaintTests` (one), `FolioCommandTests` (Paste Special flavours,
   nested table width), `FolioSpellingCorrectionsTests` (two).
+
+## Queue block L1 (2026-12-19)
+
+Ledger find, filter and sort items from the audit queue, plus four user decisions of the same day.
+
+- Find and replace: `SheetSearch.ReplaceAll` substitutes in the text the search matched (the displayed text with
+  `PresentedCellSearchText`) and parses the result in the spreadsheet locale, accepting thousands separators and
+  currency symbols; a match on a separator now replaces. `LedgerFindQuery` carries the selection scope, so the
+  highlights follow the same restriction as Find next; the highlight cache keys on cell revision, row and column style
+  revisions and the style count; highlights in frozen bands are drawn. Shape text stays outside Find, as in Excel.
+- AutoFilter: `ColumnFilter.Average` (`AverageFilter.Above/Below`), evaluated against the column's numeric average
+  (`FilterColumnAverage`, shared by the engine and both codecs). XLSX writes and reads `dynamicFilter`
+  aboveAverage/belowAverage (it used to read them as a fixed condition on the stored value). ODS has no native form:
+  researched the ODF 1.3 filter conditions (operators are value comparisons, top/bottom values and percentages only);
+  written as a `>`/`<` condition on the current average, which other readers apply, plus our `average` attribute in the
+  `urn:pulseoffice:spreadsheet` namespace that makes it relative again on reading. The dropdown's top/bottom choice
+  gains above and below average, and the number conditions gain a single "between" entry.
+- Sort dialog: `IActiveSheetContext.ActiveCell` (the grid's active cell, falling back to the selection's start); the
+  dialog's first level is that cell's column or row with a range selected too.
+- Text to columns: `TextToColumnsRequest.FixedBreaks` (`FixedWidthSplitter`) and `ColumnTypes` (`SplitColumnType`
+  General, Text, Date, Skip; skipped columns close up, dates become serials with the short date format). The dialog
+  has a Delimited/Fixed width mode, a break-position field and a type selector above each preview column.
+- User decisions: Ctrl+Plus and Ctrl+Minus run `ledger.cells.insert`/`ledger.cells.delete` (zoom commands keep no
+  gesture; Ctrl+wheel and the status bar zoom); `ledger.data.sortAscending` lost Ctrl+Shift+A, which inside a formula
+  inserts the function's argument names after the name (optional ones bracketed, the first selected); `CharacterUnits`
+  counts UTF-16 units, so LEN and the text functions match Excel on emoji; zoom and grid lines were already view state
+  outside the history.
+### Queue block F1 (2026-12-19)
+
+- Formatting Marks is one global preference persisted across documents and restarts: `IFormattingMarksPreference`
+  (session default in Folio's composition, `SettingsFormattingMarksPreference` over `folio.view.formattingMarks` in the
+  desktop), read by `FolioViewMarks`; new settings category "Text documents".
+- The Folio Object ribbon tab was already contextual (2026-12-16); the queue item was closed.
+- Character dialog: Hyperlink tab (address, screen tip) in `FolioCharacterDialog`, applied through `CharacterChange.Link`.
+- Paragraph dialog: Outline and list tab (outline level, list style, restart with start number), applied as one
+  `paragraph-outline` edit inside the paragraph-format transaction.
+- Page setup: Footnote tab over `PageStyle.FootnoteSeparator`; the page preview draws the watermark with its angle,
+  colour and transparency, and shows the style's watermark before any typing.
+- Left in the queue: character borders and rotation, paragraph area/transparency, footnote maximum height and text
+  grid (no model yet); the swatch grid clipping, the watermark colour popup and the sections dialog checkbox indent
+  need a live look; section indents need a model field and a DOCX decision.
+- Tests: `FolioViewMarksPreferenceTests`, `FolioParagraphPageStartTests` (outline level), `FolioFormattingDialogTests`: 12 pass.
+- Continued the same day: character borders and rotation in the model, both codecs (DOCX275 declares 270 written as 90),
+  layout advance and drawing (frame around the run, rotated glyphs), and the dialog tab. Tests:
+  `CharacterBorderRotationTests` plus the parity, character effects and formatting dialog classes: 20 pass.
+## Queue block D3: Deck slides, animation, show (2026-12-19)
+- Slide pane: sections fold (chevron on each named section header, Collapse all / Expand all in its menu) in the
+  filmstrip and the sorter. Folding is view state in `SlideStripLayout` (`FoldingChanged`); the section holding the
+  current slide unfolds so the current slide is never hidden.
+- Ribbon: the pending caret format of a placeholder shows in the checked state (`DeckTarget.TextProbe`, the same probe
+  idea as `ShapeTextEditor.PendingProbe`). With no text the font box shows the slide's theme body font; a narrow ribbon
+  choice box with no current value shows the command icon instead of a cut title (`ChoiceSlot`, all modules).
+- Printing: `DeckExportLayout.Outline` and `DeckOutlinePrintable` paginate slide titles (numbered, bold) and body
+  paragraphs by level with the injected `IPrintTextMeasure`, with PDF headings per slide; offered in print and PDF.
+- Masters and themes: master display toggles are off in master views; applied catalog themes and new documents name the
+  master with the localized theme name; the theme gallery highlights the current slide's theme (`IThemeChoices.IndexOf`);
+  the theme panel no longer renders its hidden samples; New master and Delete master are side panel pages; slide size
+  preset tiles turn with the orientation and shrink their labels; the style editor previews the shape using the style.
+- Animations: "Group text" (as one object / by paragraph) in the effect options splits an effect into per-paragraph
+  effects (`AnimationParagraphGrouping`; `AnimationEffect.Paragraph` already crossed ODP and PPTX). The scheduler gives
+  each animated paragraph its own visual (`ElementVisual.Paragraphs`) and the renderer paints each paragraph alone
+  through a paragraph reveal layer (`TextIterationUnit.Paragraph`), bullets included. "Add effect" in the panel targets
+  the object selected when the gallery opened. Transitions: "Reveal" gets a palette command and icon; Morph naming is
+  consistent in Italian and Spanish.
+- Show: the presenter view has a slide picker; remote control, presenter and tool bar steering are ignored while a
+  question is open over the show; a media decoder that throws logs once. Onion skin: opacity box on the View ribbon
+  (5–90 %, picking a value turns it on), previous slide taken from the chosen custom show and skipping hidden slides.
+- Closed as stale: the effect gallery popup under the side pane (the modal is gone), the transition preview on the
+  slide (already there). Not reproduced in code: Set Up Show clipping.
+- Tests: `SlideSectionFoldingTests`, `DeckOutlinePrintableTests`, `DeckTableFormatTargetTests`,
+  `AnimationParagraphGroupingTests`, and in `DeckEditorTests` the placeholder pending format, master toggles in master
+  views and the table edge buttons.
+
+## Queue block L2 (2026-12-19)
+Ledger pivot items from the audit queue, plus the user decision on "Update later".
+
+- Sheet geometry: `IPivotSheetLayout` (`PivotSheetLayout`, Sheets.Pivot) is the one plan of where a pivot lands on the
+  sheet (page rows, body, header rows, row-label columns, the sheet row of every table row); the renderer, `Measure`,
+  pivot chart links and Group/Ungroup all read it instead of repeating the arithmetic. Compact layout has one
+  row-label column ("Row Labels" over it with two or more row fields, items indented); tabular layout writes a parent
+  item on the row of its first child; `PivotDefinition.InsertBlankRows` leaves a blank line after each outer item.
+- Page fields: `Destination` is the top-left of the whole output; with filter fields the table starts
+  `PageRowCount` (filters + 1) rows lower and the page rows show each filter field with "(All)", its one kept item or
+  "(Multiple Items)" (`PivotTable.Pages`, computed by the engine; labels localized). `OutputRange` covers the page rows.
+  XLSX writes `location` over the body with `rowPageCount`/`colPageCount` and reads the page rows back above it; ODS
+  keeps them inside `target-range-address`.
+- Item grouping: `PivotField.ManualGroups` (`PivotItemGroup`: name and item keys) maps items to group names in
+  `PivotGrouping.KeyOf`. Group Rows and Ungroup Rows on pivot row labels now group the selected items of one row field
+  (`IPivotItemGrouping`, "Group1"…) instead of making a sheet outline group. XLSX: a derived cache field
+  (`databaseField="0"`, `fieldGroup` with `discretePr` and `groupItems`, the base field carrying `par`) placed on the
+  axis instead of the base field; read back into `ManualGroups`. ODS: `table:data-pilot-groups` with
+  `table:source-field-name`, `table:data-pilot-group` and `table:data-pilot-group-member` (ODF 1.3 named groups). Our
+  model keeps one level (the grouped field replaces the base field); Excel and the reference suite add a second field
+  and can show both.
+- Label and value filters: `PivotField.LabelFilter` (`PivotLabelFilter`: equals, begins/ends with, contains, ordering,
+  between, and their negations) and `PivotField.ValueFilter` (`PivotValueFilter` on one value field), applied by
+  `IPivotItemFilters` in the engine like the top-N filter (hidden items leave the totals). XLSX `pivotFilter` caption*
+  and value* types with `stringValue1/2` and `measureFld`, read back. ODF 1.3 has no item label or value condition on a
+  pilot level (only the source filter and the top-N display info), so ODS carries them as `urn:pulseoffice:pivot`
+  attributes on `table:data-pilot-level`, ignored by other readers. The field settings panel edits both; the table
+  options gain "Blank line after each item". Slicers remain out of the model.
+- XLSX `rowItems`/`colItems` are written from the built table (`XlsxPivotItemsWriter`: repeated-prefix `r`, `default`
+  subtotals, `grand` totals, data index `i` on the column axis); they are left out when an axis field has date or
+  number-range groups, whose derived levels have no one-to-one item index.
+- Preview and formats: the field panel preview keeps the grand-total row and column when it truncates; values with
+  sum, average, max, min, median, first or last and no explicit number format take the number format of the source
+  column's first numeric cell (`PivotCoordinator` passes it to the renderer).
+- Source range field: the field panel shows the sheet-qualified source range; a new range (Enter or leaving the
+  box) re-points the pivot as one undo step, keeping fields by header name and dropping those that vanished
+  (`IPivotPanelTarget.ChangeSource`). External sources hide the field.
+- GETPIVOTDATA: filter-field items were already canonicalised through the reduced table (display text, case, marked
+  text); a test now pins it.
+- User decision: the panel starts with "Update later" on above 100,000 source cells (`IPivotUpdateCost.DeferredAboveCells`,
+  rows times columns), switchable off; a slow live update still turns it on.
+- Note: during the block, foreign Deck keys and duplicated pivot keys appeared in this worktree's localization files
+  mid-session; the files were rebuilt from the branch head plus this block's keys.
+
+### Queue block F1b (2026-12-19)
+- Paragraph area: `TextParagraph.Background` and `ParagraphProperties.Background` (uint) are replaced by `Fill`, the
+  shared `ShapeFill`. The fill records (`ShapeFill`, `ShapeGradient`, `ShapeHatch`, `ShapeBitmap` and their enums) moved
+  from Drawing to `PulseOffice.Text.Rich/Fills` keeping the `PulseOffice.Drawing.Shapes` namespace, because Drawing
+  already references Text.Rich and the paragraph model lives there. `ShapeFill.FromArgb`, `SolidArgb` and
+  `RepresentativeArgb` serve the colour-only consumers (HTML, RTF, accessibility contrast, ribbon shading).
+  ODT: `OdtParagraphFill` writes `fo:background-color` (the main colour, for readers without `draw:fill`) plus the
+  `draw:fill*` attributes through the session's shape style mapper, whose gradient, hatch and image definitions go to
+  `office:styles`; reading prefers `draw:fill`. DOCX: `DocxShadingFill` writes `w:shd`; single hatches at 0/45/90/135
+  degrees and double hatches at 0/45 map to Word's stripe and cross shading patterns, everything else is written as its
+  main colour and declared (DOCX276). Layout: `ParagraphDecoration.Fill`, `DecorationBox.Area`; screen draws through
+  `IShapeBrushes`, print through a unit-square `PrintPath` with gradient and opacity. The paragraph dialog's background
+  is the full fill editor (none, solid, gradient, pattern, hatch, image, transparency).
+- Page styles: `FootnoteMaximumHeight` (ODT `style:footnote-max-height`; Word has none, DOCX277) limits the footnote area
+  in `FootnoteFlow.Take`, so longer notes continue on the next page. `PageTextGrid` (mode, lines per page, base and ruby
+  height, character width, snap, display, print, colour): ODT `style:layout-grid-*` (`OdtTextGrid`), DOCX `w:docGrid`
+  (type, line pitch, character space relative to the default font size; the rest declared DOCX278). Body lines snap to
+  whole grid rows through `GridSpacing`, a decorator over the paragraph's line spacing rule; the grid is the one of the
+  paragraph's own page style or, failing that, of the initial page style. Page setup has the maximum height on the
+  Footnote tab and a Text grid tab whose fields show only with a grid.
+- Section indents: `SectionBlock.IndentLeft/IndentRight` and `SectionSettings`; ODT `fo:margin-left/right` on the
+  section style; DOCX in the block-properties custom part (Word sections cannot indent; DOCX279 says Word shows full
+  width); `ColumnLayout.IndentLeft/IndentRight` narrow and shift every column of the section; Sections dialog fields.
+  Researched: neither `w:sectPr` nor Word's section model has indents; indenting each paragraph would change content.
+- Character rotation: the typesetter keeps the natural advances of a 90/270 run (`TypesetRun.TurnedAdvances`), gives the
+  run the font height as advance, raises the run's ascent to the turned length so the line grows, and the renderer draws
+  the rotated glyphs with their natural advances (`GlyphRun.TurnedAdvances`) instead of an estimate.
+- Live check on display :96: paragraph gradient drawn, page background swatches unclipped, watermark colour popup
+  applies, Sections dialog checkboxes aligned, a 2-column section with a 3 cm indent lays out narrower; the grid tab's
+  colour label was wrong (fixed: "Grid colour").
+- Tests: `OdtParagraphAreaTests`, `DocxParagraphAreaTests`, `OdtPageGridAndSectionIndentTests`,
+  `DocxPageGridAndSectionIndentTests`, `QueueF1bLayoutTests`, a page dialog test, plus the adjusted round-trip, layout,
+  RTF, HTML and dialog classes.
+## Queue block D2 (2026-12-19): Deck objects and editing
+
+- Glue Points mode: a click that misses every glue point falls through to normal selection (`SlideView.PressGlue`).
+- `PathEditing.ToggleClosed` drops the closing node handles (straight closing edge), clears the fill when the last closed
+  figure opens and fills a path whose first figure closes.
+- Shape family commands (Symbol, Flowchart, Callouts and the Folio families) of the three modules open the shared
+  labelled Shape gallery (`IShapeChooser.ChooseAsync(tools, section)`, `ShapePickerView` initial section).
+- Edit Field marks the current field kind as the default card.
+- Table Merge, Split and vertical alignment are commands (`deck.table.merge`, `deck.table.split`,
+  `deck.table.valignTop/Center/Bottom`) in the palette, context menu and Table tab, over the new shared
+  `ITableCellMerging` (Document.Embedding).
+- Convert to curve, polygon, contour and metafile keep flip (baked into the path) and rotation; the lathe extrusion no
+  longer paints the extra shaded band.
+- `IObjectStrokeHit` (Drawing) hit-tests connectors and straight lines by their stroke in Folio, Deck (`SlideView`) and
+  Ledger (`GridViewport.ShowsObjectAt`).
+- Deck formula objects reopen in the shared `IFormulaPrompt` (`deck.object.editFormula`, double click, Insert Formula on
+  a selected formula).
+- Second pass: the inline Deck formula prompt (`DeckObjectInsertion.InsertFormulaAsync`, `DeckTarget.InsertFormula`) is
+  gone; `TableEditorSheet` merges, splits and aligns through `ITableEditModel.Merging` (`ITableCellMerging`); a text shape
+  traced by Convert stays a `ShapeObject` with a `FormulaGeometry` from the shared `ILiteralPathGeometry` (Drawing), and
+  PPTX reads a custom-geometry `DeckShape` with text back as such; Convert to bitmap draws at slide scale.
+- Live checks on a virtual display: the point-editing commands are enabled in the palette once a point is chosen, and an
+  inserted Fontwork is selected (both items closed as not reproducible); the bitmap conversion matched the canvas only
+  after the scale fix.
+- Tests: `TableCellMergingTests`, `PathEditingTests` (open/close fill and straight edge),
+  `PptxObjectOpsRoundTripTests.A_traced_shape_keeps_its_text_and_flip`.
+## Queue block L3 (2026-12-19): Ledger sheets and cells
+- Move or Copy Sheet offers the other open, editable Ledger workbooks ("To book"). `SheetBookTransfer` (Sheets)
+  inserts the sheet with cells, styles, number formats, column widths, manual row heights, merges, tab colour and
+  direction; the target book gets one checkpointed undo step, a move also removes the sheet from the source book in its
+  own undo step. Second pass: `SheetBookTransfer` moved to Sheets.Engine and builds on `SheetDuplicator`, so objects,
+  charts, comments, conditional formats, validations, sparklines, sheet names and the sheet's own pivots travel too;
+  styles are re-interned in the target, dates rebased, and references to sheets the target lacks become file references
+  to the saved source book (left as they are when it was never saved). Insert Sheet from File uses the same transfer.
+- Insert Sheet from File asks which sheets to insert (checklist when the file has more than one), and warns when the
+  inserted formulas refer to other files. Grouped sheet tabs (several sheets selected) are drawn like the active tab.
+- Hide when printing: `CellStyle.HideWhenPrinting` (protection layer), ODS `style:print-content="false"`, XLSX our
+  `urn:pulseoffice:spreadsheet:cell` element in the `xf` extension list (Excel has no per-cell print hiding; other
+  readers ignore the extension). The print path draws only grid lines for such cells.
+- Asian typography: `CellAsianLayout` (forbidden characters at line starts and ends, hanging punctuation, spacing
+  between Asian and other text; all on by default), ODS paragraph properties `style:line-break`,
+  `style:punctuation-wrap`, `style:text-autospace`, XLSX the same `xf` extension; a new Format Cells tab. The grid applies
+  them through `CellAsianText` (word joiners around forbidden characters, a six-per-em space between Asian and Latin
+  text, one character of hanging allowance); automatic row heights do not count the hanging allowance.
+- The ribbon number format box keeps its title in the compact ribbon (`ChoiceSpec.KeepsTitle`) instead of the "12"
+  icon, and names formats outside its list "Custom".
+- General alignment follows the cell direction: right-to-left cells (explicit, or context with a first strong
+  right-to-left letter) are right-aligned and overflow to the left (`CellStyle.GeneralAlignsRight`).
+- Overflowing text chooses its ink against every fill it crosses, not only its own cell's.
+- Clone Formatting: a double-click keeps the brush on (`ISheetFormatBrush` sticky) until Esc or another click.
+- The copy frame marches (dash phase advanced every 120 ms while shown) and is cleared when a cell edit starts.
+- Clearing a whole legacy array formula clears the array (`CalculationEngine.ClearArrayFormula`), undo sets it again;
+  clearing part of an array is refused with a message.
+- Icons for `ledger.image.externalEdit`, `ledger.image.imageMap`, `ledger.object.openPackaged`, `shell.tools.fonts`;
+  `IconNameTests` also checks every `IconKey`.
+- Format Cells keeps one height for all tabs by design (a fixed-size dialog, as in Excel).
+- Verified: the Ledger contextual tabs for object, picture, chart, table and pivot (user decision) already exist since
+  2026-12-16.
+
+## Queue block D1 (2026-12-19): Deck text and rendering
+
+- Vertical layouts: the layout templates gave their placeholders a `TextParagraph.Vertical` flag nothing read, and the
+  master factory replaced every placeholder frame with the role defaults. Vertical placeholders now carry a vertical
+  `TextLayout` flow in their frame, kept when the defaults are applied; the flag is removed. PPTX writes `vert` on the
+  layout and slide bodies and ODP the writing mode; `VerticalLayoutFlowTests` reads both back.
+- Shadow and Outline were already drawn by `RunEffectsPainter`. Small capitals were full capitals: the run styler now
+  sets lowercase letters (of the resolved text, when upper-casing keeps the length) at 80 % of the run size.
+- The Character dialog showed "Default font" for runs without their own font; the request now carries the inherited
+  theme font (`DeckTarget.ThemeFont`, shared with the ribbon), shown by the font picker until another font is chosen.
+  The answer still leaves the run font unset when it was not changed.
+- Mongolian: `TextLineMirror.Columns` mirrors each column of a multi-column frame on its own, and mirrored bands move
+  their list label (`TypesetLine.LabelY`) and bullet picture with the first line.
+- Iterated zoom: `RevealUnitCentres` composes a text element's frame and returns the centre of each unit's glyph
+  highlights; the renderer paints the units of a scaling layer one by one about their own centres. Drawn shapes with
+  iterated text keep the shape centre.
+- RTL spelling squiggles: a headless test shows highlight geometry follows the right-to-left composed segment the text
+  is drawn from; left for a live recheck. Placeholder prompts under an image: z-order, as in PowerPoint; closed.

@@ -83,7 +83,7 @@ public sealed class ContrastRule(IBlockTree tree) : IAccessibilityRule
 
     public IEnumerable<AccessibilityIssue> Check(TextDocument document) =>
         tree.Paragraphs(document.Body)
-            .Where(paragraph => paragraph.Content.Runs.Any(run => run.Text.Trim().Length > 0 && run.Color is { } color && Ratio(color, run.Highlight ?? paragraph.Content.Background ?? 0xFFFFFFFF) < Minimum))
+            .Where(paragraph => paragraph.Content.Runs.Any(run => run.Text.Trim().Length > 0 && run.Color is { } color && Ratio(color, run.Highlight ?? paragraph.Content.Fill?.RepresentativeArgb ?? 0xFFFFFFFF) < Minimum))
             .Select(paragraph => new AccessibilityIssue(AccessibilityIssueKind.LowContrast, paragraph.Id, Detail: paragraph.Text));
 
     private double Ratio(uint ink, uint paper)

@@ -5,6 +5,8 @@ namespace PulseOffice.Data.UI;
 
 public interface ITableEditModel
 {
+    ITableCellMerging Merging { get; }
+
     string Display(object? value);
 
     IReadOnlyList<TableCellFormat> WithVerticalAlign(
@@ -17,27 +19,17 @@ public interface ITableEditModel
     DataSnapshot Compose(DataSnapshot original, IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows);
 }
 
-public sealed class TableEditModel : ITableEditModel
+public sealed class TableEditModel(ITableCellMerging merging) : ITableEditModel
 {
+    public TableEditModel() : this(new TableCellMerging()) { }
+
+    public ITableCellMerging Merging => merging;
+
     public string Display(object? value) => value?.ToString() ?? string.Empty;
 
     public IReadOnlyList<TableCellFormat> WithVerticalAlign(
-        IReadOnlyList<TableCellFormat> formats, int firstRow, int lastRow, int firstColumn, int lastColumn, CellVerticalAlign align)
-    {
-        ArgumentNullException.ThrowIfNull(formats);
-
-        var result = formats.ToList();
-        for (var row = firstRow; row <= lastRow; row++)
-            for (var column = firstColumn; column <= lastColumn; column++)
-            {
-                var existing = result.FirstOrDefault(format => format.Row == row && format.Column == column);
-                result.RemoveAll(format => format.Row == row && format.Column == column);
-                if (align != CellVerticalAlign.Top || existing?.Look is not null)
-                    result.Add((existing ?? new TableCellFormat(row, column, align)) with { VerticalAlign = align });
-            }
-
-        return result;
-    }
+        IReadOnlyList<TableCellFormat> formats, int firstRow, int lastRow, int firstColumn, int lastColumn, CellVerticalAlign align) =>
+        merging.WithVerticalAlign(formats, new PulseOffice.Document.Tables.TableCellRange(firstRow, firstColumn, lastRow, lastColumn), align);
 
     public IReadOnlyList<TableCellFormat> WithAppendedRow(IReadOnlyList<TableCellFormat> formats, int row)
     {

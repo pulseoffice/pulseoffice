@@ -117,7 +117,9 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(),
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationSubtypeTable>(),
             provider.GetRequiredService<PulseOffice.Presentations.ITextIterationReveal>(),
-            provider.GetService<IFileDialogService>()));
+            provider.GetService<IFileDialogService>(),
+            provider.GetRequiredService<PulseOffice.Presentations.IAnimationParagraphGrouping>()));
+        services.AddSingleton<PulseOffice.Presentations.IAnimationParagraphGrouping, PulseOffice.Presentations.AnimationParagraphGrouping>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationSubtypeTable, PulseOffice.Presentations.AnimationSubtypeTable>();
         services.AddSingleton<PulseOffice.Presentations.ITextIterationReveal, PulseOffice.Presentations.TextIterationReveal>();
         services.AddSingleton<PulseOffice.Presentations.UI.Motion.IDeckMotionEditors, PulseOffice.Presentations.UI.Motion.DeckMotionEditors>();

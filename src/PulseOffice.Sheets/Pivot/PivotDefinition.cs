@@ -62,6 +62,10 @@ public sealed record PivotField
 
     public int? SortByValue { get; init; }
     public PivotTopFilter? TopFilter { get; init; }
+    public PivotLabelFilter? LabelFilter { get; init; }
+    public PivotValueFilter? ValueFilter { get; init; }
+
+    public IReadOnlyList<PivotItemGroup> ManualGroups { get; init; } = [];
 
     public string? Formula { get; init; }
 
@@ -71,6 +75,29 @@ public sealed record PivotField
 }
 
 public sealed record PivotTopFilter(int Count, int ValueField, bool FromBottom = false);
+
+public enum PivotLabelFilterKind
+{
+    Equal, NotEqual, BeginsWith, NotBeginsWith, EndsWith, NotEndsWith, Contains, NotContains,
+    GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, Between, NotBetween,
+}
+
+public sealed record PivotLabelFilter(PivotLabelFilterKind Kind, string Value, string? Second = null);
+
+public enum PivotValueFilterKind
+{
+    Equal, NotEqual, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, Between, NotBetween,
+}
+
+public sealed record PivotValueFilter(PivotValueFilterKind Kind, int ValueField, double Value, double? Second = null);
+
+public sealed record PivotItemGroup(string Name, IReadOnlyList<string> Items)
+{
+    public bool Equals(PivotItemGroup? other) =>
+        other is not null && Name == other.Name && Items.SequenceEqual(other.Items);
+
+    public override int GetHashCode() => HashCode.Combine(Name, Items.Count);
+}
 
 public enum PivotLayout { Compact, Outline, Tabular }
 
@@ -97,6 +124,7 @@ public sealed record PivotDefinition
     public bool ShowGrandTotalRows { get; init; } = true;
     public bool ShowGrandTotalColumns { get; init; } = true;
     public bool RepeatItemLabels { get; init; }
+    public bool InsertBlankRows { get; init; }
     public bool AutoRefreshOnOpen { get; init; }
 
     public string? EmptyCellText { get; init; }
@@ -105,6 +133,8 @@ public sealed record PivotDefinition
 
     public IEnumerable<PivotField> In(PivotArea area) =>
         Fields.Where(f => f.Area == area).OrderBy(f => f.AreaOrder);
+
+    public int PageRowCount => In(PivotArea.Filter).Any() ? In(PivotArea.Filter).Count() + 1 : 0;
 
     public bool IsValid => Fields.Any(f => f.Area == PivotArea.Value);
 }

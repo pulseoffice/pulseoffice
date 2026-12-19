@@ -42,6 +42,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
 
         if (Directions(effect) is { Count: > 0 } directions) section.Add(Texts["deck.transitionDialog.direction"], DirectionBox(effect, directions));
         if (TakesText(effect)) section.Add(Texts["deck.motion.textBy"], TextByBox(effect));
+        if (services.Grouping is { } grouping && Paragraphs(effect) > 1) section.Add(Texts["deck.motion.groupText"], GroupTextBox(effect, grouping));
 
         var triggers = Enum.GetValues<AnimationTrigger>();
         var start = new IconChoiceGroup(
@@ -112,6 +113,28 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
             chosen =>
             {
                 if (!string.Equals(items[chosen], effect.Subtype, StringComparison.Ordinal)) pane.Edit(effect with { Subtype = items[chosen] });
+            });
+    }
+
+    private int Paragraphs(AnimationEffect effect) =>
+        effect.Category is AnimationCategory.Entrance or AnimationCategory.Exit or AnimationCategory.Emphasis
+        && context.Slide.Elements.FirstOrDefault(element => element.Id == effect.TargetId) is TextElement text
+            ? text.Text.Paragraphs.Count
+            : 0;
+
+    private ComboBox GroupTextBox(AnimationEffect effect, IAnimationParagraphGrouping grouping)
+    {
+        var byParagraph = effect.Paragraph is not null;
+        return Combo(Texts["deck.motion.groupText"],
+            [Texts["deck.motion.groupText.whole"], Texts["deck.motion.groupText.paragraphs"]],
+            byParagraph ? 1 : 0,
+            chosen =>
+            {
+                if ((chosen == 1) == byParagraph) return;
+                var effects = pane.CurrentEffects;
+                pane.ReplaceAll(chosen == 1
+                    ? grouping.ByParagraph(effects, effect, Paragraphs(effect))
+                    : grouping.AsOneObject(effects, effect), effect.Id);
             });
     }
 

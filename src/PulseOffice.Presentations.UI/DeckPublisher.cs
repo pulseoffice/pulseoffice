@@ -27,7 +27,7 @@ public interface IDeckPublisher
     int WriteHtml(Presentation deck, TextWriter writer);
 }
 
-public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCatalog texts) : IDeckPublisher
+public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCatalog texts, IPrintTextMeasure measure, ITextWrapper wrapper) : IDeckPublisher
 {
     public int ExportWidth => 1600;
 
@@ -73,8 +73,9 @@ public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCa
             }, Included(includeHidden))
             : Build(deck, layout, Paper(layout), Included(includeHidden));
 
-    private DeckPrintable Build(Presentation deck, DeckExportLayout layout, PageSetup setup, Func<Slide, bool> included)
+    private IPrintableDocument Build(Presentation deck, DeckExportLayout layout, PageSetup setup, Func<Slide, bool> included)
     {
+        if (layout == DeckExportLayout.Outline) return Outline(deck, setup, included);
         var painter = new PulseOffice.Presentations.UI.Rendering.SlidePagePainter(new SlideRenderer(objectRenderer, texts)) { Exported = included };
         var shown = deck.Slides.Where(included).ToList();
         var images = shown.Select(slide => painter.For(deck, slide)).ToList();
@@ -86,6 +87,20 @@ public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCa
             Titles = [.. shown.Select(slide => fields.For(deck, slide).Title)],
             Language = deck.TextLanguage,
             Numbers = [.. shown.Select(deck.NumberOf)],
+        };
+    }
+
+    private DeckOutlinePrintable Outline(Presentation deck, PageSetup setup, Func<Slide, bool> included)
+    {
+        var slides = deck.Slides.Where(included).Select(slide => new DeckOutlineSlide(
+            deck.NumberOf(slide),
+            slide.Placeholder(PlaceholderRole.Title)?.Text.PlainText.Trim() ?? string.Empty,
+            slide.Placeholder(PlaceholderRole.Body)?.Text is { IsEmpty: false } body
+                ? [.. body.Paragraphs.Select(paragraph => (paragraph.BulletLevel, paragraph.Text))]
+                : [])).ToList();
+        return new DeckOutlinePrintable(setup, slides, measure, wrapper, deck.Theme.Fonts.Minor)
+        {
+            Language = deck.TextLanguage,
         };
     }
 

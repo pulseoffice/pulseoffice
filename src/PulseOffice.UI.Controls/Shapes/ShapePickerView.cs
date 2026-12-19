@@ -34,7 +34,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
     private readonly List<(ShapeSection? Section, Button Entry)> _entries = [];
     private ThumbnailGallery<ShapeChoice>? _gallery;
 
-    public ShapePickerView(ShapePickerModel model, ITextCatalog texts, IIconCatalog icons, InterfaceDensity density = InterfaceDensity.Compact)
+    public ShapePickerView(ShapePickerModel model, ITextCatalog texts, IIconCatalog icons, ShapeSection? initial = null, InterfaceDensity density = InterfaceDensity.Compact)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(texts);
@@ -65,7 +65,8 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
             .WithAction(texts["shape.picker.insert"], Confirm, out _insert, primary: true);
 
         Content = Layout();
-        Section = model.Sections.Contains(ShapeSection.Recent) ? ShapeSection.Recent : ShapeSection.Basic;
+        Section = initial is { } start && model.Sections.Contains(start) ? start
+            : model.Sections.Contains(ShapeSection.Recent) ? ShapeSection.Recent : ShapeSection.Basic;
 
         Loaded += (_, _) => Dispatcher.UIThread.Post(() => _search.Focus(), DispatcherPriority.Input);
     }

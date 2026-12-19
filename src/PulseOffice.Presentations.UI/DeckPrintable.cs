@@ -15,6 +15,7 @@ public enum DeckExportLayout
     Handout4,
     Handout6,
     Handout9,
+    Outline,
 }
 
 public sealed class DeckPrintable : IPrintableDocument

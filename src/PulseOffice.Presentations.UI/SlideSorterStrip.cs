@@ -42,7 +42,7 @@ public sealed class SlideSorterStrip
         });
         var children = new List<Control>();
         _headers.Begin();
-        foreach (var item in _layout.Items(deck))
+        foreach (var item in _layout.Items(deck, current))
             children.Add(item.Header is { } header ? _headers.For(header) : frames[item.SlideIndex]);
         _headers.End();
         _frames = frames;

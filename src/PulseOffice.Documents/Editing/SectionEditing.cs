@@ -8,6 +8,10 @@ public sealed record SectionSettings(string Name, SectionColumns Columns, bool P
     public byte[]? ProtectionKey { get; init; }
 
     public bool? CollectsEndnotes { get; init; }
+
+    public PulseOffice.Foundation.Units.Twip IndentLeft { get; init; } = PulseOffice.Foundation.Units.Twip.Zero;
+
+    public PulseOffice.Foundation.Units.Twip IndentRight { get; init; } = PulseOffice.Foundation.Units.Twip.Zero;
 }
 
 public interface ISectionEditing
@@ -58,6 +62,7 @@ public sealed class SectionEditing(IStoryCatalog stories, IBlockTree tree) : ISe
             Condition = section.Condition,
             LinkedFile = section.LinkedFile,
             Index = section.Index,
+            StartsInNextColumn = section.StartsInNextColumn,
         }, settings));
         return recorder.Commit(history);
     }
@@ -80,6 +85,8 @@ public sealed class SectionEditing(IStoryCatalog stories, IBlockTree tree) : ISe
         section.ProtectionKey = settings.Protected ? settings.ProtectionKey : null;
         section.Hidden = settings.Hidden;
         section.CollectsEndnotes = settings.CollectsEndnotes;
+        section.IndentLeft = settings.IndentLeft;
+        section.IndentRight = settings.IndentRight;
         return section;
     }
 

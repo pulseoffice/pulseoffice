@@ -82,6 +82,8 @@ public sealed record ChoiceSpec(Func<IReadOnlyList<RibbonChoice>> Choices, Func<
 
     public double Width { get; init; } = 132;
 
+    public bool KeepsTitle { get; init; }
+
     public int InlineTiles { get; init; } = 4;
 
     public double TileWidth { get; init; } = 64;

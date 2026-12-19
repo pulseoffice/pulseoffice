@@ -53,14 +53,22 @@ internal sealed class LedgerCellOperations(
         var sheet = workbook.Sheets[index];
         var area = sheet.Merges.Expand(range);
 
-        var filled = sheet.NonEmptyCellsIn(area)
-            .Where(pair => pair.Value.HasFormula || !pair.Value.Value.IsEmpty)
+        var cells = sheet.NonEmptyCellsIn(area).ToList();
+        var arrays = cells.Where(pair => pair.Value.ArrayFormulaRange is not null).Select(pair => pair.Value.ArrayFormulaRange!.Value).Distinct().ToList();
+        if (arrays.Any(array => !area.Contains(array.Start) || !area.Contains(array.End)))
+        {
+            status.Report(texts["status.cells.partOfArray"], NotificationSeverity.Error);
+            return;
+        }
+
+        var filled = cells
+            .Where(pair => !pair.Value.IsPartOfArrayFormula && (pair.Value.HasFormula || !pair.Value.Value.IsEmpty))
             .Select(pair => pair.Key)
             .ToList();
 
-        if (filled.Count == 0) return;
+        if (filled.Count == 0 && arrays.Count == 0) return;
 
-        if (filled.Any(address => writer.IsLocked(sheet, address)))
+        if (filled.Concat(arrays.SelectMany(array => array.Cells())).Any(address => writer.IsLocked(sheet, address)))
         {
             status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;
@@ -68,6 +76,7 @@ internal sealed class LedgerCellOperations(
 
         using (var transaction = history.BeginTransaction(texts["history.cell.clear"]))
         {
+            foreach (var array in arrays) writer.ClearArray(new SheetCell(index, array.Start));
             foreach (var address in filled)
             {
                 var target = new SheetCell(index, address);

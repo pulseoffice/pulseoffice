@@ -76,4 +76,24 @@ public sealed class GuiBatteryL31FilterMenuTests
         view.TopMode.SelectedIndex = 0;
         Assert.Null(view.Choice.Top);
     }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task The_dropdown_offers_a_single_between_condition_and_average_filters() => Session.Dispatch(() =>
+    {
+        var (sheet, range) = Table();
+        var facts = new PulseOffice.Sheets.UI.DataDialogs.FilterColumnFactsReader().Read(sheet, range, 1, true, null);
+        var kit = new PulseOffice.Sheets.UI.DataDialogs.LedgerDialogKit(
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), new PulseOffice.UI.Icons.IconCatalog(), new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter());
+        var stored = new ColumnFilter(1) { Criteria = ">=20", SecondCriteria = "<=70", Join = CriteriaJoin.And };
+
+        var view = new FilterMenuView("Score", facts, stored, kit, new PulseOffice.Sheets.UI.DataDialogs.FilterCriteriaCodec());
+
+        Assert.True(view.BetweenUpper.IsVisible);
+        Assert.Equal("70", view.BetweenUpper.Text);
+        view.BetweenUpper.Text = "75";
+        Assert.Equal((">=20", "<=75", CriteriaJoin.And), (view.Choice.Criteria, view.Choice.SecondCriteria, view.Choice.Join));
+        view.TopMode.SelectedIndex = 4;
+        Assert.Equal(AverageFilter.Below, view.Choice.Average);
+        Assert.Null(view.Choice.Top);
+    }, TestContext.Current.CancellationToken);
 }

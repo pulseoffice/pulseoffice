@@ -25,8 +25,11 @@ public sealed class CellOverflow : ICellOverflow
         if (style.Horizontal is CellHorizontalAlignment.Fill or CellHorizontalAlignment.Justify) return new OverflowSpan(left, right);
         if (sheet[address].Value.Kind != ValueKind.Text) return new OverflowSpan(left, right);
 
-        var toRight = style.Horizontal != CellHorizontalAlignment.Right;
-        var toLeft = style.Horizontal is CellHorizontalAlignment.Right or CellHorizontalAlignment.Center;
+        var horizontal = style.Horizontal == CellHorizontalAlignment.General && style.ReadsRightToLeft(sheet[address].Value.ToString())
+            ? CellHorizontalAlignment.Right
+            : style.Horizontal;
+        var toRight = horizontal != CellHorizontalAlignment.Right;
+        var toLeft = horizontal is CellHorizontalAlignment.Right or CellHorizontalAlignment.Center;
 
         return new OverflowSpan(
             toLeft ? left - Extend(sheet, address, -1, columnWidth) : left,

@@ -28,6 +28,14 @@ public sealed class DeckViewOptions
 
     public void ToggleOnionSkin() => Apply(() => OnionSkin = !OnionSkin);
 
+    public double OnionSkinOpacity { get; private set; } = 0.3;
+
+    public void SetOnionSkinOpacity(double opacity) => Apply(() =>
+    {
+        OnionSkinOpacity = Math.Clamp(opacity, 0.05, 0.9);
+        OnionSkin = true;
+    });
+
     private OpenGroup? _openGroup;
 
     public OpenGroup? OpenGroup

@@ -81,4 +81,17 @@ public sealed class FolioParagraphPageStartTests
 
         Assert.Equal(((string?)DefaultStyleNames.Landscape, (int?)null), (Second(scene).PageStyleName, Second(scene).PageNumberRestart));
     }, CancellationToken.None);
+
+    [Fact]
+    public Task IlLivelloDiStrutturaSiApplicaESiAnnulla() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = Scene();
+        scene.Editor.PlaceCaret(new DocumentPosition("p2", 1), false);
+
+        Run(scene, new Dictionary<string, object> { ["outlineLevel"] = 2 });
+
+        Assert.Equal(2, Second(scene).OutlineLevel);
+        scene.History.Undo();
+        Assert.Null(Second(scene).OutlineLevel);
+    }, CancellationToken.None);
 }

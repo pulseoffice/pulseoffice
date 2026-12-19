@@ -110,7 +110,7 @@ public sealed class BidiLayoutTests
     public void TheBackgroundOfARightToLeftParagraphLeavesTheStartIndentOnTheRight()
     {
         var f = new LayoutFixture(width: 300);
-        f.Add("אבג", p => p with { Direction = TextDirection.RightToLeft, MarginLeft = 20, Background = 0xFFFFFF00 });
+        f.Add("אבג", p => p with { Direction = TextDirection.RightToLeft, MarginLeft = 20, Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFFFFF00) });
 
         var background = f.Layout().Pages[0].Decorations.Single(box => box.Kind == DecorationKind.ParagraphBackground);
 

@@ -21,6 +21,8 @@ internal sealed class GridRenderServices
 
     public ICellTextComposer TextComposer { get; set; } = new CellTextComposer();
 
+    public PulseOffice.Sheets.Formatting.ICellAsianText AsianText { get; set; } = new PulseOffice.Sheets.Formatting.CellAsianText();
+
     public Painting.IGridPaints Paints { get; set; } = new Painting.GridPaints();
 
     public Painting.ICellInk Ink { get; set; } = new Painting.CellInk(new PulseOffice.UI.Theming.WcagColorContrast());

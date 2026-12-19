@@ -10,7 +10,6 @@ public sealed class DeckMasterCommands(
     IActiveDeckContext context,
     IThemeCatalog themes,
     IMasterFactory masters,
-    IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
     Themes.IThemeNames names,
@@ -43,14 +42,14 @@ public sealed class DeckMasterCommands(
         if (Context.Target is not { } t) return;
         var catalog = themes.Themes;
         var items = catalog.Select(theme => new Design.MasterGalleryItem(masters.CreateStandard(theme, t.Deck.Size), names.Display(theme))).ToList();
-        var result = await dialogs.ShowAsync<Design.MasterGalleryResult>(
+        var result = await panels.EditAsync<Design.MasterGalleryResult>(t, "deck.masterNew", texts["command.deck.master.new.title"],
             new Design.MasterGalleryView(new Design.MasterGalleryRequest(items, 0, texts["deck.master.new.explanation"],
                 [new Design.MasterGalleryAction("create", texts["deck.master.create"], Primary: true)], t.Deck.Size)
             {
                 NamePrompt = texts["deck.master.name"],
                 SuggestedName = item => $"{item.Caption} {t.Deck.Masters.Count + 1}",
-            }, gallery),
-            new DialogOptions { TitleKey = "command.deck.master.new.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
+            }, gallery, inPanel: true),
+            _ => { }, ct).ConfigureAwait(true);
         if (result is null || result.Index < 0 || result.Index >= catalog.Count) return;
         var target = t;
 
@@ -64,12 +63,12 @@ public sealed class DeckMasterCommands(
     {
         if (Context.Target is not { } t) return;
         var candidates = t.Deck.Masters.Skip(1).ToList();
-        var result = await dialogs.ShowAsync<Design.MasterGalleryResult>(
+        var result = await panels.EditAsync<Design.MasterGalleryResult>(t, "deck.masterDelete", texts["command.deck.master.delete.title"],
             new Design.MasterGalleryView(new Design.MasterGalleryRequest(
                 [.. candidates.Select(master => new Design.MasterGalleryItem(master, Label(master)))], 0,
                 texts["deck.master.delete.explanation"],
-                [new Design.MasterGalleryAction("delete", texts["deck.master.deleteAction"], Primary: true)], t.Deck.Size), gallery),
-            new DialogOptions { TitleKey = "command.deck.master.delete.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
+                [new Design.MasterGalleryAction("delete", texts["deck.master.deleteAction"], Primary: true)], t.Deck.Size), gallery, inPanel: true),
+            _ => { }, ct).ConfigureAwait(true);
         if (result is null || result.Index < 0 || result.Index >= candidates.Count || !t.Deck.Masters.Contains(candidates[result.Index])) return;
         t.Actions.Layouts.DeleteMaster(candidates[result.Index]);
     }

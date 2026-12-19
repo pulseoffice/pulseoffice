@@ -75,7 +75,7 @@ public sealed class DeckThemeCommands(
     {
         if (Context.Target is not { } t) return null;
         var options = choices.For(t.Deck);
-        var index = choices.IndexOfCurrent(t.Deck, options);
+        var index = t.CurrentSlide() is { } slide ? choices.IndexOf(t.Deck.ThemeOf(slide), options) : choices.IndexOfCurrent(t.Deck, options);
         return index >= 0 ? Key(options[index], index) : null;
     }
 
@@ -139,7 +139,7 @@ public sealed class DeckThemeCommands(
 
         if (remember) choices.Remember(t.Deck);
         if (design.Theme == current && result.Fonts == current.Fonts) return;
-        t.Actions.ApplyTheme(theme, design.Master with { Theme = theme });
+        t.Actions.ApplyTheme(theme, result.Choice.Origin == ThemeOrigin.Catalog ? design.Master with { Theme = theme, Name = names.Display(theme) } : design.Master with { Theme = theme });
     }
 
     private void ApplyToSlide(DeckTarget t, Slide slide, Theme theme)

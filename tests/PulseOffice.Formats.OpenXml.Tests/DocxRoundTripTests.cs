@@ -86,7 +86,7 @@ public class DocxRoundTripTests
             PageBreakBefore = false,
             LineHeight = ParagraphLineHeight.Proportional(1.5),
             ContextualSpacing = true,
-            Background = 0xFFEEEEEE,
+            Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFEEEEEE),
             Borders = BoxBorders.Uniform(new BorderLine(1, 0xFF0000FF), 4) with { Left = null, Top = new BorderLine(1.5, 0xFF00FF00) { Style = BorderLineStyle.Dashed } },
             Hyphenation = ParagraphHyphenation.Off,
             TabStops = [new TabStop(72) { Alignment = TabAlignment.Right, Leader = TabLeader.Dots }],

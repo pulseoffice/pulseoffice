@@ -183,6 +183,7 @@ public sealed class OdfCellStyleReader
                 : CellHorizontalAlignment.General,
             Indent = _properties.Indent.Levels(paragraph?.Attribute(Namespaces.Fo + "margin-left")?.Value),
             Direction = _properties.Direction.Value(paragraph?.Attribute(Namespaces.Style + "writing-mode")?.Value),
+            Asian = _properties.Asian.Read(paragraph),
         };
 
         if (element.Element(Namespaces.Style + "text-properties") is { } text)
@@ -212,6 +213,7 @@ internal sealed class OdfCellStyleBuilder(OdfCellStyleProperties properties)
             paragraph.Add(new XAttribute(Namespaces.Fo + "margin-left", properties.Indent.Length(style.Indent)));
         if (style.Direction != CellTextDirection.Context)
             paragraph.Add(new XAttribute(Namespaces.Style + "writing-mode", properties.Direction.Token(style.Direction)));
+        properties.Asian.Write(style.Asian, paragraph);
         if (paragraph.HasAttributes) element.Add(paragraph);
 
         var text = new XElement(Namespaces.Style + "text-properties");

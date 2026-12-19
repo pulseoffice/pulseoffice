@@ -30,7 +30,7 @@ internal sealed class OdfDeckGridTemplates
     {
         _look = look;
         var measure = new OdtMeasure();
-        _templates = new OdtTableTemplates(measure, new OdtBorders(measure), new OdtCharacterCodec(measure, new OdtLanguageTag()));
+        _templates = new OdtTableTemplates(measure, new OdtBorders(measure), new OdtCharacterCodec(measure, new OdtLanguageTag(), new OdtBorders(measure)));
     }
 
     public string Name(DataTableStyle style, OdfTableTemplateSink sink)

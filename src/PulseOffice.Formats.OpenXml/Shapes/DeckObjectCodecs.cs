@@ -252,13 +252,35 @@ internal sealed class ConnectorPresetPaths
     }
 }
 
-internal sealed class DeckFreeformReader(XlsxShapeStyleMapper styles) : DeckDrawingCodec
+internal sealed class DeckFreeformReader(XlsxShapeStyleMapper styles, PulseOffice.Drawing.Shapes.Geometry.ILiteralPathGeometry literal) : DeckDrawingCodec
 {
     private readonly OoxmlGeometry _geometry = new();
 
     public ObjectElement? Read(P.Shape shape, string id)
     {
         if (shape.ShapeProperties?.GetFirstChild<D.CustomGeometry>() is not { } geometry) return null;
+
+        var text = string.Concat(shape.TextBody?.Descendants<D.Text>().Select(t => t.Text) ?? []);
+        if (text.Length > 0)
+        {
+            var transform = shape.ShapeProperties.Transform2D;
+            return new ObjectElement
+            {
+                Id = id,
+                Bounds = Bounds(transform),
+                Content = new ShapeObject
+                {
+                    Id = id,
+                    Shape = ShapeKind.Rectangle,
+                    Computed = literal.From(_geometry.OutlineOf(geometry)),
+                    Text = text,
+                    Style = styles.Read(shape.ShapeProperties, shape.TextBody),
+                    RotationDegrees = transform?.Rotation is { } rotation ? rotation / 60000.0 : 0,
+                    FlipHorizontal = transform?.HorizontalFlip?.Value ?? false,
+                    FlipVertical = transform?.VerticalFlip?.Value ?? false,
+                },
+            };
+        }
 
         return new ObjectElement
         {

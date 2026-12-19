@@ -45,4 +45,14 @@ public sealed class Round336LedgerDisplayedSearchTests
 
         Assert.Equal(CellValue.Number(2.5), sheet[new CellAddress(0, 0)].Value);
     }
+
+    [Fact]
+    public void A_match_on_the_displayed_separator_replaces_through_the_displayed_text()
+    {
+        var sheet = SheetWithAmount();
+
+        Assert.Equal(1, _search.ReplaceAll(sheet, "1.234", "2.234"));
+
+        Assert.Equal(CellValue.Number(2234.5), sheet[new CellAddress(0, 0)].Value);
+    }
 }

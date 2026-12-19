@@ -227,7 +227,7 @@ internal sealed class GridCellPainter(
                     style = style with { Font = style.Font with { Underline = true } };
                 }
 
-                values.Paint(context, presented, style, ink, bounds, overflow, address, decorations.PaintedUnder(style, appearance));
+                values.Paint(context, presented, style, ink, bounds, overflow, address, PaintedAcross(sheet, address, bounds, overflow, decorations.PaintedUnder(style, appearance)));
             }
         }
     }
@@ -250,6 +250,34 @@ internal sealed class GridCellPainter(
 
         return presented;
     }
+
+    private IReadOnlyList<Color> PaintedAcross(Worksheet sheet, CellAddress address, Rect bounds, Rect overflow, IReadOnlyList<Color> own)
+    {
+        if (overflow.Width <= bounds.Width) return own;
+
+        var neighbours = new List<Color>();
+        var right = bounds.Right;
+        for (var column = address.Column + 1; right < overflow.Right - 0.5 && column < CellAddress.MaxColumns; column++)
+        {
+            neighbours.Add(FillAt(sheet, new CellAddress(address.Row, column)));
+            right += viewport.Geometry.ColumnWidth(column);
+        }
+        var left = bounds.X;
+        for (var column = address.Column - 1; left > overflow.X + 0.5 && column >= 0; column--)
+        {
+            neighbours.Add(FillAt(sheet, new CellAddress(address.Row, column)));
+            left -= viewport.Geometry.ColumnWidth(column);
+        }
+
+        var under = own.Count > 0 ? own : [theme.Sheet];
+        var all = under.Concat(neighbours).Distinct().ToList();
+        return all.Count == 1 && own.Count == 0 && all[0] == theme.Sheet ? own : all;
+    }
+
+    private Color FillAt(Worksheet sheet, CellAddress address) =>
+        services.Paints.Brush(viewport.Engine.Workbook.Styles.Get(sheet.StyleIdAt(address)).BackgroundHex) is ISolidColorBrush { Color.A: > 0 } solid
+            ? solid.Color
+            : theme.Sheet;
 
     private Rect OverflowOf(Worksheet sheet, CellAddress address, CellStyle style, Rect bounds)
     {

@@ -82,3 +82,8 @@ public sealed record BoxBorders
         PaddingRight = padding,
     };
 }
+
+public sealed record CharacterBorder(BorderLine? Line, double Padding = 0)
+{
+    public bool IsVisible => Line is { Width: > 0 };
+}

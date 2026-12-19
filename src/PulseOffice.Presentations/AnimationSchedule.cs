@@ -9,7 +9,12 @@ public readonly record struct ElementVisual(double Opacity, double OffsetX, doub
 {
     public static readonly ElementVisual Shown = new(1, 0, 0, 1);
 
-    public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole;
+    public IReadOnlyDictionary<int, ElementVisual>? Paragraphs { get; init; }
+
+    public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole && Paragraphs is null;
+
+    public ElementVisual OfParagraph(int paragraph) =>
+        Paragraphs is { } own && own.TryGetValue(paragraph, out var visual) ? visual : Shown;
 }
 
 public interface IAnimationScheduler
@@ -186,6 +191,15 @@ public sealed class AnimationScheduler : IAnimationScheduler
         var mine = schedule.Where(s => s.Effect.TargetId == elementId).ToList();
         if (mine.Count == 0) return ElementVisual.Shown;
 
+        var whole = VisualOf(mine.Where(s => s.Effect.Paragraph is null), timeMs, loopElapsedMs);
+        var paragraphs = mine.Where(s => s.Effect.Paragraph is >= 0).GroupBy(s => s.Effect.Paragraph!.Value).ToList();
+        return paragraphs.Count == 0
+            ? whole
+            : whole with { Paragraphs = paragraphs.ToDictionary(group => group.Key, group => VisualOf(group, timeMs, loopElapsedMs)) };
+    }
+
+    private ElementVisual VisualOf(IEnumerable<ScheduledEffect> mine, int timeMs, int loopElapsedMs)
+    {
         var visual = ElementVisual.Shown;
         var appeared = false;
 

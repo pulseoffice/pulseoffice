@@ -116,6 +116,7 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
         {
             logger.LogWarning("Media could not be opened: {Reason}: {Message}", ex.GetType().Name, ex.Message);
             Info = null;
+            return false;
         }
 
         if (Info is { } info && info.Duration > TimeSpan.Zero && (info.HasAudio || info.HasVideo)) return true;

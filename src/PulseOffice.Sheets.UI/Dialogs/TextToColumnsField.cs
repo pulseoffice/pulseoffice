@@ -28,8 +28,18 @@ public sealed record TextToColumnsChoice(
         return separators;
     }
 
+    public bool FixedWidth { get; init; }
+
+    public IReadOnlyList<int> Breaks { get; init; } = [];
+
+    public IReadOnlyList<SplitColumnType> ColumnTypes { get; init; } = [];
+
+    public bool IsUsable => FixedWidth || Separators().Count > 0;
+
     public TextToColumnsRequest Request(CellRange range) => new(range)
     {
+        FixedBreaks = FixedWidth ? Breaks : null,
+        ColumnTypes = ColumnTypes,
         Separators = Separators(),
         MergeSeparators = MergeSeparators,
         Quote = Qualifier switch
@@ -74,6 +84,11 @@ public sealed class TextToColumnsEditor : UserControl
     private readonly CheckBox _merge;
     private readonly ComboBox _qualifier;
     private readonly CheckBox _numbers;
+    private readonly ComboBox _mode;
+    private readonly TextBox _breaks;
+    private readonly StackPanel _delimitedOptions;
+    private readonly StackPanel _fixedOptions;
+    private readonly List<SplitColumnType> _types = [];
     private readonly Grid _preview = new();
     private readonly TextBlock _summary;
     private IReadOnlyList<string> _sample;
@@ -108,6 +123,23 @@ public sealed class TextToColumnsEditor : UserControl
             MinWidth = 96,
         };
         _qualifier.SelectionChanged += (_, _) => Update();
+
+        _types.AddRange(initial.ColumnTypes);
+        _mode = new ComboBox
+        {
+            ItemsSource = new[] { texts["textToColumns.mode.delimited"], texts["textToColumns.mode.fixed"] },
+            SelectedIndex = initial.FixedWidth ? 1 : 0,
+            MinWidth = 160,
+        };
+        Avalonia.Automation.AutomationProperties.SetName(_mode, texts["textToColumns.mode"]);
+        _breaks = new TextBox
+        {
+            Text = string.Join(", ", initial.Breaks),
+            PlaceholderText = texts["textToColumns.breaks.placeholder"],
+            MinWidth = 160,
+        };
+        Avalonia.Automation.AutomationProperties.SetName(_breaks, texts["textToColumns.breaks"]);
+        _breaks.TextChanged += (_, _) => Update();
 
         _summary = new TextBlock { FontSize = metrics.FontSizeSmall }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
@@ -150,14 +182,35 @@ public sealed class TextToColumnsEditor : UserControl
         }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
+        _delimitedOptions = new StackPanel
+        {
+            Spacing = metrics.SpacingSmall,
+            Children = { Caption(texts["tools.separators"]), separators, qualifierRow },
+        };
+        _fixedOptions = new StackPanel
+        {
+            Spacing = metrics.SpacingSmall,
+            Children = { Caption(texts["textToColumns.breaks"]), _breaks },
+        };
+        _mode.SelectionChanged += (_, _) => Update();
+
         Content = new StackPanel
         {
             Spacing = metrics.SpacingSmall,
             Children =
             {
-                Caption(texts["tools.separators"]),
-                separators,
-                qualifierRow,
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = metrics.SpacingSmall,
+                    Children =
+                    {
+                        new TextBlock { Text = texts["textToColumns.mode"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize },
+                        _mode,
+                    },
+                },
+                _delimitedOptions,
+                _fixedOptions,
                 options,
                 Caption(texts["textToColumns.preview"]),
                 preview,
@@ -176,7 +229,23 @@ public sealed class TextToColumnsEditor : UserControl
         _otherOn.IsChecked == true ? _other.Text ?? string.Empty : string.Empty,
         _merge.IsChecked == true,
         (TextQualifier)Math.Max(_qualifier.SelectedIndex, 0),
-        _numbers.IsChecked == true);
+        _numbers.IsChecked == true)
+    {
+        FixedWidth = _mode.SelectedIndex == 1,
+        Breaks = Breaks(),
+        ColumnTypes = [.. _types],
+    };
+
+    public ComboBox Mode => _mode;
+
+    public TextBox BreaksBox => _breaks;
+
+    public IReadOnlyList<ComboBox> TypeBoxes => [.. _preview.Children.OfType<ComboBox>()];
+
+    private IReadOnlyList<int> Breaks() =>
+        [.. (_breaks.Text ?? string.Empty).Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries)
+            .Select(part => int.TryParse(part, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var position) ? position : 0)
+            .Where(position => position > 0).Distinct().Order()];
 
     public void Resample(IReadOnlyList<string> sample)
     {
@@ -208,10 +277,13 @@ public sealed class TextToColumnsEditor : UserControl
 
     private void Update()
     {
-        if (_preview is null || _summary is null || _qualifier is null || _numbers is null) return;
+        if (_preview is null || _summary is null || _qualifier is null || _numbers is null || _mode is null || _breaks is null
+            || _delimitedOptions is null || _fixedOptions is null) return;
         Changed?.Invoke(this, EventArgs.Empty);
 
-        var request = Choice.Request(_field.Range);
+        _delimitedOptions.IsVisible = _mode.SelectedIndex == 0;
+        _fixedOptions.IsVisible = _mode.SelectedIndex == 1;
+        var request = Choice.Request(_field.Range) with { ColumnTypes = [] };
         var rows = _sample.Select(line => _field.Splitter.Split(line, request)).ToList();
         var widest = rows.Count == 0 ? 0 : rows.Max(row => row.Count);
         var width = Math.Min(PreviewColumns, widest);
@@ -221,16 +293,40 @@ public sealed class TextToColumnsEditor : UserControl
         _preview.RowDefinitions.Clear();
 
         for (var column = 0; column < width; column++) _preview.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-        for (var row = 0; row <= rows.Count; row++) _preview.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        for (var row = 0; row <= rows.Count + 1; row++) _preview.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
         for (var column = 0; column < width; column++)
+        {
             Cell(CellAddress.ColumnName(_field.Range.Start.Column + column), 0, column, header: true);
+            _preview.Children.Add(TypeBox(column));
+        }
 
         for (var row = 0; row < rows.Count; row++)
             for (var column = 0; column < Math.Min(width, rows[row].Count); column++)
-                Cell(rows[row][column], row + 1, column, header: false);
+                Cell(rows[row][column], row + 2, column, header: false);
 
         _summary.Text = rows.Count == 0 ? _texts["textToColumns.noText"] : _texts.Format("textToColumns.columns", widest);
+    }
+
+    private ComboBox TypeBox(int column)
+    {
+        while (_types.Count <= column) _types.Add(SplitColumnType.General);
+        var box = new ComboBox
+        {
+            ItemsSource = Enum.GetValues<SplitColumnType>().Select(type => _texts["textToColumns.type." + type.ToString().ToLowerInvariant()]).ToList(),
+            SelectedIndex = (int)_types[column],
+            FontSize = _metrics.FontSizeSmall,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        Avalonia.Automation.AutomationProperties.SetName(box, _texts.Format("textToColumns.type.column", CellAddress.ColumnName(_field.Range.Start.Column + column)));
+        box.SelectionChanged += (_, _) =>
+        {
+            _types[column] = (SplitColumnType)Math.Max(box.SelectedIndex, 0);
+            Changed?.Invoke(this, EventArgs.Empty);
+        };
+        Grid.SetRow(box, 1);
+        Grid.SetColumn(box, column);
+        return box;
     }
 
     private void Cell(string text, int row, int column, bool header)

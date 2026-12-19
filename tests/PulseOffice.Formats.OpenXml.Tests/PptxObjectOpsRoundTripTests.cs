@@ -356,6 +356,26 @@ public sealed class PptxObjectOpsRoundTripTests
     }
 
     [Fact]
+    public void A_traced_shape_keeps_its_text_and_flip()
+    {
+        var (deck, slide) = Base();
+        var outline = new ShapeOutline([new ShapeFigure([new MoveSegment(new ShapePoint(0, 0)), new LineSegment(new ShapePoint(1, 0)), new LineSegment(new ShapePoint(0.5, 1)), CloseSegment.Instance])]);
+        var traced = new ShapeObject
+        {
+            Id = "t1",
+            Shape = ShapeKind.Rectangle,
+            Computed = new PulseOffice.Drawing.Shapes.Geometry.LiteralPathGeometry().From(outline),
+            Text = "Hello",
+            FlipHorizontal = true,
+        };
+        slide.Add(new ObjectElement { Id = "t1", Bounds = new DocumentRect(new Twip(1000), new Twip(1000), new Twip(4000), new Twip(3000)), Content = traced });
+
+        var read = Assert.Single(RoundTrip(deck).Slides[0].Elements.OfType<ObjectElement>().Select(o => o.Content).OfType<ShapeObject>(), shape => shape.Text == "Hello");
+        Assert.IsType<PulseOffice.Drawing.Shapes.Geometry.FormulaGeometry>(read.Computed);
+        Assert.True(read.FlipHorizontal);
+    }
+
+    [Fact]
     public void ConnectorSurvivesAsAGluedConnector()
     {
         var (deck, slide) = Base();

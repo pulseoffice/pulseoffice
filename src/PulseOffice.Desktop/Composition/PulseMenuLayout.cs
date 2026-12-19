@@ -199,6 +199,7 @@ public static class PulseMenuLayout
         ("deck.object.style", "format/object"),
         ("deck.chart.edit", "format/object"),
         ("deck.object.editFontwork", "format/object"),
+        ("deck.object.editFormula", "format/object"),
         ("deck.object.quickStyle", "format/object"),
         ("deck.object.fill", "format/object"),
         ("deck.object.lineColor", "format/object"),

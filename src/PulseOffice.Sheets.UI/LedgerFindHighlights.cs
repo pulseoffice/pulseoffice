@@ -4,7 +4,7 @@ using PulseOffice.Sheets.Engine.Operations;
 
 namespace PulseOffice.Sheets.UI;
 
-public sealed record LedgerFindQuery(string Query, SearchOptions Options, int SheetIndex);
+public sealed record LedgerFindQuery(string Query, SearchOptions Options, int SheetIndex, CellRange? Scope = null);
 
 public interface ILedgerFindHighlights
 {
@@ -52,12 +52,16 @@ public sealed class LedgerFindHighlights(ISheetSearch search) : ILedgerFindHighl
         if (!query.Options.AllSheets && sheetIndex != query.SheetIndex) return None;
         if (sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count) return None;
         var sheet = workbook.Sheets[sheetIndex];
-        if (entry.Sheet == sheet && entry.Revision == sheet.Revision && entry.Cells is { } cached) return cached;
+        var stamp = new Stamp(sheet.Revision, sheet.Layout.RowStyles.Revision, sheet.Layout.ColumnStyles.Revision, workbook.Styles.Styles.Count);
+        if (entry.Sheet == sheet && entry.Stamp == stamp && entry.Cells is { } cached) return cached;
         entry.Sheet = sheet;
-        entry.Revision = sheet.Revision;
-        entry.Cells = search.FindAll(sheet, query.Query, query.Options, styles: workbook.Styles).Select(match => match.Address).ToHashSet();
+        entry.Stamp = stamp;
+        var scope = sheetIndex == query.SheetIndex ? query.Scope : null;
+        entry.Cells = search.FindAll(sheet, query.Query, query.Options, scope, workbook.Styles).Select(match => match.Address).ToHashSet();
         return entry.Cells;
     }
+
+    private sealed record Stamp(long Cells, long RowStyles, long ColumnStyles, int Styles);
 
     private sealed class Entry(LedgerFindQuery query)
     {
@@ -65,7 +69,7 @@ public sealed class LedgerFindHighlights(ISheetSearch search) : ILedgerFindHighl
 
         public Worksheet? Sheet { get; set; }
 
-        public long Revision { get; set; } = -1;
+        public Stamp? Stamp { get; set; }
 
         public IReadOnlySet<CellAddress>? Cells { get; set; }
     }

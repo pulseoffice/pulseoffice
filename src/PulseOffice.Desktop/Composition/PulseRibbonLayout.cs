@@ -409,6 +409,7 @@ public static class PulseRibbonLayout
         ("deck.view.grid", "view/grid"),
         ("deck.view.rulers", "view/grid"),
         ("deck.view.onionSkin", "view/grid"),
+        ("deck.view.onionSkinOpacity", "view/grid"),
         ("deck.view.snap", "view/grid"),
         ("deck.view.guides", "view/grid"),
         ("deck.guide.", "view/grid"),

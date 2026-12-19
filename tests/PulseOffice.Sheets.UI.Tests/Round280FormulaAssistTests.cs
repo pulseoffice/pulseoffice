@@ -90,4 +90,28 @@ public sealed class Round280FormulaAssistTests
         Assert.Contains(runs, run => run.Text == "[sum_range]");
         Assert.True(assist.Tip.IsVisible);
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Ctrl_Shift_A_after_a_function_name_inserts_its_argument_names() => Session.Dispatch(() =>
+    {
+        var (box, assist, _) = Build();
+
+        box.Text = "=1+SUMIF";
+        box.CaretIndex = box.Text.Length;
+        var key = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.A, KeyModifiers = KeyModifiers.Control | KeyModifiers.Shift };
+
+        Assert.True(assist.HandleKey(key));
+        Assert.Equal("=1+SUMIF(range,criteria,[sum_range])", box.Text);
+        Assert.Equal("range", box.SelectedText);
+
+        box.Text = "=SUM(";
+        box.CaretIndex = box.Text.Length;
+        Assert.True(assist.InsertArgumentNames());
+        Assert.StartsWith("=SUM(", box.Text);
+        Assert.EndsWith(",…)", box.Text);
+
+        box.Text = "=A1";
+        box.CaretIndex = 3;
+        Assert.False(assist.InsertArgumentNames());
+    }, CancellationToken.None);
 }

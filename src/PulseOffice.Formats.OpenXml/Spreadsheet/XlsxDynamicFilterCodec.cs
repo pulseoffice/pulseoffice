@@ -44,6 +44,12 @@ internal sealed class XlsxDynamicFilterCodec
         };
     }
 
+    public DynamicFilter Build(AverageFilter average, double? mean) => new()
+    {
+        Type = average == AverageFilter.Above ? DynamicFilterValues.AboveAverage : DynamicFilterValues.BelowAverage,
+        Val = mean,
+    };
+
     public ColumnFilter Apply(ColumnFilter filter, DynamicFilter dynamic, Sheet? sheet, CellRange range)
     {
         var type = dynamic.Type?.Value;
@@ -51,9 +57,9 @@ internal sealed class XlsxDynamicFilterCodec
             if (known == type) return filter with { Period = period };
         if (Periods.FirstOrDefault(period => period.Type == type).Months is { } months)
             return filter with { AllowedValues = Matching(sheet, range, filter.ColumnOffset, months), IncludeBlanks = false };
+        if (type == DynamicFilterValues.AboveAverage) return filter with { Average = AverageFilter.Above };
+        if (type == DynamicFilterValues.BelowAverage) return filter with { Average = AverageFilter.Below };
         if (dynamic.Val?.Value is not { } value || !double.IsFinite(value)) return filter;
-        if (type == DynamicFilterValues.AboveAverage) return filter with { Criteria = ">" + Text(value) };
-        if (type == DynamicFilterValues.BelowAverage) return filter with { Criteria = "<" + Text(value) };
         if (dynamic.MaxVal?.Value is not { } max || !double.IsFinite(max)) return filter;
         return filter with { Criteria = ">=" + Text(value), SecondCriteria = "<" + Text(max), Join = CriteriaJoin.And };
     }

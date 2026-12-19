@@ -19,6 +19,7 @@ public sealed class DeckObjectDialogCommands(
     PulseOffice.UI.Controls.Formatting.IFormatPanelOpener format,
     ITextCatalog texts,
     IFontworkPrompt fontworks,
+    PulseOffice.Formulas.Editor.IFormulaPrompt formulas,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null) : IDeckObjectEditing
 {
     private IEnumerable<DeckFormatPanelCommand> PanelCommands()
@@ -39,6 +40,7 @@ public sealed class DeckObjectDialogCommands(
     private IEnumerable<DeckObjectDialog> Dialogs()
     {
         yield return new FontworkEditDialog(fontworks, context, dialogs, texts);
+        yield return new FormulaEditDialog(formulas, context, dialogs, texts);
     }
 
     private static bool IsChart(SlideElement element) => element is ObjectElement { Content: PulseOffice.Charts.ChartDefinition };

@@ -12,6 +12,7 @@ internal sealed class GridViewport
     private const double DefaultRowHeaderWidth = 44;
 
     private readonly SheetObjectEdges _edges = new();
+    private readonly IObjectStrokeHit _strokes;
     private const double DefaultColumnHeaderHeight = 20;
     private const double RowHeaderDigitWidth = 7;
     private const double RowHeaderPadding = 14;
@@ -21,8 +22,9 @@ internal sealed class GridViewport
     private readonly Dictionary<Worksheet, GridGeometry> _geometries = [];
     private readonly GridGeometry _detached;
 
-    public GridViewport(CalculationEngine engine, DesignTokens.Metrics metrics, int sheetIndex, Func<Size> bounds, Outline.IOutlineGutter gutter)
+    public GridViewport(CalculationEngine engine, DesignTokens.Metrics metrics, int sheetIndex, Func<Size> bounds, Outline.IOutlineGutter gutter, IObjectStrokeHit? strokes = null)
     {
+        _strokes = strokes ?? new ObjectStrokeHit(new StrokeHit());
         _engine = engine;
         Gutter = gutter;
         _bounds = bounds;
@@ -410,7 +412,8 @@ internal sealed class GridViewport
     }
 
     public bool ShowsObjectAt(PlacedObject placed, Point point) =>
-        BoundsOf(placed).Contains(point) && ObjectClip(placed).Contains(point);
+        BoundsOf(placed) is var bounds && bounds.Contains(point) && ObjectClip(placed).Contains(point)
+        && _strokes.Hits(placed.Content, new StrokeFrame(bounds.X, bounds.Y, bounds.Width, bounds.Height), point.X, point.Y, new StrokeHolder(false, false, RotationOf(placed)));
 
     public double RotationOf(PlacedObject placed) => placed.Content switch
     {

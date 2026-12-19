@@ -1,3 +1,4 @@
+using PulseOffice.Documents.Layout.Lines;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Layout.Inline;
 using PulseOffice.Documents.Layout.Tree;
@@ -91,7 +92,7 @@ public sealed class ParagraphEntries(
             ColumnBreakBefore = effective.ColumnBreakBefore ?? false,
             NextPageStyleName = effective.NextPageStyleName,
         };
-        var entry = new ParagraphEntry(block, request.Content, label, shaped, frame, settings.LineSpacing(block, effective), flow, composition)
+        var entry = new ParagraphEntry(block, request.Content, label, shaped, frame, Snapped(document, request.Story, effective, settings.LineSpacing(block, effective)), flow, composition)
         {
             Story = request.Story,
             StoryId = request.StoryId,
@@ -103,11 +104,17 @@ public sealed class ParagraphEntries(
         return entry;
     }
 
+    private LineSpacingRule Snapped(TextDocument document, StoryKind story, TextParagraph effective, LineSpacingRule rule) =>
+        story == StoryKind.Body && document.Styles.Page.Find(effective.PageStyleName ?? document.InitialPageStyle)?.TextGrid is { Mode: not TextGridMode.None } grid
+            ? new GridSpacing(rule, grid.Pitch)
+            : rule;
+
     private ParagraphDecoration? Decoration(TextParagraph effective)
     {
         var borders = effective.Borders ?? new BoxBorders();
-        if (effective.Background is null && !borders.HasLines) return null;
-        return new ParagraphDecoration(effective.Background, borders);
+        var fill = effective.Fill is { IsVisible: true } visible ? visible : null;
+        if (fill is null && !borders.HasLines) return null;
+        return new ParagraphDecoration(fill, borders);
     }
 
     private (TextParagraph Content, TextParagraph Effective, string Font) Resolve(StyleSheet sheet, ParagraphBlock block, TextParagraph content, string variant)

@@ -38,7 +38,7 @@ public sealed class OdtRoundTripTests
                 Align = TextAlign.Justify,
                 LineHeight = ParagraphLineHeight.AtLeast(14),
                 Hyphenation = new ParagraphHyphenation { MinimumWordLength = 6, MaximumConsecutive = 2 },
-                Background = 0xFFEEEEEE,
+                Fill = PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(0xFFEEEEEE),
                 Borders = BoxBorders.Uniform(new BorderLine(1, 0xFF336699), 3) with { Bottom = new BorderLine(2, 0xFF000000) { Style = BorderLineStyle.Double }, PaddingLeft = 5 },
                 TabStops = [new TabStop(100) { Alignment = TabAlignment.Decimal, DecimalCharacter = ',', Leader = TabLeader.Dots }],
             },

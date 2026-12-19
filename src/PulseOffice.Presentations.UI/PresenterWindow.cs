@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -30,6 +31,7 @@ public sealed class PresenterWindow : Window
     private Slide? _shownSlide;
     private readonly Presentation _deck;
     private readonly ShowSlideSetup _setup = new();
+    private readonly DeckSlideTitles _titles = new();
     private readonly IBrush _ink = new SolidColorBrush(Color.FromRgb(236, 238, 244));
     private readonly IBrush _edge = new SolidColorBrush(Color.FromArgb(90, 236, 238, 244));
 
@@ -67,6 +69,8 @@ public sealed class PresenterWindow : Window
 
         var prev = NavButton(InterfaceGlyphs.ChevronLeft, _texts["deck.presenter.previousStep"], _show.BackExternal);
         var advance = NavButton(InterfaceGlyphs.ChevronRight, _texts["deck.presenter.nextStep"], _show.AdvanceExternal);
+        var slides = NavButton(InterfaceGlyphs.Slides, _texts["deck.show.allSlides"], () => { });
+        slides.Click += (_, _) => OpenSlidePicker(slides);
 
         var timerBox = new StackPanel
         {
@@ -75,13 +79,14 @@ public sealed class PresenterWindow : Window
             Children = { Labelled("deck.presenter.elapsed", _elapsed), Labelled("deck.presenter.slideTime", _slideClock) },
         };
 
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto") };
         Grid.SetColumn(timerBox, 0);
         var spacer = new Control();
         Grid.SetColumn(spacer, 1);
         Grid.SetColumn(_counter, 2);
         Grid.SetColumn(prev, 3);
         Grid.SetColumn(advance, 4);
+        Grid.SetColumn(slides, 5);
         _counter.VerticalAlignment = VerticalAlignment.Center;
         _counter.Margin = new Thickness(0, 0, 12, 0);
         header.Children.Add(timerBox);
@@ -89,6 +94,7 @@ public sealed class PresenterWindow : Window
         header.Children.Add(_counter);
         header.Children.Add(prev);
         header.Children.Add(advance);
+        header.Children.Add(slides);
 
         var notesTitle = new TextBlock
         {
@@ -169,6 +175,27 @@ public sealed class PresenterWindow : Window
         ToolTip.SetTip(button, name);
         button.Click += (_, _) => { action(); Focus(); };
         return button;
+    }
+
+    private void OpenSlidePicker(Control host)
+    {
+        IShowSteering steering = _show;
+        var menu = new ContextMenu { MaxHeight = 480, Placement = PlacementMode.BottomEdgeAlignedRight };
+        var index = 0;
+        foreach (var slide in steering.Slides)
+        {
+            var item = new MenuItem { Header = $"{++index}  {_titles.Of(slide, _texts)}" };
+            if (ReferenceEquals(slide, steering.Shown)) item.FontWeight = FontWeight.SemiBold;
+            item.Click += (_, _) => steering.Show(slide);
+            menu.Items.Add(item);
+        }
+        menu.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(host.ContextMenu, menu)) host.ContextMenu = null;
+            Focus();
+        };
+        host.ContextMenu = menu;
+        menu.Open(host);
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

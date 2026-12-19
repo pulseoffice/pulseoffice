@@ -23,7 +23,7 @@ public sealed class DeckPrintLayoutTests
         var profile = operations.Print(document);
         operations.BuildPrintable(document, new PrintContent(1, false, true));
 
-        Assert.Equal(8, profile.Layouts.Count);
+        Assert.Equal(9, profile.Layouts.Count);
         Assert.NotNull(profile.IncludeHiddenLabel);
         Assert.Equal((DeckExportLayout.Notes, true), publisher.Printed);
     }

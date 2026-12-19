@@ -20,6 +20,7 @@
     <ProjectReference Include="../PulseOffice.Localization/PulseOffice.Localization.csproj" />
     <ProjectReference Include="../PulseOffice.Charts/PulseOffice.Charts.csproj" />
     <ProjectReference Include="../PulseOffice.Formulas/PulseOffice.Formulas.csproj" />
+    <ProjectReference Include="../PulseOffice.Formulas.Editor/PulseOffice.Formulas.Editor.csproj" />
     <ProjectReference Include="../PulseOffice.Data.UI/PulseOffice.Data.UI.csproj" />
     <ProjectReference Include="../PulseOffice.Formats/PulseOffice.Formats.csproj" />
     <ProjectReference Include="../PulseOffice.Formats.Pdf/PulseOffice.Formats.Pdf.csproj" />

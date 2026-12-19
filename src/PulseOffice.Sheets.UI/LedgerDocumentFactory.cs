@@ -73,7 +73,8 @@ public sealed class LedgerDocumentFactory(
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
     ICellEnterMove? enterMove = null,
     ILedgerFillToPrompt? fillTo = null,
-    PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null) : ILedgerDocumentFactory, IDocumentViewSource
+    PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
+    ISheetSelectionSet? groupedSheets = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -178,6 +179,12 @@ public sealed class LedgerDocumentFactory(
             if (Editable) _ = sheets.RenameAsync();
         };
         view.PointerSelectionEnded += (_, _) => formatBrush.SelectionEnded();
+        if (groupedSheets is not null)
+        {
+            void Group(object? sender, EventArgs e) => view.ShowGroupedSheets(groupedSheets.Sheets);
+            view.AttachedToVisualTree += (_, _) => { groupedSheets.Changed += Group; Group(null, EventArgs.Empty); };
+            view.DetachedFromVisualTree += (_, _) => groupedSheets.Changed -= Group;
+        }
         view.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) =>
         {
             if (e.Key != Avalonia.Input.Key.Escape) return;

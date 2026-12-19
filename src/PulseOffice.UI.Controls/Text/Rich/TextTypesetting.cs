@@ -12,9 +12,11 @@ public sealed class RunText(TextFieldResolver resolver, ITextCultures cultures)
 
     public string Shown(TextRun run, TextFields fields)
     {
-        var text = run.Field == TextFieldKind.None ? run.Text : resolver.Resolve(run, fields);
+        var text = Resolved(run, fields);
         return run.SmallCaps ? text.ToUpper(Culture(run, fields)) : text;
     }
+
+    public string Resolved(TextRun run, TextFields fields) => run.Field == TextFieldKind.None ? run.Text : resolver.Resolve(run, fields);
 
     public System.Globalization.CultureInfo Culture(TextRun? run, TextFields fields) => cultures.For(run?.Language, fields.Language);
 }
@@ -93,6 +95,16 @@ public sealed class RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, 
         if (Decorations(run, run.Outline ? ink : null) is { Count: > 0 } decorations) formatted.SetTextDecorations(decorations, start, length);
     }
 
+    public void ReduceSmallCapitals(FormattedText formatted, TextRun run, TextParagraph paragraph, string original, int runOffset, int start, int length)
+    {
+        if (!run.SmallCaps) return;
+        var em = typesetter.Em((run.FontSize ?? paragraph.FontSize) * (run.Baseline == TextBaseline.Normal ? 1.0 : 0.66) * SmallCapitalScale);
+        for (var index = 0; index < length; index++)
+            if (runOffset + index < original.Length && char.IsLower(original[runOffset + index])) formatted.SetFontSize(em, start + index, 1);
+    }
+
+    private const double SmallCapitalScale = 0.8;
+
     private TextDecorationCollection Decorations(TextRun run, IBrush? stroke)
     {
         var decorations = new TextDecorationCollection();
@@ -157,6 +169,8 @@ public sealed record TypesetLine(
     IReadOnlyList<TypesetSegment> Segments, FormattedText? Label, double LabelX, double Before, double After, int Offset, TextParagraph Paragraph)
 {
     public TypesetBulletPicture? Picture { get; init; }
+
+    public double LabelY { get; init; }
 
     public double Height => Math.Max(Segments.Count == 0 ? 0 : Segments.Max(segment => segment.Y + segment.Text.Height), Picture?.Box.Bottom ?? 0);
 
@@ -232,7 +246,12 @@ public sealed class StyledParagraph(
             if (shown.Length == 0) continue;
             var from = Math.Max(position, start);
             var to = Math.Min(position + shown.Length, end);
-            if (to > from) styler.Apply(formatted, piece, run, paragraph, from - start, to - from);
+            if (to > from)
+            {
+                styler.Apply(formatted, piece, run, paragraph, from - start, to - from);
+                if (run.SmallCaps && runText.Resolved(run, fields) is { } original && original.Length == shown.Length)
+                    styler.ReduceSmallCapitals(formatted, run, paragraph, original, from - position, from - start, to - from);
+            }
             position += shown.Length;
         }
         return formatted;

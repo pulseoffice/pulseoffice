@@ -47,4 +47,34 @@ public sealed class FolioPageDialogTests
 
         Assert.Equal((2, 2.5, 3, 1.5), (Math.Round(style.Margins.Top.ToCentimeters(), 2), Math.Round(style.Margins.Bottom.ToCentimeters(), 2), Math.Round(style.Margins.Left.ToCentimeters(), 2), Math.Round(style.Margins.Right.ToCentimeters(), 2)));
     }
+
+    [Fact]
+    public void LaGrigliaDelTestoELAltezzaMassimaDelleNoteSiScrivonoNelloStile()
+    {
+        var style = new PageStyle("Default");
+        var values = new Dictionary<string, object>
+        {
+            ["size"] = 0,
+            ["orientation"] = 0,
+            ["margins"] = new PageMargins(2, 2, 2, 2),
+            ["noteMaximum"] = 4.0,
+            ["gridMode"] = 1,
+            ["gridLines"] = 30.0,
+            ["gridBase"] = 18.0,
+            ["gridRuby"] = 2.0,
+            ["gridWidth"] = 10.5,
+            ["gridSnap"] = true,
+            ["gridDisplay"] = true,
+            ["gridPrint"] = false,
+            ["gridColor"] = "#C0C0C0",
+        };
+
+        Tabs().Write(style, [], values);
+
+        Assert.Equal(4, Math.Round(style.FootnoteMaximumHeight.ToCentimeters(), 2));
+        Assert.Equal(new PageTextGrid { Mode = TextGridMode.Lines, LinesPerPage = 30, BaseHeight = 18, RubyHeight = 2 }, style.TextGrid);
+        values["gridMode"] = 0;
+        Tabs().Write(style, [], values);
+        Assert.Null(style.TextGrid);
+    }
 }

@@ -32,10 +32,11 @@ public enum CellStyleProperties : long
     Locked = 1L << 25,
     Language = 1L << 26,
     Direction = 1L << 27,
+    Asian = 1L << 28,
 
     Font = FontFamily | FontSize | Bold | Italic | Underline | DoubleUnderline | Overline | Strikethrough | Shadow | Outline | Script | FontColor,
     Borders = BorderLeft | BorderTop | BorderRight | BorderBottom | DiagonalUp | DiagonalDown,
-    Alignment = Horizontal | Vertical | Wrap | Rotation | Indent | Direction,
+    Alignment = Horizontal | Vertical | Wrap | Rotation | Indent | Direction | Asian,
     All = Font | Background | Borders | Alignment | NumberFormat | Locked | Language,
 }
 
@@ -90,12 +91,14 @@ public sealed class CellStyleLayering : ICellStyleLayering
         new(CellStyleProperties.Rotation, (a, b) => a.RotationDegrees == b.RotationDegrees, (to, from) => to with { RotationDegrees = from.RotationDegrees }),
         new(CellStyleProperties.Indent, (a, b) => a.Indent == b.Indent, (to, from) => to with { Indent = from.Indent }),
         new(CellStyleProperties.NumberFormat, (a, b) => a.NumberFormatId == b.NumberFormatId, (to, from) => to with { NumberFormatId = from.NumberFormatId }),
-        new(CellStyleProperties.Locked, (a, b) => a.Locked == b.Locked && a.HideFormula == b.HideFormula, (to, from) => to with { Locked = from.Locked, HideFormula = from.HideFormula })
+        new(CellStyleProperties.Locked, (a, b) => a.Locked == b.Locked && a.HideFormula == b.HideFormula && a.HideWhenPrinting == b.HideWhenPrinting,
+            (to, from) => to with { Locked = from.Locked, HideFormula = from.HideFormula, HideWhenPrinting = from.HideWhenPrinting })
         {
             Get = style => style.Locked,
             Set = (style, value) => style with { Locked = value },
         },
         new(CellStyleProperties.Direction, (a, b) => a.Direction == b.Direction, (to, from) => to with { Direction = from.Direction }),
+        new(CellStyleProperties.Asian, (a, b) => a.Asian == b.Asian, (to, from) => to with { Asian = from.Asian }),
         new(CellStyleProperties.Language, (a, b) => a.Language == b.Language, (to, from) => to with { Language = from.Language }),
     ];
 

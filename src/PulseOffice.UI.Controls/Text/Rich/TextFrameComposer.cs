@@ -77,17 +77,10 @@ public sealed class TextFrameComposer(IListLabels labels) : ITextFrameComposer
         }
 
         var composed = columns == 1
-            ? new ComposedTextFrame(area, mirrored ? _mirror.Bands(lines) : lines, Ordered(lines, _placement.Tops(lines, area, frame.Anchor, height), mirrored))
+            ? new ComposedTextFrame(area, lines, _placement.Tops(lines, area, frame.Anchor, height))
             : _columns.Distribute(area, lines, _placement.Tops(lines, area, TextAnchor.Top, height), columns, area.Inner.Width + spacing);
+        if (mirrored) composed = _mirror.Columns(composed);
         return composed with { Placement = placement, FontFactor = factor };
-    }
-
-    private IReadOnlyList<double> Ordered(IReadOnlyList<TypesetLine> lines, IReadOnlyList<double> tops, bool mirrored)
-    {
-        if (!mirrored || lines.Count < 2) return tops;
-        var first = tops.Min();
-        var last = Enumerable.Range(0, lines.Count).Max(index => tops[index] + lines[index].Height);
-        return [.. Enumerable.Range(0, lines.Count).Select(index => first + last - tops[index] - lines[index].Height)];
     }
 
     private (IReadOnlyList<TypesetLine> Lines, double Factor) Shrink(Func<double, IReadOnlyList<TypesetLine>> typeset, Func<IReadOnlyList<TypesetLine>, bool> fits)
@@ -115,7 +108,29 @@ public sealed class TextLineMirror
         [.. lines.Select(line => line.Segments.Count < 2 ? line : line with
         {
             Segments = [.. line.Segments.Select(segment => segment with { Y = line.Height - segment.Y - segment.Text.Height })],
+            LabelY = line.Label is { } label ? Math.Max(0, line.Height - line.LabelY - label.Height) : line.LabelY,
+            Picture = line.Picture is { } picture ? picture with { Box = picture.Box.WithY(line.Height - picture.Box.Bottom) } : null,
         })];
+
+    public IReadOnlyList<double> Ordered(IReadOnlyList<TypesetLine> lines, IReadOnlyList<double> tops)
+    {
+        if (lines.Count < 2) return tops;
+        var first = tops.Min();
+        var last = Enumerable.Range(0, lines.Count).Max(index => tops[index] + lines[index].Height);
+        return [.. Enumerable.Range(0, lines.Count).Select(index => first + last - tops[index] - lines[index].Height)];
+    }
+
+    public ComposedTextFrame Columns(ComposedTextFrame composed)
+    {
+        var tops = composed.Tops.ToArray();
+        foreach (var column in Enumerable.Range(0, composed.Lines.Count).GroupBy(composed.Shift))
+        {
+            var indices = column.ToArray();
+            var ordered = Ordered([.. indices.Select(index => composed.Lines[index])], [.. indices.Select(index => composed.Tops[index])]);
+            for (var at = 0; at < indices.Length; at++) tops[indices[at]] = ordered[at];
+        }
+        return composed with { Lines = Bands(composed.Lines), Tops = tops };
+    }
 }
 
 public sealed class TextColumns

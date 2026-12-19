@@ -20,8 +20,7 @@ public sealed class GuiBatterySlideSelectionTests
         var context = new ActiveDeckContext();
         Slide? Current() => deck.Slides.Count > 1 ? deck.Slides[1] : deck.Slides[0];
         context.Attach(new DeckTarget(deck, actions, Current, () => deck.IndexOf(Current()!), () => { },
-            _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null,
-            () => Task.CompletedTask, _ => { }, () => DeckViewMode.Normal, () => null,
+            _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null, _ => { }, () => DeckViewMode.Normal, () => null,
             () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
             new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null)
         {

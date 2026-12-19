@@ -121,6 +121,7 @@ public sealed class ParagraphShaper(ITextMeasurer measurer, IRunFonts fonts, IHy
         var runOf = new int[length];
         var display = new System.Text.StringBuilder(length);
         var runs = new List<ShapedRun>();
+        double[]? turnedAdvances = null;
         var offset = 0;
         foreach (var run in source)
         {
@@ -128,10 +129,16 @@ public sealed class ParagraphShaper(ITextMeasurer measurer, IRunFonts fonts, IHy
             var typeset = typesetter.Typeset(run, font);
             display.Append(typeset.Text);
             Array.Copy(typeset.Advances, 0, advances, offset, typeset.Advances.Length);
+            if (typeset.TurnedAdvances is { } natural) Array.Copy(natural, 0, turnedAdvances ??= new double[length], offset, natural.Length);
             foreach (var span in typeset.Spans)
             {
                 for (var i = span.Start; i < span.End; i++) runOf[offset + i] = runs.Count;
-                runs.Add(new ShapedRun(run, span.Font, fonts.ShiftOf(run), measurer.Metrics(span.Font), offset + span.Start, offset + span.End, measurer.Advances(span.Font, "-")[0]));
+                var metrics = measurer.Metrics(span.Font);
+                var turned = typeset.TurnedAdvances is { } own ? own.Skip(span.Start).Take(span.End - span.Start).Sum() : 0;
+                runs.Add(new ShapedRun(run, span.Font, fonts.ShiftOf(run), turned > 0 ? metrics with { Ascent = Math.Max(metrics.Ascent, turned) } : metrics, offset + span.Start, offset + span.End, measurer.Advances(span.Font, "-")[0])
+                {
+                    TurnedLength = turned,
+                });
             }
             offset += run.Text.Length;
         }
@@ -147,7 +154,7 @@ public sealed class ParagraphShaper(ITextMeasurer measurer, IRunFonts fonts, IHy
             : Label(request.Label, runs[0].Font with { Size = runs[0].Style.FontSize ?? fallbackFont.Size });
         var points = request.Hyphenation is { Enabled: true } rules ? limits.Apply(text, hyphenation.Find(text, request.Language), rules) : new HashSet<int>();
         var drop = request.Paragraph.DropCap is { IsActive: true } cap ? drops.Shape(cap, text, advances, runs[0]) : null;
-        return new ShapedParagraph(text, advances, runOf, runs, measurer.Metrics(fallbackFont), label, points) { Drop = drop, Direction = request.Paragraph.Direction };
+        return new ShapedParagraph(text, advances, runOf, runs, measurer.Metrics(fallbackFont), label, points) { Drop = drop, Direction = request.Paragraph.Direction, TurnedAdvances = turnedAdvances };
     }
 
     private ShapedLabel Raised(ListLabelPlacement placement, TextRun style, string family)
