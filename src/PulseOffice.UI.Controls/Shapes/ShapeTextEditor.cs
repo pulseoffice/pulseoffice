@@ -113,7 +113,12 @@ public sealed class ShapeTextEditor : Decorator
         }, DispatcherPriority.Input);
     }
 
-    public void Attach(PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection primary) => primary.Attach(_box);
+    public void Attach(PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection primary)
+    {
+        ArgumentNullException.ThrowIfNull(primary);
+        primary.Attach(_box);
+        _inline.PrimarySelection = primary;
+    }
 
     public ShapeTextEditor() : this(new ShapeTextEditing(), new ShapeTextInk(), new ShapeBrushes(), new PulseOffice.UI.Controls.Text.TextEditingFocus(), new CaretWord()) { }
 

@@ -267,9 +267,19 @@ public sealed class InlineTextEditor : Decorator, IInlineImeSurface
         base.OnDetachedFromVisualTree(e);
     }
 
+    public PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? PrimarySelection { get; set; }
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        if (PrimarySelection is { } primary && e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed && Frame is not null && !IsComposing && !Box.IsReadOnly)
+        {
+            var at = IndexAt(e.GetPosition(this));
+            e.Handled = true;
+            if (!Box.IsFocused) Box.Focus();
+            _ = primary.PasteAsync(Box, at);
+            return;
+        }
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || Frame is null || IsComposing) return;
 
         var text = Box.Text ?? string.Empty;

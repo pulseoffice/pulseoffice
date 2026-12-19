@@ -7935,6 +7935,7 @@
   "ledger.object.anchoring.move": "Move but don't size with cells",
   "ledger.object.anchoring.fixed": "Don't move or size with cells",
   "folio.goToPage.counting": "Page {0} of {1}… (laying out)",
+  "folio.layoutPending.notice": "Laying out the rest of the document… {0} pages so far",
   "folio.goToPage.position": "Page {0} of {1}",
   "folio.words.total": "{0} words",
   "folio.words.selected": "{0} of {1} words",

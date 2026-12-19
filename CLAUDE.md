@@ -436,7 +436,7 @@ Central package management in `Directory.Packages.props`: **versions are never w
     module language's spelling dictionary on the worker, the shell coalesces context refreshes and fills menus on
     opening, and slide tiles build their slide view only when realized. Since 2026-12-18 long Folio documents (400+
     top-level blocks) show the layout of their first 120 blocks while the whole document is paginated in the background
-    on a frozen copy (`IFolioProgressiveLayout`); they stay read-only until the whole layout is adopted, and print, PDF and
+    on a frozen copy (`IFolioProgressiveLayout`); they stay read-only until the whole layout is adopted, the canvas draws a localized "layout in progress" notice after the last laid-out page meanwhile (`IFolioPendingLayoutNotice`), and print, PDF and
     statistics wait for it. Log: docs/worklog.md, "Large-file opening pipeline",
     "Large-file opening, round 2" and "Large-file opening, round 3".
 

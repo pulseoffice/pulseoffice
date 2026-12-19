@@ -6,6 +6,8 @@ public static class DesignTokens
 {
     public const string ShellAccent = "#5D5FEF";
 
+    public const string SplashNight = "#0A0E1A";
+
     public const double SubtleAccentOpacity = 0.14;
 
     public const double SubtleAccentOpacityOnDark = 0.26;

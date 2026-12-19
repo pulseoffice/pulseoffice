@@ -7935,6 +7935,7 @@
   "ledger.object.anchoring.move": "Déplacer sans dimensionner avec les cellules",
   "ledger.object.anchoring.fixed": "Ne pas déplacer ni dimensionner avec les cellules",
   "folio.goToPage.counting": "Page {0} sur {1}… (mise en page)",
+  "folio.layoutPending.notice": "Mise en page du reste du document… {0} pages pour l’instant",
   "folio.goToPage.position": "Page {0} sur {1}",
   "folio.words.total": "{0} mots",
   "folio.words.selected": "{0} sur {1} mots",

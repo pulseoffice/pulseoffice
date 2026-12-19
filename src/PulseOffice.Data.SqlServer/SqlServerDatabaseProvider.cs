@@ -28,7 +28,9 @@ public sealed class SqlServerDatabaseProvider(ICredentialStore credentials) : Ad
 
     protected override string ListTablesSql => "SELECT TABLE_SCHEMA + '.' + TABLE_NAME FROM INFORMATION_SCHEMA.TABLES ORDER BY TABLE_SCHEMA, TABLE_NAME";
 
-    public override FieldSelectionDialect FieldSelection { get; } = new(FieldSelectionStyle.Positional, true);
+    private static readonly FieldSelectionDialect Positional = new(FieldSelectionStyle.Positional, "OFFSET 0 ROWS");
+
+    public override FieldSelectionDialect FieldSelectionFor(string? serverVersion) => Positional;
 
     public override string QuoteIdentifier(string identifier) =>
         "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]";

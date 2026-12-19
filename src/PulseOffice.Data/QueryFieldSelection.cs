@@ -8,9 +8,9 @@ public enum FieldSelectionStyle
     Positional,
 }
 
-public sealed record FieldSelectionDialect(FieldSelectionStyle Style, bool OrderedSubqueriesNeedOffset)
+public sealed record FieldSelectionDialect(FieldSelectionStyle Style, string? OrderKeepingSuffix)
 {
-    public static FieldSelectionDialect NamesOnly { get; } = new(FieldSelectionStyle.NamesOnly, false);
+    public static FieldSelectionDialect NamesOnly { get; } = new(FieldSelectionStyle.NamesOnly, null);
 }
 
 public interface IQueryFieldSelection
@@ -28,7 +28,7 @@ public sealed class QueryFieldSelection(IConnectionDirectory connections, Databa
     {
         ArgumentNullException.ThrowIfNull(result);
         if (result.Columns.Count < 2 || Provider(connectionId) is not { } provider) return false;
-        return provider.FieldSelection.Style == FieldSelectionStyle.Positional || HasDistinctNames(result);
+        return provider.FieldSelectionFor(result.ServerVersion).Style == FieldSelectionStyle.Positional || HasDistinctNames(result);
     }
 
     public QueryFields? Choose(string connectionId, string sql, QueryResult fetched, IReadOnlyList<int> kept)
@@ -42,8 +42,9 @@ public sealed class QueryFieldSelection(IConnectionDirectory connections, Databa
         if (!CanChoose(connectionId, fetched) || Provider(connectionId) is not { } provider) return null;
         var body = sql.TrimEnd();
         while (body.EndsWith(';')) body = body[..^1].TrimEnd();
-        if (provider.FieldSelection.OrderedSubqueriesNeedOffset) body = WithOffsetAfterOrdering(body);
-        var rewritten = provider.FieldSelection.Style == FieldSelectionStyle.Positional
+        var dialect = provider.FieldSelectionFor(fetched.ServerVersion);
+        if (dialect.OrderKeepingSuffix is { } suffix) body = KeepingOrder(body, suffix);
+        var rewritten = dialect.Style == FieldSelectionStyle.Positional
             ? Positional(provider, body, fetched, chosen)
             : ByName(provider, body, fetched, chosen);
         var result = fetched with
@@ -83,14 +84,14 @@ public sealed class QueryFieldSelection(IConnectionDirectory connections, Databa
         return $"{head},\n{Alias} ({names}) AS (\n{body[main.Start..]}\n) SELECT {list} FROM {Alias}";
     }
 
-    private string WithOffsetAfterOrdering(string body)
+    private string KeepingOrder(string body, string suffix)
     {
         var words = scanner.Words(body);
         var order = words.Select((word, position) => (word, position))
             .LastOrDefault(pair => pair.word.Word == "ORDER" && pair.position + 1 < words.Count && words[pair.position + 1].Word == "BY");
         if (order.word is null) return body;
         var after = words.Skip(order.position + 2).Select(word => word.Word).ToList();
-        if (after.Contains("OFFSET") || after.Contains("FOR")) return body;
+        if (after.Contains("OFFSET") || after.Contains("FOR") || after.Contains("LIMIT") || after.Contains("FETCH")) return body;
         var selects = words.Take(order.position).Select((word, position) => (word, position)).Where(pair => pair.word.Word == "SELECT").ToList();
         if (selects.Count > 0)
         {
@@ -98,6 +99,6 @@ public sealed class QueryFieldSelection(IConnectionDirectory connections, Databa
             var next = words.Skip(last + 1).Take(2).Select(word => word.Word).ToList();
             if (next.FirstOrDefault() == "TOP" || next.Count == 2 && next[0] is "DISTINCT" or "ALL" && next[1] == "TOP") return body;
         }
-        return body + " OFFSET 0 ROWS";
+        return body + " " + suffix;
     }
 }

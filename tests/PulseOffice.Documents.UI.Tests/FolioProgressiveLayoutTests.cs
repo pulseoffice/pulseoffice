@@ -48,4 +48,26 @@ public sealed class FolioProgressiveLayoutTests
         Assert.Equal(full.Pages.Count, pending.PagesSoFar);
         Assert.Equal(full.Pages.Count, editor.Layout.Pages.Count);
     }, CancellationToken.None);
+
+    [Fact]
+    public Task A_pending_layout_shows_a_notice_after_the_head_until_it_completes() => FolioScene.Session.Dispatch(async () =>
+    {
+        var scene = new FolioScene();
+        var editing = scene.Services.GetRequiredService<FolioEditingServices>();
+        var notice = new FolioPendingLayoutNotice(scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>());
+        var document = Long(3);
+        var engine = editing.Engines();
+        var layout = engine.Layout(document);
+        using var gate = new ManualResetEventSlim();
+        var pending = new FolioProgressiveLayout(_ => { gate.Wait(); return layout; });
+        using var editor = new FolioEditor(new FolioPreparation(document, engine, layout, pending), new UndoStack(), editing, () => false);
+
+        var shown = notice.Caption(editor);
+        gate.Set();
+        await pending.Completed;
+
+        Assert.False(string.IsNullOrEmpty(shown));
+        Assert.Contains(layout.Pages.Count.ToString(System.Globalization.CultureInfo.CurrentCulture), shown);
+        Assert.Null(notice.Caption(editor));
+    }, CancellationToken.None);
 }

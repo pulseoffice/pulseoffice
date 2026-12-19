@@ -875,7 +875,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Deck show: the remote control and the presenter buttons still move the show while a question is open over it.
 
 ## Large-file opening (2026-12-15)
-- Done 2026-12-18 (build-b): long Folio documents (400+ top-level blocks) show the layout of their first 120 blocks while the whole document is paginated in the background on a frozen copy; read-only until adopted, page status counts pages. Left: pages after the head are not shown (blank) until the whole layout arrives; print, PDF and statistics block until it does; not measured live on the 1,177-page file.
+- Done 2026-12-18 (build-b): long Folio documents (400+ top-level blocks) show the layout of their first 120 blocks while the whole document is paginated in the background on a frozen copy; read-only until adopted, page status counts pages. Pages after the head are no longer left blank: since 2026-12-19 a localized "laying out the rest of the document… n pages so far" notice is drawn after the last laid-out page while the run is pending. Left: print, PDF and statistics block until it does; not measured live on the 1,177-page file.
 - Folio: word completion learning (`FolioEditingServices.Assist.Learn`) over the whole document (0.2 s for 20,000 paragraphs) can move into preparation.
 - Deck: 1.4–1.8 s freeze on a 300-slide deck; the filmstrip builds and renders every tile eagerly. Build tiles lazily as
   they scroll into view.
@@ -888,7 +888,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 - Done 2026-12-18 (build-b): caret stop before inline objects (Left, Right, Home), typing and Enter there go before the object; Home/End leave a selected inline picture; typing replaces it in one step. Left: a click on the left half of an inline object does not yet place the caret before it.
 - Done 2026-12-18 (build-b): an inline object starting a copied range is carried; object-only selections are offered as objects to the other modules.
-- Done 2026-12-18 (build-b): PRIMARY in the Ledger cell editor and in Ledger and Deck shape text (`TextBoxPrimarySelection`). Not seen live.
+- Done 2026-12-18 (build-b): PRIMARY in the Ledger cell editor and in Ledger and Deck shape text (`TextBoxPrimarySelection`). Seen live 2026-12-19; Deck text boxes and middle-click in inline editors fixed then. Left: typing the first character into a Ledger cell offers that character as PRIMARY (the cell editor briefly selects it).
 - Not seen live: file-list paste and the `STRING` Latin-1 target (no X clipboard tool on the test machine); ruby base edit and font no-match message have no automated test.
 
 - Round 2 (2026-12-15) closed Folio's first pagination, word learning and counting (now in preparation), lazy Deck tile
@@ -903,7 +903,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
     runs in preparation, behind the status-bar bar.
 ## From Linux battery F1.1 recheck to F2.4 fixes (2026-12-15)
 
-- Done 2026-12-18 (build-b): CLIPBOARD owned by our X11 owner for copies with text (Latin-1 STRING, UTF-8 targets, HTML, RTF, PNG, packages). Left: deferred PNG representations are not served by our owner; not verified live with an X clipboard tool; Wayland-only sessions keep Avalonia's clipboard.
+- Done 2026-12-18 (build-b): CLIPBOARD owned by our X11 owner for copies with text (Latin-1 STRING, UTF-8 targets, HTML, RTF, PNG, packages). Verified live 2026-12-19 on Xvfb with an external Xlib client (Ledger, Folio, Deck; UTF-8 and Latin-1). Left: deferred PNG representations are not served by our owner; Wayland-only sessions keep Avalonia's clipboard.
 - Folio: a line of a right-aligned paragraph not drawn while a modal veil is shown (seen twice, not reproduced here).
 - DOCX: page-style breaks inside a multi-column region (`SectionBlock` with columns) are still written only as the region's own section.
 - Folio: typing over a selected inline picture (Word replaces it) and End with an object selected are not handled; only paste no longer selects.
@@ -1107,4 +1107,4 @@ preview at once.
   (`RasterImageObject.Crop`) and described by `ContentDescription`. Recheck after the frame fix.
 
 ## Build-b leftovers (2026-12-18)
-- External data fields step: positional selection uses a CTE with a column list (`WITH pulse_fields (...)`); SQL Server ordered queries get `OFFSET 0 ROWS`. ODBC keeps name-based selection. Not run against live SQL Server, PostgreSQL or MySQL servers.
+- Done 2026-12-19 (live checks): external data fields step run against live PostgreSQL 16, MySQL 8.0 and 5.7, MariaDB 11 and SQL Server 2022; MySQL before 8.0 falls back to names, MariaDB ordered queries get an order-keeping LIMIT. Left: SQL Server before 2012 (no OFFSET) not handled; ODBC keeps name-based selection.

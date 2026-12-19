@@ -17118,3 +17118,43 @@ Built on branch `build-b`; tests written, not run (user decision 2026-12-16); th
   `MacroRenameBindingsTests`, `MacroRenameInteractionsTests`, `UnsavedWorkCloseTests`, `FolioPrintMarkupTests`,
   `FolioInlineObjectStopTests`, `ClipboardTests` (inline object at the range start), `LinuxClipboardOwnershipTests`,
   `FolioProgressiveLayoutTests`.
+
+## Folio progressive layout: no blank pages (2026-12-19)
+While a long Folio document was paginated in the background, the view showed only the head's pages with nothing after
+them, read as blank pages. Intermediate partial layouts were considered and rejected: the paginator's page boxes carry no
+page stories (headers, footers, numbering) until `Finish`, and the page-count passes can still move early pages, so
+adopting them would show wrong pages. Instead the canvas reserves a band after the last laid-out page and draws a notice
+in it, "Laying out the rest of the document… n pages so far" in the five languages (`folio.layoutPending.notice`), from
+`IFolioPendingLayoutNotice` (`FolioCanvasServices.PendingLayout`); it refreshes with the existing every-ten-pages
+`Advanced` event and disappears when the whole layout is adopted. Scrolling stays bounded by real pages; print, PDF and
+statistics still wait for the whole layout. Test: `FolioProgressiveLayoutTests`.
+## Live checks: Linux clipboard and external data servers (2026-12-19)
+- Linux clipboard, checked live on an Xvfb display with the Debug build and an external Xlib client (a small ctypes
+  script that reads and owns selections; no clipboard tool installed). CLIPBOARD: copies from Ledger (cell), Folio
+  (text) and Deck (text box object) are served with TARGETS, UTF8_STRING, TEXT, `text/plain;charset=utf-8`, Latin-1
+  `STRING`, `text/plain`, HTML, RTF (Folio, Deck), PNG (Deck) and the ODF and OOXML package types; text with accented
+  letters, the euro sign and an emoji comes back intact in UTF-8, and `STRING` gives `?` for what Latin-1 lacks. Text
+  owned by the external client pastes into a Ledger cell, Folio and Deck with the same characters. The copy stays
+  served while the app runs (read again two minutes later, after opening another document). PRIMARY: selecting text in the
+  Ledger cell editor offers it; middle-click in the cell editor inserts the external PRIMARY text.
+- Defects found and fixed: Deck text boxes and placeholders are edited in a `TextBox` built per edit by
+  `DeckTextEditing`, which was never given `TextBoxPrimarySelection`, so selecting there offered nothing; it now
+  attaches each new editor. The shared `InlineTextEditor` (Deck text and Ledger and Deck shape text) keeps its
+  `TextBox` out of hit testing, so a middle-click never reached the PRIMARY handler; the inline editor now handles the
+  middle button itself and pastes at the clicked character (`ITextBoxPrimarySelection.PasteAsync(box, at)`). A plain
+  text box pastes at the pointer too (the presenter's caret at the point), not at the old caret. A paste no longer
+  takes PRIMARY with the pasted text, and selecting the same text again after another client took PRIMARY offers it
+  again (`ISelectionClipboard.Owns`). Latin-1 `STRING` writes one `?` per character outside Latin-1 (an emoji gave
+  two).
+- External data field selection, run against throwaway containers through the native drivers
+  (`FieldSelectionLiveTests`, skipped unless a server listens on the port used by `LiveServers`): PostgreSQL 16, MySQL
+  8.0, MariaDB 11, MySQL 5.7 and SQL Server 2022. Queries with duplicate and spaced column names, an outer ORDER BY,
+  and a query with its own CTE are rewritten, rerun and compared with the in-memory preview, including row order.
+  Defects found and fixed: MySQL before 8.0 has no CTEs, so the rewritten query failed with a syntax error; the dialect
+  now depends on the server version the driver reports (`IDatabaseProvider.FieldSelectionFor`,
+  `QueryResult.ServerVersion`): MySQL before 8.0 and MariaDB before 10.2 fall back to name-based selection (distinct
+  names only). MariaDB drops an ORDER BY inside a CTE or derived table, so the chosen rows came back unordered; an
+  ordered MariaDB query now gets `LIMIT 18446744073709551615` (the order-keeping suffix, as SQL Server gets
+  `OFFSET 0 ROWS`). Left: typing the first character into a Ledger cell made PRIMARY that character (the cell editor
+  briefly selects it), queued. SQL Server before 2012 has no `OFFSET`; not handled, those versions are long out of support.
+- New tests: `FieldSelectionLiveTests`, `MySqlFieldSelectionDialectTests`, `LinuxClipboardOwnershipTests` (two more).

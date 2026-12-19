@@ -7935,6 +7935,7 @@
   "ledger.object.anchoring.move": "Sposta con le celle senza ridimensionare",
   "ledger.object.anchoring.fixed": "Non spostare né ridimensionare con le celle",
   "folio.goToPage.counting": "Pagina {0} di {1}… (impaginazione)",
+  "folio.layoutPending.notice": "Impaginazione del resto del documento… {0} pagine finora",
   "folio.goToPage.position": "Pagina {0} di {1}",
   "folio.words.total": "{0} parole",
   "folio.words.selected": "{0} di {1} parole",

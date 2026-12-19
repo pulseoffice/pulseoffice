@@ -7935,6 +7935,7 @@
   "ledger.object.anchoring.move": "Mit Zellen verschieben, Größe nicht ändern",
   "ledger.object.anchoring.fixed": "Nicht mit Zellen verschieben oder Größe ändern",
   "folio.goToPage.counting": "Seite {0} von {1}… (Umbruch läuft)",
+  "folio.layoutPending.notice": "Der Rest des Dokuments wird umbrochen… bisher {0} Seiten",
   "folio.goToPage.position": "Seite {0} von {1}",
   "folio.words.total": "{0} Wörter",
   "folio.words.selected": "{0} von {1} Wörtern",

@@ -56,3 +56,32 @@ public sealed class SqlServerFieldSelectionTests
         Assert.DoesNotContain("OFFSET 0 ROWS", sql, StringComparison.Ordinal);
     }
 }
+
+public sealed class MySqlFieldSelectionDialectTests
+{
+    [Theory]
+    [InlineData("8.0.46", true)]
+    [InlineData("8.4.3", true)]
+    [InlineData("5.7.44", false)]
+    [InlineData("5.7.44-log", false)]
+    [InlineData("11.4.2-MariaDB-ubu2404", true)]
+    [InlineData("10.2.44-MariaDB", true)]
+    [InlineData("10.1.48-MariaDB", false)]
+    [InlineData(null, true)]
+    public void Common_table_expressions_are_used_only_from_the_versions_that_have_them(string? version, bool positional)
+    {
+        var provider = new PulseOffice.Data.MySql.MySqlDatabaseProvider(new NoCredentialStore());
+
+        Assert.Equal(positional, provider.FieldSelectionFor(version).Style == FieldSelectionStyle.Positional);
+    }
+
+    [Theory]
+    [InlineData("11.4.2-MariaDB-ubu2404", true)]
+    [InlineData("8.0.46", false)]
+    public void MariaDb_ordered_subqueries_get_a_limit_so_their_order_is_kept(string version, bool limited)
+    {
+        var provider = new PulseOffice.Data.MySql.MySqlDatabaseProvider(new NoCredentialStore());
+
+        Assert.Equal(limited, provider.FieldSelectionFor(version).OrderKeepingSuffix is not null);
+    }
+}

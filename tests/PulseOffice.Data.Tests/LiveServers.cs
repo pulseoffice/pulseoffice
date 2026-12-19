@@ -45,13 +45,18 @@ public static class LiveServers
         $"Server={Host};Port=3307;Database=shop;User ID=gogosql;Password={Password}",
         "SELECT 1 AS uno", "customers", "@", "SELECT * FROM customers LIMIT 50");
 
+    public static readonly LiveServer MySql57 = new(
+        "MySQL 5.7", DatabaseProviderKind.MySql, 3308,
+        $"Server={Host};Port=3308;Database=shop;User ID=gogosql;Password={Password}",
+        "SELECT 1 AS uno", "customers", "@", "SELECT * FROM customers LIMIT 50");
+
     public static readonly LiveServer SqlServer = new(
         "SQL Server", DatabaseProviderKind.SqlServer, 1433,
         $"Server={Host},1433;Database=shop;User ID=sa;Password={Password};TrustServerCertificate=True",
         "SELECT 1 AS uno", "customers", "@", "SELECT TOP 50 * FROM customers");
 
     public static readonly IReadOnlyList<LiveServer> All =
-        [PostgreSql, MySql, MariaDb, SqlServer];
+        [PostgreSql, MySql, MariaDb, MySql57, SqlServer];
 
     public static bool IsReachable(LiveServer server)
     {

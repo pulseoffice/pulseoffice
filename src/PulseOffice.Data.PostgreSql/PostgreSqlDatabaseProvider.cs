@@ -39,7 +39,9 @@ public sealed class PostgreSqlDatabaseProvider(ICredentialStore credentials) : A
 
     protected override string ListTablesSql => "SELECT table_schema || '.' || table_name FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema') ORDER BY 1";
 
-    public override FieldSelectionDialect FieldSelection { get; } = new(FieldSelectionStyle.Positional, false);
+    private static readonly FieldSelectionDialect Positional = new(FieldSelectionStyle.Positional, null);
+
+    public override FieldSelectionDialect FieldSelectionFor(string? serverVersion) => Positional;
 
     public override string QuoteIdentifier(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";

@@ -4,6 +4,8 @@ public interface ISelectionClipboard
 {
     bool IsAvailable { get; }
 
+    bool Owns { get; }
+
     void Offer(string text);
 
     Task<string?> ReadAsync(CancellationToken ct = default);
@@ -12,6 +14,8 @@ public interface ISelectionClipboard
 public sealed class NoSelectionClipboard : ISelectionClipboard
 {
     public bool IsAvailable => false;
+
+    public bool Owns => false;
 
     public void Offer(string text)
     {

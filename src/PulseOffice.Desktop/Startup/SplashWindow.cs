@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.UI.Theming;
 
@@ -10,7 +12,7 @@ namespace PulseOffice.Desktop.Startup;
 
 public sealed class SplashWindow : Window, IStartupProgressDisplay
 {
-    private readonly ProgressBar _bar;
+    private readonly SplashProgressTrack _bar;
     private readonly TextBlock _status;
     private readonly ITextCatalog _texts;
 
@@ -18,77 +20,114 @@ public sealed class SplashWindow : Window, IStartupProgressDisplay
     {
         _texts = texts;
         Title = "PulseOffice";
-        Width = 440;
-        Height = 260;
+        Width = 640;
+        Height = 380;
         CanResize = false;
         ShowInTaskbar = false;
         WindowDecorations = WindowDecorations.None;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        this[!BackgroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension(Palette.Keys.SurfaceRaised);
+        Background = new SolidColorBrush(Color.Parse(DesignTokens.SplashNight));
+        var accent = Color.Parse(DesignTokens.ShellAccent);
 
-        _status = new TextBlock
+        var backdrop = new SplashBackdrop();
+        var glow = new Ellipse
         {
-            FontSize = 12,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            [!TextBlock.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension(Palette.Keys.TextSecondary),
+            Width = 220,
+            Height = 220,
+            Fill = new RadialGradientBrush
+            {
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(150, accent.R, accent.G, accent.B), 0),
+                    new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1),
+                },
+            },
+            IsHitTestVisible = false,
         };
-        _bar = new ProgressBar
+        var logo = new Panel
         {
-            Minimum = 0,
-            Maximum = 1,
-            Height = 6,
-            MinHeight = 6,
-            CornerRadius = new CornerRadius(3),
-            Foreground = new SolidColorBrush(Color.Parse(DesignTokens.ShellAccent)),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Children =
+            {
+                glow,
+                new Image { Source = mark, Width = 104, Height = 104, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            },
         };
 
         var name = new TextBlock
         {
             Text = "PulseOffice",
-            FontSize = 26,
-            FontWeight = FontWeight.SemiBold,
-            [!TextBlock.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension(Palette.Keys.TextPrimary),
+            FontSize = 38,
+            FontWeight = FontWeight.Light,
+            LetterSpacing = 1.5,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Foreground = Brushes.White,
+        };
+        var modules = new TextBlock
+        {
+            Text = string.Join("  ·  ", ModuleIdentity.All.Select(module => module.BrandName)),
+            FontSize = 13,
+            LetterSpacing = 2,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Foreground = new SolidColorBrush(Color.FromArgb(170, 255, 255, 255)),
         };
         var versionText = new TextBlock
         {
             Text = texts.Format("startup.version", version),
-            FontSize = 12,
-            [!TextBlock.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension(Palette.Keys.TextSecondary),
+            FontSize = 11,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Foreground = new SolidColorBrush(Color.FromArgb(120, 255, 255, 255)),
         };
-
-        var heading = new StackPanel
+        _status = new TextBlock
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 16,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children =
-            {
-                new Image { Source = mark, Width = 72, Height = 72 },
-                new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 2, Children = { name, versionText } },
-            },
+            FontSize = 12,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            Foreground = new SolidColorBrush(Color.FromArgb(190, 255, 255, 255)),
+        };
+        _bar = new SplashProgressTrack { Height = 4 };
+
+        backdrop.Ticked += (_, _) =>
+        {
+            glow.Opacity = 0.55 + 0.45 * backdrop.Breath;
+            _bar.Advance();
         };
 
-        var layout = new DockPanel { Margin = new Thickness(32, 28) };
-        var footer = new StackPanel { Spacing = 10, Children = { _status, _bar } };
-        DockPanel.SetDock(footer, Dock.Bottom);
-        layout.Children.Add(footer);
-        layout.Children.Add(heading);
+        var statusRow = new DockPanel();
+        DockPanel.SetDock(versionText, Dock.Right);
+        statusRow.Children.Add(versionText);
+        statusRow.Children.Add(_status);
+
+        var centre = new StackPanel
+        {
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 40),
+            Children = { logo, name, modules },
+        };
+        var footer = new StackPanel
+        {
+            Spacing = 10,
+            Margin = new Thickness(40, 0, 40, 28),
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Children = { statusRow, _bar },
+        };
 
         Content = new Border
         {
             BorderThickness = new Thickness(1),
-            [!Border.BorderBrushProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension(Palette.Keys.Border),
-            Child = layout,
+            BorderBrush = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)),
+            ClipToBounds = true,
+            Child = new Panel { Children = { backdrop, centre, footer } },
         };
     }
 
-    public double Fraction => _bar.Value;
+    public double Fraction => _bar.Target;
 
     public string Status => _status.Text ?? string.Empty;
 
     public void Show(double fraction, StartupStep step)
     {
-        _bar.Value = Math.Clamp(fraction, 0, 1);
+        _bar.Target = Math.Clamp(fraction, 0, 1);
         _status.Text = _texts[StatusKey(step)];
     }
 

@@ -25,7 +25,22 @@ public sealed class MySqlDatabaseProvider(ICredentialStore credentials) : AdoDat
 
     protected override string ListTablesSql => "SELECT CONCAT(table_schema,'.',table_name) FROM information_schema.tables WHERE table_schema NOT IN ('mysql','performance_schema','information_schema','sys') ORDER BY 1";
 
-    public override FieldSelectionDialect FieldSelection { get; } = new(FieldSelectionStyle.Positional, false);
+    private const string MariaDbOrderKeepingLimit = "LIMIT 18446744073709551615";
+
+    public override FieldSelectionDialect FieldSelectionFor(string? serverVersion)
+    {
+        var mariaDb = serverVersion?.Contains("MariaDB", StringComparison.OrdinalIgnoreCase) == true;
+        var style = SupportsCommonTableExpressions(serverVersion, mariaDb) ? FieldSelectionStyle.Positional : FieldSelectionStyle.NamesOnly;
+        return new FieldSelectionDialect(style, mariaDb ? MariaDbOrderKeepingLimit : null);
+    }
+
+    private static bool SupportsCommonTableExpressions(string? serverVersion, bool mariaDb)
+    {
+        if (string.IsNullOrWhiteSpace(serverVersion)) return true;
+        var digits = new string([.. serverVersion.TakeWhile(c => char.IsDigit(c) || c == '.')]);
+        if (!Version.TryParse(digits.Contains('.', StringComparison.Ordinal) ? digits : digits + ".0", out var version)) return true;
+        return version >= (mariaDb ? new Version(10, 2) : new Version(8, 0));
+    }
 
     public override string QuoteIdentifier(string identifier) =>
         "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`";

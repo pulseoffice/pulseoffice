@@ -73,7 +73,15 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     public PulseOffice.UI.Controls.Search.ITextFindHighlights? FindHighlights { get; init; }
 
-    public PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? PrimarySelection { init { if (value is not null) _shapes.Editor.Attach(value); } }
+    public PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? PrimarySelection
+    {
+        init
+        {
+            if (value is null) return;
+            _shapes.Editor.Attach(value);
+            _text.PrimarySelection = value;
+        }
+    }
 
     public IRichTextInsertion? RichInsertion { get; init; }
 

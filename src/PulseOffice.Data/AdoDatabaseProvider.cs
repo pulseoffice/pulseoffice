@@ -24,7 +24,7 @@ public abstract class AdoDatabaseProvider(ICredentialStore credentials) : IDatab
 
     protected virtual bool ListsSchemaQualifiedTables => true;
 
-    public virtual FieldSelectionDialect FieldSelection => FieldSelectionDialect.NamesOnly;
+    public virtual FieldSelectionDialect FieldSelectionFor(string? serverVersion) => FieldSelectionDialect.NamesOnly;
 
     public string QuoteListedTable(string listedTable)
     {
@@ -105,7 +105,7 @@ public abstract class AdoDatabaseProvider(ICredentialStore credentials) : IDatab
             rows.Add(values);
         }
 
-        return new QueryResult(columns, rows, stopwatch.Elapsed, truncated);
+        return new QueryResult(columns, rows, stopwatch.Elapsed, truncated) { ServerVersion = db.ServerVersion };
     }
 
     public virtual async Task<IReadOnlyList<string>> ListTablesAsync(ConnectionDescriptor connection, CancellationToken ct)

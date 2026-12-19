@@ -53,6 +53,8 @@ public sealed record FolioCanvasServices(
 
     public ILayoutReadOnlyText ReadOnlyText { get; init; } = new LayoutReadOnlyText();
 
+    public IFolioPendingLayoutNotice PendingLayout { get; init; } = new FolioPendingLayoutNotice(Texts);
+
     public PulseOffice.UI.Controls.Shapes.IObjectFrameChrome Frame { get; init; } =
         new PulseOffice.UI.Controls.Shapes.ObjectFrameChrome(Manipulator, new PulseOffice.UI.Controls.Shapes.FrameStyles().Dashed);
 }
@@ -145,6 +147,8 @@ public sealed class FolioCanvas : Control
         this.FindResource(PulseOffice.UI.Theming.Palette.Keys.TextPrimary) as IBrush ?? Brushes.Black);
 
     private static readonly Color OnAccent = Color.Parse(PulseOffice.UI.Theming.Palette.OnAccent);
+
+    private IBrush? PaletteBrush(string key) => this.FindResource(key) as IBrush;
 
     private Color Shade(string key, Color fallback) => this.FindResource(key) is ISolidColorBrush brush ? brush.Color : fallback;
 
@@ -239,7 +243,7 @@ public sealed class FolioCanvas : Control
         if (FitWeb(width)) pages = [.. _editor.DisplayLayout.Pages.Select(page => (page.Width + sidebar, page.Height))];
         _arrangement = _services.Desk.Arrange(pages, _services.Desk.ScaleFor(Zoom, pages, width, height), width, Arrangement(), Crops());
         _spread.Follow(_arrangement, Arrangement(), width);
-        return new Size(_arrangement.Width, _arrangement.Height);
+        return new Size(_arrangement.Width, _arrangement.Height + PendingBandHeight());
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -251,6 +255,24 @@ public sealed class FolioCanvas : Control
             _arrangement = _services.Desk.Arrange(pages, _arrangement.Scale, finalSize.Width, Arrangement(), Crops());
         }
         return finalSize;
+    }
+
+    private const double PendingBand = 96;
+
+    private double PendingBandHeight() => _services.PendingLayout.Caption(_editor) is null ? 0 : PendingBand;
+
+    private void PaintPendingLayout(DrawingContext context)
+    {
+        if (_services.PendingLayout.Caption(_editor) is not { } caption || _arrangement.Pages.Count == 0) return;
+        var last = _arrangement.Pages[^1];
+        var band = new Rect(last.X, last.Y + last.Height + 16, last.Width, PendingBand - 32);
+        context.DrawRectangle(PaletteBrush(PulseOffice.UI.Theming.Palette.Keys.SurfaceRaised), new Pen(Accent ?? PaletteBrush(PulseOffice.UI.Theming.Palette.Keys.Border), 1, new DashStyle([4, 3], 0)), new RoundedRect(band, 6), _shadow);
+        var text = new FormattedText(caption, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 14, PaletteBrush(PulseOffice.UI.Theming.Palette.Keys.TextSecondary))
+        {
+            MaxTextWidth = Math.Max(1, band.Width - 24),
+            TextAlignment = TextAlignment.Center,
+        };
+        context.DrawText(text, new Point(band.X + 12, band.Y + (band.Height - text.Height) / 2));
     }
 
     public IReadOnlyList<PageSlot> Slots => _arrangement.Pages;
@@ -341,6 +363,7 @@ public sealed class FolioCanvas : Control
             _services.Comments.Paint(context, page, balloons, current, Scale, Inks(),
                 new CommentFinds(_editor.Document, _services.Found.InComments(_editor), _services.Found.Focused(_editor), Accent));
         }
+        PaintPendingLayout(context);
         PaintCaret(context, layout);
         PaintOffer(context);
         PaintSketch(context);

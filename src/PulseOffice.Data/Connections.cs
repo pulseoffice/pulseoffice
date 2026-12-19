@@ -27,7 +27,10 @@ public sealed record QueryResult(
     IReadOnlyList<ResultColumn> Columns,
     IReadOnlyList<object?[]> Rows,
     TimeSpan Elapsed,
-    bool Truncated);
+    bool Truncated)
+{
+    public string? ServerVersion { get; init; }
+}
 
 public sealed record QueryDefinition
 {
@@ -55,7 +58,7 @@ public interface IDatabaseProvider
 
     string QuoteListedTable(string listedTable);
 
-    FieldSelectionDialect FieldSelection { get; }
+    FieldSelectionDialect FieldSelectionFor(string? serverVersion);
 }
 
 public interface ICredentialStore

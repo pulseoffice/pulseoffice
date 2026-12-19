@@ -193,12 +193,15 @@ public sealed class X11SelectionClipboard(IEnvironmentVariables environment, ILo
         }
         if (target == StringType || target == _plain)
         {
-            var bytes = Encoding.GetEncoding("ISO-8859-1", new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback).GetBytes(text);
+            var bytes = Latin1(text);
             _ = XChangeBytes(_display, requestor, property, target, 8, ReplaceMode, bytes, bytes.Length);
             return true;
         }
         return false;
     }
+
+    private static byte[] Latin1(string text) =>
+        [.. text.EnumerateRunes().Select(rune => rune.Value <= 0xFF ? (byte)rune.Value : (byte)'?')];
 
     private int XChangeProperty(nint requestor, nint property, nint type, int format, nint[] values, int count) =>
         XChangeAtoms(_display, requestor, property, type, format, ReplaceMode, values, count);

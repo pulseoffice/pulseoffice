@@ -38,7 +38,13 @@ public sealed class LinuxClipboardOwnershipTests
 
         public bool IsAvailable => true;
 
-        public void Offer(string text) => Offered.Add(text);
+        public bool Owns { get; set; }
+
+        public void Offer(string text)
+        {
+            Offered.Add(text);
+            Owns = true;
+        }
 
         public Task<string?> ReadAsync(CancellationToken ct = default) => Task.FromResult<string?>("pasted");
     }
@@ -72,5 +78,38 @@ public sealed class LinuxClipboardOwnershipTests
         box.SelectionEnd = 5;
 
         Assert.Equal(["alpha"], primary.Offered);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task The_same_selection_is_offered_again_once_another_client_took_the_primary_selection() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var primary = new Primary();
+        var box = new TextBox { Text = "alpha beta" };
+        new TextBoxPrimarySelection(primary).Attach(box);
+
+        box.SelectionStart = 0;
+        box.SelectionEnd = 5;
+        box.SelectionEnd = 0;
+        box.SelectionEnd = 5;
+        primary.Owns = false;
+        box.SelectionEnd = 0;
+        box.SelectionEnd = 5;
+
+        Assert.Equal(["alpha", "alpha"], primary.Offered);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task A_middle_click_paste_goes_to_the_clicked_place_and_does_not_take_the_primary_selection() => MacroEventsViewTests.Session.Dispatch(async () =>
+    {
+        var primary = new Primary();
+        var box = new TextBox { Text = "alpha beta" };
+        var selection = new TextBoxPrimarySelection(primary);
+        selection.Attach(box);
+
+        await selection.PasteAsync(box, 5);
+
+        Assert.Equal("alphapasted beta", box.Text);
+        Assert.Equal(11, box.CaretIndex);
+        Assert.Empty(primary.Offered);
     }, TestContext.Current.CancellationToken);
 }

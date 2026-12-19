@@ -44,6 +44,8 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
 
     public TextBox? Editor => _editor;
 
+    public PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? PrimarySelection { get; set; }
+
     public void Attach() =>
         _caretPulse.Tick += (_, _) =>
         {
@@ -183,12 +185,14 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
             },
         };
 
+        PrimarySelection?.Attach(_editor);
         _editorHost = new PulseOffice.UI.Controls.Text.Editing.InlineTextEditor(_editor, _caretGeometry, _plainPositions, _editingServices.Navigation, _editingServices.Preedit, _caretWord)
         {
             CaretBrush = new SolidColorBrush(Color.FromUInt32(_deck.ThemeOf(slide).Colors.Resolve(paragraph.ColorRole ?? ColorRole.Text))),
             SelectionBrush = _host.Accent() is ISolidColorBrush accent
                 ? new SolidColorBrush(accent.Color, 0.3)
                 : new SolidColorBrush(Color.FromArgb(80, 37, 99, 235)),
+            PrimarySelection = PrimarySelection,
         };
         if (paragraph.Color is { } ink) _editorHost.CaretBrush = new SolidColorBrush(Color.FromUInt32(ink));
 
