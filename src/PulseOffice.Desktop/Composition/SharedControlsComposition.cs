@@ -91,6 +91,7 @@ internal static class SharedControlsComposition
             provider.GetService<PulseOffice.UI.Controls.Review.IMentionPickers>(),
             provider.GetService<PulseOffice.UI.Controls.Services.IDialogResultAdmission>(),
             provider.GetRequiredService<PulseOffice.Shell.Navigation.ModuleReviewSource>()));
+        services.AddSingleton<PulseOffice.UI.Controls.Review.ICommentInPlace, PulseOffice.UI.Controls.Review.CommentInPlace>();
         services.AddSingleton<PulseOffice.Shell.StylePanels.ModuleStylesSource>();
         services.AddSingleton<PulseOffice.UI.Controls.StylePanels.IStyleRenamePrompt, PulseOffice.UI.Controls.StylePanels.StyleRenamePrompt>();
         services.AddSingleton<PulseOffice.Shell.Navigation.ModuleNavigatorSource>();

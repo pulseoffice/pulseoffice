@@ -20,8 +20,7 @@ public interface IFolioContextMenus
 }
 
 public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing tables, IContextMenuKey key, IFolioProofing proofing,
-    PulseOffice.Text.Spelling.IUserDictionary words, PulseOffice.Localization.ITextCatalog texts,
-    PulseOffice.Text.Spelling.ISpellingIgnores? ignores = null, IAutoCorrectEntries? autoCorrect = null) : IFolioContextMenus
+    PulseOffice.UI.Controls.Spelling.ISpellingMenu spelling) : IFolioContextMenus
 {
     public const string TextRoot = "foliotext";
 
@@ -58,26 +57,10 @@ public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing t
             .FirstOrDefault(candidate => candidate.Start <= caret.Offset && caret.Offset <= candidate.Start + candidate.Length);
         if (mark is null) return [];
         var range = DocumentRange.In(caret.ParagraphId, mark.Start, mark.Start + mark.Length);
-        var suggestions = proofing.Suggestions(mark, content.Text).Take(MaximumCorrections).ToList();
-        var choices = suggestions.Select(suggestion => new ContextMenuChoice(suggestion, () => editor.Replace(range, suggestion))).ToList();
-        if (mark.Grammar || content.Text.Substring(mark.Start, mark.Length).Trim() is not { Length: > 0 } word) return choices;
-        var paragraph = caret.ParagraphId;
-        if (ignores is not null)
-        {
-            choices.Add(new ContextMenuChoice(texts["spelling.prompt.ignore"], () => ignores.IgnoreIn(paragraph, word)));
-            choices.Add(new ContextMenuChoice(texts["spelling.prompt.ignoreall"], () => ignores.IgnoreEverywhere(word)));
-        }
-        choices.Add(new ContextMenuChoice(texts["spelling.prompt.learn"], () => words.Add(word)));
-        if (autoCorrect is not null)
-            choices.AddRange(suggestions.Take(MaximumAutoCorrections).Select(suggestion => new ContextMenuChoice(texts.Format("spelling.menu.autoCorrect", suggestion), () =>
-            {
-                autoCorrect.Add(mark.Language, word, suggestion);
-                editor.Replace(range, suggestion);
-            })));
-        return choices;
+        var suggestions = proofing.Suggestions(mark, content.Text);
+        if (mark.Grammar || content.Text.Substring(mark.Start, mark.Length).Trim() is not { Length: > 0 } word)
+            return [.. suggestions.Take(PulseOffice.UI.Controls.Spelling.SpellingMenu.MaximumCorrections).Select(suggestion => new ContextMenuChoice(suggestion, () => editor.Replace(range, suggestion)))];
+        var spot = new PulseOffice.UI.Controls.Spelling.SpellingWord(content.Text, new PulseOffice.Text.Spelling.WordSpan(mark.Start, mark.Length, word), mark.Language, caret.ParagraphId);
+        return spelling.Choices(spot, suggestions, suggestion => editor.Replace(range, suggestion));
     }
-
-    private const int MaximumCorrections = 6;
-
-    private const int MaximumAutoCorrections = 3;
 }

@@ -63,6 +63,28 @@ public sealed class FolioConnectorGlueTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_glued_connector_anchored_to_a_paragraph_follows_a_moved_shape() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = Drawn(out _, out var second);
+        var (item, _) = Connector(scene);
+        var paragraph = scene.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().First().Id;
+        scene.Editor.SelectObject(item.Id);
+        scene.Services.GetRequiredService<IFolioObjectEditing>().Change(scene.Editor, edited =>
+        {
+            edited.Anchor = new ParagraphAnchor(paragraph);
+            edited.Placement = new ObjectPlacement(Twip.FromPoints(40), Twip.FromPoints(40)) { Horizontal = HorizontalRelation.Paragraph, Vertical = VerticalRelation.Paragraph };
+        });
+
+        _ = scene.Editor.Layout;
+        Move(scene, second, 300, 500);
+        _ = scene.Editor.Layout;
+        var (after, _) = Connector(scene);
+        Assert.IsType<ParagraphAnchor>(after.Anchor);
+        Assert.Equal(HorizontalRelation.Paragraph, after.Placement.Horizontal);
+        Assert.True(after.Size.Height.Value > Twip.FromPoints(300).Value, $"height {after.Size.Height}");
+    }, CancellationToken.None);
+
+    [Fact]
     public Task A_glued_connector_keeps_its_ends_through_odt() => FolioScene.Session.Dispatch(() =>
     {
         var scene = Drawn(out var first, out var second);

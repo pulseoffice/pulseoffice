@@ -44,22 +44,27 @@ public sealed class ConnectorGlue(IConnectorFramer framer) : IConnectorGlue
             {
                 if (document.Objects.Find(box.ObjectId) is not { Content: EmbeddedContent { Value: ConnectorObject connector } content } item
                     || !(connector.Start.IsAttached || connector.End.IsAttached)
-                    || item.Placement is not { Horizontal: HorizontalRelation.Page, Vertical: VerticalRelation.Page }) continue;
+                    || item.Anchor is AsCharacterAnchor
+                    || item.Placement is not { HorizontalAlign: ObjectAlignment.None, VerticalAlign: ObjectAlignment.None }) continue;
                 var ends = _ends.Of(connector.Path).ToList();
                 if (ends.Count == 0) continue;
                 var from = End(connector.Start, boxes, box, ends[0]);
                 var to = End(connector.End, boxes, box, ends[^1]);
                 if (from is null || to is null) continue;
                 if (framer.Frame(connector, from.Value, to.Value) is not { } framed) continue;
-                if (Apply(document, item, content, connector, framed)) settled = true;
+                if (Apply(document, item, content, connector, framed, Twips(box.Bounds))) settled = true;
             }
         }
         return settled;
     }
 
-    private bool Apply(TextDocument document, AnchoredObject item, EmbeddedContent content, ConnectorObject connector, FramedConnector framed)
+    private bool Apply(TextDocument document, AnchoredObject item, EmbeddedContent content, ConnectorObject connector, FramedConnector framed, ConnectorBox shown)
     {
-        var placement = item.Placement with { X = new Twip((int)Math.Round(framed.Left)), Y = new Twip((int)Math.Round(framed.Top)) };
+        var placement = item.Placement with
+        {
+            X = new Twip((int)Math.Round(item.Placement.X.Value + framed.Left - shown.X)),
+            Y = new Twip((int)Math.Round(item.Placement.Y.Value + framed.Top - shown.Y)),
+        };
         var size = new DocumentSize(new Twip((int)Math.Round(framed.Width)), new Twip((int)Math.Round(framed.Height)));
         if (Close(placement.X, item.Placement.X) && Close(placement.Y, item.Placement.Y)
             && Close(size.Width, item.Size.Width) && Close(size.Height, item.Size.Height)

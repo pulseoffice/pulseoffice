@@ -15,6 +15,7 @@ namespace PulseOffice.Presentations.UI;
 public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelease, PulseOffice.Shell.IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, IDeckViewHost, PulseOffice.Shell.IActiveContextClaim, PulseOffice.UI.Controls.Services.IDropPointTarget
 {
     private readonly DeckViewState _state;
+    private readonly DeckCommentInPlace _comments;
     private readonly Presentation _deck;
     private readonly DeckActions _actions;
     private readonly ITextCatalog _texts;
@@ -156,6 +157,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _slideRenderer = renderer;
         _canvas = new SlideView(renderer) { Size = deck.Size, Editable = true, Grid = deck.Grid, Deck = deck, Focusable = true, FocusAdorner = null };
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
+        _comments = new DeckCommentInPlace(_state, _canvas);
         _notesPanel = new DeckNotesPane(texts, _state.Metrics, 90, 220) { IsVisible = false };
         if (linkTips is not null)
         {
@@ -184,7 +186,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             splice ?? new TextEditSplice(), word, focus);
         _navigation = new DeckStageNavigation(_state, this, zoomLadder ?? new PulseOffice.UI.Controls.Zoom.ZoomLadder());
         _menus = new DeckCanvasMenus(_state, this, _text, _shapes, _filmstrip, _ancestry, contextMenus, contextChooser,
-            menuKey ?? new PulseOffice.UI.Controls.Services.ContextMenuKey(), drawing);
+            menuKey ?? new PulseOffice.UI.Controls.Services.ContextMenuKey(), drawing) { Spelling = spelling };
         _canvasEditing = new DeckCanvasEditing(_state, this, connectors);
         var tableKeys = new DeckTableKeys(new PulseOffice.Document.Embedding.TableStructure(new PulseOffice.Document.Tables.TableSpans(), new PulseOffice.Document.Tables.ColumnWidths()));
         var cellEditor = new DeckTableCellEditor(_state, tableKeys, _shapes, new DeckTableCellShapes(), richShapes);
@@ -210,6 +212,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         cellEditor.Attach();
         _tableEdges.Attach();
         _canvas.SelectionChanged += OnCanvasSelectionChanged;
+        _comments.Attach();
         Avalonia.Automation.AutomationProperties.SetName(_rulers.Horizontal, texts["ruler.horizontal"]);
         Avalonia.Automation.AutomationProperties.SetName(_rulers.Vertical, texts["ruler.vertical"]);
         _canvas.SelectionChanged += (_, _) => _rulers.Update();
@@ -415,6 +418,10 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     public PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? FieldEditor { get; init; }
 
+    public PulseOffice.UI.Controls.Review.ICommentInPlace? CommentInPlace { get => _comments.InPlace; init => _comments.InPlace = value; }
+
+    public PulseOffice.UI.Controls.Spelling.ISpellingMenu? SpellingMenu { init => _menus.SpellingMenu = value; }
+
     private void StartForms()
     {
         _canvas.Forms = _forms;
@@ -472,7 +479,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         TextProbe = _text.PendingProbe,
         LookupWord = _text.WordForLookup,
         SelectLookupWord = _text.SelectWordForLookup,
-        CommentAnchor = CommentAnchorAt,
+        CommentAnchor = _comments.AnchorAt,
         CommentPoint = () => _pressed is { } pressed && _state.Current is { } current && pressed.SlideId == current.Id ? pressed.Point : null,
         ShowMotion = _inspector.Reveal,
         PreviewAnimation = effect =>
@@ -513,9 +520,6 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     };
 
     private (string SlideId, PulseOffice.Foundation.Units.DocumentPoint Point)? _pressed;
-
-    private PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(PulseOffice.Foundation.Units.Twip x, PulseOffice.Foundation.Units.Twip y) =>
-        _canvas.IsEffectivelyVisible && _canvas.Slide is not null ? new PulseOffice.UI.Controls.Review.CommentPlace(_canvas, _canvas.MarkerAt(x, y)) : null;
 
     private void SelectNotesRange(int start, int length)
     {

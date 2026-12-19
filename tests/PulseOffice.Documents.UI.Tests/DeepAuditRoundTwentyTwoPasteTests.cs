@@ -95,4 +95,14 @@ public sealed class DeepAuditRoundTwentyTwoPasteTests
         Assert.True(size.Width.Value > 0);
         Assert.InRange((double)size.Height.Value / size.Width.Value, 44, 46);
     }, CancellationToken.None);
+
+    [Fact]
+    public Task An_image_inserted_as_a_link_keeps_its_file_path() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        Assert.True(scene.Services.GetRequiredService<IFolioImages>().Insert(scene.Editor, Png(20, 20), "image/png", "logo.png", "/tmp/logo.png"));
+
+        var image = Assert.IsType<PulseOffice.Drawing.Assets.RasterImageObject>(Assert.IsType<PulseOffice.Documents.Objects.EmbeddedContent>(Assert.Single(scene.Document.Objects.All).Content).Value);
+        Assert.Equal("/tmp/logo.png", image.LinkPath);
+    }, CancellationToken.None);
 }

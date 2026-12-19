@@ -111,6 +111,8 @@ public sealed class SecurityTests : IDisposable
     [Theory]
     [InlineData("deck.slide.insertFromFile")]
     [InlineData("deck.insert.imageLink")]
+    [InlineData("folio.insert.imageLink")]
+    [InlineData("ledger.image.link")]
     [InlineData("deck.image.externalEdit")]
     [InlineData("folio.image.externalEdit")]
     public void Deck_commands_that_read_files_or_launch_an_editor_need_the_files_level(string id)

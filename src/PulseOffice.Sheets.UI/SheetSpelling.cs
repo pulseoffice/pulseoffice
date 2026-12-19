@@ -16,6 +16,8 @@ public interface ISheetSpelling
     IReadOnlyList<SpellingMistake> MistakesIn(
         Workbook workbook, Worksheet sheet, CellAddress address, int suggestions = 0);
 
+    string ScopeOf(Worksheet sheet, CellAddress address);
+
     IEnumerable<SheetMistake> Walk(Workbook workbook, Worksheet sheet, CellAddress from);
 
     event EventHandler? Changed;
@@ -23,8 +25,14 @@ public interface ISheetSpelling
 
 public sealed class SheetSpelling(
     ISpellChecker checker, IStyleCatalogAccess styles, IAutoSpellSettings settings, ITextLanguageResolver languages,
-    PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges dictionaries) : ISheetSpelling
+    PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges dictionaries, ISpellingIgnores ignores) : ISheetSpelling
 {
+    public string ScopeOf(Worksheet sheet, CellAddress address)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        return "ledger:" + sheet.Name + "!" + address.ToA1();
+    }
+
     public bool Enabled
     {
         get => settings.Enabled;
@@ -37,11 +45,13 @@ public sealed class SheetSpelling(
         {
             settings.Changed += value;
             dictionaries.Changed += value;
+            ignores.Changed += value;
         }
         remove
         {
             settings.Changed -= value;
             dictionaries.Changed -= value;
+            ignores.Changed -= value;
         }
     }
 
@@ -62,7 +72,9 @@ public sealed class SheetSpelling(
 
         if (cell.HasFormula || cell.Value.Kind != ValueKind.Text) return [];
 
-        return checker.Check(cell.Value.AsText(), LanguageOf(workbook, sheet, address), suggestions);
+        var text = cell.Value.AsText();
+        var scope = ScopeOf(sheet, address);
+        return [.. checker.Check(text, LanguageOf(workbook, sheet, address), suggestions).Where(mistake => !ignores.Ignores(text, mistake.Word, scope))];
     }
 
     public IEnumerable<SheetMistake> Walk(Workbook workbook, Worksheet sheet, CellAddress from)

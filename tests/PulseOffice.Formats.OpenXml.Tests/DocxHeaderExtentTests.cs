@@ -12,6 +12,29 @@ namespace PulseOffice.Formats.OpenXml.Tests;
 public sealed class DocxHeaderExtentTests
 {
     [Fact]
+    public void Dynamic_header_and_footer_spacing_crosses_docx()
+    {
+        var document = new TextDocument(new DefaultStyleSheetFactory().Create());
+        var page = document.Styles.Page.Find(DefaultStyleNames.Standard)!;
+        page.Header.Enabled = true;
+        page.Header.Default.Replace([new ParagraphBlock(document.NextId("p"), "Head", DefaultStyleNames.Header)]);
+        page.Header.DynamicSpacing = true;
+        page.Footer.Enabled = true;
+        page.Footer.Default.Replace([new ParagraphBlock(document.NextId("p"), "Foot", DefaultStyleNames.Footer)]);
+        document.Body.Add(new ParagraphBlock(document.NextId("p"), "Body"));
+        var composer = new DocxComposer(new DirectFormatting(), new DefaultStyleSheetFactory());
+        using var stream = new MemoryStream();
+
+        Assert.True(composer.Writer(DocxFlavour.Document).Write(document, stream).Succeeded);
+        stream.Position = 0;
+        var read = composer.Reader(DocxFlavour.Document).Read(stream).Value!;
+
+        var style = read.Styles.Page.Find(read.InitialPageStyle)!;
+        Assert.True(style.Header.DynamicSpacing);
+        Assert.False(style.Footer.DynamicSpacing);
+    }
+
+    [Fact]
     public void Il_margine_superiore_in_DOCX_comprende_l_altezza_del_testo_dell_intestazione()
     {
         var document = new TextDocument(new DefaultStyleSheetFactory().Create());

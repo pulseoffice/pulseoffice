@@ -33,14 +33,22 @@ public sealed class SlideCommentMarkers
         return placed;
     }
 
-    public void Paint(DrawingContext context, Slide slide, Rect target, double scale, Func<SlideElement, Rect> bounds)
+    public IReadOnlyList<(SlideComment Comment, Rect Marker)> Markers(Slide slide, Rect target, double scale, Func<SlideElement, Rect> bounds)
     {
-        ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(slide);
         ArgumentNullException.ThrowIfNull(bounds);
         var anchors = slide.Comments.Select(comment => new Point(target.X + comment.X.Value * scale, target.Y + comment.Y.Value * scale)).ToList();
         var texts = slide.Elements.OfType<TextElement>().Where(element => !element.Hidden && !element.Text.IsEmpty).Select(bounds).ToList();
-        foreach (var (comment, marker) in slide.Comments.Zip(Place(anchors, texts, target)))
+        return [.. slide.Comments.Zip(Place(anchors, texts, target))];
+    }
+
+    public (SlideComment Comment, Rect Marker)? At(Slide slide, Rect target, double scale, Func<SlideElement, Rect> bounds, Point point) =>
+        Markers(slide, target, scale, bounds).Reverse().Where(each => each.Marker.Contains(point)).Select(each => ((SlideComment, Rect)?)each).FirstOrDefault();
+
+    public void Paint(DrawingContext context, Slide slide, Rect target, double scale, Func<SlideElement, Rect> bounds)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        foreach (var (comment, marker) in Markers(slide, target, scale, bounds))
         {
             context.DrawRectangle(_fill, _edge, marker, 4, 4);
             var initial = string.IsNullOrEmpty(comment.Author) ? "?" : comment.Author[..1].ToUpperInvariant();

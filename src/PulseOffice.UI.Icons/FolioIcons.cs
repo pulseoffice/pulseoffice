@@ -256,6 +256,7 @@ public sealed class FolioIcons() : DictionaryIconCatalog(Shapes)
         ("folio.insert.columnBreak", "M3 4h7v16H3z M14 4h7v16h-7z M12 2v4 M12 9v6 M12 18v4"),
         ("folio.insert.table", "M4 5h16v14H4z M4 10h16 M4 15h16 M10 5v14 M15 5v14"),
         ("folio.insert.image", "M4 6h16v12H4z M8 11l2 2 3-4 4 5H6z M8.5 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"),
+        ("folio.insert.imageLink", "M4 6h11 M4 6v12h7 M7 15l2-3 2 2 M8.5 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2z M15 19l5-5 M14.5 16.5l-1 1a2 2 0 0 0 2.8 2.8l1-1 M18.5 16.5l1-1a2 2 0 0 0-2.8-2.8l-1 1"),
         ("folio.insert.symbol", "M7 8a5 5 0 0 1 10 0c0 3-3 4-3 7h-4c0-3-3-4-3-7 M10 19h4"),
         ("folio.insert.footnote", "M5 5h14 M5 9h14 M5 13h9 M5 18h6 M17 15v6 M15.5 16.5L17 15"),
         ("folio.insert.endnote", "M5 5h14 M5 9h14 M5 13h14 M5 17h4 M13 17h6 M13 20h6 M15 15v-1"),

@@ -17,8 +17,35 @@ public sealed class DeckSpellingTests
         public bool IsCorrect(string word, LanguageTag language) => !word.Contains("zz");
     }
 
-    private readonly DeckSpelling _spelling = new(new FakeChecker(), new TextLanguageResolver());
+    private readonly DeckSpelling _spelling = new(new FakeChecker(), new TextLanguageResolver(), new SpellingIgnores());
     private static readonly LanguageTag Italian = LanguageTag.Parse("it-IT");
+
+    [Fact]
+    public void A_word_given_its_own_language_is_split_into_its_own_run()
+    {
+        var text = new RichText(PlaceholderRole.Body, [new TextParagraph(string.Empty).WithRuns([new TextRun("Una pazzola qui") { Bold = true }])]);
+
+        var updated = _spelling.WithLanguage(text, 0, new WordSpan(4, 7, "pazzola"), "de-DE");
+
+        var runs = updated.Paragraphs[0].Runs;
+        Assert.Equal(["Una ", "pazzola", " qui"], runs.Select(run => run.Text));
+        Assert.Equal([null, "de-DE", null], runs.Select(run => run.Language));
+        Assert.All(runs, run => Assert.True(run.Bold));
+    }
+
+    [Fact]
+    public void Ignore_once_hides_only_that_occurrence_of_a_paragraph()
+    {
+        var ignores = new SpellingIgnores();
+        var spelling = new DeckSpelling(new FakeChecker(), new TextLanguageResolver(), ignores);
+        var paragraph = new TextParagraph("pazzo e pazzo");
+        var scope = DeckSpellingScopes.Of("box", 0);
+
+        ignores.IgnoreOnce(scope, paragraph.Text, new WordSpan(0, 5, "pazzo"));
+
+        Assert.Equal([8], spelling.Misspelled(paragraph, Italian, scope).Select(word => word.Start));
+        Assert.Equal(2, spelling.Misspelled(paragraph, Italian, DeckSpellingScopes.Of("box", 1)).Count);
+    }
 
     [Fact]
     public void LaSostituzioneConservaLaFormattazioneDellePorzioni()

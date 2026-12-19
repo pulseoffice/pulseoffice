@@ -17,7 +17,8 @@ public sealed class LedgerCommentCommands(
     PulseOffice.Foundation.Identity.IUserIdentity identity,
     LedgerReviewSource reviews,
     ICommentMentions mentions,
-    ICommentBalloon balloons) : LedgerCommandSet(context)
+    ICommentBalloon balloons,
+    ICommentInPlace inPlace) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -51,6 +52,8 @@ public sealed class LedgerCommentCommands(
         },
     ];
 
+    public void EditSelected() => Edit();
+
     private void Edit()
     {
         if (Context.Workbook is not { } workbook) return;
@@ -63,11 +66,12 @@ public sealed class LedgerCommentCommands(
 
         var people = ((IReviewSource)reviews).People;
         if (Context.CommentAnchorAt(address) is not { } anchor) return;
-        var kind = existing is null ? CommentBalloonKind.New : CommentBalloonKind.Edit;
-        balloons.Show(new CommentBalloonRequest(anchor, kind) { Text = existing?.Text ?? string.Empty, People = () => people }, typed =>
+        void Committed(string typed)
         {
             if (Context.Workbook == workbook && workbook.Sheets.Contains(sheet) && !Protected(sheet)) Store(sheet, address, sheet.Comments.GetValueOrDefault(address), people, typed);
-        });
+        }
+        if (existing is null) balloons.Show(new CommentBalloonRequest(anchor, CommentBalloonKind.New) { People = () => people }, Committed);
+        else inPlace.Edit(anchor, existing.Text, Committed, () => people);
     }
 
     private void Store(Worksheet sheet, CellAddress address, CellComment? existing, IReadOnlyList<string> people, string text)

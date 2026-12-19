@@ -29,6 +29,8 @@ internal sealed class GridNotifications(object sender)
 
     public event EventHandler<SheetGridView.PageBreakMove>? PageBreakMoved;
 
+    public event EventHandler<CellAddress>? NoteEditRequested;
+
     public void Edit(CellAddress address) => EditRequested?.Invoke(sender, address);
 
     public void Typing(string typed) => TypingStarted?.Invoke(sender, typed);
@@ -74,6 +76,8 @@ internal sealed class GridNotifications(object sender)
     public void NoteBox(SheetGridView.NoteBoxChange change) => NoteBoxChanged?.Invoke(sender, change);
 
     public void PageBreak(SheetGridView.PageBreakMove move) => PageBreakMoved?.Invoke(sender, move);
+
+    public void NoteEdit(CellAddress address) => NoteEditRequested?.Invoke(sender, address);
 }
 
 public sealed record ObjectActivation(PlacedObject Placed, Avalonia.Point? At);

@@ -141,6 +141,11 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
         if (item.Content is EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject { Style.Text.Autofit: PulseOffice.Text.Rich.TextAutofit.ResizeShape } } && frame.Atoms.Count > 0)
         {
             var margins = request.FrameMargins(item.Id, rect.Width, rect.Height);
+            if (request.FrameTurn(item.Id) != 0)
+            {
+                var across = rect.Width > 0 ? Math.Clamp(margins.Width(rect.Width) / rect.Width, 0.05, 1) : 1;
+                return rect with { Width = Math.Max(1, height / across) };
+            }
             var share = rect.Height > 0 ? Math.Clamp(margins.Height(rect.Height) / rect.Height, 0.05, 1) : 1;
             return rect with { Height = Math.Max(1, height / share) };
         }
@@ -159,7 +164,16 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
 
     private IReadOnlyList<LayoutBox> FrameContent(string id, LayoutRect rect)
     {
-        if (request.Frame(id) is { } frame) return StoryIn(frame, Inner(rect, request.FrameMargins(id, rect.Width, rect.Height)), request.FrameInset(id), request.FrameAlignment(id), id);
+        if (request.Frame(id) is { } frame)
+        {
+            var inner = Inner(rect, request.FrameMargins(id, rect.Width, rect.Height));
+            if (request.FrameTurn(id) is not 0 and var degrees)
+            {
+                var lying = new LayoutRect(inner.X + (inner.Width - inner.Height) / 2, inner.Y + (inner.Height - inner.Width) / 2, inner.Height, inner.Width);
+                return [new TurnedBox(lying, degrees, StoryIn(frame, lying, request.FrameInset(id), request.FrameAlignment(id), id))];
+            }
+            return StoryIn(frame, inner, request.FrameInset(id), request.FrameAlignment(id), id);
+        }
         return [.. request.MemberFrames(id).SelectMany(member => MemberContent(member, rect, id))];
     }
 
@@ -191,7 +205,7 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
             _objects.Add(new ObjectBox(run.ObjectId!, rect, ObjectLayer.Inline)
             {
                 Content = content,
-                FittedHeight = item is not null && Resizes(item) ? Grown(item, rect).Height : null,
+                FittedHeight = item is not null && Resizes(item) && request.FrameTurn(item.Id) == 0 ? Grown(item, rect).Height : null,
                 RotationDegrees = item?.RotationDegrees ?? 0,
                 FlipHorizontal = item?.FlipHorizontal ?? false,
                 FlipVertical = item?.FlipVertical ?? false,

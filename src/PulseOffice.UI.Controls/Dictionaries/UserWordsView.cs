@@ -18,6 +18,9 @@ public sealed class UserWordsView : UserControl
     private readonly DialogChrome _chrome;
     private readonly ListBox _list = new() { MaxHeight = ListHeight, Background = Brushes.Transparent };
     private readonly TextBlock _empty;
+    private readonly TextBox _search = new();
+    private readonly TextBox _entry = new();
+    private readonly Button _add = new();
 
     public UserWordsView(IUserDictionary words, DialogChrome chrome, ITextCatalog texts)
     {
@@ -29,6 +32,25 @@ public sealed class UserWordsView : UserControl
         _list.Classes.Add("compact");
         _list.ItemTemplate = new FuncDataTemplate<string>((word, _) => word is null ? new TextBlock() : Row(word));
         AutomationProperties.SetName(_list, texts["dictionaries.words"]);
+        _search.PlaceholderText = texts["dictionaries.words.search"];
+        AutomationProperties.SetName(_search, texts["dictionaries.words.search"]);
+        _search.TextChanged += (_, _) => Fill();
+        _entry.PlaceholderText = texts["dictionaries.words.new"];
+        AutomationProperties.SetName(_entry, texts["dictionaries.words.new"]);
+        _entry.KeyDown += (_, args) =>
+        {
+            if (args.Key != Avalonia.Input.Key.Enter) return;
+            args.Handled = true;
+            Add(_entry.Text ?? string.Empty);
+        };
+        _entry.TextChanged += (_, _) => _add.IsEnabled = Addable(_entry.Text ?? string.Empty);
+        _add.Content = texts["dictionaries.words.add"];
+        _add.IsEnabled = false;
+        _add.Click += (_, _) => Add(_entry.Text ?? string.Empty);
+        var adding = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = chrome.Metrics.SpacingSmall };
+        adding.Children.Add(_entry);
+        Grid.SetColumn(_add, 1);
+        adding.Children.Add(_add);
 
         Content = new StackPanel
         {
@@ -37,6 +59,8 @@ public sealed class UserWordsView : UserControl
             {
                 new TextBlock { Text = texts["dictionaries.words"], FontSize = chrome.Metrics.FontSizeHeading, FontWeight = FontWeight.SemiBold },
                 chrome.Description(texts["dictionaries.words.description"]),
+                adding,
+                _search,
                 _empty,
                 _list,
             },
@@ -47,6 +71,25 @@ public sealed class UserWordsView : UserControl
 
     public IReadOnlyList<string> Shown => _list.ItemsSource as IReadOnlyList<string> ?? [];
 
+    public string Filter
+    {
+        get => _search.Text ?? string.Empty;
+        set => _search.Text = value;
+    }
+
+    public bool Add(string word)
+    {
+        var trimmed = word.Trim();
+        if (!Addable(trimmed)) return false;
+        _words.Add(trimmed);
+        _entry.Text = string.Empty;
+        Fill();
+        return true;
+    }
+
+    private bool Addable(string word) =>
+        word.Trim() is { Length: > 0 } trimmed && !trimmed.Any(char.IsWhiteSpace) && !_words.Knows(trimmed);
+
     public void Remove(string word)
     {
         if (_words.Remove(word)) Fill();
@@ -54,7 +97,12 @@ public sealed class UserWordsView : UserControl
 
     private void Fill()
     {
-        _list.ItemsSource = _words.Words.ToList();
+        var filter = Filter.Trim();
+        _list.ItemsSource = _words.Words
+            .Where(word => filter.Length == 0 || word.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            .Order(StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        _empty.Text = _words.Words.Count == 0 ? _texts["dictionaries.words.empty"] : _texts["dictionaries.words.none"];
         _empty.IsVisible = Shown.Count == 0;
         _list.IsVisible = Shown.Count > 0;
     }

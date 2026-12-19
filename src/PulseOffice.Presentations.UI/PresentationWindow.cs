@@ -69,6 +69,7 @@ public sealed class PresentationWindow : Window, IShowSteering
     public int SlideTotal => Playlist.Count;
 
     private readonly PulseOffice.Document.Forms.IFormControlInteraction? _forms;
+    private readonly PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? _fieldEditor;
     private readonly PulseOffice.UI.Controls.Links.ILinkTips? _linkTips;
     private readonly IDeckLinkTips? _deckLinkTips;
     private readonly Action<Slide, SlideElement>? _controlChanged;
@@ -93,6 +94,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         _loopClock = new ShowLoopClock(options.Kiosk, options.LoopPauseMs, options.KioskRestartMs);
         _placement = new ShowWindowPlacement(options.MonitorIndex, options.Windowed);
         _forms = options.Forms;
+        _fieldEditor = options.FieldEditor;
         _linkTips = options.LinkTips;
         _deckLinkTips = options.DeckLinkTips;
         _controlChanged = options.ControlChanged;
@@ -159,6 +161,7 @@ public sealed class PresentationWindow : Window, IShowSteering
             ShowsPrompts = false,
             DesignMode = _forms is null,
             Forms = _forms,
+            FieldEditor = _forms is null ? null : _fieldEditor,
         };
         canvas.ControlPressed += (_, pressed) =>
         {

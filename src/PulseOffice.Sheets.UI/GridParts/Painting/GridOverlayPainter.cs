@@ -8,7 +8,8 @@ using PulseOffice.UI.Theming;
 namespace PulseOffice.Sheets.UI.GridParts.Painting;
 
 internal sealed class GridOverlayPainter(
-    GridViewport viewport, SheetSelection selection, GridDisplayOptions options, IGridTheme theme, ITraceRuns traces)
+    GridViewport viewport, SheetSelection selection, GridDisplayOptions options, IGridTheme theme, ITraceRuns traces,
+    PulseOffice.Sheets.Printing.ISheetAutomaticPageBreaks automaticBreaks)
 {
     public Rect ChoiceButtonBounds()
     {
@@ -93,7 +94,7 @@ internal sealed class GridOverlayPainter(
         if (viewport.Sheet is not { } sheet) return;
 
         if (options.HighlightRowAndColumn) PaintCross(context, CrossTint(foreground));
-        if (options.ShowPageBreaks) PaintPageBreaks(context, sheet, visible);
+        PaintPageBreaks(context, sheet, visible);
         if (options.ShowHiddenMarkers) PaintHiddenMarkers(context, sheet, visible, lineBrush);
     }
 
@@ -137,25 +138,54 @@ internal sealed class GridOverlayPainter(
 
     private void PaintPageBreaks(DrawingContext context, Worksheet sheet, VisibleRange visible)
     {
-        var pen = new Pen(theme.Brush(Palette.Keys.Info, theme.Accent), 1.5) { DashStyle = DashStyle.Dash };
-        var area = viewport.GridArea();
+        var brush = theme.Brush(Palette.Keys.Info, theme.Accent);
+        if (!options.ShowPageBreaks)
+        {
+            ForgetPageBreaks();
+            PaintBreakLines(context, new Pen(brush, 1) { DashStyle = DashStyle.Dash }, sheet.RowBreaks, sheet.ColumnBreaks, visible);
+            return;
+        }
 
-        foreach (var row in sheet.RowBreaks)
+        if (_paginated != sheet)
+        {
+            options.AutomaticPageBreaks = sheet.Owner is { } workbook ? automaticBreaks.Of(workbook, sheet) : PulseOffice.Sheets.Printing.SheetPageBreaks.None;
+            _paginated = sheet;
+        }
+        var automatic = options.AutomaticPageBreaks;
+        PaintBreakLines(context, new Pen(brush, 1.5) { DashStyle = DashStyle.Dash }, automatic.Rows, automatic.Columns, visible);
+        PaintBreakLines(context, new Pen(brush, 2), sheet.RowBreaks, sheet.ColumnBreaks, visible);
+        PaintBreakPreview(context);
+    }
+
+    private Worksheet? _paginated;
+
+    public void ForgetPageBreaks()
+    {
+        _paginated = null;
+        options.AutomaticPageBreaks = PulseOffice.Sheets.Printing.SheetPageBreaks.None;
+    }
+
+    private void PaintBreakLines(DrawingContext context, Pen pen, IEnumerable<int> rows, IEnumerable<int> columns, VisibleRange visible)
+    {
+        var area = viewport.GridArea();
+        foreach (var row in rows)
         {
             if (row < visible.FirstRow || row > visible.LastRow + 1) continue;
-
             var y = viewport.CellRect(new CellAddress(row, 0)).Y;
             context.DrawLine(pen, new Point(area.X, y), new Point(area.Right, y));
         }
 
-        foreach (var column in sheet.ColumnBreaks)
+        foreach (var column in columns)
         {
             if (column < visible.FirstColumn || column > visible.LastColumn + 1) continue;
-
             var x = viewport.CellRect(new CellAddress(0, column)).X;
             context.DrawLine(pen, new Point(x, area.Y), new Point(x, area.Bottom));
         }
+    }
 
+    private void PaintBreakPreview(DrawingContext context)
+    {
+        var area = viewport.GridArea();
         if (options.PageBreakPreview is not { } preview) return;
         var moving = new Pen(theme.Brush(Palette.Keys.Info, theme.Accent), 2.5);
         if (preview.IsRow)

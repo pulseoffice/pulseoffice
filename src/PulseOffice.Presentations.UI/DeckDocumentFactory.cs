@@ -58,7 +58,9 @@ public sealed class DeckDocumentFactory(
     Themes.IThemeNames themeNames,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
-    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? fieldEditor = null) : IDeckDocumentFactory, IDocumentViewSource
+    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? fieldEditor = null,
+    PulseOffice.UI.Controls.Review.ICommentInPlace? commentInPlace = null,
+    PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -109,6 +111,8 @@ public sealed class DeckDocumentFactory(
         {
             RibbonState = ribbonState,
             FieldEditor = fieldEditor,
+            CommentInPlace = commentInPlace,
+            SpellingMenu = spellingMenu,
             ObjectEditing = objectEditing,
             ChartParts = chartParts,
             DictionaryChanges = dictionaryChanges,

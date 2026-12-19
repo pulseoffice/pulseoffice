@@ -10,7 +10,8 @@ internal sealed class PageBreakGesture(
     GridNotifications notifications,
     GridViewport viewport,
     bool isRow,
-    int from) : GridGesture
+    int from,
+    bool manual) : GridGesture
 {
     public override GestureStage Stage => GestureStage.BeforeDrawing;
 
@@ -26,7 +27,7 @@ internal sealed class PageBreakGesture(
     {
         var to = options.PageBreakPreview?.Index ?? from;
         options.PageBreakPreview = null;
-        if (to != from) notifications.PageBreak(new SheetGridView.PageBreakMove(isRow, from, to));
+        if (to != from) notifications.PageBreak(new SheetGridView.PageBreakMove(isRow, from, to, manual));
         surface.Invalidate();
     }
 

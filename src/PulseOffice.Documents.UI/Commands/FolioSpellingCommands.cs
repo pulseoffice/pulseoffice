@@ -20,7 +20,7 @@ public sealed class FolioSpellingCommands(
     IUserDictionary userWords,
     IAutoSpellSettings autoSpell,
     ISpellDictionaryProvider dictionaries,
-    IThesaurusProvider thesaurus,
+    PulseOffice.UI.Controls.Spelling.IThesaurusLoading thesaurus,
     ICaretWord words,
     IThesaurusPrompt synonymsPrompt,
     ISpellingLanguagePicker languagePicker,
@@ -146,7 +146,7 @@ public sealed class FolioSpellingCommands(
         }
         var word = content.Text[start..end];
         var language = LanguageTag.Parse(languages.At(editor.Document, content, start));
-        if (await thesaurus.ForAsync(language, ct).ConfigureAwait(true) is not { } book)
+        if (await thesaurus.LoadAsync(language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;

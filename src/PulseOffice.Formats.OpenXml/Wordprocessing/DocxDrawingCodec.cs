@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using PulseOffice.Charts;
 using PulseOffice.Document.Embedding;
+using PulseOffice.Documents;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Objects;
 using PulseOffice.Drawing.Assets;
@@ -662,7 +663,18 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
         (VerticalRelation.OutsideMargin, DW.VerticalRelativePositionValues.OutsideMargin),
     ];
 
-    public bool Writes(AnchoredObject item) =>
+    public void Glue(TextDocument document, DocxReadContext context)
+    {
+        if (_codecs.OfType<DocxConnectorCodec>().FirstOrDefault() is not { } connectors) return;
+        foreach (var id in context.Connectors)
+        {
+            if (document.Objects.Find(id) is not { Content: EmbeddedContent { Value: ConnectorObject connector } content } item) continue;
+            var glued = connector with { Start = connectors.Resolve(connector.Start, context.Frames), End = connectors.Resolve(connector.End, context.Frames) };
+            document.Objects.Exchange(item.CopyAs(item.Id, item.Anchor, new EmbeddedContent(glued, content.Story, content.MemberStories)));
+        }
+    }
+
+        public bool Writes(AnchoredObject item) =>
         _inline.Any(codec => codec.Writes(item.Content))
         || _codecs.Any(codec => codec.Writes(item.Content) && (codec is not DocxGroupCodec group || group.Complete(item.Content)));
 
@@ -740,6 +752,7 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
         var extent = inline?.Extent ?? anchor?.Extent;
         var size = new DocumentSize(Length(extent?.Cx?.Value ?? 0), Length(extent?.Cy?.Value ?? 0));
         var properties = inline?.DocProperties ?? anchor?.GetFirstChild<DW.DocProperties>();
+        if (properties?.Id?.Value is { } frame) context.Frames.TryAdd(frame, id);
         ObjectAnchor objectAnchor = inline is not null ? new AsCharacterAnchor(paragraphId) : Marker(properties, paragraphId) ?? new CharacterAnchor(paragraphId);
         var placed = Placed(graphic, id, objectAnchor, size, inline, anchor, 0, 0, context);
         if (anchor is not null) placed.WrapFirstParagraph = WrapsFirstParagraph(properties);

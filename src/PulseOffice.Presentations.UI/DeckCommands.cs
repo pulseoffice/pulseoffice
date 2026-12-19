@@ -28,7 +28,8 @@ public sealed class DeckCommands(
     PulseOffice.UI.Controls.Links.ILinkTips linkTips,
     IDeckLinkTips deckLinkTips,
     IDeckShowMacros showMacros,
-    IShowMessagesFactory messages)
+    IShowMessagesFactory messages,
+    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fieldEditor)
 {
     private readonly ShowStart _showStart = new();
     private readonly ShowPlaylist _playlists = new();
@@ -281,6 +282,7 @@ public sealed class DeckCommands(
                 LinkTips = linkTips,
                 DeckLinkTips = deckLinkTips,
                 Forms = design.IsDesigning ? null : forms,
+                FieldEditor = fieldEditor,
                 RunMacro = reference => showMacros.RunAsync(deck, reference),
                 ControlChanged = (slide, element) =>
                 {

@@ -17,7 +17,7 @@ public sealed class LedgerSpellingCommands(
     ISheetSpelling spelling,
     ISpellDictionaryProvider dictionaries,
     IUserDictionary userWords,
-    IThesaurusProvider thesaurus,
+    PulseOffice.UI.Controls.Spelling.IThesaurusLoading thesaurus,
     IHyphenationProvider hyphenation,
     IDialogService dialogs,
     IStatusBarService status,
@@ -132,7 +132,7 @@ public sealed class LedgerSpellingCommands(
             }
 
             Context.SelectRange(CellRange.Single(found.Address));
-            var answer = await prompt.AskAsync(new SpellingFinding(word, found.Address.ToA1(), found.Mistake.Suggestions),
+            var answer = await prompt.AskAsync(new SpellingFinding(word, found.Address.ToA1(), found.Mistake.Suggestions) { OffersLanguage = true },
                 "command.ledger.spelling.check.title", ct).ConfigureAwait(true);
 
             var step = round.Decide(word, answer);
@@ -140,7 +140,10 @@ public sealed class LedgerSpellingCommands(
             {
                 case SpellingStepKind.Stop:
                     return null;
-                case SpellingStepKind.Recheck or SpellingStepKind.Language:
+                case SpellingStepKind.Language:
+                    await CellLanguageAsync(workbook, sheet, found.Address, ct).ConfigureAwait(true);
+                    return found.Address;
+                case SpellingStepKind.Recheck:
                     return found.Address;
                 case SpellingStepKind.Skip:
                     continue;
@@ -197,11 +200,14 @@ public sealed class LedgerSpellingCommands(
         var word = cell.Value.AsText().Trim();
         var language = spelling.LanguageOf(workbook, sheet, address);
 
-        if (await thesaurus.ForAsync(language, ct).ConfigureAwait(true) is not { } book)
+        if (await thesaurus.LoadAsync(language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;
         }
+
+        if (!ReferenceEquals(Context.Workbook, workbook) || Context.SheetIndex >= workbook.Sheets.Count || !ReferenceEquals(workbook.Sheets[Context.SheetIndex], sheet)
+            || Context.Selection.Start != address || !Equals(sheet[address].Value, cell.Value) || sheet[address].HasFormula) return;
 
         var meanings = book.Lookup(word);
 
@@ -308,6 +314,14 @@ public sealed class LedgerSpellingCommands(
             return;
         }
 
+        formatting.ApplyToSelection(texts["history.spelling.language"], style => style with { Language = chosen });
+    }
+
+    private async Task CellLanguageAsync(Workbook workbook, Worksheet sheet, CellAddress address, CancellationToken ct)
+    {
+        if (await languages.PickAsync(spelling.LanguageOf(workbook, sheet, address), "command.ledger.spelling.languageSelection.title", ct).ConfigureAwait(true) is not { } chosen) return;
+        if (Locked(sheet, address)) return;
+        Context.SelectRange(CellRange.Single(address));
         formatting.ApplyToSelection(texts["history.spelling.language"], style => style with { Language = chosen });
     }
 

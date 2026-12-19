@@ -33,7 +33,8 @@ public sealed class FolioInsertCommands(
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
     PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null,
     ISymbolRecents? symbols = null,
-    PulseOffice.Shell.ILinkedDocumentCreator<TextDocument>? linkedDocuments = null) : FolioCommandSet(context)
+    PulseOffice.Shell.ILinkedDocumentCreator<TextDocument>? linkedDocuments = null,
+    IStatusBarService? status = null) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, string Text, string? Gesture)> _characters =
     [
@@ -70,6 +71,7 @@ public sealed class FolioInsertCommands(
             Execute = (command, ct) => TableAsync(command.Argument as RibbonTableSize, ct),
         },
         Editing("folio.insert.image") with { Execute = (_, ct) => ImageAsync(ct) },
+        Editing("folio.insert.imageLink") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => LinkedImageAsync(ct) },
         Editing("folio.insert.symbol") with { Execute = (_, ct) => SymbolAsync(ct) },
         .. _characters.Select(Character),
         .. _fields.Select(Field),
@@ -147,6 +149,14 @@ public sealed class FolioInsertCommands(
         if (Editor is not { } editor) return;
         if (await images.PickAsync(ct).ConfigureAwait(true) is not { } source) return;
         pictures.Insert(editor, source.Data, source.MediaType, source.FileName);
+    }
+
+    private async Task LinkedImageAsync(CancellationToken ct)
+    {
+        if (Editor is not { } editor) return;
+        if (await images.PickAsync(ct).ConfigureAwait(true) is not { FilePath: { Length: > 0 } path } source) return;
+        if (pictures.Insert(editor, source.Data, source.MediaType, source.FileName, path))
+            status?.Report(texts.Format("links.inserted", Path.GetFileName(path)));
     }
 
     private async Task SymbolAsync(CancellationToken ct)

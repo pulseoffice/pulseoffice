@@ -30,6 +30,21 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
     private readonly PulseOffice.UI.Controls.Services.IContextMenuKey _menuKey = menuKey;
     private readonly IDeckDrawingState _drawing = drawing;
 
+    public PulseOffice.UI.Controls.Spelling.ISpellingMenu? SpellingMenu { get; set; }
+
+    public IDeckSpelling? Spelling { get; set; }
+
+    private IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice> SpellingChoices(TextBox box)
+    {
+        if (SpellingMenu is not { } menu || Spelling is not { } spelling) return [];
+        var language = spelling.LanguageOf(_state.Deck).Canonical;
+        if (ReferenceEquals(box, _text.Editor) && _state.Editing is { } element)
+            return menu.Choices(box, language, paragraph => DeckSpellingScopes.Of(element.Id, paragraph));
+        if (_shapes.Editor.IsEditing && ReferenceEquals(box, _shapes.Editor.Box) && _shapes.Editor.EditingId is { } id)
+            return menu.Choices(box, language, paragraph => DeckSpellingScopes.Of(id, paragraph));
+        return [];
+    }
+
     public void OnMenuKey(object? sender, KeyEventArgs e)
     {
         if (!_menuKey.Matches(e)) return;
@@ -55,7 +70,7 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
             {
                 _state.EditorMenuOpen = false;
                 editor.Focus();
-            }))
+            }, editor is TextBox box ? SpellingChoices(box) : null))
             _state.EditorMenuOpen = false;
     }
 
@@ -63,8 +78,9 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
 
     public bool OpenCanvasMenu(PointerPressedEventArgs e)
     {
-        var editor = _text.Editor is { } box && e.Source is Control source && _text.InEditor(source)
+        TextBox? editor = _text.Editor is { } box && e.Source is Control source && _text.InEditor(source)
             ? box
+            : _shapes.Editor.IsEditing && e.Source is Control shapeSource && _ancestry.IsInside(shapeSource, _shapes.Editor) ? _shapes.Editor.Box
             : null;
         var element = editor is null ? _canvas.ElementAt(e.GetPosition(_canvas)) : null;
         var target = editor is not null ? CanvasPressTarget.Editor
@@ -92,8 +108,8 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
         if (!_contextMenus.Open(root, editor, () =>
             {
                 _state.EditorMenuOpen = false;
-                _text.Editor?.Focus();
-            }))
+                editor.Focus();
+            }, SpellingChoices(editor)))
             _state.EditorMenuOpen = false;
         return true;
     }

@@ -37,7 +37,8 @@ public sealed class LedgerShapeCommands(
     IDimensionLineTemplate dimensions,
     PulseOffice.UI.Controls.Drawing.IDrawingToolState drawing,
     IShapeChooser shapes,
-    IConnectorSitesDialog connectorSites) : LedgerCommandSet(context)
+    IConnectorSitesDialog connectorSites,
+    PulseOffice.UI.Controls.Objects.IRasterImageFiles rasters) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() => ShapeCommands();
 
@@ -92,6 +93,17 @@ public sealed class LedgerShapeCommands(
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => formatting.CanFormat,
             Execute = (_, ct) => InsertVectorAsync(ct),
+        },
+
+        Prototype("ledger.image.link") with
+        {
+            IconKey = "ledger.image.link",
+            MenuPath = "insert/image",
+            Surface = CommandSurface.Advanced,
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => formatting.CanFormat,
+            Execute = (_, ct) => InsertLinkedAsync(ct),
         },
 
         Prototype("ledger.image.raster") with
@@ -501,6 +513,16 @@ public sealed class LedgerShapeCommands(
     private void InsertObject(
         Document.Embedding.EmbeddedObject content, Foundation.Units.DocumentSize size) =>
         images.InsertObject(content, size, texts["history.image.insert"]);
+
+    private async Task InsertLinkedAsync(CancellationToken ct)
+    {
+        if (Context.Workbook is null) return;
+        if (await rasters.PickAsync(ct).ConfigureAwait(true) is not { FilePath: { Length: > 0 } path } source) return;
+        if (images.InsertRaster(source.Data, Path.GetFileNameWithoutExtension(source.FileName), source.FileName, path))
+            status.Report(texts.Format("links.inserted", Path.GetFileName(path)));
+        else
+            status.Report(texts["status.image.unreadable"], NotificationSeverity.Error);
+    }
 
     private async Task InsertRasterAsync(CancellationToken ct)
     {

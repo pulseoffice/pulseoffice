@@ -7,7 +7,7 @@ namespace PulseOffice.UI.Controls.Text.Rich;
 
 public sealed record RichTextScene(
     DrawingContext Context, Rect Bounds, double Scale, ITextTheme Theme, TextFields Fields,
-    Func<string, IReadOnlyList<WordSpan>>? Proofing = null)
+    Func<TextParagraph, IReadOnlyList<WordSpan>>? Proofing = null)
 {
     public IPaintedTextLines? Painted { get; init; }
 
@@ -55,7 +55,7 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
             if (line.Label is { } label) scene.Context.DrawText(label, new Point(composed.Left(index) + line.LabelX, composed.Tops[index] + line.LabelY));
             if (line.Picture is { } picture) PaintPicture(scene, picture, picture.Box.Translate(new Vector(composed.Left(index), composed.Tops[index])), line);
             var words = scene.Proofing is { } proofing && line.Paragraph.EffectiveRuns().All(run => run.Field == TextFieldKind.None)
-                ? proofing(line.Paragraph.Text)
+                ? proofing(line.Paragraph)
                 : null;
             var found = scene.Found is { } finder && scene.FoundFill is not null ? finder(line.Paragraph.Text) : null;
             foreach (var segment in line.Segments)

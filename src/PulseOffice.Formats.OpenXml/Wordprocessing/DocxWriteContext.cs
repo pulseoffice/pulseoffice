@@ -196,6 +196,10 @@ public sealed class DocxReadContext(TextDocument document, OpenXmlPart part)
 
     public List<DocxTextBoxLink> TextBoxLinks { get; } = [];
 
+    public List<string> Connectors { get; } = [];
+
+    public Dictionary<uint, string> Frames { get; } = [];
+
     public PulseOffice.Formats.ImportedCellBudget TableCells { get; } = new(PulseOffice.Formats.ImportedTableLimits.DocumentTableCells);
 
     private readonly HyperlinkTargets _hyperlinks = new();

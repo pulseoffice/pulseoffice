@@ -135,7 +135,7 @@ internal sealed class LedgerCellOperations(
         ArgumentNullException.ThrowIfNull(move);
         var sheet = workbook.Sheets[grid.SheetIndex];
         var breaks = move.IsRow ? sheet.RowBreaks : sheet.ColumnBreaks;
-        if (!writer.CanEdit() || !breaks.Contains(move.From))
+        if (!writer.CanEdit() || move.Manual != breaks.Contains(move.From))
         {
             grid.Refresh();
             return;
@@ -148,7 +148,7 @@ internal sealed class LedgerCellOperations(
             breaks.UnionWith(list);
             grid.Refresh();
         }
-        var after = before.Where(index => index != move.From).Concat(move.To > 0 ? [move.To] : []).ToList();
+        var after = before.Where(index => index != move.From).Concat(move.To > 0 ? [move.To] : []).Distinct().ToList();
         Set(after);
         history.Push(new PulseOffice.Document.Commands.DelegateAction(
             texts["history.pageBreak.move"],

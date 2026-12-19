@@ -35,8 +35,12 @@ public sealed class DocxStoredPageStyles(DocxSectionCodec sections, IDefaultStyl
     {
         var written = context.WrittenPageStyles.ToHashSet(StringComparer.Ordinal);
         var stored = context.Document.Styles.Page.All.Where(style => !written.Contains(style.Name) && Worth(style)).Take(LargestCount).ToList();
-        if (stored.Count == 0) return;
+        var dynamic = context.Document.Styles.Page.All.Where(style => style.Header.DynamicSpacing || style.Footer.DynamicSpacing).Take(LargestCount).ToList();
+        if (stored.Count == 0 && dynamic.Count == 0) return;
         var root = new XElement(_ps + "pageStyles", new XAttribute(XNamespace.Xmlns + "ps", _ps));
+        foreach (var style in dynamic)
+            root.Add(new XElement(_ps + "dynamicSpacing", new XAttribute("name", style.Name),
+                new XAttribute("header", style.Header.DynamicSpacing ? "true" : "false"), new XAttribute("footer", style.Footer.DynamicSpacing ? "true" : "false")));
         foreach (var style in stored)
         {
             var section = sections.Write(style, null, false, true, null, main, context);
@@ -78,6 +82,12 @@ public sealed class DocxStoredPageStyles(DocxSectionCodec sections, IDefaultStyl
                 style.NextStyleName = entry.Attribute("next")?.Value is { Length: > 0 } next ? next : null;
                 style.EvenPagesDifferent = entry.Attribute("even")?.Value == "true";
                 document.Styles.Page.Replace(style);
+            }
+            foreach (var entry in root.Elements(_ps + "dynamicSpacing").Take(LargestCount))
+            {
+                if (entry.Attribute("name")?.Value is not { Length: > 0 } name || document.Styles.Page.Find(name) is not { } style) continue;
+                style.Header.DynamicSpacing = entry.Attribute("header")?.Value == "true";
+                style.Footer.DynamicSpacing = entry.Attribute("footer")?.Value == "true";
             }
         }
     }

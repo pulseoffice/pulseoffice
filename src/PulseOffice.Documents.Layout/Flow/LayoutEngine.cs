@@ -227,6 +227,7 @@ public sealed class DocumentLayoutEngine(
             FrameInset = id => document.Objects.Find(id) is { } item ? Inset(document, item) : 0,
             FrameMargins = (id, width, height) => document.Objects.Find(id) is { Content: EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } } ? area.Margins(shape, width, height) : PulseOffice.Drawing.Shapes.ShapeTextMargins.None,
             FrameAlignment = id => document.Objects.Find(id) is { Content: EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } } ? Alignment(shape) : 0,
+            FrameTurn = id => document.Objects.Find(id) is { Content: EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } } ? shape.Style.Text.Layout.FlowDegrees : 0,
             MemberFrames = id =>
             {
                 if (memberStories.TryGetValue(id, out var members)) return members;
@@ -246,10 +247,11 @@ public sealed class DocumentLayoutEngine(
         if (item.Content is not EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape })
             return stories.Compose(builder.Build(content, context), Math.Max(1, width - 2 * inset));
         var margins = area.Margins(shape, width, height);
-        var line = Math.Max(1, margins.Width(width) - 2 * inset);
+        var turned = shape.Style.Text.Layout.FlowDegrees != 0;
+        var line = Math.Max(1, (turned ? margins.Height(height) : margins.Width(width)) - 2 * inset);
         var story = stories.Compose(builder.Build(content, context), line);
         if (shape.Style.Text.Autofit != PulseOffice.Text.Rich.TextAutofit.ShrinkText) return story;
-        var available = Math.Max(1, margins.Height(height) - 2 * inset);
+        var available = Math.Max(1, (turned ? margins.Width(width) : margins.Height(height)) - 2 * inset);
         var factor = 1.0;
         for (var attempt = 0; attempt < ShrinkAttempts && story.Height > available && factor > MinimumFontFactor; attempt++)
         {

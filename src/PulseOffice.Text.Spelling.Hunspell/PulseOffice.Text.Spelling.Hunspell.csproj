@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <None Include="Data/dictionaries/**/*" Link="dictionaries/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="Data/hyphenation/**/*" Link="dictionaries/hyphenation/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="Data/thesauri/**/*" Link="dictionaries/thesauri/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

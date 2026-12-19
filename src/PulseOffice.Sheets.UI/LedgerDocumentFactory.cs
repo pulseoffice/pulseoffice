@@ -75,7 +75,9 @@ public sealed class LedgerDocumentFactory(
     IFormulaBarPreference? formulaBar = null,
     ILedgerFillToPrompt? fillTo = null,
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
-    ISheetSelectionSet? groupedSheets = null) : ILedgerDocumentFactory, IDocumentViewSource
+    ISheetSelectionSet? groupedSheets = null,
+    LedgerCommentCommands? comments = null,
+    PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -157,6 +159,7 @@ public sealed class LedgerDocumentFactory(
             NameBox = nameBox,
             References = references,
             RibbonState = ribbonState,
+            SpellingMenu = spellingMenu,
             RowHeights = rowHeights,
             Formulas = formulas,
             Inputs = inputs,
@@ -175,6 +178,10 @@ public sealed class LedgerDocumentFactory(
         view.ObjectEditRequested += (_, _) =>
         {
             if (Editable) commands.EditSelectedObject();
+        };
+        view.CommentEditRequested += (_, _) =>
+        {
+            if (Editable) comments?.EditSelected();
         };
         view.SheetRenameRequested += (_, _) =>
         {

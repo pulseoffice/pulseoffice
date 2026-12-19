@@ -103,13 +103,18 @@ internal sealed class GridPointerInput(
 
         if (BeginAdjust(point, e)) return;
 
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) && ObjectAt(point) is { } toggled)
+        {
+            objects.Toggle(toggled);
+            e.Handled = true;
+            return;
+        }
+
         if (BeginObjectDrag(point, e)) return;
 
         if (ObjectAt(point) is { } hitObject)
         {
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) objects.Toggle(hitObject);
-            else objects.Select(hitObject);
-
+            objects.Select(hitObject);
             BeginObjectDrag(point, e);
             e.Handled = true;
             return;
@@ -369,20 +374,21 @@ internal sealed class GridPointerInput(
 
     private const double PageBreakGrip = 3;
 
-    private (bool IsRow, int Index)? PageBreakAt(Point point)
+    private (bool IsRow, int Index, bool Manual)? PageBreakAt(Point point)
     {
         if (!options.ShowPageBreaks || options.DesignMode || viewport.Sheet is not { } sheet || !viewport.GridArea().Contains(point)) return null;
-        foreach (var row in sheet.RowBreaks)
-            if (Math.Abs(viewport.CellRect(new CellAddress(row, 0)).Y - point.Y) <= PageBreakGrip) return (true, row);
-        foreach (var column in sheet.ColumnBreaks)
-            if (Math.Abs(viewport.CellRect(new CellAddress(0, column)).X - point.X) <= PageBreakGrip) return (false, column);
+        var automatic = options.AutomaticPageBreaks;
+        foreach (var (row, manual) in sheet.RowBreaks.Select(row => (row, true)).Concat(automatic.Rows.Select(row => (row, false))))
+            if (Math.Abs(viewport.CellRect(new CellAddress(row, 0)).Y - point.Y) <= PageBreakGrip) return (true, row, manual);
+        foreach (var (column, manual) in sheet.ColumnBreaks.Select(column => (column, true)).Concat(automatic.Columns.Select(column => (column, false))))
+            if (Math.Abs(viewport.CellRect(new CellAddress(0, column)).X - point.X) <= PageBreakGrip) return (false, column, manual);
         return null;
     }
 
     private bool BeginPageBreakDrag(Point point, PointerPressedEventArgs e)
     {
         if (PageBreakAt(point) is not { } found) return false;
-        Begin(new PageBreakGesture(options, surface, notifications, viewport, found.IsRow, found.Index), e.Pointer);
+        Begin(new PageBreakGesture(options, surface, notifications, viewport, found.IsRow, found.Index, found.Manual), e.Pointer);
         e.Handled = true;
         return true;
     }
@@ -390,6 +396,12 @@ internal sealed class GridPointerInput(
     private bool BeginNoteDrag(Point point, PointerPressedEventArgs e)
     {
         if (options.DesignMode || notes.NoteAt(point) is not { } note) return false;
+        if (e.ClickCount == 2)
+        {
+            notifications.NoteEdit(note.Address);
+            e.Handled = true;
+            return true;
+        }
         var edges = noteDrag.EdgesAt(note.Bounds.Width, note.Bounds.Height, point.X - note.Bounds.X, point.Y - note.Bounds.Y, NoteGrip);
         Begin(new NoteBoxGesture(options, surface, notifications, noteDrag, note.Address, note.Stored, note.Box, edges, point), e.Pointer);
         e.Handled = true;

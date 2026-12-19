@@ -58,7 +58,7 @@ public sealed class DocxFidelityRules(DocxDrawingCodec drawings, DocxBibliograph
                 && image.Filter is not (PulseOffice.Drawing.Assets.ImageFilter.None or PulseOffice.Drawing.Assets.ImageFilter.Grayscale)),
             Diagnostic.Info("DOCX046", "Image filters other than greyscale have no DrawingML equivalent: the original image is written to DOCX and the filter is lost.")),
         new(document => document.Objects.All.Any(item => !drawings.Writes(item)),
-            Diagnostic.Warning("DOCX002", "Connectors, linked files, form controls without a Word content control, groups holding charts and 3D scenes are not written to DOCX; they are kept in ODT.")),
+            Diagnostic.Warning("DOCX002", "Linked files, form controls without a Word content control, groups holding charts and 3D scenes are not written to DOCX; they are kept in ODT.")),
         new(document => document.Objects.All.Any(item => drawings.Inline(item) && item.Anchor is not PulseOffice.Documents.Objects.AsCharacterAnchor),
             Diagnostic.Info("DOCX011", "Formulas, embedded files and form controls are written inline in DOCX; their floating position is lost.")),
         new(document => Blocks(document.Body).OfType<SectionBlock>().Any(section => section.Index is { Kind: PulseOffice.Documents.Indexes.IndexKind.Objects }),

@@ -516,7 +516,7 @@ public class LedgerCommandsAuditTests
         var status = Fake<PulseOffice.UI.Controls.Services.IStatusBarService>();
         var commands = new LedgerSpellingCommands(context, Fake<ISheetSpelling>(),
             Fake<PulseOffice.Text.Spelling.ISpellDictionaryProvider>(), Fake<PulseOffice.Text.Spelling.IUserDictionary>(),
-            Fake<PulseOffice.Text.Spelling.IThesaurusProvider>(), Fake<PulseOffice.Text.Spelling.IHyphenationProvider>(),
+            Fake<PulseOffice.UI.Controls.Spelling.IThesaurusLoading>(), Fake<PulseOffice.Text.Spelling.IHyphenationProvider>(),
             Fake<PulseOffice.UI.Controls.Services.IDialogService>(), status,
             texts, Fake<ISheetFormattingService>(), Fake<ISheetEditGuard>(), Fake<PulseOffice.UI.Controls.Spelling.ISpellingPrompt>(),
             Fake<PulseOffice.UI.Controls.Spelling.IThesaurusPrompt>(), Fake<PulseOffice.UI.Controls.Spelling.ISpellingLanguagePicker>(),

@@ -16,7 +16,7 @@ public interface ISheetImageInsertion
 
     PlacedObject? Insert(PlacedObject placed, string historyLabel);
 
-    bool InsertRaster(byte[] bytes, string name, string fileName);
+    bool InsertRaster(byte[] bytes, string name, string fileName, string? linkPath = null);
 }
 
 public sealed class SheetImageInsertion(
@@ -84,7 +84,7 @@ public sealed class SheetImageInsertion(
         return true;
     }
 
-    public bool InsertRaster(byte[] bytes, string name, string fileName)
+    public bool InsertRaster(byte[] bytes, string name, string fileName, string? linkPath = null)
     {
         if (PixelSize(bytes) is not { } size) return false;
 
@@ -94,6 +94,7 @@ public sealed class SheetImageInsertion(
                 Id = name,
                 Data = bytes,
                 MediaType = MediaTypeOf(fileName),
+                LinkPath = linkPath,
                 PixelWidth = size.Width,
                 PixelHeight = size.Height,
             },

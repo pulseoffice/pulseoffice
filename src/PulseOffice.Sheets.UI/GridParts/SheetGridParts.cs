@@ -87,7 +87,8 @@ internal sealed class SheetGridPartsFactory
         var cells = new GridCellPainter(
             viewport, dependencies.Presenter, dependencies.Conditional, icons, options, services, theme,
             decorations, new CellValuePainter(viewport, services, options, theme));
-        var overlay = new GridOverlayPainter(viewport, selection, options, theme, new TraceRuns());
+        var overlay = new GridOverlayPainter(viewport, selection, options, theme, new TraceRuns(),
+            new PulseOffice.Sheets.Printing.SheetAutomaticPageBreaks(new PulseOffice.Sheets.Printing.SheetPrintOptionsFactory(), dependencies.Presenter, new PulseOffice.Printing.HeaderFooterFields()));
         var objectPainter = new GridObjectPainter(
             viewport, theme, objects, renderers, services, options, dependencies.Ordering,
             dependencies.Manipulator, dependencies.Adjusting, dependencies.Frame, drawing);

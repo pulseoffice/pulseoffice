@@ -7,7 +7,7 @@ namespace PulseOffice.Documents.UI.Editing;
 
 public interface IFolioImages
 {
-    bool Insert(FolioEditor editor, byte[] data, string mediaType, string name);
+    bool Insert(FolioEditor editor, byte[] data, string mediaType, string name, string? linkPath = null);
 
     bool Paste(FolioEditor editor, byte[] png, DocumentSize? shown);
 
@@ -18,10 +18,10 @@ public sealed class FolioImages(IBitmapPixels pixels, IImageExtents extents) : I
 {
     private readonly ImageBounds _bounds = new(new DocumentSize(Twip.FromCentimeters(16), Twip.FromCentimeters(24)), Twip.FromCentimeters(1));
 
-    public bool Insert(FolioEditor editor, byte[] data, string mediaType, string name)
+    public bool Insert(FolioEditor editor, byte[] data, string mediaType, string name, string? linkPath = null)
     {
         if (editor.ReadOnly() || data.Length == 0) return false;
-        return Build(editor.Document, editor.Caret.ParagraphId, data, mediaType, name) is { } built && Place(editor, built);
+        return Build(editor.Document, editor.Caret.ParagraphId, data, mediaType, name, null, linkPath) is { } built && Place(editor, built);
     }
 
     public bool Paste(FolioEditor editor, byte[] png, DocumentSize? shown) =>
@@ -34,7 +34,7 @@ public sealed class FolioImages(IBitmapPixels pixels, IImageExtents extents) : I
     public AnchoredObject? Build(TextDocument document, string paragraphId, byte[] data, string mediaType, string name) =>
         Build(document, paragraphId, data, mediaType, name, null);
 
-    private AnchoredObject? Build(TextDocument document, string paragraphId, byte[] data, string mediaType, string name, DocumentSize? shown)
+    private AnchoredObject? Build(TextDocument document, string paragraphId, byte[] data, string mediaType, string name, DocumentSize? shown, string? linkPath = null)
     {
         if (data.Length == 0) return null;
         using var decoded = pixels.Decode(data);
@@ -46,6 +46,7 @@ public sealed class FolioImages(IBitmapPixels pixels, IImageExtents extents) : I
             Id = document.NextId("img"),
             Data = data,
             MediaType = mediaType,
+            LinkPath = linkPath,
             PixelWidth = pixelWidth,
             PixelHeight = pixelHeight,
             Name = name,

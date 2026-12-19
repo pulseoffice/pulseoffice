@@ -197,7 +197,7 @@ large enough for its own round (said in the item), unless the item says otherwis
   table at 72 pt); ODT tables start at 72.25 pt and their rows sit about 1 pt lower than DOCX; a landscape ODT page
   reports two column areas though it is single-column; legal-article list labels are drawn glued to their text
   ("Art. 1Definizioni") in both formats (left 2026-12-19: the report file is not in the repository; both readers map the
-  label suffix and the layout always advances a tab-followed label to the next stop, so the cause needs that file); dynamic-spacing ODT header split: done in block F3 (2026-12-19), `HeaderFooterContent.DynamicSpacing`. (Folio render diff)
+  label suffix and the layout always advances a tab-followed label to the next stop, so the cause needs that file); dynamic-spacing ODT header split: done in block F3 (2026-12-19), `HeaderFooterContent.DynamicSpacing`; DOCX carries it in the `urn:pulseoffice:page-styles` custom XML part (`ps:dynamicSpacing`, block F5). (Folio render diff)
 
 - Agent/macro API completion, still open after the 2026-11-28 passes: macro smoke tests exist only for the Deck family
   (one per API family in JavaScript and Python is required); no editors for Ledger form controls; no full pivot editing
@@ -223,8 +223,7 @@ large enough for its own round (said in the item), unless the item says otherwis
 - Tagged PDF: Deck text boxes and shape text (columns and rotated shapes included since 268) are tagged by the painted
   line boxes; not checked with a PDF/UA checker. (243, 247, 260, 265, 268)
 
-- Shape autofit (276): Folio shape stories have no vertical text layout, so vertical text in a Folio shape is not
-  resized; the stored size settles only when an editor lays the document out (a headless conversion keeps the saved
+- Done 2026-12-19 (queue block F5): vertical text in a Folio shape is laid out turned (`TurnedBox`, line length from the shape height) and "resize shape" grows its width. Shape autofit (276): the stored size settles only when an editor lays the document out (a headless conversion keeps the saved
   size). (276)
 - Shape autofit has not been opened in PowerPoint or the reference suite; ODP writes both `draw:fit-to-size` and
   `style:shrink-to-fit`. (268)
@@ -469,11 +468,14 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 ## From the GUI battery, S6.1 to S6.4 on Windows (2026-12-08)
 
 - Spelling context menu: Folio has Ignore once (that paragraph), Ignore all (the session, shared `ISpellingIgnores`),
-  Add to dictionary and up to three AutoCorrect entries (2026-12-19). Left: Ledger cell and shape text and Deck text
-  have no spelling context menu at all (their squiggles have no menu entry point); that needs a shared menu over the
-  text editors, its own round.
-- Dictionaries dialog: a Custom words page (list, search, add, remove) over the user dictionary is not built yet.
-  Bundled dictionaries show their state but no direct licence link (the licences are credited in About).
+  Add to dictionary and up to three AutoCorrect entries (2026-12-19). Done in block X2 (2026-12-19): one shared
+  `ISpellingMenu` (UI.Controls) builds the entries for Folio, Ledger (cell under the pointer, in-cell editor, shape text
+  editor) and Deck (text box and shape text editors); Ignore once now ignores only that occurrence
+  (`ISpellingIgnores.IgnoreOnce`: scope, word and its occurrence index), and Ledger and Deck squiggles honour both
+  ignores.
+- Dictionaries dialog: Custom words page done in block X2 (2026-12-19): the "My words" page lists, searches, adds and
+  removes. Left (minor): bundled dictionaries show their state but no direct licence link (the licences are credited
+  in About).
 - Macro recorder: Deck direct text edits are not recorded yet. Ledger dates are recorded as numbers.
 - No headless tests yet for the macro editor's two-step delete and themed syntax colours (no test project references
   the macro editor).
@@ -521,12 +523,12 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Done 2026-12-19 (queue block F2): View > Show > Bars > Status bar starts checked (checked live on Linux); "Pages in
   section" counts a page-number restart as a new section.
 - QR and barcode dialog: barcode types, colours, live preview, editing later.
-- Image insert as link (ODF xlink:href external, DOCX r:link) in Folio, Ledger and Deck.
+- Done 2026-12-19 (queue block F5): Image insert as link in Folio (`folio.insert.imageLink`) and Ledger (`ledger.image.link`), as Deck already had; the codecs already wrote ODF external `xlink:href` and DOCX/XLSX/PPTX `r:link`.
 - Gallery: two collections named the same; Esc in the gallery search should clear first.
 - Windows recheck: block selection on wrapped paragraphs, click right of a short line, page number wizard tiles,
   dialogs no longer re-centring, find panel focus and light-theme button.
-- Folio connectors in DOCX: write wps connectors with `a:stCxn`/`a:endCxn` instead of the declared loss DOCX002.
-- Folio glued connectors anchored to paragraphs (read from other suites' ODT) are not rerouted; only page-placed ones are.
+- Done 2026-12-19 (queue block F5): Folio connectors in DOCX are `wps:wsp` with `wps:cNvCnPr` and `a:stCxn`/`a:endCxn` naming the glued object's `wp:docPr` id (`DocxConnectorCodec`), routed path as `a:custGeom`; DOCX002 no longer names connectors.
+- Done 2026-12-19 (queue block F5): glued connectors placed relative to paragraphs, columns or margins are rerouted too (`ConnectorGlue` moves their offset by the routed shift); only aligned and as-character ones are skipped.
 - Done 2026-12-19 (queue block D2): Deck and Ledger hit-test connectors and straight lines by their stroke through the shared `IObjectStrokeHit` (Folio uses it too).
 - Windows recheck of F2.3: fontwork editing in the three modules, connector glue and hit test, empty frame boundary.
 
@@ -552,8 +554,8 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   swatch click in the watermark colour popup applies the colour and updates the preview. Closed.
 - Sections dialog: the checkboxes line up in one column (checked live in block F1b, closed). Section indents done in block F1b (model, ODT `fo:margin-left/right` on the
   section style, DOCX in PulseOffice's block-properties part with DOCX279, narrower columns in layout, dialog fields).
-- Hyphenation: no hyphenation patterns ship with the app (they are only downloadable from the dictionary catalog), so
-  Windows and macOS report "No hyphenation for this language"; bundle licence-compatible patterns for the five languages.
+- Hyphenation: done in block X2 (2026-12-19): patterns for the five languages ship in `dictionaries/hyphenation`
+  with licences and NOTICE (CLAUDE.md decision 33).
 - Insert Section with a collapsed caret once did nothing (page-setup-001): not reproduced from the code path, recheck.
 - Navigator: Enter and double-click on a bookmark place the caret and scroll (single click only selects); recheck on
   Windows whether focus should move to the document.
@@ -598,9 +600,12 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   centre in code, so it needs a live repro (likely a drawn shape whose painter adds its own rotation or a box whose
   bounds differ from the painted area). Apply and Track Changes reported 0 paragraphs: find a document with
   autoformat candidates and check it. Typing inside another author's insertion now splits it; deletions nested in the
-  tail part still name the head part's id. Review panel date filter and kept author filter have no panel test yet.
+  tail part now name the tail part (done 2026-12-19, queue block F5). Review panel date filter and kept author filter have no panel test yet.
 - F6.2 battery: the spelling panel's Language button is offered only by Folio (the word's runs get the chosen
   language and the word is checked again); Ledger and Deck spelling should offer it too (cell or shape text language).
+  tail part still name the head part's id. Review panel date filter and kept author filter have no panel test yet.
+- F6.2 battery: the spelling panel's Language button: done in block X2 (2026-12-19) for Ledger (the cell's style
+  language) and Deck (the word's runs get the language; Deck spelling and squiggles now follow run languages).
   No thesaurus is bundled: the missing-thesaurus notice now links to the dictionary manager, but the catalog has no
   thesaurus source configured, so one must be added there. The dark-theme margin comment cards have no pixel test.
 - F7.1–F7.3 battery (Windows), still open: the vertical ruler is drawn only beside the caret's page (left in block F3: Word also shows one vertical ruler for the caret's page; needs a decision before drawing one per page); the Navigator
@@ -724,7 +729,9 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   cells measure the font's own line height, not reproduced on Linux) and the auto-redact focus box clipping its label.
 - Closed 2026-12-19 (block L5, not defects): objects-001.ods keeps its objects in `table:shapes`, page-anchored (Fixed), so
   they rightly do not follow rows; Italian "Data" names both the date number format and the date field, each shown
-  with its place in the palette. Left: Shift+click multi-selection of objects; column break at C6 drew no line once.
+  with its place in the palette. Closed 2026-12-19 (block gaps1): Shift+click on an already selected object started a
+  drag instead of removing it; Shift+click now toggles first. The C6 column break drew no line because breaks were drawn
+  only in page break view; manual breaks are now drawn dashed in normal view too.
 
 ## GUI battery L5.3-D1.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L5.3.md, -D1.1.md, -D1.2.md)
 - Done 2026-12-19 (queue-b): undoing any sheet change (insert, duplicate, hide, move) shows the sheet active before it;
@@ -1037,8 +1044,8 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Dark theme: previews that show paper (table style, transition thumbnails, number and character previews, master elements, fontwork) stay white; no change.
 - Done 2026-12-16 (q-misc): bundled thesauri, palette exact match, Deck neutral focus ring and narrow-window panel.
   Leftovers: check live that the Deck field focus ring reads well in light and dark and that 1100 px is the right
-  threshold; the first thesaurus lookup in German still takes a moment (no progress shown); Ledger's thesaurus command
-  awaits the load after reading the cell, so a cell edited meanwhile is not rechecked.
+  threshold; the first thesaurus lookup in German still takes a moment (no progress shown: done in block X2, shared
+  `IThesaurusLoading` status activity); Ledger's thesaurus command rechecks the cell after the load (done in block X2).
 - Thesaurus: bundle MyThes thesauri for the five interface languages, like the spelling dictionaries, with each licence
   file and a NOTICE. Licences checked 2026-12-16 from the distribution packages' own files: English (WordNet 3.0 data,
   WordNet licence, permissive; index tool BSD-3-Clause), Italian GPL-3.0-only, German OpenThesaurus dual
@@ -1181,3 +1188,4 @@ preview at once.
 - Work sessions: an option to reopen the last session's documents (asked at the first start after quitting with documents open) and named sessions saved from the File menu.
 - (2026-12-19, later) Folio keeps one vertical ruler beside the caret's page, as Word does; the per-page ruler item is closed.
 - (2026-12-19, later) A click anywhere on a Folio inline picture selects it, as Word does; the caret goes before or after it with the arrows or a click outside. The left-half caret item is closed.
+- (2026-12-19, gaps1 leftovers) Ledger automatic page-break cache is cleared only by SheetGridView.Refresh; invalidate it from model change events instead. Folio and Deck in-place comment double-click paths need headless UI tests.

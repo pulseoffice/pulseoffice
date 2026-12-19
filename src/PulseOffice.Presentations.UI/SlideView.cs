@@ -57,7 +57,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     private readonly IPathNormalizer _normalizer;
     private IDeckDrawingState? _drawing;
 
-    public Func<string, IReadOnlyList<PulseOffice.Text.Spelling.WordSpan>>? Proofing
+    public Func<string, PulseOffice.Text.Rich.TextParagraph, IReadOnlyList<PulseOffice.Text.Spelling.WordSpan>>? Proofing
     {
         get;
         set
@@ -443,6 +443,17 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
     public SlideElement Drawn(SlideElement element) => _tableFrames.Drawn(element);
 
+    public event EventHandler<(SlideComment Comment, Rect Marker)>? CommentEditRequested;
+
+    private bool PressCommentMarker(Point point, PointerPressedEventArgs e)
+    {
+        if (e.ClickCount != 2 || !ShowComments || Slide is not { Comments.Count: > 0 } slide) return false;
+        if (_comments.At(slide, _target, _scale, BoundsOf, point) is not { } hit) return false;
+        e.Handled = true;
+        CommentEditRequested?.Invoke(this, hit);
+        return true;
+    }
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -452,6 +463,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         var point = e.GetPosition(this);
         if (PressControl(point, e)) return;
         if (!Editable) return;
+        if (PressCommentMarker(point, e)) return;
 
         if (IsDrawing)
         {

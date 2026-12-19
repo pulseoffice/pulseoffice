@@ -14,7 +14,7 @@ namespace PulseOffice.Presentations.UI;
 
 public sealed class DeckSpellingCommands(
     IActiveDeckContext context,
-    IThesaurusProvider thesaurus,
+    PulseOffice.UI.Controls.Spelling.IThesaurusLoading thesaurus,
     IHyphenationProvider hyphenation,
     IDeckSpelling spelling,
     IRichTextFormatter formatter,
@@ -128,10 +128,13 @@ public sealed class DeckSpellingCommands(
             if (round.Ignores(word.Text)) continue;
             if (round.Automatic(word.Text) is not { } replacement)
             {
-                var answer = await prompt.AskAsync(new SpellingFinding(word.Text, texts.Format("deck.review.slide", t.Deck.IndexOf(found.Slide) + 1), found.Mistake.Suggestions),
+                var answer = await prompt.AskAsync(new SpellingFinding(word.Text, texts.Format("deck.review.slide", t.Deck.IndexOf(found.Slide) + 1), found.Mistake.Suggestions) { OffersLanguage = true },
                     "command.deck.spelling.check.title", ct).ConfigureAwait(true);
                 var step = round.Decide(word.Text, answer);
                 if (step.Kind == SpellingStepKind.Stop) return null;
+                if (step.Kind == SpellingStepKind.Language
+                    && await languages.PickAsync(found.Language ?? Language, "spelling.language.word", ct).ConfigureAwait(true) is { } chosen)
+                    t.Actions.EditText(found.Slide, element.Id, spelling.WithLanguage(element.Text, found.Paragraph, word, chosen));
                 if (step.Kind is SpellingStepKind.Recheck or SpellingStepKind.Language) return Math.Max(0, t.Deck.IndexOf(found.Slide));
                 if (step.Kind == SpellingStepKind.Skip) continue;
                 replacement = step.Replacement;
@@ -151,7 +154,7 @@ public sealed class DeckSpellingCommands(
         if (Context.Target is not { } t) return;
         if (t.SelectedText() is null) t.SelectLookupWord();
         if (t.SelectedText()?.Trim() is not { Length: > 0 } word) return;
-        if (await thesaurus.ForAsync(Language, ct).ConfigureAwait(true) is not { } book)
+        if (await thesaurus.LoadAsync(Language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;

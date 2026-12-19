@@ -9,7 +9,7 @@ public interface IFolioCommentInPlace
     bool Edit(FolioEditor editor, CommentPlace place, string commentId);
 }
 
-public sealed class FolioCommentInPlace(ICommentAnchors anchors, ICommentEditing comments, IEditGuard guard, ICommentBalloon balloons) : IFolioCommentInPlace
+public sealed class FolioCommentInPlace(ICommentAnchors anchors, ICommentEditing comments, IEditGuard guard, ICommentInPlace inPlace) : IFolioCommentInPlace
 {
     public bool Edit(FolioEditor editor, CommentPlace place, string commentId)
     {
@@ -17,9 +17,9 @@ public sealed class FolioCommentInPlace(ICommentAnchors anchors, ICommentEditing
         ArgumentNullException.ThrowIfNull(place);
         if (anchors.Find(editor.Document, commentId) is not { } anchor) return false;
         var current = string.Join("\n", anchor.Comment.Content.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Select(paragraph => paragraph.Text));
-        balloons.Show(new CommentBalloonRequest(place, CommentBalloonKind.Edit) { Text = current }, text =>
+        inPlace.Edit(place, current, text =>
         {
-            if (text == current || text.Length == 0 || editor.ReadOnly() || !guard.CanComment(editor.Document)) return;
+            if (editor.ReadOnly() || !guard.CanComment(editor.Document)) return;
             editor.Change(() => comments.Edit(editor.Document, editor.History, commentId, text));
         });
         return true;

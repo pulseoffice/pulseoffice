@@ -57,6 +57,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private readonly List<(Action Link, Action Unlink)> _globalLinks = [];
 
     private readonly LedgerCellWriter _writer;
+    private readonly LedgerSpellingChoices _spelling;
     private readonly LedgerCellEditing _editing;
     private readonly LedgerViewLayout _layout;
     private readonly LedgerObjectEditing _objects;
@@ -196,6 +197,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public IRibbonStateNotifier? RibbonState { get; init; }
 
+    public PulseOffice.UI.Controls.Spelling.ISpellingMenu? SpellingMenu { get => _spelling.Menu; init => _spelling.Menu = value; }
+
     public PulseOffice.Sheets.Formatting.IRowAutoHeight? RowHeights
     {
         get => _rowHeights;
@@ -262,6 +265,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _writer = new LedgerCellWriter(_workbook, _engine, _history, _status, _texts, _workspace, _grid,
             validator, autoCorrect, autoCorrectSettings, spelling);
+        _spelling = new LedgerSpellingChoices(_workbook, _grid, _selection, _writer, contextMenus);
         _editing = new LedgerCellEditing(_workbook, _engine, _grid, _selection, _overlay, _status, _texts, _writer,
             validator, autoInput ?? throw new ArgumentNullException(nameof(autoInput)), _metrics);
         _objects = new LedgerObjectEditing(_workbook, _grid, _history, _status, _texts,
@@ -281,6 +285,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _operations.SelectionStale += (_, _) => OnSelectionChanged();
         _shapeText.SelectionStale += (_, _) => OnSelectionChanged();
         _shapeText.PendingChanged += (_, _) => RibbonState?.Notify();
+        _editing.CellEditor.AddHandler(ContextRequestedEvent, (_, args) => _spelling.OpenEditorSpelling(_editing.CellEditor, args,
+            paragraph => _grid.Spelling?.ScopeOf(_workbook.Sheets[_grid.SheetIndex], _selection.Active) ?? string.Empty), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        _shapeText.Editor.Box.AddHandler(ContextRequestedEvent, (_, args) => _spelling.OpenEditorSpelling(_shapeText.Editor.Box, args,
+            paragraph => "ledger-shape:" + _shapeText.Editor.EditingId + ":" + paragraph), Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
         _sheetTabs = new SheetTabStrip(_metrics)
         {
@@ -383,7 +391,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ContextMenuRequested += (_, root) =>
         {
             if (root == SheetGridView.CellMenu) _sheetEvents.Raise(SheetEventKind.RightClicked, _selection.Active);
-            ShowContextMenu(root);
+            var hit = _grid.SpellingUnderMenu();
+            ShowContextMenu(root, leading: root == SheetGridView.CellMenu ? _spelling.ForCell(hit?.Address ?? _selection.Active, hit?.Word.Start) : []);
         };
         _grid.AddHandler(DoubleTappedEvent, (_, _) =>
         {
@@ -397,6 +406,11 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             ObjectEditRequested?.Invoke(this, EventArgs.Empty);
         };
         _grid.ObjectLinkFollowed += (_, link) => Links?.Follow(link, GoToPlace);
+        _grid.NoteEditRequested += (_, address) =>
+        {
+            _selection.MoveTo(address);
+            CommentEditRequested?.Invoke(this, EventArgs.Empty);
+        };
 
         _grid.SelectedObjectChanged += (_, placed) => _workspace.UpdateContext(this, context => context with
         {
@@ -422,7 +436,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             if (!_menuKey.Matches(args)) return;
             args.Handled = true;
             if (_grid.SelectedObject is { } placed) ShowContextMenu(SheetGridView.ObjectMenu, _grid.ScreenBoundsOf(placed));
-            else ShowContextMenu(SheetGridView.CellMenu, _grid.ActiveCellBounds());
+            else ShowContextMenu(SheetGridView.CellMenu, _grid.ActiveCellBounds(), _spelling.ForCell(_selection.Active, null));
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _grid.TypingStarted += (_, text) => _editing.BeginEdit(replaceContent: text);
         _grid.ShapeTextRequested += (_, request) => _shapeText.Begin(request);
@@ -519,6 +533,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public event EventHandler? ObjectEditRequested;
 
+    public event EventHandler? CommentEditRequested;
+
     public event EventHandler? SheetRenameRequested;
 
     public event EventHandler? FillToRequested;
@@ -537,12 +553,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public event EventHandler<FilterMenuRequest>? FilterMenuRequested;
 
-    private void ShowContextMenu(string root, Rect? anchor = null)
+    private void ShowContextMenu(string root, Rect? anchor = null, IReadOnlyList<ContextMenuChoice>? leading = null)
     {
         if (_contextMenus is null || _referencePick is not null) return;
 
         var host = root == "sheet" ? (Control)_sheetTabs : _grid;
-        var opened = anchor is { } rect ? _contextMenus.OpenAt(root, host, rect, () => _grid.Focus()) : _contextMenus.Open(root, host);
+        var opened = anchor is { } rect ? _contextMenus.OpenAt(root, host, rect, () => _grid.Focus(), leading) : _contextMenus.Open(root, host, null, leading);
         if (!opened) _status.Report(_texts["status.context.empty"]);
     }
 
@@ -582,7 +598,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             },
             Reveal = _grid.EnsureVisible,
             PlaceOf = placed => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.ObjectBounds(placed)) : null,
-            CommentAnchor = address => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, _grid.CellBounds(address)) : null,
+            CommentAnchor = address => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, _grid.NoteBounds(address) ?? _grid.CellBounds(address)) : null,
             ReadViewOption = key => key switch
             {
                 "formulas" => _grid.ShowFormulas,

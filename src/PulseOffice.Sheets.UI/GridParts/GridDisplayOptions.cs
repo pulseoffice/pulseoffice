@@ -25,11 +25,15 @@ internal sealed class GridDisplayOptions
 
     public ISheetSpelling? Spelling { get; set; }
 
+    public SpellingMarkSpans SpellingSpans { get; } = new();
+
     public ShapeObject? LiveShape { get; set; }
 
     public NotePreview? NotePreview { get; set; }
 
     public PageBreakPreview? PageBreakPreview { get; set; }
+
+    public PulseOffice.Sheets.Printing.SheetPageBreaks AutomaticPageBreaks { get; set; } = PulseOffice.Sheets.Printing.SheetPageBreaks.None;
 
     public ICellErrorTips ErrorTips { get; set; } = new NoCellErrorTips();
 

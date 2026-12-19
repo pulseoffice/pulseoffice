@@ -408,7 +408,13 @@ Central package management in `Directory.Packages.props`: **versions are never w
     (WordNet licence; index tool BSD), Italian GPL-3.0-only, German OpenThesaurus (dual CC-BY-SA-4.0 or
     LGPL-2.1-or-later, distributed under LGPL-2.1-or-later), Spanish and French LGPL-2.1-or-later. `ResourceFiles` finds
     `th_*.dat` and `th_*.dat.gz` in the same folder order (user, system, bundled: system wins), `DeclaredEncodingText`
-    decompresses on read, and the thesaurus commands load through `IThesaurusProvider.ForAsync` off the interface thread.
+    decompresses on read, and the thesaurus commands load through `IThesaurusProvider.ForAsync` off the interface thread
+    (since 2026-12-19 through the shared `IThesaurusLoading`, which shows a cancellable status-bar activity when the load
+    takes longer than 200 ms). Since 2026-12-19 hyphenation patterns for the same five languages ship too, uncompressed
+    (about 200 KB), in `Data/hyphenation` (copied to `dictionaries/hyphenation/`) with their licence files, the authors'
+    README notes and a `NOTICE`, taken from the Fedora hyphen-* packages: English (GPL-2.0-only, LGPL-2.1-or-later or
+    MPL-1.1; distributed under LGPL-2.1-or-later), Italian LGPL-2.1-only, German and French LGPL-2.1-or-later, Spanish
+    (LGPL-3.0-or-later, GPL-3.0-or-later or MPL-1.1; distributed under GPL-3.0-or-later). System patterns still win.
 
 34. **Startup splash** (2026-12-07): after the single-instance hand-off (a second launch that forwards its files never
     shows it) and Avalonia's setup, `SplashStartupLaunch` reads only theme and language from `settings.json`, applies the

@@ -72,6 +72,7 @@ internal static class ProofingComposition
         services.AddSingleton<IAutoCorrectPreferences, AutoCorrectPreferences>();
         services.AddSingleton<IAutoCorrectEntries, AutoCorrectEntries>();
         services.TryAddSingleton<ISpellingIgnores, SpellingIgnores>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Spelling.ISpellingMenu, PulseOffice.UI.Controls.Spelling.SpellingMenu>();
         services.AddSingleton<IAutoCorrectDraftFactory, AutoCorrectDraftFactory>();
         services.AddSingleton<IReplacementQuery, ReplacementQuery>();
         services.AddSingleton<PulseOffice.UI.Controls.AutoCorrection.AutoCorrectViewServices>();
@@ -148,6 +149,7 @@ internal static class ProofingComposition
         services.AddSingleton<IHyphenationProvider, FileHyphenationProvider>();
         services.AddSingleton<PulseOffice.Documents.Layout.Inline.IHyphenationPoints, PulseOffice.Documents.Layout.Inline.DictionaryHyphenation>();
         services.AddSingleton<IThesaurusProvider, FileThesaurusProvider>();
+        services.AddSingleton<PulseOffice.UI.Controls.Spelling.IThesaurusLoading, PulseOffice.UI.Controls.Spelling.ThesaurusLoading>();
 
         services.AddSingleton<IUserDictionary>(provider => new UserDictionaryFile(
             provider.GetRequiredService<ILoggerFactory>().CreateLogger<UserDictionaryFile>(),

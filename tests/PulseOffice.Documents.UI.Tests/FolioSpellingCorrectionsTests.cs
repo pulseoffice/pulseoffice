@@ -40,22 +40,27 @@ public sealed class FolioSpellingCorrectionsTests
         public bool Remove(string word) => _words.Remove(word);
     }
 
+    private static FolioContextMenus Menus(FolioScene scene, PulseOffice.UI.Controls.Services.IAutoCorrectEntries? autoCorrect = null) =>
+        new(null!, scene.Services.GetRequiredService<ITableEditing>(), null!, scene.Services.GetRequiredService<IFolioProofing>(),
+            new PulseOffice.UI.Controls.Spelling.SpellingMenu(scene.Services.GetRequiredService<ISpellChecker>(), scene.Services.GetRequiredService<ITextLanguageResolver>(),
+                scene.Services.GetRequiredService<IUserDictionary>(), scene.Services.GetRequiredService<ISpellingIgnores>(),
+                new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), autoCorrect));
+
     [Fact]
     public Task The_context_menu_offers_the_suggestions_of_the_word_under_the_caret() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene(configure: services => services.AddSingleton<ISpellChecker, OneMistake>().AddSingleton<IUserDictionary, Learned>());
         scene.Type("un sbaglio");
-        var texts = new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English);
         var words = scene.Services.GetRequiredService<IUserDictionary>();
-        var menus = new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), null!, scene.Services.GetRequiredService<IFolioProofing>(), words, texts);
+        var menus = Menus(scene);
 
         var corrections = menus.Corrections(scene.Editor);
 
-        Assert.Equal(["sbaglia", "sbagli", "Add to dictionary"], corrections.Select(choice => choice.Title));
+        Assert.Equal(["sbaglia", "sbagli", "Ignore once", "Ignore all", "Add to dictionary"], corrections.Select(choice => choice.Title));
         corrections[0].Run();
         Assert.Equal("un sbaglia", scene.Paragraphs[0]);
         Assert.True(scene.Services.GetRequiredService<IAutoSpellSettings>().Enabled);
-        corrections[2].Run();
+        corrections[4].Run();
         Assert.True(words.Knows("sbaglio"));
     }, CancellationToken.None);
 
@@ -71,11 +76,8 @@ public sealed class FolioSpellingCorrectionsTests
     {
         var scene = new FolioScene(configure: services => services.AddSingleton<ISpellChecker, OneMistake>().AddSingleton<IUserDictionary, Learned>());
         scene.Type("un sbaglio");
-        var texts = new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English);
         var ignores = scene.Services.GetRequiredService<ISpellingIgnores>();
-        var autoCorrect = new RecordedAutoCorrect();
-        var menus = new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), null!, scene.Services.GetRequiredService<IFolioProofing>(),
-            scene.Services.GetRequiredService<IUserDictionary>(), texts, ignores, autoCorrect);
+        var menus = Menus(scene, new RecordedAutoCorrect());
 
         var corrections = menus.Corrections(scene.Editor);
 
@@ -83,9 +85,10 @@ public sealed class FolioSpellingCorrectionsTests
             corrections.Select(choice => choice.Title));
         corrections[2].Run();
         Assert.Empty(menus.Corrections(scene.Editor));
-        Assert.False(ignores.Ignores("sbaglio", "altro"));
+        var word = new WordSpan(3, 7, "sbaglio");
+        Assert.False(ignores.Ignores("un sbaglio", word, "altro"));
         ignores.IgnoreEverywhere("sbaglio");
-        Assert.True(ignores.Ignores("sbaglio", "altro"));
+        Assert.True(ignores.Ignores("un sbaglio", word, "altro"));
     }, CancellationToken.None);
 
     [Fact]
@@ -94,9 +97,7 @@ public sealed class FolioSpellingCorrectionsTests
         var scene = new FolioScene(configure: services => services.AddSingleton<ISpellChecker, OneMistake>().AddSingleton<IUserDictionary, Learned>());
         scene.Type("un sbaglio");
         var autoCorrect = new RecordedAutoCorrect();
-        var menus = new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), null!, scene.Services.GetRequiredService<IFolioProofing>(),
-            scene.Services.GetRequiredService<IUserDictionary>(), new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English),
-            scene.Services.GetRequiredService<ISpellingIgnores>(), autoCorrect);
+        var menus = Menus(scene, autoCorrect);
 
         menus.Corrections(scene.Editor)[^1].Run();
 

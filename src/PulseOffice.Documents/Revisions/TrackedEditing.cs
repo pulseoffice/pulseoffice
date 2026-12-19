@@ -117,8 +117,15 @@ public sealed class TrackedEditing(
             else marking.Span(document, recorder, foreign.Change.Id, start, start);
             return;
         }
+        var nested = hasTail
+            ? map.Regions.Where(region => region.Change is Deletion deletion && deletion.WithinInsertion == foreign.Change.Id && map.Compare(region.Start, end) >= 0)
+                .Select(region => (Deletion)region.Change).DistinctBy(deletion => deletion.Id).ToList()
+            : [];
         marking.MoveEnd(document, recorder, foreign.Change.Id, start);
-        if (hasTail) marking.AddInsertion(document, recorder, end, tailEnd, new RevisionSignature(foreign.Change.Author, foreign.Change.Date));
+        if (!hasTail) return;
+        var tail = marking.AddInsertion(document, recorder, end, tailEnd, new RevisionSignature(foreign.Change.Author, foreign.Change.Date));
+        foreach (var deletion in nested)
+            marking.Replace(document, recorder, new Deletion(deletion.Id, deletion.Author, deletion.Date, deletion.Removed) { Comment = deletion.Comment, MoveId = deletion.MoveId, WithinInsertion = tail.Id });
     }
 
     public DocumentEdit Delete(TextDocument document, UndoStack history, DocumentRange range, RevisionSignature signature)

@@ -27,6 +27,7 @@ public sealed class DrawingIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.draw.editPoints", "M5 19c3-10 8-12 14-14 M3 17h4v4H3z M17 3h4v4h-4z M10 10h4v4h-4z"),
         ("ledger.shape.edit", "M4 4h10v10H4z M14 20l6-6-3-3-6 6v3z"),
         ("ledger.image.raster", "M3 5h18v14H3z M8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M3 17l6-5 4 3 3-2 5 4"),
+        ("ledger.image.link", "M4 6h11 M4 6v12h7 M7 15l2-3 2 2 M8.5 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2z M15 19l5-5 M14.5 16.5l-1 1a2 2 0 0 0 2.8 2.8l1-1 M18.5 16.5l1-1a2 2 0 0 0-2.8-2.8l-1 1"),
         ("ledger.image.crop", "M6 2v16h16 M2 6h16v16"),
         ("ledger.image.colorReplacer", "M17 3l4 4-9 9-4 1 1-4z M14 6l4 4 M3 21l4-4"),
         ("ledger.image.fitToCell", "M4 4h16v16H4z M8 8h8v8H8z M8 4v4 M16 4v4 M4 8h4 M4 16h4"),

@@ -349,6 +349,7 @@ public static class PulseMenuLayout
         ("shell.window.", "view/windows"),
 
         ("ledger.image.raster", "insert/image"),
+        ("ledger.image.link", "insert/image"),
         ("ledger.image.svg", "insert/image"),
         ("ledger.image.gallery", "insert/image"),
         ("shell.scan.", "insert/image"),
@@ -620,6 +621,7 @@ public static class PulseMenuLayout
         ("folio.format.titlePage", "format/page"),
         ("folio.format.titlePage.convert", "format/page"),
         ("folio.insert.image", "insert/image"),
+        ("folio.insert.imageLink", "insert/image"),
         ("folio.insert.textFrame", "insert/text"),
         ("folio.insert.fontwork", "insert/text"),
         ("folio.insert.shape", "insert/shape"),

@@ -31,6 +31,7 @@ internal sealed class DeckProofing(DeckViewState state, IDeckSpelling? spelling,
         if (_autoSpell is not null) _autoSpell.Changed += OnProofingChanged;
         if (_userWords is not null) _userWords.Changed += OnProofingChanged;
         if (DictionaryChanges is not null) DictionaryChanges.Changed += OnProofingChanged;
+        if (_spelling is not null) _spelling.Changed += OnProofingChanged;
         ApplyProofing();
     }
 
@@ -41,12 +42,12 @@ internal sealed class DeckProofing(DeckViewState state, IDeckSpelling? spelling,
     {
         _proofed.Clear();
         _canvas.Proofing = _spelling is { } spelling && _autoSpell is { Enabled: true }
-            ? text =>
+            ? (scope, paragraph) =>
             {
                 var language = spelling.LanguageOf(_deck);
-                var key = language.Canonical + "\u0001" + text;
+                var key = language.Canonical + "\u0001" + scope + "\u0001" + string.Join("\u0002", paragraph.EffectiveRuns().Select(run => run.Language + "\u0003" + run.Text));
                 if (_proofed.TryGetValue(key, out var found)) return found;
-                var words = spelling.Misspelled(text, language);
+                var words = spelling.Misspelled(paragraph, language, scope);
                 if (_proofed.Count > 512) _proofed.Clear();
                 _proofed[key] = words;
                 return words;
@@ -59,5 +60,6 @@ internal sealed class DeckProofing(DeckViewState state, IDeckSpelling? spelling,
         if (_autoSpell is not null) _autoSpell.Changed -= OnProofingChanged;
         if (_userWords is not null) _userWords.Changed -= OnProofingChanged;
         if (DictionaryChanges is not null) DictionaryChanges.Changed -= OnProofingChanged;
+        if (_spelling is not null) _spelling.Changed -= OnProofingChanged;
     }
 }

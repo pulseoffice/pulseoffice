@@ -247,7 +247,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public bool ShowPageBreaks
     {
         get => Options.ShowPageBreaks;
-        set { Options.ShowPageBreaks = value; InvalidateVisual(); }
+        set { Options.ShowPageBreaks = value; _parts.Overlay.ForgetPageBreaks(); InvalidateVisual(); }
     }
 
     public bool SnapToGrid { get; set; }
@@ -391,6 +391,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public void Refresh()
     {
+        _parts.Overlay.ForgetPageBreaks();
         LeaveObjectsOfAnotherSheet();
         if (CurrentSheet() is { } sheet) _parts.Objects.Retain(sheet.Objects);
         InvalidateVisual();
@@ -456,9 +457,19 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public void SelectObjects(IEnumerable<PlacedObject> objects) => _parts.Objects.SelectMany(objects);
 
+    private Point? _menuPoint;
+
+    public SheetSpellingHit? SpellingUnderMenu()
+    {
+        var point = _menuPoint;
+        _menuPoint = null;
+        return point is { } at ? Options.SpellingSpans.At(at) : null;
+    }
+
     public override void Render(DrawingContext context)
     {
         Viewport.ApplyFrozenPanes();
+        Options.SpellingSpans.Clear();
         using var scale = context.PushTransform(Matrix.CreateScale(Viewport.Zoom, Viewport.Zoom));
         using var mirror = Viewport.PushMirror(context);
 
@@ -524,7 +535,9 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         base.OnPointerPressed(e);
         Focus();
 
-        _parts.Pointer.Press(Local(e), e, e.GetCurrentPoint(this).Properties.IsRightButtonPressed);
+        var right = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
+        if (right) _menuPoint = Local(e);
+        _parts.Pointer.Press(Local(e), e, right);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -623,6 +636,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<NoteBoxChange>? NoteBoxChanged { add => Events.NoteBoxChanged += value; remove => Events.NoteBoxChanged -= value; }
 
+    public event EventHandler<CellAddress>? NoteEditRequested { add => Events.NoteEditRequested += value; remove => Events.NoteEditRequested -= value; }
+
     public event EventHandler<PageBreakMove>? PageBreakMoved { add => Events.PageBreakMoved += value; remove => Events.PageBreakMoved -= value; }
 
     public event EventHandler<Outline.OutlineButton>? OutlineRequested { add => Events.OutlineRequested += value; remove => Events.OutlineRequested -= value; }
@@ -642,6 +657,9 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public Rect CellBounds(CellAddress address) => Viewport.ToScreen(Viewport.MergedRect(address));
 
+    public Rect? NoteBounds(CellAddress address) =>
+        _parts.Notes.ShownNotes().Where(note => note.Address == address).Select(note => (Rect?)Viewport.ToScreen(note.Bounds)).FirstOrDefault();
+
     public sealed record ObjectChange(
         PlacedObject Object, CellAddress Anchor, Twip OffsetX, Twip OffsetY,
         DocumentSize Size, double? RotationDegrees);
@@ -650,7 +668,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public sealed record NoteBoxChange(CellAddress Address, CommentBox? Before, CommentBox After);
 
-    public sealed record PageBreakMove(bool IsRow, int From, int To);
+    public sealed record PageBreakMove(bool IsRow, int From, int To, bool Manual = true);
 
     public enum GridPart { Corner, RowHeader, ColumnHeader, Cell }
 

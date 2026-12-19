@@ -96,6 +96,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<ICaretNavigator, CaretNavigator>();
         services.AddSingleton<IPreeditLayout, PreeditLayout>();
         services.TryAddSingleton<PulseOffice.Text.Spelling.ISpellingIgnores, PulseOffice.Text.Spelling.SpellingIgnores>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Spelling.ISpellingMenu, PulseOffice.UI.Controls.Spelling.SpellingMenu>();
         services.AddSingleton<IFolioProofing, FolioProofing>();
         services.AddSingleton<IFolioLanguages, FolioLanguages>();
         services.AddDocumentIntake();
@@ -170,6 +171,7 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.UI.Controls.Links.ILinkTips, PulseOffice.UI.Controls.Links.LinkTips>();
         services.AddSingleton<IFolioLinkTips, FolioLinkTips>();
         services.AddSingleton<FolioCanvasServices>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Review.ICommentInPlace, PulseOffice.UI.Controls.Review.CommentInPlace>();
         services.AddSingleton<IFolioCommentInPlace, FolioCommentInPlace>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Review.ICommentBalloon, PulseOffice.UI.Controls.Review.CommentBalloon>();
         services.AddSingleton<Canvas.IFolioRegionTags, Canvas.FolioRegionTags>();

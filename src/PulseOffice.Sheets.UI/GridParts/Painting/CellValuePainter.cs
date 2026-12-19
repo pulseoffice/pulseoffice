@@ -118,7 +118,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
                 context.DrawLine(pen, new Point(x, baseline + 2), new Point(x + text.Width, baseline + 2));
             }
 
-            if (address is { } cell) DrawSpellingMarks(context, presented.Text, style, cell, x, top + text.Height);
+            if (address is { } cell) DrawSpellingMarks(context, presented.Text, style, cell, x, top, top + text.Height);
         }
     }
 
@@ -145,7 +145,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
     }
 
     private void DrawSpellingMarks(
-        DrawingContext context, string text, CellStyle style, CellAddress address, double left, double baseline)
+        DrawingContext context, string text, CellStyle style, CellAddress address, double left, double top, double baseline)
     {
         if (options.Spelling is not { Enabled: true } spelling) return;
         if (viewport.Sheet is not { } sheet) return;
@@ -153,7 +153,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         var mistakes = spelling.MistakesIn(viewport.Engine.Workbook, sheet, address);
         if (mistakes.Count == 0) return;
 
-        var pen = new Pen(Brushes.Crimson, 1.2);
+        var pen = new Pen(theme.Brush(PulseOffice.UI.Theming.Palette.Keys.Danger, Brushes.Crimson), 1.2);
 
         foreach (var mistake in mistakes)
         {
@@ -163,6 +163,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             var end = left + Measure(text[..mistake.Word.End], style.Font);
 
             DrawWave(context, pen, start, end, baseline - 1);
+            options.SpellingSpans.Add(new Rect(start, top, Math.Max(end - start, 1), Math.Max(baseline - top, 1)), address, mistake.Word);
         }
     }
 

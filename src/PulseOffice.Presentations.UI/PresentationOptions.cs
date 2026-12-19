@@ -34,6 +34,8 @@ public sealed record PresentationOptions(int StartIndex = 0, bool Loop = false, 
 
     public PulseOffice.Document.Forms.IFormControlInteraction? Forms { get; init; }
 
+    public PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? FieldEditor { get; init; }
+
     public Action<Slide, SlideElement>? ControlChanged { get; init; }
 
     public Func<string, Task>? RunMacro { get; init; }

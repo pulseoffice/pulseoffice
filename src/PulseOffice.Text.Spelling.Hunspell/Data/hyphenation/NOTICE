@@ -1,0 +1,11 @@
+Bundled hyphenation patterns, taken from the Fedora hyphen-* distribution packages.
+Each pattern file keeps its own licence, given in full in the LICENSE-<code> file next to it; the authors' own
+notes, with their copyright and licence statements, are kept in the README-<code> files.
+
+en_US  English (US), derived from the TeX hyphenation patterns  offered under GPL-2.0-only, LGPL-2.1-or-later or
+       MPL-1.1; PulseOffice distributes it under LGPL-2.1-or-later (LICENSE-en_US)
+it_IT  Italian  LGPL-2.1-only (LICENSE-it_IT, README-it_IT)
+de_DE  German  LGPL-2.1-or-later (LICENSE-de_DE, README-de_DE)
+es_ES  Spanish  offered under LGPL-3.0-or-later, GPL-3.0-or-later or MPL-1.1; PulseOffice distributes it under
+       GPL-3.0-or-later (LICENSE-es_ES, README-es_ES)
+fr_FR  French  LGPL-2.1-or-later (LICENSE-fr_FR, README-fr_FR)

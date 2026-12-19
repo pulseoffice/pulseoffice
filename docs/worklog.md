@@ -17559,3 +17559,58 @@ on a left-half click of an inline object, both waiting for a decision (Word diff
 - Tests: GuiBatteryL21Tests, Round335SparklineSourceTests, Round333SparklineTests (XLSX, ODS), TabularSourcesTests,
   Round267DateEpochTests, OdbcIniReaderTests, SqlServerFieldSelectionTests, LedgerSelectionShortcutTests, Pivot engine
   classes; all green with `--classes`.
+## Queue block F5: Folio drawing objects (2026-12-19)
+- DOCX connectors: `DocxConnectorCodec` writes Folio connectors as `wps:wsp` with `wps:cNvCnPr`; `a:stCxn`/`a:endCxn`
+  carry the `wp:docPr` id of the glued object and the connection site index, the automatic-site marker is the shared
+  `OoxmlAutomaticGlue` extension, and the routed path is `a:custGeom` (a preset connector geometry when the path is
+  empty). The reader records `wp:docPr` ids and resolves the ends after the body is read (`DocxDrawingCodec.Glue`); the
+  kind comes from the preset or from the path (curves, bends). DOCX002 no longer lists connectors.
+- `ConnectorGlue` reroutes glued connectors whatever their placement relation: the new offset is the old one moved by
+  the routed shift on the page, so paragraph-placed connectors read from other files follow their shapes too.
+- Folio shapes with vertical text flow lay their story out turned by the flow angle (`TurnedBox`, as table cells do);
+  "resize shape to text" grows the width, and `ShapeStorySizes` settles the width.
+- Insert image as link: `folio.insert.imageLink` and `ledger.image.link` (Deck already had `deck.insert.imageLink`),
+  both through the shared `IRasterImageFiles.PickAsync`; files level for the agent.
+- Typing inside another author's insertion hands the nested deletions of the tail part to the new tail insertion.
+- Header/footer dynamic spacing crosses DOCX in the `urn:pulseoffice:page-styles` custom XML part
+  (`ps:dynamicSpacing name header footer`), for every page style.
+
+## Queue block gaps1 (2026-12-19): leftovers of blocks F4 and L5
+- In-place comment editing is shared: `ICommentInPlace` (UI.Controls.Review) opens the edit balloon on a place and
+  commits a changed, non-empty text. Folio's `IFolioCommentInPlace` uses it; Ledger's Edit Comment uses it for an existing
+  note, anchored on the shown note box when there is one (`SheetGridView.NoteBounds`), and a double click on a shown note
+  box edits it (`NoteEditRequested`); Deck's slide comment markers edit on double click (`SlideCommentMarkers.At`,
+  `SlideView.CommentEditRequested`, `DeckView.CommentInPlace`). Each edit is one undo step of its module.
+- Form controls in run mode work in the slide show window too: `PresentationOptions.FieldEditor` passes the shared
+  `IFormControlFieldEditor` to the show's slide views.
+- Page break view draws automatic breaks (dashed) beside manual ones (solid): `ISheetAutomaticPageBreaks`
+  (Sheets.Printing) paginates the sheet as printing does and returns the page starts that are not manual breaks; the grid
+  caches them per sheet until `Refresh`. Dragging an automatic break adds a manual break where it is dropped (one undo
+  step "Move page break"). Manual breaks are also drawn, thinner, in normal view (the C6 column break that "drew no line"
+  had been inserted in normal view).
+- Ledger: Shift+click toggles an object in the object selection before any drag starts.
+- Tests: QueueGapsLedgerGridTests (automatic breaks, break drag, Shift+click, note stacking and double click),
+  ConnectionEditorDsnPickerTests (DSN list fills `DSN=<name>`), CommentInPlaceTests.
+
+## Queue block X2 (2026-12-19): shared spelling and dictionaries
+
+- Shared spelling context menu: `ISpellingMenu` (UI.Controls/Spelling) builds suggestions, Ignore once, Ignore all,
+  Add to dictionary and up to three AutoCorrect entries for a word (`SpellingWord`), a text offset (`SpellingSpot`,
+  checked with the spell checker) or a `TextBox` caret. Folio's `FolioContextMenus` uses it; Ledger offers it on the
+  cell under the pointer (the grid records the drawn squiggle spans per frame, `SpellingMarkSpans`) or the active cell
+  from the menu key, in the in-cell editor and in shape text; Deck in the text box and shape text editors.
+  `CommandSurfaceFactory` opens a menu of leading entries alone when the root has no commands.
+- Ignore once is per occurrence: `ISpellingIgnores` keys it by scope, word and the word's occurrence index in the
+  scope text (whole-word matches before it), so text added before the word keeps the right one ignored. Scopes: Folio
+  paragraph id, Ledger `ledger:<sheet>!<cell>`, Deck `deck:<element>:<paragraph>`. Ledger (`SheetSpelling`) and Deck
+  (`DeckSpelling`) squiggles and spelling walks honour the ignores and repaint when they change.
+- Language button: Ledger's spelling round offers it and sets the cell's style language; Deck's sets the word's run
+  language (`IDeckSpelling.WithLanguage`), and Deck spelling and squiggles now check each run-language segment with its
+  own dictionary (the painter's proofing callback receives the paragraph).
+- Dictionaries dialog, My words: add field, search, sorted list, remove.
+- Thesaurus: the shared `IThesaurusLoading` shows a cancellable status-bar activity after 200 ms; Ledger's thesaurus
+  command gives up when the cell, sheet or selection changed during the load.
+- Hyphenation patterns for en_US, it_IT, de_DE, es_ES, fr_FR bundled with licences, README notes and NOTICE
+  (CLAUDE.md decision 33).
+- Ledger squiggles use the palette's danger colour instead of a fixed crimson.
+

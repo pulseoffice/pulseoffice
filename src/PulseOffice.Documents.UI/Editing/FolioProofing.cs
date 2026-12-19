@@ -115,7 +115,7 @@ public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar
                 if (placeholders.Any(range => start >= range.Start && end <= range.End)) continue;
                 var piece = text[start..end];
                 marks.AddRange(Mistakes(piece, language)
-                    .Where(word => !_ignores.Ignores(piece.Substring(word.Start, word.Length), paragraphId))
+                    .Where(word => !_ignores.Ignores(text, new WordSpan(start + word.Start, word.Length, word.Text), paragraphId))
                     .Select(word => new ProofMark(start + word.Start, word.Length, false, language ?? string.Empty)));
                 marks.AddRange(Grammar(piece, language).Select(issue => new ProofMark(start + issue.Span.Start, issue.Span.Length, true, language ?? string.Empty) { Rule = issue.Rule }));
             }

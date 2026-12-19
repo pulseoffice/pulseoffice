@@ -66,6 +66,19 @@ public sealed class NestedRevisionTests
     }
 
     [Fact]
+    public void TypingInsideAnotherAuthorsInsertionHandsTheTailsDeletionsToTheTailPart()
+    {
+        var head = AnnaInserts("Uno ", "due tre");
+        Delete(8, 10);
+        _editor.InsertText(_document, _history, new DocumentPosition(First.Id, 6), "X");
+
+        var parts = _document.Changes.All.OfType<Insertion>().ToList();
+        Assert.Equal(3, parts.Count);
+        var tail = parts.Single(part => part.Author == "Anna" && part.Id != head.Id);
+        Assert.Equal(tail.Id, Nested.WithinInsertion);
+    }
+
+    [Fact]
     public void DeletingOnesOwnInsertionStillRemovesItForGood()
     {
         AnnaInserts("Uno ", "due tre");

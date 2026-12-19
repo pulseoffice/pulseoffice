@@ -66,7 +66,20 @@ public sealed class TextElementPainter(ITextCatalog texts, IRichTextFramePainter
             return;
         }
 
-        frames.Paint(new RichTextScene(scene.Context, scene.Bounds, scene.Scale, scene.Theme, scene.Fields, scene.Palette.Proofing) { Painted = scene.Palette.Painted, Found = scene.Palette.Found, FoundFill = scene.Palette.FoundFill }, element.Text);
+        frames.Paint(new RichTextScene(scene.Context, scene.Bounds, scene.Scale, scene.Theme, scene.Fields, Proofed(scene.Palette.Proofing, element)) { Painted = scene.Palette.Painted, Found = scene.Palette.Found, FoundFill = scene.Palette.FoundFill }, element.Text);
+    }
+
+    private Func<TextParagraph, IReadOnlyList<PulseOffice.Text.Spelling.WordSpan>>? Proofed(Func<string, TextParagraph, IReadOnlyList<PulseOffice.Text.Spelling.WordSpan>>? proofing, TextElement element) =>
+        proofing is null ? null : paragraph => proofing(DeckSpellingScopes.Of(element.Id, Index(element, paragraph)), paragraph);
+
+    private int Index(TextElement element, TextParagraph paragraph)
+    {
+        var paragraphs = element.Text.Paragraphs;
+        for (var index = 0; index < paragraphs.Count; index++)
+            if (ReferenceEquals(paragraphs[index], paragraph)) return index;
+        for (var index = 0; index < paragraphs.Count; index++)
+            if (paragraphs[index].Text == paragraph.Text) return index;
+        return -1;
     }
 
     private void PaintPrompt(SlideScene scene, TextElement element, TextFrameArea area, TextFrame frame)

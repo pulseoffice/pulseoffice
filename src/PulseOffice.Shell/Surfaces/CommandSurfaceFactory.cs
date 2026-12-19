@@ -64,7 +64,12 @@ public sealed class CommandSurfaceFactory(
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        if (Blocked?.Invoke() == true || Build(root) is not { } menu) return false;
+        if (Blocked?.Invoke() == true) return false;
+        if (Build(root) is not { } menu)
+        {
+            if (leading.Count == 0) return false;
+            menu = new ContextMenu();
+        }
         Lead(menu, leading);
 
         if (anchor is { } rect)
@@ -100,7 +105,7 @@ public sealed class CommandSurfaceFactory(
     private void Lead(ContextMenu menu, IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice> leading)
     {
         if (leading.Count == 0) return;
-        menu.Items.Insert(0, new Separator());
+        if (menu.Items.Count > 0) menu.Items.Insert(0, new Separator());
         for (var index = leading.Count - 1; index >= 0; index--)
         {
             var choice = leading[index];
