@@ -88,4 +88,15 @@ public class AutoInputTests
     {
         Assert.Equal(["Milano", "Roma", "Torino"], Completer.Choices(Colonna("Torino", "Milano", "Torino", "Roma"), A("A6")));
     }
+
+    [Fact]
+    public void A_number_is_recognised_with_the_spreadsheet_locale()
+    {
+        var sheet = Colonna("2,5 kg");
+        var italian = new AutoInput(new PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale(new System.Globalization.CultureInfo("it-IT")));
+        var english = new AutoInput(new PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale(new System.Globalization.CultureInfo("en-US")));
+
+        Assert.Null(italian.Complete(sheet, A("A2"), "2,5"));
+        Assert.Equal("2,5 kg", english.Complete(sheet, A("A2"), "2,5"));
+    }
 }

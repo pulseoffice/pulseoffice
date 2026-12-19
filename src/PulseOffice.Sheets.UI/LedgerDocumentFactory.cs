@@ -60,6 +60,7 @@ public sealed class LedgerDocumentFactory(
     Engine.Operations.ICellEditText editTexts,
     PulseOffice.UI.Controls.Links.ILinkFollower links,
     IFormControlBinding formBinding,
+    Engine.Operations.IAutoInput autoInput,
     IInterfaceCulture culture,
     PulseOffice.Sheets.Engine.Operations.IRangeFilterEvaluator rangeFilters,
     ICellLinkClicking cellLinks,
@@ -144,7 +145,7 @@ public sealed class LedgerDocumentFactory(
     {
         var view = new LedgerView(
             workbook, engine, presenter, conditional, sheetContext, workspace, history, status, texts,
-            validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, formBinding: formBinding, linkTips: linkTips, nudges: nudges)
+            validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, autoInput: autoInput, formBinding: formBinding, linkTips: linkTips, nudges: nudges)
         {
             FormEvents = formEvents,
             SheetEvents = sheetEvents,

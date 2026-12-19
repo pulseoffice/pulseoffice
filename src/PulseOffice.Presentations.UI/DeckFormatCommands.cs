@@ -26,8 +26,8 @@ public sealed class DeckFormatCommands(
         CharAdv("deck.format.outline", CharAttribute.Outline),
         CharAdv("deck.format.smallCaps", CharAttribute.SmallCaps),
 
-        Text("deck.format.grow", (t, r) => formatter.Scale(t, r, 1.1)),
-        Text("deck.format.shrink", (t, r) => formatter.Scale(t, r, 1 / 1.1)),
+        Text("deck.format.grow", (t, r) => formatter.StepSize(t, r, larger: true)),
+        Text("deck.format.shrink", (t, r) => formatter.StepSize(t, r, larger: false)),
 
         Inked(Text("deck.format.colorDefault", (t, r) => formatter.SetColor(t, r, null, ColorRole.Text)), null),
         Text("deck.format.colorAccent", (t, r) => formatter.SetColor(t, r, null, ColorRole.Accent1)),

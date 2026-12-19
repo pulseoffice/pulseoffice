@@ -150,13 +150,25 @@ public sealed class PivotDataLookup : IPivotDataSource
         var candidates = onSheet
             .Where(pivot => pivot.Destination.Row <= target.Row && pivot.Destination.Column <= target.Column)
             .ToList();
-        if (candidates.Count == 0 && onSheet.Count == 1) return onSheet[0];
+        if (candidates.Count == 0)
+            return onSheet
+                .Where(pivot => InFilterArea(pivot, target))
+                .OrderBy(pivot => pivot.Destination.Row - target.Row)
+                .FirstOrDefault() ?? (onSheet.Count == 1 ? onSheet[0] : null);
 
         return candidates.FirstOrDefault(pivot => pivot.OutputRange is { } output && output.Contains(target))
             ?? candidates
                 .OrderByDescending(pivot => pivot.Destination.Row)
                 .ThenByDescending(pivot => pivot.Destination.Column)
                 .FirstOrDefault();
+    }
+
+    private static bool InFilterArea(PivotDefinition pivot, CellAddress target)
+    {
+        var output = pivot.OutputRange ?? new CellRange(pivot.Destination, pivot.Destination);
+        var above = output.Start.Row - target.Row;
+        return above > 0 && above <= pivot.In(PivotArea.Filter).Count() + 1
+            && target.Column >= output.Start.Column && target.Column <= output.End.Column;
     }
 
     private (IReadOnlyList<string> Rows, IReadOnlyList<string> Columns)? Coordinates(

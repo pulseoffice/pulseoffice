@@ -49,7 +49,8 @@ public sealed class LedgerSparklineCommands(
         {
             IconKey = "ledger.sparkline.group",
             MenuPath = "insert/sparkline",
-            Surface = CommandSurface.Advanced,
+            ContextPaths = ["cell/sparkline"],
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Workbook is { } workbook
@@ -66,7 +67,8 @@ public sealed class LedgerSparklineCommands(
         {
             IconKey = "ledger.sparkline.ungroup",
             MenuPath = "insert/sparkline",
-            Surface = CommandSurface.Advanced,
+            ContextPaths = ["cell/sparkline"],
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Workbook is { } workbook

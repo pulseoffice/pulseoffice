@@ -85,4 +85,21 @@ public class Round323ChartPointShiftTests(EngineFixture fixture) : IClassFixture
 
         Assert.Equal("#112233", Chart(data).PointFormat(0, 2).ColorHex);
     }
+
+    [Fact]
+    public void Waterfall_subtotals_follow_inserted_and_deleted_rows()
+    {
+        var waterfall = new ChartDefinition
+        {
+            Id = "cascata", Type = ChartType.Waterfall, SourceSheet = "Sheet1", SourceRange = "A1:B5",
+            Statistical = new ChartStatisticalLayout { Subtotals = [1, 3] },
+        };
+        var (engine, data) = Scene(waterfall);
+
+        new SheetStructure().InsertRows(engine, 0, 3, 2);
+        Assert.Equal([1, 5], Chart(data).Statistical.Subtotals);
+
+        new SheetStructure().DeleteRows(engine, 0, 2, 1);
+        Assert.Equal([4], Chart(data).Statistical.Subtotals);
+    }
 }

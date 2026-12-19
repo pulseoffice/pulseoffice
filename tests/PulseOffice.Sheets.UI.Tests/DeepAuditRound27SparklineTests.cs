@@ -60,4 +60,20 @@ public class DeepAuditRound27SparklineTests
         Assert.Equal(1, sheet.Sparklines.Count);
         Assert.False(history.CanUndo);
     }
+
+    [Fact]
+    public void Group_and_ungroup_are_in_the_cell_context_menu_beside_edit_and_delete()
+    {
+        var commands = new LedgerSparklineCommands(new ActiveSheetContext(), Fake<Engine.Operations.ISheetSnapshots>(),
+            Fake<PulseOffice.UI.Controls.Services.IDialogService>(), Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(),
+            Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), null!, Fake<Engine.Operations.ISparklineGroups>(),
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)).GetCommands().ToList();
+
+        foreach (var id in new[] { "ledger.sparkline.edit", "ledger.sparkline.group", "ledger.sparkline.ungroup", "ledger.sparkline.delete" })
+        {
+            var command = commands.Single(candidate => candidate.Id.Value == id);
+            Assert.Contains("cell/sparkline", command.ContextPaths);
+            Assert.True(command.Surface.HasFlag(PulseOffice.UI.Commands.CommandSurface.ContextMenu));
+        }
+    }
 }

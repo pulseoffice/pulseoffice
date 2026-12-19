@@ -42,4 +42,15 @@ public sealed class DeckTableLooksTests
 
         Assert.False(_looks.Shows(edited, look));
     }
+
+    [Fact]
+    public void Banded_rows_stay_chosen_with_a_style_that_has_no_band_fill()
+    {
+        var look = _presets.All.First(candidate => candidate.BandFill is null);
+
+        var styled = _looks.Apply(Table(), look, true, TableBanding.Standard);
+
+        Assert.True(styled.Style.BandedRows);
+        Assert.True(_looks.Shows(styled, look));
+    }
 }

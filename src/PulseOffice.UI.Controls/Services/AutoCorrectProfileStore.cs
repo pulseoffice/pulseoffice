@@ -124,3 +124,26 @@ public sealed class AutoCorrectPreferences : IAutoCorrectPreferences
         _table.Customize(profile.Languages);
     }
 }
+
+public interface IAutoCorrectEntries
+{
+    void Add(string? language, string typed, string replacement);
+}
+
+public sealed class AutoCorrectEntries(IAutoCorrectPreferences preferences, IAutoCorrectTable table) : IAutoCorrectEntries
+{
+    public void Add(string? language, string typed, string replacement)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(typed);
+        ArgumentException.ThrowIfNullOrEmpty(replacement);
+        var current = preferences.Current;
+        var key = table.Resolve(language);
+        var customization = current.For(key);
+        var replacements = new Dictionary<string, string>(customization.Replacements) { [typed] = replacement };
+        var languages = new Dictionary<string, LanguageCustomization>(current.Languages)
+        {
+            [key] = customization with { Replacements = replacements, RemovedReplacements = [.. customization.RemovedReplacements.Where(removed => removed != typed)] },
+        };
+        preferences.Apply(current with { Languages = languages });
+    }
+}

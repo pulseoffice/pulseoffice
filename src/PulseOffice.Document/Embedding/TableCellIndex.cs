@@ -36,6 +36,8 @@ public sealed class TableCellIndex
 
     public string? Shown(int row, int column, object? value) => Number(row, column, value)?.Shown;
 
+    public string? FormatCode(int row, int column) => _numbers.GetValueOrDefault((row, column))?.FormatCode;
+
     public TableMerge? Origin(int row, int column) => _origins.GetValueOrDefault((row, column));
 
     public TableMerge? Cover(int row, int column) => _covers.GetValueOrDefault((row, column));

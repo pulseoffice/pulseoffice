@@ -246,7 +246,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _history.Changed += OnHistoryChanged;
 
-        var binding = formBinding ?? new FormControlBinding(new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale());
+        var binding = formBinding ?? throw new ArgumentNullException(nameof(formBinding));
         _grid = new SheetGridView(_engine, presenter, conditional, _selection, formBinding: binding, linkTips: linkTips, nudges: nudges)
         {
             ChartRenderer = new PulseOffice.UI.Controls.Charts.ChartRenderer(_texts),
@@ -263,7 +263,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _writer = new LedgerCellWriter(_workbook, _engine, _history, _status, _texts, _workspace, _grid,
             validator, autoCorrect, autoCorrectSettings, spelling);
         _editing = new LedgerCellEditing(_workbook, _engine, _grid, _selection, _overlay, _status, _texts, _writer,
-            validator, autoInput ?? new Engine.Operations.AutoInput(), _metrics);
+            validator, autoInput ?? throw new ArgumentNullException(nameof(autoInput)), _metrics);
         _objects = new LedgerObjectEditing(_workbook, _grid, _history, _status, _texts,
             connectors ?? new SheetConnectors(), binding, _writer);
         _operations = new LedgerCellOperations(_workbook, _engine, _grid, _selection, _history, _status, _texts, _writer, new Outline.OutlineGutter());

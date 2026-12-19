@@ -29,6 +29,21 @@ public sealed class FolioOutlineTextPaintTests
         Assert.All(colours.Take(8), colour => Assert.NotEqual(0xFFFFFFFFu, colour));
     }, CancellationToken.None);
 
+    [Fact]
+    public Task Outline_text_on_a_coloured_page_is_filled_with_the_page_colour() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        foreach (var style in scene.Document.Styles.Page.All) style.Background = 0xFFEEDDCC;
+        scene.Document.Body.Add(new ParagraphBlock(scene.Document.NextId("p"),
+            new TextParagraph("Hollow") { Runs = [new TextRun("Hollow") { Outline = true }] }));
+        var page = scene.Services.GetRequiredService<IDocumentLayoutEngine>().Layout(scene.Document).Pages[0];
+        var surface = new ColourRecorder();
+
+        scene.Services.GetRequiredService<IPageRenderer>().Paint(surface, page);
+
+        Assert.Equal(0xFFEEDDCCu, surface.Painted.Last(entry => entry.Text == "Hollow").Argb);
+    }, CancellationToken.None);
+
     private sealed class ColourRecorder : IPageSurface
     {
         public List<(string Text, uint Argb)> Painted { get; } = [];

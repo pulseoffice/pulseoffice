@@ -63,7 +63,7 @@ public sealed class FolioFieldsDialogTests
         Choose(view, texts["folio.field.kind.date"]);
         var format = view.Options!.GetLogicalDescendants().OfType<ComboBox>().Single();
         Assert.True(format.ItemCount > 4);
-        format.SelectedIndex = 6;
+        format.SelectedIndex = format.ItemCount - 2;
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.CurrentCulture), view.FieldPreview);
 

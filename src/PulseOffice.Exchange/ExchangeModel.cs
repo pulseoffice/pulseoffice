@@ -48,6 +48,10 @@ public enum ExchangePasteMode
     UnformattedText,
     Image,
     KeepSourceFormatting,
+    OpenDocumentText,
+    WordText,
+    RichText,
+    Html,
 }
 
 public interface IExchangeContentVisitor<out T>

@@ -74,7 +74,11 @@ public sealed class FolioExchange(
             if (package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is not null) modes.Add(ExchangePasteMode.SheetObject);
         }
         if (package.Content is CellRangeContent cells ? cellText.HasText(cells) : package.Origin != Module && Formatted(package).Representations.Count > 0)
+        {
             modes.Add(ExchangePasteMode.FormattedText);
+            if (package.Content is not CellRangeContent)
+                modes.AddRange(FormattedFlavors.Where(flavor => package.Representations.Any(flavor.Holds)).Select(flavor => flavor.Mode));
+        }
         if (package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } || package.Origin != Module && package.Content is null && Formatted(package).Representations.Count > 0)
             modes.Add(ExchangePasteMode.UnformattedText);
         if (package.Find(ExchangeFlavor.Png) is not null) modes.Add(ExchangePasteMode.Image);
@@ -96,6 +100,8 @@ public sealed class FolioExchange(
                 editor.Paste(fragments.Wrap([(sheets.Create(editor.Document.NextId("sheet"), grid, ods), default)])),
             ExchangePasteMode.FormattedText when package.Content is CellRangeContent grid => editor.Paste(cellText.Fragment(grid)),
             ExchangePasteMode.FormattedText => richText.Import(Formatted(package)) is { } formatted && editor.Paste(formatted),
+            _ when FormattedFlavors.FirstOrDefault(flavor => flavor.Mode == mode) is { } flavor =>
+                richText.Import(package with { Representations = [.. package.Representations.Where(flavor.Holds)] }) is { } only && editor.Paste(only),
             ExchangePasteMode.UnformattedText when package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } text => editor.PasteText(text),
             ExchangePasteMode.UnformattedText when richText.PlainText(Formatted(package)) is { Length: > 0 } text => editor.PasteText(text),
             ExchangePasteMode.Image when taken.Take(package) is { } picture => images.Paste(editor, picture.Data.ToArray(), picture.Size),
@@ -108,6 +114,16 @@ public sealed class FolioExchange(
             .Select(item => (Portable: portable.Portable(item.Content), item.Size))
             .Where(pair => pair.Portable is not null)
             .Select(pair => new ExchangedObject(pair.Portable!, pair.Size))];
+
+    private sealed record FormattedFlavor(ExchangePasteMode Mode, Func<ExchangeRepresentation, bool> Holds);
+
+    private static readonly FormattedFlavor[] FormattedFlavors =
+    [
+        new(ExchangePasteMode.OpenDocumentText, item => item.Flavor == ExchangeFlavor.OpenDocument && item.MediaType == ExchangeMediaTypes.Text),
+        new(ExchangePasteMode.WordText, item => item.Flavor == ExchangeFlavor.OpenXml && item.MediaType == ExchangeMediaTypes.WordDocument),
+        new(ExchangePasteMode.RichText, item => item.Flavor == ExchangeFlavor.Rtf),
+        new(ExchangePasteMode.Html, item => item.Flavor == ExchangeFlavor.Html),
+    ];
 
     private ExchangePackage Formatted(ExchangePackage package) => package with
     {

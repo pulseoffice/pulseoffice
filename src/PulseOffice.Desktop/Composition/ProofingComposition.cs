@@ -70,6 +70,8 @@ internal static class ProofingComposition
         services.AddSingleton<IAutoCorrectProfileStore>(provider => new AutoCorrectProfileStore(
             provider.GetRequiredService<IAutoCorrectProfileCodec>(), paths.Configuration("autocorrect.json")));
         services.AddSingleton<IAutoCorrectPreferences, AutoCorrectPreferences>();
+        services.AddSingleton<IAutoCorrectEntries, AutoCorrectEntries>();
+        services.TryAddSingleton<ISpellingIgnores, SpellingIgnores>();
         services.AddSingleton<IAutoCorrectDraftFactory, AutoCorrectDraftFactory>();
         services.AddSingleton<IReplacementQuery, ReplacementQuery>();
         services.AddSingleton<PulseOffice.UI.Controls.AutoCorrection.AutoCorrectViewServices>();

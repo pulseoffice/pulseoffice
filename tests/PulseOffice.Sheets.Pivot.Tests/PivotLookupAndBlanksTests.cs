@@ -82,6 +82,19 @@ public class PivotLookupAndBlanksTests
     }
 
     [Fact]
+    public void Get_pivot_data_above_a_location_picks_the_pivot_whose_filter_rows_hold_the_reference()
+    {
+        var workbook = Data(["Nord", "Vite", 100], ["Nord", "Dado", 30], ["Sud", "Vite", 20], ["Sud", "Dado", 70]);
+        workbook.Pivots.Add(Definition(4, Field("Prodotto", 1, PivotArea.Row), Field("Importo", 2, PivotArea.Value))
+            with { Id = "left", Name = "L", Destination = new CellAddress(2, 0), OutputRange = new CellRange(new CellAddress(2, 0), new CellAddress(5, 1)) });
+        workbook.Pivots.Add(Definition(4, Field("Regione", 0, PivotArea.Row), Field("Prodotto", 1, PivotArea.Filter), Field("Importo", 2, PivotArea.Value))
+            with { Id = "right", Name = "R", Destination = new CellAddress(2, 5), OutputRange = new CellRange(new CellAddress(2, 5), new CellAddress(5, 6)) });
+        var lookup = new PivotDataLookup(workbook, Engine, new PivotLabels("Totale", "{0}"));
+
+        Assert.Equal(130, lookup.Lookup(1, new CellAddress(0, 5), "Importo", [("Regione", "Nord")])?.AsNumber());
+    }
+
+    [Fact]
     public void GetPivotDataTrovaIlCampoInternoSenzaQuelloEsternoEIlNomeDellaMisura()
     {
         var workbook = Data(["Nord", "Vite", 100], ["Nord", "Dado", 30], ["Sud", "Vite", 20], ["Sud", "Dado", 70]);

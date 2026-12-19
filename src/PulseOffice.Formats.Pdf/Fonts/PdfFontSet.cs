@@ -245,7 +245,13 @@ public sealed class PdfFontSet(IPdfFaceLocator faces, IPdfFallbackFonts fallback
         codePoint is 0x00AD or 0x200B or 0x200C or 0x200D or 0x2060 or 0xFEFF or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF)
         || (codePoint < 0x20 && codePoint != '\t');
 
-    private int Substitute(int codePoint, PrintFont font) => codePoint == '\t' ? ' ' : codePoint;
+    private int Substitute(int codePoint, PrintFont font) =>
+        codePoint == '\t' || (codePoint == IdeographicSpace && !Covered(font, codePoint)) ? ' ' : codePoint;
+
+    private const int IdeographicSpace = 0x3000;
+
+    private bool Covered(PrintFont font, int codePoint) =>
+        Primary(font)?.Covers(codePoint) == true || Fallbacks(font).Any(candidate => candidate.Covers(codePoint));
 
     private IPdfFontResource Resolve(PrintFont font, int codePoint)
     {

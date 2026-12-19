@@ -9,7 +9,7 @@ using PulseOffice.UI.Controls;
 
 namespace PulseOffice.Documents.UI.Fields;
 
-public sealed record FieldOptionsContext(FolioEditor Editor, ITextCatalog Texts, DateTime Now);
+public sealed record FieldOptionsContext(FolioEditor Editor, ITextCatalog Texts, DateTime Now, CultureInfo Culture);
 
 public abstract class FolioFieldOptions
 {
@@ -45,7 +45,7 @@ public sealed class ClockFieldOptions : FolioFieldOptions
 
     public override IReadOnlyList<FormField> Fields(FolioFieldChoice choice, TextRun current, FieldOptionsContext context)
     {
-        var formats = Formats(choice);
+        var formats = Formats(choice, context);
         var detail = DetailOf(current);
         var index = formats.ToList().IndexOf(detail.Format);
         var custom = index < 0;
@@ -64,7 +64,7 @@ public sealed class ClockFieldOptions : FolioFieldOptions
 
     public override TextRun? Compose(FolioFieldChoice choice, TextRun current, IReadOnlyDictionary<string, object> values, FieldOptionsContext context)
     {
-        var formats = Formats(choice);
+        var formats = Formats(choice, context);
         var picked = values.Choice("format", formats.Count + 1);
         var format = picked == formats.Count ? (values.Text(Custom).Trim() is { Length: > 0 } typed ? typed : null) : formats[picked];
         var fixedNow = values.Flag("fixed");
@@ -85,7 +85,8 @@ public sealed class ClockFieldOptions : FolioFieldOptions
             ? kept
             : context.Now.ToString(choice.Kind == TextFieldKind.Time ? "HH:mm:ss" : "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private IReadOnlyList<string?> Formats(FolioFieldChoice choice) => choice.Kind == TextFieldKind.Time ? _times : _dates;
+    private List<string?> Formats(FolioFieldChoice choice, FieldOptionsContext context) =>
+        [.. (choice.Kind == TextFieldKind.Time ? _times : _dates).DistinctBy(format => Example(format, choice, context), StringComparer.Ordinal)];
 
     private string Fallback(FolioFieldChoice choice) => choice.Kind == TextFieldKind.Time ? "HH:mm" : "dd/MM/yyyy";
 
@@ -94,7 +95,7 @@ public sealed class ClockFieldOptions : FolioFieldOptions
         var shown = format ?? (choice.Kind == TextFieldKind.Time ? "t" : "d");
         try
         {
-            return context.Now.ToString(shown, context.Editor.Culture());
+            return context.Now.ToString(shown, context.Culture);
         }
         catch (FormatException)
         {

@@ -421,6 +421,15 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
             surface.Glyphs(run, x, baseline, style?.Relief is PulseOffice.Text.Rich.FontRelief.Embossed or PulseOffice.Text.Rich.FontRelief.Engraved ? Paper(ink) : ink);
         }
 
+        private readonly List<(LayoutRect Bounds, uint Fill)> _fills = [];
+
+        private uint Behind(double x, double y)
+        {
+            for (var index = _fills.Count - 1; index >= 0; index--)
+                if (_fills[index].Bounds.Contains(x, y)) return _fills[index].Fill;
+            return Light;
+        }
+
         private void Hollow(LayoutGlyphRun run, double x, double baseline, uint ink)
         {
             var stroke = Math.Max(0.3, run.Font.Size / 40);
@@ -429,7 +438,7 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 var angle = step * Math.PI / 4;
                 surface.Glyphs(run, x + stroke * Math.Cos(angle), baseline + stroke * Math.Sin(angle), ink);
             }
-            surface.Glyphs(run, x, baseline, Light);
+            surface.Glyphs(run, x, baseline, Behind(x, baseline));
         }
 
         private uint Paper(uint ink) => ink == Ink ? 0xFFE6E6E6 : ink;
@@ -441,6 +450,7 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
             {
                 case DecorationKind.ParagraphBackground or DecorationKind.CellBackground or DecorationKind.PageBackground when decoration.Color is { } fill && fill >> 24 != 0:
                     surface.Fill(bounds, fill);
+                    if (fill >> 24 == 0xFF) _fills.Add((bounds, fill));
                     if (decoration.Kind == DecorationKind.PageBackground) surface.Backdrop(fill);
                     break;
                 case DecorationKind.ColumnSeparator when bounds.Height > 0:

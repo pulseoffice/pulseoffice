@@ -28,8 +28,29 @@ public interface ITableCellDrafts
     string Shown(object? value, DataValueKind kind, CultureInfo culture);
 }
 
-public sealed class TableCellDrafts : ITableCellDrafts
+public interface ITableNumberText
 {
+    string Shown(double value, string formatCode, CultureInfo culture);
+}
+
+public sealed class SheetTableNumberText(PulseOffice.Sheets.Formatting.INumberFormatParser parser) : ITableNumberText
+{
+    private readonly PulseOffice.Sheets.Formatting.INumberFormatParser _parser = parser ?? throw new ArgumentNullException(nameof(parser));
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<CultureInfo, PulseOffice.Sheets.Formatting.NumberFormatter> _formatters = new();
+
+    public string Shown(double value, string formatCode, CultureInfo culture) =>
+        _formatters.GetOrAdd(culture, key => new PulseOffice.Sheets.Formatting.NumberFormatter(key, DateTime.FromOADate))
+            .Format(PulseOffice.Sheets.Values.CellValue.Number(value), _parser.Parse(formatCode)).Text;
+
+    public SheetTableNumberText() : this(new PulseOffice.Sheets.Formatting.NumberFormatParser()) { }
+}
+
+public sealed class TableCellDrafts(ITableNumberText numbers) : ITableCellDrafts
+{
+    private readonly ITableNumberText _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
+
+    public TableCellDrafts() : this(new SheetTableNumberText()) { }
+
     public IEnumerable<TableCellDraft> Of(DataTableObject table, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -62,7 +83,7 @@ public sealed class TableCellDrafts : ITableCellDrafts
         var kind = snapshot.Columns[column].Kind;
         var header = row < 0;
         var value = !header && column < snapshot.Rows[row].Count ? snapshot.Rows[row][column] : null;
-        var numbered = header ? null : index.Shown(row, column, value);
+        var numbered = header ? null : index.Shown(row, column, value) ?? Reformatted(index, row, column, value, culture);
         var plain = header ? snapshot.Columns[column].Name : numbered ?? Shown(value, kind, culture);
         var raw = header ? snapshot.Columns[column].Name : numbered ?? value?.ToString();
         var rich = index.Text(row, column, raw);
@@ -83,6 +104,11 @@ public sealed class TableCellDrafts : ITableCellDrafts
             Direction = !own && header ? CellTextDirection.Horizontal : format?.Direction ?? CellTextDirection.Horizontal,
         };
     }
+
+    private string? Reformatted(TableCellIndex index, int row, int column, object? value, CultureInfo culture) =>
+        index.FormatCode(row, column) is { Length: > 0 } code && value is double or float or decimal or int or long or short or byte
+            ? _numbers.Shown(Convert.ToDouble(value, CultureInfo.InvariantCulture), code, culture)
+            : null;
 
     private TableCellText Plain(int row, int column, string content) =>
         new(row, column, [.. content.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Select(paragraph => new TableCellParagraph([new TableTextRun(paragraph)]))]);

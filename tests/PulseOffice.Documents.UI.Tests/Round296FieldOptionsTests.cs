@@ -8,7 +8,7 @@ namespace PulseOffice.Documents.UI.Tests;
 
 public sealed class Round296FieldOptionsTests
 {
-    private readonly FieldOptionsContext _context = new(null!, null!, new DateTime(2026, 11, 20));
+    private readonly FieldOptionsContext _context = new(null!, null!, new DateTime(2026, 11, 20), System.Globalization.CultureInfo.InvariantCulture);
 
     [Fact]
     public void A_page_field_can_force_arabic_numerals()

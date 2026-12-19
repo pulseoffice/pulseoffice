@@ -3,6 +3,7 @@ using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
 using PulseOffice.Documents.UI.Fields;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Controls;
 using Xunit;
 
 namespace PulseOffice.Documents.UI.Tests;
@@ -58,7 +59,10 @@ public sealed class FolioFieldUndoTests
         var model = new FolioFieldsModel(scene.Editor, services, new FolioFieldsStart(FolioFieldsPage.Fields) { Editing = hit, Choice = services.Catalog.Of(hit.Run) });
         var choice = services.Catalog.Choices.Single(candidate => candidate.Key == "date");
 
-        Assert.True(model.Apply(choice, new Dictionary<string, object> { ["format"] = 7, ["custom"] = "yyyy/MM/dd", ["fixed"] = true }));
+        var formats = model.OptionsFor(choice).Fields(choice, hit.Run, model.Context).OfType<ChoiceField>().Single(field => field.Key == "format");
+        var custom = formats.Options.Count - 1;
+
+        Assert.True(model.Apply(choice, new Dictionary<string, object> { ["format"] = custom, ["custom"] = "yyyy/MM/dd", ["fixed"] = true }));
 
         var run = scene.Document.Body.Blocks.OfType<ParagraphBlock>().Single().Content.Runs.Single(candidate => candidate.Field == TextFieldKind.Date);
         Assert.Equal("2020/03/01", run.Text);

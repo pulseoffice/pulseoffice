@@ -7,7 +7,23 @@ internal sealed class ChartPointShift(StructureChange change, IChartSourceRefere
 {
     private readonly ChartStructureOffsets _offsets = new(change);
 
-    public ChartDefinition Apply(ChartDefinition before, ChartDefinition after)
+    public ChartDefinition Apply(ChartDefinition before, ChartDefinition after) => Subtotals(before, Formats(before, after));
+
+    private ChartDefinition Subtotals(ChartDefinition before, ChartDefinition after)
+    {
+        var subtotals = before.Statistical.Subtotals;
+        if (subtotals.Count == 0 || PointStart(before, 0) is not { } start) return after;
+        var (origin, offset) = start;
+        var moved = subtotals
+            .Select(index => _offsets.Moved(origin, origin + offset + index) is { } position && position - offset >= 0 ? position - offset : (int?)null)
+            .OfType<int>()
+            .Distinct()
+            .Order()
+            .ToList();
+        return moved.SequenceEqual(subtotals) ? after : after with { Statistical = after.Statistical with { Subtotals = moved } };
+    }
+
+    private ChartDefinition Formats(ChartDefinition before, ChartDefinition after)
     {
         if (before.SeriesFormats is not { } formats || formats.All(format => format is null || format.Points.IsEmpty)) return after;
         var shifted = new List<ChartSeriesFormat?>(formats);

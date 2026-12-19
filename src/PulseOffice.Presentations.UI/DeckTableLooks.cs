@@ -30,8 +30,7 @@ public sealed class DeckTableLooks : IDeckTableLooks
             {
                 var header = row < 0;
                 var fill = header ? look.HeaderFill
-                    : banding.BandsRow(row) ? look.BandFill
-                    : banding.BandsColumn(column) ? look.BandFill ?? look.BodyFill
+                    : banding.BandsRow(row) || banding.BandsColumn(column) ? look.BandFill ?? look.BodyFill
                     : look.BodyFill;
                 var opening = row == first;
                 var closing = header || row == rows - 1;
@@ -57,7 +56,7 @@ public sealed class DeckTableLooks : IDeckTableLooks
             Style = style with
             {
                 HeaderRow = headerRow,
-                BandedRows = banding.BandedRows && look.BandFill is not null,
+                BandedRows = banding.BandedRows,
                 Grid = look.InnerLines,
                 AccentHex = Hex(look.HeaderFill ?? look.BorderColor),
                 OwnLook = true,

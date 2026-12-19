@@ -64,7 +64,7 @@ public sealed class FolioFieldsModel
             Format("direction", ReferenceFormats.Direction), Format("chapter", ReferenceFormats.Chapter), Format("caption", ReferenceFormats.Caption),
             Format("category", ReferenceFormats.Category), Format("value", ReferenceFormats.Value),
         ];
-        Context = new FieldOptionsContext(editor, services.Texts, services.Clock.GetLocalNow().DateTime);
+        Context = new FieldOptionsContext(editor, services.Texts, services.Clock.GetLocalNow().DateTime, editor.Culture());
     }
 
     public FolioFieldsStart Start { get; }

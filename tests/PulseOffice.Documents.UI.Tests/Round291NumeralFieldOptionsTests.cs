@@ -10,7 +10,7 @@ public sealed class Round291NumeralFieldOptionsTests
 {
     private readonly NumeralFieldOptions _options = new(new SequenceNumerals());
 
-    private readonly FieldOptionsContext _context = new(null!, null!, new DateTime(2026, 11, 20));
+    private readonly FieldOptionsContext _context = new(null!, null!, new DateTime(2026, 11, 20), System.Globalization.CultureInfo.InvariantCulture);
 
     [Fact]
     public void A_sequence_field_takes_its_name_and_numerals_from_the_dialog()

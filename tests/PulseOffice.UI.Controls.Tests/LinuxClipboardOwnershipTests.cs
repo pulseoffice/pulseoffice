@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using PulseOffice.Exchange;
 using PulseOffice.Platform;
 using PulseOffice.UI.Controls.Services;
@@ -76,6 +77,7 @@ public sealed class LinuxClipboardOwnershipTests
 
         box.SelectionStart = 0;
         box.SelectionEnd = 5;
+        Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(["alpha"], primary.Offered);
     }, TestContext.Current.CancellationToken);
@@ -89,13 +91,32 @@ public sealed class LinuxClipboardOwnershipTests
 
         box.SelectionStart = 0;
         box.SelectionEnd = 5;
+        Dispatcher.UIThread.RunJobs();
         box.SelectionEnd = 0;
+        Dispatcher.UIThread.RunJobs();
         box.SelectionEnd = 5;
+        Dispatcher.UIThread.RunJobs();
         primary.Owns = false;
         box.SelectionEnd = 0;
+        Dispatcher.UIThread.RunJobs();
         box.SelectionEnd = 5;
+        Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(["alpha", "alpha"], primary.Offered);
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task A_selection_that_passes_within_one_dispatch_is_not_offered() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var primary = new Primary();
+        var box = new TextBox { Text = "a" };
+        new TextBoxPrimarySelection(primary).Attach(box);
+
+        box.SelectionStart = 1;
+        box.SelectionEnd = 1;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(primary.Offered);
     }, TestContext.Current.CancellationToken);
 
     [Fact]
@@ -107,6 +128,7 @@ public sealed class LinuxClipboardOwnershipTests
         selection.Attach(box);
 
         await selection.PasteAsync(box, 5);
+        Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("alphapasted beta", box.Text);
         Assert.Equal(11, box.CaretIndex);

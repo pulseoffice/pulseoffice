@@ -48,7 +48,7 @@ public interface IRichTextFormatter
 
     RichText SetHighlight(RichText text, (int Start, int End)? range, uint? highlight);
 
-    RichText Scale(RichText text, (int Start, int End)? range, double factor);
+    RichText StepSize(RichText text, (int Start, int End)? range, bool larger);
 
     RichText SetAlign(RichText text, (int Start, int End)? range, TextAlign align);
 
@@ -216,11 +216,15 @@ public sealed class RichTextFormatter : IRichTextFormatter
     public RichText SetHighlight(RichText text, (int Start, int End)? range, uint? highlight) =>
         _ranges.MapRuns(text, range, run => run with { Highlight = highlight });
 
-    public RichText Scale(RichText text, (int Start, int End)? range, double factor) =>
-        _ranges.MapRuns(text, range, run => run with
-        {
-            FontSize = Math.Clamp((run.FontSize ?? 18) * factor, 6, 300),
-        });
+    private static readonly double[] SizeLadder = [6, 7, 8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96, 108, 120, 144, 168, 192, 216, 240, 270, 300];
+
+    public RichText StepSize(RichText text, (int Start, int End)? range, bool larger) =>
+        _ranges.MapRuns(text, range, run => run with { FontSize = NextSize(run.FontSize ?? 18, larger) });
+
+    private static double NextSize(double size, bool larger) =>
+        larger
+            ? SizeLadder.FirstOrDefault(step => step > size + 0.01, SizeLadder[^1])
+            : SizeLadder.LastOrDefault(step => step < size - 0.01, SizeLadder[0]);
 
     public RichText SetAlign(RichText text, (int Start, int End)? range, TextAlign align) =>
         _ranges.MapParagraphs(text, range, paragraph => paragraph with { Align = align });

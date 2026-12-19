@@ -60,8 +60,11 @@ public interface IFolioProofing
 }
 
 public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar, ITextLanguageResolver languages, IAutoSpellSettings settings, IUserDictionary words,
-    PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges dictionaries, IFolioLanguages segments, PulseOffice.Documents.Editing.IStoryCatalog stories) : IFolioProofing
+    PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges dictionaries, IFolioLanguages segments, PulseOffice.Documents.Editing.IStoryCatalog stories,
+    ISpellingIgnores? ignores = null) : IFolioProofing
 {
+    private readonly ISpellingIgnores _ignores = ignores ?? new SpellingIgnores();
+
     private const int Capacity = 2048;
 
     private readonly Dictionary<(string Text, string Language), IReadOnlyList<WordSpan>> _cache = [];
@@ -111,7 +114,9 @@ public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar
             {
                 if (placeholders.Any(range => start >= range.Start && end <= range.End)) continue;
                 var piece = text[start..end];
-                marks.AddRange(Mistakes(piece, language).Select(word => new ProofMark(start + word.Start, word.Length, false, language ?? string.Empty)));
+                marks.AddRange(Mistakes(piece, language)
+                    .Where(word => !_ignores.Ignores(piece.Substring(word.Start, word.Length), paragraphId))
+                    .Select(word => new ProofMark(start + word.Start, word.Length, false, language ?? string.Empty)));
                 marks.AddRange(Grammar(piece, language).Select(issue => new ProofMark(start + issue.Span.Start, issue.Span.Length, true, language ?? string.Empty) { Rule = issue.Rule }));
             }
         }

@@ -3,6 +3,10 @@
 Open items reported by audit rounds, waiting for the next cycle (user rule, 2026-11-18). An item leaves the queue when
 the round that fixes it is joined and the join run is green.
 
+Triage 2026-12-19 (sections from Deck to "S6.5 and F1.1"): every item still listed there needs a live run of the app,
+a real Windows or macOS, Word, Excel or PowerPoint, another application opening our files, a user decision, or work
+large enough for its own round (said in the item), unless the item says otherwise.
+
 ## Deck
 - Agent table description now counts the header row of Deck tables (rows, cells, merges, SetTableCell row 1 is the
   header); other agent clients that relied on the old data-only numbering were not reviewed.
@@ -94,7 +98,6 @@ the round that fixes it is joined and the join run is green.
   `mc:AlternateContent Requires="cx1"`/`"cx2"`) has not been opened in Excel. (328, 330, 334)
 - No editor for the statistical layout (binning, quartile method, mean and outlier visibility, subtotals, parent
   labels): they only come from files. (334)
-- Waterfall subtotal indices do not follow row insertion or deletion in the source. (334)
 - Style parts of a chart read only from a chartex part (Excel file without our classic fallback) are not kept. (334)
 - The chartex category dimension written from inline data carries only the leaf level. (334)
 - Treemap labels do not wrap; the overlapping parent label sits in the middle of the parent. (334)
@@ -193,7 +196,8 @@ the round that fixes it is joined and the join run is green.
   path draws the text of a vertically merged first-column cell outside the table's left edge (R1 at 55 pt with the
   table at 72 pt); ODT tables start at 72.25 pt and their rows sit about 1 pt lower than DOCX; a landscape ODT page
   reports two column areas though it is single-column; legal-article list labels are drawn glued to their text
-  ("Art. 1Definizioni") in both formats; after reading a dynamic-spacing ODT header, the spacing/height split is not
+  ("Art. 1Definizioni") in both formats (left 2026-12-19: the report file is not in the repository; both readers map the
+  label suffix and the layout always advances a tab-followed label to the next stop, so the cause needs that file); after reading a dynamic-spacing ODT header, the spacing/height split is not
   kept on the next save. (Folio render diff)
 
 - Agent/macro API completion, still open after the 2026-11-28 passes: macro smoke tests exist only for the Deck family
@@ -232,21 +236,20 @@ the round that fixes it is joined and the join run is green.
   appearance after the user types new characters may lack them. Not opened in an external viewer. (254)
 
 ## Ledger
-- Direct tests (2026-11-28): the XLSX `functions` document compares the formula text of CEILING.MATH and FLOOR.MATH
-  (read back as CEILING and FLOOR), although the coverage notes say the CEILING and FLOOR family is exempt from the text
-  comparison; either the exemption is missing in the generator or checker, or the XLSX reader should keep the `.MATH`
-  names.
 - Direct tests (2026-11-28): the XLSX pivot written by the converter stores `location ref="A3:F8"` for a table whose
-  cells start at A1, so GETPIVOTDATA references above the stored location; the lookup now falls back to the sheet's only
-  pivot, but a sheet with several pivots and such a shifted location still gives #REF!. Consider correcting the
-  location from the cells when reading.
+  cells start at A1, so GETPIVOTDATA references above the stored location. Since 2026-12-19 the lookup also takes a
+  reference in the filter rows above a pivot (as many rows as it has filter fields, plus one) on a sheet with several
+  pivots, besides the sheet's only pivot. Left: a shift without filter fields on a sheet with several pivots; it needs
+  the battery file to see what the converter wrote (correcting the location from the cells would be a guess).
 - Sheet zoom and grid lines are per-sheet model state now but not part of the undo history and not marked as a
   modification when changed from the view, as before; check whether a zoom change should mark the document modified.
 - Object names: Ledger objects take their name from `draw:name`/`cNvPr name` when it does not look generated, and the
   name is written as the visible name when unique on the sheet; the rename command, macros and the agent were not
   rechecked live with names read from foreign files.
 - `ReaderCapsRound14Tests.Molte_tabelle_DOCX_larghe_...` runs out of memory under the runner's recorded-peak cap
-  (1–1.2 GB) and passes with 3 GB: the recorded peak in the test cache is too low for it.
+  (1–1.2 GB) and passes with 3 GB: the recorded peak in the test cache is too low for it. Left (2026-12-19): the test
+  must read past the 2,000,000-cell document cap, so its memory is inherent; the runner records a killed chunk's cap as
+  its peak and gives it 1.5 times as much on the next run, so the cache corrects itself after one failure.
 - Find and replace (331, 336): values found through the displayed text are replaced in the stored text, so a match on
   formatting characters (thousands separator, currency) replaces nothing; the find highlights ignore the selection
   restriction (336); text in drawn
@@ -254,7 +257,7 @@ the round that fixes it is joined and the join run is green.
   format filter cache of the highlights follows cell revisions, not style-only changes. (331)
 - Sparklines (335): Edit Group rewrites a group as one block laid out from the bounding ranges of its data and cells; a
   sparkline whose source sheet or rows are deleted is dropped instead of kept with a `#REF!` source as in Excel (undo
-  restores it); Group and Ungroup are not in the cell context menu. (335)
+  restores it). (335)
 - Sparkline options (markers, axis, empty cells, hidden data, custom bounds, date axis, foreign sources) not yet opened
   in Excel or the reference suite; the ODS date range is our own attribute. (333)
 - Conditional formatting paste with Transpose turns relative references by swapping their row and column offsets from
@@ -321,8 +324,6 @@ the round that fixes it is joined and the join run is green.
 ## Direct-test coverage (2026-11-28)
 - Ledger XLSX: embedded sounds and files in sheets (`PackagedObject`) are read and written in ODS since 2026-11-29 but
   not in XLSX (declared XLSX246); map them to OLE packages or media relationships in the drawing part.
-- Deck ODP/PPTX tables: rows whose fixed height is smaller than their text are drawn at that height and clip the text;
-  other suites grow the row to fit (seen in `deck/tables`, 2026-11-29).
 - Ledger LEN counts code points (as the reference suite does in ODS); Excel counts UTF-16 units, so emoji give other
   values in XLSX files computed by Excel. Decide whether XLSX workbooks should follow Excel (2026-11-29).
 - Ledger XLSX: shared-workbook revisions (`xl/revisions/`) are not read, so tracked changes are checked in ODS only.
@@ -357,7 +358,6 @@ repainting and needs a kill), table under a wrapped picture, bullets vanishing b
 header detection, Ctrl+Home with a frozen row, stale file-name field (here the old name after "save as" DOCX). Not
 reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. Not run yet: A3, C6, C7, E1, D3, GL3.
 
-- Data tables outside Ledger keep the shown text of a formatted number only while the number is unchanged; an edited number is drawn plain. Render it with its format code through an injected number formatter shared with Ledger.
 
 ## Requested features (user, 2026-12-07)
 
@@ -433,10 +433,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   tells a toggle from another command; the new test covers the shell view toggles only.
 
 ## From the GUI battery, S4.3 on Windows (2026-12-08)
-- Ledger `AutoInput` still decides "the typed text is a number, no completion" with the system culture; it only
-  suppresses or offers a completion (no data change), so it was left; it should take `ISpreadsheetLocale`.
-- `SheetGridView`, `LedgerView` and `LedgerChartCommands` keep `SystemSpreadsheetLocale` fallbacks for test
-  construction; the app always injects the interface locale, but the fallbacks should go.
+- `SheetGridView`, `LedgerChartCommands` and `LedgerChartEditSources` keep `SystemSpreadsheetLocale` fallbacks for
+  test construction only (about twenty tests build them bare); `LedgerView` no longer falls back (2026-12-19).
 - Ledger error values stay canonical English (`#VALUE!`) in every language, by decision: there is no display
   localization of errors, and files keep the canonical form.
 - Placeholders of an existing deck keep the language they were created in: they are document content (no change).
@@ -471,8 +469,10 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 ## From the GUI battery, S6.1 to S6.4 on Windows (2026-12-08)
 
-- Spelling context menu: Ignore, Ignore all and AutoCorrect entries are still missing; Add to dictionary is done in
-  Folio only. Ledger cell and shape text and Deck text still offer only suggestions.
+- Spelling context menu: Folio has Ignore once (that paragraph), Ignore all (the session, shared `ISpellingIgnores`),
+  Add to dictionary and up to three AutoCorrect entries (2026-12-19). Left: Ledger cell and shape text and Deck text
+  have no spelling context menu at all (their squiggles have no menu entry point); that needs a shared menu over the
+  text editors, its own round.
 - Dictionaries dialog: a Custom words page (list, search, add, remove) over the user dictionary is not built yet.
   Bundled dictionaries show their state but no direct licence link (the licences are credited in About).
 - Macro recorder: Deck direct text edits are not recorded yet. Ledger dates are recorded as numbers.
@@ -487,17 +487,21 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Folio forms in run mode: check boxes, option buttons, list boxes, spin buttons, scroll bars and push buttons respond;
   a combo box does not drop its list yet and a text field is not focused for typing (both are only kept from being
   selected). Recheck on Windows, with Open in Design Mode and Automatic Control Focus on a reopened saved file.
-- Paste Special in Folio lists only the modes `IObjectExchange.Modes` offers for the package, without descriptions:
-  it should list every format the clipboard holds (native, ODF, RTF, HTML, unformatted, image) with one line each.
+- Paste Special in Folio now lists each formatted flavour the clipboard holds (OpenDocument text, Word text, RTF,
+  HTML) beside the native, formatted, unformatted and image modes (2026-12-19). Left: the entries have a label each but
+  no second descriptive line (the shared choice field has none).
 - Format > Character in Folio: Borders, Highlighting and Hyperlink tabs, rotation and scaling are missing and the
   preview is small; check model support first and declare what has no mapping.
-- Full-width conversion turns a space into U+3000, drawn as a missing glyph in Latin fonts: the screen and PDF paths
-  need a font fallback chain for the ideographic space.
-- Outline text is drawn as a ring of ink copies under a white fill: on a coloured page background the fill is white,
-  not the background; a true glyph stroke on screen and a PDF text render mode would be exact.
-- Nested table paste assumes a default cell inset of 11.4 pt when the cell has no padding of its own.
+- Outline text is drawn as a ring of ink copies under a fill that now takes the page, paragraph or cell background
+  (2026-12-19); a true glyph stroke on screen and a PDF text render mode would be exact.
 - Windows recheck: sticky Clone Formatting (double-click on the ribbon brush, Esc), font box first open and
   "cour" + Enter, nested table and Columns Before widths, case command titles, Tools > Forms submenu in Ledger.
+
+## Triage of the GUI battery and UX leftovers (queue-b, 2026-12-19)
+Everything from here to the end was triaged. What remains open falls in three kinds: items that say "recheck on
+Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint need a real machine; items marked
+"decision" or "needs a decision" wait for the user; the rest are features or redesigns too large for a fix round
+(new model state mapped in both formats, new dialogs or tabs, new renderers), each kept as written.
 
 ## GUI battery F1.2–F2.2 leftovers (2026-12-08)
 - Symbol picker: font choice (show and insert in a chosen font); recents are kept per session only.
@@ -506,7 +510,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Paragraph dialog: Outline & List tab (outline level, list style, numbering restart); Area and Transparency tabs.
 - Load Styles from Template: confirmation label clipped inside its focus frame.
 - Field Names (Ctrl+F9): labels of neighbouring short fields overlap.
-- Edit Field date format list shows identical samples for different formats.
+- Done 2026-12-19 (queue-b): Edit Field date and time format lists drop a format whose sample equals an earlier one in
+  the document's language (`ClockFieldOptions`); such a stored format shows as a custom code.
 - Check: View > Show > Status bar initial checked state; "Pages in section" with a numbering restart.
 - QR and barcode dialog: barcode types, colours, live preview, editing later.
 - Image insert as link (ODF xlink:href external, DOCX r:link) in Folio, Ledger and Deck.
@@ -626,7 +631,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   binding it on Windows and Linux needs per-platform or alternate default gestures in `CommandDefinition`. Ctrl+Shift+H
   stays the binding for now.
 - Text to columns: fixed-width mode and per-column type (General, Text, Date, Skip) are not there yet.
-- Find all results list does not scroll the grid when a result is picked (Find next and Replace now do).
+- Closed 2026-12-19 (queue-b): the shared find panel has no Find all list any more; Find next and Replace scroll.
 - Recheck live on Windows: Find scrolling, Replace button, Find panel query memory, dark error-alert preview.
 
 ## GUI battery L3.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.2.md)
@@ -657,7 +662,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Chart data labels and error-bar caps overlap the bars.
 - Chart context menu shows only the generic object group; `context.object.chart` is unused.
 - Scenarios: values panel read-only without cell labels; Show on an unsaved new scenario does not keep it; help says
-  "Apply" for the "Show" button. External Links keeps HTML for a .csv path. Deleting a connection takes two clicks.
+  "Apply" for the "Show" button (done 2026-12-19, queue-b: the hint names Show). External Links keeps HTML for a .csv path. Deleting a connection takes two clicks.
 
 ## GUI battery L4.3-L5.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L4.3.md, -L5.1.md, -L5.2.md)
 
@@ -676,7 +681,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   objects; column break at C6 drew no line once; palette "Data" runs the number format, not the date field.
 
 ## GUI battery L5.3-D1.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L5.3.md, -D1.1.md, -D1.2.md)
-- Ledger: after undoing Duplicate sheet the active tab should return to the source sheet.
+- Done 2026-12-19 (queue-b): undoing any sheet change (insert, duplicate, hide, move) shows the sheet active before it;
+  redo shows the changed one.
 - Ledger: no headless test yet for Ctrl/Alt+PageUp/PageDown, Ctrl+Enter fill and Alt+Enter line break; check them on
   the VM (and the macOS Cmd/Option equivalents).
 - Deck: vertical layouts draw text horizontally: placeholders carry `Vertical` but the frame composer is not told; check
@@ -685,7 +691,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Deck: the ribbon's checked state does not show a pending caret format; no headless test of the pending format yet.
 - Deck: Shadow and Outline character effects are saved but not drawn; small capitals are drawn as full capitals
   (needs a reduced size for lowercase letters in the run typesetter).
-- Cosmetic: Increase/Decrease font size steps by 10% instead of standard sizes; Character dialog shows "Default font"
+- Done 2026-12-19 (queue-b): Deck Increase/Decrease font size step along the standard sizes (`StepSize`). Left (cosmetic): Character dialog shows "Default font"
   while the ribbon shows the theme font; Georgia bold looks regular.
 
 ## GUI battery D1.2-D2.2
@@ -700,7 +706,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Deck: Fontwork reported as not selected after insertion although the command selects it; needs a live check.
 - Deck: Symbol Shapes and Flowchart Shapes open a bare icon picker; use the labelled Shape gallery with Insert.
 - Deck: Edit Field dialog does not highlight the current field kind.
-- Deck: "Banded rows" checked at table insertion shows unchecked in Table Styles and Table Style Options.
+- Done 2026-12-19 (queue-b): "Banded rows" stays chosen with a table style that has no band fill (banded rows then use
+  the body fill).
 - Deck: empty title and subtitle prompts vanish while an image overlaps them.
 - Deck: table Merge, Split and vertical alignment exist only inside Edit table; expose them as commands (palette,
   table context menu).
@@ -780,7 +787,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - With an index entry tab open (seven tabs), the German "Verzeichniseintrag" still does not fit in the 280-wide panel; the
   panel heading and the tooltip show it whole.
 - The command sweeps were not run on this branch: run them at the join (shared controls and command classes changed).
-- Remote storage: OK is enabled with nothing to open; its left pane has square corners.
+- Closed 2026-12-19 (queue-b): remote storage was rebuilt on 2026-12-17 (worklog, "Remote archive modal redesign"): Open
+  is enabled only with a file selected.
 - Recheck on Windows: side panel tabs, switches, notification badge with two digits, language names with a system language
   different from the interface language, Print dialog at 1000x700.
 - Surfaces listed as "Not captured" in the results were not judged in that theme.
@@ -888,7 +896,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 - Done 2026-12-18 (build-b): caret stop before inline objects (Left, Right, Home), typing and Enter there go before the object; Home/End leave a selected inline picture; typing replaces it in one step. Left: a click on the left half of an inline object does not yet place the caret before it.
 - Done 2026-12-18 (build-b): an inline object starting a copied range is carried; object-only selections are offered as objects to the other modules.
-- Done 2026-12-18 (build-b): PRIMARY in the Ledger cell editor and in Ledger and Deck shape text (`TextBoxPrimarySelection`). Seen live 2026-12-19; Deck text boxes and middle-click in inline editors fixed then. Left: typing the first character into a Ledger cell offers that character as PRIMARY (the cell editor briefly selects it).
+- Done 2026-12-18 (build-b): PRIMARY in the Ledger cell editor and in Ledger and Deck shape text (`TextBoxPrimarySelection`). Seen live 2026-12-19; Deck text boxes and middle-click in inline editors fixed then. Done 2026-12-19 (queue-b): a selection is offered as PRIMARY only if it still holds after the dispatch, so the
+  transient selection while the cell editor places its caret is no longer offered.
 - Not seen live: file-list paste and the `STRING` Latin-1 target (no X clipboard tool on the test machine); ruby base edit and font no-match message have no automated test.
 
 - Round 2 (2026-12-15) closed Folio's first pagination, word learning and counting (now in preparation), lazy Deck tile
@@ -1090,7 +1099,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - "Open from remote archive" modal: empty state with icon, explanation and a prominent "Add archive" button; archive list
   with service-type icon and status, edit/delete on hover; right side with clickable breadcrumb path and search, file
   list with type icon, name, date and size, double click opens; primary button "Open", enabled only with a selected
-  file; loading indicator while the archive is read. Starts when one of the two running agents finishes.
+  file; loading indicator while the archive is read. Done 2026-12-17 (worklog, "Remote archive modal redesign").
 
 ## Windows live verification W-verify fixes (2026-12-18)
 Done 2026-12-18: picture crop shrinks and moves the frame to the kept part (`PictureCropFrame`, one undo step through the
@@ -1108,3 +1117,16 @@ preview at once.
 
 ## Build-b leftovers (2026-12-18)
 - Done 2026-12-19 (live checks): external data fields step run against live PostgreSQL 16, MySQL 8.0 and 5.7, MariaDB 11 and SQL Server 2022; MySQL before 8.0 falls back to names, MariaDB ordered queries get an order-keeping LIMIT. Left: SQL Server before 2012 (no OFFSET) not handled; ODBC keeps name-based selection.
+
+## User decisions (2026-12-19)
+- Ledger Ctrl+Plus / Ctrl+Minus insert and delete cells, as in Excel; zoom stays on Ctrl+wheel and the status bar.
+- Ledger Ctrl+Shift+A inside a formula inserts the function's argument names, as in Excel; sorting stays in menus, ribbon and palette.
+- Ledger zoom and grid-line changes are view state: they neither mark the document modified nor add an undo step (still saved when the file is saved).
+- Ledger LEN counts UTF-16 units, as in Excel (an emoji counts 2).
+- Folio "Formatting Marks" is one global preference, persisted across documents and restarts.
+- The Folio Object ribbon tab is contextual: shown only with an object selected.
+- Ledger gets contextual ribbon tabs for chart, shape, picture, table and pivot, as in Excel.
+- The pivot panel turns "Update later" on by itself above 100,000 source cells; the user can turn it off.
+- The comment balloon fallback modals are removed once every caller passes a place.
+- All pending V2.1 redesign proposals are approved: dated dialogs, AutoFilter popup, Deck animation gallery, bullets, comment balloon scrolling.
+- Work sessions: an option to reopen the last session's documents (asked at the first start after quitting with documents open) and named sessions saved from the File menu.

@@ -233,13 +233,30 @@ public sealed class LedgerSheetCommands(
         if (RefuseStructureChange(status, texts)) return;
         if (change(workbook) is not { } outcome) return;
 
+        var before = Context.SheetIndex;
         outcome.Apply();
 
         Context.History?.Push(new DelegateAction(
-            outcome.Description, redo: outcome.Apply, undo: outcome.Undo));
+            outcome.Description,
+            redo: () =>
+            {
+                outcome.Apply();
+                ShowSheet(workbook, outcome.SelectIndex);
+            },
+            undo: () =>
+            {
+                outcome.Undo();
+                ShowSheet(workbook, before);
+            }));
 
         Context.SelectSheet(outcome.SelectIndex);
         Context.RequestRefresh();
+    }
+
+    private void ShowSheet(Workbook workbook, int index)
+    {
+        if (!ReferenceEquals(Context.Workbook, workbook) || workbook.Sheets.Count == 0) return;
+        Context.SelectSheet(Math.Clamp(index, 0, workbook.Sheets.Count - 1));
     }
 
     public Task RenameAsync() => RenameAsync(CancellationToken.None);

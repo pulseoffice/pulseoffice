@@ -109,4 +109,17 @@ public sealed class GlyphMappingTests
         Assert.True(present.Complete);
         Assert.Equal(3, present.Count);
     }
+
+    [Fact]
+    public void An_ideographic_space_the_font_lacks_draws_no_glyph_and_keeps_its_width()
+    {
+        var mapping = new PulseOffice.Documents.UI.Rendering.FaceGlyphMapping();
+        var glyphs = new Dictionary<int, int> { ['a'] = 5 };
+
+        var mapped = mapping.Map("a\u3000a", [6, 12, 6], code => glyphs.GetValueOrDefault(code));
+
+        Assert.All(mapped.Pieces, piece => Assert.Null(piece.Missing));
+        Assert.DoesNotContain(mapped.Pieces.SelectMany(piece => piece.Glyphs), glyph => glyph.GlyphIndex == 0);
+        Assert.Equal(18, mapped.Pieces[0].Glyphs[0].GlyphAdvance);
+    }
 }

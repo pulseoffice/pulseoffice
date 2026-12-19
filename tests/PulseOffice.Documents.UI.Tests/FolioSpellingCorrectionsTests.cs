@@ -58,4 +58,49 @@ public sealed class FolioSpellingCorrectionsTests
         corrections[2].Run();
         Assert.True(words.Knows("sbaglio"));
     }, CancellationToken.None);
+
+    private sealed class RecordedAutoCorrect : PulseOffice.UI.Controls.Services.IAutoCorrectEntries
+    {
+        public List<(string Typed, string Replacement)> Added { get; } = [];
+
+        public void Add(string? language, string typed, string replacement) => Added.Add((typed, replacement));
+    }
+
+    [Fact]
+    public Task The_context_menu_ignores_once_ignores_all_and_adds_autocorrect_entries() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene(configure: services => services.AddSingleton<ISpellChecker, OneMistake>().AddSingleton<IUserDictionary, Learned>());
+        scene.Type("un sbaglio");
+        var texts = new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English);
+        var ignores = scene.Services.GetRequiredService<ISpellingIgnores>();
+        var autoCorrect = new RecordedAutoCorrect();
+        var menus = new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), null!, scene.Services.GetRequiredService<IFolioProofing>(),
+            scene.Services.GetRequiredService<IUserDictionary>(), texts, ignores, autoCorrect);
+
+        var corrections = menus.Corrections(scene.Editor);
+
+        Assert.Equal(["sbaglia", "sbagli", "Ignore once", "Ignore all", "Add to dictionary", "AutoCorrect to “sbaglia”", "AutoCorrect to “sbagli”"],
+            corrections.Select(choice => choice.Title));
+        corrections[2].Run();
+        Assert.Empty(menus.Corrections(scene.Editor));
+        Assert.False(ignores.Ignores("sbaglio", "altro"));
+        ignores.IgnoreEverywhere("sbaglio");
+        Assert.True(ignores.Ignores("sbaglio", "altro"));
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Autocorrect_from_the_context_menu_records_the_entry_and_replaces_the_word() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene(configure: services => services.AddSingleton<ISpellChecker, OneMistake>().AddSingleton<IUserDictionary, Learned>());
+        scene.Type("un sbaglio");
+        var autoCorrect = new RecordedAutoCorrect();
+        var menus = new FolioContextMenus(null!, scene.Services.GetRequiredService<ITableEditing>(), null!, scene.Services.GetRequiredService<IFolioProofing>(),
+            scene.Services.GetRequiredService<IUserDictionary>(), new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English),
+            scene.Services.GetRequiredService<ISpellingIgnores>(), autoCorrect);
+
+        menus.Corrections(scene.Editor)[^1].Run();
+
+        Assert.Equal([("sbaglio", "sbagli")], autoCorrect.Added);
+        Assert.Equal("un sbagli", scene.Paragraphs[0]);
+    }, CancellationToken.None);
 }

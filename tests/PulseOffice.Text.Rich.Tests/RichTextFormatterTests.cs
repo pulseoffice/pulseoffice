@@ -40,8 +40,8 @@ public sealed class RichTextFormatterTests
         var colored = _fmt.SetColor(One("abcdef"), (2, 4), 0xFFFF0000, null);
         Assert.Equal("cd", colored.Paragraphs[0].Runs.Single(r => r.Color == 0xFFFF0000).Text);
 
-        var scaled = _fmt.Scale(One("abc"), null, 1.2);
-        Assert.Equal(18 * 1.2, scaled.Paragraphs[0].EffectiveRuns()[0].FontSize);
+        var scaled = _fmt.StepSize(One("abc"), null, larger: true);
+        Assert.Equal(20, scaled.Paragraphs[0].EffectiveRuns()[0].FontSize);
 
         var underlined = _fmt.ToggleChar(One("abcdef"), (0, 3), CharAttribute.Underline);
         Assert.True(underlined.Paragraphs[0].Runs[0].Underline);

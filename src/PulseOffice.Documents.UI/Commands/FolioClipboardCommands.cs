@@ -28,7 +28,7 @@ public sealed class FolioClipboardCommands(
             EnabledWhen = _ => CanPasteTable,
             Execute = (_, ct) => WithTableAsync((editor, fragment) =>
                 editor.Paste(editor.Tables.Editing.Locate(editor.Document, editor.Caret.ParagraphId) is { } at
-                    ? tables.FittedInto(fragment, ContentWidth(at))
+                    ? tables.FittedInto(fragment, ContentWidth(editor, at))
                     : fragment), ct),
         },
         Table("folio.clipboard.pasteRowsBefore", rows: true),
@@ -67,16 +67,20 @@ public sealed class FolioClipboardCommands(
             }, ct),
         };
 
-    private static PulseOffice.Foundation.Units.Twip ContentWidth(PulseOffice.Documents.Editing.TableCellLocation at)
+    private static PulseOffice.Foundation.Units.Twip ContentWidth(FolioEditor editor, PulseOffice.Documents.Editing.TableCellLocation at)
     {
         var cell = at.Table.Rows[at.Row].Cells[at.Column];
         var span = Math.Clamp(cell.ColumnSpan, 1, Math.Max(1, at.Table.Columns.Count - at.Column));
         var width = at.Table.Columns.Skip(at.Column).Take(span).Sum(column => column.Value);
-        var inset = cell.Padding is { } padding ? padding.Left + padding.Right : DefaultCellInsetPoints;
+        var style = new PulseOffice.Documents.Styles.TableAppearance(editor.Services.Styles).Style(editor.Document.Styles, at.Table);
+        var border = style.BorderWidth ?? 0;
+        var inset = cell.Padding is { } padding
+            ? padding.Left + padding.Right + border
+            : 2 * (style.CellPadding ?? DefaultFlow.TableCellPadding) + border;
         return new PulseOffice.Foundation.Units.Twip(Math.Max(0, width - PulseOffice.Foundation.Units.Twip.FromPoints(inset).Value));
     }
 
-    private const double DefaultCellInsetPoints = 11.4;
+    private static readonly PulseOffice.Documents.Layout.Flow.PageFlowOptions DefaultFlow = new();
 
     private async Task SpecialAsync(CancellationToken ct)
     {

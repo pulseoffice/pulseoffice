@@ -303,6 +303,43 @@ public sealed class FolioCommandTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task Paste_special_lists_each_formatted_flavour_and_pastes_the_chosen_one() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        _ = scene.Clipboard.WriteAsync([PulseOffice.Exchange.ExchangeRepresentation.OfText(PulseOffice.Exchange.ExchangeFlavor.Html, "<p><b>ciao</b></p>")]);
+        var exchange = scene.Services.GetRequiredService<PulseOffice.Exchange.IObjectExchange>();
+        var package = exchange.CurrentAsync(CancellationToken.None).GetAwaiter().GetResult();
+
+        var modes = exchange.Modes(ModuleKind.Documents, package);
+
+        Assert.Contains(PulseOffice.Exchange.ExchangePasteMode.FormattedText, modes);
+        Assert.Contains(PulseOffice.Exchange.ExchangePasteMode.Html, modes);
+        Assert.DoesNotContain(PulseOffice.Exchange.ExchangePasteMode.RichText, modes);
+        Assert.True(exchange.Receive(ModuleKind.Documents, package, PulseOffice.Exchange.ExchangePasteMode.Html));
+        Assert.Contains("ciao", string.Concat(scene.Document.Body.Blocks.OfType<ParagraphBlock>().Select(block => block.Text)));
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_nested_table_fits_the_cell_less_the_table_padding() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Editor.Insert((writer, at) => writer.InsertTable(scene.Document, scene.History, at, 2, 2), "table");
+        var table = scene.Document.Body.Blocks.OfType<TableBlock>().Single();
+        var wide = table.Clone();
+        var fragment = new PulseOffice.Documents.Clipboard.DocumentFragment(new BlockContainer([wide]), scene.Document.Styles, [], [], []);
+        _ = scene.Services.GetRequiredService<PulseOffice.Exchange.IObjectExchange>().PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "annidata", Origin = PulseOffice.Foundation.Modules.ModuleKind.Documents, Native = new PulseOffice.Documents.UI.Exchange.FolioNative(fragment) });
+        var first = (ParagraphBlock)table.Rows[0].Cells[0].Content.Blocks[0];
+        scene.Editor.Select(new DocumentPosition(first.Id, 0), new DocumentPosition(first.Id, 0));
+
+        Run(scene, "folio.clipboard.pasteNestedTable");
+
+        var nested = table.Rows[0].Cells[0].Content.Blocks.OfType<TableBlock>().Single();
+        var width = nested.Columns.Sum(column => column.Value);
+        var cell = table.Columns[0].Value;
+        Assert.InRange(width, cell - PulseOffice.Foundation.Units.Twip.FromPoints(11.4).Value + 1, cell - 1);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task IlFormatoDeiCommentiValePerTutti() => FolioScene.Session.Dispatch(() =>
     {
         var scene = new FolioScene();

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PulseOffice.Platform;
 
@@ -23,12 +24,19 @@ public sealed class TextBoxPrimarySelection(ISelectionClipboard primary) : IText
         ArgumentNullException.ThrowIfNull(box);
         if (!primary.IsAvailable) return;
         string? offered = null;
+        var pending = false;
         box.PropertyChanged += (_, change) =>
         {
             if (_pasting.Contains(box) || change.Property != TextBox.SelectionStartProperty && change.Property != TextBox.SelectionEndProperty) return;
-            if (box.SelectedText is not { Length: > 0 } text || text == offered && primary.Owns) return;
-            offered = text;
-            primary.Offer(text);
+            if (pending) return;
+            pending = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                pending = false;
+                if (_pasting.Contains(box) || box.SelectedText is not { Length: > 0 } text || text == offered && primary.Owns) return;
+                offered = text;
+                primary.Offer(text);
+            }, DispatcherPriority.Background);
         };
         box.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
         {

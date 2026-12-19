@@ -29,6 +29,8 @@ public sealed class ExactAdvances : IAdvanceGrid
 
 public sealed class OpenTypeMeasurer(IFontFileLocator locator, IVerticalMetrics vertical, IAdvanceGrid grid, IKerningApplier kerning, ITextMeasurer fallback) : ITextMeasurer
 {
+    private const int IdeographicSpace = 0x3000;
+
     private readonly IgnorableCharacters _ignorable = new();
 
     public OpenTypeMeasurer(IFontFileLocator locator, IVerticalMetrics vertical, IAdvanceGrid grid, ITextMeasurer fallback)
@@ -56,7 +58,7 @@ public sealed class OpenTypeMeasurer(IFontFileLocator locator, IVerticalMetrics 
             if (_ignorable.Contains(character) || char.IsLowSurrogate(character)) continue;
             var codePoint = char.IsHighSurrogate(character) && i + 1 < text.Length ? char.ConvertToUtf32(character, text[i + 1]) : character;
             glyphs[i] = file.GlyphOf(codePoint == '\t' ? ' ' : codePoint);
-            units[i] = file.AdvanceOfGlyph(glyphs[i]);
+            units[i] = glyphs[i] == 0 && codePoint == IdeographicSpace ? file.UnitsPerEm : file.AdvanceOfGlyph(glyphs[i]);
             visible[i] = character != '\t';
         }
         if (font.Kerning) kerning.Apply(file, text, glyphs, units, visible);

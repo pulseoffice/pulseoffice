@@ -132,6 +132,7 @@ internal static class LedgerCoreComposition
         services.AddSingleton<LedgerShapeListCommands>();
         services.AddSingleton<LedgerCommands>();
         services.AddSingleton<PulseOffice.Sheets.IFormControlBinding, PulseOffice.Sheets.FormControlBinding>();
+        services.AddSingleton<PulseOffice.Sheets.Engine.Operations.IAutoInput, PulseOffice.Sheets.Engine.Operations.AutoInput>();
         services.AddSingleton<PulseOffice.Sheets.Engine.Operations.ICellSearchText, PulseOffice.Sheets.Engine.Operations.PresentedCellSearchText>();
         services.AddSingleton<PulseOffice.Sheets.Engine.Operations.ISheetSearch>(provider =>
             new PulseOffice.Sheets.Engine.Operations.SheetSearch(provider.GetRequiredService<PulseOffice.Sheets.Engine.Operations.ICellSearchText>()));

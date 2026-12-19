@@ -44,7 +44,7 @@ public sealed class GuiBatteryL13Tests
 
     private static T Fake<T>() where T : class => System.Reflection.DispatchProxy.Create<T, LedgerCommandsAuditTests.Inert>();
 
-    private static (Workbook Workbook, ActiveSheetContext Context) Scene()
+    private static (Workbook Workbook, ActiveSheetContext Context) Scene(List<int>? selected = null)
     {
         var workbook = Workbook.CreateDefault();
         workbook.AddSheet("Second");
@@ -69,7 +69,7 @@ public sealed class GuiBatteryL13Tests
             ReadSelectedObject = () => null,
             ReadSelectedObjects = () => [],
             WriteSelectedObjects = _ => { },
-            SelectSheet = _ => { },
+            SelectSheet = index => selected?.Add(index),
             WriteSelectedObject = _ => { },
         });
         return (workbook, context);
@@ -119,6 +119,19 @@ public sealed class GuiBatteryL13Tests
         await Command(context, new CountingDialogs(null), "ledger.worksheet.duplicate").Execute(null!, CancellationToken.None);
 
         Assert.Equal(name + " (2)", workbook.Sheets[1].Name);
+    }
+
+    [Fact]
+    public async Task Undoing_a_duplicate_returns_to_the_source_sheet_and_redo_shows_the_copy()
+    {
+        var selected = new List<int>();
+        var (_, context) = Scene(selected);
+
+        await Command(context, new CountingDialogs(null), "ledger.worksheet.duplicate").Execute(null!, CancellationToken.None);
+        context.History!.Undo();
+        context.History.Redo();
+
+        Assert.Equal([1, 0, 1], selected);
     }
 
     [Fact]

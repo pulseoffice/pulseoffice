@@ -100,7 +100,14 @@ public sealed class FaceGlyphMapping(ITextShaper shaper, IComplexScriptSegmenter
             var pair = char.IsHighSurrogate(character) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]);
             var codePoint = pair ? char.ConvertToUtf32(character, text[i + 1]) : character;
             var glyph = glyphOf(codePoint);
-            if (glyph == 0 && !char.IsWhiteSpace(character) && !char.IsControl(character))
+            if (glyph == 0 && char.IsWhiteSpace(character))
+            {
+                if (glyphs.Count > 0) glyphs[^1] = new GlyphInfo(glyphs[^1].GlyphIndex, glyphs[^1].GlyphCluster, glyphs[^1].GlyphAdvance + advance);
+                else if (pieces.Count == 0) lead += advance;
+                x += advance;
+                continue;
+            }
+            if (glyph == 0 && !char.IsControl(character))
             {
                 Close();
                 pieces.Add(new GlyphPiece(x, [], pair ? text.Substring(i, 2) : character.ToString()));

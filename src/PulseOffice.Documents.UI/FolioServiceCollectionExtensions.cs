@@ -92,6 +92,7 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.Text.Rich.IWordMotion, PulseOffice.Text.Rich.WordMotion>();
         services.AddSingleton<ICaretNavigator, CaretNavigator>();
         services.AddSingleton<IPreeditLayout, PreeditLayout>();
+        services.TryAddSingleton<PulseOffice.Text.Spelling.ISpellingIgnores, PulseOffice.Text.Spelling.SpellingIgnores>();
         services.AddSingleton<IFolioProofing, FolioProofing>();
         services.AddSingleton<IFolioLanguages, FolioLanguages>();
         services.AddDocumentIntake();

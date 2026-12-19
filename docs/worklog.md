@@ -17158,3 +17158,53 @@ statistics still wait for the whole layout. Test: `FolioProgressiveLayoutTests`.
   `OFFSET 0 ROWS`). Left: typing the first character into a Ledger cell made PRIMARY that character (the cell editor
   briefly selects it), queued. SQL Server before 2012 has no `OFFSET`; not handled, those versions are long out of support.
 - New tests: `FieldSelectionLiveTests`, `MySqlFieldSelectionDialectTests`, `LinuxClipboardOwnershipTests` (two more).
+
+## Audit queue, second half (queue-b, 2026-12-19)
+Triage of the GUI battery and UX leftovers in `docs/audit-queue.md` (from "GUI battery F1.2–F2.2 leftovers" to the end).
+Fixed:
+- Linux PRIMARY: `TextBoxPrimarySelection` offers a selection only after the dispatch, if it still holds, so the
+  transient selection while the Ledger cell editor places its caret after the first typed character is not offered.
+- Ledger sheet changes (insert, duplicate, hide, move) show on undo the sheet that was active before, on redo the changed one.
+- Deck Increase/Decrease font size step along a standard size ladder (`IRichTextFormatter.StepSize`, replacing the 10 %
+  `Scale`).
+- Deck tables keep "Banded rows" with a style that has no band fill; banded rows then take the body fill.
+- Folio Edit Field date and time lists drop formats whose sample repeats an earlier one in the document's language
+  (`FieldOptionsContext` carries the culture).
+- The Ledger scenarios hint names the "Show" button in the five languages.
+Closed as already done: the remote archive modal (redesigned 2026-12-17) and its OK button; the Ledger "Find all" list
+(no longer exists). The rest needs a real Windows or Office, a user decision, or is a feature; the queue says so.
+Tests: `LinuxClipboardOwnershipTests`, `GuiBatteryL13Tests`, `FontSizeStepTests`, `RichTextFormatterTests`,
+`DeckTableLooksTests`, `FolioFieldOptionsTests`, `Round291NumeralFieldOptionsTests`, `Round296FieldOptionsTests`.
+## Audit queue triage, first part (2026-12-19)
+
+Triage of the audit queue from "Deck" to "From the GUI battery, S6.5 and F1.1". Most items there wait for a live run,
+a real Windows or macOS, an Office application or a user decision; the queue now says so in one note at the top.
+Fixed:
+- Ledger cell AutoComplete decides "the typed text is a number" with the spreadsheet locale (`AutoInput` takes
+  `ISpreadsheetLocale`, registered in the container and handed to the view); `LedgerView` no longer falls back to the
+  system locale for form bindings or AutoComplete.
+- GETPIVOTDATA with a reference in the filter rows above a pivot finds that pivot on a sheet with several pivots
+  (`PivotDataLookup`: up to one row per filter field plus one above the output range, within its columns).
+- Data tables outside Ledger (Folio, Deck) draw an edited number with the cell's stored number format code through the
+  shared Ledger formatter (`ITableNumberText`, `SheetTableNumberText`; `TableCellIndex.FormatCode`) instead of plain.
+- Waterfall subtotal indices follow rows or columns inserted or deleted in the source (`ChartPointShift`, beside the
+  per-point formats).
+- Sparkline Group and Ungroup are in the cell context menu beside Edit and Delete.
+- Folio nested table paste fits the table to the cell's content width using the table style's cell padding and border
+  (the layout's default padding when unset), not a fixed 11.4 pt.
+Closed as already done: XLSX keeps CEILING.MATH and FLOOR.MATH (`MathRoundingNamesDirectTests`); Deck table rows grow
+to fit their text (`SlideTableFrames` with `ITableRowFit`, 2026-12-13).
+- New tests: `AutoInputTests` (one), `PivotLookupAndBlanksTests` (one), `QueueTableNumberTextTests`,
+  `DeepAuditRound27SparklineTests` (one), `Round323ChartPointShiftTests` (one).
+
+Second pass, same day:
+- The ideographic space (U+3000, written by full-width conversion) is one em wide when the font lacks it, the screen
+  draws no missing-glyph box for any whitespace the font lacks (`FaceGlyphMapping`), and PDF writes a space when
+  neither the font nor a fallback covers it (`PdfFontSet.Substitute`).
+- Outline (hollow) text fills its letters with the page, paragraph or cell background behind it instead of white.
+- Folio Paste Special lists each formatted flavour the clipboard holds: new `ExchangePasteMode` values
+  `OpenDocumentText`, `WordText`, `RichText` and `Html`, pasted from that representation alone.
+- Folio spelling context menu: Ignore once (that paragraph), Ignore all (session, shared `ISpellingIgnores`) and
+  AutoCorrect entries (`IAutoCorrectEntries` over the saved AutoCorrect profile, then the word is replaced).
+- New tests: `GlyphMappingTests` (one), `FolioOutlineTextPaintTests` (one), `FolioCommandTests` (Paste Special flavours,
+  nested table width), `FolioSpellingCorrectionsTests` (two).
