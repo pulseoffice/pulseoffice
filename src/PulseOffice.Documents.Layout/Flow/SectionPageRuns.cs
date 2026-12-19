@@ -15,13 +15,13 @@ public sealed class SectionPageRuns : ISectionPageRuns
         ArgumentNullException.ThrowIfNull(flow);
         var styleStarts = new HashSet<int>();
         for (var i = 1; i < pages.Count; i++)
-            if (!string.Equals(pages[i - 1].StyleName, pages[i].StyleName, StringComparison.Ordinal)) styleStarts.Add(pages[i].Start.FlowIndex);
+            if (StartsAnew(pages[i - 1], pages[i])) styleStarts.Add(pages[i].Start.FlowIndex);
         var boundaries = Boundaries(flow).Distinct().Where(index => !styleStarts.Contains(index)).ToList();
         var numbers = new int[pages.Count];
         var styleChanges = 0;
         for (var i = 0; i < pages.Count; i++)
         {
-            if (i > 0 && !string.Equals(pages[i - 1].StyleName, pages[i].StyleName, StringComparison.Ordinal)) styleChanges++;
+            if (i > 0 && StartsAnew(pages[i - 1], pages[i])) styleChanges++;
             var top = pages[i].Start.FlowIndex;
             numbers[i] = 1 + styleChanges + boundaries.Count(index => index <= top);
         }
@@ -37,6 +37,9 @@ public sealed class SectionPageRuns : ISectionPageRuns
         }
         return result;
     }
+
+    private bool StartsAnew(PageBox previous, PageBox page) =>
+        !string.Equals(previous.StyleName, page.StyleName, StringComparison.Ordinal) || page.Number != previous.Number + 1;
 
     private IEnumerable<int> Boundaries(IReadOnlyList<FlowItem> flow)
     {

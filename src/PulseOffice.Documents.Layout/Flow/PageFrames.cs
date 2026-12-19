@@ -116,7 +116,7 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
             parts.Add(style.Name);
             foreach (var content in new[] { style.Header, style.Footer })
             {
-                parts.Add($"{content.Enabled}:{content.Spacing}:{content.MinimumHeight}:{style.FirstPageDifferent}:{style.EvenPagesDifferent}");
+                parts.Add($"{content.Enabled}:{content.Spacing}:{content.MinimumHeight}:{content.DynamicSpacing}:{style.FirstPageDifferent}:{style.EvenPagesDifferent}");
                 foreach (var container in Containers(content)) parts.AddRange(tree.Paragraphs(container).Select(paragraph => (object)paragraph.Content));
             }
         }
@@ -211,7 +211,9 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
     {
         if (!content.Enabled) return 0;
         var story = Story(document, Choose(style, content, side), number, side.Number, count, width, Placeholder(side));
-        return Math.Max(content.MinimumHeight.ToPoints(), story.Height) + content.Spacing.ToPoints();
+        return content.DynamicSpacing
+            ? Math.Max(content.MinimumHeight.ToPoints() + content.Spacing.ToPoints(), story.Height)
+            : Math.Max(content.MinimumHeight.ToPoints(), story.Height) + content.Spacing.ToPoints();
     }
 
     private SectionPages Placeholder(PageSide side)

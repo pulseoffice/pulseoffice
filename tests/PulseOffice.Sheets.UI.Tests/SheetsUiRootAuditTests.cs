@@ -206,6 +206,8 @@ public sealed class SheetsUiRootAuditTests
     {
         public bool FormulaBarVisible { get; set; } = true;
 
+        public bool FormulaBarExpanded { get; set; }
+
         public bool SheetTabsVisible { get; set; } = true;
 
         public bool HeadersVisible { get; set; } = true;

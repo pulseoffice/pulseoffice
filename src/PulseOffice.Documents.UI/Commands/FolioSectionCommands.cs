@@ -37,6 +37,8 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
     private double TextWidth(TextDocument document, string paragraphId) =>
         Math.Max(1, new Twip(pages.PageAt(document, paragraphId)).ToCentimeters());
 
+    private readonly ColorFieldValue _colors = new();
+
     private string Lead(SectionBlock section, string fallback) =>
         section.Content.Blocks.FirstOrDefault(block => block is ParagraphBlock) is ParagraphBlock paragraph ? paragraph.Id : fallback;
 
@@ -62,6 +64,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
                 ShownWhen = values => values.Flag("protected"),
             },
             new CheckField("hidden", texts["folio.section.hidden"], settings.Hidden) { Section = protection },
+            new ColorField("background", texts["folio.section.background"], _colors.Hex(settings.Background)) { Section = texts["folio.section.group.background"] },
             new CheckField("collectEndnotes", texts["folio.section.collectEndnotes"], settings.CollectsEndnotes ?? documentCollects) { Section = texts["folio.section.group.notes"] },
         ];
     }
@@ -77,6 +80,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
             CollectsEndnotes = values.Flag("collectEndnotes") == documentCollects ? null : !documentCollects,
             IndentLeft = Twip.FromCentimeters(Math.Max(0, values.Number("indentLeft", 0))),
             IndentRight = Twip.FromCentimeters(Math.Max(0, values.Number("indentRight", 0))),
+            Background = _colors.Argb(values.Text("background")),
         };
     }
 
@@ -98,10 +102,10 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
         var fields = new List<FormField>();
         if (section.ProtectionKey is not null)
             fields.Add(new TextField("unlock", texts["folio.section.unlockField"], string.Empty) { Secret = true, Section = texts["folio.section.group.unlock"] });
-        fields.AddRange(Fields(new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { CollectsEndnotes = section.CollectsEndnotes, IndentLeft = section.IndentLeft, IndentRight = section.IndentRight },
+        fields.AddRange(Fields(new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { CollectsEndnotes = section.CollectsEndnotes, IndentLeft = section.IndentLeft, IndentRight = section.IndentRight, Background = section.Background },
             TextWidth(editor.Document, Lead(section, editor.Caret.ParagraphId)), Collects(editor.Document)));
         if (await forms.AskAsync("command.folio.format.sections.title", "folio.section.explanation", fields, ct).ConfigureAwait(true) is not { } values) return;
-        var before = new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { ProtectionKey = section.ProtectionKey, CollectsEndnotes = section.CollectsEndnotes, IndentLeft = section.IndentLeft, IndentRight = section.IndentRight };
+        var before = new SectionSettings(section.Name, section.Columns, section.Protected, section.Hidden) { ProtectionKey = section.ProtectionKey, CollectsEndnotes = section.CollectsEndnotes, IndentLeft = section.IndentLeft, IndentRight = section.IndentRight, Background = section.Background };
         var after = Read(values, section.Name, Collects(editor.Document), section.ProtectionKey, before: section.Columns);
         if (Same(before, after) || !Unlocked(section, values.Text("unlock"))) return;
         editor.Change(() => sections.Change(editor.Document, editor.History, section.Id, after));
@@ -136,7 +140,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
 
     private bool Same(SectionSettings before, SectionSettings after) =>
         before.Name == after.Name && before.Columns == after.Columns && before.Protected == after.Protected && before.Hidden == after.Hidden
-        && before.CollectsEndnotes == after.CollectsEndnotes
+        && before.CollectsEndnotes == after.CollectsEndnotes && before.Background == after.Background
         && Math.Abs(before.IndentLeft.ToCentimeters() - after.IndentLeft.ToCentimeters()) < 0.006
         && Math.Abs(before.IndentRight.ToCentimeters() - after.IndentRight.ToCentimeters()) < 0.006
         && ReferenceEquals(before.ProtectionKey, after.ProtectionKey);

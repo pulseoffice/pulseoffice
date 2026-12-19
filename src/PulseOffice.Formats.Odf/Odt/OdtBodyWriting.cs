@@ -257,6 +257,9 @@ internal sealed class OdtInlineWriter(
         {
             var anchor = new XElement(Text + "a", new XAttribute(Xlink + "type", "simple"), new XAttribute(Xlink + "href", link));
             if (run.HyperlinkTip is { Length: > 0 } tip) anchor.Add(new XAttribute(Office + "title", tip));
+            if (session.Document.Styles.Character.Find(PulseOffice.Documents.Styles.DefaultStyleNames.VisitedInternetLink) is not null)
+                anchor.Add(new XAttribute(Text + "visited-style-name", names.Encode(PulseOffice.Documents.Styles.DefaultStyleNames.VisitedInternetLink)));
+            if (run.HyperlinkFrame is { Length: > 0 } frame) anchor.Add(new XAttribute(Office + "target-frame-name", frame), new XAttribute(Xlink + "show", frame == "_blank" ? "new" : "replace"));
             anchor.Add(wrapper is null ? body : [wrapper]);
             return anchor;
         }
@@ -637,7 +640,9 @@ internal sealed class OdtTableWriter(OdtMeasure measure, OdtStyleNames names, Od
                 table.WidthPercent is { } percent && percent > 0 ? new XAttribute(Style + "rel-width", Math.Clamp(percent, 1, 1000).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%") : null,
                 new XAttribute(Table + "align", Align(table.Alignment)),
                 table.Alignment == TableAlignment.Left && table.Indent.Value != 0 ? new XAttribute(Fo + "margin-left", measure.Length(table.Indent)) : null,
-                table.PageBreakBefore && table.PageStyleName is null ? new XAttribute(Fo + "break-before", "page") : null),
+                table.PageBreakBefore && table.PageStyleName is null ? new XAttribute(Fo + "break-before", "page") : null,
+                table.KeepWithNext ? new XAttribute(Fo + "keep-with-next", "always") : null,
+                table.AllowSplit ? null : new XAttribute(Style + "may-break-between-rows", "false")),
                 table.PageStyleName is { } master ? new XAttribute(Style + "master-page-name", names.Encode(master)) : null], "Tb");
 
         var element = new XElement(Table + "table",
@@ -797,6 +802,7 @@ internal sealed class OdtSectionWriter(OdtColumnsCodec columns, OdtIndexCodec in
         if (!section.Columns.Balanced) properties.Add(new XAttribute(Text + "dont-balance-text-columns", "true"));
         if (section.IndentLeft.Value > 0) properties.Add(new XAttribute(Fo + "margin-left", measure.Length(section.IndentLeft)));
         if (section.IndentRight.Value > 0) properties.Add(new XAttribute(Fo + "margin-right", measure.Length(section.IndentRight)));
+        if (section.Background is { } background) properties.Add(new XAttribute(Fo + "background-color", measure.Hex(background)));
         if (section.Index is null && session.Document.Body.Blocks.Contains(section) && collection.CollectsEndnotes(session.Document, section))
             properties.Add(new XElement(Text + "notes-configuration", new XAttribute(Text + "note-class", "endnote")));
         if (section.Index is { } index) return indexes.Write(section, index, sink.Register("section", null, [properties], "Sect"), sink, session, blocks);

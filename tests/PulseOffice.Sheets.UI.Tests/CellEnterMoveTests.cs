@@ -21,7 +21,7 @@ public sealed class CellEnterMoveTests
     [Fact]
     public void The_setting_defaults_to_down_and_offers_five_choices()
     {
-        var setting = Assert.Single(new LedgerEntrySettings().GetSettings());
+        var setting = Assert.Single(new LedgerEntrySettings().GetSettings(), definition => definition.Key == "ledger.entry.enterMove");
         Assert.Equal("down", setting.DefaultValue);
         Assert.Equal(["down", "right", "up", "left", "none"], setting.Choices.Select(choice => choice.Value));
     }

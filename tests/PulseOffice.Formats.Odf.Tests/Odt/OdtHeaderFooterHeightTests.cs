@@ -24,14 +24,34 @@ public sealed class OdtHeaderFooterHeightTests
     }
 
     [Fact]
-    public void Dynamic_spacing_keeps_the_body_where_the_minimum_height_ends()
+    public void Dynamic_spacing_keeps_the_spacing_and_height_split_and_the_flag()
     {
         var page = Read(dynamic: true);
 
-        Assert.Equal(Twip.Zero, page.Header.Spacing);
-        Near(Twip.FromCentimeters(1.291), page.Header.MinimumHeight);
-        Assert.Equal(Twip.Zero, page.Footer.Spacing);
-        Near(Twip.FromCentimeters(1.291), page.Footer.MinimumHeight);
+        Assert.True(page.Header.DynamicSpacing);
+        Near(Twip.FromCentimeters(1.191), page.Header.Spacing);
+        Near(Twip.FromCentimeters(0.1), page.Header.MinimumHeight);
+        Assert.True(page.Footer.DynamicSpacing);
+        Near(Twip.FromCentimeters(1.191), page.Footer.Spacing);
+    }
+
+    [Fact]
+    public void Dynamic_spacing_survives_a_save()
+    {
+        var page = Read(dynamic: true);
+        using var again = new MemoryStream();
+        var document = new TextDocument(new DefaultStyleSheetFactory().Create());
+        var standard = document.Styles.Page.All.First();
+        standard.Header.Enabled = true;
+        standard.Header.Spacing = page.Header.Spacing;
+        standard.Header.MinimumHeight = page.Header.MinimumHeight;
+        standard.Header.DynamicSpacing = true;
+        Assert.True(new OdtWriter().Write(document, again).Succeeded);
+        again.Position = 0;
+        var round = new OdtReader().Read(again).Value!.Styles.Page.All.First();
+        Assert.True(round.Header.DynamicSpacing);
+        Near(page.Header.Spacing, round.Header.Spacing);
+        Near(page.Header.MinimumHeight, round.Header.MinimumHeight);
     }
 
     [Fact]

@@ -43,12 +43,16 @@ public interface ITableFormatting
 
     DocumentEdit SetRowBreak(TextDocument document, UndoStack history, TableSelection selection, bool allow);
 
+    DocumentEdit SetTextFlow(TextDocument document, UndoStack history, TableBlock table, TableTextFlow flow);
+
     DocumentEdit SetName(TextDocument document, UndoStack history, TableBlock table, string? name);
 
     DocumentEdit ApplyStyle(TextDocument document, UndoStack history, TableBlock table, string styleName);
 
     string EnsurePreset(TextDocument document, UndoStack history, TableLook look, string name);
 }
+
+public sealed record TableTextFlow(bool PageBreakBefore, bool KeepWithNext, bool AllowSplit, bool? AllowRowBreak);
 
 public sealed class TableFormatting(ITableGrid grid, IStyleEditing styles, IBlockTree tree) : ITableFormatting
 {
@@ -144,6 +148,18 @@ public sealed class TableFormatting(ITableGrid grid, IStyleEditing styles, IBloc
     {
         var recorder = new EditRecorder(document, "set-table-row-break").Touch(selection.Table);
         foreach (var row in selection.Table.Rows.Skip(selection.Range.Top).Take(selection.Range.RowCount)) row.AllowBreakAcrossPages = allow;
+        return recorder.Commit(history);
+    }
+
+    public DocumentEdit SetTextFlow(TextDocument document, UndoStack history, TableBlock table, TableTextFlow flow)
+    {
+        ArgumentNullException.ThrowIfNull(flow);
+        var recorder = new EditRecorder(document, "set-table-text-flow").Touch(table);
+        table.PageBreakBefore = flow.PageBreakBefore;
+        table.KeepWithNext = flow.KeepWithNext;
+        table.AllowSplit = flow.AllowSplit;
+        if (flow.AllowRowBreak is { } allow)
+            foreach (var row in table.Rows) row.AllowBreakAcrossPages = allow;
         return recorder.Commit(history);
     }
 

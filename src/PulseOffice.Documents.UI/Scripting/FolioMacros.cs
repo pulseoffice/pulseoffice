@@ -132,7 +132,12 @@ public interface IFolioFormEvents
     bool Activate(FolioEditor editor, FolioControlPress press);
 }
 
-public readonly record struct FolioControlPress(string ObjectId, double RelativeX, double RelativeY, double Width, double Height);
+public readonly record struct FolioControlPress(string ObjectId, double RelativeX, double RelativeY, double Width, double Height)
+{
+    public Avalonia.Controls.Control? Host { get; init; }
+
+    public Avalonia.Rect Anchor { get; init; }
+}
 
 public sealed class FolioFormEvents(
     IFormDesignMode design,
@@ -145,12 +150,19 @@ public sealed class FolioFormEvents(
     IMacroPermissionPolicy policy,
     PulseOffice.Scripting.Editor.IGuardedMacroRuns runs,
     PulseOffice.Scripting.Editor.IBoundMacroNotices notices,
-    ILogger<FolioFormEvents> logger) : IFolioFormEvents
+    ILogger<FolioFormEvents> logger,
+    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fields) : IFolioFormEvents
 {
     public bool Activate(FolioEditor editor, FolioControlPress press)
     {
         if (design.IsDesigning || editor.Document.Objects.Find(press.ObjectId) is not { Content: EmbeddedContent { Value: FormControlObject control } }) return false;
         Press(editor, press, control);
+        if (press.Host is { } host && fields.Edits(control.ControlKind))
+            fields.Edit(host, press.Anchor, control.ControlKind, control.Properties, changed =>
+            {
+                if (changed != control.Properties && editor.Document.Objects.Find(press.ObjectId) is not null)
+                    objects.ReplaceContents(editor, new Dictionary<string, EmbeddedObject> { [press.ObjectId] = control with { Properties = changed } });
+            });
         if (control.Properties.MacroFor(FormControlEvent.Clicked) is not { } name) return true;
         if (editor.Document.Macros.Find(name) is not { } macro)
         {

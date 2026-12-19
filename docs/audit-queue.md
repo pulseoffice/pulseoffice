@@ -96,11 +96,11 @@ large enough for its own round (said in the item), unless the item says otherwis
   attributes) and XLSX open-high-low-close tick markers have not been opened in Excel or the reference suite. (327)
 - The native chartex part written for treemap, sunburst, histogram, Pareto, box plot, waterfall and funnel (behind
   `mc:AlternateContent Requires="cx1"`/`"cx2"`) has not been opened in Excel. (328, 330, 334)
-- No editor for the statistical layout (binning, quartile method, mean and outlier visibility, subtotals, parent
-  labels): they only come from files. (334)
-- Style parts of a chart read only from a chartex part (Excel file without our classic fallback) are not kept. (334)
-- The chartex category dimension written from inline data carries only the leaf level. (334)
-- Treemap labels do not wrap; the overlapping parent label sits in the middle of the parent. (334)
+- Done 2026-12-19 (queue block L4): the chart format panel has a Statistics section (`ChartStatisticalEditor`, shared)
+  for binning, quartile method, mean and outlier visibility, subtotals and parent labels. (334)
+- Done 2026-12-19 (queue block L4): style parts are read from a chartex part and written to it as well. (334)
+- Done 2026-12-19 (queue block L4): the chartex category dimension written from inline data carries every level. (334)
+- Done 2026-12-19 (queue block L4): treemap labels wrap inside their tile; the overlapping parent label sits at the top left. (334)
 - Exclusive quartiles clamp for very small samples; Excel's drawing of such boxes not checked. (334)
 - Pivot chart links (XLSX `c:pivotSource` with the `[]` name form and multi-area `multiLvlStrRef` formulas; ODS
   the vendor extension attribute `data-pilot-source`) have not been opened in other applications; ODS pivot charts carry only leaf category
@@ -164,9 +164,9 @@ large enough for its own round (said in the item), unless the item says otherwis
   291, 296, 301)
 - Folio headers (305, 308): ODF has no section fields: `SECTIONPAGES` is written as `text:page-count` with our marker
   (other readers show the document page count) and `SECTION` as our own element (other readers show its stored text).
-  No insert command offers them yet. Since round 308 body sections that become continuous Word sections count as
-  sections, but a DOCX continuous section that changes neither columns nor line numbering is still not kept in the
-  model, so it neither counts nor round-trips; a section starting mid-page counts from the next page. (305, 308)
+  Done 2026-12-19 (queue block F2): the insert commands exist (Insert > Field), every DOCX continuous section is now
+  kept as a body section (so it counts and round-trips), and a page-number restart within one page style starts a new
+  section for SECTION and SECTIONPAGES. Still open: a section starting mid-page counts from the next page. (305, 308)
 - Folio styles (308): built-in Word style names are now written as built-in with Word's `w:uiPriority` and
   `w:qFormat`; not checked in Word's gallery. A model style whose name differs from Word's only in case (for example
   "Header") is treated as built-in while keeping its own spelling. (308)
@@ -177,7 +177,7 @@ large enough for its own round (said in the item), unless the item says otherwis
   before a section not opened in Word. (320, 325)
 - Folio find and replace (331, 336): replacing a `^b` at a `SectionBlock` boundary now dissolves the section (336),
   not compared live with Word; a match inside a comment is marked in the comment
-  balloon while the anchor is selected, the comment text itself is still not editable in place. (326, 331)
+  balloon while the anchor is selected; since 2026-12-19 (queue block F4) a double click on a margin balloon edits its text in place. (326, 331)
 - Find panel (326, 331): the panel, Folio, Ledger and Deck highlights, the comment balloon marks and the dialog's
   format expander have not been tried in the running app. (326, 331)
 - Folio pages (320): the blank page before a right or left page style keeps the previous style (Word places it at the
@@ -197,8 +197,7 @@ large enough for its own round (said in the item), unless the item says otherwis
   table at 72 pt); ODT tables start at 72.25 pt and their rows sit about 1 pt lower than DOCX; a landscape ODT page
   reports two column areas though it is single-column; legal-article list labels are drawn glued to their text
   ("Art. 1Definizioni") in both formats (left 2026-12-19: the report file is not in the repository; both readers map the
-  label suffix and the layout always advances a tab-followed label to the next stop, so the cause needs that file); after reading a dynamic-spacing ODT header, the spacing/height split is not
-  kept on the next save. (Folio render diff)
+  label suffix and the layout always advances a tab-followed label to the next stop, so the cause needs that file); dynamic-spacing ODT header split: done in block F3 (2026-12-19), `HeaderFooterContent.DynamicSpacing`. (Folio render diff)
 
 - Agent/macro API completion, still open after the 2026-11-28 passes: macro smoke tests exist only for the Deck family
   (one per API family in JavaScript and Python is required); no editors for Ledger form controls; no full pivot editing
@@ -254,9 +253,9 @@ large enough for its own round (said in the item), unless the item says otherwis
   spreadsheet locale (thousands separators and currency accepted); highlights honour the selection scope, are drawn in
   frozen panes, and their cache also follows row and column style changes and new styles. Left by choice: text in drawn
   shapes is not searched, as in Excel's Find (shapes are not part of the cell search scope).
-- Sparklines (335): Edit Group rewrites a group as one block laid out from the bounding ranges of its data and cells; a
-  sparkline whose source sheet or rows are deleted is dropped instead of kept with a `#REF!` source as in Excel (undo
-  restores it). (335)
+- Sparklines (335): Edit Group rewrites a group as one block laid out from the bounding ranges of its data and cells. (335)
+- Closed 2026-12-19 (block L5): a sparkline whose source rows or sheet are deleted stays with a broken source
+  (`Sparkline.Broken`), draws nothing and crosses XLSX (`xm:f` `#REF!`) and ODS (`calcext:data-range` `#REF!`).
 - Sparkline options (markers, axis, empty cells, hidden data, custom bounds, date axis, foreign sources) not yet opened
   in Excel or the reference suite; the ODS date range is our own attribute. (333)
 - Conditional formatting paste with Transpose turns relative references by swapping their row and column offsets from
@@ -291,9 +290,9 @@ large enough for its own round (said in the item), unless the item says otherwis
   yet opened in Excel; hidden items of a grouped field still declared (XLSX030). (266)
 - Round 264 (Ledger pivots), open: Excel "Months" without years reads as month-and-year items; the x14 show-as
   extension and the `numFmtId` of data fields not yet seen in Excel. (264)
-- Round 267 (date epoch), open: display and pivot grouping outside evaluation follow the active workbook's epoch, so a
-  second open workbook with another epoch printed or exported in the background shows its dates in the active one's
-  system. Nothing was opened in Excel or the reference suite. (267)
+- Closed 2026-12-19 (block L5): display, print, export and pivot grouping follow the epoch of the cell's own workbook
+  (`NumberFormatCatalog.DateEpoch` kept by `Workbook.Calculation`, `CellPresenter` and `PivotEngine` enter it). Round 267
+  remainder: nothing was opened in Excel or the reference suite.
 - Round 270 (date epoch), open: 1904 date filters, dynamic filters and pivot date caches not yet opened in Excel. (270)
 - Round 280 (Ledger formula entry), open: the AutoComplete list and tip popups were not seen live; their placement
   near the screen edge is unchecked. (280, 284)
@@ -484,9 +483,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 ## From the GUI battery, S6.5 and F1.1 on Windows (2026-12-08)
 
-- Folio forms in run mode: check boxes, option buttons, list boxes, spin buttons, scroll bars and push buttons respond;
-  a combo box does not drop its list yet and a text field is not focused for typing (both are only kept from being
-  selected). Recheck on Windows, with Open in Design Mode and Automatic Control Focus on a reopened saved file.
+- Done 2026-12-19 (queue block F4): Folio forms in run mode: combo boxes drop their item list and text-like fields take
+  typing through the shared `IFormControlFieldEditor`, also wired into Ledger and Deck. Recheck on Windows, with Open in Design Mode and Automatic Control Focus on a reopened saved file.
 - Paste Special in Folio now lists each formatted flavour the clipboard holds (OpenDocument text, Word text, RTF,
   HTML) beside the native, formatted, unformatted and image modes (2026-12-19). Left: the entries have a label each but
   no second descriptive line (the shared choice field has none).
@@ -515,11 +513,13 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   number). Done in block F1b: the paragraph area is the shared `ShapeFill` (solid, gradient, hatch, bitmap,
   transparency) edited with the shared fill editor; ODT `draw:fill*` on the paragraph properties, DOCX `w:shd` with
   stripe hatches mapped to shading patterns and the rest declared (DOCX276).
-- Load Styles from Template: confirmation label clipped inside its focus frame.
-- Field Names (Ctrl+F9): labels of neighbouring short fields overlap.
+- Done 2026-12-19 (queue block F2): Load Styles check box label already got its room on 2026-12-08 (check glyph
+  allowance in the form rows); Field Names (Ctrl+F9) labels of neighbouring short fields now stack in rows instead of
+  overlapping.
 - Done 2026-12-19 (queue-b): Edit Field date and time format lists drop a format whose sample equals an earlier one in
   the document's language (`ClockFieldOptions`); such a stored format shows as a custom code.
-- Check: View > Show > Status bar initial checked state; "Pages in section" with a numbering restart.
+- Done 2026-12-19 (queue block F2): View > Show > Bars > Status bar starts checked (checked live on Linux); "Pages in
+  section" counts a page-number restart as a new section.
 - QR and barcode dialog: barcode types, colours, live preview, editing later.
 - Image insert as link (ODF xlink:href external, DOCX r:link) in Folio, Ledger and Deck.
 - Gallery: two collections named the same; Esc in the gallery search should clear first.
@@ -531,12 +531,15 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Windows recheck of F2.3: fontwork editing in the three modules, connector glue and hit test, empty frame boundary.
 
 ## GUI battery F2.4 and F3.1 leftovers (2026-12-08)
-- Hyperlink dialog: a "New document" kind and a target frame option (`_blank`/`_self`), which needs a run-level target
-  in the model, ODF `office:target-frame-name` and DOCX `w:tgtFrame`.
-- Visited links: a "Visited Internet Link" style (ODF `text:visited-style-name`, DOCX `FollowedHyperlink`) drawn after
-  following a link; needs per-view visited state. The link style colour does not follow the theme in documents that
-  carry no link style (the built-in navy fallback is used).
-- Caption dialog: numbering format (1, i, A…), separator (":", ".", "–") and include-chapter-number option.
+- Done 2026-12-19 (queue block F2): Hyperlink dialog "New document" kind (Folio creates the empty document through
+  the shared `LinkedDocumentCreator<TModel>` in Shell with a per-module `IBlankDocumentModel`; offered in Folio, Ledger cells and objects, and Deck) and an "Open in" frame (`TextRun.HyperlinkFrame`,
+  ODF `office:target-frame-name` + `xlink:show`, DOCX `w:tgtFrame`). Visited links: default "Visited internet link"
+  style, written as `text:visited-style-name`, and per-view visited state (`FolioVisitedLinks`) drawn in that style's
+  colour; applying a theme now creates the link style when a document lacks it. In DOCX the link styles map to Word's
+  built-in `Hyperlink` and `FollowedHyperlink`, both ways.
+- Done 2026-12-19 (queue block F2): Caption dialog numbering format, separator and chapter number (a chapter field,
+  a chapter separator and a sequence restarting per chapter: `FieldDetail.RestartLevel`, ODF `pt:restart-level`, DOCX
+  `SEQ \s n`; Word's `STYLEREF n \s` reads as a chapter number).
 - Page setup (block F1, 2026-12-19): Layout and the margins in the preview were already done; a Footnote tab edits the
   separator (length, thickness, space above and below; both formats already carry it); the preview draws the
   watermark's angle, colour and transparency. Done in block F1b: footnote area maximum height (`style:footnote-max-height`,
@@ -558,23 +561,33 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   style, column line numbers.
 
 ## GUI battery F3.2 leftovers (2026-12-08)
-- Insert page number from the tools adds only to the default header: with a different first page the number appears from page 2; insert into the header variant of the caret's page.
-- DOCX with separate even pages but no even header: show a blank even header as Word does, not the default one.
+- Done in block F3 (2026-12-19): Insert page number goes into the header/footer variant (first, even, default) of the caret's page.
+- Stale, closed in block F3 (2026-12-19): the DOCX reader already gives even pages a blank header (`DocxEvenHeaderAndFontTraitsTests`).
 - Title Page dialog and the header/footer hover tag have no automated tests.
 
 ## GUI battery F4.1, F4.2, F5.1 leftovers (2026-12-08)
 - TOC entries in a file whose Contents styles carry no tab stop show no right-aligned page numbers: the composer should
   give entries a right tab with dot leader at the text width when the resolved entry style has none.
+- Done 2026-12-19 (queue block F2): Index Entry panel tab strip shows whole (checked live on Linux); Bibliography source
+  fields split over four tabs (main, publication, more, custom) so the dialog fits its content; index Customize has
+  Columns and Background tabs (section background: `SectionBlock.Background`, ODF `fo:background-color`, DOCX in
+  PulseOffice's block-properties part with DOCX280, laid out as a fill behind the section; the Sections dialog edits it
+  too).
+- Done 2026-12-19 (queue block F2): internal link tips read "Go to: <name>"; tips under a modal were already closed by
+  the dialog host since 2026-12-13.
+- Done in block F3 (2026-12-19): index entries whose resolved style has no tab stop get a right dotted tab at the text width.
 - Index Entry panel tab strip clipped ("History…"); Bibliography source dialog twice as tall as its content; Customize
   dialog lacks Columns and Background tabs.
 - Link tooltips stay over a modal that opened; show "Go to: heading text" instead of the internal reference id.
 - The "accent" class: no usage left in the code base (Index Entry Insert and Find Next already use `dialogPrimary`);
   recheck the light theme on Windows with a current build.
-- Mail merge: Print output (shared print dialog over the merged result); CSV, ODS and XLSX files as direct sources.
-- Web view is a global mode: make the view mode per document view (new HTML document switches every Folio document).
-- Table Properties: Text flow (break, keep with next, repeat heading, allow row to break) and Columns tabs; the preview
-  does not follow edits.
-- Split Table checkbox label clipped by its focus border; right-click in empty cell space offers spelling suggestions of the cell's word.
+- Done 2026-12-19 (queue block F4): Mail merge: Print output (merged document opened, then the shared print dialog); CSV, ODS, XLSX and every readable spreadsheet file as direct sources, reloaded from the stored path.
+- Done 2026-12-19 (queue block F4): Web, draft and print view are per document view; a new HTML document opens in web view alone.
+- Done 2026-12-19 (queue block F4): Table Properties: Text flow (page break, keep with next, allow split, allow row break,
+  heading rows and repeat) and Columns tabs; the preview follows width, columns and heading rows. Keep-with-next and
+  no-split are new table properties (ODT `fo:keep-with-next`, `style:may-break-between-rows`; DOCX in PulseOffice's own
+  part, declared as DOCX281 since Word has no table-level equivalent).
+- Done 2026-12-19 (queue block F4): form check boxes are sized from their label text (the Split Table label was measured before its template and clipped); right-click away from the caret's text (empty cell or line space) no longer offers spelling suggestions.
 - Delete Row caret, Merge Table from below, the remove-connection second click and the generated documents marked
   modified have no Desktop tests yet.
 - F5.2 battery: opening the command palette drops the Folio multi-object selection (Align Top/Middle/Bottom from the
@@ -590,8 +603,8 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   language and the word is checked again); Ledger and Deck spelling should offer it too (cell or shape text language).
   No thesaurus is bundled: the missing-thesaurus notice now links to the dictionary manager, but the catalog has no
   thesaurus source configured, so one must be added there. The dark-theme margin comment cards have no pixel test.
-- F7.1–F7.3 battery (Windows), still open: the vertical ruler is drawn only beside the caret's page; the Navigator
-  tab strip is clipped (shared side-panel tab strip, same as the F4.1 index panel); Draft View has no ribbon button;
+- F7.1–F7.3 battery (Windows), still open: the vertical ruler is drawn only beside the caret's page (left in block F3: Word also shows one vertical ruler for the caret's page; needs a decision before drawing one per page); the Navigator
+  tab strip is clipped (shared side-panel tab strip, same as the F4.1 index panel); Draft View ribbon button: done in block F3;
   Formatting Marks: done in block F1, one global preference persisted in settings (`folio.view.formattingMarks`). The accessibility check dialog has no fix action ("Add alt text…" for images at least). The AutoText
   dialog has no categories. Live checks still owed on Windows: the native picker lock, the zoom dialog Enter after
   a slider drag, Fit Page showing the caret's whole page, the Navigator drop indicator and the upper-third reveal.
@@ -635,9 +648,9 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## GUI battery L2.1 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L2.1.md)
 
-- Function descriptions cover only about 45 common functions; the rest of the catalogue still falls back to the
-  category line in Insert Function.
-- Formula bar expand state is not remembered between sessions nor exposed as a View command.
+- Closed 2026-12-19 (block L5): every function of the catalogue has a description in the five languages (test over the registry).
+- Closed 2026-12-19 (block L5): the expanded formula bar is a preference (`ledger.view.formulaBarExpanded`) and the View command
+  `ledger.view.formulaBarExpanded`.
 - Fill mode, recalculation refresh, error tooltip and formula bar band are to be rechecked live on Windows.
 
 ## GUI battery L3.1 rerun
@@ -665,23 +678,40 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   solver options model, an engine strategy and a report sheet writer (too large for a fix round).
 - ODBC provider: list system and user DSNs behind a Platform interface (Windows registry, unixODBC `odbc.ini` on Linux
   and macOS) instead of only a free connection string.
-- Chart editor: the data range field shows the unqualified range for a chart placed on another sheet; it should show
-  and accept the sheet-qualified range.
+- Done 2026-12-19 (queue block L4): the chart data range field shows and accepts the sheet-qualified range when the data
+  lie on another sheet (`ChartEditSource.ShownRange` and `Settle`).
 - Chart row insertion on another sheet: the engine shifts the compact range and keeps per-series sources
   (`BatteryL42ChartSourceTests`); the battery failure was not reproduced in the engine; recheck live, including the
   undo sequence that left a value-only totals row.
 - Dark theme: Import data preview table and the scenario values panel value cell stay white; the dark navy swatch in
   sparkline and data-bar colour rows needs a contrast ring.
+- Done 2026-12-19 (queue block L4): data bars without thresholds use the automatic minimum and maximum, as the codecs
+  already wrote them, so the smallest positive value gets a proportional bar.
+- Done 2026-12-19 (queue block L4): data labels move past the error-bar whiskers and caps (`ChartLabelLayout.Clear`).
+- Done 2026-12-19 (queue block L4): Ledger's chart commands have their own Chart group in the object context menu
+  (`sheetobject/chart`); `context.object.chart` was already Deck's chart group.
+- Scenarios: values panel read-only without cell labels; Show on an unsaved new scenario does not keep it; help says
+  "Apply" for the "Show" button (done 2026-12-19, queue-b: the hint names Show). External Links keeps HTML for a .csv path. Deleting a connection takes two clicks.
+- Closed 2026-12-19 (block L5): `IOdbcDataSources` (Platform: registry on Windows, user and system `odbc.ini` elsewhere)
+  fills a DSN list in the connection editor for ODBC. Not yet tried against a real Windows registry.
+- Chart editor: the data range field shows the unqualified range for a chart placed on another sheet; it should show
+  and accept the sheet-qualified range.
+- Chart row insertion on another sheet: the engine shifts the compact range and keeps per-series sources
+  (`BatteryL42ChartSourceTests`); the battery failure was not reproduced in the engine; recheck live, including the
+  undo sequence that left a value-only totals row.
+- Closed 2026-12-19 (block L5): the import preview already draws with theme inks; the scenario values panel no longer
+  exists (scenarios are a list panel). Swatch tiles carry a TextSecondary ring, visible on dark fills in both themes.
 - Data bars: the minimum value gets an empty bar; other suites draw a short bar.
 - Chart data labels and error-bar caps overlap the bars.
 - Chart context menu shows only the generic object group; `context.object.chart` is unused.
-- Scenarios: values panel read-only without cell labels; Show on an unsaved new scenario does not keep it; help says
-  "Apply" for the "Show" button (done 2026-12-19, queue-b: the hint names Show). External Links keeps HTML for a .csv path. Deleting a connection takes two clicks.
+- Closed 2026-12-19 (block L5): Edit on a scenario shows and edits its values, labelled with the address and the text to
+  the left; New stores the scenario at once, so Show always has a saved one. External Links and the data provider take the
+  format from the extension when it names one. Removing a connection asks inline with explicit Remove and Cancel buttons.
 
 ## GUI battery L4.3-L5.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L4.3.md, -L5.1.md, -L5.2.md)
 
-- Page break view: dragging manual and automatic break lines (creating manual breaks, one undo step) is not
-  implemented; it needs a new grid gesture over the break painter, too large for this fix round.
+- Done 2026-12-19 (block L5): manual page breaks drag in page break view (`PageBreakGesture`, one undo step; dragging to the
+  top removes it). Left: automatic breaks are not drawn on the grid, so they cannot be dragged into manual ones.
 - Print preview with several print areas: verify on Windows that every area is previewed now that Page setup keeps
   the list (the field showed the areas space-separated and refused them).
 - Readable default object names ("Rectangle 1", "Image 1", localized) for Rename object and Save image instead of the
@@ -689,16 +719,18 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Export as image and Insert media pickers open at the top-left of the screen on Windows: the file dialog service
   already passes the focused shell window; needs a check on the VM.
 - Formula editor: the list and search now use the localized symbol names; a headless test of the list is missing.
-- Cosmetic: two shown comment boxes overlap; "Delete all comments" reports "Comment removed" (source not found in the
-  delete-all path, recheck which command ran); rows with redacted cells grow; auto-redact focus box clips its label.
-- Checks: objects in objects-001.ods do not follow row 2 growing (anchoring on read); Shift+click multi-selection of
-  objects; column break at C6 drew no line once; palette "Data" runs the number format, not the date field.
+- Closed 2026-12-19 (block L5): shown notes without a stored box stack below one another instead of overlapping;
+  Delete all comments reports how many it removed. Left for the Windows VM: rows with redacted cells grow (single-line
+  cells measure the font's own line height, not reproduced on Linux) and the auto-redact focus box clipping its label.
+- Closed 2026-12-19 (block L5, not defects): objects-001.ods keeps its objects in `table:shapes`, page-anchored (Fixed), so
+  they rightly do not follow rows; Italian "Data" names both the date number format and the date field, each shown
+  with its place in the palette. Left: Shift+click multi-selection of objects; column break at C6 drew no line once.
 
 ## GUI battery L5.3-D1.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L5.3.md, -D1.1.md, -D1.2.md)
 - Done 2026-12-19 (queue-b): undoing any sheet change (insert, duplicate, hide, move) shows the sheet active before it;
   redo shows the changed one.
-- Ledger: no headless test yet for Ctrl/Alt+PageUp/PageDown, Ctrl+Enter fill and Alt+Enter line break; check them on
-  the VM (and the macOS Cmd/Option equivalents).
+- Closed 2026-12-19 (block L5): `LedgerSelectionShortcutTests` drives Ctrl/Alt+PageUp/PageDown, Ctrl+Enter and Alt+Enter
+  headless. The macOS Cmd/Option equivalents remain for a Mac.
 - Done 2026-12-19 (queue block D1): vertical layouts give their placeholders a vertical frame flow (the unused
   `TextParagraph.Vertical` is gone); `VerticalLayoutFlowTests` checks the PPTX `vert` and ODP round trip.
 - Done 2026-12-19 (queue block D3): Deck sections fold in the slide pane and the sorter (chevron on the header, Collapse all / Expand all in its menu; view state in `SlideStripLayout`; the section of the current slide unfolds).
@@ -787,8 +819,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Recheck live on Windows: Deck redact selection from the palette, Subtotals undo with a named range, cross-window
   drop position, torn-off unsaved-changes dialog placement, resolved comment marking (the headless test passes, so the
   live report may come from a stale panel or a too-subtle marking).
-- Snapshot undo restores names but not chart series references or print areas on other sheets widened by row
-  insertions.
+- Done 2026-12-19 (queue block L4): sheet snapshots also restore the objects and print areas of the other sheets.
 - Deck and Folio do not implement `IDropPointTarget` yet: their cross-window drops land at the default place.
 - Paragraph Move Up after inserting fields: verified headless without fields only; editor and model offsets with
   field runs not checked.
@@ -832,8 +863,9 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## GUI battery V1.3 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.3.md)
 - Closed 2026-12-19 (block L3, verified): Ledger contextual tabs for object/shape, picture, chart, table and pivot exist since 2026-12-16 (`PulseContextualTabs`, `LedgerSelectionKinds`).
-- L27: contour and surface are drawn as a heat map, network and stem-and-leaf as columns, on the sheet as in the gallery: the
-  thumbnails are faithful, the plots are missing in `ChartRenderer`.
+- Done 2026-12-19 (queue block L4): L27, `ChartRenderer` draws contour (isolines), surface (filled bands with isolines),
+  network (nodes on a circle, edges weighted) and stem-and-leaf (stems, leaves and key) through `FieldPlot`, `NetworkPlot`
+  and `StemAndLeafPlot` over the pure `ChartFields`.
 - Closed 2026-12-19 (block L3, by design: a fixed-size Format Cells dialog, as in Excel; Protection now has three options and the Asian tab was added). L21: Format Cells keeps one height for all its tabs, so Protection looks empty; validation changes height with the type.
 - The AutoFilter menu is still a centred modal: the popup on the header is in the V2.1 list.
 - Closed 2026-12-19 (block L3): overflowing text picks its ink against every fill it crosses.
@@ -847,7 +879,8 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## GUI battery V1.4 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.4.md)
 - K21, second half: no animation gallery on the ribbon. It belongs to the V2.1 list, which waits for the user's decision.
-- A table embedded in a Ledger sheet still draws inside its own frame: rows grow, but the frame on the sheet does not.
+- Closed 2026-12-19 (block L5, not reproducible): Ledger has no embedded table object; tables pasted into a sheet become
+  cells (`CellGridConversions`). The fitted-frame path exists in Deck (`SlideTableFrames`); recheck which surface was meant.
 - Position and size: the width and height fields sit 1 px to the right of X and Y.
 - Slide show tool bar, presenter view and table row growth were checked on Linux only; repeat on Windows.
 - The command sweeps were not run on this branch: run them at the join (ribbon slots, commands and view choices changed).
@@ -910,7 +943,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## From Linux battery F1.1 fixes (2026-12-15)
 
-- Done 2026-12-18 (build-b): caret stop before inline objects (Left, Right, Home), typing and Enter there go before the object; Home/End leave a selected inline picture; typing replaces it in one step. Left: a click on the left half of an inline object does not yet place the caret before it.
+- Done 2026-12-18 (build-b): caret stop before inline objects (Left, Right, Home), typing and Enter there go before the object; Home/End leave a selected inline picture; typing replaces it in one step. Left: a click on the left half of an inline object does not yet place the caret before it (left in block F3: Word selects the inline picture on any click; needs a decision on what the caret should do with the selection).
 - Done 2026-12-18 (build-b): an inline object starting a copied range is carried; object-only selections are offered as objects to the other modules.
 - Done 2026-12-18 (build-b): PRIMARY in the Ledger cell editor and in Ledger and Deck shape text (`TextBoxPrimarySelection`). Seen live 2026-12-19; Deck text boxes and middle-click in inline editors fixed then. Done 2026-12-19 (queue-b): a selection is offered as PRIMARY only if it still holds after the dispatch, so the
   transient selection while the cell editor places its caret is no longer offered.
@@ -930,7 +963,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 - Done 2026-12-18 (build-b): CLIPBOARD owned by our X11 owner for copies with text (Latin-1 STRING, UTF-8 targets, HTML, RTF, PNG, packages). Verified live 2026-12-19 on Xvfb with an external Xlib client (Ledger, Folio, Deck; UTF-8 and Latin-1). Left: deferred PNG representations are not served by our owner; Wayland-only sessions keep Avalonia's clipboard.
 - Folio: a line of a right-aligned paragraph not drawn while a modal veil is shown (seen twice, not reproduced here).
-- DOCX: page-style breaks inside a multi-column region (`SectionBlock` with columns) are still written only as the region's own section.
+- Done in block F3 (2026-12-19): DOCX page-style breaks inside a multi-column region close a section and start a next-page section with the new style and the region's columns.
 - Folio: typing over a selected inline picture (Word replaces it) and End with an object selected are not handled; only paste no longer selects.
 
 - Round 3 (2026-12-15) closed the per-document loading surface and Folio's activation freeze (now 0.17–0.19 s). Still
@@ -962,7 +995,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Folio: Convert Text to Table and the editor's plain Insert Table use the default table style, which draws no
   borders; decide whether they should take a bordered preset as the Insert Table dialog does.
 - Folio: the modified mark cleared after undoing Title Page (F3.2) was not reproduced at model level; recheck live.
-- Folio: caret and hit testing on a rotated group member's text use the unrotated lines.
+- Done in block F3 (2026-12-19): caret, overlays and hit testing compose every turn from the group down to the member (`PageBox.TurnsOf`).
 - DOCX: the F3.1 case (a 2-column section inserted in sections-columns-001.odt, saved as DOCX, reopened as one
   column) was not reproduced with model round trips of before, after and adjacent sections; recheck live with the saved file.
 ## From Linux battery Deck D fixes (2026-12-15)
@@ -1082,8 +1115,8 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 ### UX proposal 15 leftovers (2026-12-16)
 - Done 2026-12-18 (build-a): Fields step (`QueryFieldList`); the SQL is wrapped as `SELECT <quoted columns> FROM (...)
   pulse_fields` so refreshes keep the columns, and the preview filters the fetched rows in memory; the query runs once
-  per chosen source. Leftover: SQL Server rejects ORDER BY inside a derived table without TOP, so such a query with
-  fewer columns fails on refresh; columns with missing or repeated names cannot be chosen one by one.
+  per chosen source. Leftover: columns with missing or repeated names cannot be chosen one by one (ODBC). The SQL Server
+  ORDER BY case is closed (2026-12-19, block L5: `OFFSET 0 ROWS`, and `TOP (2147483647)` before 2012).
 - Mail merge panel: no live GUI check of the stacked letter preview and recipients list in the narrow side panel.
 - Done 2026-12-18 (build-a): Deck form fields use the shared source and fields steps in a flow modal.
 - Drop the fallback modals (`FolioMergeWizard`, `DataImportFlow.ChooseAsync`, `ChooseSourceAsync`) once the headless
@@ -1132,7 +1165,7 @@ preview at once.
   (`RasterImageObject.Crop`) and described by `ContentDescription`. Recheck after the frame fix.
 
 ## Build-b leftovers (2026-12-18)
-- Done 2026-12-19 (live checks): external data fields step run against live PostgreSQL 16, MySQL 8.0 and 5.7, MariaDB 11 and SQL Server 2022; MySQL before 8.0 falls back to names, MariaDB ordered queries get an order-keeping LIMIT. Left: SQL Server before 2012 (no OFFSET) not handled; ODBC keeps name-based selection.
+- Done 2026-12-19 (live checks): external data fields step run against live PostgreSQL 16, MySQL 8.0 and 5.7, MariaDB 11 and SQL Server 2022; MySQL before 8.0 falls back to names, MariaDB ordered queries get an order-keeping LIMIT. Left: ODBC keeps name-based selection (SQL Server before 2012 closed in block L5).
 
 ## User decisions (2026-12-19)
 - Done 2026-12-19 (block L1): Ledger Ctrl+Plus / Ctrl+Minus insert and delete cells, as in Excel; zoom stays on Ctrl+wheel and the status bar.
@@ -1146,3 +1179,5 @@ preview at once.
 - The comment balloon fallback modals are removed once every caller passes a place.
 - All pending V2.1 redesign proposals are approved: dated dialogs, AutoFilter popup, Deck animation gallery, bullets, comment balloon scrolling.
 - Work sessions: an option to reopen the last session's documents (asked at the first start after quitting with documents open) and named sessions saved from the File menu.
+- (2026-12-19, later) Folio keeps one vertical ruler beside the caret's page, as Word does; the per-page ruler item is closed.
+- (2026-12-19, later) A click anywhere on a Folio inline picture selects it, as Word does; the caret goes before or after it with the arrows or a click outside. The left-half caret item is closed.

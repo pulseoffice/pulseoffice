@@ -310,6 +310,7 @@ public static class PulseMenuLayout
         ("shell.view.fullScreen", "view/layout"),
 
         ("ledger.view.formulaBar", "view/show/chrome"),
+        ("ledger.view.formulaBarExpanded", "view/show/chrome"),
         ("shell.view.statusBar", "view/show/chrome"),
         ("shell.view.collapseRibbon", "view/show/chrome"),
         ("ledger.view.sheetTabs", "view/show/chrome"),

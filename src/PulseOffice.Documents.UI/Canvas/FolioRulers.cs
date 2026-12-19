@@ -50,7 +50,7 @@ public sealed class FolioRulers
 
     public void Update()
     {
-        var web = _services.Layout.Mode != FolioViewMode.Print;
+        var web = _services.Layout.ModeOf(_canvas.Editor) != FolioViewMode.Print;
         Horizontal.IsVisible = _services.Layout.HorizontalRuler;
         var vertical = _services.Layout.VerticalRuler && !web;
         if (_canvas.CaretPage() is not { } place || !Horizontal.IsAttachedToVisualTree())

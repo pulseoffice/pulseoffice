@@ -8,6 +8,8 @@ public sealed class NumberFormatCatalog(ISpreadsheetLocale locale, ISystemDateCo
     {
     }
 
+    public DateOnly DateEpoch { get; set; } = CalculationSettings.StandardDateEpoch;
+
     public const int SystemShortDateId = 14;
 
     public const int SystemDateTimeId = 22;

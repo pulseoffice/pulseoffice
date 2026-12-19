@@ -38,7 +38,8 @@ internal sealed record SheetGridDependencies(
     IObjectFrameChrome Frame,
     IGroupChildLinks GroupLinks,
     PulseOffice.UI.Controls.Links.ILinkTips LinkTips,
-    IObjectNudgeKeys Nudges);
+    IObjectNudgeKeys Nudges,
+    IFormControlFieldEditor FieldEditor);
 
 internal sealed record SheetGridParts(
     GridViewport Viewport,
@@ -102,7 +103,7 @@ internal sealed class SheetGridPartsFactory
             decorations, dependencies.Ordering, dependencies.Manipulator, dependencies.Adjusting, dependencies.Frame,
             dependencies.PathEditing, dependencies.FormInteraction, dependencies.GroupLinks,
             new GridCellLinkTarget(viewport, dependencies.Presenter, services, options, new CellLinkHitArea(), dependencies.Conditional, icons),
-            notes, new CommentBoxDrag(), dependencies.LinkTips);
+            notes, new CommentBoxDrag(), dependencies.LinkTips, dependencies.FieldEditor, sender as Avalonia.Controls.Control);
 
         var keyboard = new GridKeyboardInput(
             viewport, selection, options, surface, notifications, objects, services, drawing, chords,

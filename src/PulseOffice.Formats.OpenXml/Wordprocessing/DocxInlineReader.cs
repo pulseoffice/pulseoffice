@@ -166,6 +166,9 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
         if (link.Tooltip?.Value is { Length: > 0 } tip && collector.Hyperlink is { } target)
             for (var index = first; index < collector.Runs.Count; index++)
                 if (collector.Runs[index].Hyperlink == target) collector.Runs[index] = collector.Runs[index] with { HyperlinkTip = tip };
+        if (link.TargetFrame?.Value is { Length: > 0 } frame && collector.Hyperlink is { } framed)
+            for (var index = first; index < collector.Runs.Count; index++)
+                if (collector.Runs[index].Hyperlink == framed) collector.Runs[index] = collector.Runs[index] with { HyperlinkFrame = frame };
         if (collector.Hyperlink is not null && reached == (collector.Length, collector.Marks.Count)) collector.Context.Losses.Add("DOCX170");
         collector.Hyperlink = previous;
     }

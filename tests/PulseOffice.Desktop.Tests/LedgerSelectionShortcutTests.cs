@@ -84,4 +84,64 @@ public sealed class LedgerSelectionShortcutTests : IDisposable
         Assert.True(sheet.Workbook!.Sheets[0].GetValue(new CellAddress(0, 0)).IsEmpty);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Page_keys_change_sheet_and_scroll_columns_and_entry_keys_fill_and_break_lines() => Session.Dispatch(async () =>
+    {
+        await using var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
+            .BuildServiceProvider(ServiceConfiguration.ProviderOptions);
+        var registry = new ShellComposition(provider).Compose();
+        var window = provider.GetRequiredService<ShellWindow>();
+        window.Show();
+        try
+        {
+        var workspace = provider.GetRequiredService<IDocumentWorkspace>();
+        var executor = provider.GetRequiredService<CommandExecutor>();
+        await executor.ExecuteAsync(registry.Find(new CommandId("shell.file.new.sheets"))!, workspace.Context);
+        var sheet = provider.GetRequiredService<PulseOffice.Sheets.UI.IActiveSheetContext>();
+        ((PulseOffice.UI.Controls.Services.IDocumentFocusTarget)workspace.Active!.View).FocusDocument();
+        Dispatcher.UIThread.RunJobs();
+        if (sheet.Workbook!.Sheets.Count < 2) await executor.ExecuteAsync(registry.Find(new CommandId("ledger.worksheet.insert"))!, workspace.Context);
+        Press(Key.Home, RawInputModifiers.Control, PhysicalKey.Home);
+        ((PulseOffice.UI.Controls.Services.IDocumentFocusTarget)workspace.Active!.View).FocusDocument();
+        Dispatcher.UIThread.RunJobs();
+        var first = sheet.SheetIndex;
+
+        void Press(Key key, RawInputModifiers modifiers, PhysicalKey physical, string? text = null)
+        {
+            window.KeyPress(key, modifiers, physical, text);
+            if (text is not null && modifiers is RawInputModifiers.None or RawInputModifiers.Shift) window.KeyTextInput(text);
+            window.KeyRelease(key, modifiers, physical, text);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Press(Key.PageUp, RawInputModifiers.Control, PhysicalKey.PageUp);
+        Assert.Equal(first - 1, sheet.SheetIndex);
+        Press(Key.PageDown, RawInputModifiers.Control, PhysicalKey.PageDown);
+        Assert.Equal(first, sheet.SheetIndex);
+
+        Press(Key.PageDown, RawInputModifiers.Alt, PhysicalKey.PageDown);
+        Assert.True(sheet.Selection.Start.Column > 0);
+        Press(Key.PageUp, RawInputModifiers.Alt, PhysicalKey.PageUp);
+        Assert.Equal(0, sheet.Selection.Start.Column);
+
+        Press(Key.Right, RawInputModifiers.Shift, PhysicalKey.ArrowRight);
+        Press(Key.X, RawInputModifiers.None, PhysicalKey.X, "x");
+        Press(Key.Enter, RawInputModifiers.Control, PhysicalKey.Enter);
+        var cells = sheet.Workbook!.Sheets[first];
+        Assert.Equal("x", cells.GetValue(new CellAddress(0, 0)).ToString());
+        Assert.Equal("x", cells.GetValue(new CellAddress(0, 1)).ToString());
+
+        Press(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown);
+        Press(Key.D1, RawInputModifiers.None, PhysicalKey.Digit1, "1");
+        Press(Key.Enter, RawInputModifiers.Alt, PhysicalKey.Enter);
+        Press(Key.D2, RawInputModifiers.None, PhysicalKey.Digit2, "2");
+        Press(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter);
+        Assert.Equal("1\n2", cells.GetValue(new CellAddress(1, 0)).ToString());
+        }
+        finally
+        {
+            window.Close();
+        }
+    }, CancellationToken.None);
 }

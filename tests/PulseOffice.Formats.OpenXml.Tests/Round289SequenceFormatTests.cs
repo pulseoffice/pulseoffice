@@ -74,4 +74,30 @@ public sealed class Round289SequenceFormatTests
         Assert.Equal(SequenceFormats.LowerRoman, Page(_composer.Reader(DocxFlavour.Document).Read(docx).Value!));
         Assert.Equal(SequenceFormats.LowerRoman, Page(new OdtReader().Read(odt).Value!));
     }
+
+    [Fact]
+    public void Chapter_restart_of_a_caption_sequence_crosses_docx_and_odt()
+    {
+        var document = new TextDocument(new DefaultStyleSheetFactory().Create());
+        TextRun[] runs =
+        [
+            new("1") { Field = TextFieldKind.Chapter, FieldArgument = "number" },
+            new("-"),
+            new("1") { Field = TextFieldKind.Sequence, FieldArgument = "Figure", FieldDetail = new FieldDetail { RestartLevel = 1 } },
+        ];
+        document.Body.Replace([new ParagraphBlock("p", new TextParagraph("1-1") { Runs = runs })]);
+        using var docx = new MemoryStream();
+        using var odt = new MemoryStream();
+        Assert.True(_composer.Writer(DocxFlavour.Document).Write(document, docx).Succeeded);
+        Assert.True(new OdtWriter().Write(document, odt).Succeeded);
+        docx.Position = 0;
+        odt.Position = 0;
+
+        foreach (var read in new[] { _composer.Reader(DocxFlavour.Document).Read(docx).Value!, new OdtReader().Read(odt).Value! })
+        {
+            var back = Assert.IsType<ParagraphBlock>(read.Body[0]).Content.Runs;
+            Assert.Equal(1, back.Single(run => run.Field == TextFieldKind.Sequence).FieldDetail?.RestartLevel);
+            Assert.Equal("number", back.Single(run => run.Field == TextFieldKind.Chapter).FieldArgument);
+        }
+    }
 }

@@ -66,7 +66,7 @@ public interface IIndexComposer
     IReadOnlyList<Block> Compose(TextDocument document, IndexDefinition definition, IFieldLayoutFacts facts, EditRecorder recorder);
 }
 
-public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndexStyles styles, Fields.IReferenceTargets targets) : IIndexComposer
+public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndexStyles styles, Fields.IReferenceTargets targets, Styles.IStyleResolver resolver) : IIndexComposer
 {
     private readonly IReadOnlyDictionary<IndexKind, IIndexEntrySource> _sources =
         sources.SelectMany(source => source.Kinds.Select(kind => (kind, source))).ToDictionary(pair => pair.kind, pair => pair.source);
@@ -101,7 +101,19 @@ public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndex
             runs.Add(new TextRun(string.Join(", ", pages)) { Hyperlink = link, StyleName = link is null ? null : DefaultStyleNames.IndexLink });
         }
         var content = new TextParagraph(string.Empty) { StyleName = styles.Entry(definition, entry.Level) }.WithRuns(runs);
+        if (runs.Any(run => run.Text == "\t")) content = WithPageTab(document, content);
         return new ParagraphBlock(document.NextId("p"), content);
+    }
+
+    private TextParagraph WithPageTab(TextDocument document, TextParagraph content)
+    {
+        var resolved = resolver.ResolveParagraphStyle(document.Styles, content.StyleName).Paragraph;
+        if (resolved.TabStops is { Count: > 0 }) return content;
+        if ((document.Styles.Page.Find(document.InitialPageStyle) ?? document.Styles.Page.All.FirstOrDefault()) is not { } page) return content;
+        var margins = page.BoundMargins;
+        var width = page.Width.ToPoints() - margins.Left.ToPoints() - margins.Right.ToPoints() - (resolved.MarginRight ?? 0);
+        var position = document.Styles.TabsRelativeToIndent ? width - (resolved.MarginLeft ?? 0) : width;
+        return position <= 0 ? content : content with { TabStops = [new TabStop(position) { Alignment = TabAlignment.Right, Leader = TabLeader.Dots }] };
     }
 }
 

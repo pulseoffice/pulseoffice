@@ -121,4 +121,44 @@ public sealed class HyperlinkViewTests
         Assert.Equal(new LinkChoice(LinkKind.Web, "https://a.it", "https://a.it"), result);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task A_created_new_document_becomes_a_file_link_with_the_chosen_frame() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var view = View(new LinkRequest("t")
+        {
+            ShowsFrame = true,
+            Kinds = [LinkKind.Web, LinkKind.NewDocument],
+            CreateDocument = _ => Task.FromResult<string?>("/tmp/nuovo.odt"),
+        });
+        view.SelectKind(LinkKind.NewDocument);
+        Assert.False(view.ConfirmButton.IsEnabled);
+        view.NewDocumentBox.Text = "/tmp/nuovo.odt";
+        view.FrameBox!.SelectedIndex = 2;
+        Dispatcher.UIThread.RunJobs();
+
+        var choice = view.Result()!;
+        Assert.Equal(LinkKind.NewDocument, choice.Kind);
+        Assert.Equal("/tmp/nuovo.odt", _addresses.ReadFile(choice.Address));
+        Assert.Equal("nuovo.odt", choice.Text);
+        Assert.Equal("_blank", choice.Frame);
+    }, CancellationToken.None);
+
+    [Fact]
+    public void A_document_creator_adds_the_new_document_kind_before_mail()
+    {
+        Assert.Equal([LinkKind.Web, LinkKind.Place, LinkKind.File, LinkKind.Mail], new LinkRequest("t").OfferedKinds);
+        Assert.Equal([LinkKind.Web, LinkKind.File, LinkKind.NewDocument, LinkKind.Mail],
+            new LinkRequest("t") { Kinds = [LinkKind.Web, LinkKind.File, LinkKind.Mail], CreateDocument = _ => Task.FromResult<string?>(null) }.OfferedKinds);
+    }
+
+    [Fact]
+    public void An_internal_link_tip_names_its_destination()
+    {
+        var tips = new LinkTips(Texts);
+        Assert.Equal("Vai a: Introduzione", tips.Text("#Introduzione|outline", null));
+        Assert.Equal("Vai a: Tabella1", tips.Text("#Tabella1", null));
+        Assert.Equal("Suggerimento", tips.Text("#Tabella1", "Suggerimento"));
+        Assert.Equal("https://a.it", tips.Text("https://a.it", null));
+    }
 }

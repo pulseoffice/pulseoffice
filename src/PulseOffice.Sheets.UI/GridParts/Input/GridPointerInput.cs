@@ -34,7 +34,9 @@ internal sealed class GridPointerInput(
     GridCellLinkTarget cellLinks,
     GridNotePainter notes,
     ICommentBoxDrag noteDrag,
-    PulseOffice.UI.Controls.Links.ILinkTips linkTips)
+    PulseOffice.UI.Controls.Links.ILinkTips linkTips,
+    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fieldEditor,
+    Avalonia.Controls.Control? host)
 {
     private const double NoteGrip = 5;
 
@@ -94,6 +96,8 @@ internal sealed class GridPointerInput(
         }
 
         if (BeginNoteDrag(point, e)) return;
+
+        if (BeginPageBreakDrag(point, e)) return;
 
         if (FollowLink(point, e)) return;
 
@@ -237,6 +241,7 @@ internal sealed class GridPointerInput(
             : viewport.ColumnBorderAt(point) >= 0 ? StandardCursorType.SizeWestEast
             : viewport.RowBorderAt(point) >= 0 ? StandardCursorType.SizeNorthSouth
             : NoteCursor(point) is { } note ? note
+            : PageBreakAt(point) is { } pageBreak ? pageBreak.IsRow ? StandardCursorType.SizeNorthSouth : StandardCursorType.SizeWestEast
             : ObjectAt(point) is null && cellLinks.LinkAt(point) is not null ? StandardCursorType.Hand
             : StandardCursorType.Arrow));
     }
@@ -362,6 +367,26 @@ internal sealed class GridPointerInput(
         return true;
     }
 
+    private const double PageBreakGrip = 3;
+
+    private (bool IsRow, int Index)? PageBreakAt(Point point)
+    {
+        if (!options.ShowPageBreaks || options.DesignMode || viewport.Sheet is not { } sheet || !viewport.GridArea().Contains(point)) return null;
+        foreach (var row in sheet.RowBreaks)
+            if (Math.Abs(viewport.CellRect(new CellAddress(row, 0)).Y - point.Y) <= PageBreakGrip) return (true, row);
+        foreach (var column in sheet.ColumnBreaks)
+            if (Math.Abs(viewport.CellRect(new CellAddress(0, column)).X - point.X) <= PageBreakGrip) return (false, column);
+        return null;
+    }
+
+    private bool BeginPageBreakDrag(Point point, PointerPressedEventArgs e)
+    {
+        if (PageBreakAt(point) is not { } found) return false;
+        Begin(new PageBreakGesture(options, surface, notifications, viewport, found.IsRow, found.Index), e.Pointer);
+        e.Handled = true;
+        return true;
+    }
+
     private bool BeginNoteDrag(Point point, PointerPressedEventArgs e)
     {
         if (options.DesignMode || notes.NoteAt(point) is not { } note) return false;
@@ -438,8 +463,12 @@ internal sealed class GridPointerInput(
         var relativeY = (point.Y - bounds.Y) / bounds.Height;
         var horizontal = bounds.Width >= bounds.Height;
 
+        var items = renderers.ItemsOf(viewport, form);
         var changed = formInteraction.Press(
-            form.ControlKind, form.Properties, relativeX, relativeY, renderers.ItemsOf(viewport, form).Count, horizontal, bounds.Height);
+            form.ControlKind, form.Properties, relativeX, relativeY, items.Count, horizontal, bounds.Height);
+        if (host is not null && fieldEditor.Edits(form.ControlKind))
+            fieldEditor.Edit(host, bounds, form.ControlKind, form.Properties with { Items = items }, edited =>
+                notifications.FormControl(new FormControlInteractionEventArgs(placed, edited with { Items = form.Properties.Items })));
 
         if (form.ControlKind == FormControlKind.ScrollBar) Begin(gestures.FormControlScroll(placed), e.Pointer);
 

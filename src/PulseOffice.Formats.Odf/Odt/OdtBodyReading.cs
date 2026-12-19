@@ -231,6 +231,8 @@ internal sealed class OdtInlineReader(
         public string? Ruby { get; init; }
 
         public string? Tip { get; init; }
+
+        public string? Frame { get; init; }
     }
 
     private sealed class Builder
@@ -262,7 +264,7 @@ internal sealed class OdtInlineReader(
 
     private TextRun Run(string text, Format format, TextFieldKind field, string? argument)
     {
-        var run = direct.Apply(new TextRun(text) { StyleName = format.Style, Hyperlink = format.Link, HyperlinkTip = format.Link is null ? null : format.Tip, Field = field, FieldArgument = argument, Ruby = format.Ruby }, format.Properties);
+        var run = direct.Apply(new TextRun(text) { StyleName = format.Style, Hyperlink = format.Link, HyperlinkTip = format.Link is null ? null : format.Tip, HyperlinkFrame = format.Link is null ? null : format.Frame, Field = field, FieldArgument = argument, Ruby = format.Ruby }, format.Properties);
         var properties = format.Properties;
         var flags = RunOverrides.None;
         if (properties.Bold == false) flags |= RunOverrides.Bold;
@@ -347,7 +349,7 @@ internal sealed class OdtInlineReader(
             {
                 if ((string?)child.Attribute(Xlink + "href") is not { Length: > 0 } || child.Value.Length == 0 && !child.Descendants().Any(item => item.Name.Namespace == Draw))
                     context.Losses.Add(OdtReadLosses.EmptyLinks);
-                var inner = format with { Link = (string?)child.Attribute(Xlink + "href") ?? format.Link, Tip = (string?)child.Attribute(Office + "title") is { Length: > 0 } title ? title : format.Tip };
+                var inner = format with { Link = (string?)child.Attribute(Xlink + "href") ?? format.Link, Tip = (string?)child.Attribute(Office + "title") is { Length: > 0 } title ? title : format.Tip, Frame = (string?)child.Attribute(Office + "target-frame-name") is { Length: > 0 } frame ? frame : (string?)child.Attribute(Xlink + "show") == "new" ? "_blank" : format.Frame };
                 if ((string?)child.Attribute(Text + "style-name") is { } linkStyle && styles.TextStyle(linkStyle, context) is { } linkFormat && linkFormat.Parent is { } parentStyle && format.Style is null && parentStyle != PulseOffice.Documents.Styles.DefaultStyleNames.InternetLink)
                     inner = inner with { Style = parentStyle };
                 Walk(child, inner, builder, paragraphId, context, blocks);
@@ -817,6 +819,8 @@ internal sealed class OdtTableReader(OdtMeasure measure, OdtStyleNames names, Od
             Indent = Indent(tableStyle?.Element(Style + "table-properties")),
             WidthPercent = RelativeWidth(tableStyle?.Element(Style + "table-properties")),
             AutoWidth = (string?)element.Attribute(Pt + "auto-width") == "true",
+            KeepWithNext = (string?)tableStyle?.Element(Style + "table-properties")?.Attribute(Fo + "keep-with-next") == "always",
+            AllowSplit = (string?)tableStyle?.Element(Style + "table-properties")?.Attribute(Style + "may-break-between-rows") != "false",
         };
         Unpadded(table);
         repair.Repair(context.Document, table);
@@ -1010,6 +1014,7 @@ internal sealed class OdtSectionReader(OdtColumnsCodec columns, OdtIndexCodec in
         return new SectionBlock(id, (string?)element.Attribute(Text + "name") ?? id, new BlockContainer(content))
         {
             Columns = columns.Read(properties),
+            Background = measure.Color((string?)properties?.Attribute(Fo + "background-color")),
             Protected = (string?)element.Attribute(Text + "protected") == "true",
             Index = indexes.Read(element, context.StyleNames.Resolve),
         };
@@ -1050,6 +1055,7 @@ internal sealed class OdtSectionReader(OdtColumnsCodec columns, OdtIndexCodec in
             StartsInNextColumn = (string?)element.Attribute(Pt + "starts-in-next-column") == "true",
             IndentLeft = Indent(properties, "margin-left"),
             IndentRight = Indent(properties, "margin-right"),
+            Background = measure.Color((string?)properties?.Attribute(Fo + "background-color")),
             LinkedFile = (string?)element.Element(Text + "section-source")?.Attribute(Xlink + "href") is { } source ? new LinkedFiles().FromPackageHref(source) : null,
         };
     }

@@ -10,6 +10,12 @@ public sealed class ActiveShellViewOptions(PulseOffice.Shell.IDocumentWorkspace 
         set { if (Current is { } view) view.FormulaBarVisible = value; }
     }
 
+    public bool FormulaBarExpanded
+    {
+        get => Current?.FormulaBarExpanded ?? false;
+        set { if (Current is { } view) view.FormulaBarExpanded = value; }
+    }
+
     public bool SheetTabsVisible
     {
         get => Current?.SheetTabsVisible ?? true;

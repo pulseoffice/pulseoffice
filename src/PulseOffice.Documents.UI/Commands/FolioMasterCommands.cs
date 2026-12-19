@@ -50,9 +50,9 @@ public sealed class FolioMasterCommands(
             Surface = CommandSurface.Advanced,
             Execute = (_, _) =>
             {
-                web.Mode = PulseOffice.Documents.UI.Canvas.FolioViewMode.Web;
                 var created = documents.CreateEmpty();
                 created.SuggestedExtension = ".html";
+                if (created.View is FolioView view) web.SetMode(view.Editor, PulseOffice.Documents.UI.Canvas.FolioViewMode.Web);
                 workspace.Open(created);
                 return Task.CompletedTask;
             },

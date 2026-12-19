@@ -15,6 +15,27 @@ public sealed class Round333SparklineTests
         Round333SparklineSample.AssertSame(group);
     }
 
+    [Fact]
+    public void A_sparkline_with_a_broken_source_crosses_xlsx_as_a_reference_error()
+    {
+        var workbook = new Workbook();
+        var host = workbook.AddSheet("Host");
+        host.Sparklines.Add(new SparklineGroup
+        {
+            Id = "g",
+            Sparklines =
+            [
+                new Sparkline(new CellAddress(0, 4), CellRange.Single(new CellAddress(0, 0))) { Broken = true },
+                new Sparkline(new CellAddress(1, 4), CellRange.Single(new CellAddress(1, 0)), "Gone"),
+            ],
+        });
+
+        var lines = Assert.Single(RoundTrip(workbook).Sheets[0].Sparklines.Groups).Sparklines;
+
+        Assert.Equal([new CellAddress(0, 4), new CellAddress(1, 4)], lines.Select(line => line.Cell));
+        Assert.All(lines, line => Assert.True(line.Broken));
+    }
+
     private static Workbook RoundTrip(Workbook source)
     {
         using var stream = new MemoryStream();

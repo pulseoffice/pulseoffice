@@ -8,7 +8,7 @@ public enum FieldSelectionStyle
     Positional,
 }
 
-public sealed record FieldSelectionDialect(FieldSelectionStyle Style, string? OrderKeepingSuffix)
+public sealed record FieldSelectionDialect(FieldSelectionStyle Style, string? OrderKeepingSuffix, string? OrderKeepingTop = null)
 {
     public static FieldSelectionDialect NamesOnly { get; } = new(FieldSelectionStyle.NamesOnly, null);
 }
@@ -43,7 +43,7 @@ public sealed class QueryFieldSelection(IConnectionDirectory connections, Databa
         var body = sql.TrimEnd();
         while (body.EndsWith(';')) body = body[..^1].TrimEnd();
         var dialect = provider.FieldSelectionFor(fetched.ServerVersion);
-        if (dialect.OrderKeepingSuffix is { } suffix) body = KeepingOrder(body, suffix);
+        if (dialect.OrderKeepingSuffix is not null || dialect.OrderKeepingTop is not null) body = KeepingOrder(body, dialect);
         var rewritten = dialect.Style == FieldSelectionStyle.Positional
             ? Positional(provider, body, fetched, chosen)
             : ByName(provider, body, fetched, chosen);
@@ -84,7 +84,7 @@ public sealed class QueryFieldSelection(IConnectionDirectory connections, Databa
         return $"{head},\n{Alias} ({names}) AS (\n{body[main.Start..]}\n) SELECT {list} FROM {Alias}";
     }
 
-    private string KeepingOrder(string body, string suffix)
+    private string KeepingOrder(string body, FieldSelectionDialect dialect)
     {
         var words = scanner.Words(body);
         var order = words.Select((word, position) => (word, position))
@@ -98,7 +98,13 @@ public sealed class QueryFieldSelection(IConnectionDirectory connections, Databa
             var last = selects[^1].position;
             var next = words.Skip(last + 1).Take(2).Select(word => word.Word).ToList();
             if (next.FirstOrDefault() == "TOP" || next.Count == 2 && next[0] is "DISTINCT" or "ALL" && next[1] == "TOP") return body;
+            if (dialect.OrderKeepingTop is { } top)
+            {
+                var keyword = next.FirstOrDefault() is "DISTINCT" or "ALL" ? words[last + 1] : words[last];
+                var at = keyword.Start + keyword.Word.Length;
+                return body[..at] + " " + top + body[at..];
+            }
         }
-        return body + " " + suffix;
+        return dialect.OrderKeepingSuffix is { } suffix ? body + " " + suffix : body;
     }
 }

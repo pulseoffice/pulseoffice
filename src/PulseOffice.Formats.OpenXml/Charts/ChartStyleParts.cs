@@ -13,7 +13,7 @@ internal sealed class ChartStyleParts
 
     private readonly SafeXmlLoader _loader = new();
 
-    public void Write(ChartPart chart, ChartStyleReference style)
+    public void Write(OpenXmlPart chart, ChartStyleReference style)
     {
         ArgumentNullException.ThrowIfNull(chart);
         ArgumentNullException.ThrowIfNull(style);
@@ -21,14 +21,14 @@ internal sealed class ChartStyleParts
         if (Valid(style.ColorStyle, "colorStyle") is { } colorStyle) Save(chart.AddNewPart<ChartColorStylePart>(), colorStyle);
     }
 
-    public ChartStyleReference Read(ChartPart chart, ChartStyleReference style)
+    public ChartStyleReference Read(OpenXmlPart chart, ChartStyleReference style)
     {
         ArgumentNullException.ThrowIfNull(chart);
         ArgumentNullException.ThrowIfNull(style);
         return style with
         {
-            ChartStyle = Text(chart.ChartStyleParts.FirstOrDefault(), "chartStyle"),
-            ColorStyle = Text(chart.ChartColorStyleParts.FirstOrDefault(), "colorStyle"),
+            ChartStyle = Text(chart.GetPartsOfType<ChartStylePart>().FirstOrDefault(), "chartStyle"),
+            ColorStyle = Text(chart.GetPartsOfType<ChartColorStylePart>().FirstOrDefault(), "colorStyle"),
         };
     }
 

@@ -36,7 +36,8 @@ public sealed class FolioReviewCommands(
     IFolioViewMarks marks,
     IStatusBarService status,
     ITextCatalog texts,
-    PulseOffice.UI.Controls.Review.ICommentBalloon balloons) : FolioCommandSet(context)
+    PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
+    IFolioCommentInPlace inPlace) : FolioCommandSet(context)
 {
     public const string ReviewPage = "review";
 
@@ -354,16 +355,8 @@ public sealed class FolioReviewCommands(
     private Task EditCommentAsync()
     {
         if (Editor is not { } editor || anchors.At(editor.Document, editor.Caret) is not { } anchor) return Task.CompletedTask;
+        if (Context.Target?.CommentAnchor() is { } place && inPlace.Edit(editor, place, anchor.Comment.Id)) return Task.CompletedTask;
         var current = string.Join("\n", anchor.Comment.Content.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Select(paragraph => paragraph.Text));
-        var id = anchor.Comment.Id;
-        if (Balloon(PulseOffice.UI.Controls.Review.CommentBalloonKind.Edit, current) is { } request)
-        {
-            balloons.Show(request, text =>
-            {
-                if (text != current) Comment(editor, text, () => comments.Edit(editor.Document, editor.History, id, text));
-            });
-            return Task.CompletedTask;
-        }
         panel.Show(ReviewPage);
         requests.Request(new ReviewPanelRequest(ReviewPanelRequestKind.Edit, anchor.Comment.Id, current));
         return Task.CompletedTask;

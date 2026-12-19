@@ -68,6 +68,14 @@ internal static class DataAccessComposition
                 paths.Configuration("connections.json"),
                 provider.GetRequiredService<Data.ICredentialStore>(),
                 privateFiles: provider.GetRequiredService<PulseOffice.Platform.IPrivateFiles>()));
+        services.AddSingleton<PulseOffice.Platform.IOdbcIniReader, PulseOffice.Platform.OdbcIniReader>();
+        services.AddSingleton<PulseOffice.Platform.IOdbcDataSources>(provider =>
+            provider.GetRequiredService<PulseOffice.Platform.IHostSystem>().Family == PulseOffice.Platform.PlatformFamily.Windows
+                ? new PulseOffice.Platform.WindowsOdbcDataSources()
+                : new PulseOffice.Platform.UnixOdbcDataSources(
+                    provider.GetRequiredService<PulseOffice.Platform.IEnvironmentVariables>(),
+                    provider.GetRequiredService<PulseOffice.Platform.IOdbcIniReader>(),
+                    provider.GetRequiredService<PulseOffice.Platform.IHostSystem>().Family));
         services.AddSingleton<Data.IReadOnlySqlPolicy, Data.ReadOnlySqlPolicy>();
         services.AddSingleton<Data.ISqlTopLevelScanner, Data.SqlTopLevelScanner>();
         services.AddSingleton<Data.IQueryFieldSelection, Data.QueryFieldSelection>();

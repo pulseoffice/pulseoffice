@@ -95,6 +95,10 @@ public sealed class DocxFidelityRules(DocxDrawingCodec drawings, DocxBibliograph
             Diagnostic.Info("DOCX278", "Word's document grid keeps only its kind, line pitch and character pitch: ruby height, grid colour and whether the grid is shown or printed are not written to DOCX. ODT keeps them.")),
         new(document => Blocks(document.Body).OfType<SectionBlock>().Any(section => section.IndentLeft.Value > 0 || section.IndentRight.Value > 0),
             Diagnostic.Info("DOCX279", "Word sections have no indents: a section indent is kept in PulseOffice's own part of the DOCX file and read back here, but Word and other applications show the section at the full text width. ODT keeps it.")),
+        new(document => Blocks(document.Body).OfType<SectionBlock>().Any(section => section.Background is not null),
+            Diagnostic.Info("DOCX280", "Word sections have no background: a section background is kept in PulseOffice's own part of the DOCX file and read back here, but Word and other applications show the section without it. ODT keeps it.")),
+        new(document => Blocks(document.Body).OfType<TableBlock>().Any(table => table.KeepWithNext || !table.AllowSplit),
+            Diagnostic.Info("DOCX281", "Word keeps tables together only through the paragraphs inside them: a table kept with the next paragraph or not split across pages is kept in PulseOffice's own part of the DOCX file and read back here, but Word and other applications may break it. ODT keeps it.")),
         new(document => Runs(document).Any(run => run.Rotation == 270) || document.Styles.Character.All.Any(style => style.Character.Rotation == 270),
             Diagnostic.Info("DOCX275", "Word turns characters only one way (East Asian vertical layout): text rotated by 270 degrees is written as rotated by 90 degrees in DOCX. ODT keeps the angle.")),
         new(document => Runs(document).Any(run => run.Overline) || document.Styles.Character.All.Any(style => style.Character.Overline == true),
@@ -440,6 +444,23 @@ public sealed class DocxWriter : ITextDocumentWriter
     private List<Block> Flattened(IEnumerable<Block> blocks) =>
         [.. blocks.SelectMany(block => block is SectionBlock { Index: null, Columns.Count: <= 1 } section && BreaksPages(section) ? Flattened(section.Content.Blocks) : [block])];
 
+    private List<IReadOnlyList<Block>> PageStylePieces(IReadOnlyList<Block> blocks)
+    {
+        var pieces = new List<IReadOnlyList<Block>>();
+        var current = new List<Block>();
+        foreach (var block in blocks)
+        {
+            if (current.Count > 0 && block is ParagraphBlock { Content.PageStyleName: not null } or TableBlock { PageStyleName: not null })
+            {
+                pieces.Add(current);
+                current = [];
+            }
+            current.Add(block);
+        }
+        pieces.Add(current);
+        return pieces;
+    }
+
     private bool BreaksPages(SectionBlock section) =>
         section.Content.Blocks.Any(block => block is ParagraphBlock { Content.PageStyleName: not null } or TableBlock { PageStyleName: not null } || Deferring(block) is not null)
         || section.Content.Blocks.OfType<SectionBlock>().Any(BreaksPages);
@@ -500,11 +521,24 @@ public sealed class DocxWriter : ITextDocumentWriter
                     if (deferring is not null) state.Defer(deferring);
 
                     var lineRestart = opening ? null : _pageUsage.LineRestart(document, section.Content.Blocks.FirstOrDefault());
-                    var inner = section.Index is null ? _blocks.Write(section.Content, context).ToList() : _blocks.Block(section, context).ToList();
-                    body.Append(inner);
-                    var columns = PageStyle(document, state.Style).Clone() as PageStyle;
-                    columns!.Columns = section.Columns;
-                    Close(body, _sections.Write(columns, state.Restart, true, opening || deferring is not null, lineRestart, main, context, opening ? state.LineStart : null, section.StartsInNextColumn && !opening && deferring is null));
+                    var pieces = section.Index is null ? PageStylePieces(section.Content.Blocks) : [section.Content.Blocks];
+                    for (var piece = 0; piece < pieces.Count; piece++)
+                    {
+                        if (piece > 0)
+                        {
+                            var lead = pieces[piece][0];
+                            state.Break(lead switch { ParagraphBlock paragraph => paragraph.Content.PageStyleName!, TableBlock table => table.PageStyleName!, _ => state.Style },
+                                (lead as ParagraphBlock)?.Content.PageNumberRestart);
+                            lineRestart = _pageUsage.LineRestart(document, lead);
+                        }
+                        body.Append(section.Index is null ? _blocks.Write(pieces[piece], context).ToList() : _blocks.Block(section, context).ToList());
+                        var columns = PageStyle(document, state.Style).Clone() as PageStyle;
+                        columns!.Columns = section.Columns;
+                        var continuous = piece == 0;
+                        Close(body, _sections.Write(columns, state.Restart, continuous, !continuous || opening || deferring is not null, lineRestart, main, context,
+                            piece == 0 && opening ? state.LineStart : null, piece == 0 && section.StartsInNextColumn && !opening && deferring is null));
+                        state.Restart = null;
+                    }
                     state.Restart = null;
                     state.LineRestart = null;
                     state.LineStart = null;

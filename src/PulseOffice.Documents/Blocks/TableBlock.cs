@@ -137,6 +137,10 @@ public sealed class TableBlock(string id, IEnumerable<TableRow> rows, IEnumerabl
 
     public bool AutoWidth { get; set; }
 
+    public bool KeepWithNext { get; set; }
+
+    public bool AllowSplit { get; set; } = true;
+
     public int ColumnCount => Columns.Count;
 
     public TableCell Cell(int row, int column) => Rows[row].Cells[column];
@@ -157,5 +161,7 @@ public sealed class TableBlock(string id, IEnumerable<TableRow> rows, IEnumerabl
         Indent = Indent,
         WidthPercent = WidthPercent,
         AutoWidth = AutoWidth,
+        KeepWithNext = KeepWithNext,
+        AllowSplit = AllowSplit,
     };
 }

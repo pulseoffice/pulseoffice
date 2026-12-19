@@ -101,11 +101,12 @@ public sealed class ChartAnalysisPainter
     private readonly ChartTrendFit _trends = new();
     private readonly ChartErrorSpans _errors = new();
 
-    public void Paint(DrawingContext context, Plots.IChartPlot painter, Plots.ChartFrame frame, IReadOnlyList<Plots.ChartDataLabel> anchors) =>
+    public IReadOnlyList<Rect> Paint(DrawingContext context, Plots.IChartPlot painter, Plots.ChartFrame frame, IReadOnlyList<Plots.ChartDataLabel> anchors) =>
         Paint(context, painter, frame, anchors, false);
 
-    public void Paint(DrawingContext context, Plots.IChartPlot painter, Plots.ChartFrame frame, IReadOnlyList<Plots.ChartDataLabel> anchors, bool horizontal)
+    public IReadOnlyList<Rect> Paint(DrawingContext context, Plots.IChartPlot painter, Plots.ChartFrame frame, IReadOnlyList<Plots.ChartDataLabel> anchors, bool horizontal)
     {
+        var whiskers = new List<Rect>();
         for (var series = 0; series < frame.Data.Series.Count; series++)
         {
             var format = frame.Definition.SeriesFormat(series);
@@ -114,9 +115,10 @@ public sealed class ChartAnalysisPainter
             if (points.Count == 0 || painter.SeriesScale(frame, series) is not { } scale) continue;
             var colour = frame.Marks.Mark(Plots.ChartColours.Resolve(frame.Data.Series[series].ColorHex, series));
             if (format.Trendline is { } trendline) Trend(context, trendline, points, scale, colour, frame.Formatting, horizontal);
-            if (format.ErrorBars is { } bars) Whiskers(context, bars, ValueErrors(bars, frame.Data.Series[series], points, scale, horizontal), colour);
-            if (format.XErrorBars is { } across) Whiskers(context, across, CategoryErrors(across, frame.Data.Series[series], points, horizontal), colour);
+            if (format.ErrorBars is { } bars) whiskers.AddRange(Whiskers(context, bars, ValueErrors(bars, frame.Data.Series[series], points, scale, horizontal), colour));
+            if (format.XErrorBars is { } across) whiskers.AddRange(Whiskers(context, across, CategoryErrors(across, frame.Data.Series[series], points, horizontal), colour));
         }
+        return whiskers;
     }
 
     public IReadOnlyList<Point> TrendPoints(ChartTrendline trendline, IReadOnlyList<Plots.ChartDataLabel> anchors, int series, PlotScale scale, bool horizontal)
@@ -196,17 +198,20 @@ public sealed class ChartAnalysisPainter
 
     private Pen ErrorPen(Color colour) => new(new SolidColorBrush(Color.FromRgb((byte)(colour.R / 2), (byte)(colour.G / 2), (byte)(colour.B / 2))), 1);
 
-    private void Whiskers(DrawingContext context, ChartErrorBars bars, IReadOnlyList<(Point From, Point To)> lines, Color colour)
+    private List<Rect> Whiskers(DrawingContext context, ChartErrorBars bars, IReadOnlyList<(Point From, Point To)> lines, Color colour)
     {
         var pen = ErrorPen(colour);
+        var bounds = new List<Rect>();
         foreach (var (from, to) in lines)
         {
             context.DrawLine(pen, from, to);
-            if (!bars.EndCaps) continue;
             var length = Math.Max(Math.Sqrt(Math.Pow(to.X - from.X, 2) + Math.Pow(to.Y - from.Y, 2)), 1e-9);
             var normal = new Vector(-(to.Y - from.Y) / length * 3, (to.X - from.X) / length * 3);
+            bounds.Add(new Rect(from - normal, to + normal).Normalize());
+            if (!bars.EndCaps) continue;
             context.DrawLine(pen, from - normal, from + normal);
             context.DrawLine(pen, to - normal, to + normal);
         }
+        return bounds;
     }
 }

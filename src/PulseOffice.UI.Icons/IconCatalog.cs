@@ -216,6 +216,7 @@ public sealed class IconCatalog : IIconCatalog
         ["link.kind.web"] = new("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3.5 9h17 M3.5 15h17 M12 3c-2.6 2.6-3.5 5.6-3.5 9s.9 6.4 3.5 9 M12 3c2.6 2.6 3.5 5.6 3.5 9s-.9 6.4-3.5 9"),
         ["link.kind.place"] = new("M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h4 M17.5 15.5l2 2-2 2"),
         ["link.kind.file"] = new("M3 6h6l2 3h10v10H3z M12 13l3 3-3 3 M8 16h7"),
+        ["link.kind.newDocument"] = new("M6 3h8l4 4v14H6z M14 3v4h4 M12 11v6 M9 14h6"),
         ["link.kind.mail"] = new("M3 6h18v12H3z M3 7l9 6 9-6"),
         ["link.place.top"] = new("M5 4h14 M12 20V8 M7 13l5-5 5 5"),
         ["link.place.heading"] = new("M6 5v14 M18 5v14 M6 12h12"),

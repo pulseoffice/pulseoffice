@@ -18,7 +18,7 @@ public class Round330ChartExWritingTests
         return address;
     }
 
-    private static MemoryStream Written(ChartType type)
+    private static MemoryStream Written(ChartType type, ChartStyleReference? style = null)
     {
         var workbook = new Workbook();
         var sheet = workbook.AddSheet("Dati");
@@ -29,7 +29,7 @@ public class Round330ChartExWritingTests
             sheet[At($"A{row + 2}")] = new Cell { Value = CellValue.Text($"V{row + 1}") };
             sheet[At($"B{row + 2}")] = new Cell { Value = CellValue.Number(10 + row) };
         }
-        var chart = new ChartDefinition { Id = "grafico1", Type = type, SourceSheet = "Dati", SourceRange = "A1:B4", ChartTitle = "Quote" };
+        var chart = new ChartDefinition { Id = "grafico1", Type = type, SourceSheet = "Dati", SourceRange = "A1:B4", ChartTitle = "Quote", Style = style ?? ChartStyleReference.None };
         sheet.Objects.Add(new PlacedObject { Id = chart.Id, Content = chart, Anchor = At("E2") });
         var stream = new MemoryStream();
         new XlsxWriter().Write(workbook, stream);
@@ -64,6 +64,44 @@ public class Round330ChartExWritingTests
         }
 
         Assert.Equal(type, Read(stream).Type);
+    }
+
+    [Fact]
+    public void Style_parts_travel_with_the_chartex_part_alone()
+    {
+        const string colours = "<cs:colorStyle xmlns:cs=\"http://schemas.microsoft.com/office/drawing/2012/chartStyle\" meth=\"cycle\" id=\"10\"/>";
+        using var stream = Written(ChartType.Treemap, new ChartStyleReference { ColorStyle = colours });
+        using (var package = SpreadsheetDocument.Open(stream, true))
+        {
+            var alternate = package.WorkbookPart!.WorksheetParts.Single().DrawingsPart!.WorksheetDrawing!.ChildElements.Single(element => element.LocalName == "AlternateContent");
+            foreach (var fallback in alternate.ChildElements.Where(element => element.LocalName == "Fallback").ToList()) fallback.Remove();
+        }
+
+        Assert.Contains("id=\"10\"", Read(stream).Style.ColorStyle, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Inline_category_levels_reach_the_chartex_part()
+    {
+        var workbook = new Workbook();
+        var sheet = workbook.AddSheet("Dati");
+        var data = new ChartData(["a", "b", "c"], [new ChartSeries("S", [1, 2, 3])]).WithCategoryLevels([["X", "", "Y"]]);
+        var chart = new ChartDefinition { Id = "grafico1", Type = ChartType.Treemap, SourceSheet = string.Empty, SourceRange = string.Empty, InlineData = data };
+        sheet.Objects.Add(new PlacedObject { Id = chart.Id, Content = chart, Anchor = At("E2") });
+        using var stream = new MemoryStream();
+        new XlsxWriter().Write(workbook, stream);
+        using (var package = SpreadsheetDocument.Open(stream, true))
+        {
+            var drawings = package.WorkbookPart!.WorksheetParts.Single().DrawingsPart!;
+            XDocument space;
+            using (var read = drawings.ExtendedChartParts.Single().GetStream()) space = XDocument.Load(read);
+            Assert.Equal(2, space.Descendants(Cx + "strDim").Single().Elements(Cx + "lvl").Count());
+            var alternate = drawings.WorksheetDrawing!.ChildElements.Single(element => element.LocalName == "AlternateContent");
+            foreach (var fallback in alternate.ChildElements.Where(element => element.LocalName == "Fallback").ToList()) fallback.Remove();
+        }
+
+        var levels = Read(stream).InlineData!.CategoryLevels!;
+        Assert.Equal(["X", "", "Y"], Assert.Single(levels));
     }
 
     [Fact]

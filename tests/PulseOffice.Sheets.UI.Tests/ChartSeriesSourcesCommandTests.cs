@@ -228,4 +228,20 @@ public class ChartSeriesSourcesCommandTests
         Assert.Null(ranges.Normalize("Nessuno!C1"));
         Assert.Equal(2, ranges.Expand(new ChartSettingsMapper().From((ChartDefinition)scene.Placed.Content) with { SourceRange = "A1:C3", SeriesSources = null }).Count);
     }
+
+    [Fact]
+    public void A_chart_reading_another_sheet_shows_and_accepts_a_sheet_qualified_range()
+    {
+        var scene = new Scene(0);
+        var chart = (ChartDefinition)scene.Placed.Content with { SourceSheet = "Altro", SourceRange = "B1:B3" };
+        var source = new LedgerChartEditSources(new ChartSettingsMapper(), new Engine.Operations.ChartDataExtractor(), Fake<Dialogs.ISheetReferenceSources>())
+            .For(scene.Workbook, chart, 0);
+
+        Assert.Equal("Altro!B1:B3", source.ShownRange(chart));
+        Assert.Equal("A1:A3", source.ShownRange(chart with { SourceSheet = scene.Workbook.Sheets[0].Name, SourceRange = "A1:A3" }));
+        Assert.True(source.RangeValidator!("Altro!B1:B2"));
+        Assert.False(source.RangeValidator!("Nessuno!B1:B2"));
+        var settled = source.Settle(chart with { SourceRange = "altro!B2:B3" });
+        Assert.Equal(("Altro", "B2:B3"), (settled.SourceSheet, settled.SourceRange));
+    }
 }

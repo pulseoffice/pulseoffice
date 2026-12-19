@@ -42,6 +42,8 @@ public sealed record ColumnLayout(int Count, double Gap, bool Balanced, bool Sep
 
     public double IndentRight { get; init; }
 
+    public uint? Background { get; init; }
+
     public double Spacing(double total) => InnerSpacing(Room(total));
 
     public double Width(double total) => Uneven ? InnerWidth(Room(total), 0) : EqualWidth(Room(total));
@@ -82,7 +84,7 @@ public sealed record ColumnLayout(int Count, double Gap, bool Balanced, bool Sep
 
     public bool Equals(ColumnLayout? other) =>
         other is not null && Count == other.Count && Gap.Equals(other.Gap) && Balanced == other.Balanced && Separator == other.Separator && SeparatorLine == other.SeparatorLine
-        && Shares.SequenceEqual(other.Shares) && IndentLeft.Equals(other.IndentLeft) && IndentRight.Equals(other.IndentRight);
+        && Shares.SequenceEqual(other.Shares) && IndentLeft.Equals(other.IndentLeft) && IndentRight.Equals(other.IndentRight) && Background == other.Background;
 
     public override int GetHashCode() => HashCode.Combine(Count, Gap, Balanced, Separator, Shares.Count);
 
@@ -178,7 +180,7 @@ public sealed class TableItem(TableBlock table, IReadOnlyList<double> columns, I
     {
         var structure = string.Join(';', Columns.Select(value => value.ToString("R", CultureInfo.InvariantCulture)))
             + "|" + string.Join(';', Rows.Select(row => $"{row.Height}:{row.Exact}:{row.Row.AllowBreakAcrossPages}:" + string.Join(',', row.Cells.Select(cell => $"{cell.Column}/{cell.ColumnSpan}/{cell.RowSpan}/{cell.Cell.Background}/{cell.Cell.VerticalAlign}/{cell.Cell.TextDirection}/{cell.Cell.Padding}/{cell.Appearance}"))))
-            + "|" + Table.HeaderRows + Table.RepeatHeaderRows + "|" + Table.PageStyleName + Table.PageBreakBefore + "|" + Table.Alignment + Table.Indent.Value + "|" + Table.WidthPercent
+            + "|" + Table.HeaderRows + Table.RepeatHeaderRows + "|" + Table.PageStyleName + Table.PageBreakBefore + Table.KeepWithNext + Table.AllowSplit + "|" + Table.Alignment + Table.Indent.Value + "|" + Table.WidthPercent
             + "|" + string.Join(';', (AutoMinimum ?? []).Concat(AutoMaximum ?? []).Select(value => value.ToString("R", CultureInfo.InvariantCulture)));
         var parts = new List<object> { structure, Style };
         foreach (var cell in Rows.SelectMany(row => row.Cells))

@@ -6,6 +6,7 @@ public enum LinkKind
     Place,
     File,
     Mail,
+    NewDocument,
 }
 
 public sealed record LinkPlace(string Label, string Address, string Icon)
@@ -34,6 +35,16 @@ public sealed record LinkRequest(string TitleKey)
     public bool ShowsTip { get; init; }
 
     public string? Tip { get; init; }
+
+    public bool ShowsFrame { get; init; }
+
+    public string? Frame { get; init; }
+
+    public Func<CancellationToken, Task<string?>>? CreateDocument { get; init; }
+
+    public IReadOnlyList<LinkKind> OfferedKinds => CreateDocument is null || Kinds.Contains(LinkKind.NewDocument)
+        ? Kinds
+        : [.. Kinds.TakeWhile(kind => kind != LinkKind.Mail), LinkKind.NewDocument, .. Kinds.SkipWhile(kind => kind != LinkKind.Mail)];
 }
 
 public sealed record LinkChoice(LinkKind Kind, string Address, string Text)
@@ -41,6 +52,8 @@ public sealed record LinkChoice(LinkKind Kind, string Address, string Text)
     public bool Remove { get; init; }
 
     public string? Tip { get; init; }
+
+    public string? Frame { get; init; }
 }
 
 public sealed record MailAddress(string To, string Subject);

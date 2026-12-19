@@ -155,6 +155,19 @@ internal sealed class GridOverlayPainter(
             var x = viewport.CellRect(new CellAddress(0, column)).X;
             context.DrawLine(pen, new Point(x, area.Y), new Point(x, area.Bottom));
         }
+
+        if (options.PageBreakPreview is not { } preview) return;
+        var moving = new Pen(theme.Brush(Palette.Keys.Info, theme.Accent), 2.5);
+        if (preview.IsRow)
+        {
+            var y = viewport.CellRect(new CellAddress(preview.Index, 0)).Y;
+            context.DrawLine(moving, new Point(area.X, y), new Point(area.Right, y));
+        }
+        else
+        {
+            var x = viewport.CellRect(new CellAddress(0, preview.Index)).X;
+            context.DrawLine(moving, new Point(x, area.Y), new Point(x, area.Bottom));
+        }
     }
 
     private void PaintHiddenMarkers(DrawingContext context, Worksheet sheet, VisibleRange visible, IBrush lineBrush)

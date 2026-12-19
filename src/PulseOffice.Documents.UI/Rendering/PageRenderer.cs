@@ -24,6 +24,8 @@ public sealed record PageMarks(bool FieldShadings)
 
     public Func<string, int, uint?>? RunSpotlight { get; init; }
 
+    public Func<PulseOffice.Text.Rich.TextRun, uint?>? LinkInk { get; init; }
+
     public ILayoutVisitor? Structure { get; init; }
 
     public static readonly PageMarks None = new(false);
@@ -275,12 +277,27 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
             surface.Glyphs(glyphs, x + (run.Width - width) / 2, baseline - run.Font.Size * 0.95, ink);
         }
 
+        private readonly List<double> _labelRows = [];
+        private LineBox? _labelLine;
+
         private void FieldLabel(LayoutGlyphRun run, string label, double x, LineBox line)
         {
             var size = Math.Max(5, run.Font.Size * 0.55);
             var advances = label.Select(_ => size * 0.56).ToList();
             var width = advances.Sum() + 3;
-            var top = line.Top - size - 1;
+            if (!ReferenceEquals(_labelLine, line))
+            {
+                _labelLine = line;
+                _labelRows.Clear();
+            }
+            var row = _labelRows.FindIndex(right => x >= right + 1);
+            if (row < 0)
+            {
+                row = _labelRows.Count;
+                _labelRows.Add(0);
+            }
+            _labelRows[row] = x + width;
+            var top = line.Top - (size + 2) * (row + 1) + 1;
             surface.Fill(new LayoutRect(x, top, width, size + 1.5), 0xE6DBEAFE);
             var glyphs = new LayoutGlyphRun(GlyphRunKind.Text, run.Font with { Size = size, Bold = false, Italic = false }, label, 0, 0, 0, advances);
             surface.Glyphs(glyphs, x + 1.5, top + size * 0.85, 0xFF1E40AF);
@@ -355,7 +372,7 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 BulletPicture(picture, x, baseline);
                 return;
             }
-            var ink = style?.Color ?? Ink;
+            var ink = (style is null ? null : marks.LinkInk?.Invoke(style)) ?? style?.Color ?? Ink;
             if (run.Kind is GlyphRunKind.Text or GlyphRunKind.Label or GlyphRunKind.Hyphen or GlyphRunKind.Citation)
                 Text(run, x, baseline, ink);
             if (run.Kind == GlyphRunKind.Text && style?.Ruby is { Length: > 0 } ruby) Ruby(run, ruby, x, baseline, ink);
@@ -473,7 +490,7 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 case DecorationKind.ParagraphBackground when decoration.Area is { } area:
                     surface.Area(bounds, area);
                     break;
-                case DecorationKind.ParagraphBackground or DecorationKind.CellBackground or DecorationKind.PageBackground when decoration.Color is { } fill && fill >> 24 != 0:
+                case DecorationKind.ParagraphBackground or DecorationKind.CellBackground or DecorationKind.PageBackground or DecorationKind.SectionBackground when decoration.Color is { } fill && fill >> 24 != 0:
                     surface.Fill(bounds, fill);
                     if (fill >> 24 == 0xFF) _fills.Add((bounds, fill));
                     if (decoration.Kind == DecorationKind.PageBackground) surface.Backdrop(fill);

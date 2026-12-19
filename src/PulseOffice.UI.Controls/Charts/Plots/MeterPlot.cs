@@ -7,13 +7,12 @@ namespace PulseOffice.UI.Controls.Charts.Plots;
 public sealed class MeterPlot : ChartPlotBase
 {
     public override bool Handles(ChartType type) => type is
-        ChartType.Gauge or ChartType.Bullet or ChartType.Gantt or ChartType.Heatmap
-        or ChartType.Contour or ChartType.Surface or ChartType.Surface3D;
+        ChartType.Gauge or ChartType.Bullet or ChartType.Gantt or ChartType.Heatmap or ChartType.Surface3D;
 
     public override bool DrawsAxes => false;
 
     public override IReadOnlyList<ChartLegendItem> Legend(ChartDefinition definition, ChartData data) =>
-        definition.Type is ChartType.Heatmap or ChartType.Contour or ChartType.Surface or ChartType.Surface3D
+        definition.Type is ChartType.Heatmap or ChartType.Surface3D
             ? []
             : base.Legend(definition, data);
 
@@ -155,7 +154,7 @@ public sealed class MeterPlot : ChartPlotBase
                 var fraction = range <= 0 ? 0.5 : (cell - minimum) / range;
 
                 frame.Context.FillRectangle(
-                    new SolidColorBrush(Gradient(fraction)),
+                    new SolidColorBrush(FieldColour(fraction)),
                     new Rect(
                         frame.Plot.X + cellWidth * column,
                         frame.Plot.Y + cellHeight * row,
@@ -201,18 +200,8 @@ public sealed class MeterPlot : ChartPlotBase
                     foreach (var corner in corners.Skip(1)) sink.LineTo(corner);
                     sink.EndFigure(true);
                 }
-                frame.Context.DrawGeometry(new SolidColorBrush(Gradient(average)), pen, geometry);
+                frame.Context.DrawGeometry(new SolidColorBrush(FieldColour(average)), pen, geometry);
             }
-    }
-
-    private Color Gradient(double fraction)
-    {
-        var cold = Color.Parse("#1D4ED8");
-        var warm = Color.Parse("#DC2626");
-
-        byte Mix(byte from, byte to) => (byte)(from + (to - from) * Math.Clamp(fraction, 0, 1));
-
-        return Color.FromRgb(Mix(cold.R, warm.R), Mix(cold.G, warm.G), Mix(cold.B, warm.B));
     }
 
     private StreamGeometry Arc(Point centre, double radius, double start, double sweep)

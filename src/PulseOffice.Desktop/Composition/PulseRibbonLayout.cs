@@ -320,6 +320,7 @@ public static class PulseRibbonLayout
         ("folio.changes.protect", "review/protection"),
         ("folio.protect.document", "review/protection"),
         ("folio.view.printLayout", "view/modes"),
+        ("folio.view.draft", "view/modes"),
         ("folio.view.web", "view/modes"),
         ("folio.view.singlePage", "view/pages"),
         ("folio.view.multiplePages", "view/pages"),

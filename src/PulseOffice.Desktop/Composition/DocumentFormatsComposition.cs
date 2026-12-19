@@ -116,6 +116,14 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<PulseOffice.Shell.DocumentServiceContext>();
         services.AddSingleton<SpreadsheetModuleFormats>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckModuleFormats>();
+        services.AddSingleton<PulseOffice.Shell.IBlankDocumentModel<PulseOffice.Sheets.Workbook>, PulseOffice.Sheets.UI.LedgerBlankWorkbook>();
+        services.AddSingleton<PulseOffice.Shell.ILinkedDocumentCreator<PulseOffice.Sheets.Workbook>>(provider => new PulseOffice.Shell.LinkedDocumentCreator<PulseOffice.Sheets.Workbook>(
+            provider.GetRequiredService<SpreadsheetModuleFormats>(), provider.GetRequiredService<PulseOffice.Shell.IBlankDocumentModel<PulseOffice.Sheets.Workbook>>(),
+            provider.GetRequiredService<PulseOffice.Platform.IFileDialogService>(), provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+        services.AddSingleton<PulseOffice.Shell.IBlankDocumentModel<PulseOffice.Presentations.Presentation>, PulseOffice.Presentations.UI.DeckBlankPresentation>();
+        services.AddSingleton<PulseOffice.Shell.ILinkedDocumentCreator<PulseOffice.Presentations.Presentation>>(provider => new PulseOffice.Shell.LinkedDocumentCreator<PulseOffice.Presentations.Presentation>(
+            provider.GetRequiredService<PulseOffice.Presentations.UI.DeckModuleFormats>(), provider.GetRequiredService<PulseOffice.Shell.IBlankDocumentModel<PulseOffice.Presentations.Presentation>>(),
+            provider.GetRequiredService<PulseOffice.Platform.IFileDialogService>(), provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.Formats.Interchange.Text.Plain.ICodePages, PulseOffice.Formats.Interchange.Text.Plain.CodePages>();
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvImportPrompt, PulseOffice.Sheets.UI.Dialogs.CsvImportPrompt>();
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvUnattendedOptions, PulseOffice.Sheets.UI.Dialogs.CsvUnattendedOptions>();

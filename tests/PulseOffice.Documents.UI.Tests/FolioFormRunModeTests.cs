@@ -21,7 +21,8 @@ public sealed class FolioFormRunModeTests
             new AnchoredObject("c1", new AsCharacterAnchor(at.ParagraphId), new EmbeddedContent(box), size), at), "test");
         var design = new FormDesignMode();
         var events = new FolioFormEvents(design, new FormControlInteraction(), scene.Services.GetRequiredService<IFolioObjectEditing>(),
-            null!, [], null!, null!, null!, null!, null!, NullLogger<FolioFormEvents>.Instance);
+            null!, [], null!, null!, null!, null!, null!, NullLogger<FolioFormEvents>.Instance,
+            scene.Services.GetRequiredService<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>());
         return (scene, events, design);
     }
 

@@ -248,6 +248,40 @@ public sealed class PageStructureTests
         Assert.Equal("r0a", Text(second.Lines.First()));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Table_that_may_not_split_starts_on_the_next_page(bool allowSplit)
+    {
+        var f = new LayoutFixture(width: 200, height: 60);
+        for (var i = 0; i < 3; i++) f.Document.Body.Add(Paragraph(f, "x"));
+        var table = Table(f, 3);
+        table.AllowSplit = allowSplit;
+        f.Document.Body.Add(table);
+
+        var layout = f.Layout();
+
+        Assert.Equal(allowSplit, layout.Pages[0].Tables.Count > 0);
+        Assert.Equal(3, layout.Pages.SelectMany(page => page.Tables).SelectMany(t => t.Cells).Select(cell => cell.Row).Distinct().Count());
+    }
+
+    [Fact]
+    public void Table_kept_with_next_moves_its_last_row_with_the_paragraph()
+    {
+        var f = new LayoutFixture(width: 200, height: 60);
+        f.Document.Body.Add(Paragraph(f, "x"));
+        var table = Table(f, 2);
+        f.Document.Body.Add(table);
+        f.Document.Body.Add(Paragraph(f, Words(4)));
+        var loose = f.Layout().Pages[0].Tables.SelectMany(t => t.Cells).Select(cell => cell.Row).Distinct().Count();
+        table.KeepWithNext = true;
+
+        var layout = f.Layout();
+
+        Assert.Equal(2, loose);
+        Assert.Contains(layout.Pages.Skip(1).SelectMany(page => page.Tables).SelectMany(t => t.Cells), cell => cell.Row == 1);
+    }
+
     [Fact]
     public void UnaRigaAltaSiSpezzaFraLePagine()
     {

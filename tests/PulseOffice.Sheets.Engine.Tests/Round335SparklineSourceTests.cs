@@ -53,13 +53,16 @@ public sealed class Round335SparklineSourceTests(EngineFixture fixture) : IClass
     }
 
     [Fact]
-    public void Deleting_the_rows_of_a_foreign_source_removes_the_sparkline()
+    public void Deleting_the_rows_of_a_foreign_source_keeps_the_sparkline_with_a_broken_source()
     {
         var (_, engine, host) = Foreign();
 
         _structure.DeleteRows(engine, 1, 1, 1);
 
-        Assert.Equal(0, host.Sparklines.Count);
+        var line = host.Sparklines.Groups.Single().Sparklines.Single();
+        Assert.True(line.Broken);
+        Assert.Equal(new CellAddress(0, 5), line.Cell);
+        Assert.False(line.ReadsFrom(host));
     }
 
     [Fact]
@@ -79,7 +82,7 @@ public sealed class Round335SparklineSourceTests(EngineFixture fixture) : IClass
     }
 
     [Fact]
-    public void Removing_the_source_sheet_drops_its_sparklines_and_undo_brings_them_back()
+    public void Removing_the_source_sheet_breaks_its_sparklines_and_undo_mends_them()
     {
         var (workbook, _, host) = Foreign();
         var references = new ChartSheetReferences();
@@ -89,11 +92,12 @@ public sealed class Round335SparklineSourceTests(EngineFixture fixture) : IClass
         workbook.RemoveSheet(source);
         references.Apply(changes, forward: true);
 
-        Assert.Equal(0, host.Sparklines.Count);
+        Assert.True(host.Sparklines.Groups.Single().Sparklines[0].Broken);
 
         workbook.InsertSheet(source, 1);
         references.Apply(changes, forward: false);
 
+        Assert.False(host.Sparklines.Groups.Single().Sparklines[0].Broken);
         Assert.Equal("Source", host.Sparklines.Groups.Single().Sparklines[0].SourceSheet);
     }
 

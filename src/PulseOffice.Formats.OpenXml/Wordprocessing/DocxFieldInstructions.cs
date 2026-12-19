@@ -81,7 +81,7 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
                 _ => $" REF {argument} \\h ",
             },
             TextFieldKind.NoteReference => $" NOTEREF {DocxNoteBookmarks.Prefix}{argument} \\h ",
-            TextFieldKind.Sequence => $" SEQ {argument} \\* {WordShape(detail?.Value)} ",
+            TextFieldKind.Sequence => $" SEQ {argument} \\* {WordShape(detail?.Value)} " + (detail?.RestartLevel is { } restart ? $"\\s {restart.ToString(System.Globalization.CultureInfo.InvariantCulture)} " : string.Empty),
             TextFieldKind.Variable => userVariables.ContainsKey(argument!) ? $" DOCVARIABLE {argument} " : $" REF {argument} \\h ",
             TextFieldKind.VariableSet => $" SET {argument} {Quote(detail?.Format ?? run.Text)} ",
             TextFieldKind.HiddenParagraph => $" IF {WordCondition(argument!)} \"\" \"\" ",
@@ -120,14 +120,14 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
             "REF" when argument is not null => new DocxField(TextFieldKind.Bookmark, argument, Reference(switches)),
             "PAGEREF" when argument is not null => new DocxField(TextFieldKind.Bookmark, argument, new FieldDetail { Format = "page" }),
             "NOTEREF" when argument is not null => new DocxField(TextFieldKind.NoteReference, argument),
-            "SEQ" when argument is not null && PlainSequence(words, switches) => new DocxField(TextFieldKind.Sequence, argument, SequenceShape(words)),
+            "SEQ" when argument is not null && PlainSequence(words, switches) => new DocxField(TextFieldKind.Sequence, argument, Restarting(SequenceShape(words), words)),
             "DOCVARIABLE" when argument is not null => new DocxField(TextFieldKind.Variable, argument),
             "SET" when argument is not null => new DocxField(TextFieldKind.VariableSet, argument, new FieldDetail { Format = words.Count > 2 ? words[2].Text : string.Empty }),
             "IF" when words.Count >= 4 => Conditional(words),
             "DOCPROPERTY" when argument is not null => new DocxField(TextFieldKind.CustomProperty, argument),
             "MERGEFIELD" when argument is not null => new DocxField(TextFieldKind.Database, argument, Affixes(words)),
             "CITATION" when argument is not null => new DocxField(TextFieldKind.Citation, argument),
-            "STYLEREF" when HeadingReference(argument, switches) => new DocxField(TextFieldKind.Chapter, switches.Contains("\\n") ? "number" : null, ChapterLevel(argument)),
+            "STYLEREF" when HeadingReference(argument, switches) => new DocxField(TextFieldKind.Chapter, switches.Contains("\\n") || switches.Contains("\\s") ? "number" : null, ChapterLevel(argument)),
             _ when _structural.Contains(keyword) => null,
             _ => new DocxField(TextFieldKind.Preserved, instruction),
         };
@@ -137,7 +137,7 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
 
     private bool HeadingReference(string? style, IReadOnlyList<string> switches)
     {
-        if (switches.Any(item => item != "\\n" && item != "\\*" && !item.StartsWith("\\*", StringComparison.Ordinal))) return false;
+        if (switches.Any(item => item != "\\n" && item != "\\s" && item != "\\*" && !item.StartsWith("\\*", StringComparison.Ordinal))) return false;
         var digits = HeadingDigits(style);
         return int.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var level)
             && level is >= 1 and <= PulseOffice.Documents.Fields.ChapterLevels.Deepest;
@@ -210,8 +210,14 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
             : new FieldDetail { WhenTrue = before, WhenFalse = after, Value = string.IsNullOrEmpty(picture) ? null : picture, Format = casing, DatePicture = string.IsNullOrEmpty(dated) ? null : pictures.FromWord(dated) };
     }
 
+    private FieldDetail? Restarting(FieldDetail? shape, IReadOnlyList<(string Text, bool Quoted)> words) =>
+        int.TryParse(Switch(words, "\\s"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var level)
+        && level is >= 1 and <= PulseOffice.Documents.Fields.ChapterLevels.Deepest
+            ? (shape ?? new FieldDetail()) with { RestartLevel = level }
+            : shape;
+
     private bool PlainSequence(IReadOnlyList<(string Text, bool Quoted)> words, IReadOnlyList<string> switches) =>
-        !switches.Any(item => item is "\\c" or "\\h" or "\\n" or "\\r" or "\\s" || item.StartsWith("\\#", StringComparison.Ordinal))
+        !switches.Any(item => item is "\\c" or "\\h" or "\\n" or "\\r" || item.StartsWith("\\#", StringComparison.Ordinal))
         && Switch(words, "\\@") is null
         && Shapes(words).Count(shape => !shape.Equals("MERGEFORMAT", StringComparison.OrdinalIgnoreCase)) <= 1
         && Shapes(words).All(shape => shape.Equals("ARABIC", StringComparison.OrdinalIgnoreCase) || shape.Equals("MERGEFORMAT", StringComparison.OrdinalIgnoreCase)

@@ -292,11 +292,8 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
         }
     }
 
-    private ITurnedFrame? TurnedOwner(PageBox page, LineBox line) =>
-        page.TurnedFrames.FirstOrDefault(frame => frame.Lines.Contains(line));
-
     private DrawingContext.PushedState? Turn(DrawingContext context, PageBox page, LineBox line) =>
-        TurnedOwner(page, line) is { } owner
-            ? context.PushTransform(new ObjectTransform(owner.RotationDegrees).Around(new Rect(owner.Bounds.X, owner.Bounds.Y, owner.Bounds.Width, owner.Bounds.Height)))
+        page.TurnsOf(candidate => ReferenceEquals(candidate, line)) is { Count: > 0 } turns
+            ? context.PushTransform(turns.Reverse().Aggregate(Matrix.Identity, (matrix, owner) => matrix * new ObjectTransform(owner.RotationDegrees).Around(new Rect(owner.Bounds.X, owner.Bounds.Y, owner.Bounds.Width, owner.Bounds.Height))))
             : null;
 }

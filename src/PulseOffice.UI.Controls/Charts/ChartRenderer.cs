@@ -40,6 +40,9 @@ public sealed partial class ChartRenderer
         new Plots.RadarPlot(),
         new Plots.HierarchyPlot(),
         new Plots.MeterPlot(),
+        new Plots.FieldPlot(),
+        new Plots.NetworkPlot(),
+        new Plots.StemAndLeafPlot(),
     ];
 
     private const double Padding = 12;
@@ -152,8 +155,9 @@ public sealed partial class ChartRenderer
 
         painter.Draw(frame);
 
-        if (!thumbnail && painter.DrawsAxes && HasAnalysis(definition, data))
-            _analysis.Paint(context, painter, frame, [.. painter.DataLabels(frame)], horizontal);
+        IReadOnlyList<Rect> whiskers = !thumbnail && painter.DrawsAxes && HasAnalysis(definition, data)
+            ? _analysis.Paint(context, painter, frame, [.. painter.DataLabels(frame)], horizontal)
+            : [];
 
         if (painter.DrawsAxes && !thumbnail)
         {
@@ -166,7 +170,7 @@ public sealed partial class ChartRenderer
             scene.Axes.Titles(context, definition.CategoryAxisTitle, definition.ValueAxisTitle, plot, horizontal, groups.Count);
         }
 
-        if (definition.ShowDataLabels) DrawDataLabels(scene.Text, context, definition, data, painter.DataLabels(frame));
+        if (definition.ShowDataLabels) DrawDataLabels(scene.Text, context, definition, data, painter.DataLabels(frame), whiskers);
     }
 
     private readonly ChartAxisScaling _axisScaling = new();
@@ -198,7 +202,7 @@ public sealed partial class ChartRenderer
         return string.Join("; ", parts);
     }
 
-    private void DrawDataLabels(ChartText text, DrawingContext context, ChartDefinition definition, ChartData data, IEnumerable<Plots.ChartDataLabel> labels)
+    private void DrawDataLabels(ChartText text, DrawingContext context, ChartDefinition definition, ChartData data, IEnumerable<Plots.ChartDataLabel> labels, IReadOnlyList<Rect> whiskers)
     {
         var placed = new List<Rect>();
         var all = labels.ToList();
@@ -212,6 +216,7 @@ public sealed partial class ChartRenderer
             var origin = definition.DataLabels.Placement == DataLabelPlacement.BestFit
                 ? _labelLayout.BestFit(label, size, placed, marks)
                 : _labelLayout.Origin(label, size, definition.DataLabels.Placement);
+            origin = _labelLayout.Clear(label, origin, size, whiskers);
             placed.Add(new Rect(origin, size));
             context.FillRectangle(text.Ink.Backdrop, new Rect(origin, new Size(layout.Width, layout.Height)));
             context.DrawText(layout, origin);

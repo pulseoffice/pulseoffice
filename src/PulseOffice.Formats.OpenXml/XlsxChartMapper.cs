@@ -42,7 +42,7 @@ public sealed class XlsxChartMapper
         _builder = new ChartSpaceBuilder(families);
         _reader = new ChartSpaceReader(families, new PulseOffice.Formats.OpenXml.DrawingML.DrawingPlainText());
         var layouts = new ChartExLayouts();
-        _chartExAnchors = new ChartExAnchors(layouts, new ChartExSpaceWriter(layouts));
+        _chartExAnchors = new ChartExAnchors(layouts, new ChartExSpaceWriter(layouts), _styleParts);
     }
 
     public IEnumerable<OpenXmlCompositeElement> BuildAnchors(
@@ -151,7 +151,8 @@ public sealed class XlsxChartMapper
         if (_chartEx.ChoiceAnchor(alternate) is not { } anchor || _chartEx.ChartId(anchor) is not { } id) return null;
         if (!drawings.TryGetPartById(id, out var part) || _chartEx.Read(part) is not { } content) return null;
 
-        var definition = ChartExDefinition(content, $"grafico{ordinal}");
+        var read = ChartExDefinition(content, $"grafico{ordinal}");
+        var definition = read with { Style = _styleParts.Read(part, read.Style) };
         var name = anchor.Descendants<Xdr.NonVisualDrawingProperties>().FirstOrDefault()?.Name?.Value;
         return (anchor, new PlacedObject { Id = string.IsNullOrEmpty(name) ? definition.Id : name, Content = definition, Anchor = new CellAddress(0, 0) });
     }

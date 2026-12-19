@@ -39,6 +39,24 @@ public sealed class FolioViewModeTests
     }
 
     [Fact]
+    public Task Web_view_belongs_to_one_document_view() => FolioScene.RunAsync(() =>
+    {
+        var scene = new FolioScene(document => document.Body.Replace([new ParagraphBlock(document.NextId("p"), "x")]));
+        var layout = scene.Services.GetRequiredService<IFolioViewLayout>();
+        var context = scene.Services.GetRequiredService<IActiveFolioContext>();
+        var target = context.Target!;
+
+        layout.Mode = FolioViewMode.Web;
+        context.Detach(target);
+
+        Assert.Equal(FolioViewMode.Web, layout.ModeOf(scene.Editor));
+        Assert.Equal(FolioViewMode.Print, layout.Mode);
+        context.Attach(target);
+        Assert.Equal(FolioViewMode.Web, layout.Mode);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task LaVistaWebAdattaLaPaginaAllaFinestra() => FolioScene.RunAsync(() =>
     {
         var scene = new FolioScene(document => document.Body.Replace([.. Enumerable.Range(0, 120).Select(index => new ParagraphBlock(document.NextId("p"), "Riga " + index))]));

@@ -110,4 +110,12 @@ public sealed class TabularSourcesTests
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), watch.Elapsed.ToString());
         Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < 2L * 1024 * 1024 * 1024);
     }
+
+    [Theory]
+    [InlineData("https://example.org/data.csv?x=1", ExternalDataFormat.Csv)]
+    [InlineData("/tmp/table.HTM", ExternalDataFormat.Html)]
+    [InlineData("feed.xml", ExternalDataFormat.Xml)]
+    [InlineData("https://example.org/report", null)]
+    public void The_extension_names_the_format_and_an_unknown_one_names_none(string url, ExternalDataFormat? expected) =>
+        Assert.Equal(expected, _sources.Guess(url));
 }

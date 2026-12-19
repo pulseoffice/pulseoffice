@@ -25,10 +25,12 @@ public sealed class DocxBlockWriter(IDirectFormatting formatting, DocxParagraphC
 
     public void SettleMoves(DocxWriteContext context) => revisions.WriteMoves(context);
 
-    public IEnumerable<OpenXmlElement> Write(BlockContainer container, DocxWriteContext context)
+    public IEnumerable<OpenXmlElement> Write(BlockContainer container, DocxWriteContext context) => Write(container.Blocks, context);
+
+    public IEnumerable<OpenXmlElement> Write(IReadOnlyList<Block> blocks, DocxWriteContext context)
     {
         var visitor = new Visitor(this, context);
-        var elements = Sequence(container.Blocks, context, visitor);
+        var elements = Sequence(blocks, context, visitor);
         if (elements.Count == 0 || elements[^1] is not W.Paragraph) elements.Add(new W.Paragraph());
         return elements;
     }

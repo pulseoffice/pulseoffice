@@ -78,6 +78,8 @@ public sealed class FieldContext(TextDocument document, FieldUpdate request, IRe
 
     public Dictionary<string, int> Sequences { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    public Dictionary<string, OutlineEntry?> SequenceChapters { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public ParagraphBlock Paragraph { get; set; } = null!;
 
     public int Offset { get; set; }

@@ -25,6 +25,26 @@ public class Round267DateEpochTests(EngineFixture fixture) : IClassFixture<Engin
     }
 
     [Fact]
+    public void Display_follows_the_workbook_of_the_cell_not_the_ambient_epoch()
+    {
+        IDateEpoch epochs = new AmbientDateEpoch();
+        var presenter = new CellPresenter(new LocaleNumberFormatter(FixedSpreadsheetLocale.Invariant(), epochs.ToDate), epochs);
+        var mac = Workbook.CreateDefault();
+        mac.Calculation = mac.Calculation with { DateEpoch = CalculationSettings.Mac1904DateEpoch };
+        var standard = Workbook.CreateDefault();
+
+        Assert.Equal("1904-01-02", Shown(presenter, mac));
+        Assert.Equal("1899-12-31", Shown(presenter, standard));
+    }
+
+    private static string Shown(ICellPresenter presenter, Workbook workbook)
+    {
+        var dated = workbook.Styles.Derive(Styling.StyleCatalog.DefaultStyleId, style => style with { NumberFormatId = workbook.NumberFormats.Register("yyyy-mm-dd") });
+        var cell = Cell.Blank with { Value = Values.CellValue.Number(1), StyleId = dated };
+        return presenter.Present(cell, workbook.Styles, workbook.NumberFormats, 20).Text;
+    }
+
+    [Fact]
     public void The_standard_workbook_is_unchanged()
     {
         var (_, engine) = fixture.CreateWorkbook();

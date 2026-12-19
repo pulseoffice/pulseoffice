@@ -170,6 +170,8 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.UI.Controls.Links.ILinkTips, PulseOffice.UI.Controls.Links.LinkTips>();
         services.AddSingleton<IFolioLinkTips, FolioLinkTips>();
         services.AddSingleton<FolioCanvasServices>();
+        services.AddSingleton<IFolioCommentInPlace, FolioCommentInPlace>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Review.ICommentBalloon, PulseOffice.UI.Controls.Review.CommentBalloon>();
         services.AddSingleton<Canvas.IFolioRegionTags, Canvas.FolioRegionTags>();
         services.AddSingleton<IFolioEditRefusals, FolioEditRefusals>();
         services.AddTransient<FolioViewServices>();
@@ -183,6 +185,10 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IDocumentOperations, FolioDocumentOperations>();
         services.AddSingleton<FolioModuleFormats>();
         services.AddSingleton<IFolioDocumentService, FolioDocumentService>();
+        services.AddSingleton<PulseOffice.Shell.IBlankDocumentModel<TextDocument>, FolioBlankDocument>();
+        services.AddSingleton<PulseOffice.Shell.ILinkedDocumentCreator<TextDocument>>(provider => new PulseOffice.Shell.LinkedDocumentCreator<TextDocument>(
+            provider.GetRequiredService<FolioModuleFormats>(), provider.GetRequiredService<PulseOffice.Shell.IBlankDocumentModel<TextDocument>>(),
+            provider.GetRequiredService<PulseOffice.Platform.IFileDialogService>(), provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<IWorkspaceOpener>(provider => provider.GetRequiredService<IFolioDocumentService>());
         services.AddSingleton<IDocumentFileService>(provider => provider.GetRequiredService<IFolioDocumentService>());
         services.AddSingleton<PulseOffice.Typography.Embedding.IUsedFontCollector, FolioFontCollector>();
@@ -223,6 +229,9 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IMergeFileNames, MergeFileNames>();
         services.AddSingleton<IFolioMergeOutput, FolioMergeOutput>();
         services.AddSingleton<FolioMailMergeCommands>();
+        services.AddSingleton<IMergeFileReader, MergeFileReader>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>(_ => new PulseOffice.UI.Controls.Forms.FormControlFieldEditor(
+            new PulseOffice.UI.Controls.Lists.ChoiceListPopup(), new PulseOffice.UI.Controls.Lists.ChoiceListPopup(new PulseOffice.UI.Controls.Lists.ContainsChoiceListFilter(), null, true)));
         services.TryAddSingleton<PulseOffice.Formats.ILinkedFiles, PulseOffice.Formats.LinkedFiles>();
         services.AddSingleton<FolioMasterCommands>();
         services.AddSingleton<FolioToolViews>();

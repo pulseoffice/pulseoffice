@@ -37,6 +37,8 @@ public sealed record ChartSettings
     public int SeriesCount { get; init; }
 
     public ChartPieSplit PieSplit { get; init; } = ChartPieSplit.Automatic;
+
+    public ChartStatisticalLayout Statistical { get; init; } = ChartStatisticalLayout.Automatic;
 }
 
 public interface IChartSettingsMapper
@@ -73,6 +75,7 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
                 ? Enumerable.Range(0, formats.Count).Select(chart.SeriesFormat).ToArray()
                 : null,
             PieSplit = chart.PieSplit,
+            Statistical = chart.Statistical,
         };
     }
 
@@ -100,6 +103,7 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
             SecondaryValueAxis = Normalized(settings.SecondaryValueAxisScale),
             DataLabels = settings.DataLabels.IsValuesOnly ? ChartDataLabelOptions.ValuesOnly : settings.DataLabels,
             PieSplit = settings.PieSplit.IsAutomatic ? ChartPieSplit.Automatic : settings.PieSplit,
+            Statistical = settings.Statistical.IsAutomatic ? ChartStatisticalLayout.Automatic : settings.Statistical,
         };
     }
 

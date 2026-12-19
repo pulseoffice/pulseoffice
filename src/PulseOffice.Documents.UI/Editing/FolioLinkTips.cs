@@ -21,7 +21,13 @@ public sealed class FolioLinkTips(ILinkTips tips, IFolioObjectLinks links, ILink
         RunAt(editor, position) is { } run ? tips.Text(run.Hyperlink, run.HyperlinkTip) : null;
 
     public bool FollowAt(FolioEditor editor, DocumentPosition position) =>
-        RunAt(editor, position)?.Hyperlink is { Length: > 0 } link && follower.Follow(link, place => navigation.Follow(editor, place));
+        RunAt(editor, position)?.Hyperlink is { Length: > 0 } link && Followed(editor, link, follower.Follow(link, place => navigation.Follow(editor, place)));
+
+    private bool Followed(FolioEditor editor, string link, bool followed)
+    {
+        if (followed) editor.VisitedLinks.Visit(link);
+        return followed;
+    }
 
     private PulseOffice.Text.Rich.TextRun? RunAt(FolioEditor editor, DocumentPosition position)
     {

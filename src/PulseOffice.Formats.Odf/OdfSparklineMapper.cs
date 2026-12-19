@@ -12,6 +12,8 @@ namespace PulseOffice.Formats.Odf;
 
 public sealed class OdfSparklineMapper
 {
+    private const string BrokenReference = "#REF!";
+
     private readonly TokenMap<SparklineKind> _kinds = new(SparklineKind.Line, "line",
         (SparklineKind.Column, "column"), (SparklineKind.Stacked, "stacked"));
 
@@ -73,7 +75,7 @@ public sealed class OdfSparklineMapper
             foreach (var sparkline in group.Sparklines)
                 lines.Add(new XElement(Namespaces.Calcext + "sparkline",
                     new XAttribute(Namespaces.Calcext + "cell-address", _ranges.WriteAddress(sheet.Name, sparkline.Cell)),
-                    new XAttribute(Namespaces.Calcext + "data-range", _ranges.Write(sparkline.SourceSheetOr(sheet.Name), sparkline.Source))));
+                    new XAttribute(Namespaces.Calcext + "data-range", sparkline.ReadsFrom(sheet) ? _ranges.Write(sparkline.SourceSheetOr(sheet.Name), sparkline.Source) : BrokenReference)));
 
             element.Add(lines);
             container.Add(element);
@@ -99,9 +101,14 @@ public sealed class OdfSparklineMapper
             foreach (var sparkline in holders)
             {
                 var cell = _ranges.Read(sparkline.Attribute(Namespaces.Calcext + "cell-address")?.Value);
-                var source = _ranges.Read(
-                    sparkline.Attribute(Namespaces.Calcext + "data-range")?.Value
-                    ?? sparkline.Attribute(Namespaces.Calcext + "cell-range-address")?.Value);
+                var written = sparkline.Attribute(Namespaces.Calcext + "data-range")?.Value
+                    ?? sparkline.Attribute(Namespaces.Calcext + "cell-range-address")?.Value;
+                if (cell is not null && written?.Trim() == BrokenReference)
+                {
+                    lines.Add(new Sparkline(cell.Value.Range.Start, CellRange.Single(cell.Value.Range.Start)) { Broken = true });
+                    continue;
+                }
+                var source = _ranges.Read(written);
 
                 if (cell is null || source is null) continue;
                 lines.Add(new Sparkline(cell.Value.Range.Start, source.Value.Range, Foreign(source.Value.Sheet, sheet)));

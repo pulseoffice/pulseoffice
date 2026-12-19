@@ -30,7 +30,16 @@ public sealed class SqlServerDatabaseProvider(ICredentialStore credentials) : Ad
 
     private static readonly FieldSelectionDialect Positional = new(FieldSelectionStyle.Positional, "OFFSET 0 ROWS");
 
-    public override FieldSelectionDialect FieldSelectionFor(string? serverVersion) => Positional;
+    private static readonly FieldSelectionDialect PositionalBeforeOffset = new(FieldSelectionStyle.Positional, null, "TOP (2147483647)");
+
+    private const int FirstVersionWithOffset = 11;
+
+    public override FieldSelectionDialect FieldSelectionFor(string? serverVersion) =>
+        serverVersion is { Length: > 0 } version
+        && int.TryParse(version.Split('.')[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var major)
+        && major < FirstVersionWithOffset
+            ? PositionalBeforeOffset
+            : Positional;
 
     public override string QuoteIdentifier(string identifier) =>
         "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]";

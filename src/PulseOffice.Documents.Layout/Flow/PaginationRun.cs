@@ -109,6 +109,13 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
 
     private double Capacity => Bottom - _regionTop;
 
+    public double ColumnCapacity => Capacity;
+
+    public double FollowingHead(double width) =>
+        _flowIndex + 1 < _request.Flow.Count && _request.Flow[_flowIndex + 1] is ParagraphEntry next
+            ? next.Flow.SpaceBefore + Height(next.Lines(width).Take(MinimalHead(next.Lines(width).Count, next.Flow)))
+            : 0;
+
     public IReadOnlyList<PageBox> Run()
     {
         var flow = _request.Flow;
@@ -247,7 +254,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 Advance();
                 return true;
             }
-            if (section.Columns.Count == _region.Count && section.Columns.Gap.Equals(_region.Gap) && section.Columns.Shares.SequenceEqual(_region.Shares) && section.Columns.IndentLeft.Equals(_region.IndentLeft) && section.Columns.IndentRight.Equals(_region.IndentRight))
+            if (section.Columns.Count == _region.Count && section.Columns.Gap.Equals(_region.Gap) && section.Columns.Shares.SequenceEqual(_region.Shares) && section.Columns.IndentLeft.Equals(_region.IndentLeft) && section.Columns.IndentRight.Equals(_region.IndentRight) && section.Columns.Background == _region.Background)
             {
                 _sections.Push(_region);
                 _flowIndex++;
@@ -604,6 +611,13 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
         if (_columnBottoms.Length == 0) return;
         _columnBottoms[_column] = Math.Max(_columnBottoms[_column], _y);
         var bottom = _columnBottoms.Max();
+        if (_region.Background is { } background && bottom > _regionTop)
+        {
+            var left = _region.Left(_geometry.Body.X, _geometry.Body.Width, 0);
+            var last = _region.Count - 1;
+            var right = _region.Left(_geometry.Body.X, _geometry.Body.Width, last) + _region.Width(_geometry.Body.Width, last);
+            _decorations.Insert(0, new DecorationBox(DecorationKind.SectionBackground, new LayoutRect(left, _regionTop, right - left, bottom - _regionTop), background, 0));
+        }
         if (_region.Count > 1)
         {
             for (var c = 0; c < _region.Count; c++)

@@ -26,7 +26,7 @@ public sealed class FolioRegionTags(IFolioViewLayout view, ITextCatalog texts, I
     {
         ArgumentNullException.ThrowIfNull(editor);
         ArgumentNullException.ThrowIfNull(slots);
-        if (!view.HeaderFooterMenu || view.Mode != FolioViewMode.Print || editor.DocumentLocked() || editor.SelectedObjectIds.Count > 0) return null;
+        if (!view.HeaderFooterMenu || view.ModeOf(editor) != FolioViewMode.Print || editor.DocumentLocked() || editor.SelectedObjectIds.Count > 0) return null;
         if (slots.FirstOrDefault(slot => slot.Contains(point.X, point.Y)) is not { } slot || slot.Index >= editor.DisplayLayout.Pages.Count) return null;
         var page = editor.DisplayLayout.Pages[slot.Index];
         if (editor.Document.Styles.Page.Find(page.StyleName) is not { } style) return null;

@@ -138,6 +138,7 @@ internal static class CommandingComposition
         services.AddSingleton<ShellWindowCommands>();
         services.AddSingleton<IDocumentWindows, DocumentWindows>();
         services.AddSingleton<ShellPrintCommands>();
+        services.AddSingleton<IDocumentPrintFlow>(provider => provider.GetRequiredService<ShellPrintCommands>());
         services.TryAddSingleton<PulseOffice.Document.Metadata.ICustomPropertyValueText, PulseOffice.Document.Metadata.CustomPropertyValueText>();
         services.TryAddSingleton<PulseOffice.Localization.IInterfaceCulture>(provider => new PulseOffice.Localization.InterfaceCulture(provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<ShellDocumentCommands>();

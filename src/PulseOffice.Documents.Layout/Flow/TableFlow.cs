@@ -47,6 +47,15 @@ internal sealed class TableFlow(PaginationRun run, ITableComposer tables, PageSt
                 return true;
             }
         }
+        if (_row == 0 && _cells is null && item.Story == StoryKind.Body && !run.ColumnEmpty && !item.Table.AllowSplit)
+        {
+            var whole = placement.Rows.Sum(row => row.Height) + run.PreviousAfter + (item.Table.KeepWithNext ? run.FollowingHead(width) : 0);
+            if (whole > run.Available + Epsilon && whole <= run.ColumnCapacity + Epsilon)
+            {
+                run.Advance();
+                return true;
+            }
+        }
         if (_row == 0 && _cells is null && !run.ColumnEmpty)
         {
             run.Y += run.PreviousAfter;
@@ -75,6 +84,11 @@ internal sealed class TableFlow(PaginationRun run, ITableComposer tables, PageSt
                 var heights = Heights(placement, _row, end);
                 var height = heights.Sum();
                 if (item.Story == StoryKind.Body) run.ClearObstacles(placement.Offset + placement.Width, height);
+                if (KeptWithNext(item, end == placement.Rows.Count, free, height, width))
+                {
+                    run.Advance();
+                    return true;
+                }
                 var grouped = (end - _row > 1 || _carry.Count > 0) && GroupSplittable(placement, _row, end);
                 if (height + RowNotes(placement, _row, end) <= run.Available + Epsilon || free && !grouped && !Splittable(placement, item, _row, end))
                 {
@@ -120,6 +134,13 @@ internal sealed class TableFlow(PaginationRun run, ITableComposer tables, PageSt
         _carry = [];
         run.FinishTable();
         return true;
+    }
+
+    private bool KeptWithNext(TableItem item, bool last, bool free, double height, double width)
+    {
+        if (!last || free || item.Story != StoryKind.Body || !item.Table.KeepWithNext) return false;
+        var need = height + run.FollowingHead(width);
+        return need > run.Available + Epsilon && need <= run.ColumnCapacity + Epsilon;
     }
 
     private double RowNotes(TablePlacement placement, int row, int end)

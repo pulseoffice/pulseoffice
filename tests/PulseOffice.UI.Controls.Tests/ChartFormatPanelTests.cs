@@ -173,4 +173,24 @@ public sealed class ChartFormatPanelTests
         Assert.Null(target.Current.SeriesSources);
         return Task.CompletedTask;
     }, CancellationToken.None);
+
+    [Fact]
+    public Task The_statistics_section_edits_the_histogram_binning() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var histogram = Chart with { Type = ChartType.Histogram };
+        var target = new Target(histogram);
+        var keys = Sections().Sections(target).Select(section => section.Key).ToArray();
+        Assert.Equal("chartStatistics", keys[^1]);
+        Assert.DoesNotContain("chartStatistics", Sections().Sections(new Target(Chart)).Select(section => section.Key));
+
+        var editor = (Avalonia.Controls.Control)Sections().Sections(target).Last().Build();
+        var window = new Avalonia.Controls.Window { Width = 400, Height = 500, Content = editor };
+        window.Show();
+        editor.GetLogicalDescendants().OfType<Avalonia.Controls.TextBox>().First().Text = "7";
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        window.Close();
+
+        Assert.Equal(7, target.Current.Statistical.BinCount);
+        return Task.CompletedTask;
+    }, CancellationToken.None);
 }

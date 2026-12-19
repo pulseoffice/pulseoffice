@@ -109,7 +109,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         };
 
         _canvas.PointerPlaced += (_, _) => FocusDocument();
-        _canvas.MenuRequested += (_, _) => services.Menus.Open(editor, _canvas, FocusDocument);
+        _canvas.MenuRequested += (_, _) => services.Menus.Open(editor, _canvas, FocusDocument, _canvas.MenuOverText);
         _canvas.RegionRequested += (_, offer) => AddRegion(offer);
         _canvas.DirectCursorRequested += (_, target) => PlaceDirectCursor(target);
         _canvas.ObjectActivated += async (_, _) =>

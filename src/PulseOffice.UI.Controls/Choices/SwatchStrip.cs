@@ -82,7 +82,7 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
                 BorderThickness = new Thickness(1),
                 IsVisible = false,
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            }.Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
 
             _picker = new ColorPickerView(null, 1, texts, allowNone: false);
             _picker.Changed += (_, _) => Choose(_picker.Value);
@@ -182,7 +182,7 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
             BorderThickness = new Thickness(1),
             Background = Color.TryParse(swatch.Fill, out var fill) ? new SolidColorBrush(fill) : Brushes.Transparent,
             Padding = new Thickness(metrics.SpacingSmall / 2, 0),
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
 
         if (swatch.Sample is { Length: > 0 } sample)
             tile.Child = new TextBlock

@@ -48,7 +48,7 @@ public sealed class DocxDatePictureTests
     [InlineData(" SEQ Figure \\* ROMAN ", TextFieldKind.Sequence)]
     [InlineData(" SEQ Figure \\c ", TextFieldKind.Preserved)]
     [InlineData(" SEQ Figure \\h ", TextFieldKind.Preserved)]
-    [InlineData(" SEQ Figure \\s 1 ", TextFieldKind.Preserved)]
+    [InlineData(" SEQ Figure \\s 1 ", TextFieldKind.Sequence)]
     [InlineData(" SEQ Figure \\r 5 ", TextFieldKind.Preserved)]
     public void ASequenceWithSwitchesTheModelCannotNumberIsKeptVerbatim(string instruction, TextFieldKind expected)
     {

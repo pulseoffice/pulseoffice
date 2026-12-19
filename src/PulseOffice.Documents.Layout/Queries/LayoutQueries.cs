@@ -30,9 +30,8 @@ public sealed class LayoutQueries(ILineOffsets offsets, ILayoutReadOnlyText read
         if (page < 0 || page >= layout.Pages.Count) return null;
         var box = layout.Pages[page];
         var frames = box.TurnedFrames.ToList();
-        if (frames.FirstOrDefault(frame => frame.Lines.Any() && frame.RotatedBounds.Contains(x, y)) is { } turned)
+        if (Descend(box.Children, x, y) is ({ } turned, var localX, var localY))
         {
-            var (localX, localY) = Untwisted(turned, x, y);
             var own = turned.Lines.ToList();
             var hit = Nearest(own, localX, localY);
             return new DocumentPosition(hit.ParagraphId, offsets.OffsetAt(hit, localX));
@@ -55,11 +54,7 @@ public sealed class LayoutQueries(ILineOffsets offsets, ILayoutReadOnlyText read
     {
         if (page < 0 || page >= layout.Pages.Count) return null;
         var frames = layout.Pages[page].TurnedFrames.ToList();
-        foreach (var frame in frames.Where(frame => frame.RotatedBounds.Contains(x, y)))
-        {
-            var (localX, localY) = Untwisted(frame, x, y);
-            if (CharacterIn(frame.Lines, localX, localY) is { } inside) return inside;
-        }
+        if (Descend(layout.Pages[page].Children, x, y) is ({ } frame, var localX, var localY) && CharacterIn(frame.Lines, localX, localY) is { } inside) return inside;
         var turned = new HashSet<LineBox>(frames.SelectMany(frame => frame.Lines), ReferenceEqualityComparer.Instance);
         return CharacterIn(Editable(layout.Pages[page].AllLines).Where(line => !turned.Contains(line)), x, y);
     }
@@ -116,6 +111,21 @@ public sealed class LayoutQueries(ILineOffsets offsets, ILayoutReadOnlyText read
     }
 
     private IEnumerable<LineBox> Editable(IEnumerable<LineBox> lines) => lines.Where(line => !readOnly.IsReadOnly(line));
+
+    private (ITurnedFrame? Frame, double X, double Y) Descend(IEnumerable<LayoutBox> boxes, double x, double y)
+    {
+        foreach (var box in boxes)
+        {
+            if (box is ITurnedFrame { RotationDegrees: not 0 } frame)
+            {
+                if (!frame.Lines.Any() || !frame.RotatedBounds.Contains(x, y)) continue;
+                var (localX, localY) = Untwisted(frame, x, y);
+                return Descend(box.Children, localX, localY) is ({ } inner, var innerX, var innerY) ? (inner, innerX, innerY) : (frame, localX, localY);
+            }
+            if (Descend(box.Children, x, y) is ({ } nested, var nestedX, var nestedY)) return (nested, nestedX, nestedY);
+        }
+        return (null, x, y);
+    }
 
     private (double X, double Y) Untwisted(ITurnedFrame frame, double x, double y)
     {

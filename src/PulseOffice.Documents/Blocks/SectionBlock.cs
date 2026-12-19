@@ -61,6 +61,8 @@ public sealed class SectionBlock(string id, string name, BlockContainer content)
 
     public Twip IndentRight { get; set; } = Twip.Zero;
 
+    public uint? Background { get; set; }
+
     public bool Protected { get; set; }
 
     public byte[]? ProtectionKey { get; set; }
@@ -87,6 +89,7 @@ public sealed class SectionBlock(string id, string name, BlockContainer content)
         StartsInNextColumn = StartsInNextColumn,
         IndentLeft = IndentLeft,
         IndentRight = IndentRight,
+        Background = Background,
         Protected = Protected,
         ProtectionKey = ProtectionKey,
         Hidden = Hidden,

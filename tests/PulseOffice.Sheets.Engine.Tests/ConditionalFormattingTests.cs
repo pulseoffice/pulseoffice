@@ -198,11 +198,9 @@ public class ConditionalFormattingTests(EngineFixture fixture) : IClassFixture<E
 
         var evaluator = Evaluator();
 
-        Assert.Equal(0, evaluator.Evaluate(sheet, A("A1")).BarFraction);
+        Assert.Equal(0.1, evaluator.Evaluate(sheet, A("A1")).BarFraction!.Value, 9);
         Assert.Equal(1, evaluator.Evaluate(sheet, A("A3")).BarFraction);
-
-        var middle = evaluator.Evaluate(sheet, A("A2")).BarFraction;
-        Assert.InRange(middle!.Value, 0.4, 0.5);
+        Assert.Equal(0.5, evaluator.Evaluate(sheet, A("A2")).BarFraction!.Value, 9);
     }
 
     [Fact]

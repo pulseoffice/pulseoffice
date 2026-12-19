@@ -290,11 +290,12 @@ public sealed class ChartSheetReferences : IChartSheetReferences
     private static SparklineGroup? Without(SparklineGroup group, string removed)
     {
         var lines = group.Sparklines
-            .Where(sparkline => !string.Equals(sparkline.SourceSheet, removed, StringComparison.OrdinalIgnoreCase))
+            .Select(sparkline => !sparkline.Broken && string.Equals(sparkline.SourceSheet, removed, StringComparison.OrdinalIgnoreCase)
+                ? sparkline with { Broken = true }
+                : sparkline)
             .ToList();
-        if (lines.Count == 0) return null;
         var datesGone = string.Equals(group.DateSheet, removed, StringComparison.OrdinalIgnoreCase);
-        return lines.Count == group.Sparklines.Count && !datesGone
+        return lines.SequenceEqual(group.Sparklines) && !datesGone
             ? group
             : group with { Sparklines = lines, DateRange = datesGone ? null : group.DateRange, DateSheet = datesGone ? null : group.DateSheet };
     }

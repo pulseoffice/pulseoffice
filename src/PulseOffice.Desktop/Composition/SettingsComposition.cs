@@ -65,6 +65,7 @@ internal static class SettingsComposition
         services.AddSingleton<ICellLinkClicking, SettingsCellLinkClicking>();
         services.AddSingleton<ISettingsProvider, LedgerEntrySettings>();
         services.AddSingleton<ICellEnterMove, SettingsCellEnterMove>();
+        services.AddSingleton<IFormulaBarPreference, SettingsFormulaBarPreference>();
         services.AddSingleton<PulseOffice.Foundation.Identity.SystemUserIdentity>();
         services.AddSingleton<PulseOffice.Foundation.Identity.IUserIdentity, SettingsUserIdentity>();
         services.AddSingleton<ISettingsStore>(_ => new InMemorySettingsStore(SettingScope.Policy));

@@ -34,6 +34,16 @@ public sealed class ChartFormatSections(
         yield return new FormatSection("chartSeries", () => SeriesSection(binding));
         yield return new FormatSection("chartLabels", () => LabelsSection(binding));
         yield return new FormatSection("chartData", () => new ChartDataFormatSection(binding, Fields(binding), _metrics));
+        if (ChartStatisticalEditor.Applies(binding.Settings.Type))
+            yield return new FormatSection("chartStatistics", () => StatisticsSection(binding));
+    }
+
+    private Control StatisticsSection(ChartBinding binding)
+    {
+        var settings = binding.Settings;
+        var editor = new ChartStatisticalEditor(Fields(binding), settings.Type, settings.Statistical);
+        editor.Changed += (_, _) => binding.Change("statistics", current => current with { Statistical = editor.Layout });
+        return editor;
     }
 
     private ChartEditorFields Fields(ChartBinding binding) => new(texts, _metrics, binding.Source.Culture);
@@ -189,17 +199,20 @@ public sealed class ChartBinding(IChartFormatTarget target, ChartEditSource sour
 
     public ChartDefinition? Chart => target.Content as ChartDefinition;
 
-    public ChartSettings Settings => Chart is { } chart ? mapper.From(chart) : new ChartSettings { Type = ChartType.Column };
+    public ChartSettings Settings => Chart is { } chart ? Shown(chart) : new ChartSettings { Type = ChartType.Column };
 
     public ChartData Data(ChartSettings settings) =>
-        Chart is { } chart && mapper.Apply(chart, settings) is var applied ? applied.Coloured(source.Data(applied)) : ChartData.Empty;
+        Chart is { } chart && source.Settle(mapper.Apply(chart, settings)) is var applied ? applied.Coloured(source.Data(applied)) : ChartData.Empty;
 
     public IReadOnlyList<string> SeriesNames() => [.. Data(Settings).Series.Select(series => series.Name)];
 
     public void Change(string field, Func<ChartSettings, ChartSettings> edit)
     {
         if (Chart is not { } chart) return;
-        var updated = source.Settle(mapper.Apply(chart, edit(mapper.From(chart))));
+        var updated = source.Settle(mapper.Apply(chart, edit(Shown(chart))));
         target.ChangeContent($"chart.{field}", content => content is ChartDefinition ? updated : content);
     }
+
+    private ChartSettings Shown(ChartDefinition chart) =>
+        mapper.From(chart) is { SourceRange: not null } settings ? settings with { SourceRange = source.ShownRange(chart) ?? settings.SourceRange } : mapper.From(chart);
 }

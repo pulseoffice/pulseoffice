@@ -229,6 +229,7 @@ public class LedgerRound6bAuditTests
         public Task<ExternalData.ExternalDocument> OpenAsync(string location, ExternalDataFormat format, string? baseDirectory, CancellationToken ct) =>
             Task.FromResult(new ExternalData.ExternalDocument("x", new UnreadableSource()));
         public bool IsFailure(Exception exception) => exception is InvalidDataException;
+        public ExternalDataFormat? FormatOf(string location) => null;
     }
 
     private sealed class CountingWriter : Engine.Operations.IExternalDataWriter

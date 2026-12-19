@@ -336,8 +336,15 @@ public sealed class FolioTableCommands(
         if (choice.Direction != cell.TextDirection) editing.Formatting.SetTextDirection(editor.Document, editor.History, at, choice.Direction);
         if (choice.Placement != at.Table.Alignment || choice.Indent != at.Table.Indent)
             editing.Formatting.SetPlacement(editor.Document, editor.History, at.Table, choice.Placement, choice.Indent);
-        if (choice.Width is { } width && WidthChanged(at.Table, width)) editing.Geometry.SetTableWidth(editor.Document, editor.History, at.Table, width);
+        if (choice.Width is { } width && WidthChanged(at.Table, width) && (choice.ColumnPoints is null || width.Mode != PulseOffice.Documents.Editing.Tables.TableWidthMode.Fixed || at.Table.AutoWidth || at.Table.WidthPercent is not null))
+            editing.Geometry.SetTableWidth(editor.Document, editor.History, at.Table, width);
+        if (choice.ColumnPoints is { } columns && choice.Width?.Mode is null or PulseOffice.Documents.Editing.Tables.TableWidthMode.Fixed)
+            editing.Geometry.SetColumnWidths(editor.Document, editor.History, at.Table, columns, "resize-table-column");
+        if (choice.Flow is { } flow && FlowChanged(at.Table, flow)) editing.Formatting.SetTextFlow(editor.Document, editor.History, at.Table, flow);
     }
+
+    private bool FlowChanged(TableBlock table, PulseOffice.Documents.Editing.Tables.TableTextFlow flow) =>
+        flow.AllowRowBreak is not null || flow.PageBreakBefore != table.PageBreakBefore || flow.KeepWithNext != table.KeepWithNext || flow.AllowSplit != table.AllowSplit;
 
     private bool WidthChanged(TableBlock table, PulseOffice.Documents.Editing.Tables.TableWidthChoice width) => width.Mode switch
     {

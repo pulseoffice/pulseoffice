@@ -166,6 +166,12 @@ public sealed class SequenceFieldSource(ISequenceNumerals numerals) : IFieldValu
     public FieldValue Evaluate(TextRun run, FieldContext context)
     {
         var name = run.FieldArgument ?? string.Empty;
+        if (run.FieldDetail?.RestartLevel is { } level)
+        {
+            var chapter = context.ChapterAt(level);
+            if (!context.SequenceChapters.TryGetValue(name, out var seen) || !ReferenceEquals(seen, chapter)) context.Sequences[name] = 0;
+            context.SequenceChapters[name] = chapter;
+        }
         var value = context.Sequences.GetValueOrDefault(name) + 1;
         context.Sequences[name] = value;
         return new FieldValue(numerals.Format(value, run.FieldDetail?.Value));

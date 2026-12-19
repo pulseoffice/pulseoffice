@@ -413,9 +413,12 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         if (_state.Target is not null) _deckContext.Reannounce(_state.Target);
     }
 
+    public PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? FieldEditor { get; init; }
+
     private void StartForms()
     {
         _canvas.Forms = _forms;
+        _canvas.FieldEditor = FieldEditor;
         if (_design is null) return;
         var starting = !_formsStarted;
         _formsStarted = true;

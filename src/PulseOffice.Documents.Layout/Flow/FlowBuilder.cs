@@ -401,6 +401,7 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
                 SeparatorLine = section.Columns.SeparatorLine,
                 IndentLeft = section.IndentLeft.ToPoints(),
                 IndentRight = section.IndentRight.ToPoints(),
+                Background = section.Background,
             };
             var notes = context.Story == StoryKind.Body && context.Document.Body.Blocks.Contains(section)
                 ? context.Notes.InSection(section.Id).SelectMany(id => owner.Notes(id, context with { Lists = new Dictionary<string, ListPlacement?>() }))

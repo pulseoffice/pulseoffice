@@ -17,6 +17,8 @@ public sealed class LedgerScenarioSource(
     Dialogs.ISheetReferenceSources sources,
     Dialogs.ISheetReferenceReader reader,
     ISheetEditGuard guard,
+    PulseOffice.Sheets.Engine.Operations.ICellSearchText cellText,
+    PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale,
     ITextCatalog texts) : LedgerListSource(context)
 {
     public const string Duplicate = "duplicate";
@@ -72,13 +74,13 @@ public sealed class LedgerScenarioSource(
                 return;
             case ListPanelActions.New when Context.Engine is { } engine:
                 var next = planner.NextName(list.Select(item => item.Name), texts["scenarios.stem"]);
-                if (await AskAsync(next, string.Empty, Context.Selection, editableRange: true, ct).ConfigureAwait(true) is not { } created) return;
+                if (await AskAsync(next, string.Empty, Context.Selection, editableRange: true, ct).ConfigureAwait(true) is not { Row: var created }) return;
                 list.Add(scenarios.Capture(engine, Context.SheetIndex, created.Range, created.Name, created.Comment));
                 break;
             case ListPanelActions.Edit when index >= 0:
                 var current = list[index];
-                if (await AskAsync(current.Name, current.Comment ?? string.Empty, current.Range, editableRange: false, ct).ConfigureAwait(true) is not { } edited) return;
-                list[index] = current with { Name = edited.Name, Comment = edited.Comment };
+                if (await AskAsync(current.Name, current.Comment ?? string.Empty, current.Range, editableRange: false, ct, current).ConfigureAwait(true) is not { } edited) return;
+                list[index] = edited.Values is { } values ? values with { Name = edited.Row.Name, Comment = edited.Row.Comment } : current with { Name = edited.Row.Name, Comment = edited.Row.Comment };
                 break;
             case Duplicate when index >= 0:
                 list.Insert(index + 1, list[index] with { Name = planner.NextName(list.Select(item => item.Name), list[index].Name + " ") });
@@ -142,7 +144,7 @@ public sealed class LedgerScenarioSource(
         status.Report(texts.Format("status.analysis.scenarioApplied", chosen.Name));
     }
 
-    private async Task<Dialogs.ScenarioRow?> AskAsync(string name, string comment, Addressing.CellRange range, bool editableRange, CancellationToken ct)
+    private async Task<(Dialogs.ScenarioRow Row, Scenario? Values)?> AskAsync(string name, string comment, Addressing.CellRange range, bool editableRange, CancellationToken ct, Scenario? existing = null)
     {
         List<FormField> fields =
         [
@@ -150,14 +152,58 @@ public sealed class LedgerScenarioSource(
             new TextField("comment", texts["scenarios.comment"], comment),
         ];
         if (editableRange) fields.Add(new RangeField("range", texts["scenarios.range"], range.ToString(), sources.For(Dialogs.ReferenceShape.Range)));
+        var cells = existing is null || Context.Workbook is null ? [] : existing.Addresses.Order().Take(MaximumValueFields).ToList();
+        var initial = cells.ToDictionary(address => address, address => Shown(existing!.CellAt(address)));
+        foreach (var address in cells)
+            fields.Add(new TextField(ValueKey(address), ValueLabel(Sheet(Context.Workbook!), address), initial[address]));
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(new FormPromptView(texts["scenarios.explanation"], fields, texts),
             new DialogOptions { TitleKey = "dialog.scenarios.title" }, ct).ConfigureAwait(true);
         if (values is null) return null;
         var row = new Dialogs.ScenarioRow(null, (values["name"] as string ?? string.Empty).Trim(), (values["comment"] as string ?? string.Empty).Trim(),
             editableRange && Context.Workbook is { } workbook && reader.ReadLocal(workbook, values["range"] as string ?? string.Empty, Context.SheetIndex, Dialogs.ReferenceShape.Range) is { } read ? read : range);
-        if (planner.InvalidRows([row]).Count == 0) return row;
-        status.Report(texts.Format("status.scenarios.badName", 1), NotificationSeverity.Error);
-        return null;
+        if (planner.InvalidRows([row]).Count > 0)
+        {
+            status.Report(texts.Format("status.scenarios.badName", 1), NotificationSeverity.Error);
+            return null;
+        }
+        var changed = cells.Where(address => values.TryGetValue(ValueKey(address), out var typed) && (typed as string ?? string.Empty) != initial[address]).ToList();
+        return (row, changed.Count == 0 ? null : Edited(existing!, changed.ToDictionary(address => address, address => values[ValueKey(address)] as string ?? string.Empty)));
+    }
+
+    private const int MaximumValueFields = 32;
+
+    private static string ValueKey(Addressing.CellAddress address) => "value:" + address.ToA1();
+
+    private string ValueLabel(Worksheet sheet, Addressing.CellAddress address)
+    {
+        for (var column = address.Column - 1; column >= 0; column--)
+        {
+            var value = sheet.GetValue(new Addressing.CellAddress(address.Row, column));
+            if (value.Kind == Values.ValueKind.Text && value.ToString().Trim() is { Length: > 0 } label) return address.ToA1() + " · " + label;
+            if (value.Kind != Values.ValueKind.Empty) break;
+        }
+        return address.ToA1();
+    }
+
+    private string Shown(ScenarioCell cell) =>
+        cell.HasFormula ? "=" + cell.Formula : cell.Value.Kind == Values.ValueKind.Empty ? string.Empty
+            : cell.Value.Kind == Values.ValueKind.Number ? cell.Value.AsNumber().ToString(locale.Culture) : cell.Value.ToString();
+
+    private Scenario Edited(Scenario scenario, IReadOnlyDictionary<Addressing.CellAddress, string> typed)
+    {
+        var values = new Dictionary<Addressing.CellAddress, Values.CellValue>(scenario.Values);
+        var formulas = new Dictionary<Addressing.CellAddress, string>(scenario.Formulas);
+        foreach (var (address, text) in typed)
+        {
+            formulas.Remove(address);
+            if (text.StartsWith('=') && text.Length > 1)
+            {
+                formulas[address] = text[1..];
+                values[address] = Values.CellValue.Empty;
+            }
+            else values[address] = text.Length == 0 ? Values.CellValue.Empty : cellText.Parse(text);
+        }
+        return scenario with { Values = values, Formulas = formulas };
     }
 
     private Worksheet Sheet(Workbook workbook) => workbook.Sheets[Context.SheetIndex];

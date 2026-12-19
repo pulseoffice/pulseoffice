@@ -35,7 +35,17 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
 
     public WorkbookProtection Protection { get; set; } = WorkbookProtection.None;
 
-    public CalculationSettings Calculation { get; set; } = CalculationSettings.Default;
+    public CalculationSettings Calculation
+    {
+        get => _calculation;
+        set
+        {
+            _calculation = value ?? throw new ArgumentNullException(nameof(value));
+            NumberFormats.DateEpoch = value.DateEpoch;
+        }
+    }
+
+    private CalculationSettings _calculation = CalculationSettings.Default;
 
     public ConsolidationSettings? Consolidation { get; set; }
 

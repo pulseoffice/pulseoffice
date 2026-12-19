@@ -84,10 +84,14 @@ public interface IExternalDataService
     Task<ExternalDocument> OpenAsync(string location, ExternalDataFormat format, string? baseDirectory, CancellationToken ct);
 
     bool IsFailure(Exception exception);
+
+    ExternalDataFormat? FormatOf(string location);
 }
 
 public sealed class ExternalDataService(IExternalDataFetcher fetcher, ITabularSources sources) : IExternalDataService
 {
+    public ExternalDataFormat? FormatOf(string location) => sources.Guess(location);
+
     public async Task<ExternalDocument> OpenAsync(string location, ExternalDataFormat format, string? baseDirectory, CancellationToken ct)
     {
         var text = await fetcher.FetchAsync(location, baseDirectory, ct).ConfigureAwait(true);

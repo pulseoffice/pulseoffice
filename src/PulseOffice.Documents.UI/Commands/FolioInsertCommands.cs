@@ -32,7 +32,8 @@ public sealed class FolioInsertCommands(
     IFolioBookmarkActions bookmarkActions,
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
     PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null,
-    ISymbolRecents? symbols = null) : FolioCommandSet(context)
+    ISymbolRecents? symbols = null,
+    PulseOffice.Shell.ILinkedDocumentCreator<TextDocument>? linkedDocuments = null) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, string Text, string? Gesture)> _characters =
     [
@@ -195,6 +196,9 @@ public sealed class FolioInsertCommands(
         {
             ShowsTip = true,
             Tip = current is null ? null : effective.HyperlinkTip,
+            ShowsFrame = true,
+            Frame = current is null ? null : effective.HyperlinkFrame,
+            CreateDocument = linkedDocuments is null ? null : linkedDocuments.CreateAsync,
             Address = current ?? string.Empty,
             Text = editor.HasSelection ? editor.SelectedText().ReplaceLineEndings(" ") : null,
             TextEditable = !editor.HasSelection,
@@ -204,16 +208,17 @@ public sealed class FolioInsertCommands(
         if (await hyperlinks.AskAsync(request, ct).ConfigureAwait(true) is not { } choice || Editor is not { } target) return;
         if (choice.Remove)
         {
-            target.Apply((documents, range) => documents.MapRuns(target.Document, target.History, range, "remove-hyperlink", run => run with { Hyperlink = null, HyperlinkTip = null }), links.Range(target));
+            target.Apply((documents, range) => documents.MapRuns(target.Document, target.History, range, "remove-hyperlink", run => run with { Hyperlink = null, HyperlinkTip = null, HyperlinkFrame = null }), links.Range(target));
             return;
         }
         using (target.History.BeginTransaction("hyperlink"))
         {
             var address = links.Settle(target.Document, target.History, choice.Address);
             var tip = choice.Tip is { Length: > 0 } given ? given : null;
+            var frame = choice.Frame;
             if (target.HasSelection || current is not null)
             {
-                target.Apply((documents, range) => documents.MapRuns(target.Document, target.History, range, "hyperlink", run => run with { Hyperlink = address, HyperlinkTip = tip }), links.Range(target));
+                target.Apply((documents, range) => documents.MapRuns(target.Document, target.History, range, "hyperlink", run => run with { Hyperlink = address, HyperlinkTip = tip, HyperlinkFrame = frame }), links.Range(target));
                 return;
             }
             var shown = choice.Text.ReplaceLineEndings(" ");
@@ -221,7 +226,7 @@ public sealed class FolioInsertCommands(
             {
                 documents.InsertText(target.Document, target.History, at, shown);
                 documents.MapRuns(target.Document, target.History, DocumentRange.In(at.ParagraphId, at.Offset, at.Offset + shown.Length), "hyperlink",
-                    run => run with { Hyperlink = address, HyperlinkTip = tip });
+                    run => run with { Hyperlink = address, HyperlinkTip = tip, HyperlinkFrame = frame });
             }, "hyperlink");
         }
     }

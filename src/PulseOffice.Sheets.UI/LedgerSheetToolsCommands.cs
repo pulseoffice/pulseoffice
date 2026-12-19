@@ -70,7 +70,9 @@ public sealed class LedgerSheetToolsCommands(
         {
             if (sheet.Comments.Count == 0) return false;
 
+            var removed = sheet.Comments.Count;
             sheet.Comments.Clear();
+            status.Report(texts.Format("status.comments.removedAll", removed));
             return true;
         }, sheet => sheet.Comments.Count > 0),
 

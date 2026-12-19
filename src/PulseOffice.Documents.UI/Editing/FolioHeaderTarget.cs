@@ -8,6 +8,17 @@ public interface IFolioHeaderTarget
     BlockContainer Shown(FolioEditor editor, PageStyle style, HeaderFooterContent region);
 
     BlockContainer OnPage(FolioEditor editor, PageStyle style, HeaderFooterContent region, int index);
+
+    int CaretPage(FolioEditor editor);
+
+    HeaderVariant VariantOn(FolioEditor editor, PageStyle style, int index);
+}
+
+public enum HeaderVariant
+{
+    Default,
+    First,
+    Even,
 }
 
 public sealed class FolioHeaderTarget(IFolioPageJump pages, IBlockTree tree) : IFolioHeaderTarget
@@ -21,7 +32,24 @@ public sealed class FolioHeaderTarget(IFolioPageJump pages, IBlockTree tree) : I
         if (variants.FirstOrDefault(container => Holds(container, editor.Caret.ParagraphId)) is { } holding) return holding;
         var layout = editor.Layout.Pages;
         if (layout.Count == 0) return region.Default;
-        return OnPage(editor, style, region, Math.Clamp(pages.PageOf(editor, editor.Caret), 1, layout.Count) - 1);
+        return OnPage(editor, style, region, CaretPage(editor));
+    }
+
+    public int CaretPage(FolioEditor editor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        var count = editor.Layout.Pages.Count;
+        return count == 0 ? 0 : Math.Clamp(pages.PageOf(editor, editor.Caret), 1, count) - 1;
+    }
+
+    public HeaderVariant VariantOn(FolioEditor editor, PageStyle style, int index)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        ArgumentNullException.ThrowIfNull(style);
+        var layout = editor.Layout.Pages;
+        if (index < 0 || index >= layout.Count) return HeaderVariant.Default;
+        if (style.FirstPageDifferent && (index == 0 || layout[index - 1].StyleName != layout[index].StyleName)) return HeaderVariant.First;
+        return style.EvenPagesDifferent && (index + 1) % 2 == 0 ? HeaderVariant.Even : HeaderVariant.Default;
     }
 
     public BlockContainer OnPage(FolioEditor editor, PageStyle style, HeaderFooterContent region, int index)
@@ -36,10 +64,12 @@ public sealed class FolioHeaderTarget(IFolioPageJump pages, IBlockTree tree) : I
         var shown = new[] { page.Header, page.Footer }.OfType<PulseOffice.Documents.Layout.Tree.AreaBox>()
             .SelectMany(area => area.Lines).Select(line => line.ParagraphId).ToHashSet(StringComparer.Ordinal);
         if (variants.FirstOrDefault(container => tree.Paragraphs(container).Any(paragraph => shown.Contains(paragraph.Id))) is { } laid) return laid;
-        var first = style.FirstPageDifferent && (index == 0 || layout[index - 1].StyleName != page.StyleName);
-        if (first) return region.First ?? region.Default;
-        var even = style.EvenPagesDifferent && (index + 1) % 2 == 0;
-        return even ? region.Even ?? region.Default : region.Default;
+        return VariantOn(editor, style, index) switch
+        {
+            HeaderVariant.First => region.First ?? region.Default,
+            HeaderVariant.Even => region.Even ?? region.Default,
+            _ => region.Default,
+        };
     }
 
     private bool Holds(BlockContainer container, string paragraphId) =>

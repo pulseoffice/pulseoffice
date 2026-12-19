@@ -27,7 +27,9 @@ public sealed class LedgerChartEditSources(
     {
         Culture = _locale.Culture,
         Data = definition => chartData.Extract(workbook, definition),
-        RangeValidator = text => CellRange.TryParseA1(text, out _),
+        RangeValidator = text => SourceReference(workbook, text) is not null,
+        ShownRange = shown => ShownRange(workbook, shown, sheetIndex),
+        Settle = edited => Settled(workbook, edited),
         RangePicker = referenceSources.Picker(Dialogs.ReferenceShape.Range),
         SeriesRanges = new ChartSeriesRangeEditing(
             settings => _sourceLayout.Expand(chartSettings.Apply(chart, settings with { SeriesSources = null })),
@@ -38,6 +40,26 @@ public sealed class LedgerChartEditSources(
                 text => _tableSources.Describe(text) is { } described ? new ChartTableColumn(described.Table, described.Column) : null,
                 _tableSources.Reference)),
     };
+
+    private string? ShownRange(Workbook workbook, ChartDefinition chart, int sheetIndex) =>
+        !string.IsNullOrEmpty(chart.SourceSheet) && workbook.FindSheet(chart.SourceSheet) is { } source
+            && workbook.IndexOf(source) != sheetIndex && CellRange.TryParseA1(chart.SourceRange, out var range)
+            ? _references.Write(source.Name, range)
+            : chart.SourceRange;
+
+    private ChartDefinition Settled(Workbook workbook, ChartDefinition chart) =>
+        SourceReference(workbook, chart.SourceRange) is { Sheet: { } sheet } reference
+            ? chart with { SourceSheet = sheet, SourceRange = reference.Range.ToString() }
+            : chart;
+
+    private (string? Sheet, CellRange Range)? SourceReference(Workbook workbook, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var split = new SheetReferenceText().Split(text.Trim().TrimStart('='));
+        if (!CellRange.TryParseA1(split.Local, out var range)) return null;
+        if (split.Sheet is null) return (null, range);
+        return workbook.FindSheet(split.Sheet) is { } found ? (found.Name, range) : null;
+    }
 
     private string? SeriesReference(Workbook workbook, ChartDefinition chart, int sheetIndex, string text)
     {

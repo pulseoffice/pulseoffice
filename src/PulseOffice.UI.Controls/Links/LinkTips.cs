@@ -11,12 +11,20 @@ public interface ILinkTips
     void Show(Control target, string? text, Rect? beside = null);
 }
 
-public sealed class LinkTips : ILinkTips
+public sealed class LinkTips(PulseOffice.Localization.ITextCatalog? texts = null) : ILinkTips
 {
     private const double Gap = 4;
 
     public string? Text(string? link, string? tip) =>
-        link is not { Length: > 0 } ? null : tip is { Length: > 0 } ? tip : link;
+        link is not { Length: > 0 } ? null : tip is { Length: > 0 } ? tip : Destination(link);
+
+    private string Destination(string link)
+    {
+        if (texts is null || link.Length < 2 || link[0] != '#') return link;
+        var bar = link.LastIndexOf('|');
+        var name = Uri.UnescapeDataString(bar > 1 ? link[1..bar] : link[1..]);
+        return texts.Format("link.tip.goTo", name);
+    }
 
     public void Show(Control target, string? text, Rect? beside = null)
     {

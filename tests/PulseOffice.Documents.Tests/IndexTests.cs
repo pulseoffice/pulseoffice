@@ -38,6 +38,31 @@ public sealed class IndexTests
     private IReadOnlyList<string> Lines => [.. _f.Tree.Paragraphs(Index.Content).Select(paragraph => paragraph.Text)];
 
     [Fact]
+    public void ContentsEntriesWhoseStyleHasNoTabStopGetARightDottedTabAtTheTextWidth()
+    {
+        _f.Document.Styles.Paragraph.Find(DefaultStyleNames.ContentsLevel(1))!.Paragraph = new ParagraphProperties();
+        Build(("", DefaultStyleNames.TextBody), ("Uno", DefaultStyleNames.HeadingLevel(1)));
+
+        _f.IndexEditing.Insert(_f.Document, _f.History, new DocumentPosition("p100", 0), new IndexDefinition(IndexKind.Contents), _pages);
+
+        var entry = _f.Tree.Paragraphs(Index.Content).Single(paragraph => paragraph.Text.Contains('\t', StringComparison.Ordinal));
+        var stop = Assert.Single(entry.Content.TabStops!);
+        Assert.Equal(TabAlignment.Right, stop.Alignment);
+        Assert.Equal(TabLeader.Dots, stop.Leader);
+        Assert.True(stop.Position > 300);
+    }
+
+    [Fact]
+    public void ContentsEntriesKeepTheirStyleTabStop()
+    {
+        Build(("", DefaultStyleNames.TextBody), ("Uno", DefaultStyleNames.HeadingLevel(1)));
+
+        _f.IndexEditing.Insert(_f.Document, _f.History, new DocumentPosition("p100", 0), new IndexDefinition(IndexKind.Contents), _pages);
+
+        Assert.All(_f.Tree.Paragraphs(Index.Content), paragraph => Assert.Null(paragraph.Content.TabStops));
+    }
+
+    [Fact]
     public void AnIndexGoesOnlyIntoTheBodyNeverIntoANote()
     {
         Build(("", DefaultStyleNames.TextBody), ("Uno", DefaultStyleNames.HeadingLevel(1)));

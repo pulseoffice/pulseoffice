@@ -289,7 +289,10 @@ public sealed class DocxReader : ITextDocumentReader
             {
                 var nextColumn = _sections.NextColumn(span.Properties);
                 var columns = _sections.Columns(span.Properties);
-                if ((nextColumn || columns != current.Columns with { BalancedBeforeSection = false }) && end > span.FirstBlock) wraps.Add((span.FirstBlock, end, columns, nextColumn));
+                var plain = !nextColumn && columns == current.Columns with { BalancedBeforeSection = false };
+                var resumes = plain && wraps.Count > 0 && wraps[^1].End == span.FirstBlock;
+                var restartsLines = plain && _sections.LineNumberRestart(resolved) is not null;
+                if (end > span.FirstBlock && !resumes && !restartsLines) wraps.Add((span.FirstBlock, end, columns, nextColumn));
                 if (_sections.LineNumberRestart(resolved) is { } lineStart) RestartLines(document, span.FirstBlock, end, lineStart);
                 continue;
             }

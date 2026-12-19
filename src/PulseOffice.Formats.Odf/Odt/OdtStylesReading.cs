@@ -281,9 +281,8 @@ internal sealed class OdtStylesReader(
     private Twip Content(XElement properties, HeaderFooterContent region)
     {
         if (measure.Twips((string?)properties.Attribute(Fo + "min-height")) is not { } height) return region.MinimumHeight;
-        if ((string?)properties.Attribute(Style + "dynamic-spacing") != "true") return new Twip(Math.Max(0, height.Value - region.Spacing.Value));
-        region.Spacing = Twip.Zero;
-        return height;
+        region.DynamicSpacing = (string?)properties.Attribute(Style + "dynamic-spacing") == "true";
+        return new Twip(Math.Max(0, height.Value - region.Spacing.Value));
     }
 
     private Twip Margin(XElement properties, string name) =>

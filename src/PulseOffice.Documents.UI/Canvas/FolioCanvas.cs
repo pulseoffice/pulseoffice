@@ -45,7 +45,8 @@ public sealed record FolioCanvasServices(
     Editing.IFolioLinkTips LinkTips,
     Editing.IFolioFindHighlights Found,
     IFolioRegionTags RegionTags,
-    PulseOffice.Platform.ISelectionClipboard Primary)
+    PulseOffice.Platform.ISelectionClipboard Primary,
+    Editing.IFolioCommentInPlace CommentInPlace)
 {
     public PulseOffice.Documents.Objects.IGroupMemberText GroupText { get; init; } = new PulseOffice.Documents.Objects.GroupMemberText();
 
@@ -66,6 +67,8 @@ public sealed class FolioCanvas : Control
     public static readonly StyledProperty<IBrush?> AccentProperty = AvaloniaProperty.Register<FolioCanvas, IBrush?>(nameof(Accent));
 
     private readonly FolioEditor _editor;
+
+    public FolioEditor Editor => _editor;
     private readonly FolioCanvasServices _services;
     private readonly ScrollViewer _scroll;
     private readonly DispatcherTimer _blink;
@@ -104,6 +107,7 @@ public sealed class FolioCanvas : Control
             _services.ViewLayout.Changed += OnMarksChanged;
             _services.Spotlight.Changed += OnMarksChanged;
             _services.FieldNames.Changed += OnMarksChanged;
+            _editor.VisitedLinks.Changed += OnMarksChanged;
         };
         DetachedFromVisualTree += (_, _) =>
         {
@@ -111,6 +115,7 @@ public sealed class FolioCanvas : Control
             _services.ViewLayout.Changed -= OnMarksChanged;
             _services.Spotlight.Changed -= OnMarksChanged;
             _services.FieldNames.Changed -= OnMarksChanged;
+            _editor.VisitedLinks.Changed -= OnMarksChanged;
         };
         _scroll.ScrollChanged += (_, e) =>
         {
@@ -196,6 +201,11 @@ public sealed class FolioCanvas : Control
         Wake();
     }
 
+    public bool MenuOverText { get; private set; } = true;
+
+    private bool NearCaret(Point pointer) =>
+        Caret() is { } caret && Math.Abs(pointer.X - caret.X) <= Math.Max(4, caret.Height * 0.75) && pointer.Y >= caret.Top - 2 && pointer.Y <= caret.Bottom + 2;
+
     public Rect CaretRectangle
     {
         get
@@ -277,16 +287,16 @@ public sealed class FolioCanvas : Control
 
     public IReadOnlyList<PageSlot> Slots => _arrangement.Pages;
 
-    private DeskLayout Arrangement() => _services.ViewLayout.Mode == FolioViewMode.Print ? _services.ViewLayout.Desk : DeskLayout.Single;
+    private DeskLayout Arrangement() => _services.ViewLayout.ModeOf(_editor) == FolioViewMode.Print ? _services.ViewLayout.Desk : DeskLayout.Single;
 
     private IReadOnlyList<(double Top, double Bottom)>? Crops() =>
-        _services.ViewLayout.Mode == FolioViewMode.Print && !_services.ViewLayout.Whitespace
+        _services.ViewLayout.ModeOf(_editor) == FolioViewMode.Print && !_services.ViewLayout.Whitespace
             ? [.. _editor.DisplayLayout.Pages.Select(page => (Math.Max(0, page.Content.Y - 4), Math.Max(0, page.Height - page.Content.Bottom - 4)))]
             : null;
 
     private bool FitWeb(double viewportWidth)
     {
-        PulseOffice.Documents.Layout.Flow.ContinuousPage? wanted = _services.ViewLayout.Mode switch
+        PulseOffice.Documents.Layout.Flow.ContinuousPage? wanted = _services.ViewLayout.ModeOf(_editor) switch
         {
             FolioViewMode.Web => new(Math.Max(144, Math.Round((viewportWidth - PageDesk.Margin * 2 - Sidebar) / ((Zoom.Mode == ViewZoomMode.Fixed ? Zoom.Factor : 1) * PageDesk.PointsToPixels)))),
             FolioViewMode.Draft => new(null),
@@ -329,7 +339,7 @@ public sealed class FolioCanvas : Control
         var bottom = _scroll.Viewport.Height > 0 ? _scroll.Offset.Y + _scroll.Viewport.Height + 50 : Bounds.Height;
         var cells = _editor.Preedit is null ? _editor.CellRange() : null;
         var selection = cells is null ? _overlays.SelectionMap() : [];
-        var marks = _services.FieldNames.Apply(_services.Spotlight.Apply(_services.Lines.Apply(_services.Marks.Current with { ChangeBar = _services.Bars.For(_editor.Document) }, _editor.Document, layout), _editor.Document));
+        var marks = _editor.VisitedLinks.Apply(_services.FieldNames.Apply(_services.Spotlight.Apply(_services.Lines.Apply(_services.Marks.Current with { ChangeBar = _services.Bars.For(_editor.Document) }, _editor.Document, layout), _editor.Document)), _editor.Document);
         var sheet = _services.Comments.Shows(_editor.Document) ? _services.Comments.Sheet(_editor.Document) : null;
         var current = sheet is null ? null : sheet.Anchors.LastOrDefault(anchor => _overlays.Covers(anchor, _editor.Caret))?.Comment.Id;
         var controls = _overlays.ControlRanges(layout, marks.FieldShadings);
@@ -366,7 +376,7 @@ public sealed class FolioCanvas : Control
         PaintPendingLayout(context);
         PaintCaret(context, layout);
         PaintOffer(context);
-        PaintSketch(context);
+        Sketching.Paint(context, Accent ?? Brushes.DodgerBlue);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -383,7 +393,10 @@ public sealed class FolioCanvas : Control
                 e.Handled = true;
                 return;
             }
-            if (PositionAt(point.Position) is { } at && !Inside(at)) _editor.PlaceCaret(at, false);
+            var placed = PositionAt(point.Position);
+            var inSelection = placed is { } spot && Inside(spot);
+            if (placed is { } at && !inSelection) _editor.PlaceCaret(at, false);
+            MenuOverText = inSelection || placed is not null && NearCaret(point.Position);
             MenuRequested?.Invoke(this, EventArgs.Empty);
             e.Handled = true;
             return;
@@ -415,6 +428,8 @@ public sealed class FolioCanvas : Control
         if (BalloonAt(point.Position) is { } balloon && _services.Comments.Sheet(_editor.Document).Anchors.FirstOrDefault(anchor => anchor.Comment.Id == balloon) is { } chosen)
         {
             _editor.Select(chosen.Start, chosen.End);
+            if (e.ClickCount >= 2 && BalloonBounds(point.Position) is { } bounds)
+                _services.CommentInPlace.Edit(_editor, new PulseOffice.UI.Controls.Review.CommentPlace(this, bounds), balloon);
             e.Handled = true;
             return;
         }
@@ -517,9 +532,8 @@ public sealed class FolioCanvas : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (Drawing && Sketch.Active && PagePoint(e.GetPosition(this), _sketchPage) is { } drawn)
+        if (Sketching.Move(e.GetPosition(this), e.GetCurrentPoint(this).Properties.IsLeftButtonPressed))
         {
-            Sketch.Move(_services.Tools.Tool, drawn, e.GetCurrentPoint(this).Properties.IsLeftButtonPressed);
             InvalidateVisual();
             e.Handled = true;
             return;
@@ -594,35 +608,25 @@ public sealed class FolioCanvas : Control
 
     private ColumnDrag? _column;
 
-    private PulseOffice.UI.Controls.Drawing.FreeformSketch? _sketch;
-    private int _sketchPage = -1;
+    private FolioCanvasSketching? _sketching;
 
-    private PulseOffice.UI.Controls.Drawing.FreeformSketch Sketch => _sketch ??= new(_services.Authoring, 6 / Math.Max(0.1, Scale));
+    private FolioCanvasSketching Sketching => _sketching ??= new(_services.Tools, _services.Authoring, () => _arrangement, sketch => Drawn?.Invoke(this, sketch));
 
     public event EventHandler<DrawnSketch>? Drawn;
 
-    private bool Drawing => _services.Tools.Tool is not (PulseOffice.UI.Controls.Drawing.DrawingTool.None or PulseOffice.UI.Controls.Drawing.DrawingTool.TextBox);
+    private bool Drawing => Sketching.Drawing;
 
     public void CancelDrawing()
     {
-        Sketch.Cancel();
-        _sketchPage = -1;
-        _services.Tools.Finish();
+        Sketching.Cancel();
         InvalidateVisual();
     }
 
     public bool CompleteDrawing()
     {
-        if (!Sketch.Active) return false;
-        Deliver(Sketch.Complete(_services.Tools.Tool, _services.Tools.Filled, false));
+        if (!Sketching.Complete()) return false;
+        InvalidateVisual();
         return true;
-    }
-
-    private PulseOffice.Drawing.Shapes.ShapePoint? PagePoint(Point point, int page)
-    {
-        if (page < 0 || page >= _arrangement.Pages.Count) return null;
-        var slot = _arrangement.Pages[page];
-        return new PulseOffice.Drawing.Shapes.ShapePoint((point.X - slot.X) / Scale, (point.Y - slot.Y) / Scale);
     }
 
     private async Task PastePrimaryAsync()
@@ -643,33 +647,9 @@ public sealed class FolioCanvas : Control
     {
         if (!Drawing || _editor.ReadOnly()) return false;
         e.Handled = true;
-        var page = Sketch.Active ? _sketchPage : _arrangement.Pages.FirstOrDefault(slot => slot.Contains(point.X, point.Y))?.Index ?? -1;
-        if (PagePoint(point, page) is not { } at) return true;
-        _sketchPage = page;
-        if (!Sketch.Begin(_services.Tools.Tool, at, e.ClickCount, _services.Tools.Filled, out var done)) return true;
-        if (_services.Tools.Tool is PulseOffice.UI.Controls.Drawing.DrawingTool.Freehand or PulseOffice.UI.Controls.Drawing.DrawingTool.Frame or PulseOffice.UI.Controls.Drawing.DrawingTool.Connector)
-            e.Pointer.Capture(this);
-        if (done is not null || !Sketch.Active) Deliver(done);
+        if (Sketching.Begin(point, e.ClickCount, out var capture) && capture) e.Pointer.Capture(this);
         InvalidateVisual();
         return true;
-    }
-
-    private void Deliver(PulseOffice.UI.Controls.Drawing.SketchResult? result)
-    {
-        var page = _sketchPage;
-        var tool = _services.Tools.Tool;
-        var filled = _services.Tools.Filled;
-        _sketchPage = -1;
-        _services.Tools.Finish();
-        if (result is not null && page >= 0) Drawn?.Invoke(this, new DrawnSketch(page, tool, filled, result));
-        InvalidateVisual();
-    }
-
-    private void PaintSketch(DrawingContext context)
-    {
-        if (!Sketch.Active || _sketchPage < 0 || _sketchPage >= _arrangement.Pages.Count) return;
-        var slot = _arrangement.Pages[_sketchPage];
-        Sketch.Paint(context, point => new Point(slot.X + point.X * Scale, slot.Y + point.Y * Scale), Accent ?? Brushes.DodgerBlue);
     }
 
     private RegionOffer? _offer;
@@ -744,10 +724,10 @@ public sealed class FolioCanvas : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (Drawing && Sketch.Active && Sketch.Release(_services.Tools.Tool, _services.Tools.Filled) is { } released)
+        if (Sketching.Release())
         {
             e.Pointer.Capture(null);
-            Deliver(released);
+            InvalidateVisual();
             e.Handled = true;
             return;
         }
@@ -842,11 +822,20 @@ public sealed class FolioCanvas : Control
     {
         if (_services.Queries.Caret(layout, _editor.DisplayCaret) is not { } caret || caret.Page >= layout.Pages.Count || caret.Page >= _arrangement.Pages.Count) return null;
         var paragraph = _editor.DisplayCaret.ParagraphId;
-        var owner = layout.Pages[caret.Page].TurnedFrames.FirstOrDefault(item => item.Lines.Any(line => line.ParagraphId == paragraph && caret.Y >= line.Top - 0.5 && caret.Y <= line.Top + line.Line.Height + 0.5));
-        if (owner is null) return null;
+        var turns = layout.Pages[caret.Page].TurnsOf(line => line.ParagraphId == paragraph && caret.Y >= line.Top - 0.5 && caret.Y <= line.Top + line.Line.Height + 0.5);
+        if (turns.Count == 0) return null;
         var slot = _arrangement.Pages[caret.Page];
-        var bounds = new Rect(slot.X + owner.Bounds.X * Scale, slot.Y + owner.Bounds.Y * Scale, owner.Bounds.Width * Scale, owner.Bounds.Height * Scale);
-        return context.PushTransform(new ObjectTransform(owner.RotationDegrees).Around(bounds));
+        return context.PushTransform(turns.Reverse().Aggregate(Matrix.Identity, (matrix, owner) =>
+            matrix * new ObjectTransform(owner.RotationDegrees).Around(new Rect(slot.X + owner.Bounds.X * Scale, slot.Y + owner.Bounds.Y * Scale, owner.Bounds.Width * Scale, owner.Bounds.Height * Scale))));
+    }
+
+    public Rect? BalloonBounds(Point point)
+    {
+        if (SlotAt(point) is not { } slot || !_balloons.TryGetValue(slot.Index, out var balloons)) return null;
+        var local = new Point((point.X - slot.X) / Scale, (point.Y - slot.Y) / Scale);
+        return balloons.FirstOrDefault(balloon => balloon.Bounds.Contains(local)) is { } found
+            ? new Rect(slot.X + found.Bounds.X * Scale, slot.Y + found.Bounds.Y * Scale, found.Bounds.Width * Scale, found.Bounds.Height * Scale)
+            : null;
     }
 
     public string? BalloonAt(Point point)

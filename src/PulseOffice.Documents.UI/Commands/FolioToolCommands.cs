@@ -27,6 +27,7 @@ public sealed record FolioToolServices(
     PulseOffice.UI.Controls.Themes.IThemePaletteGallery ThemeGallery,
     IStatusBarService Status,
     PulseOffice.UI.Controls.Pages.IPageNumberPositionGalleries PageNumbers,
+    IFolioHeaderTarget Headers,
     FolioToolViews Views,
     ITextCatalog Texts);
 
@@ -170,20 +171,37 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
         };
         var total = values.Flag("total");
         var format = _pageNumberFormats[values.Choice("format", _pageNumberFormats.Length)];
-        var style = editor.Document.Styles.Page.Find(editor.Layout.Pages.FirstOrDefault()?.StyleName ?? editor.Document.InitialPageStyle) ?? editor.Document.Styles.Page.All[0];
+        var pageIndex = services.Headers.CaretPage(editor);
+        var pageStyleName = editor.Layout.Pages.Count > pageIndex ? editor.Layout.Pages[pageIndex].StyleName : editor.Document.InitialPageStyle;
+        var style = editor.Document.Styles.Page.Find(pageStyleName) ?? editor.Document.Styles.Page.All[0];
+        var variant = services.Headers.VariantOn(editor, style, pageIndex);
         var inserted = string.Empty;
         using var transaction = editor.History.BeginTransaction("page-number");
         editor.Change(() =>
         {
-            var region = header ? style.Header : style.Footer;
-            if (!region.Enabled || style.NumberFormat != format)
+            HeaderFooterContent Region(PageStyle page) => header ? page.Header : page.Footer;
+            var missing = variant switch
+            {
+                HeaderVariant.First => Region(style).First is null,
+                HeaderVariant.Even => Region(style).Even is null,
+                _ => false,
+            };
+            if (!Region(style).Enabled || style.NumberFormat != format || missing)
                 services.Styles.Change(editor.Document, editor.History, editor.Document.Styles.Page, style.Name, target =>
                 {
-                    (header ? target.Header : target.Footer).Enabled = true;
+                    var region = Region(target);
+                    region.Enabled = true;
+                    if (variant == HeaderVariant.First) region.First ??= new PulseOffice.Documents.Blocks.BlockContainer();
+                    if (variant == HeaderVariant.Even) region.Even ??= new PulseOffice.Documents.Blocks.BlockContainer();
                     target.NumberFormat = format;
                 }, "page-number");
-            var current = editor.Document.Styles.Page.Find(style.Name) ?? style;
-            var container = (header ? current.Header : current.Footer).Default;
+            var current = Region(editor.Document.Styles.Page.Find(style.Name) ?? style);
+            var container = variant switch
+            {
+                HeaderVariant.First => current.First ?? current.Default,
+                HeaderVariant.Even => current.Even ?? current.Default,
+                _ => current.Default,
+            };
             TextRun[] runs = total
                 ? [new TextRun("1") { Field = TextFieldKind.PageNumber }, new TextRun(" / "), new TextRun("1") { Field = TextFieldKind.PageCount }]
                 : [new TextRun("1") { Field = TextFieldKind.PageNumber }];

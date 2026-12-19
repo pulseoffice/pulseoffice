@@ -15,6 +15,8 @@ public sealed record FolioMailMergeFlowRequest(TextDocument Document, MergeData?
     public required Func<DataImportChoice?, CancellationToken, Task<MergeData?>> Load { get; init; }
 
     public required Action<string> Insert { get; init; }
+
+    public Func<CancellationToken, Task<MergeData?>>? LoadFile { get; init; }
 }
 
 public sealed record FolioMailMergeOutcome(MergeData Data, FolioMergePlan Plan);
@@ -60,12 +62,29 @@ public sealed class FolioMailMergeFlow(
         else fields.Content = Fields(null, request.Insert);
 
         var start = request.Data is null && request.StartStep >= PreviewStep ? SourceStep : request.StartStep;
+        var fromFile = false;
+        Control sourceBody = source;
+        if (request.LoadFile is { } loadFile)
+        {
+            var file = new Button { Content = texts["folio.mailMerge.fromFile"], HorizontalAlignment = HorizontalAlignment.Left };
+            file.Classes.Add("dialogQuiet");
+            AutomationProperties.SetName(file, texts["folio.mailMerge.fromFile"]);
+            file.Click += async (_, _) =>
+            {
+                if (await loadFile(ct).ConfigureAwait(true) is not { } data) return;
+                fromFile = true;
+                Use(data);
+                flow?.Go(FieldsStep);
+            };
+            sourceBody = new StackPanel { Spacing = 8, Children = { file, source } };
+        }
         flow = new StepFlowView(
         [
-            new FlowStep(texts["flow.step.source"], source)
+            new FlowStep(texts["flow.step.source"], sourceBody)
             {
                 LeaveAsync = async () =>
                 {
+                    if (fromFile && flowState.Data is not null) return true;
                     if (!await source.LeaveAsync().ConfigureAwait(true)) return false;
                     if (await request.Load(source.KeepsCurrent ? null : source.Choice, ct).ConfigureAwait(true) is not { } data) return false;
                     Use(data);

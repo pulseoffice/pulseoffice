@@ -33,6 +33,10 @@ public sealed record TablePropertiesChoice(
     public CellTextDirection Direction { get; init; }
 
     public PulseOffice.Documents.Editing.Tables.TableWidthChoice? Width { get; init; }
+
+    public TableTextFlow? Flow { get; init; }
+
+    public IReadOnlyList<double>? ColumnPoints { get; init; }
 }
 
 public interface IFolioTableDialogs
@@ -136,13 +140,13 @@ public sealed class FolioTableDialogs(
         ArgumentNullException.ThrowIfNull(selection);
         var table = selection.Table;
         var frame = framing.FrameOf(selection);
+        var rowsBreak = table.Rows.All(row => row.AllowBreakAcrossPages);
+        var columnCount = table.ColumnCount;
         FormTab[] tabs =
         [
             new(texts["folio.table.properties.table"], texts["folio.table.properties.table.explanation"],
             [
                 new TextField("name", texts["folio.table.properties.name"], table.Name ?? string.Empty),
-                new NumberField("header", texts["folio.table.properties.headerRows"], table.HeaderRows, 0, table.Rows.Count) { Integer = true },
-                new CheckField("repeat", texts["command.folio.table.headingRepeat.title"], table.RepeatHeaderRows),
                 new IconChoiceField("placement", texts["folio.table.properties.placement"],
                     [.. _placements.Select(placement => new IconChoice(placement.ToString(), $"folio.table.place{placement}", texts[$"folio.table.properties.place.{placement.ToString().ToLowerInvariant()}"]))], icons,
                     Math.Max(0, Array.IndexOf(_placements, table.Alignment))) { ShowLabels = true },
@@ -150,8 +154,28 @@ public sealed class FolioTableDialogs(
                 new ChoiceField("widthMode", texts["folio.table.properties.widthMode"],
                     [texts["folio.table.properties.widthMode.fixed"], texts["folio.table.properties.widthMode.percent"], texts["folio.table.properties.widthMode.automatic"]],
                     table.AutoWidth ? 2 : table.WidthPercent is not null ? 1 : 0),
-                new NumberField("width", texts["folio.table.properties.width"], Math.Round(PulseOffice.Foundation.Units.Twip.FromPoints(table.Columns.Sum(column => column.ToPoints())).ToCentimeters(), 2), 0.5, 100, 0.1) { Unit = "cm", ShownWhen = current => current.Choice("widthMode", 3) == 0 },
+                new NumberField("width", texts["folio.table.properties.width"], Centimeters(table.Columns.Sum(column => column.ToPoints())), 0.5, 100, 0.1) { Unit = "cm", ShownWhen = current => current.Choice("widthMode", 3) == 0 },
                 new NumberField("percent", texts["folio.table.properties.percent"], Math.Round(table.WidthPercent ?? 100, 1), 1, 1000, 1) { Unit = "%", ShownWhen = current => current.Choice("widthMode", 3) == 1 },
+            ])
+            {
+                LivePreview = feed => PlacementPreview(feed, table, textWidth),
+            },
+            new(texts["folio.table.properties.flow"], texts["folio.table.properties.flow.explanation"],
+            [
+                new CheckField("pageBreak", texts["folio.table.properties.pageBreak"], table.PageBreakBefore),
+                new CheckField("keepWithNext", texts["folio.table.properties.keepWithNext"], table.KeepWithNext),
+                new CheckField("allowSplit", texts["folio.table.properties.allowSplit"], table.AllowSplit),
+                new CheckField("allowRowBreak", texts["folio.table.properties.allowRowBreak"], rowsBreak),
+                new NumberField("header", texts["folio.table.properties.headerRows"], table.HeaderRows, 0, table.Rows.Count) { Integer = true },
+                new CheckField("repeat", texts["command.folio.table.headingRepeat.title"], table.RepeatHeaderRows),
+            ])
+            {
+                LivePreview = feed => PlacementPreview(feed, table, textWidth),
+            },
+            new(texts["folio.table.properties.columns"], texts["folio.table.properties.columns.explanation"],
+            [
+                .. Enumerable.Range(0, columnCount).Select(column => (FormField)new NumberField(ColumnKey(column),
+                    string.Format(CultureInfo.CurrentCulture, texts["folio.table.properties.column"], Letters(column)), Centimeters(table.Columns[column].ToPoints()), 0.1, 100, 0.1) { Unit = "cm" }),
             ])
             {
                 LivePreview = feed => PlacementPreview(feed, table, textWidth),
@@ -174,6 +198,8 @@ public sealed class FolioTableDialogs(
             ]),
         ];
         if (await tabbed.AskAsync("command.folio.table.properties.title", tabs, ct).ConfigureAwait(true) is not { } values) return null;
+        var allowRowBreak = values.Flag("allowRowBreak");
+        var columns = ColumnPoints(values, table);
         return new TablePropertiesChoice(
             values.Text("name"),
             (int)Math.Round(values.Number("header", table.HeaderRows)),
@@ -192,8 +218,20 @@ public sealed class FolioTableDialogs(
                 (PulseOffice.Documents.Editing.Tables.TableWidthMode)values.Choice("widthMode", 3),
                 PulseOffice.Foundation.Units.Twip.FromCentimeters(values.Number("width", 0)).ToPoints(),
                 values.Number("percent", 100)),
+            Flow = new TableTextFlow(values.Flag("pageBreak"), values.Flag("keepWithNext"), values.Flag("allowSplit"), allowRowBreak == rowsBreak ? null : allowRowBreak),
+            ColumnPoints = columns.Zip(table.Columns).Any(pair => Math.Abs(pair.First - Centimeters(pair.Second.ToPoints()) * PointsPerCentimeter) > 0.5) ? columns : null,
         };
     }
+
+    private const double PointsPerCentimeter = 72 / 2.54;
+
+    private double Centimeters(double points) => Math.Round(points / PointsPerCentimeter, 2);
+
+    private string ColumnKey(int column) => "column" + column.ToString(CultureInfo.InvariantCulture);
+
+    private double[] ColumnPoints(IReadOnlyDictionary<string, object> values, TableBlock table) =>
+        [.. Enumerable.Range(0, table.ColumnCount).Select(column =>
+            values.ContainsKey(ColumnKey(column)) ? values.Number(ColumnKey(column), 0) * PointsPerCentimeter : Centimeters(table.Columns[column].ToPoints()) * PointsPerCentimeter)];
 
     private TableAlignment Placement(IReadOnlyDictionary<string, object> values) =>
         values.ContainsKey("placement") ? _placements[values.Choice("placement", _placements.Length)] : TableAlignment.Left;
@@ -201,13 +239,25 @@ public sealed class FolioTableDialogs(
     private TablePlacementPreview PlacementPreview(IFormValuesFeed feed, TableBlock table, double textWidth)
     {
         var preview = new TablePlacementPreview();
-        var tableWidth = table.Columns.Sum(column => column.ToPoints());
         void Refresh()
         {
             var values = feed.Current;
+            var columns = ColumnPoints(values, table);
+            var natural = columns.Sum();
+            var width = !values.ContainsKey("widthMode") ? natural : values.Choice("widthMode", 3) switch
+            {
+                1 => textWidth * values.Number("percent", 100) / 100,
+                2 => natural,
+                _ => columns.Zip(table.Columns).Any(pair => Math.Abs(pair.First - Centimeters(pair.Second.ToPoints()) * PointsPerCentimeter) > 0.5)
+                    ? natural
+                    : values.Number("width", Centimeters(natural)) * PointsPerCentimeter,
+            };
             var indent = values.ContainsKey("indent") ? values.Number("indent", 0) : table.Indent.ToCentimeters();
-            preview.Sketch = new TablePlacementSketch(textWidth, tableWidth > 0 ? tableWidth : textWidth, Math.Max(1, table.ColumnCount),
-                values.ContainsKey("placement") ? Placement(values) : table.Alignment, PulseOffice.Foundation.Units.Twip.FromCentimeters(indent).ToPoints());
+            preview.Sketch = new TablePlacementSketch(textWidth, width > 0 ? width : textWidth, columns.Length == 0 ? [1] : columns,
+                values.ContainsKey("placement") ? Placement(values) : table.Alignment, PulseOffice.Foundation.Units.Twip.FromCentimeters(indent).ToPoints())
+            {
+                HeadingRows = values.ContainsKey("header") ? (int)Math.Round(values.Number("header", table.HeaderRows)) : table.HeaderRows,
+            };
         }
         Refresh();
         feed.Changed += (_, _) => Refresh();

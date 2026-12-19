@@ -32,6 +32,9 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     private readonly ListBox _list = new();
     private readonly TextBox _name = new();
     private readonly ComboBox _provider = new();
+    private readonly ComboBox _dsn = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly PulseOffice.Platform.IOdbcDataSources? _dataSources;
+    private Control? _dsnField;
 
     private readonly IReadOnlyDictionary<DatabaseProviderKind, string> _examples = new Dictionary<DatabaseProviderKind, string>
     {
@@ -59,6 +62,8 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     private Border? _warningStrip;
     private string? _editing;
     private string? _removing;
+    private readonly StackPanel _removal = new();
+    private readonly TextBlock _removalQuestion = new();
 
     public event EventHandler<object?>? Completed;
 
@@ -72,8 +77,10 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         InterfaceDensity density = InterfaceDensity.Compact,
         IDatabaseProviderNames? providerNames = null,
         IConnectionIds? ids = null,
-        ILogger? logger = null)
+        ILogger? logger = null,
+        PulseOffice.Platform.IOdbcDataSources? dataSources = null)
     {
+        _dataSources = dataSources;
         _logger = logger ?? NullLogger.Instance;
         _providerNames = providerNames ?? new DatabaseProviderNames();
         _ids = ids ?? new ConnectionIds();
@@ -127,7 +134,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
     private Control Sidebar()
     {
-        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
+        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto") };
 
         var caption = new TextBlock
         {
@@ -137,7 +144,11 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
             Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall),
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        _list.SelectionChanged += (_, _) => Edit(Selected());
+        _list.SelectionChanged += (_, _) =>
+        {
+            AskRemoval(null);
+            Edit(Selected());
+        };
         _list.Classes.Add("compact");
 
         var actions = new StackPanel
@@ -148,7 +159,25 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         };
 
         actions.Children.Add(_parts.Quiet(_texts["data.connections.new"], "ui.add", () => Edit(null)));
-        actions.Children.Add(_parts.Quiet(_texts["data.connections.remove"], "ui.close", () => _ = AttemptAsync(RemoveAsync)));
+        actions.Children.Add(_parts.Quiet(_texts["data.connections.remove"], "ui.close", () => AskRemoval(Selected())));
+
+        _removalQuestion.TextWrapping = TextWrapping.Wrap;
+        _removal.Spacing = _metrics.SpacingSmall;
+        _removal.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
+        _removal.IsVisible = false;
+        _removal.Children.Add(_removalQuestion);
+        _removal.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = _metrics.SpacingSmall,
+            Children =
+            {
+                _parts.Accented(_texts["data.connections.remove"], () => _ = AttemptAsync(RemoveAsync)),
+                _parts.Quiet(_texts["prompt.cancel"], null, () => AskRemoval(null)),
+            },
+        });
+        Grid.SetRow(_removal, 3);
+        layout.Children.Add(_removal);
 
         Grid.SetRow(caption, 0);
         var frame = new PanelListFrame(_metrics, _list);
@@ -174,13 +203,24 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         _provider.HorizontalAlignment = HorizontalAlignment.Stretch;
 
         _connectionString.PlaceholderText = Hint();
-        _provider.SelectionChanged += (_, _) => _connectionString.PlaceholderText = Hint();
+        _provider.SelectionChanged += (_, _) =>
+        {
+            _connectionString.PlaceholderText = Hint();
+            ShowDataSources();
+        };
+        _dsn.SelectionChanged += (_, _) =>
+        {
+            if (_dsn.SelectedItem is string name) _connectionString.Text = "DSN=" + name;
+        };
 
         var fields = new StackPanel { Spacing = _metrics.SpacingSmall };
 
         fields.Children.Add(_parts.Field(_texts["data.connections.name"], _name));
         fields.Children.Add(_parts.Field(_texts["data.connections.provider"], _provider));
+        _dsnField = _parts.Field(_texts["data.connections.dsn"], _dsn);
+        fields.Children.Add(_dsnField);
         fields.Children.Add(_parts.Field(_texts["data.connections.string"], _connectionString));
+        ShowDataSources();
 
         var credentials = new Grid
         {
@@ -306,18 +346,29 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         if (_warningStrip is not null) _warningStrip.IsVisible = _secretInFile.IsChecked ?? false;
     }
 
+    private void ShowDataSources()
+    {
+        if (_dsnField is null) return;
+        var odbc = _provider.SelectedIndex >= 0 && _provider.SelectedIndex < _kinds.Count && _kinds[_provider.SelectedIndex] == DatabaseProviderKind.Odbc;
+        var names = odbc && _dataSources is not null ? _dataSources.List().Select(source => source.Name).ToList() : [];
+        _dsn.ItemsSource = names;
+        _dsnField.IsVisible = names.Count > 0;
+    }
+
+    private void AskRemoval(ConnectionDescriptor? connection)
+    {
+        _removing = connection?.Id;
+        _removal.IsVisible = connection is not null;
+        if (connection is not null)
+            _removalQuestion.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.remove.confirm"], connection.DisplayName);
+    }
+
     private async Task RemoveAsync()
     {
-        if (Selected() is not { } connection) return;
-        if (_removing != connection.Id)
-        {
-            _removing = connection.Id;
-            _outcome.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.remove.confirm"], connection.DisplayName);
-            return;
-        }
-        _removing = null;
+        if (_removing is not { } id || Selected()?.Id != id) return;
+        AskRemoval(null);
 
-        await _connections.RemoveAsync(connection.Id).ConfigureAwait(true);
+        await _connections.RemoveAsync(id).ConfigureAwait(true);
 
         Edit(null);
         Reload();

@@ -245,8 +245,9 @@ internal sealed class SparklinesPart : StructurePart
         var cell = host ? edit.Shift.Move(sparkline.Cell) : sparkline.Cell;
         if (cell is not { } placed) return null;
 
+        if (sparkline.Broken) return placed == sparkline.Cell ? sparkline : sparkline with { Cell = placed };
         var source = OnEditedSheet(edit, owner, sparkline.SourceSheet) ? edit.Shift.Move(sparkline.Source) : sparkline.Source;
-        if (source is not { } kept) return null;
+        if (source is not { } kept) return sparkline with { Cell = placed, Broken = true };
 
         return placed == sparkline.Cell && kept == sparkline.Source ? sparkline : sparkline with { Cell = placed, Source = kept };
     }

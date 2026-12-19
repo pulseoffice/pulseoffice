@@ -323,6 +323,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _grid.ErrorTips = new GridParts.CellErrorTips(_texts);
         _layout = new LedgerViewLayout(_metrics, _texts, new PulseOffice.UI.Icons.IconCatalog());
+        _layout.ExpansionChosen += expanded =>
+        {
+            if (_formulaBarPreference is { } preference) preference.Expanded = expanded;
+        };
         Content = _layout.Build(_editing.NameBox, _editing.FormulaBox, _sheetTabs, _grid, _overlay);
 
         _selection.Changed += (_, _) =>
@@ -346,6 +350,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ObjectsDeleteRequested += (_, objects) => _objects.DeleteObjects(objects);
         _grid.ResizeRequested += (_, request) => _operations.ApplyResize(request);
         _grid.NoteBoxChanged += (_, change) => _operations.ApplyNoteBox(change);
+        _grid.PageBreakMoved += (_, move) => _operations.ApplyPageBreakMove(move);
         _grid.OutlineRequested += (_, button) => _operations.ApplyOutline(button);
         _grid.FormControlChanged += (_, change) => _objects.ApplyFormControl(change);
         _grid.FreeformCompleted += (_, completed) => _objects.InsertFreeform(completed);
@@ -684,7 +689,23 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     public bool FormulaBarExpanded
     {
         get => _layout.FormulaBarExpanded;
-        set => _layout.SetFormulaBarExpanded(value);
+        set
+        {
+            _layout.SetFormulaBarExpanded(value);
+            if (_formulaBarPreference is { } preference) preference.Expanded = value;
+        }
+    }
+
+    private readonly IFormulaBarPreference? _formulaBarPreference;
+
+    public IFormulaBarPreference? FormulaBarPreference
+    {
+        get => _formulaBarPreference;
+        init
+        {
+            _formulaBarPreference = value;
+            if (value is not null) _layout.SetFormulaBarExpanded(value.Expanded);
+        }
     }
 
     public bool SheetTabsVisible

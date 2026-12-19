@@ -98,6 +98,8 @@ public sealed record FieldDetail
     public string? DatePicture { get; init; }
 
     public string? NativeOdf { get; init; }
+
+    public int? RestartLevel { get; init; }
 }
 
 public sealed record TextRun(string Text)
@@ -143,6 +145,8 @@ public sealed record TextRun(string Text)
     public string? Hyperlink { get; init; }
 
     public string? HyperlinkTip { get; init; }
+
+    public string? HyperlinkFrame { get; init; }
 
     public string? Language { get; init; }
 

@@ -40,4 +40,45 @@ public sealed class DocxPageGridAndSectionIndentTests
         Assert.Equal(18, grid.Pitch, 3);
         Assert.Equal(Twip.FromPoints(18), back.Body.Blocks.OfType<SectionBlock>().Single().IndentLeft);
     }
+
+    [Fact]
+    public void Section_background_crosses_odt_and_docx_and_is_declared_for_word()
+    {
+        var document = new TextDocument(new DefaultStyleSheetFactory().Create());
+        document.Body.Replace([new SectionBlock("s1", "Section1", new BlockContainer([new ParagraphBlock("p", new TextParagraph("x") { Runs = [new TextRun("x")] })])) { Background = 0xFFFFEEAA }]);
+        var writer = _composer.Writer(DocxFlavour.Document);
+        using var docx = new MemoryStream();
+        using var odt = new MemoryStream();
+        Assert.True(writer.Write(document, docx).Succeeded);
+        Assert.True(new PulseOffice.Formats.Odf.Odt.OdtWriter().Write(document, odt).Succeeded);
+        docx.Position = 0;
+        odt.Position = 0;
+
+        Assert.Contains("DOCX280", writer.CheckFidelity(document).Losses.Select(loss => loss.Code));
+        foreach (var back in new[] { _composer.Reader(DocxFlavour.Document).Read(docx).Value!, new PulseOffice.Formats.Odf.Odt.OdtReader().Read(odt).Value! })
+            Assert.Equal(0xFFFFEEAAu, back.Body.Blocks.OfType<SectionBlock>().Single().Background);
+    }
+
+    [Fact]
+    public void Table_text_flow_crosses_odt_and_docx_and_is_declared_for_word()
+    {
+        var document = new TextDocument(new DefaultStyleSheetFactory().Create());
+        document.Body.Replace([new TableBlock("t", [new TableRow([new TableCell(new BlockContainer([new ParagraphBlock("c", "x")]))])], [Twip.FromPoints(100)]) { KeepWithNext = true, AllowSplit = false },
+            new ParagraphBlock("p", "after")]);
+        var writer = _composer.Writer(DocxFlavour.Document);
+        using var docx = new MemoryStream();
+        using var odt = new MemoryStream();
+        Assert.True(writer.Write(document, docx).Succeeded);
+        Assert.True(new PulseOffice.Formats.Odf.Odt.OdtWriter().Write(document, odt).Succeeded);
+        docx.Position = 0;
+        odt.Position = 0;
+
+        Assert.Contains("DOCX281", writer.CheckFidelity(document).Losses.Select(loss => loss.Code));
+        foreach (var back in new[] { _composer.Reader(DocxFlavour.Document).Read(docx).Value!, new PulseOffice.Formats.Odf.Odt.OdtReader().Read(odt).Value! })
+        {
+            var table = back.Body.Blocks.OfType<TableBlock>().Single();
+            Assert.True(table.KeepWithNext);
+            Assert.False(table.AllowSplit);
+        }
+    }
 }

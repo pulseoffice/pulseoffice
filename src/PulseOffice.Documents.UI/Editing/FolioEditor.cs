@@ -74,6 +74,8 @@ public sealed class FolioEditor : IDisposable
 
     public FolioFormatBrush Brush { get; }
 
+    public FolioVisitedLinks VisitedLinks { get; } = new();
+
     public UndoStack History { get; }
 
     public Func<bool> ReadOnly { get; }

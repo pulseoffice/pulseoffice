@@ -28,7 +28,7 @@ public sealed class FolioTableInPlaceTests
     {
         var (scene, table, _) = Table();
         var source = new FolioFormatSource(scene.Services.GetRequiredService<IActiveFolioContext>(),
-            new FolioFormatServices(scene.Services.GetRequiredService<IFolioObjectEditing>(), new FolioObjectDialogs(null!, null!, null!, null!), new FormatEditRounds(), null!)
+            new FolioFormatServices(scene.Services.GetRequiredService<IFolioObjectEditing>(), new FolioObjectDialogs(null!, null!, null!, null!, null!), new FormatEditRounds(), null!)
             {
                 Tables = scene.Services.GetRequiredService<FolioTableEditing>(),
             });

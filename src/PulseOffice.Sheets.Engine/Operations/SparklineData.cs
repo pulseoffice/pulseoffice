@@ -125,7 +125,7 @@ public sealed class SparklineData : ISparklineData
     private List<(int Ordinal, double? Value)> Cells(Worksheet host, SparklineGroup group, Sparkline sparkline)
     {
         var cells = new List<(int Ordinal, double? Value)>();
-        if (Source(host, sparkline.SourceSheet) is not { } sheet) return cells;
+        if (sparkline.Broken || Source(host, sparkline.SourceSheet) is not { } sheet) return cells;
         var range = sparkline.Source;
         if ((long)range.RowCount * range.ColumnCount > FullRangeLimit)
         {

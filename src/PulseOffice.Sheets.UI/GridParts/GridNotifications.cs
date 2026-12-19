@@ -27,6 +27,8 @@ internal sealed class GridNotifications(object sender)
     public event EventHandler<PulseOffice.Sheets.UI.Outline.OutlineButton>? OutlineRequested;
     public event EventHandler<SheetGridView.NoteBoxChange>? NoteBoxChanged;
 
+    public event EventHandler<SheetGridView.PageBreakMove>? PageBreakMoved;
+
     public void Edit(CellAddress address) => EditRequested?.Invoke(sender, address);
 
     public void Typing(string typed) => TypingStarted?.Invoke(sender, typed);
@@ -70,6 +72,8 @@ internal sealed class GridNotifications(object sender)
     public void Outline(PulseOffice.Sheets.UI.Outline.OutlineButton button) => OutlineRequested?.Invoke(sender, button);
 
     public void NoteBox(SheetGridView.NoteBoxChange change) => NoteBoxChanged?.Invoke(sender, change);
+
+    public void PageBreak(SheetGridView.PageBreakMove move) => PageBreakMoved?.Invoke(sender, move);
 }
 
 public sealed record ObjectActivation(PlacedObject Placed, Avalonia.Point? At);

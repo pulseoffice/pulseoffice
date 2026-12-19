@@ -35,7 +35,7 @@ public sealed class ShellPrintCommands(
     IShellOpener opener,
     IDirectExport directExport,
     IFileErrorTexts fileErrors,
-    ILogger<ShellPrintCommands> logger)
+    ILogger<ShellPrintCommands> logger) : IDocumentPrintFlow
 {
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -199,9 +199,17 @@ public sealed class ShellPrintCommands(
             written is null ? null : new CallbackNotificationAction(texts["notification.action.open"], () => opener.OpenFile(written)));
     }
 
-    private async Task PrintSurfaceAsync(bool focusPages, CancellationToken ct)
+    public Task PrintAsync(OpenDocument document, CancellationToken ct)
     {
-        if (Active() is not { } active) return;
+        ArgumentNullException.ThrowIfNull(document);
+        return operations.For(document) is { } found ? PrintSurfaceAsync((found, Committed(document)), focusPages: false, ct) : Task.CompletedTask;
+    }
+
+    private Task PrintSurfaceAsync(bool focusPages, CancellationToken ct) =>
+        Active() is { } active ? PrintSurfaceAsync(active, focusPages, ct) : Task.CompletedTask;
+
+    private async Task PrintSurfaceAsync((IDocumentOperations Operations, OpenDocument Document) active, bool focusPages, CancellationToken ct)
+    {
 
         var name = active.Operations.SuggestedName(active.Document);
 

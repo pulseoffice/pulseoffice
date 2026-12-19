@@ -32,6 +32,9 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
     private readonly TextBox _file;
     private readonly TextBox _mailTo;
     private readonly TextBox _mailSubject;
+    private readonly TextBox _newDocument;
+    private readonly ComboBox? _frame;
+    private readonly IReadOnlyList<string?> _frames = [null, "_self", "_blank"];
     private readonly TextBox _search;
     private readonly TreeView _places;
     private readonly TextBlock _placesEmpty;
@@ -53,13 +56,15 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         var metrics = DesignTokens.For(density);
         var addresses = services.Addresses;
         var initialKind = addresses.Classify(request.Address, request.Places);
-        if (!request.Kinds.Contains(initialKind)) initialKind = request.Kinds[0];
+        if (!request.OfferedKinds.Contains(initialKind)) initialKind = request.OfferedKinds[0];
 
         _web = new TextBox { PlaceholderText = "https://", Text = initialKind == LinkKind.Web ? request.Address : string.Empty };
         _file = new TextBox { PlaceholderText = _texts["link.file.placeholder"], Text = initialKind == LinkKind.File ? addresses.ReadFile(request.Address) : string.Empty };
         var mail = initialKind == LinkKind.Mail ? addresses.ReadMail(request.Address) : new MailAddress(string.Empty, string.Empty);
         _mailTo = new TextBox { PlaceholderText = _texts["link.mail.placeholder"], Text = mail.To };
         _mailSubject = new TextBox { Text = mail.Subject };
+        _newDocument = new TextBox { IsReadOnly = true, PlaceholderText = _texts["link.newDocument.placeholder"] };
+        AutomationProperties.SetName(_newDocument, _texts["link.newDocument.path"]);
         _search = new TextBox { PlaceholderText = _texts["link.place.search"], Classes = { "search" } };
         _places = new TreeView
         {
@@ -91,11 +96,22 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             AutomationProperties.SetName(_tip, _texts["link.tip"]);
         }
 
+        if (request.ShowsFrame)
+        {
+            _frame = new ComboBox
+            {
+                ItemsSource = new[] { _texts["link.frame.default"], _texts["link.frame.self"], _texts["link.frame.blank"] },
+                SelectedIndex = Math.Max(0, _frames.ToList().IndexOf(request.Frame)),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            };
+            AutomationProperties.SetName(_frame, _texts["link.frame"]);
+        }
+
         _target = new TextBlock { FontSize = metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var rail = new StackPanel { Spacing = 2, Width = 150 };
-        foreach (var kind in request.Kinds)
+        foreach (var kind in request.OfferedKinds)
         {
             var tile = KindTile(kind, metrics);
             _kinds.Add(tile, _texts["link.kind." + KeyOf(kind)]);
@@ -107,9 +123,10 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         _pages[LinkKind.Place] = PlacePage(metrics);
         _pages[LinkKind.File] = FilePage(metrics);
         _pages[LinkKind.Mail] = MailPage(metrics);
+        _pages[LinkKind.NewDocument] = NewDocumentPage(metrics);
 
         var pageHost = new Panel();
-        foreach (var kind in request.Kinds) pageHost.Children.Add(_pages[kind]);
+        foreach (var kind in request.OfferedKinds) pageHost.Children.Add(_pages[kind]);
 
         var right = new StackPanel { Spacing = metrics.SpacingMedium };
         Grid.SetIsSharedSizeScope(right, true);
@@ -127,6 +144,12 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             right.Children.Add(tipSection);
         }
         right.Children.Add(pageHost);
+        if (_frame is not null)
+        {
+            var frameSection = new DialogSection(null, metrics);
+            frameSection.Add(_texts["link.frame"], _frame, editorWidth: 320);
+            right.Children.Add(frameSection);
+        }
         right.Children.Add(_target);
 
         var railFrame = new Border
@@ -151,10 +174,10 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             .WithAction(_texts["prompt.confirm"], Confirm, out _confirm, primary: true);
 
         _kinds.Changed += (_, _) => ShowKind();
-        _kinds.Select(request.Kinds.ToList().IndexOf(initialKind), notify: false);
+        _kinds.Select(request.OfferedKinds.ToList().IndexOf(initialKind), notify: false);
         ShowKind();
 
-        foreach (var box in new[] { _web, _file, _mailTo, _mailSubject }) box.TextChanged += (_, _) => Refresh();
+        foreach (var box in new[] { _web, _file, _mailTo, _mailSubject, _newDocument }) box.TextChanged += (_, _) => Refresh();
         _search.TextChanged += (_, _) => ShowPlaces(_search.Text ?? string.Empty);
         _places.SelectionChanged += (_, _) => Refresh();
         _places.DoubleTapped += (_, _) =>
@@ -197,7 +220,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
 
     public double? PreferredWidth => 640;
 
-    public LinkKind Kind => _request.Kinds[Math.Max(0, _kinds.Selected)];
+    public LinkKind Kind => _request.OfferedKinds[Math.Max(0, _kinds.Selected)];
 
     public IReadOnlyList<ToggleButton> KindTiles => _kinds.Items;
 
@@ -219,17 +242,22 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
 
     public Button ConfirmButton => _confirm;
 
+    public TextBox NewDocumentBox => _newDocument;
+
+    public ComboBox? FrameBox => _frame;
+
     public string Address => Kind switch
     {
         LinkKind.Web => _services.Addresses.Web(_web.Text ?? string.Empty),
         LinkKind.File => _services.Addresses.File(_file.Text ?? string.Empty),
+        LinkKind.NewDocument => _newDocument.Text is { Length: > 0 } created ? _services.Addresses.File(created) : string.Empty,
         LinkKind.Mail => _services.Addresses.Mail(new MailAddress(_mailTo.Text ?? string.Empty, _mailSubject.Text ?? string.Empty)),
         _ => _places.SelectedItem is LinkPlace { Selectable: true } place ? place.Address : string.Empty,
     };
 
     public void SelectKind(LinkKind kind)
     {
-        var index = _request.Kinds.ToList().IndexOf(kind);
+        var index = _request.OfferedKinds.ToList().IndexOf(kind);
         if (index >= 0) _kinds.Select(index, notify: true);
     }
 
@@ -238,14 +266,14 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         var address = Address;
         if (!_services.Addresses.IsComplete(Kind, address)) return null;
         var shown = _text?.Text is { Length: > 0 } typed ? typed : Fallback(address);
-        return new LinkChoice(Kind, address, shown) { Tip = _tip?.Text is { Length: > 0 } tip ? tip.Trim() : null };
+        return new LinkChoice(Kind, address, shown) { Tip = _tip?.Text is { Length: > 0 } tip ? tip.Trim() : null, Frame = _frame is null ? null : _frames[Math.Max(0, _frame.SelectedIndex)] };
     }
 
     private string Fallback(string address) => Kind switch
     {
         LinkKind.Place => (_places.SelectedItem as LinkPlace)?.Label.Trim() ?? address,
         LinkKind.Mail => _services.Addresses.ReadMail(address).To,
-        LinkKind.File => Path.GetFileName(_services.Addresses.ReadFile(address)) is { Length: > 0 } name ? name : address,
+        LinkKind.File or LinkKind.NewDocument => Path.GetFileName(_services.Addresses.ReadFile(address)) is { Length: > 0 } name ? name : address,
         _ => address,
     };
 
@@ -267,6 +295,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             LinkKind.Web => _web,
             LinkKind.File => _file,
             LinkKind.Mail => _mailTo,
+            LinkKind.NewDocument => _newDocument,
             _ => _search,
         };
         target.Focus(NavigationMethod.Tab);
@@ -420,6 +449,37 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         return section;
     }
 
+    private Control NewDocumentPage(DesignTokens.Metrics metrics)
+    {
+        var section = new DialogSection(_texts["link.kind.newDocument"], metrics);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
+        row.Children.Add(_newDocument);
+        if (_request.CreateDocument is { } create)
+        {
+            var button = new Button { Content = _texts["link.newDocument.create"], VerticalAlignment = VerticalAlignment.Stretch };
+            button.Click += async (_, _) =>
+            {
+                button.IsEnabled = false;
+                try
+                {
+                    if (await create(CancellationToken.None).ConfigureAwait(true) is { Length: > 0 } created) _newDocument.Text = created;
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or OperationCanceledException)
+                {
+                }
+                finally
+                {
+                    button.IsEnabled = true;
+                }
+            };
+            Grid.SetColumn(button, 1);
+            row.Children.Add(button);
+        }
+        section.Add(_texts["link.newDocument.path"], row, editorWidth: 340);
+        section.Add(null, Hint(_texts["link.newDocument.hint"], metrics), DialogRowKind.Indented, editorWidth: 320);
+        return section;
+    }
+
     private static TextBlock Hint(string text, DesignTokens.Metrics metrics) =>
         new TextBlock { Text = text, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
@@ -429,6 +489,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         LinkKind.Web => "web",
         LinkKind.Place => "place",
         LinkKind.File => "file",
+        LinkKind.NewDocument => "newDocument",
         _ => "mail",
     };
 }

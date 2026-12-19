@@ -70,6 +70,7 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
                 var end = context.CarrierEnds.GetValueOrDefault(bookmark, start);
                 if (entry.Name == _bp + "listHeader") ReadListHeader(entry, Find(document.Body, start));
                 else if (entry.Name == _bp + "cell") ReadCell(entry, document.Body, start);
+                else if (entry.Name == _bp + "table") ReadTable(entry, document.Body, start);
                 else if (entry.Name == _bp + "section") ReadSection(entry, document, start, end, carried);
             }
     }
@@ -84,6 +85,8 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
                     WriteListHeader(paragraph, writing);
                     break;
                 case TableBlock table:
+                    if ((table.KeepWithNext || !table.AllowSplit) && table.Rows.Count > 0 && table.ColumnCount > 0 && carriers.Carries(table.Cell(0, 0)))
+                        WriteTable(table, (ParagraphBlock)table.Cell(0, 0).Content.Blocks[0], writing);
                     foreach (var cell in table.Rows.SelectMany(row => row.Cells))
                     {
                         if (cell.NumberFormat is { } format && carriers.Carries(cell)) WriteCell((ParagraphBlock)cell.Content.Blocks[0], format, writing);
@@ -118,6 +121,39 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         Mark(first, first, entry, writing);
     }
 
+    private void WriteTable(TableBlock table, ParagraphBlock first, Writing writing)
+    {
+        var entry = new XElement(_bp + "table");
+        if (table.KeepWithNext) entry.Add(new XAttribute("keep-with-next", "true"));
+        if (!table.AllowSplit) entry.Add(new XAttribute("split", "false"));
+        Mark(first, first, entry, writing);
+    }
+
+    private void ReadTable(XElement entry, BlockContainer body, string paragraphId)
+    {
+        if (TableOf(body, paragraphId) is not { } table) return;
+        table.KeepWithNext = (string?)entry.Attribute("keep-with-next") == "true";
+        table.AllowSplit = (string?)entry.Attribute("split") != "false";
+    }
+
+    private TableBlock? TableOf(BlockContainer container, string paragraphId)
+    {
+        foreach (var block in container.Blocks)
+        {
+            switch (block)
+            {
+                case SectionBlock section when TableOf(section.Content, paragraphId) is { } inSection:
+                    return inSection;
+                case TableBlock table:
+                    if (table.Rows.Count > 0 && table.ColumnCount > 0 && table.Cell(0, 0).Content.Blocks.FirstOrDefault() is ParagraphBlock { } first && first.Id == paragraphId) return table;
+                    foreach (var cell in table.Rows.SelectMany(row => row.Cells))
+                        if (TableOf(cell.Content, paragraphId) is { } nested) return nested;
+                    break;
+            }
+        }
+        return null;
+    }
+
     private void WriteSection(SectionBlock section, Writing writing)
     {
         if (carriers.First(section.Content) is not { } first || carriers.Last(section.Content) is not { } last) return;
@@ -130,6 +166,7 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         if (section.LinkedFile is { } link) entry.Add(new XAttribute("link", link));
         if (section.IndentLeft.Value > 0) entry.Add(new XAttribute("indent-left", section.IndentLeft.Value.ToString(CultureInfo.InvariantCulture)));
         if (section.IndentRight.Value > 0) entry.Add(new XAttribute("indent-right", section.IndentRight.Value.ToString(CultureInfo.InvariantCulture)));
+        if (section.Background is { } background) entry.Add(new XAttribute("background", background.ToString("X8", CultureInfo.InvariantCulture)));
         Mark(first, last, entry, writing);
     }
 
@@ -181,7 +218,15 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         {
             var content = container.Content.Blocks.Skip(first).Take(last - first + 1).ToList();
             container.Content.RemoveRange(first, content.Count);
+            var columns = content.Count > 1 && content[0] is SectionBlock { Index: null, Columns.Count: > 1 } wrapped && !carried.Contains(wrapped) ? wrapped : null;
+            if (columns is not null)
+            {
+                var inner = columns.Content.Blocks.ToList();
+                columns.Content.RemoveRange(0, inner.Count);
+                content = [.. inner, .. content.Skip(1)];
+            }
             section = new SectionBlock(document.NextId("s"), string.Empty, new BlockContainer(content));
+            if (columns is not null) section.Columns = columns.Columns;
             container.Content.Insert(first, section);
         }
         carried.Add(section);
@@ -194,6 +239,7 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         section.LinkedFile = entry.Attribute("link")?.Value;
         section.IndentLeft = Indent(entry.Attribute("indent-left")?.Value);
         section.IndentRight = Indent(entry.Attribute("indent-right")?.Value);
+        section.Background = uint.TryParse(entry.Attribute("background")?.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var background) ? background : null;
     }
 
     private PulseOffice.Foundation.Units.Twip Indent(string? text) =>

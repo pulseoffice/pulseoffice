@@ -15,7 +15,7 @@ public sealed class DocxStyleMap
     {
         if (_ids.TryGetValue((family, name), out var known)) return known;
         var standard = family == StyleFamily.Paragraph && name == DefaultStyleNames.Standard;
-        var id = standard ? WordNormal : Sanitize(name);
+        var id = standard ? WordNormal : family == StyleFamily.Character && _wordLinks.TryGetValue(name, out var linked) ? linked : Sanitize(name);
         var candidate = id;
         for (var suffix = 2; _names.ContainsKey(candidate) || (!standard && candidate == WordNormal); suffix++) candidate = id + suffix;
         _ids[(family, name)] = candidate;
@@ -38,6 +38,7 @@ public sealed class DocxStyleMap
     {
         if (id == defaultParagraphId) return DefaultStyleNames.Standard;
         if (wordName is null) return id;
+        if (_wordLinks.FirstOrDefault(pair => string.Equals(pair.Value, wordName, StringComparison.OrdinalIgnoreCase)).Key is { } linkStyle) return linkStyle;
         if (wordName.StartsWith("heading ", StringComparison.Ordinal)) return "Heading " + wordName[8..];
         if (LevelOf(wordName, WordContentsPrefix, StringComparison.OrdinalIgnoreCase) is { } level) return DefaultStyleNames.ContentsLevel(level);
         return string.Equals(wordName, WordContentsHeading, StringComparison.OrdinalIgnoreCase) ? DefaultStyleNames.ContentsHeading : wordName;
@@ -51,10 +52,17 @@ public sealed class DocxStyleMap
     public string WordName(string id, string name)
     {
         if (id == WordNormal) return WordNormal;
+        if (_wordLinks.TryGetValue(name, out var linked)) return linked;
         if (name.StartsWith("Heading ", StringComparison.Ordinal) && name.Length > 8 && char.IsAsciiDigit(name[8])) return "heading " + name[8..];
         if (LevelOf(name, ModelContentsPrefix, StringComparison.Ordinal) is { } level and <= 9) return WordContentsPrefix + level.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return name == DefaultStyleNames.ContentsHeading ? WordContentsHeading : name;
     }
+
+    private readonly Dictionary<string, string> _wordLinks = new(StringComparer.Ordinal)
+    {
+        [DefaultStyleNames.InternetLink] = "Hyperlink",
+        [DefaultStyleNames.VisitedInternetLink] = "FollowedHyperlink",
+    };
 
     private const string WordContentsPrefix = "toc ";
     private const string ModelContentsPrefix = "Contents ";

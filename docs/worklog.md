@@ -17435,3 +17435,127 @@ Ledger pivot items from the audit queue, plus the user decision on "Update later
   iterated text keep the shape centre.
 - RTL spelling squiggles: a headless test shows highlight geometry follows the right-to-left composed segment the text
   is drawn from; left for a live recheck. Placeholder prompts under an image: z-order, as in PowerPoint; closed.
+
+## Queue block F2 (2026-12-19): Folio dialogs II, references and fields
+
+- Caption dialog: numbering format, separator and chapter number. A chapter caption is a chapter-number field, a
+  chapter separator and a sequence that restarts when the chapter at its level changes (`FieldDetail.RestartLevel`,
+  evaluated by `SequenceFieldSource` through `FieldContext.SequenceChapters`). ODF has no per-field restart that does
+  not also display the chapter (`text:sequence-decl` `text:display-outline-level` does both), so the restart is our
+  `pt:restart-level` on `text:sequence` (other readers number continuously); DOCX writes Word's own `SEQ name \s n` and
+  reads `STYLEREF n \s` as the chapter number.
+- Hyperlinks: "Open in" frame (`TextRun.HyperlinkFrame`; ODF `office:target-frame-name` with `xlink:show`, DOCX
+  `w:tgtFrame`) and a "New document" kind in the shared hyperlink dialog (`LinkRequest.CreateDocument`); Folio creates the
+  empty document in the chosen format through the shared `LinkedDocumentCreator<TModel>` (Shell) and a per-module
+  `IBlankDocumentModel` (`FolioBlankDocument`, `LedgerBlankWorkbook`, `DeckBlankPresentation`); Folio, Ledger (cells and
+  objects) and Deck all offer the kind (`LinkRequest.OfferedKinds` adds it when a creator is given). In DOCX "Internet
+  link" and "Visited internet link" are written and read as Word's built-in `Hyperlink` and `FollowedHyperlink`.
+- DOCX continuous sections are kept as body sections, except the span that only resumes the page columns after a
+  section and spans that only restart line numbering (those stay paragraph restarts).
+- Visited links: a default "Visited internet link" character style (ODF `text:visited-style-name` on every link), and
+  per-view visited state (`FolioEditor.VisitedLinks`) that the page renderer draws in that style's colour
+  (`PageMarks.LinkInk`). Applying a theme adds the link style when the document lacks it, so links follow the theme.
+- Internal link tips read "Go to: <name>" (`LinkTips` with the text catalog).
+- Section background: `SectionBlock.Background`, ODF `fo:background-color` on the section style, DOCX in PulseOffice's
+  block-properties part (Word sections have none; DOCX280), laid out as a `SectionBackground` decoration behind the
+  section region. Edited in the Sections dialog and in the index Customize dialog, which also gained a Columns tab.
+- Bibliography source dialog split into four tabs so it is no taller than its content.
+- Field names (Ctrl+F9): labels that would overlap stack in rows above the line.
+- SECTION/SECTIONPAGES: a page-number restart within one page style starts a new section; every DOCX continuous section
+  is kept as a body section (previously only those changing columns or line numbering).
+- Checked live and closed as already fixed: status bar toggle state, Index Entry panel tab strip, tips under a modal
+  (dialog host closes them since 2026-12-13), Load Styles check box label (room added on 2026-12-08).
+## Queue block L4 (2026-12-19): Ledger charts and data
+
+- Chart data range: `ChartEditSource` gained `ShownRange`; the format panel binding shows the range through it and
+  settles edits through `Settle`. Ledger shows `Sheet!A1:B5` when the data lie on another sheet than the chart, accepts a
+  qualified range (validator checks the sheet exists) and splits it back into `SourceSheet` and `SourceRange`.
+- Data bars: a rule without thresholds is evaluated with the automatic minimum and maximum (0 bound for all-positive or
+  all-negative data). Both codecs already read and wrote "no thresholds" as automatic, so only the evaluator changes;
+  the gallery bars now show a proportional bar for the smallest value, as other suites do.
+- Data labels and error bars: `ChartAnalysisPainter.Paint` returns the bounds of each whisker (with caps); every data
+  label is pushed outward past any whisker it touches (`ChartLabelLayout.Clear`: up for columns, right for bars).
+- Context menu: Ledger's Edit chart and Move chart to new sheet form a Chart group (`sheetobject/chart`,
+  `context.sheetobject.chart` in five languages). `context.object.chart` is Deck's group and was in use.
+- Plots: `ChartFields` (Charts, no Avalonia) computes contour levels, marching-squares isolines, stem-and-leaf rows
+  (leaf unit a power of ten below the largest magnitude, empty stems kept) and a network graph (series name to category,
+  weight = value). `FieldPlot` draws contour as coloured isolines and surface as banded fills with isolines;
+  `NetworkPlot` places nodes on a circle sized by weighted degree; `StemAndLeafPlot` draws the stem column, leaves and a
+  key. The heat-map colour ramp moved to `ChartPlotBase.FieldColour`.
+- Treemap: leaf and banner labels wrap and trim inside their tile (`ChartPlotBase.WrappedLabel`); the overlapping parent
+  label sits at the parent's top left.
+- Statistical layout editor: `ChartSettings.Statistical` maps `ChartDefinition.Statistical`; the shared format panel
+  adds a Statistics section (`ChartStatisticalEditor`) for histogram/Pareto binning, box plot quartile method and
+  visibility options, waterfall subtotals and treemap parent labels. Both formats already carried the layout.
+- Chartex: `ChartStyleParts` reads and writes any part, so the style and colour parts are read from a chartex part (an
+  Excel file without our classic fallback) and written beside the chartex part too. Inline category levels (our
+  extension on the classic literal) are written as extra `cx:lvl` elements of the chartex category dimension.
+- Snapshot undo: `SheetSnapshot.OtherSheets` keeps the objects and print areas of the other sheets, so restoring a
+  snapshot brings back chart references on other sheets moved by a row insertion.
+## Queue block F3 (2026-12-19)
+
+Folio layout and headers. Insert page number targets the header/footer variant of the caret's page
+(`IFolioHeaderTarget.CaretPage`/`VariantOn`, creating an empty first or even variant when missing). Index entries whose
+resolved style carries no tab stop get a right dotted tab at the initial page's text width (`IndexComposer`). DOCX:
+page-style breaks inside a column `SectionBlock` split it into a continuous column section and next-page sections with
+the new style and the same columns; the DOCX reader folds the region back into one column `SectionBlock` through its block-properties bookmark. ODT `style:dynamic-spacing` is model data (`HeaderFooterContent.DynamicSpacing`):
+read and written with the spacing/height split, laid out as max(height + spacing, content), shown in the page dialog;
+DOCX has no such flag, its header extent is the same body offset, so the split comes back as height only. Draft View is
+on the ribbon. Rotated group members: hit tests descend through every turned frame and caret and overlays compose the
+turns (`PageBox.TurnsOf`). The DOCX blank even header was already done. Left: one vertical ruler per page and the caret
+on a left-half click of an inline object, both waiting for a decision (Word differs from the battery's expectation).
+
+## Queue block F4 (2026-12-19): Folio tables, mail merge, web view, forms, comments
+
+- Table Properties gains a Text flow tab (start on a new page, keep with the next paragraph, allow the table to break,
+  allow rows to break, heading rows and repeat) and a Columns tab (one width per column); the Table tab keeps name,
+  placement and width. The placement preview is shared by the three tabs and follows width mode, width, percent,
+  column widths and heading rows. `TableBlock.KeepWithNext` and `TableBlock.AllowSplit` are new: pagination moves an
+  unsplittable table that fits a column to the next one, and a kept table's last row group goes with the next
+  paragraph's first lines (`PaginationRun.FollowingHead`). ODT maps them natively (`fo:keep-with-next`,
+  `style:may-break-between-rows`); Word has no table-level equivalent (only paragraph keep-with-next and row cantSplit),
+  so DOCX keeps them in PulseOffice's block-properties part and declares DOCX281. The table undo memento now restores
+  every table property (`TableShape`): banding, direct style, page style and break, width percent and auto width were
+  not restored by undo before. The snapshot converter carries width percent and auto width too.
+- Form check boxes are sized from their caption: the old measure ran on the check box before its template, so short
+  dialogs such as Split Table clipped the label. Right-click only offers spelling suggestions when the pointer is on the
+  text near the caret (or inside the selection).
+- Mail merge: a Print output opens the merged document and shows the shared print dialog over it
+  (`IDocumentPrintFlow`, implemented by the shell print commands). The source step has a "From a file" button: CSV,
+  ODS, XLSX and any readable spreadsheet format, first sheet with data, first row as column names, values as displayed
+  (`IMergeFileReader`); the path is stored as the merge source and reloaded on the next merge.
+- The view mode (print, web, draft) belongs to each document view (`IFolioViewLayout.ModeOf/SetMode`, kept per editor);
+  `Mode` reads and writes the active view's. A new HTML document opens in web view without switching the others.
+- Form controls in run mode: a combo box drops its item list and text, formatted, date, time, numeric, currency and
+  pattern fields take typing in a small popup, through the shared `IFormControlFieldEditor` (UI.Controls), wired into
+  Folio, Ledger (items from the source range) and Deck.
+- Comments: a double click on a margin balloon edits its text in place in the comment balloon anchored on it
+  (`IFolioCommentInPlace`, also used by Edit Comment), one undo step.
+
+## Queue block L5 (2026-12-19): Ledger misc
+
+- Scenarios: Edit shows the scenario's values (up to 32 cells), each labelled with its address and the text to its left,
+  and stores the typed ones (formulas with `=`); New captures at once, so Show always acts on a saved scenario.
+- Swatch tiles of `SwatchStrip` (sparkline, data bar, conditional styles, Deck pen) use a TextSecondary ring, visible on dark
+  fills in both themes. The import preview was already themed.
+- External Links and the data provider take the format from a known extension (`ITabularSources.Guess` now returns null for
+  unknown ones; `IExternalDataService.FormatOf`). Removing a connection asks inline with Remove and Cancel; the prompt
+  says the saved password goes too.
+- Shown notes without a stored box stack downwards instead of overlapping (`GridNotePainter.ShownNotes`, also used for
+  hit tests and drags); Delete all comments reports the count.
+- Expanded formula bar: preference `ledger.view.formulaBarExpanded` (Settings, Ledger), View command of the same id.
+- Sparklines keep a broken source (`Sparkline.Broken`) after row or sheet deletion, as Excel's `#REF!`, in XLSX and ODS.
+- Date epoch per workbook: `NumberFormatCatalog.DateEpoch` follows `Workbook.Calculation`; `CellPresenter` and
+  `PivotEngine` enter that epoch, so grid, print, export and pivot grouping of a background workbook use its own system.
+- ODBC: `IOdbcDataSources` in Platform (`WindowsOdbcDataSources` reads both registry hives; `UnixOdbcDataSources` reads
+  `ODBCINI` or the user file and `ODBCSYSINI` or `/etc` / `/Library/ODBC`, through `OdbcIniReader`); the connection editor
+  shows a DSN list for ODBC that fills `DSN=<name>`.
+- SQL Server before 2012 keeps an outer ORDER BY in the fields wrapper with `TOP (2147483647)` instead of `OFFSET`.
+- Page break view: manual breaks can be dragged (`PageBreakGesture`, preview line, one undo step "Move page break").
+  Automatic breaks are not drawn on the grid yet.
+- Function descriptions now cover all 538 catalogue functions in five languages.
+- Closed as not defects: objects-001.ods objects are page-anchored; Italian "Data" names two commands; no table object in
+  Ledger sheets. Left for the Windows VM: redacted rows growing, auto-redact focus box clipping.
+- Tests: GuiBatteryL21Tests, Round335SparklineSourceTests, Round333SparklineTests (XLSX, ODS), TabularSourcesTests,
+  Round267DateEpochTests, OdbcIniReaderTests, SqlServerFieldSelectionTests, LedgerSelectionShortcutTests, Pivot engine
+  classes; all green with `--classes`.

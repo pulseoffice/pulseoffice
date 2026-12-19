@@ -35,6 +35,20 @@ public sealed class Round315SectionColumnTests
     }
 
     [Fact]
+    public void A_continuous_section_without_column_change_is_kept_and_written_back()
+    {
+        var read = Read("<w:p><w:pPr><w:sectPr/></w:pPr><w:r><w:t>one</w:t></w:r></w:p><w:p><w:r><w:t>two</w:t></w:r></w:p><w:sectPr><w:type w:val=\"continuous\"/></w:sectPr>");
+
+        Assert.Equal("two", Assert.IsType<ParagraphBlock>(read.Body.Blocks.OfType<SectionBlock>().Single().Content.Blocks.Single()).Text);
+
+        var stream = new MemoryStream();
+        Assert.True(_composer.Writer(DocxFlavour.Document).Write(read, stream).Succeeded);
+        stream.Position = 0;
+        using var package = WordprocessingDocument.Open(stream, false);
+        Assert.Contains(package.MainDocumentPart!.Document!.Descendants<W.SectionType>(), type => type.Val?.Value == W.SectionMarkValues.Continuous);
+    }
+
+    [Fact]
     public void Column_widths_count_when_equal_width_is_omitted()
     {
         var read = Read("<w:p><w:r><w:t>one</w:t></w:r></w:p><w:sectPr><w:cols w:num=\"2\" w:space=\"720\"><w:col w:w=\"2000\" w:space=\"500\"/><w:col w:w=\"6000\"/></w:cols></w:sectPr>");

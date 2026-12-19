@@ -16,6 +16,7 @@ public enum MergeTarget
     DocxFiles,
     PdfFiles,
     SinglePdf,
+    Print,
 }
 
 public interface IMergeDataReader

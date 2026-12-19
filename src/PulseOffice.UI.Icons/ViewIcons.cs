@@ -9,6 +9,7 @@ public sealed class ViewIcons() : DictionaryIconCatalog(Shapes)
         ("shell.file.recent.pinCurrent", "M12 17v5 M9 4h6 M10 4v6l-3 4v3h10v-3l-3-4V4"),
         ("shell.view.fullScreen", "M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"),
         ("ledger.view.formulaBar", "M3 4h18v6H3z M6 7h3 M11 7h7 M3 13h18v7H3z"),
+        ("ledger.view.formulaBarExpanded", "M3 3h18v12H3z M6 6h12 M6 9h12 M6 12h8 M9 18l3 3 3-3"),
         ("shell.view.statusBar", "M3 4h18v12H3z M3 18h18v3H3z"),
         ("shell.view.collapseRibbon", "M3 4h18v5H3z M8 15l4-4 4 4 M8 20l4-4 4 4"),
         ("ledger.view.sheetTabs", "M3 5h18v10H3z M3 15h5l1 4h4l1-4 M15 15h3l1 4"),

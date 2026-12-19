@@ -104,6 +104,8 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
     private bool _confirming;
     private readonly Button _confirm;
 
+    public IReadOnlyList<FormField> Fields => [.. _fields.Select(entry => entry.Field)];
+
     public event EventHandler<object?>? Completed;
 
     public event EventHandler? ValuesChanged;
@@ -327,22 +329,23 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 return new DialogRow(field.Label, picker, metrics, editorWidth: 240);
 
             case CheckField check:
+                var caption = new TextBlock
+                {
+                    Text = field.Label,
+                    FontSize = metrics.FontSize,
+                    TextWrapping = TextWrapping.Wrap,
+                };
                 var toggle = new CheckBox
                 {
                     IsChecked = check.Initial,
-                    Content = new TextBlock
-                    {
-                        Text = field.Label,
-                        FontSize = metrics.FontSize,
-                        TextWrapping = TextWrapping.Wrap,
-                    },
+                    Content = caption,
                 };
                 AutomationProperties.SetName(toggle, field.Label);
 
                 _fields.Add((field, () => toggle.IsChecked == true));
                 toggle.IsCheckedChanged += (_, _) => Touched();
 
-                return new DialogRow(null, toggle, metrics, DialogRowKind.Indented, editorWidth: Math.Min(360, Natural(toggle, 360) + CheckGlyphAllowance));
+                return new DialogRow(null, toggle, metrics, DialogRowKind.Indented, editorWidth: Math.Min(360, CaptionWidth(field.Label, metrics) + CheckGlyphAllowance));
 
             case CustomFormField custom:
                 var built = custom.Create(_texts, metrics);
@@ -372,6 +375,9 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
     }
 
     private const double CheckGlyphAllowance = 36;
+
+    private static double CaptionWidth(string caption, DesignTokens.Metrics metrics) =>
+        Math.Clamp(caption.Length * metrics.FontSize * 0.6, DialogLayoutMeasures.MinimumEditorWidth, 360 - CheckGlyphAllowance);
 
     private static double Natural(Control control, double cap)
     {

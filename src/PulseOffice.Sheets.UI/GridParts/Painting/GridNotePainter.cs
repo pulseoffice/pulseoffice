@@ -12,10 +12,12 @@ internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, G
     private const double TextSize = 11;
     private const double MarkSize = 6;
 
+    private const double StackGap = 4;
+
     public Rect NoteBounds(CellAddress address, CellComment comment)
     {
         var cell = viewport.MergedRect(address);
-        var box = options.NotePreview is { } preview && preview.Address == address ? preview.Box : comment.Box ?? CommentBox.Default;
+        var box = Box(address, comment);
         return new Rect(
             cell.Right + GridGeometry.ToPixels(Twip.FromPoints(box.OffsetX)),
             Math.Max(cell.Y + GridGeometry.ToPixels(Twip.FromPoints(box.OffsetY)), viewport.Geometry.ColumnHeaderHeight),
@@ -23,15 +25,42 @@ internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, G
             GridGeometry.ToPixels(Twip.FromPoints(box.Height)));
     }
 
+    private CommentBox Box(CellAddress address, CellComment comment) =>
+        options.NotePreview is { } preview && preview.Address == address ? preview.Box : comment.Box ?? CommentBox.Default;
+
+    private bool Placed(CellAddress address, CellComment comment) =>
+        comment.Box is not null || options.NotePreview is { } preview && preview.Address == address;
+
+    public IReadOnlyList<(CellAddress Address, CellComment Comment, Rect Bounds)> ShownNotes()
+    {
+        if (viewport.Sheet is not { } sheet || sheet.Comments.Count == 0) return [];
+
+        var shown = sheet.Comments.Where(pair => pair.Value.IsAlwaysVisible)
+            .OrderBy(pair => pair.Key.Row).ThenBy(pair => pair.Key.Column)
+            .Select(pair => (Address: pair.Key, Comment: pair.Value, Bounds: NoteBounds(pair.Key, pair.Value))).ToList();
+        var taken = shown.Where(note => Placed(note.Address, note.Comment)).Select(note => note.Bounds).ToList();
+        for (var index = 0; index < shown.Count; index++)
+        {
+            if (Placed(shown[index].Address, shown[index].Comment)) continue;
+            var bounds = shown[index].Bounds;
+            while (taken.FirstOrDefault(other => other.Intersects(bounds)) is { Width: > 0 } blocking)
+                bounds = bounds.WithY(blocking.Bottom + StackGap);
+            taken.Add(bounds);
+            shown[index] = shown[index] with { Bounds = bounds };
+        }
+        return shown;
+    }
+
     public (CellAddress Address, CommentBox? Stored, CommentBox Box, Rect Bounds)? NoteAt(Point point)
     {
-        if (viewport.Sheet is not { } sheet || sheet.Comments.Count == 0 || !viewport.GridArea().Contains(point)) return null;
+        if (!viewport.GridArea().Contains(point)) return null;
 
-        foreach (var (address, comment) in sheet.Comments.Reverse())
+        foreach (var (address, comment, bounds) in ShownNotes().Reverse())
         {
-            if (!comment.IsAlwaysVisible) continue;
-            var bounds = NoteBounds(address, comment);
-            if (bounds.Contains(point)) return (address, comment.Box, comment.Box ?? CommentBox.Default, bounds);
+            if (!bounds.Contains(point)) continue;
+            var box = comment.Box ?? CommentBox.Default;
+            var shift = GridGeometry.ToTwips(bounds.Y - NoteBounds(address, comment).Y).ToPoints();
+            return (address, comment.Box, shift == 0 ? box : box with { OffsetY = box.OffsetY + shift }, bounds);
         }
 
         return null;
@@ -39,17 +68,16 @@ internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, G
 
     public void PaintNotes(DrawingContext context)
     {
-        if (viewport.Sheet is not { } sheet || sheet.Comments.Count == 0) return;
+        var notes = ShownNotes();
+        if (notes.Count == 0) return;
 
         var area = viewport.GridArea();
         var fill = theme.Brush(Palette.Keys.SurfaceOverlay, Brushes.LightYellow);
         var ink = theme.Brush(Palette.Keys.TextPrimary, Brushes.Black);
         var border = new Pen(theme.Brush(Palette.Keys.BorderStrong, Brushes.Gray), 1);
 
-        foreach (var (address, comment) in sheet.Comments)
+        foreach (var (address, comment, bounds) in notes)
         {
-            if (!comment.IsAlwaysVisible) continue;
-            var bounds = NoteBounds(address, comment);
             if (!bounds.Intersects(area)) continue;
 
             var cell = viewport.MergedRect(address);

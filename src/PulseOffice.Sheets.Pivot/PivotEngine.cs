@@ -8,7 +8,7 @@ public interface IPivotEngine
     PivotTable Build(PivotDefinition definition, IPivotSource source);
 }
 
-public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas, IPivotItemFilters? itemFilters = null) : IPivotEngine
+public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas, IPivotItemFilters? itemFilters = null, IDateEpoch? epochs = null) : IPivotEngine
 {
     private readonly IPivotItemFilters _itemFilters = itemFilters ?? new PivotItemFilters();
 
@@ -20,6 +20,7 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(source);
+        using var entered = epochs is not null && source.DateEpoch is { } epoch && epoch != epochs.Current ? epochs.Enter(epoch) : null;
 
         var rowFields = definition.In(PivotArea.Row).ToList();
         var columnFields = definition.In(PivotArea.Column).ToList();

@@ -179,7 +179,8 @@ public sealed class GuiBatteryL21Tests
         var range = CellRange.Single(CellAddress.First);
         sheet.Scenarios.AddRange([new Scenario { Name = "Low", Range = range, Values = new Dictionary<CellAddress, CellValue>() }, new Scenario { Name = "High", Range = range, Values = new Dictionary<CellAddress, CellValue>() }]);
         var source = new Panels.LedgerScenarioSource(scene.Context, Fake<Engine.Operations.IScenarioManager>(), new Dialogs.ScenarioPlanner(), Fake<IDialogService>(),
-            scene.Status, Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), new SheetEditGuard(), Texts);
+            scene.Status, Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), new SheetEditGuard(), new Engine.Operations.StoredCellSearchText(),
+            PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale.Invariant(), Texts);
         using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
         model.Attach();
 
@@ -194,6 +195,44 @@ public sealed class GuiBatteryL21Tests
         Assert.Equal(["High", "Low"], model.Rows.Select(row => row.Title));
         scene.Context.History.Undo();
         Assert.Equal(["Low", "High"], sheet.Scenarios.Select(scenario => scenario.Name));
+    }
+
+    [Fact]
+    public async Task Editing_a_scenario_shows_labelled_values_and_stores_the_typed_ones()
+    {
+        var scene = new Scene();
+        var sheet = scene.Workbook.Sheets[0];
+        sheet.SetValue(new CellAddress(0, 0), CellValue.Text("Price"));
+        var price = new CellAddress(0, 1);
+        sheet.Scenarios.Add(new Scenario { Name = "Low", Range = CellRange.Single(price), Values = new Dictionary<CellAddress, CellValue> { [price] = CellValue.Number(5) } });
+        var dialogs = new EditingDialogs();
+        var source = new Panels.LedgerScenarioSource(scene.Context, Fake<Engine.Operations.IScenarioManager>(), new Dialogs.ScenarioPlanner(), dialogs,
+            scene.Status, Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), new SheetEditGuard(), new Engine.Operations.StoredCellSearchText(),
+            PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale.Invariant(), Texts);
+        using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
+        model.Attach();
+        model.Select(0);
+
+        Assert.True(await model.ActAsync(PulseOffice.UI.Controls.Panels.ListPanelActions.Edit, CancellationToken.None));
+
+        Assert.Equal("B1 · Price", dialogs.Labels["value:B1"]);
+        Assert.Equal(CellValue.Number(7), sheet.Scenarios[0].Values[price]);
+        Assert.Equal("Low", sheet.Scenarios[0].Name);
+    }
+
+    private sealed class EditingDialogs : IDialogService
+    {
+        public Dictionary<string, string> Labels { get; } = [];
+        public bool IsDialogOpen => false;
+        public Task<TResult?> ShowAsync<TResult>(Avalonia.Controls.Control content, DialogOptions options, CancellationToken ct = default)
+        {
+            var fields = ((PulseOffice.UI.Controls.FormPromptView)content).Fields;
+            foreach (var field in fields) Labels[field.Key] = field.Label;
+            var answer = fields.OfType<PulseOffice.UI.Controls.TextField>().ToDictionary(field => field.Key, field => (object)(field.Key == "value:B1" ? "7" : field.Initial));
+            return Task.FromResult((TResult?)(object)answer);
+        }
+        public Task ShowAsync(Avalonia.Controls.Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
+        public void Close(object? result) { }
     }
 
     [Fact]
@@ -215,5 +254,18 @@ public sealed class GuiBatteryL21Tests
         foreach (var language in new[] { "en", "it", "de", "es", "fr" })
             Assert.False(string.IsNullOrEmpty(descriptions.Describe("SUM", language)));
         Assert.Null(descriptions.Describe("NOSUCHFUNCTION", "en"));
+    }
+
+    [Fact]
+    public void Every_function_of_the_catalogue_has_a_description_in_every_language()
+    {
+        var descriptions = new FunctionDescriptions();
+        var registry = new ServiceCollection().AddSheetsEngine().BuildServiceProvider().GetRequiredService<IFunctionRegistry>();
+
+        var missing = registry.All.Select(function => function.Name)
+            .Where(name => new[] { "en", "it", "de", "es", "fr" }.Any(language => string.IsNullOrEmpty(descriptions.Describe(name, language))))
+            .ToList();
+
+        Assert.Empty(missing);
     }
 }

@@ -207,6 +207,8 @@ public sealed class HeaderFooterContent
 
     public Twip MinimumHeight { get; set { field = value; Touch(); } } = Twip.Zero;
 
+    public bool DynamicSpacing { get; set { field = value; Touch(); } }
+
     public HeaderFooterContent Clone() => new()
     {
         Enabled = Enabled,
@@ -215,6 +217,7 @@ public sealed class HeaderFooterContent
         Even = Even?.Clone(),
         Spacing = Spacing,
         MinimumHeight = MinimumHeight,
+        DynamicSpacing = DynamicSpacing,
     };
 }
 

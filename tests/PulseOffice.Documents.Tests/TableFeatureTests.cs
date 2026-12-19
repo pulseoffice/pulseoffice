@@ -139,6 +139,23 @@ public sealed class TableFeatureTests
     }
 
     [Fact]
+    public void Table_text_flow_and_banding_are_undone()
+    {
+        var table = Table(2, 1);
+
+        _formatting.SetTextFlow(_fixture.Document, _fixture.History, table, new TableTextFlow(true, true, false, false));
+        _formatting.SetBanding(_fixture.Document, _fixture.History, table, table.Banding with { BandedColumns = true });
+
+        Assert.True(table.PageBreakBefore && table.KeepWithNext && !table.AllowSplit);
+        Assert.All(table.Rows, row => Assert.False(row.AllowBreakAcrossPages));
+        _fixture.History.Undo();
+        Assert.False(table.Banding.BandedColumns);
+        _fixture.History.Undo();
+        Assert.False(table.PageBreakBefore || table.KeepWithNext || !table.AllowSplit);
+        Assert.All(table.Rows, row => Assert.True(row.AllowBreakAcrossPages));
+    }
+
+    [Fact]
     public void AltezzaDellaRigaEDInterruzioneSiAnnullano()
     {
         var table = Table(2, 1);

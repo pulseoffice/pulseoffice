@@ -16,6 +16,8 @@ public sealed record ChartEditSource
 
     public ChartSeriesRangeEditing? SeriesRanges { get; init; }
 
+    public Func<ChartDefinition, string?> ShownRange { get; init; } = chart => chart.SourceRange;
+
     public Func<ChartDefinition, ChartDefinition> Settle { get; init; } = chart => chart;
 }
 

@@ -209,6 +209,8 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
     public PulseOffice.Document.Forms.IFormControlInteraction? Forms { get; set; }
 
+    public PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? FieldEditor { get; set; }
+
     public event EventHandler<ElementTransform>? ElementChangeRequested;
 
     public event EventHandler<(IReadOnlyList<string> Ids, int Dx, int Dy)>? ElementsMoveRequested;
@@ -415,12 +417,21 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     {
         if (DesignMode || Forms is not { } forms || IsDrawing || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return false;
         if (ElementAt(point) is not ObjectElement { Content: PulseOffice.Document.Forms.FormControlObject form } element) return false;
-        if (!forms.Responds(form.ControlKind)) return false;
+        var edits = FieldEditor?.Edits(form.ControlKind) == true;
+        if (!forms.Responds(form.ControlKind) && !edits) return false;
 
         var bounds = BoundsOf(element);
         if (bounds.Width <= 0 || bounds.Height <= 0) return false;
 
         e.Handled = true;
+        if (edits)
+        {
+            FieldEditor!.Edit(this, bounds, form.ControlKind, form.Properties, edited =>
+            {
+                if (edited != form.Properties) ControlPressed?.Invoke(this, (element, edited));
+            });
+            return true;
+        }
         var changed = forms.Press(form.ControlKind, form.Properties,
             (point.X - bounds.X) / bounds.Width, (point.Y - bounds.Y) / bounds.Height,
             form.Properties.Items.Count, bounds.Width >= bounds.Height, bounds.Height);

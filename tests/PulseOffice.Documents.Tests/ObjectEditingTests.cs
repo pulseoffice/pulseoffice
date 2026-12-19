@@ -148,6 +148,45 @@ public sealed class ObjectEditingTests
     }
 
     [Fact]
+    public void Caption_carries_numbering_separator_and_chapter_restart()
+    {
+        _f.Type("testo");
+        Inline("a", 0);
+
+        _captions.CaptionObject(_f.Document, _f.History, "a", new CaptionRequest("Figure", "Figura", "foto", false)
+        {
+            NumberFormat = PulseOffice.Documents.Fields.SequenceFormats.LowerRoman,
+            Separator = " – ",
+            ChapterLevel = 2,
+            ChapterSeparator = "-",
+        });
+
+        var caption = _f.Document.Body.Blocks.OfType<ParagraphBlock>().Single(paragraph => paragraph.StyleName == "Figure");
+        var runs = caption.Content.Runs;
+        Assert.Equal(TextFieldKind.Chapter, runs[1].Field);
+        Assert.Equal("number", runs[1].FieldArgument);
+        Assert.Equal("2", runs[1].FieldDetail!.Value);
+        Assert.Equal("-", runs[2].Text);
+        Assert.Equal(new FieldDetail { Value = "i", RestartLevel = 2 }, runs[3].FieldDetail);
+        Assert.Equal("i – foto", string.Concat(runs.Skip(3).Select(run => run.Text)));
+    }
+
+    [Fact]
+    public void Sequence_with_restart_level_starts_again_in_each_chapter()
+    {
+        var source = new PulseOffice.Documents.Fields.SequenceFieldSource(new PulseOffice.Documents.Fields.SequenceNumerals());
+        var context = new PulseOffice.Documents.Fields.FieldContext(_f.Document, new PulseOffice.Documents.Fields.FieldUpdate(new PulseOffice.Documents.Fields.NoFieldLayoutFacts(), DateTime.Now), new Dictionary<string, int>());
+        var run = new TextRun("1") { Field = TextFieldKind.Sequence, FieldArgument = "Figure", FieldDetail = new FieldDetail { RestartLevel = 1 } };
+        context.Enter(new PulseOffice.Documents.Fields.OutlineEntry(_f.First, 1));
+        Assert.Equal("1", source.Evaluate(run, context).Text);
+        Assert.Equal("2", source.Evaluate(run, context).Text);
+        context.Enter(new PulseOffice.Documents.Fields.OutlineEntry(_f.First, 2));
+        Assert.Equal("3", source.Evaluate(run, context).Text);
+        context.Enter(new PulseOffice.Documents.Fields.OutlineEntry(_f.First, 1));
+        Assert.Equal("1", source.Evaluate(run, context).Text);
+    }
+
+    [Fact]
     public void LaDidascaliaDellaTabellaVaSopra()
     {
         _f.Type("testo");

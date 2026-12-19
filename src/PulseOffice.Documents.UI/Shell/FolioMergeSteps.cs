@@ -85,7 +85,7 @@ public sealed class FolioMergeSteps
     private readonly IFolioMergeLetters _letters;
     private readonly ITextCatalog _texts;
     private readonly DesignTokens.Metrics _metrics;
-    private readonly IReadOnlyList<MergeTarget> _targets = [MergeTarget.SingleDocument, MergeTarget.OdtFiles, MergeTarget.DocxFiles, MergeTarget.PdfFiles, MergeTarget.SinglePdf];
+    private readonly IReadOnlyList<MergeTarget> _targets = [MergeTarget.SingleDocument, MergeTarget.OdtFiles, MergeTarget.DocxFiles, MergeTarget.PdfFiles, MergeTarget.SinglePdf, MergeTarget.Print];
     private readonly ExclusiveChoices _targetChoices = new();
     private readonly Control[] _steps;
     private readonly IReadOnlyList<string> _stepNames;
@@ -233,7 +233,7 @@ public sealed class FolioMergeSteps
         {
             var key = target.ToString().ToLowerInvariant();
             var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingMedium };
-            if (icons?.Find(target is MergeTarget.SingleDocument or MergeTarget.SinglePdf ? "ui.file" : "ui.folder") is { } geometry)
+            if (icons?.Find(target switch { MergeTarget.Print => "shell.file.print", MergeTarget.SingleDocument or MergeTarget.SinglePdf => "ui.file", _ => "ui.folder" }) is { } geometry)
                 face.Children.Add(new IconView(geometry, _metrics.IconSize + 4).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary));
             face.Children.Add(new TextBlock { Text = _texts["folio.mailMerge.target." + key], FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center });
             var tile = new ToggleButton

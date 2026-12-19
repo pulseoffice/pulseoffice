@@ -42,7 +42,11 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
         var x = (point.X - hit.Slot.X) / canvas.Scale;
         var y = (point.Y - hit.Slot.Y) / canvas.Scale;
         return new Scripting.FolioControlPress(hit.Box.ObjectId, (x - bounds.X) / bounds.Width, (y - bounds.Y) / bounds.Height,
-            bounds.Width, bounds.Height * canvas.Scale);
+            bounds.Width, bounds.Height * canvas.Scale)
+        {
+            Host = canvas,
+            Anchor = new Rect(hit.Slot.X + bounds.X * canvas.Scale, hit.Slot.Y + bounds.Y * canvas.Scale, bounds.Width * canvas.Scale, bounds.Height * canvas.Scale),
+        };
     }
 
     public ObjectHit? ObjectAt(Point point)

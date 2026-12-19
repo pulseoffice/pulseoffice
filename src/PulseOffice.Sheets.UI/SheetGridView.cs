@@ -58,7 +58,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         IObjectFrameChrome? frame = null,
         IGroupChildLinks? groupLinks = null,
         PulseOffice.UI.Controls.Links.ILinkTips? linkTips = null,
-        IObjectNudgeKeys? nudges = null)
+        IObjectNudgeKeys? nudges = null,
+        IFormControlFieldEditor? fieldEditor = null)
     {
         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
         _presenter = presenter ?? throw new ArgumentNullException(nameof(presenter));
@@ -86,7 +87,9 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
             frame ?? new ObjectFrameChrome(handles, new FrameStyles().Filled),
             groupLinks ?? new GroupChildLinks(),
             linkTips ?? new PulseOffice.UI.Controls.Links.LinkTips(),
-            nudges ?? new ObjectNudgeKeys());
+            nudges ?? new ObjectNudgeKeys(),
+            fieldEditor ?? new FormControlFieldEditor(new PulseOffice.UI.Controls.Lists.ChoiceListPopup(),
+                new PulseOffice.UI.Controls.Lists.ChoiceListPopup(new PulseOffice.UI.Controls.Lists.ContainsChoiceListFilter(), null, true)));
 
         _parts = new SheetGridPartsFactory().Create(dependencies, this, this, _theme, () => Bounds.Size, _chords);
 
@@ -620,6 +623,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<NoteBoxChange>? NoteBoxChanged { add => Events.NoteBoxChanged += value; remove => Events.NoteBoxChanged -= value; }
 
+    public event EventHandler<PageBreakMove>? PageBreakMoved { add => Events.PageBreakMoved += value; remove => Events.PageBreakMoved -= value; }
+
     public event EventHandler<Outline.OutlineButton>? OutlineRequested { add => Events.OutlineRequested += value; remove => Events.OutlineRequested -= value; }
 
     public sealed record FilterButtonRequest(int Column, Rect Anchor);
@@ -644,6 +649,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public sealed record ResizeRequest(bool IsColumn, int Index, Twip? Before, Twip After);
 
     public sealed record NoteBoxChange(CellAddress Address, CommentBox? Before, CommentBox After);
+
+    public sealed record PageBreakMove(bool IsRow, int From, int To);
 
     public enum GridPart { Corner, RowHeader, ColumnHeader, Cell }
 

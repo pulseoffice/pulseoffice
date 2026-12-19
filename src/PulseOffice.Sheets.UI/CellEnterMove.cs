@@ -31,6 +31,8 @@ public sealed class LedgerEntrySettings : ISettingsProvider
 {
     public const string EnterMove = "ledger.entry.enterMove";
 
+    public const string FormulaBarExpanded = "ledger.view.formulaBarExpanded";
+
     public IEnumerable<SettingDefinition> GetSettings() =>
     [
         new()
@@ -42,6 +44,15 @@ public sealed class LedgerEntrySettings : ISettingsProvider
             Module = ModuleKind.Sheets,
             Choices = [new("down"), new("right"), new("up"), new("left"), new("none")],
             Keywords = ["enter", "return", "selection", "move", "spreadsheet"],
+        },
+        new()
+        {
+            Key = FormulaBarExpanded,
+            Kind = SettingKind.Boolean,
+            DefaultValue = false,
+            Category = "documents/spreadsheets",
+            Module = ModuleKind.Sheets,
+            Keywords = ["formula", "bar", "expand", "lines", "spreadsheet"],
         },
     ];
 }
@@ -56,4 +67,18 @@ public sealed class SettingsCellEnterMove(ISettingsService settings) : ICellEnte
         "none" => EnterMoveDirection.None,
         _ => EnterMoveDirection.Down,
     };
+}
+
+public interface IFormulaBarPreference
+{
+    bool Expanded { get; set; }
+}
+
+public sealed class SettingsFormulaBarPreference(ISettingsService settings) : IFormulaBarPreference
+{
+    public bool Expanded
+    {
+        get => settings.Get<bool>(LedgerEntrySettings.FormulaBarExpanded);
+        set => settings.Set(LedgerEntrySettings.FormulaBarExpanded, value);
+    }
 }

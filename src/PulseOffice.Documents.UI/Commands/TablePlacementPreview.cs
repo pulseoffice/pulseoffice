@@ -5,7 +5,10 @@ using PulseOffice.Documents.Blocks;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed record TablePlacementSketch(double TextWidth, double TableWidth, int Columns, TableAlignment Alignment, double Indent);
+public sealed record TablePlacementSketch(double TextWidth, double TableWidth, IReadOnlyList<double> Columns, TableAlignment Alignment, double Indent)
+{
+    public int HeadingRows { get; init; } = 1;
+}
 
 public sealed class TablePlacementPreview : Control
 {
@@ -15,7 +18,7 @@ public sealed class TablePlacementPreview : Control
     private readonly IBrush _heading = new SolidColorBrush(Color.FromRgb(0xE5, 0xEC, 0xF6));
     private readonly IPen _line = new Pen(new SolidColorBrush(Color.FromRgb(0x6B, 0x72, 0x80)), 1);
     private readonly IPen _guide = new Pen(new SolidColorBrush(Color.FromRgb(0x93, 0xC5, 0xFD)), 1, new DashStyle([3, 3], 0));
-    private TablePlacementSketch _sketch = new(450, 300, 3, TableAlignment.Left, 0);
+    private TablePlacementSketch _sketch = new(450, 300, [1, 1, 1], TableAlignment.Left, 0);
 
     public TablePlacementPreview()
     {
@@ -65,17 +68,19 @@ public sealed class TablePlacementPreview : Control
         var table = TableBounds;
         for (var line = 0; line < 3; line++)
             context.FillRectangle(_text, new Rect(text.X, table.Bottom + 12 + line * 11, line == 2 ? text.Width * 0.45 : text.Width, 5));
-        var columns = Math.Max(1, _sketch.Columns);
+        IReadOnlyList<double> weights = _sketch.Columns.Count == 0 ? [1.0] : _sketch.Columns;
+        var total = Math.Max(0.001, weights.Sum(weight => Math.Max(0, weight)));
         var rows = 3;
-        var cellWidth = table.Width / columns;
         var cellHeight = table.Height / rows;
         for (var row = 0; row < rows; row++)
         {
-            for (var column = 0; column < columns; column++)
+            var x = table.X;
+            foreach (var weight in weights)
             {
-                var cell = new Rect(table.X + column * cellWidth, table.Y + row * cellHeight, cellWidth, cellHeight);
-                if (row == 0) context.FillRectangle(_heading, cell);
+                var cell = new Rect(x, table.Y + row * cellHeight, table.Width * Math.Max(0, weight) / total, cellHeight);
+                if (row < _sketch.HeadingRows) context.FillRectangle(_heading, cell);
                 context.DrawRectangle(_line, cell);
+                x = cell.Right;
             }
         }
     }

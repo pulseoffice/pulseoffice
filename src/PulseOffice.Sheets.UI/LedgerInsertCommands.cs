@@ -12,7 +12,8 @@ namespace PulseOffice.Sheets.UI;
 public sealed class LedgerInsertCommands(
     IActiveSheetContext context,
     IHyperlinkPrompt hyperlinks,
-    ITextCatalog texts) : LedgerCommandSet(context)
+    ITextCatalog texts,
+    PulseOffice.Shell.ILinkedDocumentCreator<Workbook>? linkedDocuments = null) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -119,6 +120,7 @@ public sealed class LedgerInsertCommands(
             CanRemove = cell.Hyperlink is not null,
             ShowsTip = true,
             Tip = cell.HyperlinkTip,
+            CreateDocument = linkedDocuments is null ? null : linkedDocuments.CreateAsync,
         };
 
         if (await hyperlinks.AskAsync(request, ct).ConfigureAwait(true) is not { } choice) return;

@@ -17,7 +17,8 @@ public sealed class LedgerObjectCommands(
     IContentFlipping flipping,
     PulseOffice.UI.Controls.Links.IHyperlinkPrompt hyperlinks,
     PulseOffice.UI.Controls.Links.ILinkFollower links,
-    ILedgerPlaceNavigation places) : LedgerCommandSet(context)
+    ILedgerPlaceNavigation places,
+    PulseOffice.Shell.ILinkedDocumentCreator<Workbook>? linkedDocuments = null) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -90,6 +91,7 @@ public sealed class LedgerObjectCommands(
             CanRemove = placed.Hyperlink is not null,
             ShowsTip = true,
             Tip = placed.HyperlinkTip,
+            CreateDocument = linkedDocuments is null ? null : linkedDocuments.CreateAsync,
         };
         if (await hyperlinks.AskAsync(request, ct).ConfigureAwait(true) is not { } choice) return;
         SetLink(choice.Remove ? null : choice.Address, texts["command.ledger.object.hyperlink.title"], choice.Remove ? null : choice.Tip);

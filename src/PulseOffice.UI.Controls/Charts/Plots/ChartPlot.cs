@@ -67,6 +67,31 @@ public sealed class ChartLabelLayout
 
     private const double MarkRadius = Gap;
 
+    public Point Clear(ChartDataLabel label, Point origin, Size size, IReadOnlyList<Rect> obstacles)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(obstacles);
+        var tip = label.Tip ?? label.Anchor;
+        var outward = label.Base is { } start ? tip - start : new Vector(0, -1);
+        var vertical = Math.Abs(outward.Y) >= Math.Abs(outward.X);
+        var forward = vertical ? outward.Y <= 0 : outward.X >= 0;
+        for (var step = 0; step < obstacles.Count; step++)
+        {
+            var area = new Rect(origin, size);
+            var hits = obstacles.Where(obstacle => obstacle.Intersects(area)).ToList();
+            if (hits.Count == 0) return origin;
+            var hit = hits[0];
+            origin = (vertical, forward) switch
+            {
+                (true, true) => new Point(origin.X, hit.Top - size.Height - Gap),
+                (true, false) => new Point(origin.X, hit.Bottom + Gap),
+                (false, true) => new Point(hit.Right + Gap, origin.Y),
+                _ => new Point(hit.Left - size.Width - Gap, origin.Y),
+            };
+        }
+        return origin;
+    }
+
     public IReadOnlyList<Rect> Marks(IReadOnlyList<ChartDataLabel> labels)
     {
         ArgumentNullException.ThrowIfNull(labels);
@@ -261,6 +286,30 @@ public abstract class ChartPlotBase : IChartPlot
             Typeface.Default, size, frame.LabelInk);
 
         frame.Context.DrawText(formatted, origin);
+    }
+
+    protected Color FieldColour(double fraction)
+    {
+        var cold = Color.Parse(ChartPalette.For(0));
+        var warm = Color.Parse(ChartPalette.For(6));
+
+        byte Mix(byte from, byte to) => (byte)(from + (to - from) * Math.Clamp(fraction, 0, 1));
+
+        return new Color(byte.MaxValue, Mix(cold.R, warm.R), Mix(cold.G, warm.G), Mix(cold.B, warm.B));
+    }
+
+    protected void WrappedLabel(ChartFrame frame, string text, Rect box, double size = 9)
+    {
+        if (box.Width <= 0 || box.Height <= 0) return;
+        var formatted = new FormattedText(
+            text, frame.Formatting, FlowDirection.LeftToRight,
+            Typeface.Default, size, frame.LabelInk)
+        {
+            MaxTextWidth = box.Width,
+            MaxTextHeight = box.Height,
+            Trimming = TextTrimming.CharacterEllipsis,
+        };
+        frame.Context.DrawText(formatted, box.TopLeft);
     }
 
     protected double Value(ChartSeries series, int index) =>

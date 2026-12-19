@@ -130,6 +130,7 @@ public sealed class DocumentStyleConverter : SnapshotConverter<DocumentStyle>
         target.Even = source.Even;
         target.Spacing = source.Spacing;
         target.MinimumHeight = source.MinimumHeight;
+        target.DynamicSpacing = source.DynamicSpacing;
     }
 }
 
@@ -143,11 +144,12 @@ public sealed class HeaderFooterConverter : SnapshotConverter<HeaderFooterConten
         Even = node.Get<BlockContainer>("even"),
         Spacing = node.Get("spacing", Twip.Zero),
         MinimumHeight = node.Get("minimumHeight", Twip.Zero),
+        DynamicSpacing = node.Get("dynamicSpacing", false),
     };
 
     protected override void Write(HeaderFooterContent value, SnapshotWriter node) =>
         node.Put("enabled", value.Enabled).Put("default", value.Default).Put("first", value.First).Put("even", value.Even)
-            .Put("spacing", value.Spacing).Put("minimumHeight", value.MinimumHeight);
+            .Put("spacing", value.Spacing).Put("minimumHeight", value.MinimumHeight).Put("dynamicSpacing", value.DynamicSpacing);
 }
 
 public sealed class IndexLevelStylesConverter : SnapshotConverter<PulseOffice.Documents.Indexes.IndexLevelStyles>

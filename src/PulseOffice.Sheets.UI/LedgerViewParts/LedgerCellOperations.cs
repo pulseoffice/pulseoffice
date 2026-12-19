@@ -130,6 +130,32 @@ internal sealed class LedgerCellOperations(
         grid.Refresh();
     }
 
+    public void ApplyPageBreakMove(SheetGridView.PageBreakMove move)
+    {
+        ArgumentNullException.ThrowIfNull(move);
+        var sheet = workbook.Sheets[grid.SheetIndex];
+        var breaks = move.IsRow ? sheet.RowBreaks : sheet.ColumnBreaks;
+        if (!writer.CanEdit() || !breaks.Contains(move.From))
+        {
+            grid.Refresh();
+            return;
+        }
+
+        var before = breaks.ToList();
+        void Set(IEnumerable<int> list)
+        {
+            breaks.Clear();
+            breaks.UnionWith(list);
+            grid.Refresh();
+        }
+        var after = before.Where(index => index != move.From).Concat(move.To > 0 ? [move.To] : []).ToList();
+        Set(after);
+        history.Push(new PulseOffice.Document.Commands.DelegateAction(
+            texts["history.pageBreak.move"],
+            redo: () => Set(after),
+            undo: () => Set(before)));
+    }
+
     public void ApplyNoteBox(SheetGridView.NoteBoxChange change)
     {
         ArgumentNullException.ThrowIfNull(change);

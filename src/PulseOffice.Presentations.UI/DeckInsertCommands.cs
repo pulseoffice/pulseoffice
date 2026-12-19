@@ -32,7 +32,8 @@ public sealed class DeckInsertCommands(
     IShapeChooser shapes,
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
     PulseOffice.Formulas.Editor.IFormulaPrompt formulas,
-    IDeckCommentPlacement? commentPlacement = null) : DeckCommandSet(context)
+    IDeckCommentPlacement? commentPlacement = null,
+    PulseOffice.Shell.ILinkedDocumentCreator<Presentation>? linkedDocuments = null) : DeckCommandSet(context)
 {
     private static readonly (string Id, ShapeKind Kind)[] Shapes =
     [
@@ -225,6 +226,7 @@ public sealed class DeckInsertCommands(
             Tip = current?.Tip,
             Places = Places(t.Deck),
             CanRemove = current is not null && current.Kind != InteractionKind.None,
+            CreateDocument = linkedDocuments is null ? null : linkedDocuments.CreateAsync,
         };
         if (await hyperlinks.AskAsync(request, ct).ConfigureAwait(true) is not { } choice) return;
         t.Actions.SetInteraction(slide, element.Id, choice.Remove ? null : Interaction(element.Id, choice));

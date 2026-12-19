@@ -33,6 +33,8 @@ public sealed record SheetSnapshot(
 
     public IReadOnlyList<(Worksheet Sheet, CellAddress Address, string Formula)> OtherFormulas { get; init; } = [];
 
+    public IReadOnlyList<(Worksheet Sheet, IReadOnlyList<PlacedObject> Objects, IReadOnlyList<CellRange> PrintRanges)> OtherSheets { get; init; } = [];
+
     public AutoFilterMemento? AutoFilter { get; init; }
 
     public IReadOnlyList<DefinedName>? Names { get; init; }
@@ -89,6 +91,9 @@ public sealed class SheetSnapshots : ISheetSnapshots
                 .SelectMany(other => other.NonEmptyCells()
                     .Where(pair => pair.Value.HasFormula)
                     .Select(pair => (other, pair.Key, pair.Value.Formula!)))],
+            OtherSheets = [.. (sheet.Owner?.Sheets ?? [])
+                .Where(other => !ReferenceEquals(other, sheet))
+                .Select(other => (other, (IReadOnlyList<PlacedObject>)[.. other.Objects], (IReadOnlyList<CellRange>)[.. other.PrintRanges]))],
             AutoFilter = sheet.AutoFilter.Save(),
             Names = sheet.Owner is { } names ? [.. names.DefinedNames] : null,
             RangeFilters = [.. (sheet.Owner?.Sheets ?? [sheet]).Select(owner => (owner, owner.RangeFilter))],
@@ -176,6 +181,16 @@ public sealed class SheetSnapshots : ISheetSnapshots
 
         foreach (var (other, address, formula) in snapshot.OtherFormulas)
             if (other[address].Formula != formula) other[address] = other[address] with { Formula = formula };
+
+        foreach (var (other, objects, printRanges) in snapshot.OtherSheets)
+        {
+            if (!other.Objects.SequenceEqual(objects))
+            {
+                other.Objects.Clear();
+                other.Objects.AddRange(objects);
+            }
+            if (!other.PrintRanges.SequenceEqual(printRanges)) Replace(other.PrintRanges, printRanges);
+        }
 
         engine.RecalculateAll();
     }

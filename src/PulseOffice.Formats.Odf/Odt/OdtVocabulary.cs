@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 using PulseOffice.Documents;
 using PulseOffice.Documents.Annotations;
@@ -149,6 +150,7 @@ internal sealed class OdtFieldTable(OdtPreservedFields preserved, PulseOffice.Fo
                 break;
             case TextFieldKind.Sequence:
                 if (detail?.Value is { Length: > 0 } numbering) element.SetAttributeValue(Style + "num-format", numbering);
+                if (detail?.RestartLevel is { } restart) element.SetAttributeValue(Pt + "restart-level", restart.ToString(CultureInfo.InvariantCulture));
                 break;
             case TextFieldKind.HiddenParagraph:
                 element.SetAttributeValue(Text + "is-hidden", run.Hidden == true ? "true" : "false");
@@ -297,7 +299,9 @@ internal sealed class OdtFieldTable(OdtPreservedFields preserved, PulseOffice.Fo
             case TextFieldKind.Sequence:
                 var named = (string?)element.Attribute(Text + "ref-name") is { Length: > 0 } reference ? reference : null;
                 var numbering = Shape((string?)element.Attribute(Style + "num-format"));
-                return named is null && numbering is null ? null : new FieldDetail { Format = named, Value = numbering };
+                int? restart = int.TryParse((string?)element.Attribute(Pt + "restart-level"), NumberStyles.None, CultureInfo.InvariantCulture, out var restartLevel)
+                    && restartLevel is >= 1 and <= PulseOffice.Documents.Fields.ChapterLevels.Deepest ? restartLevel : null;
+                return named is null && numbering is null && restart is null ? null : new FieldDetail { Format = named, Value = numbering, RestartLevel = restart };
             default:
                 var fixedValue = (string?)element.Attribute(Text + "fixed") == "true";
                 var own = (string?)element.Attribute(Pt + "format")

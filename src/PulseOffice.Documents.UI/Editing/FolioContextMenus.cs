@@ -8,7 +8,7 @@ public interface IFolioContextMenus
 {
     string RootFor(FolioEditor editor);
 
-    bool Open(FolioEditor editor, Control host, Action? closed);
+    bool Open(FolioEditor editor, Control host, Action? closed, bool overText);
 
     bool IsMenuKey(Avalonia.Input.KeyEventArgs e);
 
@@ -43,7 +43,7 @@ public sealed class FolioContextMenus(IContextMenuFactory menus, ITableEditing t
         : editor.EffectiveRun().Hyperlink is { Length: > 0 } ? LinkRoot
         : tables.Locate(editor.Document, editor.Caret.ParagraphId) is null ? TextRoot : CellRoot;
 
-    public bool Open(FolioEditor editor, Control host, Action? closed) => menus.Open(RootFor(editor), host, closed, Corrections(editor));
+    public bool Open(FolioEditor editor, Control host, Action? closed, bool overText) => menus.Open(RootFor(editor), host, closed, overText ? Corrections(editor) : []);
 
     public bool IsMenuKey(Avalonia.Input.KeyEventArgs e) => key.Matches(e);
 

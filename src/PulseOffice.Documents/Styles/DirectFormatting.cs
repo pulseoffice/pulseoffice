@@ -178,6 +178,7 @@ public sealed class DirectFormatting : IDirectFormatting
         StyleName = run.StyleName,
         Hyperlink = run.Hyperlink,
         HyperlinkTip = run.HyperlinkTip,
+        HyperlinkFrame = run.HyperlinkFrame,
         Ruby = run.Ruby,
     };
 

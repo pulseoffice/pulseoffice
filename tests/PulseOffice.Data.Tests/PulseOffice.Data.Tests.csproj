@@ -18,6 +18,7 @@
     <ProjectReference Include="../../src/PulseOffice.Data.Sqlite/PulseOffice.Data.Sqlite.csproj" />
     <ProjectReference Include="../../src/PulseOffice.Sheets.Queries/PulseOffice.Sheets.Queries.csproj" />
     <ProjectReference Include="../../src/PulseOffice.Document.Data/PulseOffice.Document.Data.csproj" />
+    <ProjectReference Include="../../src/PulseOffice.Platform/PulseOffice.Platform.csproj" />
   </ItemGroup>
 
 </Project>

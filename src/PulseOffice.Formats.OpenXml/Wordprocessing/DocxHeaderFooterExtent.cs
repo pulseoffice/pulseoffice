@@ -12,7 +12,7 @@ public sealed class DocxHeaderFooterExtent(IStyleResolver styles)
     public int Of(TextDocument document, HeaderFooterContent content)
     {
         if (!content.Enabled) return 0;
-        if (content.Spacing.Value == 0) return content.MinimumHeight.Value;
+        if (content.Spacing.Value == 0 || content.DynamicSpacing) return content.MinimumHeight.Value + content.Spacing.Value;
         var estimated = (int)Math.Round(content.Default.Blocks.OfType<ParagraphBlock>().Sum(paragraph => Height(document, paragraph)) * ((double)PulseOffice.Foundation.Units.Twip.PerPoint));
         return Math.Max(content.MinimumHeight.Value, estimated) + content.Spacing.Value;
     }

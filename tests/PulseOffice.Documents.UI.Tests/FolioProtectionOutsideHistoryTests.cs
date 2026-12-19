@@ -32,7 +32,7 @@ public sealed class FolioProtectionOutsideHistoryTests
                 services.GetRequiredService<IActiveFolioContext>(), new AnsweringForms(answer), null!, null!, null!, null!, null!,
                 services.GetRequiredService<IProtectionKeys>(), services.GetRequiredService<IEditGuard>(), null!, null!, null!, null!, null!, null!, null!, null!,
                 null!, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Controls.Services.IStatusBarService, Silent>(),
-                services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!)
+                services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!, null!)
             .GetCommands().Single(command => command.Id.Value == id);
     }
 

@@ -139,6 +139,24 @@ public sealed class TableMemento(TableBlock table) : Memento
         }
     }
 
+    private sealed record TableShape(string? Name, string? StyleName, int HeaderRows, bool RepeatHeaderRows, PulseOffice.Document.Tables.TableBanding Banding,
+        Styles.TableProperties Direct, string? PageStyleName, bool PageBreakBefore, TableAlignment Alignment, Foundation.Units.Twip Indent, double? WidthPercent,
+        bool AutoWidth, bool KeepWithNext, bool AllowSplit)
+    {
+        public TableShape(TableBlock table) : this(table.Name, table.StyleName, table.HeaderRows, table.RepeatHeaderRows, table.Banding, table.Direct, table.PageStyleName,
+            table.PageBreakBefore, table.Alignment, table.Indent, table.WidthPercent, table.AutoWidth, table.KeepWithNext, table.AllowSplit)
+        {
+        }
+
+        public void Restore(TableBlock table)
+        {
+            (table.Name, table.StyleName, table.HeaderRows, table.RepeatHeaderRows, table.Banding, table.Direct, table.PageStyleName) =
+                (Name, StyleName, HeaderRows, RepeatHeaderRows, Banding, Direct, PageStyleName);
+            (table.PageBreakBefore, table.Alignment, table.Indent, table.WidthPercent, table.AutoWidth, table.KeepWithNext, table.AllowSplit) =
+                (PageBreakBefore, Alignment, Indent, WidthPercent, AutoWidth, KeepWithNext, AllowSplit);
+        }
+    }
+
     private sealed record RowState(TableRow Row, IReadOnlyList<CellState> Cells, Foundation.Units.Twip? Height, bool MinimumHeight, bool AllowBreak, string? ChangeId)
     {
         public RowState(TableRow row) : this(row, [.. row.Cells.Select(cell => new CellState(cell))], row.Height, row.MinimumHeight, row.AllowBreakAcrossPages, row.ChangeId)
@@ -154,7 +172,7 @@ public sealed class TableMemento(TableBlock table) : Memento
 
     private readonly IReadOnlyList<Foundation.Units.Twip> _columns = [.. table.Columns];
 
-    private readonly (string? Name, string? StyleName, int HeaderRows, bool RepeatHeaderRows, TableAlignment Alignment, Foundation.Units.Twip Indent) _table = (table.Name, table.StyleName, table.HeaderRows, table.RepeatHeaderRows, table.Alignment, table.Indent);
+    private readonly TableShape _table = new(table);
 
     public override object Target => table;
 
@@ -180,12 +198,12 @@ public sealed class TableMemento(TableBlock table) : Memento
         }
         table.Columns.Clear();
         table.Columns.AddRange(_columns);
-        (table.Name, table.StyleName, table.HeaderRows, table.RepeatHeaderRows, table.Alignment, table.Indent) = _table;
+        _table.Restore(table);
     }
 
     public override bool IsCurrent() =>
         table.Columns.SequenceEqual(_columns)
-        && (table.Name, table.StyleName, table.HeaderRows, table.RepeatHeaderRows, table.Alignment, table.Indent) == _table
+        && new TableShape(table) == _table
         && table.Rows.Count == _rows.Count
         && table.Rows.Zip(_rows).All(pair => pair.Second.Matches(pair.First));
 }

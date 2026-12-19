@@ -57,7 +57,8 @@ public sealed class DeckDocumentFactory(
     IDocumentWorkspace workspace,
     Themes.IThemeNames themeNames,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
-    PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null) : IDeckDocumentFactory, IDocumentViewSource
+    PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
+    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? fieldEditor = null) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -76,12 +77,7 @@ public sealed class DeckDocumentFactory(
 
     public OpenDocument CreateEmpty()
     {
-        var theme = themes.Default;
-        var master = masters.CreateStandard(theme) with { Name = themeNames.Display(theme) };
-
-        var deck = new Presentation { Theme = theme, Master = master };
-        deck.AddExisting(slides.Create(deck.NextId(), master, SlideLayout.TitleSlide));
-
+        var deck = new DeckBlankPresentation(slides, masters, themes, themeNames).Create();
         return Build(deck, names.Next(ModuleIdentity.Presentations.BrandName));
     }
 
@@ -112,6 +108,7 @@ public sealed class DeckDocumentFactory(
         var view = new DeckView(deck, actions, renderer, masters, scheduler, texts, contextMenus, deckContext, connectors, drawing, images, contextChooser, autoCorrect, autoCorrectSettings, spelling, autoSpell, userWords, design, forms, editing, formatter, zoomLadder, nudges: nudges, extents: extents, linkTips: linkTips, paneSizes: paneSizes)
         {
             RibbonState = ribbonState,
+            FieldEditor = fieldEditor,
             ObjectEditing = objectEditing,
             ChartParts = chartParts,
             DictionaryChanges = dictionaryChanges,
@@ -122,5 +119,17 @@ public sealed class DeckDocumentFactory(
             PrimarySelection = primarySelection,
         };
         return view;
+    }
+}
+
+public sealed class DeckBlankPresentation(ISlideFactory slides, IMasterFactory masters, IThemeCatalog themes, Themes.IThemeNames themeNames) : IBlankDocumentModel<Presentation>
+{
+    public Presentation Create()
+    {
+        var theme = themes.Default;
+        var master = masters.CreateStandard(theme) with { Name = themeNames.Display(theme) };
+        var deck = new Presentation { Theme = theme, Master = master };
+        deck.AddExisting(slides.Create(deck.NextId(), master, SlideLayout.TitleSlide));
+        return deck;
     }
 }

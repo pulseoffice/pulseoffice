@@ -9,7 +9,7 @@ namespace PulseOffice.Documents.Layout.Tests;
 public sealed class Round305SectionFieldTests
 {
     private static PageBox Page(int index, string style) =>
-        new(index, style, 100, 100, new LayoutRect(0, 0, 100, 100), [], new PageStart(0, 0, style));
+        new(index, style, 100, 100, new LayoutRect(0, 0, 100, 100), [], new PageStart(0, 0, style) { Number = index + 1 });
 
     [Fact]
     public void Runs_of_one_page_style_are_numbered_sections_with_their_page_counts()

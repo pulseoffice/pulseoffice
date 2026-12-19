@@ -37,6 +37,10 @@ public sealed class BlockConverter : SnapshotConverter<Block>
                 Direct = node.Get("direct", PulseOffice.Documents.Styles.TableProperties.None),
                 PageStyleName = node.Get<string>("pageStyle"),
                 PageBreakBefore = node.Get("pageBreakBefore", false),
+                WidthPercent = node.Get<double?>("widthPercent"),
+                AutoWidth = node.Get("autoWidth", false),
+                KeepWithNext = node.Get("keepWithNext", false),
+                AllowSplit = node.Get("allowSplit", true),
             },
             Section => new SectionBlock(id, node.Get("name", string.Empty), node.Get("content", new BlockContainer()))
             {
@@ -64,7 +68,8 @@ public sealed class BlockConverter : SnapshotConverter<Block>
             node.Put("block", Table).Put("rows", table.Rows).Put("columns", table.Columns).Put("name", table.Name)
                 .Put("style", table.StyleName).Put("headerRows", table.HeaderRows).Put("repeatHeaderRows", table.RepeatHeaderRows).Put("banding", table.Banding)
                 .Put("alignment", table.Alignment).Put("indent", table.Indent).Put("direct", table.Direct).Put("pageStyle", table.PageStyleName)
-                .Put("pageBreakBefore", table.PageBreakBefore);
+                .Put("pageBreakBefore", table.PageBreakBefore).Put("widthPercent", table.WidthPercent).Put("autoWidth", table.AutoWidth)
+                .Put("keepWithNext", table.KeepWithNext).Put("allowSplit", table.AllowSplit);
 
         public SnapshotWriter VisitSection(SectionBlock section) =>
             node.Put("block", Section).Put("name", section.Name).Put("content", section.Content).Put("columns", section.Columns)

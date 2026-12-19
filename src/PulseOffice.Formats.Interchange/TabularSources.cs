@@ -31,7 +31,7 @@ public interface ITabularSources
 {
     ITabularSource For(ExternalDataFormat format);
 
-    ExternalDataFormat Guess(string url);
+    ExternalDataFormat? Guess(string url);
 }
 
 public sealed class TabularSources : ITabularSources
@@ -53,7 +53,7 @@ public sealed class TabularSources : ITabularSources
 
     public ITabularSource For(ExternalDataFormat format) => _sources[format];
 
-    public ExternalDataFormat Guess(string url)
+    public ExternalDataFormat? Guess(string url)
     {
         var path = url.Split('?', '#')[0];
         var extension = Path.GetExtension(path).ToLowerInvariant();
@@ -62,7 +62,8 @@ public sealed class TabularSources : ITabularSources
         {
             ".csv" or ".txt" or ".tsv" => ExternalDataFormat.Csv,
             ".xml" => ExternalDataFormat.Xml,
-            _ => ExternalDataFormat.Html,
+            ".html" or ".htm" or ".xhtml" => ExternalDataFormat.Html,
+            _ => null,
         };
     }
 }

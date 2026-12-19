@@ -50,6 +50,11 @@ public sealed record SparklineStyle
 public sealed record Sparkline(CellAddress Cell, CellRange Source, string? SourceSheet = null)
 {
     public string SourceSheetOr(string host) => SourceSheet ?? host;
+
+    public bool Broken { get; init; }
+
+    public bool ReadsFrom(Worksheet host) =>
+        !Broken && (SourceSheet is null || host.Owner?.FindSheet(SourceSheet) is not null);
 }
 
 public sealed record SparklineGroup

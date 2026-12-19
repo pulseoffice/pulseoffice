@@ -27,8 +27,13 @@ public sealed class FolioIndexCommands(
     PulseOffice.Documents.UI.Indexes.IFolioIndexEntries entries,
     PulseOffice.UI.Controls.Services.IStatusBarService status,
     PulseOffice.Documents.UI.Indexes.IFolioIndexStyleCandidates candidates,
-    IListPanels lists) : FolioCommandSet(context)
+    IListPanels lists,
+    ISectionEditing? sectionEditing = null) : FolioCommandSet(context)
 {
+    private readonly ColorFieldValue _colors = new();
+
+    private sealed record IndexLayout(SectionColumns Columns, uint? Background);
+
     private IListPanelSource? _bibliography;
 
     public const string NavigatorPage = "navigator";
@@ -155,13 +160,16 @@ public sealed class FolioIndexCommands(
     private CommandDefinition Indexing(string id) =>
         Editing(id) with { EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && indexes.CanInsert(editor.Document, editor.Caret) };
 
-    private void Insert(FolioEditor editor, IndexDefinition definition)
+    private void Insert(FolioEditor editor, IndexDefinition definition, IndexLayout? layout = null)
     {
         if (editor.RefusesEdit() || !indexes.CanInsert(editor.Document, editor.Caret)) return;
         var at = editor.Caret;
         using (editor.History.BeginTransaction("insert-index"))
         {
+            var before = sectionEditing?.Sections(editor.Document).Select(section => section.Id).ToHashSet(StringComparer.Ordinal) ?? [];
             editor.Change(() => indexes.Insert(editor.Document, editor.History, at, definition, refresh.Facts(editor)));
+            if (layout is not null && sectionEditing?.Sections(editor.Document).FirstOrDefault(section => section.IsIndex && !before.Contains(section.Id)) is { } inserted)
+                Arrange(editor, inserted.Id, layout);
             refresh.UpdateIndexes(editor);
         }
     }
@@ -172,36 +180,56 @@ public sealed class FolioIndexCommands(
         if (await gallery.AskAsync(ct).ConfigureAwait(true) is not { } pick || Editor is not { } target) return;
         if (pick.Customize && Around(target) is { Index: { } current } section && current.Kind == pick.Preset.Kind)
         {
-            if (await SettingsAsync(target, current, "command.folio.index.edit.title", ct).ConfigureAwait(true) is not { } edited || Editor is not { } owner) return;
-            Change(owner, section, edited);
+            if (await SettingsAsync(target, current, Layout(section), "command.folio.index.edit.title", ct).ConfigureAwait(true) is not { } edited || Editor is not { } owner) return;
+            Change(owner, section, edited.Definition, edited.Layout);
             return;
         }
         var chosen = pick.Preset.Apply(Defaults(pick.Preset.Kind, target));
+        IndexLayout? layout = null;
         if (pick.Customize)
         {
-            if (await SettingsAsync(target, chosen, "command.folio.insert.index.title", ct).ConfigureAwait(true) is not { } custom) return;
-            chosen = custom;
+            if (await SettingsAsync(target, chosen, new IndexLayout(SectionColumns.Single, null), "command.folio.insert.index.title", ct).ConfigureAwait(true) is not { } custom) return;
+            chosen = custom.Definition;
+            layout = custom.Layout;
         }
-        Insert(target, chosen);
+        Insert(target, chosen, layout);
     }
 
     private async Task EditIndexAsync(CancellationToken ct)
     {
         if (Editor is not { } editor || Around(editor) is not { Index: { } current } section) return;
-        if (await SettingsAsync(editor, current, "command.folio.index.edit.title", ct).ConfigureAwait(true) is not { } definition) return;
-        Change(editor, section, definition);
+        if (await SettingsAsync(editor, current, Layout(section), "command.folio.index.edit.title", ct).ConfigureAwait(true) is not { } edited) return;
+        Change(editor, section, edited.Definition, edited.Layout);
     }
 
-    private void Change(FolioEditor editor, SectionBlock section, IndexDefinition definition)
+    private IndexLayout Layout(SectionBlock section) => new(section.Columns, section.Background);
+
+    private void Change(FolioEditor editor, SectionBlock section, IndexDefinition definition, IndexLayout layout)
     {
         using (editor.History.BeginTransaction("change-index"))
         {
             editor.Change(() => indexes.Change(editor.Document, editor.History, section.Id, definition, refresh.Facts(editor)));
+            Arrange(editor, section.Id, layout);
             refresh.UpdateIndexes(editor, section.Id);
         }
     }
 
-    private async Task<IndexDefinition?> SettingsAsync(FolioEditor editor, IndexDefinition current, string titleKey, CancellationToken ct)
+    private void Arrange(FolioEditor editor, string sectionId, IndexLayout layout)
+    {
+        if (sectionEditing?.Sections(editor.Document).FirstOrDefault(candidate => candidate.Id == sectionId) is not { } section) return;
+        if (section.Columns == layout.Columns && section.Background == layout.Background) return;
+        var settings = new SectionSettings(section.Name, layout.Columns, section.Protected, section.Hidden)
+        {
+            ProtectionKey = section.ProtectionKey,
+            CollectsEndnotes = section.CollectsEndnotes,
+            IndentLeft = section.IndentLeft,
+            IndentRight = section.IndentRight,
+            Background = layout.Background,
+        };
+        editor.Change(() => sectionEditing.Change(editor.Document, editor.History, section.Id, settings));
+    }
+
+    private async Task<(IndexDefinition Definition, IndexLayout Layout)?> SettingsAsync(FolioEditor editor, IndexDefinition current, IndexLayout layout, string titleKey, CancellationToken ct)
     {
         var general = new List<FormField>
         {
@@ -247,8 +275,34 @@ public sealed class FolioIndexCommands(
         List<PulseOffice.Documents.Styles.ParagraphStyle> others = current.Kind == IndexKind.Contents ? [.. candidates.Others(editor.Document, current.SourceStyles)] : [];
         if (styles.Count > 0 || others.Count > 0)
             tabs.Add(new(texts["folio.index.tab.styles"], texts["folio.index.styles.explanation"], StyleFields(styles, others, current)));
+        if (sectionEditing is not null)
+        {
+            tabs.Add(new(texts["folio.index.tab.columns"], texts["folio.index.columns.explanation"],
+            [
+                new NumberField("columns", texts["folio.index.columns.count"], layout.Columns.Count, 1, 10) { Integer = true },
+                new NumberField("columnGap", texts["folio.index.columns.gap"], Math.Round(layout.Columns.Gap.ToCentimeters(), 2), 0, 10, 0.1) { Unit = "cm" },
+                new CheckField("columnSeparator", texts["folio.index.columns.separator"], layout.Columns.Separator),
+            ]));
+            tabs.Add(new(texts["folio.index.tab.background"], texts["folio.index.background.explanation"],
+                [new ColorField("background", texts["folio.index.background"], _colors.Hex(layout.Background))]));
+        }
         if (await tabbed.AskAsync(titleKey, tabs, ct, 0, 520).ConfigureAwait(true) is not { } values) return null;
-        return current with
+        return (Definition(current, values, sequences, styles, others), sectionEditing is null ? layout : Arranged(layout, values));
+    }
+
+    private IndexLayout Arranged(IndexLayout layout, IReadOnlyDictionary<string, object> values)
+    {
+        var count = Math.Clamp((int)Math.Round(values.Number("columns", layout.Columns.Count)), 1, 10);
+        var gap = PulseOffice.Foundation.Units.Twip.FromCentimeters(Math.Max(0, values.Number("columnGap", layout.Columns.Gap.ToCentimeters())));
+        var columns = count == layout.Columns.Count && gap == layout.Columns.Gap
+            ? layout.Columns
+            : layout.Columns with { Count = count, Gap = count > 1 ? gap : PulseOffice.Foundation.Units.Twip.Zero, Spans = [] };
+        return new IndexLayout(columns with { Separator = count > 1 && values.Flag("columnSeparator") }, _colors.Argb(values.Text("background")));
+    }
+
+    private IndexDefinition Definition(IndexDefinition current, IReadOnlyDictionary<string, object> values, List<string> sequences,
+        List<PulseOffice.Documents.Styles.ParagraphStyle> styles, List<PulseOffice.Documents.Styles.ParagraphStyle> others) =>
+        current with
         {
             Title = values.Text("title").Trim(),
             PageNumbers = values.Flag("pages"),
@@ -269,7 +323,6 @@ public sealed class FolioIndexCommands(
                 ? _objectSources.Where(entry => values.Flag("objects." + entry.Key)).Aggregate(IndexObjectSources.None, (all, entry) => all | entry.Source)
                 : current.ObjectSources,
         };
-    }
 
     private List<PulseOffice.Documents.Styles.ParagraphStyle> SourceStyleCandidates(FolioEditor editor, IndexDefinition current) =>
         [.. candidates.Candidates(editor.Document, current.SourceStyles)];
@@ -393,12 +446,17 @@ public sealed class FolioIndexCommands(
             new ChoiceField("type", texts["folio.bibliography.type"], [.. types.Select(type => texts["folio.bibliography.type." + type])], Math.Max(0, types.ToList().IndexOf(current?.Type ?? "book"))),
         };
         main.AddRange(new[] { "author", "title", "year", "publisher", "address", "url" }.Select(field => new TextField(field, texts["folio.bibliography.field." + field], current?.Value(field) ?? string.Empty)));
-        var rest = bibliography.All.Where(field => field is not ("author" or "title" or "year" or "publisher" or "address" or "url"))
-            .Select(field => (FormField)new TextField(field, texts["folio.bibliography.field." + field.Replace("-", string.Empty, StringComparison.Ordinal)], current?.Value(field) ?? string.Empty)).ToList();
+        List<FormField> Fields(Func<string, bool> belongs) => [.. bibliography.All.Where(belongs)
+            .Select(field => (FormField)new TextField(field, texts["folio.bibliography.field." + field.Replace("-", string.Empty, StringComparison.Ordinal)], current?.Value(field) ?? string.Empty))];
+        var publication = Fields(field => field is "editor" or "edition" or "booktitle" or "journal" or "volume" or "number" or "pages" or "chapter" or "series");
+        var custom = Fields(field => field.StartsWith("custom", StringComparison.Ordinal));
+        var rest = Fields(field => field is not ("author" or "title" or "year" or "publisher" or "address" or "url") && !publication.Any(item => item.Key == field) && !custom.Any(item => item.Key == field));
         var values = await tabbed.AskAsync("command.folio.tools.bibliography.title",
         [
             new FormTab(texts["folio.bibliography.tab.main"], texts["folio.bibliography.edit.explanation"], main),
+            new FormTab(texts["folio.bibliography.tab.publication"], texts["folio.bibliography.edit.explanation"], publication),
             new FormTab(texts["folio.bibliography.tab.more"], texts["folio.bibliography.edit.explanation"], rest),
+            new FormTab(texts["folio.bibliography.tab.custom"], texts["folio.bibliography.edit.explanation"], custom),
         ], ct, 0, 560).ConfigureAwait(true);
         if (values is null || values.Text("identifier").Trim() is not { Length: > 0 } identifier) return null;
         var fields = bibliography.All.Select(field => (field, value: values.Text(field).Trim())).Where(pair => pair.value.Length > 0)

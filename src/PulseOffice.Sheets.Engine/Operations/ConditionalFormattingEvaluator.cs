@@ -185,7 +185,7 @@ internal sealed class StyleRendition(Evaluation.Evaluator evaluator, ConditionTe
 internal sealed class DataBarRendition(RangeExtremes extremes, DataBarLayout layout) : ConditionalRendition
 {
     private static readonly ConditionalThreshold[] Defaults =
-        [new(ConditionalThresholdKind.Minimum), new(ConditionalThresholdKind.Maximum)];
+        [new(ConditionalThresholdKind.AutomaticMinimum), new(ConditionalThresholdKind.AutomaticMaximum)];
 
     public override ConditionalVisual Visual => ConditionalVisual.DataBar;
 

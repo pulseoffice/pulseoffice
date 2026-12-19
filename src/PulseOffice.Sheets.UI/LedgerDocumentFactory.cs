@@ -72,6 +72,7 @@ public sealed class LedgerDocumentFactory(
     ISheetCopyMarquee copyMarquee,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
     ICellEnterMove? enterMove = null,
+    IFormulaBarPreference? formulaBar = null,
     ILedgerFillToPrompt? fillTo = null,
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
     ISheetSelectionSet? groupedSheets = null) : ILedgerDocumentFactory, IDocumentViewSource
@@ -163,6 +164,7 @@ public sealed class LedgerDocumentFactory(
             Links = links,
             CellLinks = cellLinks,
             EnterMove = enterMove ?? new FixedCellEnterMove(EnterMoveDirection.Down),
+            FormulaBarPreference = formulaBar,
             ValidationAlerts = validationAlerts,
             FindHighlights = findHighlights,
             CopyMarquee = copyMarquee,

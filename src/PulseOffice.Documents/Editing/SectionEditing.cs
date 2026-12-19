@@ -12,6 +12,8 @@ public sealed record SectionSettings(string Name, SectionColumns Columns, bool P
     public PulseOffice.Foundation.Units.Twip IndentLeft { get; init; } = PulseOffice.Foundation.Units.Twip.Zero;
 
     public PulseOffice.Foundation.Units.Twip IndentRight { get; init; } = PulseOffice.Foundation.Units.Twip.Zero;
+
+    public uint? Background { get; init; }
 }
 
 public interface ISectionEditing
@@ -87,6 +89,7 @@ public sealed class SectionEditing(IStoryCatalog stories, IBlockTree tree) : ISe
         section.CollectsEndnotes = settings.CollectsEndnotes;
         section.IndentLeft = settings.IndentLeft;
         section.IndentRight = settings.IndentRight;
+        section.Background = settings.Background;
         return section;
     }
 

@@ -56,6 +56,7 @@ public enum DecorationKind
     CellEdge,
     FootnoteSeparator,
     ColumnSeparator,
+    SectionBackground,
 }
 
 public enum ObjectLayer
@@ -484,6 +485,15 @@ public sealed class PageBox(int index, string styleName, double width, double he
     public override LayoutRect Bounds => new(0, 0, Width, Height);
 
     public IEnumerable<ITurnedFrame> TurnedFrames => Turned(Children);
+
+    public IReadOnlyList<ITurnedFrame> TurnsOf(Func<LineBox, bool> holds) =>
+        TurnedFrames.FirstOrDefault(frame => frame.Lines.Any(holds)) is { } outer ? Path(outer, holds) : [];
+
+    private List<ITurnedFrame> Path(ITurnedFrame frame, Func<LineBox, bool> holds)
+    {
+        var inner = frame is LayoutBox box ? Turned(box.Children).FirstOrDefault(candidate => candidate.Lines.Any(holds)) : null;
+        return inner is null ? [frame] : [frame, .. Path(inner, holds)];
+    }
 
     private IEnumerable<ITurnedFrame> Turned(IEnumerable<LayoutBox> boxes)
     {

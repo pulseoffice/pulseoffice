@@ -293,7 +293,7 @@ public sealed class LedgerTailCommands(
         }
 
         anchor = chosenAnchor;
-        var format = formats[Index(values["format"])];
+        var format = external.FormatOf(url) is { } named && formats.Contains(named) ? named : formats[Index(values["format"])];
         if (await OpenAsync(url, format, ct).ConfigureAwait(true) is not { } document) return;
         if (await ChooseTableAsync(document, "command.ledger.data.externalLinks.title", existing?.Source ?? string.Empty, ct, stepped: true).ConfigureAwait(true) is not { } table) return;
 
@@ -464,7 +464,7 @@ public sealed class LedgerTailCommands(
             return;
         }
 
-        var kind = kinds[Index(values["kind"])];
+        var kind = external.FormatOf(url) ?? kinds[Index(values["kind"])];
         if (await OpenAsync(url, kind, ct).ConfigureAwait(true) is not { } document) return;
         if (await ChooseTableAsync(document, "command.ledger.data.provider.title", existing?.Id ?? string.Empty, ct, stepped: true).ConfigureAwait(true) is not { } table) return;
 

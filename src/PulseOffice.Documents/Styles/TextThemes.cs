@@ -37,8 +37,11 @@ public sealed class TextThemeApplier(IStyleEditing styles) : ITextThemeApplier
                 if (color is null) continue;
                 if (styles.Change(document, history, sheet.Paragraph, style.Name, target => target.Character = target.Character with { Color = color, Font = palette.FontFamily }, "theme")) changed++;
             }
-            if (sheet.Character.Find(DefaultStyleNames.InternetLink) is not null
-                && styles.Change(document, history, sheet.Character, DefaultStyleNames.InternetLink, target => target.Character = target.Character with { Color = accent }, "theme")) changed++;
+            if (sheet.Character.Find(DefaultStyleNames.InternetLink) is null)
+            {
+                if (styles.Add(document, history, sheet.Character, new CharacterStyle(DefaultStyleNames.InternetLink) { Character = new CharacterProperties { Color = accent, Underline = true } }, "theme")) changed++;
+            }
+            else if (styles.Change(document, history, sheet.Character, DefaultStyleNames.InternetLink, target => target.Character = target.Character with { Color = accent }, "theme")) changed++;
             document.Raise();
         }
         return changed;

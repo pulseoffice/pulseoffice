@@ -72,4 +72,26 @@ public sealed class FolioPageNumberWizardTests
         Assert.True(paragraph.Explicit.HasFlag(ParagraphOverrides.Align));
         Assert.Equal(PulseOffice.Documents.Styles.NumberFormat.UpperRoman, page.NumberFormat);
     }, CancellationToken.None);
+
+    [Fact]
+    public Task WithADifferentFirstPageTheNumberGoesIntoTheFirstPageFooterWhenTheCaretIsOnPageOne() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene(document =>
+        {
+            document.Body.Replace([new ParagraphBlock("p1", "uno"), new ParagraphBlock("p2", new TextParagraph("due") { PageBreakBefore = true })]);
+            document.Styles.Page.All[0].FirstPageDifferent = true;
+        });
+        var services = scene.Services.GetRequiredService<FolioToolServices>() with
+        {
+            Forms = new AnsweringForms(new Dictionary<string, object> { ["position"] = new PageNumberPosition(false, PageNumberAlignment.Center) }),
+        };
+
+        new FolioToolCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), services)
+            .GetCommands().Single(command => command.Id.Value == "folio.insert.pageNumberWizard")
+            .Execute(Open, CancellationToken.None).GetAwaiter().GetResult();
+
+        var footer = scene.Document.Styles.Page.All[0].Footer;
+        Assert.Contains(footer.First!.Blocks.OfType<ParagraphBlock>().SelectMany(paragraph => paragraph.Content.Runs), run => run.Field == TextFieldKind.PageNumber);
+        Assert.DoesNotContain(footer.Default.Blocks.OfType<ParagraphBlock>().SelectMany(paragraph => paragraph.Content.Runs), run => run.Field == TextFieldKind.PageNumber);
+    }, CancellationToken.None);
 }

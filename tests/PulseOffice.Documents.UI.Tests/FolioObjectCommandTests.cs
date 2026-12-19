@@ -98,7 +98,7 @@ public sealed class FolioObjectCommandTests
             scene.Services.GetRequiredService<IActiveFolioContext>(),
             new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatServices(
                 scene.Services.GetRequiredService<IFolioObjectEditing>(),
-                new FolioObjectDialogs(null!, null!, null!, null!),
+                new FolioObjectDialogs(null!, null!, null!, null!, null!),
                 new PulseOffice.UI.Controls.Formatting.FormatEditRounds(),
                 null!)).Current!;
         target.ChangeLabels("title", target.Labels with { Title = "Lo" });
@@ -152,7 +152,7 @@ public sealed class FolioObjectCommandTests
             scene.Services.GetRequiredService<IActiveFolioContext>(),
             new PulseOffice.Documents.UI.ObjectFormatting.FolioFormatServices(
                 scene.Services.GetRequiredService<IFolioObjectEditing>(),
-                new FolioObjectDialogs(null!, null!, null!, null!),
+                new FolioObjectDialogs(null!, null!, null!, null!, null!),
                 new PulseOffice.UI.Controls.Formatting.FormatEditRounds(),
                 scene.Services.GetRequiredService<IFolioObjectMover>())).Current!;
 

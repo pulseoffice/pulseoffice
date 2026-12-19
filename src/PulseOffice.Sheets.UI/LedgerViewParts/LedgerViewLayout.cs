@@ -21,6 +21,8 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
 
     public bool FormulaBarExpanded { get; private set; }
 
+    public event Action<bool>? ExpansionChosen;
+
     public void SetFormulaBarExpanded(bool expanded)
     {
         if (_formulaBar is null || _formulaBox is null || _expander is null) return;
@@ -87,7 +89,11 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         };
         ToolTip.SetPlacement(expander, PlacementMode.BottomEdgeAlignedRight);
         expander.Classes.Add("dialogQuiet");
-        expander.Click += (_, _) => SetFormulaBarExpanded(!FormulaBarExpanded);
+        expander.Click += (_, _) =>
+        {
+            SetFormulaBarExpanded(!FormulaBarExpanded);
+            ExpansionChosen?.Invoke(FormulaBarExpanded);
+        };
         Grid.SetColumn(expander, 3);
         formulaBar.Children.Add(expander);
         _formulaBar = formulaBar;

@@ -93,7 +93,7 @@ public sealed class HierarchyPlot : ChartPlotBase
     private void DrawLeaf(ChartFrame frame, ChartHierarchyNode node, Rect slice, int colour)
     {
         frame.Context.DrawRectangle(Brush(frame.Data, colour, 0.85), new Pen(frame.Marks.Separator, 1), slice.Deflate(1));
-        if (slice.Width > 40 && slice.Height > 18) Label(frame, node.Label, new Point(slice.X + 4, slice.Y + 4), 10);
+        if (slice.Width > 24 && slice.Height > 16) WrappedLabel(frame, node.Label, new Rect(slice.X + 4, slice.Y + 4, slice.Width - 8, slice.Height - 8), 10);
     }
 
     private void DrawParent(ChartFrame frame, ChartHierarchyNode node, Rect slice, int colour)
@@ -104,7 +104,7 @@ public sealed class HierarchyPlot : ChartPlotBase
         {
             var strip = new Rect(slice.X, slice.Y, slice.Width, BannerHeight);
             frame.Context.DrawRectangle(Brush(frame.Data, colour), new Pen(frame.Marks.Separator, 1), strip.Deflate(1));
-            if (slice.Width > 30) Label(frame, node.Label, new Point(strip.X + 4, strip.Y + 2), 9);
+            if (slice.Width > 30) WrappedLabel(frame, node.Label, new Rect(strip.X + 4, strip.Y + 2, strip.Width - 8, strip.Height - 2), 9);
             DrawTreemap(frame, node.Children, new Rect(slice.X, slice.Y + BannerHeight, slice.Width, slice.Height - BannerHeight), colour);
             return;
         }
@@ -112,7 +112,7 @@ public sealed class HierarchyPlot : ChartPlotBase
         DrawTreemap(frame, node.Children, slice, colour);
         frame.Context.DrawRectangle(null, new Pen(frame.Marks.Separator, 2), slice.Deflate(0.5));
         if (labels == ChartParentLabels.Overlapping && slice.Width > 40 && slice.Height > 18)
-            Label(frame, node.Label, new Point(slice.X + 4, slice.Y + slice.Height / 2 - 6), 11);
+            WrappedLabel(frame, node.Label, new Rect(slice.X + 4, slice.Y + 2, slice.Width - 8, slice.Height - 4), 11);
     }
 
     private void DrawFunnel(ChartFrame frame, IReadOnlyList<(double Value, int Index)> values)

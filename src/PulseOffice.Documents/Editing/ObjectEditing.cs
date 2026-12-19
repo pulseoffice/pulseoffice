@@ -106,6 +106,12 @@ public sealed class SequenceFields(Fields.IFieldUpdater fields) : ISequenceField
 public sealed record CaptionRequest(string Category, string Label, string Text, bool Above)
 {
     public string Separator { get; init; } = ": ";
+
+    public string? NumberFormat { get; init; }
+
+    public int? ChapterLevel { get; init; }
+
+    public string ChapterSeparator { get; init; } = ".";
 }
 
 public interface ICaptions
@@ -207,7 +213,23 @@ public sealed class Captions(IStoryCatalog stories, IBlockTree tree, IStyleEditi
         var tail = request.Text.Length == 0 ? string.Empty : request.Separator + request.Text;
         var runs = new List<TextRun>();
         if (head.Length > 0) runs.Add(new TextRun(head));
-        runs.Add(new TextRun("1") { Field = TextFieldKind.Sequence, FieldArgument = request.Category });
+        if (request.ChapterLevel is { } level)
+        {
+            runs.Add(new TextRun("1")
+            {
+                Field = TextFieldKind.Chapter,
+                FieldArgument = "number",
+                FieldDetail = level == 1 ? null : new FieldDetail { Value = level.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+            });
+            if (request.ChapterSeparator.Length > 0) runs.Add(new TextRun(request.ChapterSeparator));
+        }
+        var numbering = request.NumberFormat is { Length: > 0 } format && format != Fields.SequenceFormats.Arabic ? format : null;
+        runs.Add(new TextRun("1")
+        {
+            Field = TextFieldKind.Sequence,
+            FieldArgument = request.Category,
+            FieldDetail = numbering is null && request.ChapterLevel is null ? null : new FieldDetail { Value = numbering, RestartLevel = request.ChapterLevel },
+        });
         if (tail.Length > 0) runs.Add(new TextRun(tail));
         return new ParagraphBlock(document.NextId("p"), new TextParagraph(string.Empty) { StyleName = request.Category }.WithRuns(runs));
     }

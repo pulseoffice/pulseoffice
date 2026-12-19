@@ -366,7 +366,7 @@ public sealed class FolioFieldCommands(
     private Task OpenLink()
     {
         if (Editor is not { } editor || editor.EffectiveRun().Hyperlink is not { } link) return Task.CompletedTask;
-        follower.Follow(link, place => navigation.Follow(editor, place));
+        if (follower.Follow(link, place => navigation.Follow(editor, place))) editor.VisitedLinks.Visit(link);
         return Task.CompletedTask;
     }
 
@@ -378,7 +378,7 @@ public sealed class FolioFieldCommands(
     }
 
     private void RemoveLink(FolioEditor editor) =>
-        editor.Apply((documents, target) => documents.MapRuns(editor.Document, editor.History, target, "remove-hyperlink", run => run with { Hyperlink = null, HyperlinkTip = null }), links.Range(editor));
+        editor.Apply((documents, target) => documents.MapRuns(editor.Document, editor.History, target, "remove-hyperlink", run => run with { Hyperlink = null, HyperlinkTip = null, HyperlinkFrame = null }), links.Range(editor));
 
     private void Refreshed(bool changed)
     {

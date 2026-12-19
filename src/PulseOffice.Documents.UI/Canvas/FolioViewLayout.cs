@@ -1,3 +1,5 @@
+using PulseOffice.Documents.UI.Editing;
+
 namespace PulseOffice.Documents.UI.Canvas;
 
 public enum FolioViewMode { Print, Web, Draft }
@@ -5,6 +7,10 @@ public enum FolioViewMode { Print, Web, Draft }
 public interface IFolioViewLayout
 {
     FolioViewMode Mode { get; set; }
+
+    FolioViewMode ModeOf(FolioEditor editor);
+
+    void SetMode(FolioEditor editor, FolioViewMode mode);
 
     DeskLayout Desk { get; set; }
 
@@ -37,9 +43,32 @@ public interface IFolioViewLayout
     event EventHandler? Changed;
 }
 
-public sealed class FolioViewLayout : IFolioViewLayout
+public sealed class FolioViewLayout(IActiveFolioContext context) : IFolioViewLayout
 {
-    public FolioViewMode Mode { get; set => Set(ref field, value); }
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<FolioEditor, System.Runtime.CompilerServices.StrongBox<FolioViewMode>> _modes = [];
+
+    public FolioViewMode Mode
+    {
+        get => context.Target is { } target ? ModeOf(target.Editor) : FolioViewMode.Print;
+        set
+        {
+            if (context.Target is { } target) SetMode(target.Editor, value);
+        }
+    }
+
+    public FolioViewMode ModeOf(FolioEditor editor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        return _modes.TryGetValue(editor, out var mode) ? mode.Value : FolioViewMode.Print;
+    }
+
+    public void SetMode(FolioEditor editor, FolioViewMode mode)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        if (ModeOf(editor) == mode) return;
+        _modes.AddOrUpdate(editor, new System.Runtime.CompilerServices.StrongBox<FolioViewMode>(mode));
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     public DeskLayout Desk { get; set => Set(ref field, value); }
 

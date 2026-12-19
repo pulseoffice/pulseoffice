@@ -17,7 +17,7 @@ public sealed record CharacterChange(CharacterProperties Set, bool ClearHighligh
     public TextRun Apply(IDirectFormatting direct, TextRun run)
     {
         var changed = direct.Set(run, Set);
-        if (Link is { } link) changed = link.Target.Length == 0 ? changed with { Hyperlink = null, HyperlinkTip = null } : changed with { Hyperlink = link.Target, HyperlinkTip = link.Tip };
+        if (Link is { } link) changed = link.Target.Length == 0 ? changed with { Hyperlink = null, HyperlinkTip = null, HyperlinkFrame = null } : changed with { Hyperlink = link.Target, HyperlinkTip = link.Tip };
         if (ClearHighlight) changed = changed with { Highlight = null };
         if (AutomaticColor) changed = changed with { Color = null, ColorRole = null };
         if (DefaultLanguage) changed = changed with { Language = null };

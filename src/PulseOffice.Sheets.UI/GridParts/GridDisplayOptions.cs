@@ -29,6 +29,8 @@ internal sealed class GridDisplayOptions
 
     public NotePreview? NotePreview { get; set; }
 
+    public PageBreakPreview? PageBreakPreview { get; set; }
+
     public ICellErrorTips ErrorTips { get; set; } = new NoCellErrorTips();
 
     public ICellLinkClicking CellLinks { get; set; } = new FixedCellLinkClicking(true);
@@ -39,3 +41,5 @@ internal sealed class GridDisplayOptions
 }
 
 internal sealed record NotePreview(CellAddress Address, CommentBox Box);
+
+internal sealed record PageBreakPreview(bool IsRow, int Index);

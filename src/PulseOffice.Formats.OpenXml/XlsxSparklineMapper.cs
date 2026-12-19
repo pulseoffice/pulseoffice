@@ -11,6 +11,8 @@ namespace PulseOffice.Formats.OpenXml;
 
 public sealed class XlsxSparklineMapper : IWorksheetExtensionSource
 {
+    private const string BrokenReference = "#REF!";
+
     private readonly SpreadsheetColours _colours = new();
     private readonly OoxmlValueMap<SparklineKind, X14.SparklineTypeValues> _kinds = new(SparklineKind.Line, X14.SparklineTypeValues.Line,
         (SparklineKind.Column, X14.SparklineTypeValues.Column), (SparklineKind.Stacked, X14.SparklineTypeValues.Stacked));
@@ -85,7 +87,7 @@ public sealed class XlsxSparklineMapper : IWorksheetExtensionSource
         foreach (var sparkline in group.Sparklines)
             sparklines.AppendChild(new X14.Sparkline
             {
-                Formula = new ExcelFormula(Reference(sparkline.SourceSheetOr(sheet.Name), sparkline.Source)),
+                Formula = new ExcelFormula(sparkline.ReadsFrom(sheet) ? Reference(sparkline.SourceSheetOr(sheet.Name), sparkline.Source) : BrokenReference),
                 ReferenceSequence = new DocumentFormat.OpenXml.Office.Excel.ReferenceSequence(sparkline.Cell.ToA1()),
             });
 
@@ -108,8 +110,13 @@ public sealed class XlsxSparklineMapper : IWorksheetExtensionSource
             {
                 var target = sparkline.ReferenceSequence?.Text;
 
-                if (target is null || Parse(sparkline.Formula?.Text) is not { } source) continue;
-                if (!CellAddress.TryParseA1(target.Replace("$", string.Empty, StringComparison.Ordinal), out var address)) continue;
+                if (target is null || !CellAddress.TryParseA1(target.Replace("$", string.Empty, StringComparison.Ordinal), out var address)) continue;
+                if (sparkline.Formula?.Text?.Trim() == BrokenReference)
+                {
+                    lines.Add(new Sparkline(address, CellRange.Single(address)) { Broken = true });
+                    continue;
+                }
+                if (Parse(sparkline.Formula?.Text) is not { } source) continue;
 
                 lines.Add(new Sparkline(address, source.Range, Foreign(source.Sheet, sheet)));
             }

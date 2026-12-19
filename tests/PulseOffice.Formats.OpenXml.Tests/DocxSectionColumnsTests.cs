@@ -2,6 +2,7 @@ using PulseOffice.Documents;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Styles;
 using PulseOffice.Formats.OpenXml.Wordprocessing;
+using PulseOffice.Foundation.Pages;
 using PulseOffice.Foundation.Units;
 using Xunit;
 
@@ -47,5 +48,26 @@ public sealed class DocxSectionColumnsTests
         Assert.Equal(
             document.Body.Blocks.Select(block => block is SectionBlock section ? section.Columns.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : ((ParagraphBlock)block).Text),
             read.Body.Blocks.Select(block => block is SectionBlock section ? section.Columns.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : ((ParagraphBlock)block).Text));
+    }
+
+    [Fact]
+    public void A_page_style_break_inside_a_column_region_starts_a_new_page_with_that_style_and_the_same_columns()
+    {
+        var document = New();
+        var landscape = new PageStyle("Wide") { Orientation = PageOrientation.Landscape };
+        document.Styles.Page.Replace(landscape);
+        var section = Section(document, 2, "a", "b");
+        var broken = (ParagraphBlock)section.Content.Blocks[1];
+        broken.Content = broken.Content with { PageStyleName = "Wide" };
+        document.Body.Add(Paragraph(document, "t"));
+        document.Body.Add(section);
+        document.Body.Add(Paragraph(document, "u"));
+
+        var read = Read(document);
+
+        var region = Assert.Single(read.Body.Blocks.OfType<SectionBlock>(), inner => inner.Columns.Count == 2);
+        Assert.Equal(["a", "b"], region.Content.Blocks.OfType<ParagraphBlock>().Select(paragraph => paragraph.Text));
+        var b = (ParagraphBlock)region.Content.Blocks[1];
+        Assert.Equal(PageOrientation.Landscape, read.Styles.Page.Find(b.Content.PageStyleName)!.Orientation);
     }
 }

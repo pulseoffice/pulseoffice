@@ -45,6 +45,7 @@ internal sealed class ChartExSpaceWriter
     private readonly XNamespace _cx = ChartExReader.Namespace;
     private readonly ChartExLayouts _layouts;
     private readonly ChartExLayoutProperties _properties = new();
+    private readonly OoxmlCategoryLevels _categoryLevels = new();
 
     public ChartExSpaceWriter(ChartExLayouts layouts) => _layouts = layouts;
 
@@ -109,6 +110,9 @@ internal sealed class ChartExSpaceWriter
         var levels = multi.Count > 0
             ? multi.Select(level => Level(level, Count(owner))).ToList()
             : [Level(owner, Count(owner))];
+        if (multi.Count == 0 && _categoryLevels.Read(owner, levels[0].Count) is { } outer)
+            levels.AddRange(outer.Reverse().Select(level => new ChartExLevel(level.Count,
+                [.. level.Select((text, index) => (Index: (uint)index, Text: text)).Where(point => point.Text.Length > 0)])));
         return new ChartExDimension(string.IsNullOrWhiteSpace(formula) ? null : formula, levels);
     }
 
@@ -179,11 +183,13 @@ internal sealed class ChartExAnchors
 
     private readonly ChartExLayouts _layouts;
     private readonly ChartExSpaceWriter _spaces;
+    private readonly ChartStyleParts _styles;
 
-    public ChartExAnchors(ChartExLayouts layouts, ChartExSpaceWriter spaces)
+    public ChartExAnchors(ChartExLayouts layouts, ChartExSpaceWriter spaces, ChartStyleParts styles)
     {
         _layouts = layouts;
         _spaces = spaces;
+        _styles = styles;
     }
 
     public bool Writes(ChartDefinition definition) => _layouts.Writes(definition.Type);
@@ -193,6 +199,7 @@ internal sealed class ChartExAnchors
         ArgumentNullException.ThrowIfNull(drawings);
         var part = drawings.AddNewPart<ExtendedChartPart>();
         using (var stream = part.GetStream(FileMode.Create, FileAccess.Write)) _spaces.Build(definition, classic).Save(stream);
+        _styles.Write(part, definition.Style);
 
         var choiceAnchor = (OpenXmlCompositeElement)fallback.CloneNode(true);
         var data = choiceAnchor.Descendants<A.GraphicData>().Single();

@@ -9,6 +9,8 @@ public interface IShellViewOptions
 {
     bool FormulaBarVisible { get; set; }
 
+    bool FormulaBarExpanded { get; set; }
+
     bool SheetTabsVisible { get; set; }
 
     bool HeadersVisible { get; set; }
@@ -21,6 +23,7 @@ public sealed class LedgerShellViewCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Toggle("ledger.view.formulaBar", () => options.FormulaBarVisible, () => options.FormulaBarVisible = !options.FormulaBarVisible),
+        Toggle("ledger.view.formulaBarExpanded", () => options.FormulaBarExpanded, () => options.FormulaBarExpanded = !options.FormulaBarExpanded),
         Toggle("ledger.view.sheetTabs", () => options.SheetTabsVisible, () => options.SheetTabsVisible = !options.SheetTabsVisible),
         Toggle("ledger.view.headers", () => options.HeadersVisible, () => options.HeadersVisible = !options.HeadersVisible),
         Focus("ledger.view.focusNameBox", SheetInputArea.NameBox, "Ctrl+Shift+F5"),

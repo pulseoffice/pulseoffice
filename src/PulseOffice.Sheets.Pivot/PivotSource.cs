@@ -10,6 +10,8 @@ public interface IPivotSource
     int RowCount { get; }
 
     CellValue ValueAt(int row, int column);
+
+    DateOnly? DateEpoch => null;
 }
 
 public sealed class RangePivotSource : IPivotSource
@@ -30,6 +32,8 @@ public sealed class RangePivotSource : IPivotSource
     }
 
     public IReadOnlyList<string> Headers { get; }
+
+    public DateOnly? DateEpoch => _sheet.Owner?.Calculation.DateEpoch;
 
     public int RowCount => Math.Max(0, Math.Min(_range.End.Row, _sheet.LastUsedRow) - _range.Start.Row);
 

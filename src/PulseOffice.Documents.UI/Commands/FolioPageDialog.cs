@@ -330,6 +330,7 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
             new CheckField($"{key}.on", Texts[$"folio.page.{key}.on"], region.Enabled),
             new NumberField($"{key}.spacing", Texts["folio.page.region.spacing"], Shown(region.Spacing), 0, 20, 0.05) { Unit = Centimetres, ShownWhen = values => values.Flag($"{key}.on") },
             new NumberField($"{key}.height", Texts["folio.page.region.height"], Shown(region.MinimumHeight), 0, 20, 0.05) { Unit = Centimetres, ShownWhen = values => values.Flag($"{key}.on") },
+            new CheckField($"{key}.dynamic", Texts["folio.page.region.dynamic"], region.DynamicSpacing) { ShownWhen = values => values.Flag($"{key}.on") },
             .. extra,
         ]);
 
@@ -338,6 +339,7 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
         region.Enabled = values.Flag($"{key}.on");
         region.Spacing = Twip.FromCentimeters(values.Number($"{key}.spacing", region.Spacing.ToCentimeters()));
         region.MinimumHeight = Twip.FromCentimeters(values.Number($"{key}.height", region.MinimumHeight.ToCentimeters()));
+        if (values.ContainsKey($"{key}.dynamic")) region.DynamicSpacing = values.Flag($"{key}.dynamic");
     }
 
     private BoxBorders? Borders(PageStyle style, IReadOnlyDictionary<string, object> values)

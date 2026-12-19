@@ -29,7 +29,9 @@ public sealed class FolioMailMergeCommands(
     ITextCatalog texts,
     PulseOffice.Platform.IAtomicFileWriter atomic,
     PulseOffice.Data.IExternalQueryGate documentQueries,
-    FolioMailMergeFlow flow) : FolioCommandSet(context)
+    FolioMailMergeFlow flow,
+    IDocumentPrintFlow printing,
+    IMergeFileReader mergeFiles) : FolioCommandSet(context)
 {
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -83,6 +85,7 @@ public sealed class FolioMailMergeCommands(
         {
             Load = (choice, token) => choice is null ? DataAsync(editor, token) : UseSourceAsync(editor, choice, token),
             Insert = column => InsertColumn(editor, column),
+            LoadFile = token => UseFileAsync(editor, token),
         }, ct).ConfigureAwait(true);
         if (guided is not { } outcome) return;
         await ProduceAsync(editor, outcome.Data, outcome.Plan, ct).ConfigureAwait(true);
@@ -104,9 +107,36 @@ public sealed class FolioMailMergeCommands(
         return data;
     }
 
+    private async Task<MergeData?> UseFileAsync(FolioEditor editor, CancellationToken ct)
+    {
+        await using var chosen = await files.OpenFileAsync(texts["folio.mailMerge.fromFile"], mergeFiles.Filters, ct).ConfigureAwait(true);
+        if (chosen is null) return null;
+        await using var stream = await chosen.OpenRead(ct).ConfigureAwait(true);
+        if (Loaded(editor, mergeFiles.Read(chosen.Path, stream)) is not { } data) return null;
+        editor.Change(() => editor.Document.MergeSource = new MailMergeSource(chosen.Path, string.Empty, MergeCommandType.Table));
+        return data;
+    }
+
+    private MergeData? Loaded(FolioEditor editor, PulseOffice.Foundation.Diagnostics.OperationResult<MergeData> read)
+    {
+        if (!read.Succeeded || read.Value is not { Columns.Count: > 0 } data)
+        {
+            status.Report(texts["folio.mailMerge.loadFailed"], NotificationSeverity.Error);
+            return null;
+        }
+        records.Load(editor.Document, data);
+        status.Report(texts.Format("folio.mailMerge.loaded", data.Rows.Count, data.Columns.Count), NotificationSeverity.Success);
+        return data;
+    }
+
     private async Task<MergeData?> DataAsync(FolioEditor editor, CancellationToken ct)
     {
         if (records.Data(editor.Document) is { } data) return data;
+        if (editor.Document.MergeSource is { ConnectionId: null, Database: { Length: > 0 } path } && mergeFiles.Reads(path) && File.Exists(path))
+        {
+            await using var stream = File.OpenRead(path);
+            return Loaded(editor, mergeFiles.Read(path, stream));
+        }
         if (editor.Document.MergeSource is not { ConnectionId: { Length: > 0 } connection } source) return null;
         if (!await documentQueries.AllowAsync(editor.Document, [new PulseOffice.Data.ExternalQueryRequest(connection, source.Command)], ct).ConfigureAwait(true))
         {
@@ -178,11 +208,16 @@ public sealed class FolioMailMergeCommands(
         var template = editor.Document;
         var stem = string.IsNullOrWhiteSpace(template.FileName) ? texts["document.defaultName"] : Path.GetFileNameWithoutExtension(template.FileName);
 
-        if (target == MergeTarget.SingleDocument)
+        if (target is MergeTarget.SingleDocument or MergeTarget.Print)
         {
             var merged = documents.CreateFrom(output.Single(template, data, rows), texts.Format("folio.mailMerge.mergedTitle", stem));
             merged.MarkModified();
             workspace.Open(merged);
+            if (target == MergeTarget.Print)
+            {
+                await printing.PrintAsync(merged, ct).ConfigureAwait(true);
+                return;
+            }
             status.Report(texts.Format("folio.mailMerge.done", rows.Count), NotificationSeverity.Success);
             return;
         }

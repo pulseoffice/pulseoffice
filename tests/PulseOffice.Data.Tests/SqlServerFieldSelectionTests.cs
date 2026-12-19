@@ -45,6 +45,19 @@ public sealed class SqlServerFieldSelectionTests
     }
 
     [Theory]
+    [InlineData("SELECT a, b FROM t ORDER BY a", "SELECT TOP (2147483647) a, b FROM t ORDER BY a\n)")]
+    [InlineData("SELECT DISTINCT a, b FROM t ORDER BY a", "SELECT DISTINCT TOP (2147483647) a, b FROM t ORDER BY a\n)")]
+    public void Servers_before_2012_keep_an_outer_ordering_with_top(string query, string expected)
+    {
+        var fetched = Result("a", "b") with { ServerVersion = "10.50.6000" };
+
+        var sql = Selection().Choose("server", query, fetched, [1])!.Sql;
+
+        Assert.Contains(expected, sql, StringComparison.Ordinal);
+        Assert.DoesNotContain("OFFSET", sql, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("SELECT TOP 5 a, b FROM t ORDER BY a")]
     [InlineData("SELECT a, b FROM t ORDER BY a OFFSET 2 ROWS")]
     [InlineData("SELECT a, b FROM (SELECT TOP 3 a, b FROM t ORDER BY a) s")]

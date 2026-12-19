@@ -42,7 +42,7 @@ public sealed class FolioMergeWizardTests
         Assert.Equal(2, view.Record);
         Assert.Equal("Cara Carla, da Torino", view.Letter[0]);
 
-        Assert.Equal(5, view.TargetTiles.Count);
+        Assert.Equal(6, view.TargetTiles.Count);
         view.ChooseTarget(MergeTarget.PdfFiles);
         var plan = view.Plan();
         Assert.Equal((MergeTarget.PdfFiles, null), (plan.Target, plan.NameColumn));
