@@ -46,6 +46,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private readonly DocumentTabsView _documentTabs;
     private readonly Panel _workspaceHost;
     private readonly SidePanelView _sidePanel;
+    private readonly Panel _sidePanelHost;
     private readonly NarrowWindowSidePanel _narrowPanel;
 
     private readonly DialogHost _dialogHost;
@@ -207,10 +208,11 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             documentArea.Children.Add(_pasteOptions.View);
         }
         Grid.SetColumn(documentArea, 0);
-        Grid.SetColumn(_sidePanel, 1);
+        _sidePanelHost = new Panel { Children = { _sidePanel } };
+        Grid.SetColumn(_sidePanelHost, 1);
 
         workArea.Children.Add(documentArea);
-        workArea.Children.Add(_sidePanel);
+        workArea.Children.Add(_sidePanelHost);
 
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto") };
 
@@ -717,6 +719,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _ribbon.Collapsed = _settings.Get<bool>(ShellSettingKeys.RibbonCollapsed);
         _statusBar.IsVisible = _settings.Get<bool>(ShellSettingKeys.StatusBarVisible);
         _documentTabs.IsVisible = working && _settings.Get<bool>(ShellSettingKeys.DocumentTabsVisible);
+        _sidePanelHost.IsVisible = working;
     }
 
     public void Run(NotificationAction action)
