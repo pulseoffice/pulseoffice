@@ -5,6 +5,7 @@ public sealed class FormulaIcons() : DictionaryIconCatalog(Shapes)
     private static readonly (string, string)[] Shapes =
     [
         ("ledger.formula.wizard", "M8 4h8 M8 4l4 7-4 9h8 M16 11h-4"),
+        ("ledger.formula.autoSum", "M17 5H7l6 7-6 7h10"),
         ("ledger.formula.cycleReference", "M6 8h9a4 4 0 0 1 0 8H8 M9 5L6 8l3 3 M11 13l-3 3 3 3"),
         ("ledger.name.define", "M4 6h16v12H4z M8 15V9l8 6V9"),
         ("ledger.name.manage", "M4 5h16v14H4z M8 9h8 M8 13h5 M15 15l4 4 M19 15l-4 4"),

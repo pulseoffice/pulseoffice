@@ -708,6 +708,7 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
                 Data = bytes,
                 Replacement = (string?)frame.Element(Draw + "image")?.Attribute(Xlink + "href") is { Length: > 0 } picture ? context.ReadBytes(picture.TrimStart('.', '/')) : null,
                 Packaged = (string?)ole.Attribute(Pt + "packaged") == "media" ? PackagedObjectKind.Media : PackagedObjectKind.File,
+                ShownAsIcon = (string?)ole.Attribute(Pt + "shown-as-icon") == "true",
                 Title = title,
                 Description = description,
             });

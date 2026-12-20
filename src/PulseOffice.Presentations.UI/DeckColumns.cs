@@ -23,12 +23,28 @@ public sealed class DeckColumns : Grid
         ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
         SetColumn(stage, 1);
         SetColumn(inspector, 2);
+        inspector.IsVisible = false;
         Children.AddRange([rail, stage, inspector]);
+    }
+
+    private bool _inspectorOpen;
+
+    public bool InspectorOpen
+    {
+        get => _inspectorOpen;
+        set
+        {
+            if (_inspectorOpen == value) return;
+            _inspectorOpen = value;
+            _inspector.IsVisible = value;
+            InvalidateMeasure();
+        }
     }
 
     protected override Size MeasureOverride(Size constraint)
     {
-        if (double.IsFinite(constraint.Width)) _inspector.IsVisible = InspectorFits(constraint.Width);
+        if (double.IsFinite(constraint.Width)) _inspector.IsVisible = _inspectorOpen && InspectorFits(constraint.Width);
+        else _inspector.IsVisible = _inspectorOpen;
         if (_rail.IsVisible && double.IsFinite(constraint.Width))
         {
             _inspector.Measure(constraint);

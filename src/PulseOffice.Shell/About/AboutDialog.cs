@@ -30,7 +30,7 @@ public sealed class EmbeddedAboutLicence : IAboutLicence
     }
 }
 
-public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts, IAboutLicence licence, IShellOpener opener) : IAboutDialog
+public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts, IAboutLicence licence, PulseOffice.UI.Controls.Opening.IReportedOpening opener) : IAboutDialog
 {
     private static readonly AboutCredit[] Components =
     [

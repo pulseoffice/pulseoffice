@@ -165,6 +165,13 @@ public sealed class SheetLayout
 
     public bool IsRowHeightManual(int row) => _rowHeights.ContainsKey(row);
 
+    public IEnumerable<int> RowShapeEdges() =>
+        new[] { _rowHeights.Runs, _automaticRowHeights.Runs, _effectiveRowHeights.Runs, _hiddenRowSizes.Runs }
+            .SelectMany(runs => runs.SelectMany(run => new[] { run.First, run.Last + 1 }))
+            .Concat(_optimalRows.Runs.SelectMany(run => new[] { run.First, run.Last + 1 }))
+            .Concat(_styles.Rows.Runs.SelectMany(run => new[] { run.First, run.Last + 1 }))
+            .Concat(_styles.Blocks.RowEdges);
+
     public bool IsRowAutomatic(int row) =>
         IsRowHidden(row)
             ? !_hiddenRowSizes.ContainsKey(row) && AutomaticByDefault(row)

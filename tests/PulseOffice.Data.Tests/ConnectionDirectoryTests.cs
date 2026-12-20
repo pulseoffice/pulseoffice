@@ -15,10 +15,10 @@ public class ConnectionDirectoryTests : IDisposable
         public Task<string?> GetSecretAsync(string key, CancellationToken ct = default) =>
             Task.FromResult(_secrets.GetValueOrDefault(key));
 
-        public Task SetSecretAsync(string key, string secret, CancellationToken ct = default)
+        public Task<bool> SetSecretAsync(string key, string secret, CancellationToken ct = default)
         {
             _secrets[key] = secret;
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
 
         public Task RemoveAsync(string key, CancellationToken ct = default)
@@ -26,6 +26,25 @@ public class ConnectionDirectoryTests : IDisposable
             _secrets.Remove(key);
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class RefusingCredentials : ICredentialStore
+    {
+        public Task<string?> GetSecretAsync(string key, CancellationToken ct = default) => Task.FromResult<string?>(null);
+
+        public Task<bool> SetSecretAsync(string key, string secret, CancellationToken ct = default) => Task.FromResult(false);
+
+        public Task RemoveAsync(string key, CancellationToken ct = default) => Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Saving_says_when_the_system_store_refused_the_password()
+    {
+        var directory = new FileConnectionDirectory(_path, new RefusingCredentials());
+        var connection = new ConnectionDescriptor { Id = "a", DisplayName = "A", Provider = DatabaseProviderKind.Sqlite, ConnectionString = "Data Source=a.db" };
+
+        Assert.False(await directory.SaveAsync(connection, "segreta", TestContext.Current.CancellationToken));
+        Assert.True(await directory.SaveAsync(connection, null, TestContext.Current.CancellationToken));
     }
 
     public void Dispose()

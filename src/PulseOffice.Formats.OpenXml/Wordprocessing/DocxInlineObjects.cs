@@ -89,7 +89,7 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
                 new XAttribute("Type", "Embed"),
                 new XAttribute("ProgID", package.MediaType),
                 new XAttribute("ShapeID", shapeId),
-                new XAttribute("DrawAspect", package.HasReplacement ? "Content" : "Icon"),
+                new XAttribute("DrawAspect", package.HasReplacement && !package.ShownAsIcon ? "Content" : "Icon"),
                 new XAttribute("ObjectID", "_" + values.Text(context.Drawings.Fresh() + 100000)),
                 new XAttribute(R + "id", context.Part.GetIdOfPart(data))));
         return new W.Run(new W.EmbeddedObject(element.ToString(SaveOptions.DisableFormatting)));
@@ -118,6 +118,7 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
             MediaType = mediaType,
             Data = buffer.ToArray(),
             Replacement = replacement,
+            ShownAsIcon = string.Equals((string?)ole.Attribute("DrawAspect"), "Icon", StringComparison.OrdinalIgnoreCase),
             Packaged = mediaType.StartsWith("video/", StringComparison.Ordinal) || mediaType.StartsWith("audio/", StringComparison.Ordinal)
                 ? PackagedObjectKind.Media
                 : PackagedObjectKind.File,

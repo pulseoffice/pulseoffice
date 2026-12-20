@@ -93,6 +93,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<IWorkspaceSet>(provider => new WorkspaceSet(provider.GetRequiredService<DocumentWorkspace>()));
         services.AddSingleton<ApplicationQuitTarget>();
         services.AddSingleton<ShellWindowCloseGate>();
+        services.AddSingleton<IAppActivations, AppActivations>();
         services.AddSingleton<IShellWindowWiring, ShellWindowWiring>();
         services.AddSingleton<IShellWindowFactory, ShellWindowFactory>();
         services.AddSingleton(provider => ActivatorUtilities.CreateInstance<ShellWindow>(
@@ -118,6 +119,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutCategories, PulseOffice.UI.Commands.Shortcuts.ShortcutCategories>();
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutSearch, PulseOffice.UI.Commands.Shortcuts.ShortcutSearch>();
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutDraftFactory, PulseOffice.UI.Commands.Shortcuts.ShortcutDraftFactory>();
+        services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutFile, PulseOffice.UI.Commands.Shortcuts.ShortcutFile>();
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutBindingStore>(_ => new ShortcutBindingStore(paths.Configuration("shortcuts.json")));
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutCustomization, PulseOffice.UI.Commands.Shortcuts.ShortcutCustomization>();
         services.AddSingleton<ShortcutEditorServices>();

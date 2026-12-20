@@ -49,7 +49,7 @@ public sealed class LedgerCellFormatCommands(
             style => style.Font.Underline,
             (style, value) => style with { Font = style.Font with { Underline = value } }),
 
-        Toggle("ledger.format.strikethrough", null,
+        Toggle("ledger.format.strikethrough", "Ctrl+5",
             style => style.Font.Strikethrough,
             (style, value) => style with { Font = style.Font with { Strikethrough = value } }),
 
@@ -126,8 +126,8 @@ public sealed class LedgerCellFormatCommands(
         NumberFormat("ledger.number.general", "General"),
         NumberFormat("ledger.number.integer", "#,##0"),
         NumberFormat("ledger.number.decimal", "#,##0.00"),
-        NumberFormat("ledger.number.currency", "#,##0.00 \"€\""),
-        NumberFormat("ledger.number.percent", "0.00%"),
+        NumberFormat("ledger.number.currency", "#,##0.00 \"€\"") with { DefaultGesture = "Ctrl+Shift+4", MacGesture = "Control+Shift+4" },
+        NumberFormat("ledger.number.percent", "0.00%") with { DefaultGesture = "Ctrl+Shift+5", MacGesture = "Control+Shift+5" },
         NumberFormat("ledger.number.scientific", "0.00E+00"),
         NumberFormat("ledger.number.date", () => systemDates.ShortDate(System.Globalization.CultureInfo.CurrentCulture)),
         NumberFormat("ledger.number.time", "hh:mm:ss"),

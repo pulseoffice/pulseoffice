@@ -20,7 +20,7 @@ public sealed class UpdateCoordinator(
     IDialogService dialogs,
     IStatusBarService notifications,
     IReleaseNotesParser releaseNotes,
-    IShellOpener opener,
+    PulseOffice.UI.Controls.Opening.IReportedOpening opener,
     ITextCatalog texts,
     Func<IShellPresenter> presenter,
     ILogger<UpdateCoordinator> logger) : IUpdateCoordinator
@@ -86,7 +86,7 @@ public sealed class UpdateCoordinator(
                 updates.Skip(release.Version);
                 break;
             case UpdateChoice.OpenPage:
-                opener.OpenUrl(release.Page.ToString());
+                await opener.OpenUrlAsync(release.Page.ToString(), ct).ConfigureAwait(true);
                 break;
             case UpdateChoice.Installed:
                 presenter().RequestQuit();

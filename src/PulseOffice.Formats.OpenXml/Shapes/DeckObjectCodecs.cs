@@ -498,6 +498,7 @@ internal sealed class DeckOleObjectCodec : DeckDrawingCodec
         {
             Name = package.FileName,
             ProgId = package.MediaType,
+            ShowAsIcon = package.ShownAsIcon ? true : null,
             Id = part.GetIdOfPart(oleData),
             ImageWidth = (int)(element.Bounds.Width.Value / 1.44),
             ImageHeight = (int)(element.Bounds.Height.Value / 1.44),
@@ -532,6 +533,7 @@ internal sealed class DeckOleObjectCodec : DeckDrawingCodec
                 Id = id,
                 Packaged = KindOf(mediaType),
                 Replacement = replacement,
+                ShownAsIcon = ole.ShowAsIcon?.Value ?? false,
                 FileName = ole.Name?.Value ?? id,
                 MediaType = mediaType,
                 Data = ReadAll(oleData),

@@ -40,6 +40,7 @@ public sealed class DocxReader : ITextDocumentReader
     private readonly PulseOffice.Documents.Editing.ListThreads _threads = new PulseOffice.Documents.Editing.ListThreads(new PulseOffice.Documents.Editing.StoryCatalog(new BlockTree()), new BlockTree(), new PulseOffice.Documents.Styles.StyleResolver());
     private readonly DocxThemeFonts _themeFonts = new();
     private readonly DocxThemeColours _themeColours = new();
+    private readonly DocxUtcDates _utcDates = new();
 
     private readonly IReadOnlyDictionary<string, Diagnostic> _losses = new Dictionary<string, Diagnostic>(StringComparer.Ordinal)
     {
@@ -131,6 +132,7 @@ public sealed class DocxReader : ITextDocumentReader
             _smartTags.Unwrap(main);
             _misplacedTables.Lift(main);
             _rangeMarks.Place(main);
+            _utcDates.Settle(main);
             var document = new TextDocument(_defaults.Create());
             var context = new DocxReadContext(document, main);
             foreach (var list in _numbering.Read(main.NumberingDefinitionsPart?.Numbering, context.Lists)) document.Styles.List.Replace(list);

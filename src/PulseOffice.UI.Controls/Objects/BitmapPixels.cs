@@ -16,6 +16,8 @@ public interface IBitmapPixels
 
     byte[] EncodePng(Bitmap bitmap);
 
+    byte[] EncodeJpeg(Bitmap bitmap, int quality);
+
     WriteableBitmap Create(BgraImage image);
 
     BgraImage Read(Bitmap bitmap);
@@ -146,6 +148,14 @@ public sealed class BitmapPixels(PulseOffice.Drawing.Assets.IVectorRasterizer ve
         ArgumentNullException.ThrowIfNull(bitmap);
         using var output = new MemoryStream();
         bitmap.Save(output, PngBitmapEncoderOptions.Default);
+        return output.ToArray();
+    }
+
+    public byte[] EncodeJpeg(Bitmap bitmap, int quality)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+        using var output = new MemoryStream();
+        bitmap.Save(output, new JpegBitmapEncoderOptions { Quality = Math.Clamp(quality, 10, 100) });
         return output.ToArray();
     }
 }

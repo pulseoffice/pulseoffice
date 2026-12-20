@@ -14,7 +14,8 @@ public sealed class LedgerFunctionCommands(
     ITextCatalog texts,
     IFormulaLocalization localization,
     IFunctionCategoryLooks looks,
-    PulseOffice.UI.Icons.IIconCatalog icons) : LedgerCommandSet(context)
+    PulseOffice.UI.Icons.IIconCatalog icons,
+    Engine.Operations.ISheetAutoSum autoSum) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -29,7 +30,58 @@ public sealed class LedgerFunctionCommands(
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, ct) => InsertAsync(ct),
         },
+
+        Prototype("ledger.formula.autoSum") with
+        {
+            IconKey = "ledger.formula.autoSum",
+            MenuPath = "insert/formula",
+            DefaultGesture = "Alt+Plus",
+            MacGesture = "Ctrl+Shift+T",
+            Surface = CommandSurface.Common,
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            RequiredSelection = SelectionKind.Cell | SelectionKind.CellRange,
+            EnabledWhen = _ => Context.HasTarget,
+            Execute = (_, _) =>
+            {
+                AutoSum();
+                return Task.CompletedTask;
+            },
+        },
     ];
+
+    private void AutoSum()
+    {
+        if (Context.Workbook is not { } workbook) return;
+        if (Context.Engine is not { } engine) return;
+
+        var sheetIndex = Context.SheetIndex;
+        var sheet = workbook.Sheets[sheetIndex];
+        var placements = autoSum.Plan(sheet, Context.Selection);
+        if (placements.Count == 0) return;
+
+        var previous = placements.Select(p => (Target: new SheetCell(sheetIndex, p.Target), Cell: sheet[p.Target], p.Formula)).ToList();
+
+        void Apply()
+        {
+            foreach (var entry in previous) engine.SetFormula(entry.Target, entry.Formula);
+            Context.RequestRefresh();
+        }
+
+        Apply();
+        Context.History?.Push(new Document.Commands.DelegateAction(
+            texts["command.ledger.formula.autoSum.title"],
+            redo: Apply,
+            undo: () =>
+            {
+                foreach (var entry in previous)
+                {
+                    if (entry.Cell.HasFormula) engine.SetFormula(entry.Target, entry.Cell.Formula!);
+                    else engine.SetValue(entry.Target, entry.Cell.Value);
+                }
+                Context.RequestRefresh();
+            }));
+    }
 
     private async Task InsertAsync(CancellationToken ct)
     {

@@ -1,0 +1,87 @@
+using Tmds.DBus.Protocol;
+
+namespace PulseOffice.Platform.Linux;
+
+public sealed class XdgPortalFileChooser(PortalRequestNaming naming) : IPortalFileChooser
+{
+    private const string Service = "org.freedesktop.portal.Desktop";
+    private const string ObjectPath = "/org/freedesktop/portal/desktop";
+    private const string ChooserInterface = "org.freedesktop.portal.FileChooser";
+    private const string RequestInterface = "org.freedesktop.portal.Request";
+
+    public bool IsAvailable => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS"));
+
+    public async Task<PortalOpenResult?> OpenFileAsync(PortalOpenRequest request, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var connection = DBusConnection.Session;
+        if (connection is null) return null;
+        await connection.ConnectAsync().ConfigureAwait(false);
+        var token = naming.Token(Guid.NewGuid());
+        var answered = new TaskCompletionSource<PortalOpenResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var rule = new MatchRule
+        {
+            Type = MessageType.Signal,
+            Interface = RequestInterface,
+            Member = "Response",
+            Path = naming.RequestPath(connection.UniqueName ?? string.Empty, token),
+        };
+        using var subscription = await connection.AddMatchAsync(rule,
+            (message, _) =>
+            {
+                var reader = message.GetBodyReader();
+                var response = reader.ReadUInt32();
+                var results = reader.ReadDictionaryOfStringToVariantValue();
+                IReadOnlyList<string> uris = results.TryGetValue("uris", out var found) ? found.GetArray<string>() : [];
+                bool? writable = results.TryGetValue("writable", out var flag) ? flag.GetBool() : null;
+                return naming.Answer(response, uris, writable);
+            },
+            notification =>
+            {
+                if (notification.Exception is { } exception) answered.TrySetException(exception);
+                else if (notification.HasValue) answered.TrySetResult(notification.Value);
+            },
+            true, ObserverFlags.None, null).ConfigureAwait(false);
+        await connection.CallMethodAsync(Call(connection, request, token), (message, _) => message.GetBodyReader().ReadObjectPath().ToString(), null).ConfigureAwait(false);
+        using var cancelled = ct.Register(() => answered.TrySetCanceled(ct));
+        return await answered.Task.ConfigureAwait(false);
+    }
+
+    private MessageBuffer Call(DBusConnection connection, PortalOpenRequest request, string token)
+    {
+        using var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(Service, ObjectPath, ChooserInterface, "OpenFile", "ssa{sv}", MessageFlags.None);
+        writer.WriteString(request.ParentWindow);
+        writer.WriteString(request.Title);
+        var options = writer.WriteDictionaryStart();
+        writer.WriteDictionaryEntryStart();
+        writer.WriteString("handle_token");
+        writer.WriteVariantString(token);
+        writer.WriteDictionaryEntryStart();
+        writer.WriteString("multiple");
+        writer.WriteVariantBool(request.Multiple);
+        if (request.Filters.Count > 0)
+        {
+            writer.WriteDictionaryEntryStart();
+            writer.WriteString("filters");
+            writer.WriteSignature("a(sa(us))");
+            var filters = writer.WriteArrayStart(DBusType.Struct);
+            foreach (var filter in request.Filters)
+            {
+                writer.WriteStructureStart();
+                writer.WriteString(filter.Name);
+                var patterns = writer.WriteArrayStart(DBusType.Struct);
+                foreach (var pattern in filter.Patterns)
+                {
+                    writer.WriteStructureStart();
+                    writer.WriteUInt32(0);
+                    writer.WriteString(pattern);
+                }
+                writer.WriteArrayEnd(patterns);
+            }
+            writer.WriteArrayEnd(filters);
+        }
+        writer.WriteDictionaryEnd(options);
+        return writer.CreateMessage();
+    }
+}

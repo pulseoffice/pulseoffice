@@ -289,6 +289,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         if (_collapsed?.Entry == entry) EndCollapse(_collapsed, interrupted: true);
 
         _dialogs.RemoveAt(index);
+        if (entry.Frame is { } closed && entry.Options.Accent is not null) _accents?.Release(closed);
         entry.Subscription?.Dispose();
         entry.Completion.TrySetResult(result);
 
@@ -450,6 +451,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         KeyboardNavigation.SetTabNavigation(shell, KeyboardNavigationMode.Cycle);
 
         frame.Loaded += (_, _) => Fit(frame, options, metrics.SpacingLarge * 2, Bounds);
+
+        if (options.Accent is { } module && _accents is { } accents) accents.SetModule(frame, module);
 
         entry.Shell = shell;
         entry.Frame = frame;
@@ -633,6 +636,10 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     private ITextCatalog? _texts;
 
     public void AdmitResultsThrough(Func<IDialogResultAdmission?> admission) => _admission = admission;
+
+    private IAccentService? _accents;
+
+    public void UseAccents(IAccentService accents) => _accents = accents;
 
     public void Use(IIconCatalog icons, ITextCatalog texts)
     {

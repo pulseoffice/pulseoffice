@@ -13,7 +13,9 @@ public sealed class ChartFormatSections(
     IChartFamilyCatalog families,
     ITextCatalog texts,
     ChartRenderer? renderer = null,
-    InterfaceDensity density = InterfaceDensity.Compact) : IFormatSectionProvider
+    InterfaceDensity density = InterfaceDensity.Compact,
+    IChartPartFocus? focus = null,
+    IChartTypeTiles? tiles = null) : IFormatSectionProvider
 {
     private static readonly LegendPosition[] LegendPositions =
     [
@@ -68,6 +70,7 @@ public sealed class ChartFormatSections(
             Chosen();
         });
         family.SelectedIndex = familyIndex;
+        if (tiles is not null) return TileSection(binding, fields, family, infos, familyIndex, type);
         types = fields.Choice("chart.panel.type", [], Chosen);
         Fill(types, infos[familyIndex].Types, type);
         ready = true;
@@ -91,6 +94,38 @@ public sealed class ChartFormatSections(
         var stack = Stack();
         stack.Children.Add(fields.Field("chart.panel.family", family));
         stack.Children.Add(fields.Field("chart.panel.type", types));
+        return stack;
+    }
+
+    private const double PanelTileWidth = 120;
+    private const double PanelThumbnailHeight = 52;
+
+    private Control TileSection(ChartBinding binding, ChartEditorFields fields, ComboBox family, IReadOnlyList<ChartFamilyInfo> infos, int familyIndex, ChartType current)
+    {
+        var gallery = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, ItemSpacing = _metrics.SpacingSmall / 2, LineSpacing = _metrics.SpacingSmall / 2 };
+        Avalonia.Automation.AutomationProperties.SetName(gallery, texts["chart.panel.type"]);
+        var chosen = current;
+        void Fill(int index)
+        {
+            gallery.Children.Clear();
+            foreach (var type in infos[index].Types)
+            {
+                var tile = tiles!.Tile(type, binding.Source.Culture, _metrics, PanelTileWidth, PanelThumbnailHeight);
+                tile.Classes.Set("checked", type == chosen);
+                tile.Click += (_, _) =>
+                {
+                    chosen = type;
+                    foreach (var other in gallery.Children) other.Classes.Set("checked", ReferenceEquals(other, tile));
+                    binding.Change("type", settings => settings with { Type = type });
+                };
+                gallery.Children.Add(tile);
+            }
+        }
+        Fill(familyIndex);
+        family.SelectionChanged += (_, _) => Fill(Math.Clamp(family.SelectedIndex, 0, infos.Count - 1));
+        var stack = Stack();
+        stack.Children.Add(fields.Field("chart.panel.family", family));
+        stack.Children.Add(gallery);
         return stack;
     }
 
@@ -148,6 +183,7 @@ public sealed class ChartFormatSections(
         {
             IsEnabled = _renderer.ScalesValues(settings.Type),
         };
+        if (focus?.Axis is { } pointed) axes.Show(pointed);
         axes.Changed += (_, _) => binding.Change($"axis.{axes.Shown}", current => current with
         {
             CategoryAxisScale = axes.Scale(ChartAxisRole.Category),
@@ -165,6 +201,7 @@ public sealed class ChartFormatSections(
         var fields = Fields(binding);
         var settings = binding.Settings;
         var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames());
+        if (focus?.Series is { } pointed) series.Choose(pointed);
         series.Changed += (_, _) => binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats });
         var split = new ChartPieSplitEditor(fields, settings.PieSplit) { IsEnabled = settings.Type is ChartType.PieOfPie or ChartType.BarOfPie };
         split.Changed += (_, _) => binding.Change("pieSplit", current => current with { PieSplit = split.Split });

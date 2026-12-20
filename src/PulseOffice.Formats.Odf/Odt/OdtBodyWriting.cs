@@ -596,7 +596,8 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
                     new XAttribute(Draw + "mime-type", packaged.MediaType),
                     new XAttribute(Pt + "object-id", packaged.Id),
                     new XAttribute(Pt + "file-name", packaged.FileName),
-                    new XAttribute(Pt + "packaged", packaged.Packaged == PackagedObjectKind.Media ? "media" : "file"));
+                    new XAttribute(Pt + "packaged", packaged.Packaged == PackagedObjectKind.Media ? "media" : "file"),
+                    packaged.ShownAsIcon ? new XAttribute(Pt + "shown-as-icon", "true") : null);
             default:
                 return null;
         }

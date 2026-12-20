@@ -219,6 +219,7 @@ public sealed class DeckIcons() : DictionaryIconCatalog(Shapes)
         ("deck.rehearse", "M12 8a6 6 0 1 0 6 6 M12 8V5 M10 5h4 M12 11v3h2 M18 6l1.5 1.5"),
         ("deck.setupShow", "M4 5h16v11H4z M8.5 19h7 M12 16v3 M9 8l4 2.5-4 2.5z M16.5 6.5l2 0 M17.5 5.5l0 2"),
         ("deck.export.images", "M4 5h16v14H4z M4 15l5-5 4 4 3-3 4 4 M9 9a1.3 1.3 0 1 1-2.6 0a1.3 1.3 0 0 1 2.6 0"),
+        ("deck.export.svg", "M4 5h16v14H4z M7 15c2-6 4-6 5-3s3 3 5-3"),
         ("deck.export.html", "M4 5h16v14H4z M8 10l-2 2 2 2 M16 10l2 2-2 2 M13 9l-2 6"),
         ("deck.export.video", "M3 6h13v12H3z M16 10l5-3v10l-5-3z M7 10l3 2-3 2z"),
         ("deck.insert.headerFooter", "M4 5h16v14H4z M4 9h16 M4 15h16 M6 17h5 M15 17h3"),

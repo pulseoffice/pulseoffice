@@ -10,7 +10,7 @@ public interface IConnectionDirectory
 
     ConnectionDescriptor? Find(string id);
 
-    Task SaveAsync(ConnectionDescriptor connection, string? secret, CancellationToken ct = default);
+    Task<bool> SaveAsync(ConnectionDescriptor connection, string? secret, CancellationToken ct = default);
 
     Task RemoveAsync(string id, CancellationToken ct = default);
 }
@@ -63,7 +63,7 @@ public sealed class FileConnectionDirectory : IConnectionDirectory
 
     public IReadOnlyList<ConnectionDescriptor> All => [.. _connections.Values];
 
-    public async Task SaveAsync(
+    public async Task<bool> SaveAsync(
         ConnectionDescriptor connection, string? secret, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(connection);
@@ -84,11 +84,13 @@ public sealed class FileConnectionDirectory : IConnectionDirectory
             ? connection with { CredentialKey = null, InsecureSecret = kept }
             : connection with { CredentialKey = key, InsecureSecret = null };
 
+        var secretKept = true;
         if (stored.SecretInFile) await _credentials.RemoveAsync(key, ct);
-        else if (secret is { Length: > 0 }) await _credentials.SetSecretAsync(key, secret, ct);
+        else if (secret is { Length: > 0 }) secretKept = await _credentials.SetSecretAsync(key, secret, ct);
 
         _connections[stored.Id] = stored;
         await WriteAsync(ct);
+        return secretKept;
     }
 
     public async Task RemoveAsync(string id, CancellationToken ct = default)

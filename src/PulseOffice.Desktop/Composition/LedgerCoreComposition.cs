@@ -120,6 +120,16 @@ internal static class LedgerCoreComposition
         services.AddObjectExchange();
         services.TryAddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePictures, PulseOffice.UI.Controls.Exchange.ExchangePictures>();
         services.AddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePasteChooser, PulseOffice.UI.Controls.Exchange.ExchangePasteChooser>();
+        services.AddSingleton<PulseOffice.UI.Controls.Exchange.IPasteHistorySource, PulseOffice.Shell.Exchange.WorkspacePasteHistory>();
+        services.AddSingleton<PulseOffice.UI.Controls.Exchange.IPasteOptionsOffer, PulseOffice.UI.Controls.Exchange.PasteOptionsOffer>();
+        services.AddSingleton<PulseOffice.UI.Controls.Exchange.IOfferingPaste, PulseOffice.UI.Controls.Exchange.OfferingPaste>();
+        services.AddSingleton<PulseOffice.UI.Controls.Exchange.IPastedContentPlace>(provider => new PulseOffice.UI.Controls.Exchange.PastedContentPlace(
+            PulseOffice.Foundation.Modules.ModuleKind.Sheets, () => provider.GetRequiredService<IActiveSheetContext>().SelectionPlace()));
+        services.AddSingleton<PulseOffice.UI.Controls.Exchange.IPastedContentPlace>(provider => new PulseOffice.UI.Controls.Exchange.PastedContentPlace(
+            PulseOffice.Foundation.Modules.ModuleKind.Documents, () => provider.GetRequiredService<PulseOffice.Documents.UI.IActiveFolioContext>().Target?.CaretPlace()));
+        services.AddSingleton<PulseOffice.UI.Controls.Exchange.IPastedContentPlace>(provider => new PulseOffice.UI.Controls.Exchange.PastedContentPlace(
+            PulseOffice.Foundation.Modules.ModuleKind.Presentations,
+            () => provider.GetRequiredService<PulseOffice.Presentations.UI.IActiveDeckContext>().Target is { } deck && deck.Selected() is { } element ? deck.PlaceOf(element.Id) : null));
         services.AddSingleton<INumberFormatCodeEditor, NumberFormatCodeEditor>();
         services.AddSingleton<LedgerCellFormatCommands>();
         services.AddSingleton<LedgerPaneCommands>();

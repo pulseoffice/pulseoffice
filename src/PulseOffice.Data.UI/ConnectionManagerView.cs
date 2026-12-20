@@ -315,7 +315,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         var id = _editing ?? _ids.NewId(name, _connections.All.Select(known => known.Id));
         var secured = _password.Text is { Length: > 0 } || _connections.Find(id)?.CredentialKey is not null;
 
-        await _connections.SaveAsync(
+        var secretKept = await _connections.SaveAsync(
             new ConnectionDescriptor
             {
                 Id = id,
@@ -336,7 +336,8 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         _list.SelectedIndex = _connections.All.ToList().FindIndex(known => known.Id == id);
 
-        _outcome.Text = !secured ? _texts["data.connections.saved.plain"]
+        _outcome.Text = !secretKept ? _texts["data.connections.saved.refused"]
+            : !secured ? _texts["data.connections.saved.plain"]
             : _secretInFile.IsChecked ?? false ? _texts["data.connections.saved.infile"]
             : _texts["data.connections.saved"];
     }

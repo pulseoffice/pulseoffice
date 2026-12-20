@@ -24,7 +24,7 @@ public sealed class ShellSignatureCommands(
     IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
-    IShellOpener opener)
+    PulseOffice.UI.Controls.Opening.IReportedOpening opener)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [

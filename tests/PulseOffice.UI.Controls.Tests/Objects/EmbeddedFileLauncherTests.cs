@@ -116,4 +116,16 @@ public sealed class EmbeddedFileLauncherTests : IDisposable
         Assert.Equal("Notes.pdf", Path.GetFileName(Assert.Single(_opener.Opened)));
         Assert.Equal(2, _watcher.Watched.Count);
     }
+
+    [Fact]
+    public async Task Opening_an_embedded_document_the_app_reads_opens_it_in_this_instance()
+    {
+        var launcher = new EmbeddedFileLauncher(_opener, _temporary, new ExecutableFileTypes(), _inApp, _watcher);
+
+        var result = await launcher.OpenAsync(new byte[] { 1, 2, 3 }, "Report.odt", TestContext.Current.CancellationToken);
+
+        Assert.True(result.Succeeded);
+        Assert.Single(_inApp.Opened);
+        Assert.Empty(_opener.Opened);
+    }
 }

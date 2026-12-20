@@ -41,12 +41,12 @@ public sealed class ReplaceColoursSection : UserControl
         Avalonia.Automation.AutomationProperties.SetName(_preview, services.Texts["format.section.replaceColours"]);
         _preview.PointerPressed += (_, e) =>
         {
-            if (_eyedropper!.IsChecked == true && e.GetCurrentPoint(_preview).Properties.IsLeftButtonPressed) Pick(e.GetPosition(_preview));
+            if (_eyedropper!.IsChecked == true && services.Screen is null && e.GetCurrentPoint(_preview).Properties.IsLeftButtonPressed) Pick(e.GetPosition(_preview));
         };
 
         _eyedropper = new ToggleButton { Content = services.Texts["format.colours.eyedropper"], FontSize = metrics.FontSize };
         Avalonia.Automation.AutomationProperties.SetName(_eyedropper, services.Texts["format.colours.eyedropper"]);
-        _eyedropper.IsCheckedChanged += (_, _) => _preview.Cursor = new Cursor(_eyedropper.IsChecked == true ? StandardCursorType.Cross : StandardCursorType.Arrow);
+        _eyedropper.IsCheckedChanged += (_, _) => _ = Eyedrop();
 
         _rows = new StackPanel { Spacing = metrics.SpacingSmall };
         var parts = new DialogParts(metrics, null);
@@ -120,18 +120,47 @@ public sealed class ReplaceColoursSection : UserControl
         });
     }
 
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_eyedropper.IsChecked == true) _services.Screen?.Cancel();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private async Task Eyedrop()
+    {
+        if (_services.Screen is not { } screen)
+        {
+            _preview.Cursor = new Cursor(_eyedropper.IsChecked == true ? StandardCursorType.Cross : StandardCursorType.Arrow);
+            return;
+        }
+        if (_eyedropper.IsChecked != true)
+        {
+            screen.Cancel();
+            return;
+        }
+        var colour = await screen.PickAsync(this, (source, point) => ReferenceEquals(source, _preview) ? Sample(point) : null, _eyedropper).ConfigureAwait(true);
+        if (colour is { } picked) PickColour(picked);
+        _eyedropper.IsChecked = false;
+    }
+
     private void Pick(Point point)
     {
-        if (_bitmap is null || _preview.Bounds.Width <= 0) return;
+        if (Sample(point) is not { } colour) return;
+        PickColour(colour);
+        _eyedropper.IsChecked = false;
+    }
+
+    private uint? Sample(Point point)
+    {
+        if (_bitmap is null || _preview.Bounds.Width <= 0) return null;
         var size = _bitmap.Size;
         var scale = Math.Min(_preview.Bounds.Width / size.Width, _preview.Bounds.Height / size.Height);
         var x = (int)((point.X - (_preview.Bounds.Width - size.Width * scale) / 2) / scale * _bitmap.PixelSize.Width / size.Width);
         var y = (int)((point.Y - (_preview.Bounds.Height - size.Height * scale) / 2) / scale * _bitmap.PixelSize.Height / size.Height);
-        if (x < 0 || y < 0 || x >= _bitmap.PixelSize.Width || y >= _bitmap.PixelSize.Height) return;
+        if (x < 0 || y < 0 || x >= _bitmap.PixelSize.Width || y >= _bitmap.PixelSize.Height) return null;
         var image = _services.Pixels.Read(_bitmap);
         var offset = (y * image.Width + x) * 4;
-        PickColour((uint)(image.Pixels[offset + 2] << 16 | image.Pixels[offset + 1] << 8 | image.Pixels[offset]));
-        _eyedropper.IsChecked = false;
+        return (uint)(image.Pixels[offset + 2] << 16 | image.Pixels[offset + 1] << 8 | image.Pixels[offset]);
     }
 
     private sealed class ColourRow

@@ -144,3 +144,8 @@ public sealed record SplitGallerySpec(Func<IReadOnlyList<RibbonChoice>> Choices,
 
     public override bool FollowsDisplay => true;
 }
+
+public sealed record HistoryListSpec(Func<IReadOnlyList<string>> Steps, string CountKey) : RibbonControlSpec
+{
+    public override double InlineWidth => 44;
+}

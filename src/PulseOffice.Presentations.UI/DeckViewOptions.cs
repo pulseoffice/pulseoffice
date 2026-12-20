@@ -20,6 +20,12 @@ public sealed class DeckViewOptions
 
     public bool NotesPane { get; private set; }
 
+    public bool Inspector { get; private set; }
+
+    public void SetInspector(bool shown) => Apply(() => Inspector = shown);
+
+    public void ToggleInspector() => Apply(() => Inspector = !Inspector);
+
     public bool ShowComments { get; private set; } = true;
 
     public bool ColorBar { get; private set; }

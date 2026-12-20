@@ -31,7 +31,8 @@ public sealed class FolioMailMergeCommands(
     PulseOffice.Data.IExternalQueryGate documentQueries,
     FolioMailMergeFlow flow,
     IDocumentPrintFlow printing,
-    IMergeFileReader mergeFiles) : FolioCommandSet(context)
+    IMergeFileReader mergeFiles,
+    PulseOffice.Shell.IFileErrorTexts fileErrors) : FolioCommandSet(context)
 {
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -226,7 +227,14 @@ public sealed class FolioMailMergeCommands(
         {
             var file = await files.SaveFileAsync(texts["command.folio.mailMerge.run.title"], stem + ".pdf", [new FileFilter("PDF", ["pdf"])], ct).ConfigureAwait(true);
             if (file is null) return;
-            Report(await atomic.WriteAsync(file, stream => output.Pdf(template, data, rows, stream, stem), written => written.Succeeded, ct).ConfigureAwait(true));
+            try
+            {
+                Report(await atomic.WriteAsync(file, stream => output.Pdf(template, data, rows, stream, stem), written => written.Succeeded, ct).ConfigureAwait(true));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                status.Report(fileErrors.Describe(ex, file.Path, PulseOffice.Shell.FileOperation.Export), NotificationSeverity.Error);
+            }
             return;
         }
 
@@ -234,7 +242,14 @@ public sealed class FolioMailMergeCommands(
         var first = await files.SaveFileAsync(new SaveFileRequest(texts["folio.mailMerge.folder"], stem + "." + extension, [new FileFilter(extension.ToUpperInvariant(), [extension])]) { NameOnly = true }, ct).ConfigureAwait(true);
         if (first is null || Path.GetDirectoryName(first.Path) is not { Length: > 0 } folder) return;
         await first.DisposeAsync().ConfigureAwait(true);
-        Report(output.Files(template, data, rows, target, folder, Path.GetFileNameWithoutExtension(first.Path), nameColumn));
+        try
+        {
+            Report(output.Files(template, data, rows, target, folder, Path.GetFileNameWithoutExtension(first.Path), nameColumn));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            status.Report(fileErrors.Describe(ex, first.Path, PulseOffice.Shell.FileOperation.Export), NotificationSeverity.Error);
+        }
     }
 
     private void Report(PulseOffice.Foundation.Diagnostics.OperationResult<int> result) =>

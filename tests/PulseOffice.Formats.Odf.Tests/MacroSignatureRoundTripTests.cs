@@ -43,6 +43,22 @@ public sealed class MacroSignatureRoundTripTests
     }
 
     [Fact]
+    public void The_macro_signature_survives_odt()
+    {
+        var document = new PulseOffice.Documents.TextDocument();
+        document.Macros.Store(new DocumentMacro("Saluta", MacroLanguage.JavaScript, "app.Log('ciao')"));
+        var signer = new MacroSigner();
+        document.MacroSignature = signer.Sign(document.SignableMacros, Certificate());
+
+        using var stream = new MemoryStream();
+        Assert.True(new PulseOffice.Formats.Odf.Odt.OdtWriter().Write(document, stream).Succeeded);
+        stream.Position = 0;
+        var back = new PulseOffice.Formats.Odf.Odt.OdtReader().Read(stream).Value!;
+
+        Assert.Equal(SignatureStatus.UntrustedCertificate, signer.Verify(back.SignableMacros, back.MacroSignature));
+    }
+
+    [Fact]
     public void LaFirmaDelleMacroSopravviveInOds()
     {
         var workbook = Workbook.CreateDefault();

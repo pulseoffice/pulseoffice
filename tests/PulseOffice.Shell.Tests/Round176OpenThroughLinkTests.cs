@@ -26,4 +26,42 @@ public sealed class Round176OpenThroughLinkTests : IDisposable
 
         Assert.Same(open, router.FindOpen(link));
     }
+
+    private sealed class SlowOpener(IDocumentWorkspace workspace) : IWorkspaceOpener
+    {
+        public TaskCompletionSource Finished { get; } = new();
+
+        public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Documents;
+
+        public IReadOnlyList<PulseOffice.Platform.FileFilter> ReadableFilters => [];
+
+        public bool Handles(string path) => true;
+
+        public async Task OpenAsync(string path, CancellationToken ct = default)
+        {
+            workspace.Open(new OpenDocument(Module, "letter", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { IsLoading = true, LoadingPath = path });
+            await Finished.Task;
+        }
+
+        public Task<bool> OpenAsNewAsync(string path, CancellationToken ct = default) => Task.FromResult(false);
+    }
+
+    [Fact]
+    public async Task Opening_a_file_that_is_still_loading_shows_its_loading_tab()
+    {
+        var workspace = new DocumentWorkspace();
+        var opener = new SlowOpener(workspace);
+        var router = new DocumentOpenRouter([opener], null!, new FakeTextCatalog(), workspace, null!, new PulseOffice.Platform.RuntimeHostSystem());
+        var path = Path.Combine(_folder, "letter.odt");
+
+        var first = router.EditAsync(path, TestContext.Current.CancellationToken);
+        var loading = workspace.Active;
+        var other = new OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Documents, "other", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack());
+        workspace.Open(other);
+        await router.EditAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Same(loading, workspace.Active);
+        opener.Finished.SetResult();
+        await first;
+    }
 }

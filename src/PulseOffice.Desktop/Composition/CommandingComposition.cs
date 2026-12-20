@@ -84,6 +84,7 @@ internal static class CommandingComposition
         services.AddSingleton<PulseOffice.Charts.IChartRecommender>(_ => new PulseOffice.Charts.ChartRecommender());
         services.AddSingleton(provider => new PulseOffice.UI.Controls.Charts.ChartRenderer(provider.GetRequiredService<ITextCatalog>()));
         services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartSampleData, PulseOffice.UI.Controls.Charts.ChartSampleData>();
+        services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartTypeTiles, PulseOffice.UI.Controls.Charts.ChartTypeTiles>();
         services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartPicker, PulseOffice.UI.Controls.Charts.ChartPicker>();
         services.AddSingleton<PulseOffice.UI.Controls.Charts.IEmbeddedChartPrompt, PulseOffice.UI.Controls.Charts.EmbeddedChartPrompt>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IPackagedFilePrompt, PulseOffice.UI.Controls.Objects.PackagedFilePrompt>();
@@ -105,6 +106,7 @@ internal static class CommandingComposition
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonSlotFactory, PulseOffice.UI.Controls.Ribbon.FontFamilySlotFactory>();
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonSlotFactory, PulseOffice.UI.Controls.Ribbon.NumberBoxSlotFactory>();
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonSlotFactory, PulseOffice.UI.Controls.Ribbon.SplitGallerySlotFactory>();
+        services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonSlotFactory, PulseOffice.UI.Controls.Ribbon.HistoryListSlotFactory>();
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonSlotFactory, PulseOffice.UI.Controls.Ribbon.BandGallerySlotFactory>();
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonSlotFactory, PulseOffice.UI.Controls.Ribbon.ChoiceSlotFactory>();
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonSlotFactory, PulseOffice.UI.Controls.Ribbon.BorderGallerySlotFactory>();
@@ -152,6 +154,8 @@ internal static class CommandingComposition
         services.AddSingleton<PulseOffice.Shell.IScriptableCommandPolicy, PulseOffice.Shell.ScriptableCommandPolicy>();
         services.AddSingleton<PulseOffice.Shell.INewDocumentNames, PulseOffice.Shell.NewDocumentNames>();
         services.AddSingleton<PulseOffice.Shell.IRecordedPlace, PulseOffice.Sheets.UI.Scripting.LedgerRecordedPlace>();
+        services.AddSingleton<PulseOffice.Shell.IRecordedPlace, PulseOffice.Documents.UI.Scripting.FolioRecordedPlace>();
+        services.AddSingleton<PulseOffice.Shell.IRecordedPlace, PulseOffice.Presentations.UI.Scripting.DeckRecordedPlace>();
         services.AddSingleton<PulseOffice.Shell.ICommandRecorder, PulseOffice.Shell.CommandRecorder>();
         services.AddSingleton<PulseOffice.Shell.IMacroScriptWriter, PulseOffice.Shell.JavaScriptMacroWriter>();
         services.AddSingleton<PulseOffice.Scripting.Editor.Facades.IScriptCommands, ScriptCommands>();

@@ -8,7 +8,8 @@ namespace PulseOffice.Presentations.UI;
 public sealed class DeckClipboardCommands(
     IActiveDeckContext context,
     IObjectExchange exchange,
-    IExchangePasteChooser chooser) : DeckCommandSet(context)
+    IExchangePasteChooser chooser,
+    IOfferingPaste? offering = null) : DeckCommandSet(context)
 {
     private const int PasteOffset = 200;
 
@@ -18,7 +19,7 @@ public sealed class DeckClipboardCommands(
         Edit("deck.edit.duplicate", "Ctrl+D", _ => HasSelection(), Duplicate),
         Edit("deck.clipboard.copy", "Ctrl+C", _ => HasSelection() || CopiesSlides(), () => exchange.CopyAsync(ModuleKind.Presentations), edits: false),
         Edit("deck.clipboard.cut", "Ctrl+X", _ => HasSelection() || CopiesSlides(), () => exchange.CutAsync(ModuleKind.Presentations)),
-        Edit("deck.clipboard.paste", "Ctrl+V", _ => exchange.CanPaste(ModuleKind.Presentations), () => exchange.PasteAsync(ModuleKind.Presentations)),
+        Edit("deck.clipboard.paste", "Ctrl+V", _ => exchange.CanPaste(ModuleKind.Presentations), () => offering?.PasteAsync(ModuleKind.Presentations) ?? exchange.PasteAsync(ModuleKind.Presentations)),
         Prototype("deck.clipboard.pasteUnformatted") with
         {
             Surface = CommandSurface.Advanced,

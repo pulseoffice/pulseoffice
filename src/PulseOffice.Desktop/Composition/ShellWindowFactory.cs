@@ -14,6 +14,7 @@ public sealed class DialogHostFactory(IIconCatalog icons, ITextCatalog texts, IS
         var host = new DialogHost();
         host.Use(icons, texts);
         host.AdmitResultsThrough(provider.GetService<IDialogResultAdmission>);
+        if (provider.GetService<PulseOffice.UI.Theming.IAccentService>() is { } accents) host.UseAccents(accents);
         return host;
     }
 }

@@ -136,18 +136,20 @@ public static class PulseRibbonLayout
 
     private static readonly (string Match, string Path)[] Rules =
     [
+        ("shell.edit.undo", "home/undo"),
+        ("shell.edit.redo", "home/undo"),
         ("folio.clipboard.paste", "home/clipboard"),
         ("folio.clipboard.cut", "home/clipboard"),
         ("folio.clipboard.copy", "home/clipboard"),
         ("folio.format.paintbrush", "home/clipboard"),
         ("folio.format.fontFamily", "home/font"),
         ("folio.format.fontSize", "home/font"),
-        ("folio.format.grow", "home/font"),
-        ("folio.format.shrink", "home/font"),
         ("folio.format.clear", "home/font"),
         ("folio.format.bold", "home/font"),
         ("folio.format.italic", "home/font"),
         ("folio.format.underline", "home/font"),
+        ("folio.format.grow", "home/font"),
+        ("folio.format.shrink", "home/font"),
         ("folio.format.strikethrough", "home/font"),
         ("folio.format.subscript", "home/font"),
         ("folio.format.superscript", "home/font"),
@@ -449,11 +451,11 @@ public static class PulseRibbonLayout
 
         ("ledger.font.family", "home/font"),
         ("ledger.font.size", "home/font"),
-        ("ledger.format.grow", "home/font"),
-        ("ledger.format.shrink", "home/font"),
         ("ledger.format.bold", "home/font"),
         ("ledger.format.italic", "home/font"),
         ("ledger.format.underline", "home/font"),
+        ("ledger.format.grow", "home/font"),
+        ("ledger.format.shrink", "home/font"),
         ("ledger.format.strikethrough", "home/font"),
         ("ledger.format.superscript", "home/font"),
         ("ledger.format.subscript", "home/font"),
@@ -633,6 +635,7 @@ public static class PulseRibbonLayout
         ("ledger.object.lineColor", "object/style"),
 
         ("ledger.formula.wizard", "formulas/library"),
+        ("ledger.formula.autoSum", "formulas/library"),
         ("ledger.formula.cycleReference", "formulas/library"),
 
         ("ledger.name.define", "formulas/names"),

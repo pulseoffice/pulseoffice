@@ -64,11 +64,22 @@ public sealed class FolioDocumentOperations(
         ArgumentNullException.ThrowIfNull(content);
         if (document?.View is not FolioView view) return null;
         var text = view.Editor.Document;
-        if (content.Markup is not { } markup || markup == text.Changes.ShowChanges) return BuildPrintable(document, content.Comments);
+        var markupChanges = content.Markup is { } markup && markup != text.Changes.ShowChanges;
+        var revealsHidden = content.IncludeHidden && HasHiddenText(text);
+        if (!markupChanges && !revealsHidden) return BuildPrintable(document, content.Comments);
         var copy = text.Clone();
-        copy.Changes.ShowChanges = markup;
+        if (content.Markup is { } shown) copy.Changes.ShowChanges = shown;
+        if (revealsHidden)
+            foreach (var paragraph in tree.Paragraphs(copy.Body).Where(paragraph => paragraph.Content.Runs.Any(run => run.Hidden == true)))
+                paragraph.Content = paragraph.Content.WithRuns([.. paragraph.Content.Runs.Select(run => run.Hidden == true ? run with { Hidden = null } : run)]);
         return printables.From(paginated.Layout(copy), copy, content.Comments);
     }
+
+    private bool HasHiddenText(TextDocument text) =>
+        tree.Paragraphs(text.Body).Any(paragraph => paragraph.Content.Runs.Any(run => run.Hidden == true));
+
+    public PrintProfile Print(OpenDocument document) =>
+        new(string.Empty, []) { IncludeHiddenLabel = document.Model is TextDocument text && HasHiddenText(text) ? texts["folio.print.hiddenText"] : null };
 
     public bool SupportsPrintMarkup(OpenDocument document) => document.Model is TextDocument { Changes.All.Count: > 0 };
 

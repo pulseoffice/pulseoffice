@@ -7,6 +7,10 @@ public sealed record RibbonGroupState(RibbonGroupLevel Level, int Visible, int C
     public static RibbonGroupState Initial(int count, int minimum) =>
         new(RibbonGroupLevel.Full, count, count, Math.Min(count, minimum));
 
+    public bool ShrinksFirst { get; init; }
+
+    public double MenuShare { get; init; }
+
     public bool CanTrim => Level is RibbonGroupLevel.Compact or RibbonGroupLevel.Partial && Visible > Minimum;
 }
 
@@ -19,33 +23,40 @@ public interface IRibbonReductionPlanner
 
 public sealed class RibbonReductionPlanner : IRibbonReductionPlanner
 {
+    public const int KeptBeforeCollapsing = 5;
+
     public RibbonReductionStep? Next(IReadOnlyList<RibbonGroupState> groups)
     {
         ArgumentNullException.ThrowIfNull(groups);
 
-        return Promote(groups, RibbonGroupLevel.Full, RibbonGroupLevel.Medium)
-            ?? Promote(groups, RibbonGroupLevel.Medium, RibbonGroupLevel.Condensed)
-            ?? Promote(groups, RibbonGroupLevel.Condensed, RibbonGroupLevel.Compact)
-            ?? Trim(groups)
-            ?? Collapse(groups);
+        return Shrink(groups, yielding: true)
+            ?? Shrink(groups, yielding: false)
+            ?? Collapse(groups, yielding: true)
+            ?? Trim(groups, KeptBeforeCollapsing)
+            ?? Collapse(groups, yielding: false);
     }
 
+    private RibbonReductionStep? Shrink(IReadOnlyList<RibbonGroupState> groups, bool yielding) =>
+        Promote(groups, RibbonGroupLevel.Full, RibbonGroupLevel.Medium, yielding)
+            ?? Promote(groups, RibbonGroupLevel.Medium, RibbonGroupLevel.Condensed, yielding)
+            ?? Promote(groups, RibbonGroupLevel.Condensed, RibbonGroupLevel.Compact, yielding);
+
     private RibbonReductionStep? Promote(
-        IReadOnlyList<RibbonGroupState> groups, RibbonGroupLevel from, RibbonGroupLevel to)
+        IReadOnlyList<RibbonGroupState> groups, RibbonGroupLevel from, RibbonGroupLevel to, bool yielding)
     {
         for (var index = groups.Count - 1; index >= 0; index--)
-            if (groups[index].Level == from)
+            if (groups[index].Level == from && (!yielding || groups[index].ShrinksFirst))
                 return new RibbonReductionStep(index, groups[index] with { Level = to });
 
         return null;
     }
 
-    private RibbonReductionStep? Trim(IReadOnlyList<RibbonGroupState> groups)
+    private RibbonReductionStep? Trim(IReadOnlyList<RibbonGroupState> groups, int kept)
     {
         var chosen = -1;
 
         for (var index = 0; index < groups.Count; index++)
-            if (groups[index].CanTrim && (chosen < 0 || groups[index].Visible >= groups[chosen].Visible))
+            if (groups[index].CanTrim && groups[index].Visible > kept && (chosen < 0 || groups[index].Visible >= groups[chosen].Visible))
                 chosen = index;
 
         return chosen < 0
@@ -57,12 +68,15 @@ public sealed class RibbonReductionPlanner : IRibbonReductionPlanner
             });
     }
 
-    private RibbonReductionStep? Collapse(IReadOnlyList<RibbonGroupState> groups)
+    private RibbonReductionStep? Collapse(IReadOnlyList<RibbonGroupState> groups, bool yielding)
     {
-        for (var index = groups.Count - 1; index >= 0; index--)
-            if (groups[index].Level != RibbonGroupLevel.Collapsed)
-                return new RibbonReductionStep(index, groups[index] with { Level = RibbonGroupLevel.Collapsed });
+        var chosen = -1;
 
-        return null;
+        for (var index = groups.Count - 1; index >= 0; index--)
+            if (groups[index].Level != RibbonGroupLevel.Collapsed && (!yielding || groups[index].ShrinksFirst)
+                && (chosen < 0 || groups[index].MenuShare > groups[chosen].MenuShare))
+                chosen = index;
+
+        return chosen < 0 ? null : new RibbonReductionStep(chosen, groups[chosen] with { Level = RibbonGroupLevel.Collapsed });
     }
 }

@@ -14,7 +14,7 @@ public sealed class DeepAuditImagePickTests
     public async Task Un_immagine_illeggibile_scelta_dal_disco_si_segnala_senza_eccezione()
     {
         var status = DispatchProxy.Create<IStatusBarService, RecordingProxy>();
-        var files = new RasterImageFiles(new UnreadableFiles(), null!, new TextCatalog(UiLanguage.Italian), new BitmapPixels(), status, new PulseOffice.Drawing.Assets.RasterMediaTypes(), new GifCodec(), new ChosenFileReader());
+        var files = new RasterImageFiles(new UnreadableFiles(), null!, new TextCatalog(UiLanguage.Italian), new BitmapPixels(), status, new PulseOffice.Drawing.Assets.RasterMediaTypes(), new GifCodec(), new ChosenFileReader(), new PulseOffice.Platform.AtomicFileWriter());
 
         var picked = await files.PickAsync(CancellationToken.None);
 

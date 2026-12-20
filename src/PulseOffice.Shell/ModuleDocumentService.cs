@@ -268,7 +268,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     private async Task RunLoadAsync(string path, string name, CancellationToken ct, Func<IDocumentOpenSession, Task> load)
     {
-        using var session = context.LoadIndicator.BeginOpen(Module, name, ct);
+        using var session = context.LoadIndicator.BeginOpen(Module, name, path, ct);
         try
         {
             await load(session).ConfigureAwait(true);
@@ -311,7 +311,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
     private async Task<Decoded?> DecodeAsync(MemoryStream buffer, string path, string name, IDocumentLoadSession session)
     {
         var ct = session.Token;
-        var (outcome, unlocked) = await context.Passwords.UnlockAsync(buffer, name, ct).ConfigureAwait(true);
+        var (outcome, unlocked) = await context.Passwords.UnlockAsync(buffer, name, Module, ct).ConfigureAwait(true);
         if (outcome == UnlockOutcome.Cancelled) return null;
         if (outcome == UnlockOutcome.Unsupported || unlocked is null)
         {

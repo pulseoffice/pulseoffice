@@ -11,6 +11,8 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
 
+public sealed record SymbolChoice(string Glyph, string? Font);
+
 public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFooterOwner
 {
     public event EventHandler<object?>? Completed;
@@ -44,7 +46,11 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
     private readonly ITextCatalog _texts;
     private readonly ISymbolRecents? _recents;
 
-    public SymbolPickerView(ITextCatalog texts, ISymbolRecents? recents = null, InterfaceDensity density = InterfaceDensity.Compact)
+    private readonly Fonts.FontPicker? _font;
+
+    public string? Font => _font?.Family is { Length: > 0 } family ? family : null;
+
+    public SymbolPickerView(ITextCatalog texts, ISymbolRecents? recents = null, InterfaceDensity density = InterfaceDensity.Compact, Fonts.IFontPickerFactory? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
@@ -65,6 +71,13 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
             if (_subset.SelectedIndex >= 0 && _search.Text is not { Length: > 0 }) ShowCategory(Categories[_subset.SelectedIndex].Ranges);
         };
         _search.TextChanged += (_, _) => Search(_search.Text ?? string.Empty);
+        if (fonts is not null)
+        {
+            _font = fonts.Create(string.Empty, density);
+            _font.MinWidth = 200;
+            AutomationProperties.SetName(_font, texts["symbol.font"]);
+            _font.FamilyChanged += (_, _) => Refont();
+        }
 
         ShowCategory(Categories[0].Ranges);
         ShowRecent();
@@ -99,6 +112,8 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
                         _search,
                         new TextBlock { Text = texts["symbol.subset"], FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                         _subset,
+                        new TextBlock { Text = texts["symbol.font"], FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center, IsVisible = _font is not null }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                        (Control?)_font ?? new Panel(),
                     },
                 },
                 new TextBlock { Text = texts["symbol.recent"], FontSize = _metrics.FontSizeSmall, IsVisible = _recent.Children.Count > 0 },
@@ -169,7 +184,19 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
     public void Choose(string glyph)
     {
         _recents?.Remember(glyph);
-        Completed?.Invoke(this, glyph);
+        Completed?.Invoke(this, new SymbolChoice(glyph, Font));
+    }
+
+    private void Refont()
+    {
+        foreach (var text in _grid.Children.Concat(_recent.Children).OfType<Button>().Select(cell => cell.Content).OfType<TextBlock>())
+            ApplyFont(text);
+    }
+
+    private void ApplyFont(TextBlock text)
+    {
+        if (Font is { } family) text.FontFamily = new FontFamily(family);
+        else text.ClearValue(TextBlock.FontFamilyProperty);
     }
 
     private Button Cell(string glyph)
@@ -190,6 +217,7 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
         };
+        ApplyFont((TextBlock)cell.Content!);
         var name = "U+" + char.ConvertToUtf32(glyph, 0).ToString("X4", CultureInfo.InvariantCulture);
         cell.Tag = glyph;
         ToolTip.SetTip(cell, name);

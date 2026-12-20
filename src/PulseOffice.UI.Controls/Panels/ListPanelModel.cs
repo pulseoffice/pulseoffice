@@ -9,6 +9,8 @@ public sealed class ListPanelModel : IDisposable
     private IReadOnlyList<ListPanelRow> _all = [];
     private string _search = string.Empty;
     private bool _attached;
+    private bool _stale;
+    private IReadOnlyList<ListPanelRow> _rows = [];
 
     public ListPanelModel(IListPanelSource source)
     {
@@ -22,9 +24,27 @@ public sealed class ListPanelModel : IDisposable
 
     public IListPanelSource Source => _source;
 
-    public IReadOnlyList<ListPanelRow> Rows { get; private set; } = [];
+    public IReadOnlyList<ListPanelRow> Rows
+    {
+        get
+        {
+            if (_stale) Reload();
+            return _rows;
+        }
+        private set => _rows = value;
+    }
 
-    public string? SelectedKey { get; private set; }
+    private string? _selectedKey;
+
+    public string? SelectedKey
+    {
+        get
+        {
+            if (_stale) Reload();
+            return _selectedKey;
+        }
+        private set => _selectedKey = value;
+    }
 
     public ListPanelRow? Selected => Rows.FirstOrDefault(row => row.Key == SelectedKey);
 
@@ -91,6 +111,7 @@ public sealed class ListPanelModel : IDisposable
 
     public void Reload()
     {
+        _stale = false;
         _all = _source.Rows();
         Filter();
     }
@@ -121,7 +142,15 @@ public sealed class ListPanelModel : IDisposable
         Reload();
     }
 
-    private void OnHistory(object? sender, EventArgs e) => Reload();
+    private void OnHistory(object? sender, EventArgs e)
+    {
+        if (_stale) return;
+        _stale = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (_stale && _attached) Reload();
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
 
     private void OnActionsChanged(object? sender, EventArgs e) => ActionsChanged?.Invoke(this, EventArgs.Empty);
 

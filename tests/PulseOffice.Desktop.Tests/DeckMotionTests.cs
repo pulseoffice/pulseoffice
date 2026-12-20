@@ -61,10 +61,11 @@ public sealed class DeckMotionTests : IDisposable
         }
     }
 
-    private async Task<Shell> Open()
+    private async Task<Shell> Open(bool inspector = true)
     {
         var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
             .BuildServiceProvider(ServiceConfiguration.ProviderOptions);
+        provider.GetRequiredService<ISettingsService>().Set(DeckPaneSettings.InspectorOpen, inspector);
         var registry = new ShellComposition(provider).Compose();
         var window = provider.GetRequiredService<ShellWindow>();
         window.Show();
@@ -83,6 +84,150 @@ public sealed class DeckMotionTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         return window;
     }
+
+    private sealed class RecordingInPlace : PulseOffice.UI.Controls.Review.ICommentInPlace
+    {
+        public string? Current { get; private set; }
+
+        public Action<string>? Changed { get; private set; }
+
+        public void Edit(PulseOffice.UI.Controls.Review.CommentPlace place, string current, Action<string> changed, Func<IReadOnlyList<string>>? people = null)
+        {
+            Current = current;
+            Changed = changed;
+        }
+    }
+
+    [Fact]
+    public Task A_double_click_on_a_slide_comment_marker_edits_it_in_place() => _session.Dispatch(async () =>
+    {
+        var inPlace = new RecordingInPlace();
+        var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
+            .AddSingleton<PulseOffice.UI.Controls.Review.ICommentInPlace>(inPlace)
+            .BuildServiceProvider(ServiceConfiguration.ProviderOptions);
+        var registry = new ShellComposition(provider).Compose();
+        var window = provider.GetRequiredService<ShellWindow>();
+        window.Show();
+        var workspace = provider.GetRequiredService<IDocumentWorkspace>();
+        await provider.GetRequiredService<CommandExecutor>().ExecuteAsync(registry.Find(new CommandId("shell.file.new.presentations"))!, workspace.Context);
+        await using var shell = new Shell(provider, registry, window);
+        var slide = shell.Target.CurrentSlide()!;
+        var comment = new SlideComment { Id = "c1", Author = "Ada", Text = "nota", X = new PulseOffice.Foundation.Units.Twip(600), Y = new PulseOffice.Foundation.Units.Twip(600) };
+        shell.Target.Actions.AddComment(slide, comment);
+        shell.Settle();
+        var canvas = window.GetVisualDescendants().OfType<SlideView>().OrderByDescending(view => view.Bounds.Width).First();
+        var at = canvas.TranslatePoint(canvas.MarkerAt(comment.X, comment.Y).Center, window)!.Value;
+
+        for (var click = 0; click < 2; click++)
+        {
+            window.MouseDown(at, Avalonia.Input.MouseButton.Left);
+            window.MouseUp(at, Avalonia.Input.MouseButton.Left);
+        }
+
+        Assert.Equal("nota", inPlace.Current);
+        inPlace.Changed!("nota nuova");
+        Assert.Equal("nota nuova", Assert.Single(slide.Comments).Text);
+        shell.Target.Actions.History.Undo();
+        Assert.Equal("nota", Assert.Single(slide.Comments).Text);
+    }, CancellationToken.None);
+
+    private sealed class AvailableEncoder : PulseOffice.Platform.IVideoEncoderProvider, PulseOffice.Platform.IVideoEncoder
+    {
+        public PulseOffice.Platform.IVideoEncoder Current => this;
+
+        public bool IsAvailable => true;
+
+        public string? UnavailableHint => null;
+
+        public Task<PulseOffice.Foundation.Diagnostics.OperationResult<string>> EncodeAsync(PulseOffice.Platform.IVideoFrameSource frames, int fps, string outputPath, CancellationToken ct = default) =>
+            throw new InvalidOperationException("not expected");
+    }
+
+    private sealed class RecordingDialogs : PulseOffice.UI.Controls.Services.IDialogService
+    {
+        public List<Control> Shown { get; } = [];
+
+        public bool IsDialogOpen => false;
+
+        public Task<TResult?> ShowAsync<TResult>(Control content, PulseOffice.UI.Controls.Services.DialogOptions options, CancellationToken ct = default)
+        {
+            Shown.Add(content);
+            return Task.FromResult<TResult?>(default);
+        }
+
+        public Task ShowAsync(Control content, PulseOffice.UI.Controls.Services.DialogOptions options, CancellationToken ct = default)
+        {
+            Shown.Add(content);
+            return Task.CompletedTask;
+        }
+
+        public void Close(object? result)
+        {
+        }
+    }
+
+    [Fact]
+    public Task Video_export_asks_frame_size_and_rate_before_the_file() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        var dialogs = new RecordingDialogs();
+        var commands = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<DeckExportCommands>(
+            shell.Service<IServiceProvider>(), dialogs, (PulseOffice.Platform.IVideoEncoderProvider)new AvailableEncoder());
+
+        await commands.GetCommands().Single(command => command.Id.Value == "deck.export.video").Execute(CommandContext.Empty, CancellationToken.None);
+
+        var prompt = Assert.IsType<PulseOffice.UI.Controls.FormPromptView>(Assert.Single(dialogs.Shown));
+        Assert.Equal(["width", "rate"], prompt.Fields.Select(field => field.Key));
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task An_image_only_drop_is_centred_on_the_drop_point() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        shell.Settle();
+        using var bitmap = new SkiaSharp.SKBitmap(40, 40);
+        bitmap.Erase(SkiaSharp.SKColors.Red);
+        using var encoded = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        var package = new PulseOffice.Exchange.ExchangePackage
+        {
+            Id = "drop",
+            Representations = [new PulseOffice.Exchange.ExchangeRepresentation(PulseOffice.Exchange.ExchangeFlavor.Png, encoded.ToArray())],
+        };
+        var canvas = shell.View.GetVisualDescendants().OfType<SlideView>().OrderByDescending(view => view.Bounds.Width).First();
+        var local = new Point(canvas.Bounds.Width * 0.3, canvas.Bounds.Height * 0.4);
+        var aim = canvas.SlidePointAt(local)!.Value;
+        shell.View.AimDrop(canvas.TranslatePoint(local, shell.View)!.Value);
+        var slide = shell.Target.CurrentSlide()!;
+        var before = slide.Elements.Select(element => element.Id).ToHashSet();
+
+        var deck = shell.Service<IEnumerable<PulseOffice.Exchange.IExchangeParticipant>>().Single(participant => participant.Module == PulseOffice.Foundation.Modules.ModuleKind.Presentations);
+        Assert.True(deck.Receive(package, PulseOffice.Exchange.ExchangePasteMode.Image));
+
+        var placed = slide.Elements.Single(element => !before.Contains(element.Id));
+        Assert.InRange((placed.Bounds.Left.Value + placed.Bounds.Right.Value) / 2 - aim.X.Value, -2, 2);
+        Assert.InRange((placed.Bounds.Top.Value + placed.Bounds.Bottom.Value) / 2 - aim.Y.Value, -2, 2);
+    }, CancellationToken.None);
+
+    private static bool Shown(Control? control) => control is not null && control.IsAttachedToVisualTree() && control.IsEffectivelyVisible;
+
+    [Fact]
+    public Task The_inspector_column_opens_with_the_transition_command_and_remembers_being_open() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open(inspector: false);
+        shell.Settle();
+        Assert.False(Shown(shell.View.TransitionPanelEditor));
+
+        await shell.Command("deck.transition.dialog").Execute(CommandContext.Empty, CancellationToken.None);
+        shell.Settle();
+        Assert.True(Shown(shell.View.TransitionPanelEditor));
+        var settings = shell.Service<PulseOffice.Settings.ISettingsService>();
+        Assert.True(settings.Get<bool>(DeckPaneSettings.InspectorOpen));
+
+        await shell.Command("deck.view.inspector").Execute(CommandContext.Empty, CancellationToken.None);
+        shell.Settle();
+        Assert.False(Shown(shell.View.TransitionPanelEditor));
+        Assert.False(settings.Get<bool>(DeckPaneSettings.InspectorOpen));
+    }, CancellationToken.None);
 
     [Fact]
     public Task The_ribbon_effect_gallery_offers_every_preset_and_adds_one_undo_step() => _session.Dispatch(async () =>

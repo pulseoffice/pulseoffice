@@ -40,7 +40,7 @@ public sealed class DeckFormatCommands(
         CellAligned(Aligned(Text("deck.paragraph.alignRight", (t, r) => formatter.SetAlign(t, r, TextAlign.Right)), TextAlign.Right), CellHorizontalAlign.Right),
         CellAligned(Aligned(Text("deck.paragraph.alignJustify", (t, r) => formatter.SetAlign(t, r, TextAlign.Justify)), TextAlign.Justify), CellHorizontalAlign.Justify),
         Text("deck.paragraph.bullets", (t, r) => formatter.ToggleBullets(t, r)) with { CheckedWhen = _ => Paragraph()?.Bullet == true },
-        Text("deck.paragraph.numbering", (t, r) => formatter.ToggleNumbering(t, r)),
+        Text("deck.paragraph.numbering", (t, r) => formatter.ToggleNumbering(t, r)) with { CheckedWhen = _ => Paragraph()?.Numbered == true },
         Text("deck.paragraph.spaceIncrease", (t, r) => formatter.AdjustSpacing(t, r, 3), CommandSurface.Advanced),
         Text("deck.paragraph.spaceDecrease", (t, r) => formatter.AdjustSpacing(t, r, -3), CommandSurface.Advanced),
         Text("deck.format.clear", (t, r) => formatter.ClearDirectFormatting(t, r)),
@@ -80,7 +80,7 @@ public sealed class DeckFormatCommands(
                     CharAttribute.Italic => format.Italic == true,
                     CharAttribute.Underline => format.Underline == true,
                     CharAttribute.Strikethrough => format.Strikethrough == true,
-                    _ => false,
+                    _ => Has(format, attribute),
                 }
                 : cells.Look(Context.Target) is { } look && CellFlag(look, attribute) == true,
         };
@@ -131,7 +131,20 @@ public sealed class DeckFormatCommands(
         command with { CheckedWhen = _ => Paragraph()?.Direction == direction };
 
     private CommandDefinition CharAdv(string id, CharAttribute attribute) =>
-        Text(id, (t, r) => formatter.ToggleChar(t, r, attribute), CommandSurface.Advanced);
+        Text(id, (t, r) => formatter.ToggleChar(t, r, attribute), CommandSurface.Advanced) with
+        {
+            CheckedWhen = _ => Character() is { } format && Has(format, attribute),
+        };
+
+    private static bool Has(CharacterFormat format, CharAttribute attribute) => attribute switch
+    {
+        CharAttribute.DoubleUnderline => format.DoubleUnderline == true,
+        CharAttribute.Overline => format.Overline == true,
+        CharAttribute.Shadow => format.Shadow == true,
+        CharAttribute.Outline => format.Outline == true,
+        CharAttribute.SmallCaps => format.SmallCaps == true,
+        _ => false,
+    };
 
     private bool Typing() => Context.Target is { } t && t.HasTextTarget() && t.IsTyping();
 

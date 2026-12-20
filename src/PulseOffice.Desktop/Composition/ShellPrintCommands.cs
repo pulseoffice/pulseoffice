@@ -32,7 +32,7 @@ public sealed class ShellPrintCommands(
     IDiagnosticTexts diagnostics,
     IPaperCatalog papers,
     PulseOffice.UI.Controls.Printing.IPrintPageRasterizer rasterizer,
-    IShellOpener opener,
+    PulseOffice.UI.Controls.Opening.IReportedOpening opener,
     IDirectExport directExport,
     IFileErrorTexts fileErrors,
     ILogger<ShellPrintCommands> logger) : IDocumentPrintFlow
@@ -335,38 +335,26 @@ public sealed class ShellPrintCommands(
         }
 
         var service = printing.Current;
-        var available = await service.PrintersAsync(ct).ConfigureAwait(true);
-
-        if (available.Count == 0)
+        var targets = await TargetsAsync(service, ct).ConfigureAwait(true);
+        if (targets.Count == 0)
         {
             status.Report(texts["printer.none"], NotificationSeverity.Warning);
             return;
         }
 
-        var current = Math.Max(0, available.ToList().FindIndex(printer =>
-            preferences.PrinterId is { } id ? printer.Id == id : printer.IsDefault));
+        var blank = new BlankPrintableDocument(new PageSetup { Paper = papers.Default });
+        var choice = await dialogs.ShowAsync<PrintChoice>(
+            new PrintSurfaceView(new PrintPromptRequest(targets, service.Capabilities, _ => blank, imposition, ranges)
+            {
+                InitialCopies = preferences.Copies,
+                InitialDuplex = preferences.Duplex,
+                InitialCollate = preferences.Collate,
+                Papers = papers.All,
+                SetupOnly = true,
+            }, texts, canvases),
+            new DialogOptions { TitleKey = "command.shell.file.printerSetup.title", PreferredWidth = 1240, FillsWindow = true }, ct)
+            .ConfigureAwait(true);
 
-        var fields = new List<FormField>
-        {
-            new ChoiceField("printer", texts["printer.name"], [.. available.Select(printer => printer.DisplayName)], current),
-            new NumberField("copies", texts["printer.copies"], preferences.Copies, 1, 99),
-        };
-
-        if (service.Capabilities.Duplex)
-            fields.Add(new CheckField("duplex", texts["printer.duplex"], preferences.Duplex));
-
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-            new FormPromptView(texts["printer.explanation"], fields, texts),
-            new DialogOptions { TitleKey = "command.shell.file.printerSetup.title" }, ct).ConfigureAwait(true);
-
-        if (values is null) return;
-
-        var chosen = available[(int)Convert.ToInt64(values["printer"], CultureInfo.InvariantCulture)];
-
-        preferences.PrinterId = chosen.Id;
-        preferences.Copies = (int)Math.Round(Convert.ToDouble(values["copies"], CultureInfo.InvariantCulture));
-        preferences.Duplex = values.TryGetValue("duplex", out var duplex) && duplex is true;
-
-        status.Report(texts.Format("printer.chosen", chosen.DisplayName));
+        if (choice is not null) SaveDefaults(choice, targets);
     }
 }

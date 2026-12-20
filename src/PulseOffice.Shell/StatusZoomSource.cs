@@ -8,6 +8,8 @@ public interface IStatusZoomSource
     CommandDefinition? Command(CommandContext context);
 
     double? Percent(CommandContext context);
+
+    (double Minimum, double Maximum) Range(CommandContext context) => (10, 400);
 }
 
 public sealed class StatusZoomSource(CommandRegistry registry, IReadOnlyDictionary<ModuleKind, string> commands) : IStatusZoomSource
@@ -23,4 +25,7 @@ public sealed class StatusZoomSource(CommandRegistry registry, IReadOnlyDictiona
 
     public double? Percent(CommandContext context) =>
         Command(context)?.RibbonControl is NumberBoxSpec spec ? spec.Current() : null;
+
+    public (double Minimum, double Maximum) Range(CommandContext context) =>
+        Command(context)?.RibbonControl is NumberBoxSpec spec ? (spec.Minimum, spec.Maximum) : (10, 400);
 }

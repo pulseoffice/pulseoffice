@@ -12,7 +12,7 @@ public sealed class QueryFieldSelectionTests
 
         public ConnectionDescriptor? Find(string id) => id == connection.Id ? connection : null;
 
-        public Task SaveAsync(ConnectionDescriptor descriptor, string? secret, CancellationToken ct = default) => Task.CompletedTask;
+        public Task<bool> SaveAsync(ConnectionDescriptor descriptor, string? secret, CancellationToken ct = default) => Task.FromResult(true);
 
         public Task RemoveAsync(string id, CancellationToken ct = default) => Task.CompletedTask;
     }

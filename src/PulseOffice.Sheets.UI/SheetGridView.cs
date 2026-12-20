@@ -92,6 +92,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
                 new PulseOffice.UI.Controls.Lists.ChoiceListPopup(new PulseOffice.UI.Controls.Lists.ContainsChoiceListFilter(), null, true)));
 
         _parts = new SheetGridPartsFactory().Create(dependencies, this, this, _theme, () => Bounds.Size, _chords);
+        _parts.Overlay.PageBreaksOutdated += InvalidateVisual;
 
         Focusable = true;
         ClipToBounds = true;
@@ -102,6 +103,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     private GridViewport Viewport => _parts.Viewport;
 
     private GridDisplayOptions Options => _parts.Options;
+
+    internal PulseOffice.Sheets.Printing.SheetPageBreaks AutomaticPageBreaks => Options.AutomaticPageBreaks;
 
     private GridNotifications Events => _parts.Notifications;
 

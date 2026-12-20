@@ -14,7 +14,8 @@ public sealed class DeckEditCommands(
     IDeckTextInsertion insertion,
     Design.HeaderFooterServices headerFooter,
     Design.IDeckPanelEditing panels,
-    PulseOffice.UI.Controls.ISymbolRecents? symbols = null) : DeckCommandSet(context)
+    PulseOffice.UI.Controls.ISymbolRecents? symbols = null,
+    PulseOffice.UI.Controls.Fonts.IFontPickerFactory? symbolFonts = null) : DeckCommandSet(context)
 {
     private static readonly (string Id, SlideLayout Layout)[] Layouts =
     [
@@ -82,14 +83,14 @@ public sealed class DeckEditCommands(
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
 
-        var glyph = await dialogs.ShowAsync<string>(
-            new PulseOffice.UI.Controls.SymbolPickerView(texts, symbols),
+        var chosen = await dialogs.ShowAsync<PulseOffice.UI.Controls.SymbolChoice>(
+            new PulseOffice.UI.Controls.SymbolPickerView(texts, symbols, fonts: symbolFonts),
             new PulseOffice.UI.Controls.Services.DialogOptions { TitleKey = "command.deck.insert.symbol.title", PreferredWidth = 900 },
             ct).ConfigureAwait(true);
 
-        if (string.IsNullOrEmpty(glyph)) return;
+        if (chosen is not { Glyph.Length: > 0 }) return;
 
-        insertion.Insert(t, new TextRun(glyph), freeFontSize: 40);
+        insertion.Insert(t, new TextRun(chosen.Glyph) { Font = chosen.Font }, freeFontSize: 40);
     }
 
 

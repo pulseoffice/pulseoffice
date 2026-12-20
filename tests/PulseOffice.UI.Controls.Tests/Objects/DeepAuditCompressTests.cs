@@ -31,7 +31,7 @@ public sealed class DeepAuditCompressTests
         var codec = new GifCodec();
         var gif = codec.Encode([new GifFrame(Frame(10), 100), new GifFrame(Frame(200), 100)], 0);
         var raster = new RasterImageObject { Id = "g", Data = gif, MediaType = "image/gif", PixelWidth = 64, PixelHeight = 64 };
-        var files = new RasterImageFiles(null!, null!, null!, new BitmapPixels(), null!, new PulseOffice.Drawing.Assets.RasterMediaTypes(), codec, new ChosenFileReader());
+        var files = new RasterImageFiles(null!, null!, null!, new BitmapPixels(), null!, new PulseOffice.Drawing.Assets.RasterMediaTypes(), codec, new ChosenFileReader(), new PulseOffice.Platform.AtomicFileWriter());
 
         var result = files.Compress(raster, 8, 50);
 

@@ -25,7 +25,7 @@ public sealed class RibbonGroupView : ContentControl
         _items = items ?? throw new ArgumentNullException(nameof(items));
         _rows = rows;
 
-        State = RibbonGroupState.Initial(group.Items.Count, MinimumVisible);
+        State = RibbonGroupState.Initial(group.Items.Count, MinimumVisible) with { ShrinksFirst = group.ShrinksFirst, MenuShare = group.MenuShare };
         Show();
     }
 
@@ -49,7 +49,7 @@ public sealed class RibbonGroupView : ContentControl
     public void Reset()
     {
         foreach (var slot in _cache.Values.SelectMany(entry => entry.Slots).OfType<INarrowingSlot>()) slot.Widen();
-        Apply(RibbonGroupState.Initial(_group.Items.Count, MinimumVisible));
+        Apply(RibbonGroupState.Initial(_group.Items.Count, MinimumVisible) with { ShrinksFirst = _group.ShrinksFirst, MenuShare = _group.MenuShare });
     }
 
     public bool Narrow() =>

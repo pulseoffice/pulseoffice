@@ -49,6 +49,32 @@ public sealed class ChartLegendPainter(ChartText text)
         }
     }
 
+    public int? ItemAt(LegendPosition position, IReadOnlyList<ChartLegendItem> items, Rect area, Rect plot, Rect bounds, Point point)
+    {
+        if (position == LegendPosition.None || items.Count == 0) return null;
+        if (position is LegendPosition.Top or LegendPosition.Bottom)
+        {
+            var lines = Lines(items, area.Width);
+            var top = position == LegendPosition.Top ? plot.Y - lines.Count * RowHeight - 4 : bounds.Bottom - lines.Count * RowHeight - 2;
+            var row = (int)Math.Floor((point.Y - top) / RowHeight);
+            if (row < 0 || row >= lines.Count) return null;
+            var line = lines[row];
+            var x = area.X + Math.Max(0, (area.Width - (line.Sum(measured => measured.Width) + Spacing * (line.Count - 1))) / 2);
+            var index = lines.Take(row).Sum(previous => previous.Count);
+            foreach (var measured in line)
+            {
+                if (point.X >= x - Spacing / 2 && point.X < x + measured.Width + Spacing / 2) return index;
+                x += measured.Width + Spacing;
+                index++;
+            }
+            return null;
+        }
+        var left = position == LegendPosition.Left ? area.X : area.Right - SideWidth + 10;
+        if (point.X < left - 10 || point.X > left + SideWidth) return null;
+        var slot = (int)Math.Floor((point.Y - plot.Y) / RowHeight);
+        return slot >= 0 && slot < items.Count ? slot : null;
+    }
+
     private void PaintFlow(DrawingContext context, List<List<MeasuredItem>> lines, Rect area, double top)
     {
         var y = top;

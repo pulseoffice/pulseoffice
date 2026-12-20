@@ -98,6 +98,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public PulseOffice.UI.Controls.Formatting.ObjectPlace? PlaceOf(PlacedObject placed) => Current.PlaceOf(placed);
 
+    public PulseOffice.UI.Controls.Formatting.ObjectPlace? SelectionPlace() => Current.SelectionPlace();
+
     public void Attach(SheetTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);

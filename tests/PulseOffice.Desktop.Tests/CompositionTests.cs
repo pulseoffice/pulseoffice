@@ -101,6 +101,8 @@ public sealed class CompositionTests : IDisposable
         Assert.Empty(registry.DeadLayoutRules(CommandSurface.Ribbon));
         Assert.Empty(registry.DeadLayoutRules(CommandSurface.ContextMenu));
         Assert.Empty(registry.ConflictingShortcuts());
+        var withoutCheck = TogglesWithoutCheckedState(registry);
+        Assert.True(withoutCheck.Count == 0, string.Join(", ", withoutCheck));
 
         var window = provider.GetRequiredService<ShellWindow>();
         foreach (var module in new[] { ModuleKind.Shell, ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations })
@@ -377,6 +379,7 @@ public sealed class CompositionTests : IDisposable
         var window = provider.GetRequiredService<ShellWindow>();
         window.Width = 1800;
         window.Show();
+        provider.GetRequiredService<ISettingsService>().Set(PulseOffice.Presentations.UI.DeckPaneSettings.InspectorOpen, true);
         var executor = provider.GetRequiredService<CommandExecutor>();
         var workspace = provider.GetRequiredService<IDocumentWorkspace>();
         await executor.ExecuteAsync(registry.Find(new CommandId("shell.file.new.presentations"))!, workspace.Context);
@@ -610,4 +613,16 @@ public sealed class CompositionTests : IDisposable
 
     private static Microsoft.Extensions.DependencyInjection.ServiceCollection Register() =>
         ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable());
+
+    private static readonly string[] ObjectAlignmentActions = ["deck.align.left", "deck.align.right", "deck.align.top", "deck.align.bottom"];
+
+    private static IReadOnlyList<string> TogglesWithoutCheckedState(CommandRegistry registry) =>
+    [
+        .. registry.All
+            .Where(command => command.Module != ModuleKind.Shell && !command.IsChoice && !ObjectAlignmentActions.Contains(command.Id.Value))
+            .GroupBy(command => command.Id.Value[(command.Id.Value.IndexOf('.', StringComparison.Ordinal) + 1)..], StringComparer.Ordinal)
+            .Where(group => group.Any(command => command.CheckedWhen is not null))
+            .SelectMany(group => group.Where(command => command.CheckedWhen is null))
+            .Select(command => command.Id.Value),
+    ];
 }

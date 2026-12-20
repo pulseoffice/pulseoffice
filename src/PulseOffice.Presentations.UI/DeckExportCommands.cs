@@ -29,13 +29,20 @@ public sealed class DeckExportCommands(
     Design.ImageExportServices imageExport,
     IDeckVideoFrameSourceFactory videoFrames,
     IVideoSlideDuration videoDurations,
-    IDiagnosticTexts diagnostics)
+    IDiagnosticTexts diagnostics,
+    IFileErrorTexts fileErrors,
+    PulseOffice.UI.Controls.Objects.IBitmapPixels pixels)
 {
-    private const int VideoFps = 30;
+    private const int JpegQuality = 90;
+
+    private static readonly int[] VideoWidths = [1280, 1920, 3840];
+
+    private static readonly int[] VideoRates = [24, 25, 30, 60];
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Export("deck.export.images", ExportImagesAsync),
+        Export("deck.export.svg", ExportSvgAsync),
         Export("deck.export.html", ExportHtmlAsync),
         Export("deck.export.video", ExportVideoAsync),
     ];
@@ -64,16 +71,17 @@ public sealed class DeckExportCommands(
 
         var chosen = await files.SaveFileAsync(new SaveFileRequest(
             texts["deck.export.images.title"], Name(deck) + ".png",
-            [new FileFilter("PNG", ["png"])]) { NameOnly = true }, ct).ConfigureAwait(true);
+            [new FileFilter("PNG", ["png"]), new FileFilter("JPEG", ["jpg", "jpeg"])]) { NameOnly = true }, ct).ConfigureAwait(true);
 
         if (chosen is null) return;
 
         var directory = Path.GetDirectoryName(chosen.Path) ?? Directory.GetCurrentDirectory();
         var stem = Path.GetFileNameWithoutExtension(chosen.Path);
+        var extension = Path.GetExtension(chosen.Path).ToLowerInvariant() is ".jpg" or ".jpeg" ? Path.GetExtension(chosen.Path) : ".png";
         var renderer = publisher.Renderer();
 
         var visible = options.CurrentOnly ? [deck.Slides[currentIndex]] : deck.Slides.Where(slide => !slide.Hidden).ToList();
-        var targets = visible.Select((slide, i) => (Slide: slide, Path: Path.Combine(directory, $"{stem}-{i + 1}.png"))).ToList();
+        var targets = visible.Select((slide, i) => (Slide: slide, Path: Path.Combine(directory, $"{stem}-{i + 1}{extension}"))).ToList();
         var existing = targets.Count(target => File.Exists(target.Path));
         if (existing > 0 && !await ConfirmOverwriteAsync(existing, directory, ct).ConfigureAwait(true)) return;
 
@@ -81,12 +89,26 @@ public sealed class DeckExportCommands(
         foreach (var (slide, path) in targets)
         {
             var png = renderer.RenderPng(deck, slide, options.Width);
-            using var content = new MemoryStream(png);
-            await atomic.ReplaceAsync(path, content, ct).ConfigureAwait(true);
+            using var content = new MemoryStream(extension == ".png" ? png : Jpeg(png));
+            try
+            {
+                await atomic.ReplaceAsync(path, content, ct).ConfigureAwait(true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                status.Report(fileErrors.Describe(ex, path, FileOperation.Export), NotificationSeverity.Error);
+                return;
+            }
             written++;
         }
 
         status.Report(texts.Format("deck.export.done", written), NotificationSeverity.Success);
+    }
+
+    private byte[] Jpeg(byte[] png)
+    {
+        using var decoded = pixels.Decode(png);
+        return decoded is null ? png : pixels.EncodeJpeg(decoded, JpegQuality);
     }
 
     private async Task<bool> ConfirmOverwriteAsync(int existing, string directory, CancellationToken ct)
@@ -107,6 +129,42 @@ public sealed class DeckExportCommands(
         return chosen is true;
     }
 
+    private async Task ExportSvgAsync(CancellationToken ct)
+    {
+        if (workspace.Active?.Model is not Presentation deck) return;
+        var chosen = await files.SaveFileAsync(new SaveFileRequest(
+            texts["deck.export.svg.title"], Name(deck) + ".svg", [new FileFilter("SVG", ["svg"])]) { NameOnly = true }, ct).ConfigureAwait(true);
+        if (chosen is null) return;
+
+        var visible = deck.Slides.Where(slide => !slide.Hidden).ToList();
+        var directory = Path.GetDirectoryName(chosen.Path) ?? Directory.GetCurrentDirectory();
+        var stem = Path.GetFileNameWithoutExtension(chosen.Path);
+        var targets = visible.Count == 1
+            ? [chosen.Path]
+            : visible.Select((_, i) => Path.Combine(directory, $"{stem}-{i + 1}.svg")).ToList();
+        var existing = targets.Count(File.Exists);
+        if (existing > 0 && !await ConfirmOverwriteAsync(existing, directory, ct).ConfigureAwait(true)) return;
+
+        var pages = publisher.SvgSlides(deck, visible);
+        var written = 0;
+        foreach (var (page, path) in pages.Zip(targets))
+        {
+            using var content = new MemoryStream(new UTF8Encoding(false).GetBytes(page));
+            try
+            {
+                await atomic.ReplaceAsync(path, content, ct).ConfigureAwait(true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                status.Report(fileErrors.Describe(ex, path, FileOperation.Export), NotificationSeverity.Error);
+                return;
+            }
+            written++;
+        }
+
+        status.Report(texts.Format("deck.export.done", written), NotificationSeverity.Success);
+    }
+
     private async Task ExportHtmlAsync(CancellationToken ct)
     {
         if (workspace.Active?.Model is not Presentation deck) return;
@@ -117,11 +175,20 @@ public sealed class DeckExportCommands(
 
         if (chosen is null) return;
 
-        var written = await atomic.WriteAsync(chosen, stream =>
+        int written;
+        try
         {
-            using var writer = new StreamWriter(stream, new UTF8Encoding(false), 1 << 16, leaveOpen: true);
-            return publisher.WriteHtml(deck, writer);
-        }, _ => true, ct).ConfigureAwait(true);
+            written = await atomic.WriteAsync(chosen, stream =>
+            {
+                using var writer = new StreamWriter(stream, new UTF8Encoding(false), 1 << 16, leaveOpen: true);
+                return publisher.WriteHtml(deck, writer);
+            }, _ => true, ct).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            status.Report(fileErrors.Describe(ex, chosen.Path, FileOperation.Export), NotificationSeverity.Error);
+            return;
+        }
 
         status.Report(texts.Format("deck.export.done", written), NotificationSeverity.Success);
     }
@@ -137,6 +204,16 @@ public sealed class DeckExportCommands(
             return;
         }
 
+        var settings = await dialogs.ShowAsync<Dictionary<string, object>>(new FormPromptView(texts["deck.export.video.explanation"],
+            [
+                new ChoiceField("width", texts["deck.export.video.size"], [.. VideoWidths.Select(width => $"{width} × {(int)Math.Round(width * (double)deck.Size.Height.Value / Math.Max(1, deck.Size.Width.Value))}")], 1),
+                new ChoiceField("rate", texts["deck.export.video.rate"], [.. VideoRates.Select(rate => texts.Format("deck.export.video.perSecond", rate))], 2),
+            ], texts), new DialogOptions { TitleKey = "deck.export.video.title" }, ct).ConfigureAwait(true);
+        if (settings is null) return;
+        var video = new VideoSettings(
+            VideoWidths[Math.Clamp(Convert.ToInt32(settings["width"], System.Globalization.CultureInfo.InvariantCulture), 0, VideoWidths.Length - 1)],
+            VideoRates[Math.Clamp(Convert.ToInt32(settings["rate"], System.Globalization.CultureInfo.InvariantCulture), 0, VideoRates.Length - 1)]);
+
         var chosen = await files.SaveFileAsync(
             texts["deck.export.video.title"], Name(deck) + ".mp4",
             [new FileFilter("MP4", ["mp4"])], ct).ConfigureAwait(true);
@@ -146,7 +223,16 @@ public sealed class DeckExportCommands(
         var visible = deck.Slides.Where(s => !s.Hidden).ToList();
         if (visible.Count == 0) return;
 
-        var result = await EncodeVideoAsync(encoder, deck, visible, chosen, ct).ConfigureAwait(true);
+        OperationResult<string> result;
+        try
+        {
+            result = await EncodeVideoAsync(encoder, deck, visible, chosen, video, ct).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            status.Report(fileErrors.Describe(ex, chosen.Path, FileOperation.Export), NotificationSeverity.Error);
+            return;
+        }
 
         if (result.Succeeded)
             status.Report(texts.Format("deck.export.done", visible.Count), NotificationSeverity.Success);
@@ -155,9 +241,9 @@ public sealed class DeckExportCommands(
     }
 
     private async Task<OperationResult<string>> EncodeVideoAsync(
-        IVideoEncoder encoder, Presentation deck, IReadOnlyList<Slide> visible, ChosenFile chosen, CancellationToken ct)
+        IVideoEncoder encoder, Presentation deck, IReadOnlyList<Slide> visible, ChosenFile chosen, VideoSettings video, CancellationToken ct)
     {
-        var renderer = new DispatchedSlideFrameRenderer(publisher.Renderer(), deck, publisher.ExportWidth);
+        var renderer = new DispatchedSlideFrameRenderer(publisher.Renderer(), deck, video.Width);
 
         IVideoFrameSource frames;
         try
@@ -169,16 +255,9 @@ public sealed class DeckExportCommands(
             return OperationResult<string>.Fail(Diagnostic.Error(ex.Code, ex.Message).With(ex.Message));
         }
 
-        try
-        {
-            return await atomic.WriteThroughPathAsync(chosen,
-                (path, token) => encoder.EncodeAsync(frames, VideoFps, path, token),
-                encoded => encoded.Succeeded, ct).ConfigureAwait(true);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return OperationResult<string>.Fail(Diagnostic.Error("VIDEO002", ex.Message).With(ex.Message));
-        }
+        return await atomic.WriteThroughPathAsync(chosen,
+            (path, token) => encoder.EncodeAsync(frames, video.Rate, path, token),
+            encoded => encoded.Succeeded, ct).ConfigureAwait(true);
     }
 
     private string Reason(OperationResult<string> result) =>
@@ -191,3 +270,5 @@ public sealed class DeckExportCommands(
             ? System.IO.Path.GetFileNameWithoutExtension(document.Title)
             : publisher.SuggestedName(deck);
 }
+
+internal sealed record VideoSettings(int Width, int Rate);

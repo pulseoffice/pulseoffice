@@ -21,7 +21,8 @@ public sealed record ChartPickerServices(
     ChartRenderer Renderer,
     IChartSettingsMapper Mapper,
     IIconCatalog Icons,
-    ITextCatalog Texts);
+    ITextCatalog Texts,
+    IChartTypeTiles Tiles);
 
 public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooterOwner
 {
@@ -392,53 +393,13 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Button Tile(ChartType type)
     {
-        var thumbnail = new ChartPreview(_services.Renderer, _request.Culture, ChartRenderMode.Thumbnail) { Height = ThumbnailHeight };
-        thumbnail.Show(new ChartDefinition
-        {
-            Id = "preview",
-            Type = type,
-            SourceSheet = string.Empty,
-            SourceRange = string.Empty,
-            Legend = LegendPosition.None,
-            ShowGridLines = false,
-        }, _services.Samples.For(_services.Families.FamilyOf(type)));
-
-        var body = new StackPanel
-        {
-            Spacing = _metrics.SpacingSmall / 2,
-            Children =
-            {
-                new Border { CornerRadius = new CornerRadius(_metrics.Radius), ClipToBounds = true, Child = thumbnail },
-                new TextBlock
-                {
-                    Text = TypeName(type),
-                    FontSize = _metrics.FontSizeSmall,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    TextAlignment = TextAlignment.Center,
-                },
-            },
-        };
-
-        var button = new Button
-        {
-            Content = body,
-            Width = TileWidth,
-            Padding = new Thickness(4),
-            BorderThickness = default,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Tag = type,
-        };
-
-        button.Classes.Add("ribbon");
-        button.Classes.Add("tile");
+        var button = _services.Tiles.Tile(type, _request.Culture, _metrics, TileWidth, ThumbnailHeight);
         button.Click += (_, _) => Choose(type);
         button.DoubleTapped += (_, _) =>
         {
             Choose(type);
             Confirm();
         };
-        ToolTip.SetTip(button, TypeName(type));
-        Avalonia.Automation.AutomationProperties.SetName(button, TypeName(type));
         _tiles.Add(button);
         return button;
     }

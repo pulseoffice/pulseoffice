@@ -36,6 +36,7 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
 
         Option("deck.view.slidePane", o => o.ToggleSlidePane(), o => o.SlidePane),
         Option("deck.view.notesPane", o => o.ToggleNotesPane(), o => o.NotesPane),
+        Option("deck.view.inspector", o => o.ToggleInspector(), o => o.Inspector),
         Option("deck.view.comments", o => o.ToggleComments(), o => o.ShowComments),
         Option("deck.view.onionSkin", o => o.ToggleOnionSkin(), o => o.OnionSkin),
         Prototype("deck.view.onionSkinOpacity") with

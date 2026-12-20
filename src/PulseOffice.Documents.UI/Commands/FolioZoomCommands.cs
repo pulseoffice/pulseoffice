@@ -10,9 +10,9 @@ public sealed class FolioZoomCommands(IActiveFolioContext context, IZoomPrompt p
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Zoom("folio.zoom.in", "Ctrl+Plus", target => choice.StepIn(target.ZoomSubject),
+        Zoom("folio.zoom.in", null, target => choice.StepIn(target.ZoomSubject),
             target => choice.CanStepIn(target.ZoomSubject)),
-        Zoom("folio.zoom.out", "Ctrl+Minus", target => choice.StepOut(target.ZoomSubject),
+        Zoom("folio.zoom.out", null, target => choice.StepOut(target.ZoomSubject),
             target => choice.CanStepOut(target.ZoomSubject)),
         Zoom("folio.zoom.page", "Ctrl+0", _ => ViewZoom.Whole, target => target.Zoom().Mode != ViewZoomMode.FitWhole),
         Zoom("folio.zoom.width", null, _ => ViewZoom.Width, target => target.Zoom().Mode != ViewZoomMode.FitWidth),

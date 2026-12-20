@@ -5,6 +5,10 @@ namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
 public sealed record SelectionTotals(int Filled, int Numbers, double Sum)
 {
+    public double Minimum { get; init; }
+
+    public double Maximum { get; init; }
+
     public double Average => Numbers == 0 ? 0 : Sum / Numbers;
 }
 
@@ -22,6 +26,8 @@ public sealed class SelectionSummary : ISelectionSummary
         var filled = 0;
         var numbers = 0;
         var sum = 0d;
+        var minimum = double.PositiveInfinity;
+        var maximum = double.NegativeInfinity;
 
         foreach (var (address, cell) in sheet.NonEmptyCellsIn(range))
         {
@@ -31,9 +37,16 @@ public sealed class SelectionSummary : ISelectionSummary
             if (cell.Value.Kind != ValueKind.Number) continue;
 
             numbers++;
-            sum += cell.Value.AsNumber();
+            var number = cell.Value.AsNumber();
+            sum += number;
+            minimum = Math.Min(minimum, number);
+            maximum = Math.Max(maximum, number);
         }
 
-        return new SelectionTotals(filled, numbers, sum);
+        return new SelectionTotals(filled, numbers, sum)
+        {
+            Minimum = numbers == 0 ? 0 : minimum,
+            Maximum = numbers == 0 ? 0 : maximum,
+        };
     }
 }

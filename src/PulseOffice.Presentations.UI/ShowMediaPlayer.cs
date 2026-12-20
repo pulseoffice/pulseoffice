@@ -29,7 +29,7 @@ public sealed class ShowMediaPlayer(
         switch (mediaFiles.Source(media, documentPath))
         {
             case LinkedMediaFile { Exists: true } file:
-                ReportUnopened(opener.OpenFile(file.Path), file.Path);
+                ReportUnopened(await opener.OpenFileAsync(file.Path).ConfigureAwait(true), file.Path);
                 break;
             case BlockedMediaFile blocked:
                 Warn("deck.media.blocked", Path.GetFileName(blocked.Path));
@@ -38,7 +38,7 @@ public sealed class ShowMediaPlayer(
                 Warn("deck.media.linkMissing", missing.Path);
                 break;
             case LinkedMediaAddress address:
-                ReportUnopened(opener.OpenUrl(address.Address), address.Address);
+                ReportUnopened(await opener.OpenUrlAsync(address.Address).ConfigureAwait(true), address.Address);
                 break;
             default:
                 await PlayEmbeddedAsync(media).ConfigureAwait(true);

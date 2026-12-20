@@ -24,6 +24,7 @@ public sealed class ExchangeDragDrop(
     IObjectExchange exchange,
     IExchangeDataTransfers transfers,
     IDocumentWorkspace workspace,
+    IDragPictureOverlay overlay,
     ILogger<ExchangeDragDrop> logger) : IExchangeDragDrop
 {
     private const KeyModifiers Gesture = KeyModifiers.Control | KeyModifiers.Alt;
@@ -32,6 +33,9 @@ public sealed class ExchangeDragDrop(
     {
         ArgumentNullException.ThrowIfNull(window);
         DragDrop.SetAllowDrop(window, true);
+        window.AddHandler(DragDrop.DragOverEvent, (_, e) => overlay.Move(window, e.GetPosition(window)), RoutingStrategies.Tunnel, handledEventsToo: true);
+        window.AddHandler(DragDrop.DragLeaveEvent, (_, _) => overlay.Hide(), RoutingStrategies.Bubble, handledEventsToo: true);
+        window.AddHandler(DragDrop.DropEvent, (_, _) => overlay.Hide(), RoutingStrategies.Tunnel, handledEventsToo: true);
         window.AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
             if (e.Handled || e.DataTransfer.Contains(DataFormat.File) || Target() is null) return;
@@ -53,9 +57,20 @@ public sealed class ExchangeDragDrop(
                 aim?.EndDrop();
             }
         });
-        workspace.DocumentOpened += (_, document) => Attach(document.View, document.Module);
+        FollowDocuments();
+    }
+
+    private bool _followsDocuments;
+
+    private void FollowDocuments()
+    {
+        if (_followsDocuments) return;
+        _followsDocuments = true;
+        workspace.DocumentOpened += OnDocumentOpened;
         foreach (var document in workspace.Documents) Attach(document.View, document.Module);
     }
+
+    private void OnDocumentOpened(object? sender, OpenDocument document) => Attach(document.View, document.Module);
 
     public void Attach(Control view, ModuleKind module)
     {
@@ -65,7 +80,15 @@ public sealed class ExchangeDragDrop(
             if (!IsDragGesture(e.KeyModifiers) || !exchange.CanCopy(module) || exchange.Capture(module) is not { IsEmpty: false } package) return;
             e.Handled = true;
             logger.LogInformation("Dragging exchange package {Id} out of {Module}", package.Id, module);
-            await DragDrop.DoDragDropAsync(e, transfers.Write(exchange.Publishable(package)), DragDropEffects.Copy).ConfigureAwait(true);
+            overlay.Begin(package);
+            try
+            {
+                await DragDrop.DoDragDropAsync(e, transfers.Write(exchange.Publishable(package)), DragDropEffects.Copy).ConfigureAwait(true);
+            }
+            finally
+            {
+                overlay.End();
+            }
         }, RoutingStrategies.Tunnel);
     }
 

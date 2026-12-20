@@ -64,7 +64,7 @@ public interface IDatabaseProvider
 public interface ICredentialStore
 {
     Task<string?> GetSecretAsync(string credentialKey, CancellationToken ct);
-    Task SetSecretAsync(string credentialKey, string secret, CancellationToken ct);
+    Task<bool> SetSecretAsync(string credentialKey, string secret, CancellationToken ct);
     Task RemoveAsync(string credentialKey, CancellationToken ct);
 }
 

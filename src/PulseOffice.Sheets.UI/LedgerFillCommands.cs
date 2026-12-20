@@ -35,7 +35,7 @@ public sealed class LedgerFillCommands(
 
         ClearFormatting(),
 
-        Change("ledger.layout.hideRows", "format/rows", null, (sheet, _) =>
+        Change("ledger.layout.hideRows", "format/rows", "Ctrl+9", (sheet, _) =>
         {
             sheet.Layout.HideRows(Context.Selection.Start.Row, Context.Selection.End.Row);
         }),

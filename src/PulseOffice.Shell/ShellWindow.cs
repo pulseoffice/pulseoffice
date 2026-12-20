@@ -14,6 +14,7 @@ using PulseOffice.UI.Icons;
 using Avalonia.Input;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Controls.Navigation;
 using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Shortcuts;
@@ -89,7 +90,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         ApplicationQuitTarget applicationQuit,
         IDocumentModuleOf modules,
         PulseOffice.UI.Controls.Services.IToolTipDismissal toolTips,
-        PulseOffice.UI.Controls.Popovers.IPromptAnchor? promptAnchor = null)
+        PulseOffice.UI.Controls.Popovers.IPromptAnchor? promptAnchor = null,
+        PulseOffice.UI.Controls.Exchange.IPasteOptionsOffer? pasteOffer = null)
     {
         _promptAnchor = promptAnchor;
         _modules = modules ?? throw new ArgumentNullException(nameof(modules));
@@ -142,6 +144,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         WindowDecorations = WindowDecorations.Full;
 
+        _decorated = new DecoratedWindow(this);
         if (_chrome.DrawsCaptionButtons) UseOwnCaptionButtons();
 
         _titleBar = new TitleBar(_chrome, _texts);
@@ -153,12 +156,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             () => _ = ShowCommandPaletteAsync());
         _statusBar = new StatusBarView(_status);
         _statusBar.UseHistory(new NotificationHistoryButton(history, _icons, _texts, this));
-        _zoomButton = new PulseOffice.UI.Controls.Zoom.StatusZoomButton(_icons, _texts["zoom.title"], _metrics);
-        _zoomButton.Click += (_, _) =>
-        {
-            if (_statusZoom.Command(_context) is { } zoomCommand) _surfaces.Execute(zoomCommand, _context);
-        };
-        _statusBar.UseZoom(_zoomButton);
+        _zoom = new ShellStatusZoom(_statusZoom, _surfaces, () => _context, _icons, _texts, _metrics);
+        _statusBar.UseZoom(_zoom.View);
         _statusBar.CommandRequested += (_, commandId) =>
         {
             if (_surfaces.FindCommand(commandId) is { } command) _surfaces.Execute(command, _context);
@@ -201,10 +200,16 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _workArea = workArea;
 
         var documentLayer = new Avalonia.Controls.Primitives.VisualLayerManager { Child = _workspaceHost, EnableAdornerLayer = true };
-        Grid.SetColumn(documentLayer, 0);
+        var documentArea = new Panel { Children = { documentLayer } };
+        if (pasteOffer is not null)
+        {
+            _pasteOptions = new ShellPasteOptions(pasteOffer, workspace, texts, _icons, _metrics);
+            documentArea.Children.Add(_pasteOptions.View);
+        }
+        Grid.SetColumn(documentArea, 0);
         Grid.SetColumn(_sidePanel, 1);
 
-        workArea.Children.Add(documentLayer);
+        workArea.Children.Add(documentArea);
         workArea.Children.Add(_sidePanel);
 
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto") };
@@ -268,11 +273,15 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         ShowWelcome();
 
-        AddHandler(KeyDownEvent, OnPreviewKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        var shellKeys = new ShellWindowKeys(this,
+            new ShellWindowKeyParts(_ribbon, _workspaceHost, _sidePanel, _statusBar, _pasteOptions, () => _context, FocusShownDocument),
+            _interfaceLock, _textEditing, _dialogHost, _surfaces, _shortcuts, _keys, _regionCycle, _workspace);
+        AddHandler(KeyDownEvent, shellKeys.PreviewKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, (_, e) => _pasteOptions?.KeyUp(e), Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, (_, e) => e.Handled |= _interfaceLock.IsLocked, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _interfaceLock.Changed += OnInterfaceLockChanged;
-        AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Bubble);
-        AddHandler(KeyDownEvent, OnUnhandledKeyDown, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        AddHandler(KeyDownEvent, shellKeys.KeyDown, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        AddHandler(KeyDownEvent, shellKeys.UnhandledKeyDown, Avalonia.Interactivity.RoutingStrategies.Bubble);
 
         _texts.LanguageChanged += OnLanguageChanged;
 
@@ -434,8 +443,9 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private void ShowDocumentName(OpenDocument document)
     {
         _documentTabs.Refresh();
+        using var writing = _status.WritingFor(this);
         _status.ActiveModule = document.Module;
-        _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(document.Path);
+        _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(document.Path ?? document.LoadingPath);
 
         var title = TitleOf(document);
         Title = $"{title} — PulseOffice";
@@ -450,99 +460,12 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         return title;
     }
 
-    private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (_interfaceLock.IsLocked)
-        {
-            e.Handled = true;
-            return;
-        }
-        if (IsEditingText()) return;
-        if (CyclesDocuments(e)) return;
-
-        OnKeyDown(sender, e);
-    }
-
-    private readonly FullScreenEscape _fullScreenEscape = new();
-
-    private readonly DocumentCycleKeys _documentCycleKeys = new();
+    private readonly ShellPasteOptions? _pasteOptions;
 
     private readonly IDocumentModuleOf _modules;
 
-    private bool CyclesDocuments(KeyEventArgs e)
-    {
-        if (_dialogHost.IsDialogOpen || _documentCycleKeys.CommandFor(e) is not { } id) return false;
-        e.Handled = true;
-        if (_surfaces.FindCommand(id) is { } command) _surfaces.Execute(command, _context);
-        return true;
-    }
+    private readonly DecoratedWindow _decorated;
 
-    private void OnUnhandledKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (_interfaceLock.IsLocked || _dialogHost.IsDialogOpen) return;
-        _fullScreenEscape.TryLeave(this, e);
-    }
-
-    private bool IsEditingText() => _textEditing.IsEditingText(this);
-
-    private void OnKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (_interfaceLock.IsLocked)
-        {
-            e.Handled = true;
-            return;
-        }
-        if (e.Handled || _dialogHost.IsDialogOpen) return;
-        if (MovesBetweenRibbonAndDocument(e))
-        {
-            e.Handled = true;
-            return;
-        }
-        if (!_keys.Allows(e, this)) return;
-
-        if (_shortcuts.Resolve(e, _context) is not { } command) return;
-
-        e.Handled = true;
-        _surfaces.Execute(command, _context);
-    }
-
-    private bool MovesBetweenRibbonAndDocument(KeyEventArgs e)
-    {
-        var inRibbon = _ribbon.IsKeyboardFocusWithin;
-        if (e.Key == Key.F6 && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
-        {
-            _regionCycle.Move(Regions(), e.KeyModifiers == KeyModifiers.Shift);
-            return true;
-        }
-        if (e.Key != Key.Escape || !inRibbon || _workspace.Active is not { } active) return false;
-        FocusShownDocument(active);
-        return true;
-    }
-
-    private IReadOnlyList<PulseOffice.UI.Controls.Navigation.IWindowRegion> Regions() =>
-    [
-        new PulseOffice.UI.Controls.Navigation.DelegateWindowRegion(
-            () => _ribbon.IsEffectivelyVisible, () => _ribbon.IsKeyboardFocusWithin, _ribbon.FocusTabs),
-        .. DocumentRegions(),
-        new PulseOffice.UI.Controls.Navigation.ControlWindowRegion(_sidePanel),
-        new PulseOffice.UI.Controls.Navigation.ControlWindowRegion(_statusBar),
-    ];
-
-    private IReadOnlyList<PulseOffice.UI.Controls.Navigation.IWindowRegion> DocumentRegions() =>
-        _workspace.Active?.View is PulseOffice.UI.Controls.Navigation.IDocumentRegions regions
-            ? regions.Regions
-            :
-            [
-                new PulseOffice.UI.Controls.Navigation.DelegateWindowRegion(
-                    () => _workspace.Active is not null,
-                    () => _workspaceHost.IsKeyboardFocusWithin,
-                    () =>
-                    {
-                        if (_workspace.Active is not { } shown) return false;
-                        FocusShownDocument(shown);
-                        return true;
-                    }),
-            ];
 
     public async Task ShowCommandPaletteAsync()
     {
@@ -600,7 +523,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private readonly IStatusZoomSource _statusZoom;
 
-    private readonly PulseOffice.UI.Controls.Zoom.StatusZoomButton _zoomButton;
+    private readonly ShellStatusZoom _zoom;
 
     private readonly PulseOffice.UI.Commands.Shortcuts.IGestureNotation _notation;
 
@@ -636,13 +559,13 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         if (_standing.AnotherHasFocus) return;
         RefreshZoom();
         if (_workspace.Active is null) return;
-        _ribbon.Update(_surfaces.BuildRibbon(_context));
+        _ribbon.Update(_surfaces.BuildRibbon(_context), _workspace.Active?.IsLoading != true);
     }
 
     private void RefreshZoom()
     {
-        if (_workspace.Active is null) _zoomButton.Show(null);
-        else if (!_standing.AnotherHasFocus) _zoomButton.Show(_statusZoom.Percent(_context));
+        if (_workspace.Active is null) _zoom.Hide();
+        else if (!_standing.AnotherHasFocus) _zoom.Show(_context);
     }
 
     private void ShowAccent(ModuleKind module)
@@ -671,7 +594,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             _titleBar.MenuHost.Children.Add(_surfaces.BuildMenu(context));
         }
 
-        _ribbon.Update(_surfaces.BuildRibbon(context));
+        if (!_standing.AnotherHasFocus) _ribbon.Update(_surfaces.BuildRibbon(context), _workspace.Active?.IsLoading != true);
 
         _narrowPanel.ModuleShown(context.Module);
         if (context.Module != ModuleKind.Shell) ShowAccent(context.Module);
@@ -717,6 +640,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         ApplyVisibility();
 
+        using var writing = _status.WritingFor(this);
         _status.ActiveModule = PulseOffice.Foundation.Modules.ModuleKind.Shell;
         _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(null);
         ShowTitleInChrome(null);
@@ -744,6 +668,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             PublishShadow();
         };
         PublishShadow();
+        if (_chrome.TiledEdges is { } tiledEdges) _decorated.Bound = new TiledEdgeShadow(this, tiledEdges).Bind;
         Opened += (_, _) => PublishShadow();
         ScalingChanged += (_, _) => PublishShadow();
     }
@@ -772,7 +697,11 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         WindowDecorationsTheme = new Avalonia.Styling.ControlTheme(typeof(Avalonia.Controls.Chrome.WindowDrawnDecorations))
         {
             BasedOn = standard,
-            Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.Chrome.WindowDrawnDecorations.TemplateProperty, new BorderOnlyDecorationsTemplate(template)) },
+            Setters =
+            {
+                new Avalonia.Styling.Setter(Avalonia.Controls.Chrome.WindowDrawnDecorations.TemplateProperty, new BorderOnlyDecorationsTemplate(template)),
+                new Avalonia.Styling.Setter(DrawnDecorationsOwner.WindowProperty, _decorated),
+            },
         };
     }
 

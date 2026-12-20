@@ -13,11 +13,15 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.StylePanels;
 
-public sealed record StylesPanelServices(IStyleRecents Recents, IIconCatalog Icons, ITextCatalog Texts);
+public sealed record StylesPanelServices(IStyleRecents Recents, IIconCatalog Icons, ITextCatalog Texts)
+{
+    public Fonts.IDisplayFonts? Fonts { get; init; }
+}
 
 public sealed class StylesPanel : UserControl
 {
     private readonly IStylesPanelSource _source;
+    private readonly OwnWindowRefresh _ownWindow;
     private readonly StylesPanelModel _model;
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog _icons;
@@ -42,7 +46,7 @@ public sealed class StylesPanel : UserControl
         _texts = services.Texts;
         _icons = services.Icons;
         _metrics = DesignTokens.For(density);
-        _painter = new StylePreviewPainter(_metrics);
+        _painter = new StylePreviewPainter(_metrics, fonts: services.Fonts);
         _model = new StylesPanelModel(source, services.Recents);
 
         _families = new PanelChoiceBox(_icons, _metrics) { Tip = _texts["styles.panel.family"] };
@@ -123,6 +127,7 @@ public sealed class StylesPanel : UserControl
 
         _model.Changed += (_, _) => Render();
         Render();
+        _ownWindow = new OwnWindowRefresh(this, _model.Refresh);
         _source.Changed += OnChanged;
         AttachedToVisualTree += (_, _) =>
         {
@@ -156,7 +161,7 @@ public sealed class StylesPanel : UserControl
         return [.. menu.Items.OfType<MenuItem>().Select(item => (item.Header?.ToString() ?? string.Empty, item.IsEnabled))];
     }
 
-    private void OnChanged(object? sender, EventArgs args) => Dispatcher.UIThread.Post(_model.Refresh);
+    private void OnChanged(object? sender, EventArgs args) => Dispatcher.UIThread.Post(_ownWindow.Run);
 
     private void Render()
     {

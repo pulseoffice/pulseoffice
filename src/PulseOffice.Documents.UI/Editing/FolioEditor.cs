@@ -330,26 +330,24 @@ public sealed class FolioEditor : IDisposable
 
     public PulseOffice.Documents.Protection.EditVerdict Verdict() => Gate.Verdict();
 
-    private bool FillsForm() => Gate.FillsForm();
-
-    private bool RefusesFilling() => Gate.RefusesFilling();
-
-    private bool FormRefuses(DocumentRange range) => Gate.FormRefuses(range);
-
     public bool Type(string text) =>
         Insert(text, () => History.BeginTransaction("typing", TypingRun.Of(HasSelection ? Selection.Start : Caret, text)), assisted: true);
+
+    public bool Type(string text, CharacterProperties properties) =>
+        Insert(text, () => History.BeginTransaction("typing"), assisted: false, properties);
 
     public bool PasteText(string text) =>
         Insert(text.ReplaceLineEndings("\n"), () => History.BeginTransaction("paste-unformatted"), assisted: false);
 
-    private bool Insert(string text, Func<IDisposable> transaction, bool assisted)
+    private bool Insert(string text, Func<IDisposable> transaction, bool assisted, CharacterProperties? forced = null)
     {
         SetPreedit(null, null);
-        if (RefusesFilling() || text.Length == 0) return false;
+        if (Gate.RefusesFilling() || text.Length == 0) return false;
         if (!HasSelection && _pastControlEnd && Beside(text)) return true;
         if (FillPlaceholder(text)) return true;
         if (!HasSelection && !Typable(Caret, text)) return !_services.Controls.Forms.Restricts(Document) && Beside(text);
-        var pending = HasSelection ? null : _pending.Take(Caret);
+        var taken = HasSelection ? null : _pending.Take(Caret);
+        var pending = forced is null ? taken : taken is null ? forced : forced.Over(taken);
         var before = CaretBeforeObject && !text.Contains('\n');
         using (transaction())
         {
@@ -407,7 +405,7 @@ public sealed class FolioEditor : IDisposable
 
     public bool Backspace()
     {
-        if (RefusesFilling() || !HasSelection && Caret.Offset == 0 && Neighbour(Caret.ParagraphId, -1) is { } previous && Gate.Generated(previous.Id)) return false;
+        if (Gate.RefusesFilling() || !HasSelection && Caret.Offset == 0 && Neighbour(Caret.ParagraphId, -1) is { } previous && Gate.Generated(previous.Id)) return false;
         if (_services.Assist.RemoveNumberAtItemStart(this)) return true;
         return Deleting(BackspaceCore);
     }
@@ -440,7 +438,7 @@ public sealed class FolioEditor : IDisposable
             Collapse();
             return true;
         }
-        if (Neighbour(caret.ParagraphId, -1) is not { } previous || FormRefuses(new DocumentRange(new DocumentPosition(previous.Id, previous.Length), caret))) return false;
+        if (Neighbour(caret.ParagraphId, -1) is not { } previous || Gate.FormRefuses(new DocumentRange(new DocumentPosition(previous.Id, previous.Length), caret))) return false;
         _services.Editor.Delete(Document, History, new DocumentRange(new DocumentPosition(previous.Id, previous.Length), caret));
         Collapse();
         return true;
@@ -448,7 +446,7 @@ public sealed class FolioEditor : IDisposable
 
     public bool DeleteForward()
     {
-        if (RefusesFilling() || !HasSelection && Caret.Offset >= Paragraph(Caret.ParagraphId).Length && Neighbour(Caret.ParagraphId, 1) is { } next && Gate.Generated(next.Id)) return false;
+        if (Gate.RefusesFilling() || !HasSelection && Caret.Offset >= Paragraph(Caret.ParagraphId).Length && Neighbour(Caret.ParagraphId, 1) is { } next && Gate.Generated(next.Id)) return false;
         return Deleting(DeleteForwardCore);
     }
 
@@ -466,7 +464,7 @@ public sealed class FolioEditor : IDisposable
             Collapse();
             return true;
         }
-        if (Neighbour(caret.ParagraphId, 1) is not { } next || FormRefuses(new DocumentRange(caret, new DocumentPosition(next.Id, 0)))) return false;
+        if (Neighbour(caret.ParagraphId, 1) is not { } next || Gate.FormRefuses(new DocumentRange(caret, new DocumentPosition(next.Id, 0)))) return false;
         _services.Editor.Delete(Document, History, new DocumentRange(caret, new DocumentPosition(next.Id, 0)));
         Collapse();
         return true;
@@ -474,7 +472,7 @@ public sealed class FolioEditor : IDisposable
 
     public bool SplitParagraph()
     {
-        if (RefusesFilling()) return false;
+        if (Gate.RefusesFilling()) return false;
         if (!HasSelection && !_pastControlEnd && ControlAt(Caret) is { } inside && inside.Control.Kind != PulseOffice.Documents.Controls.ContentControlKind.RichText)
             return inside.Control is { Kind: PulseOffice.Documents.Controls.ContentControlKind.PlainText, MultiLine: true } && Type("\u2028");
         if (_services.Controls.Forms.Restricts(Document)) return false;
@@ -749,7 +747,7 @@ public sealed class FolioEditor : IDisposable
     }
 
     public bool Shielded(DocumentRange range) =>
-        !range.IsCollapsed && (FormRefuses(range) || _services.Guard.Protects(Document, _services.Order.Between(Document, range.Start, range.End), range) || _services.Controls.Guard.Protects(Document, range));
+        !range.IsCollapsed && (Gate.FormRefuses(range) || _services.Guard.Protects(Document, _services.Order.Between(Document, range.Start, range.End), range) || _services.Controls.Guard.Protects(Document, range));
 
     private void DeleteSelection()
     {

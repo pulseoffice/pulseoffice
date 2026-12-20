@@ -34,7 +34,7 @@ public interface IRasterImageFiles
     Task<CompressionResult?> CompressAsync(RasterImageObject raster, CancellationToken ct);
 }
 
-public sealed class RasterImageFiles(IFileDialogService files, IDialogService dialogs, ITextCatalog texts, IBitmapPixels pixels, IStatusBarService status, IRasterMediaTypes mediaTypes, PulseOffice.Drawing.Assets.Gif.IGifCodec gifs, IChosenFileReader reader) : IRasterImageFiles
+public sealed class RasterImageFiles(IFileDialogService files, IDialogService dialogs, ITextCatalog texts, IBitmapPixels pixels, IStatusBarService status, IRasterMediaTypes mediaTypes, PulseOffice.Drawing.Assets.Gif.IGifCodec gifs, IChosenFileReader reader, IAtomicFileWriter atomic) : IRasterImageFiles
 {
     private static readonly int[] Edges = [3840, 1920, 1280, 800, 400];
 
@@ -93,9 +93,20 @@ public sealed class RasterImageFiles(IFileDialogService files, IDialogService di
 
         if (chosen is null) return null;
 
-        await using var stream = await chosen.OpenWrite!(ct).ConfigureAwait(true);
-        await stream.WriteAsync(raster.Data, ct).ConfigureAwait(true);
-        return chosen.Name;
+        try
+        {
+            using var content = new MemoryStream(raster.Data.ToArray(), writable: false);
+            await atomic.WriteAsync(chosen, content, ct).ConfigureAwait(true);
+            return chosen.Name;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            status.Report(ex is UnauthorizedAccessException
+                    ? texts.Format("file.error.export.denied", chosen.Name, Path.GetDirectoryName(chosen.Path) ?? chosen.Path)
+                    : texts.Format("status.save.failed", ex.Message),
+                PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
+            return null;
+        }
     }
 
     public RasterImageObject Replace(RasterImageObject raster, RasterSource source)

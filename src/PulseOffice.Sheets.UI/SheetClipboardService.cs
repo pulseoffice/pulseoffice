@@ -16,7 +16,13 @@ public interface ISheetClipboardService
     Task PasteAsync(PasteRequest request, CancellationToken ct = default);
 }
 
-public sealed class SheetClipboardService(IObjectExchange exchange, ILedgerExchange ledger, IExchangePasteNotices? notices = null) : ISheetClipboardService
+public sealed class SheetClipboardService(
+    IObjectExchange exchange,
+    ILedgerExchange ledger,
+    IExchangePasteNotices? notices = null,
+    PulseOffice.UI.Controls.Exchange.IPasteOptionsOffer? offer = null,
+    PulseOffice.Localization.ITextCatalog? texts = null,
+    IEnumerable<PulseOffice.UI.Controls.Exchange.IPastedContentPlace>? places = null) : ISheetClipboardService
 {
     public bool HasContent => exchange.CanPaste(ModuleKind.Sheets);
 
@@ -33,6 +39,21 @@ public sealed class SheetClipboardService(IObjectExchange exchange, ILedgerExcha
         if (!ledger.CanReceive) return;
         var package = await exchange.CurrentAsync(ct).ConfigureAwait(true);
         if (package.IsEmpty) notices?.NothingToPaste(ModuleKind.Sheets);
-        if (ledger.Modes(package) is [var mode, ..]) ledger.Receive(package, mode, request);
+        if (ledger.Modes(package) is not [var mode, ..] || !ledger.Receive(package, mode, request)) return;
+        if (mode == ExchangePasteMode.Cells && request.Parts == PasteParts.Everything && offer is not null && texts is not null)
+            offer.Offer([.. Choices.Select(choice => new PulseOffice.UI.Controls.Exchange.PasteOption(
+                texts["ledger.pasteOption." + choice.Key], texts["ledger.pasteOption." + choice.Key + ".description"],
+                () => ledger.Receive(package, mode, choice.Request)))], 0,
+                places?.FirstOrDefault(place => place.Module == ModuleKind.Sheets)?.Current());
     }
+
+    private static readonly (string Key, PasteRequest Request)[] Choices =
+    [
+        ("everything", new PasteRequest { Parts = PasteParts.Everything }),
+        ("formulas", new PasteRequest { Parts = PasteParts.Values | PasteParts.Formulas }),
+        ("values", new PasteRequest { Parts = PasteParts.ValuesOnly }),
+        ("formatting", new PasteRequest { Parts = PasteParts.StylesOnly }),
+        ("transpose", new PasteRequest { Parts = PasteParts.Everything, Transpose = true }),
+        ("noFormatting", new PasteRequest { Parts = PasteParts.Values | PasteParts.Formulas | PasteParts.Comments | PasteParts.Validation }),
+    ];
 }

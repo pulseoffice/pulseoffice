@@ -18,7 +18,8 @@ public sealed class LedgerDocumentExtraCommands(
     Queries.IQueryRefresher queries,
     PulseOffice.Sheets.Engine.Operations.ISheetSnapshots snapshots,
     PulseOffice.Platform.IAtomicFileWriter atomic,
-    PulseOffice.Drawing.Assets.IRasterMediaTypes mediaTypes) : LedgerCommandSet(context)
+    PulseOffice.Drawing.Assets.IRasterMediaTypes mediaTypes,
+    PulseOffice.Shell.IFileErrorTexts fileErrors) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -151,8 +152,16 @@ public sealed class LedgerDocumentExtraCommands(
 
         if (chosen is null) return;
 
-        using var content = new MemoryStream(image.Data.ToArray());
-        await atomic.WriteAsync(chosen, content).ConfigureAwait(true);
+        try
+        {
+            using var content = new MemoryStream(image.Data.ToArray());
+            await atomic.WriteAsync(chosen, content).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            status.Report(fileErrors.Describe(ex, chosen.Path, PulseOffice.Shell.FileOperation.Export), NotificationSeverity.Error);
+            return;
+        }
 
         status.Report(texts.Format("image.export.done", chosen.Name), NotificationSeverity.Success);
     }

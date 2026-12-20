@@ -8,9 +8,12 @@ public sealed class FolioNavigationCommands(
     IFolioPageStatus pages,
     PulseOffice.UI.Controls.Services.IStatusBarService status,
     PulseOffice.Localization.ITextCatalog texts,
-    IFolioWordStatus? words = null) : FolioCommandSet(context)
+    IFolioWordStatus? words = null,
+    IFolioLanguageStatus? language = null) : FolioCommandSet(context)
 {
     public IFolioWordStatus? Words => words;
+
+    public IFolioLanguageStatus? Language => language;
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [

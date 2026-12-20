@@ -24,6 +24,23 @@ public interface IWindowChrome
     bool MoveDragTakesPointer => false;
 
     IWindowShadowExtents? ShadowExtents => null;
+
+    IWindowTiledEdges? TiledEdges => null;
+}
+
+[Flags]
+public enum TiledEdges
+{
+    None = 0,
+    Top = 1,
+    Right = 2,
+    Bottom = 4,
+    Left = 8,
+}
+
+public interface IWindowTiledEdges
+{
+    TiledEdges Read(nint window);
 }
 
 public readonly record struct ShadowExtents(int Left, int Right, int Top, int Bottom)

@@ -206,7 +206,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
             PulseOffice.Formats.Packaging.Encryption.OdfProtection? protection = null;
             if (_passwords is not null)
             {
-                var (outcome, unlocked) = await _passwords.UnlockAsync(buffer, snapshot.Title, ct).ConfigureAwait(true);
+                var (outcome, unlocked) = await _passwords.UnlockAsync(buffer, snapshot.Title, snapshot.Module, ct).ConfigureAwait(true);
                 if (outcome != UnlockOutcome.Unlocked || unlocked is null) return null;
                 buffer = unlocked.Package;
                 protection = unlocked.Protection;

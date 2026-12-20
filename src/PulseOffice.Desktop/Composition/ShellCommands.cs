@@ -167,13 +167,22 @@ public sealed class ShellCommands(
             DescriptionWhen = _ => workspace.Active?.History.UndoDescription is { Length: > 0 } step ? texts.Format("tooltip.undo.step", Described(step)) : null,
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.CanUndo,
-            Execute = (_, _) =>
+            RibbonControl = new HistoryListSpec(() => workspace.Active is { } shown ? [.. Enumerable.Reverse(shown.History.DoneDescriptions).Select(step => Described(step) ?? step)] : [], "history.undo.count"),
+            Execute = (ctx, _) =>
             {
                 if (workspace.Active is { } document && document.History.CanUndo)
                 {
                     var what = document.History.UndoDescription;
-                    document.History.Undo();
-                    status.Report(texts.Format("status.undone", Described(what)));
+                    if (ctx.Argument is int steps && steps > 1)
+                    {
+                        document.History.Undo(steps);
+                        status.Report(texts.Format("status.undone.many", steps));
+                    }
+                    else
+                    {
+                        document.History.Undo();
+                        status.Report(texts.Format("status.undone", Described(what)));
+                    }
                 }
 
                 return Task.CompletedTask;
@@ -190,13 +199,22 @@ public sealed class ShellCommands(
             SecondaryGestures = ["Ctrl+Shift+Z"],
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.CanRedo,
-            Execute = (_, _) =>
+            RibbonControl = new HistoryListSpec(() => workspace.Active is { } shown ? [.. shown.History.UndoneDescriptions.Select(step => Described(step) ?? step)] : [], "history.redo.count"),
+            Execute = (ctx, _) =>
             {
                 if (workspace.Active is { } document && document.History.CanRedo)
                 {
                     var what = document.History.RedoDescription;
-                    document.History.Redo();
-                    status.Report(texts.Format("status.redone", Described(what)));
+                    if (ctx.Argument is int steps && steps > 1)
+                    {
+                        document.History.Redo(steps);
+                        status.Report(texts.Format("status.redone.many", steps));
+                    }
+                    else
+                    {
+                        document.History.Redo();
+                        status.Report(texts.Format("status.redone", Described(what)));
+                    }
                 }
 
                 return Task.CompletedTask;

@@ -48,9 +48,24 @@ public sealed class OpenDocument
 
     public bool IsLoading { get; init; }
 
+    public string? LoadingPath { get; init; }
+
     public string? SuggestedExtension { get; set; }
 
     public OpenDocument? ReturnsTo { get; set; }
+
+    public string? BoundPath { get; private set; }
+
+    public bool IsHostBound => BoundPath is not null && string.Equals(BoundPath, Path, StringComparison.Ordinal);
+
+    public void BindToHost(OpenDocument host, string title)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentException.ThrowIfNullOrEmpty(title);
+        ReturnsTo = host;
+        BoundPath = Path;
+        Title = title;
+    }
 
     public PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection
     {
@@ -100,7 +115,11 @@ public sealed class OpenDocument
     public void MarkSaved(string path, string fileName, DocumentSavePoint point)
     {
         ArgumentNullException.ThrowIfNull(point);
-        Title = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        if (!string.Equals(path, BoundPath, StringComparison.Ordinal))
+        {
+            BoundPath = null;
+            Title = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        }
         _file.MarkSaved(path, point);
     }
 

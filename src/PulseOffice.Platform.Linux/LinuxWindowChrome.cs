@@ -19,4 +19,6 @@ public sealed class LinuxWindowChrome : IWindowChrome
     public bool MoveDragTakesPointer => true;
 
     public IWindowShadowExtents? ShadowExtents { get; } = new X11WindowShadowExtents();
+
+    public IWindowTiledEdges? TiledEdges { get; } = new X11WindowTiledEdges(new GtkEdgeConstraints());
 }

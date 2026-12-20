@@ -17,7 +17,7 @@ public sealed class SymbolPickerViewTests
         Assert.Equal(["→"], picker.Shown);
 
         picker.Choose("→");
-        Assert.Equal("→", chosen);
+        Assert.Equal(new SymbolChoice("→", null), chosen);
         Assert.Equal(["→"], recents.All);
 
         picker.Search(string.Empty);

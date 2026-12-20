@@ -69,14 +69,15 @@ public sealed class ChartPicker(
     ChartRenderer renderer,
     IChartSettingsMapper mapper,
     PulseOffice.UI.Icons.IIconCatalog icons,
-    ITextCatalog texts) : IChartPicker
+    ITextCatalog texts,
+    IChartTypeTiles tiles) : IChartPicker
 {
     public Task<ChartSettings?> ChooseAsync(ChartPickerRequest request, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         var view = new ChartPickerView(request,
-            new ChartPickerServices(families, recommender, samples, renderer, mapper, icons, texts));
+            new ChartPickerServices(families, recommender, samples, renderer, mapper, icons, texts, tiles));
 
         return dialogs.ShowAsync<ChartSettings>(view,
             new DialogOptions { TitleKey = "dialog.chartGallery.title", PreferredWidth = 1060, PreferredHeight = 760 }, ct);

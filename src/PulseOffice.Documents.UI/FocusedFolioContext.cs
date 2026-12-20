@@ -13,15 +13,25 @@ public sealed class FocusedFolioContext : IActiveFolioContext
         foreach (var slot in slots.All) slot.Changed += OnSlotChanged;
         slots.SlotCreated += (_, slot) => slot.Changed += OnSlotChanged;
         slots.SlotDropped += (_, slot) => slot.Changed -= OnSlotChanged;
+        slots.SlotCreated += (_, slot) => WindowChanged?.Invoke(this, WindowOf(slot));
         slots.FocusChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public FolioTarget? Target => _slots.Current.Target;
 
+    public Avalonia.Controls.Control? Owner => _slots.OwnerOf(_slots.Current);
+
     public event EventHandler? Changed;
+
+    public IReadOnlyList<FolioWindowTarget> Windows => [.. _slots.All.Select(WindowOf)];
+
+    public event EventHandler<FolioWindowTarget>? WindowChanged;
+
+    private FolioWindowTarget WindowOf(ActiveFolioContext slot) => new(_slots.OwnerOf(slot), slot.Target);
 
     private void OnSlotChanged(object? sender, EventArgs e)
     {
+        if (sender is ActiveFolioContext slot) WindowChanged?.Invoke(this, WindowOf(slot));
         if (ReferenceEquals(sender, _slots.Current)) Changed?.Invoke(this, e);
     }
 

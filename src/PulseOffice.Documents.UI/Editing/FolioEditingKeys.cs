@@ -26,7 +26,8 @@ public sealed class FolioEditingKeys(
     IObjectExchange exchange,
     IStatusBarService status,
     ITextCatalog texts,
-    ILogger<FolioEditingKeys> logger) : IFolioEditingKeys
+    ILogger<FolioEditingKeys> logger,
+    PulseOffice.UI.Controls.Exchange.IOfferingPaste? offering = null) : IFolioEditingKeys
 {
     private readonly CommandDefinition _undo = Step("shell.edit.undo", ModuleKind.Shell);
 
@@ -56,7 +57,7 @@ public sealed class FolioEditingKeys(
 
     public Task CutAsync() => GuardedAsync(_cut, () => exchange.CutAsync(ModuleKind.Documents));
 
-    public Task PasteAsync() => GuardedAsync(_paste, () => exchange.PasteAsync(ModuleKind.Documents));
+    public Task PasteAsync() => GuardedAsync(_paste, () => offering?.PasteAsync(ModuleKind.Documents) ?? exchange.PasteAsync(ModuleKind.Documents));
 
     private bool Guarded(CommandDefinition step, Action move)
     {

@@ -13,6 +13,10 @@ public sealed record SearchQuery(string Text, bool MatchCase = false, bool Whole
 {
     public bool Wildcards { get; init; }
 
+    public bool Similar { get; init; }
+
+    public DocumentRange? Within { get; init; }
+
     public SearchFormat? Format { get; init; }
 
     public bool HasFormat => Format is { IsEmpty: false };

@@ -65,27 +65,23 @@ large enough for its own round (said in the item), unless the item says otherwis
 - Deck (329, 332): keyboard resizing, the master picker and name box, the Insert Slides from File formatting prompt,
   the slide clipboard (sorter and filmstrip, Ctrl and Shift clicks, the selected-slide highlight, Paste Special's
   "Keep source formatting") and the object nudge commands have not been seen in the running app. (329, 332)
-- Deck (332, 336): no paste options button after pasting slides (PowerPoint's floating Ctrl menu); the choice is only
-  in Paste Special. Needs a shared floating paste-options component wired into the three modules. Shift+Up/Down
+- Done 2026-12-19 (queue block X3a): a shared floating paste-options button (`PasteOptionsOffer`, `PasteOptionsButton`,
+  `OfferingPaste`) appears at the bottom right of the document area after a paste in Folio and Deck (every exchange form
+  the clipboard offers) and Ledger (keep source, formulas, values, formatting, transpose, no formatting); Ctrl alone
+  opens it, Esc or any other edit dismisses it; choosing undoes the paste step and pastes again. Left from (332, 336):
+  it sits at the document corner, not beside the pasted content. Shift+Up/Down
   extension and group drag (336) not tried live. (332, 336)
 - Deck (332): the slide selection is highlighted with the `Pressed` token; not checked in high contrast. (332)
 - Deck (332): PPTX layout names written by other applications for standard layouts are now kept and shown instead of
   the localized standard name; a file whose standard layouts carry an English PowerPoint name shows that English name
   in another interface language, as PowerPoint does. Not verified against PowerPoint itself. (332)
 
-- Shortcuts (337): the shortcut editor has no export or import of customizations to a file (Office offers it for
-  ribbon customizations); medium. (337)
-- Shortcuts (337): Replace is Ctrl+Shift+H in all three modules, while Word, Excel and PowerPoint use Ctrl+H on Windows
-  and Linux and Control+H on macOS (Cmd+H is reserved there); a per-system default needs the host in the module command
-  sets. Minor. (337)
+- Done 2026-12-19 (block X1): the shortcut editor exports and imports customizations as a JSON file (`ShortcutFile`, Export… and Import… in the footer; imported bindings land in the draft and are kept with Apply).
+- Done 2026-12-19 (block X1): stale: Replace is already Ctrl+H on Windows and Linux with a macOS variant (`CommandDefinition.MacGesture`, `IDefaultGestureChoice`).
 - Shortcuts (337): Ledger binds Ctrl+Plus and Ctrl+Minus to zoom, where Excel and the reference suite insert and delete
   cells; Ctrl+Shift+A sorts ascending, which Excel uses for argument names. Minor, needs a user decision on defaults. (337)
-- Shortcuts (337): Office defaults not found among the command defaults (some may live in view key maps; check
-  first): Deck Ctrl+M new slide (Cmd+M is reserved on macOS), Folio Ctrl+Space
-  clear character format, Ctrl+= and Ctrl+Shift+= subscript and superscript, Ctrl+] and Ctrl+[ font size, Ledger Ctrl+5
-  strikethrough, Ctrl+9 hide rows, Alt+= AutoSum, Ctrl+Shift+$ and Ctrl+Shift+% number formats. Minor. (337)
-- Shortcuts (337): a nudge can be reassigned only to a chord with a command modifier, so the factory plain-arrow and
-  Shift+arrow gestures can be restored but not chosen again by key capture. Minor. (337)
+- Done 2026-12-19 (block X1): Deck Ctrl+M new slide (Cmd+Shift+N on macOS); Folio Ctrl+Space clear character format (Control+Space on macOS), Ctrl+= subscript, Ctrl+Shift+= superscript (Folio zoom leaves Ctrl+Plus/Minus for Ctrl+wheel and the status bar, as the Ledger decision did), Ctrl+] and Ctrl+[ font size; Ledger Ctrl+5 strikethrough, Ctrl+9 hide rows, a new AutoSum command on Alt+= (Cmd+Shift+T on macOS; `SheetAutoSum`), Ctrl+Shift+4 and Ctrl+Shift+5 currency and percent (Control+Shift on macOS, where Cmd+Shift+4/5 are reserved). No view key map held them.
+- Done 2026-12-19 (block X1): a command whose factory gesture is a plain key (the nudges) accepts plain keys by key capture.
 - Shortcuts (337): the rebound object nudges and Ctrl+N have not been tried in the running app. (337)
 
 ## Charts
@@ -315,8 +311,8 @@ large enough for its own round (said in the item), unless the item says otherwis
   instances, and whether an open settings dialog refreshes its editors on such a change was not checked. (225)
 - The high-contrast theme has not been seen live. Colour literals in interface code are frozen at their round 225
   counts by `Round225HardCodedColourTests`; the remaining ones (document paper, previews of document content, shape
-  shades) were not each reviewed for high contrast. The theme does not follow the operating system's
-  own high-contrast setting. The cell edit is translated to the new formula separators on a language switch only for
+  shades) were not each reviewed for high contrast. Done 2026-12-19 (queue block X4): "Same as system" follows the
+  system contrast preference (`PlatformColorValues.ContrastPreference`); not seen live. The cell edit is translated to the new formula separators on a language switch only for
   formulas; plain entries keep the text as typed. Not run live. (220)
 
 ## Direct-test coverage (2026-11-28)
@@ -374,10 +370,10 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - After Ctrl+Alt+PageUp the File menu item stays highlighted as if the menu bar had been activated by Alt. Not fixed:
   the highlight comes from the framework's access-key handling of the Alt key around a handled shortcut, and it cannot
   be reproduced or checked without a live Windows run (no uiprobe in the fix round).
-- The password prompt and the template gallery take the active module's accent, not the accent of the document being
-  opened or of the template. Not fixed: the accent is one application-wide resource set; the fix needs a per-dialog
-  accent scope (accent brushes overridden on the dialog frame from `DialogOptions`), a shared change to the dialog host
-  that deserves its own round.
+- Done 2026-12-19 (queue block X3a): `DialogOptions.Accent` scopes the accent brushes to the dialog frame
+  (`IAccentService.SetModule` on the frame, released on close). The open-password and OpenPGP key prompts take the
+  module of the document being opened (also on recovery); the template gallery takes the filtered module, or the
+  neutral shell accent when it shows all modules.
 - Ctrl+Tab cycling, the read-only and template title markers, the recents icons, the always-folded File > New and
   remote submenus, menu check marks and the template category field need a recheck on Windows.
 
@@ -392,6 +388,9 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Macro signature after reopening: the dialog now says "The macros are signed by … on …", but the battery saw no
   signer after reopening. Not investigated further in the fix round: check, per format, that the macro signature is
   written and read back (ODF carries it; check DOCX and PPTX) with the battery's file.
+- Done 2026-12-19 (queue block X3a): date custom properties have a calendar button beside the value
+  (`CustomPropertiesField.DateKind`), which writes the picked date in the interface culture; typing still works.
+- Closed 2026-12-19 (queue block X4): ODT, ODS and ODP keep the signature (ODT test added); DOCX, XLSX and PPTX do not store JavaScript or Python macros at all and declare it (DOCX004, XLSX011/012, PPTX016), so a signer cannot come back from them.
 - Custom date properties: typed dates are parsed with the interface locale and refused when not a date; a date picker
   in the custom-properties grid is not there yet (shared `CustomPropertiesField` change).
 - Password removal marks nothing modified because the command saves the document at once; recheck on Windows that the
@@ -403,8 +402,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 
 ## From the GUI battery, S3.1 on Windows (2026-12-08)
-- Done 2026-12-18 (build-b): tracked-change markup is a print option. Left: hidden text as a print option (needs a
-  layout built with other view marks, as markup now does from a copy).
+- Done 2026-12-18 (build-b): tracked-change markup is a print option. Done 2026-12-19 (queue block X4): "Print hidden text" (offered when the body has hidden text) prints a copy with the hidden runs shown.
 - Done 2026-12-19 (queue block D3): Deck outline printing: `DeckExportLayout.Outline` and `DeckOutlinePrintable` (numbered titles, body levels, flowing pages, PDF headings) in print and PDF export.
 - Printer properties button (the driver's own settings: `DocumentProperties` on Windows, native panel on macOS, CUPS
   options on Linux): needs a new `IPrintService` capability and a per-system implementation that keeps the returned
@@ -427,8 +425,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   command, state kept across restarts); status bar and sidebar check marks; sidebar tab accent after a module switch;
   "Same as system" following a live Windows light/dark switch (the app now listens to the platform colour change
   itself, but no headless test can raise that event, so it is verified only on a real Windows).
-- A generic test that every toggle command in every module carries a checked state was not written: no uniform way
-  tells a toggle from another command; the new test covers the shell view toggles only.
+- Done 2026-12-19 (block X1): `CompositionTests` now requires every module command that shares its name with a checked toggle in another module to carry a checked state (object alignment in Deck excepted: an action, not a toggle); it found and fixed Deck double underline, overline, shadow, outline, small caps, numbering and the Ledger drawing tools and point editing.
 
 ## From the GUI battery, S4.3 on Windows (2026-12-08)
 - `SheetGridView`, `LedgerChartCommands` and `LedgerChartEditSources` keep `SystemSpreadsheetLocale` fallbacks for
@@ -442,26 +439,23 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 
 ## From the GUI battery, S5.1 on Windows (2026-12-08)
 
-- Ctrl+H for Replace is not added: on macOS the same chord is Cmd+H (hide the app, reserved), and the command
-  registry has one default gesture per command with no per-system variant. All three modules use Ctrl+Shift+H
-  consistently; adding Ctrl+H on Windows and Linux needs a per-system default-gesture mechanism first.
+- Done 2026-12-19 (block X1): stale, Ctrl+H is Replace on Windows and Linux.
 - Windows recheck: Ledger Ctrl+A (region, then sheet), palette greyed entries with reason, Italian synonyms
   ("neretto"), Find panel buttons wrapping in German, key tips under the menu bar and document tabs no longer clipped,
   Deck Layout gallery key tip clear of the group label.
 
 ## From the GUI battery, S5.2 and S5.3 on Windows (2026-12-08)
 
-- Undo and redo dropdowns (multi-step lists on the ribbon/quick access, hover selects a range) are not built: they need
-  a new ribbon split control. The model is ready (`UndoStack.DoneDescriptions`, `UndoneDescriptions`, `Undo(int)`,
-  `Redo(int)`) and the History panel (View → panels) already gives multi-step undo and redo in all three modules.
-- Status bar, still missing: Folio language of the caret paragraph and track-changes indicator; Ledger right-click
-  choice of aggregates (count numbers, min, max); Deck notes toggle; a shared zoom slider with - / + beside the
-  percentage in all three modules. The Ledger mode indicator refreshes on key and pointer release in the view, not on
+- Done 2026-12-19 (queue block X3a): Undo and Redo sit in a new first Home group of the three modules as split
+  buttons (`HistoryListSpec`, `HistoryListSlot`): the arrow lists the steps, most recent first, hovering marks the range
+  and its count, a click undoes or redoes that many steps in one go.
+- Done 2026-12-19 (queue block X3a): Folio track-changes indicator (click toggles), Ledger right-click choice of
+  aggregates on the totals and mode items (average, count, numerical count, minimum, maximum, sum; kept in the
+  `ledger.status.aggregates` setting), Deck Notes toggle, and the shared zoom slider with - / + beside the percentage
+  in all three modules (100 % in the middle). The Folio language item is block X2's Language button. The Ledger mode indicator refreshes on key and pointer release in the view, not on
   every internal state change.
-- Repeat: other module-local key maps (Ledger grid, Deck stage) were not audited for formatting shortcuts that
-  bypass the command executor the way Folio's Ctrl+B/I/U did.
-- Deck Ctrl+M (new slide) is not added: Cmd+M is minimize on macOS and the registry has one default gesture per
-  command; it needs the per-system default-gesture mechanism queued with Ctrl+H.
+- Done 2026-12-19 (block X1): audited the Ledger grid and Deck stage key maps: no formatting shortcut bypasses the executor; they hold navigation, Enter/F2 editing, nudges and Delete, which go through guarded operations (`ClearContents` checks protection, Deck deletion checks read-only).
+- Done 2026-12-19 (block X1): Deck Ctrl+M is New slide.
 - Windows recheck: Ctrl+I then Repeat, Ctrl+O not repeated, Folio read-only message, Zoom Enter after a swatch,
   bookmark name after a restore, the new status items and the History panel.
 
@@ -477,6 +471,12 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   removes. Left (minor): bundled dictionaries show their state but no direct licence link (the licences are credited
   in About).
 - Macro recorder: Deck direct text edits are not recorded yet. Ledger dates are recorded as numbers.
+  Add to dictionary and up to three AutoCorrect entries (2026-12-19). Left: Ledger cell and shape text and Deck text
+  have no spelling context menu at all (their squiggles have no menu entry point); that needs a shared menu over the
+  text editors, its own round.
+- Dictionaries dialog: a Custom words page (list, search, add, remove) over the user dictionary is not built yet.
+  Bundled dictionaries show their state but no direct licence link (the licences are credited in About).
+- Done 2026-12-19 (queue block X4): Deck text edits are recorded as `deck.SetShapeText` when the edit ends; a Ledger entry that sets a number format (dates, percentages) records `sheet.NumberFormat` after the value.
 - No headless tests yet for the macro editor's two-step delete and themed syntax colours (no test project references
   the macro editor).
 - Windows recheck: sheet events, Deck Run a macro in the show, recorder (cell entry and the Stop label), the text-box
@@ -488,8 +488,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Done 2026-12-19 (queue block F4): Folio forms in run mode: combo boxes drop their item list and text-like fields take
   typing through the shared `IFormControlFieldEditor`, also wired into Ledger and Deck. Recheck on Windows, with Open in Design Mode and Automatic Control Focus on a reopened saved file.
 - Paste Special in Folio now lists each formatted flavour the clipboard holds (OpenDocument text, Word text, RTF,
-  HTML) beside the native, formatted, unformatted and image modes (2026-12-19). Left: the entries have a label each but
-  no second descriptive line (the shared choice field has none).
+  HTML) beside the native, formatted, unformatted and image modes (2026-12-19). Done 2026-12-19 (queue block X3a): the
+  shared choice field takes `Descriptions`, and every Paste Special entry in the three modules has its second line.
 - Format > Character in Folio (block F1, 2026-12-19): a Hyperlink tab (address, screen tip; empty address removes the
   link) was added; highlighting and scaling were already there. Character border and rotation (0/90/270) were added to
   the model (`CharacterBorder`, `Rotation`), ODT (`fo:border`/`fo:padding`, `style:text-rotation-angle`) and DOCX
@@ -508,9 +508,11 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 (new model state mapped in both formats, new dialogs or tabs, new renderers), each kept as written.
 
 ## GUI battery F1.2–F2.2 leftovers (2026-12-08)
-- Symbol picker: font choice (show and insert in a chosen font); recents are kept per session only.
+- Done 2026-12-19 (queue block X3a): the symbol picker has a font choice that redraws the grid and inserts in that font
+  in Folio and Deck. Left: Ledger inserts into cell text, which has no per-run font, so its picker has no font choice;
+  recents are kept per session only.
 - Done 2026-12-19 (queue block D2): Deck formula objects reopen in the shared formula editor (double click, Edit Formula, and Insert Formula on a selected formula).
-- Find and Replace: "Current selection only" and similarity search options.
+- Done 2026-12-19 (queue block X3b): Folio Find and Replace has "Current selection only" (`SearchQuery.Within`, the selection seen before the first find, kept while Find Next moves through matches; starts checked for a multi-paragraph selection) and similarity search (`SearchQuery.Similar`: words or word runs within an edit distance of a quarter of the query length, one to three).
 - Paragraph dialog (block F1, 2026-12-19): Outline and list tab done (outline level, list style, restart and start
   number). Done in block F1b: the paragraph area is the shared `ShapeFill` (solid, gradient, hatch, bitmap,
   transparency) edited with the shared fill editor; ODT `draw:fill*` on the paragraph properties, DOCX `w:shd` with
@@ -524,7 +526,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   section" counts a page-number restart as a new section.
 - QR and barcode dialog: barcode types, colours, live preview, editing later.
 - Done 2026-12-19 (queue block F5): Image insert as link in Folio (`folio.insert.imageLink`) and Ledger (`ledger.image.link`), as Deck already had; the codecs already wrote ODF external `xlink:href` and DOCX/XLSX/PPTX `r:link`.
-- Gallery: two collections named the same; Esc in the gallery search should clear first.
+- Done 2026-12-19 (queue block X3b): gallery collections with the same name show their version (or id); Esc in the gallery search clears it first.
 - Windows recheck: block selection on wrapped paragraphs, click right of a short line, page number wizard tiles,
   dialogs no longer re-centring, find panel focus and light-theme button.
 - Done 2026-12-19 (queue block F5): Folio connectors in DOCX are `wps:wsp` with `wps:cNvCnPr` and `a:stCxn`/`a:endCxn` naming the glued object's `wp:docPr` id (`DocxConnectorCodec`), routed path as `a:custGeom`; DOCX002 no longer names connectors.
@@ -578,7 +580,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Done 2026-12-19 (queue block F2): internal link tips read "Go to: <name>"; tips under a modal were already closed by
   the dialog host since 2026-12-13.
 - Done in block F3 (2026-12-19): index entries whose resolved style has no tab stop get a right dotted tab at the text width.
-- Index Entry panel tab strip clipped ("History…"); Bibliography source dialog twice as tall as its content; Customize
+- Done 2026-12-19 (queue block X3b): side panel tab strip shows every tab as an icon (selected one underlined in the accent) when the selected name cannot fit whole, instead of eliding it. Still open: Bibliography source dialog twice as tall as its content; Customize
   dialog lacks Columns and Background tabs.
 - Link tooltips stay over a modal that opened; show "Go to: heading text" instead of the internal reference id.
 - The "accent" class: no usage left in the code base (Index Entry Insert and Find Next already use `dialogPrimary`);
@@ -610,8 +612,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   thesaurus source configured, so one must be added there. The dark-theme margin comment cards have no pixel test.
 - F7.1–F7.3 battery (Windows), still open: the vertical ruler is drawn only beside the caret's page (left in block F3: Word also shows one vertical ruler for the caret's page; needs a decision before drawing one per page); the Navigator
   tab strip is clipped (shared side-panel tab strip, same as the F4.1 index panel); Draft View ribbon button: done in block F3;
-  Formatting Marks: done in block F1, one global preference persisted in settings (`folio.view.formattingMarks`). The accessibility check dialog has no fix action ("Add alt text…" for images at least). The AutoText
-  dialog has no categories. Live checks still owed on Windows: the native picker lock, the zoom dialog Enter after
+  Formatting Marks: done in block F1, one global preference persisted in settings (`folio.view.formattingMarks`). The accessibility fix action and AutoText categories exist in the panels (closed in block X3b). Live checks still owed on Windows: the native picker lock, the zoom dialog Enter after
   a slider drag, Fit Page showing the caret's whole page, the Navigator drop indicator and the upper-third reveal.
 
 ## GUI battery L1.3 (Windows, 2026-12-08; docs/gui-battery/2026-12-08-windows-L1.3.md)
@@ -632,7 +633,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Format Cells Borders: the battery saw a solid line in the preview for the dashed style; the shared border painter
   draws `[3, 2]` dashes, so check on Windows at 100% scale whether the thin pen or overlapping segments hide them.
 - Closed 2026-12-19 (block L3): the number format box keeps its name even in the compact ribbon (`ChoiceSpec.KeepsTitle`) and shows "Custom" for formats outside the list.
-- Sidebar tab strip clipped ("Cronolo…"), shared side panel, same as F4.1/F7.1.
+- Done 2026-12-19 (queue block X3b): sidebar tab strip clipping, see the shared side panel tab strip above.
 - Closed 2026-12-19 (block L3): right-to-left cells (explicit, or context with a first strong right-to-left letter) are right-aligned under General and overflow to the left.
 - Closed 2026-12-19 (block L3): Ledger Clone Formatting double-click keeps the brush on until Esc or another click.
 - Closed 2026-12-19 (block L3): the copy frame marches (dash phase every 120 ms) and is cleared also when a cell edit starts.
@@ -660,9 +661,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## GUI battery L3.1 rerun
 
-- Ctrl+H for Find and replace: a command has one default gesture, and Ctrl+H is the macOS Hide shortcut (reserved);
-  binding it on Windows and Linux needs per-platform or alternate default gestures in `CommandDefinition`. Ctrl+Shift+H
-  stays the binding for now.
+- Done 2026-12-19 (block X1): stale, Ctrl+H is Find and replace (macOS variant per system).
 - Closed 2026-12-19 (block L1): Text to columns has a fixed-width mode (break positions typed as character positions)
   and a per-column type (General, Text, Date, Skip) above each preview column; dates get the short date format.
   Left: breaks are typed, not dragged on a ruler in the preview.
@@ -764,8 +763,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Closed 2026-12-19 (queue block D1): empty placeholder prompts are drawn in z-order, so an image above them covers
   them, as in PowerPoint; the inserted image is selected (`DeckObjectInsertion`).
 - Done 2026-12-19 (queue block D2): `deck.table.merge`, `deck.table.split` and `deck.table.valign{Top,Center,Bottom}` commands (palette, context menu, Table tab) over the shared `ITableCellMerging`.
-- Open Embedded Object hands documents PulseOffice can open (such as .docx) to the system handler instead of opening
-  them in this instance.
+- Done 2026-12-19 (queue block X4): Open Embedded Object opens documents PulseOffice reads in this instance (`IInAppFileOpener`).
 - Deck: no headless test yet for the unfilled freehand line style (needs pointer-driven drawing in the harness) or the
   shape text editor's real fields. Text editing kept alive across commands is covered by the 2026-12-19 pending-format
   test.
@@ -796,7 +794,9 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Minor: Open Embedded Object writes saves back silently for foreign files too; an "update the object?" offer was not
   added. The in-app embedded document is an ordinary document on a temporary path (title shows the temp file name,
   Save As elsewhere stops the write-back); a dedicated "embedded document" mode (title naming the host, Save mapped to
-  update, close without prompts) needs a workspace notion of a host-bound document.
+  update, close without prompts) needs a workspace notion of a host-bound document. Done 2026-12-19 (queue block X4b): Edit opens the document
+  host-bound (`OpenDocument.BindToHost`): the title names the object and the host, closing saves it back without a
+  prompt (one host undo step per write-back, as before), Save As elsewhere unbinds it.
 - Verify on Windows: write-back after saving an embedded ODT/DOCX opened in the app, and after saving a foreign file in
   its system application (watcher on atomic renames).
 
@@ -813,10 +813,9 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   reproduce on Windows to see what takes the key first.
 - Minor: an external image pasted in Deck was not left selected; `DeckObjectInsertion.InsertImageBytes` selects it, so
   find what clears the selection afterwards on Windows.
-- Minor: the Ledger copy frame clears on in-app copies only; a copy made in another application is not seen (needs a
-  clipboard change notification in `PulseOffice.Platform`).
+- Done 2026-12-19 (queue block X4): while a copy frame is shown, every window activation asks whether the clipboard still holds the last package (`IObjectExchange.HoldsLastAsync`, `IAppActivations`); a copy made elsewhere clears it.
 - Cosmetic: object context menu may reach the status bar (Deck).
-- Notes: Export as images offers only PNG (JPEG/SVG?); HTML export is images only; no options before mp4 export.
+- Done 2026-12-19 (queue block X4): Deck Export as images writes PNG or JPEG (chosen by the file type). mp4 export first asks frame size (1280, 1920 or 3840 wide) and rate (24, 25, 30, 60). Done 2026-12-19 (queue block X4b): Export to SVG writes one vector SVG per visible slide (`SvgPageCanvas` in Printing, text kept as `<text>`), and Export to HTML inlines the same SVG per slide instead of PNG pictures. Folio and Ledger HTML already write text.
 - Verify on Windows: drag between windows and file drop target (focus on drag-over), Deck comment threads in
   PowerPoint (legacy comments with `p15:threadingInfo`), palette Enter right after typing.
 - Join: run the Deck command sweep (colour-mode commands are now always enabled).
@@ -827,7 +826,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   drop position, torn-off unsaved-changes dialog placement, resolved comment marking (the headless test passes, so the
   live report may come from a stale panel or a too-subtle marking).
 - Done 2026-12-19 (queue block L4): sheet snapshots also restore the objects and print areas of the other sheets.
-- Deck and Folio do not implement `IDropPointTarget` yet: their cross-window drops land at the default place.
+- Closed 2026-12-19 (queue block X4): stale, both views implement `IDropPointTarget`.
 - Paragraph Move Up after inserting fields: verified headless without fields only; editor and model offsets with
   field runs not checked.
 - CSE array insert-row refusal not rechecked (SendKeys could not create a CSE array).
@@ -900,42 +899,43 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   `ledger.image.imageMap`, `ledger.object.openPackaged`, `shell.tools.fonts`. `IconNameTests` covers only `icons.Find` calls.
 
 ## Windows recheck of area V, Folio, Deck and shell fixes (2026-12-13; docs/worklog.md)
-- Two windows: the ribbon of the unfocused window can grey out from the focused window's state; from the code, Navigator,
-  Review and Styles follow the focused window too (not checked on screen).
+- Done 2026-12-19 (queue block X4): an unfocused window no longer rebuilds its ribbon (it is rebuilt on activation). Left: Navigator, Review and Styles still follow the focused window (not checked on screen). Done 2026-12-19 (queue block X4b): the three panels refresh only while their own window is active and catch up on its activation (`OwnWindowRefresh`); not checked on screen.
 - Deck's zoom label can lag after a window resize until the next refresh (seen once, not traced).
-- An embedded object another suite shows as an icon is not recognised as such: after an edit it shows its content.
-- The style panel previews and the comment margin build fonts without the substitutes the page uses.
+- Done 2026-12-19 (queue block X4): `PackagedObject.ShownAsIcon` crosses DOCX (`DrawAspect`), PPTX (`showAsIcon`) and ODT/ODP/ODS (our `shown-as-icon` attribute: ODF has no aspect); an edit keeps the icon picture.
+- Done 2026-12-19 (queue block X4): style panel previews and comment balloons resolve fonts through `IDisplayFonts`.
 
 ## Linux GUI battery S2.3-S3.2, fixes (2026-12-13; docs/worklog.md)
 - OOXML encryption is not implemented: a password on DOCX, XLSX or PPTX can only lead to an OpenDocument file.
-- Word writes comment and change times as local time with a `Z`, and the true UTC time in a newer extension attribute; we read and write the `Z`
-  as UTC, so times exchanged with Word differ by the local offset. Read and write the extension attribute.
-- The other uses of the system opener (Open after an export, links, About) still ignore its exit code.
-- A cloud sign-in token or a data connection password that the system store refuses is still lost without a message.
-- Exports of images, pages, sheets and video by the modules were not checked for folders without write permission.
+- Done 2026-12-19 (queue block X4): DOCX reads `w16du:dateUtc` on every dated element (changes, moves, paragraph marks, row changes) and the comments' `w16cex:dateUtc` (through `commentsIds`), and writes both as Word does: `w:date` in local time with a `Z`, the true UTC time beside it (`DocxUtcDates`).
+- Done 2026-12-19 (queue block X4): links, About, the update page, Open after an export or a PDF signature, embedded files, pictures sent to an external editor and linked show media wait for the system opener's exit code (`IShellOpener.OpenUrlAsync`, `IReportedOpening`) and say when it failed, with localized OPEN00x reasons.
+- Done 2026-12-19 (queue block X4): `ICredentialStore.SetSecretAsync` and `IConnectionDirectory.SaveAsync` report a refused password and the connection manager says so; a refused cloud token gives the CLOUD020 warning and the remote browser says the sign-in lasts only for the session.
+- Done 2026-12-19 (queue block X4): Deck image, HTML and video export, the Ledger picture export, picture saving and mail merge outputs report a denied folder or other write failure through `IFileErrorTexts` instead of throwing.
 - Macro Signature was not opened on screen after the change, and no signature was tried with a certificate from the system store.
 - PKCS #12 loading on Windows and macOS with the raised limits is covered only by the unit test.
 
 ## Linux GUI battery fixes, saving, opening and window (2026-12-13; docs/worklog.md)
 - The portal chooser's "open read-only" tick is ignored: the portal answers with `writable`, but Avalonia 12.1.2 reads only
   `uris` and `current_filter` from the answer and exposes nothing else. Needs a change in Avalonia or our own portal call.
+  Done 2026-12-19 (queue block X4b): Open goes through our own `FileChooser.OpenFile` call on Linux (`XdgPortalFileChooser`, Tmds.DBus.Protocol, MIT,
+  already shipped with Avalonia) and a `writable: false` answer opens the document read-only; falls back to the toolkit
+  dialog when the call fails. Message naming and answer parsing are unit-tested; not verified live with a portal.
 - On Windows a save replaces the file by rename, so explicit access rules of the old file are lost (the Unix mode is kept).
-- Saving a picture from its context menu writes straight to the chosen file, not through the atomic writer.
-- A tiled window still draws its shadow on the tiled sides, outside the visible area; `_GTK_EDGE_CONSTRAINTS` is not read.
+- Done 2026-12-19 (queue block X4): saving a picture goes through `IAtomicFileWriter` and reports failures.
+- Done 2026-12-19 (queue block X4b): `_GTK_EDGE_CONSTRAINTS` is read on resize and move (`X11WindowTiledEdges`) and the drawn shadow drops on tiled sides through the decorations' `DefaultShadowThickness` (`TiledEdgeShadow`); `_GTK_FRAME_EXTENTS` follows. Not verified live: needs a mutter session with tiling (the virtual displays run no such window manager).
 - `_GTK_FRAME_EXTENTS` was checked only under mutter; check KWin and a window moved between monitors of different scale.
 - Check on Windows and macOS: save with a changed filter, the title bar, and the extension the native dialogs append.
 
 ## From the GUI battery, Linux, S4.1 to S4.3 (2026-12-13)
-- Linux: "Same as system" ignores the desktop's high-contrast setting (whether the portal reported it was not checked).
+- Done 2026-12-19 (queue block X4): "Same as system" follows the reported contrast preference on every system; whether the Linux portal reports it on a given desktop was not checked live.
 - Linux without a compositor: menus show an opaque white band where the shadow should be; check on a real desktop first.
 
 ## Linux GUI battery S5.1 to S6.2, fixes (2026-12-13; docs/worklog.md)
 - Done 2026-12-18 (build-b): renaming a macro rebinds sheet events, form controls and Deck run-macro interactions in one undo step. Left: Folio and Deck document-level events, if added later, need their own `IMacroReferences` entries.
-- Done 2026-12-18 (build-b): window close and quit resolve unsaved macro editor code first (`IUnsavedWorkRegistry`). Left: closing one window asks about an editor open in another window too.
+- Done 2026-12-18 (build-b): window close and quit resolve unsaved macro editor code first (`IUnsavedWorkRegistry`). Done 2026-12-19 (queue block X4): closing one window resolves only the editors shown in it (`IUnsavedWorkRegistry.PendingIn`).
 - CPython with no Python installed: the list of standalone builds is read from its host before the download question is asked.
 - The Dictionaries window reads the online dictionary lists when it opens (kept in a local cache).
 - Done 2026-12-18 (build-b): sheet event and form control macro failures (Ledger and Folio) show a warning notification (`IBoundMacroNotices`).
-- Recording in Folio and Deck does not record the caret or the selected object.
+- Done 2026-12-19 (queue block X4): recording places the Folio caret or selection (`doc.Select`, `FolioRecordedPlace`) and the Deck slide and selected shape (new `deck.SelectShape`, `DeckRecordedPlace`) before commands and before typing elsewhere.
 - Done 2026-12-19 (queue block D3): remote control, presenter buttons and the show tool bar no longer move the show while a question is open over it.
 
 ## Large-file opening (2026-12-15)
@@ -979,18 +979,15 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
     (`ViewportLazySlot`); 300 light slots remain (no container recycling). Leftover: measure the 300-slide open again.
   - Progressive Folio display: needs a read-only partial-layout view and a pass that does not race edits; the page-count
     convergence can still move early pages.
-  - While a document loads the ribbon shows only the shell tabs; when it is replaced the ribbon keeps the View tab
-    selected instead of Home. The status bar shows the default format family (ODF) for the placeholder.
-  - Opening a file that is already loading does not activate its loading tab (the router only ignores the second open).
-  - The measurement generators do not add images.
+  - Done 2026-12-19 (queue block X4): the ribbon does not keep a tab chosen while loading (`RibbonView.Update(keepTab)`), so the ready document opens on Home; the placeholder carries `LoadingPath`, which the status bar format and the router use (a second open of a loading file activates its loading tab).
+  - Closed 2026-12-19 (queue block X4): the measurement files were made by throwaway scripts that are not in the repository; nothing to extend.
 
 ## User-proposed features accepted from issue #5 (2026-12-15)
 - Built on 2026-12-16 (worklog "Accepted user proposals from issue #5"); left over:
   - Done before 2026-12-18 (commit ee25bbed): Folio dropdown content controls already use the shared `ChoiceListPopup` with its search box.
   - Search box focus and keys in a live session (desktop popups are separate windows): verify Up/Down/Enter/Esc from the
     box and that focus returns to the grid on Esc.
-  - ODS writing of a hidden tail walks every row up to the sheet end in `RowSpans`; measure the save time of a sheet
-    after Hide outside used area.
+  - Done 2026-12-19 (queue block X4): ODS row writing jumps over runs of identical layout past the last indexed row (`SheetLayout.RowShapeEdges`); a hidden tail is a handful of repeated rows.
   - Done 2026-12-19 (queue block D3): onion skin opacity is a View ribbon box (5–90 %); the onion slide is the previous one in the
     chosen custom show, skipping hidden slides.
 - On hold, user to decide on a design first: a temporary view-only sort with "restore original order" (no format stores a view-only sort), and a "+" row under tables (check first whether typing below a table already extends it).
@@ -1008,9 +1005,11 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 ## From Linux battery Deck D fixes (2026-12-15)
 - Recheck live: field insertion in an edited Deck text box, fontwork arch preview, Media Options volume box, palette
   rows for same-titled commands, GTK chooser start folder.
-- Status bar segments are still one shared set: an unfocused window shows what it showed when it lost focus, not live
-  values of its own documents (Linux battery X1.1). Per-window segment sets would need writers bound to their window.
-- Deck drop aim covers native, object, table and sheet-object drops; an image-only drop still uses the default placement.
+- Done 2026-12-19 (queue block X4b): status segment writes are recorded per window (`IStatusBarService.WritingFor`, `StateIn`, `IsShownIn`); Ledger
+  segments write for their view's window, Folio and Deck segments for the window of the focused context's owner, the shell's
+  format and module for its own window. Background writes in an unfocused Folio or Deck window are not watched (those
+  writers follow only the focused editor); not checked on screen.
+- Done 2026-12-19 (queue block X4): an image-only drop in Deck is centred on the drop point.
 - Dark theme: character preview, AutoText, table-style, sparkline, number-format and transition previews keep a white
   paper (`Brushes.White` in TableGridPreview, TablePlacementPreview, TransitionThumbnail, MasterElementsView,
   FolioObjectDialogs, FontworkPreview); decide per preview whether it shows paper (keep) or should follow
@@ -1057,21 +1056,22 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Deck: neutral (not red) focus border on fields; keep the red OK button; close the right panel automatically when the window is narrow.
 - Picture tools (UX proposal 8), leftovers: the crop overlay, the
   eyedropper and the live colour preview have not been seen live: check them in the three modules, light and dark, at
-  several zoom levels and on a rotated picture (the overlay ignores rotation). The eyedropper picks from a thumbnail in
-  the panel, not from the picture on the canvas. Colour balance (red, green, blue, gamma) and replace colours bake from
+  several zoom levels and on a rotated picture (the overlay ignores rotation). The eyedropper (block X3b) picks the rendered colour anywhere in the
+  window, the picture on the canvas included, through the shared `IScreenColourPicker` (the panel thumbnail still gives
+  the exact source pixel; Esc or a second click on the eyedropper cancels). Colour balance (red, green, blue, gamma) and replace colours bake from
   the pixels the section saw when it opened; reopening the section starts from the baked pixels.
 - Format panel (UX proposal 2): the Folio object properties modal was already moved into the panel and removed (commit 1f9aba4b, ids kept). Remaining:
-  Ledger alt text on a
-  protected sheet is no longer editable (the panel shows nothing for protected sheets; the old modal allowed it).
+  Ledger alt text on a protected sheet: closed in block X3b (the properties section opens under protection, and the
+  accessibility panel fixes it; test in `GuiBatteryL21Tests`).
   Fill and colour editors were built for a 720 px dialog: verify them live in the 280 px panel (light and dark), and
   check that the command sweeps accept commands that open a panel. Picture tab entry points belong to proposal 8.
 - Proposal 4 (chart panel, 2026-12-16): once the
   Ledger and Folio tests that drive `IChartEditor` are rewritten against the panel, remove the modal fallback in
-  `LedgerChartCommands.EditChartAsync` and `FolioChartCommands.EditAsync` and `ChartEditor` itself. Part hit testing
-  assumes one legend row for top and bottom legends and maps a plot click to the series section without choosing the
-  clicked series; the axes section does not jump to the clicked axis. Deck's double click uses the on-screen element
-  bounds, while the slide renders charts at slide scale: verify the part mapping live. The type section is two combo
-  boxes, not the picker's thumbnail gallery. The panel shows nothing for charts on protected sheets (as for other
+  `LedgerChartCommands.EditChartAsync` and `FolioChartCommands.EditAsync` and `ChartEditor` itself. Part hit testing (block X3b) uses the chart data:
+  wrapped top and bottom legends are hit row by row, a legend entry or a plot click chooses that series in the series
+  section (`ChartRenderer.HitAt`, the series under the pointer found by its rendered colour), and the axes section jumps
+  to the clicked axis. Deck's double click uses the on-screen element
+  bounds, while the slide renders charts at slide scale: verify the part mapping live. The type section is the family box and the picker's thumbnail tiles (shared `IChartTypeTiles`, block X3b). The panel shows nothing for charts on protected sheets (as for other
   objects). Verify the sections live at panel width in light and dark.
 - Styles in the panel (UX proposal 12), leftovers: the Folio paragraph style sections are the dialog tabs as they were
   (two-pane form rows): check them live in the narrow side panel, light and dark, and that their per-tab sample previews
@@ -1104,7 +1104,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Done 2026-12-18 (build-a): the print surface has a Scaling section for Ledger (percent or pages wide by tall), starting
   from the active sheet's page setup and applied to the job only; the sheet's own page setup is not changed by printing.
 - Done 2026-12-18 (build-b): Folio markup is a print option beside comments (`PrintContent.Markup`).
-- Printer setup without an open document still uses the small form modal.
+- Done 2026-12-19 (queue block X4b): printer setup without an open document opens the print surface in setup mode (blank page preview, Save as defaults as the primary action); the form modal and its texts are gone.
 - The surface has no live test of `DialogOptions.FillsWindow` sizing in `DialogHost`; check it in the closing GUI battery.
 ## From UX wave 2, proposal 9: pivot field panel (2026-12-16)
 - Closed (L2, user decision 2026-12-19): "Update later" starts on above 100,000 source cells.
@@ -1113,11 +1113,10 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - No live GUI check of the panel width with the stacked settings; check it in the closing GUI battery.
 - Checks and lists as panels (UX proposal 14, 2026-12-16): verify live
   the six panels in light and dark, Italian and German, with screen reader names; the command sweeps must accept the
-  six commands opening side panel pages. Folio accessibility rows reload on every history change (the audit runs on
-  each step; measure on long documents and debounce if slow). Section and scenario rows are keyed by id and index;
-  scenario selection may jump after undo. Deck slide titles can be gone to but not fixed from the panel (no undoable
-  slide-name action is used). AutoText library changes are files, not undo steps, as before. No headless tests of the
-  `ListPanel` view and of the Ledger/Deck accessibility sources yet.
+  six commands opening side panel pages. List panels reload once per burst of history changes, on the next idle
+  dispatcher turn or when rows are read (block X3b). Scenario rows are keyed by name, so the selection stays after undo;
+  Deck slide titles are fixed from the panel through the undoable slide rename (block X3b). AutoText library changes are files, not undo steps, as before. Ledger accessibility source has a test
+  (block X3b), and so have the `ListPanel` view and the Deck accessibility source.
 
 ### UX proposal 15 leftovers (2026-12-16)
 - Done 2026-12-18 (build-a): Fields step (`QueryFieldList`); the SQL is wrapped as `SELECT <quoted columns> FROM (...)
@@ -1188,4 +1187,19 @@ preview at once.
 - Work sessions: an option to reopen the last session's documents (asked at the first start after quitting with documents open) and named sessions saved from the File menu.
 - (2026-12-19, later) Folio keeps one vertical ruler beside the caret's page, as Word does; the per-page ruler item is closed.
 - (2026-12-19, later) A click anywhere on a Folio inline picture selects it, as Word does; the caret goes before or after it with the arrows or a click outside. The left-half caret item is closed.
-- (2026-12-19, gaps1 leftovers) Ledger automatic page-break cache is cleared only by SheetGridView.Refresh; invalidate it from model change events instead. Folio and Deck in-place comment double-click paths need headless UI tests.
+- Done 2026-12-20 (queue block gaps2): (2026-12-19, gaps1 leftovers) Ledger automatic page-break cache is cleared only by SheetGridView.Refresh; invalidate it from model change events instead. Folio and Deck in-place comment double-click paths need headless UI tests.
+- Done 2026-12-20 (queue block gaps2): (2026-12-19, X3a leftovers) Folio status bar language item (click opens the language choice for the selection); floating paste-options button placed next to the pasted content instead of the document corner; Ledger symbol picker font choice (needs per-run font in cell text or applies to the cell); symbol picker recents persisted across sessions.
+
+## Queue block X4b (2026-12-19)
+- Done 2026-12-19 (queue block X4b): drag picture overlay: an exchange drag (Ctrl+Alt + drag) in any module shows the package picture (or its text) translucent at the pointer in every app window (`DragPictureOverlay`). Not checked on screen.
+- X4 tests: FolioRecordedPlace, DeckRecordedPlace, JPEG encoding of the image export and per-window macro editor close (`UnsavedWorkRegistry.PendingIn`) are now tested. Left without dedicated tests: the video options prompt, image-only drop centring, ribbon keepTab after load, high-contrast detection (needs a platform settings fake) and the hidden-text print path.
+- Pre-existing at the base, not from X4b: `Round201IconButtonNameTests` (HistoryListSlot `_main`), `DesignRulesTests` line cap (ShellWindow, FolioEditor) and `SourceRulesTests` (`LedgerStatusSegments._aggregates`) fail; the duplicate `diagnostic.open00x` keys were fixed here (the later, used texts kept).
+- Join: `Directory.Packages.props` changed (Tmds.DBus.Protocol pinned), so `--changed` selects everything; run it in parts.
+- Done 2026-12-20 (queue block gaps2): (2026-12-20, user decision) Deck's right inspector column (transition/animation) is hidden until needed: it opens with the Transition and Animation commands and remembers being left open.
+- Done 2026-12-20 (queue block gaps2): (2026-12-20) Ribbon regression from the new Home undo group: at 1280 px Ledger (and likely Folio) Bold drops into the font group's overflow while grow/shrink stay visible. Fix the reduction order (shrink the undo group first, keep bold/italic/underline before grow/shrink); restore the 1280 px width in LedgerEditorTests.
+- (2026-12-20) Folio Ctrl+Plus / Ctrl+Minus no longer zoom (Ctrl+= is subscript, as in Word); zoom stays on Ctrl+wheel and the status bar, consistent with the Ledger decision.
+- Done 2026-12-20 (queue block gaps2), except the live checks of _GTK_EDGE_CONSTRAINTS and the read-only portal: (2026-12-20, X4b leftovers) ShellWindow back over the line cap (867); Folio/Deck status writers only watch the focused editor (unfocused window status stale until focused); tests missing for the video options prompt, image-only drop centring, ribbon keepTab, high-contrast detection (fake system settings), hidden-text print; live checks of _GTK_EDGE_CONSTRAINTS (needs a tiling WM) and the read-only portal.
+- (2026-12-20, gaps2) Folio normal print may include hidden runs: in a headless test a run made hidden through
+  `FolioEditor.Change` was printed by `BuildPrintable` without "Print hidden text". Recheck and fix the print path.
+- (2026-12-20, gaps2) No dedicated test yet for per-window Folio/Deck status writes (needs a per-window status fake).
+

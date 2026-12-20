@@ -23,22 +23,42 @@ public interface IThemeService
     event EventHandler? ThemeChanged;
 }
 
+public interface ISystemColors
+{
+    Avalonia.Platform.PlatformColorValues? Current { get; }
+
+    event EventHandler<Avalonia.Platform.PlatformColorValues>? Changed;
+}
+
+public sealed class ApplicationSystemColors(Application application) : ISystemColors
+{
+    public Avalonia.Platform.PlatformColorValues? Current => application.PlatformSettings?.GetColorValues();
+
+    public event EventHandler<Avalonia.Platform.PlatformColorValues>? Changed
+    {
+        add { if (application.PlatformSettings is { } platform) platform.ColorValuesChanged += value; }
+        remove { if (application.PlatformSettings is { } platform) platform.ColorValuesChanged -= value; }
+    }
+}
+
 public sealed class ThemeService : IThemeService, IDisposable
 {
     private readonly Application _application;
+    private readonly ISystemColors _system;
     private readonly ThemeVariant _highContrast = new("HighContrast", ThemeVariant.Dark);
 
-    public ThemeService(Application application)
+    public ThemeService(Application application, ISystemColors? system = null)
     {
         _application = application;
+        _system = system ?? new ApplicationSystemColors(application);
         _application.ActualThemeVariantChanged += OnVariantChanged;
-        if (_application.PlatformSettings is { } platform) platform.ColorValuesChanged += OnSystemColorsChanged;
+        _system.Changed += OnSystemColorsChanged;
     }
 
     public void Dispose()
     {
         _application.ActualThemeVariantChanged -= OnVariantChanged;
-        if (_application.PlatformSettings is { } platform) platform.ColorValuesChanged -= OnSystemColorsChanged;
+        _system.Changed -= OnSystemColorsChanged;
     }
 
     private void OnSystemColorsChanged(object? sender, Avalonia.Platform.PlatformColorValues values)
@@ -49,9 +69,10 @@ public sealed class ThemeService : IThemeService, IDisposable
     }
 
     private ThemeVariant SystemVariant() =>
-        _application.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark
-            ? ThemeVariant.Dark
-            : _application.PlatformSettings is null ? ThemeVariant.Default : ThemeVariant.Light;
+        _system.Current is not { } system ? ThemeVariant.Default
+            : system.ContrastPreference == Avalonia.Platform.ColorContrastPreference.High ? _highContrast
+            : system.ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark ? ThemeVariant.Dark
+            : ThemeVariant.Light;
 
     private void OnVariantChanged(object? sender, EventArgs e) => ThemeChanged?.Invoke(this, EventArgs.Empty);
 

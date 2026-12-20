@@ -6,7 +6,7 @@ namespace PulseOffice.UI.Controls.Tests;
 
 public sealed class ListPanelModelTests
 {
-    private sealed class Source : IListPanelSource
+    internal sealed class Source : IListPanelSource
     {
         public List<string> Items { get; } = ["Alpha", "Beta", "Gamma"];
 
@@ -26,7 +26,9 @@ public sealed class ListPanelModelTests
 
         public event EventHandler? Changed;
 
-        public IReadOnlyList<ListPanelRow> Rows() => [.. Items.Select(item => new ListPanelRow(item, item, item.ToLowerInvariant()) { CanGoTo = item != "Gamma" })];
+        public int Reads { get; private set; }
+
+        public IReadOnlyList<ListPanelRow> Rows() => ++Reads > 0 ? [.. Items.Select(item => new ListPanelRow(item, item, item.ToLowerInvariant()) { CanGoTo = item != "Gamma" })] : [];
 
         public bool CanAct(string action, ListPanelRow? row) => action != ListPanelActions.Delete || row?.Key != "Alpha";
 
@@ -101,5 +103,20 @@ public sealed class ListPanelModelTests
         source.Items.Clear();
         replaced.Redo();
         Assert.Equal(4, model.Rows.Count);
+    }
+
+    [Fact]
+    public void A_burst_of_history_changes_reads_the_rows_once()
+    {
+        var source = new Source();
+        using var model = new ListPanelModel(source);
+        model.Attach();
+        var before = source.Reads;
+
+        for (var step = 0; step < 5; step++) source.History!.Push(new DelegateAction("step", redo: () => { }, undo: () => { }));
+
+        Assert.Equal(before, source.Reads);
+        Assert.Equal(3, model.Rows.Count);
+        Assert.Equal(before + 1, source.Reads);
     }
 }

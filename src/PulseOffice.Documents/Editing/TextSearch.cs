@@ -73,13 +73,15 @@ public sealed class DocumentSearch(ISearchTextBuilder builder, IWordWildcards wi
         ArgumentNullException.ThrowIfNull(query);
         if (query.IsEmpty) return [];
         Regex? pattern = null;
-        var literal = query.Text.Length > 0 && !query.Regex && !query.Wildcards && !NeedsPattern(query.Text);
-        if (query.Text.Length > 0 && !literal && (pattern = Pattern(query)) is null) return [];
+        var similar = query.Similar && query.Text.Length > 0 && !query.Regex && !query.Wildcards;
+        var literal = !similar && query.Text.Length > 0 && !query.Regex && !query.Wildcards && !NeedsPattern(query.Text);
+        if (query.Text.Length > 0 && !literal && !similar && (pattern = Pattern(query)) is null) return [];
         var found = new List<SearchMatch>();
         foreach (var story in stories)
         {
             var text = builder.Build(story);
             var spans = query.Text.Length == 0 ? FormatSpans(text, query.Format!)
+                : similar ? Similarly(text.Text, query)
                 : literal ? Literally(text.Text, query, Carets(query.Text, "^&"))
                 : Patterned(text.Text, pattern!);
             foreach (var (start, end, match) in spans)
@@ -90,7 +92,67 @@ public sealed class DocumentSearch(ISearchTextBuilder builder, IWordWildcards wi
                 found.Add(text.Match(start, end, match));
             }
         }
-        return found;
+        return query.Within is { } within ? Inside(found, stories, within) : found;
+    }
+
+    private static List<SearchMatch> Inside(List<SearchMatch> found, IEnumerable<SearchStory> stories, DocumentRange within)
+    {
+        var order = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var paragraph in stories.SelectMany(story => story.Paragraphs)) order.TryAdd(paragraph.Id, order.Count);
+        long Key(DocumentPosition position) => order.TryGetValue(position.ParagraphId, out var index) ? ((long)index << 32) + position.Offset : -1;
+        var (first, last) = (Key(within.Start), Key(within.End));
+        if (first > last) (first, last) = (last, first);
+        return [.. found.Where(match => match.CommentId is null && Key(match.Range.Start) >= first && Key(match.Range.End) <= last && first >= 0)];
+    }
+
+    private IEnumerable<(int Start, int End, Match? Match)> Similarly(string text, SearchQuery query)
+    {
+        var wanted = Words(query.Text);
+        if (wanted.Count == 0) yield break;
+        var target = query.Text[wanted[0].Start..wanted[^1].End];
+        var limit = Math.Clamp(target.Length / 4, 1, 3);
+        var words = Words(text);
+        var next = 0;
+        for (var i = 0; i + wanted.Count <= words.Count; i++)
+        {
+            var (start, end) = (words[i].Start, words[i + wanted.Count - 1].End);
+            if (start < next || text.AsSpan(start, end - start).IndexOfAny(Breaks) >= 0) continue;
+            if (Math.Abs(end - start - target.Length) > limit) continue;
+            if (Distance(text.AsSpan(start, end - start), target, query.MatchCase) > limit) continue;
+            next = end;
+            yield return (start, end, null);
+        }
+    }
+
+    private List<(int Start, int End)> Words(string text)
+    {
+        var words = new List<(int, int)>();
+        for (var i = 0; i < text.Length;)
+        {
+            if (IsWordEdge(text, i)) { i++; continue; }
+            var start = i;
+            while (i < text.Length && !IsWordEdge(text, i)) i++;
+            words.Add((start, i));
+        }
+        return words;
+    }
+
+    private static int Distance(ReadOnlySpan<char> found, string wanted, bool matchCase)
+    {
+        var previous = new int[wanted.Length + 1];
+        var current = new int[wanted.Length + 1];
+        for (var j = 0; j <= wanted.Length; j++) previous[j] = j;
+        for (var i = 1; i <= found.Length; i++)
+        {
+            current[0] = i;
+            for (var j = 1; j <= wanted.Length; j++)
+            {
+                var same = matchCase ? found[i - 1] == wanted[j - 1] : char.ToLowerInvariant(found[i - 1]) == char.ToLowerInvariant(wanted[j - 1]);
+                current[j] = Math.Min(Math.Min(previous[j] + 1, current[j - 1] + 1), previous[j - 1] + (same ? 0 : 1));
+            }
+            (previous, current) = (current, previous);
+        }
+        return previous[wanted.Length];
     }
 
     public SearchMatch? Next(IReadOnlyList<SearchMatch> matches, IReadOnlyList<SearchStory> stories, DocumentPosition from, bool backwards = false)

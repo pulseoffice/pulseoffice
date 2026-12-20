@@ -20,7 +20,7 @@ public sealed class ConnectionEditorDsnPickerTests(HeadlessDesktopSession sessio
     {
         public IReadOnlyList<ConnectionDescriptor> All => [];
         public ConnectionDescriptor? Find(string id) => null;
-        public Task SaveAsync(ConnectionDescriptor connection, string? secret, CancellationToken ct = default) => Task.CompletedTask;
+        public Task<bool> SaveAsync(ConnectionDescriptor connection, string? secret, CancellationToken ct = default) => Task.FromResult(true);
         public Task RemoveAsync(string id, CancellationToken ct = default) => Task.CompletedTask;
     }
 

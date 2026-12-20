@@ -21,6 +21,8 @@ public sealed record PackagedObject : EmbeddedObject
 
     public bool HasReplacement => Replacement is { Length: > 0 };
 
+    public bool ShownAsIcon { get; init; }
+
     public string? LinkedPath { get; init; }
 
     public bool IsLinked => LinkedPath is { Length: > 0 };

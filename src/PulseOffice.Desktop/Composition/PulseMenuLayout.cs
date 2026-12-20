@@ -29,6 +29,7 @@ public static class PulseMenuLayout
         ("deck.guide.", "view/grid"),
         ("deck.view.slidePane", "view/panes"),
         ("deck.view.notesPane", "view/panes"),
+        ("deck.view.inspector", "view/panes"),
         ("deck.view.comments", "view/panes"),
         ("deck.view.navigator", "view/panes"),
         ("deck.review.panel", "view/panes"),
@@ -409,6 +410,7 @@ public static class PulseMenuLayout
         ("ledger.comment.edit", "insert/link"),
         ("ledger.comment.", "insert/link"),
         ("ledger.formula.wizard", "insert/link"),
+        ("ledger.formula.autoSum", "insert/link"),
 
         ("ledger.format.cells", "format/cells"),
         ("ledger.format.paragraph", "format/cells"),

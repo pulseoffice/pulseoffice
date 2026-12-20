@@ -11,7 +11,7 @@ public sealed class DeepAuditAssetPickerTests
     {
         public Dictionary<string, TaskCompletionSource<IReadOnlyList<VectorAsset>>> Pending { get; } = [];
 
-        public IReadOnlyCollection<AssetPack> Packs => [];
+        public IReadOnlyCollection<AssetPack> Packs { get; init; } = [];
 
         public Task<IReadOnlyList<VectorAsset>> SearchAsync(string query, AssetPackKind? kind = null, string? packId = null, CancellationToken ct = default)
         {
@@ -43,5 +43,21 @@ public sealed class DeepAuditAssetPickerTests
         await view.Searched;
 
         Assert.Equal(1, view.ShownCount);
+    }, CancellationToken.None);
+
+    private static AssetPack Pack(string id, string version) => new()
+    {
+        Id = id, DisplayName = "Icons", Version = version, Kind = AssetPackKind.Icons,
+        License = AssetLicense.Mit,
+    };
+
+    [Fact]
+    public Task Collections_with_the_same_name_are_told_apart() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var library = new SlowLibrary { Packs = [Pack("a", "1"), Pack("b", "2")] };
+        var view = new AssetPickerView(library, new TextCatalog(UiLanguage.English));
+
+        Assert.Equal(3, view.PackLabels.Distinct().Count());
+        return Task.CompletedTask;
     }, CancellationToken.None);
 }

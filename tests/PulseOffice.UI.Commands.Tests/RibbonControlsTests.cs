@@ -27,7 +27,7 @@ public sealed class RibbonControlsTests
         Assert.Equal("1:Compact:4", levels[4]);
         Assert.Equal("0:Compact:6", levels[5]);
         Assert.Equal("0:Partial:5", levels[6]);
-        Assert.Contains("1:Collapsed:2", levels);
+        Assert.Contains("1:Collapsed:4", levels);
         Assert.All(groups, group => Assert.Equal(RibbonGroupLevel.Collapsed, group.Level));
     }
 
@@ -37,12 +37,15 @@ public sealed class RibbonControlsTests
         RibbonGroupState[] groups =
         [
             new(RibbonGroupLevel.Compact, 3, 3, 2),
-            new(RibbonGroupLevel.Compact, 5, 5, 2),
+            new(RibbonGroupLevel.Compact, 7, 7, 2),
         ];
 
         var step = _planner.Next(groups)!;
         Assert.Equal(1, step.Index);
-        Assert.Equal(4, step.State.Visible);
+        Assert.Equal(6, step.State.Visible);
+
+        groups = [new(RibbonGroupLevel.Partial, RibbonReductionPlanner.KeptBeforeCollapsing, 7, 2), new(RibbonGroupLevel.Compact, 3, 3, 2)];
+        Assert.Equal((1, RibbonGroupLevel.Collapsed), (_planner.Next(groups)!.Index, _planner.Next(groups)!.State.Level));
 
         groups = [new(RibbonGroupLevel.Partial, 2, 5, 2), new(RibbonGroupLevel.Partial, 2, 3, 2)];
         Assert.Equal(RibbonGroupLevel.Collapsed, _planner.Next(groups)!.State.Level);

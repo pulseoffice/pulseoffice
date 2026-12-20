@@ -75,7 +75,13 @@ public sealed class DocumentOpenRouter(
         if (opener is null) return;
 
         var full = _canonical.Of(path);
-        if (_opening.Any(pending => string.Equals(pending, full, PathComparison))) return;
+        if (_opening.Any(pending => string.Equals(pending, full, PathComparison)))
+        {
+            if (workspace.Documents.FirstOrDefault(document => document is { IsLoading: true, LoadingPath: { } loading }
+                    && string.Equals(_canonical.Of(loading), full, PathComparison)) is { } placeholder)
+                workspace.Activate(placeholder);
+            return;
+        }
         _opening.Add(full);
         try
         {
@@ -109,6 +115,7 @@ public sealed class DocumentOpenRouter(
 
         await using (file.ConfigureAwait(true))
             await RouteAsync(path, ct).ConfigureAwait(true);
+        if (file.ReadOnlyRequested && FindOpen(path) is { } opened) opened.IsReadOnly = true;
     }
 
     private List<FileFilter> DialogFilters()

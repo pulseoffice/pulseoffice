@@ -15,6 +15,8 @@ public sealed record ChosenFile(string Path, string Name) : IAsyncDisposable
 
     public bool ReplacementConfirmed { get; init; } = true;
 
+    public bool ReadOnlyRequested { get; init; }
+
     public ValueTask DisposeAsync() => Handle?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
 

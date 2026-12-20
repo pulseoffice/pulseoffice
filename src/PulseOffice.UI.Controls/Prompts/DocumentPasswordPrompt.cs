@@ -18,7 +18,13 @@ public interface IDocumentPasswordPrompt
 {
     Task<string?> AskAsync(string documentName, bool retry, CancellationToken ct);
 
+    Task<string?> AskAsync(string documentName, bool retry, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct) =>
+        AskAsync(documentName, retry, ct);
+
     Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct);
+
+    Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct) =>
+        AskSecretKeyAsync(documentName, problem, ct);
 
     Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct);
 }
@@ -30,16 +36,21 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
 
     private enum Method { Password, Recipients, Remove }
 
-    public async Task<string?> AskAsync(string documentName, bool retry, CancellationToken ct)
+    public Task<string?> AskAsync(string documentName, bool retry, CancellationToken ct) => AskAsync(documentName, retry, null, ct);
+
+    public async Task<string?> AskAsync(string documentName, bool retry, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct)
     {
         var answers = await AskFormAsync(
             texts.Format(retry ? "password.open.wrong" : "password.open.explanation", documentName),
             [new TextField("password", texts["password.field"]) { Secret = true }],
-            "password.open.title", ct).ConfigureAwait(true);
+            "password.open.title", ct, accent).ConfigureAwait(true);
         return answers?.GetValueOrDefault("password") as string;
     }
 
-    public async Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct)
+    public Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct) =>
+        AskSecretKeyAsync(documentName, problem, null, ct);
+
+    public async Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct)
     {
         var answers = await AskFormAsync(
             texts.Format(ProblemKey(problem, "openPgp.open.explanation"), documentName),
@@ -47,7 +58,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
                 new PathField("key", texts["openPgp.secretKey"], string.Empty, BrowseOneAsync),
                 new TextField("passphrase", texts["openPgp.passphrase"]) { Secret = true },
             ],
-            "openPgp.open.title", ct).ConfigureAwait(true);
+            "openPgp.open.title", ct, accent).ConfigureAwait(true);
         if (answers is null) return null;
         return new SecretKeyAnswer(answers.GetValueOrDefault("key") as string ?? string.Empty, answers.GetValueOrDefault("passphrase") as string ?? string.Empty);
     }
@@ -116,10 +127,10 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         _ => fallback,
     };
 
-    private Task<Dictionary<string, object>?> AskFormAsync(string explanation, IReadOnlyList<FormField> fields, string titleKey, CancellationToken ct) =>
+    private Task<Dictionary<string, object>?> AskFormAsync(string explanation, IReadOnlyList<FormField> fields, string titleKey, CancellationToken ct, PulseOffice.Foundation.Modules.ModuleKind? accent = null) =>
         dialogs.ShowAsync<Dictionary<string, object>>(
             new FormPromptView(explanation, fields, texts),
-            new DialogOptions { TitleKey = titleKey, PreferredWidth = 480 },
+            new DialogOptions { TitleKey = titleKey, PreferredWidth = 480, Accent = accent },
             ct);
 
     private async Task<string?> BrowseOneAsync(CancellationToken ct)

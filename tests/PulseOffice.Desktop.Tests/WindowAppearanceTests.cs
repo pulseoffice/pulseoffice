@@ -85,6 +85,7 @@ public sealed class WindowAppearanceTests : IDisposable
         await using var suite = await new ExchangeSuiteFactory().Open();
         var sizes = suite.Service<IDeckPaneSizes>();
         sizes.SlidePane = 420;
+        suite.Service<ISettingsService>().Set(DeckPaneSettings.InspectorOpen, true);
         var document = await suite.OpenAnother(ModuleKind.Presentations);
         var shell = Assert.IsType<ShellWindow>(suite.Service<IShellWindowHost>().Primary);
         var pane = document.View.GetVisualDescendants().OfType<PaneGrip>().First().GetVisualAncestors().OfType<Border>().First();

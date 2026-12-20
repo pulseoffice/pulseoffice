@@ -14,7 +14,7 @@ public interface ICommandRecorder
 
     void Note(CommandDefinition command, IReadOnlyList<ScriptCallStep>? place = null);
 
-    void NoteCall(object model, ScriptCallStep call);
+    void NoteCall(object model, ScriptCallStep call, IReadOnlyList<ScriptCallStep>? place = null);
 
     event EventHandler? Changed;
 }
@@ -136,19 +136,22 @@ public sealed class CommandRecorder : ICommandRecorder
             pair.First.Target == pair.Second.Target && pair.First.Method == pair.Second.Method
             && pair.First.Arguments.SequenceEqual(pair.Second.Arguments));
 
-    public void NoteCall(object model, ScriptCallStep call)
+    public void NoteCall(object model, ScriptCallStep call, IReadOnlyList<ScriptCallStep>? place = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(call);
         if (!IsRecording || _owner is null || !ReferenceEquals(_owner.Model, model)) return;
 
-        if (call.AppendsText && _recorded.Count > 0 && _recorded[^1] is ScriptCallStep { AppendsText: true } last
+        var moved = place is { Count: > 0 } && !SamePlace(place, _lastPlace);
+        if (place is not null) _lastPlace = Locate();
+        if (!moved && call.AppendsText && _recorded.Count > 0 && _recorded[^1] is ScriptCallStep { AppendsText: true } last
             && last.Target == call.Target && last.Method == call.Method && last.Arguments is [string before] && call.Arguments is [string after])
         {
             _recorded[^1] = last with { Arguments = [before + after] };
             return;
         }
 
+        if (moved) _recorded.AddRange(place!);
         _recorded.Add(call);
     }
 }

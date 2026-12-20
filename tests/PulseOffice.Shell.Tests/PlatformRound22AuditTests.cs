@@ -86,6 +86,22 @@ public class PlatformRound22AuditTests
         Assert.Equal("mailto:prova@example.org?subject=Ciao", Assert.Single(launch.Targets));
     }
 
+    private sealed class FailingLaunch : IShellLaunch
+    {
+        public OperationResult<bool> Launch(string target) => OperationResult<bool>.Ok(true);
+
+        public Task<OperationResult<bool>> LaunchAsync(string target, CancellationToken ct = default) =>
+            Task.FromResult(OperationResult<bool>.Fail(Diagnostic.Error("OPEN006", "xdg-open exited with 4")));
+    }
+
+    [Fact]
+    public async Task Opening_a_web_address_reports_the_exit_code_of_the_system_opener()
+    {
+        var opened = await new ShellOpener(new FailingLaunch()).OpenUrlAsync("https://example.org", TestContext.Current.CancellationToken);
+
+        Assert.Equal("OPEN006", Assert.Single(opened.Diagnostics).Code);
+    }
+
     [Fact]
     public async Task XdgEmailNeverReceivesARecipientThatIsAMailtoUriOrAnOption()
     {

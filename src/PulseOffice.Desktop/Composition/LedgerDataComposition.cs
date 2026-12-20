@@ -69,6 +69,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<ISheetOutline, SheetOutline>();
         services.AddSingleton<ISheetSort, SheetSorter>();
         services.AddSingleton<ISheetFill, SheetFill>();
+        services.AddSingleton<PulseOffice.Sheets.Engine.Operations.ISheetAutoSum, PulseOffice.Sheets.Engine.Operations.SheetAutoSum>();
         services.AddSingleton<ISheetFilter, SheetFilterService>();
         services.AddSingleton<IFilterValueText, FilterValueText>();
         services.AddSingleton<IStandardFilter, StandardFilter>();

@@ -238,6 +238,8 @@ public sealed class ShellDocumentCommands(
                     [.. kinds.Select(kind => texts[$"properties.custom.kind.{kind.ToString().ToLowerInvariant()}"])])
                 {
                     YesNoKind = Array.IndexOf(kinds, CustomPropertyKind.Boolean),
+                    DateKind = Array.IndexOf(kinds, CustomPropertyKind.Date),
+                    Culture = culture.Culture,
                     Problem = item => customValues.TryStore(KindOf(item), item.Value, culture.Culture, out _) ? null : InvalidValue(KindOf(item), item),
                 },
             ]),

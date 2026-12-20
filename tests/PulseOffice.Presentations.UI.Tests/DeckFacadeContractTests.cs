@@ -33,7 +33,7 @@ public sealed class DeckFacadeContractTests
             Actions.AddSlide(SlideLayout.TitleAndContent, 0);
             var context = new ActiveDeckContext();
             context.Attach(new DeckTarget(Deck, Actions, () => null, () => _current, () => { },
-                _ => { }, () => false, () => null, () => [], _ => { }, index => _current = index, () => null, _ => { }, () => DeckViewMode.Normal, () => null,
+                _ => { }, () => false, () => null, () => [], chosen => Selection = chosen, index => _current = index, () => null, _ => { }, () => DeckViewMode.Normal, () => null,
                 () => new ViewZoom(ViewZoomMode.FitWhole, 1), _ => { }, () => 1, () => false, _ => false,
                 new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null));
             Facade = new DeckFacadeFactory().Create(new DirectDispatcher(), context, Permissions);
@@ -50,6 +50,10 @@ public sealed class DeckFacadeContractTests
         public DeckFacade Facade { get; }
 
         public bool IsReadOnly { get; set; }
+
+        public IReadOnlyList<SlideElement> Selection { get; private set; } = [];
+
+        public int Current => _current;
 
         public void ReadOnly(Action write)
         {
@@ -321,6 +325,14 @@ public sealed class DeckFacadeContractTests
             Assert.Contains("corpo nuovo", f.Facade.Shapes(2));
             Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.SetShapeText(2, 9, "x"));
             f.ReadOnly(() => f.Facade.SetShapeText(2, 1, "x"));
+        },
+        ["SelectShape"] = f =>
+        {
+            Assert.True(f.Facade.SelectShape(2, 1));
+            Assert.Equal(1, f.Current);
+            Assert.Contains(Assert.Single(f.Selection), f.Deck.Slides[1].Elements);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.SelectShape(2, 9));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.SelectShape(9, 1));
         },
         ["PlaceShape"] = f =>
         {

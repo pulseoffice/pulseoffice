@@ -68,7 +68,7 @@ public sealed class DeckAccessibilitySource : IListPanelSource
     }
 
     public bool CanAct(string action, ListPanelRow? row) =>
-        row is not null && _context.Target is not null && (row.Key == TitleKey || Find(row) is { Element: not null });
+        row is not null && _context.Target is not null && (row.Key == TitleKey || Find(row) is not null);
 
     public async Task ActAsync(string action, ListPanelRow? row, CancellationToken ct)
     {
@@ -82,7 +82,12 @@ public sealed class DeckAccessibilitySource : IListPanelSource
             target.Actions.History.Push(new DelegateAction(_texts["listPanel.fix"], redo: () => properties.Title = title, undo: () => properties.Title = before));
             return;
         }
-        if (Find(row) is not { Element: { } element } found) return;
+        if (Find(row) is not { } found) return;
+        if (found.Element is not { } element)
+        {
+            if (await AskAsync(_texts["deck.accessibility.fix.slideTitle"], ct).ConfigureAwait(true) is { } name) target.Actions.RenameSlide(found.Slide, name);
+            return;
+        }
         if (await AskAsync(_texts["folio.accessibility.fix.altText"], ct).ConfigureAwait(true) is not { } description) return;
         target.Actions.ReplaceElement(found.Slide, element with { Content = element.Content with { Description = description } }, "listPanel.fix");
     }

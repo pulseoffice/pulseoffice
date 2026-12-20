@@ -9,8 +9,8 @@ public sealed class NoCredentialStore : ICredentialStore
     public Task<string?> GetSecretAsync(string credentialKey, CancellationToken ct) =>
         Task.FromResult<string?>(null);
 
-    public Task SetSecretAsync(string credentialKey, string secret, CancellationToken ct) =>
-        Task.CompletedTask;
+    public Task<bool> SetSecretAsync(string credentialKey, string secret, CancellationToken ct) =>
+        Task.FromResult(true);
 
     public Task RemoveAsync(string credentialKey, CancellationToken ct) => Task.CompletedTask;
 }

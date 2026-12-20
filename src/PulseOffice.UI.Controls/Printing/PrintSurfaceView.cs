@@ -49,6 +49,8 @@ public sealed record PrintPromptRequest(
     public Action<PrintChoice>? SaveDefaults { get; init; }
 
     public Action? ExportPdf { get; init; }
+
+    public bool SetupOnly { get; init; }
 }
 
 public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFooterOwner, IDialogInitialFocus
@@ -180,15 +182,15 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
 
         var footer = new DialogFooter(density)
             .WithCancel(texts["print.close"], () => Completed?.Invoke(this, null));
-        if (request.SaveDefaults is { } save)
+        if (request.SaveDefaults is { } save && !request.SetupOnly)
             footer = footer.WithAction(texts["print.saveDefaults"], () => save(Choice()));
-        if (request.ExportPdf is { } export)
+        if (request.ExportPdf is { } export && !request.SetupOnly)
             footer = footer.WithAction(texts["print.exportPdf"], () =>
             {
                 Completed?.Invoke(this, null);
                 export();
             });
-        footer = footer.WithAction(texts["print.confirm"], Confirm, out _confirm, primary: true);
+        footer = footer.WithAction(texts[request.SetupOnly ? "print.saveDefaults" : "print.confirm"], Confirm, out _confirm, primary: true);
         if (!request.Capabilities.NativeCopies) footer = footer.WithNote(texts["print.renderedPages"]);
         Footer = footer;
 

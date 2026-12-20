@@ -157,9 +157,18 @@ public sealed class DocxAnnotationsCodec(DocxBlockWriter writer, DocxBlockReader
         durable.CommentsIds = new DocumentFormat.OpenXml.Office2019.Word.Cid.CommentsIds(comments.Select(comment => new DocumentFormat.OpenXml.Office2019.Word.Cid.CommentId
         {
             ParaId = paraIds[comment.Id],
-            DurableId = (context.Paragraphs[comment.Id] ^ 0x5A5A5A5A).ToString("X8", CultureInfo.InvariantCulture),
+            DurableId = Durable(context, comment.Id),
         }));
+        main.AddNewPart<WordCommentsExtensiblePart>().CommentsExtensible = new DocumentFormat.OpenXml.Office2021.Word.CommentsExt.CommentsExtensible(
+            comments.Select(comment => new DocumentFormat.OpenXml.Office2021.Word.CommentsExt.CommentExtensible
+            {
+                DurableId = Durable(context, comment.Id),
+                DateUtc = comment.Date.UtcDateTime,
+            }));
     }
+
+    private static string Durable(DocxWriteContext context, string comment) =>
+        (context.Paragraphs[comment] ^ 0x5A5A5A5A).ToString("X8", CultureInfo.InvariantCulture);
 
     public void ReadComments(MainDocumentPart main, DocxReadContext context)
     {

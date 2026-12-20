@@ -16,26 +16,42 @@ public sealed class DeckSlideStatus : IDeckSlideStatus
 
     private readonly IActiveDeckContext _context;
     private readonly ITextCatalog _texts;
+    private readonly IStatusBarService _status;
 
     public DeckSlideStatus(IActiveDeckContext context, IStatusBarService status, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(status);
+        _status = status;
         _context = context;
         _texts = texts;
         Segment = status.Register(SegmentId, StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Presentations);
+        NotesToggle = status.Register(NotesToggleId, StatusSegmentKind.Permanent, PulseOffice.Foundation.Modules.ModuleKind.Presentations);
+        NotesToggle.CommandId = "deck.view.notesPane";
         context.Changed += (_, _) => Update();
+        context.WindowChanged += (_, window) => Write(window);
         texts.LanguageChanged += (_, _) => Update();
         Update();
     }
 
     public StatusSegment Segment { get; }
 
+    public const string NotesToggleId = "deck.notesToggle";
+
+    public StatusSegment NotesToggle { get; }
+
     public void Update()
     {
-        if (_context.Target is not { } target || target.Deck.Slides.Count == 0 || target.CurrentSlide() is not { } slide)
+        foreach (var window in _context.Windows) Write(window);
+    }
+
+    private void Write(DeckWindowTarget window)
+    {
+        using var writing = _status.WritingFor(window.Owner is { } owner ? Avalonia.Controls.TopLevel.GetTopLevel(owner) : null);
+        if (window.Target is not { } target || target.Deck.Slides.Count == 0 || target.CurrentSlide() is not { } slide)
         {
             Segment.IsVisible = false;
+            NotesToggle.IsVisible = false;
             return;
         }
         var position = _texts.Format("deck.status.slide", target.Deck.IndexOf(slide) + 1, target.Deck.Slides.Count);
@@ -44,5 +60,9 @@ public sealed class DeckSlideStatus : IDeckSlideStatus
         Segment.Text = $"{position} · {_texts[layoutKey]}{notes}";
         Segment.AccessibleName = Segment.Text;
         Segment.IsVisible = true;
+        NotesToggle.Text = _texts["deck.status.notesToggle"];
+        NotesToggle.Tooltip = _texts["deck.status.notesToggle.tip"];
+        NotesToggle.AccessibleName = NotesToggle.Tooltip;
+        NotesToggle.IsVisible = true;
     }
 }

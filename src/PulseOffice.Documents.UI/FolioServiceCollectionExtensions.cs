@@ -135,6 +135,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioPageStatus, FolioPageStatus>();
         services.AddSingleton<IFolioWordTally, FolioWordTally>();
         services.AddSingleton<IFolioWordStatus, FolioWordStatus>();
+        services.AddSingleton<IFolioLanguageStatus, FolioLanguageStatus>();
         services.AddSingleton<FolioNavigatorSource>();
         services.AddSingleton<FolioFieldCatalog>();
         services.AddSingleton<Fields.IFolioFieldInsertion, Fields.FolioFieldInsertion>();

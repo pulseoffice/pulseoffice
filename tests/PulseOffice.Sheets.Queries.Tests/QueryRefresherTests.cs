@@ -15,8 +15,8 @@ public class QueryRefresherTests : IDisposable
         public Task<string?> GetSecretAsync(string credentialKey, CancellationToken ct) =>
             Task.FromResult<string?>(null);
 
-        public Task SetSecretAsync(string credentialKey, string secret, CancellationToken ct) =>
-            Task.CompletedTask;
+        public Task<bool> SetSecretAsync(string credentialKey, string secret, CancellationToken ct) =>
+            Task.FromResult(true);
 
         public Task RemoveAsync(string credentialKey, CancellationToken ct) => Task.CompletedTask;
     }
@@ -27,8 +27,8 @@ public class QueryRefresherTests : IDisposable
 
         public ConnectionDescriptor? Find(string id) => id == connection.Id ? connection : null;
 
-        public Task SaveAsync(ConnectionDescriptor descriptor, string? secret, CancellationToken ct = default) =>
-            Task.CompletedTask;
+        public Task<bool> SaveAsync(ConnectionDescriptor descriptor, string? secret, CancellationToken ct = default) =>
+            Task.FromResult(true);
 
         public Task RemoveAsync(string id, CancellationToken ct = default) => Task.CompletedTask;
     }
@@ -332,8 +332,8 @@ public class FileConnectionDirectoryTests : IDisposable
         public Task<string?> GetSecretAsync(string credentialKey, CancellationToken ct) =>
             Task.FromResult<string?>(null);
 
-        public Task SetSecretAsync(string credentialKey, string secret, CancellationToken ct) =>
-            Task.CompletedTask;
+        public Task<bool> SetSecretAsync(string credentialKey, string secret, CancellationToken ct) =>
+            Task.FromResult(true);
 
         public Task RemoveAsync(string credentialKey, CancellationToken ct) => Task.CompletedTask;
     }
@@ -404,10 +404,10 @@ public class ConnessioniScritteTests : IDisposable
         public Task<string?> GetSecretAsync(string credentialKey, CancellationToken ct) =>
             Task.FromResult(_secrets.GetValueOrDefault(credentialKey));
 
-        public Task SetSecretAsync(string credentialKey, string secret, CancellationToken ct)
+        public Task<bool> SetSecretAsync(string credentialKey, string secret, CancellationToken ct)
         {
             _secrets[credentialKey] = secret;
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
 
         public Task RemoveAsync(string credentialKey, CancellationToken ct)
@@ -485,10 +485,10 @@ public class ConnessioniInChiaroTests : IDisposable
         public Task<string?> GetSecretAsync(string credentialKey, CancellationToken ct) =>
             Task.FromResult(_secrets.GetValueOrDefault(credentialKey));
 
-        public Task SetSecretAsync(string credentialKey, string secret, CancellationToken ct)
+        public Task<bool> SetSecretAsync(string credentialKey, string secret, CancellationToken ct)
         {
             _secrets[credentialKey] = secret;
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
 
         public Task RemoveAsync(string credentialKey, CancellationToken ct)

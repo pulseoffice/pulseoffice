@@ -211,7 +211,10 @@ public sealed class ShellComposition(IServiceProvider services)
             styleSources, new PulseOffice.UI.Controls.StylePanels.StylesPanelServices(
                 _services.GetRequiredService<PulseOffice.UI.Controls.StylePanels.IStyleRecents>(),
                 _services.GetRequiredService<IIconCatalog>(),
-                _services.GetRequiredService<ITextCatalog>()))));
+                _services.GetRequiredService<ITextCatalog>())
+            {
+                Fonts = _services.GetService<PulseOffice.UI.Controls.Fonts.IDisplayFonts>(),
+            })));
         registry.RegisterRange(_services.GetRequiredService<LedgerPivotCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerStructureCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerSheetCommands>().GetCommands());

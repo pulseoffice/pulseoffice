@@ -148,8 +148,9 @@ internal sealed class GridOverlayPainter(
 
         if (_paginated != sheet)
         {
+            ForgetPageBreaks();
             options.AutomaticPageBreaks = sheet.Owner is { } workbook ? automaticBreaks.Of(workbook, sheet) : PulseOffice.Sheets.Printing.SheetPageBreaks.None;
-            _paginated = sheet;
+            Follow(sheet);
         }
         var automatic = options.AutomaticPageBreaks;
         PaintBreakLines(context, new Pen(brush, 1.5) { DashStyle = DashStyle.Dash }, automatic.Rows, automatic.Columns, visible);
@@ -159,8 +160,40 @@ internal sealed class GridOverlayPainter(
 
     private Worksheet? _paginated;
 
+    private void Follow(Worksheet sheet)
+    {
+        _paginated = sheet;
+        sheet.ContentChanged += OnCellChanged;
+        sheet.Cleared += OnSheetChanged;
+        sheet.RowVisibilityChanged += OnSheetChanged;
+        sheet.MergesChanged += OnSheetChanged;
+        sheet.Layout.GeometryChanged += OnLayoutChanged;
+    }
+
+    public event Action? PageBreaksOutdated;
+
+    private void OnCellChanged(Worksheet sheet, CellAddress address) => Outdate();
+
+    private void OnSheetChanged(Worksheet sheet) => Outdate();
+
+    private void OnLayoutChanged(SheetLayout layout) => Outdate();
+
+    private void Outdate()
+    {
+        ForgetPageBreaks();
+        PageBreaksOutdated?.Invoke();
+    }
+
     public void ForgetPageBreaks()
     {
+        if (_paginated is { } sheet)
+        {
+            sheet.ContentChanged -= OnCellChanged;
+            sheet.Cleared -= OnSheetChanged;
+            sheet.RowVisibilityChanged -= OnSheetChanged;
+            sheet.MergesChanged -= OnSheetChanged;
+            sheet.Layout.GeometryChanged -= OnLayoutChanged;
+        }
         _paginated = null;
         options.AutomaticPageBreaks = PulseOffice.Sheets.Printing.SheetPageBreaks.None;
     }

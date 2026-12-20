@@ -160,7 +160,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckLinkResolver, PulseOffice.Presentations.UI.DeckLinkResolver>();
         services.AddSingleton<PulseOffice.Platform.IExecutableFileTypes, PulseOffice.Platform.ExecutableFileTypes>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IEmbeddedFileLauncher, PulseOffice.UI.Controls.Objects.EmbeddedFileLauncher>();
-        services.AddSingleton<PulseOffice.UI.Controls.Objects.IInAppFileOpener>(s => new PulseOffice.Shell.EmbeddedDocumentOpener(s.GetRequiredService<PulseOffice.Shell.IDocumentOpenRouter>, s.GetRequiredService<PulseOffice.Shell.IDocumentWorkspace>));
+        services.AddSingleton<PulseOffice.UI.Controls.Objects.IInAppFileOpener>(s => new PulseOffice.Shell.EmbeddedDocumentOpener(s.GetRequiredService<PulseOffice.Shell.IDocumentOpenRouter>, s.GetRequiredService<PulseOffice.Shell.IDocumentWorkspace>, s.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IMediaPlayer, PulseOffice.UI.Controls.Objects.MediaPlayer>();
         services.AddSingleton<PulseOffice.Drawing.Assets.Gif.IGifCodec, PulseOffice.Drawing.Assets.Gif.GifCodec>();
         services.AddSingleton<PulseOffice.Presentations.Remote.IRemoteSession, PulseOffice.Presentations.Remote.RemoteSession>();
@@ -220,6 +220,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Shell.IDocumentModuleOf>(s => s.GetRequiredService<PulseOffice.Shell.DocumentOpenRouter>());
         services.AddSingleton<PulseOffice.Shell.IUnattendedOpening, PulseOffice.Shell.UnattendedOpening>();
         services.AddSingleton<PulseOffice.Shell.IDocumentArrivals, PulseOffice.Shell.DocumentArrivals>();
+        services.AddSingleton<PulseOffice.Shell.IDragPictureOverlay, PulseOffice.Shell.DragPictureOverlay>();
         services.AddSingleton<PulseOffice.Shell.IExchangeDragDrop, PulseOffice.Shell.ExchangeDragDrop>();
         services.AddSingleton<PulseOffice.Shell.IHtmlTableGrids, PulseOffice.Shell.HtmlTableGrids>();
 

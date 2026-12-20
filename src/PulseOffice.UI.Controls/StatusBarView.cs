@@ -87,6 +87,23 @@ public sealed class StatusBarView : ContentControl
         _pendingRefresh = Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(Refresh);
     }
 
+    private static ContextMenu OptionsMenu(StatusSegment segment)
+    {
+        var menu = new ContextMenu();
+        foreach (var option in segment.Options)
+        {
+            var item = new MenuItem { Header = option.Label, ToggleType = MenuItemToggleType.CheckBox };
+            item.Click += (_, _) => option.Toggle();
+            menu.Items.Add(item);
+        }
+
+        menu.Opening += (_, _) =>
+        {
+            foreach (var (item, option) in menu.Items.OfType<MenuItem>().Zip(segment.Options)) item.IsChecked = option.IsChecked();
+        };
+        return menu;
+    }
+
     public void UseHistory(Control button) => _historySlot.Content = button;
 
     public void UseZoom(Control button) => _zoomSlot.Content = button;
@@ -144,7 +161,8 @@ public sealed class StatusBarView : ContentControl
         _left.Children.Clear();
         _right.Children.Clear();
 
-        foreach (var segment in _status.Segments.Where(_status.IsShown))
+        var window = TopLevel.GetTopLevel(this);
+        foreach (var segment in _status.Segments.Where(segment => _status.IsShownIn(window, segment)))
         {
             if (segment.Accept is not null)
             {
@@ -157,7 +175,7 @@ public sealed class StatusBarView : ContentControl
 
             var block = new TextBlock
             {
-                Text = segment.Text,
+                Text = Shown(segment).Text,
                 FontSize = _metrics.FontSizeSmall,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis,
@@ -169,10 +187,10 @@ public sealed class StatusBarView : ContentControl
                     ? Palette.Keys.TextPrimary
                     : Palette.Keys.TextSecondary);
 
-            ToolTip.SetTip(block, segment.Tooltip ?? segment.Text);
+            ToolTip.SetTip(block, Shown(segment).Tooltip ?? Shown(segment).Text);
             if (segment.Kind == StatusSegmentKind.Transient)
             {
-                Avalonia.Automation.AutomationProperties.SetName(block, segment.Text);
+                Avalonia.Automation.AutomationProperties.SetName(block, Shown(segment).Text);
                 Avalonia.Automation.AutomationProperties.SetLiveSetting(block, Avalonia.Automation.AutomationLiveSetting.Polite);
             }
             Control shown = block;
@@ -189,11 +207,12 @@ public sealed class StatusBarView : ContentControl
                     VerticalContentAlignment = VerticalAlignment.Center,
                 };
                 link.Classes.Add("ribbon");
-                ToolTip.SetTip(link, segment.Tooltip ?? segment.Text);
-                Avalonia.Automation.AutomationProperties.SetName(link, segment.Text);
+                ToolTip.SetTip(link, Shown(segment).Tooltip ?? Shown(segment).Text);
+                Avalonia.Automation.AutomationProperties.SetName(link, Shown(segment).Text);
                 link.Click += (_, _) => CommandRequested?.Invoke(this, commandId);
                 shown = link;
             }
+            if (segment.Options.Count > 0) shown.ContextMenu = OptionsMenu(segment);
             DockPanel.SetDock(shown, Dock.Left);
 
             if (segment.Kind == StatusSegmentKind.Permanent) _right.Children.Add(shown);
@@ -271,6 +290,8 @@ public sealed class StatusBarView : ContentControl
 
     public TextBox? InputOf(string id) => _inputs.TryGetValue(id, out var input) ? input : null;
 
+    private StatusSegmentState Shown(StatusSegment segment) => _status.StateIn(TopLevel.GetTopLevel(this), segment);
+
     private TextBox InputFor(StatusSegment segment)
     {
         if (!_inputs.TryGetValue(segment.Id, out var input))
@@ -296,13 +317,13 @@ public sealed class StatusBarView : ContentControl
             input.LostFocus += (_, _) =>
             {
                 input.BorderThickness = new Thickness(0);
-                input.Text = segment.Text;
+                input.Text = Shown(segment).Text;
             };
             input.KeyDown += (_, e) =>
             {
                 if (e.Key == Avalonia.Input.Key.Escape)
                 {
-                    input.Text = segment.Text;
+                    input.Text = Shown(segment).Text;
                     ReturnFocus(input);
                     e.Handled = true;
                 }
@@ -310,7 +331,7 @@ public sealed class StatusBarView : ContentControl
                 {
                     if (segment.Accept?.Invoke(input.Text ?? string.Empty) == true)
                     {
-                        input.Text = segment.Text;
+                        input.Text = Shown(segment).Text;
                         ReturnFocus(input);
                     }
                     else input.SelectAll();
@@ -326,9 +347,9 @@ public sealed class StatusBarView : ContentControl
                 }, Avalonia.Threading.DispatcherPriority.Background);
             _inputs[segment.Id] = input;
         }
-        if (!input.IsFocused) input.Text = segment.Text;
-        Avalonia.Automation.AutomationProperties.SetName(input, segment.AccessibleName ?? segment.Text);
-        ToolTip.SetTip(input, segment.Tooltip ?? segment.Text);
+        if (!input.IsFocused) input.Text = Shown(segment).Text;
+        Avalonia.Automation.AutomationProperties.SetName(input, Shown(segment).AccessibleName ?? Shown(segment).Text);
+        ToolTip.SetTip(input, Shown(segment).Tooltip ?? Shown(segment).Text);
         (input.Parent as Panel)?.Children.Remove(input);
         return input;
     }

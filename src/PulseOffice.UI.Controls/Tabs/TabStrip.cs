@@ -246,7 +246,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
         var wanted = named is null ? 0 : named.Width + FittedPadding * 2;
         var iconWidth = iconTabs == 0 ? 0 : Math.Clamp((room - wanted) / iconTabs, NarrowestIconTab, WidestIconTab);
         var free = room - iconTabs * iconWidth;
-        if (named is not null && free < WidestIconTab)
+        if (named is not null && free < Math.Max(WidestIconTab, named.Width + FittedPadding * 2))
         {
             if (Icon(_selected) is null || room / texts.Count < NarrowestIconTab) return null;
             var even = Math.Min(WidestIconTab, room / texts.Count);
@@ -281,11 +281,16 @@ public abstract class TabStrip<TItem> : ThemedSurface
         text.MaxLineCount = 1;
     }
 
-    private void DrawIconTab(DrawingContext context, Rect bounds, IconGeometry icon, bool hovered)
+    private const double IconIndicator = 2.5;
+
+    private void DrawIconTab(DrawingContext context, Rect bounds, IconGeometry icon, bool selected, bool hovered)
     {
-        if (hovered)
+        if (hovered && !selected)
             context.DrawRectangle(Themed(Palette.Keys.Hover, Brushes.Transparent), null, new RoundedRect(bounds.Deflate(new Thickness(1, 3, 1, 5)), Metrics.RadiusTight));
-        var brush = Themed(hovered ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary, Accent());
+        if (selected)
+            context.DrawRectangle(Accent(), null, new RoundedRect(new Rect(bounds.X + 3, bounds.Bottom - IconIndicator, Math.Max(4, bounds.Width - 6), IconIndicator), IconIndicator / 2, IconIndicator / 2, 0, 0));
+        var brush = selected ? this.FindResource("PulseAccentText") as IBrush ?? Accent()
+            : Themed(hovered ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary, Accent());
         var scale = TabIconSize / IconGeometry.Grid;
         var origin = new Point(bounds.X + (bounds.Width - TabIconSize) / 2, bounds.Y + (bounds.Height - TabIconSize) / 2 - 1);
         using var _ = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(origin.X, origin.Y));
@@ -334,7 +339,7 @@ public abstract class TabStrip<TItem> : ThemedSurface
             if (index < _items.Count)
             {
                 context.FillRectangle(Brushes.Transparent, bounds);
-                if (icon is not null) DrawIconTab(context, bounds, icon, index == _hovered);
+                if (icon is not null) DrawIconTab(context, bounds, icon, index == _selected, index == _hovered);
                 else DrawTab(context, _items[index], bounds, text, index == _selected, index == _hovered);
                 if (index == _selected && IsFocused && _keyboardFocus) DrawFocus(context, bounds);
             }

@@ -12,6 +12,8 @@ public sealed class FolioFindTarget(
     private const string WholeWords = "wholeWords";
     private const string Regex = "regex";
     private const string Wildcards = "wildcards";
+    private const string SelectionOnly = "selectionOnly";
+    private const string Similar = "similar";
     private const string Find = "find";
     private const string Replacement = "replace";
     private const string ParagraphStyle = "ParagraphStyle";
@@ -24,6 +26,8 @@ public sealed class FolioFindTarget(
         new(WholeWords, "folio.find.wholeWords", previous?.WholeWords ?? false),
         new(Regex, "find.regex", previous?.Regex ?? false),
         new(Wildcards, "folio.find.wildcards", previous?.Wildcards ?? false),
+        new(Similar, "folio.find.similar", previous?.Similar ?? false),
+        new(SelectionOnly, "folio.find.selectionOnly", commands.SelectionScope(editor) is { } scope && scope.Start.ParagraphId != scope.End.ParagraphId),
     ];
 
     public IReadOnlyList<FindChoice> Choices => withFormats ? [.. ChoicesFor(Find), .. ChoicesFor(Replacement)] : [];
@@ -67,6 +71,8 @@ public sealed class FolioFindTarget(
         return new(request.Query, request.Has(MatchCase), request.Has(WholeWords), request.Has(Regex))
         {
             Wildcards = request.Has(Wildcards),
+            Similar = request.Has(Similar),
+            Within = request.Has(SelectionOnly) ? commands.SelectionScope(editor) ?? new DocumentRange(editor.Caret, editor.Caret) : null,
             Format = FormatOf(request, Find),
         };
     }

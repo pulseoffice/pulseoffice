@@ -8,7 +8,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.StylePanels;
 
-public sealed class StylePreviewPainter(DesignTokens.Metrics metrics, ITextDecorationFactory? decorations = null)
+public sealed class StylePreviewPainter(DesignTokens.Metrics metrics, ITextDecorationFactory? decorations = null, Fonts.IDisplayFonts? fonts = null)
 {
     private readonly ITextDecorationFactory _decorations = decorations ?? new TextDecorationFactory();
 
@@ -76,7 +76,7 @@ public sealed class StylePreviewPainter(DesignTokens.Metrics metrics, ITextDecor
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        if (preview?.Font is { Length: > 0 } font) title.FontFamily = new FontFamily(font + ", " + FontFamily.Default.Name);
+        if (preview?.Font is { Length: > 0 } font) title.FontFamily = fonts?.Resolve(font) ?? new FontFamily(font + ", " + FontFamily.Default.Name);
         if (preview?.Foreground is { } ink && Parse(ink) is { } color && Readable(color, preview.Background is not null)) title.Foreground = new SolidColorBrush(color);
         else title.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 

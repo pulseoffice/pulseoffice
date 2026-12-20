@@ -51,5 +51,7 @@ public sealed class DeckPrintLayoutTests
         public string BuildHtml(Presentation deck) => throw new NotSupportedException();
 
         public int WriteHtml(Presentation deck, TextWriter writer) => throw new NotSupportedException();
+
+        public IReadOnlyList<string> SvgSlides(Presentation deck, IReadOnlyList<Slide> slides) => throw new NotSupportedException();
     }
 }

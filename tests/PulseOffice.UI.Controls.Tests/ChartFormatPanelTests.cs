@@ -61,6 +61,25 @@ public sealed class ChartFormatPanelTests
     }
 
     [Fact]
+    public Task The_type_section_is_a_thumbnail_gallery_whose_tile_changes_the_type() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var texts = new TextCatalog(UiLanguage.English);
+        var tiles = new ChartTypeTiles(new ChartRenderer(texts), new ChartSampleData(texts), new ChartFamilyCatalog(), texts);
+        var sections = new ChartFormatSections(new ChartSettingsMapper(), new ChartFamilyCatalog(), texts, tiles: tiles);
+        var target = new Target(Chart);
+
+        var section = sections.Sections(target).First(candidate => candidate.Key == ChartPartFocus.TypeSection).Build();
+        var buttons = section.GetLogicalDescendants().OfType<Avalonia.Controls.Button>().ToList();
+        var checkedType = Assert.Single(buttons, button => button.Classes.Contains("checked")).Tag;
+        var other = buttons.First(button => !button.Classes.Contains("checked"));
+        other.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+
+        Assert.Equal(ChartType.Column, checkedType);
+        Assert.Equal(other.Tag, target.Current.Type);
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
     public void A_target_without_a_chart_source_gets_no_chart_section()
     {
         Assert.Empty(Sections().Sections(new Target(Chart, chartSource: false)));
@@ -117,6 +136,20 @@ public sealed class ChartFormatPanelTests
         Assert.Equal("chartLegend", requests.Requested);
         Assert.Equal("chartLegend", focus.Take());
         Assert.Null(focus.Take());
+    }
+
+    [Fact]
+    public void A_point_on_an_axis_names_the_axis_until_a_section_opens_without_a_point()
+    {
+        var focus = new ChartPartFocus(new FormatPanelRequests());
+
+        focus.Point(Chart, new Rect(0, 0, 600, 400), new Point(30, 200));
+
+        Assert.Equal(ChartAxisRole.Value, focus.Axis);
+        Assert.Equal("chartAxes", focus.Take());
+        Assert.Equal(ChartAxisRole.Value, focus.Axis);
+        Assert.Null(focus.Take());
+        Assert.Null(focus.Axis);
     }
 
     private static readonly ChartEditSource Ranged = new()

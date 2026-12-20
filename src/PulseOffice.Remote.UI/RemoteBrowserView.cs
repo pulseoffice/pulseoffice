@@ -465,6 +465,8 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         {
             Note(_texts.Format("remote.signedIn", connection.Name));
             Reload(connection.Name);
+            if (outcome.Diagnostics.FirstOrDefault(item => item.Code == "CLOUD020") is not null)
+                Warn(_texts.Format("remote.tokenNotStored", connection.Name));
             return;
         }
 

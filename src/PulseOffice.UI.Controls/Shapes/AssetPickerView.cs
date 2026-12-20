@@ -50,11 +50,17 @@ public sealed class AssetPickerView : UserControl, IDialogContent
         Avalonia.Automation.AutomationProperties.SetName(search, texts["asset.search"]);
         Avalonia.Automation.AutomationProperties.SetName(_packs, texts["asset.allPacks"]);
         search.TextChanged += (_, _) => _ = ShowAsync(search.Text ?? string.Empty);
+        search.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Avalonia.Input.Key.Escape || string.IsNullOrEmpty(search.Text)) return;
+            search.Text = string.Empty;
+            e.Handled = true;
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
         var packs = library.Packs.ToList();
         _packIds = [.. packs.Select(pack => pack.Id)];
         _packs.ItemsSource = new[] { texts["asset.allPacks"] }
-            .Concat(packs.Select(pack => pack.DisplayName + " — " + pack.License.SpdxId))
+            .Concat(packs.Select(pack => PackLabel(pack, packs)))
             .ToList();
 
         _packs.SelectedIndex = 0;
@@ -91,6 +97,19 @@ public sealed class AssetPickerView : UserControl, IDialogContent
     }
 
     public Task Searched { get; private set; }
+
+    public IReadOnlyList<string> PackLabels => [.. (_packs.ItemsSource as IEnumerable<string>) ?? []];
+
+    private static string PackLabel(PulseOffice.Drawing.Assets.AssetPack pack, IReadOnlyList<PulseOffice.Drawing.Assets.AssetPack> packs)
+    {
+        var label = pack.DisplayName + " — " + pack.License.SpdxId;
+        var namesakes = packs.Where(other => string.Equals(other.DisplayName, pack.DisplayName, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        if (namesakes.Count < 2) return label;
+        var distinct = namesakes.Select(other => other.Version).Distinct(StringComparer.Ordinal).Count() == namesakes.Count && pack.Version is { Length: > 0 }
+            ? pack.Version
+            : pack.Id;
+        return label + " (" + distinct + ")";
+    }
 
     public int ShownCount => _results.Children.Count;
 

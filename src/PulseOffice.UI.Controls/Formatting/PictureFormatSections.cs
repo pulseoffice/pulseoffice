@@ -10,7 +10,8 @@ using PulseOffice.UI.Theming;
 namespace PulseOffice.UI.Controls.Formatting;
 
 public sealed record PictureFormatServices(
-    ITextCatalog Texts, IBitmapPixels Pixels, IRasterRecolor Recolor, IColorCorrectionPresets Presets, IPictureCropSession Crop);
+    ITextCatalog Texts, IBitmapPixels Pixels, IRasterRecolor Recolor, IColorCorrectionPresets Presets, IPictureCropSession Crop,
+    IScreenColourPicker? Screen = null);
 
 public sealed class PictureFormatSections(PictureFormatServices services, InterfaceDensity density = InterfaceDensity.Compact, IFormatFields? fields = null) : IFormatSectionProvider
 {

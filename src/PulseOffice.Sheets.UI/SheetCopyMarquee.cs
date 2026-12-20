@@ -15,8 +15,10 @@ public interface ISheetCopyMarquee
     event EventHandler? Changed;
 }
 
-public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>? exchange = null) : ISheetCopyMarquee
+public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>? exchange = null, PulseOffice.Shell.IAppActivations? activations = null) : ISheetCopyMarquee
 {
+    private bool _watching;
+
     private bool _listening;
 
     private bool _markedSincePublish;
@@ -34,7 +36,28 @@ public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>?
         Listen();
         _marked = (new WeakReference<Workbook>(workbook), new WeakReference<Worksheet>(sheet), range);
         _markedSincePublish = true;
+        Watch(true);
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Watch(bool on)
+    {
+        if (activations is null || exchange is null || _watching == on) return;
+        _watching = on;
+        if (on) activations.Activated += OnActivated;
+        else activations.Activated -= OnActivated;
+    }
+
+    private async void OnActivated(object? sender, EventArgs e)
+    {
+        if (exchange is null || _marked is null) return;
+        try
+        {
+            if (!await exchange().HoldsLastAsync().ConfigureAwait(true)) Clear();
+        }
+        catch (Exception failure) when (failure is InvalidOperationException or System.Runtime.InteropServices.ExternalException or IOException)
+        {
+        }
     }
 
     private void Listen()
@@ -52,6 +75,7 @@ public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>?
     {
         if (_marked is null) return;
         _marked = null;
+        Watch(false);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

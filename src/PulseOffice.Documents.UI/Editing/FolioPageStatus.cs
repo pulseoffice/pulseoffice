@@ -71,29 +71,41 @@ public sealed class FolioPageStatus : IFolioPageStatus
     private readonly IActiveFolioContext _context;
     private readonly IFolioPageJump _jump;
     private readonly ITextCatalog _texts;
-    private FolioEditor? _watched;
+    private readonly IStatusBarService _status;
+    private readonly FolioWindowWatch _windows;
 
     public FolioPageStatus(IActiveFolioContext context, IStatusBarService status, IFolioPageJump jump, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(status);
+        _status = status;
         _context = context;
         _jump = jump;
         _texts = texts;
         Segment = status.Register(SegmentId, StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Documents);
         Segment.Accept = Accept;
-        context.Changed += (_, _) => Watch();
+        Tracking = status.Register(TrackingId, StatusSegmentKind.Permanent, PulseOffice.Foundation.Modules.ModuleKind.Documents);
+        Tracking.CommandId = "folio.changes.record";
+        _windows = new FolioWindowWatch(context, Write, outsideHistory: true);
         texts.LanguageChanged += (_, _) => Update();
-        Watch();
+        _windows.Refresh();
     }
 
     public StatusSegment Segment { get; }
 
-    public void Update()
+    public const string TrackingId = "folio.tracking";
+
+    public StatusSegment Tracking { get; }
+
+    public void Update() => _windows.Refresh();
+
+    private void Write(FolioWindowTarget window)
     {
+        using var writing = _status.WritingFor(window.Owner is { } owner ? Avalonia.Controls.TopLevel.GetTopLevel(owner) : null);
+        UpdateTracking(window.Target?.Editor);
         Segment.AccessibleName = _texts["folio.goToPage.status"];
         Segment.Tooltip = _texts["folio.goToPage.tooltip"];
-        if (_context.Target?.Editor is not { } editor || editor.Layout.Pages.Count == 0)
+        if (window.Target?.Editor is not { } editor || editor.Layout.Pages.Count == 0)
         {
             Segment.IsVisible = false;
             return;
@@ -102,6 +114,20 @@ public sealed class FolioPageStatus : IFolioPageStatus
         Segment.Text = editor.Progressive is { IsPending: true } pending
             ? _texts.Format("folio.goToPage.counting", _jump.PageOf(editor, editor.Caret), Math.Max(pending.PagesSoFar, editor.Layout.Pages.Count))
             : _texts.Format("folio.goToPage.position", _jump.PageOf(editor, editor.Caret), editor.Layout.Pages.Count);
+    }
+
+    private void UpdateTracking(FolioEditor? shown)
+    {
+        if (shown is not { } editor)
+        {
+            Tracking.IsVisible = false;
+            return;
+        }
+
+        Tracking.Text = _texts[editor.Document.Changes.IsRecording ? "folio.status.tracking.on" : "folio.status.tracking.off"];
+        Tracking.Tooltip = _texts["folio.status.tracking.tip"];
+        Tracking.AccessibleName = Tracking.Text;
+        Tracking.IsVisible = true;
     }
 
     private bool Accept(string typed)
@@ -113,18 +139,4 @@ public sealed class FolioPageStatus : IFolioPageStatus
         Update();
         return moved;
     }
-
-    private void Watch()
-    {
-        var editor = _context.Target?.Editor;
-        if (!ReferenceEquals(editor, _watched))
-        {
-            if (_watched is not null) _watched.Changed -= OnEditorChanged;
-            _watched = editor;
-            if (editor is not null) editor.Changed += OnEditorChanged;
-        }
-        Update();
-    }
-
-    private void OnEditorChanged(object? sender, EventArgs e) => Update();
 }

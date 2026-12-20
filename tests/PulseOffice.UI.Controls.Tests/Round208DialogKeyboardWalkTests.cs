@@ -60,7 +60,8 @@ public sealed class Round208DialogKeyboardWalkTests
             Data = _ => data,
         };
         return new ChartPickerView(request, new ChartPickerServices(
-            new ChartFamilyCatalog(), new ChartRecommender(), new ChartSampleData(_texts), new ChartRenderer(_texts), mapper, new IconCatalog(), _texts));
+            new ChartFamilyCatalog(), new ChartRecommender(), new ChartSampleData(_texts), new ChartRenderer(_texts), mapper, new IconCatalog(), _texts,
+            new ChartTypeTiles(new ChartRenderer(_texts), new ChartSampleData(_texts), new ChartFamilyCatalog(), _texts)));
     }
 
     private Control TableLook() => new TableLookOptionsView(_texts, headerRow: true, TableBanding.Standard);

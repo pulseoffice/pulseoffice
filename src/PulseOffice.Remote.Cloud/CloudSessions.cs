@@ -38,9 +38,9 @@ public sealed class CloudSessions(
         var tokens = await flow.SignInAsync(application.Value!, ct).ConfigureAwait(false);
         if (!tokens.Succeeded) return OperationResult<bool>.Fail(tokens.Diagnostics[0]);
 
-        await KeepAsync(connection, tokens.Value!, ct).ConfigureAwait(false);
-
-        return OperationResult<bool>.Ok(true);
+        return await KeepAsync(connection, tokens.Value!, ct).ConfigureAwait(false)
+            ? OperationResult<bool>.Ok(true)
+            : OperationResult<bool>.Ok(true, [Diagnostic.Warning("CLOUD020", "The system keychain refused the sign-in token; it lasts only for this session.")]);
     }
 
     public async Task SignOutAsync(RemoteConnection connection, CancellationToken ct = default)
@@ -99,13 +99,12 @@ public sealed class CloudSessions(
         return OperationResult<string>.Ok(renewed.Value!.Access);
     }
 
-    private async Task KeepAsync(RemoteConnection connection, OAuthTokens tokens, CancellationToken ct)
+    private async Task<bool> KeepAsync(RemoteConnection connection, OAuthTokens tokens, CancellationToken ct)
     {
         _live[connection.Name] = tokens;
 
-        if (tokens.Refresh is { Length: > 0 } refresh)
-            await vaults.Current.WriteAsync("PulseOffice", connection.TokenKey, refresh, ct)
-                .ConfigureAwait(false);
+        return tokens.Refresh is not { Length: > 0 } refresh
+            || await vaults.Current.WriteAsync("PulseOffice", connection.TokenKey, refresh, ct).ConfigureAwait(false);
     }
 }
 

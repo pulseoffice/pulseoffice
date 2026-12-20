@@ -23,7 +23,9 @@ public sealed record ShortcutEditorServices(
     IGestureNotation Notation,
     IShortcutCapture Capture,
     IIconCatalog Icons,
-    ITextCatalog Texts);
+    ITextCatalog Texts,
+    IShortcutFile Files,
+    PulseOffice.Platform.IFileDialogService FileDialogs);
 
 public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFooterOwner
 {
@@ -90,6 +92,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
+            .WithAction(Texts["shortcuts.editor.export"], () => _ = ExportAsync())
+            .WithAction(Texts["shortcuts.editor.import"], () => _ = ImportAsync())
             .WithAction(Texts["shortcuts.editor.restoreAll"], () =>
             {
                 ClearMessage();
@@ -510,6 +514,57 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         ClearMessage();
         _draft.Assign(id, chord, reassign: false);
         _capture.Focus();
+    }
+
+    private IReadOnlyList<PulseOffice.Platform.FileFilter> FileFilters =>
+        [new PulseOffice.Platform.FileFilter(Texts["shortcuts.editor.fileType"], ["json"])];
+
+    private async Task ExportAsync()
+    {
+        var text = _services.Files.Write(_draft.Customizations());
+        await using var file = await _services.FileDialogs.SaveFileAsync(
+            Texts["shortcuts.editor.export"], "shortcuts.json", FileFilters).ConfigureAwait(true);
+        if (file is null) return;
+
+        try
+        {
+            await using var stream = await file.OpenWrite(CancellationToken.None).ConfigureAwait(true);
+            await using var writer = new StreamWriter(stream);
+            await writer.WriteAsync(text).ConfigureAwait(true);
+            Warn(Texts.Format("shortcuts.editor.exported", file.Name), offerReassign: false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Fail(Texts.Format("shortcuts.editor.fileFailed", file.Name));
+        }
+    }
+
+    private async Task ImportAsync()
+    {
+        await using var file = await _services.FileDialogs.OpenFileAsync(Texts["shortcuts.editor.import"], FileFilters).ConfigureAwait(true);
+        if (file is null) return;
+
+        string text;
+        try
+        {
+            await using var stream = await file.OpenRead(CancellationToken.None).ConfigureAwait(true);
+            using var reader = new StreamReader(stream);
+            text = await reader.ReadToEndAsync().ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Fail(Texts.Format("shortcuts.editor.fileFailed", file.Name));
+            return;
+        }
+
+        if (_services.Files.Read(text) is not { } customizations)
+        {
+            Fail(Texts.Format("shortcuts.editor.importInvalid", file.Name));
+            return;
+        }
+
+        var applied = _draft.Load(customizations);
+        Warn(Texts.Format("shortcuts.editor.imported", applied, customizations.Count), offerReassign: false);
     }
 
     private void Reassign()

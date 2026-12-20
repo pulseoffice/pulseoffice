@@ -8,6 +8,8 @@ public interface IDeckPaneSizes
     double SlidePane { get; set; }
 
     double SorterSlide { get; set; }
+
+    bool InspectorOpen { get; set; }
 }
 
 public sealed class DeckPaneSettings : ISettingsProvider
@@ -15,6 +17,8 @@ public sealed class DeckPaneSettings : ISettingsProvider
     public const string SlidePane = "deck.view.slidePaneWidth";
 
     public const string SorterSlide = "deck.view.sorterSlideWidth";
+
+    public const string InspectorOpen = "deck.view.inspectorOpen";
 
     public const int NarrowestPane = 140;
 
@@ -28,6 +32,15 @@ public sealed class DeckPaneSettings : ISettingsProvider
     [
         Width(SlidePane, 210, NarrowestPane, WidestPane),
         Width(SorterSlide, 280, SmallestSlide, LargestSlide),
+        new SettingDefinition
+        {
+            Key = InspectorOpen,
+            Kind = SettingKind.Boolean,
+            DefaultValue = false,
+            Category = "documents/presentations",
+            Module = ModuleKind.Presentations,
+            Keywords = ["transition", "animation", "inspector", "pane", "presentation"],
+        },
     ];
 
     private SettingDefinition Width(string key, int standard, int smallest, int largest) => new()
@@ -57,6 +70,16 @@ public sealed class RememberedDeckPaneSizes(ISettingsService settings) : IDeckPa
         set => Remember(DeckPaneSettings.SorterSlide, value, DeckPaneSettings.SmallestSlide, DeckPaneSettings.LargestSlide);
     }
 
+    public bool InspectorOpen
+    {
+        get => settings.Get<bool>(DeckPaneSettings.InspectorOpen);
+        set
+        {
+            if (!settings.IsLocked(DeckPaneSettings.InspectorOpen) && settings.Get<bool>(DeckPaneSettings.InspectorOpen) != value)
+                settings.Set(DeckPaneSettings.InspectorOpen, value);
+        }
+    }
+
     private void Remember(string key, double value, int smallest, int largest)
     {
         var width = Math.Clamp((int)Math.Round(value), smallest, largest);
@@ -69,4 +92,6 @@ public sealed class SessionDeckPaneSizes : IDeckPaneSizes
     public double SlidePane { get; set; } = 210;
 
     public double SorterSlide { get; set; } = 280;
+
+    public bool InspectorOpen { get; set; }
 }

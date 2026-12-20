@@ -30,7 +30,7 @@ public sealed class ShellWindowCloseGate(
 
         var documents = window.Workspace.Documents.ToList();
         foreach (var document in documents) document.CommitPendingEdits();
-        if (!documents.Any(document => document.IsModified) && !guard.HasPendingWork) return;
+        if (!documents.Any(document => document.IsModified) && !guard.HasPendingWorkIn(window)) return;
 
         args.Cancel = true;
         if (window is IShellWindowScopeOwner owner) focus.Focus(owner.Scope);
@@ -43,7 +43,7 @@ public sealed class ShellWindowCloseGate(
         bool allowed;
         try
         {
-            allowed = await guard.ConfirmPendingWorkAsync().ConfigureAwait(true)
+            allowed = await guard.ConfirmPendingWorkInAsync(window).ConfigureAwait(true)
                 && await guard.ConfirmCloseAsync(documents).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -78,7 +78,7 @@ public interface IShellWindowWiring
 }
 
 public sealed class ShellWindowWiring(
-    IDocumentArrivals arrivals, IExchangeDragDrop drops, ShellWindowCloseGate closing, IShellWindowFocus focus) : IShellWindowWiring
+    IDocumentArrivals arrivals, IExchangeDragDrop drops, ShellWindowCloseGate closing, IShellWindowFocus focus, IAppActivations? activations = null) : IShellWindowWiring
 {
     public void Attach(ShellWindow window)
     {
@@ -88,6 +88,7 @@ public sealed class ShellWindowWiring(
         drops.AcceptDrops(window);
         var target = new CloseWindowTarget(window);
         window.Closing += (_, args) => closing.Intercept(args, window, target);
+        if (activations is not null) window.Activated += (_, _) => activations.Raise();
     }
 
     public void FocusOnDrop(Avalonia.Input.InputElement window, ShellWindowScope scope)

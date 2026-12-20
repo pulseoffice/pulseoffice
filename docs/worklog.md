@@ -17614,3 +17614,150 @@ on a left-half click of an inline object, both waiting for a decision (Word diff
   (CLAUDE.md decision 33).
 - Ledger squiggles use the palette's danger colour instead of a fixed crimson.
 
+## Queue block X3a (2026-12-19)
+
+First half of the shared UI controls block.
+- Shared choice field: `ChoiceField.Descriptions` gives each entry a second line in the drop-down (selection box shows
+  only the label). Paste Special in all three modules describes every exchange form (`exchange.paste.describe.*`).
+- Custom properties: date-kind rows have a calendar button (`CustomPropertiesEditor` `dateKind`, interface culture).
+- Symbol picker: optional font picker (`SymbolPickerView` `fonts`), result is `SymbolChoice(Glyph, Font)`; Folio inserts
+  with `FolioEditor.Type(text, CharacterProperties)` (one step, merged over any pending format), Deck with a run font.
+  Ledger has no font choice: cell text has no per-run font.
+- Per-dialog accent: `DialogOptions.Accent` + `DialogHost.UseAccents`; password and key prompts on open and recovery,
+  template gallery.
+- Status bar: `StatusSegment.Options` become a checked context menu; Ledger aggregates (`IStatusAggregates`,
+  setting `ledger.status.aggregates`, bit mask, default average + count + sum); Folio track-changes item
+  (`folio.tracking`, runs `folio.changes.record`); Deck Notes item (`deck.notesToggle`, runs `deck.view.notesPane`);
+  shared `StatusZoomSlider` (- / slider / +, 100 % at the middle, piecewise linear to the command's minimum and maximum,
+  steps of 10) beside the zoom percentage, driven by `IStatusZoomSource.Range`.
+- Undo and redo drop-downs: `HistoryListSpec` on `shell.edit.undo`/`redo`, `HistoryListSlot` (hover marks the range,
+  click runs the command with the step count), placed in a new `home/undo` group of every module.
+- Paste options: `PasteOptionsOffer` (undo the paste step and apply another form, dismissed by any other history change,
+  window switch or Esc), `PasteOptionsButton` over the document area of `ShellWindow` (Ctrl alone opens it),
+  `OfferingPaste` for Folio and Deck paste, and Ledger's default paste offers keep source, formulas, values, formatting,
+  transpose and no formatting.
+## Queue block X4 (2026-12-19): shell, platform, formats
+- DOCX dates: Word writes `w:date` in local time with a `Z` and the true UTC time in `w16du:dateUtc` (comments: `w16cex:dateUtc`
+  in `commentsExtensible`, keyed by the durable id of `commentsIds`). `DocxUtcDates` settles every dated element to the UTC
+  value before reading and, after writing, rewrites `w:date` in local time and adds `w16du:dateUtc` (declared ignorable);
+  comments also get the extensible part.
+- System opener: `IShellOpener.OpenUrlAsync` waits for the opener's exit code like `OpenFileAsync`; `IReportedOpening`
+  (UI.Controls) opens and reports failures for links, About, the update page, Open after export and PDF signing; the link
+  follower reports late failures; embedded files, external picture editing and linked show media use the async calls.
+  Open Embedded Object opens documents the app reads in this instance.
+- Secret store refusals: `ICredentialStore.SetSecretAsync` and `IConnectionDirectory.SaveAsync` return whether the
+  password was kept (connection manager message); a refused cloud refresh token adds the CLOUD020 warning to the sign-in.
+- Export failures: picture saving uses `IAtomicFileWriter`; Deck image, HTML and video exports, the Ledger picture export and
+  the mail merge outputs report write failures (denied folder, disk full) through `IFileErrorTexts`.
+- ODS: `RowSpans` jumps over runs of identical row layout past the last indexed row (`SheetLayout.RowShapeEdges`), so a
+  sheet hidden down to row 1,048,576 writes a few repeated rows instead of stepping row by row.
+- Theme: "Same as system" follows the system contrast preference into the high-contrast palette.
+- Windows: closing one window resolves only the macro editors shown in it; an unfocused window no longer rebuilds its
+  ribbon from the focused window's module state. Loading: the ribbon does not keep a tab chosen during loading (the
+  ready document opens on Home), the placeholder carries `LoadingPath` for the status bar format and for the router, which
+  activates the loading tab when the same file is opened again.
+- Macro recorder: Folio caret/selection (`doc.Select`) and Deck slide/selected shape (new `deck.SelectShape`) are recorded
+  before commands and before typing at a new place; Deck text edits become `deck.SetShapeText`; Ledger entries that set a
+  number format also record `sheet.NumberFormat`.
+- Clipboard: while a Ledger copy frame shows, each window activation checks that the clipboard still holds the last
+  package (`IObjectExchange.HoldsLastAsync`, `IAppActivations`); a copy made in another application clears the frame.
+- Deck: an image-only drop is centred on the drop point. Embedded objects shown as icons keep that state
+  (`PackagedObject.ShownAsIcon`: DOCX `DrawAspect`, PPTX `showAsIcon`, ODF our `shown-as-icon` attribute, since ODF 1.3 has
+  no draw aspect) and an edit keeps the icon picture.
+- Fonts: the style panel previews and the comment balloons resolve fonts through `IDisplayFonts` (substitutes included).
+- Deck: Export as images writes JPEG (quality 90) when the chosen file type is JPEG (`IBitmapPixels.EncodeJpeg`); mp4 export asks frame size and rate first.
+- Folio printing: "Print hidden text" (offered when the body has hidden text) prints a copy with the hidden runs shown.
+- Macro signatures: ODT round trip tested; OOXML formats store no JavaScript or Python macros and declare it.
+- Left: `_GTK_EDGE_CONSTRAINTS` (the drawn shadow belongs to Avalonia's frame; needs per-side control of it), our own
+  portal call for "open read-only" (needs a D-Bus client and live checks), per-window status segments (writers must be
+  bound to their window; touches the status bar service another block is changing), host-bound embedded documents, drag
+  picture overlays, SVG export, lazy service registration, printer setup without a document on the
+  print surface, linked paste and OOXML encryption (own blocks).
+
+## Queue block X1 (2026-12-19)
+
+Shortcuts and commands. Per-system default gestures already existed (`MacGesture`, `IDefaultGestureChoice`) and Replace
+was already Ctrl+H, so those items were stale. Added the missing Office defaults: Deck Ctrl+M new slide (Cmd+Shift+N on
+macOS, Cmd+M being minimize); Folio Ctrl+Space clear format, Ctrl+= / Ctrl+Shift+= subscript and superscript, Ctrl+] /
+Ctrl+[ font size, with Folio zoom leaving Ctrl+Plus/Minus as the Ledger decision did; Ledger Ctrl+5 strikethrough,
+Ctrl+9 hide rows, Ctrl+Shift+4/5 currency and percent (Control+Shift on macOS) and a new AutoSum command on Alt+=
+(`ISheetAutoSum`: a single cell sums the numeric run above, else on the left; a range gets a sum below each column with
+numbers; one undo step). Commands whose factory gesture is a plain key (nudges) accept plain keys by capture. The
+shortcut editor exports and imports customizations (`IShortcutFile`, JSON with a format marker; unknown ids, unparsable
+or reserved chords are skipped). The Ledger grid and Deck stage key maps were audited: nothing bypasses the executor.
+`CompositionTests` checks that a toggle checked in one module is checked in the others; it found Deck character effects,
+numbering (`ParagraphFormat.Numbered`) and Ledger drawing tools without a checked state, now fixed. Still open: the
+rebound nudges and the new shortcuts have not been tried in the running app.
+## Queue block X4b (2026-12-19): X4 leftovers
+
+- Deck: Export to SVG (one file per visible slide, or the chosen name for a single slide) through a new vector
+  `SvgPageCanvas`/`SvgPageWriter` in Printing: paths, gradients, clips, links and glyph runs become SVG elements, text
+  stays `<text>` with per-character positions, raw pictures are embedded as PNG (`PageImagePng`, our own encoder) or in
+  their original encoding. Export to HTML now inlines the same SVG per slide (selectable, searchable text) instead of a
+  PNG per slide. Folio and Ledger HTML already wrote text.
+- Printer setup without a document opens the print surface in setup mode (`PrintPromptRequest.SetupOnly`, blank page,
+  Save as defaults as primary); the small form modal and its `printer.*` texts were removed.
+- Per-window status: `IStatusBarService.WritingFor(window)` records segment values and the active module per window
+  (`StateIn`, `IsShownIn`); `StatusBarView` shows its own window's values. Writers bind to their window: Ledger
+  segments to their view, Folio page/word and Deck slide segments to the owner of the focused context
+  (`IActiveFolioContext.Owner`, `IActiveDeckContext.Owner`), the shell window's format and module to itself.
+  Navigator, Review and Styles panels refresh only while their window is active (`OwnWindowRefresh`).
+- Host-bound embedded documents: Edit Object on a document PulseOffice opens binds it to the host
+  (`OpenDocument.BindToHost`, `IInAppFileOpener.OpenBoundAsync`): title "name (object in host)", closing saves it back
+  without asking (`UnsavedChangesGuard` saves bound documents first), Save As elsewhere unbinds it. Each write-back is
+  still one undo step in the host.
+- Drag picture overlay: `DragPictureOverlay` (Shell) follows exchange drags in every window's overlay layer, from the
+  package PNG or, without one, its text.
+- Linux: `X11WindowTiledEdges` reads `_GTK_EDGE_CONSTRAINTS` (tiled bits 0, 2, 4, 6 for top, right, bottom, left);
+  `TiledEdgeShadow` sets the drawn decorations' `DefaultShadowThickness` to zero on tiled sides, which also updates
+  `_GTK_FRAME_EXTENTS`. The decorations instance is found through a theme setter of the attached
+  `DrawnDecorationsOwner.Window` property (Avalonia keeps `ShadowThicknessOverride` internal). Not verified live.
+- Linux: our own portal `FileChooser.OpenFile` call (`XdgPortalFileChooser`, Tmds.DBus.Protocol 0.94.1, MIT, the
+  version Avalonia already ships) wrapped by `PortalFileDialogService` for Open; `writable: false` sets
+  `ChosenFile.ReadOnlyRequested` and the router opens the document read-only. Not verified live with a portal.
+- Tests: `SvgPageCanvasTests`, `X4bShellTests` (per-window segments, edge constraints, portal naming and answers,
+  host binding), `DeckRecordedPlaceTests`, `FolioRecordedPlaceTests`, the Deck export test now checks SVG text.
+
+## Queue block gaps2 (2026-12-20): ribbon, Deck inspector, per-window status, X3a and X4b leftovers
+- Ribbon: groups made only of shell commands (the Home undo group) shrink first (`RibbonGroup.ShrinksFirst`,
+  `RibbonGroupState.ShrinksFirst`): `RibbonReductionPlanner` shrinks them through every level, then the other groups,
+  then collapses them before trimming any other group. Folio and Ledger list Bold, Italic and Underline before Grow and
+  Shrink in the font group, as Deck already did, so a trimmed font group keeps them. `RibbonHomeWidthTests` checks
+  Bold, Italic and Underline are visible at 1280 px in the three modules; `LedgerEditorTests` runs at 1280 px again.
+- Deck (user decision): the right inspector column (transition, animation, interactions) is hidden until needed. The
+  Transition and Animation commands open it, View > Panes > "Transitions and Animations Pane" (`deck.view.inspector`)
+  toggles it, and whether it was left open is remembered (`deck.view.inspectorOpen`, through `IDeckPaneSizes`).
+  `DeckColumns.InspectorOpen` decides, and the column still hides when the window is too narrow.
+- ShellWindow: key routing moved to `ShellWindowKeys` (preview, bubble and unhandled key handlers, F6 regions);
+  ShellWindow is back under the line cap.
+- Status bar: Folio and Deck status writers write for every window (`IActiveFolioContext.Windows`/`WindowChanged`,
+  same on Deck; `FolioWindowWatch` follows the editor of each window), so an unfocused window's status stays live.
+- Folio status bar language item (`FolioLanguageStatus`): the language at the caret; a click runs "Language for
+  Selection".
+- The floating paste-options button sits just below and right of the pasted content (`IPasteOptionsOffer.Place`,
+  `IPastedContentPlace` per module: Folio caret, Deck selected element, Ledger selection corner), falling back to the
+  document corner.
+- Ledger symbol picker has the font choice: the font applies to the cell (cell text has no per-run font). Symbol
+  recents persist across sessions (`SymbolRecents` over `IRibbonMemory`).
+- Ledger automatic page breaks are dropped on model changes (cell content, clear, row visibility, merges, layout
+  geometry), not only on `SheetGridView.Refresh`.
+- `ThemeService` reads system colours through `ISystemColors` (default `ApplicationSystemColors`), which makes high-contrast
+  detection testable.
+- New tests: planner order, 1280 px ribbon, Deck inspector, Deck video export prompt, image-only drop centring, ribbon
+  tab after load, high contrast, hidden-text print, Folio and Deck in-place comment double clicks, paste-options
+  placement, symbol recents, page-break cache.
+- Left: a dedicated test of per-window status writes (needs a status-bar fake with per-window state); none of this was
+  checked on screen.
+- Ribbon reduction, final order: shell-only groups shrink first; then every group shrinks; then shell-only groups
+  collapse; then groups are trimmed but never below five shown items (`RibbonReductionPlanner.KeptBeforeCollapsing`);
+  then whole groups collapse, menu-heavy groups first (`RibbonGroupState.MenuShare`: share of menus and galleries),
+  rightmost first among equals. At 1280 px Ledger keeps Bold, Italic, Underline, Currency and Percent visible.
+- Join fixes: the closed torn-off window leaked through `ExchangeDragDrop` (each window subscribed the shared
+  workspace's `DocumentOpened` with a closure holding the window; now one subscription per service) and through the
+  static `DrawnDecorationsOwner.Bound` event (replaced by a per-window `DecoratedWindow.Bound` callback);
+  `OwnWindowRefresh` also lets go of its window on close. Found with a heap dump of `Round314TornOffWindowTests`.
+  `DeckFacadeContractTests` has a `SelectShape` case.
+- Open: in a headless test, a Folio body run made hidden through `FolioEditor.Change` still printed in the normal
+  print path (printed text "visiblesecret"); the test checks only the reveal path. Recheck whether normal printing
+  drops hidden runs.
+

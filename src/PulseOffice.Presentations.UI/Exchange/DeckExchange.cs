@@ -133,6 +133,8 @@ public sealed class DeckExchange(
                 return true;
             case ExchangePasteMode.Image when taken.Take(package) is { } picture:
                 if (images.Element(target.Deck, slide, picture.Data.ToArray(), "image.png", null, picture.Size) is not { } image) return false;
+                if (aim is { } spot)
+                    image = image with { Bounds = Centered(new DocumentSize(target.Deck.Size.Width, target.Deck.Size.Height), new DocumentSize(image.Bounds.Width, image.Bounds.Height), spot) };
                 target.Actions.InsertObject(slide, image);
                 target.Select([image]);
                 return true;

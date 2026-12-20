@@ -25,6 +25,10 @@ public interface IUnsavedChangesGuard
 
     Task<bool> ConfirmPendingWorkAsync(CancellationToken ct = default) => Task.FromResult(true);
 
+    bool HasPendingWorkIn(object window) => HasPendingWork;
+
+    Task<bool> ConfirmPendingWorkInAsync(object window, CancellationToken ct = default) => ConfirmPendingWorkAsync(ct);
+
     Task<bool> ConfirmReloadAsync(OpenDocument document, CancellationToken ct = default) =>
         ConfirmCloseAsync([document], ct);
 }
@@ -52,10 +56,17 @@ public sealed class UnsavedChangesGuard(
 
     public bool HasPendingWork => work?.Pending.Count > 0;
 
-    public async Task<bool> ConfirmPendingWorkAsync(CancellationToken ct = default)
+    public bool HasPendingWorkIn(object window) => work?.PendingIn(window).Count > 0;
+
+    public Task<bool> ConfirmPendingWorkAsync(CancellationToken ct = default) =>
+        ResolveAsync(work?.Pending ?? [], ct);
+
+    public Task<bool> ConfirmPendingWorkInAsync(object window, CancellationToken ct = default) =>
+        ResolveAsync(work?.PendingIn(window) ?? [], ct);
+
+    private async Task<bool> ResolveAsync(IReadOnlyList<IUnsavedWork> pendingWork, CancellationToken ct)
     {
-        if (work is null) return true;
-        foreach (var pending in work.Pending)
+        foreach (var pending in pendingWork)
         {
             ct.ThrowIfCancellationRequested();
             if (!await pending.ResolveUnsavedWorkAsync().ConfigureAwait(true)) return false;
@@ -97,6 +108,10 @@ public sealed class UnsavedChangesGuard(
             .Where(document => document.IsModified && !KeptByAnotherView(document, documents))
             .DistinctBy<OpenDocument, object>(document => document.History, ReferenceEqualityComparer.Instance)
             .ToList();
+
+        var bound = modified.Where(document => document.IsHostBound && Saver(document) is not null).ToList();
+        if (bound.Count > 0 && !await SaveAllAsync(bound, ct).ConfigureAwait(true)) return false;
+        modified = [.. modified.Except(bound)];
 
         if (modified.Count == 0) return true;
 

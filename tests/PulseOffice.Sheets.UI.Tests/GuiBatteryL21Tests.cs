@@ -193,6 +193,7 @@ public sealed class GuiBatteryL21Tests
 
         scene.Context.History!.Undo();
         Assert.Equal(["High", "Low"], model.Rows.Select(row => row.Title));
+        Assert.Equal("Low", model.Selected?.Title);
         scene.Context.History.Undo();
         Assert.Equal(["Low", "High"], sheet.Scenarios.Select(scenario => scenario.Name));
     }
@@ -218,6 +219,39 @@ public sealed class GuiBatteryL21Tests
         Assert.Equal("B1 · Price", dialogs.Labels["value:B1"]);
         Assert.Equal(CellValue.Number(7), sheet.Scenarios[0].Values[price]);
         Assert.Equal("Low", sheet.Scenarios[0].Name);
+    }
+
+    [Fact]
+    public async Task Alt_text_is_fixed_from_the_accessibility_panel_on_a_protected_sheet()
+    {
+        var scene = new Scene();
+        var sheet = scene.Workbook.Sheets[0];
+        scene.Workbook.Properties.Title = "Report";
+        sheet.Protection = new SheetProtection { IsEnabled = true };
+        sheet.Objects.Add(new PlacedObject
+        {
+            Id = "g", Anchor = CellAddress.First,
+            Content = new PulseOffice.Charts.ChartDefinition { Id = "g", Type = PulseOffice.Charts.ChartType.Column, SourceSheet = sheet.Name, SourceRange = "A1:B3" },
+        });
+        var source = new Panels.LedgerAccessibilitySource(scene.Context, new PulseOffice.Document.Embedding.AlternativeTextCheck(), new AnsweringDialogs("Sales by month"), Texts);
+        using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
+        model.Attach();
+
+        Assert.True(await model.ActAsync(PulseOffice.UI.Controls.Panels.ListPanelActions.Fix, CancellationToken.None));
+
+        Assert.Equal("Sales by month", sheet.Objects[0].Content.Description);
+        Assert.Empty(model.Rows);
+        scene.Context.History!.Undo();
+        Assert.Single(model.Rows);
+    }
+
+    private sealed class AnsweringDialogs(string answer) : IDialogService
+    {
+        public bool IsDialogOpen => false;
+        public Task<TResult?> ShowAsync<TResult>(Avalonia.Controls.Control content, DialogOptions options, CancellationToken ct = default) =>
+            Task.FromResult((TResult?)(object)new Dictionary<string, object> { ["value"] = answer });
+        public Task ShowAsync(Avalonia.Controls.Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
+        public void Close(object? result) { }
     }
 
     private sealed class EditingDialogs : IDialogService

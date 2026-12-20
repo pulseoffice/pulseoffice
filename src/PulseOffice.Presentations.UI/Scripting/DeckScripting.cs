@@ -193,6 +193,7 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("SetSection", "boolean", "SetSection(slide, name)", ["slide:slideNumber", "name:sectionName"]),
             new("SetShapeText", "boolean", "SetShapeText(slide, shape, text)", ["slide:slideNumber", "shape:shapeNumber", "text:shapeText"]),
             new("PlaceShape", "boolean", "PlaceShape(slide, shape, xCm, yCm, widthCm, heightCm)", ["slide:slideNumber", "shape:shapeNumber", "xCm:centimetres", "yCm:centimetres", "widthCm:centimetres", "heightCm:centimetres"]),
+            new("SelectShape", "boolean", "SelectShape(slide, shape)", ["slide:slideNumber", "shape:shapeNumber"]),
             new("DeleteShape", "boolean", "DeleteShape(slide, shape)", ["slide:slideNumber", "shape:shapeNumber"]),
             new("SetTableCell", "boolean", "SetTableCell(slide, shape, row, column, text)", ["slide:slideNumber", "shape:shapeNumber", "row:rowNumber", "column:columnNumber", "text:cellText"]),
             new("SetTransition", "boolean", "SetTransition(slide, kind, direction, durationMs)", ["slide:slideNumber", "kind:transitionKind", "direction:transitionDirection", "durationMs:milliseconds"]),

@@ -102,11 +102,14 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSelection>(provider => provider.GetRequiredService<PulseOffice.Shell.Formatting.ModuleFormatSelection>());
         services.AddSingleton<PulseOffice.Shell.Formatting.IModuleFormatSources>(provider => provider.GetRequiredService<PulseOffice.Shell.Formatting.ModuleFormatSelection>());
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IChartPartFocus>(provider => new PulseOffice.UI.Controls.Formatting.ChartPartFocus(
-            provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatPanelRequests>()));
+            provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IFormatPanelRequests>(),
+            inline: provider.GetRequiredService<PulseOffice.UI.Controls.Charts.IInlineChartData>()));
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.ChartFormatSections(
             provider.GetRequiredService<PulseOffice.Charts.IChartSettingsMapper>(),
             provider.GetRequiredService<PulseOffice.Charts.IChartFamilyCatalog>(),
-            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            focus: provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IChartPartFocus>(),
+            tiles: provider.GetRequiredService<PulseOffice.UI.Controls.Charts.IChartTypeTiles>()));
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.ShapeFormatSections(
             provider.GetRequiredService<PulseOffice.UI.Controls.Shapes.IShapeStyling>(),
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
@@ -115,13 +118,15 @@ internal static class SharedControlsComposition
             provider.GetService<PulseOffice.UI.Controls.Objects.IRasterImageFiles>()));
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IPictureCropSession, PulseOffice.UI.Controls.Formatting.PictureCropSession>();
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IPictureTools, PulseOffice.UI.Controls.Formatting.PictureTools>();
+        services.AddSingleton<PulseOffice.UI.Controls.Formatting.IScreenColourPicker, PulseOffice.UI.Controls.Formatting.ScreenColourPicker>();
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.PictureFormatSections(
             new PulseOffice.UI.Controls.Formatting.PictureFormatServices(
                 provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
                 provider.GetRequiredService<PulseOffice.UI.Controls.Objects.IBitmapPixels>(),
                 provider.GetRequiredService<PulseOffice.UI.Controls.Objects.IRasterRecolor>(),
                 provider.GetRequiredService<PulseOffice.UI.Controls.Objects.IColorCorrectionPresets>(),
-                provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IPictureCropSession>())));
+                provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IPictureCropSession>(),
+                provider.GetRequiredService<PulseOffice.UI.Controls.Formatting.IScreenColourPicker>())));
         services.AddSingleton<PulseOffice.UI.Controls.Formatting.IFormatSectionProvider>(provider => new PulseOffice.UI.Controls.Formatting.TableFormatSections(
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.UI.Controls.Tables.ITableStyleChoices, PulseOffice.UI.Controls.Tables.TableStyleChoices>();

@@ -175,4 +175,26 @@ public class SeriesDialogFormatTests
         await exchange.PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "other" }, TestContext.Current.CancellationToken);
         Assert.Null(marquee.RangeOn(workbook, 0));
     }
+
+    [Fact]
+    public async Task The_copy_frame_goes_when_another_application_replaced_the_clipboard()
+    {
+        var workbook = Workbook.CreateDefault();
+        var clipboard = new PulseOffice.Exchange.MemoryExchangeClipboard();
+        var exchange = new PulseOffice.Exchange.ObjectExchange([], clipboard,
+            new PulseOffice.Exchange.JsonExchangeSerializer(new PulseOffice.Exchange.LoadedExchangeTypeCatalog(), new PulseOffice.Exchange.ExchangeContentGuard()),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<PulseOffice.Exchange.ObjectExchange>.Instance);
+        var activations = new PulseOffice.Shell.AppActivations();
+        var marquee = new SheetCopyMarquee(() => exchange, activations);
+        var range = new CellRange(CellAddress.First, new CellAddress(1, 1));
+        marquee.Mark(workbook, workbook.Sheets[0], range);
+        await exchange.PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "own" }, TestContext.Current.CancellationToken);
+
+        activations.Raise();
+        Assert.Equal(range, marquee.RangeOn(workbook, 0));
+
+        await clipboard.WriteAsync([new PulseOffice.Exchange.ExchangeRepresentation(PulseOffice.Exchange.ExchangeFlavor.Text, new byte[] { 65 })], TestContext.Current.CancellationToken);
+        activations.Raise();
+        Assert.Null(marquee.RangeOn(workbook, 0));
+    }
 }

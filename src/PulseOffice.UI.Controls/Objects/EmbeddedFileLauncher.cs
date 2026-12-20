@@ -15,6 +15,8 @@ public interface IInAppFileOpener
     bool CanOpen(string path);
 
     Task OpenAsync(string path, CancellationToken ct = default);
+
+    Task OpenBoundAsync(string path, CancellationToken ct = default) => OpenAsync(path, ct);
 }
 
 public sealed class EmbeddedFileLauncher(
@@ -27,7 +29,10 @@ public sealed class EmbeddedFileLauncher(
     public async Task<OperationResult<bool>> OpenAsync(ReadOnlyMemory<byte> data, string fileName, CancellationToken ct = default)
     {
         if (Refusal(fileName) is { } refused) return refused;
-        return opener.OpenFile(await WriteAsync(data, fileName, ct).ConfigureAwait(true));
+        var file = await WriteAsync(data, fileName, ct).ConfigureAwait(true);
+        if (!inApp.CanOpen(file)) return await opener.OpenFileAsync(file, ct).ConfigureAwait(true);
+        await inApp.OpenAsync(file, ct).ConfigureAwait(true);
+        return OperationResult<bool>.Ok(true);
     }
 
     public async Task<OperationResult<bool>> EditAsync(ReadOnlyMemory<byte> data, string fileName, Action<byte[]> saved, CancellationToken ct = default)
@@ -39,11 +44,11 @@ public sealed class EmbeddedFileLauncher(
         if (inApp.CanOpen(file))
         {
             Follow(file, saved);
-            await inApp.OpenAsync(file, ct).ConfigureAwait(true);
+            await inApp.OpenBoundAsync(file, ct).ConfigureAwait(true);
             return OperationResult<bool>.Ok(true);
         }
 
-        var opened = opener.OpenFile(file);
+        var opened = await opener.OpenFileAsync(file, ct).ConfigureAwait(true);
         if (opened.Succeeded) Follow(file, saved);
         return opened;
     }

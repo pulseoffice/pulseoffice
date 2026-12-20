@@ -66,7 +66,7 @@ public sealed class ListPictureAndLinkTests
     public void TheLinkFollowerOpensOnlyWhatTheShellAllowsAndRoutesPlaces()
     {
         var opener = new Opener();
-        var follower = new LinkFollower(opener, new StatusBarService(TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System)), _texts);
+        var follower = new LinkFollower(opener, new StatusBarService(TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System)), _texts, new DiagnosticTexts(_texts));
         var places = new List<string>();
 
         Assert.True(follower.Follow("https://example.com", place => { places.Add(place); return true; }));

@@ -25,9 +25,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private PulseOffice.Foundation.Units.DocumentPoint? _dropAim;
     private readonly DeckRulers _rulers;
     private readonly DeckViewOptions _options = new();
-    private readonly DeckNotesPane _notesPanel;
+    private readonly DeckNotesSync _notes;
 
-    private TextBox _notesPane => _notesPanel.Box;
+    private DeckNotesPane _notesPanel => _notes.Pane;
     private readonly Panel _modeHost = new();
     private readonly IActiveDeckContext _deckContext;
     private readonly IMasterFactory _masters;
@@ -60,6 +60,10 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private Control? _railPanel;
     private Control? _normalLayout;
+
+    private DeckColumns? _columns;
+
+    private readonly IDeckPaneSizes _paneSizes;
     private IReadOnlyList<PulseOffice.UI.Controls.Navigation.IWindowRegion> _regions = [];
     private string? _lastEditedId;
     private bool _formsStarted;
@@ -85,6 +89,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     }
 
     public IRichTextInsertion? RichInsertion { get; init; }
+
+    public PulseOffice.Shell.ICommandRecorder? Recorder
+    {
+        init => _text.Recorder = value;
+    }
 
     public PulseOffice.Presentations.UI.Motion.IDeckMotionEditors? MotionEditors
     {
@@ -158,7 +167,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _canvas = new SlideView(renderer) { Size = deck.Size, Editable = true, Grid = deck.Grid, Deck = deck, Focusable = true, FocusAdorner = null };
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
         _comments = new DeckCommentInPlace(_state, _canvas);
-        _notesPanel = new DeckNotesPane(texts, _state.Metrics, 90, 220) { IsVisible = false };
+        _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, _state.Metrics, 90, 220) { IsVisible = false });
         if (linkTips is not null)
         {
             _canvas.PointerMoved += (_, e) => linkTips.Show(_canvas, linkTips.At(_canvas, e.GetPosition(_canvas)));
@@ -172,6 +181,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         var stillImages = new PulseOffice.UI.Controls.Objects.StillImageProbe();
         var stripLayout = new SlideStripLayout();
         var sizes = paneSizes ?? new SessionDeckPaneSizes();
+        _paneSizes = sizes;
         _filmstrip = new DeckFilmstrip(_state, this, renderer, keyNavigation, contextMenus, stillImages, new DeckSectionHeaders(actions, texts, _state.Metrics, stripLayout, _deck), stripLayout, sizes);
         var richShapes = shapeRichText ?? new PulseOffice.Drawing.Shapes.ShapeRichText();
         _shapes = new DeckShapeTextEditing(_state, this, _filmstrip,
@@ -249,7 +259,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     public void CommitPendingEdits()
     {
         _text.CommitEditor();
-        if (_state.Current is { } slide && _notesPanel.IsVisible) _actions.SetNotes(slide, _notesPane.Text ?? string.Empty);
+        _notes.StoreShown();
         _modes.CommitPendingEdits(_state.Current);
     }
 
@@ -274,7 +284,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
         var stage = new Panel { Background = Brushes.Transparent, Children = { _canvas, _state.Overlay } };
         _transitionPreview = new Motion.StageTransitionPreview(stage, _canvas, new SlideImageRenderer(_slideRenderer), new TransitionStage());
-        stage.DoubleTapped += OnCanvasDoubleTapped;
+        stage.DoubleTapped += new DeckStageDoubleTap(_state, _actions, _canvas, _text, _shapes, () => ChartParts, () => ObjectEditing).OnDoubleTapped;
         stage.AddHandler(PointerPressedEvent, OnStagePressed,
             Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
@@ -303,10 +313,6 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         Grid.SetRow(ruled, 1);
         Grid.SetRow(_notesPanel, 2);
         _notesPanel.Margin = new Thickness(0, metrics.SpacingMedium, 0, 0);
-        _notesPane.LostFocus += (_, _) =>
-        {
-            if (_state.Current is { } slide) _actions.SetNotes(slide, _notesPane.Text ?? string.Empty);
-        };
         _options.Changed += (_, _) => ApplyOptions();
         _options.ZoomToSelection = _navigation.ZoomToSelection;
         stage.PointerMoved += _navigation.OnStagePointerMoved;
@@ -326,6 +332,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _railPanel = railPanel;
 
         _normalLayout = layout;
+        _columns = layout;
         _ = new PulseOffice.UI.Controls.Navigation.KeyboardFocusFrame(stageHost, _canvas);
         _regions =
         [
@@ -348,6 +355,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             new PulseOffice.UI.Controls.Navigation.ControlWindowRegion(inspectorPanel),
         ];
         _modeHost.Children.Add(layout);
+        _options.SetInspector(_paneSizes.InspectorOpen);
         return _modeHost;
     }
 
@@ -481,7 +489,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         SelectLookupWord = _text.SelectWordForLookup,
         CommentAnchor = _comments.AnchorAt,
         CommentPoint = () => _pressed is { } pressed && _state.Current is { } current && pressed.SlideId == current.Id ? pressed.Point : null,
-        ShowMotion = _inspector.Reveal,
+        ShowMotion = panel =>
+        {
+            _options.SetInspector(true);
+            _inspector.Reveal(panel);
+        },
         PreviewAnimation = effect =>
         {
             if (effect is null) _player.EndPreview();
@@ -494,7 +506,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         SelectedSlides = () => _state.Slides.Ordered(_deck, _state.Current),
         SlidePaneFocused = () => _filmstrip.HasFocus,
         OnionSkinSlide = () => _onion.Under(_deck, _state.Current),
-        SelectNotes = SelectNotesRange,
+        SelectNotes = _notes.SelectRange,
         NudgeObjects = nudge => _stageKeys.Nudge(nudge),
         TakeDropAim = () =>
         {
@@ -520,17 +532,6 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     };
 
     private (string SlideId, PulseOffice.Foundation.Units.DocumentPoint Point)? _pressed;
-
-    private void SelectNotesRange(int start, int length)
-    {
-        if (!_options.NotesPane) _options.ToggleNotesPane();
-        var notes = _state.Current?.Notes ?? string.Empty;
-        _notesPane.Text = notes;
-        var end = Math.Min(start + length, notes.Length);
-        _notesPane.Focus();
-        _notesPane.SelectionStart = Math.Min(start, end);
-        _notesPane.SelectionEnd = end;
-    }
 
     private int? LastEditedIndex() =>
         _lastEditedId is { } id && _deck.Slides.FirstOrDefault(slide => slide.Id == id) is { } slide
@@ -588,7 +589,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         if (_state.Editing is not null && _state.Current?.Find(_state.Editing.Id) is null) _text.CommitEditor();
         if (_shapes.Editor.EditingId is { } shapeId && _state.Current?.Find(shapeId) is null) _shapes.Editor.Commit();
         if (_player.PlaysOther(_state.Current)) _player.StopPlay();
-        if (!_notesPane.IsKeyboardFocusWithin) _notesPane.Text = _state.Current?.Notes ?? string.Empty;
+        _notes.Refresh();
 
         if (_state.Mode != DeckViewMode.Normal) RefreshMode();
         _rulers.Update();
@@ -612,11 +613,10 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private void ApplyOptions()
     {
         if (_railPanel is not null) _railPanel.IsVisible = _options.SlidePane || _state.Mode == DeckViewMode.Outline;
-        if (_notesPanel.IsVisible && !_options.NotesPane && _state.Current is { } noted)
-            _actions.SetNotes(noted, _notesPane.Text ?? string.Empty);
-        _notesPanel.IsVisible = _options.NotesPane;
+        _notes.Show(_options.NotesPane);
+        if (_columns is not null) _columns.InspectorOpen = _options.Inspector;
+        _paneSizes.InspectorOpen = _options.Inspector;
         _colorBar.Panel.IsVisible = _options.ColorBar;
-        if (!_notesPane.IsKeyboardFocusWithin) _notesPane.Text = _state.Current?.Notes ?? string.Empty;
         _canvas.ShowComments = _options.ShowComments;
         _canvas.OnionSkin = _options.OnionSkin ? _onion.Under(_deck, _state.Current) : null;
         _canvas.OnionSkinOpacity = _options.OnionSkinOpacity;
@@ -630,9 +630,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private void Select(Slide slide)
     {
         _text.CommitEditor();
-        if (_notesPanel.IsVisible && _state.Current is { } previous) _actions.SetNotes(previous, _notesPane.Text ?? string.Empty);
+        _notes.StoreShown();
         _state.Current = slide;
-        _notesPane.Text = slide.Notes;
+        _notes.Load(slide);
         Sync();
         AttachContext();
     }
@@ -732,30 +732,6 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
         AttachContext();
         Focus();
-    }
-
-    private void OnCanvasDoubleTapped(object? sender, TappedEventArgs e)
-    {
-        if (_state.Current is null) return;
-        if (e.Source is Control pressed && _text.InEditor(pressed)) return;
-
-        var point = e.GetPosition(_canvas);
-        var top = _canvas.ElementAt(point);
-        if (top is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject } shapeElement && !_actions.IsReadOnly)
-        {
-            _shapes.BeginShapeText(shapeElement, null);
-            e.Handled = true;
-            return;
-        }
-
-        if (top is ObjectElement placed)
-        {
-            if (placed.Content is PulseOffice.Charts.ChartDefinition chart) ChartParts?.Point(chart, _canvas.BoundsOf(placed), point);
-            if (!_actions.IsReadOnly && ObjectEditing?.TryEditSelection() == true) e.Handled = true;
-            return;
-        }
-
-        if (top is TextElement element) _text.BeginEdit(element);
     }
 
     private void AttachContext()

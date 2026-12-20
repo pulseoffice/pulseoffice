@@ -34,6 +34,7 @@ public sealed class LedgerDrawCommands(IActiveSheetContext context, IDrawingTool
                 RequiredState = DocumentState.DocumentOpen,
                 ForbiddenState = DocumentState.ReadOnly,
                 EnabledWhen = _ => Context.HasTarget,
+                CheckedWhen = _ => tools.Tool == chosen && tools.Filled == fill,
                 Execute = (_, _) =>
                 {
                     tools.Choose(chosen, fill);
@@ -51,6 +52,7 @@ public sealed class LedgerDrawCommands(IActiveSheetContext context, IDrawingTool
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is Drawing.Freeform.FreeformObject,
+            CheckedWhen = _ => tools.EditingPoints,
             Execute = (_, _) =>
             {
                 tools.ToggleEditingPoints();

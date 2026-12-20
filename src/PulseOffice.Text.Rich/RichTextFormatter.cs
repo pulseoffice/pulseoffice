@@ -24,6 +24,8 @@ public sealed record ParagraphFormat(
     TextAlign? Align, double? LineSpacing, bool? Bullet, int? Level, double? MarginLeft = null, double? Indent = null)
 {
     public Bidi.TextDirection? Direction { get; init; }
+
+    public bool? Numbered { get; init; }
 }
 
 public interface IRichTextFormatter
@@ -174,6 +176,7 @@ public sealed class RichTextFormatter : IRichTextFormatter
             _common.Of(paragraphs.Select(p => p.Indent ?? 0.0)))
         {
             Direction = _common.Of(paragraphs.Select(p => p.Direction ?? Bidi.TextDirection.LeftToRight)),
+            Numbered = _common.Of(paragraphs.Select(p => p.Numbered)),
         };
     }
 

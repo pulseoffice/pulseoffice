@@ -402,12 +402,20 @@ internal sealed class DeckFormulaCodec(PulseOffice.Formulas.IMathMlSyntax mathml
 
 internal sealed class DeckOleCodec : DeckObjectCodec
 {
+    private static readonly XNamespace Media = "urn:pulseoffice:media";
+
     public XElement Build(ObjectElement element, PackagedObject package, string href, string? replacementHref) =>
         Placed(Draw + "frame", element,
             Embedded(Draw + "object-ole", href,
+            [
                 new XAttribute(Draw + "mime-type", package.MediaType),
-                new XAttribute(Draw + "name", package.FileName)),
+                new XAttribute(Draw + "name", package.FileName),
+                .. IconAttributes(package),
+            ]),
             replacementHref is null ? null : Embedded(Draw + "image", replacementHref, new XAttribute(Draw + "mime-type", "image/png")));
+
+    private static object[] IconAttributes(PackagedObject package) =>
+        package.ShownAsIcon ? [new XAttribute(XNamespace.Xmlns + "pulsemedia", Media.NamespaceName), new XAttribute(Media + "shown-as-icon", "true")] : [];
 
     public ObjectElement? Read(XElement frame, string id, Func<string, byte[]?> readBytes)
     {
@@ -435,6 +443,7 @@ internal sealed class DeckOleCodec : DeckObjectCodec
                 Id = id,
                 Packaged = kind,
                 Replacement = replacement,
+                ShownAsIcon = (string?)ole.Attribute(Media + "shown-as-icon") == "true",
                 FileName = (string?)ole.Attribute(Draw + "name") ?? path.Split('/').Last(),
                 MediaType = mediaType,
                 Data = data,

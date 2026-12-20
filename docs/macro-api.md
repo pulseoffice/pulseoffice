@@ -1465,6 +1465,11 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
   - `heightCm`: A length in centimetres
   - Example: `deck.PlaceShape(slide, shape, xCm, yCm, widthCm, heightCm)`
 
+- `SelectShape(slide, shape): boolean`: Opens the slide and selects one of its shapes.
+  - `slide`: The slide number, starting from 1.
+  - `shape`: Shape number on the slide, from 1, as listed by Shapes()
+  - Example: `deck.SelectShape(slide, shape)`
+
 - `DeleteShape(slide, shape): boolean`: Deletes a shape from a slide.
   - `slide`: The slide number, starting from 1.
   - `shape`: Shape number on the slide, from 1, as listed by Shapes()

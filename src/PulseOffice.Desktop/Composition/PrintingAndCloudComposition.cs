@@ -50,6 +50,11 @@ internal static class PrintingAndCloudComposition
     {
         services.AddSingleton<IPdfFontMetrics, PdfFontMetrics>();
         services.AddSingleton<IPrintTextMeasure, StandardFontTextMeasure>();
+        services.TryAddSingleton<ITextDecorationPainter, TextDecorationPainter>();
+        services.AddSingleton<PulseOffice.Printing.Svg.IPageImagePng, PulseOffice.Printing.Svg.PageImagePng>();
+        services.AddSingleton<PulseOffice.Printing.Svg.ISvgPageWriter>(provider => new PulseOffice.Printing.Svg.SvgPageWriter(
+            provider.GetRequiredService<IPrintTextMeasure>(), new PulseOffice.Drawing.Shapes.ArcFlattener(),
+            provider.GetRequiredService<PulseOffice.Printing.Svg.IPageImagePng>(), provider.GetRequiredService<ITextDecorationPainter>()));
         services.AddSingleton<PulseOffice.Sheets.Printing.ISheetCommentPrinter>(provider => new PulseOffice.Sheets.Printing.SheetCommentPrinter(provider.GetRequiredService<IPrintTextMeasure>()));
         services.AddSingleton(provider => new PulseOffice.Typography.OpenType.Metrics.IndexedFontLocator(
             provider.GetRequiredService<ISystemFontDirectories>(), new PulseOffice.Typography.OpenType.OpenTypeReader(),

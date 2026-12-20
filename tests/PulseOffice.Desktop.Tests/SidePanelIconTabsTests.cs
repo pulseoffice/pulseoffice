@@ -48,4 +48,21 @@ public sealed class SidePanelIconTabsTests(HeadlessDesktopSession desktop)
         Assert.Contains(titles[0], Avalonia.Automation.AutomationProperties.GetHelpText(tabs), StringComparison.Ordinal);
         window.Close();
     }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task A_selected_name_that_cannot_fit_whole_turns_every_tab_into_an_icon() => desktop.Session.Dispatch(() =>
+    {
+        var texts = new TextCatalog(UiLanguage.Italian);
+        var icons = new PanelIcons();
+        string[] pages = [.. Pages, .. Pages.Take(3)];
+        var titles = pages.Select(page => texts[$"panel.{page}.title"]).ToList();
+        var tabs = new PageTabStrip(Metrics);
+        var window = new Window { Width = 256, Height = 100, Content = tabs };
+        window.Show();
+        tabs.Show(titles, 3, [.. pages.Select(page => icons.Find($"panel.page.{page}"))]);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.All(Enumerable.Range(0, titles.Count), index => Assert.True(tabs.ShowsIconOnly(index)));
+        window.Close();
+    }, TestContext.Current.CancellationToken);
 }

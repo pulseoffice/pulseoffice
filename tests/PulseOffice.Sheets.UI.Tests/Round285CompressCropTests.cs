@@ -22,7 +22,7 @@ public sealed class Round285CompressCropTests
         {
             Id = "c", Data = pixels.EncodePng(bitmap), MediaType = "image/png", PixelWidth = 40, PixelHeight = 20, Crop = (0.25, 0, 0.25, 0.5),
         };
-        var files = new RasterImageFiles(null!, null!, null!, pixels, null!, new RasterMediaTypes(), new GifCodec(), new ChosenFileReader());
+        var files = new RasterImageFiles(null!, null!, null!, pixels, null!, new RasterMediaTypes(), new GifCodec(), new ChosenFileReader(), new PulseOffice.Platform.AtomicFileWriter());
 
         var result = files.Compress(raster, 3840, 80, discardCrop: true);
 

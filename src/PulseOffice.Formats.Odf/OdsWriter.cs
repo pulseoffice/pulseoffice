@@ -418,6 +418,11 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                 boundaries.Add(header.End + 1);
             }
 
+            var edges = new SortedSet<int>(sheet.Layout.RowShapeEdges()
+                .Concat(sheet.RowBreaks.SelectMany(row => new[] { row, row + 1 }))
+                .Concat(boundaries));
+            int NextEdge(int row) => edges.GetViewBetween(row + 1, int.MaxValue) is { Count: > 0 } after ? after.Min : int.MaxValue;
+
             bool Significant(int row) =>
                 index.Contains(row) || sheet.Layout.RowHeights.ContainsKey(row)
                 || sheet.Layout.AutomaticRowHeights.ContainsKey(row) || sheet.Layout.OptimalRows.Contains(row) || sheet.RowBreaks.Contains(row)
@@ -440,7 +445,10 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                     if (!index.HasPoints(row) && !sheet.RowBreaks.Contains(row))
                         while (last < limit && !index.HasPoints(last + 1) && (banded || !index.Contains(last + 1))
                                && !boundaries.Contains(last + 1) && Significant(last + 1) && RowShape(sheet, last + 1) == shape)
+                        {
                             last++;
+                            if (last > index.LastRow) last = Math.Min(limit, NextEdge(last) - 1);
+                        }
                     if (last > row)
                         element.Add(new XAttribute(Namespaces.Table + "number-rows-repeated", (last - row + 1).ToString(CultureInfo.InvariantCulture)));
 
@@ -450,7 +458,8 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                 }
 
                 var next = row + 1;
-                while (next <= lastRow && !Significant(next) && !boundaries.Contains(next)) next++;
+                while (next <= lastRow && !Significant(next) && !boundaries.Contains(next))
+                    next = next > index.LastRow ? Math.Min(lastRow + 1, NextEdge(next)) : next + 1;
 
                 yield return new OdsRowSpan(row, next - 1, DefaultStyled(sheet, Padded(sheet, RepeatedEmptyRows(next - row), next - row == 1 ? row : -1)));
                 row = next;

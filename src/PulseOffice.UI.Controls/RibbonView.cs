@@ -328,6 +328,8 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
 
     public bool FocusTabs() => _tabStrip.FocusFromKeyboard();
 
+    public string? CurrentTabTitle => _tabStrip.Current?.Title;
+
     public bool Collapsed
     {
         get => _collapsed;
@@ -394,14 +396,14 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
 
     private bool _presenting;
 
-    public void Update(RibbonModel model)
+    public void Update(RibbonModel model, bool keepTab = true)
     {
         ArgumentNullException.ThrowIfNull(model);
 
-        var previous = model.Module == _module && !_fallbackShown ? _tabStrip.Current?.Title : null;
+        var previous = keepTab && model.Module == _module && !_fallbackShown ? _tabStrip.Current?.Title : null;
         var signature = Signature(model);
 
-        if (signature == _signature && _tabStrip.Current is { } shown && _groups is not null
+        if (keepTab && signature == _signature && _tabStrip.Current is { } shown && _groups is not null
             && model.Tabs.FirstOrDefault(tab => tab.Title == shown.Title) is { } same)
         {
             _tabStrip.Replace(model.Tabs);
@@ -426,7 +428,7 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
             return;
         }
 
-        _fallbackShown = previous is null || model.Tabs.All(tab => tab.Title != previous);
+        _fallbackShown = !keepTab || previous is null || model.Tabs.All(tab => tab.Title != previous);
         _presenting = true;
         try
         {

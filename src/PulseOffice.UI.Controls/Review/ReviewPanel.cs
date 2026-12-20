@@ -20,6 +20,7 @@ namespace PulseOffice.UI.Controls.Review;
 public sealed class ReviewPanel : UserControl
 {
     private readonly IReviewSource _source;
+    private readonly OwnWindowRefresh _ownWindow;
     private readonly ITextDecorationFactory _decorations;
     private readonly ITextCatalog _texts;
     private readonly DesignTokens.Metrics _metrics;
@@ -137,6 +138,7 @@ public sealed class ReviewPanel : UserControl
         Content = layout;
 
         Show(false);
+        _ownWindow = new OwnWindowRefresh(this, Refill);
         AttachedToVisualTree += (_, _) =>
         {
             _source.Changed += OnChanged;
@@ -291,7 +293,11 @@ public sealed class ReviewPanel : UserControl
     {
         if (_refillPending) return;
         _refillPending = true;
-        Dispatcher.UIThread.Post(Refill, DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() =>
+        {
+            _refillPending = false;
+            _ownWindow.Run();
+        }, DispatcherPriority.Background);
     }
 
     private IReadOnlyList<ReviewItem> Source() => _comments ? _source.Comments : _source.Changes;

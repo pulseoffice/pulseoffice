@@ -349,6 +349,8 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         editor.SelectionEnd = Math.Clamp(selection.End, 0, length);
     }
 
+    public PulseOffice.Shell.ICommandRecorder? Recorder { get; set; }
+
     public TextOffsetMap CommitEditor()
     {
         if (_editor is null) return TextOffsetMap.Identity;
@@ -376,7 +378,11 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         _pending = null;
         if (text.Replace("\r\n", "\n").Replace('\r', '\n') == live.Text.PlainText.Replace("\r\n", "\n")) return map;
 
+        var shape = _state.Current.InZOrder().ToList().IndexOf(live);
         _actions.EditText(_state.Current, element.Id, Pended(_splice.Apply(live.Text, text), raw == text ? text : string.Empty, pending));
+        if (Recorder is { IsRecording: true } recorder && shape >= 0)
+            recorder.NoteCall(_deck, new PulseOffice.Shell.ScriptCallStep("deck", "SetShapeText",
+                [(double)(_deck.IndexOf(_state.Current) + 1), (double)(shape + 1), text.Replace("\r\n", "\n").Replace('\r', '\n')]));
         if (_canvas.SelectedElement?.Id == element.Id && _state.Current.Find(element.Id) is TextElement updated)
         {
             _canvas.SelectedElement = updated;

@@ -60,7 +60,8 @@ public sealed class DeckDocumentFactory(
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
     PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? fieldEditor = null,
     PulseOffice.UI.Controls.Review.ICommentInPlace? commentInPlace = null,
-    PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null) : IDeckDocumentFactory, IDocumentViewSource
+    PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
+    ICommandRecorder? recorder = null) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -121,6 +122,7 @@ public sealed class DeckDocumentFactory(
             FindHighlights = findHighlights,
             Workspace = workspace,
             PrimarySelection = primarySelection,
+            Recorder = recorder,
         };
         return view;
     }

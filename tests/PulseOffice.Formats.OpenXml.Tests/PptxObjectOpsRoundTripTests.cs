@@ -279,6 +279,7 @@ public sealed class PptxObjectOpsRoundTripTests
                 MediaType = "application/vnd.oasis.opendocument.spreadsheet",
                 Data = new byte[] { 9, 8, 7, 6, 5 },
                 Replacement = picture,
+                ShownAsIcon = true,
             },
         });
 
@@ -286,6 +287,7 @@ public sealed class PptxObjectOpsRoundTripTests
         var package = back.Slides[0].Elements.OfType<ObjectElement>()
             .Select(o => o.Content).OfType<PackagedObject>().Single();
         Assert.Equal(picture, package.Replacement?.ToArray());
+        Assert.True(package.ShownAsIcon);
         Assert.Equal(new byte[] { 9, 8, 7, 6, 5 }, package.Data.ToArray());
     }
 

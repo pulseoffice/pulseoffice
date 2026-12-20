@@ -119,4 +119,25 @@ public sealed class QueueGapsLedgerGridTests
         Assert.Equal(new CellAddress(2, 1), asked);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Automatic_page_breaks_are_dropped_when_the_sheet_changes_without_a_refresh() => Session.Dispatch(() =>
+    {
+        var workbook = Workbook.CreateDefault();
+        var sheet = workbook.Sheets[0];
+        for (var row = 0; row < 120; row++) sheet[new CellAddress(row, 0)] = sheet[new CellAddress(row, 0)] with { Value = CellValue.Number(row) };
+        var (grid, window) = Show(workbook);
+        grid.ShowPageBreaks = true;
+        window.CaptureRenderedFrame();
+        Assert.NotEmpty(grid.AutomaticPageBreaks.Rows);
+
+        sheet.Layout.SetRowHeight(3, Twip.FromPoints(200));
+        Assert.Empty(grid.AutomaticPageBreaks.Rows);
+
+        window.CaptureRenderedFrame();
+        Assert.NotEmpty(grid.AutomaticPageBreaks.Rows);
+        sheet[new CellAddress(300, 0)] = sheet[new CellAddress(300, 0)] with { Value = CellValue.Number(1) };
+        Assert.Empty(grid.AutomaticPageBreaks.Rows);
+        window.Close();
+    }, CancellationToken.None);
 }

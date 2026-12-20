@@ -333,9 +333,10 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
             _editor.Objects.ReplaceWithText(e.Text);
             return;
         }
+        var place = _services.Recorder is { IsRecording: true } recording ? recording.Locate() : null;
         if (!_editor.Type(e.Text)) return;
         if (_services.Recorder is { IsRecording: true } recorder)
-            recorder.NoteCall(_editor.Document, new PulseOffice.Shell.ScriptCallStep("doc", "InsertText", [e.Text], AppendsText: true));
+            recorder.NoteCall(_editor.Document, new PulseOffice.Shell.ScriptCallStep("doc", "InsertText", [e.Text], AppendsText: true), place);
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

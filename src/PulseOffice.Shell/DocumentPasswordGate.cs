@@ -16,6 +16,9 @@ public interface IDocumentPasswordGate
 {
     Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, CancellationToken ct);
 
+    Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct) =>
+        UnlockAsync(buffer, documentName, ct);
+
     Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct);
 
     bool CanProtect(MemoryStream package);
@@ -38,21 +41,24 @@ public sealed class DocumentPasswordGate(
 {
     private const long MaxKeyFileBytes = 16L * 1024 * 1024;
 
-    public async Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, CancellationToken ct)
+    public Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, CancellationToken ct) =>
+        UnlockAsync(buffer, documentName, null, ct);
+
+    public async Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(buffer);
         if (!encryption.IsEncrypted(buffer)) return (UnlockOutcome.Unlocked, new UnlockedDocument(buffer, null));
         return encryption.RequiresOpenPgp(buffer)
-            ? await UnlockWithKeyAsync(buffer, documentName, ct).ConfigureAwait(true)
-            : await UnlockWithPasswordAsync(buffer, documentName, ct).ConfigureAwait(true);
+            ? await UnlockWithKeyAsync(buffer, documentName, accent, ct).ConfigureAwait(true)
+            : await UnlockWithPasswordAsync(buffer, documentName, accent, ct).ConfigureAwait(true);
     }
 
-    private async Task<(UnlockOutcome, UnlockedDocument?)> UnlockWithPasswordAsync(MemoryStream buffer, string documentName, CancellationToken ct)
+    private async Task<(UnlockOutcome, UnlockedDocument?)> UnlockWithPasswordAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct)
     {
         var retry = false;
         while (true)
         {
-            var password = await prompt.AskAsync(documentName, retry, ct).ConfigureAwait(true);
+            var password = await prompt.AskAsync(documentName, retry, accent, ct).ConfigureAwait(true);
             if (password is null) return (UnlockOutcome.Cancelled, null);
 
             var result = await DecryptAsync(buffer, new OdfPassword(password), ct).ConfigureAwait(true);
@@ -67,12 +73,12 @@ public sealed class DocumentPasswordGate(
         }
     }
 
-    private async Task<(UnlockOutcome, UnlockedDocument?)> UnlockWithKeyAsync(MemoryStream buffer, string documentName, CancellationToken ct)
+    private async Task<(UnlockOutcome, UnlockedDocument?)> UnlockWithKeyAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct)
     {
         var problem = OpenPgpKeyProblem.None;
         while (true)
         {
-            if (await prompt.AskSecretKeyAsync(documentName, problem, ct).ConfigureAwait(true) is not { } answer)
+            if (await prompt.AskSecretKeyAsync(documentName, problem, accent, ct).ConfigureAwait(true) is not { } answer)
                 return (UnlockOutcome.Cancelled, null);
 
             if (ReadKeyFile(answer.KeyFile) is not { } keyFile)

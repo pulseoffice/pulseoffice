@@ -16,7 +16,12 @@ public sealed record RibbonTab(string Title, IReadOnlyList<RibbonGroup> Groups)
     public string? AccentHex { get; init; }
 }
 
-public sealed record RibbonGroup(string Title, IReadOnlyList<RibbonItem> Items);
+public sealed record RibbonGroup(string Title, IReadOnlyList<RibbonItem> Items)
+{
+    public double MenuShare => Items.Count == 0 ? 0 : Items.Count(item => item.Menu is not null || item.Control is ChoiceSpec { Look: RibbonChoiceLook.Band or RibbonChoiceLook.Gallery }) / (double)Items.Count;
+
+    public bool ShrinksFirst => Items.Count > 0 && Items.All(item => item.Command.Id.Value.StartsWith("shell.", StringComparison.Ordinal));
+}
 
 public sealed record RibbonItem(CommandDefinition Command, bool IsEnabled, string Title, string? Tooltip)
 {

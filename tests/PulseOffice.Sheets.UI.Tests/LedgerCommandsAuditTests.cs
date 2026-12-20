@@ -245,7 +245,7 @@ public class LedgerCommandsAuditTests
             new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English),
             Fake<PulseOffice.UI.Controls.Objects.IImageLinks>(), Fake<Queries.IQueryRefresher>(),
             Fake<PulseOffice.Sheets.Engine.Operations.ISheetSnapshots>(), Fake<PulseOffice.Platform.IAtomicFileWriter>(),
-            new PulseOffice.Drawing.Assets.RasterMediaTypes());
+            new PulseOffice.Drawing.Assets.RasterMediaTypes(), Fake<PulseOffice.Shell.IFileErrorTexts>());
         var export = commands.GetCommands().Single(c => c.Id == "ledger.image.export");
 
         await export.Execute(null!, CancellationToken.None);

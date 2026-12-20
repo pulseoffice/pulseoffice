@@ -16,9 +16,9 @@ public sealed class FolioCharacterCommands(IActiveFolioContext context, ITextCas
         new("folio.format.smallCaps", null, run => run.SmallCaps, on => new CharacterProperties { SmallCaps = on }),
         new("folio.format.shadow", null, run => run.Shadow, on => new CharacterProperties { Shadow = on }),
         new("folio.format.outline", null, run => run.Outline, on => new CharacterProperties { Outline = on }),
-        new("folio.format.superscript", null, run => run.Baseline == TextBaseline.Superscript,
+        new("folio.format.superscript", "Ctrl+Shift+Plus", run => run.Baseline == TextBaseline.Superscript,
             on => new CharacterProperties { Baseline = on ? TextBaseline.Superscript : TextBaseline.Normal }),
-        new("folio.format.subscript", null, run => run.Baseline == TextBaseline.Subscript,
+        new("folio.format.subscript", "Ctrl+Plus", run => run.Baseline == TextBaseline.Subscript,
             on => new CharacterProperties { Baseline = on ? TextBaseline.Subscript : TextBaseline.Normal }),
     ];
 
@@ -38,9 +38,9 @@ public sealed class FolioCharacterCommands(IActiveFolioContext context, ITextCas
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         .. _effects.Select(Effect),
-        Action(Editing("folio.format.grow"), editor => Resize(editor, 2)),
-        Action(Editing("folio.format.shrink"), editor => Resize(editor, -2)),
-        Action(Editing("folio.format.clear"),
+        Action(Editing("folio.format.grow") with { DefaultGesture = "Ctrl+]" }, editor => Resize(editor, 2)),
+        Action(Editing("folio.format.shrink") with { DefaultGesture = "Ctrl+[" }, editor => Resize(editor, -2)),
+        Action(Editing("folio.format.clear") with { DefaultGesture = "Ctrl+Space", MacGesture = "Control+Space" },
             editor => editor.Apply((documents, range) => documents.ClearDirectFormatting(editor.Document, editor.History, range), editor.CharacterRange())),
         .. _cases.Select(Case),
         Action(Editing("folio.case.cycle") with { DefaultGesture = "Shift+F3" }, editor =>

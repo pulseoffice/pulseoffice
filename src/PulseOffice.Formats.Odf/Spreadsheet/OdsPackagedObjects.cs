@@ -71,6 +71,7 @@ internal sealed class OdsPackagedObjects
                     MediaType = mediaType,
                     Data = data,
                     NaturalSize = size,
+                    ShownAsIcon = (string?)holder.Attribute(_pulse + "shown-as-icon") == "true",
                 },
                 Anchor = anchor,
                 OffsetX = position.X,
@@ -95,6 +96,7 @@ internal sealed class OdsPackagedObjects
             new XAttribute(Namespaces.Xlink + "actuate", "onLoad"),
             new XAttribute(Namespaces.Draw + "mime-type", packaged.MediaType));
         if (!media) holder.Add(new XAttribute(Namespaces.Draw + "name", packaged.FileName));
+        if (packaged.ShownAsIcon) holder.Add(new XAttribute(_pulse + "shown-as-icon", "true"));
 
         var frame = new XElement(Namespaces.Draw + "frame",
             new XAttribute(XNamespace.Xmlns + "pulsemedia", _pulse.NamespaceName),

@@ -18,7 +18,7 @@ internal sealed class LedgerSpellingChoices(Workbook workbook, SheetGridView gri
         var index = grid.SheetIndex;
         if (index < 0 || index >= workbook.Sheets.Count) return;
         var language = spelling.LanguageOf(workbook, workbook.Sheets[index], selection.Active).Canonical;
-        var choices = Menu.Choices(box, language, scope);
+        var choices = args.TryGetPosition(box, out var pointer) ? Menu.Choices(box, pointer, language, scope) : Menu.Choices(box, language, scope);
         if (choices.Count == 0) return;
         args.Handled = true;
         contextMenus.Open(EditorMenuRoot, box, () => box.Focus(), choices);

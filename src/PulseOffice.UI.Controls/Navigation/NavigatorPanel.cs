@@ -63,6 +63,7 @@ public sealed class NavigatorPanel : UserControl
     private const double DragThreshold = 6;
 
     private readonly INavigatorSource _source;
+    private readonly OwnWindowRefresh _ownWindow;
     private readonly DesignTokens.Metrics _metrics;
     private readonly PanelChoiceBox _categories;
     private bool _filling;
@@ -160,6 +161,11 @@ public sealed class NavigatorPanel : UserControl
 
         BuildCategories();
         Refill();
+        _ownWindow = new OwnWindowRefresh(this, () =>
+        {
+            BuildCategories();
+            Refill();
+        });
         AttachedToVisualTree += (_, _) =>
         {
             _source.Changed += OnChanged;
@@ -227,8 +233,7 @@ public sealed class NavigatorPanel : UserControl
         Dispatcher.UIThread.Post(() =>
         {
             _refillPending = false;
-            BuildCategories();
-            Refill();
+            _ownWindow.Run();
         }, DispatcherPriority.Background);
     }
 

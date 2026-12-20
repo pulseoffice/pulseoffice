@@ -118,6 +118,25 @@ public sealed class CommandRecorderTests
         Assert.Equal("sheet.Write(\"A1\", 4.5);\ndoc.InsertText(\"Ciao\\\"\");\n", new JavaScriptMacroWriter().Write(recorded.Steps));
     }
 
+    [Fact]
+    public void Typing_somewhere_else_records_the_caret_first_and_starts_a_new_insertion()
+    {
+        var workspace = new DocumentWorkspace();
+        var model = new object();
+        workspace.Open(new OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Documents, "testo", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { Model = model });
+        var place = new MovingPlace { Cell = "1" };
+        var recorder = new CommandRecorder(new ScriptableCommandPolicy(), workspace, [place]);
+
+        recorder.Start();
+        recorder.NoteCall(model, new ScriptCallStep("doc", "InsertText", ["a"], AppendsText: true), recorder.Locate());
+        recorder.NoteCall(model, new ScriptCallStep("doc", "InsertText", ["b"], AppendsText: true), recorder.Locate());
+        place.Cell = "2";
+        recorder.NoteCall(model, new ScriptCallStep("doc", "InsertText", ["c"], AppendsText: true), recorder.Locate());
+
+        Assert.Equal("sheet.Select(\"1\");\ndoc.InsertText(\"ab\");\nsheet.Select(\"2\");\ndoc.InsertText(\"c\");\n",
+            new JavaScriptMacroWriter().Write(recorder.Stop().Steps));
+    }
+
     private sealed class MovingPlace : IRecordedPlace
     {
         public string Cell { get; set; } = "A1";

@@ -81,7 +81,7 @@ public sealed class ShellTemplateCommands(
             new PulseOffice.UI.Controls.Templates.TemplateGalleryView(
                 cards, texts, navigator, canvases, emptyHint: new PulseOffice.UI.Controls.Templates.TemplateFolderHint(Folder, OpenFolder),
                 initialModule: only?.ToString()),
-            new DialogOptions { TitleKey = "command.shell.file.templates.title", PreferredWidth = 900 }, ct).ConfigureAwait(true);
+            new DialogOptions { TitleKey = "command.shell.file.templates.title", PreferredWidth = 900, Accent = only ?? PulseOffice.Foundation.Modules.ModuleKind.Shell }, ct).ConfigureAwait(true);
 
         if (chosen is null) return;
 

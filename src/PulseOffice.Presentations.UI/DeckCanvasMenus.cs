@@ -34,16 +34,20 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
 
     public IDeckSpelling? Spelling { get; set; }
 
-    private IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice> SpellingChoices(TextBox box)
+    private IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice> SpellingChoices(TextBox box, Point? pointer = null)
     {
         if (SpellingMenu is not { } menu || Spelling is not { } spelling) return [];
         var language = spelling.LanguageOf(_state.Deck).Canonical;
         if (ReferenceEquals(box, _text.Editor) && _state.Editing is { } element)
-            return menu.Choices(box, language, paragraph => DeckSpellingScopes.Of(element.Id, paragraph));
+            return Choices(menu, box, pointer, language, paragraph => DeckSpellingScopes.Of(element.Id, paragraph));
         if (_shapes.Editor.IsEditing && ReferenceEquals(box, _shapes.Editor.Box) && _shapes.Editor.EditingId is { } id)
-            return menu.Choices(box, language, paragraph => DeckSpellingScopes.Of(id, paragraph));
+            return Choices(menu, box, pointer, language, paragraph => DeckSpellingScopes.Of(id, paragraph));
         return [];
     }
+
+    private static IReadOnlyList<PulseOffice.UI.Controls.Services.ContextMenuChoice> Choices(PulseOffice.UI.Controls.Spelling.ISpellingMenu menu,
+        TextBox box, Point? pointer, string? language, Func<int, string> scope) =>
+        pointer is { } at ? menu.Choices(box, at, language, scope) : menu.Choices(box, language, scope);
 
     public void OnMenuKey(object? sender, KeyEventArgs e)
     {
@@ -109,7 +113,7 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
             {
                 _state.EditorMenuOpen = false;
                 editor.Focus();
-            }, SpellingChoices(editor)))
+            }, SpellingChoices(editor, e.GetPosition(editor))))
             _state.EditorMenuOpen = false;
         return true;
     }

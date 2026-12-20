@@ -12,7 +12,9 @@ public sealed class LedgerMiscCommands(
     IActiveSheetContext context,
     IDialogService dialogs,
     ITextCatalog texts,
-    ISymbolRecents? symbols = null) : LedgerCommandSet(context)
+    ISymbolRecents? symbols = null,
+    PulseOffice.UI.Controls.Fonts.IFontPickerFactory? symbolFonts = null,
+    ISheetFormattingService? formatting = null) : LedgerCommandSet(context)
 {
     private static readonly (string Id, string Character)[] Marks =
     [
@@ -115,25 +117,27 @@ public sealed class LedgerMiscCommands(
 
     private async Task SymbolAsync(CancellationToken ct)
     {
-        var chosen = await dialogs.ShowAsync<string>(
-            new SymbolPickerView(texts, symbols),
+        var chosen = await dialogs.ShowAsync<SymbolChoice>(
+            new SymbolPickerView(texts, symbols, fonts: formatting is null ? null : symbolFonts),
             new DialogOptions { TitleKey = "command.ledger.insert.symbol.title", PreferredWidth = 900 },
             ct).ConfigureAwait(true);
 
-        if (string.IsNullOrEmpty(chosen)) return;
+        if (chosen is not { Glyph.Length: > 0 }) return;
 
-        Append(chosen);
+        if (Append(chosen.Glyph) && chosen.Font is { } font)
+            formatting?.ApplyToSelection(texts["history.format"], style => style with { Font = style.Font with { Family = font } });
     }
 
-    private void Append(string text)
+    private bool Append(string text)
     {
-        if (Context.InsertIntoEntry(text)) return;
-        if (Context.Workbook is not { } workbook) return;
+        if (Context.InsertIntoEntry(text)) return false;
+        if (Context.Workbook is not { } workbook) return false;
 
         var cell = workbook.Sheets[Context.SheetIndex][Context.Selection.Start];
         var current = cell.Value.Kind == ValueKind.Text && !cell.HasFormula ? cell.Value.AsText() : string.Empty;
 
         Write(CellValue.Text(current + text));
+        return true;
     }
 
     private void Formula(string formula)

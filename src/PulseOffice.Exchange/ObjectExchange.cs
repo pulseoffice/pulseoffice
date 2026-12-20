@@ -36,6 +36,8 @@ public interface IObjectExchange
 
     Task<ExchangePackage> CurrentAsync(CancellationToken ct = default);
 
+    Task<bool> HoldsLastAsync(CancellationToken ct = default) => Task.FromResult(true);
+
     Task<IReadOnlyList<ExchangePasteMode>> ModesAsync(ModuleKind module, CancellationToken ct = default);
 
     Task<bool> PasteAsync(ModuleKind module, ExchangePasteMode? mode = null, CancellationToken ct = default);
@@ -87,6 +89,10 @@ public sealed class ObjectExchange(
         if (representations.Count == 0) return clipboard.IsAvailable ? Empty() : _last ?? Empty();
         return Recognize(representations);
     }
+
+    public async Task<bool> HoldsLastAsync(CancellationToken ct = default) =>
+        _last is not { } last || !clipboard.IsAvailable
+        || (await clipboard.ReadNativeAsync(ct).ConfigureAwait(true) is { } native && serializer.Read(native.Data)?.Id == last.Id);
 
     public async Task<IReadOnlyList<ExchangePasteMode>> ModesAsync(ModuleKind module, CancellationToken ct = default) =>
         Modes(module, await CurrentAsync(ct).ConfigureAwait(true));

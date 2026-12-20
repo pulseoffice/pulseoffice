@@ -257,6 +257,19 @@ public sealed partial class DeckFacade
         return true;
     }
 
+    public bool SelectShape(double number, double shape)
+    {
+        Show(() =>
+        {
+            var target = Open();
+            var slide = Existing(number);
+            var element = Shape(slide, shape);
+            target.GoToSlide(target.Deck.IndexOf(slide));
+            target.Select([element]);
+        });
+        return true;
+    }
+
     public bool DeleteShape(double number, double shape)
     {
         Change(() =>

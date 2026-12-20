@@ -7,19 +7,28 @@ public interface ISymbolRecents
     void Remember(string glyph);
 }
 
-public sealed class SymbolRecents : ISymbolRecents
+public sealed class SymbolRecents(Services.IRibbonMemory? memory = null) : ISymbolRecents
 {
+    public const string MemoryKey = "symbol.recents";
+
     private const int Capacity = 24;
 
-    private readonly List<string> _glyphs = [];
+    private const char Separator = '\u001F';
 
-    public IReadOnlyList<string> All => _glyphs;
+    private List<string>? _glyphs;
+
+    public IReadOnlyList<string> All => Glyphs();
 
     public void Remember(string glyph)
     {
-        if (string.IsNullOrEmpty(glyph)) return;
-        _glyphs.Remove(glyph);
-        _glyphs.Insert(0, glyph);
-        if (_glyphs.Count > Capacity) _glyphs.RemoveAt(_glyphs.Count - 1);
+        if (string.IsNullOrEmpty(glyph) || glyph.Contains(Separator)) return;
+        var glyphs = Glyphs();
+        glyphs.Remove(glyph);
+        glyphs.Insert(0, glyph);
+        if (glyphs.Count > Capacity) glyphs.RemoveAt(glyphs.Count - 1);
+        memory?.Remember(MemoryKey, string.Join(Separator, glyphs));
     }
+
+    private List<string> Glyphs() =>
+        _glyphs ??= [.. (memory?.Recall(MemoryKey, null) ?? string.Empty).Split(Separator, StringSplitOptions.RemoveEmptyEntries).Take(Capacity)];
 }

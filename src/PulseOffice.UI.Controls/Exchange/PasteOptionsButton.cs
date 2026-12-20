@@ -1,0 +1,125 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
+
+namespace PulseOffice.UI.Controls.Exchange;
+
+public sealed class PasteOptionsButton : Button
+{
+    private readonly IPasteOptionsOffer _offer;
+    private readonly DesignTokens.Metrics _metrics;
+    private readonly Flyout _flyout;
+    private readonly StackPanel _list = new() { Spacing = 0, MinWidth = 240 };
+
+    public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons, DesignTokens.Metrics metrics)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        _offer = offer ?? throw new ArgumentNullException(nameof(offer));
+        _metrics = metrics;
+        Content = icons?.Find("folio.clipboard.paste") is { } glyph
+            ? new IconView(glyph, metrics.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+            : new TextBlock { Text = "⎘" };
+        Padding = new Thickness(6, 4);
+        Margin = new Thickness(metrics.SpacingMedium);
+        HorizontalAlignment = HorizontalAlignment.Right;
+        VerticalAlignment = VerticalAlignment.Bottom;
+        IsVisible = false;
+        AutomationProperties.SetName(this, texts["pasteOptions.button"]);
+        ToolTip.SetTip(this, texts["pasteOptions.button"]);
+        _flyout = new Flyout { Content = new ScrollViewer { Content = _list, MaxHeight = 420 }, Placement = Avalonia.Controls.PlacementMode.TopEdgeAlignedRight };
+        _flyout.Opening += (_, _) => Fill();
+        Flyout = _flyout;
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _offer.Changed += OnOfferChanged;
+        Follow();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _offer.Changed -= OnOfferChanged;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnOfferChanged(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(Follow);
+
+    public IReadOnlyList<Button> Entries => [.. _list.Children.OfType<Button>()];
+
+    public void Open()
+    {
+        if (!IsVisible) return;
+        _flyout.ShowAt(this);
+    }
+
+    public void Follow()
+    {
+        IsVisible = _offer.IsOffered;
+        if (!IsVisible) _flyout.Hide();
+        Settle();
+    }
+
+    private void Settle()
+    {
+        var spot = IsVisible && _offer.Place is { } place && Parent is Visual parent
+            ? place.Host.TranslatePoint(place.Bounds.BottomRight, parent)
+            : null;
+        if (spot is not { } at || Parent is not Control area)
+        {
+            HorizontalAlignment = HorizontalAlignment.Right;
+            VerticalAlignment = VerticalAlignment.Bottom;
+            Margin = new Thickness(_metrics.SpacingMedium);
+            return;
+        }
+        var size = DesiredSize.Width > 0 ? DesiredSize : new Size(_metrics.IconSize + 12, _metrics.IconSize + 8);
+        var x = Math.Clamp(at.X + 2, 0, Math.Max(0, area.Bounds.Width - size.Width));
+        var y = Math.Clamp(at.Y + 2, 0, Math.Max(0, area.Bounds.Height - size.Height));
+        HorizontalAlignment = HorizontalAlignment.Left;
+        VerticalAlignment = VerticalAlignment.Top;
+        Margin = new Thickness(x, y, 0, 0);
+    }
+
+    public void Fill()
+    {
+        _list.Children.Clear();
+        for (var index = 0; index < _offer.Options.Count; index++)
+        {
+            var option = _offer.Options[index];
+            var chosen = index;
+            var face = new StackPanel
+            {
+                Spacing = 1,
+                Children =
+                {
+                    new TextBlock { Text = option.Label, FontSize = _metrics.FontSize },
+                    new TextBlock { Text = option.Description, FontSize = _metrics.FontSizeSmall, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 320 }
+                        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                },
+            };
+            var entry = new Button
+            {
+                Content = face,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(_metrics.SpacingSmall, 4),
+            };
+            entry.Classes.Add("ribbon");
+            entry.Classes.Set("checked", index == _offer.Chosen);
+            AutomationProperties.SetName(entry, option.Label);
+            AutomationProperties.SetHelpText(entry, option.Description);
+            entry.Click += (_, _) =>
+            {
+                _flyout.Hide();
+                _offer.Choose(chosen);
+            };
+            _list.Children.Add(entry);
+        }
+    }
+}

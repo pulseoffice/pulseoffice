@@ -96,7 +96,7 @@ public sealed class RasterImageOperations(
             status.Report(texts["external.writeFailed"], NotificationSeverity.Error);
             return;
         }
-        var opened = opener.OpenFile(file);
+        var opened = await opener.OpenFileAsync(file, ct).ConfigureAwait(true);
         if (!opened.Succeeded)
         {
             status.Report(diagnostics.Describe(opened.Diagnostics[0]), NotificationSeverity.Error);

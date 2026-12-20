@@ -64,7 +64,12 @@ public sealed record FormServices(IMeasureUnits Units, IMeasureLabelReader Label
 }
 
 public sealed record ChoiceField(
-    string Key, string Label, IReadOnlyList<string> Options, int Initial = 0) : FormField(Key, Label);
+    string Key, string Label, IReadOnlyList<string> Options, int Initial = 0) : FormField(Key, Label)
+{
+    public IReadOnlyList<string>? Descriptions { get; init; }
+}
+
+public sealed record DescribedChoice(string Label, string Description);
 
 public sealed record FontField(string Key, string Label, string Initial, PulseOffice.UI.Controls.Fonts.IFontPickerFactory Fonts)
     : FormField(Key, Label)
@@ -316,6 +321,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                     SelectedIndex = choice.Initial,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                 };
+                if (choice.Descriptions is { } descriptions) Describe(combo, choice.Options, descriptions, metrics);
 
                 _fields.Add((field, () => Math.Max(combo.SelectedIndex, 0)));
                 combo.SelectionChanged += (_, _) => Touched();
@@ -367,6 +373,28 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
         number.Unit is { Length: > 0 } unit
             ? new LabelledUnit(_services.Labels.Read(number.Label) is { } named && named.Symbol == unit ? named.Label : number.Label, unit)
             : _services.Labels.Read(number.Label);
+
+    private static void Describe(ComboBox combo, IReadOnlyList<string> options, IReadOnlyList<string> descriptions, DesignTokens.Metrics metrics)
+    {
+        var selected = combo.SelectedIndex;
+        combo.ItemsSource = options.Select((label, index) => new DescribedChoice(label, index < descriptions.Count ? descriptions[index] : string.Empty)).ToList();
+        combo.SelectedIndex = selected;
+        combo.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DescribedChoice>((entry, _) => entry is null ? new Panel() : DescribedRow(entry, metrics), supportsRecycling: false);
+        combo.SelectionBoxItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DescribedChoice>((entry, _) => new TextBlock { Text = entry?.Label ?? string.Empty }, supportsRecycling: false);
+    }
+
+    private static Control DescribedRow(DescribedChoice entry, DesignTokens.Metrics metrics)
+    {
+        var row = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = entry.Label, FontSize = metrics.FontSize } } };
+        if (entry.Description.Length > 0)
+        {
+            row.Children.Add(new TextBlock { Text = entry.Description, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 360 }
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }
+
+        AutomationProperties.SetHelpText(row, entry.Description);
+        return row;
+    }
 
     private static double ChoiceWidth(ChoiceField choice, DesignTokens.Metrics metrics)
     {

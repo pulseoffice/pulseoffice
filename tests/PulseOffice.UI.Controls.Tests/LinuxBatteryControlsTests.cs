@@ -217,4 +217,27 @@ public sealed class LinuxBatteryControlsTests
         Assert.Equal(1, catalog.Refreshes);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task A_tab_chosen_while_loading_is_not_kept_when_the_document_is_ready() => Session.Dispatch(() =>
+    {
+        var ribbon = new RibbonView(new RibbonServices(new IconCatalog(), new TextCatalog(UiLanguage.English), null, new RibbonStripLayout(), new RibbonReductionPlanner(),
+            new RibbonSlotCatalog([new CommandSlotFactory()])));
+        var window = new Window { Width = 1000, Height = 300, Content = ribbon };
+        window.Show();
+        RibbonTab Tab(string title) => new(title, [new RibbonGroup("g",
+            [new RibbonItem(new CommandDefinition { Id = new CommandId("shell.edit." + title), Execute = (_, _) => Task.CompletedTask }, true, title, null)])]);
+        var model = new RibbonModel([Tab("Home"), Tab("Insert")]);
+
+        ribbon.Update(model, keepTab: false);
+        Pump(window);
+        ribbon.Tabs().Single(tab => tab.Title == "Insert").Activate();
+        ribbon.Update(model, keepTab: false);
+        Assert.Equal("Home", ribbon.CurrentTabTitle);
+
+        ribbon.Tabs().Single(tab => tab.Title == "Insert").Activate();
+        ribbon.Update(new RibbonModel([Tab("Home"), Tab("Insert"), Tab("View")]));
+        Assert.Equal("Insert", ribbon.CurrentTabTitle);
+        window.Close();
+    }, CancellationToken.None);
 }

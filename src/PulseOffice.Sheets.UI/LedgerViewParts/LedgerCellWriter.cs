@@ -143,16 +143,20 @@ internal sealed class LedgerCellWriter(
     private void Commit(SheetCell target, Cell content)
     {
         var previous = workbook.Sheets[target.SheetIndex][target.Address];
+        var previousFormat = FormatAt(target);
         Restore(engine, target, content);
         RecordWrite(target, previous, workbook.Sheets[target.SheetIndex][target.Address]);
-        NoteEntry(target, workbook.Sheets[target.SheetIndex][target.Address]);
+        NoteEntry(target, workbook.Sheets[target.SheetIndex][target.Address], previousFormat);
         grid.Refresh();
 
         var value = engine.GetValue(target);
         if (value.IsError) status.Report($"{target.Address.ToA1()}: {value.ErrorText}");
     }
 
-    private void NoteEntry(SheetCell target, Cell written)
+    private int FormatAt(SheetCell target) =>
+        workbook.Styles.Get(workbook.Sheets[target.SheetIndex].StyleIdAt(target.Address)).NumberFormatId;
+
+    private void NoteEntry(SheetCell target, Cell written, int previousFormat)
     {
         if (Recorder is not { IsRecording: true } recorder) return;
         var reference = target.Address.ToA1();
@@ -166,6 +170,8 @@ internal sealed class LedgerCellWriter(
                 _ => new PulseOffice.Shell.ScriptCallStep("sheet", "Write", [reference, written.Value.AsText()]),
             };
         recorder.NoteCall(workbook, call);
+        if (FormatAt(target) is var format && format != previousFormat)
+            recorder.NoteCall(workbook, new PulseOffice.Shell.ScriptCallStep("sheet", "NumberFormat", [reference, (double)format]));
     }
 
     private Engine.Operations.ValidationOutcome Check(SheetCell target, Cell content)

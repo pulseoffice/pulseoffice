@@ -59,6 +59,7 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<ShellScannerCommands>();
         services.AddSingleton<IShellLaunch, SystemShellLaunch>();
         services.AddSingleton<IShellOpener, ShellOpener>();
+        services.AddSingleton<PulseOffice.UI.Controls.Opening.IReportedOpening, PulseOffice.UI.Controls.Opening.ReportedOpening>();
         services.AddSingleton<PulseOffice.Platform.ITemporaryFiles, PulseOffice.Platform.TemporaryFiles>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IExternalEditWatcher, PulseOffice.UI.Controls.Objects.ExternalEditWatcher>();
         services.AddSingleton(provider => new Formats.Interchange.HtmlSpreadsheetWriter(

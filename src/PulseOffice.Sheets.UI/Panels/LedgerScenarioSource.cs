@@ -45,13 +45,13 @@ public sealed class LedgerScenarioSource(
     ];
 
     protected override IReadOnlyList<ListPanelRow> Rows(Workbook workbook) =>
-        [.. Sheet(workbook).Scenarios.Select((scenario, index) => new ListPanelRow(index.ToString(System.Globalization.CultureInfo.InvariantCulture), scenario.Name,
+        [.. Sheet(workbook).Scenarios.Select((scenario, index) => new ListPanelRow(Key(Sheet(workbook).Scenarios, index), scenario.Name,
             string.IsNullOrWhiteSpace(scenario.Comment) ? scenario.Range.ToString() : scenario.Range + " · " + scenario.Comment))];
 
     protected override bool CanAct(Workbook workbook, string action, ListPanelRow? row)
     {
         var count = Sheet(workbook).Scenarios.Count;
-        var index = Index(row);
+        var index = Index(workbook, row);
         return action switch
         {
             ListPanelActions.New => Context.Engine is not null,
@@ -66,7 +66,7 @@ public sealed class LedgerScenarioSource(
     {
         var sheet = Sheet(workbook);
         var list = sheet.Scenarios.ToList();
-        var index = Index(row);
+        var index = Index(workbook, row);
         switch (action)
         {
             case ListPanelActions.Apply when index >= 0 && index < list.Count:
@@ -103,7 +103,7 @@ public sealed class LedgerScenarioSource(
     protected override void GoTo(Workbook workbook, ListPanelRow row)
     {
         var list = Sheet(workbook).Scenarios;
-        if (Index(row) is var index and >= 0 && index < list.Count) Reveal(Context.SheetIndex, list[index].Range);
+        if (Index(workbook, row) is var index and >= 0 && index < list.Count) Reveal(Context.SheetIndex, list[index].Range);
     }
 
     private void Store(Worksheet sheet, List<Scenario> after)
@@ -208,6 +208,21 @@ public sealed class LedgerScenarioSource(
 
     private Worksheet Sheet(Workbook workbook) => workbook.Sheets[Context.SheetIndex];
 
-    private static int Index(ListPanelRow? row) =>
-        row is not null && int.TryParse(row.Key, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index) ? index : -1;
+    private int Index(Workbook workbook, ListPanelRow? row)
+    {
+        if (row is null) return -1;
+        var list = Sheet(workbook).Scenarios;
+        for (var index = 0; index < list.Count; index++)
+            if (Key(list, index) == row.Key) return index;
+        return -1;
+    }
+
+    private static string Key(IReadOnlyList<Scenario> scenarios, int index)
+    {
+        var name = scenarios[index].Name;
+        var occurrence = 0;
+        for (var before = 0; before < index; before++)
+            if (string.Equals(scenarios[before].Name, name, StringComparison.Ordinal)) occurrence++;
+        return occurrence == 0 ? name : name + "\u001F" + occurrence.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
 }

@@ -63,6 +63,18 @@ public sealed class FolioFindCommands(
 
     private WeakReference<FolioEditor>? _highlighted;
 
+    private (WeakReference<FolioEditor> Editor, DocumentRange Range)? _scope;
+
+    private DocumentRange? _found;
+
+    public DocumentRange? SelectionScope(FolioEditor editor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        if (editor.HasSelection && editor.Selection is var selected && selected != _found)
+            _scope = (new WeakReference<FolioEditor>(editor), selected);
+        return _scope is { } scope && scope.Editor.TryGetTarget(out var owner) && ReferenceEquals(owner, editor) ? scope.Range : null;
+    }
+
     public void Highlight(SearchQuery? query)
     {
         var editor = Editor;
@@ -144,12 +156,14 @@ public sealed class FolioFindCommands(
         {
             var shownRange = new DocumentRange(anchor.Start, anchor.End);
             editor.Select(anchor.Start, anchor.End);
+            _found = shownRange;
             _shownComment = (found, shownRange);
             find.Highlights.Focus(editor, found);
             status.Report(texts.Format("folio.find.inComment", anchor.Comment.Author), NotificationSeverity.Info);
             return true;
         }
         editor.Select(found.Range.Start, found.Range.End);
+        _found = found.Range;
         return true;
     }
 

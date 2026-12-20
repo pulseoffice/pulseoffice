@@ -128,6 +128,8 @@ public interface IActiveDeckContext
 {
     DeckTarget? Target { get; }
 
+    Avalonia.Controls.Control? Owner => null;
+
     bool HasDeck { get; }
 
     void Attach(DeckTarget target);
@@ -139,7 +141,17 @@ public interface IActiveDeckContext
     void Attach(Avalonia.Controls.Control owner, DeckTarget target) => Attach(target);
 
     event EventHandler? Changed;
+
+    IReadOnlyList<DeckWindowTarget> Windows => [new(Owner, Target)];
+
+    event EventHandler<DeckWindowTarget>? WindowChanged
+    {
+        add { }
+        remove { }
+    }
 }
+
+public sealed record DeckWindowTarget(Avalonia.Controls.Control? Owner, DeckTarget? Target);
 
 public sealed class ActiveDeckContext : IActiveDeckContext
 {

@@ -14,6 +14,17 @@ public enum StatusSegmentKind
     Permanent,
 }
 
+public sealed record StatusSegmentState(string Text, string? Tooltip, bool IsVisible, string? AccessibleName)
+{
+    public static StatusSegmentState Of(StatusSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(segment);
+        return new(segment.Text, segment.Tooltip, segment.IsVisible, segment.AccessibleName);
+    }
+}
+
+public sealed record StatusSegmentOption(string Label, Func<bool> IsChecked, Action Toggle);
+
 public sealed class StatusSegment(string id, StatusSegmentKind kind) : INotifyPropertyChanged
 {
     private string _text = string.Empty;
@@ -48,6 +59,8 @@ public sealed class StatusSegment(string id, StatusSegmentKind kind) : INotifyPr
     public Func<string, bool>? Accept { get; set; }
 
     public string? AccessibleName { get; set; }
+
+    public IReadOnlyList<StatusSegmentOption> Options { get; set; } = [];
 
     public event EventHandler? FocusRequested;
 
@@ -120,6 +133,12 @@ public interface IStatusBarService
     }
     void Remove(string id);
 
+    IDisposable WritingFor(object? window) => new StatusWritingScope(null);
+
+    StatusSegmentState StateIn(object? window, StatusSegment segment) => StatusSegmentState.Of(segment);
+
+    bool IsShownIn(object? window, StatusSegment segment) => IsShown(segment);
+
     void Report(string message, TimeSpan? duration = null);
 
     void DismissTransient();
@@ -130,6 +149,18 @@ public interface IStatusBarService
 
     BackgroundActivity BeginActivity(string description, CancellationTokenSource? cancellation = null, string? cancelText = null);
     void EndActivity(BackgroundActivity activity);
+}
+
+public sealed class StatusWritingScope(Action? release) : IDisposable
+{
+    private Action? _release = release;
+
+    public void Dispose()
+    {
+        var release = _release;
+        _release = null;
+        release?.Invoke();
+    }
 }
 
 public sealed class StatusBarService(TimeProvider time, INotificationCenter notifications, INotificationHistory history) : IStatusBarService, IDisposable
@@ -157,12 +188,23 @@ public sealed class StatusBarService(TimeProvider time, INotificationCenter noti
 
     private ModuleKind _activeModule;
 
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, WindowStatus> _windows = new();
+    private object? _writer;
+
     public ModuleKind ActiveModule
     {
         get => _activeModule;
         set
         {
-            if (_activeModule == value) return;
+            var recorded = false;
+            if (_writer is { } writer)
+                lock (_gate)
+                {
+                    var window = _windows.GetOrCreateValue(writer);
+                    recorded = window.Module != value;
+                    window.Module = value;
+                }
+            if (_activeModule == value && !recorded) return;
             _activeModule = value;
             Announce();
         }
@@ -171,7 +213,44 @@ public sealed class StatusBarService(TimeProvider time, INotificationCenter noti
     public bool IsShown(StatusSegment segment) =>
         segment.IsVisible && (segment.Module is not { } module || module == _activeModule);
 
-    private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Announce();
+    public IDisposable WritingFor(object? window)
+    {
+        var previous = _writer;
+        _writer = window;
+        return new StatusWritingScope(() => _writer = previous);
+    }
+
+    public StatusSegmentState StateIn(object? window, StatusSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(segment);
+        lock (_gate)
+            return window is not null && segment.Kind != StatusSegmentKind.Transient && _windows.TryGetValue(window, out var status)
+                && status.Segments.TryGetValue(segment, out var state)
+                ? state
+                : StatusSegmentState.Of(segment);
+    }
+
+    public bool IsShownIn(object? window, StatusSegment segment)
+    {
+        if (!StateIn(window, segment).IsVisible) return false;
+        if (segment.Module is not { } module) return true;
+        lock (_gate)
+            return module == (window is not null && _windows.TryGetValue(window, out var status) && status.Module is { } own ? own : _activeModule);
+    }
+
+    private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (sender is StatusSegment { Kind: not StatusSegmentKind.Transient } segment && _writer is { } writer)
+            lock (_gate) _windows.GetOrCreateValue(writer).Segments[segment] = StatusSegmentState.Of(segment);
+        Announce();
+    }
+
+    private sealed class WindowStatus
+    {
+        public Dictionary<StatusSegment, StatusSegmentState> Segments { get; } = new(ReferenceEqualityComparer.Instance);
+
+        public ModuleKind? Module { get; set; }
+    }
 
     private void Announce() => Changed?.Invoke(this, EventArgs.Empty);
 

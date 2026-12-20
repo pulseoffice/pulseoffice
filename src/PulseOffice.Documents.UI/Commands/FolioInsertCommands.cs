@@ -33,6 +33,7 @@ public sealed class FolioInsertCommands(
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
     PulseOffice.Documents.Fields.IBookmarkCatalog? bookmarks = null,
     ISymbolRecents? symbols = null,
+    PulseOffice.UI.Controls.Fonts.IFontPickerFactory? symbolFonts = null,
     PulseOffice.Shell.ILinkedDocumentCreator<TextDocument>? linkedDocuments = null,
     IStatusBarService? status = null) : FolioCommandSet(context)
 {
@@ -162,11 +163,13 @@ public sealed class FolioInsertCommands(
     private async Task SymbolAsync(CancellationToken ct)
     {
         if (Editor is not { } editor) return;
-        var glyph = await dialogs.ShowAsync<string>(
-            new SymbolPickerView(texts, symbols),
+        var chosen = await dialogs.ShowAsync<SymbolChoice>(
+            new SymbolPickerView(texts, symbols, fonts: symbolFonts),
             new DialogOptions { TitleKey = "command.folio.insert.symbol.title", PreferredWidth = 900 },
             ct).ConfigureAwait(true);
-        if (!string.IsNullOrEmpty(glyph)) editor.Type(glyph);
+        if (chosen is not { Glyph.Length: > 0 }) return;
+        if (chosen.Font is { } font) editor.Type(chosen.Glyph, new PulseOffice.Documents.Styles.CharacterProperties { Font = font });
+        else editor.Type(chosen.Glyph);
     }
 
     private async Task BookmarkAsync(CancellationToken ct)

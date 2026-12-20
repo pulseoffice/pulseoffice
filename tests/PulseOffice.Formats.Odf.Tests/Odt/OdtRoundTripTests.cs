@@ -193,7 +193,7 @@ public sealed class OdtRoundTripTests
         var picture = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 42 };
         document.Objects.Add(new AnchoredObject("o", new AsCharacterAnchor(paragraph.Id), new EmbeddedContent(new PackagedObject
         {
-            Id = "o", FileName = "Foglio1.ods", MediaType = "application/vnd.oasis.opendocument.spreadsheet", Data = "ods"u8.ToArray(), Replacement = picture,
+            Id = "o", FileName = "Foglio1.ods", MediaType = "application/vnd.oasis.opendocument.spreadsheet", Data = "ods"u8.ToArray(), Replacement = picture, ShownAsIcon = true,
         }), new DocumentSize(Twip.FromCentimeters(5), Twip.FromCentimeters(2))));
         paragraph.Marks = [new ObjectMark(5, "o")];
 
@@ -202,6 +202,7 @@ public sealed class OdtRoundTripTests
         var ole = Assert.IsType<PackagedObject>(((EmbeddedContent)read.Objects.Find(mark.ObjectId)!.Content).Value);
         Assert.Equal(picture, ole.Replacement?.ToArray());
         Assert.Equal("ods"u8.ToArray(), ole.Data.ToArray());
+        Assert.True(ole.ShownAsIcon);
     }
 
     [Fact]

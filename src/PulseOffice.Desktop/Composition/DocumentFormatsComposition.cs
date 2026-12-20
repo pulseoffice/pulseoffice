@@ -95,12 +95,19 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<PathExecutableLocator>();
         services.AddSingleton<IExecutableLocator>(s => s.GetRequiredService<PathExecutableLocator>());
         services.AddSingleton<IExecutableResolver>(s => s.GetRequiredService<PathExecutableLocator>());
+        services.AddSingleton<IPortalFileChooser>(s => s.GetRequiredService<IHostSystem>().IsLinux
+            ? new PulseOffice.Platform.Linux.XdgPortalFileChooser(new PortalRequestNaming())
+            : new NoPortalFileChooser());
         services.AddSingleton<IFileDialogService>(s => new PulseOffice.UI.Controls.Services.ReportingFileDialogService(
             new PulseOffice.UI.Controls.Services.LocalizedFileDialogService(
                 new SaveTargetDialogService(
                     new PulseOffice.UI.Controls.Services.LockingFileDialogService(
-                        new AvaloniaFileDialogService(() => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(), s.GetRequiredService<IHostSystem>(),
-                            () => s.GetRequiredService<IDocumentWorkspace>().Active?.Path is { } path ? System.IO.Path.GetDirectoryName(path) : null),
+                        new PulseOffice.UI.Controls.Services.PortalFileDialogService(
+                            new AvaloniaFileDialogService(() => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(), s.GetRequiredService<IHostSystem>(),
+                                () => s.GetRequiredService<IDocumentWorkspace>().Active?.Path is { } path ? System.IO.Path.GetDirectoryName(path) : null),
+                            s.GetRequiredService<IPortalFileChooser>(), new PortalRequestNaming(),
+                            () => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(),
+                            s.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.UI.Controls.Services.PortalFileDialogService>>()),
                         s.GetRequiredService<PulseOffice.UI.Controls.Services.IInterfaceLock>()),
                     s.GetRequiredService<ISaveTargetResolver>(),
                     s.GetRequiredService<ISaveTargetPrompt>(),

@@ -116,6 +116,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         init => _grid.CellLinks = value;
     }
 
+    public LedgerViewParts.IStatusAggregates StatusAggregates
+    {
+        get => _segments.Aggregates;
+        init => _segments.Aggregates = value;
+    }
+
     public ICellEnterMove EnterMove
     {
         get => _grid.EnterMove;
@@ -315,7 +321,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             ShowContextMenu("sheet", new Rect(_sheetTabs.Bounds.Width / 2, 0, 1, _sheetTabs.Bounds.Height));
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
-        _segments = new LedgerStatusSegments(_status, _texts, _selection, new SelectionSummary(), _engine);
+        _segments = new LedgerStatusSegments(_status, _texts, _selection, new SelectionSummary(), _engine, new LedgerViewParts.FixedStatusAggregates(), this);
         AddHandler(KeyUpEvent, (_, _) => _segments.ShowMode(_editing.Mode), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(PointerReleasedEvent, (_, _) => _segments.ShowMode(_editing.Mode), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
@@ -402,7 +408,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ObjectActivated += (_, activation) =>
         {
             if (activation.Placed.Content is PulseOffice.Charts.ChartDefinition chart && activation.At is { } tap)
-                ChartParts?.Point(chart, _grid.ScreenBoundsOf(activation.Placed), tap);
+                ChartParts?.Point(chart, _grid.ChartData.Extract(_workbook, chart, visibleOnly: true), _grid.ScreenBoundsOf(activation.Placed), tap);
             ObjectEditRequested?.Invoke(this, EventArgs.Empty);
         };
         _grid.ObjectLinkFollowed += (_, link) => Links?.Follow(link, GoToPlace);
@@ -598,6 +604,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             },
             Reveal = _grid.EnsureVisible,
             PlaceOf = placed => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.ObjectBounds(placed)) : null,
+            SelectionPlace = () => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.CellBounds(_selection.Range.End)) : null,
             CommentAnchor = address => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, _grid.NoteBounds(address) ?? _grid.CellBounds(address)) : null,
             ReadViewOption = key => key switch
             {

@@ -698,8 +698,17 @@ public sealed class DeckEditorTests : IDisposable
         Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, png[..4]);
         Assert.Equal(publisher.ExportWidth, (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19]);
 
+        var pixels = deck.Service<PulseOffice.UI.Controls.Objects.IBitmapPixels>();
+        using (var decoded = pixels.Decode(png))
+            Assert.Equal(new byte[] { 0xFF, 0xD8, 0xFF }, pixels.EncodeJpeg(decoded!, 90)[..3]);
+
         var html = publisher.BuildHtml(model);
         Assert.Contains("Titolo esportato", html, StringComparison.Ordinal);
+        Assert.Contains("<svg", html, StringComparison.Ordinal);
+        Assert.Contains("<text", html, StringComparison.Ordinal);
+        var svg = Assert.Single(publisher.SvgSlides(model, [model.Slides[0]]));
+        Assert.StartsWith("<?xml", svg, StringComparison.Ordinal);
+        Assert.Contains("Titolo", System.Xml.Linq.XDocument.Parse(svg).Root!.Value, StringComparison.Ordinal);
 
         var encoder = deck.Service<PulseOffice.Platform.IVideoEncoderProvider>().Current;
         if (!encoder.IsAvailable) return;

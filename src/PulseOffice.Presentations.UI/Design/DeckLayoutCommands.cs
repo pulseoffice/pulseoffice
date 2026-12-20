@@ -16,6 +16,8 @@ public sealed class DeckLayoutCommands(
     [
         Prototype("deck.slide.add") with
         {
+            DefaultGesture = "Ctrl+M",
+            MacGesture = "Ctrl+Shift+N",
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             ContextPaths = ["slide/manage"],
             RequiredState = DocumentState.DocumentOpen,

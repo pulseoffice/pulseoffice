@@ -25,9 +25,11 @@ public interface IDeckPublisher
     string BuildHtml(Presentation deck);
 
     int WriteHtml(Presentation deck, TextWriter writer);
+
+    IReadOnlyList<string> SvgSlides(Presentation deck, IReadOnlyList<Slide> slides);
 }
 
-public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCatalog texts, IPrintTextMeasure measure, ITextWrapper wrapper) : IDeckPublisher
+public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCatalog texts, IPrintTextMeasure measure, ITextWrapper wrapper, PulseOffice.Printing.Svg.ISvgPageWriter svg) : IDeckPublisher
 {
     public int ExportWidth => 1600;
 
@@ -111,30 +113,45 @@ public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCa
         return writer.ToString();
     }
 
+    public IReadOnlyList<string> SvgSlides(Presentation deck, IReadOnlyList<Slide> slides)
+    {
+        ArgumentNullException.ThrowIfNull(slides);
+        var chosen = slides.ToHashSet();
+        var pages = BuildSlidePages(deck, chosen.Contains);
+        return [.. Enumerable.Range(0, pages.PageCount).Select(index => svg.Page(pages, index))];
+    }
+
+    private IPrintableDocument BuildSlidePages(Presentation deck, Func<Slide, bool> included) =>
+        Build(deck, DeckExportLayout.Slides, new PageSetup
+        {
+            Paper = new PaperSize("slide", new DocumentSize(deck.Size.Width, deck.Size.Height)),
+            Margins = new Margins(new Twip(0), new Twip(0), new Twip(0), new Twip(0)),
+            HeaderHeight = new Twip(0),
+            FooterHeight = new Twip(0),
+        }, included);
+
     public int WriteHtml(Presentation deck, TextWriter writer)
     {
         ArgumentNullException.ThrowIfNull(deck);
         ArgumentNullException.ThrowIfNull(writer);
-        var renderer = Renderer();
-        writer.Write("<!doctype html><html><head><meta charset=\"utf-8\"><title>");
+        var pages = BuildSlidePages(deck, slide => !slide.Hidden);
+        var language = deck.TextLanguage is { Length: > 0 } tag ? $" lang=\"{System.Net.WebUtility.HtmlEncode(tag)}\"" : string.Empty;
+        writer.Write($"<!doctype html><html{language}><head><meta charset=\"utf-8\"><title>");
         writer.Write(System.Net.WebUtility.HtmlEncode(SuggestedName(deck)));
-        writer.Write("</title><style>body{margin:0;background:#111;font-family:sans-serif}");
-        writer.Write("img{display:block;max-width:100%;margin:0 auto}section{min-height:100vh;");
-        writer.Write("display:flex;align-items:center;justify-content:center}</style></head><body>");
+        writer.Write("</title><style>body{margin:0;background:#111}");
+        writer.Write("section{min-height:100vh;display:flex;align-items:center;justify-content:center}");
+        writer.Write("section>svg{display:block;width:100%;max-width:100vw;max-height:100vh;height:auto;background:#fff}</style></head><body>");
 
-        var written = 0;
-        foreach (var slide in deck.Slides.Where(slide => !slide.Hidden))
+        for (var index = 0; index < pages.PageCount; index++)
         {
-            var png = renderer.RenderPng(deck, slide, ExportWidth);
-            writer.Write("<section><img src=\"data:image/png;base64,");
-            writer.Write(Convert.ToBase64String(png));
-            writer.Write("\"></section>");
+            writer.Write($"<section id=\"slide{index + 1}\">");
+            writer.Write(svg.InlinePage(pages, index, $"s{index + 1}-"));
+            writer.Write("</section>");
             writer.Flush();
-            written++;
         }
 
         writer.Write("</body></html>");
         writer.Flush();
-        return written;
+        return pages.PageCount;
     }
 }

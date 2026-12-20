@@ -56,10 +56,11 @@ public sealed class ShortcutDraft
     {
         ArgumentNullException.ThrowIfNull(chord);
 
-        if (!chord.HasCommandModifier && !chord.IsFunctionKey) return new ShortcutCheck(ChordProblem.NeedsModifier, []);
+        var entry = Find(id);
+        if (!chord.HasCommandModifier && !chord.IsFunctionKey && !TakesPlainKeys(entry)) return new ShortcutCheck(ChordProblem.NeedsModifier, []);
         if (_reserved.IsReserved(chord)) return new ShortcutCheck(ChordProblem.Reserved, []);
 
-        return new ShortcutCheck(ChordProblem.None, ConflictsWith(Find(id), chord.Canonical()));
+        return new ShortcutCheck(ChordProblem.None, ConflictsWith(entry, chord.Canonical()));
     }
 
     public IReadOnlyList<ShortcutEntry> ConflictsOf(string id) =>
@@ -91,6 +92,28 @@ public sealed class ShortcutDraft
     public IReadOnlyDictionary<string, string?> Edits() =>
         _entries.Where(entry => IsEdited(entry.Id)).ToDictionary(entry => entry.Id, entry => GestureOf(entry.Id), StringComparer.Ordinal);
 
+    public IReadOnlyDictionary<string, string?> Customizations() =>
+        _entries.Where(entry => IsCustomized(entry.Id)).ToDictionary(entry => entry.Id, entry => GestureOf(entry.Id), StringComparer.Ordinal);
+
+    public int Load(IReadOnlyDictionary<string, string?> customizations)
+    {
+        ArgumentNullException.ThrowIfNull(customizations);
+
+        foreach (var entry in _entries) _gestures[entry.Id] = entry.FactoryGesture;
+
+        var applied = 0;
+        foreach (var (id, gesture) in customizations)
+        {
+            if (!_gestures.ContainsKey(id)) continue;
+            if (gesture is not null && (_parser.Parse(gesture) is not { } chord || Check(id, chord).Problem != ChordProblem.None)) continue;
+            _gestures[id] = gesture;
+            applied++;
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return applied;
+    }
+
     private void Set(string id, string? gesture)
     {
         _ = Find(id);
@@ -115,4 +138,7 @@ public sealed class ShortcutDraft
         var b = _parser.Parse(second)?.Canonical();
         return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     }
+
+    private bool TakesPlainKeys(ShortcutEntry entry) =>
+        entry.FactoryGesture is { } factory && _parser.Parse(factory) is { HasCommandModifier: false, IsFunctionKey: false };
 }

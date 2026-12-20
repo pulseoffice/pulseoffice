@@ -8,6 +8,8 @@ public interface IShellOpener
 {
     OperationResult<bool> OpenUrl(string url);
 
+    Task<OperationResult<bool>> OpenUrlAsync(string url, CancellationToken ct = default) => Task.FromResult(OpenUrl(url));
+
     OperationResult<bool> OpenFile(string path);
 
     Task<OperationResult<bool>> OpenFileAsync(string path, CancellationToken ct = default) => Task.FromResult(OpenFile(path));
@@ -29,12 +31,28 @@ public sealed class ShellOpener(IShellLaunch launch) : IShellOpener
     {
         ArgumentException.ThrowIfNullOrEmpty(url);
 
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var address)
-            || (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps && address.Scheme != Uri.UriSchemeMailto))
+        if (Openable(url) is not { } address)
             return OperationResult<bool>.Fail(Diagnostic.Error("OPEN003", "Only http, https and mailto can be opened."));
 
-        return launch.Launch(address.Scheme == Uri.UriSchemeMailto ? SafeMail(address) : address.ToString());
+        return launch.Launch(Target(address));
     }
+
+    public async Task<OperationResult<bool>> OpenUrlAsync(string url, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(url);
+
+        return Openable(url) is { } address
+            ? await launch.LaunchAsync(Target(address), ct).ConfigureAwait(false)
+            : OperationResult<bool>.Fail(Diagnostic.Error("OPEN003", "Only http, https and mailto can be opened."));
+    }
+
+    private Uri? Openable(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var address)
+        && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps || address.Scheme == Uri.UriSchemeMailto)
+            ? address
+            : null;
+
+    private string Target(Uri address) => address.Scheme == Uri.UriSchemeMailto ? SafeMail(address) : address.ToString();
 
     private string SafeMail(Uri address)
     {

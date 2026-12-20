@@ -45,7 +45,7 @@ public interface IFolioCommentMargin
     void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentInks inks, CommentFinds? finds = null);
 }
 
-public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors colors, IFolioViewMarks marks, ILineOffsets geometry, PulseOffice.Documents.UI.Editing.IParagraphOrder order, IColorContrast contrast, IInterfaceFont font) : IFolioCommentMargin
+public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors colors, IFolioViewMarks marks, ILineOffsets geometry, PulseOffice.Documents.UI.Editing.IParagraphOrder order, IColorContrast contrast, IInterfaceFont font, PulseOffice.UI.Controls.Fonts.IDisplayFonts? display = null) : IFolioCommentMargin
 {
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<PageBox, Tuple<CommentSheet, IReadOnlyList<CommentBalloon>>> _placed = new();
 
@@ -131,7 +131,7 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
             var ink = Color.FromUInt32(sheet.Colors.TryGetValue(anchor.Comment.Author, out var found) ? found : 0xFF808080);
             var header = Text(Header(anchor.Comment, document), bold, 7.5, ink, width - Padding * 2, 1);
             var lead = Lead(anchor.Comment);
-            var body = Text(Body(document, anchor.Comment), lead?.Font is { Length: > 0 } family ? new Typeface(new FontFamily(family)) : typeface, lead?.FontSize ?? 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, bodyLines);
+            var body = Text(Body(document, anchor.Comment), lead?.Font is { Length: > 0 } family ? new Typeface(display?.Resolve(family) ?? new FontFamily(family)) : typeface, lead?.FontSize ?? 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, bodyLines);
             var height = header.Height + body.Height + Padding * 2 + 2;
             var top = Math.Max(origin.Y - 12, bottom + Spacing);
             var bounds = new Rect(page.Width + Gutter, top, width, height);

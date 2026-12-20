@@ -22,6 +22,8 @@ public sealed record DialogOptions
 
     public string? AccessibleDescription { get; init; }
 
+    public PulseOffice.Foundation.Modules.ModuleKind? Accent { get; init; }
+
     public string Headline(PulseOffice.Localization.ITextCatalog? texts)
     {
         var title = texts is null ? TitleKey

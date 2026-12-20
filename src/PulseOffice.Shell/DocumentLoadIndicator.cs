@@ -13,6 +13,8 @@ public interface IDocumentLoadIndicator
     IDocumentLoadSession Begin(string name, CancellationToken ct);
 
     IDocumentOpenSession BeginOpen(ModuleKind module, string name, CancellationToken ct);
+
+    IDocumentOpenSession BeginOpen(ModuleKind module, string name, string? path, CancellationToken ct) => BeginOpen(module, name, ct);
 }
 
 public interface IDocumentOpenSession : IDocumentLoadSession
@@ -197,13 +199,13 @@ public sealed class PlaceholderDocumentLoadSession : DocumentLoadSession, IDocum
 
     public PlaceholderDocumentLoadSession(
         IDocumentWorkspace workspace, IDocumentLoadingSurfaces surfaces, ITextCatalog texts, IDocumentLoadStageWeights weights,
-        ModuleKind module, string name, CancellationToken ct)
+        ModuleKind module, string name, CancellationToken ct, string? path = null)
         : base(texts, weights, name, ct)
     {
         _workspace = workspace;
         _surface = surfaces.Create(module, name);
         _surface.CancelRequested += (_, _) => CancelLoad();
-        Placeholder = new OpenDocument(module, Path.GetFileNameWithoutExtension(name), _surface.View, new PulseOffice.Document.Commands.UndoStack()) { IsLoading = true };
+        Placeholder = new OpenDocument(module, Path.GetFileNameWithoutExtension(name), _surface.View, new PulseOffice.Document.Commands.UndoStack()) { IsLoading = true, LoadingPath = path };
         _workspace.DocumentClosed += OnClosed;
         _workspace.Open(Placeholder);
     }
@@ -248,4 +250,7 @@ public sealed class WorkspaceDocumentLoadIndicator(
 
     public IDocumentOpenSession BeginOpen(ModuleKind module, string name, CancellationToken ct) =>
         new PlaceholderDocumentLoadSession(workspace, surfaces, texts, weights, module, name, ct);
+
+    public IDocumentOpenSession BeginOpen(ModuleKind module, string name, string? path, CancellationToken ct) =>
+        new PlaceholderDocumentLoadSession(workspace, surfaces, texts, weights, module, name, ct, path);
 }

@@ -31,6 +31,8 @@ public interface IActiveFolioContext
 {
     FolioTarget? Target { get; }
 
+    Avalonia.Controls.Control? Owner => null;
+
     void Attach(FolioTarget target);
 
     void Detach(FolioTarget target);
@@ -38,7 +40,17 @@ public interface IActiveFolioContext
     void Attach(Avalonia.Controls.Control owner, FolioTarget target) => Attach(target);
 
     event EventHandler? Changed;
+
+    IReadOnlyList<FolioWindowTarget> Windows => [new(Owner, Target)];
+
+    event EventHandler<FolioWindowTarget>? WindowChanged
+    {
+        add { }
+        remove { }
+    }
 }
+
+public sealed record FolioWindowTarget(Avalonia.Controls.Control? Owner, FolioTarget? Target);
 
 public sealed class ActiveFolioContext : IActiveFolioContext
 {

@@ -23,7 +23,7 @@ public sealed class PackagedObjectUpdate(IEnumerable<IPackagedPreviewSource> sou
         ArgumentNullException.ThrowIfNull(packaged);
         if (packaged.Data.Span.SequenceEqual(data.Span)) return null;
         var content = packaged with { Data = data };
-        if (!packaged.HasReplacement
+        if (!packaged.HasReplacement || packaged.ShownAsIcon
             || _sources.FirstOrDefault(source => source.Reads(packaged.FileName)) is not { } source
             || source.Preview(packaged.FileName, data) is not { } after)
             return new PackagedUpdate(content, frame);

@@ -15,6 +15,8 @@ public interface ISpellingMenu
     IReadOnlyList<ContextMenuChoice> Choices(SpellingWord word, IReadOnlyList<string> suggestions, Action<string> replace);
 
     IReadOnlyList<ContextMenuChoice> Choices(Avalonia.Controls.TextBox box, string? language, Func<int, string> scope);
+
+    IReadOnlyList<ContextMenuChoice> Choices(Avalonia.Controls.TextBox box, Avalonia.Point pointer, string? language, Func<int, string> scope);
 }
 
 public sealed class SpellingMenu(
@@ -37,6 +39,25 @@ public sealed class SpellingMenu(
         if (mistake is null) return [];
         return Choices(new SpellingWord(spot.Text, mistake.Word, spot.Language, spot.Scope), mistake.Suggestions,
             replacement => spot.Replace(mistake.Word, replacement));
+    }
+
+    public IReadOnlyList<ContextMenuChoice> Choices(Avalonia.Controls.TextBox box, Avalonia.Point pointer, string? language, Func<int, string> scope)
+    {
+        ArgumentNullException.ThrowIfNull(box);
+        PlaceCaret(box, pointer);
+        return Choices(box, language, scope);
+    }
+
+    private static void PlaceCaret(Avalonia.Controls.TextBox box, Avalonia.Point pointer)
+    {
+        if (box.SelectionStart != box.SelectionEnd) return;
+        if (Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(box).OfType<Avalonia.Controls.Presenters.TextPresenter>().FirstOrDefault() is not { } presenter) return;
+        if (Avalonia.VisualExtensions.TranslatePoint(box, pointer, presenter) is not { } local) return;
+        var hit = presenter.TextLayout.HitTestPoint(local);
+        var index = Math.Clamp(hit.TextPosition + (hit.IsTrailing ? 1 : 0), 0, box.Text?.Length ?? 0);
+        box.SelectionStart = index;
+        box.SelectionEnd = index;
+        box.CaretIndex = index;
     }
 
     public IReadOnlyList<ContextMenuChoice> Choices(Avalonia.Controls.TextBox box, string? language, Func<int, string> scope)

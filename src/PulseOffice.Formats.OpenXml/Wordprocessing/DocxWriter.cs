@@ -308,6 +308,7 @@ public sealed class DocxWriter : ITextDocumentWriter
     private const string PageObjectCarrier = "pulseoffice-page-objects";
 
     private readonly OoxmlPendingImages _pendingImages = new();
+    private readonly DocxUtcDates _utcDates = new();
 
     private readonly DocxFlavour _flavour;
     private readonly DocxStylesCodec _styles;
@@ -377,6 +378,7 @@ public sealed class DocxWriter : ITextDocumentWriter
                 _bibliography.Write(main, document);
                 new OoxmlCorePropertiesMapper().Write(package, document.Properties);
                 _pendingImages.Resolve(package);
+                _utcDates.Mark(main);
             }
 
             return OperationResult<bool>.Ok(true, CheckFidelity(document).Losses);
