@@ -165,7 +165,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct) => Task.FromResult<ProtectionChoice?>(null);
 
-        public bool CanProtect(MemoryStream package) => false;
+        public bool CanProtect(MemoryStream package, PulseOffice.Formats.Packaging.Encryption.OdfProtection protection) => false;
 
         public bool CanProtectFile(string path) => false;
 

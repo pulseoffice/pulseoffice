@@ -40,6 +40,7 @@ class Sheet:
         self.column_group = None
         self.zoom = None
         self.grid_lines = True
+        self.show_formulas = False
         self.right_to_left = False
         self.named_style = None
         self.row_breaks = []
@@ -72,6 +73,8 @@ class Book:
         self.python = []
         self.properties = None
         self.structure_protected = False
+        self.sheet_tabs = True
+        self.headers = True
         self.iterative = False
         self.tables = []
         self.probes = []
@@ -598,7 +601,15 @@ def build_pivot(rng, text, index):
     book.functions.append("GETPIVOTDATA")
     book.probe("ledger.pivot.count", "ledger_book_Describe", "Pivots.#", 1, what="pivot tables")
     book.sheet("Pivot")
-    return book, "Pivot over Region x Product summing Units, plus SUMIF/COUNTIF/AVERAGEIF/SUMIFS summaries."
+    import ledger_tools
+    book.patches = {"ods": lambda path: ledger_tools.pivot_chart_ods(path, len(regions) + 3, products),
+                    "xlsx": ledger_tools.pivot_calculated_field_xlsx}
+    book.probe("ledger.pivot.calculated", "ledger_book_Describe", "Pivots.0.CalculatedFields", "Revenue/Units", compare="contains",
+               location="Pivot", what="calculated pivot field Price = Revenue/Units", formats=["xlsx"])
+    book.probe("ledger.pivot.chart", "ledger_objects_Describe", "Content.PivotSource", "DataPilot", sheet="Pivot",
+               args={"id": "PivotChart"}, compare="icontains", location="Pivot", what="pivot chart linked to the pivot table")
+    return book, ("Pivot over Region x Product summing Units with a pivot chart linked to it, plus SUMIF/COUNTIF/AVERAGEIF/SUMIFS "
+                  "summaries.")
 
 
 def build_filters(rng, text, index):
@@ -1120,6 +1131,10 @@ def add_xlsx_features(book, wb, sheets):
             ws.sheet_view.zoomScale = s.zoom
         if not s.grid_lines:
             ws.sheet_view.showGridLines = False
+        if s.show_formulas:
+            ws.sheet_view.showFormulas = True
+        if not book.headers:
+            ws.sheet_view.showRowColHeaders = False
         if s.right_to_left:
             ws.sheet_view.rightToLeft = True
         if s.named_style:
@@ -1159,6 +1174,8 @@ def add_xlsx_features(book, wb, sheets):
             ws.add_image(picture, "%s%d" % (col_letter(image["col"]), image["row"] + 1))
     for table in book.tables:
         sheets[table["sheet"]].add_table(Table(displayName=table["name"], ref=table["range"]))
+    if not book.sheet_tabs:
+        wb.views[0].showSheetTabs = False
     if book.structure_protected:
         from openpyxl.workbook.protection import WorkbookProtection
         wb.security = WorkbookProtection(lockStructure=True)
@@ -1626,14 +1643,16 @@ def a1(text):
 
 
 def ods_settings(doc, book):
-    frozen = [s for s in book.sheets if s.freeze or s.zoom or not s.grid_lines]
-    if not frozen:
+    frozen = [s for s in book.sheets if s.freeze or s.zoom or not s.grid_lines or s.show_formulas or not book.headers]
+    if not frozen and book.sheet_tabs:
         return
     from odf.config import ConfigItem, ConfigItemMapEntry, ConfigItemMapIndexed, ConfigItemMapNamed, ConfigItemSet
     view = ConfigItemSet(name="ooo:view-settings")
     views = ConfigItemMapIndexed(name="Views")
     entry = ConfigItemMapEntry()
     entry.addElement(ConfigItem(name="ViewId", type="string", text="view1"))
+    entry.addElement(ConfigItem(name="HasSheetTabs", type="boolean", text="true" if book.sheet_tabs else "false"))
+    entry.addElement(ConfigItem(name="HasColumnRowHeaders", type="boolean", text="true" if book.headers else "false"))
     tables = ConfigItemMapNamed(name="Tables")
     for s in frozen:
         rows, cols = s.freeze or (0, 0)
@@ -1643,6 +1662,8 @@ def ods_settings(doc, book):
             item.addElement(ConfigItem(name="ZoomType", type="short", text="0"))
         if not s.grid_lines:
             item.addElement(ConfigItem(name="ShowGrid", type="boolean", text="false"))
+        if s.show_formulas:
+            item.addElement(ConfigItem(name="ShowFormulas", type="boolean", text="true"))
         for name, kind, value in [("HorizontalSplitMode", "short", 2 if cols else 0), ("VerticalSplitMode", "short", 2 if rows else 0),
                                   ("HorizontalSplitPosition", "int", cols), ("VerticalSplitPosition", "int", rows),
                                   ("ActiveSplitRange", "short", 2), ("PositionLeft", "int", 0), ("PositionRight", "int", cols),
@@ -1829,6 +1850,8 @@ def generate(ctx):
         if ctx.category == "pivot":
             source = ctx.staging("ods")
             write_ods(book, source)
+            if "ods" in book.patches:
+                book.patches["ods"](source)
             producer = "converted"
             notes += " Converted from a generated ODS so that the workbook carries a real pivot table."
         else:

@@ -48,6 +48,8 @@ public sealed record ThumbnailGalleryOptions
 
     public double MaxViewportHeight { get; init; } = 420;
 
+    public double? BandHeight { get; init; }
+
     public int VirtualizeAbove { get; init; } = 150;
 
     public bool Filterable { get; init; }

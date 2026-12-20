@@ -23,46 +23,11 @@ public sealed class XlsxPivotMapper
     private readonly XlsxPivotItemsWriter _items = new();
     private readonly XlsxPivotFilters _filters = new();
     private readonly XlsxPivotNumberFormats _formats = new();
+    private readonly XlsxPivotCalculatedFields _calculated = new();
+    private readonly XlsxPivotValueFunctions _functions = new();
     private PulseOffice.Sheets.CalculationSettings _calendar = PulseOffice.Sheets.CalculationSettings.Default;
     private const int DataLayoutField = -2;
 
-    private readonly IReadOnlyDictionary<PivotAggregation, DataConsolidateFunctionValues> _aggregations =
-        new Dictionary<PivotAggregation, DataConsolidateFunctionValues>
-        {
-            [PivotAggregation.Sum] = DataConsolidateFunctionValues.Sum,
-            [PivotAggregation.Count] = DataConsolidateFunctionValues.Count,
-            [PivotAggregation.CountNumbers] = DataConsolidateFunctionValues.CountNumbers,
-            [PivotAggregation.Average] = DataConsolidateFunctionValues.Average,
-            [PivotAggregation.Max] = DataConsolidateFunctionValues.Maximum,
-            [PivotAggregation.Min] = DataConsolidateFunctionValues.Minimum,
-            [PivotAggregation.Product] = DataConsolidateFunctionValues.Product,
-            [PivotAggregation.StandardDeviation] = DataConsolidateFunctionValues.StandardDeviation,
-            [PivotAggregation.StandardDeviationPopulation] = DataConsolidateFunctionValues.StandardDeviationP,
-            [PivotAggregation.Variance] = DataConsolidateFunctionValues.Variance,
-            [PivotAggregation.VariancePopulation] = DataConsolidateFunctionValues.VarianceP,
-        };
-
-    private readonly IReadOnlyDictionary<ValueDisplayMode, ShowDataAsValues> _displayModes =
-        new Dictionary<ValueDisplayMode, ShowDataAsValues>
-        {
-            [ValueDisplayMode.PercentOfTotal] = ShowDataAsValues.PercentOfTotal,
-            [ValueDisplayMode.PercentOfRow] = ShowDataAsValues.PercentOfRaw,
-            [ValueDisplayMode.PercentOfColumn] = ShowDataAsValues.PercentOfColumn,
-            [ValueDisplayMode.RunningTotal] = ShowDataAsValues.RunTotal,
-            [ValueDisplayMode.DifferenceFrom] = ShowDataAsValues.Difference,
-            [ValueDisplayMode.PercentDifferenceFrom] = ShowDataAsValues.PercentageDifference,
-            [ValueDisplayMode.Index] = ShowDataAsValues.Index,
-        };
-
-    private readonly IReadOnlyDictionary<ValueDisplayMode, DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues> _extendedModes =
-        new Dictionary<ValueDisplayMode, DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues>
-        {
-            [ValueDisplayMode.PercentOfParent] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParentRow,
-            [ValueDisplayMode.PercentOfParentColumn] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParentColumn,
-            [ValueDisplayMode.PercentRunningTotal] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfRunningTotal,
-            [ValueDisplayMode.RankAscending] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.RankAscending,
-            [ValueDisplayMode.RankDescending] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.RankDescending,
-        };
 
     private const string DataFieldExtensionUri = "{E15A36E0-9728-4e99-A89B-3F7291B0FE68}";
 
@@ -70,10 +35,10 @@ public sealed class XlsxPivotMapper
     {
         ArgumentNullException.ThrowIfNull(field);
 
-        if (field.IsCalculated) return false;
+        if (field.IsCalculated && field.Area is not (PivotArea.Value or PivotArea.Unused)) return false;
         if (field.Area == PivotArea.Value)
-            return _aggregations.ContainsKey(field.Aggregation)
-                && (field.DisplayMode == ValueDisplayMode.Normal || _displayModes.ContainsKey(field.DisplayMode) || _extendedModes.ContainsKey(field.DisplayMode));
+            return _functions.Aggregations.ContainsKey(field.Aggregation)
+                && (field.DisplayMode == ValueDisplayMode.Normal || _functions.DisplayModes.ContainsKey(field.DisplayMode) || _functions.ExtendedModes.ContainsKey(field.DisplayMode));
         return field.DateGrouping == DateGrouping.None && field.NumericGroupInterval is null && field.ManualGroups.Count == 0;
     }
 
@@ -121,7 +86,8 @@ public sealed class XlsxPivotMapper
                         Reference = pivot.SourceRange.ToString(),
                         Sheet = pivot.SourceSheet,
                     }) { Type = SourceValues.Worksheet },
-                new CacheFields(columns.Select((column, index) => CacheField(column, groups, index)).Concat(groups.DerivedFields())) { Count = (uint)(columns.Count + groups.DerivedCount) })
+                new CacheFields(columns.Select((column, index) => CacheField(column, groups, index)).Concat(groups.DerivedFields()).Concat(_calculated.CacheFields(pivot)))
+                { Count = (uint)(columns.Count + groups.DerivedCount + _calculated.Of(pivot).Count) })
             {
                 Id = recordsPart is null ? null : cachePart.GetIdOfPart(recordsPart),
                 SaveData = recordsPart is null ? false : null,
@@ -348,14 +314,15 @@ public sealed class XlsxPivotMapper
             ColumnsPerPage = pivot.PageRowCount > 0 ? 1u : null,
         });
 
-        var fields = new PivotFields { Count = (uint)(columns.Count + groups.DerivedCount) };
+        var fields = new PivotFields { Count = (uint)(columns.Count + groups.DerivedCount + _calculated.Of(pivot).Count) };
         for (var index = 0; index < columns.Count + groups.DerivedCount; index++)
             fields.AppendChild(PivotFieldOf(pivot, columns, groups, index, compact, outline));
+        foreach (var field in _calculated.PivotFields(pivot, compact, outline)) fields.AppendChild(field);
         definition.AppendChild(fields);
 
         var rows = Expanded(Axis(pivot, columns, PivotArea.Row), groups);
         var columnAxis = Expanded(Axis(pivot, columns, PivotArea.Column), groups);
-        var values = pivot.In(PivotArea.Value).Where(field => !field.IsCalculated).ToList();
+        var values = pivot.In(PivotArea.Value).ToList();
         if (values.Count > 1) columnAxis.Add(DataLayoutField);
 
         if (rows.Count > 0)
@@ -373,7 +340,7 @@ public sealed class XlsxPivotMapper
             definition.AppendChild(new PageFields(pages.Select(index => new PageField { Field = index, Hierarchy = -1 })) { Count = (uint)pages.Count });
 
         if (values.Count > 0)
-            definition.AppendChild(new DataFields(values.Select(field => DataFieldOf(field, columns, pivot, formats))) { Count = (uint)values.Count });
+            definition.AppendChild(new DataFields(values.Select(field => DataFieldOf(field, columns, groups, pivot, formats))) { Count = (uint)values.Count });
 
         definition.AppendChild(new PivotTableStyle
         {
@@ -458,14 +425,14 @@ public sealed class XlsxPivotMapper
         return element;
     }
 
-    private DataField DataFieldOf(PivotField field, List<CacheColumn> columns, PivotDefinition pivot, PivotFormatTarget formats)
+    private DataField DataFieldOf(PivotField field, List<CacheColumn> columns, XlsxPivotGroups groups, PivotDefinition pivot, PivotFormatTarget formats)
     {
-        var index = IndexOf(field, columns);
+        var index = field.IsCalculated ? _calculated.IndexOf(pivot, field, columns.Count + groups.DerivedCount) : IndexOf(field, columns);
         var data = new DataField
         {
-            Name = field.DisplayName is { Length: > 0 } label ? label : DefaultCaption(field),
+            Name = field.DisplayName is { Length: > 0 } label ? label : _functions.DefaultCaption(field),
             Field = (uint)Math.Max(index, 0),
-            Subtotal = _aggregations.TryGetValue(field.Aggregation, out var function) ? function : DataConsolidateFunctionValues.Sum,
+            Subtotal = _functions.Aggregations.TryGetValue(field.Aggregation, out var function) ? function : DataConsolidateFunctionValues.Sum,
             BaseField = 0,
             BaseItem = 0u,
         };
@@ -473,8 +440,8 @@ public sealed class XlsxPivotMapper
         if (field.NumberFormat is { Length: > 0 } code && _formats.FileFormatId(code, formats) is { } formatId)
             data.NumberFormatId = formatId;
 
-        var standard = _displayModes.TryGetValue(field.DisplayMode, out var mode);
-        var extended = _extendedModes.TryGetValue(field.DisplayMode, out var showAs);
+        var standard = _functions.DisplayModes.TryGetValue(field.DisplayMode, out var mode);
+        var extended = _functions.ExtendedModes.TryGetValue(field.DisplayMode, out var showAs);
         if (field.DisplayMode != ValueDisplayMode.Normal && (standard || extended))
         {
             if (standard) data.ShowDataAs = mode;
@@ -491,36 +458,7 @@ public sealed class XlsxPivotMapper
         return data;
     }
 
-    private string DefaultCaption(PivotField field) => DefaultCaption(field.Aggregation, field.SourceName);
-
-    private string DefaultCaption(PivotAggregation aggregation, string name) => (aggregation switch
-    {
-        PivotAggregation.Count or PivotAggregation.CountNumbers => "Count of ",
-        PivotAggregation.Average => "Average of ",
-        PivotAggregation.Max => "Max of ",
-        PivotAggregation.Min => "Min of ",
-        PivotAggregation.Product => "Product of ",
-        PivotAggregation.StandardDeviation => "StdDev of ",
-        PivotAggregation.StandardDeviationPopulation => "StdDevp of ",
-        PivotAggregation.Variance => "Var of ",
-        PivotAggregation.VariancePopulation => "Varp of ",
-        _ => "Sum of ",
-    }) + name;
-
     private const uint DataReferenceField = 4294967294u;
-
-    private ValueDisplayMode? ExtendedModeOf(DataField data)
-    {
-        var showAs = data.DataFieldExtensionList?.Elements<DataFieldExtension>()
-            .SelectMany(extension => extension.Elements<DocumentFormat.OpenXml.Office2010.Excel.DataField>())
-            .Select(extended => extended.PivotShowAs?.Value)
-            .FirstOrDefault(value => value is not null);
-        if (showAs is not { } shown) return null;
-        foreach (var (mode, value) in _extendedModes)
-            if (value == shown) return mode;
-        return shown == DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParent
-            ? ValueDisplayMode.PercentOfParent : null;
-    }
 
     private const uint PreviousBaseItem = 1048828u;
     private const uint NextBaseItem = 1048829u;
@@ -550,7 +488,7 @@ public sealed class XlsxPivotMapper
 
     private string? BaseNameOf(DataField data, List<CacheField> cacheFields)
     {
-        if ((data.ShowDataAs?.Value is null || data.ShowDataAs.Value == ShowDataAsValues.Normal) && ExtendedModeOf(data) is null) return null;
+        if ((data.ShowDataAs?.Value is null || data.ShowDataAs.Value == ShowDataAsValues.Normal) && _functions.ExtendedModeOf(data) is null) return null;
         if (data.BaseField?.Value is not { } index || index < 0 || index >= cacheFields.Count) return null;
         return _escape.Decode(cacheFields[index].Name?.Value ?? string.Empty);
     }
@@ -654,21 +592,25 @@ public sealed class XlsxPivotMapper
             var function = data.Subtotal?.Value ?? DataConsolidateFunctionValues.Sum;
             var mode = data.ShowDataAs?.Value;
             var caption = data.Name?.Value;
-            var aggregation = _aggregations.FirstOrDefault(pair => pair.Value == function, new(PivotAggregation.Sum, function)).Key;
+            var aggregation = _functions.Aggregations.FirstOrDefault(pair => pair.Value == function, new(PivotAggregation.Sum, function)).Key;
+            var formula = _calculated.FormulaOf(cacheFields[index]);
             fields.Add(new PivotField
             {
                 SourceName = name,
-                SourceColumnIndex = index,
+                SourceColumnIndex = formula is null ? index : -1,
+                Formula = formula,
                 Area = PivotArea.Value,
                 AreaOrder = order++,
                 Aggregation = aggregation,
-                DisplayMode = ExtendedModeOf(data) ?? (mode is { } shown ? _displayModes.FirstOrDefault(pair => pair.Value == shown, new(ValueDisplayMode.Normal, shown)).Key : ValueDisplayMode.Normal),
+                DisplayMode = _functions.ExtendedModeOf(data) ?? (mode is { } shown ? _functions.DisplayModes.FirstOrDefault(pair => pair.Value == shown, new(ValueDisplayMode.Normal, shown)).Key : ValueDisplayMode.Normal),
                 BaseField = BaseNameOf(data, cacheFields),
                 BaseItem = BaseItemOf(data, cacheFields, pivotFields),
                 NumberFormat = _formats.FormatCodeOf(data.NumberFormatId?.Value, formatCodes),
-                DisplayName = caption is null || caption == DefaultCaption(aggregation, name) || caption == "Sum of " + name || caption == "Count of " + name ? null : caption,
+                DisplayName = caption is null || caption == _functions.DefaultCaption(aggregation, name) || caption == "Sum of " + name || caption == "Count of " + name ? null : caption,
             });
         }
+
+        _calculated.AddUnused(fields, cacheFields);
 
         for (var at = 0; at < fields.Count; at++)
         {
@@ -731,6 +673,7 @@ public sealed class XlsxPivotMapper
 
     private PivotField Rebound(PivotField field, IReadOnlyList<string> headers)
     {
+        if (field.IsCalculated) return field;
         for (var index = 0; index < headers.Count; index++)
             if (string.Equals(headers[index], field.SourceName, StringComparison.Ordinal)) return field with { SourceColumnIndex = index };
         return field;

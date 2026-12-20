@@ -43,7 +43,7 @@ public sealed record ListLevelsEditorServices(
     ITextCatalog Texts,
     IListPictureChooser Pictures);
 
-public sealed class ListLevelsEditor : UserControl
+public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
 {
     private readonly ListFormatRequest _request;
     private readonly ListLevelsEditorServices _services;
@@ -65,6 +65,8 @@ public sealed class ListLevelsEditor : UserControl
     private readonly List<DialogRow> _numberRows = [];
     private readonly DialogRow _bulletRow;
     private readonly DialogRow? _pictureRow;
+    private const double GalleryTileWidth = 104;
+
     private readonly Image _picturePreview = new() { Width = 20, Height = 20, Stretch = Avalonia.Media.Stretch.Uniform };
     private readonly Button _removePicture = new();
     private Avalonia.Media.Imaging.Bitmap? _pictureBitmap;
@@ -93,7 +95,7 @@ public sealed class ListLevelsEditor : UserControl
                 }))],
             services.Painter,
             services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = 104, ThumbnailHeight = 52, Columns = 4, AccessibleName = texts["textFormat.list.gallery"] },
+            new ThumbnailGalleryOptions { TileWidth = GalleryTileWidth, ThumbnailHeight = 52, Columns = 4, Scrolls = true, BandHeight = 236, AccessibleName = texts["textFormat.list.gallery"] },
             metrics);
         _gallery.SelectionChanged += (_, preset) => Choose(preset);
 
@@ -155,13 +157,14 @@ public sealed class ListLevelsEditor : UserControl
             AutomationProperties.SetName(_separator, texts["textFormat.list.separator"]);
             _numberRows.Add(details.Add(texts["textFormat.list.separator"], _separator, editorWidth: 120));
         }
-        if (request.Offers(ListFeatures.Alignment)) _numberRows.Add(details.Add(texts["textFormat.list.alignment"], _alignment, editorWidth: 160));
+        var position = new DialogSection(null, metrics);
+        if (request.Offers(ListFeatures.Alignment)) _numberRows.Add(position.Add(texts["textFormat.list.alignment"], _alignment, editorWidth: 160));
         if (request.Offers(ListFeatures.Restart)) _numberRows.Add(details.Add(texts["textFormat.list.restart"], _restart, editorWidth: 180));
-        if (request.Offers(ListFeatures.Follow)) details.Add(texts["textFormat.list.follow"], _follow, editorWidth: 160);
+        if (request.Offers(ListFeatures.Follow)) position.Add(texts["textFormat.list.follow"], _follow, editorWidth: 160);
         if (request.Offers(ListFeatures.Indents))
         {
-            details.Add(texts["textFormat.list.indent"], _indent, editorWidth: 160);
-            details.Add(texts["textFormat.list.hanging"], _hanging, editorWidth: 160);
+            position.Add(texts["textFormat.list.indent"], _indent, editorWidth: 160);
+            position.Add(texts["textFormat.list.hanging"], _hanging, editorWidth: 160);
         }
 
         var lower = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
@@ -170,8 +173,21 @@ public sealed class ListLevelsEditor : UserControl
         levelColumn.Children.Add(new TextBlock { Text = texts["textFormat.list.level"], FontSize = metrics.FontSizeSmall });
         levelColumn.Children.Add(new Panels.PanelListFrame(metrics, _levelList));
         lower.Children.Add(levelColumn);
-        Grid.SetColumn(details, 1);
-        lower.Children.Add(details);
+        var detailColumn = new StackPanel { Spacing = metrics.SpacingMedium };
+        detailColumn.Children.Add(details);
+        if (position.Rows.Count > 0)
+        {
+            var folded = new Expander
+            {
+                Header = texts["textFormat.list.section.position"],
+                Content = position,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            };
+            AutomationProperties.SetName(folded, texts["textFormat.list.section.position"]);
+            detailColumn.Children.Add(folded);
+        }
+        Grid.SetColumn(detailColumn, 1);
+        lower.Children.Add(detailColumn);
 
         var layout = new StackPanel { Spacing = metrics.SpacingLarge };
         layout.Children.Add(_gallery);
@@ -181,6 +197,8 @@ public sealed class ListLevelsEditor : UserControl
     }
 
     public event EventHandler? Changed;
+
+    public double NaturalWidth => 4 * (GalleryTileWidth + 8) + 24;
 
     public IReadOnlyList<ListLevelFormat> Levels => _levels;
 

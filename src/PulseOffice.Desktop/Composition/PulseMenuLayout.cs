@@ -236,6 +236,7 @@ public static class PulseMenuLayout
         ("shell.file.openTemplate", "file/open"),
         ("shell.file.templates", "file/open"),
         ("shell.file.recent.", "file/recent"),
+        ("shell.file.session.", "file/sessions"),
 
         ("shell.file.save", "file/save"),
         ("shell.file.saveAs", "file/save"),

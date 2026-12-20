@@ -55,4 +55,33 @@ public class QuitCoordinatorTests
         Assert.False(quit.Intercept(request, new CountingTarget()));
         Assert.False(request.Cancel);
     }
+
+    private sealed class RecordingListener(Func<int> quits) : IQuitListener
+    {
+        public int? QuitsSeen { get; private set; }
+
+        public void QuitApproved() => QuitsSeen = quits();
+    }
+
+    [Fact]
+    public void Listeners_hear_an_approved_quit_before_the_target_quits()
+    {
+        var target = new CountingTarget();
+        var listener = new RecordingListener(() => target.Quits);
+        var quit = new QuitCoordinator(new CleanGuard(), NullLogger<QuitCoordinator>.Instance, [listener]);
+
+        Assert.False(quit.Intercept(new CancelEventArgs(), target));
+        Assert.Equal(0, listener.QuitsSeen);
+    }
+
+    [Fact]
+    public void A_refused_quit_is_not_announced()
+    {
+        var target = new CountingTarget();
+        var listener = new RecordingListener(() => target.Quits);
+        var quit = new QuitCoordinator(new ThrowingGuard(), NullLogger<QuitCoordinator>.Instance, [listener]);
+
+        quit.Intercept(new CancelEventArgs(), target);
+        Assert.Null(listener.QuitsSeen);
+    }
 }

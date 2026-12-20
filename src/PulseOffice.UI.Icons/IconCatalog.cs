@@ -122,6 +122,9 @@ public sealed class IconCatalog : IIconCatalog
 
         ["deck.present"] = new("M8 5v14l11-7z"),
         ["shell.file.newBlank"] = new("M6 3h8l4 4v14H6z M14 3v4h4 M12 11v6 M9 14h6"),
+        ["encrypt.password"] = new("M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2"),
+        ["encrypt.recipients"] = new("M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20a6.5 6.5 0 0 1 13 0 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14a6.5 6.5 0 0 1 3.5 6"),
+        ["encrypt.remove"] = new("M5 11h14v10H5z M8 11V7a4 4 0 0 1 7.7-1.5 M12 15v2"),
         ["shell.file.open"] = new("M3 7h6l2 2.5h10V20H3z M3 7v13"),
         ["shell.file.save"] = new("M5 4h11l4 4v12H5z M8 4v6h8V4 M8 20v-6h8v6"),
         ["shell.file.saveAs"] = new("M5 4h10l4 4v5 M8 4v6h7V4 M13 21l6.5-6.5 2.5 2.5L15.5 21z"),

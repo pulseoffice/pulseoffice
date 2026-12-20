@@ -29,7 +29,7 @@ public interface IDocumentPasswordPrompt
     Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct);
 }
 
-public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogService files, ITextCatalog texts) : IDocumentPasswordPrompt
+public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogService files, ITextCatalog texts, PulseOffice.UI.Icons.IIconCatalog? icons = null) : IDocumentPasswordPrompt
 {
     private const char PathSeparator = ';';
     private static readonly IReadOnlyList<string> KeyExtensions = ["asc", "gpg", "pgp", "key"];
@@ -73,9 +73,9 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         List<Method> methods = [Method.Password, Method.Recipients, .. isProtected ? new[] { Method.Remove } : []];
         var choices = methods.Select(method => method switch
         {
-            Method.Password => new Choices.IconChoice("password", "lock", texts["encrypt.password"]),
-            Method.Recipients => new Choices.IconChoice("recipients", "users", texts["encrypt.recipients"]),
-            _ => new Choices.IconChoice("remove", "unlock", texts["encrypt.remove"]),
+            Method.Password => new Choices.IconChoice("password", "encrypt.password", texts["encrypt.password"]),
+            Method.Recipients => new Choices.IconChoice("recipients", "encrypt.recipients", texts["encrypt.recipients"]),
+            _ => new Choices.IconChoice("remove", "encrypt.remove", texts["encrypt.remove"]),
         }).ToList();
         bool Chosen(IReadOnlyDictionary<string, object> values, Method method) =>
             values.TryGetValue("method", out var value) && Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture) is var index
@@ -87,7 +87,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         var answers = await AskFormAsync(
             explanation,
             [
-                new Choices.IconChoiceField("method", texts["encrypt.method"], choices, null) { ShowLabels = true, Columns = choices.Count },
+                new Choices.IconChoiceField("method", texts["encrypt.method"], choices, icons) { ShowLabels = true, Columns = choices.Count },
                 new TextField("password", texts["password.field"]) { Secret = true, ShownWhen = values => Chosen(values, Method.Password) },
                 new TextField("confirm", texts["password.confirm"]) { Secret = true, ShownWhen = values => Chosen(values, Method.Password) },
                 new PathField("keys", texts["openPgp.publicKeys"], string.Empty, BrowseManyAsync, texts["openPgp.publicKeys.placeholder"])

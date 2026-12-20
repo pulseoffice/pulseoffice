@@ -32,6 +32,8 @@ public sealed class CellsFacade(
             ["Zoom"] = context.Zoom,
             ["GridLines"] = context.ViewOption("gridLines"),
             ["ShowFormulas"] = context.ViewOption("formulas"),
+            ["Headers"] = sheet.ShowHeaders,
+            ["SheetTabs"] = workbook.ShowSheetTabs,
             ["PageBreakView"] = context.ViewOption("pageBreaks"),
             ["PanesSplit"] = context.PanesAreSplit,
             ["Frozen"] = description.Describe(sheet.Frozen),

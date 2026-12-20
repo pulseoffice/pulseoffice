@@ -49,6 +49,8 @@ internal sealed class XlsxCellCodec
 
     private readonly HashSet<CellError> _withoutFormulaLiteral = [CellError.Spill, CellError.Calc];
 
+    public CellValue ErrorValue(string? token) => CellValue.FromError(_errors.Value(token));
+
     public bool IsFormulaLiteral(CellError error) => !_withoutFormulaLiteral.Contains(error);
 
     public void WriteValue(XlsxCell cell, CellValue value, SharedStrings strings)
@@ -200,12 +202,14 @@ internal sealed class SheetViewSection : WorksheetSection
     public override void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context)
     {
         var zoomed = Math.Abs(sheet.Zoom - 1) > 0.001;
-        if (!sheet.RightToLeft && !sheet.Frozen.IsFrozen && !zoomed && sheet.ShowGridLines) return;
+        if (!sheet.RightToLeft && !sheet.Frozen.IsFrozen && !zoomed && sheet.ShowGridLines && !sheet.ShowFormulas && sheet.ShowHeaders) return;
         var view = new SheetView
         {
             WorkbookViewId = 0,
             RightToLeft = sheet.RightToLeft ? true : null,
             ShowGridLines = sheet.ShowGridLines ? null : false,
+            ShowFormulas = sheet.ShowFormulas ? true : null,
+            ShowRowColHeaders = sheet.ShowHeaders ? null : false,
             ZoomScale = zoomed ? (uint)Math.Round(sheet.Zoom * 100) : null,
         };
         if (sheet.Frozen.IsFrozen)

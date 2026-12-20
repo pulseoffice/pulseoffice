@@ -302,6 +302,7 @@ public sealed class ThumbnailGallery<T> : UserControl
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         Padding = new Thickness(0, 0, _metrics.SpacingMedium, 0),
+        MaxHeight = _options.BandHeight ?? double.PositiveInfinity,
         Content = content,
     };
 

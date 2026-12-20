@@ -101,6 +101,8 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<Sheets.UI.Scripting.LedgerScriptHost>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptFileReader, PulseOffice.Scripting.ScriptFileReader>();
+        services.TryAddSingleton<PulseOffice.Scripting.IScriptInsertableFiles, PulseOffice.Scripting.ScriptInsertableFiles>();
+        services.TryAddSingleton<PulseOffice.Charts.IDelimitedChartData, PulseOffice.Charts.DelimitedChartData>();
         services.AddSingleton<PulseOffice.Scripting.IMacroFingerprints, PulseOffice.Scripting.Sha256MacroFingerprints>();
         services.AddSingleton<PulseOffice.Scripting.IMacroWriteGrants>(provider => new PulseOffice.Scripting.FileMacroWriteGrants(
             provider.GetRequiredService<IUserDataPaths>().Configuration("macro-file-permissions.json"),

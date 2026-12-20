@@ -325,7 +325,8 @@ r("form.properties form.tabOrder", "form controls", None, None, None, X, "the XL
 r("macro.editor", "macro modules", "macros-scripts", "`scripts`", "`MacroCount`", P, "ODS only: the XLSX library cannot write VBA projects")
 r("format.tableStyles format.theme", "table styles, themes", None, None, None, O, "not generated yet")
 r("break.insertColumn", "manual column breaks", "sheet-settings", pr + " `ledger.print.columnbreaks`", "`ledger_page_Describe` ColumnBreaks", C)
-r("pivot.calculatedField pivot.chart", "pivot calculated fields, pivot charts", None, None, None, O, "not generated yet: neither library writes calculated pivot fields or pivot charts, and a converted file would need a reference-suite pivot chart template")
+r("pivot.chart", "pivot charts", "pivot", pr + " `ledger.pivot.chart`", "`ledger_objects_Describe` PivotSource", C, "ODS chart with a data-pilot source; the XLSX file is converted from it")
+r("pivot.calculatedField", "pivot calculated fields", "pivot", pr + " `ledger.pivot.calculated` (XLSX)", "`ledger_book_Describe` Pivots.CalculatedFields", P, "XLSX only: a cache field with a formula patched into the converted workbook; ODF data pilots have none, and PulseOffice's own extension (ODF028) is not written by an independent producer")
 r("conditional.condition conditional.greater conditional.colorScale conditional.dataBars conditional.negative", "conditional formats", "conditional-formatting", "`conditional_formats`, probes `ledger.conditional.<kind>`", "`ledger_rules_List` Visual, Operator, Operands, RangeText", C, "count plus each rule's kind and its operand or range")
 r("data.validation", "validation", "validation", "`validations`, probes `ledger.validation.<kind>`, `ledger.validation.inputtitle`", "`ledger_validation_List` Kind, Operator, FirstFormula, ListValues, InputTitle", C, "count plus each rule's kind, limits and input help")
 r("data.advancedFilter", "advanced filter", "data-tools", pr + " `ledger.filter.advanced`", "`ledger_filter_State` AdvancedFilter", C, "criteria range; ODS database range, XLSX `_xlnm.Criteria`")
@@ -338,19 +339,22 @@ r("object.fill object.lineColor", "object fill and line", "drawings", pr + " `le
 r("object.toBack object.toFront object.forward object.backward", "z-order", "drawings", pr + " `ledger.objects.order`", "`ledger_objects_List` order", C)
 r("connector.curved connector.elbow connector.straight connector.sites", "connectors", "drawings", pr + " `ledger.objects.connector|connectorkind|connectorends`", "`ledger_objects_List` Type, `ledger_objects_Describe` Shape, Start", C)
 r("shapeText.leftToRight shapeText.rightToLeft", "shape text direction", "drawings", pr + " `ledger.objects.direction`", "`ledger_objects_Describe` Directions", C)
-r("shape.dimensionLine insert.fontwork insert.qrCode insert.fieldDate insert.fieldTitle insert.sheetName", "dimension lines, fontwork, QR codes, fields in shapes", None, None, None, O, "not generated yet (queued in docs/audit-queue.md)")
+r("shape.dimensionLine", "dimension lines", "drawings", pr + " `ledger.objects.dimension` (ODS)", "`ledger_objects_Describe` Dimension", P, "ODS only: XLSX has no dimension-line object; PulseOffice writes a line with its own urn:pulseoffice extension, which no independent producer writes, so an XLSX file could only test that extension against itself")
+r("insert.fontwork", "fontwork", "drawings", pr + " `ledger.objects.fontwork|fontworktext`", "`ledger_objects_List` Type, `ledger_objects_Describe` Text", C)
+r("insert.qrCode", "QR codes", None, None, None, N, "a QR code is stored as an ordinary vector picture, which the drawings and images categories already check")
+r("insert.fieldDate insert.fieldTitle insert.sheetName", "fields", None, None, None, N, "these commands write an ordinary cell formula or value, which the formulas category already checks")
 r("changes.record changes.show review.protectChanges", "tracked changes", "data-tools", pr + " `ledger.changes.author|recording` (ODS)", "`ledger_book_Describe` TrackedChanges", P, "ODS only: the XLSX reader has no shared-workbook revisions (queued in docs/audit-queue.md)")
 r("spelling.languageAll spelling.languageSelection", "cell language", "sheet-settings", pr + " `ledger.style.language` (ODS)", "`ledger_cells_Info` Style.Language", P, "ODS only: XLSX cells carry no language")
-r("spelling.hyphenation", "hyphenation", None, None, None, O, "not generated yet")
+r("spelling.hyphenation", "hyphenation", None, None, None, N, "shows the hyphenation points of a word in a dialog; nothing is stored in the document")
 r("sheet.events", "sheet events", "data-tools", pr + " `ledger.events.activate` (ODS)", "`ledger_cells_Sheet` Events", P, "ODS only: XLSX has no sheet event bindings outside VBA")
 r("sheet.labels", "label ranges", "data-tools", pr + " `ledger.labels.ranges` (ODS)", "`ledger_cells_Sheet` LabelRanges", P, "ODS only: XLSX has no label ranges")
 r("calc.automatic", "automatic calculation", None, None, None, N, "the model keeps no automatic-calculation flag in the file")
-r("draw.curve draw.curveFilled draw.freehand draw.freehandFilled draw.polygon draw.polygonConstrained draw.polygonConstrainedFilled draw.polygonFilled", "freeform and polygon shapes", None, None, None, O, "not generated yet (freeform geometry)")
+r("draw.curve draw.curveFilled draw.freehand draw.freehandFilled draw.polygon draw.polygonConstrained draw.polygonConstrainedFilled draw.polygonFilled", "freeform and polygon shapes", "drawings", pr + " `ledger.objects.freeform`", "`ledger_objects_List` Type", C, "a closed polygon; curves and freehand lines are the same freeform path")
 r("insert.symbol insert.leftToRightMark insert.rightToLeftMark insert.narrowNonBreakingSpace insert.nonBreakingHyphen insert.nonBreakingSpace insert.softHyphen insert.wordJoiner insert.zeroWidthSpace", "special characters in cell text", "cross edge-cases", "`texts`", "`ledger_sheet_Find`", P, "unicode text is generated; these particular control characters are not")
 r("insert.signatureLine", "signature line", None, None, None, X, "needs a signing step outside the libraries")
 r("insert.formula", "formula object", None, None, None, X, "the libraries cannot write formula objects")
-r("shapeText.bulletsNumbering", "lists in shape text", None, None, None, O, "not generated yet")
-r("view.headers view.sheetTabs view.formulas", "view settings stored in the document settings", None, None, None, O, "not generated yet")
+r("shapeText.bulletsNumbering", "lists in shape text", "drawings", pr + " `ledger.objects.list|listtext`", "`ledger_objects_Describe` Lists, Text", C)
+r("view.headers view.sheetTabs view.formulas", "view settings", "view-settings", pr + " `ledger.view.formulas|headers|sheettabs`", "`ledger_cells_Sheet` ShowFormulas, Headers, SheetTabs", C, "XLSX sheetView/workbookView attributes, ODS view settings")
 r("merge.split name.fromLabels outline.auto", "results already covered (merges, defined names, outline groups)", None, None, None, N, "editing action; its result is covered under merged cells, defined names and outline groups")
 r("insert.currentDate insert.currentTime", "date and time values", "formulas, functions", "`cells`", "cell values", C)
 
@@ -396,6 +400,7 @@ LEDGER_MODEL = [
     ("Advanced filter, consolidation, scenarios", "data-tools", "probes `ledger.filter.advanced`, `ledger.consolidation.*`, `ledger.scenarios.*`", "`ledger_filter_State`, `ledger_book_Describe`, `ledger_cells_Sheet`", C, ""),
     ("Label ranges, sheet events", "data-tools", "probes `ledger.labels.ranges`, `ledger.events.activate`", "`ledger_cells_Sheet`", P, "ODS only: XLSX has neither"),
     ("Drawn objects: groups, connectors, rotation, flip, fill, line, z-order, text direction", "drawings", "probes `ledger.objects.*`", "`ledger_objects_List`/`Describe`", C, ""),
+    ("View settings: formulas, headers, sheet tabs", "view-settings", "probes `ledger.view.formulas|headers|sheettabs`", "`ledger_cells_Sheet`", C, ""),
     ("Sparklines", None, None, None, X, "no library writes them; no standard ODF element"),
     ("External data, query bindings, links", None, None, None, X, "need live sources"),
     ("Tracked changes, versions", "data-tools", "probes `ledger.changes.*`", "`ledger_book_Describe` TrackedChanges", P, "ODS only; versions not generated"),

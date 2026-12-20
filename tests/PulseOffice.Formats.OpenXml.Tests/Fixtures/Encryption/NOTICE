@@ -1,0 +1,3 @@
+The encrypted sample files and their decrypted counterparts in this folder come from the test suite of
+msoffcrypto-tool (https://github.com/nolze/msoffcrypto-tool), released under the MIT License (see
+LICENSE-msoffcrypto-tool.txt). They are used only as known test vectors. Password: Password1234_

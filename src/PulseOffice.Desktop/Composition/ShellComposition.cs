@@ -52,6 +52,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<ShellFormCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellFontCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellMacroRecorderCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<ShellSessionCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellTemplateCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerCommands>().GetCommands());
     }

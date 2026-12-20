@@ -276,6 +276,8 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("SetControlChecked", "boolean", "SetControlChecked(id, state)", ["id:objectId", "state:controlCheckState"]),
         ("SetControlEnabled", "boolean", "SetControlEnabled(id, enabled)", ["id:objectId", "enabled:flag"]),
         ("SetBounds", "boolean", "SetBounds(id, anchor, widthMm, heightMm)", ["id:objectId", "anchor:anchorCell", "widthMm:millimetres", "heightMm:millimetres"]),
+        ("InsertImage", "string", "InsertImage(path, anchor)", ["path:imagePath", "anchor:anchorCell"]),
+        ("InsertMedia", "string", "InsertMedia(path, anchor)", ["path:mediaPath", "anchor:anchorCell"]),
     ];
 
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] CommentsMembers =
@@ -290,6 +292,8 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("Remove", "boolean", "Remove(reference)", ["reference:cell"]),
         ("RemoveAll", "number", "RemoveAll()", []),
     ];
+
+    private static readonly IReadOnlySet<string> ReadsFiles = new HashSet<string>(StringComparer.Ordinal) { "objects.InsertImage", "objects.InsertMedia" };
 
     private static readonly IReadOnlySet<string> Destructive = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -320,5 +324,6 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
                 member.Member, member.Type, member.Signature, member.Parameters,
                 Reads: member.Type == "json" || member.Member == "Describe",
                 Destructive: Destructive.Contains($"{name}.{member.Member}"),
-                Diagnostic: member.Member == "Describe"))]);
+                Diagnostic: member.Member == "Describe",
+                ReadsFiles: ReadsFiles.Contains($"{name}.{member.Member}")))]);
 }

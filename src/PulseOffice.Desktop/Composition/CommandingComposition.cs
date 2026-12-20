@@ -151,6 +151,15 @@ internal static class CommandingComposition
         services.AddSingleton<ShellSignatureCommands>();
         services.AddSingleton<ShellFormCommands>();
         services.AddSingleton<ShellMacroRecorderCommands>();
+        services.AddSingleton<IWorkSessionStore>(provider => new JsonWorkSessionStore(
+            paths.Configuration("sessions.json"), provider.GetRequiredService<ILoggerFactory>().CreateLogger<JsonWorkSessionStore>()));
+        services.AddSingleton<IOpenDocumentPaths, WindowOpenDocumentPaths>();
+        services.AddSingleton<IRecentFileProbe, RecentFileProbe>();
+        services.AddSingleton<IWorkSessionPrompts, WorkSessionPrompts>();
+        services.AddSingleton<WorkSessionCoordinator>();
+        services.AddSingleton<IWorkSessions>(provider => provider.GetRequiredService<WorkSessionCoordinator>());
+        services.AddSingleton<IQuitListener>(provider => provider.GetRequiredService<WorkSessionCoordinator>());
+        services.AddSingleton<ShellSessionCommands>();
         services.AddSingleton<PulseOffice.Shell.IScriptableCommandPolicy, PulseOffice.Shell.ScriptableCommandPolicy>();
         services.AddSingleton<PulseOffice.Shell.INewDocumentNames, PulseOffice.Shell.NewDocumentNames>();
         services.AddSingleton<PulseOffice.Shell.IRecordedPlace, PulseOffice.Sheets.UI.Scripting.LedgerRecordedPlace>();

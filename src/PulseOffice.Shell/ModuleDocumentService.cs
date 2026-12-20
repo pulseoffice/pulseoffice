@@ -424,7 +424,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             return false;
         }
 
-        if (document.Protection is not null && !context.Passwords.CanProtect(buffer))
+        if (document.Protection is { } protection && !context.Passwords.CanProtect(buffer, protection))
         {
             switch (await context.UnencryptedSave.AskSaveAsync(document, path, ct).ConfigureAwait(true))
             {

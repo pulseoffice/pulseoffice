@@ -1032,6 +1032,16 @@ Charts, shapes, images and other objects placed on the active sheet. Identifiers
   - `heightMm`: A measure in millimetres
   - Example: `objects.SetBounds(id, anchor, widthMm, heightMm)`
 
+- `InsertImage(path, anchor): string`: Inserts an image file at its natural size, anchored to a cell, and returns its identifier.
+  - `path`: Absolute path of an image file (png, jpg, gif, bmp, tif, webp, svg)
+  - `anchor`: The cell the object stays anchored to
+  - Example: `objects.InsertImage(path, anchor)`
+
+- `InsertMedia(path, anchor): string`: Embeds an audio or video file anchored to a cell and returns its identifier.
+  - `path`: Absolute path of an audio or video file (mp3, wav, ogg, m4a, aac, flac, mp4, mov, m4v, webm, avi, mkv)
+  - `anchor`: The cell the object stays anchored to
+  - Example: `objects.InsertMedia(path, anchor)`
+
 #### Diagnostic
 
 - `Describe(id): json` (reads): Every property of one object as JSON (chart series, axes, legend, labels, per-series formats and resolved data; shape geometry, fill, line and text; image crop and tone; sizes in millimetres, image bytes only as a count).
@@ -1284,6 +1294,19 @@ The open text document: paragraphs, styles, tables, bookmarks, fields and tracke
   - `kind`: footnote or endnote
   - `text`: Text of the note
   - Example: `doc.InsertNote(kind, text)`
+
+- `InsertImage(path): boolean`: Inserts an image file at the cursor, in line with the text, at its natural size.
+  - `path`: Absolute path of an image file (png, jpg, gif, bmp, tif, webp, svg)
+  - Example: `doc.InsertImage(path)`
+
+- `InsertMedia(path): boolean`: Embeds an audio or video file at the cursor.
+  - `path`: Absolute path of an audio or video file (mp3, wav, ogg, m4a, aac, flac, mp4, mov, m4v, webm, avi, mkv)
+  - Example: `doc.InsertMedia(path)`
+
+- `InsertChart(path, kind): boolean`: Inserts a chart built from a csv file's categories and series below the cursor's paragraph.
+  - `path`: Absolute path of a csv, tsv or txt file: a header line, categories in the first column, one column of numbers per series
+  - `kind`: Chart type: Column, Bar, Line, Pie, Area, Scatter…
+  - Example: `doc.InsertChart(path, kind)`
 
 - `DeleteNote(note): boolean`: Deletes a footnote or endnote.
   - `note`: Note number, from 1, as listed by Notes()

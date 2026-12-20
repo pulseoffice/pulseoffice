@@ -40,14 +40,14 @@ public interface IFolioCommentMargin
 
     Color HeaderInk(Color author, Color surface);
 
-    IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page);
+    IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page, string? current = null);
 
     void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentInks inks, CommentFinds? finds = null);
 }
 
 public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors colors, IFolioViewMarks marks, ILineOffsets geometry, PulseOffice.Documents.UI.Editing.IParagraphOrder order, IColorContrast contrast, IInterfaceFont font, PulseOffice.UI.Controls.Fonts.IDisplayFonts? display = null) : IFolioCommentMargin
 {
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<PageBox, Tuple<CommentSheet, IReadOnlyList<CommentBalloon>>> _placed = new();
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<PageBox, Tuple<CommentSheet, string?, IReadOnlyList<CommentBalloon>>> _placed = new();
 
     private const double Gutter = 10;
     private const double Padding = 6;
@@ -100,16 +100,17 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         list.Add(range);
     }
 
-    public IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page)
+    public IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page, string? current = null)
     {
-        if (_placed.TryGetValue(page, out var cached) && ReferenceEquals(cached.Item1, sheet)) return cached.Item2;
-        var balloons = Compute(document, sheet, page, BodyLines);
-        if (balloons.Count > 0 && balloons[^1].Bounds.Bottom > page.Height) balloons = Compute(document, sheet, page, CrowdedBodyLines);
-        _placed.AddOrUpdate(page, Tuple.Create(sheet, balloons));
+        if (_placed.TryGetValue(page, out var cached) && ReferenceEquals(cached.Item1, sheet) && cached.Item2 == current) return cached.Item3;
+        var balloons = Compute(document, sheet, page, _ => BodyLines);
+        if (balloons.Count > 0 && balloons[^1].Bounds.Bottom > page.Height)
+            balloons = Compute(document, sheet, page, comment => comment.Id == current ? BodyLines : CrowdedBodyLines);
+        _placed.AddOrUpdate(page, Tuple.Create(sheet, current, balloons));
         return balloons;
     }
 
-    private IReadOnlyList<CommentBalloon> Compute(TextDocument document, CommentSheet sheet, PageBox page, int bodyLines)
+    private IReadOnlyList<CommentBalloon> Compute(TextDocument document, CommentSheet sheet, PageBox page, Func<Comment, int> bodyLines)
     {
         var typeface = new Typeface(font.Family);
         var bold = new Typeface(font.Family, FontStyle.Normal, FontWeight.SemiBold);
@@ -131,7 +132,7 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
             var ink = Color.FromUInt32(sheet.Colors.TryGetValue(anchor.Comment.Author, out var found) ? found : 0xFF808080);
             var header = Text(Header(anchor.Comment, document), bold, 7.5, ink, width - Padding * 2, 1);
             var lead = Lead(anchor.Comment);
-            var body = Text(Body(document, anchor.Comment), lead?.Font is { Length: > 0 } family ? new Typeface(display?.Resolve(family) ?? new FontFamily(family)) : typeface, lead?.FontSize ?? 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, bodyLines);
+            var body = Text(Body(document, anchor.Comment), lead?.Font is { Length: > 0 } family ? new Typeface(display?.Resolve(family) ?? new FontFamily(family)) : typeface, lead?.FontSize ?? 8, Color.FromRgb(0x22, 0x22, 0x22), width - Padding * 2, bodyLines(anchor.Comment));
             var height = header.Height + body.Height + Padding * 2 + 2;
             var top = Math.Max(origin.Y - 12, bottom + Spacing);
             var bounds = new Rect(page.Width + Gutter, top, width, height);

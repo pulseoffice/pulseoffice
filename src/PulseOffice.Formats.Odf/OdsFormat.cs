@@ -195,7 +195,7 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
 
         var calculated = workbook.Pivots.Sum(pivot => pivot.Fields.Count(field => field.IsCalculated));
         if (calculated > 0)
-            losses.Add(Diagnostic.Warning("ODF028", $"{calculated} calculated pivot fields: ODF data pilots have no calculated fields and they are not saved.").With(calculated));
+            losses.Add(Diagnostic.Info("ODF028", $"{calculated} calculated pivot fields: ODF data pilots have no calculated fields, so they are kept in a PulseOffice extension other applications ignore; the computed cells stay in the sheet.").With(calculated));
 
         var names = new SheetNamePortability();
         var unportable = workbook.Sheets.Count(sheet => !names.AcceptedByOdfSuites(sheet.Name));

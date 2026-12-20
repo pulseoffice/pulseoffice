@@ -94,12 +94,72 @@ public sealed class OdfPivotMapper
                 .ThenBy(field => field.AreaOrder);
 
             foreach (var field in placed) element.Add(BuildField(pivot, field, BaseFieldOf(pivot, field)));
+            element.Add(BuildCalculated(pivot));
             if (pivot.ExternalSource is { } external) element.Add(_external.BuildCache(external));
 
             container.Add(element);
         }
 
         return container;
+    }
+
+    private IEnumerable<XElement> BuildCalculated(PivotDefinition pivot)
+    {
+        var values = pivot.In(PivotArea.Value).ToList();
+        foreach (var field in pivot.Fields.Where(candidate => candidate.IsCalculated))
+        {
+            var calculated = new XElement(_pivot + "calculated-field",
+                new XAttribute(XNamespace.Xmlns + "pulsepivot", _pivot.NamespaceName),
+                new XAttribute(_pivot + "name", field.SourceName),
+                new XAttribute(_pivot + "formula", field.Formula!),
+                new XAttribute(_pivot + "orientation", field.Area == PivotArea.Value ? "data" : "hidden"),
+                new XAttribute(_pivot + "function", _aggregations.Token(field.Aggregation)));
+            if (field.Area == PivotArea.Value)
+                calculated.Add(new XAttribute(_pivot + "position", values.IndexOf(field).ToString(CultureInfo.InvariantCulture)));
+            if (field.DisplayName is { Length: > 0 } label) calculated.Add(new XAttribute(_pivot + "display-name", label));
+            if (field.NumberFormat is { Length: > 0 } format) calculated.Add(new XAttribute(_pivot + "number-format", format));
+            yield return calculated;
+        }
+    }
+
+    private List<PivotField> WithCalculated(XElement element, List<PivotField> fields)
+    {
+        var calculated = element.Elements(_pivot + "calculated-field")
+            .Where(xml => xml.Attribute(_pivot + "name")?.Value is { Length: > 0 } && xml.Attribute(_pivot + "formula")?.Value is { Length: > 0 })
+            .Select(xml => (Position: int.TryParse(xml.Attribute(_pivot + "position")?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var at) ? at : int.MaxValue,
+                Field: new PivotField
+                {
+                    SourceName = xml.Attribute(_pivot + "name")!.Value,
+                    SourceColumnIndex = -1,
+                    Formula = xml.Attribute(_pivot + "formula")!.Value,
+                    Area = xml.Attribute(_pivot + "orientation")?.Value == "data" ? PivotArea.Value : PivotArea.Unused,
+                    Aggregation = Aggregation(xml.Attribute(_pivot + "function")?.Value),
+                    DisplayName = xml.Attribute(_pivot + "display-name")?.Value,
+                    NumberFormat = xml.Attribute(_pivot + "number-format")?.Value,
+                }))
+            .ToList();
+        if (calculated.Count == 0) return fields;
+
+        var result = new List<PivotField>(fields);
+        var regular = new Queue<int>(Enumerable.Range(0, result.Count).Where(at => result[at].Area == PivotArea.Value).OrderBy(at => result[at].AreaOrder));
+        var pending = calculated.Where(entry => entry.Field.Area == PivotArea.Value).OrderBy(entry => entry.Position).ToList();
+        var slot = 0;
+        var added = new List<PivotField>();
+        while (regular.Count > 0 || pending.Count > 0)
+        {
+            if (pending.Count > 0 && (regular.Count == 0 || pending[0].Position <= slot))
+            {
+                added.Add(pending[0].Field with { AreaOrder = slot });
+                pending.RemoveAt(0);
+            }
+            else
+            {
+                var at = regular.Dequeue();
+                result[at] = result[at] with { AreaOrder = slot };
+            }
+            slot++;
+        }
+        return [.. result, .. added, .. calculated.Where(entry => entry.Field.Area != PivotArea.Value).Select(entry => entry.Field)];
     }
 
     private XElement BuildField(PivotDefinition pivot, PivotField field, PivotField? baseField)
@@ -354,9 +414,8 @@ public sealed class OdfPivotMapper
                 if (layoutInfo?.Attribute(Namespaces.Table + "add-empty-lines")?.Value == "true") blankRows = true;
             }
 
+            fields = Ranked(element, WithCalculated(element, fields));
             if (fields.Count == 0) continue;
-
-            fields = Ranked(element, fields);
 
             var grand = element.Attribute(Namespaces.Table + "grand-total")?.Value ?? "both";
 

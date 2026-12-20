@@ -15,6 +15,8 @@ public sealed class XlsxWriter
     private readonly XlsxSparklineMapper _sparklines = new();
     private readonly XlsxScenarioMapper _scenarios = new();
     private readonly XlsxFormControlMapper _controls = new();
+
+    private readonly XlsxPackagedObjectMapper _packages = new();
     private readonly XlsxFormulaMapper _formulas = new();
     private readonly IReadOnlyList<WorksheetSection> _sections;
     private readonly SheetDataSection _sheetData = new(new XlsxDataTableWriter(new XlsxFormulaSyntax()));
@@ -93,7 +95,10 @@ public sealed class XlsxWriter
                 _comments.Write(part, sheet, IndexOf(context.Workbook, sheet));
                 var shapes = new XlsxVmlShapes(IndexOf(context.Workbook, sheet) + 1);
                 var controls = _controls.Assign(sheet, shapes);
-                _vml.Write(part, shapes, vml => _comments.Shapes(sheet, shapes).Concat(_signatures.Shapes(vml, sheet, shapes)).Concat(_controls.Shapes(sheet, controls, shapes)));
+                var packages = _packages.Assign(sheet, shapes);
+                _vml.Write(part, shapes, vml => _comments.Shapes(sheet, shapes).Concat(_signatures.Shapes(vml, sheet, shapes))
+                    .Concat(_packages.Shapes(vml, sheet, packages, shapes)).Concat(_controls.Shapes(sheet, controls, shapes)));
+                _packages.Write(part, sheet, packages);
                 _controls.Write(part, sheet, controls);
             }),
             new PartSection(_tables.Write),
@@ -145,6 +150,7 @@ public sealed class XlsxWriter
         workbookPart.Workbook.AppendChild(new BookViews(new WorkbookView
         {
             ActiveTab = (uint)Math.Max(0, workbook.Sheets.ToList().FindIndex(sheet => !sheet.IsHidden)),
+            ShowSheetTabs = workbook.ShowSheetTabs ? null : false,
         }));
         var sheets = workbookPart.Workbook.AppendChild(new DocumentFormat.OpenXml.Spreadsheet.Sheets());
         var sheetId = 1u;

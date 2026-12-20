@@ -41,9 +41,9 @@ internal sealed class DeckFacadeFactory
             new DeckTableEditing(arguments, describer,
                 new PulseOffice.Document.Embedding.TableStructure(new PulseOffice.Document.Tables.TableSpans(), new PulseOffice.Document.Tables.ColumnWidths()),
                 new DeckTableLooks(), new DeckTableStyleOptions(), new PulseOffice.Document.Tables.TableStylePresets()),
-            new DeckScriptInsertion(arguments, new PulseOffice.Scripting.ScriptFileReader(permissions),
+            new DeckScriptInsertion(arguments, new PulseOffice.Scripting.ScriptInsertableFiles(new PulseOffice.Scripting.ScriptFileReader(permissions)),
                 new DeckImagePlacement(images, new ImageExtents()),
                 new DeckFileInsertion(context, images, null!),
-                new PulseOffice.Foundation.Text.DelimitedText()));
+                new PulseOffice.Charts.DelimitedChartData(new PulseOffice.Foundation.Text.DelimitedText())));
     }
 }

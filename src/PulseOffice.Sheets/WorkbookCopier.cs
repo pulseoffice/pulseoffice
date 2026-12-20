@@ -15,6 +15,7 @@ public sealed class WorkbookCopier : IWorkbookCopier
         {
             DefaultLanguage = source.DefaultLanguage,
             Protection = source.Protection,
+            ShowSheetTabs = source.ShowSheetTabs,
             Calculation = source.Calculation,
             Consolidation = source.Consolidation,
             MacroSignature = source.MacroSignature,
@@ -50,6 +51,8 @@ public sealed class WorkbookCopier : IWorkbookCopier
         copy.Frozen = source.Frozen;
         copy.Zoom = source.Zoom;
         copy.ShowGridLines = source.ShowGridLines;
+        copy.ShowFormulas = source.ShowFormulas;
+        copy.ShowHeaders = source.ShowHeaders;
         copy.PageStyleName = source.PageStyleName;
         copy.PrintTitleRows = source.PrintTitleRows;
         copy.PrintTitleColumns = source.PrintTitleColumns;

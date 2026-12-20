@@ -70,7 +70,7 @@ public sealed class ShellPasswordCommandsTests : IDisposable
         var history = new NotificationHistory(TimeProvider.System);
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), history);
         var openPgp = new BouncyCastleOpenPgp();
-        var gate = new DocumentPasswordGate(new OdfPackageEncryption(), new AskForPassword { Password = password }, openPgp, new OpenPgpProtectionFactory(openPgp), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentPasswordGate>.Instance);
+        var gate = new DocumentPasswordGate(new OdfPackageEncryption(), new PulseOffice.Formats.Packaging.Encryption.Ooxml.OoxmlPackageEncryption(new PulseOffice.Formats.Packaging.Encryption.Ooxml.CompoundFile()), new AskForPassword { Password = password }, openPgp, new OpenPgpProtectionFactory(openPgp), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentPasswordGate>.Instance);
         var saver = new PlainSaver();
         var commands = new ShellPasswordCommands(workspace, [saver], new DocumentFileServices([]), unencrypted, gate, status, new TextCatalog(UiLanguage.Italian));
         return (document, saver, history, commands.GetCommands().Single());

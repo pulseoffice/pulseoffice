@@ -195,11 +195,15 @@ large enough for its own round (said in the item), unless the item says otherwis
   ("Art. 1Definizioni") in both formats (left 2026-12-19: the report file is not in the repository; both readers map the
   label suffix and the layout always advances a tab-followed label to the next stop, so the cause needs that file); dynamic-spacing ODT header split: done in block F3 (2026-12-19), `HeaderFooterContent.DynamicSpacing`; DOCX carries it in the `urn:pulseoffice:page-styles` custom XML part (`ps:dynamicSpacing`, block F5). (Folio render diff)
 
-- Agent/macro API completion, still open after the 2026-11-28 passes: macro smoke tests exist only for the Deck family
-  (one per API family in JavaScript and Python is required); no editors for Ledger form controls; no full pivot editing
-  (calculated fields, layout); Deck masters/layouts and table structure editing; inserting images, charts or media from
-  the agent (needs a file path under the files level); the direct-test generator does not write Deck slide backgrounds,
-  media trim/loop/fades/video, kiosk mode, pen colour or footer dates yet.
+- Done 2026-12-20 (queue block X5): agent/macro API completion. Rechecked: macro smoke tests already cover every
+  family in JavaScript and Python (Ledger's twelve, Folio's doc/app/files, Deck), the form control editors
+  (`objects.AddControl`, `SetControl*`), pivot editing (calculated fields, layout, totals, sorting, filters), Deck masters,
+  layouts and table structure, and Deck image, chart and media insertion were already in the catalog. Added the missing
+  image insertion from a file for Ledger (`objects.InsertImage(path, anchor)`) and Folio (`doc.InsertImage(path)`),
+  both behind the files level like Deck's, through the shared `IScriptInsertableFiles` (Scripting) that Deck now uses too.
+  Ledger also embeds audio and video (`objects.InsertMedia(path, anchor)`), and Folio embeds media and charts built
+  from csv files (`doc.InsertMedia(path)`, `doc.InsertChart(path, kind)`) through the shared `IDelimitedChartData` (Charts),
+  which Deck's `InsertChart` now uses too.
 
 ## Shell and formats
 - The Windows path of the private file spool has not run on a real Windows. (192)
@@ -316,23 +320,33 @@ large enough for its own round (said in the item), unless the item says otherwis
   formulas; plain entries keep the text as typed. Not run live. (220)
 
 ## Direct-test coverage (2026-11-28)
-- Ledger XLSX: embedded sounds and files in sheets (`PackagedObject`) are read and written in ODS since 2026-11-29 but
-  not in XLSX (declared XLSX246); map them to OLE packages or media relationships in the drawing part.
+- Done 2026-12-20 (queue block X5): Ledger XLSX writes and reads embedded packaged objects (sounds, files) as
+  SpreadsheetML OLE objects (`oleObjects/oleObject` with `objectPr` anchor and replacement picture, a VML picture
+  shape, data in an embedded object or package part), as DOCX and PPTX already do; XLSX246 now covers only linked ones.
 - Ledger LEN counts code points (as the reference suite does in ODS); Excel counts UTF-16 units, so emoji give other
   values in XLSX files computed by Excel. Decide whether XLSX workbooks should follow Excel (2026-11-29).
-- Ledger XLSX: shared-workbook revisions (`xl/revisions/`) are not read, so tracked changes are checked in ODS only.
-- Generator, still open for Ledger: dimension lines, fontwork, QR codes, fields in shape text, freeform and polygon
-  shapes, lists in shape text, hyphenation, view settings stored in the document settings, pivot calculated fields and
-  pivot charts.
-- Generator, still open for Folio and Deck after the 2026-11-28 coverage pass (emphasis and motion-path animations with
-  triggers and delays, a sound, custom shows, loop, slide footers and numbers, text-box alignment, comment replies and
-  resolved state, document protection, change recording, line spacing, shape wrap and rotation and macro modules are now
-  generated and checked; none of these new checks has been run against PulseOffice yet, since direct tests are started
-  only by the user): Deck slide backgrounds (the agent now reads them with `deck_deck_Background` and the checker verifies
-  `background_details`, but the generator does not write them yet), media trim, loop, fades and video, kiosk mode and
-  pen colour, footer dates (run formatting inside drawn shapes is now described by the agent as `content.paragraphs`
-  and checked); Folio and
-  Deck macros are ODF only (OOXML cannot carry them, a declared loss), as are Folio field and bookmark protection.
+- Done 2026-12-20 (queue block X5): XLSX shared-workbook revisions are read (`XlsxRevisionReader`: `revisionHeaders` and
+  each header's revision log, cell changes `rcc` with old and new values and formulas, author and date from the header,
+  `trackRevisions` as recording). Writing them stays declared (XLSX023: shared revisions are deprecated in OOXML).
+- Done 2026-12-20 (queue block X5): the Ledger generator writes freeform polygons, fontwork and numbered lists in shape
+  text in both formats, a dimension line in ODS (XLSX has no dimension-line object; ours is a private extension no
+  independent producer writes) and a pivot chart linked to the pivot table (ODS, and XLSX through its conversion).
+  QR codes (stored as vector pictures), the field commands (they write cell values or formulas) and hyphenation (a
+  dialog) are not file-based. Not run yet: direct tests are started only by the user.
+- Closed 2026-12-20 (queue block L6): XLSX calculated pivot fields are mapped natively (a `cacheField` with `formula` and
+  `databaseField="0"` after the source and grouping fields, its `pivotField`, and data fields pointing at it; read back
+  into `PivotField.Formula`, unused ones too); XLSX247 is gone. ODF data pilots have no calculated fields (ODF 1.3 and the
+  reference suite's own extensions have none), so ODS keeps them in our `pulsepivot:calculated-field` elements (name,
+  formula, orientation, function, value position, caption, number format) that other applications ignore; ODF028 is now
+  an Info. The generator patches one into the converted XLSX pivot (probe `ledger.pivot.calculated`, XLSX only).
+- Closed 2026-12-20 (queue block L6): Ledger view options are model state (`Worksheet.ShowFormulas`, `ShowHeaders`,
+  `Workbook.ShowSheetTabs`) saved in XLSX (`sheetView showFormulas`/`showRowColHeaders`, `workbookView showSheetTabs`) and
+  ODS view settings (`HasSheetTabs`, `HasColumnRowHeaders` at view level as the reference suite stores them, plus
+  per-sheet `HasColumnRowHeaders` and our `ShowFormulas`); generator category `view-settings` with probes. Zero values
+  and outline symbols are not offered by Ledger, so there is nothing to save.
+- Closed 2026-12-20 (queue block X5, stale): the Deck generator already writes slide and master backgrounds (category
+  backgrounds), media trim, loop, fades and video, kiosk mode, pen colour and footer dates (category media-show), with
+  their probes; Folio and Deck macros and Folio field and bookmark protection stay ODF only (declared losses).
 
 ## From the Windows 11 VM re-test (2026-12-03)
 
@@ -842,22 +856,26 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Recheck on Windows: side panel tabs, switches, notification badge with two digits, language names with a system language
   different from the interface language, Print dialog at 1000x700.
 - Surfaces listed as "Not captured" in the results were not judged in that theme.
-- The dated dialogs (crop, shape style, replace colours, password, object properties and the others in the list) wait
-  for the user's decision on V2.1.
+- Done 2026-12-20 (queue block redesign): the dated dialogs. Crop, shape style, replace colours and position and size were
+  already replaced by the Format panel and the picture tools (UX wave 2); choice cards no longer draw a letter monogram
+  when a choice has no icon (`ChoiceOptionCard`, the D/P/R initials); Folio object properties name offsets and alignments
+  differently (no two "Horizontal position" fields).
 
 ## GUI battery V1.2 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.2.md)
 - Folio's Object tab: closed, already contextual since 2026-12-16 (`PulseContextualTabs`, object = any object), as the
   user decided on 2026-12-19.
 - Ledger declares only Paste and Table as main ribbon commands, so at 1000 px most of its groups become icons only. Choosing
   the main ones (page setup, sort, comment, record changes) also changes the full-width layout: it needs a decision.
-- Bullets and numbering still scrolls at 900 px of height; its redesign is in the V2.1 list.
+- Done 2026-12-20 (queue block redesign): Bullets and numbering puts the position rows (alignment, label spacing, indents)
+  in a second column beside the selected level's rows (`ListLevelsEditor`), so it no longer scrolls at 900 px.
 - Fontwork thumbnails "Arch down" and "Wave" overlap their letters: it is the renderer's warp, not the dialog.
 - Image context menu: 24 entries in one level; the text menu has two entries called "Paragraph".
 - Special note: the mark field can be edited while the custom mark is off.
 - Page setup: the watermark shows in the preview only after typing. Fixed in block F1 (the preview falls back to the style's watermark).
 - New style opens tall and mostly empty. The page margin marker covers the ruler's last number. In the Styles panel the
   selected row moves by 3 px. The comment format preview uses very small text; Ruby draws three nested frames.
-- Comment balloons on a crowded page still cut replies at six lines: scrolling or collapsing them is a V2.1 topic.
+- Done 2026-12-20 (queue block redesign): on a crowded page the comment at the caret expands to its full length while
+  the others stay folded at six lines (`IFolioCommentMargin.Place(..., current)`).
 - The context sentence of the spelling panel is an excerpt of 30 characters on each side, by design.
 - Not captured on Windows and not checked here: wrap, contour, frame linking, mail merge output steps, merge documents, content
   control properties, tab order.
@@ -870,7 +888,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   network (nodes on a circle, edges weighted) and stem-and-leaf (stems, leaves and key) through `FieldPlot`, `NetworkPlot`
   and `StemAndLeafPlot` over the pure `ChartFields`.
 - Closed 2026-12-19 (block L3, by design: a fixed-size Format Cells dialog, as in Excel; Protection now has three options and the Asian tab was added). L21: Format Cells keeps one height for all its tabs, so Protection looks empty; validation changes height with the type.
-- The AutoFilter menu is still a centred modal: the popup on the header is in the V2.1 list.
+- Closed 2026-12-20 (stale): the AutoFilter popup on the header exists since 2026-12-16 (UX proposal 3).
 - Closed 2026-12-19 (block L3): overflowing text picks its ink against every fill it crosses.
 - Not looked at after the fix: Format Cells font and background tabs, currency symbols, header and footer icons, validation
   previews and the list over the input message, audio object, connections, solver constraint rows, the View tab at 1000 px.
@@ -881,7 +899,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Recheck on Windows: cell editor, comment tooltip, dark grid, ribbon at 1000x700.
 
 ## GUI battery V1.4 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.4.md)
-- K21, second half: no animation gallery on the ribbon. It belongs to the V2.1 list, which waits for the user's decision.
+- Closed 2026-12-20 (stale): the ribbon animation gallery `deck.anim.gallery` exists since 2026-12-16 (UX proposal 6).
 - Closed 2026-12-19 (block L5, not reproducible): Ledger has no embedded table object; tables pasted into a sheet become
   cells (`CellGridConversions`). The fitted-frame path exists in Deck (`SlideTableFrames`); recheck which surface was meant.
 - Position and size: the width and height fields sit 1 px to the right of X and Y.
@@ -902,7 +920,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - Done 2026-12-19 (queue block X4): style panel previews and comment balloons resolve fonts through `IDisplayFonts`.
 
 ## Linux GUI battery S2.3-S3.2, fixes (2026-12-13; docs/worklog.md)
-- OOXML encryption is not implemented: a password on DOCX, XLSX or PPTX can only lead to an OpenDocument file.
+- OOXML encryption is not implemented: a password on DOCX, XLSX or PPTX can only lead to an OpenDocument file. Done 2026-12-20 (queue block ENC): password-protected DOCX, XLSX and PPTX open (Agile and Standard Encryption) and save (Agile, AES-256/SHA-512 with data integrity HMAC) through the same password gate and prompt as ODF; recipient (OpenPGP) protection stays OpenDocument-only.
 - Done 2026-12-19 (queue block X4): DOCX reads `w16du:dateUtc` on every dated element (changes, moves, paragraph marks, row changes) and the comments' `w16cex:dateUtc` (through `commentsIds`), and writes both as Word does: `w:date` in local time with a `Z`, the true UTC time beside it (`DocxUtcDates`).
 - Done 2026-12-19 (queue block X4): links, About, the update page, Open after an export or a PDF signature, embedded files, pictures sent to an external editor and linked show media wait for the system opener's exit code (`IShellOpener.OpenUrlAsync`, `IReportedOpening`) and say when it failed, with localized OPEN00x reasons.
 - Done 2026-12-19 (queue block X4): `ICredentialStore.SetSecretAsync` and `IConnectionDirectory.SaveAsync` report a refused password and the connection manager says so; a refused cloud token gives the CLOUD020 warning and the remote browser says the sign-in lasts only for the session.
@@ -1181,7 +1199,7 @@ preview at once.
 - The pivot panel turns "Update later" on by itself above 100,000 source cells; the user can turn it off.
 - The comment balloon fallback modals are removed once every caller passes a place.
 - All pending V2.1 redesign proposals are approved: dated dialogs, AutoFilter popup, Deck animation gallery, bullets, comment balloon scrolling.
-- Work sessions: an option to reopen the last session's documents (asked at the first start after quitting with documents open) and named sessions saved from the File menu.
+- Done 2026-12-20 (queue block redesign): work sessions (see worklog). Not checked live.
 - (2026-12-19, later) Folio keeps one vertical ruler beside the caret's page, as Word does; the per-page ruler item is closed.
 - (2026-12-19, later) A click anywhere on a Folio inline picture selects it, as Word does; the caret goes before or after it with the arrows or a click outside. The left-half caret item is closed.
 - Done 2026-12-20 (queue block gaps2): (2026-12-19, gaps1 leftovers) Ledger automatic page-break cache is cleared only by SheetGridView.Refresh; invalidate it from model change events instead. Folio and Deck in-place comment double-click paths need headless UI tests.

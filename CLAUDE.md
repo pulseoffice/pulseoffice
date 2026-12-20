@@ -446,6 +446,16 @@ Central package management in `Directory.Packages.props`: **versions are never w
     statistics wait for it. Log: docs/worklog.md, "Large-file opening pipeline",
     "Large-file opening, round 2" and "Large-file opening, round 3".
 
+36. **OOXML encryption is our own** (2026-12-20): password-protected DOCX/XLSX/PPTX follow MS-OFFCRYPTO in
+    `PulseOffice.Formats.Package/Encryption/Ooxml`: our compound-file reader/writer (`ICompoundFile`, version 3,
+    512-byte sectors, mini stream, DIFAT), Agile Encryption read and written (written as AES-256-CBC, SHA-512,
+    100000 spins, HMAC data integrity, with the `\u0006DataSpaces` storage Office expects) and Standard Encryption
+    (AES, CryptoAPI) read only; RC4 and extensible encryption are reported as unsupported. Only
+    System.Security.Cryptography, no package. `DocumentPasswordGate` routes by content (`IOoxmlPackageEncryption`
+    beside `IOdfPackageEncryption`), so the same prompt, retry message and save path serve all three modules; recipient
+    (OpenPGP) protection remains OpenDocument-only. A failed integrity check is `OdfDecryptionStatus.Corrupted`.
+    Known samples from msoffcrypto-tool's tests (MIT, `NOTICE` beside them) are in the OpenXml test fixtures.
+
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.
 

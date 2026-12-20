@@ -43,7 +43,7 @@ public sealed class Round174ProtectedCopyTests : IDisposable
 
         public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct) => throw new NotSupportedException();
 
-        public bool CanProtect(MemoryStream package) => odf;
+        public bool CanProtect(MemoryStream package, PulseOffice.Formats.Packaging.Encryption.OdfProtection protection) => odf;
 
         public bool CanProtectFile(string path) => true;
 

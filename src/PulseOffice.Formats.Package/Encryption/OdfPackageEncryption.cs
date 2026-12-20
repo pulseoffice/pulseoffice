@@ -4,7 +4,7 @@ using System.Xml.Linq;
 
 namespace PulseOffice.Formats.Packaging.Encryption;
 
-public enum OdfDecryptionStatus { Decrypted, WrongPassword, Unsupported, RequiresOpenPgp, NoMatchingKey, InvalidKeyFile }
+public enum OdfDecryptionStatus { Decrypted, WrongPassword, Unsupported, RequiresOpenPgp, NoMatchingKey, InvalidKeyFile, Corrupted }
 
 public sealed record OdfDecryptionResult(OdfDecryptionStatus Status, MemoryStream? Package, OdfProtection? Protection = null);
 

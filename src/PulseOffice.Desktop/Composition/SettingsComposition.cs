@@ -54,6 +54,7 @@ internal static class SettingsComposition
         services.AddSingleton<IAccentService, AccentService>();
 
         services.AddSingleton<ISettingsProvider, ShellSettings>();
+        services.AddSingleton<ISettingsProvider, WorkSessionSettings>();
         services.AddSingleton<ISettingsProvider, UserIdentitySettings>();
         services.AddSingleton<ISettingsProvider, PulseOffice.Updates.UpdateSettings>();
         services.AddSingleton<ISettingsProvider, PulseOffice.Documents.UI.Editing.FolioChangeSettings>();

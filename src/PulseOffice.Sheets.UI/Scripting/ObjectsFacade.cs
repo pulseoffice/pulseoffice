@@ -22,6 +22,9 @@ public sealed class ObjectsFacade(
     IChartDataExtractor charts,
     IFormControlCatalog controls,
     PulseOffice.UI.Controls.Forms.IFormControlNaming naming,
+    IScriptInsertableFiles files,
+    PulseOffice.UI.Controls.Objects.IRasterImageFiles images,
+    PulseOffice.Drawing.Assets.IImageExtents extents,
     IObjectOrdering? ordering = null) : ScriptFacade(dispatcher)
 {
     private readonly IObjectOrdering _ordering = ordering ?? new ObjectOrdering();
@@ -151,6 +154,58 @@ public sealed class ObjectsFacade(
         if (removed) context.RequestRefresh();
         return removed;
     }, done => done));
+
+    public string InsertImage(string path, string anchor)
+    {
+        var file = files.Image(path);
+        var at = references.Address(anchor);
+        var pixels = images.PixelSize(file.Data)
+            ?? throw new ArgumentException($"'{file.Path}' is not an image that can be read.", nameof(path));
+        return Write(() => edits.Record("InsertImage", () =>
+        {
+            protection.Permitted(sheetProtection => sheetProtection.AllowEditObjects, "inserting images");
+            var workbook = context.Workbook ?? throw new InvalidOperationException("No Ledger workbook is active, so nothing was added: activate the workbook and try again.");
+            var sheet = workbook.Sheets[context.SheetIndex];
+            var largest = new Twip(PulseOffice.Exchange.ExchangeContentGuard.MaximumExtent);
+            var image = new PulseOffice.Drawing.Assets.RasterImageObject
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Name = Path.GetFileNameWithoutExtension(file.Name),
+                Data = file.Data,
+                MediaType = images.MediaTypeOf(file.Name),
+                PixelWidth = pixels.Width,
+                PixelHeight = pixels.Height,
+            };
+            var size = extents.Natural(pixels.Width, pixels.Height, new PulseOffice.Drawing.Assets.ImageBounds(new DocumentSize(largest, largest), default));
+            sheet.Objects.Add(new PlacedObject { Id = image.Id, Content = image, Anchor = at, Size = size, ZOrder = _ordering.NextOrder(sheet) });
+            context.RequestRefresh();
+            return image.Id;
+        }, identifier => identifier.Length > 0));
+    }
+
+    public string InsertMedia(string path, string anchor)
+    {
+        var file = files.Media(path);
+        var at = references.Address(anchor);
+        return Write(() => edits.Record("InsertMedia", () =>
+        {
+            protection.Permitted(sheetProtection => sheetProtection.AllowEditObjects, "inserting media");
+            var workbook = context.Workbook ?? throw new InvalidOperationException("No Ledger workbook is active, so nothing was added: activate the workbook and try again.");
+            var sheet = workbook.Sheets[context.SheetIndex];
+            var media = new PackagedObject
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Packaged = PackagedObjectKind.Media,
+                FileName = file.Name,
+                MediaType = PulseOffice.UI.Controls.Objects.MediaTypes.Of(file.Name),
+                Data = file.Data,
+            };
+            var size = new DocumentSize(Twip.FromCentimeters(8), Twip.FromCentimeters(4.5));
+            sheet.Objects.Add(new PlacedObject { Id = media.Id, Content = media, Anchor = at, Size = size, ZOrder = _ordering.NextOrder(sheet) });
+            context.RequestRefresh();
+            return media.Id;
+        }, identifier => identifier.Length > 0));
+    }
 
     public string AddControl(string kind, string anchor) => Write(() => edits.Record("AddControl", () =>
     {

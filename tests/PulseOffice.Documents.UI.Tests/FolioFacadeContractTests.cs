@@ -416,6 +416,48 @@ public sealed class FolioFacadeContractTests
             Assert.Throws<ArgumentException>(() => f.Doc.InsertNote("margine", "x"));
             f.ReadOnly(() => f.Doc.InsertNote("footnote", "x"));
         },
+        ["InsertImage"] = f =>
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "pulseoffice-folio-facade-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, "dot.png");
+            File.WriteAllBytes(path, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
+            var permissions = (PulseOffice.Scripting.ScriptExecutionPermissions)f.Scene.Services.GetRequiredService<PulseOffice.Scripting.IScriptExecutionPermissions>();
+            Assert.Throws<PulseOffice.Scripting.ScriptPermissionException>(() => f.Doc.InsertImage(path));
+            using (permissions.Enter(PulseOffice.Scripting.ScriptPermissions.Sandboxed with { FileSystemRead = true }))
+            {
+                Assert.True(f.Doc.InsertImage(path));
+                Assert.Equal(1, f.Doc.ObjectCount);
+                Assert.Throws<ArgumentException>(() => f.Doc.InsertImage("dot.png"));
+                f.ReadOnly(() => f.Doc.InsertImage(path));
+            }
+            Directory.Delete(folder, true);
+        },
+        ["InsertMedia"] = f =>
+        {
+            var path = TempFile("tone.wav", [1, 2, 3]);
+            Assert.Throws<PulseOffice.Scripting.ScriptPermissionException>(() => f.Doc.InsertMedia(path));
+            using (Reading(f))
+            {
+                Assert.True(f.Doc.InsertMedia(path));
+                var media = Assert.IsType<PulseOffice.Document.Embedding.PackagedObject>(((PulseOffice.Documents.Objects.EmbeddedContent)f.Scene.Document.Objects.All.Single().Content).Value);
+                Assert.Equal("tone.wav", media.FileName);
+                Assert.Throws<ArgumentException>(() => f.Doc.InsertMedia(TempFile("note.exe", [1])));
+            }
+        },
+        ["InsertChart"] = f =>
+        {
+            var path = TempFile("sales.csv", System.Text.Encoding.UTF8.GetBytes("Month,North,South\nJan,1,2\nFeb,3.5,4\n"));
+            using (Reading(f))
+            {
+                Assert.True(f.Doc.InsertChart(path, "Line"));
+                var chart = Assert.IsType<PulseOffice.Charts.ChartDefinition>(((PulseOffice.Documents.Objects.EmbeddedContent)f.Scene.Document.Objects.All.Single().Content).Value);
+                Assert.Equal(PulseOffice.Charts.ChartType.Line, chart.Type);
+                Assert.Equal(["Jan", "Feb"], chart.InlineData!.Categories);
+                Assert.Throws<ArgumentException>(() => f.Doc.InsertChart(path, "Torta"));
+                Assert.Throws<ArgumentException>(() => f.Doc.InsertChart(TempFile("bad.csv", System.Text.Encoding.UTF8.GetBytes("a,b\nx,y\n")), "Line"));
+            }
+        },
         ["DeleteNote"] = f =>
         {
             f.Doc.AppendParagraph("testo");
@@ -499,4 +541,17 @@ public sealed class FolioFacadeContractTests
         Assert.True(failures.Count == 0, string.Join("\n", failures));
         return Task.CompletedTask;
     });
+
+    private static IDisposable Reading(Fixture f) =>
+        ((PulseOffice.Scripting.ScriptExecutionPermissions)f.Scene.Services.GetRequiredService<PulseOffice.Scripting.IScriptExecutionPermissions>())
+            .Enter(PulseOffice.Scripting.ScriptPermissions.Sandboxed with { FileSystemRead = true });
+
+    private static string TempFile(string name, byte[] content)
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "pulseoffice-folio-facade-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, name);
+        File.WriteAllBytes(path, content);
+        return path;
+    }
 }

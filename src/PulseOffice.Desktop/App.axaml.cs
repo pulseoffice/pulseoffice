@@ -217,6 +217,7 @@ public partial class App : Application
             {
                 logger.LogError(ex, "Recovery offer failed");
             }
+            var startupOpenedFiles = arrivals.StartupPending;
             try
             {
                 await arrivals.OpenStartupAsync();
@@ -224,6 +225,14 @@ public partial class App : Application
             finally
             {
                 window.ReleaseWelcome();
+            }
+            try
+            {
+                await services.GetRequiredService<PulseOffice.Shell.IWorkSessions>().OfferLastAsync(startupOpenedFiles);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogError(ex, "Reopening the last work session failed");
             }
             try
             {

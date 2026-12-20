@@ -213,7 +213,10 @@ class Drawings:
         angle = rng.choice([30, 45, 60])
         fill, line = "%06X" % rng.randrange(0x1000000), "%06X" % rng.randrange(0x1000000)
         spec = {"angle": angle, "fill": fill, "line": line, "rtl": text.unique(2), "kind": rng.choice(["standard", "line", "curve"]),
-                "texts": [text.unique(2) for _ in range(4)]}
+                "texts": [text.unique(2) for _ in range(4)], "art": text.unique(2),
+                "items": [text.unique(1) for _ in range(3)], "warp": rng.choice([("fontwork-wave", "textWave1"),
+                                                                                 ("fontwork-arch-up-curve", "textArchUp"),
+                                                                                 ("fontwork-inflate", "textInflate")])}
         data, w, h = png(rng)
         sheet.images.append({"data": data, "row": 14, "col": 0, "width": w, "height": h})
         book.patches = {"ods": lambda path: self.ods(path, spec), "xlsx": lambda path: self.xlsx(path, spec)}
@@ -231,15 +234,23 @@ class Drawings:
             ("ledger.objects.connectorends", "ledger_objects_Describe", {"id": "Link"}, "Content.Start", "Rotated", "icontains", "connector glued to a shape"),
             ("ledger.objects.order", "ledger_objects_List", None, "0.Id", "Back", None, "z-order: the first object drawn"),
             ("ledger.objects.direction", "ledger_objects_Describe", {"id": "Arabic"}, "Content.Directions", "RightToLeft", "icontains", "right-to-left shape text"),
+            ("ledger.objects.freeform", "ledger_objects_List", None, "[Id=Poly].Type", "Freeform", "icontains", "freeform polygon"),
+            ("ledger.objects.fontwork", "ledger_objects_List", None, "[Id=Art].Type", "Fontwork", "icontains", "fontwork"),
+            ("ledger.objects.fontworktext", "ledger_objects_Describe", {"id": "Art"}, "Content.Text", spec["art"], "contains", "fontwork text"),
+            ("ledger.objects.list", "ledger_objects_Describe", {"id": "Listed"}, "Content.Lists", "numbered", "icontains", "numbered list in shape text"),
+            ("ledger.objects.listtext", "ledger_objects_Describe", {"id": "Listed"}, "Content.Text", spec["items"][2], "contains", "list item text"),
         ]
         for pid, tool, args, path, wanted, compare, what in probes:
             book.probe(pid, tool, path, wanted, sheet="Drawings", args=args, compare=compare, location="Drawings", what=what,
                        tolerance=0.01 if pid == "ledger.objects.rotation" else None)
         book.probe("ledger.objects.media", "ledger_objects_List", "*.Kind", "Media", sheet="Drawings", compare="icontains",
                    location="Drawings", what="embedded sound", formats=["ods"])
+        book.probe("ledger.objects.dimension", "ledger_objects_Describe", "Content.Dimension", None, sheet="Drawings",
+                   args={"id": "Measure"}, compare="exists", location="Drawings", what="dimension line", formats=["ods"])
         return book, ("Drawn objects written as package XML in both formats: a rotated filled shape, a flipped shape with a "
                       "coloured line, a group of two shapes, a connector glued to two shapes, a shape behind the others and "
-                      "right-to-left shape text; an embedded sound (ODS only).")
+                      "right-to-left shape text, a freeform polygon, fontwork and a numbered list in shape text; an embedded sound "
+                      "and a dimension line (ODS only).")
 
     def ods(self, path, spec):
         def shape(name, style, x, y, words, transform=None, mirror="", z=None, rtl=False):
@@ -262,7 +273,9 @@ class Drawings:
                 '<style:style style:name="grPlain" style:family="graphic"><style:graphic-properties draw:fill="solid" '
                 'draw:fill-color="#DDDDDD"/></style:style>'
                 '<style:style style:name="Prtl" style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb"/>'
-                '</style:style>' % (spec["fill"], spec["line"]))
+                '</style:style><text:list-style style:name="Lnum"><text:list-level-style-number text:level="1" '
+                'style:num-format="1" style:num-suffix="."><style:list-level-properties text:space-before="0mm" '
+                'text:min-label-width="5mm"/></text:list-level-style-number></text:list-style>' % (spec["fill"], spec["line"]))
             shapes = "".join([
                 shape("Back", "grPlain", 50, 2, texts[0], z=0),
                 shape("Rotated", "grFill", 0, 0, texts[1], transform="rotate(%.6f) translate(60mm 30mm)" % -radians, z=1),
@@ -276,6 +289,18 @@ class Drawings:
                 '<draw:frame draw:name="Sound" svg:width="10mm" svg:height="10mm" svg:x="5mm" svg:y="110mm" draw:z-index="6">'
                 '<draw:plugin xlink:href="Media/tone.wav" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad" '
                 'draw:mime-type="audio/wav"/></draw:frame>',
+                '<draw:polygon draw:name="Poly" draw:style-name="grPlain" svg:x="5mm" svg:y="130mm" svg:width="30mm" '
+                'svg:height="20mm" svg:viewBox="0 0 3000 2000" draw:points="0,2000 1500,0 3000,2000" draw:z-index="7"><text:p/>'
+                '</draw:polygon>',
+                '<draw:measure draw:name="Measure" draw:style-name="grLine" svg:x1="50mm" svg:y1="150mm" svg:x2="110mm" '
+                'svg:y2="150mm" draw:z-index="8"><text:p/></draw:measure>',
+                '<draw:custom-shape draw:name="Art" draw:style-name="grPlain" svg:width="50mm" svg:height="15mm" svg:x="120mm" '
+                'svg:y="130mm" draw:z-index="9"><text:p>%s</text:p><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" '
+                'draw:text-path="true" draw:type="%s"/></draw:custom-shape>' % (spec["art"], spec["warp"][0]),
+                '<draw:custom-shape draw:name="Listed" draw:style-name="grPlain" svg:width="40mm" svg:height="25mm" '
+                'svg:x="120mm" svg:y="160mm" draw:z-index="10"><text:list text:style-name="Lnum">%s</text:list>'
+                '<draw:enhanced-geometry draw:type="rectangle" svg:viewBox="0 0 21600 21600"/></draw:custom-shape>' % "".join(
+                    '<text:list-item><text:p>%s</text:p></text:list-item>' % item for item in spec["items"]),
             ])
             content.table_start("Drawings", "<table:shapes>%s</table:shapes>" % shapes)
             return content.xml
@@ -314,6 +339,22 @@ class Drawings:
                          '<a:xfrm><a:off x="0" y="0"/><a:ext cx="1440000" cy="360000"/></a:xfrm><a:prstGeom prst="%s"><a:avLst/>'
                          '</a:prstGeom><a:ln w="12700">%s</a:ln></xdr:spPr></xdr:cxnSp>' % (connector, fill(spec["line"]))),
             anchor(13, 4, sp(108, "Arabic", spec["rtl"], fill_=fill("DDDDDD"), rtl=True)),
+            anchor(16, 0, '<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="109" name="Poly"/><xdr:cNvSpPr/></xdr:nvSpPr>'
+                          '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1080000" cy="720000"/></a:xfrm><a:custGeom><a:avLst/>'
+                          '<a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="3000" h="2000">'
+                          '<a:moveTo><a:pt x="0" y="2000"/></a:moveTo><a:lnTo><a:pt x="1500" y="0"/></a:lnTo><a:lnTo><a:pt x="3000" '
+                          'y="2000"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>%s</xdr:spPr></xdr:sp>' % fill("DDDDDD")),
+            anchor(16, 8, '<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="110" name="Art"/><xdr:cNvSpPr txBox="1"/>'
+                          '</xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1800000" cy="540000"/></a:xfrm>'
+                          '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></xdr:spPr><xdr:txBody><a:bodyPr wrap="none">'
+                          '<a:prstTxWarp prst="%s"><a:avLst/></a:prstTxWarp><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r>'
+                          '<a:t>%s</a:t></a:r></a:p></xdr:txBody></xdr:sp>' % (spec["warp"][1], spec["art"])),
+            anchor(20, 8, '<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="111" name="Listed"/><xdr:cNvSpPr/></xdr:nvSpPr>'
+                          '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1440000" cy="900000"/></a:xfrm><a:prstGeom prst="rect">'
+                          '<a:avLst/></a:prstGeom>%s</xdr:spPr><xdr:txBody><a:bodyPr/><a:lstStyle/>%s</xdr:txBody></xdr:sp>' % (
+                              fill("DDDDDD"), "".join('<a:p><a:pPr marL="228600" indent="-228600"><a:buFont typeface="+mj-lt"/>'
+                                                      '<a:buAutoNum type="arabicPeriod"/></a:pPr><a:r><a:t>%s</a:t></a:r></a:p>' % item
+                                                      for item in spec["items"]))),
         ])
 
         def drawing(xml):
@@ -330,5 +371,90 @@ class Drawings:
         zip_replace(path, "xl/drawings/drawing1.xml", drawing)
 
 
+class ViewSettings:
+    def __init__(self, book_type, formula_type):
+        self.book_type = book_type
+        self.formula_type = formula_type
+
+    def build(self, rng, text, index):
+        book = self.book_type()
+        sheet = book.sheet("View")
+        values = [rng.randint(1, 99) for _ in range(5)]
+        for r, value in enumerate(values, start=1):
+            sheet.set(r, 0, value)
+        sheet.set(0, 0, text.title())
+        sheet.set(6, 0, self.formula_type("=SUM(A2:A6)", float(sum(values))))
+        sheet.show_formulas = True
+        book.headers = False
+        book.sheet_tabs = False
+        book.probe("ledger.view.formulas", "ledger_cells_Sheet", "ShowFormulas", True, sheet="View", location="View",
+                   what="formulas shown instead of their results")
+        book.probe("ledger.view.headers", "ledger_cells_Sheet", "Headers", False, sheet="View", location="View",
+                   what="row and column headers hidden")
+        book.probe("ledger.view.sheettabs", "ledger_cells_Sheet", "SheetTabs", False, sheet="View", location="View",
+                   what="sheet tabs hidden")
+        return book, ("View settings saved in the file: formulas shown on the View sheet, row and column headers hidden "
+                      "and sheet tabs hidden (XLSX sheetView and workbookView attributes, ODS view settings).")
+
+
 def builders(book_type, formula_type):
-    return {"data-tools": DataTools(book_type, formula_type).build, "drawings": Drawings(book_type, formula_type).build}
+    return {"data-tools": DataTools(book_type, formula_type).build, "drawings": Drawings(book_type, formula_type).build,
+            "view-settings": ViewSettings(book_type, formula_type).build}
+
+
+def pivot_chart_ods(path, pivot_rows, products):
+    last = chr(ord("A") + len(products))
+    chart = (
+        '<?xml version="1.0" encoding="UTF-8"?><office:document-content '
+        'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+        'xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" '
+        'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
+        'xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" '
+        'xmlns:loext="urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0" office:version="1.3">'
+        '<office:body><office:chart><chart:chart chart:class="chart:bar" svg:width="12cm" svg:height="8cm" '
+        'loext:data-pilot-source="DataPilot1"><chart:plot-area table:cell-range-address="Pivot.A2:Pivot.%s%d">'
+        '<chart:axis chart:dimension="x" chart:name="primary-x"/><chart:axis chart:dimension="y" chart:name="primary-y"/>%s'
+        '</chart:plot-area></chart:chart></office:chart></office:body></office:document-content>' % (
+            last, pivot_rows, "".join(
+                '<chart:series chart:values-cell-range-address="Pivot.%s3:Pivot.%s%d" chart:label-cell-address="Pivot.%s2"/>'
+                % (chr(ord("B") + i), chr(ord("B") + i), pivot_rows - 1, chr(ord("B") + i)) for i in range(len(products)))))
+
+    def transform(xml):
+        content = OdsContent(xml)
+        content.table_start("Pivot", '<table:shapes><draw:frame draw:name="PivotChart" svg:width="120mm" svg:height="80mm" '
+                                     'svg:x="120mm" svg:y="5mm" draw:z-index="0"><draw:object xlink:href="./PivotChart" '
+                                     'xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame></table:shapes>')
+        return content.xml
+    zip_replace(path, "content.xml", transform)
+    zip_add(path, {"PivotChart/": (b"", "application/vnd.oasis.opendocument.chart"),
+                   "PivotChart/content.xml": (chart.encode(), "text/xml")})
+
+
+def pivot_calculated_field_xlsx(path):
+    import zipfile
+    with zipfile.ZipFile(path) as package:
+        names = package.namelist()
+    cache = next(name for name in names if re.match(r"xl/pivotCache/pivotCacheDefinition\d+\.xml$", name))
+    table = next(name for name in names if re.match(r"xl/pivotTables/pivotTable\d+\.xml$", name))
+    position = {}
+
+    def counted(xml, element, addition):
+        match = re.search(r'<%s count="(\d+)"' % element, xml)
+        count = int(match.group(1))
+        xml = xml.replace(match.group(0), '<%s count="%d"' % (element, count + 1), 1)
+        return xml.replace("</%s>" % element, addition + "</%s>" % element, 1), count
+
+    def cache_definition(xml):
+        xml, position["field"] = counted(xml, "cacheFields",
+                                         '<cacheField name="Price" numFmtId="0" formula="Revenue/Units" databaseField="0"/>')
+        return xml
+
+    def table_definition(xml):
+        xml, _ = counted(xml, "pivotFields", '<pivotField dataField="1" showAll="0"/>')
+        xml, _ = counted(xml, "dataFields", '<dataField name="Sum of Price" fld="%d" baseField="0" baseItem="0"/>' % position["field"])
+        if '<field x="-2"/>' not in xml:
+            xml, _ = counted(xml, "colFields", '<field x="-2"/>')
+        return xml
+
+    zip_replace(path, cache, cache_definition)
+    zip_replace(path, table, table_definition)

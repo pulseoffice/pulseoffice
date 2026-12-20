@@ -38,7 +38,7 @@ GROUPS = {
     "ledger": (["ods", "xlsx"], ["formulas", "charts", "conditional-formatting", "validation", "pivot",
                                  "filters-sorting", "multi-sheet-names", "large-data", "macros-scripts",
                                  "functions", "cell-formatting", "comments-links", "sheet-settings", "objects",
-                                 "data-tools", "drawings"]),
+                                 "data-tools", "drawings", "view-settings"]),
     "deck": (["odp", "pptx"], ["layouts-masters", "shapes-text", "tables", "charts", "images",
                                "transitions-animations", "speaker-notes", "text-formatting", "sections-hidden",
                                "backgrounds", "media-show"]),

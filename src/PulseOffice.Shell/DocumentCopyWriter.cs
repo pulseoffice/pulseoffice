@@ -27,7 +27,7 @@ public sealed class DocumentCopyWriter(
             return Commit(path, plain) ? DocumentCopyOutcome.Written : DocumentCopyOutcome.Failed;
 
         plain.Position = 0;
-        if (!passwords.CanProtect(plain))
+        if (!passwords.CanProtect(plain, protection))
             return Commit(path, plain) ? DocumentCopyOutcome.WrittenWithoutPassword : DocumentCopyOutcome.Failed;
 
         using var encrypted = passwords.Protect(plain, protection);

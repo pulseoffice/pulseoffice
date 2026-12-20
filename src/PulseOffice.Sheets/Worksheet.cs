@@ -130,6 +130,10 @@ public sealed class Worksheet
 
     public bool ShowGridLines { get; set; } = true;
 
+    public bool ShowFormulas { get; set; }
+
+    public bool ShowHeaders { get; set; } = true;
+
     public List<TraceArrow> TraceArrows { get; } = [];
 
     public List<OutlineGroup> RowGroups { get; } = [];

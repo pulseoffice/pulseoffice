@@ -13,8 +13,7 @@ internal sealed class XlsxPivotFilters
     public uint? WrittenDataIndex(PivotDefinition pivot, int valueIndex)
     {
         var values = pivot.In(PivotArea.Value).ToList();
-        if (valueIndex < 0 || valueIndex >= values.Count || values[valueIndex].IsCalculated) return null;
-        return (uint)values.Take(valueIndex).Count(field => !field.IsCalculated);
+        return valueIndex < 0 || valueIndex >= values.Count ? null : (uint)valueIndex;
     }
 
     public int? ModelValueIndex(List<PivotField> fields, uint dataIndex)

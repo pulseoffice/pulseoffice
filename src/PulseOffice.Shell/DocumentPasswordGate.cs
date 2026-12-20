@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using System.IO.Compression;
 using PulseOffice.Formats.Packaging.Encryption;
+using PulseOffice.Formats.Packaging.Encryption.Ooxml;
 using PulseOffice.Formats.Packaging.Encryption.OpenPgp;
 using PulseOffice.UI.Controls.Prompts;
 
@@ -21,7 +22,7 @@ public interface IDocumentPasswordGate
 
     Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct);
 
-    bool CanProtect(MemoryStream package);
+    bool CanProtect(MemoryStream package, OdfProtection protection);
 
     bool CanProtectFile(string path);
 
@@ -34,6 +35,7 @@ public interface IDocumentPasswordGate
 
 public sealed class DocumentPasswordGate(
     IOdfPackageEncryption encryption,
+    IOoxmlPackageEncryption ooxml,
     IDocumentPasswordPrompt prompt,
     IOpenPgp openPgp,
     IOpenPgpProtectionFactory openPgpProtections,
@@ -47,13 +49,14 @@ public sealed class DocumentPasswordGate(
     public async Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(buffer);
+        if (ooxml.IsEncrypted(buffer)) return await UnlockWithPasswordAsync(buffer, documentName, accent, OoxmlDecrypt, ct).ConfigureAwait(true);
         if (!encryption.IsEncrypted(buffer)) return (UnlockOutcome.Unlocked, new UnlockedDocument(buffer, null));
         return encryption.RequiresOpenPgp(buffer)
             ? await UnlockWithKeyAsync(buffer, documentName, accent, ct).ConfigureAwait(true)
-            : await UnlockWithPasswordAsync(buffer, documentName, accent, ct).ConfigureAwait(true);
+            : await UnlockWithPasswordAsync(buffer, documentName, accent, OdfDecrypt, ct).ConfigureAwait(true);
     }
 
-    private async Task<(UnlockOutcome, UnlockedDocument?)> UnlockWithPasswordAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct)
+    private async Task<(UnlockOutcome, UnlockedDocument?)> UnlockWithPasswordAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, Func<Stream, string, OdfDecryptionResult> decrypt, CancellationToken ct)
     {
         var retry = false;
         while (true)
@@ -61,7 +64,7 @@ public sealed class DocumentPasswordGate(
             var password = await prompt.AskAsync(documentName, retry, accent, ct).ConfigureAwait(true);
             if (password is null) return (UnlockOutcome.Cancelled, null);
 
-            var result = await DecryptAsync(buffer, new OdfPassword(password), ct).ConfigureAwait(true);
+            var result = await DecryptAsync(buffer, stream => decrypt(stream, password), ct).ConfigureAwait(true);
             if (result.Status == OdfDecryptionStatus.Decrypted) return (UnlockOutcome.Unlocked, new UnlockedDocument(result.Package!, result.Protection));
             if (result.Status != OdfDecryptionStatus.WrongPassword)
             {
@@ -90,7 +93,7 @@ public sealed class DocumentPasswordGate(
             OdfDecryptionResult result;
             try
             {
-                result = await DecryptAsync(buffer, new OpenPgpSecretKey(keyFile, answer.Passphrase), ct).ConfigureAwait(true);
+                result = await DecryptAsync(buffer, stream => encryption.Decrypt(stream, new OpenPgpSecretKey(keyFile, answer.Passphrase)), ct).ConfigureAwait(true);
             }
             finally
             {
@@ -148,14 +151,18 @@ public sealed class DocumentPasswordGate(
         }
     }
 
-    private Task<OdfDecryptionResult> DecryptAsync(MemoryStream buffer, OdfUnlockKey key, CancellationToken ct)
+    private OdfDecryptionResult OdfDecrypt(Stream stream, string password) => encryption.Decrypt(stream, new OdfPassword(password));
+
+    private OdfDecryptionResult OoxmlDecrypt(Stream stream, string password) => ooxml.Decrypt(stream, password);
+
+    private Task<OdfDecryptionResult> DecryptAsync(MemoryStream buffer, Func<Stream, OdfDecryptionResult> decrypt, CancellationToken ct)
     {
         buffer.Position = 0;
         return Task.Run(() =>
         {
             try
             {
-                return encryption.Decrypt(buffer, key);
+                return decrypt(buffer);
             }
             catch (InvalidDataException)
             {
@@ -177,9 +184,11 @@ public sealed class DocumentPasswordGate(
         }
     }
 
-    public bool CanProtect(MemoryStream package)
+    public bool CanProtect(MemoryStream package, OdfProtection protection)
     {
         ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(protection);
+        if (protection is PasswordProtection && ooxml.IsOfficeOpenXml(package)) return true;
         return IsOpenDocument(package);
     }
 
@@ -189,7 +198,7 @@ public sealed class DocumentPasswordGate(
         try
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            return IsOpenDocument(file);
+            return IsOpenDocument(file) || ooxml.IsOfficeOpenXml(file) || ooxml.IsEncrypted(file);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -223,7 +232,7 @@ public sealed class DocumentPasswordGate(
         try
         {
             using var file = File.OpenRead(path);
-            return encryption.IsEncrypted(file);
+            return ooxml.IsEncrypted(file) || encryption.IsEncrypted(file);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -235,7 +244,7 @@ public sealed class DocumentPasswordGate(
     {
         ArgumentNullException.ThrowIfNull(commit);
         package.Position = 0;
-        if (protection is null || !CanProtect(package))
+        if (protection is null || !CanProtect(package, protection))
         {
             await commit(package).ConfigureAwait(true);
             return protection is null;
@@ -249,6 +258,8 @@ public sealed class DocumentPasswordGate(
     public MemoryStream Protect(MemoryStream package, OdfProtection protection)
     {
         package.Position = 0;
-        return encryption.Encrypt(package, protection);
+        return protection is PasswordProtection password && ooxml.IsOfficeOpenXml(package)
+            ? ooxml.Encrypt(package, password.Password)
+            : encryption.Encrypt(package, protection);
     }
 }

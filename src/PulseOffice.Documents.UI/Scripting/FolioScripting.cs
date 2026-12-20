@@ -38,7 +38,12 @@ public sealed record FolioScriptServices(
     IDocumentStatisticsCounter Statistics,
     FolioContentReader Reader,
     PulseOffice.Documents.Commenting.ICommentEditing CommentEditing,
-    IRevisionAuthor Author);
+    IRevisionAuthor Author,
+    IFolioImages Images,
+    IScriptInsertableFiles Files,
+    PulseOffice.Drawing.Assets.IRasterMediaTypes MediaTypes,
+    IFolioObjectEditing Objects,
+    PulseOffice.Charts.IDelimitedChartData ChartData);
 
 public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFolioContext context, FolioScriptServices services)
     : ScriptFacade(dispatcher)
@@ -216,6 +221,57 @@ public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFol
             var editor = AtCursor();
             if (!editor.Insert((writer, at) => writer.InsertTable(editor.Document, editor.History, at, r, c), "insert-table"))
                 throw new InvalidOperationException("A table cannot be inserted at the cursor.");
+        });
+        return true;
+    }
+
+    public bool InsertImage(string path)
+    {
+        var file = services.Files.Image(path);
+        Change(() =>
+        {
+            var editor = AtCursor();
+            if (!services.Images.Insert(editor, file.Data, services.MediaTypes.MediaTypeOf(file.Name), file.Name))
+                throw new ArgumentException($"'{file.Path}' is not an image that can be read.", nameof(path));
+        });
+        return true;
+    }
+
+    public bool InsertMedia(string path)
+    {
+        var file = services.Files.Media(path);
+        Change(() =>
+        {
+            var editor = AtCursor();
+            var size = new PulseOffice.Foundation.Units.DocumentSize(PulseOffice.Foundation.Units.Twip.FromCentimeters(8), PulseOffice.Foundation.Units.Twip.FromCentimeters(4.5));
+            var media = new PulseOffice.Document.Embedding.PackagedObject
+            {
+                Id = editor.Document.NextId("emb"),
+                Packaged = PulseOffice.Document.Embedding.PackagedObjectKind.Media,
+                FileName = file.Name,
+                MediaType = PulseOffice.UI.Controls.Objects.MediaTypes.Of(file.Name),
+                Data = file.Data,
+                NaturalSize = size,
+            };
+            if (!services.Objects.Insert(editor, new ObjectInsertion(media, size, ObjectAnchorKind.AsCharacter, PulseOffice.Documents.Objects.WrapMode.None)))
+                throw new InvalidOperationException("The media cannot be inserted at the cursor.");
+        });
+        return true;
+    }
+
+    public bool InsertChart(string path, string kind)
+    {
+        if (!Enum.TryParse<PulseOffice.Charts.ChartType>(kind, ignoreCase: true, out var type) || !Enum.IsDefined(type))
+            throw new ArgumentException($"'{kind}' is not a chart type: use {string.Join(", ", Enum.GetNames<PulseOffice.Charts.ChartType>())}.", nameof(kind));
+        var file = services.Files.ChartData(path);
+        var data = services.ChartData.Read(file.Data, file.Name, file.Path);
+        Change(() =>
+        {
+            var editor = AtCursor();
+            var size = new PulseOffice.Foundation.Units.DocumentSize(PulseOffice.Foundation.Units.Twip.FromCentimeters(14), PulseOffice.Foundation.Units.Twip.FromCentimeters(9));
+            var chart = new PulseOffice.Charts.ChartDefinition { Id = editor.Document.NextId("emb"), Type = type, SourceSheet = string.Empty, SourceRange = string.Empty, InlineData = data };
+            if (!services.Objects.Insert(editor, new ObjectInsertion(chart, size, ObjectAnchorKind.Paragraph, PulseOffice.Documents.Objects.WrapMode.None)))
+                throw new InvalidOperationException("The chart cannot be inserted at the cursor.");
         });
         return true;
     }
@@ -522,6 +578,9 @@ public sealed class FolioScriptApi : IScriptApiSection
             new("ResolveComment", "boolean", "ResolveComment(id, resolved)", ["id:commentId", "resolved:flag"]),
             new("DeleteComment", "boolean", "DeleteComment(id)", ["id:commentId"]),
             new("InsertNote", "boolean", "InsertNote(kind, text)", ["kind:noteKind", "text:noteText"]),
+            new("InsertImage", "boolean", "InsertImage(path)", ["path:imagePath"], ReadsFiles: true),
+            new("InsertMedia", "boolean", "InsertMedia(path)", ["path:mediaPath"], ReadsFiles: true),
+            new("InsertChart", "boolean", "InsertChart(path, kind)", ["path:chartDataPath", "kind:chartKind"], ReadsFiles: true),
             new("DeleteNote", "boolean", "DeleteNote(note)", ["note:noteNumber"]),
             new("AcceptChange", "boolean", "AcceptChange(change)", ["change:changeNumber"]),
             new("RejectChange", "boolean", "RejectChange(change)", ["change:changeNumber"]),

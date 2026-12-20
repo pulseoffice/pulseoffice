@@ -127,6 +127,10 @@ public sealed class LedgerFacadeContractTests
                 .AddSingleton<IPrintServiceProvider, NoPrinters>()
                 .AddSingleton<IAtomicFileWriter, AtomicFileWriter>()
                 .AddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions>(Permissions)
+                .AddSingleton<IScriptFileReader, ScriptFileReader>()
+                .AddSingleton<IScriptInsertableFiles, ScriptInsertableFiles>()
+                .AddSingleton<PulseOffice.UI.Controls.Objects.IRasterImageFiles, PngHeaderImages>()
+                .AddSingleton<PulseOffice.Drawing.Assets.IImageExtents, PulseOffice.Drawing.Assets.ImageExtents>()
                 .AddSingleton<IPdfExporter, Exporter>()
                 .AddSingleton<ISheetPrintDocumentBuilder, Pages>()
                 .AddSingleton<PulseOffice.Shell.IDocumentWorkspace, PulseOffice.Shell.DocumentWorkspace>()
@@ -226,6 +230,21 @@ public sealed class LedgerFacadeContractTests
 
         public PulseOffice.Document.Forms.FormControlObject ControlOf(string id) =>
             (PulseOffice.Document.Forms.FormControlObject)First.Objects.Single(placed => placed.Id == id).Content;
+
+        public T Reading<T>(Func<T> read)
+        {
+            using (Permissions.Enter(ScriptPermissions.Sandboxed with { FileSystemRead = true }))
+                return read();
+        }
+
+        public string File(string name, byte[] content)
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "pulseoffice-ledger-facade-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, name);
+            System.IO.File.WriteAllBytes(path, content);
+            return path;
+        }
 
         public string Shape()
         {
@@ -1641,6 +1660,32 @@ public sealed class LedgerFacadeContractTests
             Assert.False(f.Objects.SetControlEnabled(id, false));
             f.Refused(() => f.Objects.SetControlEnabled(id, true));
         },
+        ["objects.InsertImage"] = f =>
+        {
+            var path = f.File("logo.png", [0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
+            Assert.Throws<ScriptPermissionException>(() => f.Objects.InsertImage(path, "B2"));
+            var id = f.Reading(() => f.Objects.InsertImage(path, "B2"));
+            var placed = f.First.Objects.Single();
+            Assert.Equal(id, placed.Id);
+            Assert.Equal(At("B2"), placed.Anchor);
+            Assert.Equal("logo", Assert.IsType<PulseOffice.Drawing.Assets.RasterImageObject>(placed.Content).Name);
+            f.History.Undo();
+            Assert.Empty(f.First.Objects);
+            Assert.Throws<ArgumentException>(() => f.Reading(() => f.Objects.InsertImage("logo.png", "B2")));
+            Assert.Throws<ArgumentException>(() => f.Reading(() => f.Objects.InsertImage(f.File("broken.png", [1, 2]), "B2")));
+        },
+        ["objects.InsertMedia"] = f =>
+        {
+            var path = f.File("tone.wav", [1, 2, 3]);
+            Assert.Throws<ScriptPermissionException>(() => f.Objects.InsertMedia(path, "C3"));
+            var id = f.Reading(() => f.Objects.InsertMedia(path, "C3"));
+            var media = Assert.IsType<PulseOffice.Document.Embedding.PackagedObject>(f.First.Objects.Single(placed => placed.Id == id).Content);
+            Assert.Equal(PulseOffice.Document.Embedding.PackagedObjectKind.Media, media.Packaged);
+            Assert.Equal("tone.wav", media.FileName);
+            f.History.Undo();
+            Assert.Empty(f.First.Objects);
+            Assert.Throws<ArgumentException>(() => f.Reading(() => f.Objects.InsertMedia(f.File("note.exe", [1]), "C3")));
+        },
         ["objects.SetBounds"] = f =>
         {
             var id = f.Control("PushButton");
@@ -1801,5 +1846,22 @@ public sealed class LedgerFacadeContractTests
         var style = f.Workbook.Styles.Get(f.First.StyleIdAt(new CellAddress(2, 1)));
         Assert.True(style.Font.Bold);
         Assert.Equal("#FFFF00", style.BackgroundHex);
+    }
+
+    private sealed class PngHeaderImages : PulseOffice.UI.Controls.Objects.IRasterImageFiles
+    {
+        public (int Width, int Height)? PixelSize(byte[] bytes) => bytes is [0x89, 0x50, 0x4E, 0x47, ..] ? (40, 30) : null;
+
+        public string MediaTypeOf(string fileName) => "image/png";
+
+        public Task<PulseOffice.UI.Controls.Objects.RasterSource?> PickAsync(CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<string?> SaveAsync(PulseOffice.Drawing.Assets.RasterImageObject raster, string suggestedName, CancellationToken ct) => throw new NotSupportedException();
+
+        public PulseOffice.Drawing.Assets.RasterImageObject Replace(PulseOffice.Drawing.Assets.RasterImageObject raster, PulseOffice.UI.Controls.Objects.RasterSource source) => throw new NotSupportedException();
+
+        public PulseOffice.UI.Controls.Objects.CompressionResult Compress(PulseOffice.Drawing.Assets.RasterImageObject raster, int maximumEdge, int jpegQuality, bool discardCrop = false) => throw new NotSupportedException();
+
+        public Task<PulseOffice.UI.Controls.Objects.CompressionResult?> CompressAsync(PulseOffice.Drawing.Assets.RasterImageObject raster, CancellationToken ct) => throw new NotSupportedException();
     }
 }

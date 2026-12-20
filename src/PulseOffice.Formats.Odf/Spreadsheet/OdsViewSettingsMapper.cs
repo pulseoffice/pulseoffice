@@ -12,7 +12,7 @@ public sealed class OdsViewSettingsMapper
     public IReadOnlyList<XElement> Build(Workbook workbook)
     {
         var frozen = workbook.Sheets.Where(sheet => sheet.Frozen.IsFrozen || HasViewSettings(sheet)).ToList();
-        if (frozen.Count == 0) return [];
+        if (frozen.Count == 0 && workbook.ShowSheetTabs) return [];
 
         return
         [
@@ -20,6 +20,8 @@ public sealed class OdsViewSettingsMapper
                 new XElement(_config + "config-item-map-indexed", new XAttribute(_config + "name", "Views"),
                     new XElement(_config + "config-item-map-entry",
                         Item("ViewId", "string", "view1"),
+                        Item("HasSheetTabs", "boolean", Flag(workbook.ShowSheetTabs)),
+                        Item("HasColumnRowHeaders", "boolean", Flag(workbook.Sheets.All(sheet => sheet.ShowHeaders))),
                         new XElement(_config + "config-item-map-named", new XAttribute(_config + "name", "Tables"),
                             frozen.Select(Table))))),
         ];
@@ -27,7 +29,15 @@ public sealed class OdsViewSettingsMapper
 
     public void Read(XDocument? settings, Workbook workbook)
     {
-        var tables = settings?.Descendants(_config + "config-item-map-named")
+        var view = settings?.Descendants(_config + "config-item-map-indexed")
+            .FirstOrDefault(map => (string?)map.Attribute(_config + "name") == "Views")?
+            .Element(_config + "config-item-map-entry");
+        if (view is null) return;
+        workbook.ShowSheetTabs = Flag(view, "HasSheetTabs") ?? true;
+        var headers = Flag(view, "HasColumnRowHeaders") ?? true;
+        foreach (var sheet in workbook.Sheets) sheet.ShowHeaders = headers;
+
+        var tables = view.Elements(_config + "config-item-map-named")
             .FirstOrDefault(map => (string?)map.Attribute(_config + "name") == "Tables");
         if (tables is null) return;
 
@@ -40,11 +50,19 @@ public sealed class OdsViewSettingsMapper
                 Math.Clamp(rows, 0, Sheets.Addressing.CellAddress.MaxRows - 1),
                 Math.Clamp(columns, 0, Sheets.Addressing.CellAddress.MaxColumns - 1));
             if (Item(entry, "ZoomValue") is not null && Value(entry, "ZoomValue") is > 0 and var percent) sheet.Zoom = Math.Clamp(percent / 100.0, 0.1, 4);
-            if (Item(entry, "ShowGrid") is { } grid) sheet.ShowGridLines = !string.Equals(grid.Value.Trim(), "false", StringComparison.OrdinalIgnoreCase);
+            if (Flag(entry, "ShowGrid") is { } grid) sheet.ShowGridLines = grid;
+            if (Flag(entry, "HasColumnRowHeaders") is { } shown) sheet.ShowHeaders = shown;
+            sheet.ShowFormulas = Flag(entry, "ShowFormulas") == true;
         }
     }
 
-    private bool HasViewSettings(Worksheet sheet) => Math.Abs(sheet.Zoom - 1) > 0.001 || !sheet.ShowGridLines;
+    private bool HasViewSettings(Worksheet sheet) => Math.Abs(sheet.Zoom - 1) > 0.001 || !sheet.ShowGridLines || sheet.ShowFormulas || !sheet.ShowHeaders;
+
+    private bool? Flag(XElement entry, string name) => Item(entry, name) is { } item
+        ? !string.Equals(item.Value.Trim(), "false", StringComparison.OrdinalIgnoreCase)
+        : null;
+
+    private string Flag(bool value) => value ? "true" : "false";
 
     private XElement? Item(XElement entry, string name) =>
         entry.Elements(_config + "config-item").FirstOrDefault(item => (string?)item.Attribute(_config + "name") == name);
@@ -64,7 +82,9 @@ public sealed class OdsViewSettingsMapper
             Item("PositionBottom", "int", Text(rows)),
             Item("ZoomType", "short", "0"),
             Item("ZoomValue", "int", Text((int)Math.Round(sheet.Zoom * 100))),
-            Item("ShowGrid", "boolean", sheet.ShowGridLines ? "true" : "false"));
+            Item("ShowGrid", "boolean", Flag(sheet.ShowGridLines)),
+            Item("HasColumnRowHeaders", "boolean", Flag(sheet.ShowHeaders)),
+            Item("ShowFormulas", "boolean", Flag(sheet.ShowFormulas)));
     }
 
     private XElement Item(string name, string type, string value) =>

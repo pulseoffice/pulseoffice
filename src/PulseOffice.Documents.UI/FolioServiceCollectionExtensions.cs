@@ -272,6 +272,11 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<Scripting.FolioMacroEventsSource>();
         services.AddSingleton<Scripting.FolioMacroCommands>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
+        services.TryAddSingleton<PulseOffice.Scripting.IScriptFileReader, PulseOffice.Scripting.ScriptFileReader>();
+        services.TryAddSingleton<PulseOffice.Scripting.IScriptInsertableFiles, PulseOffice.Scripting.ScriptInsertableFiles>();
+        services.TryAddSingleton<PulseOffice.Foundation.Text.IDelimitedText, PulseOffice.Foundation.Text.DelimitedText>();
+        services.TryAddSingleton<PulseOffice.Charts.IDelimitedChartData, PulseOffice.Charts.DelimitedChartData>();
+        services.TryAddSingleton<PulseOffice.Drawing.Assets.IRasterMediaTypes, PulseOffice.Drawing.Assets.RasterMediaTypes>();
         services.TryAddSingleton<PulseOffice.Document.Forms.IFormControlInteraction, PulseOffice.Document.Forms.FormControlInteraction>();
         services.AddSingleton<Scripting.IFolioFormEvents, Scripting.FolioFormEvents>();
         services.AddSingleton<FolioSpellingCommands>();

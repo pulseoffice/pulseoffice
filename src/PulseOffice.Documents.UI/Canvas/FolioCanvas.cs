@@ -368,7 +368,7 @@ public sealed class FolioCanvas : Control
                 _objectGestures.PaintOtherSelections(context, page, Accent);
             }
             if (sheet is null) continue;
-            var balloons = _services.Comments.Place(_editor.Document, sheet, page);
+            var balloons = _services.Comments.Place(_editor.Document, sheet, page, current);
             _balloons[slot.Index] = balloons;
             _services.Comments.Paint(context, page, balloons, current, Scale, Inks(),
                 new CommentFinds(_editor.Document, _services.Found.InComments(_editor), _services.Found.Focused(_editor), Accent));

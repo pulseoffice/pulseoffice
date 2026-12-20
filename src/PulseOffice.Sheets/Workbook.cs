@@ -35,6 +35,8 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
 
     public WorkbookProtection Protection { get; set; } = WorkbookProtection.None;
 
+    public bool ShowSheetTabs { get; set; } = true;
+
     public CalculationSettings Calculation
     {
         get => _calculation;

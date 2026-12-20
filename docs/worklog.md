@@ -17777,3 +17777,96 @@ rebound nudges and the new shortcuts have not been tried in the running app.
 - Stale: the Title Page dialog is now ribbon options already covered by tests; the palette reason line already had a
   test. No other defect found by the new tests. Deck per-window status has no dedicated test (Folio's covers the shared
   `WritingFor` path).
+
+## Queue block redesign (2026-12-20)
+User decisions of 2026-12-19: the pending V2.1 items and work sessions.
+- Stale: AutoFilter popup and Deck ribbon animation gallery were done on 2026-12-16; crop, shape style, replace colours
+  and position and size were replaced by the Format panel and the picture tools.
+- Choice cards (`ChoiceOptionCard`, every choice prompt in the three modules) show an icon badge only when the choice has
+  an icon; the letter monogram (the "D/P/R" initials of the battery) is gone.
+- Folio object properties: offsets ("Horizontal offset") and alignments ("Horizontal alignment") have distinct labels in
+  the five languages.
+- Bullets and numbering: the shared `ListLevelsEditor` lays the position rows (alignment, label spacing, indent,
+  hanging) in a second "Position" section beside the level rows, so the dialog no longer scrolls at 900 px.
+- Folio comment balloons: on a crowded page the comment at the caret is placed at full length (24 lines) and the others
+  stay folded at six lines; the placement cache is keyed by the current comment.
+- Work sessions (Shell): `JsonWorkSessionStore` keeps `sessions.json` in the settings folder (last session and named
+  sessions); `WindowOpenDocumentPaths` collects the saved documents of every window (not loading, not host-bound).
+  At exit the open documents are recorded; at the next start, when no file was passed on the command line, the
+  `general.reopenSession` setting (Ask, Always, Never; General in Settings) decides: Ask shows a choice (Reopen, Always
+  reopen, Never ask again, Not now) once, and the answer can change the setting. File › Work sessions: Save Work
+  Session (named, replaces a session of the same name), Open Work Session and Delete Work Session (pick from a list).
+  Missing files are skipped with a status warning. Texts in five languages.
+- Tests: `WorkSessionTests`, `FolioCrowdedBalloonTests`. Not checked live.
+
+## Queue block X5 (2026-12-20): agent and macro API, XLSX packaged objects and revisions, generator
+- Rechecked the agent/macro completion item: per-family macro smoke tests in JavaScript and Python, Ledger form control
+  editors, pivot editing, Deck masters, layouts and table structure and Deck image/chart/media insertion already existed;
+  the queue entry was stale except for image insertion outside Deck.
+- `IScriptInsertableFiles` (Scripting) reads image, media and chart-data files for macros and the agent with one set of
+  extensions and size caps (it demands the file-read capability through `IScriptFileReader`); Deck's
+  `DeckScriptInsertion` uses it, and new members `objects.InsertImage(path, anchor)` (Ledger, one undo step, protection
+  checked, natural size capped like the Insert command) and `doc.InsertImage(path)` (Folio, inline at the cursor through
+  `IFolioImages`), plus `objects.InsertMedia(path, anchor)` (Ledger, an embedded media packaged object), are marked `ReadsFiles`, so the agent asks for the files level and confirms. Strings in five languages;
+  `docs/macro-api.md` regenerated.
+- XLSX packaged objects (`XlsxPackagedObjectMapper`): embedded sounds and files placed on sheets are written as
+  `oleObjects/oleObject` (x14 alternate content, `objectPr` with cell anchor, alt text = file name, replacement PNG),
+  a VML picture shape in the sheet's legacy drawing, and the data in an embedded object part (or a package part for
+  OOXML packages), as DOCX and PPTX do; read back with name, media type (ProgID), data, icon aspect and anchoring.
+  XLSX246 now reports only linked objects.
+- XLSX revisions (`XlsxRevisionReader`): `revisionHeaders` and the revision logs they point to are read into the change
+  log: each `rcc` gives old and new value (number, inline or plain string, boolean, error) and formula, the header gives
+  author and date, `trackRevisions` the recording state. Writing stays declared (XLSX023).
+- Generator: the Ledger drawings category adds a freeform polygon, fontwork (wave, arch or inflate) and a numbered list in
+  shape text in both formats and a dimension line in ODS, with probes; coverage regenerated. The Deck items of the queue
+  (backgrounds, media trim/loop/fades/video, kiosk, pen colour, footer dates) were already generated: closed as stale.
+  Direct tests were not run (manual only).
+- Follow-up: Folio `doc.InsertMedia(path)` (an embedded media object, as character) and `doc.InsertChart(path, kind)`
+  (a chart with inline data from a csv/tsv file, anchored to the paragraph); the csv parsing moved from Deck into the
+  shared `IDelimitedChartData` (PulseOffice.Charts), used by both.
+- Generator follow-up: the pivot category adds a pivot chart (an ODS chart object with a data-pilot source, patched into
+  the ODS before the XLSX conversion too) with the probe `ledger.pivot.chart`. QR codes, field commands and hyphenation
+  are recorded as not file-based in the coverage, and the XLSX dimension line as not achievable from an independent
+  producer.
+- Found: XLSX silently dropped calculated pivot fields; declared now (XLSX247) and queued for a native mapping. Ledger
+  view options (formulas, headers, tabs) are not saved in either format; queued.
+## Queue block ENC (2026-12-20)
+
+OOXML encryption (audit queue, Linux GUI battery S2.3-S3.2). Our own compound-file reader and writer and the MS-OFFCRYPTO
+Agile (read and write) and Standard (read) schemes in `PulseOffice.Formats.Package/Encryption/Ooxml`; no new package.
+`DocumentPasswordGate` detects an encrypted OOXML container before the ODF check, asks with the same prompt and retry, and
+encrypts DOCX, XLSX and PPTX on save when the protection is a password (`CanProtect` now takes the protection, since
+recipient keys stay OpenDocument-only). Interface texts about "encryption only in OpenDocument" were reworded in the five
+languages. Tests: `OoxmlEncryptionTests` (round trip per format, wrong password, tampered package fails the HMAC, compound
+file with nested storages, DIFAT-sized stream, known Agile SHA-512, Agile SHA-1 and Standard samples from msoffcrypto-tool,
+MIT) and `OoxmlPasswordGateTests` (save encrypted, wrong then right password). Not yet opened in Word, Excel or PowerPoint.
+- Follow-up (2026-12-20): the encryption method cards in `DocumentPasswordPrompt` get the icon catalog and their own
+  icons (`encrypt.password`, `encrypt.recipients`, `encrypt.remove`). The last session is recorded when a quit is
+  approved (`IQuitListener` in `QuitCoordinator`, once per process), not at `desktop.Exit`: a second, lifetime quit
+  request after the window closed would otherwise record an empty list. Bullets and numbering: the gallery is a
+  scrolling band (`ThumbnailGalleryOptions.BandHeight`), the editor reports its natural width so the gallery keeps four
+  columns, and the position rows are folded in an expander. Live on Linux (:91): File > Work sessions save, open and
+  delete work; quitting recorded two documents; the next start asked to reopen them and reopened both; the bullets
+  dialog fitted under 900 px (rechecked live after the width change: four gallery columns, labels beside the fields, about 760 px tall). Tests: `QuitCoordinatorTests`
+  (listener order).
+
+
+## Queue block L6 (2026-12-20): calculated pivot fields and Ledger view settings in files
+- XLSX calculated pivot fields (`XlsxPivotMapper`): each is a `cacheField` with `formula` (the model formula without `=`)
+  and `databaseField="0"` after the source and grouping fields, with its own `pivotField` (`dataField` when in the value
+  area); data fields point at it, so value order and value filters keep their indices (`XlsxPivotFilters` no longer skips
+  calculated values). Read back as `PivotField.Formula` with no source column, unused ones included. XLSX247 removed.
+- ODS: ODF 1.3 data pilots and the reference suite's extensions have no calculated fields; they now round-trip in
+  `pulsepivot:calculated-field` children of `table:data-pilot-table` (name, formula, orientation, function, position among
+  the value fields, caption, number format), which other readers ignore while the computed cells stay. ODF028 is now Info.
+- Ledger view settings are model state: `Worksheet.ShowFormulas`, `Worksheet.ShowHeaders` and `Workbook.ShowSheetTabs`
+  (copied with workbooks and duplicated sheets), set by the view toggles and applied when a sheet is shown. XLSX writes
+  `sheetView showFormulas`/`showRowColHeaders` and `workbookView showSheetTabs`; ODS writes `HasSheetTabs` and
+  `HasColumnRowHeaders` at view level (as the reference suite stores them), per-sheet `HasColumnRowHeaders` and our own
+  `ShowFormulas` config item. Ledger offers no zero-value or outline-symbol toggles, so none are saved.
+  `ledger_cells_Sheet` reports `Headers` and `SheetTabs`; `ledger_book_Describe` lists each pivot's calculated fields.
+- Generator: new Ledger category `view-settings` (probes `ledger.view.formulas|headers|sheettabs`), and the pivot
+  category patches a calculated field into the converted XLSX (probe `ledger.pivot.calculated`); coverage regenerated.
+  Neither the generator nor the direct tests were run.
+- Tests: `QueueBlockL6XlsxCalculatedPivotTests`, `QueueBlockL6OdsCalculatedPivotTests`, `QueueBlockL6XlsxViewSettingsTests`,
+  `QueueBlockL6OdsViewSettingsTests`.

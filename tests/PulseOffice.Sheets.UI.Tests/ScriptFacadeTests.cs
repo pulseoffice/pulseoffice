@@ -33,6 +33,11 @@ public sealed class ScriptFacadeTests
                 .AddSingleton<PulseOffice.Sheets.Engine.Operations.IValidationPlacement, PulseOffice.Sheets.Engine.Operations.ValidationPlacement>()
                 .AddSingleton<ISheetEditGuard, SheetEditGuard>()
         .AddSingleton<IScriptOutput, NullOutput>()
+        .AddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>()
+        .AddSingleton<PulseOffice.Scripting.IScriptFileReader, PulseOffice.Scripting.ScriptFileReader>()
+        .AddSingleton<PulseOffice.Scripting.IScriptInsertableFiles, PulseOffice.Scripting.ScriptInsertableFiles>()
+        .AddSingleton<PulseOffice.UI.Controls.Objects.IRasterImageFiles, UnusedRasterImageFiles>()
+        .AddSingleton<PulseOffice.Drawing.Assets.IImageExtents, PulseOffice.Drawing.Assets.ImageExtents>()
         .AddSingleton<IScriptValueFormatter, MeasurementScriptFormatter>()
         .AddSingleton<IScriptValueFormatter, LedgerScriptFormatter>()
         .AddSingleton<IScriptModelDescription, ScriptModelDescription>()
@@ -506,6 +511,23 @@ public sealed class ScriptFacadeTests
         public void Show(Action show) => show();
 
         public T Write<T>(Func<T> write) => write();
+    }
+
+    private sealed class UnusedRasterImageFiles : PulseOffice.UI.Controls.Objects.IRasterImageFiles
+    {
+        public (int Width, int Height)? PixelSize(byte[] bytes) => null;
+
+        public string MediaTypeOf(string fileName) => "image/png";
+
+        public Task<PulseOffice.UI.Controls.Objects.RasterSource?> PickAsync(CancellationToken ct) => Task.FromResult<PulseOffice.UI.Controls.Objects.RasterSource?>(null);
+
+        public Task<string?> SaveAsync(PulseOffice.Drawing.Assets.RasterImageObject raster, string suggestedName, CancellationToken ct) => Task.FromResult<string?>(null);
+
+        public PulseOffice.Drawing.Assets.RasterImageObject Replace(PulseOffice.Drawing.Assets.RasterImageObject raster, PulseOffice.UI.Controls.Objects.RasterSource source) => raster;
+
+        public PulseOffice.UI.Controls.Objects.CompressionResult Compress(PulseOffice.Drawing.Assets.RasterImageObject raster, int maximumEdge, int jpegQuality, bool discardCrop = false) => throw new NotSupportedException();
+
+        public Task<PulseOffice.UI.Controls.Objects.CompressionResult?> CompressAsync(PulseOffice.Drawing.Assets.RasterImageObject raster, CancellationToken ct) => Task.FromResult<PulseOffice.UI.Controls.Objects.CompressionResult?>(null);
     }
 
     private sealed class NullOutput : IScriptOutput

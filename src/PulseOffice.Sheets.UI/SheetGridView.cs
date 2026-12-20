@@ -173,6 +173,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     {
         if (CurrentSheet() is not { } sheet) return;
         Options.ShowGridLines = sheet.ShowGridLines;
+        Options.ShowFormulas = sheet.ShowFormulas;
+        Viewport.ShowHeaders = sheet.ShowHeaders;
         Zoom = sheet.Zoom;
         InvalidateVisual();
     }
@@ -185,7 +187,12 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public bool ShowHeaders
     {
         get => Viewport.ShowHeaders;
-        set { Viewport.ShowHeaders = value; InvalidateVisual(); }
+        set
+        {
+            Viewport.ShowHeaders = value;
+            if (CurrentSheet() is { } sheet) sheet.ShowHeaders = value;
+            InvalidateVisual();
+        }
     }
 
     public ICellLinkClicking CellLinks
@@ -215,7 +222,12 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public bool ShowFormulas
     {
         get => Options.ShowFormulas;
-        set { Options.ShowFormulas = value; InvalidateVisual(); }
+        set
+        {
+            Options.ShowFormulas = value;
+            if (CurrentSheet() is { } sheet) sheet.ShowFormulas = value;
+            InvalidateVisual();
+        }
     }
 
     public bool ShowGridLines

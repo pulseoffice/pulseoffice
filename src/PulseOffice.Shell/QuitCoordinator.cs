@@ -8,8 +8,15 @@ public interface IQuitTarget
     void Quit();
 }
 
-public sealed class QuitCoordinator(IUnsavedChangesGuard guard, ILogger<QuitCoordinator> logger)
+public interface IQuitListener
 {
+    void QuitApproved();
+}
+
+public sealed class QuitCoordinator(IUnsavedChangesGuard guard, ILogger<QuitCoordinator> logger, IEnumerable<IQuitListener>? listeners = null)
+{
+    private readonly IReadOnlyList<IQuitListener> _listeners = [.. listeners ?? []];
+
     private readonly QuitGate _gate = new(guard);
 
     public bool Allowed => _gate.Allowed;
@@ -21,7 +28,11 @@ public sealed class QuitCoordinator(IUnsavedChangesGuard guard, ILogger<QuitCoor
 
         var confirm = MustConfirm();
         logger.LogDebug("Quit requested through {Target}; confirmation needed: {Confirm}", target.GetType().Name, confirm);
-        if (!confirm) return false;
+        if (!confirm)
+        {
+            Approved();
+            return false;
+        }
 
         args.Cancel = true;
         _ = ConfirmThenQuitAsync(target);
@@ -54,6 +65,23 @@ public sealed class QuitCoordinator(IUnsavedChangesGuard guard, ILogger<QuitCoor
             return;
         }
 
-        if (allowed) target.Quit();
+        if (!allowed) return;
+        Approved();
+        target.Quit();
+    }
+
+    private void Approved()
+    {
+        foreach (var listener in _listeners)
+        {
+            try
+            {
+                listener.QuitApproved();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogError(ex, "Quit listener {Listener} failed", listener.GetType().Name);
+            }
+        }
     }
 }

@@ -165,7 +165,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
 
             if (protection is not null)
             {
-                if (_passwords is null || !_passwords.CanProtect(plain)) return PersistOutcome.Unprotectable;
+                if (_passwords is null || !_passwords.CanProtect(plain, protection)) return PersistOutcome.Unprotectable;
 
                 using var encrypted = _passwords.Protect(plain, protection);
                 await WritePrivateAsync(temporary, encrypted.ToArray(), ct).ConfigureAwait(false);

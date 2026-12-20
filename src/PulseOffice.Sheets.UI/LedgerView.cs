@@ -301,6 +301,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Bottom,
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            IsVisible = _workbook.ShowSheetTabs,
         };
 
         _tabSurface = new SheetTabSurface(_sheetTabs, new PulseOffice.UI.Controls.Tabs.TabOverlays(_metrics));
@@ -734,7 +735,11 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     public bool SheetTabsVisible
     {
         get => _sheetTabs.IsVisible;
-        set => _sheetTabs.IsVisible = value;
+        set
+        {
+            _sheetTabs.IsVisible = value;
+            _workbook.ShowSheetTabs = value;
+        }
     }
 
     public bool HeadersVisible
@@ -752,6 +757,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         }
 
         BuildSheetTabs();
+        _sheetTabs.IsVisible = _workbook.ShowSheetTabs;
 
         _rowTracker?.Flush();
         _operations.ApplyRequestedStyles();

@@ -14,6 +14,7 @@ public sealed class XlsxReader
     private readonly OoxmlReadFailures _failures = new();
     private readonly XlsxStyleReader _styles = new();
     private readonly XlsxFormControlMapper _controls = new();
+    private readonly XlsxPackagedObjectMapper _packages = new();
     private readonly XlsxMetadataMapper _metadata = new();
     private readonly SharedStrings _strings = new();
     private readonly XlsxDateEpochs _epochs = new();
@@ -58,6 +59,7 @@ public sealed class XlsxReader
                 foreach (var placed in new XlsxDrawingMapper().Read(part, sheet.Layout)) sheet.Objects.Add(placed);
             }),
             new SheetPartReader((part, sheet, _) => _controls.Read(part, sheet)),
+            new SheetPartReader((part, sheet, _) => _packages.Read(part, sheet)),
             new SheetPartReader((part, _, context) =>
             {
                 if (_unknownPresets.Present(part.DrawingsPart?.WorksheetDrawing) && !context.Diagnostics.Any(diagnostic => diagnostic.Code == _rectangles.Code))
@@ -88,6 +90,8 @@ public sealed class XlsxReader
                 sheet.RightToLeft = view?.RightToLeft?.Value == true;
                 if (view?.ZoomScale?.Value is > 0 and var zoom) sheet.Zoom = M.Clamp(zoom / 100.0, 0.1, 4);
                 sheet.ShowGridLines = view?.ShowGridLines?.Value ?? true;
+                sheet.ShowFormulas = view?.ShowFormulas?.Value == true;
+                sheet.ShowHeaders = view?.ShowRowColHeaders?.Value ?? true;
                 if (view?.GetFirstChild<Pane>() is { } pane && pane.State?.Value is { } paneState
                     && (paneState == PaneStateValues.Frozen || paneState == PaneStateValues.FrozenSplit))
                     sheet.Frozen = new PulseOffice.Sheets.FrozenPanes(
@@ -115,6 +119,8 @@ public sealed class XlsxReader
     private readonly XlsxTableFilters _tableFilters = new(new XlsxAutoFilterCodec());
 
     private readonly XlsxConsolidationCodec _consolidation = new();
+
+    private readonly XlsxRevisionReader _revisions = new();
 
     public OperationResult<Workbook> Read(Stream stream)
     {
@@ -209,6 +215,7 @@ public sealed class XlsxReader
 
             _metadata.ReadDefinedNames(workbookPart, workbook);
             workbook.Calculation = workbook.Calculation with { BooleansAreNumbersInArrays = false };
+            workbook.ShowSheetTabs = workbookPart.Workbook?.BookViews?.GetFirstChild<WorkbookView>()?.ShowSheetTabs?.Value != false;
             if (workbookPart.Workbook?.GetFirstChild<CalculationProperties>() is { } calculation)
                 workbook.Calculation = new PulseOffice.Sheets.CalculationSettings
                 {
@@ -219,6 +226,7 @@ public sealed class XlsxReader
                 };
             workbook.Calculation = workbook.Calculation with { DateEpoch = _epochs.Read(workbookPart.Workbook?.WorkbookProperties?.Date1904?.Value == true) };
             new XlsxFormulaMapper().Read(workbookPart, workbook);
+            _revisions.Read(workbookPart, workbook);
             if (new XlsxPivotMapper().Read(workbookPart, workbook) is var external and > 0)
                 diagnostics.Add(Diagnostic.Warning("XLSX081",
                     $"{external} pivot tables draw on an OLAP cube, a consolidation of ranges, a non-database connection or a named range of another workbook: their results stay as values, the pivot table itself is not kept.").With(external));

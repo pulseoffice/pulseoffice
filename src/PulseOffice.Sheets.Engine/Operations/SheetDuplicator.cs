@@ -113,6 +113,8 @@ public sealed class SheetDuplicator : ISheetDuplicator
             RightToLeft = source.RightToLeft,
             Zoom = source.Zoom,
             ShowGridLines = source.ShowGridLines,
+            ShowFormulas = source.ShowFormulas,
+            ShowHeaders = source.ShowHeaders,
             PageStyleName = source.PageStyleName,
             PrintTitleRows = source.PrintTitleRows,
             PrintTitleColumns = source.PrintTitleColumns,
