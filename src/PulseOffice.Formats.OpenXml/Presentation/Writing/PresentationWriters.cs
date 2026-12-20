@@ -271,6 +271,9 @@ internal sealed class PptxFidelityRules
             deck => Objects(deck).Select(element => element.Content).OfType<PulseOffice.Charts.ChartDefinition>().Any(_charts.DropsCategoryUnits),
             Diagnostic.Info("PPTX242", "DrawingML category axes have no major or minor unit: the units set on a category axis are not written to PPTX. ODP keeps them.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(
+            deck => Objects(deck).Select(element => element.Content).OfType<PulseOffice.Document.Embedding.DataTableObject>().Any(table => table.RangeLink is not null),
+            Diagnostic.Info("PPTX243", "PowerPoint links a pasted spreadsheet range only as a linked picture, not as a table: the link of a table to a spreadsheet range is kept in a PulseOffice extension of the table and read back here, while PowerPoint shows the table's last content without the link.")),
+        new FidelityRule<PulseOffice.Presentations.Presentation>(
             deck => deck.FormSettings != new PulseOffice.Document.Forms.FormDocumentSettings(),
             Diagnostic.Warning("PPTX027", "Open in design mode, automatic focus and the data source of forms have no PPTX equivalent; they are dropped in PPTX and kept in ODP.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(

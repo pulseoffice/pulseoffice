@@ -93,6 +93,7 @@ public sealed class DeckExchange(
         if (package.Content is CellRangeContent)
         {
             modes.Add(ExchangePasteMode.Table);
+            if (package.Content is CellRangeContent { Source: not null }) modes.Add(ExchangePasteMode.LinkedTable);
             if (package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is not null) modes.Add(ExchangePasteMode.SheetObject);
         }
         else if (htmlTables.Grid(package) is not null) modes.Add(ExchangePasteMode.Table);
@@ -120,6 +121,9 @@ public sealed class DeckExchange(
             case ExchangePasteMode.Table when (package.Content as CellRangeContent ?? htmlTables.Grid(package)) is { } grid:
                 var table = grids.Table(grid, target.Deck.NextId());
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(table, table.NaturalSize)], aim), 0, 0, []);
+            case ExchangePasteMode.LinkedTable when package.Content is CellRangeContent { Source: { } link } linkedGrid:
+                var linked = grids.Table(linkedGrid, target.Deck.NextId()) with { RangeLink = link };
+                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(linked, linked.NaturalSize)], aim), 0, 0, []);
             case ExchangePasteMode.SheetObject when package.Content is CellRangeContent grid && package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is { } ods:
                 var sheet = sheets.Create(target.Deck.NextId(), grid, ods);
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(sheet, sheet.NaturalSize)], aim), 0, 0, []);

@@ -119,7 +119,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         if (cut && Refused(workbook, sheet, range)) return null;
         var snapshot = services.Sheets.Copy(sheet, range);
         services.Marquee.Mark(workbook, sheet, range);
-        var grid = services.Ranges.Grid(workbook, sheet, range);
+        var grid = services.Ranges.Grid(workbook, sheet, range) with { Source = Link(workbook, sheet, range) };
         var package = new ExchangePackage
         {
             Id = id,
@@ -136,6 +136,11 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         };
         return package;
     }
+
+    private PulseOffice.Document.Embedding.SheetRangeLink? Link(Workbook workbook, Worksheet sheet, CellRange range) =>
+        services.Workspace.Documents.FirstOrDefault(document => ReferenceEquals(document.Model, workbook))?.Path is { Length: > 0 } path
+            ? new PulseOffice.Document.Embedding.SheetRangeLink(path, sheet.Name, services.Ranges.Occupied(sheet, range).ToString())
+            : null;
 
     private IReadOnlyList<ExchangeRepresentation> Picture(Workbook workbook, Worksheet sheet, CellRange range)
     {

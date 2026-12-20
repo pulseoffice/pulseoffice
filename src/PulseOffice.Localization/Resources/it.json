@@ -9466,7 +9466,7 @@
   "diagnostic.docx241": "Linee di tendenza, barre di errore e assi secondari sulle serie dei grafici a torta, ad anello e radar non hanno posto in DrawingML: non si scrivono in XLSX. ODS li conserva.",
   "diagnostic.docx242": "Gli assi delle categorie di DrawingML non hanno unità principale né secondaria: le unità impostate su un asse delle categorie non si scrivono in XLSX. ODS le conserva.",
   "diagnostic.pptx241": "Linee di tendenza, barre di errore e assi secondari sulle serie dei grafici a torta, ad anello e radar non hanno posto in DrawingML: non si scrivono in XLSX. ODS li conserva.",
-  "diagnostic.pptx242": "Gli assi delle categorie di DrawingML non hanno unità principale né secondaria: le unità impostate su un asse delle categorie non si scrivono in XLSX. ODS le conserva.",
+  "diagnostic.pptx242": "Gli assi delle categorie di DrawingML non hanno unità principale né secondaria: le unità impostate su un asse delle categorie non si scrivono in PPTX. ODP le conserva.",
   "diagnostic.odf287": "{0} grafici usano linee tratteggiate, una base del logaritmo diversa da 10, barre di errore senza terminazioni o un multiplo della deviazione standard: ODF non ha attributi per questi, quindi si conservano in un'estensione di PulseOffice e le altre applicazioni mostrano linee continue, base 10, barre con terminazioni e una deviazione standard. XLSX li conserva.",
   "diagnostic.xlsx236": "Una chiave di ordinamento memorizzata usa un ordine personalizzato con una voce che contiene una virgola: Excel salva l'ordine personalizzato come un unico elenco separato da virgole, quindi l'XLSX divide quella voce. Le celle ordinate non cambiano. L'ODS conserva l'ordine.",
   "diagnostic.odf274": "Un foglio ricorda l'ordinamento di un'area semplice accanto a un filtro automatico o a un filtro su un'altra area: ODF conserva una sola area di database senza nome per foglio, quindi viene scritto il filtro e le impostazioni di ordinamento memorizzate si perdono. Le celle ordinate non cambiano. L'XLSX le conserva.",
@@ -10617,5 +10617,16 @@
   "setting.general.reopenSession.description": "All'avvio, propone di riaprire i documenti aperti all'ultima chiusura di PulseOffice.",
   "setting.general.reopenSession.choice.ask": "Chiedi",
   "setting.general.reopenSession.choice.always": "Sempre",
-  "setting.general.reopenSession.choice.never": "Mai"
+  "setting.general.reopenSession.choice.never": "Mai",
+  "exchange.paste.mode.linkedTable": "Tabella collegata",
+  "exchange.paste.describe.linkedTable": "Trasforma le celle copiate in una tabella che resta collegata al foglio e si può aggiornare.",
+  "links.range.sources": "Fogli di calcolo",
+  "links.range.changeSource": "Scegli il nuovo foglio di origine",
+  "links.range.ask": "Questo documento ha tabelle collegate a fogli di calcolo. Aggiornarle adesso?",
+  "links.range.askUpdate": "Aggiorna i collegamenti",
+  "links.range.updated": "Tabelle collegate aggiornate: {0}",
+  "links.range.missing": "Intervalli collegati non trovati: {0}",
+  "command.deck.tools.updateLinks.title": "Aggiorna i collegamenti",
+  "diagnostic.docx282": "Word collega un intervallo di foglio incollato con un campo LINK attorno alla tabella: il collegamento di una tabella a un intervallo di foglio è conservato in una parte propria di PulseOffice del file DOCX e riletto qui, mentre Word e le altre applicazioni mostrano l'ultimo contenuto della tabella senza collegamento. ODT lo conserva.",
+  "diagnostic.pptx243": "PowerPoint collega un intervallo di foglio incollato solo come immagine collegata, non come tabella: il collegamento di una tabella a un intervallo di foglio è conservato in un'estensione PulseOffice della tabella e riletto qui, mentre PowerPoint mostra l'ultimo contenuto della tabella senza collegamento."
 }

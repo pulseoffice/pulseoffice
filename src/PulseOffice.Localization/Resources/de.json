@@ -9466,7 +9466,7 @@
   "diagnostic.docx241": "Trendlinien, Fehlerindikatoren und Sekundärachsen bei Datenreihen von Kreis-, Ring- und Netzdiagrammen haben in DrawingML keinen Platz: Sie werden nicht in XLSX geschrieben. ODS behält sie.",
   "diagnostic.docx242": "Rubrikenachsen in DrawingML haben kein Haupt- oder Hilfsintervall: Die an einer Rubrikenachse eingestellten Intervalle werden nicht in XLSX geschrieben. ODS behält sie.",
   "diagnostic.pptx241": "Trendlinien, Fehlerindikatoren und Sekundärachsen bei Datenreihen von Kreis-, Ring- und Netzdiagrammen haben in DrawingML keinen Platz: Sie werden nicht in XLSX geschrieben. ODS behält sie.",
-  "diagnostic.pptx242": "Rubrikenachsen in DrawingML haben kein Haupt- oder Hilfsintervall: Die an einer Rubrikenachse eingestellten Intervalle werden nicht in XLSX geschrieben. ODS behält sie.",
+  "diagnostic.pptx242": "Rubrikenachsen in DrawingML haben kein Haupt- oder Hilfsintervall: Die an einer Rubrikenachse eingestellten Intervalle werden nicht in PPTX geschrieben. ODP behält sie.",
   "diagnostic.odf287": "{0} Diagramme verwenden gestrichelte Linien, eine Logarithmusbasis ungleich 10, Fehlerindikatoren ohne Abschluss oder ein Vielfaches der Standardabweichung: ODF hat dafür keine Attribute, daher bleiben sie in einer PulseOffice-Erweiterung erhalten, und andere Anwendungen zeigen durchgezogene Linien, Basis 10, Indikatoren mit Abschluss und eine Standardabweichung. XLSX behält sie.",
   "diagnostic.xlsx236": "Ein gespeicherter Sortierschlüssel verwendet eine benutzerdefinierte Reihenfolge mit einem Eintrag, der ein Komma enthält: Excel speichert eine benutzerdefinierte Reihenfolge als eine durch Kommas getrennte Liste, daher teilt XLSX diesen Eintrag. Die sortierten Zellen sind nicht betroffen. ODS behält die Reihenfolge.",
   "diagnostic.odf274": "Ein Blatt merkt sich die Sortierung eines einfachen Bereichs neben einem AutoFilter oder einem Filter auf einem anderen Bereich: ODF kennt nur einen unbenannten Datenbankbereich je Blatt, daher wird der Filter geschrieben und die gespeicherten Sortiereinstellungen gehen verloren. Die sortierten Zellen sind nicht betroffen. XLSX behält sie.",
@@ -10617,5 +10617,16 @@
   "setting.general.reopenSession.description": "Beim Start anbieten, die Dokumente wieder zu öffnen, die beim letzten Schließen von PulseOffice geöffnet waren.",
   "setting.general.reopenSession.choice.ask": "Fragen",
   "setting.general.reopenSession.choice.always": "Immer",
-  "setting.general.reopenSession.choice.never": "Nie"
+  "setting.general.reopenSession.choice.never": "Nie",
+  "exchange.paste.mode.linkedTable": "Verknüpfte Tabelle",
+  "exchange.paste.describe.linkedTable": "Wandelt die kopierten Zellen in eine Tabelle um, die mit der Tabellenkalkulation verknüpft bleibt und aktualisiert werden kann.",
+  "links.range.sources": "Tabellendokumente",
+  "links.range.changeSource": "Neue Quell-Tabellenkalkulation wählen",
+  "links.range.ask": "Dieses Dokument enthält mit Tabellenkalkulationen verknüpfte Tabellen. Jetzt aktualisieren?",
+  "links.range.askUpdate": "Verknüpfungen aktualisieren",
+  "links.range.updated": "Verknüpfte Tabellen aktualisiert: {0}",
+  "links.range.missing": "Verknüpfte Bereiche nicht gefunden: {0}",
+  "command.deck.tools.updateLinks.title": "Verknüpfungen aktualisieren",
+  "diagnostic.docx282": "Word verknüpft einen eingefügten Tabellenbereich über ein LINK-Feld um die Tabelle: Die Verknüpfung einer Tabelle mit einem Tabellenbereich wird in einem eigenen PulseOffice-Teil der DOCX-Datei gespeichert und hier wieder gelesen, Word und andere Anwendungen zeigen den letzten Inhalt der Tabelle ohne Verknüpfung. ODT behält sie.",
+  "diagnostic.pptx243": "PowerPoint verknüpft einen eingefügten Tabellenbereich nur als verknüpftes Bild, nicht als Tabelle: Die Verknüpfung einer Tabelle mit einem Tabellenbereich wird in einer PulseOffice-Erweiterung der Tabelle gespeichert und hier wieder gelesen, PowerPoint zeigt den letzten Inhalt der Tabelle ohne Verknüpfung."
 }

@@ -29,7 +29,8 @@ internal sealed class OdtBlockWriter(
     OdtTableWriter tables,
     OdtSectionWriter sections,
     IStyleResolver resolver,
-    OdtStyleNames names) : OdtXml, IOdtBlockWriter
+    OdtStyleNames names,
+    OdfRangeLinkCodec rangeLinks) : OdtXml, IOdtBlockWriter
 {
     public void Write(XElement container, IEnumerable<Block> blocks, OdtStyleSink sink, OdtWriteSession session)
     {
@@ -59,6 +60,10 @@ internal sealed class OdtBlockWriter(
             container.Add(block switch
             {
                 ParagraphBlock p => paragraphs.Write(p, sink, session, this),
+                TableBlock { RangeLink: { } link } t => new XElement(Text + "section",
+                    new XAttribute(Text + "name", "RangeLink_" + t.Id),
+                    rangeLinks.DdeSource(link, "RangeLink_" + t.Id),
+                    tables.Write(t, sink, session, this)),
                 TableBlock t => tables.Write(t, sink, session, this),
                 SectionBlock s => sections.Write(s, sink, session, this),
                 _ => null,

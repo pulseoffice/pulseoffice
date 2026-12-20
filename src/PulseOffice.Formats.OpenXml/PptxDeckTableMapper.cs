@@ -27,6 +27,8 @@ public sealed class PptxDeckTableMapper
 
     private const string NumberNamespace = "urn:pulseoffice:table";
 
+    private const string RangeLinkUri = "{3F7B2C14-9D5E-4A61-B8C0-6E1D2A4F7B35}";
+
     private readonly TableNumberColumns _numberColumns = new();
 
     public P.GraphicFrame Build(ObjectElement element, DataTableObject table, uint id) => Build(element, table, id, null);
@@ -52,6 +54,7 @@ public sealed class PptxDeckTableMapper
 
         if (!table.Style.OwnLook && table.Style.Grid)
             tbl.TableProperties!.Append(new D.TableStyleId(gridStyleId ?? GridStyleId));
+        if (table.RangeLink is { } link) tbl.TableProperties!.Append(RangeLinkExtension(link));
 
         var grid = new D.TableGrid();
         for (var c = 0; c < columns; c++)
@@ -237,6 +240,30 @@ public sealed class PptxDeckTableMapper
         cell.Append(new D.ExtensionList(extension));
     }
 
+    private D.ExtensionList RangeLinkExtension(SheetRangeLink link)
+    {
+        var element = new OpenXmlUnknownElement("pt", "rangeLink", NumberNamespace);
+        element.SetAttribute(new OpenXmlAttribute("source", string.Empty, link.Source));
+        element.SetAttribute(new OpenXmlAttribute("sheet", string.Empty, link.Sheet));
+        element.SetAttribute(new OpenXmlAttribute("range", string.Empty, link.Range));
+        var extension = new D.Extension { Uri = RangeLinkUri };
+        extension.AppendChild(element);
+        return new D.ExtensionList(extension);
+    }
+
+    private SheetRangeLink? RangeLinkOf(D.Table tbl)
+    {
+        var element = tbl.TableProperties?.GetFirstChild<D.ExtensionList>()?.Elements<D.Extension>()
+            .Where(extension => extension.Uri?.Value == RangeLinkUri)
+            .SelectMany(extension => extension.ChildElements)
+            .FirstOrDefault(child => child.LocalName == "rangeLink" && child.NamespaceUri == NumberNamespace);
+        if (element is null) return null;
+        var attributes = element.GetAttributes();
+        string Value(string name) => attributes.FirstOrDefault(attribute => attribute.LocalName == name).Value ?? string.Empty;
+        var link = new SheetRangeLink(Value("source"), Value("sheet"), Value("range"));
+        return link.IsComplete ? link : null;
+    }
+
     private TableCellNumber? NumberOf(D.TableCell cell, int row, int column)
     {
         var element = cell.GetFirstChild<D.ExtensionList>()?.Elements<D.Extension>()
@@ -355,7 +382,7 @@ public sealed class PptxDeckTableMapper
             Layout = ReadLayout(tbl, rows),
         };
 
-        return new ObjectElement { Id = id, Bounds = bounds, Content = _numberColumns.Settled(content, numbers) };
+        return new ObjectElement { Id = id, Bounds = bounds, Content = _numberColumns.Settled(content, numbers) with { RangeLink = RangeLinkOf(tbl) } };
     }
 
     private IEnumerable<D.TableCell> Cells(D.TableRow row) => row.Elements<D.TableCell>().Take(ImportedTableLimits.SlideTableColumns);

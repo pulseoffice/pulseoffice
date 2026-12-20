@@ -22,7 +22,8 @@ public sealed class FolioExchange(
     PulseOffice.UI.Embedding.ISheetObjectFactory sheets,
     IPortableObjects portable,
     IFolioCellText cellText,
-    IExchangePictures taken) : IExchangeParticipant
+    IExchangePictures taken,
+    IFolioRangeTables linkedTables) : IExchangeParticipant
 {
     public ModuleKind Module => ModuleKind.Documents;
 
@@ -71,6 +72,7 @@ public sealed class FolioExchange(
         if (package.Content is CellRangeContent)
         {
             modes.Add(ExchangePasteMode.Table);
+            if (package.Content is CellRangeContent { Source: not null }) modes.Add(ExchangePasteMode.LinkedTable);
             if (package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is not null) modes.Add(ExchangePasteMode.SheetObject);
         }
         if (package.Content is CellRangeContent cells ? cellText.HasText(cells) : package.Origin != Module && Formatted(package).Representations.Count > 0)
@@ -96,6 +98,8 @@ public sealed class FolioExchange(
                 editor.Paste(fragments.Wrap([.. content.Objects.Select(item => (item.Object, item.Size))])),
             ExchangePasteMode.Table when package.Content is CellRangeContent grid =>
                 richText.ImportHtml(grids.Html(grid)) is { } table && editor.Paste(table),
+            ExchangePasteMode.LinkedTable when package.Content is CellRangeContent { Source: { } link } grid =>
+                linkedTables.Table(grid, link) is { } linked && editor.Paste(linked),
             ExchangePasteMode.SheetObject when package.Content is CellRangeContent grid && package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is { } ods =>
                 editor.Paste(fragments.Wrap([(sheets.Create(editor.Document.NextId("sheet"), grid, ods), default)])),
             ExchangePasteMode.FormattedText when package.Content is CellRangeContent grid => editor.Paste(cellText.Fragment(grid)),

@@ -91,6 +91,7 @@ internal static class LedgerCoreComposition
         services.AddSingleton<Sheets.UI.CellFormat.FormatCellsServices>();
         services.AddSingleton<LedgerRibbonCommands>();
         services.AddSingleton<PulseOffice.Sheets.UI.Exchange.ISheetRangeCapture, PulseOffice.Sheets.UI.Exchange.SheetRangeCapture>();
+        services.AddSingleton<PulseOffice.Exchange.ISheetRangeLinkReader, PulseOffice.Sheets.UI.Exchange.SheetRangeLinkReader>();
         services.AddSingleton<PulseOffice.Sheets.UI.Exchange.ISheetRangePicture, PulseOffice.Sheets.UI.Exchange.SheetRangePicture>();
         services.AddSingleton<PulseOffice.Sheets.UI.Exchange.IExchangeCellStyles, PulseOffice.Sheets.UI.Exchange.ExchangeCellStyles>();
         services.AddSingleton<PulseOffice.Sheets.UI.Exchange.IExchangeGridSnapshots, PulseOffice.Sheets.UI.Exchange.ExchangeGridSnapshots>();

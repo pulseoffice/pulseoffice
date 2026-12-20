@@ -9466,7 +9466,7 @@
   "diagnostic.docx241": "Las líneas de tendencia, barras de error y ejes secundarios en series de gráficos circulares, de anillo y radiales no tienen cabida en DrawingML: no se escriben en XLSX. ODS los conserva.",
   "diagnostic.docx242": "Los ejes de categorías de DrawingML no tienen unidad mayor ni menor: las unidades de un eje de categorías no se escriben en XLSX. ODS las conserva.",
   "diagnostic.pptx241": "Las líneas de tendencia, barras de error y ejes secundarios en series de gráficos circulares, de anillo y radiales no tienen cabida en DrawingML: no se escriben en XLSX. ODS los conserva.",
-  "diagnostic.pptx242": "Los ejes de categorías de DrawingML no tienen unidad mayor ni menor: las unidades de un eje de categorías no se escriben en XLSX. ODS las conserva.",
+  "diagnostic.pptx242": "Los ejes de categorías de DrawingML no tienen unidad mayor ni menor: las unidades de un eje de categorías no se escriben en PPTX. ODP las conserva.",
   "diagnostic.odf287": "{0} gráficos usan líneas discontinuas, una base de logaritmo distinta de 10, barras de error sin remate o un múltiplo de la desviación estándar: ODF no tiene atributos para ello, así que se conservan en una extensión de PulseOffice y otras aplicaciones muestran líneas continuas, base 10, barras con remate y una desviación estándar. XLSX los conserva.",
   "diagnostic.xlsx236": "Una clave de ordenación guardada usa un orden personalizado con un elemento que contiene una coma: Excel guarda el orden personalizado como una única lista separada por comas, así que XLSX divide ese elemento. Las celdas ordenadas no cambian. ODS conserva el orden.",
   "diagnostic.odf274": "Una hoja recuerda la ordenación de un rango simple junto a un autofiltro o a un filtro en otro rango: ODF solo guarda un rango de base de datos sin nombre por hoja, así que se escribe el filtro y la configuración de ordenación guardada se pierde. Las celdas ordenadas no cambian. XLSX la conserva.",
@@ -10617,5 +10617,16 @@
   "setting.general.reopenSession.description": "Al iniciar, ofrece volver a abrir los documentos abiertos la última vez que se cerró PulseOffice.",
   "setting.general.reopenSession.choice.ask": "Preguntar",
   "setting.general.reopenSession.choice.always": "Siempre",
-  "setting.general.reopenSession.choice.never": "Nunca"
+  "setting.general.reopenSession.choice.never": "Nunca",
+  "exchange.paste.mode.linkedTable": "Tabla vinculada",
+  "exchange.paste.describe.linkedTable": "Convierte las celdas copiadas en una tabla que sigue vinculada a la hoja de cálculo y se puede actualizar.",
+  "links.range.sources": "Hojas de cálculo",
+  "links.range.changeSource": "Elige la nueva hoja de cálculo de origen",
+  "links.range.ask": "Este documento tiene tablas vinculadas a hojas de cálculo. ¿Actualizarlas ahora?",
+  "links.range.askUpdate": "Actualizar vínculos",
+  "links.range.updated": "Tablas vinculadas actualizadas: {0}",
+  "links.range.missing": "Rangos vinculados no encontrados: {0}",
+  "command.deck.tools.updateLinks.title": "Actualizar vínculos",
+  "diagnostic.docx282": "Word vincula un rango de hoja pegado mediante un campo LINK alrededor de la tabla: el vínculo de una tabla con un rango de hoja se guarda en una parte propia de PulseOffice del archivo DOCX y se vuelve a leer aquí, mientras que Word y otras aplicaciones muestran el último contenido de la tabla sin el vínculo. ODT lo conserva.",
+  "diagnostic.pptx243": "PowerPoint vincula un rango de hoja pegado solo como imagen vinculada, no como tabla: el vínculo de una tabla con un rango de hoja se guarda en una extensión de PulseOffice de la tabla y se vuelve a leer aquí, mientras que PowerPoint muestra el último contenido de la tabla sin el vínculo."
 }

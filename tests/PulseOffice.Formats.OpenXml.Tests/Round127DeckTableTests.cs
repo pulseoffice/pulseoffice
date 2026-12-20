@@ -71,6 +71,23 @@ public sealed class Round127DeckTableTests
     }
 
     [Fact]
+    public void A_table_linked_to_a_spreadsheet_range_keeps_its_link_through_pptx_and_odp()
+    {
+        var sample = Sample([]);
+        var link = new SheetRangeLink(Path.Combine(Path.GetTempPath(), "Sales.xlsx"), "North.East", "A1:B2");
+        var element = sample.Slides[0].Elements.OfType<ObjectElement>().Single();
+        sample.Slides[0].Replace(element with { Content = Table(sample) with { RangeLink = link } });
+
+        foreach (var back in new[] { ThroughPptx(sample), ThroughOdp(sample), ThroughPptx(ThroughOdp(sample)) })
+        {
+            Assert.Equal(link, Table(back).RangeLink);
+            Assert.Equal("1", Table(back).Snapshot.Rows[0][0]);
+        }
+        Assert.Contains("PPTX243", new PptxWriter().CheckFidelity(sample).Losses.Select(loss => loss.Code));
+        Assert.Null(Table(ThroughOdp(Sample([]))).RangeLink);
+    }
+
+    [Fact]
     public void Italic_underline_strike_and_font_family_of_a_cell_cross_pptx_and_odp()
     {
         var sample = Sample([new TableCellFormat(0, 1, CellVerticalAlign.Top) { Look = _look }]);

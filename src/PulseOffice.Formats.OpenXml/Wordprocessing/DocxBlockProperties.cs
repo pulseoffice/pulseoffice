@@ -85,7 +85,7 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
                     WriteListHeader(paragraph, writing);
                     break;
                 case TableBlock table:
-                    if ((table.KeepWithNext || !table.AllowSplit) && table.Rows.Count > 0 && table.ColumnCount > 0 && carriers.Carries(table.Cell(0, 0)))
+                    if ((table.KeepWithNext || !table.AllowSplit || table.RangeLink is not null) && table.Rows.Count > 0 && table.ColumnCount > 0 && carriers.Carries(table.Cell(0, 0)))
                         WriteTable(table, (ParagraphBlock)table.Cell(0, 0).Content.Blocks[0], writing);
                     foreach (var cell in table.Rows.SelectMany(row => row.Cells))
                     {
@@ -126,6 +126,8 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         var entry = new XElement(_bp + "table");
         if (table.KeepWithNext) entry.Add(new XAttribute("keep-with-next", "true"));
         if (!table.AllowSplit) entry.Add(new XAttribute("split", "false"));
+        if (table.RangeLink is { } link)
+            entry.Add(new XAttribute("link-source", link.Source), new XAttribute("link-sheet", link.Sheet), new XAttribute("link-range", link.Range));
         Mark(first, first, entry, writing);
     }
 
@@ -134,6 +136,9 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         if (TableOf(body, paragraphId) is not { } table) return;
         table.KeepWithNext = (string?)entry.Attribute("keep-with-next") == "true";
         table.AllowSplit = (string?)entry.Attribute("split") != "false";
+        if ((string?)entry.Attribute("link-source") is { Length: > 0 } source && (string?)entry.Attribute("link-sheet") is { Length: > 0 } sheet
+            && (string?)entry.Attribute("link-range") is { Length: > 0 } range)
+            table.RangeLink = new PulseOffice.Document.Embedding.SheetRangeLink(source, sheet, range);
     }
 
     private TableBlock? TableOf(BlockContainer container, string paragraphId)

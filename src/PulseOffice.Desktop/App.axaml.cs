@@ -132,6 +132,7 @@ public partial class App : Application
         services.GetRequiredService<PulseOffice.Shell.SignatureStatusIndicator>().Start();
         services.GetRequiredService<PulseOffice.Shell.FormDesignModeOnOpen>().Start();
         services.GetRequiredService<PulseOffice.Shell.ReadOnlyOnOpen>().Start();
+        services.GetRequiredService<PulseOffice.Shell.RangeLinksOnOpen>().Start();
         services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IMissingFontSubstitution>().Apply();
         _ = services.GetRequiredService<DocumentFontRegistrar>();
         services.GetRequiredService<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>().Start();

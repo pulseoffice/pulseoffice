@@ -44,7 +44,8 @@ public sealed class OdtReader : ITextDocumentReader
             new OdtParagraphReader(lookup, inline, direct, new StyleResolver()),
             new OdtTableReader(measure, names, vocabulary, borders, new OdtTableFormulas(new PulseOffice.Document.Tables.TableFormulaParser(), new PulseOffice.Document.Tables.WriterFormulaSyntax(), new PulseOffice.Document.Tables.CanonicalFormulaSyntax(), new PulseOffice.Text.Rich.TextCultures()), new OdtCellNumbers(new PulseOffice.Documents.Editing.Tables.CellValueText(), new PulseOffice.Text.Rich.TextCultures()), new TableGridRepair(), new OdtCellDirections()),
             new OdtSectionReader(columns, new OdtIndexCodec(new OdtStyleNames(), new PulseOffice.Documents.Indexes.IndexStyles()), measure),
-            objects);
+            objects,
+            new OdfRangeLinkCodec());
 
         var changeReader = new OdtChangeReader(new OdtCommentReader(), new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText());
         _reader = new OdtDocumentReader(

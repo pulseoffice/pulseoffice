@@ -25,6 +25,9 @@ public sealed class FolioMasterCommands(
     IStatusBarService status,
     IImageLinks imageLinks,
     IFolioObjectEditing objects,
+    IRangeLinks rangeLinks,
+    ITableRangeLinks tables,
+    PulseOffice.Documents.UI.Exchange.IFolioRangeTables rangeTables,
     ITextCatalog texts) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -68,13 +71,14 @@ public sealed class FolioMasterCommands(
         Editing("folio.tools.updateLinks") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && subdocuments.Linked(editor.Document).Count > 0,
+            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && (subdocuments.Linked(editor.Document).Count > 0 || tables.Linked(editor.Document).Count > 0),
             Execute = (_, ct) => UpdateLinksAsync(null, ct),
         },
     ];
 
     private const string SectionPrefix = "s:";
     private const string ImagePrefix = "i:";
+    private const string TablePrefix = "t:";
 
     private List<PulseOffice.Documents.Objects.AnchoredObject> LinkedImages(FolioEditor editor) =>
     [
@@ -82,7 +86,7 @@ public sealed class FolioMasterCommands(
             .Where(item => item.Content is PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Assets.RasterImageObject { LinkPath.Length: > 0 } }),
     ];
 
-    private bool HasLinks(FolioEditor editor) => subdocuments.Linked(editor.Document).Count > 0 || LinkedImages(editor).Count > 0;
+    private bool HasLinks(FolioEditor editor) => subdocuments.Linked(editor.Document).Count > 0 || LinkedImages(editor).Count > 0 || tables.Linked(editor.Document).Count > 0;
 
     private PulseOffice.Drawing.Assets.RasterImageObject Raster(PulseOffice.Documents.Objects.AnchoredObject item) =>
         (PulseOffice.Drawing.Assets.RasterImageObject)((PulseOffice.Documents.Objects.EmbeddedContent)item.Content).Value;
@@ -92,6 +96,7 @@ public sealed class FolioMasterCommands(
         .. subdocuments.Linked(editor.Document).Select(section => new ExternalLink(SectionPrefix + section.Id, section.Name, section.LinkedFile!,
             Resolve(section.LinkedFile!) is { } path && File.Exists(path))),
         .. imageLinks.Describe(LinkedImages(editor).Select(item => (ImagePrefix + item.Id, item.Name ?? item.Id, Raster(item)))),
+        .. rangeLinks.Describe(tables.Linked(editor.Document).Select(table => (TablePrefix + table.Id, table.RangeLink!))),
     ];
 
     private async Task LinksAsync(CancellationToken ct)
@@ -104,6 +109,8 @@ public sealed class FolioMasterCommands(
                 await SectionLinkAsync(current, request.Id[SectionPrefix.Length..], request.Action, ct).ConfigureAwait(true);
             else if (request.Id.StartsWith(ImagePrefix, StringComparison.Ordinal))
                 await ImageLinkAsync(current, request.Id[ImagePrefix.Length..], request.Action, ct).ConfigureAwait(true);
+            else if (request.Id.StartsWith(TablePrefix, StringComparison.Ordinal))
+                await TableLinkAsync(current, request.Id[TablePrefix.Length..], request.Action, ct).ConfigureAwait(true);
             else return;
         }
     }
@@ -123,6 +130,56 @@ public sealed class FolioMasterCommands(
                 status.Report(texts["folio.links.sectionSource"]);
                 break;
         }
+    }
+
+    private async Task TableLinkAsync(FolioEditor editor, string id, ExternalLinkAction action, CancellationToken ct)
+    {
+        if (tables.Linked(editor.Document).FirstOrDefault(table => table.Id == id)?.RangeLink is not { } link) return;
+        switch (action)
+        {
+            case ExternalLinkAction.Update:
+                await UpdateTablesAsync(editor, id, ct).ConfigureAwait(true);
+                break;
+            case ExternalLinkAction.ChangeSource:
+                if (await rangeLinks.ChangeSourceAsync(link, ct).ConfigureAwait(true) is not { } moved) return;
+                editor.Change(() => tables.Relink(editor.Document, editor.History, id, moved));
+                await UpdateTablesAsync(editor, id, ct).ConfigureAwait(true);
+                break;
+            default:
+                editor.Change(() => tables.Relink(editor.Document, editor.History, id, null));
+                status.Report(texts["folio.links.unlinked"], NotificationSeverity.Success);
+                break;
+        }
+    }
+
+    private async Task<(int Updated, List<string> Missing)> RefreshTablesAsync(FolioEditor editor, string? only, CancellationToken ct)
+    {
+        var fresh = new List<(string Id, PulseOffice.Documents.Clipboard.DocumentFragment Fragment)>();
+        var missing = new List<string>();
+        foreach (var table in tables.Linked(editor.Document).Where(table => only is null || table.Id == only))
+        {
+            var link = table.RangeLink!;
+            if (await rangeLinks.ReadAsync(link, ct).ConfigureAwait(true) is { } grid && rangeTables.Table(grid, link) is { } fragment)
+                fresh.Add((table.Id, fragment));
+            else missing.Add($"{link.Sheet}!{link.Range}");
+        }
+        if (fresh.Count > 0)
+            editor.Change(() =>
+            {
+                using (editor.History.BeginTransaction("range-link-update"))
+                    foreach (var (id, fragment) in fresh)
+                        tables.Refresh(editor.Document, editor.History, id, fragment);
+            });
+        return (fresh.Count, missing);
+    }
+
+    private async Task UpdateTablesAsync(FolioEditor editor, string id, CancellationToken ct)
+    {
+        var (updated, missing) = await RefreshTablesAsync(editor, id, ct).ConfigureAwait(true);
+        status.Report(missing.Count == 0
+                ? texts.Format("folio.master.updated", updated)
+                : texts.Format("folio.master.missing", string.Join(", ", missing)),
+            missing.Count == 0 ? NotificationSeverity.Success : NotificationSeverity.Warning);
     }
 
     private async Task ImageLinkAsync(FolioEditor editor, string id, ExternalLinkAction action, CancellationToken ct)
@@ -193,6 +250,12 @@ public sealed class FolioMasterCommands(
                         updated++;
                     }
             });
+        if (only is null)
+        {
+            var (tablesUpdated, tablesMissing) = await RefreshTablesAsync(editor, null, ct).ConfigureAwait(true);
+            updated += tablesUpdated;
+            missing.AddRange(tablesMissing);
+        }
         status.Report(missing.Count == 0
                 ? texts.Format("folio.master.updated", updated)
                 : texts.Format("folio.master.missing", string.Join(", ", missing)),

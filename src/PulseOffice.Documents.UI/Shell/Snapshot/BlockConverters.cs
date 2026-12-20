@@ -41,6 +41,7 @@ public sealed class BlockConverter : SnapshotConverter<Block>
                 AutoWidth = node.Get("autoWidth", false),
                 KeepWithNext = node.Get("keepWithNext", false),
                 AllowSplit = node.Get("allowSplit", true),
+                RangeLink = node.Get<PulseOffice.Document.Embedding.SheetRangeLink>("rangeLink"),
             },
             Section => new SectionBlock(id, node.Get("name", string.Empty), node.Get("content", new BlockContainer()))
             {
@@ -69,7 +70,7 @@ public sealed class BlockConverter : SnapshotConverter<Block>
                 .Put("style", table.StyleName).Put("headerRows", table.HeaderRows).Put("repeatHeaderRows", table.RepeatHeaderRows).Put("banding", table.Banding)
                 .Put("alignment", table.Alignment).Put("indent", table.Indent).Put("direct", table.Direct).Put("pageStyle", table.PageStyleName)
                 .Put("pageBreakBefore", table.PageBreakBefore).Put("widthPercent", table.WidthPercent).Put("autoWidth", table.AutoWidth)
-                .Put("keepWithNext", table.KeepWithNext).Put("allowSplit", table.AllowSplit);
+                .Put("keepWithNext", table.KeepWithNext).Put("allowSplit", table.AllowSplit).Put("rangeLink", table.RangeLink);
 
         public SnapshotWriter VisitSection(SectionBlock section) =>
             node.Put("block", Section).Put("name", section.Name).Put("content", section.Content).Put("columns", section.Columns)

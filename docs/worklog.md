@@ -17870,3 +17870,36 @@ MIT) and `OoxmlPasswordGateTests` (save encrypted, wrong then right password). N
   Neither the generator nor the direct tests were run.
 - Tests: `QueueBlockL6XlsxCalculatedPivotTests`, `QueueBlockL6OdsCalculatedPivotTests`, `QueueBlockL6XlsxViewSettingsTests`,
   `QueueBlockL6OdsViewSettingsTests`.
+## Queue block LPASTE (2026-12-20): linked paste and an independent check of OOXML encryption
+
+**Linked paste** (audit queue, "linked paste"). A Ledger range copied from a saved workbook now carries its source
+(`CellRangeContent.Source`, a `SheetRangeLink`: path, sheet, A1 range), and Paste Special in Folio and Deck offers
+"Linked table" (`ExchangePasteMode.LinkedTable`). The pasted table keeps the link in the model (`TableBlock.RangeLink`
+in Folio, `DataTableObject.RangeLink` in Deck); its cells are the last refreshed content. The source is read by
+`ISheetRangeLinkReader` (Exchange; implemented by `SheetRangeLinkReader` in Sheets.UI: the workbook open in the app wins
+over the file on disk). The shared `IRangeLinks` (UI.Controls) describes the links for the existing External Links list
+(the same `ExternalLinksView` that already lists linked images and linked sections), changes the source through a file
+dialog and reads it. Folio: "Edit Links" lists linked tables with update, change source and break; "Update Links" also
+refreshes them, through `ITableRangeLinks` (Documents: one undo step, the link and the table name kept). Deck: "External
+Links" lists them too and a new `deck.tools.updateLinks` command refreshes them in one step (table style kept). On open,
+`RangeLinksOnOpen` (Shell, with an `IRangeLinkProbe` per module) asks once, in a notification whose action runs the
+module's update command; nothing refreshes without the user's consent, as with Ledger's external links.
+Formats, after research: ODF 1.3 links a section to another document's content through `office:dde-source` inside
+`text:section` (application, topic, item), which is how the reference suite stores a spreadsheet range pasted as a link
+into a text document; ODT writes a linked table as a `text:section` holding the `office:dde-source` (the reference
+suite's application name, topic the source's file URL, item `Sheet.A1:C3`, sheet quoted when it is not a plain name) and the table, and
+reads such a section back as a linked table. Word links a pasted range through a `LINK Excel.Sheet.12 … \a \r` field
+that spans the table; our field model cannot hold a field around a table, so DOCX keeps the link in the block-properties
+custom XML part (declared DOCX282: other applications see the last content). Presentation formats have no linked
+table: PowerPoint links a range only as a linked OLE picture and ODP frames have no link attribute, so PPTX keeps the
+link in an extension of `a:tblPr` and ODP in our `urn:pulseoffice:range-link` attributes on the frame (declared
+PPTX243). Tests: `OdfRangeLinkCodecTests`, `TableRangeLinkTests` (refresh and undo, break, change source),
+`SheetRangeLinkReaderTests` (refresh after the source changes, missing file, missing sheet), DOCX/ODT round trip in
+`DocxBlockPropertiesTests`, PPTX/ODP round trip in `Round127DeckTableTests`. Not done: the linked picture variant
+(a range pasted as a picture that follows its source) and automatic periodic refresh.
+
+**Independent check of OOXML encryption.** msoffcrypto-tool 6.x (Python, in a private virtual environment) decrypts,
+with `verify_integrity=True`, the DOCX, XLSX and PPTX our `OoxmlPackageEncryption` encrypts (non-ASCII password;
+packages of 1, 4096, 4097 and 8192 stored bytes and a 120 KB compressed one, covering the 4096-byte segment edges), and
+our reader decrypts byte-for-byte the three files msoffcrypto-tool encrypts with its Agile writer. No incompatibility
+found, no change needed.

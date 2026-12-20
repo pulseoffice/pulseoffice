@@ -56,7 +56,7 @@ public sealed class FolioLinkCommandTests
         var time = TimeProvider.System;
         var status = new StatusBarService(time, new NotificationCenter(time), new NotificationHistory(time));
         var commands = new FolioMasterCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), scene.Services.GetRequiredService<ISubdocuments>(),
-            null!, null!, null!, null!, null!, null!, status, links, scene.Services.GetRequiredService<IFolioObjectEditing>(), new TextCatalog(UiLanguage.English));
+            null!, null!, null!, null!, null!, null!, status, links, scene.Services.GetRequiredService<IFolioObjectEditing>(), new RangeLinks(null!, null!, new TextCatalog(UiLanguage.English)), scene.Services.GetRequiredService<PulseOffice.Documents.Editing.ITableRangeLinks>(), null!, new TextCatalog(UiLanguage.English));
         return commands.GetCommands().Single(command => command.Id.Value == "folio.edit.links").Execute(Context, CancellationToken.None);
     }
 

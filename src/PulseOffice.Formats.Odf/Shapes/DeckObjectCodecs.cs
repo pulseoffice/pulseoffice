@@ -475,6 +475,8 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
 
     private readonly TableNumberColumns _numberColumns = new();
 
+    private readonly OdfRangeLinkCodec _rangeLinks = new();
+
     private static readonly XNamespace Office = OdfPackage.Namespaces.Office;
 
     private static readonly XNamespace PulseTable = "urn:pulseoffice:table";
@@ -560,6 +562,7 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
             new XElement(Style + "graphic-properties", TemplateFlags(table.Style))));
         var frame = Placed(Draw + "frame", element, body);
         frame.SetAttributeValue(Draw + "style-name", frameStyle);
+        if (table.RangeLink is { } link) frame.Add(_rangeLinks.Attributes(link));
         return frame;
     }
 
@@ -660,7 +663,7 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
                 CellFormats = looks.Count > 0 ? looks : formats,
                 CellTexts = texts,
                 Layout = ReadLayout(tableElement, rows, styles),
-            }, numbers),
+            }, numbers) with { RangeLink = _rangeLinks.FromAttributes(frame) },
         };
     }
 

@@ -157,6 +157,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.IAnimationPresetRegistry, PulseOffice.Presentations.AnimationPresetRegistry>();
         services.AddSingleton<PulseOffice.Drawing.Freeform.IPathEditing, PulseOffice.Drawing.Freeform.PathEditing>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IImageLinks, PulseOffice.UI.Controls.Objects.ImageLinks>();
+        services.AddSingleton<PulseOffice.UI.Controls.Objects.IRangeLinks, PulseOffice.UI.Controls.Objects.RangeLinks>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckLinkResolver, PulseOffice.Presentations.UI.DeckLinkResolver>();
         services.AddSingleton<PulseOffice.Platform.IExecutableFileTypes, PulseOffice.Platform.ExecutableFileTypes>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IEmbeddedFileLauncher, PulseOffice.UI.Controls.Objects.EmbeddedFileLauncher>();
@@ -179,6 +180,8 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.DeckAnimatedImageCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMediaCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckLinkCommands>();
+        services.AddSingleton<PulseOffice.Shell.IRangeLinkProbe, PulseOffice.Presentations.UI.DeckRangeLinkProbe>();
+        services.AddSingleton<PulseOffice.Shell.RangeLinksOnOpen>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFormFieldCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFontworkCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMotionCommands>();

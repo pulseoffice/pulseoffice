@@ -141,6 +141,8 @@ public sealed class TableBlock(string id, IEnumerable<TableRow> rows, IEnumerabl
 
     public bool AllowSplit { get; set; } = true;
 
+    public PulseOffice.Document.Embedding.SheetRangeLink? RangeLink { get; set; }
+
     public int ColumnCount => Columns.Count;
 
     public TableCell Cell(int row, int column) => Rows[row].Cells[column];
@@ -163,5 +165,6 @@ public sealed class TableBlock(string id, IEnumerable<TableRow> rows, IEnumerabl
         AutoWidth = AutoWidth,
         KeepWithNext = KeepWithNext,
         AllowSplit = AllowSplit,
+        RangeLink = RangeLink,
     };
 }

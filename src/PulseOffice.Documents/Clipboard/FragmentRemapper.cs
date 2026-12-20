@@ -144,6 +144,7 @@ public sealed class FragmentRemapper(IStoryCatalog stories, IBlockTree tree) : I
                 AutoWidth = table.AutoWidth,
                 KeepWithNext = table.KeepWithNext,
                 AllowSplit = table.AllowSplit,
+                RangeLink = table.RangeLink,
             };
 
         public Block VisitSection(SectionBlock section) =>

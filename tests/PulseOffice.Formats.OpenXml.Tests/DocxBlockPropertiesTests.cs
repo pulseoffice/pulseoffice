@@ -94,6 +94,23 @@ public sealed class DocxBlockPropertiesTests
         Assert.Equal(new CellNumberFormat(CellValueKind.Currency, 3, false) { Symbol = "€" }, format);
     }
 
+    [Fact]
+    public void A_table_linked_to_a_spreadsheet_range_keeps_its_link_through_docx_and_odt()
+    {
+        var document = new TextDocument();
+        var cell = new TableCell(new BlockContainer([new ParagraphBlock("p1", "42", DefaultStyleNames.Standard)]));
+        var link = new PulseOffice.Document.Embedding.SheetRangeLink(Path.Combine(Path.GetTempPath(), "Budget 2027.ods"), "Q1 'net'", "B2:D9");
+        document.Body.Replace([new ParagraphBlock("p0", "before", DefaultStyleNames.Standard), new TableBlock("t1", [new TableRow([cell])], [Twip.FromPoints(100)]) { RangeLink = link }]);
+
+        foreach (var read in new[] { ThroughDocx(document), ThroughOdt(document), ThroughOdt(ThroughDocx(document)) })
+        {
+            var table = Assert.Single(read.Body.Blocks.OfType<TableBlock>());
+            Assert.Equal(link, table.RangeLink);
+            Assert.Equal("42", Assert.IsType<ParagraphBlock>(Assert.Single(table.Cell(0, 0).Content.Blocks)).Text);
+        }
+        Assert.Contains("DOCX282", _composer.Writer(DocxFlavour.Document).CheckFidelity(document).Losses.Select(loss => loss.Code));
+    }
+
     private byte[] Write(TextDocument document)
     {
         using var buffer = new MemoryStream();

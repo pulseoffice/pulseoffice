@@ -9466,7 +9466,7 @@
   "diagnostic.docx241": "Les courbes de tendance, barres d'erreur et axes secondaires des séries de graphiques en secteurs, en anneau et radar n'ont pas de place dans DrawingML : ils ne sont pas écrits en XLSX. ODS les conserve.",
   "diagnostic.docx242": "Les axes des catégories de DrawingML n'ont pas d'unité principale ni secondaire : les unités d'un axe des catégories ne sont pas écrites en XLSX. ODS les conserve.",
   "diagnostic.pptx241": "Les courbes de tendance, barres d'erreur et axes secondaires des séries de graphiques en secteurs, en anneau et radar n'ont pas de place dans DrawingML : ils ne sont pas écrits en XLSX. ODS les conserve.",
-  "diagnostic.pptx242": "Les axes des catégories de DrawingML n'ont pas d'unité principale ni secondaire : les unités d'un axe des catégories ne sont pas écrites en XLSX. ODS les conserve.",
+  "diagnostic.pptx242": "Les axes des catégories de DrawingML n'ont pas d'unité principale ni secondaire : les unités d'un axe des catégories ne sont pas écrites en PPTX. ODP les conserve.",
   "diagnostic.odf287": "{0} graphiques utilisent des lignes en tirets, une base de logarithme autre que 10, des barres d'erreur sans extrémités ou un multiple de l'écart type : ODF n'a pas d'attribut pour cela, ils sont donc conservés dans une extension PulseOffice et les autres applications affichent des lignes continues, la base 10, des barres avec extrémités et un écart type. XLSX les conserve.",
   "diagnostic.xlsx236": "Une clé de tri mémorisée utilise un ordre personnalisé dont un élément contient une virgule : Excel enregistre un ordre personnalisé comme une seule liste séparée par des virgules, donc XLSX coupe cet élément. Les cellules triées ne changent pas. ODS conserve l'ordre.",
   "diagnostic.odf274": "Une feuille mémorise le tri d'une plage simple à côté d'un filtre automatique ou d'un filtre sur une autre plage : ODF ne garde qu'une plage de base de données sans nom par feuille, le filtre est donc écrit et les paramètres de tri mémorisés sont perdus. Les cellules triées ne changent pas. XLSX les conserve.",
@@ -10617,5 +10617,16 @@
   "setting.general.reopenSession.description": "Au démarrage, propose de rouvrir les documents ouverts lors de la dernière fermeture de PulseOffice.",
   "setting.general.reopenSession.choice.ask": "Demander",
   "setting.general.reopenSession.choice.always": "Toujours",
-  "setting.general.reopenSession.choice.never": "Jamais"
+  "setting.general.reopenSession.choice.never": "Jamais",
+  "exchange.paste.mode.linkedTable": "Tableau lié",
+  "exchange.paste.describe.linkedTable": "Transforme les cellules copiées en un tableau qui reste lié au classeur et peut être mis à jour.",
+  "links.range.sources": "Classeurs",
+  "links.range.changeSource": "Choisissez le nouveau classeur source",
+  "links.range.ask": "Ce document contient des tableaux liés à des classeurs. Les mettre à jour maintenant ?",
+  "links.range.askUpdate": "Mettre à jour les liens",
+  "links.range.updated": "Tableaux liés mis à jour : {0}",
+  "links.range.missing": "Plages liées introuvables : {0}",
+  "command.deck.tools.updateLinks.title": "Mettre à jour les liens",
+  "diagnostic.docx282": "Word lie une plage de classeur collée par un champ LINK autour du tableau : le lien d'un tableau vers une plage de classeur est gardé dans une partie propre à PulseOffice du fichier DOCX et relu ici, tandis que Word et les autres applications affichent le dernier contenu du tableau sans le lien. ODT le conserve.",
+  "diagnostic.pptx243": "PowerPoint ne lie une plage de classeur collée que sous forme d'image liée, pas de tableau : le lien d'un tableau vers une plage de classeur est gardé dans une extension PulseOffice du tableau et relu ici, tandis que PowerPoint affiche le dernier contenu du tableau sans le lien."
 }

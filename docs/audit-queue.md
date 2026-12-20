@@ -814,9 +814,9 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## GUI battery D5.1-X1.1
 
-- Feature (large): linked paste (`ExchangePasteMode` has no linked mode): a pasted Ledger range that follows its source
-  needs a link model in Folio and Deck (source document, sheet, range, refresh on open), with ODF/OOXML mapping; queued
-  as a feature.
+- Done 2026-12-20: linked paste: a Ledger range pasted into Folio or Deck as a linked table, with update, edit links and
+  an ask on open; ODT as a DDE section, DOCX and PPTX/ODP through our extensions (declared DOCX282, PPTX243) (worklog,
+  "Queue block LPASTE"). Still open: the linked picture variant and automatic periodic refresh.
 - Done 2026-12-13: Paste Special from a Ledger range into Folio offers Image and Formatted text (worklog, "Ledger range
   pasted as image and as formatted text").
 - Minor: dropping a dragged Ledger range inside the app still renders its picture, because the drop reads every format;

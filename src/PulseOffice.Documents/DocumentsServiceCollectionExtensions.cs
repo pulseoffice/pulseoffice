@@ -168,6 +168,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<IFragmentAdoption, FragmentAdoption>();
         services.AddSingleton<IFragmentPaster, FragmentPaster>();
         services.AddSingleton<Editing.ISubdocuments, Editing.Subdocuments>();
+        services.AddSingleton<Editing.ITableRangeLinks, Editing.TableRangeLinks>();
         services.AddSingleton<Editing.IDirectCursor, Editing.DirectCursor>();
         services.AddSingleton<Navigation.IAutoAbstract, Navigation.AutoAbstract>();
         services.AddSingleton<Styles.ITextThemeApplier, Styles.TextThemeApplier>();

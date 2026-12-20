@@ -52,6 +52,7 @@ public enum ExchangePasteMode
     WordText,
     RichText,
     Html,
+    LinkedTable,
 }
 
 public interface IExchangeContentVisitor<out T>
@@ -187,6 +188,8 @@ public sealed record CellRangeContent : ExchangeContent
     public required IReadOnlyList<IReadOnlyList<ExchangeCell>> Rows { get; init; }
 
     public IReadOnlyList<ExchangeMerge> Merges { get; init; } = [];
+
+    public SheetRangeLink? Source { get; init; }
 
     public bool[] CoveredCells()
     {

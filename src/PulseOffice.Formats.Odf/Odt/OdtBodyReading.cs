@@ -68,7 +68,7 @@ internal sealed class OdtStyleLookup(OdtCharacterCodec characters, OdtParagraphC
     }
 }
 
-internal sealed class OdtBlockReader(OdtParagraphReader paragraphs, OdtTableReader tables, OdtSectionReader sections, OdtObjectReader objects) : OdtXml
+internal sealed class OdtBlockReader(OdtParagraphReader paragraphs, OdtTableReader tables, OdtSectionReader sections, OdtObjectReader objects, OdfRangeLinkCodec rangeLinks) : OdtXml
 {
     public List<Block> Read(XElement container, OdtReadContext context)
     {
@@ -130,6 +130,13 @@ internal sealed class OdtBlockReader(OdtParagraphReader paragraphs, OdtTableRead
         else if (name == Table + "table")
         {
             blocks.Add(tables.Read(element, context, this));
+        }
+        else if (name == Text + "section" && rangeLinks.FromDde(element.Element(Office + "dde-source")) is { } link
+            && element.Elements().Where(child => child.Name != Office + "dde-source").ToList() is [{ } only] && only.Name == Table + "table"
+            && tables.Read(only, context, this) is TableBlock linked)
+        {
+            linked.RangeLink = link;
+            blocks.Add(linked);
         }
         else if (name == Text + "section")
         {

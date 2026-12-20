@@ -596,6 +596,7 @@ public static class PulseMenuLayout
         ("deck.form.addField", "tools/forms"),
         ("deck.tools.mediaPlayer", "tools/media"),
         ("deck.edit.links", "edit/links"),
+        ("deck.tools.updateLinks", "edit/links"),
         ("shell.tools.autocorrect", "tools/settings"),
         ("shell.tools.autocorrectWhileTyping", "tools/settings"),
         ("shell.tools.fonts", "tools/settings"),

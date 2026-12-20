@@ -101,6 +101,8 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioLanguages, FolioLanguages>();
         services.AddDocumentIntake();
         services.AddSingleton<IFolioRichTransfer, FolioRichTransfer>();
+        services.AddSingleton<Exchange.IFolioRangeTables, Exchange.FolioRangeTables>();
+        services.AddSingleton<PulseOffice.Shell.IRangeLinkProbe, FolioRangeLinkProbe>();
         services.AddSingleton<PulseOffice.Exchange.IExchangeParticipant, Exchange.FolioExchange>();
         PulseOffice.Exchange.ExchangeServiceCollectionExtensions.AddObjectExchange(services);
         services.TryAddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePasteChooser, PulseOffice.UI.Controls.Exchange.ExchangePasteChooser>();

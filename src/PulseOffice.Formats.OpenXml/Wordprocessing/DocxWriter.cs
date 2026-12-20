@@ -99,6 +99,8 @@ public sealed class DocxFidelityRules(DocxDrawingCodec drawings, DocxBibliograph
             Diagnostic.Info("DOCX280", "Word sections have no background: a section background is kept in PulseOffice's own part of the DOCX file and read back here, but Word and other applications show the section without it. ODT keeps it.")),
         new(document => Blocks(document.Body).OfType<TableBlock>().Any(table => table.KeepWithNext || !table.AllowSplit),
             Diagnostic.Info("DOCX281", "Word keeps tables together only through the paragraphs inside them: a table kept with the next paragraph or not split across pages is kept in PulseOffice's own part of the DOCX file and read back here, but Word and other applications may break it. ODT keeps it.")),
+        new(document => Blocks(document.Body).OfType<TableBlock>().Any(table => table.RangeLink is not null),
+            Diagnostic.Info("DOCX282", "Word links a pasted spreadsheet range through a LINK field around the table: the link of a table to a spreadsheet range is kept in PulseOffice's own part of the DOCX file and read back here, while Word and other applications show the table's last content without the link. ODT keeps it.")),
         new(document => Runs(document).Any(run => run.Rotation == 270) || document.Styles.Character.All.Any(style => style.Character.Rotation == 270),
             Diagnostic.Info("DOCX275", "Word turns characters only one way (East Asian vertical layout): text rotated by 270 degrees is written as rotated by 90 degrees in DOCX. ODT keeps the angle.")),
         new(document => Runs(document).Any(run => run.Overline) || document.Styles.Character.All.Any(style => style.Character.Overline == true),
