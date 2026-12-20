@@ -17761,3 +17761,19 @@ rebound nudges and the new shortcuts have not been tried in the running app.
   print path (printed text "visiblesecret"); the test checks only the reveal path. Recheck whether normal printing
   drops hidden runs.
 
+## Queue block F6 (2026-12-20): Folio tests
+- Hidden text in print: `FolioEditor.Change` raised `Changed` without marking the layout stale, so a change made
+  through it outside the history (the gaps2 test that set `Hidden` on runs) left the old layout in place and the print
+  path printed it ("visiblesecret"). `Change` now marks the layout dirty like a history change. Normal print and PDF
+  share the printable and page renderer, which skip hidden glyph runs; the screen renderer never draws them, with or
+  without formatting marks. Test: `FolioPrintMarkupTests.Normal_printing_leaves_out_the_hidden_runs`.
+- New tests: `FolioRegionTagTests` (header/footer hover tag), `FolioTableRowAndMergeTests` (Delete Row caret, Merge
+  Table from the lower table and its unavailable reason), `FolioStoryShapeTextTests` (Text Attributes on a story-backed
+  shape), `FolioDarkCommentCardTests` (dark margin comment card pixels), `FormulaEditorListTests` (localized list and
+  search), `FolioMoveParagraphWithFieldsTests`, `ReviewPanelFilterTests` (date filter, kept author),
+  `MacroEditorUnsavedCodeTests` (two-step delete, theme syntax colour), `ConnectionRemovalTests` (second click,
+  cancel), `FolioGeneratedAndWindowStatusTests` (outline presentation and abstract open modified; an unfocused torn-off
+  Folio window keeps a live word count); the size-check test now checks the image row.
+- Stale: the Title Page dialog is now ribbon options already covered by tests; the palette reason line already had a
+  test. No other defect found by the new tests. Deck per-window status has no dedicated test (Folio's covers the shared
+  `WritingFor` path).

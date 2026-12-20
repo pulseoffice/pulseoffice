@@ -128,7 +128,7 @@ public sealed class ContextRefusalTests : IDisposable
         var outcome = await folio.Run("folio.image.sizeCheck");
 
         Assert.Equal(CommandOutcomeKind.Ran, outcome.Kind);
-        Assert.NotEmpty(outcome.Messages!);
+        Assert.Contains(outcome.Messages!, message => message.Contains("o1", StringComparison.Ordinal) && message.Contains("0", StringComparison.Ordinal));
     }, CancellationToken.None);
 
     [Fact]

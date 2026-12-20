@@ -477,8 +477,7 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Dictionaries dialog: a Custom words page (list, search, add, remove) over the user dictionary is not built yet.
   Bundled dictionaries show their state but no direct licence link (the licences are credited in About).
 - Done 2026-12-19 (queue block X4): Deck text edits are recorded as `deck.SetShapeText` when the edit ends; a Ledger entry that sets a number format (dates, percentages) records `sheet.NumberFormat` after the value.
-- No headless tests yet for the macro editor's two-step delete and themed syntax colours (no test project references
-  the macro editor).
+- Done 2026-12-20 (queue block F6): the macro editor's two-step delete and themed syntax colours are tested (`MacroEditorUnsavedCodeTests`, Presentations.UI.Tests already references the editor).
 - Windows recheck: sheet events, Deck Run a macro in the show, recorder (cell entry and the Stop label), the text-box
   menu in Italian, the About links and licence, the bundled dictionary state. The update modal and Skip need a
   throwaway build with `-p:Version=0.0.1`.
@@ -567,7 +566,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 ## GUI battery F3.2 leftovers (2026-12-08)
 - Done in block F3 (2026-12-19): Insert page number goes into the header/footer variant (first, even, default) of the caret's page.
 - Stale, closed in block F3 (2026-12-19): the DOCX reader already gives even pages a blank header (`DocxEvenHeaderAndFontTraitsTests`).
-- Title Page dialog and the header/footer hover tag have no automated tests.
+- Done 2026-12-20 (queue block F6): Title Page is now ribbon options, already covered by `FolioTitlePageUndoTests` and `FolioRibbonOptionTests`; the header/footer hover tag is tested (`FolioRegionTagTests`).
 
 ## GUI battery F4.1, F4.2, F5.1 leftovers (2026-12-08)
 - TOC entries in a file whose Contents styles carry no tab stop show no right-aligned page numbers: the composer should
@@ -592,24 +591,23 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   no-split are new table properties (ODT `fo:keep-with-next`, `style:may-break-between-rows`; DOCX in PulseOffice's own
   part, declared as DOCX281 since Word has no table-level equivalent).
 - Done 2026-12-19 (queue block F4): form check boxes are sized from their label text (the Split Table label was measured before its template and clipped); right-click away from the caret's text (empty cell or line space) no longer offers spelling suggestions.
-- Delete Row caret, Merge Table from below, the remove-connection second click and the generated documents marked
-  modified have no Desktop tests yet.
+- Done 2026-12-20 (queue block F6): Delete Row caret and Merge Table from below (`FolioTableRowAndMergeTests`), the remove-connection second click (`ConnectionRemovalTests`) and the generated documents opening modified (`FolioGeneratedAndWindowStatusTests`) are tested.
 - F5.2 battery: opening the command palette drops the Folio multi-object selection (Align Top/Middle/Bottom from the
-  palette do nothing); the cause was not found in the editor or the canvas, needs a live repro. The new tests for the
-  palette reason line, Text Attributes on a story-backed shape and the size-check rows are still missing.
+  palette do nothing); the cause was not found in the editor or the canvas, needs a live repro. Done 2026-12-20 (queue block F6): the
+  palette reason line was already tested (`CommandPaletteViewTests`), Text Attributes on a story-backed shape is tested (`FolioStoryShapeTextTests`), and the size check (now a status-bar report) asserts the image row (`ContextRefusalTests`).
 - F5.2b/F6.1 battery: the selection frame and handles of a rotated Folio shape (330 degrees) are drawn offset
   down-left of the shape on Windows; the frame, the embedded drawing and the page renderer all turn around the same
   centre in code, so it needs a live repro (likely a drawn shape whose painter adds its own rotation or a box whose
   bounds differ from the painted area). Apply and Track Changes reported 0 paragraphs: find a document with
   autoformat candidates and check it. Typing inside another author's insertion now splits it; deletions nested in the
-  tail part now name the tail part (done 2026-12-19, queue block F5). Review panel date filter and kept author filter have no panel test yet.
+  tail part now name the tail part (done 2026-12-19, queue block F5). Review panel date filter and kept author filter: tested in queue block F6 (`ReviewPanelFilterTests`).
 - F6.2 battery: the spelling panel's Language button is offered only by Folio (the word's runs get the chosen
   language and the word is checked again); Ledger and Deck spelling should offer it too (cell or shape text language).
-  tail part still name the head part's id. Review panel date filter and kept author filter have no panel test yet.
+  tail part still name the head part's id. Review panel filters: tested in queue block F6 (`ReviewPanelFilterTests`).
 - F6.2 battery: the spelling panel's Language button: done in block X2 (2026-12-19) for Ledger (the cell's style
   language) and Deck (the word's runs get the language; Deck spelling and squiggles now follow run languages).
   No thesaurus is bundled: the missing-thesaurus notice now links to the dictionary manager, but the catalog has no
-  thesaurus source configured, so one must be added there. The dark-theme margin comment cards have no pixel test.
+  thesaurus source configured, so one must be added there. The dark-theme margin comment cards have a pixel test since queue block F6 (`FolioDarkCommentCardTests`).
 - F7.1–F7.3 battery (Windows), still open: the vertical ruler is drawn only beside the caret's page (left in block F3: Word also shows one vertical ruler for the caret's page; needs a decision before drawing one per page); the Navigator
   tab strip is clipped (shared side-panel tab strip, same as the F4.1 index panel); Draft View ribbon button: done in block F3;
   Formatting Marks: done in block F1, one global preference persisted in settings (`folio.view.formattingMarks`). The accessibility fix action and AutoText categories exist in the panels (closed in block X3b). Live checks still owed on Windows: the native picker lock, the zoom dialog Enter after
@@ -722,7 +720,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   hex id: needs a naming service shared by the three modules.
 - Export as image and Insert media pickers open at the top-left of the screen on Windows: the file dialog service
   already passes the focused shell window; needs a check on the VM.
-- Formula editor: the list and search now use the localized symbol names; a headless test of the list is missing.
+- Formula editor: the list and search now use the localized symbol names; headless test added in queue block F6 (`FormulaEditorListTests`).
 - Closed 2026-12-19 (block L5): shown notes without a stored box stack below one another instead of overlapping;
   Delete all comments reports how many it removed. Left for the Windows VM: rows with redacted cells grow (single-line
   cells measure the font's own line height, not reproduced on Linux) and the auto-redact focus box clipping its label.
@@ -827,8 +825,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
   live report may come from a stale panel or a too-subtle marking).
 - Done 2026-12-19 (queue block L4): sheet snapshots also restore the objects and print areas of the other sheets.
 - Closed 2026-12-19 (queue block X4): stale, both views implement `IDropPointTarget`.
-- Paragraph Move Up after inserting fields: verified headless without fields only; editor and model offsets with
-  field runs not checked.
+- Done 2026-12-20 (queue block F6): Paragraph Move Up with field runs keeps runs, caret and undo (`FolioMoveParagraphWithFieldsTests`).
 - CSE array insert-row refusal not rechecked (SendKeys could not create a CSE array).
 
 ## GUI battery V1.1 (Windows, 2026-12-13; docs/gui-battery/2026-12-13-windows-V1.1.md)
@@ -1192,14 +1189,13 @@ preview at once.
 
 ## Queue block X4b (2026-12-19)
 - Done 2026-12-19 (queue block X4b): drag picture overlay: an exchange drag (Ctrl+Alt + drag) in any module shows the package picture (or its text) translucent at the pointer in every app window (`DragPictureOverlay`). Not checked on screen.
-- X4 tests: FolioRecordedPlace, DeckRecordedPlace, JPEG encoding of the image export and per-window macro editor close (`UnsavedWorkRegistry.PendingIn`) are now tested. Left without dedicated tests: the video options prompt, image-only drop centring, ribbon keepTab after load, high-contrast detection (needs a platform settings fake) and the hidden-text print path.
+- X4 tests: FolioRecordedPlace, DeckRecordedPlace, JPEG encoding of the image export and per-window macro editor close (`UnsavedWorkRegistry.PendingIn`) are now tested. Left without dedicated tests: the video options prompt, image-only drop centring, ribbon keepTab after load, high-contrast detection (needs a platform settings fake); the hidden-text print path is tested since queue block F6.
 - Pre-existing at the base, not from X4b: `Round201IconButtonNameTests` (HistoryListSlot `_main`), `DesignRulesTests` line cap (ShellWindow, FolioEditor) and `SourceRulesTests` (`LedgerStatusSegments._aggregates`) fail; the duplicate `diagnostic.open00x` keys were fixed here (the later, used texts kept).
 - Join: `Directory.Packages.props` changed (Tmds.DBus.Protocol pinned), so `--changed` selects everything; run it in parts.
 - Done 2026-12-20 (queue block gaps2): (2026-12-20, user decision) Deck's right inspector column (transition/animation) is hidden until needed: it opens with the Transition and Animation commands and remembers being left open.
 - Done 2026-12-20 (queue block gaps2): (2026-12-20) Ribbon regression from the new Home undo group: at 1280 px Ledger (and likely Folio) Bold drops into the font group's overflow while grow/shrink stay visible. Fix the reduction order (shrink the undo group first, keep bold/italic/underline before grow/shrink); restore the 1280 px width in LedgerEditorTests.
 - (2026-12-20) Folio Ctrl+Plus / Ctrl+Minus no longer zoom (Ctrl+= is subscript, as in Word); zoom stays on Ctrl+wheel and the status bar, consistent with the Ledger decision.
 - Done 2026-12-20 (queue block gaps2), except the live checks of _GTK_EDGE_CONSTRAINTS and the read-only portal: (2026-12-20, X4b leftovers) ShellWindow back over the line cap (867); Folio/Deck status writers only watch the focused editor (unfocused window status stale until focused); tests missing for the video options prompt, image-only drop centring, ribbon keepTab, high-contrast detection (fake system settings), hidden-text print; live checks of _GTK_EDGE_CONSTRAINTS (needs a tiling WM) and the read-only portal.
-- (2026-12-20, gaps2) Folio normal print may include hidden runs: in a headless test a run made hidden through
-  `FolioEditor.Change` was printed by `BuildPrintable` without "Print hidden text". Recheck and fix the print path.
+- Done 2026-12-20 (queue block F6): hidden runs set through `FolioEditor.Change` printed because `Change` did not mark the editor's layout stale (the print path reused the old layout); it now does. Normal print and PDF (same printable and renderer) leave hidden runs out, the screen renderer never draws them (`FolioPrintMarkupTests`).
 - (2026-12-20, gaps2) No dedicated test yet for per-window Folio/Deck status writes (needs a per-window status fake).
 

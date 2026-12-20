@@ -155,4 +155,38 @@ public sealed class MacroEditorUnsavedCodeTests
         Escape(view.GetVisualDescendants().OfType<TextBox>().First(box => box.PlaceholderText == "name"));
         Assert.False(host.IsDialogOpen);
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Delete_asks_for_a_second_click_before_removing_the_macro() => Session.Dispatch(() =>
+    {
+        var (host, view, library, _) = Open(new Answers());
+
+        Click(view, "delete");
+        Assert.NotNull(library.Find("First"));
+        Assert.DoesNotContain(view.GetVisualDescendants().OfType<Button>(), button => Equals(button.Content, "delete") && button.IsVisible);
+
+        Click(view, "deleteConfirm");
+        Assert.Null(library.Find("First"));
+        Assert.NotNull(library.Find("Second"));
+        host.Close(null);
+        Dispatcher.UIThread.RunJobs();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Syntax_colours_come_from_the_theme() => Session.Dispatch(() =>
+    {
+        var (host, view, _, _) = Open(new Answers(UnsavedMacroDecision.Discard));
+        view.Source = "// note";
+        Dispatcher.UIThread.RunJobs();
+        var editor = view.GetVisualDescendants().OfType<AvaloniaEdit.TextEditor>().Single();
+        editor.UpdateLayout();
+        var textView = editor.TextArea.TextView;
+        var themed = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Magenta);
+        view.Resources[PulseOffice.UI.Theming.Palette.Keys.TextSecondary] = themed;
+
+        Assert.Contains(textView.LineTransformers, transformer => transformer is ThemedHighlightingColorizer);
+        Assert.Equal(themed.Color, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(textView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(1)).Elements[0].TextRunProperties.ForegroundBrush).Color);
+        host.Close(null);
+        Dispatcher.UIThread.RunJobs();
+    }, CancellationToken.None);
 }

@@ -621,6 +621,8 @@ public sealed class FolioEditor : IDisposable
     private bool Done(Action change)
     {
         change();
+        _dirty = true;
+        _live = null;
         Normalize();
         Changed?.Invoke(this, EventArgs.Empty);
         return true;

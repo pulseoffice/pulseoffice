@@ -40,6 +40,20 @@ public sealed class FolioPrintMarkupTests
         Assert.True(paragraph.Content.Runs.All(run => run.Hidden == true));
     }, CancellationToken.None);
 
+    [Fact]
+    public Task Normal_printing_leaves_out_the_hidden_runs() => FolioScene.Session.Dispatch(() =>
+    {
+        var scene = new FolioScene();
+        scene.Type("visible secret");
+        var paragraph = scene.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().First();
+        scene.Editor.Change(() => paragraph.Content = paragraph.Content.WithRuns([.. paragraph.Content.Runs.Select(run => run with { Hidden = true })]));
+        var open = new PulseOffice.Shell.OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Documents, "Folio1", scene.View, scene.History) { Model = scene.Document };
+        var operations = scene.Services.GetServices<PulseOffice.Shell.IDocumentOperations>().Single(candidate => candidate.Module == PulseOffice.Foundation.Modules.ModuleKind.Documents);
+
+        Assert.DoesNotContain("secret", Printed(operations.BuildPrintable(open)!), StringComparison.Ordinal);
+        Assert.DoesNotContain("secret", Printed(operations.BuildPrintable(open, new PrintContent(0, false, false))!), StringComparison.Ordinal);
+    }, CancellationToken.None);
+
     private static string Printed(IPrintableDocument printable)
     {
         var canvas = new RecordingCanvas(printable.PageSize(0));
