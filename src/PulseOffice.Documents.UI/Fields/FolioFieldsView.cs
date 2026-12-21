@@ -450,18 +450,15 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
     }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
      .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
-    private Grid ThreeColumns(Control first, Control second, Control third)
+    private Control ThreeColumns(Control first, Control second, Control third)
     {
-        var grid = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("180,230,*"),
-        }.Sized(Grid.HeightProperty, m => 340 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
+        var grid = new Grid().SizedColumns("180,230,*").Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(second, 1);
         Grid.SetColumn(third, 2);
         grid.Children.Add(first);
         grid.Children.Add(second);
         grid.Children.Add(third);
-        return grid;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(grid, 340);
     }
 
     private Control Docked(Control control, Dock dock)

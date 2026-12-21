@@ -43,7 +43,7 @@ public static class DesignTokens
 
     private static readonly Metrics Touch = new(
         TitleBarHeight: 48, StatusBarHeight: 32,
-        RowHeight: 38, ControlHeight: 38, IconSize: 22,
+        RowHeight: 40, ControlHeight: 40, IconSize: 22,
         SpacingSmall: 8, SpacingMedium: 16, SpacingLarge: 24,
         FontSize: 14, RadiusTight: 6, RadiusSoft: 16, DialogScale: 1.25);
 
@@ -76,6 +76,12 @@ public static class DesignTokens
         public double FontSizeHeading => FontSize + 4;
 
         public double FontSizeDisplay => FontSize + 14;
+
+        public double TargetHeight => this == Compact ? 0 : ControlHeight;
+
+        public double Scaled(double compactLength) => Math.Round(compactLength * DialogScale);
+
+        public double IconOf(double compactSize) => Math.Round(compactSize * IconSize / For(InterfaceDensity.Compact).IconSize);
 
         public double LineHeight => Math.Round(FontSize * 1.45);
     }

@@ -15,7 +15,7 @@ public sealed class ListStateView : UserControl
 {
     private readonly IIconCatalog? _icons;
     private readonly ContentControl _glyph = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly ProgressBar _progress = new() { IsIndeterminate = true, Width = 160, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly ProgressBar _progress = new ProgressBar { IsIndeterminate = true, HorizontalAlignment = HorizontalAlignment.Center }.Sized(ProgressBar.WidthProperty, m => m.Scaled(160));
     private readonly TextBlock _title = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontWeight = FontWeight.SemiBold };
     private readonly TextBlock _line = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
     private readonly Button _action;
@@ -42,11 +42,10 @@ public sealed class ListStateView : UserControl
 
         Content = new StackPanel
         {
-            MaxWidth = 340,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _glyph, _progress, _title, _line, _action },
-        }
+        }.Sized(StackPanel.MaxWidthProperty, m => m.Scaled(340))
             .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
             .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge));
 

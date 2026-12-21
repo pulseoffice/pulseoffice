@@ -44,10 +44,9 @@ public sealed class HeaderFooterZonesEditor : UserControl
                 PlaceholderText = texts[keys[index]],
                 AcceptsReturn = true,
                 TextWrapping = TextWrapping.Wrap,
-                Height = 54,
                 TextAlignment = index switch { 0 => TextAlignment.Left, 1 => TextAlignment.Center, _ => TextAlignment.Right },
                 VerticalContentAlignment = VerticalAlignment.Top,
-            }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
+            }.Sized(TextBox.HeightProperty, m => m.Scaled(54)).Sized(TextBox.FontSizeProperty, m => m.FontSize);
             AutomationProperties.SetName(zone, title + " — " + texts[keys[index]]);
             var captured = zone;
             zone.GotFocus += (_, _) => _target = captured;
@@ -67,9 +66,8 @@ public sealed class HeaderFooterZonesEditor : UserControl
         {
             ItemsSource = presets.Select(preset => preset.Label).ToList(),
             PlaceholderText = texts["headerFooter.presets"],
-            MinWidth = 180,
             HorizontalAlignment = HorizontalAlignment.Right,
-        }.Sized(ComboBox.FontSizeProperty, m => m.FontSizeSmall + 0.5);
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(180)).Sized(ComboBox.FontSizeProperty, m => m.FontSizeSmall + 0.5);
         AutomationProperties.SetName(_presetBox, title + " — " + texts["headerFooter.presets"]);
         _presetBox.SelectionChanged += (_, _) =>
         {
@@ -95,7 +93,7 @@ public sealed class HeaderFooterZonesEditor : UserControl
         foreach (var field in fields)
         {
             var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
-            if (icons?.Find(field.Icon) is { } glyph) face.Children.Add(new IconView(glyph, 14) { VerticalAlignment = VerticalAlignment.Center });
+            if (icons?.Find(field.Icon) is { } glyph) face.Children.Add(new IconView(glyph, m => m.IconSize - 2) { VerticalAlignment = VerticalAlignment.Center });
             face.Children.Add(new TextBlock { Text = field.Label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5));
             var button = new Button { Content = face, Padding = new Thickness(8, 3), Focusable = true };
             button.Classes.Add("dialogQuiet");

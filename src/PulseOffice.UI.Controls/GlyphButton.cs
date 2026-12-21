@@ -15,7 +15,7 @@ public sealed class GlyphButton : Button
     {
         ArgumentNullException.ThrowIfNull(glyph);
         ArgumentNullException.ThrowIfNull(run);
-        Content = new IconView(glyph, GlyphSize);
+        Content = new IconView(glyph, m => m.IconOf(GlyphSize));
         this.Sized(WidthProperty, m => m.ControlHeight + 2).Sized(HeightProperty, m => m.ControlHeight);
         Padding = new Thickness(0);
         HorizontalContentAlignment = HorizontalAlignment.Center;

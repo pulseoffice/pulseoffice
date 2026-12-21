@@ -52,8 +52,7 @@ public sealed class BreadcrumbBar : UserControl
         FontWeight = FontWeight.SemiBold,
         VerticalAlignment = VerticalAlignment.Center,
         TextTrimming = TextTrimming.CharacterEllipsis,
-        MaxWidth = 220,
-    }
+    }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(220))
         .Sized(TextBlock.FontSizeProperty, m => m.FontSize)
         .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall / 2, 0));
 
@@ -61,7 +60,7 @@ public sealed class BreadcrumbBar : UserControl
     {
         var button = new Button
         {
-            Content = new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 160 },
+            Content = new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(160)),
             BorderThickness = default,
             VerticalAlignment = VerticalAlignment.Center,
         }

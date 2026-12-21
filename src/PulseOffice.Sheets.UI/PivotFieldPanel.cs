@@ -62,8 +62,8 @@ public sealed class PivotFieldPanel : UserControl
         sourceCaption.IsVisible = Source.IsVisible;
 
         Settings = new PivotFieldSettingsPanel(model, kit, previewer);
-        var update = new DockPanel { LastChildFill = false, Children = { _deferred, UpdateButton } };
-        DockPanel.SetDock(UpdateButton, Dock.Right);
+        var update = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { _deferred, UpdateButton } }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
+        Grid.SetColumn(UpdateButton, 1);
         Content = new StackPanel
         {
             Children = { kit.Note(kit["pivot.panel.explanation"]), sourceCaption, Source, Editor.Fields, Editor.Zones, _note, update, Settings },

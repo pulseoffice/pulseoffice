@@ -87,9 +87,8 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
         var layout = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("198,190,*"),
             RowDefinitions = new RowDefinitions("Auto,*"),
-        }.Sized(Grid.HeightProperty, m => 360 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        }.SizedColumns("198,190,*").Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         _search.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
         Grid.SetColumnSpan(_search, 3);
@@ -111,7 +110,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         layout.Children.Add(functions);
         layout.Children.Add(detail);
 
-        return layout;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(layout, 360);
     }
 
     public IReadOnlyList<FunctionCategoryEntry> Categories => _categories.ItemsSource as IReadOnlyList<FunctionCategoryEntry> ?? [];
@@ -349,7 +348,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         ToolTip.SetTip(name, label);
         Grid.SetColumn(box, 1);
-        return new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), Children = { name, box } }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
+        return new Grid { Children = { name, box } }.SizedColumns("110,*").Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
     }
 
     private string CategoryLabel(string category) =>

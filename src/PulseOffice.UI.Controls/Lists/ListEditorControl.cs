@@ -124,10 +124,7 @@ public sealed class ListEditorControl : UserControl
 
     private Control Row(int index)
     {
-        var grid = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("28,*,Auto"),
-        }
+        var grid = new Grid().SizedColumns("28,*,Auto")
             .Sized(Grid.MinHeightProperty, m => m.ControlHeight + 6)
             .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall)
             .Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, 2));

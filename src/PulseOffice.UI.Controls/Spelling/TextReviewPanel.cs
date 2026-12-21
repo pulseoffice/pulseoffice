@@ -373,6 +373,7 @@ public sealed class TextReviewPanel : UserControl
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
         Grid.SetColumn(code, 1);
         grid.Children.Add(code);
+        ToolTip.SetTip(grid, choice.Name);
         AutomationProperties.SetName(grid, $"{choice.Name} ({choice.Code})");
         return grid;
     }
@@ -414,7 +415,7 @@ public sealed class TextReviewPanel : UserControl
             VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-        }.Sized(Button.MinHeightProperty, m => m.ControlHeight + 2);
+        }.Sized(Button.MinHeightProperty, m => m.ControlHeight);
         AutomationProperties.SetName(button, _texts[textKey]);
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");
         button.Click += (_, _) => run();

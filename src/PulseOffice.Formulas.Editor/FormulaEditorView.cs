@@ -29,7 +29,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
     private readonly ListBox _entries = new();
     private readonly FormulaDocumentationPanel _detail;
     private readonly WrapPanel _palette = new();
-    private readonly StackPanel _categories = new() { Orientation = Orientation.Horizontal, Spacing = 2 };
+    private readonly WrapPanel _categories = new() { ItemSpacing = 2, LineSpacing = 2 };
 
     private IReadOnlyList<FormulaEntry> _shown = [];
     private ParsedFormula _parsed;
@@ -164,7 +164,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         right.Children.Add(entries);
         right.Children.Add(_detail);
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,300") };
+        var layout = new Grid().SizedColumns("*,300");
 
         Grid.SetColumn(left, 0);
         Grid.SetColumn(right, 1);
@@ -235,9 +235,8 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
                     Text = entry.Label,
                     HorizontalAlignment = HorizontalAlignment.Center,
                 }.Sized(TextBlock.FontSizeProperty, m => entry.Label.Length > 3 ? m.FontSizeSmall : m.FontSize + 2),
-                MinWidth = 38,
                 Padding = new Thickness(7, 3),
-            }.Sized(Button.MinHeightProperty, m => m.ControlHeight + 2);
+            }.Sized(Button.MinWidthProperty, m => m.Scaled(38)).Sized(Button.MinHeightProperty, m => m.ControlHeight + 2);
 
             ToolTip.SetTip(button, snippet);
 
@@ -267,7 +266,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
     {
         var name = new TextBlock { Text = ItemName(entry), TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         Grid.SetColumn(name, 1);
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("52,*") };
+        var row = new Grid().SizedColumns("52,*");
         row.Children.Add(new TextBlock { Text = entry.Label, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         row.Children.Add(name);
         Avalonia.Automation.AutomationProperties.SetName(row, ItemName(entry));

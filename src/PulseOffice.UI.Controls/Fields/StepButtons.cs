@@ -33,15 +33,14 @@ public sealed class StepButtons : Border
     {
         var button = new Button
         {
-            Width = ButtonWidth,
             Padding = new Thickness(0),
             CornerRadius = new CornerRadius(0),
             BorderThickness = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
-            Content = new IconView(chevron, ChevronSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
-        }.Sized(Avalonia.Controls.Button.HeightProperty, m => (m.ControlHeight - 2) / 2);
+            Content = new IconView(chevron, m => m.IconOf(ChevronSize)).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
+        }.Sized(Avalonia.Controls.Button.WidthProperty, m => m.IconOf(ButtonWidth)).Sized(Avalonia.Controls.Button.HeightProperty, m => (m.ControlHeight - 2) / 2);
         button.Classes.Add("ribbon");
         if (name is { Length: > 0 }) AutomationProperties.SetName(button, name);
         button.Click += (_, _) => run();

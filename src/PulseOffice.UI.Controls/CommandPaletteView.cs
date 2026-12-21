@@ -87,7 +87,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
         list.Children.Add(_results);
         list.Children.Add(_empty);
 
-        var layout = new StackPanel { MinWidth = 560 }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        var layout = new StackPanel().Sized(StackPanel.MinWidthProperty, m => m.Scaled(560)).Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         layout.Children.Add(_query);
         layout.Children.Add(list);
         layout.Children.Add(_reason);
@@ -257,22 +257,21 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
             ? null
             : (command.IconKey is { Length: > 0 } key ? _icons.Find(key) : null) ?? _icons.Find(command.Id.Value);
 
-        if (geometry is null) return new Border { Width = IconSize + 10, Height = IconSize + 10 };
+        if (geometry is null) return new Border().Sized(Border.WidthProperty, m => m.IconOf(IconSize) + 10).Sized(Border.HeightProperty, m => m.IconOf(IconSize) + 10);
 
         return new Border
         {
-            Width = IconSize + 10,
-            Height = IconSize + 10,
             VerticalAlignment = VerticalAlignment.Center,
-            Child = new IconView(geometry, IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+            Child = new IconView(geometry, m => m.IconOf(IconSize)) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        }.Sized(Border.WidthProperty, m => m.IconOf(IconSize) + 10).Sized(Border.HeightProperty, m => m.IconOf(IconSize) + 10)
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
     }
 
     private Control SearchGlyph() =>
         _icons?.Find("ui.search") is { } geometry
             ? new Border
             {
-                Child = new IconView(geometry, 16) { VerticalAlignment = VerticalAlignment.Center }
+                Child = new IconView(geometry, m => m.IconSize) { VerticalAlignment = VerticalAlignment.Center }
                     .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
             }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0))
             : new Border();

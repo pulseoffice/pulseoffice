@@ -56,7 +56,7 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
         };
         _grid = new TableSizeGrid(designer.Size) { HorizontalAlignment = HorizontalAlignment.Center };
         _grid.Picked += (_, _) => _grid.Focus();
-        _preview = new TableLookPreview(designer.Look) { Height = PreviewHeight, MaxRowHeight = PreviewRowHeight }.Sized(TableLookPreview.MarginProperty, m => new Thickness(m.SpacingMedium));
+        _preview = new TableLookPreview(designer.Look) { MaxRowHeight = PreviewRowHeight }.Sized(TableLookPreview.HeightProperty, m => m.Scaled(PreviewHeight)).Sized(TableLookPreview.MarginProperty, m => new Thickness(m.SpacingMedium));
         _gallery = new ThumbnailGallery<int>(
             [.. Enumerable.Range(0, designer.Looks.Count).Select(index => new ThumbnailGalleryItem<int>(index, services.Names.Name(designer.Looks[index])))],
             new TableLookPainter(designer.Looks, designer),
@@ -80,7 +80,7 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
         Focusable = true;
         Avalonia.Automation.AutomationProperties.SetName(this, Texts[request.TitleKey]);
         AddHandler(KeyDownEvent, Keys, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        Content = Layout();
+        Content = new PulseOffice.UI.Controls.Dialogs.DialogScroller(Layout());
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(Texts[request.ConfirmKey], Confirm, primary: true);
@@ -110,7 +110,7 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
 
     private Control Layout()
     {
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{LeftWidth},Auto,*") };
+        var layout = new Grid().SizedColumns($"{LeftWidth},Auto,*");
         var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var right = Right();

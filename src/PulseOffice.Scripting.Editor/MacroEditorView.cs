@@ -165,6 +165,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
             .WithCancel(_texts["close"], () => _ = LeaveCodeAsync(Finish));
 
         _language.MinWidth = 0;
+        _language.ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed;
         _language.HorizontalAlignment = HorizontalAlignment.Stretch;
 
         var source = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
@@ -251,8 +252,8 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _topics.Sized(ListBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
 
         var layout = _library is null
-            ? new Grid { ColumnDefinitions = new ColumnDefinitions("*,320") }
-            : new Grid { ColumnDefinitions = new ColumnDefinitions("240,*,320") };
+            ? new Grid().SizedColumns("*,320")
+            : new Grid().SizedColumns("240,*,320");
 
         if (_library is not null)
         {

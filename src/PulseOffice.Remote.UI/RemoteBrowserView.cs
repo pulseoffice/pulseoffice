@@ -116,11 +116,11 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
             .WithAction(_texts[_saving ? "remote.saveAction" : "remote.openAction"], Confirm, out var primary, primary: true);
         _primary = primary;
 
-        _layout.ColumnDefinitions = new ColumnDefinitions("220,*");
+        _layout.SizedColumns("220,*");
         _layout.RowDefinitions = new RowDefinitions("*,Auto");
         _layout.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         _layout.Sized(Grid.HeightProperty, m => 420 * m.DialogScale);
-        _layout.MinWidth = 640;
+        _layout.Sized(Avalonia.Layout.Layoutable.MinWidthProperty, m => m.Scaled(640));
 
         Grid.SetColumn(_archives, 0);
         Grid.SetRowSpan(_archives, 2);

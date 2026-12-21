@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Documents.Blocks;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
 
@@ -22,8 +23,8 @@ public sealed class TablePlacementPreview : Control
 
     public TablePlacementPreview()
     {
-        Width = 200;
-        Height = 220;
+        this.Sized(WidthProperty, m => m.Scaled(200));
+        this.Sized(HeightProperty, m => m.Scaled(220));
     }
 
     public TablePlacementSketch Sketch

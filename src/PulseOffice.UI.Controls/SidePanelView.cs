@@ -35,6 +35,8 @@ public interface ISidePanelHost
 
 public sealed class SidePanelView : UserControl, ISidePanelHost
 {
+    private const double PanelWidth = 280;
+
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog? _icons;
     private readonly List<SidePanelPage> _pages = [];
@@ -72,7 +74,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
         var close = new Button
         {
-            Content = new IconView(InterfaceGlyphs.Close, 12),
+            Content = new IconView(InterfaceGlyphs.Close, m => m.IconSize - 4),
             Classes = { "dialogClose" },
             VerticalAlignment = VerticalAlignment.Center,
         }
@@ -100,7 +102,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         layout.Children.Add(_tabs);
         layout.Children.Add(_body);
 
-        Width = 280;
+        this.Sized(WidthProperty, m => PanelWidth * m.DialogScale);
         IsVisible = false;
         Styles.Add(new Avalonia.Styling.Style(selector => Avalonia.Styling.Selectors.OfType<ComboBox>(selector)) { Setters = { new Avalonia.Styling.Setter(MinWidthProperty, 0d) } });
         Styles.Add(new Avalonia.Styling.Style(selector => Avalonia.Styling.Selectors.OfType<NumericUpDown>(selector)) { Setters = { new Avalonia.Styling.Setter(MinWidthProperty, 0d) } });

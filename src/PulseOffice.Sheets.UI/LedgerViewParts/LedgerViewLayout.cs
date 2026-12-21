@@ -58,6 +58,7 @@ internal sealed class LedgerViewLayout(PulseOffice.Localization.ITextCatalog tex
             FontStyle = FontStyle.Italic,
             VerticalAlignment = VerticalAlignment.Top,
         }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSize + 2)
             .Sized(TextBlock.HeightProperty, LineHeight)
             .Sized(TextBlock.LineHeightProperty, LineHeight)
             .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, 0))

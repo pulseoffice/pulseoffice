@@ -47,7 +47,7 @@ public sealed class RemoteView : UserControl, IDialogContent, IDialogFooterOwner
             ColumnDefinitions = new ColumnDefinitions("Auto,*"),
             Children =
             {
-                new QrCodeView(qr) { Width = 200, Height = 200 },
+                new QrCodeView(qr).Sized(QrCodeView.HeightProperty, m => m.Scaled(200)).Sized(QrCodeView.WidthProperty, m => m.Scaled(200)),
                 new StackPanel
                 {
                     [Grid.ColumnProperty] = 1,
@@ -57,7 +57,7 @@ public sealed class RemoteView : UserControl, IDialogContent, IDialogFooterOwner
                         new TextBlock { Text = texts["remote.address"] }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                         new SelectableTextBlock { Text = endpoint.Url, FontFamily = new FontFamily("Menlo, Consolas, monospace") },
                         new TextBlock { Text = texts["remote.pin"] }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                        new TextBlock { Text = endpoint.Pin, FontSize = 30, FontWeight = FontWeight.SemiBold, LetterSpacing = 6 },
+                        new TextBlock { Text = endpoint.Pin, FontWeight = FontWeight.SemiBold, LetterSpacing = 6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay + 4),
                         new TextBlock { Text = texts[presenting ? "remote.presenting" : "remote.waiting"], TextWrapping = TextWrapping.Wrap }
                             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                     },

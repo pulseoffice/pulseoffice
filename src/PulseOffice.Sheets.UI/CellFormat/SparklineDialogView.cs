@@ -121,7 +121,7 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
             Refresh();
         };
 
-        _preview = new SparklineSample(services.Painter, Points, () => _kind, () => _style) { Width = 200, Height = 56 };
+        _preview = new SparklineSample(services.Painter, Points, () => _kind, () => _style).Sized(SparklineSample.HeightProperty, m => m.Scaled(56)).Sized(SparklineSample.WidthProperty, m => m.Scaled(200));
         AutomationProperties.SetName(_preview, texts["format.preview"]);
         _data.LostFocus += (_, _) => Refresh();
         _data.KeyUp += (_, _) => Refresh();

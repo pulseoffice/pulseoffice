@@ -58,7 +58,7 @@ public sealed class StylesPanel : UserControl
             Content = Icon("panel.filter"),
         }
             .Sized(Button.WidthProperty, m => m.ControlHeight + 2)
-            .Sized(Button.HeightProperty, m => m.ControlHeight + 2);
+            .Sized(Button.HeightProperty, m => m.ControlHeight);
         _filter.Classes.Add("ribbon");
         _filter.Click += (_, _) => OpenFilterMenu();
 

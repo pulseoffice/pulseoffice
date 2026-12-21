@@ -31,7 +31,7 @@ public sealed class TabOverlays()
         }
             .Sized(TextBox.MinWidthProperty, m => Math.Max(bounds.Width + m.SpacingLarge * 2, 90))
             .Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingSmall, 0));
-        var note = new TextBlock { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 260 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 2))
+        var note = new TextBlock { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(260)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 2))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         var noteFrame = new Border
         {

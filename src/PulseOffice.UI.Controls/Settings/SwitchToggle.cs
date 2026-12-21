@@ -36,8 +36,7 @@ public sealed class SwitchToggle : Control
 
     public SwitchToggle()
     {
-        Width = TrackWidth;
-        Height = TrackHeight;
+        this.Sized(WidthProperty, m => m.IconOf(TrackWidth)).Sized(HeightProperty, m => m.IconOf(TrackHeight));
         Cursor = new Cursor(StandardCursorType.Hand);
         Bind(AccentProperty, this.GetResourceObservable("PulseAccent"));
         Bind(TrackProperty, this.GetResourceObservable(Palette.Keys.FieldBorder));
@@ -72,12 +71,14 @@ public sealed class SwitchToggle : Control
 
     public override void Render(DrawingContext context)
     {
-        var track = new Rect(0, 0, TrackWidth, TrackHeight);
+        var scale = Bounds.Height / TrackHeight;
+        using var grown = context.PushTransform(Matrix.CreateScale(scale, scale));
+        var track = new Rect(0, 0, Bounds.Width / scale, TrackHeight);
         var radius = TrackHeight / 2;
         var knobSize = TrackHeight - KnobInset * 2;
-        var knobX = IsOn ? TrackWidth - KnobInset - knobSize : KnobInset;
+        var knobX = IsOn ? track.Width - KnobInset - knobSize : KnobInset;
 
-        using var _ = context.PushOpacity(IsEffectivelyEnabled ? 1 : 0.45);
+        using var dimmed = context.PushOpacity(IsEffectivelyEnabled ? 1 : 0.45);
         if (IsOn)
         {
             context.DrawRectangle(Accent, null, track, radius, radius);

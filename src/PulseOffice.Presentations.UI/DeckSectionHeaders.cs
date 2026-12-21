@@ -66,7 +66,7 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
             var folded = folding.IsFolded(section);
             var chevron = new Button
             {
-                Content = new IconView(folded ? InterfaceGlyphs.ChevronRight : InterfaceGlyphs.ChevronDown, 10)
+                Content = new IconView(folded ? InterfaceGlyphs.ChevronRight : InterfaceGlyphs.ChevronDown, m => m.IconSize - 6)
                     .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
                 Padding = new Thickness(2),
                 Background = Brushes.Transparent,

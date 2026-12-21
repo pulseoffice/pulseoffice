@@ -7,6 +7,7 @@ using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Shell;
 
@@ -109,7 +110,7 @@ public sealed class FolioMailMergeFlow(
         AutomationProperties.SetName(add, texts["flow.fields.insert"]);
         if (data is { Columns.Count: > 0 })
         {
-            var list = new ListBox { ItemsSource = data.Columns.ToList(), Height = 220, SelectedIndex = 0 };
+            var list = new ListBox { ItemsSource = data.Columns.ToList(), SelectedIndex = 0 }.Sized(ListBox.HeightProperty, m => m.Scaled(220));
             list.Classes.Add("compact");
             AutomationProperties.SetName(list, texts["folio.mailMerge.column"]);
             void Insert()

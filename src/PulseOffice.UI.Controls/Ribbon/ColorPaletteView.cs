@@ -91,14 +91,12 @@ public sealed class ColorPaletteView : UserControl
 
         var button = new Button
         {
-            Width = SwatchSize,
-            Height = SwatchSize,
             Padding = default,
             BorderThickness = new Thickness(selected ? 2 : 1),
             Background = Color.TryParse(colour, out var parsed) ? new SolidColorBrush(parsed) : Brushes.Transparent,
             CornerRadius = new CornerRadius(2),
             [ToolTip.TipProperty] = colour,
-        };
+        }.Sized(Button.HeightProperty, m => m.Scaled(SwatchSize)).Sized(Button.WidthProperty, m => m.Scaled(SwatchSize));
 
         button.Classes.Add("swatch");
         button.Themed(Button.BorderBrushProperty, selected ? "PulseAccent" : Palette.Keys.Border);

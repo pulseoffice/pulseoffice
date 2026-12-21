@@ -51,10 +51,10 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
     private readonly ThumbnailGallery<ListPreset> _gallery;
     private readonly ListBox _levelList;
     private readonly ComboBox _numbering;
-    private readonly TextBox _bullet = new() { Width = 56, HorizontalAlignment = HorizontalAlignment.Left, MaxLength = 2, HorizontalContentAlignment = HorizontalAlignment.Center };
-    private readonly TextBox _prefix = new() { Width = 96, HorizontalAlignment = HorizontalAlignment.Left };
-    private readonly TextBox _suffix = new() { Width = 96, HorizontalAlignment = HorizontalAlignment.Left };
-    private readonly TextBox _separator = new() { Width = 96, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly TextBox _bullet = new TextBox { HorizontalAlignment = HorizontalAlignment.Left, MaxLength = 2, HorizontalContentAlignment = HorizontalAlignment.Center }.Sized(TextBox.WidthProperty, m => m.Scaled(56));
+    private readonly TextBox _prefix = new TextBox { HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(96));
+    private readonly TextBox _suffix = new TextBox { HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(96));
+    private readonly TextBox _separator = new TextBox { HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(96));
     private readonly ComboBox _follow;
     private readonly ComboBox _alignment;
     private readonly ComboBox _restart;
@@ -67,7 +67,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
     private readonly DialogRow? _pictureRow;
     private const double GalleryTileWidth = 104;
 
-    private readonly Image _picturePreview = new() { Width = 20, Height = 20, Stretch = Avalonia.Media.Stretch.Uniform };
+    private readonly Image _picturePreview = new Image { Stretch = Avalonia.Media.Stretch.Uniform }.Sized(Image.HeightProperty, m => m.Scaled(20)).Sized(Image.WidthProperty, m => m.Scaled(20));
     private readonly Button _removePicture = new();
     private Avalonia.Media.Imaging.Bitmap? _pictureBitmap;
     private IReadOnlyList<ListLevelFormat> _levels;
@@ -102,9 +102,8 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         {
             ItemsSource = Enumerable.Range(1, request.Levels.Count).Select(number => number.ToString(culture)).ToList(),
             SelectedIndex = _level,
-            Width = 52,
             VerticalAlignment = VerticalAlignment.Stretch,
-        };
+        }.Sized(ListBox.WidthProperty, m => m.Scaled(52));
         AutomationProperties.SetName(_levelList, texts["textFormat.list.level"]);
         _levelList.SelectionChanged += (_, _) =>
         {

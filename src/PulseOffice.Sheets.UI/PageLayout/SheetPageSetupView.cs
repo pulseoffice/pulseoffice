@@ -168,7 +168,7 @@ public sealed class SheetPageSetupView
 
     private TwoPaneDialogLayout Layout()
     {
-        var preview = new PagePreview(_services.Sketches) { Width = 190, Height = 250 };
+        var preview = new PagePreview(_services.Sketches).Sized(PagePreview.HeightProperty, m => m.Scaled(250)).Sized(PagePreview.WidthProperty, m => m.Scaled(190));
         AutomationProperties.SetName(preview, _texts["page.preview"]);
         _previews.Add(preview);
         preview.Sketch = Sketch();

@@ -85,7 +85,7 @@ public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Pan
         {
             Children =
             {
-                new TextBlock { Text = request.Explanation, TextWrapping = TextWrapping.Wrap }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                new TextBlock { Text = request.Explanation, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 2).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _gallery,
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
@@ -94,7 +94,7 @@ public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Pan
         {
             _name = inPanel
                 ? new TextBox { HorizontalAlignment = HorizontalAlignment.Stretch }
-                : new TextBox { Width = 280, HorizontalAlignment = HorizontalAlignment.Left };
+                : new TextBox { HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(280));
             AutomationProperties.SetName(_name, prompt);
             var row = new StackPanel
             {

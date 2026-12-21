@@ -9,6 +9,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using PulseOffice.Localization;
 using PulseOffice.Platform.Media;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Objects;
 
@@ -21,7 +22,7 @@ public sealed class MediaView : UserControl, IDisposable
     private readonly ITextCatalog _texts;
     private readonly Lock _gate = new();
     private readonly Image _picture = new() { Stretch = Stretch.Uniform };
-    private readonly Button _toggle = new() { MinWidth = 36, Padding = new Thickness(6, 2) };
+    private readonly Button _toggle = new Button { Padding = new Thickness(6, 2) }.Sized(Button.MinWidthProperty, m => m.Scaled(36));
     private readonly Slider _seek = new() { Minimum = 0, Maximum = 1, VerticalAlignment = VerticalAlignment.Center, SmallChange = 0.05, LargeChange = 0.1 };
     private readonly Border _bar;
     private WriteableBitmap? _bitmap;

@@ -25,6 +25,13 @@
     <Compile Include="../PulseOffice.Desktop.Tests/HeadlessDesktopSession.cs" Link="Shared/HeadlessDesktopSession.cs" />
     <Compile Include="../PulseOffice.Desktop.Tests/ClipboardProbe.cs" Link="Shared/ClipboardProbe.cs" />
     <Compile Include="../PulseOffice.Desktop.Sweep.Shared/CommandSweepTests.cs" Link="Shared/CommandSweepTests.cs" />
+    <Compile Include="../PulseOffice.Desktop.Sweep.Shared/SweepHarness.cs" Link="Shared/SweepHarness.cs" />
+    <Compile Include="../PulseOffice.Desktop.Sweep.Shared/SweepScenarios.cs" Link="Shared/SweepScenarios.cs" />
+    <Compile Include="../PulseOffice.Desktop.Sweep.Shared/SurfaceCommands.cs" Link="Shared/SurfaceCommands.cs" />
+    <Compile Include="../PulseOffice.Desktop.Sweep.Shared/LayoutScene.cs" Link="Shared/LayoutScene.cs" />
+    <Compile Include="../PulseOffice.Desktop.Sweep.Shared/LayoutRules.cs" Link="Shared/LayoutRules.cs" />
+    <Compile Include="../PulseOffice.Desktop.Sweep.Shared/DensityContexts.cs" Link="Shared/DensityContexts.cs" />
+    <Compile Include="../PulseOffice.Desktop.Sweep.Shared/DensitySweepTests.cs" Link="Shared/DensitySweepTests.cs" />
     <Compile Include="../Shared/UiThreadSession.cs" Link="Shared/UiThreadSession.cs" />
   </ItemGroup>
 

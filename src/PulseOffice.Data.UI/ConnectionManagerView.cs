@@ -106,9 +106,8 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         var layout = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("200,*"),
             RowDefinitions = new RowDefinitions("*,Auto"),
-        }.Sized(Grid.HeightProperty, m => 400 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        }.SizedColumns("200,*").Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         var sidebar = Sidebar();
         Grid.SetColumn(sidebar, 0);
@@ -130,7 +129,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         layout.Children.Add(editor);
         layout.Children.Add(outcome);
 
-        return layout;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(layout, 400);
     }
 
     private Control Sidebar()

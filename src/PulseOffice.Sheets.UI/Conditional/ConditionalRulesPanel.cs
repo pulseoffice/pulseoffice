@@ -72,7 +72,6 @@ public sealed class ConditionalRulesPanel : UserControl
         _actions.Invoked += (_, key) => Launch(key);
 
         _list.Classes.Add("panelList");
-        _list.MinHeight = 200;
         AutomationProperties.SetName(_list, texts["conditional.rules"]);
         _list.SelectionChanged += (_, _) => UpdateActions();
         _list.DoubleTapped += (_, _) => Launch(ActionEdit);
@@ -125,12 +124,9 @@ public sealed class ConditionalRulesPanel : UserControl
         var hint = new TextBlock { Text = texts["conditional.order.hint"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        Content = new StackPanel
-        {
-            Children = { _scope, _actions, frame, hint },
-        }
-            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
-            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall));
+        Content = new PulseOffice.UI.Controls.Panels.FlexibleStack(frame, _ => 200, _scope, _actions, frame, hint)
+            .Sized(PulseOffice.UI.Controls.Panels.FlexibleStack.SpacingProperty, m => m.SpacingMedium)
+            .Sized(PulseOffice.UI.Controls.Panels.FlexibleStack.MarginProperty, m => new Thickness(m.SpacingSmall));
         AutomationProperties.SetName(this, texts["conditional.rules"]);
         Refresh(_visible.Count > 0 ? 0 : -1);
     }
@@ -278,7 +274,7 @@ public sealed class ConditionalRulesPanel : UserControl
 
     private Control Row(ConditionalRule rule, int index)
     {
-        var preview = new ConditionalRulePreview(_services.Painting, _texts["conditional.sample"]) { Rule = rule, Width = 56, Height = 28 };
+        var preview = new ConditionalRulePreview(_services.Painting, _texts["conditional.sample"]) { Rule = rule }.Sized(ConditionalRulePreview.HeightProperty, m => m.Scaled(28)).Sized(ConditionalRulePreview.WidthProperty, m => m.Scaled(56));
         var description = _services.Catalog.Describe(rule, _texts);
         var title = new TextBlock { Text = description, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         var range = new TextBlock { Text = _texts.Format("conditional.appliesToValue", rule.RangeText), TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)

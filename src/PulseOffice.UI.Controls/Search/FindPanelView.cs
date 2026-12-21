@@ -98,7 +98,7 @@ public sealed class FindPanelView : UserControl
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        Content = new StackPanel
+        Content = new PulseOffice.UI.Controls.Dialogs.DialogScroller(new StackPanel
         {
             Children =
             {
@@ -111,7 +111,7 @@ public sealed class FindPanelView : UserControl
             },
         }
             .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
-            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium));
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium)));
     }
 
     public string Query

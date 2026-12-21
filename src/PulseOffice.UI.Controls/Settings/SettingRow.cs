@@ -12,6 +12,8 @@ namespace PulseOffice.UI.Controls.Settings;
 
 public sealed class SettingRow
 {
+    private const double FieldWidth = 220;
+
     private readonly SettingsViewServices _services;
     private readonly SettingField _field;
     private readonly Border _dot;
@@ -125,10 +127,9 @@ public sealed class SettingRow
 
         var control = new Panel
         {
-            Width = _field.IsWide ? double.NaN : 220,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _field.View },
-        };
+        }.Sized(Panel.WidthProperty, m => _field.IsWide ? double.NaN : m.Scaled(FieldWidth));
         _field.View.HorizontalAlignment = _field.IsWide ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
 
         var grid = new Grid
@@ -180,7 +181,7 @@ public sealed class SettingRow
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = _services.Icons.Find("ui.reset") is { } geometry
-                ? new IconView(geometry, 14).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
+                ? new IconView(geometry, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
                 : "↺",
         }
             .Sized(Button.WidthProperty, m => m.ControlHeight)

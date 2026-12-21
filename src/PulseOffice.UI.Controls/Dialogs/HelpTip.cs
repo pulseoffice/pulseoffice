@@ -82,8 +82,7 @@ public sealed class HelpTip : UserControl
         {
             Text = Help.Details,
             TextWrapping = TextWrapping.Wrap,
-            MaxWidth = 360,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(360)).Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
         var name = texts["help.more"];
         _more = new Button
@@ -106,8 +105,7 @@ public sealed class HelpTip : UserControl
                 {
                     Text = Help.Details,
                     TextWrapping = TextWrapping.Wrap,
-                    MaxWidth = 360,
-                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
+                }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(360)).Sized(TextBlock.FontSizeProperty, m => m.FontSize),
             },
         }
             .Sized(Button.WidthProperty, m => m.IconSize + 2)

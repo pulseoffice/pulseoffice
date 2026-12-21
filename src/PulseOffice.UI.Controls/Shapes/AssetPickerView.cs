@@ -131,7 +131,7 @@ public sealed class AssetPickerView : UserControl, IDialogContent
     {
         var button = new Button
         {
-            Content = new AssetPreview(_outlines, asset) { Width = 32, Height = 32 },
+            Content = new AssetPreview(_outlines, asset).Sized(AssetPreview.HeightProperty, m => m.Scaled(32)).Sized(AssetPreview.WidthProperty, m => m.Scaled(32)),
             [ToolTip.TipProperty] = asset.Name,
         }
             .Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall / 2))

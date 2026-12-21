@@ -39,10 +39,9 @@ public sealed class StylePreviewPainter(ITextDecorationFactory? decorations = nu
         {
             guides.Children.Add(new Border
             {
-                Width = Indent,
                 BorderThickness = new Thickness(1, 0, 0, 0),
                 Margin = new Thickness(4, 0, 0, 0),
-            }.Themed(Border.BorderBrushProperty, Palette.Keys.Border));
+            }.Sized(Border.WidthProperty, m => m.Scaled(Indent)).Themed(Border.BorderBrushProperty, Palette.Keys.Border));
         }
         Grid.SetColumn(guides, 1);
         grid.Children.Add(guides);
@@ -51,13 +50,11 @@ public sealed class StylePreviewPainter(ITextDecorationFactory? decorations = nu
         {
             var chip = new Border
             {
-                Width = 14,
-                Height = 14,
                 CornerRadius = new CornerRadius(3),
                 VerticalAlignment = VerticalAlignment.Center,
                 Background = new SolidColorBrush(fill),
                 BorderThickness = new Thickness(1),
-            }.Sized(Border.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
+            }.Sized(Border.HeightProperty, m => m.Scaled(14)).Sized(Border.WidthProperty, m => m.Scaled(14)).Sized(Border.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
             if (preview.SwatchBorder is { } edge && Parse(edge) is { } line) chip.BorderBrush = new SolidColorBrush(line);
             else chip.Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
             Grid.SetColumn(chip, 2);
@@ -66,6 +63,7 @@ public sealed class StylePreviewPainter(ITextDecorationFactory? decorations = nu
 
         var title = new TextBlock
         {
+            Classes = { "sample" },
             Text = row.Entry.Title,
             FontWeight = preview?.Bold == true ? FontWeight.Bold : FontWeight.Normal,
             FontStyle = preview?.Italic == true ? FontStyle.Italic : FontStyle.Normal,

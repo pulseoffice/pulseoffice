@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Tabs;
 using PulseOffice.UI.Controls.Theming;
@@ -14,7 +15,7 @@ public sealed record DialogTab(string Title, Func<Control> Build);
 
 public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFooterOwner
 {
-    private readonly List<(string Title, Control Content)> _tabs = [];
+    private readonly List<(string Title, DialogScroller Page)> _tabs = [];
     private readonly PageTabStrip _strip;
     private readonly Grid _host = new();
     private readonly Func<object?> _collect;
@@ -37,9 +38,9 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
 
         foreach (var tab in tabs)
         {
-            var content = tab.Build();
-            _tabs.Add((tab.Title, content));
-            _host.Children.Add(content);
+            var page = new DialogScroller(tab.Build());
+            _tabs.Add((tab.Title, page));
+            _host.Children.Add(page);
         }
 
         _strip = new PageTabStrip([.. tabs.Select(tab => tab.Title)], initialTab);
@@ -52,8 +53,10 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], () => _ = ConfirmAsync(), primary: true);
 
-        Content = new StackPanel
+        Grid.SetRow(_host, 1);
+        Content = new Grid
         {
+            RowDefinitions = new RowDefinitions("Auto,*"),
             Children =
             {
                 _strip,
@@ -98,11 +101,11 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
         for (var i = 0; i < _tabs.Count; i++)
         {
             var selected = i == index;
-            var content = _tabs[i].Content;
-            content.Opacity = selected ? 1 : 0;
-            content.IsHitTestVisible = selected;
-            content.IsEnabled = selected;
-            content.ZIndex = selected ? 1 : 0;
+            var page = _tabs[i].Page;
+            page.Opacity = selected ? 1 : 0;
+            page.IsHitTestVisible = selected;
+            page.IsEnabled = selected;
+            page.ZIndex = selected ? 1 : 0;
         }
     }
 }

@@ -35,11 +35,7 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent, IDialogFoote
 
         foreach (var kind in kinds ?? Enum.GetValues<ShapeKind>())
         {
-            var preview = new ShapePreview(geometry, kind)
-            {
-                Width = 40,
-                Height = 32,
-            };
+            var preview = new ShapePreview(geometry, kind).Sized(ShapePreview.HeightProperty, m => m.Scaled(32)).Sized(ShapePreview.WidthProperty, m => m.Scaled(40));
 
             var button = new Button
             {
@@ -51,17 +47,15 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent, IDialogFoote
                         new TextBlock
                         {
                             Text = texts[$"shape.{Key(kind)}"],
-                            Height = CaptionHeight,
                             TextWrapping = TextWrapping.Wrap,
                             TextTrimming = TextTrimming.CharacterEllipsis,
                             TextAlignment = TextAlignment.Center,
-                        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
+                        }.Sized(TextBlock.HeightProperty, m => m.Scaled(CaptionHeight)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
                     },
                 }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-                Width = TileWidth,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 [ToolTip.TipProperty] = texts[$"shape.{Key(kind)}"],
-            }
+            }.Sized(Button.WidthProperty, m => m.Scaled(TileWidth))
                 .Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall / 2))
                 .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall))
                 .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));

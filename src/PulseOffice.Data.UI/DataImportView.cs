@@ -30,7 +30,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
     private readonly IIconCatalog? _icons;
     private readonly IDatabaseProviderNames _providerNames;
     private readonly ListBox _tables = new();
-    private readonly TextBox _sql = new() { AcceptsReturn = true, Height = 76 };
+    private readonly TextBox _sql = new TextBox { AcceptsReturn = true }.Sized(TextBox.HeightProperty, m => m.Scaled(76));
     private readonly TextBlock _advanceHint = new() { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
     private readonly CheckBox _headers = new() { IsChecked = true };
     private readonly TextBlock _outcome = new() { TextWrapping = TextWrapping.Wrap };
@@ -80,7 +80,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         var sidebar = Sidebar();
         if (_stacked)
         {
-            sidebar.Height = 150;
+            sidebar.Sized(Avalonia.Layout.Layoutable.HeightProperty, m => m.Scaled(150));
             _outcome.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
             _outcome.TextWrapping = TextWrapping.Wrap;
             _outcome.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
@@ -91,9 +91,8 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
 
         var layout = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("200,*"),
             RowDefinitions = new RowDefinitions("*,Auto"),
-        }.Sized(Grid.HeightProperty, m => 420 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        }.SizedColumns("200,*").Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         Grid.SetColumn(sidebar, 0);
         Grid.SetRowSpan(sidebar, 2);
@@ -112,7 +111,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         layout.Children.Add(queryArea);
         layout.Children.Add(_outcome);
 
-        return layout;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(layout, 420);
     }
 
     private Control Sidebar()

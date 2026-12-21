@@ -105,7 +105,7 @@ public sealed class FolioMergeSteps
         _data = data;
         _letters = letters;
         _texts = texts;
-        _naming = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.naming.number"] }.Concat(data.Columns).ToList(), SelectedIndex = 0, MinWidth = 200 };
+        _naming = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.naming.number"] }.Concat(data.Columns).ToList(), SelectedIndex = 0 }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(200));
         AutomationProperties.SetName(_naming, texts["folio.mailMerge.naming"]);
 
         _stepNames = [texts["folio.mailMerge.step.letters"], texts["folio.mailMerge.step.records"], texts["folio.mailMerge.step.output"]];
@@ -195,7 +195,7 @@ public sealed class FolioMergeSteps
         navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.previous", "command.folio.mailMerge.previous.title", () => ShowRecord(_record - 1)));
         _position.VerticalAlignment = VerticalAlignment.Center;
         _position.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0));
-        _position.MinWidth = 110;
+        _position.Sized(Avalonia.Layout.Layoutable.MinWidthProperty, m => m.Scaled(110));
         _position.TextAlignment = TextAlignment.Center;
         AutomationProperties.SetLiveSetting(_position, AutomationLiveSetting.Polite);
         navigation.Children.Add(_position);

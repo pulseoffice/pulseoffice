@@ -36,10 +36,9 @@ public sealed class DocumentLoadingView : UserControl
             Maximum = 1,
             Height = 6,
             MinHeight = 6,
-            Width = 320,
             CornerRadius = new CornerRadius(3),
             Foreground = new SolidColorBrush(accent),
-        };
+        }.Sized(ProgressBar.WidthProperty, m => m.Scaled(320));
         AutomationProperties.SetName(_bar, title);
 
         _cancel = new Button { Content = cancelText, HorizontalAlignment = HorizontalAlignment.Center };
@@ -48,11 +47,10 @@ public sealed class DocumentLoadingView : UserControl
         Content = new StackPanel
         {
             Spacing = 12,
-            MaxWidth = 420,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { heading, _stage, _bar, _cancel },
-        };
+        }.Sized(StackPanel.MaxWidthProperty, m => m.Scaled(420));
         this.Themed(BackgroundProperty, Palette.Keys.Canvas);
     }
 

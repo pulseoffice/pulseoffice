@@ -102,7 +102,7 @@ public sealed class CustomPropertiesEditor : ConditionRowsEditor<CustomPropertyI
         {
             _name = new TextBox { Text = row.Name, PlaceholderText = texts["properties.custom.name"] };
             _value = new TextBox { Text = row.Value, PlaceholderText = texts["properties.custom.value"] };
-            _kind = new ComboBox { ItemsSource = kinds, SelectedIndex = Math.Clamp(row.Kind, 0, kinds.Count - 1), MinWidth = 96 };
+            _kind = new ComboBox { ItemsSource = kinds, SelectedIndex = Math.Clamp(row.Kind, 0, kinds.Count - 1) }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(96));
             Avalonia.Automation.AutomationProperties.SetName(_kind, texts["properties.custom.kind"]);
             Avalonia.Automation.AutomationProperties.SetName(_name, texts["properties.custom.name"]);
             Avalonia.Automation.AutomationProperties.SetName(_value, texts["properties.custom.value"]);
@@ -121,7 +121,7 @@ public sealed class CustomPropertiesEditor : ConditionRowsEditor<CustomPropertyI
             _culture = culture;
             _calendar = new Calendar { SelectionMode = CalendarSelectionMode.SingleDate };
             var flyout = new Avalonia.Controls.Flyout { Content = _calendar, Placement = PlacementMode.BottomEdgeAlignedRight };
-            _pickDate = new Button { Content = "▾", Flyout = flyout, Width = 28, Padding = new Avalonia.Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Avalonia.Thickness(2, 0, 0, 0) };
+            _pickDate = new Button { Content = "▾", Flyout = flyout, Padding = new Avalonia.Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Avalonia.Thickness(2, 0, 0, 0) }.Sized(Button.WidthProperty, m => m.Scaled(28));
             _pickDate.Classes.Add("dialogQuiet");
             Avalonia.Automation.AutomationProperties.SetName(_pickDate, texts["properties.custom.pickDate"]);
             ToolTip.SetTip(_pickDate, texts["properties.custom.pickDate"]);

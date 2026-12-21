@@ -38,10 +38,9 @@ public sealed class MacroEventRow
 
         _choice = new ComboBox
         {
-            Width = 220,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-        }.Sized(ComboBox.MinHeightProperty, m => m.ControlHeight + 4);
+        }.Sized(ComboBox.WidthProperty, m => m.Scaled(220)).Sized(ComboBox.MinHeightProperty, m => m.ControlHeight + 4);
         _choice.ItemTemplate = new FuncDataTemplate<MacroChoice>((choice, _) => Present(choice));
         _choice.SelectionChanged += (_, _) => Choose();
         Avalonia.Automation.AutomationProperties.SetName(_choice, texts[slot.TitleKey]);
@@ -131,7 +130,7 @@ public sealed class MacroEventRow
         {
             Orientation = Orientation.Horizontal,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { _choice, new Panel { Width = ActionsWidth, Children = { actions } } },
+            Children = { _choice, new Panel { Children = { actions } }.Sized(Panel.WidthProperty, m => m.Scaled(ActionsWidth)) },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);

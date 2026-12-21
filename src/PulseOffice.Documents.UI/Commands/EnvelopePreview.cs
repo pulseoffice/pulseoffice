@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Documents.Editing;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
 
@@ -18,8 +19,8 @@ public sealed class EnvelopePreview : Control
     public EnvelopePreview(EnvelopePlacement placement)
     {
         _placement = placement;
-        Width = 260;
-        Height = 180;
+        this.Sized(WidthProperty, m => m.Scaled(260));
+        this.Sized(HeightProperty, m => m.Scaled(180));
     }
 
     public EnvelopeRequest? Request

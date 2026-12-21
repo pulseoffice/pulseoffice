@@ -121,7 +121,7 @@ public sealed class FormatCellsView
 
     private Control WithPreview(Control content)
     {
-        var preview = new CellAlignmentPreview(_texts["format.sample.text"]) { Width = 200, Height = 150, VerticalAlignment = VerticalAlignment.Top };
+        var preview = new CellAlignmentPreview(_texts["format.sample.text"]) { VerticalAlignment = VerticalAlignment.Top }.Sized(CellAlignmentPreview.HeightProperty, m => m.Scaled(150)).Sized(CellAlignmentPreview.WidthProperty, m => m.Scaled(200));
         Avalonia.Automation.AutomationProperties.SetName(preview, _texts["format.preview"]);
         _previews.Add(preview);
         var frame = new Border
@@ -166,7 +166,7 @@ public sealed class FormatCellsView
         var request = _services.CellCharacters.Request(_style.Font, PreviewSample().Text);
         var tabs = _services.Characters.Tabs(request);
         var panel = new FormPromptView(tabs[0].Explanation, [.. tabs.SelectMany(tab => tab.Fields)], _texts) { ShowButtons = false };
-        var sample = new CharacterSampleView(new CellFontSampleLayout(_services.Samples)) { Width = FontSampleWidth, Height = FontSampleHeight };
+        var sample = new CharacterSampleView(new CellFontSampleLayout(_services.Samples)).Sized(CharacterSampleView.HeightProperty, m => m.Scaled(FontSampleHeight)).Sized(CharacterSampleView.WidthProperty, m => m.Scaled(FontSampleWidth));
         sample.Show(request.Current, request.Sample);
         panel.Preview = sample;
         panel.ValuesChanged += (_, _) =>

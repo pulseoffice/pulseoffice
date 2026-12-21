@@ -150,10 +150,10 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions(ReplacementRowView.Columns) };
         Place(grid, _sortFrom, 0);
-        Place(grid, new Border { Width = 22 }, 1);
+        Place(grid, new Border().Sized(Border.WidthProperty, m => m.Scaled(22)), 1);
         Place(grid, _sortTo, 2);
         Place(grid, new Border(), 3);
-        Place(grid, new Border { Width = 24 }, 4);
+        Place(grid, new Border().Sized(Border.WidthProperty, m => m.Scaled(24)), 4);
 
         return new Border
         {

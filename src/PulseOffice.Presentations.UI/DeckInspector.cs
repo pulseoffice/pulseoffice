@@ -131,9 +131,8 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         {
             ItemsSource = kinds.Select((k, index) => _texts[$"{(kept && index == kinds.Length - 1 ? "deck.interactionDialog" : "deck.interaction")}.{char.ToLowerInvariant(k.ToString()[0])}{k.ToString()[1..]}"]).ToArray(),
             SelectedIndex = Math.Max(0, Array.IndexOf(kinds, current)),
-            MinWidth = 136,
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(136));
         picker.SelectionChanged += (_, _) =>
         {
             if (_state.Syncing || picker.SelectedIndex < 0) return;

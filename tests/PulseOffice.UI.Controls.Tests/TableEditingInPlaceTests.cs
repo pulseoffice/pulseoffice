@@ -79,7 +79,7 @@ public sealed class TableEditingInPlaceTests
         count.GetLogicalDescendants().OfType<TextBox>().First().Text = "3";
         count.Read();
 
-        var buttons = section.GetLogicalDescendants().OfType<Button>().Where(button => button.Parent is StackPanel { Orientation: Avalonia.Layout.Orientation.Horizontal }).ToList();
+        var buttons = section.GetLogicalDescendants().OfType<Button>().Where(button => button.Parent is WrapPanel).ToList();
         foreach (var button in buttons) button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 
         Assert.Equal([(true, 3, false), (true, 3, true), (false, 3, false), (false, 3, true)], target.Inserted);

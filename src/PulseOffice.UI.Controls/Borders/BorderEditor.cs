@@ -34,10 +34,8 @@ public sealed class BorderEditor : UserControl
 
         Schema = new BorderSchema(model, painter, geometry, texts["borderEditor.schema"], texts["borderEditor.schema.help"])
         {
-            Width = 200,
-            Height = 150,
             HorizontalAlignment = HorizontalAlignment.Left,
-        };
+        }.Sized(BorderSchema.HeightProperty, m => m.Scaled(150)).Sized(BorderSchema.WidthProperty, m => m.Scaled(200));
 
         _dashes = new ListBox
         {
@@ -67,7 +65,7 @@ public sealed class BorderEditor : UserControl
         left.Children.Add(Schema);
         left.Children.Add(Sides());
 
-        var right = new StackPanel { MinWidth = StrokeWidth }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var right = new StackPanel().Sized(StackPanel.MinWidthProperty, m => m.Scaled(StrokeWidth)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (_dashes.IsVisible)
         {
             right.Children.Add(Caption("borderEditor.style"));
@@ -105,7 +103,7 @@ public sealed class BorderEditor : UserControl
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        Place(availableSize.Width < ToolsWidth + InterfaceMetrics.GetCurrent(this).SpacingLarge + StrokeWidth);
+        Place(InterfaceMetrics.GetCurrent(this) is var metrics && availableSize.Width < metrics.Scaled(ToolsWidth) + metrics.SpacingLarge + metrics.Scaled(StrokeWidth));
         return base.MeasureOverride(availableSize);
     }
 
@@ -123,7 +121,7 @@ public sealed class BorderEditor : UserControl
 
     private Control Presets()
     {
-        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = ToolsWidth };
+        var panel = new WrapPanel { Orientation = Orientation.Horizontal }.Sized(WrapPanel.MaxWidthProperty, m => m.Scaled(ToolsWidth));
         var sample = new BorderStroke(BorderDash.Solid, 1, BorderEditorModel.DefaultColor);
         foreach (var preset in _model.Presets)
         {
@@ -148,7 +146,7 @@ public sealed class BorderEditor : UserControl
 
     private Control Sides()
     {
-        var panel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = SidesWidth(_model.Scope.Positions.Count()) };
+        var panel = new WrapPanel { Orientation = Orientation.Horizontal }.Sized(WrapPanel.MaxWidthProperty, m => m.Scaled(SidesWidth(_model.Scope.Positions.Count())));
         var sample = new BorderStroke(BorderDash.Solid, 1, BorderEditorModel.DefaultColor);
         foreach (var position in _model.Scope.Positions)
         {

@@ -140,14 +140,14 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
         scaling.Add(null, _scaling, DialogRowKind.Wide);
         BuildScaling();
 
-        var settings = new StackPanel { Width = 300, Children = { size, scaling } }.Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
+        var settings = new StackPanel { Children = { size, scaling } }.Sized(StackPanel.WidthProperty, m => m.Scaled(300)).Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         Grid.SetIsSharedSizeScope(settings, true);
 
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(settings, 1);
         layout.Children.Add(_gallery);
         layout.Children.Add(settings);
-        Content = new StackPanel
+        Content = new DialogScroller(new StackPanel
         {
             Children =
             {
@@ -155,7 +155,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 layout,
             },
-        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium));
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))

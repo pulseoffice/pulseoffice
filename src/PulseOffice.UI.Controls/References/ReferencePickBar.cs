@@ -36,16 +36,14 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxWidth = 280,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(280)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _entry = new TextBox
         {
             Text = request.Current,
-            Width = 260,
             FontFamily = new FontFamily("Menlo, Consolas, monospace"),
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(TextBox.WidthProperty, m => m.Scaled(260));
         _entry.TextChanged += (_, _) => Check();
         _entry.KeyDown += OnEntryKeyDown;
         AutomationProperties.SetName(_entry, request.Label);

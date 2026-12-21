@@ -133,10 +133,7 @@ public sealed class TabStopsControl : UserControl
         return grid;
     }
 
-    private Grid Columns() => new Grid
-    {
-        ColumnDefinitions = new ColumnDefinitions("96,*,*,56,Auto"),
-    }
+    private Grid Columns() => new Grid().SizedColumns("96,*,*,56,Auto")
         .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall)
         .Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, 2));
 

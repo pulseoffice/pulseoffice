@@ -94,7 +94,7 @@ public sealed class ChoicePromptView : UserControl, IDialogContent, IDialogFoote
             Loaded += (_, _) => DefaultCard?.Focus(NavigationMethod.Tab);
         }
 
-        Content = layout;
+        Content = new Dialogs.DialogScroller(layout);
     }
 
     public ChoiceOptionCard? DefaultCard => _cards.FirstOrDefault(card => card.Choice.IsDefault) ?? _cards.FirstOrDefault();

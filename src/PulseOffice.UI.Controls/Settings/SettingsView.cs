@@ -85,7 +85,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private Control Layout()
     {
-        var sidebar = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Width = NavigationWidth };
+        var sidebar = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") }.Sized(Grid.WidthProperty, m => NavigationWidth * m.DialogScale);
         var searchBox = SearchBox();
         var navigation = new ScrollViewer
         {
@@ -108,14 +108,14 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         _scroll.Content = _content;
         _content.Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge + 4, 0, m.SpacingLarge + 6, m.SpacingLarge));
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"), MinHeight = 460 };
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
         Grid.SetColumn(divider, 1);
         Grid.SetColumn(_scroll, 2);
         layout.Children.Add(sidebar);
         layout.Children.Add(divider);
         layout.Children.Add(_scroll);
 
-        return layout;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(layout, 460);
     }
 
     private Control SearchBox()
@@ -127,7 +127,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         host.Children.Add(_search);
 
         if (_services.Icons.Find("ui.search") is { } geometry)
-            host.Children.Add(new IconView(geometry, 14)
+            host.Children.Add(new IconView(geometry, m => m.IconSize - 2)
             {
                 IsHitTestVisible = false,
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -360,7 +360,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
             .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingLarge * 5, 0, 0));
 
         if (_services.Icons.Find("ui.search") is { } geometry)
-            stack.Children.Add(new IconView(geometry, 32) { HorizontalAlignment = HorizontalAlignment.Center }
+            stack.Children.Add(new IconView(geometry, m => m.IconSize * 2) { HorizontalAlignment = HorizontalAlignment.Center }
                 .Themed(IconView.ForegroundProperty, Palette.Keys.TextDisabled));
 
         stack.Children.Add(new TextBlock
@@ -380,9 +380,9 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
     private Control Icon(SettingsPage page, double size)
     {
         var geometry = _services.Icons.Find(page.IconKey) ?? _services.Icons.Find("settings.page");
-        if (geometry is null) return new Border { Width = size, Height = size };
+        if (geometry is null) return new Border().Sized(Border.WidthProperty, m => m.IconOf(size)).Sized(Border.HeightProperty, m => m.IconOf(size));
 
-        var icon = new IconView(geometry, size) { VerticalAlignment = VerticalAlignment.Center };
+        var icon = new IconView(geometry, m => m.IconOf(size)) { VerticalAlignment = VerticalAlignment.Center };
 
         if (page.IsModule)
             icon.Foreground = new SolidColorBrush(Color.Parse(ModuleIdentity.For(page.Module).AccentHex));

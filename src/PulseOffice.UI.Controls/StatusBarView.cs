@@ -238,7 +238,6 @@ public sealed class StatusBarView : ContentControl
 
             panel.Children.Add(new ProgressBar
             {
-                Width = 90,
                 Height = 4,
                 Minimum = 0,
                 Maximum = 1,
@@ -246,7 +245,7 @@ public sealed class StatusBarView : ContentControl
 
                 IsIndeterminate = activity.Progress < 0,
                 VerticalAlignment = VerticalAlignment.Center,
-            });
+            }.Sized(ProgressBar.WidthProperty, m => m.Scaled(90)));
 
             if (activity is { CanCancel: true, CancelText: { Length: > 0 } cancelText })
             {
@@ -292,13 +291,12 @@ public sealed class StatusBarView : ContentControl
         {
             input = new TextBox
             {
-                MinWidth = 110,
                 MinHeight = 0,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent,
-            }
-                .Sized(TextBox.HeightProperty, m => m.StatusBarHeight - 4)
+            }.Sized(TextBox.MinWidthProperty, m => m.Scaled(110))
+                .Sized(TextBox.HeightProperty, m => m.StatusBarHeight - 2)
                 .Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingSmall, 0))
                 .Sized(TextBox.FontSizeProperty, m => m.FontSizeSmall)
                 .Sized(TextBox.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));

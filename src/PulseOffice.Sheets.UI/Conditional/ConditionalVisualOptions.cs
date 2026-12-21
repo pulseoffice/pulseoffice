@@ -98,13 +98,12 @@ public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGall
             }
             var threshold = IconThresholds(rule)[position];
             var comparison = Choices([">=", ">"], threshold.GreaterOrEqual ? 0 : 1, texts["conditional.icons.comparison"]);
-            comparison.MinWidth = 64;
+            comparison.Sized(Avalonia.Layout.Layoutable.MinWidthProperty, m => m.Scaled(64));
             comparison.SelectionChanged += (_, _) => Threshold(position, item => item with { GreaterOrEqual = comparison.SelectedIndex == 0 });
             var value = new TextBox
             {
                 Text = threshold.Kind == ConditionalThresholdKind.Formula ? threshold.Formula ?? string.Empty : threshold.Value.ToString(CultureInfo.CurrentCulture),
-                MinWidth = 90,
-            };
+            }.Sized(TextBox.MinWidthProperty, m => m.Scaled(90));
             AutomationProperties.SetName(value, texts["conditional.icons.value"]);
             value.PropertyChanged += (_, change) =>
             {
@@ -140,11 +139,11 @@ public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGall
     private Control IconCell(ConditionalIconChoice choice) =>
         choice.IsNone
             ? new TextBlock { Text = texts["conditional.icons.none"], VerticalAlignment = VerticalAlignment.Center }
-            : new IconThumbnail(painting, choice) { Width = 18, Height = 18 };
+            : new IconThumbnail(painting, choice).Sized(IconThumbnail.HeightProperty, m => m.Scaled(18)).Sized(IconThumbnail.WidthProperty, m => m.Scaled(18));
 
     private ComboBox Choices(IEnumerable<string> items, int selected, string name)
     {
-        var box = new ComboBox { ItemsSource = items.ToList(), SelectedIndex = selected, MinWidth = 160 };
+        var box = new ComboBox { ItemsSource = items.ToList(), SelectedIndex = selected }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(160));
         AutomationProperties.SetName(box, name);
         return box;
     }

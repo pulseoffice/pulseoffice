@@ -33,7 +33,7 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
     private static readonly string[] Playable = [".mp4", ".mov", ".m4v", ".webm", ".avi", ".mkv", ".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac"];
 
     private readonly List<MediaItem> _items;
-    private readonly ListBox _list = new() { Height = 220 };
+    private readonly ListBox _list = new ListBox().Sized(ListBox.HeightProperty, m => m.Scaled(220));
     private readonly IEmbeddedFileLauncher _launcher;
     private readonly IStatusBarService _status;
     private readonly ITextCatalog _texts;
@@ -92,7 +92,7 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
     }
 
     private IconView Glyph(IconGeometry glyph) =>
-        new IconView(glyph, 16) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary);
+        new IconView(glyph, m => m.IconSize) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary);
 
     private Control Row(MediaItem item) => new StackPanel
     {

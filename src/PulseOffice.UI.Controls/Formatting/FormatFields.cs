@@ -67,8 +67,7 @@ public sealed class FormatFields(ITextCatalog texts, IDialogParts? parts = null)
             Text = value ?? string.Empty,
             AcceptsReturn = multiline,
             TextWrapping = multiline ? Avalonia.Media.TextWrapping.Wrap : Avalonia.Media.TextWrapping.NoWrap,
-            MinHeight = multiline ? 56 : 0,
-        }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
+        }.Sized(TextBox.MinHeightProperty, m => multiline ? m.Scaled(56) : m.TargetHeight).Sized(TextBox.FontSizeProperty, m => m.FontSize);
         Avalonia.Automation.AutomationProperties.SetName(box, texts[labelKey]);
         box.TextChanged += (_, _) => change(box.Text ?? string.Empty);
         return _parts.Field(texts[labelKey], box);

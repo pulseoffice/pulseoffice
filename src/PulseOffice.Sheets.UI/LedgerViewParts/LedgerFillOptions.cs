@@ -6,6 +6,7 @@ using PulseOffice.Sheets.Addressing;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Engine.Operations;
 using PulseOffice.UI.Controls.Lists;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
@@ -34,13 +35,11 @@ internal sealed class LedgerFillOptions
 
         Button = new Button
         {
-            Width = Size,
-            Height = Size,
             Padding = new Thickness(0),
-            Content = icons.Find(IconKey) is { } icon ? new PulseOffice.UI.Controls.IconView(icon, Size - 4) : null,
+            Content = icons.Find(IconKey) is { } icon ? new PulseOffice.UI.Controls.IconView(icon, m => m.IconOf(Size - 4)) : null,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center,
-        };
+        }.Sized(Avalonia.Controls.Button.WidthProperty, m => m.IconOf(Size)).Sized(Avalonia.Controls.Button.HeightProperty, m => m.IconOf(Size));
         Avalonia.Automation.AutomationProperties.SetName(Button, texts["ledger.fillOptions.button"]);
         ToolTip.SetTip(Button, texts["ledger.fillOptions.button"]);
         Button.Click += (_, _) => Open();

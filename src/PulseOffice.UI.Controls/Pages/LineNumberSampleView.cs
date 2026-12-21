@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Pages;
 
@@ -57,8 +58,8 @@ public sealed class LineNumberSampleView : Control
     public LineNumberSampleView(ILineNumberSampleLayout layout)
     {
         _layout = layout ?? throw new ArgumentNullException(nameof(layout));
-        Width = 240;
-        Height = 170;
+        this.Sized(WidthProperty, m => m.Scaled(240));
+        this.Sized(HeightProperty, m => m.Scaled(170));
     }
 
     public LineNumberSample Sample => _sample;

@@ -32,9 +32,9 @@ public class DialogChrome(IIconCatalog icons)
 
     public Control Icon(string key, double size) =>
         Icons.Find(key) is { } geometry
-            ? new IconView(geometry, size) { VerticalAlignment = VerticalAlignment.Center }
+            ? new IconView(geometry, m => m.IconOf(size)) { VerticalAlignment = VerticalAlignment.Center }
                 .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
-            : new Border { Width = size, Height = size };
+            : new Border().Sized(Border.WidthProperty, m => m.IconOf(size)).Sized(Border.HeightProperty, m => m.IconOf(size));
 
     public Border Dot()
     {

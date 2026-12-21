@@ -196,7 +196,7 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
 
         var lines = new StackPanel
         {
-            Spacing = form == RibbonForm.Popover ? context.Metrics.SpacingSmall : 2,
+            Spacing = form == RibbonForm.Popover ? context.Metrics.SpacingSmall : counts.Count >= rows ? 0 : 2,
             VerticalAlignment = VerticalAlignment.Center,
         };
 

@@ -83,7 +83,7 @@ public sealed class BandGallerySlot : RibbonSlot, INarrowingSlot
         var more = Arrow("ui.galleryMore", Item.Title, () => Context.Dismissal.Toggle(_flyout!, this));
         ToolTip.SetTip(more, Item.Title);
 
-        var arrows = new Grid { RowDefinitions = new RowDefinitions("*,*,*"), Width = ArrowWidth };
+        var arrows = new Grid { RowDefinitions = new RowDefinitions("*,*,*") }.Sized(Grid.WidthProperty, m => m.Scaled(ArrowWidth));
         Grid.SetRow(_down, 1);
         Grid.SetRow(more, 2);
         arrows.Children.Add(_up);

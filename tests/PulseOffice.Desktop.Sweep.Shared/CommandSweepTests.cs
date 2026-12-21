@@ -1,3 +1,5 @@
+using Avalonia.VisualTree;
+using PulseOffice.UI.Controls;
 using PulseOffice.Testing;
 using Avalonia;
 using Avalonia.Headless;
@@ -116,115 +118,9 @@ public abstract class CommandSweepTests : IDisposable
         if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
     }
 
-    private sealed class NoFileDialogs : IFileDialogService
-    {
-        public int Asked { get; private set; }
+    private readonly SweepHost _host = new();
 
-        public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) => Cancel();
-
-        public Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default) => Cancel();
-
-        public Task<ChosenFile?> SaveFileAsync(string title, string suggestedName, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) => Cancel();
-
-        public Task<IReadOnlyList<ChosenFile>> OpenFilesAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default)
-        {
-            Asked++;
-            return Task.FromResult<IReadOnlyList<ChosenFile>>([]);
-        }
-
-        private Task<ChosenFile?> Cancel()
-        {
-            Asked++;
-            return Task.FromResult<ChosenFile?>(null);
-        }
-    }
-
-    private sealed class NoPrinters : IPrintServiceProvider, IPrintService
-    {
-        public IPrintService Current => this;
-
-        public IPrinterSettings Settings { get; } = new UnavailablePrinterSettings();
-
-        public PrintCapabilities Capabilities => new(false, false, false, false, false);
-
-        public Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<Printer>>([]);
-
-        public Task<OperationResult<bool>> PrintAsync(PrintRequest request, CancellationToken ct = default) =>
-            Task.FromResult(OperationResult<bool>.Fail(Diagnostic.Error("TEST001", "No printer in the sweep.")));
-    }
-
-    private sealed class NoShell : IShellOpener
-    {
-        public OperationResult<bool> OpenUrl(string url) => OperationResult<bool>.Fail(Diagnostic.Error("TEST002", "No browser in the sweep."));
-
-        public OperationResult<bool> OpenFile(string path) => OperationResult<bool>.Fail(Diagnostic.Error("TEST002", "No viewer in the sweep."));
-    }
-
-    private sealed class NoMail : IMailComposerProvider, IFileSharingProvider
-    {
-        IMailComposer IMailComposerProvider.Current => new UnavailableMailComposer();
-
-        IFileSharing IFileSharingProvider.Current => new UnavailableFileSharing();
-    }
-
-    private sealed class NoScanner : IScannerServiceProvider
-    {
-        public IScannerService Current => new UnavailableScannerService("sweep");
-    }
-
-    private sealed class NoVault : ISecretVaultProvider
-    {
-        public ISecretVault Current { get; } = new SessionSecretVault();
-    }
-
-    private sealed class NoQuit : IQuitTarget
-    {
-        public void Quit()
-        {
-        }
-    }
-
-    private readonly NoFileDialogs _fileDialogs = new();
-
-    private sealed class NoUpdates : PulseOffice.Updates.IUpdateService
-    {
-        public bool AutomaticCheckIsDue => false;
-
-        public PulseOffice.Updates.StagedUpdateOutcome? TakeStagedOutcome() => null;
-
-        public Uri ReleasesPage { get; } = new("https://example.invalid/releases");
-
-        public Task<PulseOffice.Updates.UpdateCheck> CheckAsync(CancellationToken ct) =>
-            Task.FromResult(new PulseOffice.Updates.UpdateCheck(PulseOffice.Updates.UpdateCheckKind.UpToDate));
-
-        public bool IsSkipped(PulseOffice.Updates.ReleaseVersion version) => false;
-
-        public void Skip(PulseOffice.Updates.ReleaseVersion version)
-        {
-        }
-
-        public Task<PulseOffice.Updates.VerifiedPackage> DownloadAsync(PulseOffice.Updates.UpdateCheck check, IProgress<double>? progress, CancellationToken ct) =>
-            throw new InvalidOperationException("The sweep never downloads updates.");
-
-        public Task InstallAfterExitAsync(PulseOffice.Updates.VerifiedPackage package, CancellationToken ct) =>
-            throw new InvalidOperationException("The sweep never installs updates.");
-    }
-
-    private ServiceCollection Register()
-    {
-        var services = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable());
-        services.AddSingleton<IFileDialogService>(_fileDialogs);
-        services.AddSingleton<IPrintServiceProvider>(new NoPrinters());
-        services.AddSingleton<IShellOpener>(new NoShell());
-        var mail = new NoMail();
-        services.AddSingleton<IMailComposerProvider>(mail);
-        services.AddSingleton<IFileSharingProvider>(mail);
-        services.AddSingleton<IScannerServiceProvider>(new NoScanner());
-        services.AddSingleton<ISecretVaultProvider>(new NoVault());
-        services.AddSingleton<IQuitTarget>(new NoQuit());
-        services.AddSingleton<PulseOffice.Updates.IUpdateService>(new NoUpdates());
-        return services;
-    }
+    private NoFileDialogs FileDialogs => _host.FileDialogs;
 
     public sealed record SweepRow(string Command, string Outcome, string Effect, string Detail);
 
@@ -324,193 +220,7 @@ public abstract class CommandSweepTests : IDisposable
         ["folio.charStyle.none"] = "the text has no character style",
     };
 
-    public sealed record SweepStage(ServiceProvider Provider, ShellWindow Window, IDocumentWorkspace Workspace)
-    {
-        public T Service<T>() where T : notnull => Provider.GetRequiredService<T>();
-
-        public void Type(string text)
-        {
-            Window.KeyTextInput(text);
-            Dispatcher.UIThread.RunJobs();
-        }
-    }
-
-    public interface ISweepScenario
-    {
-        string Name { get; }
-
-        IReadOnlySet<string> Modules { get; }
-
-
-        Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry);
-
-        bool Covers(CommandDefinition command, bool enabledInTypicalContext) =>
-            command.Module != ModuleKind.Shell && !enabledInTypicalContext;
-    }
-
-    private interface IRefusalScenario : ISweepScenario
-    {
-        bool ISweepScenario.Covers(CommandDefinition command, bool enabledInTypicalContext) => command.Module != ModuleKind.Shell;
-    }
-
-    private sealed class TypicalScenario : ISweepScenario
-    {
-        public string Name => "typical";
-
-        public IReadOnlySet<string> Modules { get; } = new HashSet<string> { "sheets", "documents", "presentations" };
-
-
-        public Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry) => Task.CompletedTask;
-
-        public bool Covers(CommandDefinition command, bool enabledInTypicalContext) => true;
-    }
-
-    private sealed class ReadOnlyScenario : IRefusalScenario
-    {
-        public string Name => "readOnly";
-
-        public IReadOnlySet<string> Modules { get; } = new HashSet<string> { "sheets", "documents", "presentations" };
-
-
-        public Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry)
-        {
-            stage.Workspace.Active!.IsReadOnly = true;
-            Dispatcher.UIThread.RunJobs();
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class ProtectedSheetScenario : IRefusalScenario
-    {
-        public string Name => "protectedSheet";
-
-        public IReadOnlySet<string> Modules { get; } = new HashSet<string> { "sheets" };
-
-
-        public Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry)
-        {
-            var sheet = stage.Service<PulseOffice.Sheets.UI.IActiveSheetContext>();
-            var worksheet = sheet.Workbook!.Sheets[sheet.SheetIndex];
-            worksheet.Protection = worksheet.Protection with { IsEnabled = true };
-            sheet.RequestRefresh();
-            Dispatcher.UIThread.RunJobs();
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class CellEditScenario : ISweepScenario
-    {
-        public string Name => "cellEdit";
-
-        public IReadOnlySet<string> Modules { get; } = new HashSet<string> { "sheets" };
-
-
-        public Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry)
-        {
-            stage.Window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
-            stage.Window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
-            stage.Window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
-            stage.Window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
-            stage.Type("in modifica");
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class SelectedObjectScenario(bool typing) : ISweepScenario
-    {
-        public string Name => typing ? "shapeText" : "object";
-
-        public IReadOnlySet<string> Modules { get; } = typing
-            ? new HashSet<string> { "sheets", "presentations" }
-            : new HashSet<string> { "sheets", "documents", "presentations" };
-
-
-        public Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry)
-        {
-            var size = new PulseOffice.Foundation.Units.DocumentSize(PulseOffice.Foundation.Units.Twip.FromCentimeters(5), PulseOffice.Foundation.Units.Twip.FromCentimeters(3));
-            switch (stage.Workspace.Active!.Module)
-            {
-                case ModuleKind.Sheets:
-                    stage.Service<PulseOffice.Sheets.UI.ISheetImageInsertion>().InsertObject(
-                        new PulseOffice.Drawing.Shapes.ShapeObject { Id = Guid.NewGuid().ToString("N"), Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle }, size, "sweep");
-                    break;
-                case ModuleKind.Documents:
-                    var editor = stage.Service<PulseOffice.Documents.UI.IActiveFolioContext>().Target!.Editor;
-                    stage.Service<PulseOffice.Documents.UI.Editing.IFolioObjectEditing>().InsertTextFrame(editor, size);
-                    break;
-                default:
-                    var target = stage.Service<PulseOffice.Presentations.UI.IActiveDeckContext>().Target!;
-                    var slide = target.CurrentSlide()!;
-                    var element = new PulseOffice.Presentations.ObjectElement
-                    {
-                        Id = target.Deck.NextId(),
-                        Bounds = new PulseOffice.Foundation.Units.DocumentRect(PulseOffice.Foundation.Units.Twip.FromCentimeters(3), PulseOffice.Foundation.Units.Twip.FromCentimeters(3), size.Width, size.Height),
-                        ZOrder = slide.Elements.Count,
-                        Content = new PulseOffice.Drawing.Shapes.ShapeObject { Id = target.Deck.NextId(), Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle },
-                    };
-                    target.Actions.InsertElement(slide, element);
-                    target.Select([element]);
-                    break;
-            }
-            Dispatcher.UIThread.RunJobs();
-            ((PulseOffice.UI.Controls.Services.IDocumentFocusTarget)stage.Workspace.Active!.View).FocusDocument();
-            Dispatcher.UIThread.RunJobs();
-            if (!typing) return Task.CompletedTask;
-            stage.Type("Forma");
-            var editing = stage.Workspace.Active!.Module == ModuleKind.Sheets
-                ? stage.Service<PulseOffice.Sheets.UI.IActiveSheetContext>().ShapeText?.IsActive == true
-                : stage.Service<PulseOffice.Presentations.UI.IActiveDeckContext>().Target!.IsTyping();
-            Assert.True(editing, "typing on the selected shape did not open its text");
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class ProtectedSectionScenario : IRefusalScenario
-    {
-        public string Name => "protectedSection";
-
-        public IReadOnlySet<string> Modules { get; } = new HashSet<string> { "documents" };
-
-
-        public Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry)
-        {
-            var editor = stage.Service<PulseOffice.Documents.UI.IActiveFolioContext>().Target!.Editor;
-            var sections = stage.Service<PulseOffice.Documents.Editing.ISectionEditing>();
-            editor.Change(() => sections.Wrap(editor.Document, editor.History, editor.ParagraphRange(),
-                new PulseOffice.Documents.Editing.SectionSettings("Riservata", PulseOffice.Documents.Blocks.SectionColumns.Single, true, false)));
-            Dispatcher.UIThread.RunJobs();
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class PresentingScenario : ISweepScenario
-    {
-        public string Name => "presenting";
-
-        public IReadOnlySet<string> Modules { get; } = new HashSet<string> { "presentations" };
-
-
-        public async Task ArrangeAsync(SweepStage stage, CommandExecutor executor, CommandRegistry registry)
-        {
-            await executor.ExecuteAsync(registry.Find(new CommandId("deck.present"))!, stage.Workspace.Context);
-            Dispatcher.UIThread.RunJobs();
-            stage.Window.Activate();
-            ((PulseOffice.UI.Controls.Services.IDocumentFocusTarget)stage.Workspace.Active!.View).FocusDocument();
-            Dispatcher.UIThread.RunJobs();
-        }
-    }
-
-    private static readonly IReadOnlyList<ISweepScenario> Scenarios =
-    [
-        new TypicalScenario(),
-        new SelectedObjectScenario(typing: false),
-        new SelectedObjectScenario(typing: true),
-        new CellEditScenario(),
-        new ReadOnlyScenario(),
-        new ProtectedSheetScenario(),
-        new ProtectedSectionScenario(),
-        new PresentingScenario(),
-    ];
+    private static IReadOnlyList<ISweepScenario> Scenarios => SweepScenarios.All;
 
     public static TheoryData<string, string, int> Slices(int shard)
     {
@@ -531,7 +241,7 @@ public abstract class CommandSweepTests : IDisposable
         var whole = System.Diagnostics.Stopwatch.StartNew();
         var undoWatch = new System.Diagnostics.Stopwatch();
         var scenario = Scenarios.Single(candidate => candidate.Name == context);
-        await using var provider = Register().BuildServiceProvider(ServiceConfiguration.ProviderOptions);
+        await using var provider = _host.Register().BuildServiceProvider(ServiceConfiguration.ProviderOptions);
         var registry = new ShellComposition(provider).Compose();
         var window = provider.GetRequiredService<ShellWindow>();
         window.Show();
@@ -809,6 +519,7 @@ public abstract class CommandSweepTests : IDisposable
         var pristine = true;
         var restorable = false;
         var rows = new List<SweepRow>();
+        var unannounced = new List<string>();
         var ids = registry.All
             .Where(command => command.Module == kind || command.Module == ModuleKind.Shell)
             .Where(command => scenario.Covers(command, typical.Contains(command.Id)))
@@ -850,7 +561,7 @@ public abstract class CommandSweepTests : IDisposable
             settledFrame = null;
             var checkedBefore = command.CheckedWhen?.Invoke(context);
             var documents = workspace.Documents.Count;
-            var asked = _fileDialogs.Asked;
+            var asked = FileDialogs.Asked;
             var panelBefore = panel.IsOpen;
             var focusBefore = window.FocusManager?.GetFocusedElement();
             var sheet = provider.GetRequiredService<PulseOffice.Sheets.UI.IActiveSheetContext>();
@@ -868,6 +579,7 @@ public abstract class CommandSweepTests : IDisposable
                 if (host.IsDialogOpen)
                 {
                     waited.Add("dialog");
+                    if (!host.GetVisualDescendants().Any(control => control is ChoicePromptView or FormPromptView)) waited.Add("surface");
                     host.Close(null);
                 }
                 else if (watch.Elapsed > TimeSpan.FromSeconds(1) && panel.IsOpen)
@@ -899,15 +611,16 @@ public abstract class CommandSweepTests : IDisposable
             }
 
             var outcome = await running;
-            restorable = waited.All(step => step == "dialog");
+            restorable = waited.All(step => step is "dialog" or "surface");
             var effects = waited.Distinct().ToList();
             if (changes > 0) effects.Add("history");
             if (workspace.Documents.Count != documents || !ReferenceEquals(workspace.Active, document)) effects.Add("workspace");
             if (outcome.Notes.Count > 0) effects.Add("message");
             if (notices > 0) effects.Add("notification");
             if (pendings > 0) effects.Add("pending format");
-            if (_fileDialogs.Asked != asked) effects.Add("file");
+            if (FileDialogs.Asked != asked) effects.Add("file");
             if (panel.IsOpen != panelBefore) effects.Add("panel");
+            if ((waited.Contains("surface") || panel.IsOpen && !panelBefore) && !SurfaceCommands.Opens(registry, command, context)) unannounced.Add($"{id}: opens a dialog or a panel; end its title with an ellipsis or add it to SurfaceCommands, so that the density sweep looks at it");
             Dispatcher.UIThread.RunJobs();
             if (!ReferenceEquals(window.FocusManager?.GetFocusedElement(), focusBefore)) effects.Add("focus");
             if ((sheet.HasTarget ? sheet.Selection.ToString() : null) != selectionBefore) effects.Add("selection");
@@ -965,7 +678,7 @@ public abstract class CommandSweepTests : IDisposable
         var failed = rows.Where(row => row.Outcome is "Failed" or "Hang").Select(row => $"{row.Command}: {row.Outcome} {row.Effect} {row.Detail}").ToList();
         var undoBroken = undoFailures;
         var silent = rows.Where(row => row.Outcome == "Ran" && row.Effect.Length == 0).Select(row => $"{row.Command}: no effect and no reason").ToList();
-        Assert.True(failed.Count + silent.Count + undoBroken.Count == 0, string.Join("\n", failed.Concat(silent).Concat(undoBroken)));
+        Assert.True(failed.Count + silent.Count + undoBroken.Count + unannounced.Count == 0, string.Join("\n", failed.Concat(silent).Concat(undoBroken).Concat(unannounced)));
         window.Close();
     }, CancellationToken.None);
 }

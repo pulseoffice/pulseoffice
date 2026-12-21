@@ -105,7 +105,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
     public PrintSurfaceView(PrintPromptRequest request, ITextCatalog texts, IPageCanvasFactory canvases, bool focusPages = false)
     {
         _focusPages = focusPages;
-        _sheet = new PrintPreviewPane(texts, canvases) { MinHeight = 320, MinWidth = 260 };
+        _sheet = new PrintPreviewPane(texts, canvases) { MinHeight = 320 }.Sized(PrintPreviewPane.MinWidthProperty, m => m.Scaled(260));
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         var parts = new DialogParts(null);
@@ -138,7 +138,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         _layout.ItemsSource = request.Profile.Layouts;
         _layout.SelectedIndex = request.Profile.Layouts.Count == 0 ? -1 : Math.Clamp(request.Profile.InitialLayout, 0, request.Profile.Layouts.Count - 1);
 
-        var form = new StackPanel { MinWidth = 300 }
+        var form = new StackPanel().Sized(StackPanel.MinWidthProperty, m => m.Scaled(300))
             .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
             .Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
         form.Children.Add(Section(texts["print.section.printer"],
@@ -170,7 +170,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         if (request.SupportsComments) ((StackPanel)((Border)content).Child!).Children.Add(Check(_comments, texts["print.comments"]));
         form.Children.Add(content);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,16,*") };
+        var grid = new Grid().SizedColumns("Auto,16,*");
         var scroller = new ScrollViewer
         {
             Content = form,

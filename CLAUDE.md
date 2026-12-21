@@ -483,7 +483,15 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `.Sized(Property, m => m.ControlHeight)` (`SizedElement`, the counterpart of `.Themed` for colours); custom drawing
     and measuring read `InterfaceMetrics.GetCurrent(this)`; a change invalidates measure and drawing by itself. The
     value inherits as the font size does. The ribbon is the one view that rebuilds its groups. `DialogHost` multiplies preferred dialog sizes by `DialogScale` (1, 1.1, 1.25). Document
-    content (sheet rows, page, slides) never depends on the density. Compact is exactly the former look.
+    content (sheet rows, page, slides) never depends on the density. Compact is the former look, except where the density
+    sweep found a defect already there (standard buttons are as high as fields, 26 px instead of 28; content no longer
+    runs under scroll bars). Fixed lengths are written in compact pixels and bound with `m.Scaled(n)` (times
+    `DialogScale`), icons with `m.IconOf(n)`, pixel grid columns with `.SizedColumns("200,*")`; Touch makes buttons, list
+    rows and fields 40 px (`ControlHeight` 40, `TargetHeight` and the `PulseTargetHeight` resource; 0 in Compact, so the
+    compact look keeps its natural heights). Every `ScrollViewer` keeps its content beside its scroll bar, tabbed and
+    two-pane dialogs scroll when they do not fit, a fixed dialog height is a `PreferredHeight` that yields to the window,
+    and a list that should fill a side panel sits in a `FlexibleStack`. The density sweep (`DensitySweepShard1..8` in the
+    command-sweep projects; docs/gui-battery-density.md, "Automatic help") guards all of this.
 
 39. **Ledger solver** (2026-12-21): `ISolver` picks an `ISolverEngine` (Strategy) by `SolverMethod`: linear (two-phase
     simplex over a model read by probing the sheet, which names the first cell that is not linear), smooth nonlinear

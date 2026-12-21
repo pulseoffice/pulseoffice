@@ -187,7 +187,7 @@ public sealed class FolioIndexGalleryView : UserControl, IDialogContent, IDialog
             .WithAction(texts["folio.index.gallery.customize"], Customize)
             .WithAction(texts["folio.fields.insert"], Confirm, primary: true);
 
-        Content = new StackPanel
+        Content = new PulseOffice.UI.Controls.Dialogs.DialogScroller(new StackPanel
         {
             Children =
             {
@@ -195,7 +195,7 @@ public sealed class FolioIndexGalleryView : UserControl, IDialogContent, IDialog
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _gallery,
             },
-        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium));
     }
 
     public Control? Footer => _footer;

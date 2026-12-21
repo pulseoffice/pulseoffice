@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Documents.Editing.Tables;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
 
@@ -16,8 +17,8 @@ public sealed class TableGridPreview : Control
 
     public TableGridPreview()
     {
-        Width = 240;
-        Height = 140;
+        this.Sized(WidthProperty, m => m.Scaled(240));
+        this.Sized(HeightProperty, m => m.Scaled(140));
     }
 
     public IReadOnlyList<IReadOnlyList<string>> Rows

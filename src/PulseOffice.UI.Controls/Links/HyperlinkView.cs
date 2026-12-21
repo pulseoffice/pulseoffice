@@ -109,7 +109,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         _target = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var rail = new StackPanel { Spacing = 2 }.Sized(StackPanel.WidthProperty, m => 150 * m.DialogScale);
+        var rail = new StackPanel { Spacing = 2 }.Sized(StackPanel.WidthProperty, m => m.Scaled(154));
         foreach (var kind in request.OfferedKinds)
         {
             var tile = KindTile(kind);
@@ -347,7 +347,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (_services.Icons?.Find(place.Icon) is { } geometry)
             row.Children.Add(new IconView(geometry, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, place.Selectable ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary));
-        var label = new TextBlock { Text = place.Label.Trim(), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 360 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        var label = new TextBlock { Text = place.Label.Trim(), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(360)).Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         if (!place.Selectable) label.FontWeight = FontWeight.SemiBold;
         row.Children.Add(label);
         AutomationProperties.SetName(row, place.Label.Trim());
@@ -365,7 +365,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             Children =
             {
                 new TextBlock { Text = _texts["link.kind." + KeyOf(kind)], FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
-                new TextBlock { Text = _texts["link.kind." + KeyOf(kind) + ".hint"], TextWrapping = TextWrapping.Wrap, MaxWidth = 100, HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                new TextBlock { Text = _texts["link.kind." + KeyOf(kind) + ".hint"], TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(100)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             },
         });

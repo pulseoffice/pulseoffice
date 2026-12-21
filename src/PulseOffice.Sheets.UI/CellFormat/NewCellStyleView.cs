@@ -40,7 +40,7 @@ public sealed class NewCellStyleView : UserControl, IDialogContent, IDialogFoote
         _exists = exists ?? throw new ArgumentNullException(nameof(exists));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
 
-        _preview = new CellStyleThumbnail(style, Sample(initialName)) { Width = 180, Height = 44 };
+        _preview = new CellStyleThumbnail(style, Sample(initialName)).Sized(CellStyleThumbnail.HeightProperty, m => m.Scaled(44)).Sized(CellStyleThumbnail.WidthProperty, m => m.Scaled(180));
         AutomationProperties.SetName(_preview, texts["format.preview"]);
 
         _name = new TextBox { Text = initialName, PlaceholderText = texts["style.name"] };

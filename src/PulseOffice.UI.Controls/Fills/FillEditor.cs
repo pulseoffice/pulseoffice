@@ -16,6 +16,8 @@ namespace PulseOffice.UI.Controls.Fills;
 
 public sealed class FillEditor : UserControl
 {
+    private const double LabelWidth = 120;
+
     private readonly FillEditorModel _model;
     private readonly ITextCatalog _texts;
     private readonly IShapeBrushes _brushes;
@@ -42,9 +44,9 @@ public sealed class FillEditor : UserControl
         AutomationProperties.SetName(_stopPosition, texts["fillEditor.stop.position"]);
         _stopPosition.ValueCommitted += (_, value) => _model.MoveStop(value / 100);
 
-        _transparency = new Slider { Minimum = 0, Maximum = 100, Value = Math.Round(model.Transparency * 100), Width = 160, VerticalAlignment = VerticalAlignment.Center };
+        _transparency = new Slider { Minimum = 0, Maximum = 100, Value = Math.Round(model.Transparency * 100), VerticalAlignment = VerticalAlignment.Center }.Sized(Slider.MaxWidthProperty, m => m.Scaled(160));
         AutomationProperties.SetName(_transparency, texts["fillEditor.transparency"]);
-        _transparencyValue = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MinWidth = 40 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        _transparencyValue = new TextBlock { VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.MinWidthProperty, m => m.Scaled(40)).Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         _transparency.PropertyChanged += (_, e) =>
         {
             if (e.Property != Avalonia.Controls.Primitives.RangeBase.ValueProperty) return;
@@ -78,15 +80,20 @@ public sealed class FillEditor : UserControl
         settings.Children.Add(segments is null ? new NarrowPageChooser(strip) : segments);
         settings.Children.Add(host);
         if (model.Options.ShowTransparency)
-            settings.Children.Add(Row("fillEditor.transparency", new StackPanel
+        {
+            Grid.SetColumn(_transparencyValue, 1);
+            var transparency = new Grid
             {
-                Orientation = Orientation.Horizontal,
+                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
                 Children = { _transparency, _transparencyValue },
-            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)));
+            }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall).Sized(Grid.MaxWidthProperty, m => m.Scaled(220));
+            settings.Children.Add(Row("fillEditor.transparency", transparency));
+            transparency.HorizontalAlignment = HorizontalAlignment.Stretch;
+        }
 
         if (model.Options.ShowPreview)
         {
-            _preview = new FillSwatch(model.Fill, brushes) { Width = 140, Height = 110, VerticalAlignment = VerticalAlignment.Top };
+            _preview = new FillSwatch(model.Fill, brushes) { VerticalAlignment = VerticalAlignment.Top }.Sized(FillSwatch.HeightProperty, m => m.Scaled(110)).Sized(FillSwatch.WidthProperty, m => m.Scaled(140));
             AutomationProperties.SetName(_preview, texts["fillEditor.preview"]);
             var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
             var previewColumn = new StackPanel { Children = { Caption("fillEditor.preview"), _preview } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
@@ -163,7 +170,7 @@ public sealed class FillEditor : UserControl
             var sample = new ShapeFill { Kind = ShapeFillKind.Hatch, Hatch = new ShapeHatch { Kind = pattern.Kind, AngleDegrees = pattern.AngleDegrees, Distance = Foundation.Units.Twip.FromPoints(pattern.DistancePoints), ColorHex = _model.Fill.Hatch.ColorHex, BackgroundHex = _model.Fill.Hatch.BackgroundHex } };
             var button = new Button
             {
-                Content = new FillSwatch(sample, _brushes) { Width = 30, Height = 30 },
+                Content = new FillSwatch(sample, _brushes).Sized(FillSwatch.HeightProperty, m => m.Scaled(30)).Sized(FillSwatch.WidthProperty, m => m.Scaled(30)),
                 Padding = new Thickness(2),
                 Margin = new Thickness(0, 0, 4, 4),
                 BorderThickness = new Thickness(2),
@@ -246,7 +253,7 @@ public sealed class FillEditor : UserControl
 
     private ComboBox Choice(IReadOnlyList<string> options, int selected, Action<int> change)
     {
-        var box = new ComboBox { ItemsSource = options, SelectedIndex = Math.Max(0, selected), MinWidth = 140 }.Sized(ComboBox.FontSizeProperty, m => m.FontSize);
+        var box = new ComboBox { ItemsSource = options, SelectedIndex = Math.Max(0, selected) }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(140)).Sized(ComboBox.FontSizeProperty, m => m.FontSize);
         box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) change(box.SelectedIndex); };
         return box;
     }
@@ -261,8 +268,8 @@ public sealed class FillEditor : UserControl
 
     private Control Row(string key, Control editor)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
-        var label = new TextBlock { Text = _texts[key], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        var label = new TextBlock { Text = _texts[key], VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.WidthProperty, m => m.Scaled(LabelWidth))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         editor.HorizontalAlignment = HorizontalAlignment.Left;
         Grid.SetColumn(editor, 1);
@@ -283,9 +290,8 @@ public sealed class FillEditor : UserControl
     {
         Text = _texts[key],
         TextWrapping = TextWrapping.Wrap,
-        MaxWidth = 320,
         HorizontalAlignment = HorizontalAlignment.Left,
-    }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(320)).Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private int IndexOf(IReadOnlyList<FillPage> pages, FillPage page)
     {

@@ -50,15 +50,14 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
             if (!_loading) _canvas.Select(_list.SelectedIndex);
         };
 
-        Content = new Grid
+        Content = new PulseOffice.UI.Controls.Dialogs.DialogScroller(new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("*,260"),
             Children =
             {
                 Left(),
                 Right(),
             },
-        }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
+        }.SizedColumns("*,260").Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge));
 
         Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -90,8 +89,7 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
             Child = _canvas,
             BorderThickness = new Thickness(1),
             ClipToBounds = true,
-            Height = 380,
-        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.HeightProperty, m => m.Scaled(380)).Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         var hint = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = _texts["imageMap.hint"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)

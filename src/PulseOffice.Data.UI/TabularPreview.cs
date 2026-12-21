@@ -173,16 +173,16 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         var body = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions(_choices.Count > 1 ? "190,*" : "0,*"),
-        }.Sized(Grid.HeightProperty, m => 380 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => _choices.Count > 1 ? m.SpacingMedium : 0);
+        }.Sized(Grid.ColumnSpacingProperty, m => _choices.Count > 1 ? m.SpacingMedium : 0);
         sidebar.IsVisible = _choices.Count > 1;
         Grid.SetColumn(content, 1);
         body.Children.Add(sidebar);
         body.Children.Add(content);
 
-        var layout = new DockPanel { MinWidth = 640 };
+        var layout = new DockPanel().Sized(DockPanel.MinWidthProperty, m => m.Scaled(640));
         DockPanel.SetDock(intro, Dock.Top);
         layout.Children.Add(intro);
-        layout.Children.Add(body);
+        layout.Children.Add(new PulseOffice.UI.Controls.Dialogs.PreferredHeight(body, 380));
         return layout;
     }
 

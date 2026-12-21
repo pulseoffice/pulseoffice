@@ -133,7 +133,6 @@ public abstract class ChoiceFieldBase : SettingField
     {
         _combo = new ComboBox
         {
-            Width = context.FieldWidth,
             VerticalAlignment = VerticalAlignment.Center,
             ItemTemplate = new FuncDataTemplate<SettingChoiceItem>((item, _) => Item(item), supportsRecycling: false),
             SelectionBoxItemTemplate = new FuncDataTemplate<SettingChoiceItem>((item, _) => new TextBlock
@@ -141,8 +140,9 @@ public abstract class ChoiceFieldBase : SettingField
                 Text = item?.Title,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 VerticalAlignment = VerticalAlignment.Center,
+                [ToolTip.TipProperty] = item?.Title,
             }, supportsRecycling: false),
-        };
+        }.Sized(ComboBox.WidthProperty, m => m.Scaled(context.FieldWidth));
 
         _combo.SelectionChanged += (_, _) =>
         {
@@ -176,8 +176,7 @@ public abstract class ChoiceFieldBase : SettingField
             {
                 Text = description,
                 TextWrapping = TextWrapping.Wrap,
-                MaxWidth = 280,
-            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(280)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         return stack;
     }
@@ -323,22 +322,19 @@ public sealed class ColorSettingEditor : ISettingEditor
         {
             _swatch = new Border
             {
-                Width = 16,
-                Height = 16,
                 BorderThickness = new Thickness(1),
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
+            }.Sized(Border.HeightProperty, m => m.Scaled(16)).Sized(Border.WidthProperty, m => m.Scaled(16)).Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
 
             _button = new Button
             {
-                Width = context.FieldWidth,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Content = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
                     Children = { _swatch, _code },
                 }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-            };
+            }.Sized(Layoutable.WidthProperty, m => m.Scaled(context.FieldWidth));
 
             _button.Click += (_, _) => Pick();
         }
@@ -377,7 +373,7 @@ public sealed class PathSettingEditor : ISettingEditor
 
         public Field(SettingEditorContext context) : base(context)
         {
-            _grid.Width = context.FieldWidth;
+            _grid.Sized(Layoutable.WidthProperty, m => m.Scaled(context.FieldWidth));
             _box.LostFocus += (_, _) => Commit((_box.Text ?? string.Empty).Trim());
             _box.KeyDown += (_, e) =>
             {
@@ -390,7 +386,7 @@ public sealed class PathSettingEditor : ISettingEditor
 
             var browse = new Button
             {
-                Content = context.Icons.Find("ui.folder") is { } geometry ? new IconView(geometry, 14) : "…",
+                Content = context.Icons.Find("ui.folder") is { } geometry ? new IconView(geometry, m => m.IconSize - 2) : "…",
                 VerticalAlignment = VerticalAlignment.Stretch,
             }.Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
             ToolTip.SetTip(browse, context.Text("settings.browse"));
@@ -431,7 +427,7 @@ public sealed class TextSettingEditor : ISettingEditor
 
         public Field(SettingEditorContext context) : base(context)
         {
-            _box.Width = context.FieldWidth;
+            _box.Sized(Layoutable.WidthProperty, m => m.Scaled(context.FieldWidth));
             _box.VerticalAlignment = VerticalAlignment.Center;
             _box.LostFocus += (_, _) => Commit(_box.Text ?? string.Empty);
             _box.KeyDown += (_, e) =>

@@ -35,10 +35,9 @@ public sealed class StatusZoomSlider : StackPanel
         {
             Minimum = 0,
             Maximum = 1,
-            Width = 110,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, -6),
-        };
+        }.Sized(Slider.WidthProperty, m => m.Scaled(110));
         _slider.PropertyChanged += (_, args) =>
         {
             if (args.Property != Avalonia.Controls.Primitives.RangeBase.ValueProperty || _showing) return;

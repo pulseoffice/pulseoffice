@@ -24,7 +24,7 @@ public sealed class CellAlignmentPage : UserControl
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(texts);
         _style = style ?? throw new ArgumentNullException(nameof(style));
-        _preview = new CellAlignmentPreview(sampleText) { Width = 200, Height = 150 };
+        _preview = new CellAlignmentPreview(sampleText).Sized(CellAlignmentPreview.HeightProperty, m => m.Scaled(150)).Sized(CellAlignmentPreview.WidthProperty, m => m.Scaled(200));
         AutomationProperties.SetName(_preview, texts["format.preview"]);
 
         Horizontal = new IconChoiceGroup(

@@ -162,7 +162,6 @@ public sealed class FontPicker : UserControl
 
         var surface = new Border
         {
-            Width = 320,
             Margin = new Thickness(0, 0, 18, 18),
             BorderThickness = new Thickness(1),
             BoxShadow = BoxShadows.Parse("0 10 28 -6 #40101828"),
@@ -170,7 +169,7 @@ public sealed class FontPicker : UserControl
             {
                 Children = { _search, _list, _status, browse },
             }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-        }
+        }.Sized(Border.WidthProperty, m => m.Scaled(320))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);

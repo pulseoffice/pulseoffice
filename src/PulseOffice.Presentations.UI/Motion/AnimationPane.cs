@@ -233,10 +233,9 @@ public sealed class AnimationPane : UserControl
         var number = new TextBlock
         {
             Text = row.ClickNumber?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
-            Width = 16,
             TextAlignment = TextAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.WidthProperty, m => m.Scaled(16)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var category = Icon(looks.IconKey(effect.Category), looks.ColorKey(effect.Category));
         var trigger = Icon($"deck.motion.trigger.{char.ToLowerInvariant(effect.Trigger.ToString()[0])}{effect.Trigger.ToString()[1..]}", Palette.Keys.TextSecondary, 0.7);
         ToolTip.SetTip(trigger, looks.TriggerName(effect.Trigger));
@@ -259,7 +258,7 @@ public sealed class AnimationPane : UserControl
         var start = Math.Max(0.0001, view.StartShare(row));
         var length = Math.Max(0.02, view.LengthShare(row));
         var rest = Math.Max(0.0001, 1 - start - length);
-        var bar = new Border { Height = BarHeight, CornerRadius = new CornerRadius(BarHeight / 2) }
+        var bar = new Border { CornerRadius = new CornerRadius(BarHeight / 2) }.Sized(Border.HeightProperty, m => m.Scaled(BarHeight))
             .Themed(Border.BackgroundProperty, looks.ColorKey(effect.Category));
         var track = new Grid
         {

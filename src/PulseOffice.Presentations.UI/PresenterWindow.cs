@@ -9,6 +9,7 @@ using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI;
 
@@ -19,11 +20,11 @@ public sealed class PresenterWindow : Window
 
     private readonly SlideView _current;
     private readonly SlideView _next;
-    private readonly TextBlock _notes = new() { TextWrapping = TextWrapping.Wrap, FontSize = 18 };
-    private readonly TextBlock _elapsed = new() { FontSize = 26, FontWeight = FontWeight.SemiBold };
-    private readonly TextBlock _slideClock = new() { FontSize = 26 };
-    private readonly TextBlock _counter = new() { FontSize = 16, Opacity = 0.75 };
-    private readonly TextBlock _nextLabel = new() { FontSize = 13, Opacity = 0.6 };
+    private readonly TextBlock _notes = new TextBlock { TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 6);
+    private readonly TextBlock _elapsed = new TextBlock { FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay);
+    private readonly TextBlock _slideClock = new TextBlock().Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay);
+    private readonly TextBlock _counter = new TextBlock { Opacity = 0.75 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
+    private readonly TextBlock _nextLabel = new TextBlock { Opacity = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
 
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private readonly DispatcherTimer _timer;
@@ -100,10 +101,9 @@ public sealed class PresenterWindow : Window
         var notesTitle = new TextBlock
         {
             Text = _texts["deck.presenter.notes"],
-            FontSize = 13,
             Opacity = 0.6,
             Margin = new Thickness(0, 0, 0, 6),
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
         Tint(notesTitle);
 
         var notesPanel = new StackPanel
@@ -151,7 +151,7 @@ public sealed class PresenterWindow : Window
 
     private StackPanel Labelled(string key, TextBlock clock)
     {
-        var label = new TextBlock { Text = _texts[key], FontSize = 13, Opacity = 0.6 };
+        var label = new TextBlock { Text = _texts[key], Opacity = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
         Tint(label);
         Avalonia.Automation.AutomationProperties.SetLabeledBy(clock, label);
         return new StackPanel { Children = { label, clock } };
@@ -161,18 +161,16 @@ public sealed class PresenterWindow : Window
     {
         var button = new Button
         {
-            Content = new IconView(glyph, 20) { Foreground = _ink },
+            Content = new IconView(glyph, m => m.IconSize + 4) { Foreground = _ink },
             Background = Brushes.Transparent,
             BorderBrush = _edge,
             BorderThickness = new Thickness(1),
             Padding = new Thickness(8, 5, 8, 6),
-            Width = 46,
-            Height = 40,
             Margin = new Thickness(4, 0, 0, 0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Classes = { "swatch" },
-        };
+        }.Sized(Button.WidthProperty, m => m.ControlHeight + 20).Sized(Button.HeightProperty, m => m.ControlHeight + 14);
         Avalonia.Automation.AutomationProperties.SetName(button, name);
         ToolTip.SetTip(button, name);
         button.Click += (_, _) => { action(); Focus(); };

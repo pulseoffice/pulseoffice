@@ -31,10 +31,7 @@ public sealed class TextFormatPreviews(IDebounceTimerFactory timers, ITextCatalo
                 Height = preview.Height,
                 UnavailableText = texts["textFormat.preview.unavailable"],
                 AccessibleName = texts["form.preview"],
-            })
-        {
-            Width = 260,
-        };
+            }).Sized(LivePreviewPane.WidthProperty, m => m.Scaled(260));
         feed.Changed += (_, _) => pane.Invalidate();
         return pane;
     }

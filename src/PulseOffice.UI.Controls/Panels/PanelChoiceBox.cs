@@ -25,7 +25,7 @@ public sealed class PanelChoiceBox : UserControl
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemTemplate = new FuncDataTemplate<PanelChoice>((choice, _) => choice is null ? new Panel() : Row(choice), supportsRecycling: false),
-        }.Sized(ComboBox.MinHeightProperty, m => m.ControlHeight + 2);
+        }.Sized(ComboBox.MinHeightProperty, m => m.ControlHeight);
         _box.SelectionChanged += (_, _) =>
         {
             if (_filling || _box.SelectedItem is not PanelChoice choice) return;

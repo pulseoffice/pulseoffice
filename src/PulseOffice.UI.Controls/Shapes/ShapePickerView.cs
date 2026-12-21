@@ -119,16 +119,15 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
     {
         var railFrame = new Border
         {
-            Width = RailWidth,
             Child = new ScrollViewer { Content = _rail, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled },
-        }
+        }.Sized(Border.WidthProperty, m => m.Scaled(RailWidth))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         _heading.VerticalAlignment = VerticalAlignment.Center;
-        _search.Width = 220;
+        _search.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(220));
         Grid.SetColumn(_search, 1);
         top.Children.Add(_heading);
         top.Children.Add(_search);
@@ -166,7 +165,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         }
-            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall)).Sized(Button.MinHeightProperty, m => m.TargetHeight)
             .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         entry.Classes.Add("ribbon");
         entry.Click += (_, _) => Section = section;

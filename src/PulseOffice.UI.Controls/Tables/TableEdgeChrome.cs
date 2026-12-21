@@ -136,8 +136,6 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         var button = new Button
         {
             Content = "+",
-            Width = ButtonSize,
-            Height = ButtonSize,
             Padding = default,
             FontSize = 13,
             FontWeight = FontWeight.Bold,
@@ -148,7 +146,7 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
             Focusable = true,
             IsTabStop = true,
             Tag = key,
-        }
+        }.Sized(Button.HeightProperty, m => m.Scaled(ButtonSize)).Sized(Button.WidthProperty, m => m.Scaled(ButtonSize))
             .Themed(Button.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Button.BorderBrushProperty, Palette.Keys.BorderStrong)
             .Themed(Button.ForegroundProperty, Palette.Keys.TextPrimary);

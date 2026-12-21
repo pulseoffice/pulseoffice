@@ -207,6 +207,7 @@ public sealed class PivotZonesEditor
             Tag = column,
         };
         chip.Classes.Add("dialogQuiet");
+        ToolTip.SetTip(chip, label);
         AutomationProperties.SetName(chip, label);
         AutomationProperties.SetHelpText(chip, _kit["pivot.chipHelp"]);
         chip.Click += (_, _) => menu.Open(chip);

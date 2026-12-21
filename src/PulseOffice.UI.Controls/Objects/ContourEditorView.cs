@@ -22,8 +22,8 @@ public sealed class ContourCanvas : Control
     {
         _points = points.Count >= 3 ? [.. points] : [new(0, 0), new(1, 0), new(1, 1), new(0, 1)];
         _picture = picture;
-        Width = 460;
-        Height = 360;
+        this.Sized(WidthProperty, m => m.Scaled(460));
+        this.Sized(HeightProperty, m => m.Scaled(360));
         Focusable = true;
     }
 
@@ -123,7 +123,7 @@ public sealed class ContourEditorView : UserControl, IDialogContent, IDialogFoot
     {
         _canvas = new ContourCanvas(points, picture);
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(new TextBlock { Text = texts["contour.explanation"], TextWrapping = TextWrapping.Wrap, MaxWidth = 460 });
+        panel.Children.Add(new TextBlock { Text = texts["contour.explanation"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(460)));
         panel.Children.Add(_canvas);
         Content = panel;
         Footer = new DialogFooter()

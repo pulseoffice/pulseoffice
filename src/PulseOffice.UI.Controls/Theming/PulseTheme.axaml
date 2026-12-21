@@ -385,8 +385,34 @@
     <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
   </Style>
 
+  <Style Selector="ComboBox">
+    <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
+  </Style>
+
   <Style Selector="CheckBox, RadioButton">
     <Setter Property="Padding" Value="{DynamicResource PulseCheckPadding}" />
+  </Style>
+
+  <Style Selector="ToggleButton#ExpanderHeader">
+    <Setter Property="FontSize" Value="{DynamicResource PulseSectionFontSize}" />
+  </Style>
+
+  <Style Selector="ToggleButton#ExpanderHeader /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="NumericUpDown">
+    <Setter Property="MinHeight" Value="{DynamicResource PulseFieldHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
+  </Style>
+
+  <Style Selector="NumericUpDown /template/ ButtonSpinner, NumericUpDown TextBox">
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <Style Selector="CheckBox /template/ ContentPresenter#PART_ContentPresenter, RadioButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
   <Style Selector="ToolTip">
@@ -410,7 +436,7 @@
 
   <Style Selector="ListBoxItem">
     <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
-    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseTargetHeight}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
   </Style>
 
@@ -435,7 +461,7 @@
 
   <Style Selector="ListBox.compact ListBoxItem">
     <Setter Property="Padding" Value="{DynamicResource PulseDenseItemPadding}" />
-    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseTargetHeight}" />
   </Style>
 
   <Style Selector="ListBox.panelList">
@@ -445,7 +471,7 @@
   </Style>
 
   <Style Selector="ListBox.panelList ListBoxItem">
-    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseTargetHeight}" />
     <Setter Property="Margin" Value="3,1" />
     <Setter Property="CornerRadius" Value="5" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
@@ -490,15 +516,18 @@
 
 
   <Style Selector="Button.dialogPrimary">
+    <Setter Property="Padding" Value="{DynamicResource PulseButtonPadding}" />
     <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseTargetHeight}" />
   </Style>
 
   <Style Selector="Button.dialogPrimary /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseAccent}" />
     <Setter Property="Foreground" Value="White" />
-    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
   </Style>
 
   <Style Selector="Button.dialogPrimary:pointerover /template/ ContentPresenter">
@@ -526,7 +555,9 @@
   </Style>
 
   <Style Selector="Button.dialogQuiet">
+    <Setter Property="Padding" Value="{DynamicResource PulseButtonPadding}" />
     <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseTargetHeight}" />
   </Style>
 
   <Style Selector="Button.dialogQuiet /template/ ContentPresenter">
@@ -544,6 +575,7 @@
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseTargetHeight}" />
   </Style>
 
   <Style Selector="Button.settingsNav /template/ ContentPresenter#PART_ContentPresenter">
@@ -684,7 +716,7 @@
 
   <Style Selector="ListBox.checklist ListBoxItem">
     <Setter Property="Padding" Value="{DynamicResource PulseChecklistItemPadding}" />
-    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseTargetHeight}" />
   </Style>
 
   <Style Selector="ListBox.checklist ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -762,8 +794,9 @@
     <Setter Property="Padding" Value="8,4" />
   </Style>
 
-  <Style Selector="ScrollViewer.gutter /template/ ScrollContentPresenter#PART_ContentPresenter">
+  <Style Selector="ScrollViewer:not(.overlayBars) /template/ ScrollContentPresenter#PART_ContentPresenter">
     <Setter Property="Grid.ColumnSpan" Value="1" />
+    <Setter Property="Grid.RowSpan" Value="1" />
   </Style>
 
   <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">

@@ -207,7 +207,7 @@ public sealed class ChoiceSlot : RibbonSlot
 
     private Button Row(RibbonChoice choice, bool selected)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), MinWidth = 240 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") }.Sized(Grid.MinWidthProperty, m => m.Scaled(240));
 
         if (Context.Icon(choice.IconKey) is { } icon)
         {

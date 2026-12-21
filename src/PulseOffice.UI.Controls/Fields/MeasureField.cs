@@ -368,8 +368,8 @@ public sealed class MeasureField : UserControl
                 if (menu.Items[index] is MenuItem item) item.Header = _entry.FormatWithUnit(_entry.Normalize(_entry.Options.Presets[index]));
         };
 
-        var button = FlatButton(new IconView(InterfaceGlyphs.ChevronDown, 10).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary), _texts["measure.presets"]);
-        button.Width = 18;
+        var button = FlatButton(new IconView(InterfaceGlyphs.ChevronDown, m => m.IconSize - 6).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary), _texts["measure.presets"]);
+        button.Sized(Button.WidthProperty, m => m.IconOf(18));
         button.Flyout = menu;
         return button;
     }

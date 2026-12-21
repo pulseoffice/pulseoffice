@@ -31,7 +31,7 @@ public sealed class NotificationHistoryView : Border
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
 
-        Width = 420;
+        this.Sized(WidthProperty, m => m.Scaled(420));
         Margin = new Thickness(0, 0, ShadowRoom, ShadowRoom);
         this.Sized(NotificationHistoryView.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         BorderThickness = new Thickness(1);
@@ -123,8 +123,8 @@ public sealed class NotificationHistoryView : Border
         var tone = _look.Tone(notification.Severity);
 
         var glyph = _icons.Find(_look.Icon(notification.Severity)) is { } geometry
-            ? (Control)new IconView(geometry, 16).Themed(IconView.ForegroundProperty, tone)
-            : new Border { Width = 16 };
+            ? (Control)new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, tone)
+            : new Border().Sized(Border.WidthProperty, m => m.Scaled(16));
         glyph.VerticalAlignment = VerticalAlignment.Top;
         glyph.Margin = new Thickness(0, 1, 0, 0);
         ToolTip.SetTip(glyph, _texts[_look.NameKey(notification.Severity)]);

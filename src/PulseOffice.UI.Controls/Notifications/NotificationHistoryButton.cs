@@ -39,24 +39,22 @@ public sealed class NotificationHistoryButton : Button
 
         _badge = new Border
         {
-            MinWidth = 14,
-            Height = 14,
             Padding = new Thickness(3, 0),
             CornerRadius = new CornerRadius(7),
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
             Child = _count,
             IsVisible = false,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.Danger);
+        }.Sized(Border.HeightProperty, m => m.Scaled(14)).Sized(Border.MinWidthProperty, m => m.Scaled(14)).Themed(Border.BackgroundProperty, Palette.Keys.Danger);
 
         var glyph = icons.Find("ui.notice.history") is { } geometry
-            ? (Control)new IconView(geometry, 14).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
+            ? (Control)new IconView(geometry, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
             : new TextBlock { Text = "≡" };
 
         glyph.HorizontalAlignment = HorizontalAlignment.Left;
         glyph.VerticalAlignment = VerticalAlignment.Bottom;
         glyph.Margin = new Thickness(0, 0, BadgeOverhang, 0);
-        Content = new Panel { MinHeight = 18, Children = { glyph, _badge } };
+        Content = new Panel { Children = { glyph, _badge } }.Sized(Panel.MinHeightProperty, m => m.IconSize + 2);
         this.Sized(NotificationHistoryButton.PaddingProperty, m => new Thickness(m.SpacingSmall, 0, 0, 2));
         this.Sized(NotificationHistoryButton.MarginProperty, m => new Thickness(m.SpacingMedium, 0, m.SpacingSmall + 4, 0));
         MinHeight = 0;

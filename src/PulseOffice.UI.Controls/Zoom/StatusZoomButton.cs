@@ -20,13 +20,12 @@ public sealed class StatusZoomButton : Button
         _value = new TextBlock
         {
             VerticalAlignment = VerticalAlignment.Center,
-            MinWidth = 34,
             TextAlignment = Avalonia.Media.TextAlignment.Right,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.MinWidthProperty, m => m.Scaled(34)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
         if (icons?.Find("ledger.view.zoomIn") is { } glyph)
-            row.Children.Add(new IconView(glyph, 12) { VerticalAlignment = VerticalAlignment.Center }
+            row.Children.Add(new IconView(glyph, m => m.IconSize - 4) { VerticalAlignment = VerticalAlignment.Center }
                 .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary));
         row.Children.Add(_value);
 

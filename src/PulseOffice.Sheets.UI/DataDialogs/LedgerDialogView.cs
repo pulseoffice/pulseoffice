@@ -85,19 +85,18 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
     protected StackPanel PreviewPane(string captionKey, double width, params Control[] children)
     {
         foreach (var sketch in children.OfType<CellGridSketch>()) sketch.Room = width;
-        var panel = new StackPanel { Width = width, HorizontalAlignment = HorizontalAlignment.Left }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left }.Sized(StackPanel.WidthProperty, m => m.Scaled(width)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         panel.Children.Add(Kit.Caption(captionKey));
         foreach (var child in children) panel.Children.Add(child);
         return panel;
     }
 
-    protected TextBox NumberBox(double value, double width = 110) => new()
+    protected TextBox NumberBox(double value, double width = 110) => new TextBox
     {
         Text = value.ToString(System.Globalization.CultureInfo.CurrentCulture),
-        Width = width,
         HorizontalAlignment = HorizontalAlignment.Left,
         HorizontalContentAlignment = HorizontalAlignment.Right,
-    };
+    }.Sized(TextBox.WidthProperty, m => m.Scaled(width));
 
     protected double? ReadNumber(TextBox box) =>
         double.TryParse(box?.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var number)

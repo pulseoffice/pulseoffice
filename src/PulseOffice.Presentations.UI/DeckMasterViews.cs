@@ -66,7 +66,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         };
 
         var masters = _deck.Masters.Select(each => new DeckNamedChoice<SlideMaster>(each, each.Name)).ToList();
-        var masterPicker = new ComboBox { ItemsSource = masters, MinWidth = 140, SelectedItem = masters.FirstOrDefault(choice => ReferenceEquals(choice.Value, master)) };
+        var masterPicker = new ComboBox { ItemsSource = masters, SelectedItem = masters.FirstOrDefault(choice => ReferenceEquals(choice.Value, master)) }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(140));
         AutomationProperties.SetName(masterPicker, _texts["deck.master.master"]);
         masterPicker.SelectionChanged += (_, _) =>
         {
@@ -78,7 +78,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             }
         };
 
-        var masterName = new TextBox { Text = master.Name, MinWidth = 120, IsEnabled = !_actions.IsReadOnly, VerticalContentAlignment = VerticalAlignment.Center };
+        var masterName = new TextBox { Text = master.Name, IsEnabled = !_actions.IsReadOnly, VerticalContentAlignment = VerticalAlignment.Center }.Sized(TextBox.MinWidthProperty, m => m.Scaled(120));
         AutomationProperties.SetName(masterName, _texts["deck.master.masterName"]);
         void CommitMasterName()
         {
@@ -94,7 +94,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         };
 
         var layouts = master.Layouts.Select(layout => new DeckNamedChoice<SlideLayoutTemplate>(layout, _layouts.Title(master, layout))).ToList();
-        var layoutPicker = new ComboBox { ItemsSource = layouts, MinWidth = 200, SelectedItem = layouts.FirstOrDefault(choice => ReferenceEquals(choice.Value, template)) };
+        var layoutPicker = new ComboBox { ItemsSource = layouts, SelectedItem = layouts.FirstOrDefault(choice => ReferenceEquals(choice.Value, template)) }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(200));
         AutomationProperties.SetName(layoutPicker, _texts["deck.master.layout"]);
         layoutPicker.SelectionChanged += (_, _) =>
         {
@@ -106,7 +106,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         };
 
         var custom = !_actions.Layouts.Catalog.IsStandard(master, template);
-        var nameBox = new TextBox { Text = _layouts.Title(master, template), MinWidth = 160, IsEnabled = custom && !_actions.IsReadOnly, VerticalContentAlignment = VerticalAlignment.Center };
+        var nameBox = new TextBox { Text = _layouts.Title(master, template), IsEnabled = custom && !_actions.IsReadOnly, VerticalContentAlignment = VerticalAlignment.Center }.Sized(TextBox.MinWidthProperty, m => m.Scaled(160));
         AutomationProperties.SetName(nameBox, _texts["deck.master.layoutName"]);
         void CommitName()
         {
@@ -197,9 +197,9 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             view.InvalidateVisual();
         }
 
-        var header = new TextBox { Text = Header(), Width = 180, VerticalContentAlignment = VerticalAlignment.Center };
+        var header = new TextBox { Text = Header(), VerticalContentAlignment = VerticalAlignment.Center }.Sized(TextBox.WidthProperty, m => m.Scaled(180));
         header.LostFocus += (_, _) => Apply(header: header.Text ?? string.Empty);
-        var footer = new TextBox { Text = Footer(), Width = 180, VerticalContentAlignment = VerticalAlignment.Center };
+        var footer = new TextBox { Text = Footer(), VerticalContentAlignment = VerticalAlignment.Center }.Sized(TextBox.WidthProperty, m => m.Scaled(180));
         footer.LostFocus += (_, _) => Apply(footer: footer.Text ?? string.Empty);
         var number = new CheckBox { Content = _texts["deck.printMaster.pageNumber"], IsChecked = Number(), VerticalAlignment = VerticalAlignment.Center };
         number.IsCheckedChanged += (_, _) => Apply(number: number.IsChecked == true);

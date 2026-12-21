@@ -73,13 +73,11 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
         {
             _customMark = new Border
             {
-                Width = 14,
-                Height = 14,
                 CornerRadius = new CornerRadius(3),
                 BorderThickness = new Thickness(1),
                 IsVisible = false,
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
+            }.Sized(Border.HeightProperty, m => m.Scaled(14)).Sized(Border.WidthProperty, m => m.Scaled(14)).Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
 
             _picker = new ColorPickerView(null, 1, texts, allowNone: false);
             _picker.Changed += (_, _) => Choose(_picker.Value);

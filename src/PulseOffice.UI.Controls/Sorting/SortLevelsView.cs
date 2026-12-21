@@ -225,6 +225,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                 ItemsSource = names,
                 SelectedIndex = Math.Clamp(level.Column, 0, Math.Max(0, names.Count - 1)),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Center,
             }.Sized(ComboBox.MinWidthProperty, m => 13 * m.FontSize);
             AutomationProperties.SetName(Column, $"{label.Text} – {texts["sort.levels.column"]}");
 
@@ -248,6 +249,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                 {
                     ItemsSource = (IReadOnlyList<string>)[texts["sort.levels.noCustomOrder"], .. view._request.CustomOrders],
                     SelectedIndex = level.CustomOrder + 1,
+                    VerticalAlignment = VerticalAlignment.Center,
                 }.Sized(ComboBox.MaxWidthProperty, m => 15 * m.FontSize);
                 AutomationProperties.SetName(Custom, texts["sort.levels.customOrder"]);
                 ToolTip.SetTip(Custom, texts["sort.levels.customOrder"]);

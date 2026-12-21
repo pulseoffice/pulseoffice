@@ -86,7 +86,7 @@ public sealed class DataFormView : LedgerDialogView
         _matcher = matcher ?? new DataFormMatcher(System.Globalization.CultureInfo.CurrentCulture);
         _criteria = new string[model.Headers.Count].Select(_ => string.Empty).ToArray();
         _found = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
-        Search = new TextBox { MinWidth = 180, PlaceholderText = kit["dataForm.search.placeholder"] };
+        Search = new TextBox { PlaceholderText = kit["dataForm.search.placeholder"] }.Sized(TextBox.MinWidthProperty, m => m.Scaled(180));
         Avalonia.Automation.AutomationProperties.SetName(Search, kit["dataForm.search.placeholder"]);
         Search.KeyDown += (_, args) =>
         {
@@ -100,7 +100,7 @@ public sealed class DataFormView : LedgerDialogView
         ToolTip.SetTip(Criteria, kit["dataForm.criteria.tip"]);
         Avalonia.Automation.AutomationProperties.SetName(Criteria, kit["dataForm.criteria"]);
         Criteria.IsCheckedChanged += (_, _) => Load();
-        _position = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontWeight = Avalonia.Media.FontWeight.SemiBold, MinWidth = 120 };
+        _position = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontWeight = Avalonia.Media.FontWeight.SemiBold }.Sized(TextBlock.MinWidthProperty, m => m.Scaled(120));
         First = Nav("dataForm.first", "dataForm.nav.first", () => Go(0));
         Previous = Nav("dataForm.previous", "dataForm.nav.previous", () => Go(Model.Position - 1));
         Next = Nav("dataForm.next", "dataForm.nav.next", () => Go(Model.Position + 1));
@@ -136,7 +136,7 @@ public sealed class DataFormView : LedgerDialogView
         for (var index = 0; index < model.Headers.Count; index++)
         {
             var field = index;
-            var box = new TextBox { MinWidth = 220 };
+            var box = new TextBox().Sized(TextBox.MinWidthProperty, m => m.Scaled(220));
             Avalonia.Automation.AutomationProperties.SetName(box, model.Headers[index]);
             box.TextChanged += (_, _) =>
             {
@@ -225,7 +225,7 @@ public sealed class DataFormView : LedgerDialogView
 
     private Button Nav(string tipKey, string icon, Action run)
     {
-        var button = new Button { Content = Kit.Icon(icon, 0.8), Padding = new Thickness(6, 4) };
+        var button = new Button { Content = Kit.Icon(icon, 0.8), Padding = new Thickness(6, 4) }.Sized(Button.MinHeightProperty, m => m.ControlHeight);
         button.Classes.Add("dialogQuiet");
         ToolTip.SetTip(button, Kit[tipKey]);
         Avalonia.Automation.AutomationProperties.SetName(button, Kit[tipKey]);

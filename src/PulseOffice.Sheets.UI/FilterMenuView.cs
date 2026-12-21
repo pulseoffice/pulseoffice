@@ -103,8 +103,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         {
             ItemsSource = new[] { kit["filter.and"], kit["filter.or"] },
             SelectedIndex = current?.Join == CriteriaJoin.Or ? 1 : 0,
-            MinWidth = 76,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(76));
         AutomationProperties.SetName(Join, kit["filter.join"]);
 
         var colours = new WrapPanel { Orientation = Orientation.Horizontal };
@@ -115,16 +114,14 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         {
             ItemsSource = new[] { kit["filter.period.none"] }.Concat(Enum.GetValues<RelativeDatePeriod>().Select(entry => kit["filter.period." + Camel(entry.ToString())])).ToList(),
             SelectedIndex = current?.Period is { } chosenPeriod ? (int)chosenPeriod + 1 : 0,
-            MinWidth = 150,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(150));
         AutomationProperties.SetName(Period, kit["filter.byPeriod"]);
 
         TopMode = new ComboBox
         {
             ItemsSource = new[] { kit["filter.top.none"], kit["filter.top.top"], kit["filter.top.bottom"], kit["filter.average.above"], kit["filter.average.below"] },
             SelectedIndex = current?.Top is { } top ? (top.Bottom ? 2 : 1) : current?.Average is { } average ? (average == AverageFilter.Above ? 3 : 4) : 0,
-            MinWidth = 110,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(110));
         AutomationProperties.SetName(TopMode, kit["filter.byTop"]);
         TopCount = new NumberBox(
             new NumberEntry(new NumericBounds(1, 1_000_000), false, System.Globalization.CultureInfo.CurrentCulture),
@@ -134,8 +131,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         {
             ItemsSource = new[] { kit["filter.top.items"], kit["filter.top.percent"] },
             SelectedIndex = current?.Top?.Percent == true ? 1 : 0,
-            MinWidth = 100,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(100));
         AutomationProperties.SetName(TopUnit, kit["filter.top.unit"]);
         TopMode.SelectionChanged += (_, _) => TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex is 1 or 2;
         TopCount.IsEnabled = TopUnit.IsEnabled = TopMode.SelectedIndex is 1 or 2;
@@ -417,7 +413,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         }
         else
         {
-            row.Children.Add(new Border { Width = 18 });
+            row.Children.Add(new Border().Sized(Border.WidthProperty, m => m.Scaled(18)));
         }
 
         row.Children.Add(box);

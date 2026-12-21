@@ -70,6 +70,7 @@ public sealed class ThumbnailGallery<T> : UserControl
     {
         base.OnPropertyChanged(change);
         if (change.Property == Avalonia.Controls.ThemeVariantScope.ActualThemeVariantProperty) RefreshThumbnails();
+        if (change.Property == InterfaceMetrics.CurrentProperty && _realized.Count > 0) Rebuild();
     }
 
     private DesignTokens.Metrics Metrics => InterfaceMetrics.GetCurrent(this);
@@ -289,7 +290,7 @@ public sealed class ThumbnailGallery<T> : UserControl
         var wrap = new WrapPanel().Sized(WrapPanel.ItemSpacingProperty, Spacing).Sized(WrapPanel.LineSpacingProperty, Spacing);
         if (_options.Columns is { } columns)
         {
-            wrap.Sized(WrapPanel.MaxWidthProperty, m => columns * (_options.TileWidth + Spacing(m)));
+            wrap.Sized(WrapPanel.MaxWidthProperty, m => columns * (m.Scaled(_options.TileWidth) + Spacing(m)));
             wrap.HorizontalAlignment = HorizontalAlignment.Left;
         }
         foreach (var position in positions) wrap.Children.Add(Tile(_visible[position]));
@@ -300,9 +301,8 @@ public sealed class ThumbnailGallery<T> : UserControl
     {
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        MaxHeight = _options.BandHeight ?? double.PositiveInfinity,
         Content = content,
-    }.Sized(ScrollViewer.PaddingProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
+    }.Sized(ScrollViewer.MaxHeightProperty, m => _options.BandHeight is { } band ? m.Scaled(band) : double.PositiveInfinity).Sized(ScrollViewer.PaddingProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
 
     private Control VirtualLayout()
     {
@@ -315,7 +315,7 @@ public sealed class ThumbnailGallery<T> : UserControl
             ItemTemplate = new FuncDataTemplate<GalleryRow>((row, _) => Row(row), supportsRecycling: false),
         };
         var scroller = Scroller(_virtualRows);
-        scroller.MaxHeight = _options.MaxViewportHeight;
+        scroller.Sized(ScrollViewer.MaxHeightProperty, m => m.Scaled(_options.MaxViewportHeight));
         scroller.SizeChanged += (_, _) =>
         {
             if (_options.Columns is null && MeasuredColumns() != _virtualColumns) Rebuild();
@@ -340,7 +340,7 @@ public sealed class ThumbnailGallery<T> : UserControl
         return width <= 0 ? 1 : Math.Max(1, FittingColumns(width));
     }
 
-    private int FittingColumns(double width) => (int)Math.Floor((width + Spacing(Metrics) + 0.5) / (_options.TileWidth + Spacing(Metrics)));
+    private int FittingColumns(double width) => (int)Math.Floor((width + Spacing(Metrics) + 0.5) / (Metrics.Scaled(_options.TileWidth) + Spacing(Metrics)));
 
     private TextBlock Header(string text) => new TextBlock
     {
@@ -369,10 +369,11 @@ public sealed class ThumbnailGallery<T> : UserControl
     {
         var item = _items[index];
         var padding = _options.TilePadding;
+        var tileWidth = Metrics.Scaled(_options.TileWidth);
         var width = double.IsNaN(_options.ThumbnailWidth)
-            ? _options.TileWidth - padding.Left - padding.Right - (_options.FrameBorder ? 2 : 0)
-            : _options.ThumbnailWidth;
-        var thumbnail = _painter.Create(item.Value, new Size(width, _options.ThumbnailHeight));
+            ? tileWidth - padding.Left - padding.Right - (_options.FrameBorder ? 2 : 0)
+            : Metrics.Scaled(_options.ThumbnailWidth);
+        var thumbnail = _painter.Create(item.Value, new Size(width, Metrics.Scaled(_options.ThumbnailHeight)));
         _painter.Repaint(thumbnail, item.Value);
 
         var frame = new Border
@@ -385,7 +386,7 @@ public sealed class ThumbnailGallery<T> : UserControl
 
         var tile = new Button
         {
-            Width = _options.TileWidth,
+            Width = tileWidth,
             Padding = padding,
             BorderThickness = default,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -404,7 +405,7 @@ public sealed class ThumbnailGallery<T> : UserControl
                             MaxLines = CaptionLines,
                             TextTrimming = TextTrimming.CharacterEllipsis,
                             TextAlignment = TextAlignment.Center,
-                        }.Sized(TextBlock.FontSizeProperty, m => CaptionSize(item.Caption, _options.TileWidth - padding.Left - padding.Right - TileBorder, m.FontSizeSmall)),
+                        }.Sized(TextBlock.FontSizeProperty, m => CaptionSize(item.Caption, m.Scaled(_options.TileWidth) - padding.Left - padding.Right - TileBorder, m.FontSizeSmall)),
                     },
                 }.Sized(StackPanel.SpacingProperty, _options.CaptionGap)
                 : frame,
@@ -420,7 +421,7 @@ public sealed class ThumbnailGallery<T> : UserControl
             Choose(index, focus: false);
             Invoke();
         };
-        if (!_options.ShowsCaptions) ToolTip.SetTip(tile, item.Caption);
+        ToolTip.SetTip(tile, item.Caption);
         Avalonia.Automation.AutomationProperties.SetName(tile, item.Caption);
 
         _realized[index] = (tile, thumbnail);

@@ -58,7 +58,7 @@ public sealed class TwoPaneDialogLayout : UserControl
 
         PlacePreview(below: false);
         ShowHeader();
-        Content = _grid;
+        Content = new DialogScroller(_grid);
     }
 
     private void ShowHeader() => _header.IsVisible = _header.Content is Control content && (content != _explanation || _explanation.IsVisible);
@@ -153,7 +153,7 @@ public sealed class TwoPaneDialogLayout : UserControl
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        PlacePreview(!double.IsInfinity(availableSize.Width) && availableSize.Width < DialogLayoutMeasures.PreviewBelowUnder);
+        PlacePreview(!double.IsInfinity(availableSize.Width) && availableSize.Width < DialogLayoutMeasures.PreviewBelowUnder * InterfaceMetrics.GetCurrent(this).DialogScale);
         return base.MeasureOverride(availableSize);
     }
 
@@ -168,6 +168,6 @@ public sealed class TwoPaneDialogLayout : UserControl
         Grid.SetColumnSpan(_previewHost, below ? 2 : 1);
         _grid.Sized(Grid.ColumnSpacingProperty, m => below || Preview is null ? 0 : m.SpacingLarge);
         _previewHost.Sized(Border.MarginProperty, m => below ? new Thickness(0, m.SpacingLarge, 0, 0) : default);
-        _previewHost.MaxWidth = below ? double.PositiveInfinity : DialogLayoutMeasures.PreviewWidth * 1.5;
+        _previewHost.Sized(Border.MaxWidthProperty, m => below ? double.PositiveInfinity : m.Scaled(DialogLayoutMeasures.PreviewWidth * 1.5));
     }
 }

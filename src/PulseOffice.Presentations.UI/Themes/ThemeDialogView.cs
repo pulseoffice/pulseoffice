@@ -160,7 +160,7 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
             .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (!_inPanel)
         {
-            stack.Width = PreviewWidth;
+            stack.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(PreviewWidth));
             stack.Children.Add(Caption(Texts["deck.themeDialog.preview"]));
             stack.Children.Add(Framed(_titlePreview));
             stack.Children.Add(Framed(_contentPreview));
@@ -205,7 +205,7 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
             VerticalAlignment = VerticalAlignment.Center,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*") };
+        var row = new Grid().SizedColumns("120,*");
         Grid.SetColumn(picker, 1);
         row.Children.Add(title);
         row.Children.Add(picker);
@@ -288,18 +288,15 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
     {
         var chip = new Border
         {
-            Width = SwatchSize,
-            Height = SwatchSize,
             BorderThickness = new Thickness(1),
             HorizontalAlignment = HorizontalAlignment.Center,
             Background = new SolidColorBrush(Color.FromUInt32(0xFF000000 | argb)),
-        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius));
+        }.Sized(Border.HeightProperty, m => m.Scaled(SwatchSize)).Sized(Border.WidthProperty, m => m.Scaled(SwatchSize)).Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius));
 
         chip.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         var item = new StackPanel
         {
-            Width = 64,
             Spacing = 2,
             Children =
             {
@@ -311,7 +308,7 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
                     TextTrimming = TextTrimming.CharacterEllipsis,
                 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             },
-        };
+        }.Sized(StackPanel.WidthProperty, m => m.Scaled(64));
 
         ToolTip.SetTip(item, $"{label}  {new ArgbColor(argb).ToHashedHex()}");
         return item;

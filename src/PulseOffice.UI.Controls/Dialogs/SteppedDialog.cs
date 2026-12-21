@@ -22,15 +22,13 @@ public sealed class StepStrip : UserControl
         for (var index = 0; index < steps.Count; index++)
         {
             if (index > 0)
-                row.Children.Add(new Border { Width = 24, Height = 1, VerticalAlignment = VerticalAlignment.Center }
+                row.Children.Add(new Border { Height = 1, VerticalAlignment = VerticalAlignment.Center }.Sized(Border.WidthProperty, m => m.Scaled(24))
                     .Themed(Border.BackgroundProperty, index <= Current ? "PulseAccent" : Palette.Keys.Border));
 
             var done = index < Current;
             var active = index == Current;
             var dot = new Border
             {
-                Width = 20,
-                Height = 20,
                 CornerRadius = new CornerRadius(10),
                 BorderThickness = new Thickness(1.5),
                 Child = new TextBlock
@@ -40,7 +38,7 @@ public sealed class StepStrip : UserControl
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, active || done ? "PulseAccentText" : Palette.Keys.TextSecondary),
-            }.Themed(Border.BorderBrushProperty, active || done ? "PulseAccent" : Palette.Keys.Border)
+            }.Sized(Border.HeightProperty, m => m.Scaled(20)).Sized(Border.WidthProperty, m => m.Scaled(20)).Themed(Border.BorderBrushProperty, active || done ? "PulseAccent" : Palette.Keys.Border)
              .Themed(Border.BackgroundProperty, active ? "PulseAccentSubtle" : Palette.Keys.Surface);
 
             var label = new TextBlock

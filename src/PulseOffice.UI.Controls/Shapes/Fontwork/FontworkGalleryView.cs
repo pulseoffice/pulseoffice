@@ -61,7 +61,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _mode = mode;
         _chrome = new DialogChrome(services.Icons);
-        _preview = new FontworkPreview(services.Renderer, m => new Thickness(m.SpacingLarge, m.SpacingMedium)) { Height = PreviewHeight };
+        _preview = new FontworkPreview(services.Renderer, m => new Thickness(m.SpacingLarge, m.SpacingMedium)).Sized(FontworkPreview.HeightProperty, m => m.Scaled(PreviewHeight));
         _gallery = new ThumbnailGallery<FontworkWarp>(
             [.. designer.Warps.Select(warp => new ThumbnailGalleryItem<FontworkWarp>(warp, WarpName(warp)))],
             new FontworkWarpPainter(services.Renderer, designer),
@@ -79,7 +79,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
 
         Focusable = true;
         AddHandler(KeyDownEvent, Keys, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        Content = mode == FontworkGalleryMode.Create ? CreateLayout() : WarpLayout();
+        Content = new Dialogs.DialogScroller(mode == FontworkGalleryMode.Create ? CreateLayout() : WarpLayout());
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(Texts[mode == FontworkGalleryMode.Create ? "fontwork.gallery.insert" : "fontwork.gallery.apply"], Confirm, out var confirm, primary: true);
@@ -114,7 +114,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
 
     private Control CreateLayout()
     {
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{OptionsWidth},Auto,*") };
+        var layout = new Grid().SizedColumns($"{OptionsWidth},Auto,*");
         var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var main = Main();
@@ -214,7 +214,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
 
     private Control Labelled(string label, Control editor)
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("90,*"), Margin = new Thickness(0, 4, 0, 0) };
+        var row = new Grid { Margin = new Thickness(0, 4, 0, 0) }.SizedColumns("90,*");
         var caption = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         Grid.SetColumn(editor, 1);
         row.Children.Add(caption);
@@ -225,7 +225,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
     private void Style(ToggleButton toggle, string glyph, string name, FontWeight weight, FontStyle style, bool initial, Action<bool> changed)
     {
         toggle.Content = new TextBlock { Text = glyph, FontWeight = weight, FontStyle = style, FontFamily = new FontFamily("Georgia, Times New Roman, serif"), HorizontalAlignment = HorizontalAlignment.Center };
-        toggle.Width = 30;
+        toggle.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(30));
         toggle.Padding = new Thickness(0, 4);
         toggle.Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         toggle.HorizontalContentAlignment = HorizontalAlignment.Center;
@@ -240,8 +240,6 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         var name = Texts[$"fontwork.palette.{_designer.Looks[look].Key}"];
         var swatch = new Button
         {
-            Width = SwatchSize + 8,
-            Height = SwatchSize + 8,
             Padding = new Thickness(3),
             BorderThickness = default,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -252,7 +250,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
                 BorderThickness = new Thickness(1),
                 Child = new SwatchFace(_services.Renderer, _designer, look),
             }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border),
-        };
+        }.Sized(Button.WidthProperty, m => m.Scaled(SwatchSize + 8)).Sized(Button.HeightProperty, m => m.Scaled(SwatchSize + 8));
         swatch.Classes.Add("ribbon");
         swatch.Classes.Add("tile");
         swatch.Click += (_, _) => _designer.ChooseLook(look);

@@ -24,7 +24,7 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
     private readonly IconChoiceGroup _percentages;
     private readonly IconChoiceGroup? _fits;
     private readonly MeasureField _percent;
-    private readonly ZoomGlyph _glyph = new() { Width = 200, Height = 140 };
+    private readonly ZoomGlyph _glyph = new ZoomGlyph().Sized(ZoomGlyph.HeightProperty, m => m.Scaled(140)).Sized(ZoomGlyph.WidthProperty, m => m.Scaled(200));
     private bool _syncing;
 
     public ZoomView(ZoomRequest request, ITextCatalog texts, IMeasureUnits units, IIconCatalog? icons, CultureInfo culture)

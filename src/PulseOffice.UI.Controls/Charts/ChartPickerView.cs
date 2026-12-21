@@ -120,7 +120,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Control Layout()
     {
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{FamilyListWidth},Auto,*") };
+        var layout = new Grid().SizedColumns($"{FamilyListWidth},Auto,*");
         var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var main = Main();
@@ -154,7 +154,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 BorderThickness = default,
-            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
 
             button.Classes.Add("ribbon");
             Avalonia.Automation.AutomationProperties.SetName(button, Texts[section.TitleKey]);
@@ -173,8 +173,8 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Control Icon(string key)
     {
-        if (_services.Icons.Find(key) is not { } geometry) return new Border { Width = FamilyIconSize };
-        return new IconView(geometry, FamilyIconSize) { VerticalAlignment = VerticalAlignment.Center };
+        if (_services.Icons.Find(key) is not { } geometry) return new Border().Sized(Border.WidthProperty, m => m.Scaled(FamilyIconSize));
+        return new IconView(geometry, m => m.IconOf(FamilyIconSize)) { VerticalAlignment = VerticalAlignment.Center };
     }
 
     private Control Main()
@@ -196,8 +196,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         var grid = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*"),
-            ColumnDefinitions = new ColumnDefinitions("*,Auto,320"),
-        };
+            }.SizedColumns("*,Auto,320");
 
         Place(grid, _sectionTitle, 0, 0, 3);
         Place(grid, tiles, 1, 0, 3);

@@ -59,7 +59,7 @@ public sealed class TransitionEditor : UserControl
     private readonly MeasureField _duration;
     private readonly IconChoiceGroup _advance;
     private readonly MeasureField _after;
-    private readonly ComboBox _sound = new() { MinWidth = 120, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly ComboBox _sound = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(120));
     private readonly CheckBox _loop = new();
     private readonly CheckBox _cut = new();
     private readonly List<string> _sounds = [];

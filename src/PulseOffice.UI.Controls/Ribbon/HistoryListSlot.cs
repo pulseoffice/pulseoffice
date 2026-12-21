@@ -42,7 +42,7 @@ public sealed class HistoryListSlot : RibbonSlot
     {
         _rows.Clear();
         var steps = Spec.Steps();
-        var list = new StackPanel { Spacing = 0, MinWidth = 220 };
+        var list = new StackPanel { Spacing = 0 }.Sized(StackPanel.MinWidthProperty, m => m.Scaled(220));
         for (var index = 0; index < Math.Min(steps.Count, MaximumShown); index++)
         {
             var count = index + 1;
@@ -51,9 +51,8 @@ public sealed class HistoryListSlot : RibbonSlot
                 Text = steps[index],
                 FontSize = Context.Metrics.FontSize,
                 TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
-                MaxWidth = 320,
                 VerticalAlignment = VerticalAlignment.Center,
-            });
+            }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(320)));
             row.HorizontalAlignment = HorizontalAlignment.Stretch;
             row.HorizontalContentAlignment = HorizontalAlignment.Left;
             row.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);

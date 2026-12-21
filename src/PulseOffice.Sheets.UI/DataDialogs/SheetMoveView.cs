@@ -87,14 +87,13 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
         {
             ItemsSource = (List<string>)[.. _books.Select(book => book.Title)],
             SelectedIndex = 0,
-            MinWidth = 220,
             IsVisible = _books.Count > 1,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(220));
         AutomationProperties.SetName(Book, kit["sheet.move.book"]);
         FillPositions();
         AutomationProperties.SetName(Positions, kit["sheet.move.position"]);
 
-        CopyName = new TextBox { PlaceholderText = suggestedCopyName, MinWidth = 220 };
+        CopyName = new TextBox { PlaceholderText = suggestedCopyName }.Sized(TextBox.MinWidthProperty, m => m.Scaled(220));
         _nameError = kit.Note();
         _nameError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
@@ -102,7 +101,7 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
         {
             Header = new HelpTip(
                 kit.Texts.Format("sheet.move.explanation", plan.Sheets[plan.Source]) + " " + kit["sheet.move.help"], kit.Texts, kit.Splitter),
-            Preview = new StackPanel { Width = 220, Children = { kit.Caption("sheet.move.result"), _tabs } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+            Preview = new StackPanel { Children = { kit.Caption("sheet.move.result"), _tabs } }.Sized(StackPanel.WidthProperty, m => m.Scaled(220)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         };
         var what = layout.AddSection(kit["sheet.move.action"]);
         what.Add(null, Action, DialogRowKind.Wide);

@@ -67,7 +67,7 @@ public sealed class GradientStopBar : Control
         _model = model ?? throw new ArgumentNullException(nameof(model));
         _brushes = brushes ?? throw new ArgumentNullException(nameof(brushes));
         Focusable = true;
-        Height = 40;
+        this.Sized(HeightProperty, m => m.Scaled(40));
         AutomationProperties.SetName(this, name);
         AutomationProperties.SetHelpText(this, help);
         ToolTip.SetTip(this, help);

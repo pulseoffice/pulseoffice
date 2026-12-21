@@ -170,8 +170,8 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
             _thumbnails[photo] = bitmap;
         }
         return bitmap is null
-            ? new Border { Width = 64, Height = 44 }
-            : new Image { Source = bitmap, Width = 64, Height = 44, Stretch = Stretch.UniformToFill };
+            ? new Border().Sized(Border.HeightProperty, m => m.Scaled(44)).Sized(Border.WidthProperty, m => m.Scaled(64))
+            : new Image { Source = bitmap, Stretch = Stretch.UniformToFill }.Sized(Image.HeightProperty, m => m.Scaled(44)).Sized(Image.WidthProperty, m => m.Scaled(64));
     }
 
     private Bitmap? Decode(AlbumPhoto photo)

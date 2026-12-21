@@ -77,7 +77,6 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
                 : new StackPanel { Children = { kit.Help("advancedFilter.explanation"), Notice } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
             Preview = new StackPanel
             {
-                Width = 240,
                 Children =
                 {
                     kit.Caption("advancedFilter.preview"),
@@ -85,7 +84,7 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
                     kit.Note(kit["advancedFilter.rowsHint"]),
                     _count,
                 },
-            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+            }.Sized(StackPanel.WidthProperty, m => m.Scaled(240)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         };
         var ranges2 = layout.AddSection(kit["advancedFilter.section.ranges"]);
         ranges2.Add(kit["advancedFilter.data"], Data);
@@ -194,7 +193,6 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
             {
                 var cell = new Border
                 {
-                    MinWidth = 56,
                     Padding = new Thickness(4, 2),
                     BorderThickness = new Thickness(0.5),
                     Child = new TextBlock
@@ -202,7 +200,7 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
                         Text = row[column],
                         FontWeight = index == 0 ? FontWeight.SemiBold : FontWeight.Normal,
                     }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
-                }
+                }.Sized(Border.MinWidthProperty, m => m.Scaled(56))
                     .Themed(Border.BorderBrushProperty, Palette.Keys.Border)
                     .Themed(Border.BackgroundProperty, index == 0 ? Palette.Keys.SurfaceSunken : Palette.Keys.Surface);
                 Grid.SetRow(cell, index);

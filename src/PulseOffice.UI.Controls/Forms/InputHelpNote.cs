@@ -31,10 +31,9 @@ public sealed class InputHelpNote
             Name = name,
             IsHitTestVisible = false,
             IsVisible = false,
-            MaxWidth = 260,
             BorderThickness = new Thickness(1),
             Child = new StackPanel { Spacing = 2, Children = { _title, _message } },
-        }
+        }.Sized(Border.MaxWidthProperty, m => m.Scaled(260))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)

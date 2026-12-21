@@ -164,7 +164,7 @@ public sealed class PageMarginsEditor : UserControl
         var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         layout.Children.Add(_gallery);
         layout.Children.Add(grid);
-        MinWidth = EditorWidth;
+        this.Sized(MinWidthProperty, m => m.Scaled(EditorWidth));
         Content = layout;
         Sync();
     }

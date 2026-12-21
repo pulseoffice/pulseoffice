@@ -43,10 +43,9 @@ public sealed class DialogRow : Grid
             {
                 Text = label,
                 TextWrapping = TextWrapping.Wrap,
-                MaxWidth = DialogLayoutMeasures.LabelMaxWidth,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = alignTop ? VerticalAlignment.Top : VerticalAlignment.Center,
-            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Sized(TextBlock.MaxWidthProperty, m => DialogLayoutMeasures.LabelMaxWidth * m.DialogScale);
             DimLabel();
             editor.PropertyChanged += (_, change) =>
             {
@@ -86,7 +85,7 @@ public sealed class DialogRow : Grid
         {
             if (Label is null) return 0;
             Label.Measure(Size.Infinity);
-            return Math.Min(DialogLayoutMeasures.LabelMaxWidth, Label.DesiredSize.Width - Label.Margin.Right);
+            return Math.Min(Label.MaxWidth, Label.DesiredSize.Width - Label.Margin.Right);
         }
     }
 
@@ -94,7 +93,7 @@ public sealed class DialogRow : Grid
     {
         var stacked = Kind != DialogRowKind.Wide
             && !double.IsInfinity(availableSize.Width)
-            && availableSize.Width < DialogLayoutMeasures.StackRowsUnder;
+            && availableSize.Width < DialogLayoutMeasures.StackRowsUnder * InterfaceMetrics.GetCurrent(this).DialogScale;
         Place(stacked);
         var size = base.MeasureOverride(availableSize);
         if (AlignTop || Label is null || Editor.DesiredSize.Height < InterfaceMetrics.GetCurrent(this).ControlHeight * TallEditor) return size;

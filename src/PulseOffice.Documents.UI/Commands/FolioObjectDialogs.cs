@@ -16,6 +16,7 @@ using PulseOffice.UI.Controls.Fields;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Shapes;
 using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
 
@@ -59,8 +60,8 @@ public sealed class FolioObjectDialogs(IFolioForms forms, ITextCatalog texts, IC
             new ChoiceField("position", texts["folio.caption.position"], [texts["folio.caption.below"], texts["folio.caption.above"]], category == "Table" ? 1 : 0),
         ];
         var view = new FormPromptView(texts["folio.caption.explanation"], fields, texts);
-        var sample = new TextBlock { Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyle.Italic, MaxWidth = 220 };
-        var picture = new Border { Width = 120, Height = 64, Background = new SolidColorBrush(Color.FromRgb(0xDB, 0xE4, 0xF0)), HorizontalAlignment = HorizontalAlignment.Center };
+        var sample = new TextBlock { Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyle.Italic }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(220));
+        var picture = new Border { Background = new SolidColorBrush(Color.FromRgb(0xDB, 0xE4, 0xF0)), HorizontalAlignment = HorizontalAlignment.Center }.Sized(Border.HeightProperty, m => m.Scaled(64)).Sized(Border.WidthProperty, m => m.Scaled(120));
         var stack = new StackPanel { Spacing = 6, Margin = new Thickness(12) };
         CaptionRequest Request(IReadOnlyDictionary<string, object> values)
         {
@@ -87,7 +88,7 @@ public sealed class FolioObjectDialogs(IFolioForms forms, ITextCatalog texts, IC
         }
         Refresh();
         view.ValuesChanged += (_, _) => Refresh();
-        view.Preview = new Border { Background = Brushes.White, Child = stack, MinWidth = 200 };
+        view.Preview = new Border { Background = Brushes.White, Child = stack }.Sized(Border.MinWidthProperty, m => m.Scaled(200));
         return await dialogs.ShowAsync<Dictionary<string, object>>(view, new DialogOptions { TitleKey = "command.folio.object.caption.title" }, ct).ConfigureAwait(true) is { } values
             ? Request(values)
             : null;

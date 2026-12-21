@@ -67,10 +67,9 @@ public sealed class ListPanel : UserControl
         _empty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium).Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall));
-        stack.Children.Add(Search);
-        stack.Children.Add(Actions);
-        stack.Children.Add(new PanelListFrame(_list, _empty));
+        var frame = new PanelListFrame(_list, _empty);
+        var stack = new FlexibleStack(frame, _ => 0, Search, Actions, frame)
+            .Sized(FlexibleStack.SpacingProperty, m => m.SpacingMedium).Sized(FlexibleStack.MarginProperty, m => new Thickness(m.SpacingSmall));
         if (source.Hint is { Length: > 0 } hint)
             stack.Children.Add(new TextBlock { Text = hint, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));

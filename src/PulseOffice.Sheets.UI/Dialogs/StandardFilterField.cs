@@ -59,7 +59,7 @@ public sealed class StandardFilterEditor : ConditionRowsEditor<StandardFilterRow
 
         public Editor(StandardFilterRow row, IReadOnlyList<string> fields, IReadOnlyList<string> joins, IReadOnlyList<string> conditions)
         {
-            _join = new ComboBox { ItemsSource = joins, SelectedIndex = (int)row.Join, MinWidth = 76 };
+            _join = new ComboBox { ItemsSource = joins, SelectedIndex = (int)row.Join }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(76));
             _field = new ComboBox
             {
                 ItemsSource = fields,

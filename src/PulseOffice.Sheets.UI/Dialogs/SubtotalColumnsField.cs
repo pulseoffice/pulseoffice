@@ -50,6 +50,7 @@ public sealed class SubtotalColumnsEditor : UserControl
                 ItemsSource = field.Functions,
                 SelectedIndex = Math.Clamp(initial?.Function ?? 0, 0, Math.Max(0, field.Functions.Count - 1)),
                 IsEnabled = initial is not null,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             }
                 .Sized(ComboBox.MinWidthProperty, m => m.FontSize * 11)
                 .Sized(ComboBox.FontSizeProperty, m => m.FontSize);

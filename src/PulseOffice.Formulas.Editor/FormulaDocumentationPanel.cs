@@ -53,7 +53,7 @@ public sealed class FormulaDocumentationPanel : UserControl
 
         _body.Children.Add(Heading(title));
 
-        var sample = new FormulaSample { Height = 54, GlyphSize = 24 };
+        var sample = new FormulaSample { GlyphSize = 24 }.Sized(FormulaSample.HeightProperty, m => m.Scaled(54));
         sample.Show(entry.Snippet);
 
         _body.Children.Add(Plate(sample));

@@ -384,7 +384,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
         var row = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = entry.Label }.Sized(TextBlock.FontSizeProperty, m => m.FontSize) } };
         if (entry.Description.Length > 0)
         {
-            row.Children.Add(new TextBlock { Text = entry.Description, TextWrapping = TextWrapping.Wrap, MaxWidth = 360 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            row.Children.Add(new TextBlock { Text = entry.Description, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(360)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         }
 

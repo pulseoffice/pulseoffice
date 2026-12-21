@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.TextFormat;
 
@@ -86,8 +87,8 @@ public sealed class ParagraphSampleView : Control
     public ParagraphSampleView(IParagraphSampleLayout layout)
     {
         _layout = layout ?? throw new ArgumentNullException(nameof(layout));
-        Width = 240;
-        Height = 180;
+        this.Sized(WidthProperty, m => m.Scaled(240));
+        this.Sized(HeightProperty, m => m.Scaled(180));
     }
 
     public ParagraphFormatState State => _state;

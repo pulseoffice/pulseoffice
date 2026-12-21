@@ -67,11 +67,10 @@ public sealed class ValidationCriteriaEditor : UserControl
         {
             ItemsSource = rules.Operators.Select(op => texts["tools.operator." + Camel(op.ToString())]).ToList(),
             SelectedIndex = Math.Max(0, IndexOf(rules.Operators, initial.Operator)),
-            MinWidth = 180,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(180));
 
-        _first = new TextBox { Text = initial.First, MinWidth = 200 };
-        _second = new TextBox { Text = initial.Second, MinWidth = 200 };
+        _first = new TextBox { Text = initial.First }.Sized(TextBox.MinWidthProperty, m => m.Scaled(200));
+        _second = new TextBox { Text = initial.Second }.Sized(TextBox.MinWidthProperty, m => m.Scaled(200));
 
         _listSource = new IconChoiceGroup(
             [
@@ -148,7 +147,6 @@ public sealed class ValidationCriteriaEditor : UserControl
     {
         var cell = new Border
         {
-            Width = 150,
             Background = Brushes.White,
             BorderBrush = Ink(0x16, 0xA3, 0x4A),
             BorderThickness = new Thickness(2),
@@ -158,7 +156,6 @@ public sealed class ValidationCriteriaEditor : UserControl
                 {
                     new Border
                     {
-                        Width = 18,
                         HorizontalAlignment = HorizontalAlignment.Right,
                         Background = Ink(0xF3, 0xF4, 0xF6),
                         BorderBrush = Ink(0xD1, 0xD5, 0xDB),
@@ -170,27 +167,25 @@ public sealed class ValidationCriteriaEditor : UserControl
                             HorizontalAlignment = HorizontalAlignment.Center,
                             VerticalAlignment = VerticalAlignment.Center,
                         },
-                    },
+                    }.Sized(Border.WidthProperty, m => m.Scaled(18)),
                 },
             },
-        }.Sized(Border.HeightProperty, m => m.ControlHeight - 4);
+        }.Sized(Border.WidthProperty, m => m.Scaled(150)).Sized(Border.HeightProperty, m => m.ControlHeight - 4);
 
         var list = new Border
         {
-            Width = 150,
             Background = Brushes.White,
             BorderBrush = Ink(0xD1, 0xD5, 0xDB),
             BorderThickness = new Thickness(1),
             BoxShadow = BoxShadows.Parse("0 2 6 0 #33000000"),
             Child = new StackPanel { Children = { _dropdownItems, _dropdownMore } },
-        };
+        }.Sized(Border.WidthProperty, m => m.Scaled(150));
 
         _hint.MaxWidth = 170;
         _dropdownPreview.Children.Add(cell);
         _dropdownPreview.Children.Add(list);
         return new StackPanel
         {
-            Width = 180,
             Children =
             {
                 new TextBlock { Text = _texts["validation.preview"], FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
@@ -198,7 +193,7 @@ public sealed class ValidationCriteriaEditor : UserControl
                 _dropdownPreview,
                 _hint,
             },
-        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        }.Sized(StackPanel.WidthProperty, m => m.Scaled(180)).Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
     }
 
     private void Arrange()

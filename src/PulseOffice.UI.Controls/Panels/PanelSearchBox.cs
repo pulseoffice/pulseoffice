@@ -38,7 +38,7 @@ public sealed class PanelSearchBox : UserControl
             VerticalContentAlignment = VerticalAlignment.Center,
             InnerLeftContent = new Border { Child = Icon(icons, "ui.search", 14) }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, 0, 0, 0)),
             InnerRightContent = _clear,
-        }.Sized(TextBox.MinHeightProperty, m => m.ControlHeight + 2);
+        }.Sized(TextBox.MinHeightProperty, m => m.ControlHeight);
         AutomationProperties.SetName(_box, placeholder);
         _box.TextChanged += (_, _) =>
         {
@@ -72,7 +72,7 @@ public sealed class PanelSearchBox : UserControl
 
     private Control Icon(IIconCatalog icons, string key, double size) =>
         icons.Find(key) is { } geometry
-            ? new IconView(geometry, size) { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center }
+            ? new IconView(geometry, m => m.IconOf(size)) { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center }
                 .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
-            : new Border { Width = size, Height = size };
+            : new Border().Sized(Border.WidthProperty, m => m.IconOf(size)).Sized(Border.HeightProperty, m => m.IconOf(size));
 }

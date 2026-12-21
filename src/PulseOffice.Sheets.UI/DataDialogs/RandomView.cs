@@ -53,7 +53,7 @@ public sealed class RandomView : LedgerDialogView
 
     private readonly IRandomSampler _sampler;
     private readonly Dictionary<string, DialogRow> _rows = new(StringComparer.Ordinal);
-    private readonly Grid _bars = new() { Height = ChartHeight };
+    private readonly Grid _bars = new Grid().Sized(Grid.HeightProperty, m => m.Scaled(ChartHeight));
     private readonly TextBlock _range;
 
     public RandomView(LedgerDialogKit kit, IRandomSampler sampler, string area, IReferenceSource ranges)

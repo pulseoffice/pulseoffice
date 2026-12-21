@@ -31,7 +31,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
     private readonly PivotLayoutModel _model;
     private readonly LedgerDialogKit _kit;
     private readonly IPivotPreviewer _previewer;
-    private readonly ComboBox _field = new() { MinWidth = 220 };
+    private readonly ComboBox _field = new ComboBox().Sized(ComboBox.MinWidthProperty, m => m.Scaled(220));
     private readonly StackPanel _editor = new();
     private readonly List<int> _choices = [];
     private string _signature = string.Empty;

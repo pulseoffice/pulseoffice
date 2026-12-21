@@ -47,7 +47,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
         _shape = shape;
         _texts = texts;
 
-        _preview = new Preview(shape, renderer ?? new ShapeRenderer()) { Width = 190, Height = 150 };
+        _preview = new Preview(shape, renderer ?? new ShapeRenderer()).Sized(Preview.HeightProperty, m => m.Scaled(150)).Sized(Preview.WidthProperty, m => m.Scaled(190));
 
         var sections = new ShapeStyleSections(texts, fonts, _fills, images, () => _shape, (_, change) => Update(change));
         Control[] pages =

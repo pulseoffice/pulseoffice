@@ -104,7 +104,7 @@ public sealed class TextToColumnsEditor : UserControl
         _comma = Check(texts["textToColumns.comma"], initial.Comma);
         _space = Check(texts["textToColumns.space"], initial.Space);
         _otherOn = Check(texts["textToColumns.other"], initial.Other.Length > 0);
-        _other = new TextBox { Width = 64, MaxLength = 4, IsEnabled = initial.Other.Length > 0, Text = initial.Other };
+        _other = new TextBox { VerticalAlignment = VerticalAlignment.Center, MaxLength = 4, IsEnabled = initial.Other.Length > 0, Text = initial.Other }.Sized(TextBox.WidthProperty, m => m.Scaled(64));
         _other.TextChanged += (_, _) => Update();
         _otherOn.IsCheckedChanged += (_, _) =>
         {
@@ -118,8 +118,7 @@ public sealed class TextToColumnsEditor : UserControl
         {
             ItemsSource = new[] { "\"", "'", texts["textToColumns.qualifier.none"] },
             SelectedIndex = (int)initial.Qualifier,
-            MinWidth = 96,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(96));
         _qualifier.SelectionChanged += (_, _) => Update();
 
         _types.AddRange(initial.ColumnTypes);
@@ -127,15 +126,13 @@ public sealed class TextToColumnsEditor : UserControl
         {
             ItemsSource = new[] { texts["textToColumns.mode.delimited"], texts["textToColumns.mode.fixed"] },
             SelectedIndex = initial.FixedWidth ? 1 : 0,
-            MinWidth = 160,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(160));
         Avalonia.Automation.AutomationProperties.SetName(_mode, texts["textToColumns.mode"]);
         _breaks = new TextBox
         {
             Text = string.Join(", ", initial.Breaks),
             PlaceholderText = texts["textToColumns.breaks.placeholder"],
-            MinWidth = 160,
-        };
+        }.Sized(TextBox.MinWidthProperty, m => m.Scaled(160));
         Avalonia.Automation.AutomationProperties.SetName(_breaks, texts["textToColumns.breaks"]);
         _breaks.TextChanged += (_, _) => Update();
 
@@ -323,15 +320,13 @@ public sealed class TextToColumnsEditor : UserControl
         var block = new Border
         {
             BorderThickness = new Thickness(0, 0, 1, 1),
-            MinWidth = 56,
             Child = new TextBlock
             {
                 Text = text,
                 FontWeight = header ? FontWeight.SemiBold : FontWeight.Normal,
-                MaxWidth = 200,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5),
-        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 2)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(200)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5),
+        }.Sized(Border.MinWidthProperty, m => m.Scaled(56)).Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 2)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         if (header) block.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
 

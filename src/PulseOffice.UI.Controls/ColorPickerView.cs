@@ -51,13 +51,11 @@ public sealed class ColorPickerView : UserControl
 
         _preview = new Border
         {
-            Width = 30,
-            Height = 30,
             BorderThickness = new Thickness(1),
             Background = Fill(_value, _alpha),
-        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.HeightProperty, m => m.Scaled(30)).Sized(Border.WidthProperty, m => m.Scaled(30)).Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        _hex = new TextBox { Text = _value, Width = 132 }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
+        _hex = new TextBox { Text = _value }.Sized(TextBox.WidthProperty, m => m.Scaled(132)).Sized(TextBox.FontSizeProperty, m => m.FontSize);
         _hex.TextChanged += (_, _) =>
         {
             if (_syncing) return;
@@ -98,17 +96,17 @@ public sealed class ColorPickerView : UserControl
             top.Children.Add(none);
         }
 
-        _tabs = new PageTabStrip([texts["colour.palette"], texts["colour.spectrum"]]) { Width = PanelWidth };
+        _tabs = new PageTabStrip([texts["colour.palette"], texts["colour.spectrum"]]).Sized(PageTabStrip.WidthProperty, m => m.Scaled(PanelWidth));
         _tabs.SelectionChanged += (_, index) => ShowSpectrum(index == 1);
         var tabs = _tabs;
 
         _palette = BuildPalette();
 
-        _area = new SaturationValueArea { Width = PanelWidth, Height = 196, Colour = _hsv };
+        _area = new SaturationValueArea { Colour = _hsv }.Sized(SaturationValueArea.WidthProperty, m => m.Scaled(PanelWidth)).Sized(SaturationValueArea.HeightProperty, m => m.Scaled(196));
         Avalonia.Automation.AutomationProperties.SetName(_area, texts["colour.spectrumArea"]);
         _area.Picked += (_, _) => FromSpectrum(_area.Colour);
 
-        _hueStrip = new HueStrip { Width = PanelWidth, Height = 18, Hue = _hsv.Hue };
+        _hueStrip = new HueStrip { Hue = _hsv.Hue }.Sized(HueStrip.WidthProperty, m => m.Scaled(PanelWidth)).Sized(HueStrip.HeightProperty, m => m.Scaled(18));
         Avalonia.Automation.AutomationProperties.SetName(_hueStrip, texts["colour.hue"]);
         _hueStrip.Picked += (_, _) => FromSpectrum(_hsv.WithHue(_hueStrip.Hue));
 
@@ -116,7 +114,7 @@ public sealed class ColorPickerView : UserControl
         _channels = Enumerable.Range(0, 3).Select(_ => new NumberBox(entry, 0, boxWidth: 44)).ToArray();
         foreach (var channel in _channels) channel.ValueCommitted += (_, _) => FromChannels();
 
-        var channelRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,*,Auto,*"), Width = PanelWidth };
+        var channelRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,*,Auto,*") }.Sized(Grid.WidthProperty, m => m.Scaled(PanelWidth));
         string[] names = ["R", "G", "B"];
         string[] channelNames = [texts["colour.channel.red"], texts["colour.channel.green"], texts["colour.channel.blue"]];
         for (var index = 0; index < names.Length; index++)
@@ -144,11 +142,11 @@ public sealed class ColorPickerView : UserControl
             Children = { _area, _hueStrip, channelRow },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall + 2);
 
-        var body = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Width = PanelWidth, Margin = new Thickness(2, 2, 4, 2), Children = { top, tabs, _palette, _spectrum } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var body = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(2, 2, 4, 2), Children = { top, tabs, _palette, _spectrum } }.Sized(StackPanel.WidthProperty, m => m.Scaled(PanelWidth)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (showOpacity)
         {
-            _opacity = new Slider { Minimum = 0, Maximum = 100, Value = _alpha * 100, Width = 140 };
+            _opacity = new Slider { Minimum = 0, Maximum = 100, Value = _alpha * 100 }.Sized(Slider.WidthProperty, m => m.Scaled(140));
             Avalonia.Automation.AutomationProperties.SetName(_opacity, texts["colour.opacity"]);
             _opacity.PropertyChanged += (_, args) =>
             {

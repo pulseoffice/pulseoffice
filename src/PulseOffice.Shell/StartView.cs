@@ -107,10 +107,9 @@ public sealed class StartView : UserControl
     {
         var page = new StackPanel
         {
-            MaxWidth = 820,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Center,
-        }
+        }.Sized(StackPanel.MaxWidthProperty, m => m.Scaled(820))
             .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge * 2, m.SpacingLarge * 2))
             .Sized(StackPanel.SpacingProperty, m => m.SpacingLarge * 1.4);
 
@@ -170,8 +169,6 @@ public sealed class StartView : UserControl
     {
         var logo = new Border
         {
-            Width = 48,
-            Height = 48,
             CornerRadius = new CornerRadius(14),
             Background = new LinearGradientBrush
             {
@@ -196,7 +193,7 @@ public sealed class StartView : UserControl
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },
-        };
+        }.Sized(Border.HeightProperty, m => m.Scaled(48)).Sized(Border.WidthProperty, m => m.Scaled(48));
 
         var lines = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
 
@@ -438,8 +435,6 @@ public sealed class StartView : UserControl
         if (_icons.Find($"module.{identity.Kind.ToString().ToLowerInvariant()}") is { } geometry)
             row.Children.Add(new Border
             {
-                Width = 32,
-                Height = 32,
                 CornerRadius = new CornerRadius(8),
                 Background = TileBackground(accent),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -449,7 +444,7 @@ public sealed class StartView : UserControl
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                 },
-            });
+            }.Sized(Border.HeightProperty, m => m.Scaled(32)).Sized(Border.WidthProperty, m => m.Scaled(32)));
 
         var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 1 };
 
@@ -614,8 +609,6 @@ public sealed class StartView : UserControl
         if (_icons.Find($"module.{module}") is { } geometry)
             content.Children.Add(new Border
             {
-                Width = 48,
-                Height = 48,
                 CornerRadius = new CornerRadius(13),
                 Background = TileBackground(accentColor),
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -625,7 +618,7 @@ public sealed class StartView : UserControl
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                 },
-            }.Sized(Border.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium)));
+            }.Sized(Border.HeightProperty, m => m.Scaled(48)).Sized(Border.WidthProperty, m => m.Scaled(48)).Sized(Border.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium)));
 
         content.Children.Add(new TextBlock
         {

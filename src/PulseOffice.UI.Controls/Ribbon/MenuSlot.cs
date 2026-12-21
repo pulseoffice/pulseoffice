@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.UI.Commands;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Ribbon;
 
@@ -53,7 +54,7 @@ public sealed class MenuSlot : RibbonSlot
             : LargeContent(Context.Metrics.SpacingSmall / 2, Context.Icon(Item.Command.Id.Value, Context.Metrics.IconSize * 1.5), LabelWithChevron(label));
 
         var button = Context.Flat(content, height: double.NaN);
-        button.MinWidth = 56;
+        button.MinWidth = Context.Metrics.Scaled(56);
         button.VerticalAlignment = VerticalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
         button.VerticalContentAlignment = VerticalAlignment.Stretch;
@@ -104,7 +105,7 @@ public sealed class MenuSlot : RibbonSlot
 
     private Control List(Flyout? flyout)
     {
-        var layout = new StackPanel { Spacing = 1, MinWidth = 220 };
+        var layout = new StackPanel { Spacing = 1 }.Sized(StackPanel.MinWidthProperty, m => m.Scaled(220));
         layout.Children.Add(Context.Caption(Item.Title));
 
         foreach (var entry in Entries)

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.TextFormat;
 
@@ -93,8 +94,8 @@ public sealed class CharacterSampleView : Control
     public CharacterSampleView(ICharacterSampleLayout layout)
     {
         _layout = layout ?? throw new ArgumentNullException(nameof(layout));
-        Width = 360;
-        Height = 88;
+        this.Sized(WidthProperty, m => m.Scaled(360));
+        this.Sized(HeightProperty, m => m.Scaled(88));
     }
 
     public CharacterFormatState State => _state;

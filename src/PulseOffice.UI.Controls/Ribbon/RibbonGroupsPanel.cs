@@ -6,6 +6,10 @@ namespace PulseOffice.UI.Controls.Ribbon;
 
 public sealed class RibbonGroupsPanel(IRibbonReductionPlanner planner) : Panel
 {
+    private const double SeparatorYield = 0.8;
+
+    private double _excess;
+
     public IEnumerable<RibbonGroupView> Groups => Children.OfType<RibbonGroupView>();
 
     protected override Size MeasureOverride(Size availableSize)
@@ -30,17 +34,20 @@ public sealed class RibbonGroupsPanel(IRibbonReductionPlanner planner) : Panel
             width = MeasureChildren();
         }
 
+        _excess = double.IsInfinity(availableSize.Width) ? 0 : Math.Max(0, width - availableSize.Width);
         return new Size(Math.Min(width, availableSize.Width), DesiredHeight());
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
         var x = 0.0;
+        var separators = Children.Count(child => child is not RibbonGroupView);
 
         foreach (var child in Children)
         {
-            child.Arrange(new Rect(x, 0, child.DesiredSize.Width, finalSize.Height));
-            x += child.DesiredSize.Width;
+            var saved = child is RibbonGroupView ? 0 : Math.Min(_excess / separators, child.DesiredSize.Width * SeparatorYield);
+            child.Arrange(new Rect(x - saved / 2, 0, child.DesiredSize.Width, finalSize.Height));
+            x += child.DesiredSize.Width - saved;
         }
 
         return finalSize;

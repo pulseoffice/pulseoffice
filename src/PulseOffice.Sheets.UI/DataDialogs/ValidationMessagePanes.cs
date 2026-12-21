@@ -21,8 +21,8 @@ public sealed class ValidationHelpPane : UserControl
     {
         ArgumentNullException.ThrowIfNull(kit);
         _kit = kit;
-        Title = new TextBox { Text = title, MinWidth = 240, MaxLength = 32 };
-        Message = new TextBox { Text = message, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 96, MinWidth = 240, MaxLength = 255 };
+        Title = new TextBox { Text = title, MaxLength = 32 }.Sized(TextBox.MinWidthProperty, m => m.Scaled(240));
+        Message = new TextBox { Text = message, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 255 }.Sized(TextBox.MinWidthProperty, m => m.Scaled(240)).Sized(TextBox.HeightProperty, m => m.Scaled(96));
         ShowOnSelect = kit.Check("validation.showInput", show || title.Length + message.Length == 0);
 
         _balloonTitle = new TextBlock { FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
@@ -32,10 +32,9 @@ public sealed class ValidationHelpPane : UserControl
         _balloon = new Border
         {
             BorderThickness = new Thickness(1),
-            Width = 170,
             Margin = new Thickness(24, 4, 0, 0),
             Child = new StackPanel { Spacing = 2, Children = { _balloonTitle, _balloonText } },
-        }
+        }.Sized(Border.WidthProperty, m => m.Scaled(170))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
@@ -46,9 +45,8 @@ public sealed class ValidationHelpPane : UserControl
             Header = kit.Help("validation.help.explanation"),
             Preview = new StackPanel
             {
-                Width = 200,
                 Children = { kit.Caption("validation.preview"), new ValidationCellSketch(), _balloon },
-            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+            }.Sized(StackPanel.WidthProperty, m => m.Scaled(200)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         };
         var section = layout.AddSection((string?)null);
         section.Add(null, ShowOnSelect, DialogRowKind.Indented);
@@ -104,8 +102,8 @@ public sealed class ValidationErrorPane : UserControl
             ("warning", "validation.alert.warning", "validation.alert.warning"),
             ("information", "validation.alert.information", "validation.alert.information"),
         ], (int)alert, showLabels: true, columns: 1);
-        Title = new TextBox { Text = title, MinWidth = 240, MaxLength = 32 };
-        Message = new TextBox { Text = message, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 96, MinWidth = 240, MaxLength = 255 };
+        Title = new TextBox { Text = title, MaxLength = 32 }.Sized(TextBox.MinWidthProperty, m => m.Scaled(240));
+        Message = new TextBox { Text = message, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 255 }.Sized(TextBox.MinWidthProperty, m => m.Scaled(240)).Sized(TextBox.HeightProperty, m => m.Scaled(96));
         ShowOnError = kit.Check("validation.showError", show);
 
         _cardTitle = new TextBlock { FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
@@ -115,20 +113,19 @@ public sealed class ValidationErrorPane : UserControl
         _cardButtons = new DockPanel { LastChildFill = false };
         _card = new Border
         {
-            Width = 210,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(10, 8),
             BoxShadow = BoxShadows.Parse("0 4 12 0 #40000000"),
             Child = new StackPanel { Spacing = 8, Children = { _cardTitle, _cardText, _cardButtons } },
-        }
+        }.Sized(Border.WidthProperty, m => m.Scaled(210))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         var layout = new TwoPaneDialogLayout()
         {
             Header = kit.Help("validation.error.explanation"),
-            Preview = new StackPanel { Width = 220, Children = { kit.Caption("validation.preview"), _card } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+            Preview = new StackPanel { Children = { kit.Caption("validation.preview"), _card } }.Sized(StackPanel.WidthProperty, m => m.Scaled(220)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         };
         var section = layout.AddSection((string?)null);
         section.Add(null, ShowOnError, DialogRowKind.Indented);

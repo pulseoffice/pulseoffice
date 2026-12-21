@@ -17,6 +17,7 @@ using PulseOffice.UI.Controls.Pages;
 using PulseOffice.UI.Controls.Preview;
 using PulseOffice.UI.Controls.TextFormat;
 using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
 
@@ -280,7 +281,7 @@ public sealed class FolioPageTabs(FolioPageServices services) : IFolioPageTabs
     {
         LivePreview = feed => services.Previews.Create(feed, new FeedPreview<PageSketch>(
             values => Sketch(style, values),
-            sketch => new PagePreview(services.Sketches) { Sketch = sketch, Width = 200, Height = 220 },
+            sketch => new PagePreview(services.Sketches) { Sketch = sketch }.Sized(PagePreview.HeightProperty, m => m.Scaled(220)).Sized(PagePreview.WidthProperty, m => m.Scaled(200)),
             PreviewBackdrop.Surface,
             240)),
     };

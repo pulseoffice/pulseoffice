@@ -111,7 +111,7 @@ public sealed class NumberFormatPage : UserControl
         right.Children.Add(_options);
         right.Children.Add(CodeRow());
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), MinWidth = 520 }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.MinWidthProperty, m => m.Scaled(520)).Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         grid.Children.Add(_categories);
         Grid.SetColumn(right, 1);
         grid.Children.Add(right);
@@ -307,8 +307,7 @@ public sealed class NumberFormatPage : UserControl
                     ? symbol.Symbol
                     : symbol.Before ? symbol.Symbol + " 0" : "0 " + symbol.Symbol).ToList(),
                 SelectedIndex = symbols.IndexOf(_choice.Currency),
-                MinWidth = 110,
-            };
+            }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(110));
             AutomationProperties.SetName(currency, _texts["format.currencySymbol"]);
             currency.SelectionChanged += (_, _) =>
             {

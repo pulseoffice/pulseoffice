@@ -32,7 +32,7 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
     private readonly List<Button> _navigation = [];
     private readonly TextBlock _heading;
     private readonly TextBlock _description;
-    private readonly ComboBox _language = new() { MinWidth = 200 };
+    private readonly ComboBox _language = new ComboBox().Sized(ComboBox.MinWidthProperty, m => m.Scaled(200));
     private readonly StackPanel _languageRow;
     private readonly ContentControl _host = new();
     private IReadOnlyList<string> _languages = [];
@@ -73,7 +73,7 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
 
     private Control Layout()
     {
-        var navigation = new StackPanel { Spacing = 2, Width = NavigationWidth };
+        var navigation = new StackPanel { Spacing = 2 }.Sized(StackPanel.WidthProperty, m => m.Scaled(NavigationWidth));
 
         for (var i = 0; i < _pages.Count; i++)
         {
@@ -89,7 +89,7 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 BorderThickness = default,
-            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 7));
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 7)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
             button.Classes.Add("ribbon");
             button.Click += (_, _) => Select(index);
             _navigation.Add(button);
@@ -111,13 +111,13 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
         main.Children.Add(top);
         main.Children.Add(_host);
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"), MinHeight = 480 };
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
         Grid.SetColumn(divider, 1);
         Grid.SetColumn(main, 2);
         layout.Children.Add(navigation);
         layout.Children.Add(divider);
         layout.Children.Add(main);
-        return layout;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(layout, 480);
     }
 
     private StackPanel LanguageRow(string selected)

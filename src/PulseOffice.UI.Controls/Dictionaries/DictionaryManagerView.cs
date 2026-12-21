@@ -155,10 +155,11 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         top.Children.Add(_search);
         Grid.SetColumn(refresh, 1);
+        refresh.Sized(Button.MinHeightProperty, m => m.TargetHeight);
         refresh.Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         top.Children.Add(refresh);
 
-        var left = new DockPanel { Width = ListWidth };
+        var left = new DockPanel().Sized(DockPanel.WidthProperty, m => m.Scaled(ListWidth));
         DockPanel.SetDock(top, Dock.Top);
         DockPanel.SetDock(_note, Dock.Bottom);
         _note.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
@@ -174,13 +175,13 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
         var right = new ScrollViewer { Content = _detail, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"), MinHeight = 500 };
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
         Grid.SetColumn(divider, 1);
         Grid.SetColumn(right, 2);
         layout.Children.Add(left);
         layout.Children.Add(divider);
         layout.Children.Add(right);
-        return layout;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(layout, 500);
     }
 
     private async Task LoadAsync(bool refresh)
@@ -268,7 +269,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             HorizontalContentAlignment = HorizontalAlignment.Left,
             BorderThickness = default,
             Tag = "words",
-        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
         button.Classes.Add("ribbon");
         button.Classes.Set("checked", _ownWords);
         button.Click += (_, _) => ShowOwnWords();
@@ -304,7 +305,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private Control Mark(DictionaryPart part, string colour) =>
         _services.Icons.Find(_describe.PartIcon(part)) is { } geometry
-            ? new IconView(geometry, 12) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, colour)
+            ? new IconView(geometry, m => m.IconSize - 4) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, colour)
             : new Border { Width = 12, Height = 12 };
 
     private Control Legend()
@@ -363,7 +364,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             BorderThickness = default,
             Tag = root,
-        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
         button.Classes.Add("ribbon");
         button.Classes.Set("checked", !_ownWords && string.Equals(Current?.Base, root, StringComparison.OrdinalIgnoreCase));
         button.Click += (_, _) => Select((variants.FirstOrDefault(language => language.Code == root) ?? variants[0]).Code);
@@ -380,7 +381,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
                 Content = _describe.LanguageName(variant.Code),
                 Tag = $"variant:{variant.Code}",
             }
-                .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 4))
+                .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 4)).Sized(Button.MinHeightProperty, m => m.TargetHeight)
                 .Sized(Button.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, m.SpacingSmall))
                 .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
             button.Classes.Add("ribbon");
@@ -483,7 +484,6 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         {
             ItemsSource = state.Alternatives,
             SelectedItem = chosen,
-            MinWidth = 260,
             IsEnabled = _operation is null,
             ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DictionaryPackage>((package, _) => new TextBlock
             {
@@ -491,7 +491,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
                 TextTrimming = TextTrimming.CharacterEllipsis,
             }),
             Tag = "dictionaries.source",
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(260));
         picker.SelectionChanged += (_, _) =>
         {
             if (picker.SelectedItem is DictionaryPackage package && package.SourceId != Chosen(state)?.SourceId)
@@ -552,7 +552,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private Control Progress()
     {
-        var bar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 6, MinWidth = 220, VerticalAlignment = VerticalAlignment.Center };
+        var bar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 6, VerticalAlignment = VerticalAlignment.Center }.Sized(ProgressBar.MinWidthProperty, m => m.Scaled(220));
         if (_progress is { Total: > 0 } progress) bar.Value = (double)progress.Completed / progress.Total;
         else bar.IsIndeterminate = true;
 

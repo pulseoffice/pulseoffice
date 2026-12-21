@@ -27,10 +27,10 @@ public sealed class FolioMergeRecipientsStep : UserControl
     private readonly StackPanel _conditionRows;
     private readonly Button _addCondition;
     private readonly List<(ComboBox Column, ComboBox Direction)> _sort = [];
-    private readonly ListBox _list = new() { Height = 200 };
+    private readonly ListBox _list = new ListBox().Sized(ListBox.HeightProperty, m => m.Scaled(200));
     private readonly TextBlock _count = new();
     private readonly IReadOnlyList<string> _uniqueColumns;
-    private readonly ComboBox _key = new() { MinWidth = 160 };
+    private readonly ComboBox _key = new ComboBox().Sized(ComboBox.MinWidthProperty, m => m.Scaled(160));
     private readonly IReadOnlyList<MergeFilterOperator> _operators =
         [MergeFilterOperator.Contains, MergeFilterOperator.Equals, MergeFilterOperator.NotEquals, MergeFilterOperator.Less, MergeFilterOperator.Greater, MergeFilterOperator.Empty, MergeFilterOperator.NotEmpty];
     private bool _applying;
@@ -62,8 +62,8 @@ public sealed class FolioMergeRecipientsStep : UserControl
         var sortPanel = new WrapPanel { Orientation = Orientation.Horizontal }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         for (var index = 0; index < SortKeys; index++)
         {
-            var column = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.sort.none"] }.Concat(data.Columns).ToList(), SelectedIndex = 0, MinWidth = 160 };
-            var direction = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.sort.ascending"], texts["folio.mailMerge.sort.descending"] }, SelectedIndex = 0, MinWidth = 120 };
+            var column = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.sort.none"] }.Concat(data.Columns).ToList(), SelectedIndex = 0 }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(160));
+            var direction = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.sort.ascending"], texts["folio.mailMerge.sort.descending"] }, SelectedIndex = 0 }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(120));
             AutomationProperties.SetName(column, texts.Format("folio.mailMerge.sort.key", index + 1));
             AutomationProperties.SetName(direction, texts["folio.mailMerge.sort.direction"]);
             column.SelectionChanged += (_, _) => Refilter();
@@ -249,20 +249,19 @@ public sealed class FolioMergeRecipientsStep : UserControl
         private readonly ComboBox _join;
         private readonly ComboBox _column;
         private readonly ComboBox _operator;
-        private readonly TextBox _value = new() { MinWidth = 140 };
+        private readonly TextBox _value = new TextBox().Sized(TextBox.MinWidthProperty, m => m.Scaled(140));
 
         public ConditionEditor(FolioMergeRecipientsStep owner, bool joined)
         {
             _owner = owner;
             var texts = owner._texts;
-            _join = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.filter.and"], texts["folio.mailMerge.filter.or"] }, SelectedIndex = 0, MinWidth = 70, IsVisible = joined };
-            _column = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.filter.none"] }.Concat(owner._data.Columns).ToList(), SelectedIndex = 0, MinWidth = 150 };
+            _join = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.filter.and"], texts["folio.mailMerge.filter.or"] }, SelectedIndex = 0, IsVisible = joined }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(70));
+            _column = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.filter.none"] }.Concat(owner._data.Columns).ToList(), SelectedIndex = 0 }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(150));
             _operator = new ComboBox
             {
                 ItemsSource = owner._operators.Select(item => texts["folio.mailMerge.filter." + char.ToLowerInvariant(item.ToString()[0]) + item.ToString()[1..]]).ToList(),
                 SelectedIndex = 0,
-                MinWidth = 130,
-            };
+            }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(130));
             AutomationProperties.SetName(_join, texts["folio.mailMerge.filter.join"]);
             AutomationProperties.SetName(_column, texts["folio.mailMerge.filter.column"]);
             AutomationProperties.SetName(_operator, texts["folio.mailMerge.filter.operator"]);

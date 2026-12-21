@@ -83,5 +83,34 @@ cosmetic ones included, is fixed and rechecked on both systems.
 - I5 T driven by touch events where the system has them: tap, long press for context menus, drag to scroll.
 
 ## Automatic help
-A sweep on the headless app opens every dialog, panel and ribbon tab in the three densities and reports controls that
-are cut, overlap a sibling or leave the window. It finds candidates before the visual pass; it does not replace it.
+`DensitySweepShard1..8` in the three command-sweep projects (`tests/PulseOffice.Desktop.Sweep.Shared/DensitySweepTests.cs`,
+checker in `LayoutScene.cs` and `LayoutRules.cs`) opens on the headless app, in Compact, Comfortable and Touch: every
+ribbon tab at 1000, 1280 and 1920 px with title and status bar, the contextual tabs of a shape, picture, chart, table,
+media, pivot table and slicer, every menu of the menu bar with its submenus, every ribbon drop-down, every side panel
+page, Settings on every page with the advanced settings on, the start page at the three widths, and every command
+whose title ends with an ellipsis or that is listed in `SurfaceCommands`, at each tab of tabbed dialogs. The command
+sweep fails when a command opens a dialog or a panel without being announced that way, so new ones are covered by
+themselves. It reports text cut or trimmed without a tooltip, controls out of their container, siblings that overlap,
+content under a scroll bar, controls of one row with different heights or centres, controls, text and icons that do
+not grow from Compact, and Touch targets under 40 px; findings already present in Compact are marked apart. It finds
+candidates before the visual pass; it does not replace it. Exhaustive mode: `PULSEOFFICE_DENSITY_OUT=<folder>` writes
+one TSV per slice instead of failing, `PULSEOFFICE_DENSITY_ALL=1` runs every enabled command,
+`PULSEOFFICE_DENSITY_LANGUAGE=de|fr`, `PULSEOFFICE_DENSITY_WINDOW=1000,700`, `PULSEOFFICE_DENSITY_ONLY=<ids>` and
+`PULSEOFFICE_DENSITY_PICTURES=<folder>` (one picture per surface and density).
+
+### Look at these first: what the sweep cannot reach
+- Context menus (cell, row, column, sheet tab, text, image, shape, table, chart, slide, document tab) and the status-bar
+  menus.
+- Popups anchored to the document: AutoFilter, pivot drop-downs, slicers and choice lists on the sheet, paste and fill
+  options, spelling suggestions, comment balloons, Folio table edge buttons, header and footer bars, form fields.
+- Inline modes that open nothing: picture crop, go to page in the status bar, image map drawing.
+- Dialogs opened from inside other dialogs (colour "more", connection editor from data import, sub-dialogs of Settings
+  rows), steps after the first of stepped dialogs and flows (mail merge, data import, PDF signing), and dialogs that
+  appear only with content: spelling with misspelt words, thesaurus with synonyms, bookmarks, data areas, tracked
+  changes on a cell, graphic styles, conversion tables, signatures and sharing of a saved document.
+- Everything behind the operating system: file choosers, mail, Bluetooth, scanner, the printer driver's dialog, update
+  offers.
+- Slide show, its tool bar and menus, presenter view, Deck animation and transition panes (looked at only as the whole
+  document view), the media player while playing.
+- Notifications and their history, tooltips, key tips, the collapsed ribbon overlay, the command search popup in the
+  title bar, torn-off windows, dark and high-contrast themes, display scales above 100 %.

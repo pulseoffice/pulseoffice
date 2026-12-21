@@ -54,7 +54,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
     private readonly int _initialMonitor;
     private readonly CustomShowsView _shows;
     private readonly PageTabStrip _tabs;
-    private readonly Grid _settings;
+    private readonly DialogScroller _settings;
     private bool _custom;
 
     public ShowSetupView(Presentation deck, int monitorIndex, ShowSetupServices services, int initialTab = 0)
@@ -136,8 +136,8 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         Grid.SetColumn(right, 1);
         layout.Children.Add(left);
         layout.Children.Add(right);
-        _settings = layout;
-        var pages = new Panel { Children = { layout, _shows } }.Sized(Panel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
+        _settings = new DialogScroller(layout);
+        var pages = new Panel { Children = { _settings, _shows } }.Sized(Panel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
         _tabs = new PageTabStrip([Texts["deck.setup.tab.settings"], Texts["deck.setup.tab.customShows"]], Math.Clamp(initialTab, 0, 1));
         _tabs.SelectionChanged += (_, index) => ShowTab(index);
         var body = new DockPanel();
@@ -292,7 +292,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
     private Control Picture(int number)
     {
-        if (_deck.Slides.Count == 0) return new Border { Width = ThumbnailWidth };
+        if (_deck.Slides.Count == 0) return new Border().Sized(Border.WidthProperty, m => m.Scaled(ThumbnailWidth));
         var slide = _deck.Slides[Math.Clamp(number - 1, 0, _deck.Slides.Count - 1)];
         var ratio = _deck.Size.Width.Value > 0 ? (double)_deck.Size.Height.Value / _deck.Size.Width.Value : 9.0 / 16.0;
         return new Border

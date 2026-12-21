@@ -96,7 +96,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         _notesFooterText.Text = deck.NotesMaster.Footer;
         Edit(_notesFooterText, "deck.headerFooter.notesFooter");
         Check(_notesNumber, "deck.headerFooter.pageNumber", deck.NotesMaster.PageNumber);
-        _notesPreview = new PagePreview(services.Pages) { Width = 200, Height = 260 };
+        _notesPreview = new PagePreview(services.Pages).Sized(PagePreview.HeightProperty, m => m.Scaled(260)).Sized(PagePreview.WidthProperty, m => m.Scaled(200));
 
         _slidesPage = SlidesPage();
         _notesPage = NotesPage();
@@ -262,7 +262,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         var overlay = new FooterPlaceholderOverlay(PreviewWidth, height, settings.ShowDate, settings.ShowFooter, settings.ShowSlideNumber);
         Placeholders = overlay.Boxes;
         _slidePreview.Children.Clear();
-        _slidePreview.Width = PreviewWidth;
+        _slidePreview.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(PreviewWidth));
         _slidePreview.Height = height;
         _slidePreview.Children.Add(picture);
         _slidePreview.Children.Add(overlay);

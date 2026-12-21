@@ -18221,3 +18221,51 @@ on the interface thread. It is now on a par with the established suites.
 - **Not written, because the model does not have them**: Ledger records cell content only, in ODS too, so there are no row and
   column (`rrc`), move (`rm`), sheet (`ris`, `rsnm`) or format (`rfmt`) changes to write. Recording, reviewing and rejecting
   them is queued as a feature of its own.
+
+## Density layout sweep (2026-12-21)
+Requested before the visual density battery: a headless helper that finds layout defects in Compact, Comfortable and
+Touch, and the fixes for what it finds.
+
+- **The sweep.** `DensitySweepTests` (shards 1–8, compiled into the three command-sweep projects so the runner's
+  `SweepRule` selects it with the command sweeps) builds the app headless, prepares a document per context (plain, shape,
+  picture, chart, table, media, pivot table, slicer) and opens, in the three densities: the ribbon tabs and contextual
+  tabs at 1000, 1280 and 1920 px with title and status bar, the menus and submenus, the ribbon drop-downs, the side panel
+  pages, Settings with every page, the start page, and every command that opens a surface, at each tab. Commands are
+  taken from the registry: a title ending with an ellipsis, or `SurfaceCommands` for the few that open a surface without
+  one; the command sweep now fails when a command opens a dialog or a panel that neither marks, so new ones are covered.
+  Slices take 3–15 s. `LayoutScene` walks the visual tree with the clip of every ancestor (scrollable axes are not
+  clips) and the ink of every text; `LayoutRules` reports text cut or trimmed without a tooltip, controls out of their
+  container, overlapping siblings, content under a scroll bar, single-line controls of one row with different heights or
+  centres, text, controls and icons that do not grow from Compact, and Touch targets under 40 px (a 2 px seam allowed,
+  the frame of a field counted, the status bar and document text editors left out). False positives are kept out by
+  these rules, not by lists of screens. Environment variables give the exhaustive mode (every command, a TSV per slice,
+  pictures, German and French, a 1000 x 700 window).
+- **What it found** (first full Ledger pass: about 550 findings once the checker's own noise was removed; the other
+  modules alike) and how it was fixed, always at the shared component or metric:
+  - About 250 fixed lengths that stayed compact (widths of fields, previews, galleries, panels, grid columns, the side
+    panel, the Settings navigation, gallery tiles, swatches, the slide-size and symbol pickers) now follow the density
+    through `Metrics.Scaled`, `IconOf` and `SizedColumns`, rewritten mechanically and checked by the sweep.
+  - Dialogs that did not fit the window in Touch (format cells, solver, conditional formatting, macro events, table
+    insertion, image map, slide size, show setup, fontwork) cut their last rows: tabbed and two-pane dialogs now scroll
+    their pages, the others wrap their body; fixed dialog heights became `PreferredHeight`, which yields to the window.
+  - Side panels (find, names, conditional rules) ran off the bottom: the find panel scrolls, list panels use the new
+    `FlexibleStack`, which gives the list whatever height the other parts leave.
+  - Content under scroll bars everywhere (Settings navigation, lists, pickers, about): the theme's style that keeps
+    content beside the bar only applied to dialog scrollers and, being a plain style, lost to the template; it now
+    applies to every `ScrollViewer` through a selector with a pseudo-class.
+  - Touch targets of 21–37 px (list rows, menu-like buttons, chips, numeric fields): `ControlHeight` and `RowHeight` are
+    40 in Touch, and the theme gives buttons, list items and fields the new `PulseTargetHeight` minimum (0 in Compact).
+  - Heights that differed on one row: standard buttons were 2 px taller than fields (28 against 26) and primary
+    footer buttons 2 px taller than quiet ones; button padding now derives from the icon size, combo boxes no longer use
+    the menu item padding, numeric fields use the field height (they were 32 px from the base theme).
+  - Text cut in narrow places: check boxes and expander headers now wrap, rows of buttons in panels wrap, the ribbon
+    narrows its group separators when even fully collapsed groups do not fit (Folio's Insert tab at 1000 px in Touch),
+    and lines of ribbon icons no longer overlap the group label.
+  - Fonts and icons that stayed compact (expander headers, the presenter view, show controls, notification badge,
+    `fx`, dialog chrome icons, step buttons, glyph buttons) follow the density; style and font previews are marked as
+    samples and keep their own size.
+  - Missing tooltips on trimmed text (pivot chips, gallery captions, language rows, settings choices, font rows).
+- Checked live on display :93 at 1280 x 800 in Touch: start page, command palette, format cells, solver, Settings and
+  find panel looked as the sweep said; the one overlap seen by eye (Settings descriptions running under the fields,
+  whose box stayed 220 px) was the one the sweep reported.
+- The screens it cannot reach are listed in docs/gui-battery-density.md, "Look at these first", for the visual battery.

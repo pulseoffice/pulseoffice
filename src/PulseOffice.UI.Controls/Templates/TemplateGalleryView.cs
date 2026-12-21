@@ -46,7 +46,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
     private readonly IThumbnailPainter<TemplateCard> _painter;
     private readonly IPageCanvasFactory _canvases;
     private readonly ContentControl _galleryHost = new();
-    private readonly ContentControl _previewHost = new() { Width = 260, Height = 300 };
+    private readonly ContentControl _previewHost = new ContentControl().Sized(ContentControl.HeightProperty, m => m.Scaled(300)).Sized(ContentControl.WidthProperty, m => m.Scaled(260));
     private readonly TextBlock _name;
     private readonly TextBlock _details;
     private readonly TextBlock _pages;
@@ -87,7 +87,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         };
         _details = new TextBlock { TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _pages = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MinWidth = 60, TextAlignment = Avalonia.Media.TextAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        _pages = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextAlignment = Avalonia.Media.TextAlignment.Center }.Sized(TextBlock.MinWidthProperty, m => m.Scaled(60)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _previous = Small("‹", texts["template.preview.previous"], -1);
         _next = Small("›", texts["template.preview.next"], 1);
@@ -97,7 +97,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         paging.Children.Add(_pages);
         paging.Children.Add(_next);
 
-        var preview = new StackPanel { Width = 280 }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var preview = new StackPanel().Sized(StackPanel.WidthProperty, m => m.Scaled(280)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         preview.Children.Add(new Border
         {
             Child = _previewHost,
@@ -116,11 +116,11 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         left.Children.Add(filterRow);
         left.Children.Add(cards.Count == 0 && emptyHint is not null ? EmptyState(emptyHint) : _galleryHost);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,20,Auto"), MinHeight = 420 };
+        var grid = new Grid().SizedColumns("*,20,Auto");
         Grid.SetColumn(preview, 2);
         grid.Children.Add(left);
         grid.Children.Add(preview);
-        Content = grid;
+        Content = new PulseOffice.UI.Controls.Dialogs.PreferredHeight(grid, 420);
 
         Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -137,10 +137,9 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
     {
         var panel = new StackPanel
         {
-            MaxWidth = 420,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        }.Sized(StackPanel.MaxWidthProperty, m => m.Scaled(420)).Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         panel.Children.Add(new TextBlock
         {
             Text = _texts["template.empty.title"],

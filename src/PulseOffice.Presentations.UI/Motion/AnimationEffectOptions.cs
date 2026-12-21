@@ -204,7 +204,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
     private Control ChoiceFace(string name)
     {
         var face = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
-        var chevron = new IconView(InterfaceGlyphs.ChevronDown, 10) { VerticalAlignment = VerticalAlignment.Center }
+        var chevron = new IconView(InterfaceGlyphs.ChevronDown, m => m.IconSize - 6) { VerticalAlignment = VerticalAlignment.Center }
             .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(chevron, 1);
         face.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });

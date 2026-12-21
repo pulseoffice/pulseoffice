@@ -206,7 +206,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
 
         var close = new Button
         {
-            Content = new IconView(InterfaceGlyphs.Close, 10),
+            Content = new IconView(InterfaceGlyphs.Close, m => m.IconSize - 6),
             Classes = { "dialogClose" },
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,

@@ -21,7 +21,7 @@ public sealed class DialogPrimaryFocusTests
         Dispatcher.UIThread.RunJobs();
 
         var presenter = primary.GetVisualDescendants().OfType<ContentPresenter>().First();
-        Assert.Equal(new Thickness(0), presenter.BorderThickness);
+        Assert.Equal(new Thickness(1), presenter.BorderThickness);
 
         quiet.Focus(NavigationMethod.Tab);
         window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);

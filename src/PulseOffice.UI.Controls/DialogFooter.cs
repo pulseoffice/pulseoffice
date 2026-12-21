@@ -118,14 +118,14 @@ public sealed class DialogFooter : UserControl
         {
             Content = label,
             FontWeight = primary ? FontWeight.SemiBold : FontWeight.Normal,
-            MinWidth = 96,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             ContentTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Wrapped,
             IsDefault = primary,
             IsCancel = cancel,
-        }
+        }.Sized(Button.MinWidthProperty, m => m.Scaled(96))
             .Sized(Button.FontSizeProperty, m => m.FontSize)
-            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingSmall))
+            .Sized(Button.MinHeightProperty, m => m.ControlHeight)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, (m.ControlHeight - 22) / 2))
             .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");

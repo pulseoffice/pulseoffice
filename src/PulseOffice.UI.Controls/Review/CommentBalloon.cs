@@ -79,11 +79,10 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var surface = new Border
         {
-            Width = Width,
             BorderThickness = new Thickness(1),
             BoxShadow = BoxShadows.Parse("0 8 22 -6 #40101828"),
             Child = new StackPanel { Orientation = Orientation.Vertical, Children = { editor, hint } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-        }
+        }.Sized(Border.WidthProperty, m => m.Scaled(Width))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);

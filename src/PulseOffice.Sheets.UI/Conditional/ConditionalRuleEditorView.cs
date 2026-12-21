@@ -39,6 +39,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
 {
     private const double FieldWidth = 260;
     private const double PairedFieldWidth = 120;
+    private const double NarrowPairedFieldWidth = 96;
 
     private readonly ConditionalEditorServices _services;
     private readonly ITextCatalog _texts;
@@ -56,11 +57,13 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
     private ConditionalRuleKind _kind;
     private string[] _operands;
     private string _formula;
+    private readonly bool _narrow;
 
     public ConditionalRuleEditorView(ConditionalRule initial, string displayFormula, IReferenceSource ranges, ConditionalEditorServices services, ITextCatalog texts, bool narrow = false)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
+        _narrow = narrow;
         _rule = initial ?? throw new ArgumentNullException(nameof(initial));
         _kind = services.Catalog.KindOf(initial);
         _operands = [.. initial.Operands.Select(operand => DisplayOperand(_kind, operand))];
@@ -85,7 +88,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
         _kinds.Select(_kind);
         _kinds.SelectionChanged += (_, kind) => SwitchKind(kind);
 
-        _preview = new ConditionalRulePreview(services.Painting, texts["conditional.sample"]) { Width = 140, Height = 56 };
+        _preview = new ConditionalRulePreview(services.Painting, texts["conditional.sample"]).Sized(ConditionalRulePreview.HeightProperty, m => m.Scaled(56)).Sized(ConditionalRulePreview.WidthProperty, m => m.Scaled(140));
         AutomationProperties.SetName(_preview, texts["format.preview"]);
         _preview.Rule = _rule;
 
@@ -223,9 +226,8 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
             {
                 ItemsSource = operators.Select(op => _texts["condition.operator." + Camel(op.ToString())]).ToList(),
                 SelectedIndex = Math.Max(0, operators.ToList().IndexOf(_rule.Operator)),
-                Width = FieldWidth,
-                HorizontalAlignment = HorizontalAlignment.Left,
-            };
+                HorizontalAlignment = Side,
+            }.Sized(ComboBox.WidthProperty, Field);
             AutomationProperties.SetName(box, _texts["condition.operator"]);
             box.SelectionChanged += (_, _) =>
             {
@@ -258,9 +260,8 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
                 {
                     ItemsSource = Enumerable.Range(0, 4).Select(level => level == 0 ? _texts["condition.deviations.none"] : _texts.Format("condition.deviations.count", level)).ToList(),
                     SelectedIndex = Math.Clamp(_rule.StandardDeviations, 0, 3),
-                    Width = FieldWidth,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                };
+                    HorizontalAlignment = Side,
+                }.Sized(ComboBox.WidthProperty, Field);
                 AutomationProperties.SetName(deviations, _texts["condition.deviations"]);
                 deviations.SelectionChanged += (_, _) =>
                 {
@@ -274,9 +275,8 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
                 {
                     ItemsSource = periods.Select(item => _texts["condition.period." + Camel(item.ToString())]).ToList(),
                     SelectedIndex = Array.IndexOf(periods, _rule.DatePeriod),
-                    Width = FieldWidth,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                };
+                    HorizontalAlignment = Side,
+                }.Sized(ComboBox.WidthProperty, Field);
                 AutomationProperties.SetName(period, _texts["condition.period"]);
                 period.SelectionChanged += (_, _) =>
                 {
@@ -305,6 +305,10 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
         else BuildIcons();
     }
 
+    private HorizontalAlignment Side => _narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
+
+    private double Field(DesignTokens.Metrics metrics) => _narrow ? double.NaN : metrics.Scaled(FieldWidth);
+
     private Control Values(int count)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
@@ -312,12 +316,14 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
         {
             var position = index;
             if (index > 0) row.Children.Add(new TextBlock { Text = _texts["conditional.and"], VerticalAlignment = VerticalAlignment.Center });
-            var box = new TextBox { Text = position < _operands.Length ? _operands[position] : string.Empty, Width = count == 1 ? FieldWidth : PairedFieldWidth };
+            var box = new TextBox { Text = position < _operands.Length ? _operands[position] : string.Empty }
+                .Sized(TextBox.WidthProperty, m => count == 1 ? Field(m) : m.Scaled(_narrow ? NarrowPairedFieldWidth : PairedFieldWidth));
             AutomationProperties.SetName(box, _texts[position == 0 ? "condition.first" : "condition.second"]);
             box.PropertyChanged += (_, change) =>
             {
                 if (change.Property == TextBox.TextProperty) Operand(position, box.Text ?? string.Empty);
             };
+            if (count == 1) return box;
             row.Children.Add(box);
         }
         return row;

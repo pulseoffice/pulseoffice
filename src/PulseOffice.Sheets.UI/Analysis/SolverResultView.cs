@@ -26,8 +26,7 @@ public sealed class SolverResultView : LedgerDialogView
             Text = Text(outcome, culprit),
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             FontWeight = Avalonia.Media.FontWeight.SemiBold,
-            MaxWidth = 460,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(460)).Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         section.Add(null, Message, DialogRowKind.Wide);
         section.Add(null, kit.Note(Summary(outcome)), DialogRowKind.Wide);
 

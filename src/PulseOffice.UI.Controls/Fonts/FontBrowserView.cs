@@ -55,10 +55,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         _initial = initial ?? string.Empty;
         var texts = _describe.Texts;
 
-        var layout = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("200,*,330"),
-        };
+        var layout = new Grid().SizedColumns("200,*,330");
 
         var filters = Filters();
         var list = ListColumn();
@@ -154,6 +151,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         panel.Children.Add(_freeOnly);
 
         _refresh.Content = texts["font.browser.refresh"];
+        _refresh.ContentTemplate = new Text.FittedTextTemplates().Wrapped;
         _refresh.Sized(Button.FontSizeProperty, m => m.FontSizeSmall);
         _refresh.Sized(Button.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
         _refresh.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -180,9 +178,9 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
             Content = label,
             IsChecked = selected,
             CornerRadius = new CornerRadius(999),
-            MinHeight = 0,
         }
             .Sized(ToggleButton.FontSizeProperty, m => m.FontSizeSmall + 1)
+            .Sized(ToggleButton.MinHeightProperty, m => m.TargetHeight)
             .Sized(ToggleButton.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall - 1))
             .Sized(ToggleButton.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, m.SpacingSmall));
         chip.Click += (_, _) =>
@@ -249,6 +247,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         var meta = new TextBlock
         {
             Text = $"{_describe.Category(family.Category)} · {_describe.Origin(family.Origin)}",
+            TextTrimming = TextTrimming.CharacterEllipsis,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var text = new StackPanel { Spacing = 0, Children = { name, meta } };
@@ -259,6 +258,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
         }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2));
         Grid.SetColumn(badge, 1);
+        ToolTip.SetTip(text, $"{family.Family}\n{meta.Text}");
         grid.Children.Add(text);
         grid.Children.Add(badge);
         return grid;
@@ -283,6 +283,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
         _preview.Text = _sample.Text;
         _preview.FontSize = _size.Value;
+        _preview.Classes.Add("sample");
         _preview.TextWrapping = TextWrapping.Wrap;
 
         _previewNote.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);

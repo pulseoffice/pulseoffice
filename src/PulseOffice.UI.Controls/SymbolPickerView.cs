@@ -56,13 +56,13 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
         _texts = texts;
         _recents = recents;
 
-        _grid = new WrapPanel { Width = GridWidth, HorizontalAlignment = HorizontalAlignment.Left };
-        _recent = new WrapPanel { Width = GridWidth, HorizontalAlignment = HorizontalAlignment.Left };
+        _grid = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left }.Sized(WrapPanel.MaxWidthProperty, m => m.Scaled(GridWidth));
+        _recent = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left }.Sized(WrapPanel.MaxWidthProperty, m => m.Scaled(GridWidth));
         _code = new TextBlock().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MinHeightProperty, m => m.FontSizeSmall * 1.5).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        _search = new TextBox { PlaceholderText = texts["symbol.search"], MinWidth = 260 };
+        _search = new TextBox { PlaceholderText = texts["symbol.search"] }.Sized(TextBox.MinWidthProperty, m => m.Scaled(260));
         AutomationProperties.SetName(_search, texts["symbol.search"]);
-        _subset = new ComboBox { ItemsSource = Categories.Select(category => texts[category.Key]).ToList(), SelectedIndex = 0, MinWidth = 200 };
+        _subset = new ComboBox { ItemsSource = Categories.Select(category => texts[category.Key]).ToList(), SelectedIndex = 0 }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(200));
         AutomationProperties.SetName(_subset, texts["symbol.subset"]);
         _subset.SelectionChanged += (_, _) =>
         {
@@ -72,7 +72,7 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
         if (fonts is not null)
         {
             _font = fonts.Create(string.Empty);
-            _font.MinWidth = 200;
+            _font.Sized(Avalonia.Layout.Layoutable.MinWidthProperty, m => m.Scaled(200));
             AutomationProperties.SetName(_font, texts["symbol.font"]);
             _font.FamilyChanged += (_, _) => Refont();
         }
@@ -83,14 +83,12 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
         var scroll = new ScrollViewer
         {
             Content = _grid,
-            Height = GridHeight,
-            Width = GridWidth + 24,
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-        };
+        }.Sized(ScrollViewer.MaxWidthProperty, m => m.Scaled(GridWidth + 24)).Sized(ScrollViewer.MaxHeightProperty, m => m.Scaled(GridHeight));
 
-        Content = new StackPanel
+        Content = new Panels.FlexibleStack(scroll, m => m.Scaled(GridHeight))
         {
             Children =
             {
@@ -99,9 +97,8 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
                     Text = texts["symbol.explanation"],
                     TextWrapping = TextWrapping.Wrap,
                 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                new StackPanel
+                new WrapPanel
                 {
-                    Orientation = Orientation.Horizontal,
                     Children =
                     {
                         _search,
@@ -110,13 +107,13 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
                         new TextBlock { Text = texts["symbol.font"], VerticalAlignment = VerticalAlignment.Center, IsVisible = _font is not null }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                         (Control?)_font ?? new Panel(),
                     },
-                }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium),
+                }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingMedium).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
                 new TextBlock { Text = texts["symbol.recent"], IsVisible = _recent.Children.Count > 0 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
                 _recent,
                 scroll,
                 _code,
             },
-        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        }.Sized(Panels.FlexibleStack.SpacingProperty, m => m.SpacingSmall);
 
         Footer = new DialogFooter().WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null));
     }
@@ -204,13 +201,11 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             }.Sized(TextBlock.FontSizeProperty, m => m.FontSize * 1.35),
-            Width = 40,
-            Height = 40,
-            Padding = new Thickness(12, 5),
+            Padding = new Thickness(0),
             Margin = new Thickness(2),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-        }.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
+        }.Sized(Button.HeightProperty, m => m.Scaled(40)).Sized(Button.WidthProperty, m => m.Scaled(40)).Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         ApplyFont((TextBlock)cell.Content!);
         var name = "U+" + char.ConvertToUtf32(glyph, 0).ToString("X4", CultureInfo.InvariantCulture);
         cell.Tag = glyph;

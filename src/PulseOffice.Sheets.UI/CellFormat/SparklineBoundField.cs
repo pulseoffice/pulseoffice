@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using PulseOffice.Localization;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.CellFormat;
 
@@ -24,10 +25,9 @@ public sealed class SparklineBoundField : UserControl
         AutomationProperties.SetName(_mode, accessibleName);
         _value = new TextBox
         {
-            Width = 90,
             Text = manual?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
             IsVisible = bound == SparklineAxisBound.Custom,
-        };
+        }.Sized(TextBox.WidthProperty, m => m.Scaled(90));
         AutomationProperties.SetName(_value, texts["sparkline.bound.value"]);
         _mode.SelectionChanged += (_, _) =>
         {

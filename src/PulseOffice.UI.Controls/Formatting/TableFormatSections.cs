@@ -91,9 +91,9 @@ public sealed class TableFormatSections(ITextCatalog texts, IFormatFields? field
         return panel;
     }
 
-    private StackPanel Pair(Button first, Button second)
+    private WrapPanel Pair(Button first, Button second)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var row = new WrapPanel().Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         row.Children.Add(first);
         row.Children.Add(second);
         return row;

@@ -74,7 +74,7 @@ public sealed class DeckNotesPane : UserControl
     {
         var button = new Button
         {
-            Content = new IconView(glyph, 14).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
+            Content = new IconView(glyph, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
             IsEnabled = enabled,
         }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall));
         AutomationProperties.SetName(button, _texts[key]);

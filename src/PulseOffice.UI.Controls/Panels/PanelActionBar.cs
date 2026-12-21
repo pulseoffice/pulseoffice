@@ -20,18 +20,18 @@ public sealed class PanelActionBar : UserControl
 {
     private readonly Dictionary<string, Button> _buttons = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PanelAction> _actions = new(StringComparer.Ordinal);
-    private readonly List<StackPanel> _sides = [];
+    private readonly List<Panel> _sides = [];
 
     public PanelActionBar(IIconCatalog icons, IEnumerable<PanelAction> actions)
     {
         ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(actions);
 
-        var leading = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-        var trailing = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        var leading = new WrapPanel { ItemSpacing = 2, LineSpacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        var trailing = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
         foreach (var action in actions)
         {
-            var target = action.Trailing ? trailing : leading;
+            Panel target = action.Trailing ? trailing : leading;
             if (action.StartsGroup && target.Children.Count > 0) target.Children.Add(Separator());
             var button = Button(icons, action);
             _buttons[action.Key] = button;
@@ -43,9 +43,9 @@ public sealed class PanelActionBar : UserControl
         _sides.Add(trailing);
         UpdateSeparators();
 
-        var row = new DockPanel { LastChildFill = false };
-        DockPanel.SetDock(leading, Dock.Left);
-        DockPanel.SetDock(trailing, Dock.Right);
+        trailing.VerticalAlignment = VerticalAlignment.Top;
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        Grid.SetColumn(trailing, 1);
         row.Children.Add(leading);
         row.Children.Add(trailing);
 
@@ -114,7 +114,7 @@ public sealed class PanelActionBar : UserControl
                 : new TextBlock { Text = action.Tip },
         }
             .Sized(Avalonia.Controls.Button.WidthProperty, m => m.ControlHeight + 2)
-            .Sized(Avalonia.Controls.Button.HeightProperty, m => m.ControlHeight + 2);
+            .Sized(Avalonia.Controls.Button.HeightProperty, m => m.ControlHeight);
         button.Classes.Add("ribbon");
         button.Classes.Add("panelAction");
         ToolTip.SetTip(button, action.Tip);
@@ -131,8 +131,7 @@ public sealed class PanelActionBar : UserControl
     private Border Separator() => new Border
     {
         Width = 1,
-        Height = 16,
         Margin = new Thickness(4, 0),
         VerticalAlignment = VerticalAlignment.Center,
-    }.Themed(Border.BackgroundProperty, Palette.Keys.Border);
+    }.Sized(Border.HeightProperty, m => m.Scaled(16)).Themed(Border.BackgroundProperty, Palette.Keys.Border);
 }

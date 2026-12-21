@@ -13,7 +13,7 @@ public sealed class PasteOptionsButton : Button
 {
     private readonly IPasteOptionsOffer _offer;
     private readonly Flyout _flyout;
-    private readonly StackPanel _list = new() { Spacing = 0, MinWidth = 240 };
+    private readonly StackPanel _list = new StackPanel { Spacing = 0 }.Sized(StackPanel.MinWidthProperty, m => m.Scaled(240));
 
     public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons)
     {
@@ -98,7 +98,7 @@ public sealed class PasteOptionsButton : Button
                 Children =
                 {
                     new TextBlock { Text = option.Label }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
-                    new TextBlock { Text = option.Description, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 320 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                    new TextBlock { Text = option.Description, TextWrapping = Avalonia.Media.TextWrapping.Wrap }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(320)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                         .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 },
             };

@@ -21,7 +21,7 @@ public sealed class MacroEventsView : UserControl, IDialogContent, IDialogFooter
         _panel.AssignmentsChanged += (_, _) => Update();
         Update();
 
-        Content = _panel;
+        Content = new PulseOffice.UI.Controls.Dialogs.DialogScroller(_panel);
     }
 
     public event EventHandler<object?>? Completed;

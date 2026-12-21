@@ -115,7 +115,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
     private Control Layout()
     {
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{CategoryListWidth},Auto,*") };
+        var layout = new Grid().SizedColumns($"{CategoryListWidth},Auto,*");
         var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var main = Main();
@@ -170,7 +170,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 BorderThickness = default,
-            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
 
             button.Classes.Add("ribbon");
             button.Click += (_, _) => SelectCategory(index);
@@ -208,7 +208,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         Avalonia.Automation.AutomationProperties.SetName(_byKey, Texts["shortcuts.editor.byKey"]);
         _byKey.IsCheckedChanged += (_, _) => ToggleKeySearch();
         _byKey.HorizontalAlignment = HorizontalAlignment.Right;
-        _search.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall, 34, m.SpacingSmall));
+        _search.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall, m.IconOf(34), m.SpacingSmall));
 
         var searchHost = new Panel { Children = { _search, _keySearch, _byKey } };
         var searchRow = new Grid();
@@ -394,14 +394,13 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         {
             BorderThickness = new Thickness(1, 1, 1, 2),
             VerticalAlignment = VerticalAlignment.Center,
-            MinWidth = 28,
             Child = new TextBlock
             {
                 Text = _services.Notation.Display(gesture),
                 FontWeight = FontWeight.Medium,
                 HorizontalAlignment = HorizontalAlignment.Center,
             }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
-        }
+        }.Sized(Border.MinWidthProperty, m => m.Scaled(28))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, 2))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
@@ -410,8 +409,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
     private Control Icon(string id) =>
         _services.Icons.Find(id) is { } geometry
-            ? new IconView(geometry, RowIconSize) { VerticalAlignment = VerticalAlignment.Center }
-            : new Border { Width = RowIconSize, Height = RowIconSize };
+            ? new IconView(geometry, m => m.IconOf(RowIconSize)) { VerticalAlignment = VerticalAlignment.Center }
+            : new Border().Sized(Border.HeightProperty, m => m.Scaled(RowIconSize)).Sized(Border.WidthProperty, m => m.Scaled(RowIconSize));
 
     private string Trail(ShortcutEntry entry)
     {

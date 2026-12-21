@@ -47,7 +47,7 @@ public sealed class DialogParts(IIconCatalog? icons) : IDialogParts
         {
             Content = content,
             BorderThickness = default,
-        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2));
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
         button.Classes.Add("ribbon");
         button.Click += (_, _) => run();
         return button;

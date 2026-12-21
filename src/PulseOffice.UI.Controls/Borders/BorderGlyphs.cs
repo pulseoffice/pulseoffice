@@ -19,8 +19,7 @@ public sealed class BorderGlyph : Control
         _painter = painter ?? throw new ArgumentNullException(nameof(painter));
         _scope = scope ?? throw new ArgumentNullException(nameof(scope));
         _frame = frame ?? throw new ArgumentNullException(nameof(frame));
-        Width = size;
-        Height = size;
+        this.Sized(WidthProperty, m => m.Scaled(size)).Sized(HeightProperty, m => m.Scaled(size));
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
     }
 
@@ -44,8 +43,8 @@ public sealed class BorderDashSample : Control
     {
         _painter = painter ?? throw new ArgumentNullException(nameof(painter));
         _dash = dash;
-        Width = 96;
-        Height = 14;
+        this.Sized(WidthProperty, m => m.Scaled(96));
+        this.Sized(HeightProperty, m => m.Scaled(14));
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
     }
 

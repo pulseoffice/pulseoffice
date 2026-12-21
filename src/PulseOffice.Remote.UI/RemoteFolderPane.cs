@@ -43,7 +43,7 @@ public sealed class RemoteFolderPane : UserControl
         Breadcrumb = new BreadcrumbBar(texts["remote.location"]);
         Breadcrumb.SegmentChosen += (_, index) => Navigate(string.Concat(Breadcrumb.Segments.Skip(1).Take(index).Select(part => "/" + part)));
 
-        Filter = new PanelSearchBox(icons, texts["remote.filter"]) { Width = 180, VerticalAlignment = VerticalAlignment.Center };
+        Filter = new PanelSearchBox(icons, texts["remote.filter"]) { VerticalAlignment = VerticalAlignment.Center }.Sized(PanelSearchBox.WidthProperty, m => m.Scaled(180));
         Filter.TextChanged += (_, _) =>
         {
             if (State.State is not (ListState.Loading or ListState.Error)) ShowListed();

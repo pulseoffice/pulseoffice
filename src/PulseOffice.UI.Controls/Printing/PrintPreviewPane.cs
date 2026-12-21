@@ -17,9 +17,9 @@ public sealed class PrintPreviewPane : UserControl
 
     private readonly IPreviewSpreads _spreads;
     private readonly PrintPagesView _pages;
-    private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center, MinWidth = 120, TextAlignment = Avalonia.Media.TextAlignment.Center };
-    private readonly ComboBox _zoom = new() { MinWidth = 130 };
-    private readonly ComboBox _layout = new() { MinWidth = 150 };
+    private readonly TextBlock _label = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextAlignment = Avalonia.Media.TextAlignment.Center }.Sized(TextBlock.MinWidthProperty, m => m.Scaled(120));
+    private readonly ComboBox _zoom = new ComboBox().Sized(ComboBox.MinWidthProperty, m => m.Scaled(130));
+    private readonly ComboBox _layout = new ComboBox().Sized(ComboBox.MinWidthProperty, m => m.Scaled(150));
     private readonly ITextCatalog _texts;
 
     public PrintPreviewPane(ITextCatalog texts, IPageCanvasFactory canvases)

@@ -37,7 +37,7 @@ public sealed class FormSectionsPanel : UserControl, ILivePreviewContent, IDialo
             Text = title,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
-        }.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 2).Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         stack.Children.Add(heading);
         foreach (var section in sections)
         {

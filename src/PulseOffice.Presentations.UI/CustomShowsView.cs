@@ -145,13 +145,13 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         _editorHost.Children.Add(_empty);
         _editorHost.Children.Add(BuildEditor());
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), MinHeight = 360 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         Grid.SetColumn(left, 0);
         left.Sized(Grid.MarginProperty, m => new Thickness(0, 0, m.SpacingLarge, 0));
         Grid.SetColumn(_editorHost, 1);
         grid.Children.Add(left);
         grid.Children.Add(_editorHost);
-        return grid;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(grid, 360);
     }
 
     public IReadOnlyList<string> CurrentIds => _current?.Ids ?? [];

@@ -64,11 +64,9 @@ public sealed class ColorFieldControl : UserControl
 
         _swatch = new Border
         {
-            Width = 22,
-            Height = 16,
             BorderThickness = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Center,
-        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
+        }.Sized(Border.HeightProperty, m => m.Scaled(16)).Sized(Border.WidthProperty, m => m.Scaled(22)).Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
 
         _caption = new TextBlock
         {

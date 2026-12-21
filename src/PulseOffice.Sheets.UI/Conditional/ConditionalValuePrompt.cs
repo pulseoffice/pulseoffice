@@ -41,8 +41,7 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
             {
                 ItemsSource = periods.Select(period => texts["condition.period." + Camel(period.ToString())]).ToList(),
                 SelectedIndex = Array.IndexOf(periods, initial.DatePeriod),
-                MinWidth = 180,
-            };
+            }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(180));
             AutomationProperties.SetName(_period, texts["condition.period"]);
             _period.SelectionChanged += (_, _) => Changed();
             row.Children.Add(_period);
@@ -71,8 +70,7 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
         {
             ItemsSource = catalog.StylePresets.Select(preset => texts[$"conditional.style.{preset.Key}"]).ToList(),
             SelectedIndex = Math.Max(0, catalog.StylePresets.ToList().IndexOf(catalog.PresetOf(initial.Style) ?? catalog.StylePresets[0])),
-            MinWidth = 220,
-        };
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(220));
         AutomationProperties.SetName(_style, texts["conditional.style"]);
         _style.SelectionChanged += (_, _) => Changed();
 

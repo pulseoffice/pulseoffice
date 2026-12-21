@@ -33,7 +33,7 @@ public sealed class NotificationToastView : Border
         var tone = look.Tone(entry.Notification.Severity);
 
         Focusable = false;
-        MinWidth = 280;
+        this.Sized(MinWidthProperty, m => m.Scaled(280));
         MaxWidth = 520;
         HorizontalAlignment = HorizontalAlignment.Center;
         this.Sized(NotificationToastView.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
@@ -63,8 +63,8 @@ public sealed class NotificationToastView : Border
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft, 0, 0, m.RadiusSoft)).Themed(BackgroundProperty, tone);
 
         var glyph = icons.Find(look.Icon(entry.Notification.Severity)) is { } geometry
-            ? (Control)new IconView(geometry, 20).Themed(IconView.ForegroundProperty, tone)
-            : new Border { Width = 20 };
+            ? (Control)new IconView(geometry, m => m.IconSize + 4).Themed(IconView.ForegroundProperty, tone)
+            : new Border().Sized(Border.WidthProperty, m => m.Scaled(20));
         glyph.VerticalAlignment = VerticalAlignment.Top;
         glyph.Sized(Control.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingMedium, 0, m.SpacingMedium));
 

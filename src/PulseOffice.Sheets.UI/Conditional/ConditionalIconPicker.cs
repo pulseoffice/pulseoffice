@@ -73,10 +73,9 @@ public sealed class ConditionalIconPicker : UserControl
         var button = new Button
         {
             Content = _face,
-            MinWidth = 64,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             Flyout = _flyout,
-        };
+        }.Sized(Button.MinWidthProperty, m => m.Scaled(64));
         AutomationProperties.SetName(button, accessibleName);
         AutomationProperties.SetName(this, accessibleName);
         Content = button;

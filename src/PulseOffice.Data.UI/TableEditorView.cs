@@ -49,9 +49,8 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
         _layout = new TableEditorLayout(Sheet, lines ?? new CellLineEstimator(), GridMetrics(InterfaceMetrics.GetCurrent(this)));
         _panel = new TableGridPanel(Sheet, _layout, palettes ?? new TableEditorPaletteSource())
         {
-            MaxWidth = GridMaxWidth,
             MaxHeight = GridMaxHeight,
-        };
+        }.Sized(TableGridPanel.MaxWidthProperty, m => m.Scaled(GridMaxWidth));
 
         _vertical = new ScrollBar { Orientation = Orientation.Vertical, Minimum = 0 };
         _horizontal = new ScrollBar { Orientation = Orientation.Horizontal, Minimum = 0 };
@@ -239,7 +238,7 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
             Orientation = Orientation.Horizontal,
             Children =
             {
-                new IconView(glyph, 14) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
+                new IconView(glyph, m => m.IconSize - 2) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
                 new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);

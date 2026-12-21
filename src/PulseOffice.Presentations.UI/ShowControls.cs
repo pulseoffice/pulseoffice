@@ -182,7 +182,7 @@ public sealed class ShowControls : Border
 
     private Control Labelled(string text, string shortcut)
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinWidth = 200 }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MinWidthProperty, m => m.Scaled(200)).Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         var keys = new TextBlock { Text = shortcut }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(keys, 1);
         row.Children.Add(new TextBlock { Text = text });
@@ -207,7 +207,7 @@ public sealed class ShowControls : Border
 
     private T Dressed<T>(T button, IconGeometry glyph, string key) where T : Button
     {
-        button.Content = new IconView(glyph, 18).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary);
+        button.Content = new IconView(glyph, m => m.IconSize + 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary);
         button.Sized(Avalonia.Controls.Button.PaddingProperty, m => new Thickness(m.SpacingSmall + 2));
         button.BorderThickness = new Thickness(0);
         button.Focusable = false;

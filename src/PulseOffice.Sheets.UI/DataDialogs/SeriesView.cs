@@ -57,8 +57,8 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
             ("month", "validation.kind.date", "series.unit.month"),
             ("year", "validation.kind.date", "series.unit.year"),
         ], 0, showLabels: true, columns: 2);
-        Step = new TextBox { Text = 1.ToString(CultureInfo.CurrentCulture), Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
-        Stop = new TextBox { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, PlaceholderText = kit["series.stop.none"] };
+        Step = new TextBox { Text = 1.ToString(CultureInfo.CurrentCulture), HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(120));
+        Stop = new TextBox { HorizontalAlignment = HorizontalAlignment.Left, PlaceholderText = kit["series.stop.none"] }.Sized(TextBox.WidthProperty, m => m.Scaled(200));
         _stepError = kit.Note();
         _stepError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         _more = kit.Note();
@@ -131,7 +131,6 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
 
     private Control BuildPreview() => new StackPanel
     {
-        Width = 150,
         HorizontalAlignment = HorizontalAlignment.Left,
         Children =
         {
@@ -146,7 +145,7 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
             },
             _more,
         },
-    }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+    }.Sized(StackPanel.WidthProperty, m => m.Scaled(150)).Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     private void Refresh()
     {
@@ -166,7 +165,6 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
         foreach (var (value, index) in preview.Values.Select((value, index) => (value, index)))
             _cells.Children.Add(new Border
             {
-                Width = 66,
                 Background = index == 0 ? new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7)) : Brushes.White,
                 BorderBrush = line,
                 BorderThickness = new Thickness(0, 0, 1, 1),
@@ -179,7 +177,7 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
                     Margin = new Thickness(0, 0, 4, 0),
                     TextTrimming = TextTrimming.CharacterEllipsis,
                 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
-            }.Sized(Border.HeightProperty, m => m.ControlHeight - 6));
+            }.Sized(Border.WidthProperty, m => m.Scaled(66)).Sized(Border.HeightProperty, m => m.ControlHeight - 6));
         _more.Text = preview.Values.Count <= 1 ? _kit["series.preview.none"] : preview.Truncated ? _kit["series.preview.more"] : string.Empty;
         _more.IsVisible = _more.Text.Length > 0;
     }

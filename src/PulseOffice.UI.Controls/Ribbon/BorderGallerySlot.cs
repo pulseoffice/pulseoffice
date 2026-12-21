@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Ribbon;
 
@@ -172,7 +173,7 @@ public sealed class BorderGallerySlot : RibbonSlot
 
     private Control Sample(string key)
     {
-        var canvas = new Canvas { Width = 28, Height = 12 };
+        var canvas = new Canvas { Height = 12 }.Sized(Canvas.WidthProperty, m => m.Scaled(28));
 
         var thickness = key switch
         {
