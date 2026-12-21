@@ -52,7 +52,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private readonly FolioTarget _target;
     private readonly FolioRulers _rulers;
     private readonly ScrollViewer _scroll;
-    private readonly PulseOffice.UI.Controls.Forms.InputHelpNote _help = new(DesignTokens.For(InterfaceDensity.Compact), "FormFieldHelp");
+    private readonly PulseOffice.UI.Controls.Forms.InputHelpNote _help = new("FormFieldHelp");
     private readonly Avalonia.Controls.Canvas _helpLayer = new() { IsHitTestVisible = false, ClipToBounds = true };
 
     public PulseOffice.Documents.UI.Canvas.FolioTableEdges TableEdges => _tableEdges;
@@ -300,7 +300,15 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private void FocusOnArrival()
     {
         if (Attached()) FocusDocument();
+        if (_formsStarted) return;
+        _formsStarted = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (Attached()) _canvas.FocusFirstControl();
+        }, Avalonia.Threading.DispatcherPriority.Background);
     }
+
+    private bool _formsStarted;
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -328,6 +336,11 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     {
         e.Handled = true;
         if (string.IsNullOrEmpty(e.Text) || e.Text.All(char.IsControl)) return;
+        if (_services.Canvas.FormEvents.HoldsKeyboard(_editor))
+        {
+            if (e.Text == " ") _canvas.ActivateSelectedControl();
+            return;
+        }
         if (_editor.SelectedObjectId is { } selected && !_editor.Objects.EnterFrame(selected, null))
         {
             _editor.Objects.ReplaceWithText(e.Text);
@@ -375,7 +388,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         {
             if (e.Key is Key.Delete or Key.Back)
             {
-                _editor.Objects.Delete();
+                if (!_services.Canvas.FormEvents.HoldsKeyboard(_editor)) _editor.Objects.Delete();
                 e.Handled = true;
                 return;
             }

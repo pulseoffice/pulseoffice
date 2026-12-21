@@ -15,9 +15,8 @@ namespace PulseOffice.Sheets.UI;
 public sealed class LedgerAnalysisCommands(
     IActiveSheetContext context,
     IGoalSeek goalSeek,
-    ISolver solver,
+    Analysis.ISolverFlow solver,
     IDependencyTracer tracer,
-    Analysis.ISolverConstraintRows constraintRows,
     IDialogService dialogs,
     IStatusBarService status,
     Dialogs.ISheetReferenceSources sources,
@@ -36,7 +35,7 @@ public sealed class LedgerAnalysisCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Analysis("ledger.analysis.goalSeek", ct => GoalSeekAsync(ct)),
-        Analysis("ledger.analysis.solver", ct => SolveAsync(ct)),
+        Analysis("ledger.analysis.solver", ct => solver.RunAsync(ct)),
         Analysis("ledger.analysis.scenarios", _ =>
         {
             panels.Show(ScenarioPageKey, () => scenarioList);
@@ -310,82 +309,6 @@ public sealed class LedgerAnalysisCommands(
         status.Report(texts.Format("status.analysis.goalSeek", outcome.Value), NotificationSeverity.Success);
     }
 
-    private async Task SolveAsync(CancellationToken ct)
-    {
-        if (Context.Engine is not { } engine) return;
-
-        var answers = await AskAsync("solver",
-        [
-            new RangeField("objective", texts["analysis.objectiveCell"], Context.Selection.Start.ToA1(), sources.For(Dialogs.ReferenceShape.Cell)),
-            new ChoiceField("goal", texts["analysis.goal"],
-                [texts["analysis.goal.maximum"], texts["analysis.goal.minimum"], texts["analysis.goal.value"]]),
-            new NumberField("target", texts["analysis.target"]) { ShownWhen = values => values["goal"] is 2 },
-            new RangeField("variables", texts["analysis.variableCells"], string.Empty, sources.For(Dialogs.ReferenceShape.RangeList)) { Placeholder = "A1:A3" },
-            new Analysis.SolverConstraintsField("constraints", texts["analysis.constraints"], Context.Selection.Start.ToA1()),
-        ], ct).ConfigureAwait(true);
-
-        if (answers is null) return;
-
-        if (Reference(answers, "objective") is not { } objective)
-        {
-            status.Report(texts["status.analysis.badReference"], NotificationSeverity.Error);
-            return;
-        }
-
-        var variables = References(answers, "variables");
-
-        if (variables.Count == 0)
-        {
-            status.Report(texts["status.analysis.badReference"], NotificationSeverity.Error);
-            return;
-        }
-
-        var constraints = constraintRows.Build(
-            answers.GetValueOrDefault("constraints") as IReadOnlyList<Analysis.SolverConstraintRow> ?? [], Context.SheetIndex);
-
-        if (!constraints.Valid)
-        {
-            status.Report(texts.Format("status.analysis.badConstraint", constraints.Invalid[0] + 1), NotificationSeverity.Error);
-            return;
-        }
-
-        var request = new SolverRequest
-        {
-            Objective = objective,
-            Variables = variables,
-            Goal = (int)answers["goal"] switch
-            {
-                1 => SolverGoal.Minimum,
-                2 => SolverGoal.Value,
-                _ => SolverGoal.Maximum,
-            },
-            TargetValue = (double)answers["target"],
-            Constraints = constraints.Constraints,
-        };
-
-        var outcome = solver.Solve(engine, request);
-
-        if (!outcome.Succeeded)
-        {
-            status.Report(texts["status.analysis.noSolution"], NotificationSeverity.Warning);
-            return;
-        }
-
-        if (!WriteNumbers(
-            engine,
-            [.. variables.Select((cell, index) => (cell, outcome.Variables[index]))],
-            texts["command.ledger.analysis.solver.title"])) return;
-
-        status.Report(texts.Format("status.analysis.solver", outcome.Objective), NotificationSeverity.Success);
-    }
-
-    private async Task<IReadOnlyDictionary<string, object>?> AskAsync(
-        string key, IReadOnlyList<FormField> fields, CancellationToken ct) =>
-        await dialogs.ShowAsync<Dictionary<string, object>>(
-            new FormPromptView(texts[$"analysis.{key}.explanation"], fields, texts),
-            new DialogOptions { TitleKey = $"dialog.{key}.title", PreferredWidth = 480 }, ct)
-            .ConfigureAwait(true);
-
     private bool WriteNumbers(
         Engine.Recalculation.CalculationEngine engine,
         IReadOnlyList<(SheetCell Cell, double Value)> values, string description)
@@ -430,29 +353,4 @@ public sealed class LedgerAnalysisCommands(
         && reader.Read(workbook, text, Context.SheetIndex, Dialogs.ReferenceShape.Cell) is [var reference]
             ? new SheetCell(reference.SheetIndex, reference.Range.Start)
             : null;
-
-    private SheetCell? Reference(IReadOnlyDictionary<string, object> answers, string key) =>
-        Context.Workbook is { } workbook
-        && reader.Read(workbook, (string)answers[key], Context.SheetIndex, Dialogs.ReferenceShape.Cell) is [var reference]
-            ? new SheetCell(reference.SheetIndex, reference.Range.Start)
-            : null;
-
-    private const long MaximumReferencedCells = 10_000;
-
-    private IReadOnlyList<SheetCell> References(IReadOnlyDictionary<string, object> answers, string key)
-    {
-        if (Context.Workbook is not { } workbook) return [];
-
-        var text = ((string)answers[key]).Trim();
-        var cells = new List<SheetCell>();
-
-        foreach (var part in text.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            if (reader.Read(workbook, part, Context.SheetIndex, Dialogs.ReferenceShape.Range) is not [var reference]) continue;
-            if (reference.Range.CellCount > MaximumReferencedCells) return [];
-            cells.AddRange(reference.Range.Cells().Select(address => new SheetCell(reference.SheetIndex, address)));
-        }
-
-        return cells;
-    }
 }

@@ -32,7 +32,6 @@ public sealed class SlideBackgroundView : UserControl, ILivePreviewContent, IDia
     private readonly FillEditor _editor;
     private readonly CheckBox _hideGraphics = new();
     private readonly ContentControl _preview = new();
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
     private readonly bool _inPanel;
 
@@ -43,38 +42,38 @@ public sealed class SlideBackgroundView : UserControl, ILivePreviewContent, IDia
         _slide = slide ?? throw new ArgumentNullException(nameof(slide));
         _services = services ?? throw new ArgumentNullException(nameof(services));
 
-        _editor = services.Fills.Create(services.Backgrounds.Current(slide), new FillEditorOptions(Pages) { ShowPreview = false }, _metrics);
+        _editor = services.Fills.Create(services.Backgrounds.Current(slide), new FillEditorOptions(Pages) { ShowPreview = false });
         _editor.FillChanged += (_, _) => Refresh();
         _hideGraphics.Content = Texts["deck.background.hideGraphics"];
         _hideGraphics.IsChecked = !slide.ShowMasterObjects;
         _hideGraphics.IsCheckedChanged += (_, _) => Refresh();
 
         if (inPanel)
-            Content = new StackPanel { Spacing = _metrics.SpacingMedium, Children = { _editor, _hideGraphics } };
+            Content = new StackPanel { Children = { _editor, _hideGraphics } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         else
         {
             var caption = new TextBlock
             {
                 Text = Texts["deck.motion.preview"].ToUpperInvariant(),
-                FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
                 LetterSpacing = 0.6,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
             var frame = new Border
             {
                 Child = _preview,
-                Padding = new Thickness(_metrics.SpacingMedium),
-                CornerRadius = new CornerRadius(_metrics.RadiusTight),
                 BorderThickness = new Thickness(1),
-            }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            }
+                .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+                .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+                .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
             var right = new StackPanel
             {
-                Spacing = _metrics.SpacingSmall,
-                Width = PreviewWidth + 2 * _metrics.SpacingMedium + 2,
                 Children = { caption, frame, _hideGraphics },
-            };
-            var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
+            }
+                .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+                .Sized(StackPanel.WidthProperty, m => PreviewWidth + 2 * m.SpacingMedium + 2);
+            var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
             Grid.SetColumn(right, 1);
             layout.Children.Add(_editor);
             layout.Children.Add(right);

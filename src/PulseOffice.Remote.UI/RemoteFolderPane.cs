@@ -25,28 +25,25 @@ public sealed class RemoteFolderPane : UserControl
     private readonly IInterfaceCulture _culture;
     private readonly IDiagnosticTexts _diagnostics;
     private readonly IIconCatalog _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ListBox _entries = new();
     private readonly List<RemoteEntry> _listed = [];
     private readonly List<RemoteEntry> _visible = [];
     private CancellationTokenSource? _reading;
 
     public RemoteFolderPane(
-        IRemoteStorageProvider storages, ITextCatalog texts, IDiagnosticTexts diagnostics,
-        DesignTokens.Metrics metrics, IIconCatalog icons)
+        IRemoteStorageProvider storages, ITextCatalog texts, IDiagnosticTexts diagnostics, IIconCatalog icons)
     {
         _storages = storages;
         _texts = texts;
         _culture = new InterfaceCulture(texts);
         _diagnostics = diagnostics;
         _icons = icons;
-        _metrics = metrics;
 
-        State = new ListStateView(metrics, icons);
-        Breadcrumb = new BreadcrumbBar(metrics, texts["remote.location"]);
+        State = new ListStateView(icons);
+        Breadcrumb = new BreadcrumbBar(texts["remote.location"]);
         Breadcrumb.SegmentChosen += (_, index) => Navigate(string.Concat(Breadcrumb.Segments.Skip(1).Take(index).Select(part => "/" + part)));
 
-        Filter = new PanelSearchBox(icons, metrics, texts["remote.filter"]) { Width = 180, VerticalAlignment = VerticalAlignment.Center };
+        Filter = new PanelSearchBox(icons, texts["remote.filter"]) { Width = 180, VerticalAlignment = VerticalAlignment.Center };
         Filter.TextChanged += (_, _) =>
         {
             if (State.State is not (ListState.Loading or ListState.Error)) ShowListed();
@@ -77,7 +74,7 @@ public sealed class RemoteFolderPane : UserControl
                 AutomationProperties.SetName(args.Container, Spoken(_visible[args.Index]));
         };
 
-        var bar = new DockPanel { Margin = new Thickness(0, 0, 0, metrics.SpacingSmall) };
+        var bar = new DockPanel().Sized(DockPanel.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         DockPanel.SetDock(Filter, Dock.Right);
         bar.Children.Add(Filter);
         bar.Children.Add(Breadcrumb);
@@ -87,7 +84,7 @@ public sealed class RemoteFolderPane : UserControl
             Heading(texts["remote.column.name"], TextAlignment.Left),
             Heading(texts["remote.column.modified"], TextAlignment.Right),
             Heading(texts["remote.column.size"], TextAlignment.Right));
-        header.Margin = new Thickness(metrics.SpacingSmall + 1, metrics.SpacingSmall / 2, metrics.SpacingSmall + 1, metrics.SpacingSmall / 2);
+        header.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall + 1, m.SpacingSmall / 2, m.SpacingSmall + 1, m.SpacingSmall / 2));
 
         var rule = new Border { Height = 1 }.Themed(Border.BackgroundProperty, Palette.Keys.Border);
 
@@ -103,9 +100,8 @@ public sealed class RemoteFolderPane : UserControl
         {
             Child = table,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             ClipToBounds = true,
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         frame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         frame.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
@@ -230,17 +226,17 @@ public sealed class RemoteFolderPane : UserControl
 
     private Control EntryRow(RemoteEntry entry) => Row(
         _icons.Find(entry.IsFolder ? "ui.folder" : "ui.file") is { } geometry
-            ? new IconView(geometry, _metrics.IconSize) { VerticalAlignment = VerticalAlignment.Center }
+            ? new IconView(geometry, m => m.IconSize) { VerticalAlignment = VerticalAlignment.Center }
                 .Themed(IconView.ForegroundProperty, entry.IsFolder ? Palette.Keys.Info : Palette.Keys.TextSecondary)
             : null,
-        new TextBlock { Text = entry.Name, FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
+        new TextBlock { Text = entry.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
         Secondary(Moment(entry)),
         Secondary(entry.IsFolder ? string.Empty : Size(entry.Size)));
 
     private Grid Row(Control? icon, Control name, Control modified, Control size)
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions(Columns), ColumnSpacing = _metrics.SpacingMedium };
-        var slot = icon ?? new Border { Width = _metrics.IconSize };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions(Columns) }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        var slot = icon ?? new Border().Sized(Border.WidthProperty, m => m.IconSize);
         Grid.SetColumn(name, 1);
         Grid.SetColumn(modified, 2);
         Grid.SetColumn(size, 3);
@@ -254,20 +250,18 @@ public sealed class RemoteFolderPane : UserControl
     private TextBlock Heading(string text, TextAlignment alignment) => new TextBlock
     {
         Text = text,
-        FontSize = Math.Max(9, _metrics.FontSizeSmall),
         FontWeight = FontWeight.SemiBold,
         TextAlignment = alignment,
         TextTrimming = TextTrimming.CharacterEllipsis,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => Math.Max(9, m.FontSizeSmall)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private TextBlock Secondary(string text) => new TextBlock
     {
         Text = text,
-        FontSize = _metrics.FontSizeSmall,
         VerticalAlignment = VerticalAlignment.Center,
         TextAlignment = TextAlignment.Right,
         TextTrimming = TextTrimming.CharacterEllipsis,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private string Moment(RemoteEntry entry) =>
         entry.Modified is { } when ? when.LocalDateTime.ToString("d MMM yyyy", _culture.Culture) : string.Empty;

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia.Controls;
 using PulseOffice.Charts;
@@ -27,14 +28,13 @@ public sealed class ChartPieSplitEditor : UserControl
 
         Content = new StackPanel
         {
-            Spacing = fields.Metrics.SpacingSmall,
             Children =
             {
                 fields.Field("chart.pieSplit.kind", _kind),
                 fields.Field("chart.pieSplit.threshold", _threshold),
                 fields.Field("chart.pieSplit.secondSize", _size),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         _kind.SelectedIndex = Math.Max(0, Array.IndexOf(_kinds, _original.Kind));
         _threshold.Text = _original.Kind == PieSplitKind.Custom

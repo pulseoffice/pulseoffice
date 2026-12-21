@@ -59,6 +59,7 @@ public sealed class DeckDocumentFactory(
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
     PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? fieldEditor = null,
+    PulseOffice.Document.Forms.IFormFocusOrder? focusOrder = null,
     PulseOffice.UI.Controls.Review.ICommentInPlace? commentInPlace = null,
     PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
     ICommandRecorder? recorder = null) : IDeckDocumentFactory, IDocumentViewSource
@@ -112,6 +113,7 @@ public sealed class DeckDocumentFactory(
         {
             RibbonState = ribbonState,
             FieldEditor = fieldEditor,
+            FocusOrder = focusOrder,
             CommentInPlace = commentInPlace,
             SpellingMenu = spellingMenu,
             ObjectEditing = objectEditing,

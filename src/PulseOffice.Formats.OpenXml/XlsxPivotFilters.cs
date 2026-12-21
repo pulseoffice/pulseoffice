@@ -8,8 +8,6 @@ namespace PulseOffice.Formats.OpenXml;
 
 internal sealed class XlsxPivotFilters
 {
-    private readonly XlsxPivotGroupReader _groups = new();
-
     public uint? WrittenDataIndex(PivotDefinition pivot, int valueIndex)
     {
         var values = pivot.In(PivotArea.Value).ToList();
@@ -52,14 +50,14 @@ internal sealed class XlsxPivotFilters
         [PivotValueFilterKind.NotBetween] = PivotFilterValues.ValueNotBetween,
     };
 
-    public PivotFilters? Write(PivotDefinition pivot, Func<PivotField, int> indexOf, XlsxPivotGroups groups)
+    public PivotFilters? Write(PivotDefinition pivot, Func<PivotField, int> indexOf, XlsxPivotGroups groups, Func<string, int> columnOf, PulseOffice.Sheets.CalculationSettings calendar)
     {
         var filters = new PivotFilters();
         var id = 1u;
         foreach (var field in pivot.Fields.Where(candidate => !candidate.IsCalculated && candidate.Area is PivotArea.Row or PivotArea.Column))
         {
-            if (indexOf(field) is not (var at and >= 0)) continue;
-            var target = (uint)groups.Expand(at)[^1];
+            if (indexOf(field) < 0) continue;
+            var target = (uint)groups.Expand(field)[^1];
             if (field.LabelFilter is { } label)
                 filters.AppendChild(new PivotFilter(Criteria(new CustomFilter { Val = label.Value }))
                 {
@@ -88,6 +86,19 @@ internal sealed class XlsxPivotFilters
                 MeasureField = measure,
             });
         }
+        foreach (var range in pivot.DateRanges)
+        {
+            if (columnOf(range.SourceName) is not (var column and >= 0)) continue;
+            var first = SerialText(range.First, calendar);
+            var last = SerialText(range.Last, calendar);
+            filters.AppendChild(new PivotFilter(new AutoFilter(new FilterColumn(new CustomFilters(
+                new CustomFilter { Operator = FilterOperatorValues.GreaterThanOrEqual, Val = first },
+                new CustomFilter { Operator = FilterOperatorValues.LessThanOrEqual, Val = last }) { And = true }) { ColumnId = 0u }) { Reference = "A1" })
+            {
+                Field = (uint)column, Type = PivotFilterValues.DateBetween, EvaluationOrder = -1, Id = id++, Name = range.SourceName,
+                StringValue1 = first, StringValue2 = last,
+            });
+        }
         if (!filters.HasChildren) return null;
         filters.Count = (uint)filters.ChildElements.Count;
         return filters;
@@ -96,14 +107,34 @@ internal sealed class XlsxPivotFilters
     private AutoFilter Criteria(CustomFilter filter) =>
         new(new FilterColumn(new CustomFilters(filter)) { ColumnId = 0u }) { Reference = "A1" };
 
-    public void Read(PivotTableDefinition definition, List<PivotField> fields, int cacheFieldCount, List<CacheField> cacheFields)
+    private string SerialText(DateOnly date, PulseOffice.Sheets.CalculationSettings calendar) =>
+        (date.DayNumber - calendar.DateEpoch.DayNumber).ToString(CultureInfo.InvariantCulture);
+
+    public IReadOnlyList<PivotDateRange> DateRanges(PivotTableDefinition definition, IReadOnlyList<string> names, PulseOffice.Sheets.CalculationSettings calendar)
+    {
+        var ranges = new List<PivotDateRange>();
+        foreach (var filter in definition.GetFirstChild<PivotFilters>()?.Elements<PivotFilter>() ?? [])
+        {
+            if (filter.Type?.Value != PivotFilterValues.DateBetween || filter.Field?.Value is not { } field || field >= names.Count) continue;
+            var bounds = filter.Descendants<CustomFilter>().Select(custom => custom.Val?.Value).ToList();
+            var first = DateOf(bounds.ElementAtOrDefault(0) ?? filter.StringValue1?.Value, calendar);
+            var last = DateOf(bounds.ElementAtOrDefault(1) ?? filter.StringValue2?.Value, calendar);
+            if (first is { } from && last is { } to) ranges.Add(new PivotDateRange(names[(int)field], from, to));
+        }
+        return ranges;
+    }
+
+    private DateOnly? DateOf(string? text, PulseOffice.Sheets.CalculationSettings calendar) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var serial) && calendar.TryDateOf(serial, out var date) ? DateOnly.FromDateTime(date)
+        : DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var moment) ? DateOnly.FromDateTime(moment)
+        : null;
+
+    public void Read(PivotTableDefinition definition, List<PivotField> fields, IReadOnlyDictionary<int, int> positions)
     {
         foreach (var filter in definition.GetFirstChild<PivotFilters>()?.Elements<PivotFilter>() ?? [])
         {
-            if (filter.Type?.Value is not { } type || filter.Field?.Value is not { } filtered || filtered >= cacheFields.Count) continue;
-            var source = _groups.SourceIndexOf(cacheFields[(int)filtered], (int)filtered, cacheFieldCount);
-            var target = fields.FindIndex(field => field.Area is PivotArea.Row or PivotArea.Column && field.SourceColumnIndex == source);
-            if (target < 0) continue;
+            if (filter.Type?.Value is not { } type || filter.Field?.Value is not { } filtered
+                || !positions.TryGetValue((int)filtered, out var target) || fields[target].Area is not (PivotArea.Row or PivotArea.Column)) continue;
             var first = filter.StringValue1?.Value ?? string.Empty;
             var second = filter.StringValue2?.Value is { Length: > 0 } upperText ? upperText : null;
             var labelKind = _labelFilters.Where(pair => pair.Value == type).Select(pair => (PivotLabelFilterKind?)pair.Key).FirstOrDefault();

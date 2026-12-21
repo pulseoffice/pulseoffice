@@ -34,14 +34,14 @@ public sealed class DataImportFlow(
     public async Task<DataImportChoice?> ChooseAsync(CancellationToken ct = default) =>
         await ConnectedAsync(ct).ConfigureAwait(true)
             ? await dialogs.ShowAsync<DataImportChoice>(
-                new DataImportView(connections, providers, loader, texts, diagnostics, icons, InterfaceDensity.Compact),
+                new DataImportView(connections, providers, loader, texts, diagnostics, icons),
                 new DialogOptions { TitleKey = "data.import.title", PreferredWidth = 760 },
                 ct).ConfigureAwait(true)
             : null;
 
     public DataImportView SourceStep()
     {
-        var view = new DataImportView(connections, providers, loader, texts, diagnostics, icons, InterfaceDensity.Compact, stacked: true);
+        var view = new DataImportView(connections, providers, loader, texts, diagnostics, icons, stacked: true);
         var gesture = notation.Display(new PulseOffice.UI.Commands.Shortcuts.GestureChord(PulseOffice.UI.Commands.Shortcuts.ChordModifiers.Primary, "Enter"));
         view.ShowAdvanceHint(texts.Format("data.import.sql.advance", gesture));
         return view;
@@ -56,7 +56,7 @@ public sealed class DataImportFlow(
 
     public Task ManageConnectionsAsync(CancellationToken ct = default) =>
         dialogs.ShowAsync(
-            new ConnectionManagerView(connections, providers, texts, icons, InterfaceDensity.Compact, logger: logger, dataSources: dataSources),
+            new ConnectionManagerView(connections, providers, texts, icons, logger: logger, dataSources: dataSources),
             new DialogOptions { TitleKey = "data.connections.title", PreferredWidth = 720 },
             ct);
 }

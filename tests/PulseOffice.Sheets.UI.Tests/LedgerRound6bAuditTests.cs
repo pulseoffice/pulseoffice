@@ -295,8 +295,8 @@ public class LedgerRound6bAuditTests
         var sources = new Dialogs.SheetReferenceSources(scene.Context, reader, new Engine.Operations.SheetRangeReferences(), Fake<PulseOffice.UI.Controls.References.IReferencePickers>());
         var kit = new DataDialogs.LedgerDialogKit(Texts, Fake<PulseOffice.UI.Icons.IIconCatalog>(), new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter());
 
-        var commands = new LedgerAnalysisCommands(scene.Context, new FixedGoalSeek(), Fake<Engine.Operations.ISolver>(),
-            Fake<Engine.Operations.IDependencyTracer>(), Fake<Analysis.ISolverConstraintRows>(),
+        var commands = new LedgerAnalysisCommands(scene.Context, new FixedGoalSeek(), Fake<Analysis.ISolverFlow>(),
+            Fake<Engine.Operations.IDependencyTracer>(),
             new AnsweringDialogs(new DataDialogs.GoalSeekChoice("A1", 10, "Other!A1")), status, sources, reader, Texts, kit,
             System.Reflection.DispatchProxy.Create<DataDialogs.ILedgerDialogProbes, Probes>(), new SheetEditGuard(), new PulseOffice.UI.Controls.Preview.DispatcherDebounceTimerFactory(), new Engine.Operations.InvalidDataFinder(new Engine.Operations.DataValidator()), null!, null!);
 

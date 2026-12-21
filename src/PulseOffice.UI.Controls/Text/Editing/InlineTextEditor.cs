@@ -228,6 +228,8 @@ public sealed class InlineTextEditor : Decorator, IInlineImeSurface
         if (modifiers != KeyModifiers.None) return null;
         if (Arrow(e.Key) is { } arrow)
         {
+            if (arrow is CaretArrow.Left or CaretArrow.Right && !frame.Stacked && MovesVisually(e, frame))
+                return _arrows.Move(_arrows.InFrame(frame.Placement, arrow), false);
             if (frame.Stacked || !frame.Placement.IsIdentity) return _arrows.Move(_arrows.InFrame(frame.Placement, arrow), frame.Stacked);
             return arrow switch
             {
@@ -245,6 +247,10 @@ public sealed class InlineTextEditor : Decorator, IInlineImeSurface
             _ => null,
         };
     }
+
+    private bool MovesVisually(KeyEventArgs e, ComposedTextFrame frame) =>
+        (e.KeyModifiers.HasFlag(KeyModifiers.Shift) || Box.SelectionStart == Box.SelectionEnd)
+        && frame.Lines.Any(line => line.HasRightToLeft);
 
     private CaretArrow? Arrow(Key key) => key switch
     {
@@ -333,7 +339,7 @@ public sealed class InlineTextEditor : Decorator, IInlineImeSurface
         _anchor = null;
     }
 
-    private int IndexAt(Point local)
+    public int IndexAt(Point local)
     {
         var text = Box.Text ?? string.Empty;
         if (Frame is not { } frame) return text.Length;

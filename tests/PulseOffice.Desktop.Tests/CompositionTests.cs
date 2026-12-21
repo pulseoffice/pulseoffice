@@ -153,7 +153,7 @@ public sealed class CompositionTests : IDisposable
         var field = provider.GetRequiredService<PulseOffice.UI.Controls.Settings.ISettingEditorFactory>().Create(
             new PulseOffice.UI.Controls.Settings.SettingEditorContext(definition, settings, texts,
                 provider.GetRequiredService<PulseOffice.UI.Icons.IIconCatalog>(),
-                PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact),
+                
                 value => settings.Set(definition.Key, value)));
 
         var gallery = Assert.IsType<PulseOffice.UI.Controls.Galleries.ThumbnailGallery<PulseOffice.UI.Controls.Forms.InterfaceModeChoice>>(field.View);

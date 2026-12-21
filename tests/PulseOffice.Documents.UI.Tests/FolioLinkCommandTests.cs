@@ -30,7 +30,7 @@ public sealed class FolioLinkCommandTests
 
         public RasterImageObject Break(RasterImageObject image) => image with { LinkPath = null };
 
-        public Task<ExternalLinkRequest?> ChooseAsync(IReadOnlyList<ExternalLink> links, string titleKey, CancellationToken ct)
+        public Task<ExternalLinkRequest?> ChooseAsync(IReadOnlyList<ExternalLink> links, string titleKey, CancellationToken ct, string? selected = null)
         {
             Shown.Add(links);
             return Task.FromResult(_requests.Count > 0 ? _requests.Dequeue() : null);
@@ -56,7 +56,7 @@ public sealed class FolioLinkCommandTests
         var time = TimeProvider.System;
         var status = new StatusBarService(time, new NotificationCenter(time), new NotificationHistory(time));
         var commands = new FolioMasterCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), scene.Services.GetRequiredService<ISubdocuments>(),
-            null!, null!, null!, null!, null!, null!, status, links, scene.Services.GetRequiredService<IFolioObjectEditing>(), new RangeLinks(null!, null!, new TextCatalog(UiLanguage.English)), scene.Services.GetRequiredService<PulseOffice.Documents.Editing.ITableRangeLinks>(), null!, new TextCatalog(UiLanguage.English));
+            null!, null!, null!, null!, null!, null!, status, links, scene.Services.GetRequiredService<IFolioObjectEditing>(), new RangeLinks(null!, null!, new TextCatalog(UiLanguage.English)), scene.Services.GetRequiredService<IFolioRangeLinks>(), null!, new TextCatalog(UiLanguage.English));
         return commands.GetCommands().Single(command => command.Id.Value == "folio.edit.links").Execute(Context, CancellationToken.None);
     }
 

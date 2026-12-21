@@ -14,6 +14,18 @@ internal sealed class XlsxPivotNumberFormats
         return formats.Styles.DeclareNumberFormat(custom, code);
     }
 
+    public string? DateFormatOf(PulseOffice.Sheets.Workbook workbook, PulseOffice.Sheets.Worksheet source, PulseOffice.Sheets.Addressing.CellRange range, int column)
+    {
+        for (var row = range.Start.Row + 1; row <= range.End.Row; row++)
+        {
+            var address = new PulseOffice.Sheets.Addressing.CellAddress(row, column);
+            if (source.GetValue(address).Kind != PulseOffice.Sheets.Values.ValueKind.Number) continue;
+            var id = workbook.Styles.Get(source.StyleIdAt(address)).NumberFormatId;
+            return id != 0 && workbook.NumberFormats.Get(id).Sections.Any(section => section.ValueKind == PulseOffice.Sheets.Formatting.FormatValueKind.DateTime) ? workbook.NumberFormats.CodeOf(id) : null;
+        }
+        return null;
+    }
+
     public string? FormatCodeOf(uint? fileId, IReadOnlyDictionary<uint, string> codes)
     {
         if (fileId is not { } id || id == 0) return null;

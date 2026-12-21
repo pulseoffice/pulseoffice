@@ -5,13 +5,14 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Layout;
 using PulseOffice.Localization;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Forms;
 
 public sealed record CalendarField(string Key, string Label, DateTime? Initial) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
         var today = DateTime.Today;
         var calendar = new Calendar
@@ -21,8 +22,7 @@ public sealed record CalendarField(string Key, string Label, DateTime? Initial) 
             DisplayDate = Initial ?? today,
             HorizontalAlignment = HorizontalAlignment.Center,
             IsTodayHighlighted = true,
-            FontSize = metrics.FontSize,
-        };
+        }.Sized(Calendar.FontSizeProperty, m => m.FontSize);
         calendar.Background = Brushes.Transparent;
         calendar.BorderBrush = Brushes.Transparent;
         calendar.Styles.Add(new Style(selector => selector.OfType<CalendarItem>())
@@ -35,7 +35,7 @@ public sealed record CalendarField(string Key, string Label, DateTime? Initial) 
                 Setters =
                 {
                     new Setter(TemplatedControl.BackgroundProperty, Brushes.Transparent),
-                    new Setter(TemplatedControl.FontSizeProperty, metrics.FontSize),
+                    new Setter(TemplatedControl.FontSizeProperty, new DynamicResourceExtension(MetricResources.FontSizeKey)),
                 },
             });
         return new FormFieldEditor(calendar, () => calendar.SelectedDate ?? Initial ?? today, Labelled: false);

@@ -24,7 +24,7 @@ public sealed class FormatPanelFrameworkTests
 
         public void ChangeFrame(string field, ObjectFrame frame) { }
 
-        public MediaPlaybackOptions Media => new(false, false, false, 1, default, default, default, default);
+        public MediaPlaybackOptions Media => new();
 
         public void ChangeMedia(string field, MediaPlaybackOptions options) { }
 

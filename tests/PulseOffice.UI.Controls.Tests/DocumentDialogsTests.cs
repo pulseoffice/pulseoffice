@@ -176,12 +176,12 @@ public sealed class DocumentDialogsTests
     public Task Le_proprieta_personalizzate_si_modificano_come_righe() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var field = new CustomPropertiesField("custom", "Personalizzate", [new CustomPropertyItem("Cliente", "ACME", 0), new CustomPropertyItem(" ", "x", 1)], ["Testo", "Numero"]);
-        var editor = field.Create(Texts, PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact));
+        var editor = field.Create(Texts);
         var window = Show(editor.Editor);
 
         var rows = Assert.IsAssignableFrom<IEnumerable<CustomPropertyItem>>(editor.Read());
         Assert.Equal([new CustomPropertyItem("Cliente", "ACME", 0)], rows);
-        Assert.Equal("1 KB", new InfoField("size", "Dimensione", "1 KB").Create(Texts, PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact)).Read());
+        Assert.Equal("1 KB", new InfoField("size", "Dimensione", "1 KB").Create(Texts).Read());
         window.Close();
     }, CancellationToken.None);
 

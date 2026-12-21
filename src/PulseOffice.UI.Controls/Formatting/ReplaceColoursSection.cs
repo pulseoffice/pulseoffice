@@ -17,7 +17,6 @@ public sealed class ReplaceColoursSection : UserControl
 {
     private readonly IFormatTarget _target;
     private readonly PictureFormatServices _services;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly RasterImageObject? _original;
     private readonly Bitmap? _bitmap;
     private readonly Image _preview = new() { Stretch = Stretch.Uniform, MaxHeight = 140 };
@@ -28,11 +27,10 @@ public sealed class ReplaceColoursSection : UserControl
     private ColourRow? _active;
     private bool _restoring;
 
-    public ReplaceColoursSection(IFormatTarget target, PictureFormatServices services, DesignTokens.Metrics metrics, ReplaceColoursMemory? memory = null)
+    public ReplaceColoursSection(IFormatTarget target, PictureFormatServices services, ReplaceColoursMemory? memory = null)
     {
         _target = target;
         _services = services;
-        _metrics = metrics;
         _memory = memory ?? new ReplaceColoursMemory();
         var remembered = _memory.Recall(target);
         _original = remembered?.Original ?? target.Content as RasterImageObject;
@@ -44,27 +42,26 @@ public sealed class ReplaceColoursSection : UserControl
             if (_eyedropper!.IsChecked == true && services.Screen is null && e.GetCurrentPoint(_preview).Properties.IsLeftButtonPressed) Pick(e.GetPosition(_preview));
         };
 
-        _eyedropper = new ToggleButton { Content = services.Texts["format.colours.eyedropper"], FontSize = metrics.FontSize };
+        _eyedropper = new ToggleButton { Content = services.Texts["format.colours.eyedropper"] }.Sized(ToggleButton.FontSizeProperty, m => m.FontSize);
         Avalonia.Automation.AutomationProperties.SetName(_eyedropper, services.Texts["format.colours.eyedropper"]);
         _eyedropper.IsCheckedChanged += (_, _) => _ = Eyedrop();
 
-        _rows = new StackPanel { Spacing = metrics.SpacingSmall };
-        var parts = new DialogParts(metrics, null);
+        _rows = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var parts = new DialogParts(null);
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             Children =
             {
                 new Border { Child = _preview, BorderThickness = new Thickness(1), ClipToBounds = true }
                     .Themed(Border.BorderBrushProperty, Palette.Keys.Border)
                     .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken),
                 _eyedropper,
-                new TextBlock { Text = services.Texts["format.colours.hint"], TextWrapping = TextWrapping.Wrap, FontSize = metrics.FontSizeSmall }
+                new TextBlock { Text = services.Texts["format.colours.hint"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _rows,
                 parts.Quiet(services.Texts["format.colours.add"], null, () => Add()),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (remembered is { Entries.Count: > 0 })
         {
             _restoring = true;
@@ -173,11 +170,10 @@ public sealed class ReplaceColoursSection : UserControl
         public ColourRow(ReplaceColoursSection owner)
         {
             var texts = owner._services.Texts;
-            var metrics = owner._metrics;
-            _source = new ColorFieldControl(string.Empty, allowNone: true, texts, metrics);
-            _replacement = new ColorFieldControl("#FFFFFF", allowNone: false, texts, metrics);
-            _tolerance = new NumberBox(new NumberEntry(new NumericBounds(0, 100), false, System.Globalization.CultureInfo.CurrentCulture), 10, metrics, "%", 72);
-            _transparent = new CheckBox { Content = texts["colorReplacer.transparent"], FontSize = metrics.FontSizeSmall };
+            _source = new ColorFieldControl(string.Empty, allowNone: true, texts);
+            _replacement = new ColorFieldControl("#FFFFFF", allowNone: false, texts);
+            _tolerance = new NumberBox(new NumberEntry(new NumericBounds(0, 100), false, System.Globalization.CultureInfo.CurrentCulture), 10, "%", 72);
+            _transparent = new CheckBox { Content = texts["colorReplacer.transparent"] }.Sized(CheckBox.FontSizeProperty, m => m.FontSizeSmall);
             Avalonia.Automation.AutomationProperties.SetName(_source, texts["format.colours.source"]);
             Avalonia.Automation.AutomationProperties.SetName(_replacement, texts["format.colours.target"]);
             Avalonia.Automation.AutomationProperties.SetName(_tolerance, texts["colorReplacer.tolerance"]);
@@ -189,20 +185,19 @@ public sealed class ReplaceColoursSection : UserControl
                 _replacement.IsEnabled = _transparent.IsChecked != true;
                 owner.Apply();
             };
-            var parts = new DialogParts(metrics, null);
+            var parts = new DialogParts(null);
             var remove = parts.Quiet(texts["format.colours.remove"], null, () => owner.Remove(this));
             var grid = new StackPanel
             {
-                Spacing = metrics.SpacingSmall,
                 Children =
                 {
                     parts.Field(texts["format.colours.source"], _source),
                     parts.Field(texts["colorReplacer.tolerance"], _tolerance),
                     parts.Field(texts["format.colours.target"], _replacement),
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { _transparent, remove } },
+                    new StackPanel { Orientation = Orientation.Horizontal, Children = { _transparent, remove } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
                 },
-            };
-            View = new Border { Child = grid, Padding = new Thickness(metrics.SpacingSmall), BorderThickness = new Thickness(1) }
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+            View = new Border { Child = grid, BorderThickness = new Thickness(1) }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
                 .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
             View.GotFocus += (_, _) => owner._active = this;
             View.PointerPressed += (_, _) => owner._active = this;

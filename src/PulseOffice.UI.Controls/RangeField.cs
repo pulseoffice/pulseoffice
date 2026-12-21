@@ -23,9 +23,9 @@ public sealed record RangeField(string Key, string Label, string Initial, IRefer
 
     public string? Placeholder { get; init; }
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new RangeFieldControl(this, texts, metrics);
+        var editor = new RangeFieldControl(this, texts);
         return new FormFieldEditor(editor, () => editor.Text);
     }
 }
@@ -36,7 +36,7 @@ public sealed class RangeFieldControl : UserControl
     private readonly TextBox _box;
     private readonly TextBlock _error;
 
-    public RangeFieldControl(RangeField field, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public RangeFieldControl(RangeField field, ITextCatalog texts)
     {
         _field = field ?? throw new ArgumentNullException(nameof(field));
         ArgumentNullException.ThrowIfNull(texts);
@@ -51,9 +51,8 @@ public sealed class RangeFieldControl : UserControl
         _error = new TextBlock
         {
             Text = texts["range.invalid"],
-            FontSize = metrics.FontSizeSmall,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
         _box.TextChanged += (_, _) =>
         {
@@ -61,12 +60,12 @@ public sealed class RangeFieldControl : UserControl
             TextChanged?.Invoke(this, EventArgs.Empty);
         };
 
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         row.Children.Add(_box);
 
         if (field.Source.Picker is { } picker)
         {
-            var pick = new ReferencePickButton(picker, texts, metrics);
+            var pick = new ReferencePickButton(picker, texts);
             pick.Click += async (_, _) => await PickAsync(picker).ConfigureAwait(true);
             Grid.SetColumn(pick, 1);
             row.Children.Add(pick);
@@ -88,6 +87,8 @@ public sealed class RangeFieldControl : UserControl
     }
 
     public event EventHandler? TextChanged;
+
+    public Control Input => _box;
 
     public string Text
     {

@@ -42,6 +42,7 @@ public sealed class OdsReader
         _parts =
         [
             new ConditionalPartReader(new OdfConditionalMapper()),
+            new ObjectPartReader((table, _) => new OdsSlicers().Read(table)),
             new ObjectPartReader((table, context) => images.ReadImages(table, context.Package, context.Content)),
             new ObjectPartReader((table, context) => packaged.Read(table, context.Package)),
             new ObjectPartReader((table, context) =>
@@ -171,6 +172,7 @@ public sealed class OdsReader
             diagnostics.Add(Diagnostic.Warning("ODF081",
                 $"{pivots.SourceFilters} standard filters on pivot table sources are not kept: the pivot table is computed from the whole source range.").With(pivots.SourceFilters));
         new OdfExternalDataMapper().Read(content.Root!, workbook);
+        new Sheets.Pivot.Slicers.SlicerSettling().Settle(workbook);
 
         if (workbook.Sheets.Count == 0) workbook.AddSheet(workbook.UniqueSheetName(Workbook.CanonicalSheetPrefix));
         return OperationResult<Workbook>.Ok(workbook, diagnostics);

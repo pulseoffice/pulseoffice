@@ -26,7 +26,10 @@ public sealed partial class DeckFacade(IScriptDispatcher dispatcher, IActiveDeck
     IDeckScriptArguments arguments,
     IDeckMasterEditing masters,
     IDeckTableEditing tables,
-    IDeckScriptInsertion insertions) : ScriptFacade(dispatcher)
+    IDeckScriptInsertion insertions,
+    IMediaStarts mediaStarts,
+    IDeckRangeLinks rangeLinks,
+    PulseOffice.Exchange.Description.IRangeLinkDescriber rangeLinkText) : ScriptFacade(dispatcher)
 {
     public string Name => Read(() => Target()?.Deck.FileName ?? string.Empty);
 
@@ -180,6 +183,8 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("Shapes", "string", "Shapes(slide)", ["slide:slideNumber"], Reads: true),
             new("Transition", "string", "Transition(slide)", ["slide:slideNumber"], Reads: true),
             new("Background", "string", "Background(slide)", ["slide:slideNumber"], Reads: true),
+            new("RangeLinks", "string", "RangeLinks()", [], Reads: true),
+            new("SetRangeLinkRefresh", "boolean", "SetRangeLinkRefresh(link, refresh)", ["link:rangeLinkNumber", "refresh:rangeLinkRefresh"]),
             new("Animations", "string", "Animations(slide)", ["slide:slideNumber"], Reads: true),
             new("Comments", "string", "Comments(slide)", ["slide:slideNumber"], Reads: true),
             new("Groups", "string", "Groups(slide)", ["slide:slideNumber"], Reads: true),
@@ -200,6 +205,9 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("SetBackgroundColor", "boolean", "SetBackgroundColor(slide, hex)", ["slide:slideNumber", "hex:optionalHex"]),
             new("SetAdvance", "boolean", "SetAdvance(slide, mode, afterMs)", ["slide:slideNumber", "mode:advanceMode", "afterMs:milliseconds"]),
             new("AddAnimation", "number", "AddAnimation(slide, shape, category, preset, trigger, delayMs, durationMs)", ["slide:slideNumber", "shape:shapeNumber", "category:animationCategory", "preset:animationPreset", "trigger:animationTrigger", "delayMs:milliseconds", "durationMs:milliseconds"]),
+            new("SetAnimationTrigger", "boolean", "SetAnimationTrigger(slide, animation, shape)", ["slide:slideNumber", "animation:animationNumber", "shape:triggerShapeNumber"]),
+            new("SetMediaStart", "boolean", "SetMediaStart(slide, shape, start, delayMs)", ["slide:slideNumber", "shape:shapeNumber", "start:mediaStart", "delayMs:milliseconds"]),
+            new("SetMediaPlayback", "boolean", "SetMediaPlayback(slide, shape, loop, stopAfterSlides, hideWhenStopped, rewind, fullScreen)", ["slide:slideNumber", "shape:shapeNumber", "loop:flag", "stopAfterSlides:slideSpan", "hideWhenStopped:flag", "rewind:flag", "fullScreen:flag"]),
             new("RemoveAnimation", "boolean", "RemoveAnimation(slide, animation)", ["slide:slideNumber", "animation:animationNumber"]),
             new("ClearAnimations", "number", "ClearAnimations(slide)", ["slide:slideNumber"], Destructive: true),
             new("AddComment", "boolean", "AddComment(slide, text)", ["slide:slideNumber", "text:commentText"]),

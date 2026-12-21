@@ -164,9 +164,8 @@ public sealed class ChartFormatPanelTests
     {
         var target = new Target(chart, source: Ranged);
         var texts = new TextCatalog(UiLanguage.English);
-        var metrics = PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact);
         var section = new ChartDataFormatSection(new ChartBinding(target, Ranged, new ChartSettingsMapper()),
-            new ChartEditorFields(texts, metrics, System.Globalization.CultureInfo.InvariantCulture), metrics);
+            new ChartEditorFields(texts, System.Globalization.CultureInfo.InvariantCulture));
         return (target, section);
     }
 

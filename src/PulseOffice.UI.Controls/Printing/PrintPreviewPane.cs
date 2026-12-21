@@ -22,19 +22,18 @@ public sealed class PrintPreviewPane : UserControl
     private readonly ComboBox _layout = new() { MinWidth = 150 };
     private readonly ITextCatalog _texts;
 
-    public PrintPreviewPane(ITextCatalog texts, IPageCanvasFactory canvases, InterfaceDensity density = InterfaceDensity.Compact)
-        : this(texts, new PreviewSpreads(), canvases, density)
+    public PrintPreviewPane(ITextCatalog texts, IPageCanvasFactory canvases)
+        : this(texts, new PreviewSpreads(), canvases)
     {
     }
 
-    public PrintPreviewPane(ITextCatalog texts, IPreviewSpreads spreads, IPageCanvasFactory canvases, InterfaceDensity density = InterfaceDensity.Compact)
+    public PrintPreviewPane(ITextCatalog texts, IPreviewSpreads spreads, IPageCanvasFactory canvases)
     {
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _spreads = spreads ?? throw new ArgumentNullException(nameof(spreads));
         Focusable = true;
         Avalonia.Automation.AutomationProperties.SetName(this, texts["print.preview.pagesName"]);
 
-        var metrics = DesignTokens.For(density);
         _pages = new PrintPagesView(spreads, canvases);
 
         _layout.ItemsSource = new[] { texts["print.preview.single"], texts["print.preview.facing"], texts["print.preview.grid"], texts["print.preview.book"] };
@@ -54,20 +53,27 @@ public sealed class PrintPreviewPane : UserControl
             Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            ItemSpacing = metrics.SpacingSmall,
-            LineSpacing = metrics.SpacingSmall,
-        };
+        }
+            .Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall)
+            .Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
 
         bar.Children.Add(new GlyphButton(InterfaceGlyphs.First, texts["print.preview.firstPage"], () => Show(0)));
         bar.Children.Add(new GlyphButton(InterfaceGlyphs.ChevronLeft, texts["print.preview.previous"], () => Move(-1)));
         bar.Children.Add(_label);
         bar.Children.Add(new GlyphButton(InterfaceGlyphs.ChevronRight, texts["print.preview.next"], () => Move(1)));
         bar.Children.Add(new GlyphButton(InterfaceGlyphs.Last, texts["print.preview.lastPage"], () => Show(PageCount - 1)));
-        bar.Children.Add(new Border { Width = metrics.SpacingLarge });
+        bar.Children.Add(new Border().Sized(Border.WidthProperty, m => m.SpacingLarge));
         bar.Children.Add(_layout);
-        bar.Children.Add(new GlyphButton(InterfaceGlyphs.Minus, texts["print.preview.zoomOut"], () => ZoomBy(1 / 1.25)));
-        bar.Children.Add(_zoom);
-        bar.Children.Add(new GlyphButton(InterfaceGlyphs.Plus, texts["print.preview.zoomIn"], () => ZoomBy(1.25)));
+        bar.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children =
+            {
+                new GlyphButton(InterfaceGlyphs.Minus, texts["print.preview.zoomOut"], () => ZoomBy(1 / 1.25)),
+                _zoom,
+                new GlyphButton(InterfaceGlyphs.Plus, texts["print.preview.zoomIn"], () => ZoomBy(1.25)),
+            },
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall));
 
         var surface = new Border
         {
@@ -77,15 +83,13 @@ public sealed class PrintPreviewPane : UserControl
                 HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
                 VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             },
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         var root = new DockPanel { LastChildFill = true };
         var top = new Border
         {
             Child = bar,
-            Padding = new Thickness(metrics.SpacingMedium, metrics.SpacingSmall),
-        };
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
         DockPanel.SetDock(top, Dock.Top);
         root.Children.Add(top);
         root.Children.Add(surface);

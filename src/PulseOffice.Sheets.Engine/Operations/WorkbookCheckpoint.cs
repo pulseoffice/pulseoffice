@@ -15,11 +15,15 @@ public sealed record WorkbookCheckpoint(
     public IReadOnlyList<DefinedName> Names { get; init; } = [];
 
     public ConsolidationSettings? Consolidation { get; init; }
+
+    public IReadOnlyList<Worksheet>? Captured { get; init; }
 }
 
 public interface IWorkbookCheckpoints
 {
     WorkbookCheckpoint Capture(Workbook workbook);
+
+    WorkbookCheckpoint Capture(Workbook workbook, IReadOnlyCollection<Worksheet> sheets) => Capture(workbook);
 
     void Restore(CalculationEngine engine, Workbook workbook, WorkbookCheckpoint checkpoint);
 }
@@ -29,12 +33,20 @@ public sealed class WorkbookCheckpoints(ISheetSnapshots snapshots) : IWorkbookCh
     public WorkbookCheckpoint Capture(Workbook workbook)
     {
         ArgumentNullException.ThrowIfNull(workbook);
+        return Capture(workbook, workbook.Sheets);
+    }
+
+    public WorkbookCheckpoint Capture(Workbook workbook, IReadOnlyCollection<Worksheet> sheets)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentNullException.ThrowIfNull(sheets);
 
         return new WorkbookCheckpoint(
             [.. workbook.Sheets],
-            [.. workbook.Sheets.Select(snapshots.Capture)],
+            [.. sheets.Select(snapshots.Capture)],
             [.. workbook.Pivots])
         {
+            Captured = [.. sheets],
             Changes = workbook.Changes.Save(),
             ExternalData = workbook.ExternalData.Save(workbook.DatabaseRanges),
             Names = [.. workbook.DefinedNames],
@@ -55,8 +67,9 @@ public sealed class WorkbookCheckpoints(ISheetSnapshots snapshots) : IWorkbookCh
             if (!workbook.Sheets.Contains(checkpoint.Sheets[index]))
                 workbook.InsertSheet(checkpoint.Sheets[index], index);
 
-        for (var index = 0; index < checkpoint.Sheets.Count; index++)
-            snapshots.Restore(engine, index, checkpoint.Snapshots[index]);
+        var captured = checkpoint.Captured ?? checkpoint.Sheets;
+        for (var index = 0; index < captured.Count; index++)
+            snapshots.Restore(engine, workbook.IndexOf(captured[index]), checkpoint.Snapshots[index]);
 
         workbook.Pivots.Clear();
         workbook.Pivots.AddRange(checkpoint.Pivots);

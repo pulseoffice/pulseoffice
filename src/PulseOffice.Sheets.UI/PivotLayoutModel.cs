@@ -40,6 +40,8 @@ public sealed class PivotLayoutModel
     private readonly Dictionary<int, PivotField> _settings = [];
     private readonly List<PivotField> _calculated = [];
     private readonly List<PivotField> _unplacedCalculated = [];
+    private readonly Dictionary<int, PivotField> _levels = [];
+    private const int FirstLevel = 1_000_000;
     private PivotTableOptions _options = PivotTableOptions.Default;
 
     public PivotLayoutModel(IReadOnlyList<string> columns) => _columns = columns ?? throw new ArgumentNullException(nameof(columns));
@@ -48,6 +50,11 @@ public sealed class PivotLayoutModel
     {
         ArgumentNullException.ThrowIfNull(existing);
         _options = PivotTableOptions.Of(existing);
+        _unplacedCalculated.AddRange(existing.Fields.Where(field => field is { IsCalculated: false, Area: PivotArea.Unused, ExcludedValues.Count: > 0 }));
+        var primary = existing.Fields.Where(field => !field.IsCalculated && field.Area != PivotArea.Unused)
+            .GroupBy(field => field.SourceColumnIndex)
+            .Select(column => column.FirstOrDefault(field => !field.IsGrouped) ?? column.FirstOrDefault(field => field.DisplayName is null) ?? column.First())
+            .ToHashSet(ReferenceEqualityComparer.Instance);
         foreach (var area in Areas)
             foreach (var field in existing.In(area))
             {
@@ -62,7 +69,15 @@ public sealed class PivotLayoutModel
                     continue;
                 }
 
-                if (AreaOf(field.SourceColumnIndex) != PivotArea.Unused) continue;
+                if (!primary.Contains(field))
+                {
+                    var level = FirstLevel + _levels.Count;
+                    _levels[level] = field;
+                    _zones[area].Add(level);
+                    _aggregations[level] = field.Aggregation;
+                    continue;
+                }
+
                 _zones[area].Add(field.SourceColumnIndex);
                 _aggregations[field.SourceColumnIndex] = field.Aggregation;
                 _settings[field.SourceColumnIndex] = field;
@@ -89,8 +104,13 @@ public sealed class PivotLayoutModel
 
     public bool IsCalculated(int column) => column >= _columns.Count && column - _columns.Count < _calculated.Count;
 
+    public IReadOnlyCollection<int> Levels => _levels.Keys;
+
+    public bool IsLevel(int column) => _levels.ContainsKey(column);
+
     public string NameOf(int column)
     {
+        if (_levels.TryGetValue(column, out var level)) return level.Label;
         if (IsCalculated(column)) return _calculated[column - _columns.Count].SourceName;
         return column >= 0 && column < _columns.Count ? _columns[column] : string.Empty;
     }
@@ -111,7 +131,8 @@ public sealed class PivotLayoutModel
     public PivotAggregation AggregationOf(int column) => _aggregations.GetValueOrDefault(column, PivotAggregation.Sum);
 
     public PivotField SettingsOf(int column) =>
-        IsCalculated(column) ? _calculated[column - _columns.Count]
+        _levels.TryGetValue(column, out var level) ? level
+        : IsCalculated(column) ? _calculated[column - _columns.Count]
         : _settings.TryGetValue(column, out var field)
             ? field
             : new PivotField { SourceName = _columns[column], SourceColumnIndex = column };
@@ -119,18 +140,19 @@ public sealed class PivotLayoutModel
     public void Configure(int column, Func<PivotField, PivotField> change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        if (column < 0 || (column >= _columns.Count && !IsCalculated(column))) return;
+        if (!Known(column)) return;
         var before = SettingsOf(column);
         var after = change(before);
         if (after == before) return;
-        if (IsCalculated(column)) _calculated[column - _columns.Count] = after;
+        if (IsLevel(column)) _levels[column] = after;
+        else if (IsCalculated(column)) _calculated[column - _columns.Count] = after;
         else _settings[column] = after;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void Place(int column, PivotArea area, int index = int.MaxValue)
     {
-        if (column < 0 || (column >= _columns.Count && !IsCalculated(column))) return;
+        if (!Known(column)) return;
         if (IsCalculated(column) && area is not (PivotArea.Value or PivotArea.Unused)) return;
         var valuesBefore = _zones[PivotArea.Value].ToList();
         foreach (var zone in _zones.Values) zone.Remove(column);
@@ -145,17 +167,21 @@ public sealed class PivotLayoutModel
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    private bool Known(int column) => IsLevel(column) || (column >= 0 && (column < _columns.Count || IsCalculated(column)));
+
     private void Retarget(List<int> valuesBefore)
     {
         var valuesAfter = _zones[PivotArea.Value];
         if (valuesBefore.SequenceEqual(valuesAfter)) return;
         int? Moved(int position) =>
             position >= 0 && position < valuesBefore.Count && valuesAfter.IndexOf(valuesBefore[position]) is var now and >= 0 ? now : null;
-        foreach (var (key, field) in _settings.ToList())
+        foreach (var (key, field) in _settings.Concat(_levels).ToList())
         {
             var sort = field.SortByValue is { } byValue ? Moved(byValue) : null;
             var top = field.TopFilter is { } filter && Moved(filter.ValueField) is { } measure ? filter with { ValueField = measure } : null;
-            _settings[key] = field with { SortByValue = sort, TopFilter = top };
+            var moved = field with { SortByValue = sort, TopFilter = top };
+            if (IsLevel(key)) _levels[key] = moved;
+            else _settings[key] = moved;
         }
     }
 
@@ -175,6 +201,7 @@ public sealed class PivotLayoutModel
     {
         var placed = Areas.SelectMany(area => In(area).Select((column, order) => IsCalculated(column)
             ? SettingsOf(column) with { Area = area, AreaOrder = order }
+            : IsLevel(column) ? SettingsOf(column) with { Area = area, AreaOrder = order, Aggregation = AggregationOf(column) }
             : SettingsOf(column) with
             {
                 SourceName = _columns[column],

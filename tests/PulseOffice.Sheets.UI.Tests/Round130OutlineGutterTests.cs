@@ -21,7 +21,7 @@ public sealed class Round130OutlineGutterTests
         sheet.OutlineSummary = summary;
         var engine = new ServiceCollection().AddSheetsEngine().BuildServiceProvider()
             .GetRequiredService<ICalculationEngineFactory>().Create(workbook);
-        return (workbook, new GridViewport(engine, DesignTokens.For(InterfaceDensity.Compact), 0, () => new Size(1200, 800), new OutlineGutter()));
+        return (workbook, new GridViewport(engine, 0, () => new Size(1200, 800), new OutlineGutter()));
     }
 
     private static Point RowPoint(GridViewport viewport, int row) =>

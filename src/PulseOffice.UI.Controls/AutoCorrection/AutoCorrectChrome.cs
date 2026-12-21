@@ -11,35 +11,33 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.AutoCorrection;
 
-public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons, DesignTokens.Metrics metrics)
-    : DialogChrome(icons, metrics)
+public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons)
+    : DialogChrome(icons)
 {
     public ITextCatalog Texts { get; } = texts ?? throw new ArgumentNullException(nameof(texts));
 
-    public TextBlock Heading(string text) => new()
+    public TextBlock Heading(string text) => new TextBlock
     {
         Text = text,
-        FontSize = Metrics.FontSizeHeading,
         FontWeight = FontWeight.SemiBold,
         VerticalAlignment = VerticalAlignment.Center,
-    };
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
 
-    public TextBox Field(string placeholder) => new()
+    public TextBox Field(string placeholder) => new TextBox
     {
         PlaceholderText = placeholder,
-        Padding = new Thickness(Metrics.SpacingMedium, Metrics.SpacingSmall),
         VerticalContentAlignment = VerticalAlignment.Center,
-    };
+    }.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
 
     public Button Quiet(string label, Action run)
     {
         var button = new Button
         {
             Content = label,
-            Padding = new Thickness(Metrics.SpacingMedium, Metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(Metrics.RadiusTight),
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.Click += (_, _) => run();
         return button;
     }
@@ -59,9 +57,8 @@ public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons, De
             Padding = new Thickness(5),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(Metrics.RadiusTight),
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.Classes.Add("ribbon");
         ToolTip.SetTip(button, tip);
         button.Click += (_, _) => run();
@@ -71,10 +68,9 @@ public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons, De
     public Border Frame(Control child) => new Border
     {
         BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(Metrics.RadiusSoft),
         ClipToBounds = true,
         Child = child,
-    }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+    }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
     public Control OriginBadge(EntryOrigin origin)
     {
@@ -82,9 +78,8 @@ public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons, De
         var label = new TextBlock
         {
             Text = Texts[OriginKey(origin)],
-            FontSize = Math.Max(9, Metrics.FontSizeSmall - 1),
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, mine ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, mine ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary);
 
         var dot = new Border
         {
@@ -98,12 +93,11 @@ public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons, De
 
         var pill = new Border
         {
-            Padding = new Thickness(Metrics.SpacingSmall, 1),
             CornerRadius = new CornerRadius(8),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Left,
             Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { dot, label } },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 1)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         ToolTip.SetTip(pill, Texts[OriginKey(origin) + ".tip"]);
         return pill;
@@ -128,11 +122,12 @@ public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons, De
 
     public TextBlock Message() => new TextBlock
     {
-        FontSize = Metrics.FontSizeSmall,
         TextWrapping = TextWrapping.Wrap,
         IsVisible = false,
-        Margin = new Thickness(0, Metrics.SpacingSmall / 2, 0, 0),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall / 2, 0, 0))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
     public void Show(TextBlock message, string text, bool success = false)
     {

@@ -22,26 +22,27 @@ public sealed class SizeLock : UserControl
     private double? _ratio;
     private bool _following;
 
-    public SizeLock(MeasureEntry width, MeasureEntry height, LockedSize initial, ITextCatalog texts, DesignTokens.Metrics metrics, IIconCatalog? icons = null)
+    public SizeLock(MeasureEntry width, MeasureEntry height, LockedSize initial, ITextCatalog texts, IIconCatalog? icons = null)
     {
         ArgumentNullException.ThrowIfNull(initial);
         ArgumentNullException.ThrowIfNull(texts);
-        _width = new MeasureField(width, initial.Width, texts, metrics, texts["size.width"], boxWidth: 80);
-        _height = new MeasureField(height, initial.Height, texts, metrics, texts["size.height"], boxWidth: 80);
+        _width = new MeasureField(width, initial.Width, texts, texts["size.width"], boxWidth: 80);
+        _height = new MeasureField(height, initial.Height, texts, texts["size.height"], boxWidth: 80);
         _ratio = Ratio(initial.Width, initial.Height);
         _lock = new ToggleButton
         {
             IsChecked = initial.Locked,
-            Width = metrics.ControlHeight,
-            Height = metrics.ControlHeight * 2 + metrics.SpacingMedium,
             Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             Content = icons?.Find("size.lock") is { } geometry
-                ? new IconView(geometry, metrics.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+                ? new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
                 : new TextBlock { Text = "∞" },
-        };
+        }
+            .Sized(ToggleButton.WidthProperty, m => m.ControlHeight)
+            .Sized(ToggleButton.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0))
+            .Sized(ToggleButton.HeightProperty, m => m.ControlHeight * 2 + m.SpacingMedium)
+            .Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _lock.Classes.Add("iconChoice");
         AutomationProperties.SetName(_lock, texts["size.lock"]);
         ToolTip.SetTip(_lock, texts["size.lock"]);
@@ -57,20 +58,18 @@ public sealed class SizeLock : UserControl
             [
                 new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = DialogRow.LabelColumnGroup },
                 new ColumnDefinition(GridLength.Auto),
-                new ColumnDefinition(new GridLength(metrics.SpacingSmall)),
                 new ColumnDefinition(GridLength.Auto),
             ],
-            RowSpacing = metrics.SpacingMedium,
-        };
-        var widthLabel = new TextBlock { Text = texts["size.width"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize, Margin = new Thickness(0, 0, metrics.SpacingMedium, 0) }
+        }.Sized(Grid.RowSpacingProperty, m => m.SpacingMedium);
+        var widthLabel = new TextBlock { Text = texts["size.width"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        var heightLabel = new TextBlock { Text = texts["size.height"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize, Margin = new Thickness(0, 0, metrics.SpacingMedium, 0) }
+        var heightLabel = new TextBlock { Text = texts["size.height"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(_width, 1);
         Grid.SetRow(heightLabel, 1);
         Grid.SetRow(_height, 1);
         Grid.SetColumn(_height, 1);
-        Grid.SetColumn(_lock, 3);
+        Grid.SetColumn(_lock, 2);
         Grid.SetRowSpan(_lock, 2);
         labels.Children.Add(widthLabel);
         labels.Children.Add(_width);
@@ -119,11 +118,11 @@ public sealed class SizeLock : UserControl
 public sealed record SizeLockField(string Key, string Label, LockedSize Initial, string Unit, double Minimum, double Maximum, double Step, IIconCatalog? Icons = null)
     : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
         var units = new MeasureUnits();
         MeasureEntry Entry() => new(new MeasureOptions(Unit, Minimum, Maximum, Step), units, CultureInfo.CurrentCulture);
-        var control = new SizeLock(Entry(), Entry(), Initial, texts, metrics, Icons);
+        var control = new SizeLock(Entry(), Entry(), Initial, texts, Icons);
         return new FormFieldEditor(control, () => control.Value, Labelled: false)
         {
             Observe = changed =>

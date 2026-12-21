@@ -12,7 +12,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, DesignTokens.Metrics metrics, SlideStripLayout folding, Presentation deck)
+public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, SlideStripLayout folding, Presentation deck)
 {
     private sealed record Entry(SlideSectionHeader Header, Control Control);
 
@@ -54,12 +54,11 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
         var label = new TextBlock
         {
             Text = section.Name.ToUpperInvariant(),
-            FontSize = Math.Max(9, metrics.FontSizeSmall - 1),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, section.IsEmpty ? Palette.Keys.TextDisabled : Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, section.IsEmpty ? Palette.Keys.TextDisabled : Palette.Keys.TextSecondary);
 
         var row = new DockPanel { LastChildFill = true };
         if (!section.IsEmpty)
@@ -70,12 +69,11 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
                 Content = new IconView(folded ? InterfaceGlyphs.ChevronRight : InterfaceGlyphs.ChevronDown, 10)
                     .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
                 Padding = new Thickness(2),
-                Margin = new Thickness(0, 0, metrics.SpacingSmall / 2, 0),
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
                 VerticalAlignment = VerticalAlignment.Center,
                 Focusable = false,
-            };
+            }.Sized(Button.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall / 2, 0));
             Avalonia.Automation.AutomationProperties.SetName(chevron,
                 texts[folded ? "deck.section.expand" : "deck.section.collapse"]);
             ToolTip.SetTip(chevron, texts[folded ? "deck.section.expand" : "deck.section.collapse"]);
@@ -88,12 +86,13 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
         var header = new Border
         {
             Child = row,
-            Padding = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall),
-            Margin = new Thickness(0, metrics.SpacingSmall, 0, 0),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             Cursor = new Cursor(StandardCursorType.Hand),
             HorizontalAlignment = HorizontalAlignment.Stretch,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall))
+            .Sized(Border.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
         Avalonia.Automation.AutomationProperties.SetName(header, section.Name);
 
         header.DoubleTapped += (_, _) => Rename(section, header, row);
@@ -137,9 +136,9 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
         var box = new TextBox
         {
             Text = section.Name,
-            FontSize = metrics.FontSizeSmall,
-            Padding = new Thickness(metrics.SpacingSmall, 2),
-        };
+        }
+            .Sized(TextBox.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
 
         var finished = false;
 

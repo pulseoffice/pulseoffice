@@ -9,6 +9,8 @@ public sealed record PivotLabels(string GrandTotal, string SubtotalFormat, strin
 {
     public string Quarter { get; init; } = "Q{1} {0}";
 
+    public string QuarterPart { get; init; } = "Q{0}";
+
     public string All { get; init; } = "(All)";
 
     public string MultipleItems { get; init; } = "(Multiple Items)";
@@ -58,7 +60,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
             Font = CellFont.Default with { Bold = true },
         });
 
-        WritePages(table, geometry, destination, headerStyle, labels);
+        WritePages(table, geometry, destination, styles, headerStyle, labels, sourceFormats);
 
         var columnFields = definition.In(PivotArea.Column).ToList();
         var rowFields = definition.In(PivotArea.Row).ToList();
@@ -92,7 +94,9 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
 
                 if (typed is { } item) destination.SetValue(address, item);
                 else if (text.Length > 0) destination.SetValue(address, CellValue.Text(text));
-                destination.SetStyle(address, headerStyle);
+                destination.SetStyle(address, typed is { } shown && ItemFormatOf(FieldAt(columnFields, level), shown, sourceFormats) is var format and not 0
+                    ? styles.Intern(styles.Get(headerStyle) with { NumberFormatId = format })
+                    : headerStyle);
             }
         }
 
@@ -116,8 +120,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
             foreach (var carried in placed.CarriedRows)
             {
                 var parent = table.Rows[carried];
-                destination.SetValue(new CellAddress(row, _layout.LabelColumn(geometry, definition, parent.Depth)),
-                    _items.Value(parent.Label, FieldAt(rowFields, parent.Depth), labels));
+                WriteItem(destination, new CellAddress(row, _layout.LabelColumn(geometry, definition, parent.Depth)), parent.Label, FieldAt(rowFields, parent.Depth), styles, labels, sourceFormats);
             }
 
             var label = node.Kind switch
@@ -129,14 +132,17 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
 
             var labelAddress = new CellAddress(row, _layout.LabelColumn(geometry, definition, node.Depth));
             destination.SetValue(labelAddress, label);
+            var itemFormat = node.Kind == PivotNodeKind.Item ? ItemFormatOf(FieldAt(rowFields, node.Depth), label, sourceFormats) : 0;
 
             if (definition.Layout != PivotLayout.Compact && definition.RepeatItemLabels && node.Kind == PivotNodeKind.Item)
                 for (var level = 0; level < node.Depth && level < geometry.RowHeaderColumns - 1; level++)
-                    destination.SetValue(new CellAddress(row, body.Column + level), _items.Value(node.Path[level], FieldAt(rowFields, level), labels));
+                    WriteItem(destination, new CellAddress(row, body.Column + level), node.Path[level], FieldAt(rowFields, level), styles, labels, sourceFormats);
 
             var indent = definition.Layout == PivotLayout.Compact ? node.Depth : 0;
             if (node.Kind == PivotNodeKind.Item && indent > 0)
-                destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { Indent = indent }));
+                destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { Indent = indent, NumberFormatId = itemFormat }));
+            else if (itemFormat != 0)
+                destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { NumberFormatId = itemFormat }));
             else if (node.Kind != PivotNodeKind.Item)
                 destination.SetStyle(labelAddress, totalStyle);
 
@@ -166,7 +172,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
         return geometry.Extent;
     }
 
-    private void WritePages(PivotTable table, PivotSheetGeometry geometry, Worksheet destination, int headerStyle, PivotLabels labels)
+    private void WritePages(PivotTable table, PivotSheetGeometry geometry, Worksheet destination, StyleCatalog styles, int headerStyle, PivotLabels labels, IReadOnlyDictionary<int, int>? sourceFormats)
     {
         for (var index = 0; index < table.Pages.Count; index++)
         {
@@ -178,8 +184,19 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
             var shown = page.All ? CellValue.Text(labels.All)
                 : page.Kept.Count == 1 ? _items.Value(page.Kept[0], page.Field, labels)
                 : CellValue.Text(labels.MultipleItems);
-            destination.SetValue(new CellAddress(row, geometry.Origin.Column + 1), shown);
+            var address = new CellAddress(row, geometry.Origin.Column + 1);
+            destination.SetValue(address, shown);
+            if (ItemFormatOf(page.Field, shown, sourceFormats) is var format and not 0)
+                destination.SetStyle(address, styles.Intern(CellStyle.Default with { NumberFormatId = format }));
         }
+    }
+
+    private void WriteItem(Worksheet destination, CellAddress address, string key, PivotField? field, StyleCatalog styles, PivotLabels labels, IReadOnlyDictionary<int, int>? sourceFormats)
+    {
+        var value = _items.Value(key, field, labels);
+        destination.SetValue(address, value);
+        if (ItemFormatOf(field, value, sourceFormats) is var format and not 0)
+            destination.SetStyle(address, styles.Intern(CellStyle.Default with { NumberFormatId = format }));
     }
 
     private readonly PivotItemCells _items = new();
@@ -210,6 +227,11 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
         return !field.IsCalculated && _sourceShaped.Contains(field.Aggregation) && _sourceShapedModes.Contains(field.DisplayMode)
             && sourceFormats is not null && sourceFormats.TryGetValue(field.SourceColumnIndex, out var source) ? source : 0;
     }
+
+    private int ItemFormatOf(PivotField? field, CellValue item, IReadOnlyDictionary<int, int>? sourceFormats) =>
+        field is { IsGrouped: false } && item.Kind == ValueKind.Number && sourceFormats is not null
+            ? sourceFormats.GetValueOrDefault(field.SourceColumnIndex)
+            : 0;
 
     private PivotField? FieldAt(IReadOnlyList<PivotField> fields, int level) =>
         level >= 0 && level < fields.Count ? fields[level] : null;
@@ -260,6 +282,7 @@ public sealed class PivotDateLabels
     {
         if (field is null) return null;
         var culture = labels.Culture ?? System.Globalization.CultureInfo.CurrentCulture;
+        if (field.DatePartOnly) return PartLabel(key, field.DateGrouping, labels, culture);
         return field.DateGrouping switch
         {
             DateGrouping.Quarters when key.Length == 7 && key[4] == '-' && key[5] == 'T'
@@ -269,6 +292,22 @@ public sealed class PivotDateLabels
                 => month.ToString("MMM yyyy", culture),
             DateGrouping.Days when DateTime.TryParseExact(key, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)
                 => day.ToString("d", culture),
+            _ => null,
+        };
+    }
+
+    private string? PartLabel(string key, DateGrouping grouping, PivotLabels labels, System.Globalization.CultureInfo culture)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        return grouping switch
+        {
+            DateGrouping.Quarters when key.Length == 2 && key[0] == 'T' => string.Format(culture, labels.QuarterPart, key[1]),
+            DateGrouping.Months when int.TryParse(key, System.Globalization.NumberStyles.Integer, invariant, out var month) && month is >= 1 and <= 12
+                => culture.DateTimeFormat.GetAbbreviatedMonthName(month),
+            DateGrouping.Days when DateTime.TryParseExact("2000-" + key, "yyyy-MM-dd", invariant, System.Globalization.DateTimeStyles.None, out var day)
+                => day.ToString("d MMM", culture),
+            DateGrouping.Hours when key.Length == 2 => key + ":00",
+            DateGrouping.Minutes or DateGrouping.Seconds when key.Length == 2 => ":" + key,
             _ => null,
         };
     }

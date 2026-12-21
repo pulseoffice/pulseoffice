@@ -22,7 +22,6 @@ public sealed class StartView : UserControl
     private readonly IRecentDocuments _recent;
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog _icons;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly Grid _recentList = new();
     private readonly WcagColorContrast _contrast = new();
     private readonly IRecentAvailability _availability;
@@ -111,9 +110,9 @@ public sealed class StartView : UserControl
             MaxWidth = 820,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(_metrics.SpacingLarge * 2, _metrics.SpacingLarge * 2),
-            Spacing = _metrics.SpacingLarge * 1.4,
-        };
+        }
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge * 2, m.SpacingLarge * 2))
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingLarge * 1.4);
 
         page.Children.Add(Heading());
         page.Children.Add(SearchBox());
@@ -204,25 +203,22 @@ public sealed class StartView : UserControl
         lines.Children.Add(new TextBlock
         {
             Text = _texts[GreetingKey(DateTime.Now.Hour)],
-            FontSize = _metrics.FontSizeDisplay - 4,
             FontWeight = FontWeight.SemiBold,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay - 4).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
         lines.Children.Add(new TextBlock
         {
             Text = _texts["welcome.subtitle"],
-            FontSize = _metrics.FontSize + 1,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         return new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingMedium + 2,
             Children = { logo, lines },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium + 2);
     }
 
-    private const double ActionHeight = 28;
+    private static double ActionHeight(DesignTokens.Metrics metrics) => metrics.ControlHeight + 2;
 
     private string GreetingKey(int hour) => hour switch
     {
@@ -233,10 +229,10 @@ public sealed class StartView : UserControl
 
     private Control SearchBox()
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = _metrics.SpacingMedium };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         if (_icons.Find("shell.view.commandPalette") is { } search)
-            row.Children.Add(new IconView(search, _metrics.IconSize + 2)
+            row.Children.Add(new IconView(search, m => m.IconSize + 2)
             {
                 VerticalAlignment = VerticalAlignment.Center,
             }.Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary));
@@ -244,38 +240,34 @@ public sealed class StartView : UserControl
         var prompt = new TextBlock
         {
             Text = _texts["start.search"],
-            FontSize = _metrics.FontSize + 1,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(prompt, 1);
         row.Children.Add(prompt);
 
         var chip = new Border
         {
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(6, 2),
             VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock
             {
                 Text = ShortcutGesture.Parse("Ctrl+Shift+P")?.Display() ?? string.Empty,
-                FontSize = _metrics.FontSizeSmall,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         Grid.SetColumn(chip, 2);
         row.Children.Add(chip);
 
         var button = new Button
         {
             Content = row,
-            Padding = new Thickness(_metrics.SpacingMedium + 2, _metrics.SpacingMedium - 1),
             CornerRadius = new CornerRadius(12),
             BorderThickness = new Thickness(1),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Cursor = new Cursor(StandardCursorType.Ibeam),
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium + 2, m.SpacingMedium - 1));
         button.Classes.Add("startSearch");
         button.Themed(BackgroundProperty, Palette.Keys.Surface);
         button.Themed(BorderBrushProperty, Palette.Keys.Border);
@@ -287,7 +279,7 @@ public sealed class StartView : UserControl
 
     private Control Modules()
     {
-        var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = _metrics.SpacingMedium + 2 };
+        var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium + 2);
 
         for (var index = 0; index < ModuleIdentity.All.Count; index++)
         {
@@ -301,17 +293,16 @@ public sealed class StartView : UserControl
 
     private Control Recent()
     {
-        var section = new StackPanel { Spacing = _metrics.SpacingSmall + 2 };
+        var section = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall + 2);
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
 
         var caption = new TextBlock
         {
             Text = _texts["start.recent"],
-            FontSize = _metrics.FontSize + 1,
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         var open = Quiet(_texts["start.open"], "shell.file.open", "shell.file.open");
         open.HorizontalAlignment = HorizontalAlignment.Right;
@@ -322,7 +313,7 @@ public sealed class StartView : UserControl
 
         if (_recentList.Parent is Border previous) previous.Child = null;
 
-        var list = new RoundedFrame(_recentList, 12).Themed(Border.BackgroundProperty, Palette.Keys.Surface);
+        var list = new RoundedFrame(_recentList, _ => 12).Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         section.Children.Add(header);
         section.Children.Add(list);
@@ -397,22 +388,21 @@ public sealed class StartView : UserControl
             {
                 Text = _texts["start.missingRecent"],
                 Name = "startRecentMissing",
-                FontSize = _metrics.FontSizeSmall,
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
     }
 
     private Control EmptyRecent()
     {
         var content = new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(_metrics.SpacingLarge, _metrics.SpacingLarge + 6),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge, m.SpacingLarge + 6));
 
         if (_icons.Find("shell.file.open") is { } folder)
-            content.Children.Add(new IconView(folder, _metrics.IconSize * 1.6)
+            content.Children.Add(new IconView(folder, m => m.IconSize * 1.6)
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
             }.Themed(IconView.ForegroundProperty, Palette.Keys.TextDisabled));
@@ -420,19 +410,17 @@ public sealed class StartView : UserControl
         content.Children.Add(new TextBlock
         {
             Text = _texts["start.emptyTitle"],
-            FontSize = _metrics.FontSize + 1,
             FontWeight = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
         content.Children.Add(new TextBlock
         {
             Text = _texts["start.noRecent"],
-            FontSize = _metrics.FontSize,
             TextAlignment = TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
             HorizontalAlignment = HorizontalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         return content;
     }
@@ -442,8 +430,7 @@ public sealed class StartView : UserControl
         var row = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
-            ColumnSpacing = _metrics.SpacingMedium,
-        };
+        }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         var identity = IdentityOf(document.Path);
         var accent = Color.Parse(identity.AccentHex);
@@ -456,7 +443,7 @@ public sealed class StartView : UserControl
                 CornerRadius = new CornerRadius(8),
                 Background = TileBackground(accent),
                 VerticalAlignment = VerticalAlignment.Center,
-                Child = new IconView(geometry, _metrics.IconSize)
+                Child = new IconView(geometry, m => m.IconSize)
                 {
                     Foreground = TileGlyph(accent),
                     HorizontalAlignment = HorizontalAlignment.Center,
@@ -469,17 +456,15 @@ public sealed class StartView : UserControl
         lines.Children.Add(new TextBlock
         {
             Text = document.Name,
-            FontSize = _metrics.FontSize,
             FontWeight = FontWeight.Medium,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
         var folder = new TextBlock
         {
             Text = Folder(document),
-            FontSize = _metrics.FontSizeSmall,
             TextTrimming = TextTrimming.LeadingCharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         ToolTip.SetTip(folder, document.Path);
         lines.Children.Add(folder);
 
@@ -489,18 +474,16 @@ public sealed class StartView : UserControl
         var opened = new TextBlock
         {
             Text = Since(document.LastOpened.LocalDateTime),
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var trailing = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (document.Pinned && _icons.Find(PinnedIconKey) is { } pinGlyph)
         {
-            var pinned = new IconView(pinGlyph, _metrics.IconSize)
+            var pinned = new IconView(pinGlyph, m => m.IconSize)
             {
                 VerticalAlignment = VerticalAlignment.Center,
                 Name = "startRecentPinned",
@@ -517,12 +500,11 @@ public sealed class StartView : UserControl
             Content = row,
             Background = Brushes.Transparent,
             BorderThickness = default,
-            Padding = new Thickness(_metrics.SpacingMedium + 2, _metrics.SpacingSmall + 2),
             CornerRadius = default,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Cursor = new Cursor(StandardCursorType.Hand),
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium + 2, m.SpacingSmall + 2));
         button.Classes.Add("startRecent");
         _entries[document.Path] = button;
 
@@ -592,11 +574,10 @@ public sealed class StartView : UserControl
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (_icons.Find(iconKey) is { } geometry)
-            content.Children.Add(new IconView(geometry, _metrics.IconSize)
+            content.Children.Add(new IconView(geometry, m => m.IconSize)
             {
                 VerticalAlignment = VerticalAlignment.Center,
             }.Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary));
@@ -604,19 +585,18 @@ public sealed class StartView : UserControl
         content.Children.Add(new TextBlock
         {
             Text = label,
-            FontSize = _metrics.FontSize,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var button = new Button
         {
             Content = content,
             Background = Brushes.Transparent,
             BorderThickness = default,
-            Padding = new Thickness(_metrics.SpacingSmall, _metrics.SpacingSmall / 2),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Cursor = new Cursor(StandardCursorType.Hand),
-        };
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         button.Classes.Add("startQuiet");
         button.Click += (_, _) => CommandRequested?.Invoke(this, commandId);
@@ -639,36 +619,33 @@ public sealed class StartView : UserControl
                 CornerRadius = new CornerRadius(13),
                 Background = TileBackground(accentColor),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium),
-                Child = new IconView(geometry, _metrics.IconSize * 1.5)
+                Child = new IconView(geometry, m => m.IconSize * 1.5)
                 {
                     Foreground = TileGlyph(accentColor),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                 },
-            });
+            }.Sized(Border.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium)));
 
         content.Children.Add(new TextBlock
         {
             Text = identity.BrandName,
-            FontSize = _metrics.FontSizeHeading + 1,
             FontWeight = FontWeight.SemiBold,
             Foreground = TileGlyph(accentColor),
-        });
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading + 1));
 
         content.Children.Add(new TextBlock
         {
             Text = _texts[$"start.tagline.{module}"],
-            FontSize = _metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
-            Margin = new Thickness(0, _metrics.SpacingMedium + 2, 0, 0),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingMedium + 2, 0, 0));
 
         var create = new Button
         {
@@ -676,10 +653,10 @@ public sealed class StartView : UserControl
             {
                 Background = CreateFill(accentColor),
                 CornerRadius = new CornerRadius(8),
-                Height = ActionHeight,
-                Padding = new Thickness(_metrics.SpacingMedium + 4, 0),
-                Child = new TextBlock { Text = _texts["start.create"], VerticalAlignment = VerticalAlignment.Center, FontSize = _metrics.FontSize, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse(Palette.OnAccent)) },
-            },
+                Child = new TextBlock { Text = _texts["start.create"], VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse(Palette.OnAccent)) }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
+            }
+                .Sized(Border.HeightProperty, ActionHeight)
+                .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium + 4, 0)),
             Background = Brushes.Transparent,
             BorderThickness = default,
             Padding = default,
@@ -692,15 +669,13 @@ public sealed class StartView : UserControl
 
         var templates = new Button
         {
-            Content = new TextBlock { Text = _texts["start.templatesShort"], FontSize = _metrics.FontSize }
+            Content = new TextBlock { Text = _texts["start.templatesShort"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(1),
-            Height = ActionHeight,
-            Padding = new Thickness(_metrics.SpacingMedium, 0),
             CornerRadius = new CornerRadius(8),
             Cursor = new Cursor(StandardCursorType.Hand),
-        }.Themed(BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Button.HeightProperty, ActionHeight).Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 0)).Themed(BorderBrushProperty, Palette.Keys.Border);
         Avalonia.Automation.AutomationProperties.SetName(templates, $"{_texts["start.templatesShort"]} {identity.BrandName}");
         templates.Click += (_, _) => CommandRequested?.Invoke(this, $"shell.file.templates.{module}");
 
@@ -712,7 +687,6 @@ public sealed class StartView : UserControl
         {
             CornerRadius = new CornerRadius(16),
             BorderThickness = new Thickness(1),
-            Padding = new Thickness(_metrics.SpacingLarge),
             Child = content,
             RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateY(0px)"),
             Transitions =
@@ -720,7 +694,7 @@ public sealed class StartView : UserControl
                 new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(140) },
                 new BoxShadowsTransition { Property = Border.BoxShadowProperty, Duration = TimeSpan.FromMilliseconds(140) },
             ],
-        }
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge))
             .Themed(Border.BackgroundProperty, Palette.Keys.Surface)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 

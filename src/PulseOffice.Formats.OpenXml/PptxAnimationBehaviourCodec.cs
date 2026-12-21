@@ -34,6 +34,11 @@ public sealed class PptxAnimationBehaviourCodec(IAnimationAttributeTable attribu
     private readonly IReadOnlyList<(string Odf, string Ooxml)> _commands =
         [("play", "playFrom(0.0)"), ("stop", "stop"), ("toggle-pause", "togglePause")];
 
+    public string CommandName(string token) =>
+        _commands.FirstOrDefault(pair => token == pair.Odf || token.StartsWith(pair.Ooxml.Split('(')[0], StringComparison.Ordinal)).Odf ?? token;
+
+    public string CommandToken(string name) => _commands.FirstOrDefault(pair => pair.Odf == name).Ooxml ?? name;
+
     private readonly IReadOnlyList<(string Odf, string Ooxml)> _additives =
         [("replace", "repl"), ("sum", "sum"), ("multiply", "mult"), ("base", "base"), ("none", "none")];
 
@@ -139,7 +144,7 @@ public sealed class PptxAnimationBehaviourCodec(IAnimationAttributeTable attribu
             "animEffect" => Filter(element),
             "cmd" when (string?)element.Attribute("cmd") is { } command => new CommandBehaviour
             {
-                Command = _commands.FirstOrDefault(pair => command.StartsWith(pair.Ooxml.Split('(')[0], StringComparison.Ordinal)).Odf ?? command,
+                Command = CommandName(command),
             },
             _ => null,
         };
@@ -335,7 +340,7 @@ public sealed class PptxAnimationBehaviourCodec(IAnimationAttributeTable attribu
         public XElement? Visit(CommandBehaviour behaviour) =>
             new(P + "cmd",
                 new XAttribute("type", "call"),
-                new XAttribute("cmd", codec._commands.FirstOrDefault(pair => pair.Odf == behaviour.Command).Ooxml ?? behaviour.Command),
+                new XAttribute("cmd", codec.CommandToken(behaviour.Command)),
                 Behaviour(behaviour));
 
         public XElement? Visit(PhysicsBehaviour behaviour) => null;

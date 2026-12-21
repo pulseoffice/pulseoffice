@@ -156,15 +156,23 @@ public sealed class PrintImposition(IPageRangeParser ranges) : IPrintImposition
             var fitted = count > 1 || options.Paper is not null || options.Orientation != SheetOrientation.Automatic;
             sheets = [.. pages.Chunk(count).Select(chunk => Grid(chunk, document, sheet, columns, rows, options.Order, fitted))];
         }
-        if (options.Reverse) sheets.Reverse();
         var copies = Math.Clamp(options.Copies, 1, MaximumCopies);
-        if (copies > 1 && !nativeCopies)
-        {
-            sheets = options.Collate
-                ? [.. Enumerable.Repeat(sheets, copies).SelectMany(sequence => sequence)]
-                : [.. sheets.SelectMany(single => Enumerable.Repeat(single, copies))];
-        }
+        var repeated = copies > 1 && !nativeCopies;
+        if (options.Reverse || repeated) sheets = Arranged(sheets, options, repeated ? copies : 1);
         return new ImposedDocument(source, sheets, sheet, options.SheetBorders && (options.Brochure || options.PagesPerSheet > 1));
+    }
+
+    private List<IReadOnlyList<SheetSlot>> Arranged(List<IReadOnlyList<SheetSlot>> sides, PrintJobOptions options, int copies)
+    {
+        var perPaper = options.EffectiveDuplex == DuplexMode.None ? 1 : 2;
+        var papers = sides.Chunk(perPaper).ToList();
+        if (options.Reverse) papers.Reverse();
+        var copied = options.Collate
+            ? Enumerable.Repeat(papers, copies).SelectMany(sequence => sequence)
+            : papers.SelectMany(paper => Enumerable.Repeat(paper, copies));
+        var arranged = copied.SelectMany(paper => paper.Length == perPaper ? paper : [.. paper, []]).ToList();
+        while (arranged.Count > 0 && arranged[^1].Count == 0) arranged.RemoveAt(arranged.Count - 1);
+        return arranged;
     }
 
     private List<IReadOnlyList<SheetSlot>> Brochure(List<int> pages, IPrintableDocument document, DocumentSize sheet)
@@ -260,7 +268,8 @@ public sealed class ImposedDocument : IPrintableDocument
     public int PageCount => _sheets.Count;
 
     public DocumentSize PageSize(int index) =>
-        index >= 0 && index < _sheets.Count && _sheets[index] is [{ Page: >= 0, Scale: 1 } single] && single.Page < _source.PageCount
+        index > 0 && index < _sheets.Count && _sheets[index].Count == 0 ? PageSize(index - 1)
+        : index >= 0 && index < _sheets.Count && _sheets[index] is [{ Page: >= 0, Scale: 1 } single] && single.Page < _source.PageCount
             && single.Offset.X == Twip.Zero && single.Offset.Y == Twip.Zero
             ? _source.PageSize(single.Page)
             : new DocumentSize(Setup.PageWidth, Setup.PageHeight);

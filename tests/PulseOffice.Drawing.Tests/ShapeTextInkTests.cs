@@ -45,4 +45,23 @@ public sealed class ShapeTextInkTests
     {
         Assert.Equal("#FFFFFF", _ink.Resolve(Automatic(ShapeFill.Default with { ColorHex = "#FFFFFF", Opacity = 0.1 }), "#101010"));
     }
+
+    [Fact]
+    public void An_unfilled_shape_is_readable_on_paper_and_on_a_dark_background()
+    {
+        Assert.False(ShapeStyle.Unfilled.Fill.IsVisible);
+        Assert.Equal("#000000", _ink.Resolve(ShapeStyle.Unfilled, ShapeTextInk.PaperHex));
+        Assert.Equal("#FFFFFF", _ink.Resolve(ShapeStyle.Unfilled, "#1F2125"));
+    }
+
+    [Fact]
+    public void Removing_the_fill_of_a_default_shape_gives_its_text_the_automatic_ink()
+    {
+        var emptied = ShapeStyle.Default.Filled(ShapeFill.None);
+        var chosen = (ShapeStyle.Default with { Text = ShapeTextStyle.Default with { ColorHex = "#FF0000" } }).Filled(ShapeFill.None);
+
+        Assert.Equal("#000000", new ShapeTextInk().Resolve(emptied, ShapeTextInk.PaperHex));
+        Assert.Equal("#FF0000", new ShapeTextInk().Resolve(chosen, ShapeTextInk.PaperHex));
+        Assert.False(ShapeStyle.Default.Filled(ShapeFill.Default with { ColorHex = "#222222" }).Text.AutomaticColor);
+    }
 }

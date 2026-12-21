@@ -38,18 +38,16 @@ public sealed class RibbonKeyTips
     private readonly Canvas _layer;
     private readonly IKeyTipSource _source;
     private readonly IKeyTipAssigner _assigner;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly List<(string Tip, KeyTipTarget Target, Border Badge, Panel Layer)> _shown = [];
     private string _typed = string.Empty;
     private object? _itemsOwner;
     private bool _stepping;
 
-    public RibbonKeyTips(Canvas layer, IKeyTipSource source, IKeyTipAssigner assigner, DesignTokens.Metrics metrics)
+    public RibbonKeyTips(Canvas layer, IKeyTipSource source, IKeyTipAssigner assigner)
     {
         _layer = layer ?? throw new ArgumentNullException(nameof(layer));
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _assigner = assigner ?? throw new ArgumentNullException(nameof(assigner));
-        _metrics = metrics;
         _layer.IsHitTestVisible = false;
     }
 
@@ -224,20 +222,20 @@ public sealed class RibbonKeyTips
         var text = new TextBlock
         {
             Text = tip,
-            FontSize = _metrics.FontSizeSmall,
             FontWeight = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Surface);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.Surface);
 
         var badge = new Border
         {
             Child = text,
-            MinWidth = _metrics.FontSizeSmall + 8,
             Padding = new Thickness(4, 1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             BorderThickness = new Thickness(1),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.TextPrimary).Themed(Border.BorderBrushProperty, Palette.Keys.Surface);
+        }
+            .Sized(Border.MinWidthProperty, m => m.FontSizeSmall + 8)
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BackgroundProperty, Palette.Keys.TextPrimary)
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Surface);
 
         AutomationProperties.SetName(badge, title + " " + tip);
         return badge;

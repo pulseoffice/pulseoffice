@@ -31,6 +31,26 @@ public sealed class LinuxF12FontFallbackTests
         Assert.Equal("שלום עולם", run.Text[run.Spans[1].Start..run.Spans[1].End].Trim());
     }
 
+    private sealed class NoMask : IGlyphCoverage
+    {
+        public bool[] Missing(FontKey font, string text) => [.. text.Select(character => font.Family == "Serif" && character is '■' or '★')];
+    }
+
+    private sealed class TallFallback : IFontFallback
+    {
+        public string? FamilyFor(int codePoint, FontKey font) => "Tall";
+    }
+
+    [Fact]
+    public void The_redaction_mask_keeps_the_line_height_of_its_own_font()
+    {
+        var typesetter = new RunTypesetter(_measurer, new TextCaseMapping(), new LayoutOptions(), new AsianScriptRanges(), new NoMask(), new TallFallback());
+
+        var run = typesetter.Typeset(new TextRun("a■■★b"), new FontKey("Serif", 12, false, false));
+
+        Assert.Equal([("Serif", "Serif"), ("Tall", "Serif"), ("Tall", "Tall"), ("Serif", "Serif")], run.Spans.Select(span => (span.Font.Family, span.LineFont.Family)));
+    }
+
     private sealed class EmojiFallback : IFontFallback
     {
         public string? FamilyFor(int codePoint, FontKey font) => codePoint >= 0x1F000 ? "Emoji" : null;

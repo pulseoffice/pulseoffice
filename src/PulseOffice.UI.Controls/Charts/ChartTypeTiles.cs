@@ -10,7 +10,7 @@ namespace PulseOffice.UI.Controls.Charts;
 
 public interface IChartTypeTiles
 {
-    Button Tile(ChartType type, System.Globalization.CultureInfo culture, DesignTokens.Metrics metrics, double width, double thumbnailHeight);
+    Button Tile(ChartType type, System.Globalization.CultureInfo culture, double width, double thumbnailHeight);
 
     string Name(ChartType type);
 }
@@ -23,7 +23,7 @@ public sealed class ChartTypeTiles(ChartRenderer renderer, IChartSampleData samp
         return texts[$"chart.type.{char.ToLowerInvariant(name[0])}{name[1..]}"];
     }
 
-    public Button Tile(ChartType type, System.Globalization.CultureInfo culture, DesignTokens.Metrics metrics, double width, double thumbnailHeight)
+    public Button Tile(ChartType type, System.Globalization.CultureInfo culture, double width, double thumbnailHeight)
     {
         var thumbnail = new ChartPreview(renderer, culture, ChartRenderMode.Thumbnail) { Height = thumbnailHeight };
         thumbnail.Show(new ChartDefinition
@@ -34,25 +34,23 @@ public sealed class ChartTypeTiles(ChartRenderer renderer, IChartSampleData samp
             SourceRange = string.Empty,
             Legend = LegendPosition.None,
             ShowGridLines = false,
-        }, samples.For(families.FamilyOf(type)));
+        }, samples.For(families.FamilyOf(type), type));
         var name = Name(type);
         var button = new Button
         {
             Content = new StackPanel
             {
-                Spacing = metrics.SpacingSmall / 2,
                 Children =
                 {
-                    new Border { CornerRadius = new CornerRadius(metrics.Radius), ClipToBounds = true, Child = thumbnail },
+                    new Border { ClipToBounds = true, Child = thumbnail }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius)),
                     new TextBlock
                     {
                         Text = name,
-                        FontSize = metrics.FontSizeSmall,
                         TextTrimming = TextTrimming.CharacterEllipsis,
                         TextAlignment = TextAlignment.Center,
-                    },
+                    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
                 },
-            },
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2),
             Width = width,
             Padding = new Thickness(4),
             BorderThickness = default,

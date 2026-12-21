@@ -31,16 +31,15 @@ public interface ITableFormatTarget : IFormatTarget
     void Insert(bool rows, int count, bool after);
 }
 
-public sealed class TableFormatSections(ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact, IFormatFields? fields = null, IDialogParts? parts = null) : IFormatSectionProvider
+public sealed class TableFormatSections(ITextCatalog texts, IFormatFields? fields = null, IDialogParts? parts = null) : IFormatSectionProvider
 {
     public const string SizeKey = "table";
     public const string InsertKey = "tableInsert";
     public const double MaximumCentimetres = 100;
     public const double MaximumPadding = 144;
 
-    private readonly IFormatFields _fields = fields ?? new FormatFields(texts, DesignTokens.For(density));
-    private readonly IDialogParts _parts = parts ?? new DialogParts(DesignTokens.For(density), null);
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(density);
+    private readonly IFormatFields _fields = fields ?? new FormatFields(texts);
+    private readonly IDialogParts _parts = parts ?? new DialogParts(null);
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
     {
@@ -94,7 +93,7 @@ public sealed class TableFormatSections(ITextCatalog texts, InterfaceDensity den
 
     private StackPanel Pair(Button first, Button second)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         row.Children.Add(first);
         row.Children.Add(second);
         return row;

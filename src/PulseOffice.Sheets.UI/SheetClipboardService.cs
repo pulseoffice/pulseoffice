@@ -39,13 +39,17 @@ public sealed class SheetClipboardService(
         if (!ledger.CanReceive) return;
         var package = await exchange.CurrentAsync(ct).ConfigureAwait(true);
         if (package.IsEmpty) notices?.NothingToPaste(ModuleKind.Sheets);
+        var repeatable = package.NativeFrom<LedgerCellsNative>(ModuleKind.Sheets) is not { Cut.Consumed: false };
         if (ledger.Modes(package) is not [var mode, ..] || !ledger.Receive(package, mode, request)) return;
-        if (mode == ExchangePasteMode.Cells && request.Parts == PasteParts.Everything && offer is not null && texts is not null)
+        if (repeatable && PastesCells(package, mode) && request.Parts == PasteParts.Everything && offer is not null && texts is not null)
             offer.Offer([.. Choices.Select(choice => new PulseOffice.UI.Controls.Exchange.PasteOption(
                 texts["ledger.pasteOption." + choice.Key], texts["ledger.pasteOption." + choice.Key + ".description"],
                 () => ledger.Receive(package, mode, choice.Request)))], 0,
                 places?.FirstOrDefault(place => place.Module == ModuleKind.Sheets)?.Current());
     }
+
+    private bool PastesCells(ExchangePackage package, ExchangePasteMode mode) =>
+        mode == ExchangePasteMode.Cells || mode == ExchangePasteMode.Native && package.NativeFrom<LedgerCellsNative>(ModuleKind.Sheets) is not null;
 
     private static readonly (string Key, PasteRequest Request)[] Choices =
     [

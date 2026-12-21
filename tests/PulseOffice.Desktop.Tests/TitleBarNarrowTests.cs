@@ -50,7 +50,7 @@ public sealed class TitleBarNarrowTests(HeadlessDesktopSession headless)
     [Fact]
     public Task Escape_leaves_full_screen_only_when_nothing_consumed_it() => headless.Session.Dispatch(() =>
     {
-        var escape = new FullScreenEscape();
+        var escape = new FullScreenEscape(new FullScreenMode());
         var window = new Window { WindowState = WindowState.FullScreen };
 
         Assert.False(escape.TryLeave(window, new KeyEventArgs { Key = Key.Escape, Handled = true }));

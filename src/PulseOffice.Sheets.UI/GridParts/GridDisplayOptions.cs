@@ -42,6 +42,8 @@ internal sealed class GridDisplayOptions
     public ICellEnterMove EnterMove { get; set; } = new FixedCellEnterMove(EnterMoveDirection.Down);
 
     public Func<CellAddress, bool> ChoicesAvailable { get; set; } = _ => false;
+
+    public Func<IEnumerable<CellAddress>> StandingChoices { get; set; } = () => [];
 }
 
 internal sealed record NotePreview(CellAddress Address, CommentBox Box);

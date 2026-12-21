@@ -16,17 +16,17 @@ public sealed class PrintScalingSection
     private readonly Control _percentField;
     private readonly Control _fitFields;
 
-    public PrintScalingSection(PrintScaling initial, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public PrintScalingSection(PrintScaling initial, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(texts);
         _initial = initial ?? throw new ArgumentNullException(nameof(initial));
         var culture = System.Globalization.CultureInfo.CurrentCulture;
-        var parts = new DialogParts(metrics, null);
+        var parts = new DialogParts(null);
         _mode.ItemsSource = new[] { texts["page.scale.percent"], texts["page.scale.fit"] };
         _mode.SelectedIndex = initial.Fits ? 1 : 0;
-        _percent = new NumberBox(new NumberEntry(new NumericBounds(10, 400), true, culture), Math.Round(initial.Scale * 100), metrics, "%");
-        _wide = new NumberBox(new NumberEntry(new NumericBounds(0, 100), true, culture), initial.PagesWide ?? (initial.Fits ? 0 : 1), metrics);
-        _tall = new NumberBox(new NumberEntry(new NumericBounds(0, 100), true, culture), initial.PagesTall ?? 0, metrics);
+        _percent = new NumberBox(new NumberEntry(new NumericBounds(10, 400), true, culture), Math.Round(initial.Scale * 100), "%");
+        _wide = new NumberBox(new NumberEntry(new NumericBounds(0, 100), true, culture), initial.PagesWide ?? (initial.Fits ? 0 : 1));
+        _tall = new NumberBox(new NumberEntry(new NumericBounds(0, 100), true, culture), initial.PagesTall ?? 0);
         Avalonia.Automation.AutomationProperties.SetName(_mode, texts["page.section.scaling"]);
         Avalonia.Automation.AutomationProperties.SetName(_percent, texts["page.scale.value"]);
         Avalonia.Automation.AutomationProperties.SetName(_wide, texts["page.scale.wide"]);
@@ -34,9 +34,8 @@ public sealed class PrintScalingSection
         _percentField = parts.Field(texts["page.scale.value"], _percent);
         _fitFields = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             Children = { parts.Field(texts["page.scale.wide"], _wide), parts.Field(texts["page.scale.tall"], _tall) },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Fields = [parts.Field(texts["page.section.scaling"], _mode), _percentField, _fitFields];
         _mode.SelectionChanged += (_, _) => Changed();
         foreach (var box in new[] { _percent, _wide, _tall }) box.ValueCommitted += (_, _) => Changed();

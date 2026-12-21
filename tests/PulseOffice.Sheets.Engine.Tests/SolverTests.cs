@@ -8,7 +8,7 @@ namespace PulseOffice.Sheets.Engine.Tests;
 
 public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
 {
-    private static readonly ISolver Solver = new Solver();
+    private static readonly ISolver Solver = SolverKit.Create();
 
     private static SheetCell Cell(int row, int column = 0) => new(0, new CellAddress(row, column));
 
@@ -25,7 +25,7 @@ public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
             Objective = Cell(1),
             Variables = [Cell(0)],
             Goal = SolverGoal.Maximum,
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.True(outcome.Succeeded);
         Assert.Equal(4, outcome.Variables[0], 2);
@@ -46,7 +46,7 @@ public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
             Variables = [Cell(0)],
             Goal = SolverGoal.Maximum,
             Constraints = [new SolverConstraint(Cell(0), ConstraintOperator.LessOrEqual, 7)],
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.True(outcome.Succeeded);
         Assert.Equal(7, outcome.Variables[0], 2);
@@ -68,7 +68,7 @@ public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
             Variables = [Cell(0), Cell(1)],
             Goal = SolverGoal.Maximum,
             Constraints = [new SolverConstraint(Cell(3), ConstraintOperator.Equal, 10)],
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.True(outcome.Succeeded);
         Assert.Equal(5, outcome.Variables[0], 1);
@@ -89,7 +89,7 @@ public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
             Variables = [Cell(0)],
             Goal = SolverGoal.Value,
             TargetValue = 27,
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.True(outcome.Succeeded);
         Assert.Equal(3, outcome.Variables[0], 2);
@@ -109,7 +109,7 @@ public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
             Variables = [Cell(0)],
             Goal = SolverGoal.Maximum,
             Constraints = [new SolverConstraint(Cell(0), ConstraintOperator.Integer)],
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(3, outcome.Variables[0], 6);
     }
@@ -123,7 +123,7 @@ public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
         {
             Objective = Cell(1),
             Variables = [],
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.False(outcome.Succeeded);
     }
@@ -141,7 +141,7 @@ public class SolverTests(EngineFixture fixture) : IClassFixture<EngineFixture>
             Objective = Cell(1),
             Variables = [Cell(0)],
             Goal = SolverGoal.Maximum,
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(3, engine.GetValue(Cell(0)).AsNumber());
     }

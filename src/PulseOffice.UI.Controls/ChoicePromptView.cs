@@ -29,17 +29,15 @@ public sealed class ChoicePromptView : UserControl, IDialogContent, IDialogFoote
     public IReadOnlyList<ChoiceOptionCard> Cards => _cards;
 
     public ChoicePromptView(
-        string question, string explanation, IReadOnlyList<PromptChoice> choices, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact, IIconCatalog? icons = null)
+        string question, string explanation, IReadOnlyList<PromptChoice> choices, ITextCatalog texts, IIconCatalog? icons = null)
     {
         ArgumentNullException.ThrowIfNull(choices);
         ArgumentNullException.ThrowIfNull(texts);
 
-        var metrics = DesignTokens.For(density);
         var options = choices.Where(choice => !choice.IsCancel).ToList();
         var asCards = options.Count >= 3 || options.Any(choice => !string.IsNullOrEmpty(choice.Description) || !string.IsNullOrEmpty(choice.Icon));
 
-        var footer = new DialogFooter(density);
+        var footer = new DialogFooter();
         var footerUsed = false;
 
         foreach (var choice in choices)
@@ -61,34 +59,31 @@ public sealed class ChoicePromptView : UserControl, IDialogContent, IDialogFoote
 
         var layout = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock
                 {
                     Text = question,
-                    FontSize = metrics.FontSize,
                     FontWeight = FontWeight.SemiBold,
                     TextWrapping = TextWrapping.Wrap,
-                },
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         if (!string.IsNullOrEmpty(explanation))
             layout.Children.Add(new TextBlock
             {
                 Text = explanation,
-                FontSize = metrics.FontSizeSmall,
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         if (asCards)
         {
-            var list = new StackPanel { Spacing = metrics.SpacingSmall };
+            var list = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
             foreach (var choice in options)
             {
                 var result = choice.Result;
-                var card = new ChoiceOptionCard(choice, metrics, icons);
+                var card = new ChoiceOptionCard(choice, icons);
                 card.Click += (_, _) => Completed?.Invoke(this, result);
                 card.KeyDown += (_, args) => MoveFocus(card, args);
                 _cards.Add(card);

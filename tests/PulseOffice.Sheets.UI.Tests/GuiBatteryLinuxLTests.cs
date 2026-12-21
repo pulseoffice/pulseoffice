@@ -51,7 +51,7 @@ public sealed class GuiBatteryLinuxLTests
     {
         var engine = new ServiceCollection().AddSheetsEngine().BuildServiceProvider()
             .GetRequiredService<ICalculationEngineFactory>().Create(Workbook.CreateDefault());
-        var viewport = new GridViewport(engine, DesignTokens.For(InterfaceDensity.Compact), 0, () => new Size(80, 60), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
+        var viewport = new GridViewport(engine, 0, () => new Size(80, 60), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
         var text = new FormattedText("W", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), 40, Brushes.Black);
         using var bitmap = new RenderTargetBitmap(new PixelSize(80, 60), new Vector(96, 96));

@@ -91,10 +91,17 @@ internal static class PrintingAndCloudComposition
         services.AddSingleton<IPaperCatalog, PaperCatalog>();
         services.AddSingleton<IHeaderFooterFields>(_ =>
             new HeaderFooterFields(System.Globalization.CultureInfo.CurrentCulture));
+        services.AddSingleton<IPrinterDriver, WinspoolPrinterDriver>();
+        services.AddSingleton<IDeviceModeTicket, DeviceModeTicket>();
+        services.AddSingleton<ICupsOptionReader, CupsOptionReader>();
         services.AddSingleton<IPrintSpooler, GdiPrintSpooler>();
         services.AddSingleton<IPrinterDirectory, WinspoolPrinterDirectory>();
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPrintPageRasterizer, PulseOffice.UI.Controls.Printing.PrintPageRasterizer>();
         services.AddSingleton<IPrintServiceProvider, PrintServiceProvider>();
+        services.AddSingleton<PulseOffice.UI.Controls.Printing.IPrinterTickets>(provider => new PulseOffice.UI.Controls.Printing.JsonPrinterTickets(
+            paths.Configuration("printers.json"), provider.GetRequiredService<ILogger<PulseOffice.UI.Controls.Printing.JsonPrinterTickets>>()));
+        services.AddSingleton<PulseOffice.UI.Controls.Printing.IPrinterOptionNames, PulseOffice.UI.Controls.Printing.PrinterOptionNames>();
+        services.AddSingleton<PulseOffice.UI.Controls.Printing.IPrinterConfiguration, PulseOffice.UI.Controls.Printing.PrinterConfiguration>();
         services.AddSingleton<IPageRangeParser, PageRangeParser>();
         services.AddSingleton<IPrintImposition, PrintImposition>();
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPdfExportPrompt, PulseOffice.UI.Controls.Printing.PdfExportPrompt>();

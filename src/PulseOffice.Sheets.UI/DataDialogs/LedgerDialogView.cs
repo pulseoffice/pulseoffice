@@ -17,7 +17,7 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
     protected LedgerDialogView(LedgerDialogKit kit, string explanationKey)
     {
         Kit = kit ?? throw new ArgumentNullException(nameof(kit));
-        Layout = new TwoPaneDialogLayout(kit.Metrics) { Header = kit.Help(explanationKey) };
+        Layout = new TwoPaneDialogLayout() { Header = kit.Help(explanationKey) };
         Content = Layout;
     }
 
@@ -85,7 +85,7 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
     protected StackPanel PreviewPane(string captionKey, double width, params Control[] children)
     {
         foreach (var sketch in children.OfType<CellGridSketch>()) sketch.Room = width;
-        var panel = new StackPanel { Width = width, Spacing = Kit.Metrics.SpacingSmall, HorizontalAlignment = HorizontalAlignment.Left };
+        var panel = new StackPanel { Width = width, HorizontalAlignment = HorizontalAlignment.Left }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         panel.Children.Add(Kit.Caption(captionKey));
         foreach (var child in children) panel.Children.Add(child);
         return panel;
@@ -105,5 +105,4 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
             ? number
             : null;
 
-    protected Thickness Gap => new(0, Kit.Metrics.SpacingSmall, 0, 0);
 }

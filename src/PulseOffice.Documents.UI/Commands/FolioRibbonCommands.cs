@@ -138,6 +138,7 @@ public sealed class FolioRibbonCommands(
         QuickStyle("folio.style.textBody", PulseOffice.Documents.Styles.DefaultStyleNames.TextBody, "Ctrl+Shift+0"),
         Viewing("folio.zoom.set") with
         {
+            Surface = CommandSurface.Ribbon,
             RibbonControl = new NumberBoxSpec(() => Context.Target is { } t ? Math.Round(t.EffectiveZoom() * 100) : null, ZoomSteps, ZoomLimits.Pages.Minimum * 100, ZoomLimits.Pages.Maximum * 100)
             {
                 Suffix = "%",

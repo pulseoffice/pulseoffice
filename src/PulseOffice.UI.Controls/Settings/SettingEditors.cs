@@ -21,7 +21,6 @@ public sealed record SettingEditorContext(
     ISettingsService Settings,
     ITextCatalog Texts,
     IIconCatalog Icons,
-    DesignTokens.Metrics Metrics,
     Action<object> Apply)
 {
     public double FieldWidth => 220;
@@ -176,10 +175,9 @@ public abstract class ChoiceFieldBase : SettingField
             stack.Children.Add(new TextBlock
             {
                 Text = description,
-                FontSize = Context.Metrics.FontSizeSmall,
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = 280,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         return stack;
     }
@@ -281,7 +279,7 @@ public sealed class NumberSettingEditor : ISettingEditor
                 _integer,
                 CultureInfo.CurrentCulture);
 
-            _box = new NumberBox(entry, Current(), context.Metrics, context.Optional(context.Definition.UnitKey))
+            _box = new NumberBox(entry, Current(), context.Optional(context.Definition.UnitKey))
             {
                 HorizontalAlignment = HorizontalAlignment.Right,
             };
@@ -327,10 +325,9 @@ public sealed class ColorSettingEditor : ISettingEditor
             {
                 Width = 16,
                 Height = 16,
-                CornerRadius = new CornerRadius(context.Metrics.RadiusTight),
                 BorderThickness = new Thickness(1),
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
+            }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
 
             _button = new Button
             {
@@ -339,9 +336,8 @@ public sealed class ColorSettingEditor : ISettingEditor
                 Content = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Spacing = context.Metrics.SpacingSmall,
                     Children = { _swatch, _code },
-                },
+                }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
             };
 
             _button.Click += (_, _) => Pick();
@@ -395,9 +391,8 @@ public sealed class PathSettingEditor : ISettingEditor
             var browse = new Button
             {
                 Content = context.Icons.Find("ui.folder") is { } geometry ? new IconView(geometry, 14) : "…",
-                Margin = new Thickness(context.Metrics.SpacingSmall, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Stretch,
-            };
+            }.Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
             ToolTip.SetTip(browse, context.Text("settings.browse"));
             Avalonia.Automation.AutomationProperties.SetName(browse, context.Text("settings.browse"));
             browse.Click += async (_, _) => await BrowseAsync().ConfigureAwait(true);

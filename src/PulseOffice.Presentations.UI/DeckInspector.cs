@@ -24,7 +24,6 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
     private readonly ITextCatalog _texts = state.Texts;
 
     private readonly PulseOffice.Presentations.UI.Motion.IDeckElementNames _names = names;
-    private readonly DesignTokens.Metrics _metrics = state.Metrics;
     private readonly DeckAnimationPlayer _player = player;
 
     private readonly StackPanel _inspector = new() { Spacing = 8 };
@@ -40,14 +39,14 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
 
     public Border BuildPanel() => new Border
     {
-        Width = 240,
         Child = _inspectorScroll = new ScrollViewer
         {
-            Content = new Border { Child = _inspector, Padding = new Thickness(_metrics.SpacingMedium) },
+            Content = new Border { Child = _inspector }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium)),
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         },
         BorderThickness = new Thickness(1, 0, 0, 0),
     }
+        .Sized(Border.WidthProperty, m => 240 * m.DialogScale)
         .Themed(Border.BackgroundProperty, Palette.Keys.Surface)
         .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
@@ -65,7 +64,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         {
             _inspector.Children.Add(Caption(_texts["deck.transition"]));
             _inspector.Children.Add(TransitionPanel(motion, slide));
-            _inspector.Children.Add(new Border { Height = _metrics.SpacingMedium });
+            _inspector.Children.Add(new Border().Sized(Border.HeightProperty, m => m.SpacingMedium));
             _inspector.Children.Add(AnimationPanel(motion, slide));
         }
 
@@ -87,10 +86,11 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         _inspector.Children.Add(new TextBlock
         {
             Text = _texts["deck.interactions"].ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
             LetterSpacing = 0.6,
-            Margin = new Thickness(0, _metrics.SpacingLarge, 0, _metrics.SpacingSmall / 2),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingLarge, 0, m.SpacingSmall / 2))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var any = false;
         foreach (var element in slide.InZOrder())
@@ -104,9 +104,8 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
             _inspector.Children.Add(new TextBlock
             {
                 Text = _texts["deck.interactions.none"],
-                FontSize = _metrics.FontSizeSmall,
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
     }
 
     private Control InteractionRow(Slide slide, SlideElement element)
@@ -116,11 +115,12 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         var label = new TextBlock
         {
             Text = name,
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            Margin = new Thickness(0, 0, _metrics.SpacingSmall, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         ToolTip.SetTip(label, name);
 
         var existing = slide.Interaction(element.Id);
@@ -148,7 +148,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         Avalonia.Automation.AutomationProperties.SetName(picker, name);
         Avalonia.Automation.AutomationProperties.SetLabeledBy(picker, label);
 
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall / 2) };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2));
         Grid.SetColumn(label, 0);
         Grid.SetColumn(picker, 1);
         row.Children.Add(label);
@@ -224,8 +224,9 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         new TextBlock
         {
             Text = text.ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
             LetterSpacing = 0.6,
-            Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall / 2),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

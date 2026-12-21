@@ -25,12 +25,12 @@ public sealed class WindowsNativePrintTests
 
     private sealed class RecordingSpooler(bool available) : IPrintSpooler
     {
-        public List<(string? Printer, string Job, IPrintPageSource Pages)> Jobs { get; } = [];
+        public List<(string? Printer, string Job, IPrintPageSource Pages, PrinterTicket Ticket)> Jobs { get; } = [];
         public bool IsAvailable => available;
 
-        public Task<OperationResult<bool>> PrintAsync(string? printer, string jobName, IPrintPageSource pages, CancellationToken ct = default)
+        public Task<OperationResult<bool>> PrintAsync(string? printer, string jobName, IPrintPageSource pages, PrinterTicket ticket, CancellationToken ct = default)
         {
-            Jobs.Add((printer, jobName, pages));
+            Jobs.Add((printer, jobName, pages, ticket));
             return Task.FromResult(OperationResult<bool>.Ok(true));
         }
     }
@@ -65,7 +65,7 @@ public sealed class WindowsNativePrintTests
     public async Task Windows_lists_printers_from_the_native_directory_without_a_process()
     {
         var office = new Printer("Office", "Office", true);
-        var service = new WindowsPrintService(new FixedPrinters(office), new RecordingSpooler(available: true), NullLogger<WindowsPrintService>.Instance);
+        var service = new WindowsPrintService(new FixedPrinters(office), new RecordingSpooler(available: true), new UnavailablePrinterSettings(), NullLogger<WindowsPrintService>.Instance);
 
         var printers = await service.PrintersAsync(TestContext.Current.CancellationToken);
 
@@ -76,23 +76,24 @@ public sealed class WindowsNativePrintTests
     public async Task Windows_prints_the_rendered_pages_through_the_spooler_without_a_pdf_application()
     {
         var spooler = new RecordingSpooler(available: true);
-        var service = new WindowsPrintService(new FixedPrinters(), spooler, NullLogger<WindowsPrintService>.Instance);
+        var service = new WindowsPrintService(new FixedPrinters(), spooler, new UnavailablePrinterSettings(), NullLogger<WindowsPrintService>.Instance);
         var pages = new Pages();
 
-        var result = await service.PrintAsync(new PrintRequest { FilePath = "unused.pdf", PrinterId = "Office", JobName = "Report", Pages = pages },
+        var result = await service.PrintAsync(new PrintRequest { FilePath = "unused.pdf", PrinterId = "Office", JobName = "Report", Pages = pages, Sides = PrintSides.ShortEdge },
             TestContext.Current.CancellationToken);
 
         Assert.True(result.Succeeded);
-        Assert.Equal(("Office", "Report", (IPrintPageSource)pages), Assert.Single(spooler.Jobs));
+        var job = Assert.Single(spooler.Jobs);
+        Assert.Equal(("Office", "Report", (IPrintPageSource)pages, (PrintSides?)PrintSides.ShortEdge), (job.Printer, job.Job, job.Pages, job.Ticket.Sides));
     }
 
     [Fact]
     public async Task Without_a_windows_spooler_the_gdi_service_fails_with_a_reason()
     {
-        var spooler = new GdiPrintSpooler(NullLogger<GdiPrintSpooler>.Instance);
+        var spooler = new GdiPrintSpooler(new WinspoolPrinterDriver(NullLogger<WinspoolPrinterDriver>.Instance), new DeviceModeTicket(), NullLogger<GdiPrintSpooler>.Instance);
         if (spooler.IsAvailable) return;
 
-        var result = await spooler.PrintAsync("Office", "Report", new Pages(), TestContext.Current.CancellationToken);
+        var result = await spooler.PrintAsync("Office", "Report", new Pages(), new PrinterTicket(), TestContext.Current.CancellationToken);
 
         Assert.Equal("PRN006", Assert.Single(result.Diagnostics).Code);
     }

@@ -30,13 +30,51 @@ public sealed class FreeformPainter(IShapeRenderer shapes) : RotatingPainter
             bounds);
 }
 
-public sealed class VectorPainter(IVectorOutlineReader vectors) : RotatingPainter
+public sealed class VectorPainter(IVectorOutlineReader vectors, IVectorRasterizer? rasterizer = null) : RotatingPainter
 {
+    private const double PixelsPerUnit = 2;
+    private const double SmallestSide = 64;
+    private const double LargestSide = 4096;
+
+    private sealed class Pictures
+    {
+        public required bool Needed { get; init; }
+
+        public Dictionary<(int Width, int Height), Avalonia.Media.Imaging.Bitmap?> Sizes { get; } = [];
+    }
+
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<string, Pictures> _pictures = new();
+    private readonly System.Threading.Lock _gate = new();
+
+    private Avalonia.Media.Imaging.Bitmap? Picture(VectorGraphicObject vector, Rect bounds)
+    {
+        if (rasterizer is null || vector.RecolorHex is not null || vector.Asset.SvgContent is not { Length: > 0 } svg) return null;
+        lock (_gate)
+        {
+            var pictures = _pictures.GetValue(svg, content => new Pictures { Needed = !vectors.Covers(content) });
+            if (!pictures.Needed) return null;
+            var side = Math.Max(bounds.Width, bounds.Height);
+            var target = Math.Clamp(Math.Pow(2, Math.Ceiling(Math.Log2(side * PixelsPerUnit))), SmallestSide, LargestSide);
+            var size = (Math.Max(1, (int)Math.Round(target * bounds.Width / side)), Math.Max(1, (int)Math.Round(target * bounds.Height / side)));
+            if (pictures.Sizes.TryGetValue(size, out var known)) return known;
+            if (pictures.Sizes.Count >= 6) pictures.Sizes.Clear();
+            var png = rasterizer.Png(System.Text.Encoding.UTF8.GetBytes(svg), size.Item1, size.Item2);
+            return pictures.Sizes[size] = png is null ? null : new Avalonia.Media.Imaging.Bitmap(new MemoryStream(png));
+        }
+    }
+
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<string, VectorDrawing> _drawings = new();
 
     public void Paint(DrawingContext context, VectorGraphicObject vector, Rect bounds)
     {
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
+
+        if (Picture(vector, bounds) is { } picture)
+        {
+            using (context.PushTransform(Turned(vector, bounds.Center)))
+                context.DrawImage(picture, new Rect(picture.Size), bounds);
+            return;
+        }
 
         var drawing = _drawings.GetValue(vector.Asset.SvgContent ?? string.Empty, vectors.Read).Recoloured(vector.RecolorHex);
         if (drawing.IsEmpty) return;
@@ -50,15 +88,17 @@ public sealed class VectorPainter(IVectorOutlineReader vectors) : RotatingPainte
     private Matrix Placement(VectorGraphicObject vector, Rect bounds, double side)
     {
         var centre = bounds.Center;
-        var transform = Matrix.CreateTranslation(bounds.X + (bounds.Width - side) / 2, bounds.Y + (bounds.Height - side) / 2);
+        return Matrix.CreateTranslation(bounds.X + (bounds.Width - side) / 2, bounds.Y + (bounds.Height - side) / 2) * Turned(vector, centre);
+    }
 
-        if (vector.FlipHorizontal || vector.FlipVertical)
-            transform = Matrix.CreateTranslation(-centre.X, -centre.Y)
+    private Matrix Turned(VectorGraphicObject vector, Point centre)
+    {
+        var mirror = vector.FlipHorizontal || vector.FlipVertical
+            ? Matrix.CreateTranslation(-centre.X, -centre.Y)
                 * Matrix.CreateScale(vector.FlipHorizontal ? -1 : 1, vector.FlipVertical ? -1 : 1)
                 * Matrix.CreateTranslation(centre.X, centre.Y)
-                * transform;
-
-        return transform * RotationAround(centre, vector.RotationDegrees);
+            : Matrix.Identity;
+        return mirror * RotationAround(centre, vector.RotationDegrees);
     }
 
     private IBrush? Brush(string? hex) =>

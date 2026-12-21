@@ -57,6 +57,7 @@ public enum DecorationKind
     FootnoteSeparator,
     ColumnSeparator,
     SectionBackground,
+    TextGrid,
 }
 
 public enum ObjectLayer
@@ -255,6 +256,8 @@ public sealed class DecorationBox(DecorationKind kind, LayoutRect bounds, uint? 
 
     public PulseOffice.Drawing.Shapes.ShapeFill? Area { get; init; }
 
+    public PulseOffice.Documents.Styles.PageTextGrid? Grid { get; init; }
+
     public PulseOffice.Text.Rich.BorderLineStyle LineStyle { get; init; }
 
     public override LayoutRect Bounds { get; } = bounds;
@@ -263,7 +266,7 @@ public sealed class DecorationBox(DecorationKind kind, LayoutRect bounds, uint? 
 
     public override void Accept(ILayoutVisitor visitor) => visitor.VisitDecoration(this);
 
-    public override LayoutBox Moved(double dx, double dy) => new DecorationBox(Kind, Bounds.Offset(dx, dy), Color, StrokeWidth) { Owner = Owner, LineStyle = LineStyle, Area = Area };
+    public override LayoutBox Moved(double dx, double dy) => new DecorationBox(Kind, Bounds.Offset(dx, dy), Color, StrokeWidth) { Owner = Owner, LineStyle = LineStyle, Area = Area, Grid = Grid };
 }
 
 public static class RotatedRect

@@ -25,12 +25,10 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent, IDialogFoote
 
     public ShapeGalleryView(
         ITextCatalog texts,
-        IReadOnlyList<ShapeKind>? kinds = null,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        IReadOnlyList<ShapeKind>? kinds = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
-        var metrics = DesignTokens.For(density);
         var geometry = new ShapeGeometry();
 
         var panel = new WrapPanel { Orientation = Orientation.Horizontal };
@@ -47,28 +45,26 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent, IDialogFoote
             {
                 Content = new StackPanel
                 {
-                    Spacing = metrics.SpacingSmall,
                     Children =
                     {
                         preview,
                         new TextBlock
                         {
                             Text = texts[$"shape.{Key(kind)}"],
-                            FontSize = metrics.FontSizeSmall,
                             Height = CaptionHeight,
                             TextWrapping = TextWrapping.Wrap,
                             TextTrimming = TextTrimming.CharacterEllipsis,
                             TextAlignment = TextAlignment.Center,
-                        },
+                        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
                     },
-                },
+                }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
                 Width = TileWidth,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(metrics.SpacingSmall / 2),
-                Padding = new Thickness(metrics.SpacingSmall),
-                CornerRadius = new CornerRadius(metrics.RadiusTight),
                 [ToolTip.TipProperty] = texts[$"shape.{Key(kind)}"],
-            };
+            }
+                .Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall / 2))
+                .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall))
+                .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
             Avalonia.Automation.AutomationProperties.SetName(button, texts[$"shape.{Key(kind)}"]);
             button.Click += (_, _) => Completed?.Invoke(this, kind);
@@ -77,19 +73,17 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent, IDialogFoote
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock
                 {
                     Text = texts["shape.gallery.explanation"],
-                    FontSize = metrics.FontSize,
                     TextWrapping = TextWrapping.Wrap,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 new ScrollViewer { MaxHeight = TallestGrid, Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled },
             },
-        };
-        Footer = new DialogFooter(density).WithCancel(texts["dialog.cancel"], () => Completed?.Invoke(this, null));
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        Footer = new DialogFooter().WithCancel(texts["dialog.cancel"], () => Completed?.Invoke(this, null));
     }
 
     public static string Key(ShapeKind kind) =>

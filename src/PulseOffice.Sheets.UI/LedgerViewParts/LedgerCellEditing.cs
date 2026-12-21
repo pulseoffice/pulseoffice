@@ -25,7 +25,6 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private readonly LedgerCellWriter _writer;
     private readonly Engine.Operations.IDataValidator? _validator;
     private readonly Engine.Operations.IAutoInput _autoInput;
-    private readonly DesignTokens.Metrics _metrics;
 
     private bool _updatingFromSelection;
     private SheetCell? _formulaTarget;
@@ -49,7 +48,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     public LedgerCellEditing(
         Workbook workbook, CalculationEngine engine, SheetGridView grid, SheetSelection selection, Canvas overlay,
         IStatusBarService status, ITextCatalog texts, LedgerCellWriter writer,
-        Engine.Operations.IDataValidator? validator, Engine.Operations.IAutoInput autoInput, DesignTokens.Metrics metrics)
+        Engine.Operations.IDataValidator? validator, Engine.Operations.IAutoInput autoInput)
     {
         _workbook = workbook;
         _engine = engine;
@@ -62,44 +61,45 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _writer = writer;
         _validator = validator;
         _autoInput = autoInput;
-        _metrics = metrics;
 
         NameBox = new TextBox
         {
             Width = 96,
-            FontSize = _metrics.FontSize,
-            CornerRadius = new CornerRadius(_metrics.Radius),
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(TextBox.FontSizeProperty, m => m.FontSize)
+            .Sized(TextBox.CornerRadiusProperty, m => new CornerRadius(m.Radius));
 
         FormulaBox = new TextBox
         {
             Name = "FormulaBar",
-            FontSize = _metrics.FontSize,
-            CornerRadius = new CornerRadius(_metrics.Radius),
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(TextBox.FontSizeProperty, m => m.FontSize)
+            .Sized(TextBox.CornerRadiusProperty, m => new CornerRadius(m.Radius));
 
         Avalonia.Automation.AutomationProperties.SetName(NameBox, _texts["ledger.nameBox"]);
         Avalonia.Automation.AutomationProperties.SetName(FormulaBox, _texts["command.ledger.view.formulaBar.title"]);
 
         CellEditor = new TextBox
         {
-            FontSize = _metrics.FontSize,
             Padding = new Thickness(2, 0),
             IsVisible = false,
             BorderThickness = new Thickness(2),
-        };
+        }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
 
         AnnotatedRange = new PulseOffice.UI.Controls.Text.TextRangeHighlight(CellEditor);
-        InputNote = new PulseOffice.UI.Controls.Forms.InputHelpNote(_metrics, "ValidationInputMessage");
+        InputNote = new PulseOffice.UI.Controls.Forms.InputHelpNote("ValidationInputMessage");
+        _grid.ViewportMoved += (_, _) => FollowViewport();
+        _grid.ZoomChanged += (_, _) => FollowViewport();
 
         CellEditor.AddHandler(InputElement.KeyDownEvent, OnEditorKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        CellAssist = new LedgerFormulaAssist(CellEditor, this, _texts, () => IsEditing && !_suggesting, _metrics);
-        BarAssist = new LedgerFormulaAssist(FormulaBox, this, _texts, () => _formulaTarget is not null && !_updatingFromSelection && FormulaBox.IsFocused, _metrics);
+        CellAssist = new LedgerFormulaAssist(CellEditor, this, _texts, () => IsEditing && !_suggesting);
+        BarAssist = new LedgerFormulaAssist(FormulaBox, this, _texts, () => _formulaTarget is not null && !_updatingFromSelection && FormulaBox.IsFocused);
         CellEditor.TextChanged += (_, _) =>
         {
             if (CellEditor.Text != _pointedText) _pointed = null;
+            ReturnToEditedCell();
             FitEditor();
             Suggest();
             MirrorEditor();
@@ -282,7 +282,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public PulseOffice.UI.Controls.Lists.IChoiceListPopup Choices { get; set; }
 
-    public void ApplyZoom(double zoom) => CellEditor.FontSize = _metrics.FontSize * zoom;
+    public void ApplyZoom(double zoom) => CellEditor.Sized(TextBox.FontSizeProperty, m => m.FontSize * zoom);
 
     public void ShowSelection(Worksheet sheet)
     {
@@ -358,11 +358,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         var cell = sheet[_selection.Active];
         var bounds = _grid.ActiveCellBounds();
 
-        Canvas.SetLeft(CellEditor, bounds.X);
-        Canvas.SetTop(CellEditor, bounds.Y);
-        _editedCell = bounds;
-        Canvas.SetLeft(AnnotatedRange, bounds.X);
-        Canvas.SetTop(AnnotatedRange, bounds.Y);
+        PlaceEditor(bounds);
         if (replaceContent is null && sheet.Comments.GetValueOrDefault(_selection.Active)?.AnnotatedText is { } annotated)
             AnnotatedRange.Show(annotated.Start, annotated.Length);
         else AnnotatedRange.Hide();
@@ -381,12 +377,36 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _pointedAway = false;
         _suggestedText = null;
         IsEditing = true;
+        FollowViewport();
         _overlay.IsHitTestVisible = true;
         FitEditor();
         CellEditor.IsVisible = true;
         CellEditor.Focus();
         CellEditor.CaretIndex = CellEditor.Text?.Length ?? 0;
         MirrorEditor();
+    }
+
+    private void PlaceEditor(Rect cell)
+    {
+        _editedCell = cell;
+        foreach (var part in new Control[] { CellEditor, AnnotatedRange })
+        {
+            Canvas.SetLeft(part, cell.X);
+            Canvas.SetTop(part, cell.Y);
+        }
+        var shown = _grid.ShowsCell(_editingAddress) || !IsEditing;
+        CellEditor.Opacity = AnnotatedRange.Opacity = shown ? 1 : 0;
+        CellEditor.IsHitTestVisible = shown;
+    }
+
+    private void FollowViewport()
+    {
+        if (IsEditing && _editingSheet == _grid.SheetIndex) PlaceEditor(_grid.CellBounds(_editingAddress));
+    }
+
+    private void ReturnToEditedCell()
+    {
+        if (IsEditing && _editingSheet == _grid.SheetIndex && !_grid.ShowsCell(_editingAddress)) _grid.EnsureVisible(_editingAddress);
     }
 
     private void FitEditor()
@@ -445,13 +465,31 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         Commit();
     }
 
-    public bool HasChoices(CellAddress address) => ListRuleAt(address) is not null;
+    public IPivotPageChoices? PivotPages
+    {
+        get;
+        set
+        {
+            field = value;
+            _grid.StandingChoices = StandingChoices;
+        }
+    }
+
+    public bool HasChoices(CellAddress address) => ListRuleAt(address) is not null || PivotPageAt(address) is not null;
+
+    public IEnumerable<CellAddress> StandingChoices() =>
+        PivotPages?.Cells(_workbook, _workbook.Sheets[_grid.SheetIndex]).Select(cell => cell.Address) ?? [];
+
+    private PivotPageCell? PivotPageAt(CellAddress address) =>
+        PivotPages?.Cells(_workbook, _workbook.Sheets[_grid.SheetIndex]).FirstOrDefault(cell => cell.Address == address);
 
     public void ShowChoices(CellAddress address)
     {
         if (IsEditing) CommitEditor();
         var sheet = _workbook.Sheets[_grid.SheetIndex];
-        var choices = ListRuleAt(address) is { } rule && _validator is not null
+        var page = PivotPageAt(address);
+        var choices = page is not null ? PivotPages!.Labels(_workbook, page)
+            : ListRuleAt(address) is { } rule && _validator is not null
             ? _validator.ChoicesOf(_engine, _grid.SheetIndex, rule)
             : _autoInput.Choices(sheet, address);
         if (choices.Count == 0) return;
@@ -461,7 +499,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         InputNote.Hide();
         Choices.Show(_grid, _grid.ActiveCellBounds(), choices, current, chosen =>
         {
-            _writer.Write(chosen, target.Address, target.SheetIndex);
+            if (page is null) _writer.Write(chosen, target.Address, target.SheetIndex);
+            else PivotPages!.Choose(_workbook, page, chosen);
             SelectionStale?.Invoke(this, EventArgs.Empty);
         }, () =>
         {

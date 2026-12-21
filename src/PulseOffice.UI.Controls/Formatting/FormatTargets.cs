@@ -11,8 +11,38 @@ public sealed record ObjectLabels(string? Name, string? Title, string? Descripti
 
 public sealed record FormatChoice(string Key, string LabelKey, IReadOnlyList<string> OptionKeys, int Selected);
 
-public sealed record MediaPlaybackOptions(
-    bool AutoPlay, bool Loop, bool Muted, double Volume, TimeSpan TrimStart, TimeSpan TrimEnd, TimeSpan FadeIn, TimeSpan FadeOut);
+public sealed record MediaPlaybackOptions
+{
+    public IReadOnlyList<string> StartKeys { get; init; } = [];
+
+    public int Start { get; init; }
+
+    public TimeSpan Delay { get; init; }
+
+    public bool ShowsPicture { get; init; }
+
+    public int StopAfterSlides { get; init; } = 1;
+
+    public bool Loop { get; init; }
+
+    public bool HideWhenStopped { get; init; }
+
+    public bool RewindWhenFinished { get; init; }
+
+    public bool FullScreen { get; init; }
+
+    public bool Muted { get; init; }
+
+    public double Volume { get; init; } = 1;
+
+    public TimeSpan TrimStart { get; init; }
+
+    public TimeSpan TrimEnd { get; init; }
+
+    public TimeSpan FadeIn { get; init; }
+
+    public TimeSpan FadeOut { get; init; }
+}
 
 public interface IFormatTarget
 {

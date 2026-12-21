@@ -16,28 +16,25 @@ public sealed class ListEditorControl : UserControl
     private readonly EditableList _list;
     private readonly ListEditMode _mode;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly Func<string, string?>? _describe;
     private readonly StackPanel _rows = new();
     private readonly TextBox? _entry;
     private readonly Button? _add;
 
     public ListEditorControl(
-        EditableList list, ListEditMode mode, ITextCatalog texts, DesignTokens.Metrics metrics,
+        EditableList list, ListEditMode mode, ITextCatalog texts,
         string? placeholder = null, Func<string, string?>? describe = null, ListReferencePick? pick = null)
     {
         _list = list ?? throw new ArgumentNullException(nameof(list));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _mode = mode;
-        _metrics = metrics;
         _describe = describe;
 
-        var layout = new StackPanel { Spacing = metrics.SpacingSmall };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         layout.Children.Add(new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             ClipToBounds = true,
             Child = new ScrollViewer
             {
@@ -45,7 +42,7 @@ public sealed class ListEditorControl : UserControl
                 HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                 Content = _rows,
             },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface));
 
         if (mode == ListEditMode.Editable)
@@ -66,15 +63,14 @@ public sealed class ListEditorControl : UserControl
             var entryRow = new Grid
             {
                 ColumnDefinitions = new ColumnDefinitions(pick is null ? "*,Auto" : "*,Auto,Auto"),
-                ColumnSpacing = metrics.SpacingSmall,
-            };
+            }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
             Grid.SetColumn(_add, 1);
             entryRow.Children.Add(_entry);
             entryRow.Children.Add(_add);
 
             if (pick is not null)
             {
-                var button = new ReferencePickButton(pick.Picker, texts, metrics);
+                var button = new ReferencePickButton(pick.Picker, texts);
                 button.Click += async (_, _) => await PickAsync(pick).ConfigureAwait(true);
                 Grid.SetColumn(button, 2);
                 entryRow.Children.Add(button);
@@ -115,10 +111,11 @@ public sealed class ListEditorControl : UserControl
             _rows.Children.Add(new TextBlock
             {
                 Text = _texts["list.empty"],
-                FontSize = _metrics.FontSizeSmall + 0.5,
-                Margin = new Thickness(_metrics.SpacingMedium),
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             return;
         }
 
@@ -130,18 +127,17 @@ public sealed class ListEditorControl : UserControl
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("28,*,Auto"),
-            ColumnSpacing = _metrics.SpacingSmall,
-            Margin = new Thickness(_metrics.SpacingSmall, 2),
-            MinHeight = 32,
-        };
+        }
+            .Sized(Grid.MinHeightProperty, m => m.ControlHeight + 6)
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall)
+            .Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, 2));
 
         grid.Children.Add(new TextBlock
         {
             Text = (index + 1).ToString(CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var item = _list.Items[index];
         Control body;
@@ -159,10 +155,10 @@ public sealed class ListEditorControl : UserControl
         else
         {
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            text.Children.Add(new TextBlock { Text = item, FontSize = _metrics.FontSize }
+            text.Children.Add(new TextBlock { Text = item }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
             if (_describe?.Invoke(item) is { Length: > 0 } detail)
-                text.Children.Add(new TextBlock { Text = detail, FontSize = _metrics.FontSizeSmall }
+                text.Children.Add(new TextBlock { Text = detail }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             body = text;
         }
@@ -188,15 +184,15 @@ public sealed class ListEditorControl : UserControl
         var button = new Button
         {
             Content = glyph,
-            Width = 28,
-            Height = 26,
             Padding = new Thickness(0),
-            FontSize = _metrics.FontSize,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             IsEnabled = enabled,
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight + 2)
+            .Sized(Button.HeightProperty, m => m.ControlHeight)
+            .Sized(Button.FontSizeProperty, m => m.FontSize)
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.Classes.Add("dialogQuiet");
         ToolTip.SetTip(button, _texts[tipKey]);
         Avalonia.Automation.AutomationProperties.SetName(button, _texts[tipKey]);
@@ -216,10 +212,10 @@ public sealed record ListField(
 
     public IReferencePicker? Picker { get; init; }
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
         var editor = new ListEditorControl(
-            new EditableList(Initial, Unique, accepts: Accepts), Mode, texts, metrics, Placeholder, Describe,
+            new EditableList(Initial, Unique, accepts: Accepts), Mode, texts, Placeholder, Describe,
             Picker is null ? null : new ListReferencePick(Label, Picker, Accepts ?? (_ => true)));
         return new FormFieldEditor(editor, () => editor.Items.ToList());
     }

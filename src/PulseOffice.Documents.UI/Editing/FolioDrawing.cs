@@ -88,7 +88,7 @@ public sealed class FolioDrawingPlacement(IFolioObjectEditing objects, IPathNorm
     {
         var normalized = normalizer.ToUnitBox(sketch.Result.Path);
         var box = Sized(normalized.Bounds);
-        var style = sketch.Filled ? ShapeStyle.Default : ShapeStyle.Default with { Fill = ShapeStyle.Default.Fill with { Kind = ShapeFillKind.None } };
+        var style = sketch.Filled ? ShapeStyle.Default : ShapeStyle.Unfilled;
         var content = new FreeformObject { Id = editor.Document.NextId("o"), Path = normalized.Path, Style = style, NaturalSize = Size(box) };
         return objects.Insert(editor, new ObjectInsertion(content, Size(box), ObjectAnchorKind.Paragraph, WrapMode.Through)) ? box : null;
     }

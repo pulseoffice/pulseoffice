@@ -17,7 +17,7 @@ public sealed class SlideSorterStripTests
         deck.Master = new MasterFactory().CreateStandard(deck.Theme);
         for (var i = 0; i < 3; i++) deck.AddExisting(factory.Create(deck.NextId(), deck.Master, SlideLayout.TitleAndContent));
         var actions = new DeckActions(deck, new UndoStack(), factory, new FakeTextCatalog());
-        var strip = new SlideSorterStrip(new Thickness(0), _ => new Border(), new DeckSectionHeaders(actions, new FakeTextCatalog(), PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact), new SlideStripLayout(), deck), new SlideStripLayout());
+        var strip = new SlideSorterStrip(_ => new Thickness(0), _ => new Border(), new DeckSectionHeaders(actions, new FakeTextCatalog(), new SlideStripLayout(), deck), new SlideStripLayout());
 
         strip.Update(deck, deck.Slides[0]);
         Assert.Equal(3, strip.Rebuilt);
@@ -44,11 +44,11 @@ public sealed class SlideSorterStripTests
         for (var i = 0; i < 300; i++) deck.AddExisting(factory.Create(deck.NextId(), deck.Master, SlideLayout.Blank));
         var actions = new DeckActions(deck, new UndoStack(), factory, new FakeTextCatalog());
         var built = 0;
-        var strip = new SlideSorterStrip(new Thickness(0), _ =>
+        var strip = new SlideSorterStrip(_ => new Thickness(0), _ =>
         {
             built++;
             return new Border();
-        }, new DeckSectionHeaders(actions, new FakeTextCatalog(), PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact), new SlideStripLayout(), deck), new SlideStripLayout(), () => 120);
+        }, new DeckSectionHeaders(actions, new FakeTextCatalog(), new SlideStripLayout(), deck), new SlideStripLayout(), () => 120);
 
         strip.Update(deck, deck.Slides[0]);
         Assert.Equal(0, built);

@@ -18,11 +18,19 @@ public sealed class FolioFacadeContractTests
             Scene.ReadOnly = false;
         }
 
-        public void AddShape()
+        public void AddLinkedPicture() => AddObject(new PulseOffice.Drawing.Assets.VectorGraphicObject
         {
-            var shape = new PulseOffice.Drawing.Shapes.ShapeObject { Id = "forma", Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle, Text = "dentro" };
+            Id = "immagine",
+            Asset = new PulseOffice.Drawing.Assets.VectorAsset { Id = "immagine", Name = "Q1", SourceKind = PulseOffice.Drawing.Assets.VectorSourceKind.InlineSvg, SvgContent = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>" },
+            RangeLink = new PulseOffice.Document.Embedding.SheetRangeLink("/books/a.ods", "Q1", "A1:B2"),
+        });
+
+        public void AddShape() => AddObject( new PulseOffice.Drawing.Shapes.ShapeObject { Id = "forma", Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle, Text = "dentro" });
+
+        private void AddObject(PulseOffice.Document.Embedding.EmbeddedObject content)
+        {
             var item = new PulseOffice.Documents.Objects.AnchoredObject("o1", new PulseOffice.Documents.Objects.ParagraphAnchor(First.Id),
-                new PulseOffice.Documents.Objects.EmbeddedContent(shape), new PulseOffice.Foundation.Units.DocumentSize(PulseOffice.Foundation.Units.Twip.FromCentimeters(4), PulseOffice.Foundation.Units.Twip.FromCentimeters(2)));
+                new PulseOffice.Documents.Objects.EmbeddedContent(content), new PulseOffice.Foundation.Units.DocumentSize(PulseOffice.Foundation.Units.Twip.FromCentimeters(4), PulseOffice.Foundation.Units.Twip.FromCentimeters(2)));
             Scene.Editor.Change(() => Scene.Editor.Services.Editor.InsertObject(Scene.Document, Scene.History, item, new PulseOffice.Documents.Editing.DocumentPosition(First.Id, 0)));
         }
     }
@@ -347,6 +355,23 @@ public sealed class FolioFacadeContractTests
             Assert.Contains("PageNumber", fields);
             Assert.Contains("\"story\":\"footer:", fields);
             Assert.Contains("FileName", fields);
+        },
+        ["RangeLinks"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            Assert.Equal("[]", f.Doc.RangeLinks());
+            f.AddLinkedPicture();
+            Assert.Equal("[{\"number\":1,\"source\":\"/books/a.ods\",\"sheet\":\"Q1\",\"range\":\"A1:B2\",\"form\":\"picture\",\"refresh\":\"manual\"}]", f.Doc.RangeLinks());
+        },
+        ["SetRangeLinkRefresh"] = f =>
+        {
+            f.Doc.AppendParagraph("testo");
+            f.AddLinkedPicture();
+            Assert.True(f.Doc.SetRangeLinkRefresh(1, "15"));
+            Assert.Contains("\"refresh\":\"15\"", f.Doc.RangeLinks());
+            Assert.Throws<ArgumentException>(() => f.Doc.SetRangeLinkRefresh(1, "often"));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.SetRangeLinkRefresh(2, "open"));
+            f.ReadOnly(() => f.Doc.SetRangeLinkRefresh(1, "open"));
         },
         ["Hyperlinks"] = f => Assert.Equal("[]", f.Doc.Hyperlinks()),
         ["ContentControls"] = f => Assert.Equal("[]", f.Doc.ContentControls()),

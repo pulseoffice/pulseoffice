@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Media.Imaging;
 using PulseOffice.Exchange;
 using PulseOffice.UI.Controls.Theming;
@@ -19,7 +18,12 @@ public interface IDragPictureOverlay
     void End();
 }
 
-public sealed class DragPictureOverlay : IDragPictureOverlay
+public interface IDragPictureHost
+{
+    Canvas DragLayer { get; }
+}
+
+public sealed class DragPictureOverlay(PulseOffice.UI.Controls.Services.IEmbeddedObjectPicture objects) : IDragPictureOverlay
 {
     private const double MaximumSide = 240;
     private const double Translucency = 0.6;
@@ -28,7 +32,7 @@ public sealed class DragPictureOverlay : IDragPictureOverlay
 
     private Control? _picture;
     private Bitmap? _bitmap;
-    private OverlayLayer? _layer;
+    private Canvas? _layer;
 
     public void Begin(ExchangePackage package)
     {
@@ -41,7 +45,7 @@ public sealed class DragPictureOverlay : IDragPictureOverlay
     {
         ArgumentNullException.ThrowIfNull(window);
         if (_picture is null) return;
-        var layer = OverlayLayer.GetOverlayLayer(window);
+        var layer = (window as IDragPictureHost)?.DragLayer;
         if (!ReferenceEquals(layer, _layer))
         {
             _layer?.Children.Remove(_picture);
@@ -49,8 +53,9 @@ public sealed class DragPictureOverlay : IDragPictureOverlay
             _layer?.Children.Add(_picture);
         }
         _picture.IsVisible = _layer is not null;
-        Canvas.SetLeft(_picture, position.X + PointerGap);
-        Canvas.SetTop(_picture, position.Y + PointerGap);
+        var place = layer is null ? position : window.TranslatePoint(position, layer) ?? position;
+        Canvas.SetLeft(_picture, place.X + PointerGap);
+        Canvas.SetTop(_picture, place.Y + PointerGap);
     }
 
     public void Hide()
@@ -67,9 +72,14 @@ public sealed class DragPictureOverlay : IDragPictureOverlay
         _bitmap = null;
     }
 
+    private byte[]? FirstObject(ExchangePackage package) =>
+        package.Content is ObjectsContent { Objects: [var first, ..] }
+            ? objects.Png(first.Object, first.Size, System.Globalization.CultureInfo.CurrentCulture)
+            : null;
+
     private Control? Picture(ExchangePackage package)
     {
-        if (package.BytesOf(ExchangeFlavor.Png) is { } png)
+        if ((package.BytesOf(ExchangeFlavor.Png) ?? FirstObject(package)) is { } png)
         {
             try
             {
@@ -92,7 +102,8 @@ public sealed class DragPictureOverlay : IDragPictureOverlay
             }
         }
         if (package.TextOf(ExchangeFlavor.Text) is not { Length: > 0 } text) return null;
-        var line = text.ReplaceLineEndings(" ").Trim();
+        var line = text.ReplaceLineEndings(" ").Replace("\uFFFC", string.Empty, StringComparison.Ordinal).Trim();
+        if (line.Length == 0) return null;
         if (line.Length > TextLength) line = line[..TextLength] + "…";
         return new Border
         {

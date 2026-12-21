@@ -14,9 +14,14 @@ public sealed class PivotFacade(
     IScriptProtection protection,
     PulseOffice.Scripting.IScriptModelDescription description,
     IPivotSources sources,
-    IPivotFormulas formulas) : ScriptFacade(dispatcher)
+    IPivotFormulas formulas,
+    IPivotLevels? levels = null,
+    IPivotKeyColumns? keys = null) : ScriptFacade(dispatcher)
 {
-    private PivotLabels Labels => new(texts["pivot.grandTotal"], texts["pivot.subtotal"], texts["pivot.blank"]);
+    private PivotLabels Labels => new LedgerPivotLabels(texts).Create();
+
+    private readonly IPivotLevels _levels = levels ?? new PivotLevels();
+    private readonly IPivotKeyColumns _keys = keys ?? new PivotKeyColumns(new PivotGrouping());
 
     public string[] Names => Read(() =>
         context.Workbook is { } workbook
@@ -257,6 +262,45 @@ public sealed class PivotFacade(
         model.Configure(column, current => current with { TopFilter = top });
     });
 
+    public bool GroupItems(string name, string field, string[] items) => Edit(name, "PivotGroup", (definition, _) =>
+    {
+        var level = AxisField(definition, field);
+        return _levels.Group(definition, level, ItemKeys(definition, level, items), texts["pivot.groupPrefix"])
+            ?? throw new ArgumentException($"The items of '{field}' cannot be grouped by hand: it is grouped by dates or number ranges.", nameof(field));
+    });
+
+    public bool UngroupItems(string name, string field, string[] items) => Edit(name, "PivotUngroup", (definition, _) =>
+    {
+        var level = AxisField(definition, field);
+        return _levels.Ungroup(definition, level, level.DateGrouping == DateGrouping.None ? ItemKeys(definition, level, items) : [])
+            ?? throw new ArgumentException($"'{field}' has none of these groups.", nameof(items));
+    });
+
+    public bool GroupDates(string name, string field, string[] dateLevels) => Edit(name, "PivotGroupDates", (definition, _) =>
+        _levels.GroupDates(definition, AxisField(definition, field), [.. (dateLevels ?? []).Select(level => Parse<DateGrouping>(level, nameof(dateLevels)))], level => texts["pivot.group." + level.ToString().ToLowerInvariant()])
+        ?? throw new ArgumentException($"'{field}' is grouped by hand or by number ranges: ungroup it first.", nameof(field)));
+
+    public bool SetItemsExpanded(string name, string field, string[] items, bool on) => Edit(name, "PivotDetail", (definition, _) =>
+    {
+        var level = AxisField(definition, field);
+        return _levels.ShowDetail(definition, level, ItemKeys(definition, level, items), on) ?? definition;
+    });
+
+    private PivotField AxisField(PivotDefinition definition, string field)
+    {
+        var axes = definition.In(PivotArea.Row).Concat(definition.In(PivotArea.Column)).ToList();
+        return axes.FirstOrDefault(known => string.Equals(known.Label, field, StringComparison.CurrentCultureIgnoreCase))
+            ?? axes.FirstOrDefault(known => string.Equals(known.SourceName, field, StringComparison.CurrentCultureIgnoreCase))
+            ?? throw new ArgumentException($"'{field}' is not a row or column field of this pivot table: they are {string.Join(", ", axes.Select(known => known.Label))}.", nameof(field));
+    }
+
+    private List<string> ItemKeys(PivotDefinition definition, PivotField field, string[] items)
+    {
+        var known = sources.Open(context.Workbook!, definition) is { } source ? _keys.Of(source, field).Distinct(StringComparer.Ordinal).ToList() : [];
+        return [.. (items ?? []).Select(item => known.FirstOrDefault(key => PivotValues.NameOf(key) == item)
+            ?? throw new ArgumentException($"'{field.Label}' has no item '{item}': its items are {string.Join(", ", known.Take(50).Select(PivotValues.NameOf))}.", nameof(items)))];
+    }
+
     public bool RefreshPivot(string name) => Write(() => Checkpointed("Pivot", () =>
     {
         if (context.Workbook is not { } workbook) return false;
@@ -308,6 +352,8 @@ public sealed class PivotFacade(
     private int Column(PivotLayoutModel model, string field)
     {
         var names = new List<string>();
+        foreach (var level in model.Levels)
+            if (string.Equals(model.NameOf(level), field, StringComparison.CurrentCultureIgnoreCase)) return level;
         for (var column = 0; column < model.Columns.Count || model.IsCalculated(column); column++)
         {
             if (string.Equals(model.NameOf(column), field, StringComparison.CurrentCultureIgnoreCase)) return column;

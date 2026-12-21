@@ -38,9 +38,9 @@ public sealed class ColorFieldValue
 public sealed record ColorField(string Key, string Label, string? Initial, bool AllowNone = true)
     : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new ColorFieldControl(new ColorFieldValue().Normalize(Initial), AllowNone, texts, metrics);
+        var editor = new ColorFieldControl(new ColorFieldValue().Normalize(Initial), AllowNone, texts);
         return new FormFieldEditor(editor, () => editor.Value) { Observe = changed => editor.Changed += (_, _) => changed() };
     }
 }
@@ -54,7 +54,7 @@ public sealed class ColorFieldControl : UserControl
     private readonly bool _allowNone;
     private readonly ColorPickerView _picker;
 
-    public ColorFieldControl(string value, bool allowNone, ITextCatalog texts, DesignTokens.Metrics metrics, IFlyoutDismissal? dismissal = null)
+    public ColorFieldControl(string value, bool allowNone, ITextCatalog texts, IFlyoutDismissal? dismissal = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
@@ -67,30 +67,27 @@ public sealed class ColorFieldControl : UserControl
             Width = 22,
             Height = 16,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
 
         _caption = new TextBlock
         {
-            FontSize = metrics.FontSize,
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
         var face = new Button
         {
             Classes = { "fieldFace" },
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-            Padding = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall / 2),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = metrics.SpacingSmall,
                 Children = { _swatch, _caption },
-            },
-        };
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         _picker = new ColorPickerView(value.Length > 0 ? value : null, 1, texts, allowNone);
         _picker.Changed += (_, _) => Set(_picker.IsNone ? string.Empty : _picker.Value);

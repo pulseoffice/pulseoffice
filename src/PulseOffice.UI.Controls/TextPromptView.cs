@@ -28,18 +28,17 @@ public sealed class TextPromptView : UserControl, IDialogContent, IDialogFooterO
 
     public TextPromptView(
         string explanation, string initialText, ITextCatalog texts,
-        bool multiline = false, InterfaceDensity density = InterfaceDensity.Compact,
+        bool multiline = false,
         IReadOnlyList<ITextInputRule>? rules = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
         _rules = rules ?? [];
         _multiline = multiline;
-        var metrics = DesignTokens.For(density);
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         if (explanation.Length > 0)
-            layout.Children.Add(new Dialogs.HelpTip(explanation, texts, metrics));
+            layout.Children.Add(new Dialogs.HelpTip(explanation, texts));
 
         _editor = new TextBox
         {
@@ -52,11 +51,12 @@ public sealed class TextPromptView : UserControl, IDialogContent, IDialogFooterO
 
         _message = new TextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
             IsVisible = false,
-            Margin = new Thickness(2, -metrics.SpacingSmall, 0, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(2, -m.SpacingSmall, 0, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         _message.Classes.Add("validation");
 
         layout.Children.Add(_editor);

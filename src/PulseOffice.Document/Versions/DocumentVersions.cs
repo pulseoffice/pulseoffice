@@ -2,6 +2,8 @@ namespace PulseOffice.Document.Versions;
 
 public sealed record DocumentVersion
 {
+    public const string StoredPrefix = "Version";
+
     public required string Name { get; init; }
 
     public string? Author { get; init; }
@@ -11,6 +13,11 @@ public sealed record DocumentVersion
     public DateTimeOffset Created { get; init; } = DateTimeOffset.Now;
 
     public required byte[] Content { get; init; }
+
+    public string Title =>
+        Comment.Length > 0 ? Comment
+        : Name.StartsWith(StoredPrefix, StringComparison.Ordinal) && Name.AsSpan(StoredPrefix.Length) is { Length: > 0 } number && !number.ContainsAnyExceptInRange('0', '9') ? number.ToString()
+        : Name;
 
     public long Size => Content.LongLength;
 }
@@ -78,8 +85,8 @@ public sealed class DocumentVersionCollection
     {
         var index = _versions.Count + 1;
 
-        while (_versions.Any(version => version.Name == $"Version{index}")) index++;
+        while (_versions.Any(version => version.Name == $"{DocumentVersion.StoredPrefix}{index}")) index++;
 
-        return $"Version{index}";
+        return $"{DocumentVersion.StoredPrefix}{index}";
     }
 }

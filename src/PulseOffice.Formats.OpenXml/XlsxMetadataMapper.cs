@@ -169,6 +169,16 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
                 };
         }
 
+        for (var index = 0; index < workbook.Sheets.Count; index++)
+            foreach (var name in _solver.Write(workbook, workbook.Sheets[index]))
+                yield return new DocumentFormat.OpenXml.Spreadsheet.DefinedName
+                {
+                    Name = name.Name,
+                    LocalSheetId = (uint)index,
+                    Hidden = true,
+                    Text = _formulas.ToOpenXml("=" + name.Expression).TrimStart('='),
+                };
+
         foreach (var name in workbook.DefinedNames)
         {
             var scope = name.Scope is { } scoped ? workbook.Sheets.ToList().FindIndex(sheet => string.Equals(sheet.Name, scoped, StringComparison.OrdinalIgnoreCase)) : -1;
@@ -183,6 +193,8 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
     }
 
     private readonly XlsxFormulaSyntax _formulas = new();
+
+    private readonly PulseOffice.Sheets.Engine.Operations.SolverNames _solver = new();
 
     private readonly XlsxQueryTableNames _queryNames = new();
 
@@ -206,9 +218,11 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
 
         _rangeFilters.Read(names.Elements<DocumentFormat.OpenXml.Spreadsheet.DefinedName>(), workbook);
 
+        ReadSolverModels(names, workbook);
+
         foreach (var name in names.Elements<DocumentFormat.OpenXml.Spreadsheet.DefinedName>())
         {
-            if (_queryNames.Claims(part, name.LocalSheetId?.Value, name.Name?.Value)) continue;
+            if (_queryNames.Claims(part, name.LocalSheetId?.Value, name.Name?.Value) || IsSolverName(name, workbook)) continue;
             if (name.Name?.Value is { Length: > 0 } user && !user.StartsWith("_xlnm.", StringComparison.Ordinal))
             {
                 var scope = name.LocalSheetId?.Value is { } local && local < workbook.Sheets.Count ? workbook.Sheets[(int)local].Name : null;
@@ -243,6 +257,16 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
                 }
             }
         }
+    }
+
+    private bool IsSolverName(DocumentFormat.OpenXml.Spreadsheet.DefinedName name, Book workbook) =>
+        name.LocalSheetId?.Value is { } index && index < workbook.Sheets.Count && name.Name?.Value is { } text && _solver.Claims(text);
+
+    private void ReadSolverModels(DefinedNames names, Book workbook)
+    {
+        foreach (var group in names.Elements<DocumentFormat.OpenXml.Spreadsheet.DefinedName>().Where(name => IsSolverName(name, workbook)).GroupBy(name => (int)name.LocalSheetId!.Value))
+            workbook.Sheets[group.Key].Solver = _solver.Read(workbook, group.Key,
+                group.Select(name => new PulseOffice.Sheets.DefinedName(name.Name!.Value!, _formulas.ToInternal(name.Text))));
     }
 
     private PrintTitleBand? TitleBand(int first, int last, int limit)

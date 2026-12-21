@@ -104,9 +104,8 @@ public sealed class LedgerGalleryCommands(
                 Id = Guid.NewGuid().ToString("N"),
                 Shape = ShapeKind.Rectangle,
                 Text = texts["textBox.placeholder"],
-                Style = ShapeStyle.Default with
+                Style = ShapeStyle.Unfilled with
                 {
-                    Fill = ShapeStyle.Default.Fill with { Kind = ShapeFillKind.None },
                     Line = ShapeStyle.Default.Line with { ColorHex = "#94A3B8" },
                 },
             },

@@ -33,7 +33,7 @@ public sealed class ConditionalIconPicker : UserControl
     private readonly Flyout _flyout;
 
     public ConditionalIconPicker(
-        ConditionalPainting painting, IGalleryNavigator navigator, ITextCatalog texts, DesignTokens.Metrics metrics,
+        ConditionalPainting painting, IGalleryNavigator navigator, ITextCatalog texts,
         ConditionalIconChoice current, string accessibleName, Func<ConditionalIconChoice, Control> faceOf)
     {
         ArgumentNullException.ThrowIfNull(painting);
@@ -53,11 +53,10 @@ public sealed class ConditionalIconPicker : UserControl
                 Columns = 5,
                 Scrolls = true,
                 MaxViewportHeight = 320,
-                FrameRadius = metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 FrameBorder = false,
                 AccessibleName = accessibleName,
-            },
-            metrics);
+            });
         _gallery.Select(current);
         if (_gallery.SelectedIndex < 0) _gallery.Select(0);
         _face.Content = faceOf(Selected);

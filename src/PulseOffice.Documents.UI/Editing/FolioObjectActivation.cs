@@ -25,7 +25,8 @@ public sealed class FolioObjectActivation(
     PulseOffice.Formulas.Editor.IFormulaPrompt? formulas = null,
     IFontworkPrompt? fontworks = null,
     PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
-    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null) : IFolioObjectActivation
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null,
+    PulseOffice.UI.Commands.IPackagedObjectActivation? packaged = null) : IFolioObjectActivation
 {
     public bool CanEditFormula(FolioEditor editor) => formulas is not null && !editor.ReadOnly() && Formula(editor) is not null;
 
@@ -50,12 +51,15 @@ public sealed class FolioObjectActivation(
     public Task<bool> ActivateAsync(FolioEditor editor, CancellationToken ct) =>
         CanEditFormula(editor) ? EditFormulaAsync(editor, ct)
         : CanEditFontwork(editor) ? EditFontworkAsync(editor, ct)
-        : Task.FromResult(OpenChart(editor));
+        : Task.FromResult(OpenPackaged(editor) || OpenChart(editor));
 
     public void PointChart(FolioEditor editor, Avalonia.Rect bounds, Avalonia.Point point)
     {
         if (Chart(editor) is { } chart) parts?.Point(chart, bounds, point);
     }
+
+    private bool OpenPackaged(FolioEditor editor) =>
+        objects.Selected(editor) is { Content: EmbeddedContent { Value: PackagedObject } } && packaged?.Open(PulseOffice.Foundation.Modules.ModuleKind.Documents) == true;
 
     private bool OpenChart(FolioEditor editor)
     {

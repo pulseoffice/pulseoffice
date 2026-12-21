@@ -217,7 +217,7 @@ public sealed class DeckRound109LayoutGalleryTests
         var services = new RibbonServices(
             new IconCatalog(), new FakeTextCatalog(), null, new RibbonStripLayout(), new RibbonReductionPlanner(),
             new RibbonSlotCatalog([new SplitGallerySlotFactory()]));
-        var context = new RibbonBuildContext(services, DesignTokens.For(InterfaceDensity.Compact), invoked.Add);
+        var context = new RibbonBuildContext(services, invoked.Add);
         var slot = new SplitGallerySlot(new RibbonItem(command, true, "New slide", null), RibbonShape.Large, RibbonForm.Full, context);
 
         slot.MainButton!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));

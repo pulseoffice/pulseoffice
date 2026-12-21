@@ -53,7 +53,6 @@ public sealed class SlidePickerView : UserControl, IDialogContent, IDialogFooter
         ArgumentNullException.ThrowIfNull(deck);
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(captions);
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
         var ratio = deck.Size.Width.Value > 0 ? (double)deck.Size.Height.Value / deck.Size.Width.Value : 9.0 / 16.0;
         var thumbnailWidth = TileWidth - 10;
         _gallery = new ThumbnailGallery<int>(
@@ -71,7 +70,7 @@ public sealed class SlidePickerView : UserControl, IDialogContent, IDialogFooter
                 TileWidth = TileWidth,
                 ThumbnailWidth = thumbnailWidth,
                 ThumbnailHeight = Math.Round(thumbnailWidth * ratio),
-                FrameRadius = metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = 4,
                 Scrolls = true,
                 MaxViewportHeight = 460,
@@ -79,20 +78,18 @@ public sealed class SlidePickerView : UserControl, IDialogContent, IDialogFooter
                 FilterPlaceholder = services.Texts["deck.navigate.goTo.search"],
                 EmptyText = services.Texts["deck.navigate.goTo.none"],
                 AccessibleName = explanation,
-            },
-            metrics);
+            });
         _gallery.Select(Math.Clamp(current, 0, Math.Max(0, deck.Slides.Count - 1)));
         _gallery.Invoked += (_, index) => Completed?.Invoke(this, index);
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock { Text = explanation, TextWrapping = TextWrapping.Wrap }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _gallery,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         Footer = new DialogFooter()
             .WithCancel(services.Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(services.Texts["deck.navigate.goTo.go"], () => Completed?.Invoke(this, _gallery.SelectedIndex >= 0 ? _gallery.SelectedIndex : null), primary: true);

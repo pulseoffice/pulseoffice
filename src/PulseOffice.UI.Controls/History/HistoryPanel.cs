@@ -35,17 +35,15 @@ public sealed class HistoryPanel : UserControl
     private IHistoryTimeline _timeline;
     private readonly ITextCatalog _texts;
     private readonly IHistoryStepNames _names;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ListBox _list = new() { SelectionMode = SelectionMode.Single };
     private bool _filling;
 
-    public HistoryPanel(IHistoryTimeline timeline, ITextCatalog texts, IHistoryStepNames names, InterfaceDensity density = InterfaceDensity.Compact,
+    public HistoryPanel(IHistoryTimeline timeline, ITextCatalog texts, IHistoryStepNames names,
         IHistoryTimelines? timelines = null)
     {
         _timeline = timeline ?? throw new ArgumentNullException(nameof(timeline));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _names = names ?? throw new ArgumentNullException(nameof(names));
-        _metrics = DesignTokens.For(density);
         _list.ItemTemplate = new FuncDataTemplate<HistoryRow>((row, _) => row is null ? null : Row(row));
         _list.SelectionChanged += (_, _) =>
         {
@@ -59,7 +57,7 @@ public sealed class HistoryPanel : UserControl
             args.Handled = true;
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Avalonia.Automation.AutomationProperties.SetName(_list, texts["panel.history.title"]);
-        Content = new Panels.PanelListFrame(_metrics, _list);
+        Content = new Panels.PanelListFrame(_list);
         _texts.LanguageChanged += (_, _) => Refill();
         AttachedToVisualTree += (_, _) =>
         {
@@ -104,12 +102,11 @@ public sealed class HistoryPanel : UserControl
         var text = new TextBlock
         {
             Text = row.Title,
-            FontSize = _metrics.FontSize,
             FontWeight = row.IsCurrent ? FontWeight.SemiBold : FontWeight.Normal,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(0, 2),
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         text.Themed(TextBlock.ForegroundProperty, row.IsUndone ? Palette.Keys.TextSecondary : Palette.Keys.TextPrimary);
         return text;
     }

@@ -21,6 +21,7 @@ internal sealed class OdtDrawingSession(System.Globalization.CultureInfo culture
 
 internal sealed class OdtDrawingWriter(ObjectWriterChain chain, OdfFormControlMapper controls) : OdtXml
 {
+    private readonly OdfRangeLinkCodec _rangeLinks = new();
     private readonly OdpElementRotation _rotation = new();
     private readonly OdtLogicalViewBox _viewBox = new();
 
@@ -86,7 +87,7 @@ internal sealed class OdtDrawingWriter(ObjectWriterChain chain, OdfFormControlMa
         if (properties is null) style.Add(properties = new XElement(Style + "graphic-properties"));
         foreach (var attribute in graphic.Attributes()) properties.SetAttributeValue(attribute.Name, attribute.Value);
         if (parentStyle is not null) style.SetAttributeValue(Style + "parent-style-name", parentStyle);
-        return built;
+        return _rangeLinks.Mark(built, content);
     }
 
     public XElement? Forms(PulseOffice.Document.Forms.FormDocumentSettings settings, OdtWriteSession session)

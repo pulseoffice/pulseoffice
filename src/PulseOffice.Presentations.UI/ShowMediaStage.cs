@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using PulseOffice.Localization;
 using PulseOffice.Platform.Media;
 using PulseOffice.Presentations;
@@ -14,18 +15,35 @@ public sealed record ShowMediaOptions(
     Func<string, bool, Task<MediaSession?>>? OpenSound = null,
     Action<MediaElement, Exception>? Failed = null);
 
+public sealed record ShowMediaLength(Slide Slide, string MediaId, int LengthMs);
+
 public sealed class ShowMediaStage
 {
     private readonly ShowMediaOptions? _options;
     private readonly Func<SlideElement, Rect> _bounds;
     private readonly Func<Point, SlideElement?>? _elementAt;
-    private readonly Dictionary<string, (MediaElement Element, MediaView View)> _playing = new(StringComparer.Ordinal);
-    private readonly MediaAutoPlay _autoPlay = new();
+    private readonly Dictionary<(Slide? Slide, string Id), ShownMedium> _shown = [];
+    private readonly HashSet<(Slide? Slide, string Id)> _handedOver = [];
     private readonly ITransitionSoundCues _cues;
     private SlideTransition? _left;
-    private int _generation;
+    private Slide? _slide;
     private int _soundGeneration;
     private MediaSession? _sound;
+
+    private sealed class ShownMedium(Slide? slide, MediaElement element)
+    {
+        public Slide? Slide => slide;
+
+        public MediaElement Element => element;
+
+        public MediaView? View { get; set; }
+
+        public bool Wanted { get; set; } = true;
+
+        public bool Dropped { get; set; }
+
+        public int SlidesPassed { get; set; }
+    }
 
     public ShowMediaStage(ShowMediaOptions? options, Func<SlideElement, Rect> bounds, Func<Point, SlideElement?>? elementAt = null)
         : this(options, bounds, new TransitionSoundCues(), elementAt)
@@ -41,51 +59,121 @@ public sealed class ShowMediaStage
         _options = options;
         _bounds = bounds;
         Layer = new Canvas { ZIndex = 4 };
+        Layer.SizeChanged += (_, _) => Relayout();
     }
 
     public Canvas Layer { get; }
 
+    public event EventHandler? Changed;
+
+    public event EventHandler<ShowMediaLength>? Measured;
+
+    public Func<MediaElement, bool>? TriggersOthers { get; set; }
+
     public bool Handles(SlideElement? element) => element is MediaElement && _options is not null;
 
-    public Task ActivateAsync(MediaElement media) => StartAsync(media, fallback: true);
+    public bool IsShown(string mediaId) => _shown.ContainsKey((_slide, mediaId));
 
-    public void StartAutomatic(Slide? slide)
-    {
-        if (slide is null || _options is null) return;
-        foreach (var media in _autoPlay.Starting(slide))
-            if (!_playing.ContainsKey(media.Id)) _ = StartAsync(media, fallback: false);
-    }
+    public bool Conceals(Slide? slide, string elementId) =>
+        _options is not null && slide?.Find(elementId) is MediaElement { HideWhenStopped: true } && !_shown.ContainsKey((slide, elementId));
 
-    private async Task StartAsync(MediaElement media, bool fallback)
+    public Task ActivateAsync(MediaElement media)
     {
         ArgumentNullException.ThrowIfNull(media);
-        if (_options is not { } options) return;
-        if (_playing.TryGetValue(media.Id, out var current))
+        return ToggleAsync(media, chosenByHand: true);
+    }
+
+    public void Enter(Slide? slide)
+    {
+        if (ReferenceEquals(slide, _slide)) return;
+        _slide = slide;
+        foreach (var medium in _shown.Values.ToList())
         {
-            current.View.Session.Toggle();
+            if (++medium.SlidesPassed >= medium.Element.StopAfterSlides) Drop(medium);
+            else if (medium.View is { } view) view.IsVisible = ReferenceEquals(medium.Slide, slide);
+        }
+    }
+
+    public void Perform(IEnumerable<AnimationEffect> effects)
+    {
+        ArgumentNullException.ThrowIfNull(effects);
+        if (_options is null) return;
+        foreach (var effect in effects)
+        {
+            if (_slide?.Find(effect.TargetId) is not MediaElement { Hidden: false } media) continue;
+            switch (effect.Preset)
+            {
+                case MediaPresets.Play: _ = PlayAsync(media); break;
+                case MediaPresets.TogglePause: _ = ToggleAsync(media, chosenByHand: false); break;
+                case MediaPresets.Stop: Stop(media.Id); break;
+            }
+        }
+    }
+
+    public void Stop(string mediaId)
+    {
+        if (_shown.TryGetValue((_slide, mediaId), out var medium)) Drop(medium);
+    }
+
+    private Task PlayAsync(MediaElement media)
+    {
+        if (!_shown.TryGetValue((_slide, media.Id), out var medium)) return OpenAsync(media, chosenByHand: false);
+        medium.Wanted = true;
+        if (medium.View is { Session.IsPlaying: false } view) view.Session.Start();
+        return Task.CompletedTask;
+    }
+
+    private Task ToggleAsync(MediaElement media, bool chosenByHand)
+    {
+        if (!_shown.TryGetValue((_slide, media.Id), out var medium)) return OpenAsync(media, chosenByHand);
+        if (medium.View is { } view) view.Session.Toggle();
+        else medium.Wanted = !medium.Wanted;
+        return Task.CompletedTask;
+    }
+
+    private async Task OpenAsync(MediaElement media, bool chosenByHand)
+    {
+        if (_options is not { } options) return;
+        var medium = new ShownMedium(_slide, media);
+        var key = (_slide, media.Id);
+        if (!chosenByHand && _handedOver.Contains(key)) return;
+        _shown[key] = medium;
+
+        var session = await Opened(options, media).ConfigureAwait(true);
+        if (medium.Slide is { } slide)
+            Measured?.Invoke(this, new ShowMediaLength(slide, media.Id, (int)Math.Clamp(session?.Window.Length.TotalMilliseconds ?? 1, 1, AnimationEffect.LongestTimingMs)));
+        if (medium.Dropped)
+        {
+            session?.Dispose();
             return;
         }
 
-        var generation = _generation;
-        var session = await Opened(options, media).ConfigureAwait(true);
         if (session is null)
         {
-            if (fallback) await FallBack(options, media).ConfigureAwait(true);
+            _shown.Remove(key);
+            _handedOver.Add(key);
+            if (medium.Wanted) await FallBack(options, media).ConfigureAwait(true);
             return;
         }
 
-        if (generation != _generation || _playing.ContainsKey(media.Id))
+        var view = new MediaView(session, options.Texts, media.Kind == MediaKind.Video && session.Playback.Info is { HasVideo: true })
         {
-            session.Dispose();
-            return;
-        }
-
-        var view = new MediaView(session, options.Texts, media.Kind == MediaKind.Video && session.Playback.Info is { HasVideo: true });
-        view.PassesPress = press => Yields(media, press.GetPosition(Layer));
-        _playing[media.Id] = (media, view);
+            IsVisible = ReferenceEquals(medium.Slide, _slide),
+        };
+        view.PassesPress = press => Yields(media, press.GetPosition(Layer)) || TriggersOthers?.Invoke(media) == true;
+        medium.View = view;
         Layer.Children.Add(view);
         Place(media, view);
-        session.Start();
+        if (media.HideWhenStopped || media.RewindWhenFinished || media.PlaysFullScreen)
+            session.Finished += (_, _) => OnInterfaceThread(() => Drop(medium));
+        if (medium.Wanted) session.Start();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static void OnInterfaceThread(Action run)
+    {
+        if (Dispatcher.UIThread.CheckAccess()) run();
+        else Dispatcher.UIThread.Post(run);
     }
 
     private static async Task<MediaSession?> Opened(ShowMediaOptions options, MediaElement media)
@@ -163,23 +251,36 @@ public sealed class ShowMediaStage
 
     public void Relayout()
     {
-        foreach (var (element, view) in _playing.Values) Place(element, view);
+        foreach (var medium in _shown.Values)
+            if (medium.View is { } view) Place(medium.Element, view);
     }
 
     public void Clear()
     {
-        _generation++;
-        foreach (var (_, view) in _playing.Values) view.Dispose();
-        _playing.Clear();
-        Layer.Children.Clear();
+        foreach (var medium in _shown.Values.ToList()) Drop(medium);
+    }
+
+    private void Drop(ShownMedium medium)
+    {
+        if (medium.Dropped) return;
+        medium.Dropped = true;
+        _shown.Remove((medium.Slide, medium.Element.Id));
+        if (medium.View is { } view)
+        {
+            Layer.Children.Remove(view);
+            view.Dispose();
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Place(MediaElement element, MediaView view)
     {
-        var bounds = _bounds(element);
+        var bounds = element.PlaysFullScreen ? new Rect(Layer.Bounds.Size) : _bounds(element);
         Canvas.SetLeft(view, bounds.X);
         Canvas.SetTop(view, bounds.Y);
         view.Width = Math.Max(1, bounds.Width);
         view.Height = Math.Max(1, bounds.Height);
+        view.ZIndex = element.PlaysFullScreen ? 1 : 0;
     }
 }

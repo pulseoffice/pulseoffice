@@ -49,7 +49,6 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
 {
     private const double Width = 260;
 
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private Popup? _popup;
     private TextBox? _editor;
     private bool _cancelled;
@@ -76,17 +75,17 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
         };
         Avalonia.Automation.AutomationProperties.SetName(editor, texts[$"comment.balloon.{request.Kind.ToString().ToLowerInvariant()}"]);
         if (mentions is not null && (request.People ?? (reviews is null ? null : () => reviews.People)) is { } people) mentions.Create().Attach(editor, people);
-        var hint = new TextBlock { Text = texts["comment.balloon.hint"], FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+        var hint = new TextBlock { Text = texts["comment.balloon.hint"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var surface = new Border
         {
             Width = Width,
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
-            Padding = new Thickness(_metrics.SpacingSmall),
             BoxShadow = BoxShadows.Parse("0 8 22 -6 #40101828"),
-            Child = new StackPanel { Spacing = _metrics.SpacingSmall, Orientation = Orientation.Vertical, Children = { editor, hint } },
-        };
+            Child = new StackPanel { Orientation = Orientation.Vertical, Children = { editor, hint } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);
         surface.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
@@ -97,10 +96,9 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
             PlacementAnchor = PopupAnchor.TopRight,
             PlacementGravity = PopupGravity.BottomRight,
             PlacementRect = request.Anchor.Target,
-            HorizontalOffset = _metrics.SpacingSmall,
             IsLightDismissEnabled = true,
             Child = surface,
-        };
+        }.Sized(Popup.HorizontalOffsetProperty, m => m.SpacingSmall);
         editor.AddHandler(InputElement.KeyDownEvent, (_, args) =>
         {
             if (args.Key == Key.Escape) Cancel();

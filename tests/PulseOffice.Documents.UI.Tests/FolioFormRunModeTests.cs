@@ -22,7 +22,7 @@ public sealed class FolioFormRunModeTests
         var design = new FormDesignMode();
         var events = new FolioFormEvents(design, new FormControlInteraction(), scene.Services.GetRequiredService<IFolioObjectEditing>(),
             null!, [], null!, null!, null!, null!, null!, NullLogger<FolioFormEvents>.Instance,
-            scene.Services.GetRequiredService<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>());
+            scene.Services.GetRequiredService<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>(), new FormFocusOrder(new FormControlCatalog()));
         return (scene, events, design);
     }
 
@@ -50,5 +50,26 @@ public sealed class FolioFormRunModeTests
 
         Assert.False(events.Activate(scene.Editor, new FolioControlPress("c1", 0.5, 0.5, 80, 20)));
         Assert.Equal(CheckState.Unchecked, State(scene));
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Automatic_focus_selects_the_first_control_and_typing_never_replaces_it() => FolioScene.Session.Dispatch(() =>
+    {
+        var (scene, events, design) = Prepare();
+        events.FocusFirst(scene.Editor, _ => null);
+        Assert.Null(scene.Editor.SelectedObjectId);
+
+        scene.Document.FormSettings = scene.Document.FormSettings with { AutomaticFocus = true };
+        events.FocusFirst(scene.Editor, _ => null);
+        Assert.Equal("c1", scene.Editor.SelectedObjectId);
+        Assert.True(events.HoldsKeyboard(scene.Editor));
+
+        scene.Type("x");
+        Assert.NotNull(scene.Document.Objects.Find("c1"));
+        scene.Type(" ");
+        Assert.Equal(CheckState.Checked, State(scene));
+
+        design.Set(true);
+        Assert.False(events.HoldsKeyboard(scene.Editor));
     }, CancellationToken.None);
 }

@@ -53,7 +53,7 @@ public sealed class Round280FormulaAssistTests
     private static (TextBox Box, LedgerFormulaAssist Assist, RecordingList List) Build()
     {
         var box = new TextBox();
-        var assist = new LedgerFormulaAssist(box, new Vocabulary(), Texts, () => true, DesignTokens.For(InterfaceDensity.Compact));
+        var assist = new LedgerFormulaAssist(box, new Vocabulary(), Texts, () => true);
         var list = new RecordingList();
         assist.List = list;
         return (box, assist, list);

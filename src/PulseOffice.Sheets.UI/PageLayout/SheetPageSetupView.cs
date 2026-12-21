@@ -41,7 +41,6 @@ public sealed class SheetPageSetupView
     private readonly SheetPageSetupInput _input;
     private readonly SheetPageSetupServices _services;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly List<PagePreview> _previews = [];
     private readonly IReadOnlyList<HeaderFooterField> _fields;
     private PageSetup _setup;
@@ -173,7 +172,7 @@ public sealed class SheetPageSetupView
         AutomationProperties.SetName(preview, _texts["page.preview"]);
         _previews.Add(preview);
         preview.Sketch = Sketch();
-        return new TwoPaneDialogLayout(_metrics) { Preview = preview };
+        return new TwoPaneDialogLayout() { Preview = preview };
     }
 
     private Control PageTab()
@@ -200,7 +199,7 @@ public sealed class SheetPageSetupView
         [
             new IconChoice("portrait", "folio.page.portrait", _texts["page.orientation.portrait"]),
             new IconChoice("landscape", "folio.page.landscape", _texts["page.orientation.landscape"]),
-        ], _services.Icons, _metrics, _texts["page.orientation"], _setup.Orientation == PageOrientation.Landscape ? 1 : 0, showLabels: true);
+        ], _services.Icons, _texts["page.orientation"], _setup.Orientation == PageOrientation.Landscape ? 1 : 0, showLabels: true);
         orientation.SelectionChanged += (_, index) => Change(_setup with { Orientation = index == 1 ? PageOrientation.Landscape : PageOrientation.Portrait });
         paper.Add(_texts["page.orientation"], orientation, editorWidth: 240);
 
@@ -209,7 +208,7 @@ public sealed class SheetPageSetupView
         [
             new IconChoice("scale", string.Empty, _texts["page.scale.percent"]),
             new IconChoice("fit", string.Empty, _texts["page.scale.fit"]),
-        ], null, _metrics, _texts["page.section.scaling"], _setup.FitsToPages ? 1 : 0, showLabels: true);
+        ], null, _texts["page.section.scaling"], _setup.FitsToPages ? 1 : 0, showLabels: true);
         scaling.Add(null, mode, DialogRowKind.Indented, editorWidth: 260);
 
         var percent = Measure("%", 10, 400, 5, Math.Round(_setup.Scale * 100), _texts["page.scale.percent"], presets: [50, 75, 100, 125, 150]);
@@ -223,7 +222,7 @@ public sealed class SheetPageSetupView
         tall.ValueCommitted += (_, _) => Fit();
         var wideRow = scaling.Add(_texts["page.scale.wide"], wide, editorWidth: 170);
         var tallRow = scaling.Add(_texts["page.scale.tall"], tall, editorWidth: 170);
-        var fitHelp = new HelpTip(_texts["page.scale.fitHelp"], _texts, _metrics);
+        var fitHelp = new HelpTip(_texts["page.scale.fitHelp"], _texts);
         var fitHelpRow = scaling.Add(null, fitHelp, DialogRowKind.Indented, editorWidth: 300);
 
         void ShowMode()
@@ -293,7 +292,7 @@ public sealed class SheetPageSetupView
         HeaderFooterZonesEditor Editor(string key, HeaderFooter content)
         {
             var editor = new HeaderFooterZonesEditor(_texts[key], new HeaderFooterZones(content.Left, content.Center, content.Right),
-                _fields, presets, _services.Tokens, _services.Icons, _texts, _metrics);
+                _fields, presets, _services.Tokens, _services.Icons, _texts);
             editor.Changed += (_, _) => Refresh();
             return editor;
         }
@@ -343,7 +342,7 @@ public sealed class SheetPageSetupView
         {
             Optional = true,
             Placeholder = _texts["page.printArea.placeholder"],
-        }, _texts, _metrics);
+        }, _texts);
         area.Add(_texts["page.printArea"], _area, editorWidth: 240);
         _repeatRows = Measure(_texts["page.repeat.rowsUnit"], 0, 100, 1, _input.RepeatRows, _texts["page.repeatRows"]);
         _repeatColumns = Measure(_texts["page.repeat.columnsUnit"], 0, 100, 1, _input.RepeatColumns, _texts["page.repeatColumns"]);
@@ -372,7 +371,7 @@ public sealed class SheetPageSetupView
         [
             new IconChoice("down", "ledger.print.downThenAcross", _texts["page.order.downThenAcross"]),
             new IconChoice("across", "ledger.print.acrossThenDown", _texts["page.order.acrossThenDown"]),
-        ], _services.Icons, _metrics, _texts["page.section.order"], _setup.Order == PageOrder.AcrossThenDown ? 1 : 0, showLabels: true);
+        ], _services.Icons, _texts["page.section.order"], _setup.Order == PageOrder.AcrossThenDown ? 1 : 0, showLabels: true);
         choice.SelectionChanged += (_, index) => Change(_setup with { Order = index == 1 ? PageOrder.AcrossThenDown : PageOrder.DownThenAcross });
         order.Add(null, choice, DialogRowKind.Indented, editorWidth: 320);
 
@@ -380,7 +379,7 @@ public sealed class SheetPageSetupView
         var firstNumber = Measure(string.Empty, 0, MaximumFirstPageNumber, 1, _setup.FirstPageNumber ?? 0, _texts["page.firstPageNumber"]);
         firstNumber.ValueCommitted += (_, value) => Change(_setup with { FirstPageNumber = Pages(value) });
         numbering.Add(_texts["page.firstPageNumber"], firstNumber, editorWidth: 170);
-        numbering.Add(null, new HelpTip(_texts["page.firstPageNumber.help"], _texts, _metrics), DialogRowKind.Indented, editorWidth: 300);
+        numbering.Add(null, new HelpTip(_texts["page.firstPageNumber.help"], _texts), DialogRowKind.Indented, editorWidth: 300);
 
         return layout;
     }
@@ -394,7 +393,7 @@ public sealed class SheetPageSetupView
 
     private MeasureField Measure(string unit, double minimum, double maximum, double step, double initial, string name, IReadOnlyList<double>? presets = null) =>
         new(new MeasureEntry(new MeasureOptions(unit, minimum, maximum, step) { Presets = presets ?? [] }, _services.Units, CultureInfo.CurrentCulture),
-            initial, _texts, _metrics, name, boxWidth: 56);
+            initial, _texts, name, boxWidth: 56);
 
     private static CheckBox Check(string caption, bool value, Action<bool> write)
     {

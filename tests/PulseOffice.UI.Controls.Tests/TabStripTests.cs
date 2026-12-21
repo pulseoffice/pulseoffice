@@ -14,7 +14,7 @@ public sealed class TabStripTests
 {
     private sealed class Names : TabStrip<string>
     {
-        public Names(DesignTokens.Metrics metrics) : base(metrics) => Height = 28;
+        public Names() => Height = 28;
 
         public List<int> Picked { get; } = [];
 
@@ -43,7 +43,7 @@ public sealed class TabStripTests
     [Fact]
     public Task Un_clic_sul_margine_di_una_scheda_la_sceglie_e_la_striscia_si_rimisura_perche_il_grassetto_cambia_le_larghezze() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var strip = new Names(DesignTokens.For(InterfaceDensity.Compact)) { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
+        var strip = new Names() { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
         strip.Show(["iiii", "-nascosta", "WWWWWWWWWWWW"]);
         var window = new Window { Width = 800, Height = 100, Content = strip };
         window.Show();

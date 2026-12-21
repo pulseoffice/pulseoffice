@@ -13,9 +13,9 @@ public sealed record SubtotalColumnsField(
     string Key, string Label, IReadOnlyList<string> Columns, IReadOnlyList<string> Functions, IReadOnlyList<SubtotalColumnChoice> Initial)
     : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new SubtotalColumnsEditor(this, metrics);
+        var editor = new SubtotalColumnsEditor(this);
         return new FormFieldEditor(editor, () => editor.Chosen) { Observe = touched => editor.Changed += (_, _) => touched() };
     }
 }
@@ -26,15 +26,15 @@ public sealed class SubtotalColumnsEditor : UserControl
 
     private readonly List<(CheckBox Use, ComboBox Function)> _rows = [];
 
-    public SubtotalColumnsEditor(SubtotalColumnsField field, DesignTokens.Metrics metrics)
+    public SubtotalColumnsEditor(SubtotalColumnsField field)
     {
         ArgumentNullException.ThrowIfNull(field);
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            ColumnSpacing = metrics.SpacingMedium,
-            RowSpacing = metrics.SpacingSmall,
-        };
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium)
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall);
 
         for (var index = 0; index < field.Columns.Count; index++)
         {
@@ -43,17 +43,16 @@ public sealed class SubtotalColumnsEditor : UserControl
             {
                 Content = field.Columns[index],
                 IsChecked = initial is not null,
-                FontSize = metrics.FontSize,
                 VerticalAlignment = VerticalAlignment.Center,
-            };
+            }.Sized(CheckBox.FontSizeProperty, m => m.FontSize);
             var function = new ComboBox
             {
                 ItemsSource = field.Functions,
                 SelectedIndex = Math.Clamp(initial?.Function ?? 0, 0, Math.Max(0, field.Functions.Count - 1)),
                 IsEnabled = initial is not null,
-                MinWidth = metrics.FontSize * 11,
-                FontSize = metrics.FontSize,
-            };
+            }
+                .Sized(ComboBox.MinWidthProperty, m => m.FontSize * 11)
+                .Sized(ComboBox.FontSizeProperty, m => m.FontSize);
             use.IsCheckedChanged += (_, _) =>
             {
                 function.IsEnabled = use.IsChecked == true;
@@ -73,8 +72,7 @@ public sealed class SubtotalColumnsEditor : UserControl
         {
             MaxHeight = ListHeight,
             Content = grid,
-            Padding = new Thickness(0, 0, metrics.SpacingSmall, 0),
-        };
+        }.Sized(ScrollViewer.PaddingProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
     }
 
     public event EventHandler? Changed;

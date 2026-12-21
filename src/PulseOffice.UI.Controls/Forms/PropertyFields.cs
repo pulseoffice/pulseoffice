@@ -11,15 +11,14 @@ namespace PulseOffice.UI.Controls.Forms;
 
 public sealed record InfoField(string Key, string Label, string Value) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
         var text = new SelectableTextBlock
         {
             Text = Value,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
-            FontSize = metrics.FontSize,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         return new FormFieldEditor(text, () => Value);
     }
 }
@@ -37,9 +36,9 @@ public sealed record CustomPropertiesField(string Key, string Label, IReadOnlyLi
 
     public Func<CustomPropertyItem, string?> Problem { get; init; } = _ => null;
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new CustomPropertiesEditor(texts, metrics, Initial, Kinds, YesNoKind, DateKind, Culture);
+        var editor = new CustomPropertiesEditor(texts, Initial, Kinds, YesNoKind, DateKind, Culture);
         return new FormFieldEditor(editor, () => editor.Rows.Where(item => item.Name.Trim().Length > 0).ToList(), Labelled: false)
         {
             ValidateAsync = () => Task.FromResult(editor.Validate(Problem)),
@@ -54,8 +53,8 @@ public sealed class CustomPropertiesEditor : ConditionRowsEditor<CustomPropertyI
     private readonly int? _dateKind;
     private readonly System.Globalization.CultureInfo _culture;
 
-    public CustomPropertiesEditor(ITextCatalog texts, DesignTokens.Metrics metrics, IReadOnlyList<CustomPropertyItem> initial, IReadOnlyList<string> kinds, int? yesNoKind = null, int? dateKind = null, System.Globalization.CultureInfo? culture = null)
-        : base(texts, metrics, new ConditionRowsLayout(
+    public CustomPropertiesEditor(ITextCatalog texts, IReadOnlyList<CustomPropertyItem> initial, IReadOnlyList<string> kinds, int? yesNoKind = null, int? dateKind = null, System.Globalization.CultureInfo? culture = null)
+        : base(texts, new ConditionRowsLayout(
             ["properties.custom.name", "properties.custom.value", "properties.custom.kind"], "*,*,Auto", "properties.custom.add", "properties.custom.empty"))
     {
         _kinds = kinds;
@@ -83,7 +82,7 @@ public sealed class CustomPropertiesEditor : ConditionRowsEditor<CustomPropertyI
         return first is null;
     }
 
-    protected override IConditionRowEditor<CustomPropertyItem> CreateEditor(CustomPropertyItem row) => new Editor(row, Texts, Metrics, _kinds, _yesNoKind, _dateKind, _culture);
+    protected override IConditionRowEditor<CustomPropertyItem> CreateEditor(CustomPropertyItem row) => new Editor(row, Texts, _kinds, _yesNoKind, _dateKind, _culture);
 
     private sealed class Editor : IConditionRowEditor<CustomPropertyItem>
     {
@@ -99,7 +98,7 @@ public sealed class CustomPropertiesEditor : ConditionRowsEditor<CustomPropertyI
         private readonly Button _pickDate;
         private readonly Calendar _calendar;
 
-        public Editor(CustomPropertyItem row, ITextCatalog texts, DesignTokens.Metrics metrics, IReadOnlyList<string> kinds, int? yesNoKind, int? dateKind, System.Globalization.CultureInfo culture)
+        public Editor(CustomPropertyItem row, ITextCatalog texts, IReadOnlyList<string> kinds, int? yesNoKind, int? dateKind, System.Globalization.CultureInfo culture)
         {
             _name = new TextBox { Text = row.Name, PlaceholderText = texts["properties.custom.name"] };
             _value = new TextBox { Text = row.Value, PlaceholderText = texts["properties.custom.value"] };
@@ -116,7 +115,7 @@ public sealed class CustomPropertiesEditor : ConditionRowsEditor<CustomPropertyI
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             Avalonia.Automation.AutomationProperties.SetName(_yesNo, texts["properties.custom.value"]);
-            _problem = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
+            _problem = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
             _dateKind = dateKind;
             _culture = culture;

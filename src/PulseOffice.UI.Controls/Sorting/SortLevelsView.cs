@@ -21,7 +21,6 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
     private readonly SortLevelsRequest _request;
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly StackPanel _rows = new() { Spacing = 2 };
     private readonly List<LevelRow> _shown = [];
     private readonly CheckBox _header;
@@ -31,22 +30,21 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
     private Button? _confirm;
     private readonly TextBlock _warning;
 
-    public SortLevelsView(SortLevelsRequest request, ITextCatalog texts, IIconCatalog icons, DesignTokens.Metrics metrics)
+    public SortLevelsView(SortLevelsRequest request, ITextCatalog texts, IIconCatalog icons)
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
-        _metrics = metrics;
         _direction = new CheckBox { Content = texts["sort.levels.leftToRight"], IsChecked = request.OffersDirection && request.LeftToRight, IsVisible = request.OffersDirection };
         Model = new SortLevelsModel(Math.Max(1, (LeftToRight ? request.RowHeaders : request.Headers).Count), request.Initial);
 
         _header = new CheckBox { Content = texts["sort.levels.hasHeader"], IsChecked = request.HasHeader, IsVisible = request.OffersHeaderChoice };
         _case = new CheckBox { Content = texts["sort.levels.caseSensitive"], IsChecked = request.CaseSensitive, IsVisible = request.OffersCase };
         _natural = new CheckBox { Content = texts["sort.levels.natural"], IsChecked = request.Natural, IsVisible = request.OffersNatural };
-        _warning = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
+        _warning = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
 
-        Actions = new PanelActionBar(icons, metrics,
+        Actions = new PanelActionBar(icons,
         [
             new PanelAction("add", "sort.level.add", texts["sort.levels.add"]),
             new PanelAction("copy", "sort.level.copy", texts["sort.levels.copy"]),
@@ -58,19 +56,18 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
         var list = new ScrollViewer
         {
-            MaxHeight = 6 * (metrics.ControlHeight + 2 * metrics.SpacingSmall + 2),
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
             Content = _rows,
             Padding = new Thickness(2),
-        };
+        }.Sized(ScrollViewer.MaxHeightProperty, m => 6 * (m.ControlHeight + 2 * m.SpacingSmall + 2));
         AutomationProperties.SetName(list, texts["sort.levels.list"]);
 
-        var layout = new TwoPaneDialogLayout(metrics)
+        var layout = new TwoPaneDialogLayout()
         {
-            Header = new HelpTip(texts[request.ExplanationKey ?? "sort.levels.explanation"], texts, metrics),
+            Header = new HelpTip(texts[request.ExplanationKey ?? "sort.levels.explanation"], texts),
         };
         var levels = layout.AddSection(texts["sort.levels.section"]);
-        levels.Add(null, new StackPanel { Spacing = metrics.SpacingSmall, Children = { new PanelListFrame(metrics, list), Actions, _warning } }, DialogRowKind.Wide);
+        levels.Add(null, new StackPanel { Children = { new PanelListFrame(list), Actions, _warning } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall), DialogRowKind.Wide);
         var options = layout.AddSection(texts["form.section.options"]);
         options.Add(null, _header, DialogRowKind.Indented);
         options.Add(null, _case, DialogRowKind.Indented);
@@ -99,7 +96,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
     public Control? Footer { get; }
 
-    public double? PreferredWidth => Math.Max(Layout.SuggestedWidth, (_request.CustomOrders.Count > 0 ? 63 : 52) * _metrics.FontSize);
+    public double? PreferredWidth => Math.Max(Layout.SuggestedWidth, (_request.CustomOrders.Count > 0 ? 63 : 52) * InterfaceMetrics.GetCurrent(this).FontSize);
 
     public TwoPaneDialogLayout Layout { get; }
 
@@ -211,25 +208,24 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
     {
         public LevelRow(SortLevelsView view, int index, IReadOnlyList<string> names)
         {
-            var metrics = view._metrics;
             var texts = view._texts;
             var level = view.Model.Levels[index];
 
             var label = new TextBlock
             {
                 Text = texts[index == 0 ? "sort.levels.first" : "sort.levels.then"],
-                FontSize = metrics.FontSize,
                 VerticalAlignment = VerticalAlignment.Center,
-                MinWidth = 6 * metrics.FontSize,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+                .Sized(TextBlock.MinWidthProperty, m => 6 * m.FontSize)
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
             Column = new ComboBox
             {
                 ItemsSource = names,
                 SelectedIndex = Math.Clamp(level.Column, 0, Math.Max(0, names.Count - 1)),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                MinWidth = 13 * metrics.FontSize,
-            };
+            }.Sized(ComboBox.MinWidthProperty, m => 13 * m.FontSize);
             AutomationProperties.SetName(Column, $"{label.Text} – {texts["sort.levels.column"]}");
 
             Order = new IconChoiceGroup(
@@ -237,9 +233,9 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                     new IconChoice("ascending", "sort.ascending", texts["sort.levels.ascending"]),
                     new IconChoice("descending", "sort.descending", texts["sort.levels.descending"]),
                 ],
-                view._icons, metrics, texts["sort.levels.order"], level.Descending ? 1 : 0, showLabels: true);
+                view._icons, texts["sort.levels.order"], level.Descending ? 1 : 0, showLabels: true);
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), ColumnSpacing = metrics.SpacingMedium };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
             grid.Children.Add(label);
             Grid.SetColumn(Column, 1);
             grid.Children.Add(Column);
@@ -252,8 +248,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                 {
                     ItemsSource = (IReadOnlyList<string>)[texts["sort.levels.noCustomOrder"], .. view._request.CustomOrders],
                     SelectedIndex = level.CustomOrder + 1,
-                    MaxWidth = 15 * metrics.FontSize,
-                };
+                }.Sized(ComboBox.MaxWidthProperty, m => 15 * m.FontSize);
                 AutomationProperties.SetName(Custom, texts["sort.levels.customOrder"]);
                 ToolTip.SetTip(Custom, texts["sort.levels.customOrder"]);
                 Grid.SetColumn(Custom, 3);
@@ -263,11 +258,11 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
             Frame = new Border
             {
-                Padding = new Thickness(metrics.SpacingSmall),
-                CornerRadius = new CornerRadius(metrics.RadiusTight),
                 Child = grid,
                 Background = Brushes.Transparent,
-            };
+            }
+                .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
+                .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
             Frame.AddHandler(InputElement.PointerPressedEvent, (_, _) => view.Model.Select(index), RoutingStrategies.Tunnel);
             Frame.AddHandler(InputElement.GotFocusEvent, (_, _) => view.Model.Select(index), RoutingStrategies.Bubble);
@@ -300,6 +295,6 @@ public sealed class SortLevelsDialog(IDialogService dialogs, ITextCatalog texts,
 {
     public Task<SortLevelsChoice?> AskAsync(SortLevelsRequest request, CancellationToken ct) =>
         dialogs.ShowAsync<SortLevelsChoice>(
-            new SortLevelsView(request, texts, icons, DesignTokens.For(InterfaceDensity.Compact)),
+            new SortLevelsView(request, texts, icons),
             new DialogOptions { TitleKey = request.TitleKey }, ct);
 }

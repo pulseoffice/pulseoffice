@@ -17,7 +17,6 @@ public sealed class BorderEditor : UserControl
     private readonly BorderEditorModel _model;
     private readonly ITextCatalog _texts;
     private readonly IBorderFramePainter _painter;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly List<(BorderPosition Position, ToggleButton Button)> _sides = [];
     private readonly ListBox _dashes;
     private readonly NumberBox _width;
@@ -26,13 +25,12 @@ public sealed class BorderEditor : UserControl
     private readonly StackPanel _stroke;
     private bool? _below;
 
-    public BorderEditor(BorderEditorModel model, ITextCatalog texts, IBorderFramePainter painter, IBorderSchemaGeometry geometry, DesignTokens.Metrics metrics)
+    public BorderEditor(BorderEditorModel model, ITextCatalog texts, IBorderFramePainter painter, IBorderSchemaGeometry geometry)
     {
         _model = model ?? throw new ArgumentNullException(nameof(model));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _painter = painter ?? throw new ArgumentNullException(nameof(painter));
         ArgumentNullException.ThrowIfNull(geometry);
-        _metrics = metrics;
 
         Schema = new BorderSchema(model, painter, geometry, texts["borderEditor.schema"], texts["borderEditor.schema.help"])
         {
@@ -54,22 +52,22 @@ public sealed class BorderEditor : UserControl
             if (_dashes.SelectedIndex >= 0) _model.SetDash(_model.Scope.Dashes[_dashes.SelectedIndex]);
         };
 
-        _width = new NumberBox(new NumberEntry(new NumericBounds(0.25, 12, 0.25), false, CultureInfo.CurrentCulture), model.Stroke.WidthPoints, metrics, unit: "pt", boxWidth: 56);
+        _width = new NumberBox(new NumberEntry(new NumericBounds(0.25, 12, 0.25), false, CultureInfo.CurrentCulture), model.Stroke.WidthPoints, unit: "pt", boxWidth: 56);
         AutomationProperties.SetName(_width, texts["borderEditor.width"]);
         _width.ValueCommitted += (_, value) => _model.SetWidth(value);
 
-        _colour = new ColorFieldControl(model.Stroke.ColorHex, false, texts, metrics);
+        _colour = new ColorFieldControl(model.Stroke.ColorHex, false, texts);
         AutomationProperties.SetName(_colour, texts["borderEditor.color"]);
         _colour.Changed += (_, _) => _model.SetColor(_colour.Value);
 
-        var left = new StackPanel { Spacing = metrics.SpacingSmall };
+        var left = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         left.Children.Add(Caption("borderEditor.presets"));
         left.Children.Add(Presets());
         left.Children.Add(Caption("borderEditor.schema"));
         left.Children.Add(Schema);
         left.Children.Add(Sides());
 
-        var right = new StackPanel { Spacing = metrics.SpacingSmall, MinWidth = StrokeWidth };
+        var right = new StackPanel { MinWidth = StrokeWidth }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (_dashes.IsVisible)
         {
             right.Children.Add(Caption("borderEditor.style"));
@@ -107,7 +105,7 @@ public sealed class BorderEditor : UserControl
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        Place(availableSize.Width < ToolsWidth + _metrics.SpacingLarge + StrokeWidth);
+        Place(availableSize.Width < ToolsWidth + InterfaceMetrics.GetCurrent(this).SpacingLarge + StrokeWidth);
         return base.MeasureOverride(availableSize);
     }
 
@@ -120,7 +118,7 @@ public sealed class BorderEditor : UserControl
         Grid.SetColumnSpan(_stroke, below ? 2 : 1);
         _stroke.HorizontalAlignment = below ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
         _stroke.Width = below ? ToolsWidth : double.NaN;
-        _stroke.Margin = below ? new Thickness(0, _metrics.SpacingMedium, 0, 0) : new Thickness(_metrics.SpacingLarge, 0, 0, 0);
+        _stroke.Sized(StackPanel.MarginProperty, m => below ? new Thickness(0, m.SpacingMedium, 0, 0) : new Thickness(m.SpacingLarge, 0, 0, 0));
     }
 
     private Control Presets()
@@ -191,9 +189,8 @@ public sealed class BorderEditor : UserControl
     private TextBlock Caption(string key) => new TextBlock
     {
         Text = _texts[key],
-        FontSize = _metrics.FontSizeSmall,
         FontWeight = FontWeight.SemiBold,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private int IndexOf(IReadOnlyList<BorderDash> dashes, BorderDash dash)
     {
@@ -211,7 +208,7 @@ public sealed class BorderEditor : UserControl
 
 public interface IBorderEditors
 {
-    BorderEditor Create(BorderFrameScope scope, BorderFrame initial, DesignTokens.Metrics metrics);
+    BorderEditor Create(BorderFrameScope scope, BorderFrame initial);
 }
 
 public sealed class BorderEditors(
@@ -226,6 +223,6 @@ public sealed class BorderEditors(
     {
     }
 
-    public BorderEditor Create(BorderFrameScope scope, BorderFrame initial, DesignTokens.Metrics metrics) =>
-        new(new BorderEditorModel(scope, initial, presets, editing), texts, painter, geometry, metrics);
+    public BorderEditor Create(BorderFrameScope scope, BorderFrame initial) =>
+        new(new BorderEditorModel(scope, initial, presets, editing), texts, painter, geometry);
 }

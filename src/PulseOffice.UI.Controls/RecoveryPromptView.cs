@@ -24,21 +24,18 @@ public sealed class RecoveryPromptView : UserControl, IDialogContent, IDialogFoo
     public Control? Footer { get; }
 
     public RecoveryPromptView(
-        IReadOnlyList<Entry> entries, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        IReadOnlyList<Entry> entries, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(texts);
 
-        var metrics = DesignTokens.For(density);
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         layout.Children.Add(new TextBlock
         {
             Text = texts["recovery.explanation"],
-            FontSize = metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         foreach (var entry in entries)
         {
@@ -50,9 +47,8 @@ public sealed class RecoveryPromptView : UserControl, IDialogContent, IDialogFoo
                 Content = new TextBlock
                 {
                     Text = entry.Title,
-                    FontSize = metrics.FontSize,
                     FontWeight = FontWeight.SemiBold,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
             };
             Avalonia.Automation.AutomationProperties.SetName(choice, entry.Title);
             _choices[entry.Id] = choice;
@@ -63,28 +59,27 @@ public sealed class RecoveryPromptView : UserControl, IDialogContent, IDialogFoo
                 Text = entry.OriginalPath is { } path
                     ? texts.Format("recovery.item.from", entry.SavedAt.ToLocalTime().ToString("g"), path)
                     : texts.Format("recovery.item.unsaved", entry.SavedAt.ToLocalTime().ToString("g")),
-                FontSize = metrics.FontSizeSmall,
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
             layout.Children.Add(new Border
             {
                 Child = row,
-                Padding = new Thickness(metrics.SpacingMedium),
-                CornerRadius = new CornerRadius(metrics.RadiusTight),
-            }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
+            }
+                .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+                .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+                .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
         }
 
         layout.Children.Add(new TextBlock
         {
             Text = texts["recovery.selectHint"],
-            FontSize = metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         Content = new ScrollViewer { Content = layout, MaxHeight = 420 };
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["recovery.later"], () => Completed?.Invoke(this, null))
             .WithAction(texts["recovery.discard"], () => Completed?.Invoke(this, false))
             .WithAction(texts["recovery.restore"], () => Completed?.Invoke(this, Selected()), primary: true);

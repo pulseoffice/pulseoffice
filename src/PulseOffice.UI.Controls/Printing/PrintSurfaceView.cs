@@ -19,6 +19,8 @@ public sealed record PrintTarget(string Id, string Name, bool IsDefault);
 public sealed record PrintChoice(string? PrinterId, bool ToFile, PrintJobOptions Options)
 {
     public PrintContent Content { get; init; } = new(0, Options.Comments, false);
+
+    public PrinterTicket Ticket { get; init; } = new();
 }
 
 public sealed record PrintPromptRequest(
@@ -30,7 +32,7 @@ public sealed record PrintPromptRequest(
 {
     public int InitialCopies { get; init; } = 1;
 
-    public bool InitialDuplex { get; init; }
+    public IPrinterConfiguration? Configuration { get; init; }
 
     public bool SupportsComments { get; init; }
 
@@ -74,7 +76,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
     private readonly CheckBox _brochure = new();
     private readonly ComboBox _paper = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _orientation = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly ComboBox _duplex = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly PrintPrinterSection _device;
     private readonly CheckBox _comments = new();
     private readonly CheckBox _markup = new();
     private readonly ComboBox _layout = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -100,18 +102,17 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
 
     private readonly bool _focusPages;
 
-    public PrintSurfaceView(PrintPromptRequest request, ITextCatalog texts, IPageCanvasFactory canvases, InterfaceDensity density = InterfaceDensity.Compact, bool focusPages = false)
+    public PrintSurfaceView(PrintPromptRequest request, ITextCatalog texts, IPageCanvasFactory canvases, bool focusPages = false)
     {
         _focusPages = focusPages;
-        _sheet = new PrintPreviewPane(texts, canvases, density) { MinHeight = 320, MinWidth = 260 };
+        _sheet = new PrintPreviewPane(texts, canvases) { MinHeight = 320, MinWidth = 260 };
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        var metrics = DesignTokens.For(density);
-        var parts = new DialogParts(metrics, null);
+        var parts = new DialogParts(null);
 
         _printer.ItemsSource = request.Targets.Select(target => target.Name).Append(texts["print.toPdf"]).ToList();
         _printer.SelectedIndex = request.Targets.Count == 0 ? 0 : Math.Max(request.Targets.ToList().FindIndex(target => target.IsDefault), 0);
-        _copies = new NumberBox(new NumberEntry(new NumericBounds(1, 999), true, System.Globalization.CultureInfo.CurrentCulture), request.InitialCopies, metrics);
+        _copies = new NumberBox(new NumberEntry(new NumericBounds(1, 999), true, System.Globalization.CultureInfo.CurrentCulture), request.InitialCopies);
         Avalonia.Automation.AutomationProperties.SetName(_copies, texts["print.copies"]);
         _range.PlaceholderText = texts["print.range.all"];
         _rangeError.Text = texts["print.range.invalid"];
@@ -122,8 +123,8 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         _perSheet.SelectedIndex = 0;
         _order.ItemsSource = new[] { texts["print.order.across"], texts["print.order.down"] };
         _order.SelectedIndex = 0;
-        _duplex.ItemsSource = new[] { texts["print.duplex.none"], texts["print.duplex.long"], texts["print.duplex.short"] };
-        _duplex.SelectedIndex = request.InitialDuplex && request.Capabilities.Duplex ? 1 : 0;
+        _device = new PrintPrinterSection(request.Configuration, request.Capabilities, texts);
+        _device.Changed += (_, _) => Update();
         _comments.IsChecked = request.InitialComments;
         _markup.IsChecked = request.InitialMarkup;
         _collate.IsChecked = request.InitialCollate;
@@ -137,50 +138,52 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         _layout.ItemsSource = request.Profile.Layouts;
         _layout.SelectedIndex = request.Profile.Layouts.Count == 0 ? -1 : Math.Clamp(request.Profile.InitialLayout, 0, request.Profile.Layouts.Count - 1);
 
-        var form = new StackPanel { Spacing = metrics.SpacingMedium, MinWidth = 300 };
-        form.Children.Add(Section(texts["print.section.printer"], metrics,
-            parts.Field(texts["print.printer"], _printer),
-            Row(metrics, parts.Field(texts["print.copies"], _copies), Check(_collate, texts["print.collate"]))));
-        form.Children.Add(Section(texts["print.section.pages"], metrics,
+        var form = new StackPanel { MinWidth = 300 }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
+        form.Children.Add(Section(texts["print.section.printer"],
+            [parts.Field(texts["print.printer"], _printer), _device.Properties,
+            Row(parts.Field(texts["print.copies"], _copies), Check(_collate, texts["print.collate"])), .. _device.Fields]));
+        form.Children.Add(Section(texts["print.section.pages"],
             request.Profile.Layouts.Count > 1 ? parts.Field(request.Profile.LayoutLabel, _layout) : new Border(),
             request.Profile.IncludeHiddenLabel is { } hidden ? Check(_hidden, hidden) : new Border(),
             parts.Field(texts["print.range"], _range), _rangeError,
             parts.Field(texts["print.subset"], _subset),
             Check(_reverse, texts["print.reverse"])));
-        form.Children.Add(Section(texts["print.section.layout"], metrics,
-            Row(metrics, parts.Field(texts["print.paper"], _paper), parts.Field(texts["print.orientation"], _orientation)),
+        form.Children.Add(Section(texts["print.section.layout"],
+            parts.Field(texts["print.paper"], _paper),
+            parts.Field(texts["print.orientation"], _orientation),
             parts.Field(texts["print.perSheet"], _perSheet),
             parts.Field(texts["print.order"], _order),
             Check(_borders, texts["print.borders"]),
-            Check(_brochure, texts["print.brochure"]),
-            request.Capabilities.Duplex ? parts.Field(texts["print.duplex"], _duplex) : new Border()));
+            Check(_brochure, texts["print.brochure"])));
         if (request.Profile.InitialScaling is { } scaling)
         {
-            _scaling = new PulseOffice.UI.Controls.Printing.PrintScalingSection(scaling, texts, metrics);
+            _scaling = new PulseOffice.UI.Controls.Printing.PrintScalingSection(scaling, texts);
             _scaling.ScalingChanged += (_, _) => Update();
-            form.Children.Add(Section(texts["page.section.scaling"], metrics, [.. _scaling.Fields]));
+            form.Children.Add(Section(texts["page.section.scaling"], [.. _scaling.Fields]));
         }
-        var content = Section(texts["print.section.content"], metrics,
+        var content = Section(texts["print.section.content"],
             Check(_graphics, texts["print.graphics"]),
             Check(_black, texts["print.blackText"]));
         if (request.SupportsMarkup) ((StackPanel)((Border)content).Child!).Children.Add(Check(_markup, texts["print.markup"]));
         if (request.SupportsComments) ((StackPanel)((Border)content).Child!).Children.Add(Check(_comments, texts["print.comments"]));
         form.Children.Add(content);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions($"{FormWidth},16,*") };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,16,*") };
         var scroller = new ScrollViewer
         {
             Content = form,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-        };
+        }.Sized(ScrollViewer.WidthProperty, m => FormWidth * m.DialogScale);
         Grid.SetColumn(scroller, 0);
         Grid.SetColumn(_sheet, 2);
         grid.Children.Add(scroller);
         grid.Children.Add(_sheet);
         Content = grid;
 
-        var footer = new DialogFooter(density)
+        var footer = new DialogFooter()
             .WithCancel(texts["print.close"], () => Completed?.Invoke(this, null));
         if (request.SaveDefaults is { } save && !request.SetupOnly)
             footer = footer.WithAction(texts["print.saveDefaults"], () => save(Choice()));
@@ -196,12 +199,23 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
 
         foreach (var box in new[] { _collate, _reverse, _borders, _brochure, _comments, _markup, _graphics, _black, _hidden })
             box.IsCheckedChanged += (_, _) => Update();
-        foreach (var combo in new[] { _paper, _orientation, _subset, _perSheet, _order, _duplex, _printer, _layout })
+        foreach (var combo in new[] { _paper, _orientation, _subset, _perSheet, _order, _layout })
             combo.SelectionChanged += (_, _) => Update();
+        _printer.SelectionChanged += (_, _) => ChoosePrinter();
         _copies.ValueCommitted += (_, _) => Update();
         _range.TextChanged += (_, _) => Update();
+        ChoosePrinter();
+    }
+
+    public PrintPrinterSection Device => _device;
+
+    private void ChoosePrinter()
+    {
+        _ = _device.ChooseAsync(PrinterId);
         Update();
     }
+
+    private string? PrinterId => _printer.SelectedIndex >= 0 && _printer.SelectedIndex < _request.Targets.Count ? _request.Targets[_printer.SelectedIndex].Id : null;
 
     private PrintJobOptions Options() => new()
     {
@@ -216,7 +230,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         Order = (SheetOrder)Math.Max(0, _order.SelectedIndex),
         SheetBorders = _borders.IsChecked == true,
         Brochure = _brochure.IsChecked == true,
-        Duplex = _request.Capabilities.Duplex ? (DuplexMode)Math.Max(0, _duplex.SelectedIndex) : DuplexMode.None,
+        Duplex = _device.Duplex,
         Graphics = _graphics.IsChecked == true,
         BlackText = _black.IsChecked == true,
         Comments = _request.SupportsComments && _comments.IsChecked == true,
@@ -228,7 +242,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         _perSheet.IsEnabled = !options.Brochure;
         _order.IsEnabled = !options.Brochure && options.PagesPerSheet > 1;
         _orientation.IsEnabled = !options.Brochure;
-        _duplex.IsEnabled = !options.Brochure;
+        _device.Brochure = options.Brochure;
         _collate.IsEnabled = options.Copies > 1;
         var content = ChosenContent(options);
         if (_source is null || _contentBuilt != content)
@@ -261,9 +275,8 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
 
     private PrintChoice Choice()
     {
-        var file = _printer.SelectedIndex < 0 || _printer.SelectedIndex >= _request.Targets.Count;
         var options = Options();
-        return new PrintChoice(file ? null : _request.Targets[_printer.SelectedIndex].Id, file, options) { Content = ChosenContent(options) };
+        return new PrintChoice(PrinterId, PrinterId is null, options) { Content = ChosenContent(options), Ticket = _device.Ticket };
     }
 
     private PrintContent ChosenContent(PrintJobOptions options) =>
@@ -278,15 +291,15 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
     private string PaperName(PaperSize paper) =>
         _texts.Format("print.paper.size", paper.Id.ToUpperInvariant(), (paper.Size.Width.ToCentimeters() * 10).ToString("0", System.Globalization.CultureInfo.CurrentCulture), (paper.Size.Height.ToCentimeters() * 10).ToString("0", System.Globalization.CultureInfo.CurrentCulture));
 
-    private Control Section(string title, DesignTokens.Metrics metrics, params Control[] children)
+    private Control Section(string title, params Control[] children)
     {
-        var stack = new StackPanel { Spacing = metrics.SpacingSmall };
-        stack.Children.Add(new TextBlock { Text = title, FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = metrics.FontSize });
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        stack.Children.Add(new TextBlock { Text = title, FontWeight = Avalonia.Media.FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         foreach (var child in children) stack.Children.Add(child);
         return new Border { Child = stack };
     }
 
-    private Control Row(DesignTokens.Metrics metrics, Control left, Control right)
+    private Control Row(Control left, Control right)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*") };
         Grid.SetColumn(left, 0);

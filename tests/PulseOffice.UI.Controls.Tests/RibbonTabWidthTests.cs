@@ -18,7 +18,7 @@ public sealed class RibbonTabWidthTests
     [InlineData(300)]
     public Task Every_tab_stays_inside_the_strip(double width) => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var strip = new RibbonTabStrip(DesignTokens.For(InterfaceDensity.Compact));
+        var strip = new RibbonTabStrip();
         var window = new Window { Width = width, Height = 100, Content = new StackPanel { Children = { strip } } };
         window.Show();
         strip.Show([.. Titles.Select(title => new RibbonTab(title, []))], null);

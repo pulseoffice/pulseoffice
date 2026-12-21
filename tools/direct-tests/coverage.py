@@ -239,7 +239,7 @@ DECK_IDS = {
     "object.ungroup": EDIT, "object.enterGroup": UI, "object.leaveGroup": UI, "object.delete": EDIT, "object.showHidden": UI,
     "object.rotateLeft": (C, "shapes-text", "shape_details.rotation", "deck_deck_Shapes rotationDegrees", ""),
     "object.rotateRight": (C, "shapes-text", "shape_details.rotation", "deck_deck_Shapes rotationDegrees", ""),
-    "object.mediaOptions": (C, "media-show", "probes deck.object.mediaOptions", "deck_deck_Shapes media (loop, muted, volume, autoPlay, trim, fades)", "trim and fades in PPTX only: ODF has no attribute for them (declared)"),
+    "object.mediaOptions": (C, "media-show", "probes deck.object.mediaOptions", "deck_deck_Shapes media (loop, muted, volume, start, startDelayMs, stopAfterSlides, hideWhenStopped, rewind, fullScreen, trim, fades)", "trim and fades in PPTX only: ODF has no attribute for them (declared)"),
     "object.openPackaged": UI, "object.positionSize": UI,
     "paragraph.bullets": (C, "layouts-masters", "texts", "deck_deck_Shapes", "bulleted outlines"),
     **{"paragraph." + tail: (C, "text-formatting", "paragraph_details.align", "deck_deck_Shapes paragraphs align", "text boxes aligned left, centre, right and justified")

@@ -53,6 +53,7 @@ internal static class SettingsComposition
         services.AddSingleton<IAccentPalette, ReadableAccentPalette>();
         services.AddSingleton<IHeaderPalette, ReadableHeaderPalette>();
         services.AddSingleton<IAccentService, AccentService>();
+        services.AddSingleton<IDensityService, DensityService>();
 
         services.AddSingleton<ISettingsProvider, ShellSettings>();
         services.AddSingleton<ISettingsProvider, WorkSessionSettings>();

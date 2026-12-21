@@ -45,7 +45,6 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
     private readonly IGalleryNavigator _navigator;
     private readonly IThumbnailPainter<TemplateCard> _painter;
     private readonly IPageCanvasFactory _canvases;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ContentControl _galleryHost = new();
     private readonly ContentControl _previewHost = new() { Width = 260, Height = 300 };
     private readonly TextBlock _name;
@@ -60,8 +59,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
     private TemplateCard? _selected;
 
     public TemplateGalleryView(
-        IReadOnlyList<TemplateCard> cards, ITextCatalog texts, IGalleryNavigator navigator, IPageCanvasFactory canvases,
-        InterfaceDensity density = InterfaceDensity.Compact, IThumbnailPainter<TemplateCard>? painter = null,
+        IReadOnlyList<TemplateCard> cards, ITextCatalog texts, IGalleryNavigator navigator, IPageCanvasFactory canvases, IThumbnailPainter<TemplateCard>? painter = null,
         TemplateFolderHint? emptyHint = null, string? initialModule = null)
     {
         _cards = cards ?? throw new ArgumentNullException(nameof(cards));
@@ -69,18 +67,17 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         _navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
         _canvases = canvases ?? throw new ArgumentNullException(nameof(canvases));
         _painter = painter ?? new TemplateThumbnailPainter(canvases);
-        _metrics = DesignTokens.For(density);
 
         var modules = cards.GroupBy(card => card.ModuleKey).Select(group => group.First()).ToList();
         var initial = modules.FindIndex(card => card.ModuleKey == initialModule) + 1;
         Filter = new IconChoiceGroup(
             [new IconChoice(AllKey, string.Empty, texts["template.filter.all"]),
              .. modules.Select(card => new IconChoice(card.ModuleKey, string.Empty, card.ModuleName))],
-            null, _metrics, texts["template.filter.module"], initial, showLabels: true);
+            null, texts["template.filter.module"], initial, showLabels: true);
         Filter.SelectionChanged += (_, _) => ShowGallery();
 
-        _name = new TextBlock { FontSize = _metrics.FontSize + 2, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
-        _moduleText = new TextBlock { FontSize = _metrics.FontSizeSmall, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
+        _name = new TextBlock { FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 2);
+        _moduleText = new TextBlock { FontWeight = FontWeight.SemiBold, Foreground = Brushes.White }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _module = new Border
         {
             Padding = new Thickness(7, 1),
@@ -88,32 +85,33 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
             HorizontalAlignment = HorizontalAlignment.Left,
             Child = _moduleText,
         };
-        _details = new TextBlock { FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+        _details = new TextBlock { TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _pages = new TextBlock { FontSize = _metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center, MinWidth = 60, TextAlignment = Avalonia.Media.TextAlignment.Center }
+        _pages = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MinWidth = 60, TextAlignment = Avalonia.Media.TextAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _previous = Small("‹", texts["template.preview.previous"], -1);
         _next = Small("›", texts["template.preview.next"], 1);
 
-        var paging = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = _metrics.SpacingSmall };
+        var paging = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         paging.Children.Add(_previous);
         paging.Children.Add(_pages);
         paging.Children.Add(_next);
 
-        var preview = new StackPanel { Spacing = _metrics.SpacingSmall, Width = 280 };
+        var preview = new StackPanel { Width = 280 }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         preview.Children.Add(new Border
         {
-            Padding = new Thickness(_metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             Child = _previewHost,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
         preview.Children.Add(paging);
         preview.Children.Add(_name);
         preview.Children.Add(_module);
         preview.Children.Add(_details);
 
         var left = new DockPanel { LastChildFill = true };
-        var filterRow = new Border { Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium), Child = Filter };
+        var filterRow = new Border { Child = Filter }.Sized(Border.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
         DockPanel.SetDock(filterRow, Dock.Top);
         left.Children.Add(filterRow);
         left.Children.Add(cards.Count == 0 && emptyHint is not null ? EmptyState(emptyHint) : _galleryHost);
@@ -124,7 +122,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         grid.Children.Add(preview);
         Content = grid;
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["template.create"], Confirm, out _confirm, primary: true);
 
@@ -139,26 +137,23 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
     {
         var panel = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             MaxWidth = 420,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         panel.Children.Add(new TextBlock
         {
             Text = _texts["template.empty.title"],
-            FontSize = _metrics.FontSize + 2,
             FontWeight = FontWeight.SemiBold,
             TextAlignment = Avalonia.Media.TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
-        });
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 2));
         panel.Children.Add(new TextBlock
         {
             Text = _texts.Format("template.empty.explanation", hint.Folder),
-            FontSize = _metrics.FontSizeSmall,
             TextAlignment = Avalonia.Media.TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         OpenFolderButton = new Button { Content = _texts["template.empty.openFolder"], HorizontalAlignment = HorizontalAlignment.Center };
         AutomationProperties.SetName(OpenFolderButton, _texts["template.empty.openFolder"]);
         OpenFolderButton.Click += (_, _) => hint.OpenFolder();
@@ -207,7 +202,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
                 MaxViewportHeight = 400,
                 Columns = 4,
                 AccessibleName = _texts["template.gallery"],
-            }, _metrics);
+            });
         Gallery.SelectionChanged += (_, card) => Show(card);
         Gallery.Invoked += (_, card) =>
         {
@@ -263,7 +258,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
 
     private Button Small(string caption, string name, int direction)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(10, 0), MinHeight = 22 };
+        var button = new Button { Content = caption, Padding = new Thickness(10, 0) }.Sized(Button.MinHeightProperty, m => m.ControlHeight - 4);
         button.Classes.Add("ribbon");
         AutomationProperties.SetName(button, name);
         ToolTip.SetTip(button, name);

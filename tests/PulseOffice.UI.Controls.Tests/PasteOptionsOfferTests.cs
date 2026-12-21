@@ -44,8 +44,7 @@ public sealed class PasteOptionsOfferTests
         var history = new UndoStack();
         history.Push(new DelegateAction("paste", () => { }, () => { }));
         var offer = new PasteOptionsOffer(new FixedHistory(history));
-        var metrics = PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact);
-        var button = new PasteOptionsButton(offer, new PulseOffice.Localization.TextCatalog(), null, metrics);
+        var button = new PasteOptionsButton(offer, new PulseOffice.Localization.TextCatalog(), null);
         var host = new Avalonia.Controls.Border { Width = 400, Height = 300 };
         var area = new Avalonia.Controls.Panel { Children = { host, button } };
         var window = new Avalonia.Controls.Window { Width = 400, Height = 300, Content = area };

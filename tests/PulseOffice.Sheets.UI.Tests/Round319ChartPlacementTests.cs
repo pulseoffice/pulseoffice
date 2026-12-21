@@ -17,7 +17,7 @@ public sealed class Round319ChartPlacementTests
         var workbook = Workbook.CreateDefault();
         var engine = new ServiceCollection().AddSheetsEngine().BuildServiceProvider().GetRequiredService<ICalculationEngineFactory>().Create(workbook);
         var viewport = new PulseOffice.Sheets.UI.GridParts.GridViewport(engine,
-            PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact), 0, () => new Avalonia.Size(800, 600), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
+            0, () => new Avalonia.Size(800, 600), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
         var placed = new PlacedObject
         {
             Id = "g",

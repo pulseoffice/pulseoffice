@@ -124,7 +124,7 @@ public sealed class RibbonGroupView : ContentControl
         var label = new TextBlock
         {
             Text = _group.Title.ToUpperInvariant(),
-            FontSize = Math.Max(9, Context.Metrics.FontSizeSmall - 1),
+            FontSize = Context.Metrics.FontSizeTiny,
             LetterSpacing = 0.6,
             Height = _items.GroupLabelHeight,
             HorizontalAlignment = HorizontalAlignment.Center,

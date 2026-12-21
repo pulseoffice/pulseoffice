@@ -44,7 +44,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
         _field.ItemTemplate = _fitted.Trimmed;
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
-        _editor.Spacing = kit.Metrics.SpacingSmall;
+        _editor.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         AutomationProperties.SetName(_field, kit["pivot.settings.field"]);
         _field.SelectionChanged += (_, _) =>
         {
@@ -56,11 +56,10 @@ public sealed class PivotFieldSettingsPanel : UserControl
         var options = TableOptions();
         var fieldColumn = new StackPanel
         {
-            Spacing = kit.Metrics.SpacingSmall,
             Children = { kit.Caption("pivot.settings.title"), Row("pivot.settings.field", _field), _editor },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         _field.MinWidth = 0;
-        Content = new StackPanel { Spacing = kit.Metrics.SpacingLarge, Children = { fieldColumn, options } };
+        Content = new StackPanel { Children = { fieldColumn, options } }.Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
 
         _model.Changed += (_, _) => Refresh();
         Refresh();
@@ -129,7 +128,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
     {
         var mode = Choice("pivot.settings.showAs", DisplayModes.Select(item => _kit["pivot.showAs." + Camel(item.ToString())]), Array.IndexOf(DisplayModes, field.DisplayMode));
         var baseColumns = _model.In(PivotArea.Row).Concat(_model.In(PivotArea.Column)).Where(index => !_model.IsCalculated(index)).ToList();
-        var bases = baseColumns.Select(index => _model.Columns[index]).ToList();
+        var bases = baseColumns.Select(_model.NameOf).ToList();
         var baseField = Choice("pivot.settings.baseField", bases, Math.Max(0, bases.IndexOf(field.BaseField ?? string.Empty)));
         var baseItem = Choice("pivot.settings.baseItem", [], 0);
         var itemKeys = new List<string>();
@@ -254,6 +253,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
             _model.Configure(column, current => current with
             {
                 DateGrouping = chosen,
+                DatePartOnly = chosen != DateGrouping.None && current.DatePartOnly,
                 NumericGroupInterval = chosen == DateGrouping.None ? current.NumericGroupInterval : null,
                 ExcludedValues = [],
             });
@@ -414,7 +414,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
         }
 
         _editor.Children.Add(_kit.Caption("pivot.settings.items"));
-        _editor.Children.Add(new PanelListFrame(_kit.Metrics, new ScrollViewer { MaxHeight = 140, Content = list, Padding = new Thickness(6, 4) }));
+        _editor.Children.Add(new PanelListFrame(new ScrollViewer { MaxHeight = 140, Content = list, Padding = new Thickness(6, 4) }));
     }
 
     private Control TableOptions()
@@ -435,9 +435,8 @@ public sealed class PivotFieldSettingsPanel : UserControl
         blank.IsCheckedChanged += (_, _) => _model.Options = _model.Options with { BlankRows = blank.IsChecked == true };
         var panel = new StackPanel
         {
-            Spacing = _kit.Metrics.SpacingSmall,
             Children = { _kit.Caption("pivot.settings.table") },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         panel.Children.AddRange([layout.Row, rows, columns, repeat, blank]);
         return panel;
     }
@@ -479,7 +478,11 @@ public sealed class PivotFieldSettingsPanel : UserControl
         return new StackPanel
         {
             Spacing = 2,
-            Children = { new TextBlock { Text = _kit[labelKey], TextWrapping = Avalonia.Media.TextWrapping.Wrap }, editor },
+            Children =
+            {
+                new TextBlock { Text = _kit[labelKey], TextWrapping = Avalonia.Media.TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
+                editor,
+            },
         };
     }
 

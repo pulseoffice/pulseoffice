@@ -24,9 +24,10 @@ internal sealed class ShellWindowKeys(
     IShortcutDispatcher shortcuts,
     IDocumentKeyScope keys,
     IWindowRegionCycle regionCycle,
-    IDocumentWorkspace workspace)
+    IDocumentWorkspace workspace,
+    IFullScreenMode fullScreen)
 {
-    private readonly FullScreenEscape _fullScreenEscape = new();
+    private readonly FullScreenEscape _fullScreenEscape = new(fullScreen);
 
     private readonly DocumentCycleKeys _documentCycleKeys = new();
 
@@ -38,8 +39,7 @@ internal sealed class ShellWindowKeys(
             e.Handled = true;
             return;
         }
-        if (textEditing.IsEditingText(window)) return;
-        if (CyclesDocuments(e)) return;
+        if (CyclesDocuments(e) || textEditing.IsEditingText(window)) return;
 
         KeyDown(sender, e);
     }

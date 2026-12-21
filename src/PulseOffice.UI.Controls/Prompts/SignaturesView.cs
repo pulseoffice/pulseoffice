@@ -29,35 +29,33 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
     private readonly PulseOffice.UI.Controls.Panels.ExpanderAccordion _details = new();
     private bool _signing;
 
-    public SignaturesView(IReadOnlyList<SignatureRow> rows, ICertificateChoices certificates, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact)
+    public SignaturesView(IReadOnlyList<SignatureRow> rows, ICertificateChoices certificates, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
 
-        var layout = new TwoPaneDialogLayout(metrics) { Header = new HelpTip(texts["signature.view.explanation"], texts, metrics) };
+        var layout = new TwoPaneDialogLayout() { Header = new HelpTip(texts["signature.view.explanation"], texts) };
 
         var present = layout.AddSection(texts["signature.view.present"]);
         if (rows.Count == 0)
         {
-            present.Add(null, new TextBlock { Text = texts["signature.none"], FontSize = metrics.FontSizeSmall }
+            present.Add(null, new TextBlock { Text = texts["signature.none"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), DialogRowKind.Wide);
         }
         else
         {
-            var list = new StackPanel { Spacing = 2, Margin = new Thickness(metrics.SpacingSmall) };
-            foreach (var row in rows) list.Children.Add(Row(row, metrics, texts));
-            present.Add(null, new PanelListFrame(metrics, list), DialogRowKind.Wide, editorWidth: 520);
+            var list = new StackPanel { Spacing = 2 }.Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall));
+            foreach (var row in rows) list.Children.Add(Row(row, texts));
+            present.Add(null, new PanelListFrame(list), DialogRowKind.Wide, editorWidth: 520);
         }
 
         var sign = layout.AddSection(texts["signature.view.add"]);
-        _picker = new CertificatePicker(certificates, texts, metrics);
+        _picker = new CertificatePicker(certificates, texts);
         sign.Add(null, _picker, DialogRowKind.Wide, editorWidth: _picker.NaturalWidth);
 
         Content = layout;
 
-        var footer = new DialogFooter(density).WithCancel(texts["prompt.close"], () => Completed?.Invoke(this, null));
+        var footer = new DialogFooter().WithCancel(texts["prompt.close"], () => Completed?.Invoke(this, null));
         if (rows.Count > 0) footer = footer.WithAction(texts["signature.removeAll"], () => Completed?.Invoke(this, new SignatureRequest(SignatureRequestKind.RemoveAll)));
         Footer = footer.WithAction(texts["signature.add"], () => _ = SignAsync(), primary: true);
     }
@@ -81,7 +79,7 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
         }
     }
 
-    private Control Row(SignatureRow row, DesignTokens.Metrics metrics, ITextCatalog texts)
+    private Control Row(SignatureRow row, ITextCatalog texts)
     {
         var colour = row.Health switch
         {
@@ -94,19 +92,18 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
 
         var text = new StackPanel { Spacing = 1 };
         text.Children.Add(new TextBlock { Text = row.Signer, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-        text.Children.Add(new TextBlock { Text = row.StatusText, FontSize = metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, colour));
+        text.Children.Add(new TextBlock { Text = row.StatusText }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, colour));
         text.Children.Add(new TextBlock
         {
             Text = texts.Format("signature.view.details",
                 row.SignedOn.LocalDateTime.ToString("g", CultureInfo.CurrentCulture), row.Issuer,
                 row.NotAfter.LocalDateTime.ToString("d", CultureInfo.CurrentCulture)),
-            FontSize = metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
-        text.Children.Add(Details(row, metrics, texts));
+        text.Children.Add(Details(row, texts));
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingMedium, Margin = new Thickness(metrics.SpacingSmall) };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium).Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall));
         Grid.SetColumn(text, 1);
         grid.Children.Add(badge);
         grid.Children.Add(text);
@@ -114,9 +111,9 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
         return grid;
     }
 
-    private Expander Details(SignatureRow row, DesignTokens.Metrics metrics, ITextCatalog texts)
+    private Expander Details(SignatureRow row, ITextCatalog texts)
     {
-        var table = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingMedium, RowSpacing = 2 };
+        var table = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowSpacing = 2 }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
         (string Label, string Value)[] entries =
         [
             (texts["signature.detail.subject"], row.Signer),
@@ -130,8 +127,8 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
         {
             var index = table.RowDefinitions.Count;
             table.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            var name = new TextBlock { Text = label, FontSize = metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-            var content = new SelectableTextBlock { Text = value, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap };
+            var name = new TextBlock { Text = label }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            var content = new SelectableTextBlock { Text = value, TextWrapping = TextWrapping.Wrap }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSizeSmall);
             Grid.SetRow(name, index);
             Grid.SetRow(content, index);
             Grid.SetColumn(content, 1);
@@ -144,7 +141,6 @@ public sealed class SignaturesView : UserControl, IDialogContent, IDialogFooterO
             Header = texts["signature.detail.heading"],
             Content = table,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            Margin = new Thickness(0, metrics.SpacingSmall, 0, 0),
-        });
+        }.Sized(Expander.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0)));
     }
 }

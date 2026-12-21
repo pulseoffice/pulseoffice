@@ -83,7 +83,7 @@ public sealed class ShellDocumentCommands(
 
         var action = await dialogs.ShowAsync<PulseOffice.UI.Controls.Prompts.VersionAction>(
             new PulseOffice.UI.Controls.Prompts.VersionsView(
-                [.. versions.All.Select(version => new PulseOffice.UI.Controls.Prompts.VersionRow(version.Name, version.Created, version.Author, version.Comment))],
+                [.. versions.All.Select(version => new PulseOffice.UI.Controls.Prompts.VersionRow(version.Title, version.Created, version.Author, version.Comment))],
                 texts),
             new DialogOptions { TitleKey = "command.shell.file.versions.title", PreferredWidth = 620 },
             ct).ConfigureAwait(true);
@@ -96,7 +96,7 @@ public sealed class ShellDocumentCommands(
         {
             var confirmed = await dialogs.ShowAsync<object>(
                 new ChoicePromptView(
-                    texts.Format("versions.delete.question", chosen.Name),
+                    texts.Format("versions.delete.question", chosen.Title),
                     texts["versions.delete.explanation"],
                     [
                         new PromptChoice(texts["versions.deleteSelected"], true, IsDefault: true),
@@ -113,7 +113,7 @@ public sealed class ShellDocumentCommands(
                 texts["versions.action"],
                 () => versions.Remove(chosen.Name),
                 () => versions.Restore(at, chosen)));
-            status.Report(texts.Format("versions.deleted", chosen.Name));
+            status.Report(texts.Format("versions.deleted", chosen.Title));
             return;
         }
 
@@ -122,13 +122,13 @@ public sealed class ShellDocumentCommands(
             var comparison = await WithVersionFileAsync(chosen, module, path => Task.FromResult(module.CompareVersion(document, path)), ct).ConfigureAwait(true);
             if (comparison is null)
             {
-                status.Report(texts.Format("versions.compare.failed", chosen.Name), NotificationSeverity.Error);
+                status.Report(texts.Format("versions.compare.failed", chosen.Title), NotificationSeverity.Error);
                 return;
             }
 
             var answer = await dialogs.ShowAsync<PulseOffice.UI.Controls.Prompts.VersionComparisonAnswer>(
                 new PulseOffice.UI.Controls.Prompts.VersionComparisonView(comparison, texts),
-                new DialogOptions { TitleKey = "versions.compare.title", TitleArguments = [chosen.Comment.Length > 0 ? chosen.Comment : chosen.Name], PreferredWidth = 760 },
+                new DialogOptions { TitleKey = "versions.compare.title", TitleArguments = [chosen.Title], PreferredWidth = 760 },
                 ct).ConfigureAwait(true);
             if (answer is not { OpenAlongside: true }) return;
             action = action with { Kind = PulseOffice.UI.Controls.Prompts.VersionActionKind.Open };
@@ -137,7 +137,7 @@ public sealed class ShellDocumentCommands(
         if (chosen is not null && action.Kind == PulseOffice.UI.Controls.Prompts.VersionActionKind.Open)
         {
             if (await WithVersionFileAsync(chosen, module, path => openRouter.OpenAsNewAsync(path, ct), ct).ConfigureAwait(true))
-                status.Report(texts.Format("versions.opened", chosen.Name));
+                status.Report(texts.Format("versions.opened", chosen.Title));
             return;
         }
 
@@ -164,7 +164,7 @@ public sealed class ShellDocumentCommands(
             () => versions.Restore(position, saved),
             () => versions.Remove(saved.Name)));
 
-        status.Report(texts.Format("versions.saved", saved.Name), NotificationSeverity.Success);
+        status.Report(texts.Format("versions.saved", saved.Title), NotificationSeverity.Success);
     }
 
     private async Task ShareAsync(CancellationToken ct)

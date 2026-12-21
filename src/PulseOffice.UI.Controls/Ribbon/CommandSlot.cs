@@ -20,6 +20,7 @@ public sealed class CommandSlot : RibbonSlot
 
     private readonly RibbonShape _shape;
     private Button? _button;
+    private string? _title;
 
     public CommandSlot(RibbonItem item, RibbonShape shape, RibbonForm form, RibbonBuildContext context)
         : base(item, form, context)
@@ -37,6 +38,7 @@ public sealed class CommandSlot : RibbonSlot
             RibbonShape.Tile => Tile(),
             _ => Small(),
         };
+        _title = Item.Title;
 
         _button.Click += (_, _) => Context.Invoke(Item.Command);
         if (Item.Command.AcceptsDoubleClick) _button.DoubleTapped += (_, _) => Context.Invoke(Item.Command, new DoubleClickInvocation());
@@ -46,6 +48,8 @@ public sealed class CommandSlot : RibbonSlot
     protected override void Update()
     {
         if (_button is null) return;
+
+        if (_title != Item.Title) Content = Build();
 
         _button.Classes.Set("checked", Item.IsChecked == true);
         ToolTip.SetTip(_button, Context.Tooltip(Item));

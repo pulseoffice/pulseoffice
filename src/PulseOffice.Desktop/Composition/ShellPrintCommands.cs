@@ -17,6 +17,7 @@ public sealed class ShellPrintCommands(
     IDocumentWorkspace workspace,
     IDocumentOperationsCatalog operations,
     IPrintPreferences preferences,
+    PulseOffice.UI.Controls.Printing.IPrinterConfiguration configuration,
     IPdfExporter exporter,
     IPrintServiceProvider printing,
     IDialogService dialogs,
@@ -235,7 +236,7 @@ public sealed class ShellPrintCommands(
             new PrintSurfaceView(new PrintPromptRequest(targets, capabilities, Build, imposition, ranges)
             {
                 InitialCopies = preferences.Copies,
-                InitialDuplex = preferences.Duplex,
+                Configuration = configuration,
                 InitialCollate = preferences.Collate,
                 SaveDefaults = chosen => SaveDefaults(chosen, targets),
                 ExportPdf = () => exportPdf = true,
@@ -280,6 +281,7 @@ public sealed class ShellPrintCommands(
             }
         }
 
+        if (choice.PrinterId is { } printer) configuration.Remember(printer, choice.Ticket);
         var printed = await service.PrintAsync(new PrintRequest
         {
             FilePath = file,
@@ -292,6 +294,7 @@ public sealed class ShellPrintCommands(
                 DuplexMode.ShortEdge => PrintSides.ShortEdge,
                 _ => PrintSides.OneSided,
             },
+            Ticket = choice.Ticket,
             JobName = name,
             Pages = rasterizer.Pages(imposed),
         }, ct).ConfigureAwait(true);
@@ -318,10 +321,12 @@ public sealed class ShellPrintCommands(
 
     private void SaveDefaults(PrintChoice choice, IReadOnlyList<PrintTarget> targets)
     {
-        if (!choice.ToFile && choice.PrinterId is { } id) preferences.PrinterId = id;
-        preferences.Copies = choice.Options.Copies;
-        preferences.Collate = choice.Options.Collate;
-        preferences.Duplex = choice.Options.Duplex != DuplexMode.None;
+        if (!choice.ToFile && choice.PrinterId is { } id)
+        {
+            configuration.Remember(id, choice.Ticket);
+        }
+
+        preferences.Save(choice.PrinterId ?? preferences.PrinterId, choice.Options.Copies, choice.Options.Collate);
         var name = targets.FirstOrDefault(target => target.Id == preferences.PrinterId)?.Name;
         status.Report(name is null ? texts["print.defaultsSaved"] : texts.Format("printer.chosen", name), NotificationSeverity.Success);
     }
@@ -347,7 +352,7 @@ public sealed class ShellPrintCommands(
             new PrintSurfaceView(new PrintPromptRequest(targets, service.Capabilities, _ => blank, imposition, ranges)
             {
                 InitialCopies = preferences.Copies,
-                InitialDuplex = preferences.Duplex,
+                Configuration = configuration,
                 InitialCollate = preferences.Collate,
                 Papers = papers.All,
                 SetupOnly = true,

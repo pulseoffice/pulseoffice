@@ -19,11 +19,10 @@ public sealed class BorderAndFillEditorTests
     private static UiThreadSession Session => MacroEventsViewTests.Session;
 
     private readonly TextCatalog _texts = new(UiLanguage.Italian);
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
     private (Window Window, BorderEditor Editor) OpenBorders(BorderFrameScope scope, BorderFrame? initial = null)
     {
-        var editor = new BorderEditors(_texts).Create(scope, initial ?? BorderFrame.Empty, _metrics);
+        var editor = new BorderEditors(_texts).Create(scope, initial ?? BorderFrame.Empty);
         var window = new Window { Width = 700, Height = 500, Content = editor };
         window.Show();
         Dispatcher.UIThread.RunJobs();
@@ -32,7 +31,7 @@ public sealed class BorderAndFillEditorTests
 
     private (Window Window, FillEditor Editor) OpenFill(ShapeFill fill, params FillPage[] pages)
     {
-        var editor = new FillEditors(_texts).Create(fill, new FillEditorOptions(pages), _metrics);
+        var editor = new FillEditors(_texts).Create(fill, new FillEditorOptions(pages));
         var window = new Window { Width = 800, Height = 600, Content = editor };
         window.Show();
         Dispatcher.UIThread.RunJobs();
@@ -42,7 +41,7 @@ public sealed class BorderAndFillEditorTests
     [Fact]
     public Task In_a_narrow_column_the_line_settings_go_below_the_frame() => Session.Dispatch(() =>
     {
-        var editor = new BorderEditors(_texts).Create(new BorderFrameScope(true, true, false), BorderFrame.Empty, _metrics);
+        var editor = new BorderEditors(_texts).Create(new BorderFrameScope(true, true, false), BorderFrame.Empty);
 
         editor.Measure(new Size(250, double.PositiveInfinity));
         Assert.True(editor.IsStacked);
@@ -53,8 +52,8 @@ public sealed class BorderAndFillEditorTests
     [Fact]
     public Task A_solid_background_field_gives_back_its_colour_or_nothing() => Session.Dispatch(() =>
     {
-        var coloured = new SolidBackgroundField("background", "Sfondo", new FillEditors(_texts), "#eeeeee").Create(_texts, _metrics);
-        var empty = new SolidBackgroundField("background", "Sfondo", new FillEditors(_texts), null).Create(_texts, _metrics);
+        var coloured = new SolidBackgroundField("background", "Sfondo", new FillEditors(_texts), "#eeeeee").Create(_texts);
+        var empty = new SolidBackgroundField("background", "Sfondo", new FillEditors(_texts), null).Create(_texts);
         var changed = 0;
         coloured.Observe!(() => changed++);
 

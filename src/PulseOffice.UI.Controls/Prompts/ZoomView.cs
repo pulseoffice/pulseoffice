@@ -27,24 +27,22 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
     private readonly ZoomGlyph _glyph = new() { Width = 200, Height = 140 };
     private bool _syncing;
 
-    public ZoomView(ZoomRequest request, ITextCatalog texts, IMeasureUnits units, IIconCatalog? icons, CultureInfo culture,
-        InterfaceDensity density = InterfaceDensity.Compact)
+    public ZoomView(ZoomRequest request, ITextCatalog texts, IMeasureUnits units, IIconCatalog? icons, CultureInfo culture)
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _glyph.PageAspect = request.PageAspect;
         _glyph.Slides = request.Slides;
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
 
         _presets = [.. Presets.Where(value => value >= request.MinimumPercent && value <= request.MaximumPercent)];
         _percentages = new IconChoiceGroup(
             [.. _presets.Select(value => new IconChoice(value.ToString(culture), string.Empty, $"{value.ToString(culture)} %"))],
-            null, metrics, texts["zoom.presets"], -1, showLabels: true);
+            null, texts["zoom.presets"], -1, showLabels: true);
 
         if (request.Fits.Count > 0)
             _fits = new IconChoiceGroup(
                 [.. request.Fits.Select(fit => new IconChoice(fit.ToString(), FitIcon(fit), texts[$"zoom.fit.{fit.ToString().ToLowerInvariant()}"]))],
-                icons, metrics, texts["zoom.fits"], -1, showLabels: true);
+                icons, texts["zoom.fits"], -1, showLabels: true);
 
         _percent = new MeasureField(
             new MeasureEntry(new MeasureOptions("%", request.MinimumPercent, request.MaximumPercent, 5)
@@ -53,14 +51,14 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
                 Integer = true,
                 ShowSlider = true,
             }, units, culture),
-            Math.Round(request.CurrentPercent), texts, metrics, texts["zoom.percent"], boxWidth: 56)
+            Math.Round(request.CurrentPercent), texts, texts["zoom.percent"], boxWidth: 56)
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
 
-        var layout = new TwoPaneDialogLayout(metrics)
+        var layout = new TwoPaneDialogLayout()
         {
-            Header = new HelpTip(texts["zoom.explanation"], texts, metrics),
+            Header = new HelpTip(texts["zoom.explanation"], texts),
             Preview = _glyph,
         };
 
@@ -72,7 +70,7 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
 
         Content = layout;
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], Confirm, primary: true);
 

@@ -1,4 +1,5 @@
 using PulseOffice.Document.Embedding;
+using PulseOffice.Document.Slicers;
 using PulseOffice.Drawing.Shapes;
 using PulseOffice.Sheets;
 using PulseOffice.Sheets.Pivot;
@@ -32,7 +33,9 @@ public sealed class SheetDuplicator : ISheetDuplicator
         new ChartSheetRewrite(source.Name, name).Rewrite(copy);
         var tables = _tables.Copies(workbook, workbook.IndexOf(source));
         _tables.Rename(copy, tables);
-        return new SheetCopy(copy, Names(workbook, source.Name, name), Pivots(workbook, source.Name, name)) { Tables = [.. tables.Values] };
+        var pivots = Pivots(workbook, source.Name, name);
+        Reconnect(copy, pivots, tables);
+        return new SheetCopy(copy, Names(workbook, source.Name, name), [.. pivots.Values]) { Tables = [.. tables.Values] };
     }
 
     public void Insert(Workbook workbook, SheetCopy copy, int index)
@@ -77,21 +80,35 @@ public sealed class SheetDuplicator : ISheetDuplicator
         return expression.StartsWith('=') ? rewritten : rewritten[1..];
     }
 
-    private List<PivotDefinition> Pivots(Workbook workbook, string sourceName, string copyName)
+    private void Reconnect(Worksheet copy, IReadOnlyDictionary<string, PivotDefinition> pivots, IReadOnlyDictionary<string, CopiedTable> tables)
+    {
+        for (var index = 0; index < copy.Objects.Count; index++)
+        {
+            if (copy.Objects[index] is not { Content: DataFilterObject { Target: var target } content } placed) continue;
+            var connected = target with
+            {
+                PivotIds = [.. target.PivotIds.Select(id => pivots.TryGetValue(id, out var pivot) ? pivot.Id : id)],
+                TableName = target.TableName is { } name && tables.TryGetValue(name, out var table) ? table.Table.Name : target.TableName,
+            };
+            copy.Objects[index] = placed with { Content = content with { Target = connected } };
+        }
+    }
+
+    private Dictionary<string, PivotDefinition> Pivots(Workbook workbook, string sourceName, string copyName)
     {
         var names = workbook.Pivots.Select(pivot => pivot.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var copies = new List<PivotDefinition>();
+        var copies = new Dictionary<string, PivotDefinition>(StringComparer.Ordinal);
         foreach (var pivot in workbook.Pivots.Where(pivot => string.Equals(pivot.DestinationSheet, sourceName, StringComparison.OrdinalIgnoreCase)))
         {
             var fresh = Unique(pivot.Name, names);
             names.Add(fresh);
-            copies.Add(pivot with
+            copies[pivot.Id] = pivot with
             {
                 Id = NewId(),
                 Name = fresh,
                 DestinationSheet = copyName,
                 SourceSheet = string.Equals(pivot.SourceSheet, sourceName, StringComparison.OrdinalIgnoreCase) ? copyName : pivot.SourceSheet,
-            });
+            };
         }
         return copies;
     }
@@ -131,6 +148,7 @@ public sealed class SheetDuplicator : ISheetDuplicator
         copy.Validations.AddRange(source.Validations);
         copy.PrintRanges.AddRange(source.PrintRanges);
         copy.Scenarios.AddRange(source.Scenarios);
+        copy.Solver = source.Solver;
         copy.RowGroups.AddRange(source.RowGroups);
         copy.ColumnGroups.AddRange(source.ColumnGroups);
         copy.OutlineSummary = source.OutlineSummary;

@@ -27,8 +27,13 @@ public sealed class DictionaryManagerViewTests
 
         public IReadOnlyList<DictionaryPart> SupportedParts => [DictionaryPart.Spelling, DictionaryPart.Hyphenation];
 
+        public Task<DictionaryCatalog>? Network { get; init; }
+
+        public Task<DictionaryCatalog> LocalCatalogAsync(CancellationToken ct = default) =>
+            Task.FromResult(Network is null ? new DictionaryCatalog([], false) : new DictionaryCatalog([Language("de"), Language("en"), Language("it")], false));
+
         public Task<DictionaryCatalog> CatalogAsync(bool refresh = false, CancellationToken ct = default) =>
-            Task.FromResult(new DictionaryCatalog([Language("it"), Language("de"), Language("de-CH") with { Base = "de" }], Offline));
+            Network ?? Task.FromResult(new DictionaryCatalog([Language("it"), Language("de"), Language("de-CH") with { Base = "de" }], Offline));
 
         public Task<OperationResult<bool>> InstallAsync(DictionaryPackage package, IProgress<DictionaryProgress>? progress = null, CancellationToken ct = default)
         {
@@ -216,4 +221,15 @@ public sealed class DictionaryManagerViewTests
 
         public bool Remove(string word) => false;
     }
+
+    [Fact]
+    public Task Local_dictionaries_show_at_once_on_the_interface_language_while_the_network_answers() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var network = new TaskCompletionSource<DictionaryCatalog>();
+        var scene = Open(new FakeManager { Network = network.Task });
+
+        Assert.Equal(3, scene.View.Languages.Count);
+        Assert.Equal("en", scene.View.Selected);
+        scene.Window.Close();
+    }, TestContext.Current.CancellationToken);
 }

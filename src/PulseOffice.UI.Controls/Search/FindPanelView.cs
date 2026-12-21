@@ -40,20 +40,19 @@ public sealed class FindPanelView : UserControl
     private readonly List<(FindOption Option, CheckBox Box)> _boxes = [];
 
     public FindPanelView(
-        IFindPanelSource source, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact,
+        IFindPanelSource source, ITextCatalog texts,
         string initialQuery = "", Action<string>? queryChanged = null, bool replaceUnfolded = false)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        var metrics = DesignTokens.For(density);
         _query = new TextBox { PlaceholderText = texts["find.query"], Text = initialQuery };
         Avalonia.Automation.AutomationProperties.SetName(_query, texts["find.query"]);
         _replacement = new TextBox { PlaceholderText = texts["find.replacement"] };
         Avalonia.Automation.AutomationProperties.SetName(_replacement, texts["find.replacement"]);
-        _options = new StackPanel { Spacing = metrics.SpacingSmall / 2 };
-        _choices = new FindChoicesGrid(texts, metrics) { ReplacementVisible = replaceUnfolded };
+        _options = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
+        _choices = new FindChoicesGrid(texts) { ReplacementVisible = replaceUnfolded };
         _choices.Changed += (_, _) => Refresh();
-        _summary = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = Avalonia.Media.TextWrapping.Wrap }
+        _summary = new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Avalonia.Automation.AutomationProperties.SetLiveSetting(_summary, Avalonia.Automation.AutomationLiveSetting.Polite);
 
@@ -91,29 +90,28 @@ public sealed class FindPanelView : UserControl
 
         _replaceRow = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             IsVisible = replaceUnfolded,
             Children =
             {
                 _replacement,
-                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall, Children = { _replace, _replaceAll } },
+                new WrapPanel { Orientation = Orientation.Horizontal, Children = { _replace, _replaceAll } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
-            Margin = new Thickness(metrics.SpacingMedium),
             Children =
             {
                 _query,
-                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall, Children = { previous, next, _unfold } },
+                new WrapPanel { Orientation = Orientation.Horizontal, Children = { previous, next, _unfold } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
                 _replaceRow,
                 _options,
                 _choices,
                 _summary,
             },
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium));
     }
 
     public string Query

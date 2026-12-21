@@ -29,7 +29,8 @@ public sealed class DeckCommands(
     IDeckLinkTips deckLinkTips,
     IDeckShowMacros showMacros,
     IShowMessagesFactory messages,
-    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fieldEditor)
+    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fieldEditor,
+    PulseOffice.Shell.ISlideShowActivity activity)
 {
     private readonly ShowStart _showStart = new();
     private readonly ShowPlaylist _playlists = new();
@@ -206,8 +207,10 @@ public sealed class DeckCommands(
         }
 
         workspace.DocumentClosed += EndWithDocument;
+        var running = activity.Begin();
         window.Closed += (_, _) =>
         {
+            running.Dispose();
             workspace.DocumentClosed -= EndWithDocument;
             closed.TrySetResult();
         };

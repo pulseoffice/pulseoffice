@@ -77,6 +77,8 @@ public sealed class LedgerFacadeContractTests
     {
         public IPrintService Current => this;
 
+        public IPrinterSettings Settings { get; } = new UnavailablePrinterSettings();
+
         public PrintCapabilities Capabilities { get; } = new(false, false, false, false, true);
 
         public Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<Printer>>([]);
@@ -103,11 +105,18 @@ public sealed class LedgerFacadeContractTests
             _provider = new ServiceCollection()
                 .AddSheetsEngine()
                 .AddSingleton<ISheetSnapshots, SheetSnapshots>()
-                .AddSingleton<ISheetFilter, SheetFilterService>()
+                .AddSingleton<ISheetRegions, SheetRegions>()
+            .AddSingleton<ISheetFilter, SheetFilterService>()
                 .AddSingleton<IRangeFilterEvaluator, RangeFilterEvaluator>()
                 .AddSingleton<ISheetRangeFilters, SheetRangeFilters>()
                 .AddSingleton<IScenarioManager, ScenarioManager>()
                 .AddSingleton<ISheetStructure, SheetStructure>()
+                .AddSingleton<IWorkbookCopier, WorkbookCopier>()
+                .AddSingleton<ISheetRangeReferences, SheetRangeReferences>()
+                .AddSingleton<Dialogs.ISheetReferenceReader, Dialogs.SheetReferenceReader>()
+                .AddSingleton<ISolverRequests, SolverRequests>()
+                .AddSingleton<ISolverSandbox, SolverSandbox>()
+                .AddSingleton<ISolver>(_ => new Solver([new PulseOffice.Sheets.Engine.Operations.Solving.LinearEngine(new PulseOffice.Sheets.Engine.Operations.Solving.LinearModelReader(), new PulseOffice.Sheets.Engine.Operations.Solving.BranchAndBound())]))
                 .AddSingleton<ISheetSort, SheetSorter>()
                 .AddSingleton<ISheetMerge, SheetMerge>()
                 .AddSingleton<ISheetRenaming, SheetRenaming>()
@@ -121,6 +130,13 @@ public sealed class LedgerFacadeContractTests
                 .AddSingleton<IPivotRenderer, PivotRenderer>()
                 .AddSingleton<IPivotCoordinator, PivotCoordinator>()
                 .AddSingleton<IPivotSources, PivotSources>()
+            .AddSingleton<IPivotKeyColumns, PivotKeyColumns>()
+            .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerFields, PulseOffice.Sheets.Pivot.Slicers.SlicerFields>()
+            .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerTables, PulseOffice.Sheets.Pivot.Slicers.SlicerTables>()
+            .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerItems, PulseOffice.Sheets.Pivot.Slicers.SlicerItems>()
+            .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerFollower, PulseOffice.Sheets.Pivot.Slicers.SlicerFollower>()
+            .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerFiltering, PulseOffice.Sheets.Pivot.Slicers.SlicerFiltering>()
+            .AddSingleton<PulseOffice.Sheets.UI.Slicers.ILedgerSlicerActions, PulseOffice.Sheets.UI.Slicers.LedgerSlicerActions>()
                 .AddSingleton<PulseOffice.Document.Forms.IFormControlCatalog, PulseOffice.Document.Forms.FormControlCatalog>()
                 .AddSingleton<PulseOffice.UI.Controls.Forms.IFormControlNaming, PulseOffice.UI.Controls.Forms.FormControlNaming>()
                 .AddSingleton<PulseOffice.Foundation.Pages.IPaperCatalog, PulseOffice.Foundation.Pages.PaperCatalog>()
@@ -183,11 +199,13 @@ public sealed class LedgerFacadeContractTests
             Doc = Create<DocumentFacade>();
             Sheet = Create<SheetFacade>();
             Pivot = Create<PivotFacade>();
+            Slicer = Create<SlicerFacade>();
             Page = Create<PrintFacade>();
             Rules = Create<FormatRuleFacade>();
             Validation = Create<ValidationFacade>();
             Filter = Create<FilterFacade>();
             Scenarios = Create<ScenarioFacade>();
+            Solver = Create<SolverFacade>();
             Book = Create<BookFacade>();
             Cells = Create<CellsFacade>();
             Objects = Create<ObjectsFacade>();
@@ -220,6 +238,28 @@ public sealed class LedgerFacadeContractTests
             Pivot.Create("Sales", "A1:C4", "F1", ["Region"], [], ["Amount"]);
             History.Clear();
         }
+
+        public string Slicer1()
+        {
+            SalesPivot();
+            return Slicer.Add("Sales", "Region", "J1");
+        }
+
+        public string Timeline1()
+        {
+            Table();
+            Workbook.Sheets[0].SetValue(new CellAddress(0, 3), CellValue.Text("Day"));
+            var dates = Workbook.Styles.Intern(PulseOffice.Sheets.Styling.CellStyle.Default with { NumberFormatId = 14 });
+            for (var row = 1; row < 4; row++)
+            {
+                Workbook.Sheets[0].SetValue(new CellAddress(row, 3), CellValue.Number(45292 + (40 * row)));
+                Workbook.Sheets[0].SetStyle(new CellAddress(row, 3), dates);
+            }
+            Pivot.Create("Sales", "A1:D4", "F1", ["Day"], [], ["Amount"]);
+            return Slicer.AddTimeline("Sales", "Day", "J1");
+        }
+
+        public T Shown<T>() where T : PulseOffice.Document.Slicers.DataFilterObject => Workbook.Sheets[0].Objects.Select(placed => placed.Content).OfType<T>().Single();
 
         public string Control(string kind)
         {
@@ -281,6 +321,8 @@ public sealed class LedgerFacadeContractTests
 
         public PivotFacade Pivot { get; }
 
+        public SlicerFacade Slicer { get; }
+
         public PrintFacade Page { get; }
 
         public FormatRuleFacade Rules { get; }
@@ -290,6 +332,8 @@ public sealed class LedgerFacadeContractTests
         public FilterFacade Filter { get; }
 
         public ScenarioFacade Scenarios { get; }
+
+        public SolverFacade Solver { get; }
 
         public string Scratch { get; } = Directory.CreateTempSubdirectory("ledger-contract-").FullName;
 
@@ -744,6 +788,114 @@ public sealed class LedgerFacadeContractTests
             Assert.False(f.Sheet.RemoveObject("missing"));
         },
 
+        ["pivot.GroupItems"] = f =>
+        {
+            f.SalesPivot();
+            Assert.True(f.Pivot.GroupItems("Sales", "Region", Regions(f, 2)));
+            Assert.Equal(["Region2", "Region"], f.Pivot1().In(PivotArea.Row).Select(field => field.Label));
+            f.Invalid(() => f.Pivot.GroupItems("Sales", "Region", ["Nowhere"]), "no item");
+        },
+        ["pivot.UngroupItems"] = f =>
+        {
+            f.SalesPivot();
+            f.Pivot.GroupItems("Sales", "Region", Regions(f, 2));
+            Assert.True(f.Pivot.UngroupItems("Sales", "Region2", [f.Field("Region2").ManualGroups[0].Name]));
+            Assert.Single(f.Pivot1().In(PivotArea.Row));
+        },
+        ["pivot.GroupDates"] = f =>
+        {
+            f.Timeline1();
+            Assert.True(f.Pivot.GroupDates("Sales", "Day", ["Years", "Months"]));
+            Assert.Equal([DateGrouping.Years, DateGrouping.Months], f.Pivot1().In(PivotArea.Row).Select(field => field.DateGrouping));
+            f.Invalid(() => f.Pivot.GroupDates("Sales", "Day", ["Weeks"]), "Weeks");
+        },
+        ["pivot.SetItemsExpanded"] = f =>
+        {
+            f.Timeline1();
+            f.Pivot.GroupDates("Sales", "Day", ["Years", "Months"]);
+            var years = f.Pivot1().In(PivotArea.Row).First().Label;
+            Assert.True(f.Pivot.SetItemsExpanded("Sales", years, ["2024"], false));
+            Assert.Equal(["2024"], f.Field(years).CollapsedItems);
+        },
+        ["slicers.Names"] = f => Assert.Equal([f.Slicer1()], f.Slicer.Names),
+        ["slicers.Add"] = f =>
+        {
+            var name = f.Slicer1();
+            Assert.Equal("Region", name);
+            Assert.NotEmpty(f.Shown<PulseOffice.Document.Slicers.SlicerObject>().Items);
+            Assert.Equal("Region 1", f.Slicer.Add("Sales", "Region", "J9"));
+            f.Invalid(() => f.Slicer.Add("Sales", "Missing", "J9"), "Missing");
+            f.Invalid(() => f.Slicer.Add("Nothing", "Region", "J9"), "Nothing");
+        },
+        ["slicers.AddTimeline"] = f =>
+        {
+            f.Timeline1();
+            Assert.Equal(new DateOnly(2024, 2, 10), f.Shown<PulseOffice.Document.Slicers.TimelineObject>().First);
+            f.Invalid(() => f.Slicer.AddTimeline("Sales", "Region", "J9"), "dates");
+        },
+        ["slicers.Select"] = f =>
+        {
+            var name = f.Slicer1();
+            var first = f.Shown<PulseOffice.Document.Slicers.SlicerObject>().Items[0].Label;
+            Assert.True(f.Slicer.Select(name, [first]));
+            Assert.Equal([first], f.Shown<PulseOffice.Document.Slicers.SlicerObject>().Items.Where(item => item.Selected).Select(item => item.Label));
+            Assert.NotEmpty(f.Field("Region").ExcludedValues);
+            f.History.Undo();
+            Assert.Empty(f.Field("Region").ExcludedValues);
+            Assert.False(f.Shown<PulseOffice.Document.Slicers.SlicerObject>().IsFiltering);
+            f.Invalid(() => f.Slicer.Select(name, ["Nowhere"]), "Nowhere");
+        },
+        ["slicers.SelectPeriod"] = f =>
+        {
+            var name = f.Timeline1();
+            Assert.True(f.Slicer.SelectPeriod(name, "2024-02-01", "2024-02-29"));
+            Assert.Equal(new DateOnly(2024, 2, 29), Assert.Single(f.Pivot1().DateRanges).Last);
+            f.Invalid(() => f.Slicer.SelectPeriod(name, "yesterday", "2024-02-29"), "yesterday");
+        },
+        ["slicers.Clear"] = f =>
+        {
+            var name = f.Timeline1();
+            f.Slicer.SelectPeriod(name, "2024-02-01", "2024-02-29");
+            Assert.True(f.Slicer.Clear(name));
+            Assert.Empty(f.Pivot1().DateRanges);
+        },
+        ["slicers.Connect"] = f =>
+        {
+            var name = f.Slicer1();
+            Assert.True(f.Slicer.Connect(name, []));
+            Assert.Empty(f.Shown<PulseOffice.Document.Slicers.SlicerObject>().Target.PivotIds);
+            f.Invalid(() => f.Slicer.Connect(name, ["Nothing"]), "Nothing");
+        },
+        ["slicers.SetCaption"] = f =>
+        {
+            Assert.True(f.Slicer.SetCaption(f.Slicer1(), "Where"));
+            Assert.Equal("Where", f.Shown<PulseOffice.Document.Slicers.SlicerObject>().Caption);
+        },
+        ["slicers.SetStyle"] = f =>
+        {
+            Assert.True(f.Slicer.SetStyle(f.Slicer1(), "SlicerStyleDark2"));
+            Assert.Equal("SlicerStyleDark2", f.Shown<PulseOffice.Document.Slicers.SlicerObject>().StyleName);
+        },
+        ["slicers.SetColumns"] = f =>
+        {
+            var name = f.Slicer1();
+            Assert.True(f.Slicer.SetColumns(name, 3));
+            Assert.Equal(3, f.Shown<PulseOffice.Document.Slicers.SlicerObject>().Columns);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Slicer.SetColumns(name, 0));
+        },
+        ["slicers.SetLevel"] = f =>
+        {
+            var name = f.Timeline1();
+            Assert.True(f.Slicer.SetLevel(name, "Days"));
+            Assert.Equal(PulseOffice.Document.Slicers.TimelineLevel.Days, f.Shown<PulseOffice.Document.Slicers.TimelineObject>().Level);
+            f.Invalid(() => f.Slicer.SetLevel(name, "Weeks"), "Weeks");
+        },
+        ["slicers.Describe"] = f =>
+        {
+            var name = f.Slicer1();
+            Assert.Equal("slicer", J(f.Slicer.Describe(name))["kind"]!.GetValue<string>());
+            f.Invalid(() => f.Slicer.Describe("Missing"));
+        },
         ["pivot.Names"] = f =>
         {
             f.Table();
@@ -1102,6 +1254,74 @@ public sealed class LedgerFacadeContractTests
             f.Filter.Activate("A1:C4");
             Assert.Equal(["Ink", "Pens"], f.Filter.Values(2).Order());
             Assert.Throws<ArgumentOutOfRangeException>(() => f.Filter.Values(7));
+        },
+
+        ["solver.SetObjective"] = f =>
+        {
+            Assert.True(f.Solver.SetObjective("B1", "minimum"));
+            Assert.Equal(SolverGoal.Minimum, f.First.Solver!.Goal);
+            f.Invalid(() => f.Solver.SetObjective("B1", "best"), "not a goal");
+            f.Invalid(() => f.Solver.SetObjective("B1:B2", "Maximum"), "reference");
+        },
+        ["solver.SetVariables"] = f =>
+        {
+            Assert.True(f.Solver.SetVariables("A1:A2;C1"));
+            Assert.Equal(2, f.First.Solver!.Variables.Count);
+            Assert.False(f.Solver.SetVariables("A1:A2;C1"));
+            f.Invalid(() => f.Solver.SetVariables("A1:"), "reference");
+        },
+        ["solver.AddConstraint"] = f =>
+        {
+            Assert.True(f.Solver.AddConstraint("C1:C2", "<=", "D1:D2"));
+            Assert.True(f.Solver.AddConstraint("A1", "integer"));
+            Assert.Equal([ConstraintOperator.LessOrEqual, ConstraintOperator.Integer], f.First.Solver!.Constraints.Select(constraint => constraint.Operator));
+            f.Invalid(() => f.Solver.AddConstraint("A1", "<", "3"), "not a relation");
+        },
+        ["solver.ClearConstraints"] = f =>
+        {
+            f.Solver.AddConstraint("A1", "integer");
+            f.Solver.SetVariables("A1");
+            Assert.Equal(1, f.Solver.ClearConstraints());
+            Assert.Empty(f.First.Solver!.Constraints);
+        },
+        ["solver.SetMethod"] = f =>
+        {
+            Assert.True(f.Solver.SetMethod("Linear"));
+            f.Invalid(() => f.Solver.SetMethod("Magic"), "not a method");
+        },
+        ["solver.SetOption"] = f =>
+        {
+            Assert.True(f.Solver.SetOption("maximumSeconds", 5));
+            Assert.Equal(5, f.First.Solver!.Options.MaximumSeconds);
+            f.Invalid(() => f.Solver.SetOption("mutationRate", 2), "goes from");
+            f.Invalid(() => f.Solver.SetOption("speed", 2), "not an option");
+        },
+        ["solver.Model"] = f =>
+        {
+            Assert.Equal("null", f.Solver.Model());
+            f.Solver.SetVariables("A1:A2");
+            Assert.Equal("A1:A2", J(f.Solver.Model())["variables"]!.GetValue<string>());
+        },
+        ["solver.Solve"] = f =>
+        {
+            f.Sheet.Write("A1", 1.0);
+            f.Sheet.SetFormula("B1", "=2*A1");
+            f.Solver.SetObjective("B1", "Maximum");
+            f.Solver.SetVariables("A1");
+            f.Solver.AddConstraint("A1", "<=", "7");
+            f.Solver.SetMethod("Linear");
+            var solved = J(f.Solver.Solve());
+            Assert.Equal(("Optimal", 14.0), (solved["status"]!.GetValue<string>(), solved["objective"]!.GetValue<double>()));
+            Assert.Equal(7, f.Sheet.Number("A1"));
+            f.History.Undo();
+            Assert.Equal(1, f.Sheet.Number("A1"));
+        },
+        ["solver.Clear"] = f =>
+        {
+            Assert.False(f.Solver.Clear());
+            f.Solver.SetVariables("A1");
+            Assert.True(f.Solver.Clear());
+            Assert.Null(f.First.Solver);
         },
 
         ["scenarios.Names"] = f =>
@@ -1864,4 +2084,7 @@ public sealed class LedgerFacadeContractTests
 
         public Task<PulseOffice.UI.Controls.Objects.CompressionResult?> CompressAsync(PulseOffice.Drawing.Assets.RasterImageObject raster, CancellationToken ct) => throw new NotSupportedException();
     }
+
+    private static string[] Regions(Fixture f, int count) =>
+        [.. new PivotKeyColumns(new PivotGrouping()).Of(new PivotSources().Open(f.Workbook, f.Pivot1())!, f.Field("Region")).Distinct().Take(count)];
 }

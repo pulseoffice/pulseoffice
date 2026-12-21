@@ -13,7 +13,7 @@ public sealed class DeckMacroCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Macro("deck.macro.editor") with { DefaultGesture = "Ctrl+Alt+M" },
+        Macro("deck.macro.editor") with { DefaultGesture = "Alt+F11" },
     ];
 
     private CommandDefinition Macro(string id) =>

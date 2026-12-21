@@ -11,7 +11,7 @@ namespace PulseOffice.UI.Controls.Dialogs;
 
 public sealed class ChoiceOptionCard : Button
 {
-    public ChoiceOptionCard(PromptChoice choice, DesignTokens.Metrics metrics, IIconCatalog? icons)
+    public ChoiceOptionCard(PromptChoice choice, IIconCatalog? icons)
     {
         ArgumentNullException.ThrowIfNull(choice);
 
@@ -19,8 +19,8 @@ public sealed class ChoiceOptionCard : Button
         IsDefault = choice.IsDefault;
         HorizontalAlignment = HorizontalAlignment.Stretch;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        Padding = new Thickness(metrics.SpacingMedium);
-        CornerRadius = new CornerRadius(metrics.RadiusTight + 2);
+        this.Sized(ChoiceOptionCard.PaddingProperty, m => new Thickness(m.SpacingMedium));
+        this.Sized(ChoiceOptionCard.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight + 2));
         BorderThickness = new Thickness(choice.IsDefault ? 2 : 1);
         Classes.Add("choice-card");
         if (choice.IsDefault) Classes.Add("default");
@@ -33,10 +33,9 @@ public sealed class ChoiceOptionCard : Button
         var title = new TextBlock
         {
             Text = choice.Label,
-            FontSize = metrics.FontSize,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
         var names = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
         names.Children.Add(title);
@@ -44,23 +43,21 @@ public sealed class ChoiceOptionCard : Button
             names.Children.Add(new TextBlock
             {
                 Text = choice.Description,
-                FontSize = metrics.FontSizeSmall,
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         if (choice.Icon is { } key && icons?.Find(key) is { } geometry)
         {
-            var badgeSize = metrics.IconSize * 2;
             var badge = new Border
             {
-                Width = badgeSize,
-                Height = badgeSize,
-                CornerRadius = new CornerRadius(badgeSize / 2),
                 VerticalAlignment = VerticalAlignment.Top,
-                Child = new IconView(geometry, metrics.IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+                Child = new IconView(geometry, m => m.IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
             };
+            badge.Sized(Border.WidthProperty, m => m.IconSize * 2)
+                .Sized(Border.HeightProperty, m => m.IconSize * 2)
+                .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.IconSize));
             badge.Bind(Border.BackgroundProperty, badge.GetResourceObservable("PulseAccentSubtle"));
-            var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingMedium };
+            var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
             Grid.SetColumn(names, 1);
             layout.Children.Add(badge);
             layout.Children.Add(names);

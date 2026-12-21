@@ -24,7 +24,6 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     private readonly ScriptApiCatalog _api;
     private readonly IScriptDocumentation _documentation;
     private readonly IScriptOutput _scriptOutput;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
     private readonly ComboBox _language = new();
     private readonly TextEditor _editor = new();
@@ -83,7 +82,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _contexts = contexts ?? throw new ArgumentNullException(nameof(contexts));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _api = api ?? throw new ArgumentNullException(nameof(api));
-        _detail = new DocumentationPanel(_texts, InterfaceDensity.Compact);
+        _detail = new DocumentationPanel(_texts);
         _documentation = documentation ?? throw new ArgumentNullException(nameof(documentation));
         _scriptOutput = scriptOutput ?? throw new ArgumentNullException(nameof(scriptOutput));
         _library = library;
@@ -136,7 +135,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _editor.Options.ShowEndOfLine = false;
         _editor.Options.AllowScrollBelowDocument = false;
         _editor.FontFamily = new FontFamily("Menlo, Consolas, monospace");
-        _editor.FontSize = _metrics.FontSize;
+        _editor.Sized(TextEditor.FontSizeProperty, m => m.FontSize);
         _editor.Options.ConvertTabsToSpaces = true;
         _editor.Options.IndentationSize = 2;
         _editor.Options.EnableHyperlinks = false;
@@ -147,10 +146,10 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _output.AcceptsReturn = true;
         _output.IsReadOnly = true;
         _output.FontFamily = _editor.FontFamily;
-        _output.FontSize = _metrics.FontSizeSmall;
+        _output.Sized(TextBox.FontSizeProperty, m => m.FontSizeSmall);
         _output.MinHeight = 110;
 
-        _status.FontSize = _metrics.FontSizeSmall;
+        _status.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         var run = Button(_texts["run"], async () => await RunAsync());
         _runLabel.Text = _texts["run"];
         _stopLabel.Text = _texts["stop"];
@@ -168,7 +167,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _language.MinWidth = 0;
         _language.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-        var source = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*"), ColumnSpacing = _metrics.SpacingSmall };
+        var source = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(_language, _library is null ? 0 : 2);
         source.Children.Add(_language);
         if (_library is not null)
@@ -181,12 +180,12 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
             source.Children.Add(save);
         }
 
-        var tools = new WrapPanel { ItemSpacing = _metrics.SpacingSmall, LineSpacing = _metrics.SpacingSmall, Children = { run, check } };
+        var tools = new WrapPanel { Children = { run, check } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         var actions = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { tools } };
         if (_writeAccess is not null)
         {
             _writeButton = new MacroWriteAccessButton(_writeAccess, _texts, () => Engine.Language, () => _editor.Text, () => _name.Text,
-                new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall))
+                m => new Thickness(m.SpacingMedium, m.SpacingSmall))
             {
                 VerticalAlignment = VerticalAlignment.Top,
             };
@@ -195,7 +194,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
             actions.Children.Add(_writeButton);
         }
 
-        var header = new StackPanel { Spacing = _metrics.SpacingSmall, Children = { source, actions } };
+        var header = new StackPanel { Children = { source, actions } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var left = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto,Auto") };
 
@@ -203,15 +202,14 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         {
             Child = _editor,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-            Margin = new Thickness(0, _metrics.SpacingSmall),
-        };
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Sized(Border.MarginProperty, m => new Thickness(0, m.SpacingSmall));
 
         var outputLabel = new TextBlock
         {
             Text = _texts["output"],
-            FontSize = _metrics.FontSizeSmall,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
 
         Grid.SetRow(header, 0);
         Grid.SetRow(editorFrame, 1);
@@ -228,8 +226,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         var right = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,Auto,2*,3*"),
-            Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0));
 
         _search.PlaceholderText = _texts["search"];
         _search.TextChanged += (_, _) => Reload();
@@ -250,8 +247,8 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         right.Children.Add(_topics);
         right.Children.Add(_detail);
 
-        _search.Margin = new Thickness(0, _metrics.SpacingSmall);
-        _topics.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
+        _search.Sized(TextBox.MarginProperty, m => new Thickness(0, m.SpacingSmall));
+        _topics.Sized(ListBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
 
         var layout = _library is null
             ? new Grid { ColumnDefinitions = new ColumnDefinitions("*,320") }
@@ -291,13 +288,14 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         var caption = new TextBlock
         {
             Text = _texts["macros"].ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
             LetterSpacing = 0.6,
-            Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall / 2),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _macros.Classes.Add("compact");
-        _macros.FontSize = _metrics.FontSizeSmall;
+        _macros.Sized(ListBox.FontSizeProperty, m => m.FontSizeSmall);
         _macros.SelectionChanged += (_, _) =>
         {
             DisarmDelete();
@@ -307,8 +305,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         var actions = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,*,*"),
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
 
         var buttons = new[]
         {
@@ -321,11 +318,11 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
         for (var index = 0; index < buttons.Length; index++)
         {
-            buttons[index].Padding = new Thickness(_metrics.SpacingSmall, _metrics.SpacingSmall / 2);
-            buttons[index].FontSize = _metrics.FontSizeSmall;
+            buttons[index].Sized(Avalonia.Controls.Button.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2));
+            buttons[index].Sized(Avalonia.Controls.Button.FontSizeProperty, m => m.FontSizeSmall);
             buttons[index].HorizontalAlignment = HorizontalAlignment.Stretch;
             buttons[index].HorizontalContentAlignment = HorizontalAlignment.Center;
-            buttons[index].Margin = new Thickness(index == 0 ? 0 : _metrics.SpacingSmall / 2, 0, 0, 0);
+            buttons[index].Sized(Avalonia.Controls.Button.MarginProperty, m => new Thickness(index == 0 ? 0 : m.SpacingSmall / 2, 0, 0, 0));
             Grid.SetColumn(buttons[index], index);
             actions.Children.Add(buttons[index]);
         }
@@ -333,13 +330,12 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         var column = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,*,Auto"),
-            Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
 
         _empty.Text = _texts["empty"];
-        _empty.FontSize = _metrics.FontSizeSmall;
+        _empty.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _empty.TextWrapping = TextWrapping.Wrap;
-        _empty.Margin = new Thickness(_metrics.SpacingMedium);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _empty.VerticalAlignment = VerticalAlignment.Top;
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
@@ -583,8 +579,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         var button = new Button
         {
             Content = label,
-            Padding = new Thickness(_metrics.SpacingLarge, _metrics.SpacingSmall),
-        };
+        }.Sized(Avalonia.Controls.Button.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingSmall));
 
         button.Click += (_, _) => run();
 
@@ -676,7 +671,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _shown = _documentation.Search(Module, _search.Text ?? string.Empty);
 
         _topics.ItemsSource = _shown.Select((topic, index) => _detail.TopicItem(_shown, index)).ToList();
-        _topics.FontSize = _metrics.FontSizeSmall;
+        _topics.Sized(ListBox.FontSizeProperty, m => m.FontSizeSmall);
 
         if (_shown.Count > 0) _topics.SelectedIndex = 0;
         else _detail.ShowEmpty(_texts["noTopic"]);

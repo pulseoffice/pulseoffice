@@ -5,7 +5,7 @@ using PulseOffice.Foundation.Diagnostics;
 
 namespace PulseOffice.Platform;
 
-public sealed class GdiPrintSpooler(ILogger<GdiPrintSpooler> logger) : IPrintSpooler
+public sealed class GdiPrintSpooler(IPrinterDriver driver, IDeviceModeTicket tickets, ILogger<GdiPrintSpooler> logger) : IPrintSpooler
 {
     private const int LogPixelsX = 88;
     private const int LogPixelsY = 90;
@@ -13,44 +13,41 @@ public sealed class GdiPrintSpooler(ILogger<GdiPrintSpooler> logger) : IPrintSpo
     private const int PhysicalOffsetY = 113;
     private const int HalfTone = 4;
     private const uint SourceCopy = 0x00CC0020;
-    private const int OutBuffer = 2;
-    private const uint FieldOrientation = 0x1;
-    private const uint FieldPaperSize = 0x2;
-    private const uint FieldPaperLength = 0x4;
-    private const uint FieldPaperWidth = 0x8;
-    private const int FieldsOffset = 72;
-    private const int OrientationOffset = 76;
-    private const int PaperSizeOffset = 78;
-    private const int PaperLengthOffset = 80;
-    private const int PaperWidthOffset = 82;
 
     private readonly PrintPagePlacement _placement = new();
     private readonly PrintPaperChoice _papers = new();
 
     public bool IsAvailable => OperatingSystem.IsWindows();
 
-    public Task<OperationResult<bool>> PrintAsync(string? printer, string jobName, IPrintPageSource pages, CancellationToken ct = default)
+    public Task<OperationResult<bool>> PrintAsync(string? printer, string jobName, IPrintPageSource pages, PrinterTicket ticket, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(pages);
+        ArgumentNullException.ThrowIfNull(ticket);
         if (!IsAvailable) return Task.FromResult(Failure("PRN006", "GDI printing is only available on Windows"));
         if (pages.PageCount == 0) return Task.FromResult(Failure("PRN007", "nothing to print"));
-        return Task.Run(() => SpoolAsync(printer, jobName, pages, ct), ct);
+        return Task.Run(() => SpoolAsync(printer, jobName, pages, ticket, ct), ct);
     }
 
-    private async Task<OperationResult<bool>> SpoolAsync(string? printer, string jobName, IPrintPageSource pages, CancellationToken ct)
+    private async Task<OperationResult<bool>> SpoolAsync(string? printer, string jobName, IPrintPageSource pages, PrinterTicket ticket, CancellationToken ct)
     {
         var name = string.IsNullOrEmpty(printer) ? DefaultPrinter() : printer;
         if (string.IsNullOrEmpty(name)) return Failure("PRN008", "no printer is selected and Windows has no default printer");
 
-        var mode = DeviceMode(name);
-        if (mode == IntPtr.Zero) return Failure("PRN009", $"the settings of printer '{name}' could not be read: {LastError()}");
+        var standard = driver.Mode(name);
+        if (!standard.Succeeded) return Failure("PRN009", $"the settings of printer '{name}' could not be read: {standard.Diagnostics[0].Message}");
 
+        var chosen = tickets.Apply(standard.Value!, ticket);
+        var merged = driver.Merge(name, chosen);
+        if (!merged.Succeeded) logger.LogWarning("The driver of printer {Printer} did not check the chosen settings: {Reason}", name, merged.Diagnostics[0].Message);
+        var settings = merged.Value ?? chosen;
+
+        var mode = Marshal.AllocHGlobal(settings.Bytes.Length);
         var dc = IntPtr.Zero;
         var started = false;
         try
         {
             var paper = _papers.For(pages.PageSize(0));
-            Apply(mode, paper);
+            Write(mode, settings.WithPaper(paper));
             dc = CreateDCW("WINSPOOL", name, null, mode);
             if (dc == IntPtr.Zero) return Failure("PRN010", $"printer '{name}' could not be opened: {LastError()}");
 
@@ -66,7 +63,7 @@ public sealed class GdiPrintSpooler(ILogger<GdiPrintSpooler> logger) : IPrintSpo
                 if (wanted != paper)
                 {
                     paper = wanted;
-                    Apply(mode, paper);
+                    Write(mode, settings.WithPaper(paper));
                     if (ResetDCW(dc, mode) == IntPtr.Zero) logger.LogWarning("Printer {Printer} kept its paper for page {Page}: {Reason}", name, index + 1, LastError());
                 }
 
@@ -147,33 +144,7 @@ public sealed class GdiPrintSpooler(ILogger<GdiPrintSpooler> logger) : IPrintSpo
         return GetDefaultPrinterW(name, ref length) ? new string(name, 0, Math.Max(0, length - 1)) : null;
     }
 
-    private static IntPtr DeviceMode(string printer)
-    {
-        if (!OpenPrinterW(printer, out var handle, IntPtr.Zero)) return IntPtr.Zero;
-        try
-        {
-            var size = DocumentPropertiesW(IntPtr.Zero, handle, printer, IntPtr.Zero, IntPtr.Zero, 0);
-            if (size <= 0) return IntPtr.Zero;
-            var mode = Marshal.AllocHGlobal(size);
-            if (DocumentPropertiesW(IntPtr.Zero, handle, printer, mode, IntPtr.Zero, OutBuffer) >= 0) return mode;
-            Marshal.FreeHGlobal(mode);
-            return IntPtr.Zero;
-        }
-        finally
-        {
-            ClosePrinter(handle);
-        }
-    }
-
-    private static void Apply(IntPtr mode, PrintPaper paper)
-    {
-        var fields = (uint)Marshal.ReadInt32(mode, FieldsOffset);
-        Marshal.WriteInt32(mode, FieldsOffset, (int)(fields | FieldOrientation | FieldPaperSize | FieldPaperLength | FieldPaperWidth));
-        Marshal.WriteInt16(mode, OrientationOffset, (short)paper.Orientation);
-        Marshal.WriteInt16(mode, PaperSizeOffset, paper.PaperSize);
-        Marshal.WriteInt16(mode, PaperLengthOffset, paper.LengthTenthsOfMillimetre);
-        Marshal.WriteInt16(mode, PaperWidthOffset, paper.WidthTenthsOfMillimetre);
-    }
+    private static void Write(IntPtr mode, DeviceMode settings) => Marshal.Copy(settings.Bytes.ToArray(), 0, mode, settings.Bytes.Length);
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct DocumentInfo
@@ -204,17 +175,6 @@ public sealed class GdiPrintSpooler(ILogger<GdiPrintSpooler> logger) : IPrintSpo
     [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetDefaultPrinterW([Out] char[]? buffer, ref int size);
-
-    [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool OpenPrinterW(string printer, out IntPtr handle, IntPtr defaults);
-
-    [DllImport("winspool.drv", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool ClosePrinter(IntPtr handle);
-
-    [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern int DocumentPropertiesW(IntPtr window, IntPtr printer, string device, IntPtr output, IntPtr input, int mode);
 
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr CreateDCW(string driver, string device, string? output, IntPtr mode);

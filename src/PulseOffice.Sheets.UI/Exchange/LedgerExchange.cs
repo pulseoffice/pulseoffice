@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+using PulseOffice.Document.Slicers;
 using PulseOffice.Foundation.Colors;
 using PulseOffice.Charts;
 using PulseOffice.Document.Commands;
@@ -139,20 +141,30 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
 
     private PulseOffice.Document.Embedding.SheetRangeLink? Link(Workbook workbook, Worksheet sheet, CellRange range) =>
         services.Workspace.Documents.FirstOrDefault(document => ReferenceEquals(document.Model, workbook))?.Path is { Length: > 0 } path
-            ? new PulseOffice.Document.Embedding.SheetRangeLink(path, sheet.Name, services.Ranges.Occupied(sheet, range).ToString())
+            ? new PulseOffice.Document.Embedding.SheetRangeLink(path, sheet.Name, Shown(sheet, range).ToString())
             : null;
 
     private IReadOnlyList<ExchangeRepresentation> Picture(Workbook workbook, Worksheet sheet, CellRange range)
     {
+        var shown = Shown(sheet, range);
+        return
+        [
+            .. new[] { services.RangePicture.Capture(workbook, sheet, shown, services.Context.Engine) }.OfType<ExchangeRepresentation>(),
+            .. new[] { services.RangePicture.Vector(workbook, sheet, shown, services.Context.Engine) }.OfType<ExchangeRepresentation>().Where(picture => picture.Flavor == ExchangeFlavor.Svg),
+        ];
+    }
+
+    private CellRange Shown(Worksheet sheet, CellRange range)
+    {
         var shown = services.Ranges.Occupied(sheet, range);
         foreach (var region in sheet.Merges.All.Where(region => shown.IntersectsWith(region) && range.Contains(region.Start) && range.Contains(region.End)))
             shown = new CellRange(shown.Start, new CellAddress(Math.Max(shown.End.Row, region.End.Row), Math.Max(shown.End.Column, region.End.Column)));
-        return services.RangePicture.Capture(workbook, sheet, shown, services.Context.Engine) is { } picture ? [picture] : [];
+        return shown;
     }
 
     private ExchangePackage CaptureObjects(string id, Workbook workbook, Worksheet sheet, List<PlacedObject> objects, bool cut)
     {
-        var exchanged = objects.Select(placed => new ExchangedObject(Portable(workbook, placed.Content), placed.Size)).ToList();
+        var exchanged = objects.Select(placed => new ExchangedObject(Portable(workbook, placed), placed.Size)).ToList();
         var package = new ExchangePackage
         {
             Id = id,
@@ -173,23 +185,45 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
             ? [new ExchangeRepresentation(ExchangeFlavor.Png, png)]
             : [];
 
-    private Document.Embedding.EmbeddedObject Portable(Workbook workbook, Document.Embedding.EmbeddedObject content) => content switch
+    private Document.Embedding.EmbeddedObject Portable(Workbook workbook, PlacedObject placed) => placed.Content switch
     {
+        DataFilterObject filter when services.Pictures.Png(filter, placed.Size, services.Locale.Culture) is { } png => new Drawing.Assets.RasterImageObject
+        {
+            Id = filter.Id,
+            Name = filter.Name,
+            Description = string.Join(", ", SlicerFallbackText.Lines(filter)),
+            NaturalSize = placed.Size,
+            Data = png,
+            MediaType = "image/png",
+            PixelWidth = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)),
+            PixelHeight = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)),
+        },
         ChartDefinition { InlineData: null } chart => services.ErrorValues.Refresh(workbook, chart) with
         {
             InlineData = services.ChartData.Extract(workbook, chart),
             PivotSource = null,
         },
         ChartDefinition chart => chart with { PivotSource = null },
-        _ => content,
+        _ => placed.Content,
     };
 
     private Document.Embedding.EmbeddedObject Linked(Workbook workbook, Document.Embedding.EmbeddedObject content, ref int nextFormat)
     {
+        if (content is DataFilterObject filter)
+            return filter with { Name = Unique(workbook, filter.Name), Target = filter.Target with { PivotIds = [.. filter.Target.PivotIds.Where(id => workbook.Pivots.Any(pivot => pivot.Id == id))] } };
         if (content is not ChartDefinition { PivotSource: { } link } chart) return content;
         if (!workbook.Pivots.Any(pivot => string.Equals(pivot.Name, link.PivotName, StringComparison.Ordinal)))
             return chart with { PivotSource = null };
         return chart with { PivotSource = link with { FormatId = nextFormat++ } };
+    }
+
+    private string? Unique(Workbook workbook, string? name)
+    {
+        if (name is null) return null;
+        var taken = workbook.Sheets.SelectMany(sheet => sheet.Objects).Select(placed => placed.Content.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        if (!taken.Contains(name)) return name;
+        for (var suffix = 1; ; suffix++)
+            if (!taken.Contains($"{name} {suffix}")) return $"{name} {suffix}";
     }
 
     private int NextPivotFormat(Workbook workbook) =>
@@ -208,8 +242,10 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
             return moved;
         }
         if (Snapshot(workbook, package, target) is not { } found || found.Snapshot.IsEmpty) return false;
-        if (Refused(workbook, sheet, PasteArea(found.Snapshot, target, request))) return false;
+        var area = PasteArea(found.Snapshot, target, request);
+        if (Refused(workbook, sheet, area)) return false;
         services.Sheets.Paste(found.Snapshot, sheet, target, found.Origin, request with { HistoryLabel = services.Texts["command.ledger.clipboard.paste.title"] }, services.Context.History);
+        services.Context.SelectRange(area);
         services.Context.RequestRefresh();
         return true;
     }
@@ -233,6 +269,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
             redo: () => services.Checkpoints.Restore(engine, workbook, after),
             undo: () => services.Checkpoints.Restore(engine, workbook, before)));
         cut.Consumed = true;
+        services.Context.SelectRange(move.TargetArea);
         services.Context.RequestRefresh();
         return true;
     }
@@ -338,7 +375,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
             return new PlacedObject
             {
                 Id = id,
-                Content = linked[index] with { Id = id },
+                Content = linked[index] with { Id = id, RangeLink = null },
                 Anchor = anchor,
                 OffsetX = Twip.FromPoints(12 * index),
                 OffsetY = Twip.FromPoints(12 * index),

@@ -8,6 +8,8 @@ public sealed record ChartFrame(
     DrawingContext Context, ChartDefinition Definition, ChartData Data, Rect Plot, Rect Bounds,
     System.Globalization.CultureInfo? Culture = null, IBrush? Ink = null, ChartInk? Inks = null)
 {
+    public bool Sketch { get; init; }
+
     public ChartInk Marks => Inks ?? ChartInk.Print;
 
     public IBrush LabelInk => Ink ?? Brushes.Gray;

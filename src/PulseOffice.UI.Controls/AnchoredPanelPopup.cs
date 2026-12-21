@@ -32,7 +32,6 @@ public interface IAnchoredPanelPopup
 
 public sealed class AnchoredPanelPopup : IAnchoredPanelPopup
 {
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private Popup? _popup;
 
     public bool IsOpen => _popup?.IsOpen == true;
@@ -48,7 +47,7 @@ public sealed class AnchoredPanelPopup : IAnchoredPanelPopup
         if (content is IDialogFooterOwner { Footer: { } footer })
         {
             DockPanel.SetDock(footer, Dock.Bottom);
-            footer.Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0);
+            footer.Sized(Control.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
             layout.Children.Add(footer);
         }
         layout.Children.Add(new ScrollViewer
@@ -62,13 +61,13 @@ public sealed class AnchoredPanelPopup : IAnchoredPanelPopup
         {
             Width = request.Width,
             MaxHeight = request.MaximumHeight,
-            Padding = new Thickness(_metrics.SpacingLarge),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             BoxShadow = BoxShadows.Parse("0 10 28 -8 #50101828"),
             Child = layout,
             HorizontalAlignment = HorizontalAlignment.Left,
-        };
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);
         surface.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         AutomationProperties.SetName(surface, request.AccessibleName);

@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
 
@@ -15,8 +16,7 @@ public sealed class GlyphButton : Button
         ArgumentNullException.ThrowIfNull(glyph);
         ArgumentNullException.ThrowIfNull(run);
         Content = new IconView(glyph, GlyphSize);
-        Width = 28;
-        Height = 26;
+        this.Sized(WidthProperty, m => m.ControlHeight + 2).Sized(HeightProperty, m => m.ControlHeight);
         Padding = new Thickness(0);
         HorizontalContentAlignment = HorizontalAlignment.Center;
         VerticalContentAlignment = VerticalAlignment.Center;

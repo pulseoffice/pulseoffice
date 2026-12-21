@@ -27,13 +27,12 @@ public abstract class TabStrip<TItem> : ThemedSurface
     private Point _dragOrigin;
     private int _dropAt = -1;
 
-    protected TabStrip(DesignTokens.Metrics metrics)
+    protected TabStrip()
     {
-        Metrics = metrics;
         FocusAdorner = null;
     }
 
-    protected DesignTokens.Metrics Metrics { get; }
+    protected DesignTokens.Metrics Metrics => InterfaceMetrics.GetCurrent(this);
 
     protected bool Reachable
     {
@@ -433,8 +432,6 @@ public abstract class TabStrip<TItem> : ThemedSurface
         }
         Chosen(index, _items[index]);
     }
-
-    public bool HasTabAt(Point point) => At(point) >= 0;
 
     private int At(Point point)
     {

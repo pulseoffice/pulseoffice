@@ -22,15 +22,12 @@ public sealed class NotificationHistoryButton : Button
     private const double BadgeOverhang = 8;
 
     public NotificationHistoryButton(
-        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner)
     {
         _history = history ?? throw new ArgumentNullException(nameof(history));
         ArgumentNullException.ThrowIfNull(icons);
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         ArgumentNullException.ThrowIfNull(runner);
-
-        var metrics = DesignTokens.For(density);
 
         _count = new TextBlock
         {
@@ -60,8 +57,8 @@ public sealed class NotificationHistoryButton : Button
         glyph.VerticalAlignment = VerticalAlignment.Bottom;
         glyph.Margin = new Thickness(0, 0, BadgeOverhang, 0);
         Content = new Panel { MinHeight = 18, Children = { glyph, _badge } };
-        Padding = new Thickness(metrics.SpacingSmall, 0, 0, 2);
-        Margin = new Thickness(metrics.SpacingMedium, 0, metrics.SpacingSmall + 4, 0);
+        this.Sized(NotificationHistoryButton.PaddingProperty, m => new Thickness(m.SpacingSmall, 0, 0, 2));
+        this.Sized(NotificationHistoryButton.MarginProperty, m => new Thickness(m.SpacingMedium, 0, m.SpacingSmall + 4, 0));
         MinHeight = 0;
         VerticalAlignment = VerticalAlignment.Center;
         Classes.Add("dialogQuiet");
@@ -77,7 +74,7 @@ public sealed class NotificationHistoryButton : Button
         flyout.Closed += (_, _) => _open = false;
         Click += (_, _) =>
         {
-            flyout.Content = new NotificationHistoryView(history, icons, texts, runner, density);
+            flyout.Content = new NotificationHistoryView(history, icons, texts, runner);
             flyout.ShowAt(this);
             _history.MarkRead();
         };

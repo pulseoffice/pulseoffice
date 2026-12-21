@@ -13,20 +13,18 @@ public sealed class InputHelpNote
     private readonly TextBlock _title;
     private readonly TextBlock _message;
 
-    public InputHelpNote(DesignTokens.Metrics metrics, string name)
+    public InputHelpNote(string name)
     {
         _title = new TextBlock
         {
-            FontSize = metrics.FontSize,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         _message = new TextBlock
         {
-            FontSize = metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         Box = new Border
         {
@@ -34,11 +32,11 @@ public sealed class InputHelpNote
             IsHitTestVisible = false,
             IsVisible = false,
             MaxWidth = 260,
-            Padding = new Thickness(metrics.SpacingSmall),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.Radius),
             Child = new StackPanel { Spacing = 2, Children = { _title, _message } },
         }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong);
     }

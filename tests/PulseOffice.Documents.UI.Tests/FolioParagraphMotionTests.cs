@@ -54,4 +54,13 @@ public sealed class FolioParagraphMotionTests
         foreach (var key in new[] { Key.B, Key.I, Key.U })
             Assert.Null(map.Resolve(key, KeyModifiers.Control));
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Ctrl_Tab_is_left_to_the_document_tabs() => FolioScene.Session.Dispatch(() =>
+    {
+        var map = new FolioScene().Services.GetRequiredService<IFolioKeyMap>();
+
+        Assert.Null(map.Resolve(Avalonia.Input.Key.Tab, Avalonia.Input.KeyModifiers.Control));
+        Assert.Null(map.Resolve(Avalonia.Input.Key.Tab, Avalonia.Input.KeyModifiers.Control | Avalonia.Input.KeyModifiers.Shift));
+    }, CancellationToken.None);
 }

@@ -11,14 +11,14 @@ namespace PulseOffice.UI.Controls.Dialogs;
 
 public sealed class StepStrip : UserControl
 {
-    public StepStrip(IReadOnlyList<string> steps, int current, DesignTokens.Metrics metrics, string accessibleFormat, Action<int>? go = null, bool wrap = false)
+    public StepStrip(IReadOnlyList<string> steps, int current, string accessibleFormat, Action<int>? go = null, bool wrap = false)
     {
         ArgumentNullException.ThrowIfNull(steps);
         Steps = steps;
         Current = Math.Clamp(current, 0, steps.Count - 1);
         Panel row = wrap
-            ? new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = metrics.SpacingSmall, LineSpacing = metrics.SpacingSmall }
-            : new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+            ? new WrapPanel { Orientation = Orientation.Horizontal }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall)
+            : new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         for (var index = 0; index < steps.Count; index++)
         {
             if (index > 0)
@@ -36,21 +36,19 @@ public sealed class StepStrip : UserControl
                 Child = new TextBlock
                 {
                     Text = done ? "✓" : (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
-                    FontSize = metrics.FontSizeSmall,
                     FontWeight = FontWeight.SemiBold,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                }.Themed(TextBlock.ForegroundProperty, active || done ? "PulseAccentText" : Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, active || done ? "PulseAccentText" : Palette.Keys.TextSecondary),
             }.Themed(Border.BorderBrushProperty, active || done ? "PulseAccent" : Palette.Keys.Border)
              .Themed(Border.BackgroundProperty, active ? "PulseAccentSubtle" : Palette.Keys.Surface);
 
             var label = new TextBlock
             {
                 Text = steps[index],
-                FontSize = metrics.FontSize,
                 FontWeight = active ? FontWeight.SemiBold : FontWeight.Normal,
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, active ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, active ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary);
 
             var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { dot, label } };
             if (go is null || !done)
@@ -68,7 +66,7 @@ public sealed class StepStrip : UserControl
         }
 
         AutomationProperties.SetName(this, string.Format(System.Globalization.CultureInfo.CurrentCulture, accessibleFormat, Current + 1, steps.Count, steps[Current]));
-        Content = new Border { Padding = new Thickness(0, 0, 0, metrics.SpacingMedium), Child = row };
+        Content = new Border { Child = row }.Sized(Border.PaddingProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
     }
 
     public IReadOnlyList<string> Steps { get; }

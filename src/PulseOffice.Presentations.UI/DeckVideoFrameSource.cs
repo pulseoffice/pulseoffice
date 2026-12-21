@@ -53,6 +53,7 @@ public sealed class DeckVideoShotRequests(IReadOnlyList<Slide> slides, IAnimatio
 {
     private readonly Dictionary<int, SlideAnimationPlan> _plans = [];
     private readonly TransitionStage _transitions = new();
+    private readonly IAnimationScheduler _pictures = scheduler.ForPictures();
 
     public SlideFrameRequest For(SlideVideoShot shot)
     {
@@ -76,7 +77,7 @@ public sealed class DeckVideoShotRequests(IReadOnlyList<Slide> slides, IAnimatio
         if (slide.Animations.Count == 0) return null;
         if (!_plans.TryGetValue(index, out var plan))
         {
-            plan = new SlideAnimationPlan(slide, scheduler);
+            plan = new SlideAnimationPlan(slide, _pictures);
             _plans[index] = plan;
         }
 

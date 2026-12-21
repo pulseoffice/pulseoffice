@@ -17,13 +17,11 @@ public sealed class DeckNotesPane : UserControl
 
     private readonly TextBlock _title;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
 
-    public DeckNotesPane(ITextCatalog texts, DesignTokens.Metrics metrics, double shortest, double tallest)
+    public DeckNotesPane(ITextCatalog texts, double shortest, double tallest)
     {
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
-        _title = new TextBlock { FontSize = metrics.FontSizeSmall, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }
+        _title = new TextBlock { FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Box = new TextBox
         {
@@ -35,7 +33,7 @@ public sealed class DeckNotesPane : UserControl
             VerticalContentAlignment = VerticalAlignment.Top,
         };
         Heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { _title } };
-        Content = new StackPanel { Spacing = metrics.SpacingSmall, Children = { Heading, Box } };
+        Content = new StackPanel { Children = { Heading, Box } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Retitle();
     }
 
@@ -55,20 +53,18 @@ public sealed class DeckNotesPane : UserControl
         var position = new TextBlock
         {
             Text = _texts.Format("deck.status.slide", index + 1, count),
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             Children =
             {
                 Step(InterfaceGlyphs.ChevronLeft, "command.deck.navigate.previous.title", index > 0, () => goTo(index - 1)),
                 position,
                 Step(InterfaceGlyphs.ChevronRight, "command.deck.navigate.next.title", index < count - 1, () => goTo(index + 1)),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(row, 1);
         Heading.Children.Add(row);
         return this;
@@ -79,9 +75,8 @@ public sealed class DeckNotesPane : UserControl
         var button = new Button
         {
             Content = new IconView(glyph, 14).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
-            Padding = new Thickness(_metrics.SpacingSmall),
             IsEnabled = enabled,
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall));
         AutomationProperties.SetName(button, _texts[key]);
         ToolTip.SetTip(button, _texts[key]);
         button.Click += (_, _) => run();

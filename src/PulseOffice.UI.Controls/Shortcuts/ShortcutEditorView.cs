@@ -34,7 +34,6 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
     private readonly ShortcutEditorServices _services;
     private DialogChrome? _chrome;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ShortcutDraft _draft;
     private readonly IReadOnlyList<ShortcutCategory> _categories;
     private readonly List<Button> _categoryButtons = [];
@@ -71,9 +70,9 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             category is ModuleShortcutCategory module && module.Module == activeModule));
 
         _keySearch = new KeyCaptureBox(services.Capture, services.Notation,
-            Texts["shortcuts.editor.keySearch"], Texts["shortcuts.editor.capturing"], _metrics) { IsVisible = false };
+            Texts["shortcuts.editor.keySearch"], Texts["shortcuts.editor.capturing"]) { IsVisible = false };
         _capture = new KeyCaptureBox(services.Capture, services.Notation,
-            Texts["shortcuts.editor.capture"], Texts["shortcuts.editor.capturing"], _metrics);
+            Texts["shortcuts.editor.capture"], Texts["shortcuts.editor.capturing"]);
 
         _keySearch.Captured += (_, chord) =>
         {
@@ -117,7 +116,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
     private Control Layout()
     {
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{CategoryListWidth},Auto,*") };
-        var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var main = Main();
 
@@ -155,10 +154,11 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             var number = new TextBlock
             {
                 Text = count.ToString(System.Globalization.CultureInfo.CurrentCulture),
-                FontSize = _metrics.FontSizeSmall,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
             Grid.SetColumn(number, 1);
             row.Children.Add(title);
@@ -169,9 +169,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
                 Content = row,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                Padding = new Thickness(_metrics.SpacingSmall, 6),
                 BorderThickness = default,
-            };
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
 
             button.Classes.Add("ribbon");
             button.Click += (_, _) => SelectCategory(index);
@@ -189,27 +188,27 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
     private Control Main()
     {
-        _heading.FontSize = _metrics.FontSizeHeading;
+        _heading.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
         _heading.FontWeight = FontWeight.SemiBold;
-        _heading.Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium);
+        _heading.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
 
         _search.PlaceholderText = Texts["shortcuts.editor.search"];
         _search.TextChanged += (_, _) => Refill();
         Avalonia.Automation.AutomationProperties.SetName(_search, Texts["shortcuts.editor.search"]);
 
         _byKey.Content = Icon("ui.keyboard");
-        _byKey.Padding = new Thickness(_metrics.SpacingSmall, 0);
+        _byKey.Sized(ToggleButton.PaddingProperty, m => new Thickness(m.SpacingSmall, 0));
         _byKey.Margin = new Thickness(0, 2, 2, 2);
         _byKey.VerticalAlignment = VerticalAlignment.Stretch;
         _byKey.Background = Brushes.Transparent;
         _byKey.BorderThickness = new Thickness(0);
-        _byKey.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        _byKey.Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _byKey.Classes.Add("keySearch");
         ToolTip.SetTip(_byKey, Texts["shortcuts.editor.byKey"]);
         Avalonia.Automation.AutomationProperties.SetName(_byKey, Texts["shortcuts.editor.byKey"]);
         _byKey.IsCheckedChanged += (_, _) => ToggleKeySearch();
         _byKey.HorizontalAlignment = HorizontalAlignment.Right;
-        _search.Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall, 34, _metrics.SpacingSmall);
+        _search.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall, 34, m.SpacingSmall));
 
         var searchHost = new Panel { Children = { _search, _keySearch, _byKey } };
         var searchRow = new Grid();
@@ -231,13 +230,11 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         _empty.Text = Texts["shortcuts.editor.none"];
         _empty.IsVisible = false;
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
-        _empty.Margin = new Thickness(0, _metrics.SpacingLarge * 2);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingLarge * 2));
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var listFrame = new RoundedFrame(new Panel { Children = { _list, _empty } }, _metrics.RadiusSoft)
-        {
-            Margin = new Thickness(0, _metrics.SpacingMedium),
-        };
+        var listFrame = new RoundedFrame(new Panel { Children = { _list, _empty } }, m => m.RadiusSoft)
+            .Sized(RoundedFrame.MarginProperty, m => new Thickness(0, m.SpacingMedium));
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
         Place(grid, _heading, 0);
@@ -251,11 +248,11 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
     private Control Detail()
     {
         _detailTitle.FontWeight = FontWeight.SemiBold;
-        _detailTitle.FontSize = _metrics.FontSize + 1;
+        _detailTitle.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
         _detailTitle.TextTrimming = TextTrimming.CharacterEllipsis;
-        _detailTrail.FontSize = _metrics.FontSizeSmall;
+        _detailTrail.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _detailTrail.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _factory.FontSize = _metrics.FontSizeSmall;
+        _factory.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _factory.VerticalAlignment = VerticalAlignment.Center;
         _factory.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
@@ -271,7 +268,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         });
 
         var captureRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0) };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall).Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         actions.Children.Add(_remove);
         actions.Children.Add(_restore);
         Grid.SetColumn(actions, 1);
@@ -280,17 +277,17 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
         _messageText.TextWrapping = TextWrapping.Wrap;
         _messageText.VerticalAlignment = VerticalAlignment.Center;
-        _messageText.FontSize = _metrics.FontSizeSmall + 1;
+        _messageText.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1);
 
         Quiet(_keep, Texts["shortcuts.editor.keep"], ClearMessage);
         _reassign.Content = Texts["shortcuts.editor.reassign"];
-        _reassign.Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall / 2);
-        _reassign.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        _reassign.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall / 2));
+        _reassign.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _reassign.Classes.Add("dialogPrimary");
         _reassign.Click += (_, _) => Reassign();
 
         var messageRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-        var messageActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0) };
+        var messageActions = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall).Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         messageActions.Children.Add(_keep);
         messageActions.Children.Add(_reassign);
         Grid.SetColumn(messageActions, 1);
@@ -298,8 +295,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         messageRow.Children.Add(messageActions);
 
         _message.Child = messageRow;
-        _message.Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall);
-        _message.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        _message.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
+        _message.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _message.BorderThickness = new Thickness(1);
         _message.IsVisible = false;
 
@@ -309,7 +306,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         header.Children.Add(names);
         header.Children.Add(_factory);
 
-        _detail.Spacing = _metrics.SpacingSmall;
+        _detail.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         _detail.Children.Add(header);
         _detail.Children.Add(Caption(Texts["shortcuts.editor.shortcut"]));
         _detail.Children.Add(captureRow);
@@ -323,12 +320,13 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
         return new Border
         {
-            Padding = new Thickness(_metrics.SpacingLarge, _metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             MinHeight = 150,
             Child = new Panel { Children = { _detail, _detailHint } },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
@@ -340,25 +338,22 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"),
-            Margin = new Thickness(_metrics.SpacingSmall, 3),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, 3));
 
         var icon = Icon(entry.Id);
-        icon.Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0);
+        icon.Sized(Control.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
 
         var names = new StackPanel { Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
         names.Children.Add(new TextBlock
         {
             Text = entry.Title,
-            FontSize = _metrics.FontSize,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
         names.Children.Add(new TextBlock
         {
             Text = Trail(entry),
-            FontSize = _metrics.FontSizeSmall,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var marker = new Border
         {
@@ -366,9 +361,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             Height = 7,
             CornerRadius = new CornerRadius(4),
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(_metrics.SpacingSmall, 0),
             IsVisible = conflicts.Count > 0 || _draft.IsCustomized(entry.Id),
-        }.Themed(Border.BackgroundProperty, conflicts.Count > 0 ? Palette.Keys.Warning : "PulseAccent");
+        }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingSmall, 0)).Themed(Border.BackgroundProperty, conflicts.Count > 0 ? Palette.Keys.Warning : "PulseAccent");
 
         ToolTip.SetTip(marker, conflicts.Count > 0
             ? Texts.Format("shortcuts.editor.conflictBadge", conflicts[0].Title)
@@ -394,24 +388,23 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             {
                 Text = "—",
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(_metrics.SpacingMedium, 0),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
+            }.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, 0)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
 
         return new Border
         {
-            Padding = new Thickness(_metrics.SpacingSmall + 2, 2),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             BorderThickness = new Thickness(1, 1, 1, 2),
             VerticalAlignment = VerticalAlignment.Center,
             MinWidth = 28,
             Child = new TextBlock
             {
                 Text = _services.Notation.Display(gesture),
-                FontSize = _metrics.FontSizeSmall + 1,
                 FontWeight = FontWeight.Medium,
                 HorizontalAlignment = HorizontalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, 2))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
@@ -607,8 +600,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
     private void Quiet(Button button, string label, Action run)
     {
         button.Content = label;
-        button.Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall);
-        button.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        button.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
+        button.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.VerticalAlignment = VerticalAlignment.Center;
         button.Click += (_, _) => run();
     }
@@ -619,8 +612,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         grid.Children.Add(control);
     }
 
-    private DialogChrome Chrome => _chrome ??= new DialogChrome(_services.Icons, _metrics);
+    private DialogChrome Chrome => _chrome ??= new DialogChrome(_services.Icons);
 
     private TextBlock Caption(string text) =>
-        Chrome.Caption(text, new Thickness(0, _metrics.SpacingSmall, 0, 2));
+        Chrome.Caption(text, m => new Thickness(0, m.SpacingSmall, 0, 2));
 }

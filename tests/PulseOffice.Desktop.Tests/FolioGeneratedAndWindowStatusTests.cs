@@ -75,6 +75,12 @@ public sealed class FolioGeneratedAndWindowStatusTests(HeadlessDesktopSession he
             Assert.Contains("3", after, StringComparison.Ordinal);
             Assert.True(provider.GetRequiredService<IShellWindowHost>().MoveTo(torn, primary, -1));
             Dispatcher.UIThread.RunJobs();
+            foreach (var shown in new[] { source, torn, source })
+            {
+                workspace.Activate(shown);
+                Dispatcher.UIThread.RunJobs();
+                Assert.True(status.IsShownIn(primary, words));
+            }
         }
         finally
         {

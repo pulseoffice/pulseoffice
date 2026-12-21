@@ -36,7 +36,6 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
     private readonly ShowSetupServices _services;
     private readonly Presentation _deck;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly StackPanel _rangeCards = new() { Spacing = 6 };
     private readonly MeasureField _from;
     private readonly MeasureField _to;
@@ -78,14 +77,14 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
                 new IconChoice("timings", "deck.motion.advance.afterTime", Texts["deck.setup.advance.timings"]),
                 new IconChoice("manual", "deck.motion.advance.onClick", Texts["deck.setup.advance.manual"]),
             ],
-            services.Icons, _metrics, Texts["deck.setup.advance"], setup.Advance == ShowAdvanceMode.Manual ? 1 : 0, showLabels: true);
+            services.Icons, Texts["deck.setup.advance"], setup.Advance == ShowAdvanceMode.Manual ? 1 : 0, showLabels: true);
         _kind = new IconChoiceGroup(
             [
                 new IconChoice("speaker", "deck.setup.speaker", Texts["deck.setup.kind.speaker"]),
                 new IconChoice("window", "deck.setup.window", Texts["deck.setup.kind.window"]),
                 new IconChoice("kiosk", "deck.setup.kiosk", Texts["deck.setup.kind.kiosk"]),
             ],
-            services.Icons, _metrics, Texts["deck.setup.kind"], (int)setup.Kind, showLabels: true);
+            services.Icons, Texts["deck.setup.kind"], (int)setup.Kind, showLabels: true);
         _shows = new CustomShowsView(deck, services.Texts, services.Pictures, services.CustomShows);
         _shows.Completed += (_, value) =>
         {
@@ -105,7 +104,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         var known = Pens.FirstOrDefault(pen => string.Equals(pen.Hex, setup.PenColor, StringComparison.OrdinalIgnoreCase));
         _pen = new SwatchStrip(
             [.. Pens.Select(pen => new Swatch(pen.Key, Texts[$"deck.setup.pen.{pen.Key}"], pen.Hex))],
-            services.Texts, _metrics, Texts["deck.setup.pen"], known.Key);
+            services.Texts, Texts["deck.setup.pen"], known.Key);
         if (known.Key is null) _pen.Choose(setup.PenColor);
 
         AutomationProperties.SetName(_screens, Texts["deck.setup.screen"]);
@@ -114,32 +113,32 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
             .ToList() ?? []);
         LoadScreens([]);
 
-        var slides = new DialogSection(Texts["deck.setup.slides"], _metrics);
+        var slides = new DialogSection(Texts["deck.setup.slides"]);
         slides.Add(null, _rangeCards, DialogRowKind.Wide);
         slides.Add(null, _rangeRow, DialogRowKind.Wide);
         slides.Add(Texts["deck.setup.customShow"], _customShow, editorWidth: 220);
         slides.Add(Texts["deck.setup.kind"], _kind, DialogRowKind.Wide, editorWidth: 320);
-        var advance = new DialogSection(Texts["deck.setup.advance"], _metrics);
+        var advance = new DialogSection(Texts["deck.setup.advance"]);
         advance.Add(null, _advance, DialogRowKind.Wide, editorWidth: 320);
         advance.Add(null, _loop, DialogRowKind.Wide);
         advance.Add(Texts["deck.setup.loopPause"], _loopPause, editorWidth: 200);
         advance.Add(Texts["deck.setup.kioskRestart"], _kioskRestart, editorWidth: 200);
         advance.Add(null, _withoutAnimation, DialogRowKind.Wide);
-        var screen = new DialogSection(Texts["deck.setup.screens"], _metrics);
+        var screen = new DialogSection(Texts["deck.setup.screens"]);
         screen.Add(Texts["deck.setup.screen"], _screens, editorWidth: 260);
         screen.Add(Texts["deck.setup.pen"], _pen, editorWidth: 260);
 
-        var left = new StackPanel { Spacing = _metrics.SpacingLarge, Children = { slides } };
-        var right = new StackPanel { Spacing = _metrics.SpacingLarge, Children = { advance, screen } };
+        var left = new StackPanel { Children = { slides } }.Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
+        var right = new StackPanel { Children = { advance, screen } }.Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         Grid.SetIsSharedSizeScope(left, true);
         Grid.SetIsSharedSizeScope(right, true);
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = _metrics.SpacingLarge * 2 };
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge * 2);
         Grid.SetColumn(right, 1);
         layout.Children.Add(left);
         layout.Children.Add(right);
         _settings = layout;
-        var pages = new Panel { Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0), Children = { layout, _shows } };
-        _tabs = new PageTabStrip(_metrics, [Texts["deck.setup.tab.settings"], Texts["deck.setup.tab.customShows"]], Math.Clamp(initialTab, 0, 1));
+        var pages = new Panel { Children = { layout, _shows } }.Sized(Panel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
+        _tabs = new PageTabStrip([Texts["deck.setup.tab.settings"], Texts["deck.setup.tab.customShows"]], Math.Clamp(initialTab, 0, 1));
         _tabs.SelectionChanged += (_, index) => ShowTab(index);
         var body = new DockPanel();
         DockPanel.SetDock(_tabs, Dock.Top);
@@ -259,7 +258,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
             {
                 Description = Texts[$"deck.setup.range.{key}.description"],
                 Icon = icon,
-            }, _metrics, _services.Icons);
+            }, _services.Icons);
             card.Click += (_, _) => ChooseRange(custom);
             _rangeCards.Children.Add(card);
         }
@@ -267,10 +266,10 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
     private Control RangeRow()
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = _metrics.SpacingLarge, RowSpacing = 4 };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), RowSpacing = 4 }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Control Labelled(string label, MeasureField field, ContentControl picture)
         {
-            var title = new TextBlock { Text = label, FontSize = _metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            var title = new TextBlock { Text = label }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
             field.AttachScrubber(title);
             return new StackPanel { Spacing = 4, Children = { title, picture, field } };
         }
@@ -315,14 +314,14 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
     private MeasureField Seconds(double initial, double maximum, string name, IReadOnlyList<double> presets) =>
         new(new MeasureEntry(new MeasureOptions("s", 0, maximum, 1) { LargeStep = 10, Presets = presets }, _services.Units, CultureInfo.CurrentCulture),
-            initial, Texts, _metrics, name, boxWidth: 64)
+            initial, Texts, name, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };
 
     private MeasureField SlideNumber(int value, int count, string name) =>
         new(new MeasureEntry(new MeasureOptions(string.Empty, 1, count, 1) { Integer = true, LargeStep = 5 }, _services.Units, CultureInfo.CurrentCulture),
-            value, Texts, _metrics, name, boxWidth: 48)
+            value, Texts, name, boxWidth: 48)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

@@ -30,6 +30,7 @@ public sealed class StatusSegment(string id, StatusSegmentKind kind) : INotifyPr
     private string _text = string.Empty;
     private string? _tooltip;
     private bool _isVisible = true;
+    private string? _accessibleName;
 
     public string Id { get; } = id;
     public StatusSegmentKind Kind { get; } = kind;
@@ -58,7 +59,11 @@ public sealed class StatusSegment(string id, StatusSegmentKind kind) : INotifyPr
 
     public Func<string, bool>? Accept { get; set; }
 
-    public string? AccessibleName { get; set; }
+    public string? AccessibleName
+    {
+        get => _accessibleName;
+        set => Set(ref _accessibleName, value);
+    }
 
     public IReadOnlyList<StatusSegmentOption> Options { get; set; } = [];
 
@@ -68,10 +73,14 @@ public sealed class StatusSegment(string id, StatusSegmentKind kind) : INotifyPr
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    public event PropertyChangedEventHandler? Written;
+
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return;
+        var same = EqualityComparer<T>.Default.Equals(field, value);
         field = value;
+        Written?.Invoke(this, new PropertyChangedEventArgs(name));
+        if (same) return;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }
@@ -238,12 +247,31 @@ public sealed class StatusBarService(TimeProvider time, INotificationCenter noti
             return module == (window is not null && _windows.TryGetValue(window, out var status) && status.Module is { } own ? own : _activeModule);
     }
 
-    private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void OnItemChanged(object? sender, PropertyChangedEventArgs e) => Announce();
+
+    private void OnSegmentWritten(object? sender, PropertyChangedEventArgs e)
     {
-        if (sender is StatusSegment { Kind: not StatusSegmentKind.Transient } segment && _writer is { } writer)
-            lock (_gate) _windows.GetOrCreateValue(writer).Segments[segment] = StatusSegmentState.Of(segment);
+        if (sender is not StatusSegment { Kind: not StatusSegmentKind.Transient } segment || _writer is not { } writer) return;
+        var shared = StatusSegmentState.Of(segment);
+        lock (_gate)
+        {
+            var states = _windows.GetOrCreateValue(writer).Segments;
+            var known = states.TryGetValue(segment, out var shown);
+            var next = known ? Written(shown!, shared, e.PropertyName) : shared;
+            if (known && next == shown) return;
+            states[segment] = next;
+        }
         Announce();
     }
+
+    private StatusSegmentState Written(StatusSegmentState shown, StatusSegmentState shared, string? property) => property switch
+    {
+        nameof(StatusSegment.Text) => shown with { Text = shared.Text },
+        nameof(StatusSegment.Tooltip) => shown with { Tooltip = shared.Tooltip },
+        nameof(StatusSegment.IsVisible) => shown with { IsVisible = shared.IsVisible },
+        nameof(StatusSegment.AccessibleName) => shown with { AccessibleName = shared.AccessibleName },
+        _ => shared,
+    };
 
     private sealed class WindowStatus
     {
@@ -279,6 +307,7 @@ public sealed class StatusBarService(TimeProvider time, INotificationCenter noti
 
             segment = new StatusSegment(id, kind);
             segment.PropertyChanged += OnItemChanged;
+            segment.Written += OnSegmentWritten;
             _segments.Add(segment);
         }
 
@@ -294,6 +323,7 @@ public sealed class StatusBarService(TimeProvider time, INotificationCenter noti
 
             _segments.Remove(segment);
             segment.PropertyChanged -= OnItemChanged;
+            segment.Written -= OnSegmentWritten;
         }
 
         Announce();

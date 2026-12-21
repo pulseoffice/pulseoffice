@@ -13,9 +13,9 @@ public sealed record StandardFilterField(string Key, string Label, IReadOnlyList
 {
     public IReadOnlyList<StandardFilterRow> Initial { get; init; } = [];
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new StandardFilterEditor(texts, metrics, Fields, Initial);
+        var editor = new StandardFilterEditor(texts, Fields, Initial);
         return new FormFieldEditor(editor, () => editor.Rows);
     }
 }
@@ -28,13 +28,13 @@ public sealed class StandardFilterEditor : ConditionRowsEditor<StandardFilterRow
 
     private readonly IReadOnlyList<string> _fields;
 
-    public StandardFilterEditor(ITextCatalog texts, DesignTokens.Metrics metrics, IReadOnlyList<string> fields)
-        : this(texts, metrics, fields, [])
+    public StandardFilterEditor(ITextCatalog texts, IReadOnlyList<string> fields)
+        : this(texts, fields, [])
     {
     }
 
-    public StandardFilterEditor(ITextCatalog texts, DesignTokens.Metrics metrics, IReadOnlyList<string> fields, IReadOnlyList<StandardFilterRow> initial)
-        : base(texts, metrics, new ConditionRowsLayout(
+    public StandardFilterEditor(ITextCatalog texts, IReadOnlyList<string> fields, IReadOnlyList<StandardFilterRow> initial)
+        : base(texts, new ConditionRowsLayout(
             ["filter.join", "filter.column", "filter.operator", "filter.value"],
             "Auto,1.2*,1.2*,*", "filter.addCondition", "filter.noConditions", MaximumConditions))
     {

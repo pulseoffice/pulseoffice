@@ -9,6 +9,8 @@ public readonly record struct ElementVisual(double Opacity, double OffsetX, doub
 {
     public static readonly ElementVisual Shown = new(1, 0, 0, 1);
 
+    public static readonly ElementVisual Absent = new(0, 0, 0, 1);
+
     public IReadOnlyDictionary<int, ElementVisual>? Paragraphs { get; init; }
 
     public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole && Paragraphs is null;
@@ -40,25 +42,43 @@ public interface IAnimationScheduler
     bool LoopsAt(IReadOnlyList<ScheduledEffect> schedule, int timeMs);
 
     bool HasEntrance(string elementId, IReadOnlyList<ScheduledEffect> schedule);
+
+    IAnimationScheduler ForPictures();
+
+    IAnimationScheduler Knowing(Func<Slide, AnimationEffect, int?> mediaLengthMs);
 }
 
 public sealed class AnimationScheduler : IAnimationScheduler
 {
     private const int ClickGapMs = 500;
 
-    private static readonly ElementVisual Hidden = new(0, 0, 0, 1);
-
     private readonly EffectMotions _motions = new();
     private readonly ITextIterationReveal _iteration;
+    private readonly bool _mediaTakeTime;
+    private readonly Func<Slide, AnimationEffect, int?>? _mediaLengthMs;
 
     public AnimationScheduler() : this(new TextIterationReveal())
     {
     }
 
-    public AnimationScheduler(ITextIterationReveal iteration)
+    public AnimationScheduler(ITextIterationReveal iteration) : this(iteration, mediaTakeTime: true)
+    {
+    }
+
+    private AnimationScheduler(ITextIterationReveal iteration, bool mediaTakeTime, Func<Slide, AnimationEffect, int?>? mediaLengthMs = null)
     {
         ArgumentNullException.ThrowIfNull(iteration);
         _iteration = iteration;
+        _mediaTakeTime = mediaTakeTime;
+        _mediaLengthMs = mediaLengthMs;
+    }
+
+    public IAnimationScheduler ForPictures() => new AnimationScheduler(_iteration, mediaTakeTime: false);
+
+    public IAnimationScheduler Knowing(Func<Slide, AnimationEffect, int?> mediaLengthMs)
+    {
+        ArgumentNullException.ThrowIfNull(mediaLengthMs);
+        return new AnimationScheduler(_iteration, _mediaTakeTime, mediaLengthMs);
     }
 
     public IReadOnlyList<ScheduledEffect> Schedule(IReadOnlyList<AnimationEffect> effects)
@@ -89,7 +109,8 @@ public sealed class AnimationScheduler : IAnimationScheduler
 
     private int SpanOf(AnimationEffect effect, Slide? slide)
     {
-        var duration = Math.Max(1, effect.DurationMs);
+        var duration = effect.Category == AnimationCategory.Media && !_mediaTakeTime ? 1 : Math.Max(1, effect.DurationMs);
+        if (slide is not null && _mediaTakeTime && effect.PlaysForUnknownTime && _mediaLengthMs?.Invoke(slide, effect) is { } length) return Math.Max(1, length);
         if (slide is null || effect.Category is not (AnimationCategory.Entrance or AnimationCategory.Exit)) return duration;
         var unit = _iteration.UnitOf(effect);
         if (unit == TextIterationUnit.None) return duration;
@@ -147,7 +168,10 @@ public sealed class AnimationScheduler : IAnimationScheduler
     private int Saturated(long milliseconds) => (int)Math.Min(int.MaxValue, milliseconds);
 
     public int Duration(IReadOnlyList<ScheduledEffect> schedule) =>
-        schedule.Count == 0 ? 0 : schedule.Max(s => s.EndMs);
+        schedule.Count == 0 ? 0 : schedule.Max(SettledMs);
+
+    private int SettledMs(ScheduledEffect scheduled) =>
+        scheduled.Effect.Category == AnimationCategory.Media ? Saturated(scheduled.StartMs + 1L) : scheduled.EndMs;
 
     public IReadOnlyList<(int StartMs, int EndMs)> ClickGroups(IReadOnlyList<ScheduledEffect> schedule)
     {
@@ -170,11 +194,11 @@ public sealed class AnimationScheduler : IAnimationScheduler
             var onClick = scheduled.Effect.Trigger == AnimationTrigger.OnClick;
 
             if (groups.Count == 0 || onClick)
-                groups.Add((Math.Min(scheduled.TriggerMs, scheduled.StartMs), scheduled.EndMs));
+                groups.Add((Math.Min(scheduled.TriggerMs, scheduled.StartMs), SettledMs(scheduled)));
             else
             {
                 var last = groups[^1];
-                groups[^1] = (Math.Min(last.StartMs, scheduled.StartMs), Math.Max(last.EndMs, scheduled.EndMs));
+                groups[^1] = (Math.Min(last.StartMs, scheduled.StartMs), Math.Max(last.EndMs, SettledMs(scheduled)));
             }
         }
 
@@ -207,7 +231,7 @@ public sealed class AnimationScheduler : IAnimationScheduler
         {
             if (timeMs < scheduled.StartMs)
             {
-                if (scheduled.Effect.Category == AnimationCategory.Entrance && !appeared) visual = Hidden;
+                if (scheduled.Effect.Category == AnimationCategory.Entrance && !appeared) visual = ElementVisual.Absent;
                 continue;
             }
 
@@ -215,7 +239,7 @@ public sealed class AnimationScheduler : IAnimationScheduler
 
             if (scheduled.Effect.Rewind && timeMs >= scheduled.EndMs && !scheduled.LoopsAt(timeMs))
             {
-                if (scheduled.Effect.Category == AnimationCategory.Entrance) visual = Hidden;
+                if (scheduled.Effect.Category == AnimationCategory.Entrance) visual = ElementVisual.Absent;
                 continue;
             }
 

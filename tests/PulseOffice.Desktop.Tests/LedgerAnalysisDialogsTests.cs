@@ -349,11 +349,10 @@ public sealed class LedgerAnalysisDialogsTests(HeadlessDesktopSession headless)
     [Fact]
     public Task La_linguetta_si_rinomina_in_linea() => Session.Dispatch(async () =>
     {
-        var metrics = PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact);
-        var strip = new PulseOffice.UI.Controls.Tabs.PageTabStrip(metrics, ["Uno", "Due"]);
+        var strip = new PulseOffice.UI.Controls.Tabs.PageTabStrip(["Uno", "Due"]);
         var host = new Panel { Children = { strip } };
         var window = Show(host);
-        var overlays = new PulseOffice.UI.Controls.Tabs.TabOverlays(metrics);
+        var overlays = new PulseOffice.UI.Controls.Tabs.TabOverlays();
 
         var editing = overlays.EditAsync(strip, strip.BoundsOf(1)!.Value, "Due", text => text == "Uno" ? "già usato" : null);
         Dispatcher.UIThread.RunJobs();

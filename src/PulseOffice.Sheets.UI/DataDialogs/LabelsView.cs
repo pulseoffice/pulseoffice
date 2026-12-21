@@ -33,8 +33,8 @@ public sealed class LabelsView : LedgerDialogView
     {
         _probe = probe ?? throw new ArgumentNullException(nameof(probe));
         _ranges = [.. existing ?? []];
-        LabelArea = new RangeFieldControl(new RangeField("labels", kit["labels.range"], selection, ranges), kit.Texts, kit.Metrics);
-        DataArea = new RangeFieldControl(new RangeField("data", kit["labels.data"], string.Empty, ranges) { Optional = true }, kit.Texts, kit.Metrics);
+        LabelArea = new RangeFieldControl(new RangeField("labels", kit["labels.range"], selection, ranges), kit.Texts);
+        DataArea = new RangeFieldControl(new RangeField("data", kit["labels.data"], string.Empty, ranges) { Optional = true }, kit.Texts);
         Orientation = kit.Choices("labels.orientation",
         [
             ("rows", "series.direction.down", "labels.rows"),
@@ -50,11 +50,12 @@ public sealed class LabelsView : LedgerDialogView
         defined.Add(null, new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(kit.Metrics.RadiusSoft),
-            Padding = new Thickness(kit.Metrics.SpacingSmall),
             MinHeight = 60,
             Child = new StackPanel { Children = { _none, new ScrollViewer { MaxHeight = 140, Content = _list } } },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.Surface), DialogRowKind.Wide);
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+            .Themed(Border.BackgroundProperty, Palette.Keys.Surface), DialogRowKind.Wide);
         var add = Layout.AddSection(kit["labels.section.new"]);
         add.Add(kit["labels.range"], LabelArea);
         add.Add(kit["labels.data"], DataArea);
@@ -123,7 +124,7 @@ public sealed class LabelsView : LedgerDialogView
         {
             var position = index;
             var range = _ranges[index];
-            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = Kit.Metrics.SpacingSmall };
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
             row.Children.Add(Kit.Icon(range.Orientation == LabelOrientation.Columns ? "series.direction.right" : "series.direction.down", 0.8));
             var text = new TextBlock
             {

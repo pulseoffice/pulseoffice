@@ -13,20 +13,19 @@ public sealed record PictureFormatServices(
     ITextCatalog Texts, IBitmapPixels Pixels, IRasterRecolor Recolor, IColorCorrectionPresets Presets, IPictureCropSession Crop,
     IScreenColourPicker? Screen = null);
 
-public sealed class PictureFormatSections(PictureFormatServices services, InterfaceDensity density = InterfaceDensity.Compact, IFormatFields? fields = null) : IFormatSectionProvider
+public sealed class PictureFormatSections(PictureFormatServices services, IFormatFields? fields = null) : IFormatSectionProvider
 {
     private static readonly ImageColorMode[] Modes = [ImageColorMode.Standard, ImageColorMode.BlackWhite, ImageColorMode.Watermark];
 
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(density);
     private readonly ReplaceColoursMemory _colourMemory = new();
-    private readonly IFormatFields _fields = fields ?? new FormatFields(services.Texts, DesignTokens.For(density));
+    private readonly IFormatFields _fields = fields ?? new FormatFields(services.Texts);
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
     {
         if (target.Content is not RasterImageObject) yield break;
         yield return new FormatSection("picture", () => Picture(target));
         yield return new FormatSection("crop", () => Crop(target));
-        yield return new FormatSection("replaceColours", () => new ReplaceColoursSection(target, services, _metrics, _colourMemory));
+        yield return new FormatSection("replaceColours", () => new ReplaceColoursSection(target, services, _colourMemory));
     }
 
     private RasterImageObject? Raster(IFormatTarget target) => target.Content as RasterImageObject;
@@ -46,8 +45,8 @@ public sealed class PictureFormatSections(PictureFormatServices services, Interf
 
         if (target is IPlacedOnScreenFormatTarget)
         {
-            panel.Children.Add(new DialogParts(_metrics, null).Framed(services.Texts["format.crop.onPicture"], () => services.Crop.Begin(target)));
-            panel.Children.Add(new TextBlock { Text = services.Texts["format.crop.hint"], TextWrapping = TextWrapping.Wrap, FontSize = _metrics.FontSizeSmall }
+            panel.Children.Add(new DialogParts(null).Framed(services.Texts["format.crop.onPicture"], () => services.Crop.Begin(target)));
+            panel.Children.Add(new TextBlock { Text = services.Texts["format.crop.hint"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         }
         panel.Children.Add(_fields.Number("dialog.crop.left", Percent(crop.Left), 0, maximum, value => Set("cropLeft", current => current with { Left = Fraction(value) }), "%"));
@@ -99,7 +98,7 @@ public sealed class PictureFormatSections(PictureFormatServices services, Interf
         panel.Children.Add(_fields.Number("imageColor.green", 0, -100, 100, value => Balance("green", current => current with { Green = value }), "%"));
         panel.Children.Add(_fields.Number("imageColor.blue", 0, -100, 100, value => Balance("blue", current => current with { Blue = value }), "%"));
         panel.Children.Add(_fields.Number("imageColor.gamma", 1, 0.1, 10, value => Balance("gamma", current => current with { Gamma = value })));
-        panel.Children.Add(new DialogParts(_metrics, null).Framed(services.Texts["imageColor.reset"], () =>
+        panel.Children.Add(new DialogParts(null).Framed(services.Texts["imageColor.reset"], () =>
         {
             balance = new ColorAdjustment();
             Change(target, "reset", image => image with

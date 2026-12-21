@@ -43,7 +43,6 @@ public sealed class ShowControls : Border
     private readonly ShowPointerTools _pointer;
     private readonly ITextCatalog _texts;
     private readonly DeckSlideTitles _titles = new();
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly DispatcherTimer _hide;
     private readonly Dictionary<ShowPointer, ToggleButton> _tools = [];
     private ContextMenu? _menu;
@@ -73,9 +72,9 @@ public sealed class ShowControls : Border
         };
         HorizontalAlignment = HorizontalAlignment.Left;
         VerticalAlignment = VerticalAlignment.Bottom;
-        Margin = new Thickness(_metrics.SpacingLarge);
-        Padding = new Thickness(_metrics.SpacingSmall / 2);
-        CornerRadius = new CornerRadius(_metrics.RadiusTight + 2);
+        this.Sized(ShowControls.MarginProperty, m => new Thickness(m.SpacingLarge));
+        this.Sized(ShowControls.PaddingProperty, m => new Thickness(m.SpacingSmall / 2));
+        this.Sized(ShowControls.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight + 2));
         BorderThickness = new Thickness(1);
         ZIndex = 20;
         Opacity = Faded;
@@ -183,7 +182,7 @@ public sealed class ShowControls : Border
 
     private Control Labelled(string text, string shortcut)
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge, MinWidth = 200 };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinWidth = 200 }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         var keys = new TextBlock { Text = shortcut }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(keys, 1);
         row.Children.Add(new TextBlock { Text = text });
@@ -209,7 +208,7 @@ public sealed class ShowControls : Border
     private T Dressed<T>(T button, IconGeometry glyph, string key) where T : Button
     {
         button.Content = new IconView(glyph, 18).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary);
-        button.Padding = new Thickness(_metrics.SpacingSmall + 2);
+        button.Sized(Avalonia.Controls.Button.PaddingProperty, m => new Thickness(m.SpacingSmall + 2));
         button.BorderThickness = new Thickness(0);
         button.Focusable = false;
         AutomationProperties.SetName(button, _texts[key]);

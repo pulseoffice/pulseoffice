@@ -19,18 +19,16 @@ public sealed class DocumentLoadingView : UserControl
         var heading = new TextBlock
         {
             Text = title,
-            FontSize = 18,
             FontWeight = FontWeight.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis,
             HorizontalAlignment = HorizontalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading + 2).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         _stage = new TextBlock
         {
-            FontSize = 12,
             TextTrimming = TextTrimming.CharacterEllipsis,
             HorizontalAlignment = HorizontalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _bar = new ProgressBar
         {

@@ -11,7 +11,6 @@ namespace PulseOffice.UI.Controls;
 public sealed class StatusBarView : ContentControl
 {
     private readonly IStatusBarService _status;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly StackPanel _module;
     private readonly DockPanel _left;
     private readonly StackPanel _right;
@@ -22,23 +21,21 @@ public sealed class StatusBarView : ContentControl
 
     public event EventHandler<string>? CommandRequested;
 
-    public StatusBarView(IStatusBarService status, InterfaceDensity density = InterfaceDensity.Compact)
+    public StatusBarView(IStatusBarService status)
     {
         _status = status ?? throw new ArgumentNullException(nameof(status));
-        _metrics = DesignTokens.For(density);
 
         _module = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
             IsVisible = false,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         _left = new DockPanel { LastChildFill = false, ClipToBounds = true };
-        _right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingMedium };
+        _right = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
-        Height = _metrics.StatusBarHeight;
+        this.Sized(StatusBarView.HeightProperty, m => m.StatusBarHeight);
         BorderThickness = new Thickness(0, 1, 0, 0);
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
@@ -56,9 +53,8 @@ public sealed class StatusBarView : ContentControl
         Content = new Border
         {
             Child = grid,
-            Padding = new Thickness(_metrics.SpacingMedium, 0),
             BorderThickness = new Thickness(0, 1, 0, 0),
-        }
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
@@ -129,12 +125,12 @@ public sealed class StatusBarView : ContentControl
         _module.Children.Add(new TextBlock
         {
             Text = brandName,
-            FontSize = _metrics.FontSizeSmall,
             FontWeight = FontWeight.SemiBold,
             Foreground = accent,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-        });
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0)));
     }
 
     public bool IsFrozen
@@ -176,11 +172,12 @@ public sealed class StatusBarView : ContentControl
             var block = new TextBlock
             {
                 Text = Shown(segment).Text,
-                FontSize = _metrics.FontSizeSmall,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-            }.Themed(
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0))
+                .Themed(
                 TextBlock.ForegroundProperty,
 
                 segment.Kind == StatusSegmentKind.Transient
@@ -201,11 +198,10 @@ public sealed class StatusBarView : ContentControl
                 {
                     Content = block,
                     Padding = new Thickness(6, 0),
-                    Margin = new Thickness(0, 0, _metrics.SpacingSmall, 0),
                     MinHeight = 0,
                     VerticalAlignment = VerticalAlignment.Stretch,
                     VerticalContentAlignment = VerticalAlignment.Center,
-                };
+                }.Sized(Button.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
                 link.Classes.Add("ribbon");
                 ToolTip.SetTip(link, Shown(segment).Tooltip ?? Shown(segment).Text);
                 Avalonia.Automation.AutomationProperties.SetName(link, Shown(segment).Text);
@@ -225,22 +221,20 @@ public sealed class StatusBarView : ContentControl
 
     private void RefreshActivities()
     {
-        _activities.Spacing = _metrics.SpacingMedium;
+        _activities.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         _activities.Children.Clear();
         foreach (var activity in _status.Activities)
         {
             var panel = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = _metrics.SpacingSmall,
                 VerticalAlignment = VerticalAlignment.Center,
-            };
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
             panel.Children.Add(new TextBlock
             {
                 Text = activity.Description,
-                FontSize = _metrics.FontSize - 1,
                 VerticalAlignment = VerticalAlignment.Center,
-            });
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize - 1));
 
             panel.Children.Add(new ProgressBar
             {
@@ -259,11 +253,11 @@ public sealed class StatusBarView : ContentControl
                 var cancel = new Button
                 {
                     Content = cancelText,
-                    FontSize = _metrics.FontSize - 1,
-                    Padding = new Thickness(_metrics.SpacingSmall, 0),
                     MinHeight = 0,
                     VerticalAlignment = VerticalAlignment.Center,
-                };
+                }
+                    .Sized(Button.FontSizeProperty, m => m.FontSize - 1)
+                    .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 0));
                 cancel.Click += (_, _) => activity.Cancel();
                 panel.Children.Add(cancel);
             }
@@ -300,14 +294,14 @@ public sealed class StatusBarView : ContentControl
             {
                 MinWidth = 110,
                 MinHeight = 0,
-                Height = _metrics.StatusBarHeight - 4,
-                Padding = new Thickness(_metrics.SpacingSmall, 0),
-                FontSize = _metrics.FontSizeSmall,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent,
-                Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-            };
+            }
+                .Sized(TextBox.HeightProperty, m => m.StatusBarHeight - 4)
+                .Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingSmall, 0))
+                .Sized(TextBox.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(TextBox.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
             input.Themed(TextBox.ForegroundProperty, Palette.Keys.TextSecondary);
             input.GotFocus += (_, _) =>
             {

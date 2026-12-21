@@ -23,7 +23,6 @@ public sealed class ReviewPanel : UserControl
     private readonly OwnWindowRefresh _ownWindow;
     private readonly ITextDecorationFactory _decorations;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly PageTabStrip _tabs;
     private readonly PanelChoiceBox _authors;
     private readonly PanelChoiceBox _dates;
@@ -43,36 +42,35 @@ public sealed class ReviewPanel : UserControl
     private int _days;
     private bool _refillPending;
 
-    public ReviewPanel(IReviewSource source, IIconCatalog icons, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact, IReviewPanelRequests? requests = null, MentionPicker? mentions = null, ITextDecorationFactory? decorations = null)
+    public ReviewPanel(IReviewSource source, IIconCatalog icons, ITextCatalog texts, IReviewPanelRequests? requests = null, MentionPicker? mentions = null, ITextDecorationFactory? decorations = null)
     {
         _decorations = decorations ?? new TextDecorationFactory();
         _requests = requests;
         ArgumentNullException.ThrowIfNull(icons);
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
 
-        _tabs = new PageTabStrip(_metrics, [texts["review.panel.changes"], texts["review.panel.comments"]]);
+        _tabs = new PageTabStrip([texts["review.panel.changes"], texts["review.panel.comments"]]);
         _tabs.SelectionChanged += (_, index) => Show(index == 1);
 
-        _authors = new PanelChoiceBox(icons, _metrics) { Tip = texts["review.panel.author"] };
+        _authors = new PanelChoiceBox(icons) { Tip = texts["review.panel.author"] };
         _authors.Chosen += (_, key) =>
         {
             if (_filling) return;
             _author = key.Length == 0 ? null : key[1..];
             Refill();
         };
-        _dates = new PanelChoiceBox(icons, _metrics) { Tip = texts["review.panel.date"] };
+        _dates = new PanelChoiceBox(icons) { Tip = texts["review.panel.date"] };
         _dates.Chosen += (_, key) =>
         {
             if (_filling) return;
             _days = key.Length == 0 ? 0 : int.Parse(key, CultureInfo.InvariantCulture);
             Refill();
         };
-        _filter = new PanelSearchBox(icons, _metrics, texts["review.panel.filter"]);
+        _filter = new PanelSearchBox(icons, texts["review.panel.filter"]);
         _filter.TextChanged += (_, _) => Refill();
-        _empty.FontSize = _metrics.FontSizeSmall;
-        _empty.Margin = new Thickness(_metrics.SpacingMedium);
+        _empty.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _list.ItemTemplate = new FuncDataTemplate<ReviewItem>((entry, _) => entry is null ? null : Card(entry));
         _list.ContainerPrepared += (_, args) => args.Container.SetValue(PaddingProperty, new Thickness(0));
@@ -86,14 +84,14 @@ public sealed class ReviewPanel : UserControl
             args.Handled = true;
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
-        _changeButtons = new PanelActionBar(icons, _metrics,
+        _changeButtons = new PanelActionBar(icons,
         [
             new PanelAction("accept", "panel.review.accept", texts["review.panel.accept.tip"]),
             new PanelAction("reject", "panel.review.reject", texts["review.panel.reject.tip"]),
             new PanelAction("acceptAll", "panel.review.acceptAll", texts["review.panel.acceptAll.tip"]) { Trailing = true },
             new PanelAction("rejectAll", "panel.review.rejectAll", texts["review.panel.rejectAll.tip"]) { Trailing = true },
         ]);
-        _commentButtons = new PanelActionBar(icons, _metrics,
+        _commentButtons = new PanelActionBar(icons,
         [
             new PanelAction("resolve", "panel.review.resolve", texts["review.panel.resolve.tip"]),
             new PanelAction("edit", "panel.style.edit", texts["review.panel.edit.tip"]),
@@ -108,7 +106,7 @@ public sealed class ReviewPanel : UserControl
         _send.Content = texts["review.panel.reply"];
         _send.Classes.Add("dialogPrimary");
         _send.VerticalAlignment = VerticalAlignment.Bottom;
-        _send.Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0);
+        _send.Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         _send.Click += (_, _) => SendReply();
         _reply.AddHandler(KeyDownEvent, (_, args) =>
         {
@@ -121,14 +119,14 @@ public sealed class ReviewPanel : UserControl
         _replyRow.Children.Add(_reply);
         _replyRow.Children.Add(_send);
 
-        var frame = new PanelListFrame(_metrics, _list, _empty);
+        var frame = new PanelListFrame(_list, _empty);
 
         var layout = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto,Auto,Auto"),
-            RowSpacing = _metrics.SpacingSmall,
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-        };
+        }
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall)
+            .Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         Control[] rows = [_tabs, _authors, _dates, _filter, frame, _changeButtons, _commentButtons, _replyRow];
         for (var i = 0; i < rows.Length; i++)
         {
@@ -344,20 +342,18 @@ public sealed class ReviewPanel : UserControl
         var header = new TextBlock
         {
             Text = Header(entry),
-            FontSize = _metrics.FontSizeSmall,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var body = new TextBlock
         {
             Text = entry.Text.Length > 240 ? entry.Text[..240] + "…" : entry.Text,
-            FontSize = _metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
             MaxLines = 4,
             TextDecorations = _decorations.Create(
                 entry.Kind == ReviewItemKind.MovedTo, entry.Kind is ReviewItemKind.Deletion or ReviewItemKind.MovedFrom),
             Opacity = entry.Resolved ? 0.75 : 1,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         var content = new StackPanel { Spacing = 2 };
         content.Children.Add(header);
         content.Children.Add(body);
@@ -366,17 +362,16 @@ public sealed class ReviewPanel : UserControl
             content.Children.Add(new TextBlock
             {
                 Text = note,
-                FontSize = _metrics.FontSizeSmall,
                 FontStyle = FontStyle.Italic,
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         }
         var row = new DockPanel { Margin = new Thickness(entry.Depth * 14, 0, 0, 0) };
         var stripe = new Border { Width = 4, Background = new SolidColorBrush(color), CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 2, 8, 2) };
         DockPanel.SetDock(stripe, Dock.Left);
         row.Children.Add(stripe);
         row.Children.Add(content);
-        var card = new Border { Padding = new Thickness(_metrics.SpacingSmall, 6), Child = row };
+        var card = new Border { Child = row }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
         ToolTip.SetTip(card, entry.Text);
         return card;
     }

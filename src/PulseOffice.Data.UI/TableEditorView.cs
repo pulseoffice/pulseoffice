@@ -28,7 +28,7 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
 
     private readonly ITextCatalog _texts;
     private readonly DataSnapshot _original;
-    private readonly DesignTokens.Metrics _metrics;
+    private readonly TableEditorLayout _layout;
     private readonly TableGridPanel _panel;
     private readonly ScrollBar _vertical;
     private readonly ScrollBar _horizontal;
@@ -44,21 +44,10 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
         ArgumentNullException.ThrowIfNull(table);
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _original = table.Snapshot;
-        _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
         Sheet = new TableEditorSheet(table, texts, model ?? new TableEditModel());
-        var lineHeight = Math.Ceiling(_metrics.FontSize * 1.35);
-        var layout = new TableEditorLayout(Sheet, lines ?? new CellLineEstimator(), new TableEditorMetrics(
-            RowNumberWidth: RowNumberWidth,
-            LetterHeight: Math.Max(20, _metrics.RowHeight - 4),
-            ColumnWidth: ColumnWidth,
-            FontSize: _metrics.FontSize,
-            LineHeight: lineHeight,
-            PaddingX: _metrics.SpacingSmall + 2,
-            PaddingY: Math.Max(3, _metrics.SpacingSmall / 2 + 1),
-            MinRowHeight: _metrics.RowHeight,
-            MaxLines: MaxLinesPerRow));
-        _panel = new TableGridPanel(Sheet, layout, palettes ?? new TableEditorPaletteSource())
+        _layout = new TableEditorLayout(Sheet, lines ?? new CellLineEstimator(), GridMetrics(InterfaceMetrics.GetCurrent(this)));
+        _panel = new TableGridPanel(Sheet, _layout, palettes ?? new TableEditorPaletteSource())
         {
             MaxWidth = GridMaxWidth,
             MaxHeight = GridMaxHeight,
@@ -76,7 +65,6 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
         var frame = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             ClipToBounds = true,
             HorizontalAlignment = HorizontalAlignment.Left,
             Child = new Grid
@@ -85,35 +73,52 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
                 RowDefinitions = new RowDefinitions("Auto,Auto"),
                 Children = { _panel, _vertical, _horizontal },
             },
-        }
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
         .Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong)
         .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             Children =
             {
                 new TextBlock
                 {
                     Text = _texts["deck.table.selectHint"],
-                    FontSize = _metrics.FontSizeSmall,
                     TextWrapping = TextWrapping.Wrap,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 frame,
                 BuildToolbar(),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         Sheet.Changed += (_, _) => RefreshCommands();
         RefreshCommands();
 
-        Footer = new DialogFooter(InterfaceDensity.Compact)
+        Footer = new DialogFooter()
             .WithCancel(_texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(_texts["prompt.confirm"], () => Completed?.Invoke(this, Build()), primary: true);
     }
 
     public event EventHandler<object?>? Completed;
+
+    private static TableEditorMetrics GridMetrics(DesignTokens.Metrics metrics) => new(
+        RowNumberWidth: RowNumberWidth,
+        LetterHeight: Math.Max(20, metrics.RowHeight - 4),
+        ColumnWidth: ColumnWidth,
+        FontSize: metrics.FontSize,
+        LineHeight: Math.Ceiling(metrics.FontSize * 1.35),
+        PaddingX: metrics.SpacingSmall + 2,
+        PaddingY: Math.Max(3, metrics.SpacingSmall / 2 + 1),
+        MinRowHeight: metrics.RowHeight,
+        MaxLines: MaxLinesPerRow);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != InterfaceMetrics.CurrentProperty) return;
+        _layout.Metrics = GridMetrics(InterfaceMetrics.GetCurrent(this));
+        _panel.Rescale();
+    }
 
     public Control? Footer { get; }
 
@@ -201,32 +206,30 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
         return new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            ItemSpacing = _metrics.SpacingLarge,
-            LineSpacing = _metrics.SpacingMedium,
             Children = { rows, columns, cells, align, history },
-        };
+        }
+            .Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingLarge)
+            .Sized(WrapPanel.LineSpacingProperty, m => m.SpacingMedium);
     }
 
     private Control Group(string caption, params Button[] buttons)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         foreach (var b in buttons) row.Children.Add(b);
 
         return new StackPanel
         {
-            Spacing = _metrics.SpacingSmall / 2,
             Children =
             {
                 new TextBlock
                 {
                     Text = caption.ToUpperInvariant(),
-                    FontSize = _metrics.FontSizeSmall - 1,
                     FontWeight = FontWeight.SemiBold,
                     LetterSpacing = 0.8,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 row,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
     }
 
     private Button ToolButton(IconGeometry glyph, string label, Action run)
@@ -234,22 +237,21 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             Children =
             {
                 new IconView(glyph, 14) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
-                new TextBlock { Text = label, FontSize = _metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var button = new Button
         {
             Content = content,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             BorderThickness = new Thickness(1),
             Focusable = false,
         }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
         .Themed(Button.BackgroundProperty, Palette.Keys.Surface)
         .Themed(Button.BorderBrushProperty, Palette.Keys.Border)
         .Themed(Button.ForegroundProperty, Palette.Keys.TextPrimary);

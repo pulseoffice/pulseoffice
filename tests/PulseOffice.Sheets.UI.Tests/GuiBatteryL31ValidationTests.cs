@@ -23,7 +23,7 @@ public sealed class GuiBatteryL31ValidationTests
         var rules = new ValidationRules();
         var initial = new ValidationDraft { Kind = PulseOffice.Sheets.ValidationKind.WholeNumber, Operator = PulseOffice.Sheets.ValidationOperator.Between, First = "1", Second = "9" };
         var field = new ValidationCriteriaField("criteria", initial, rules, new AnyReference(), new PulseOffice.UI.Icons.IconCatalog());
-        var editor = new ValidationCriteriaEditor(field, new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), DesignTokens.For(InterfaceDensity.Compact));
+        var editor = new ValidationCriteriaEditor(field, new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English));
         var kinds = editor.GetLogicalDescendants().OfType<PulseOffice.UI.Controls.Choices.IconChoiceGroup>().First();
 
         for (var index = 0; index < rules.Kinds.Count; index++)

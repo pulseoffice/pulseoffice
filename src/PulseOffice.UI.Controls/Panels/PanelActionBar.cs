@@ -22,7 +22,7 @@ public sealed class PanelActionBar : UserControl
     private readonly Dictionary<string, PanelAction> _actions = new(StringComparer.Ordinal);
     private readonly List<StackPanel> _sides = [];
 
-    public PanelActionBar(IIconCatalog icons, DesignTokens.Metrics metrics, IEnumerable<PanelAction> actions)
+    public PanelActionBar(IIconCatalog icons, IEnumerable<PanelAction> actions)
     {
         ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(actions);
@@ -33,7 +33,7 @@ public sealed class PanelActionBar : UserControl
         {
             var target = action.Trailing ? trailing : leading;
             if (action.StartsGroup && target.Children.Count > 0) target.Children.Add(Separator());
-            var button = Button(icons, metrics, action);
+            var button = Button(icons, action);
             _buttons[action.Key] = button;
             _actions[action.Key] = action;
             target.Children.Add(button);
@@ -52,9 +52,8 @@ public sealed class PanelActionBar : UserControl
         Content = new Border
         {
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(0, metrics.SpacingSmall, 0, 0),
             Child = row,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.PaddingProperty, m => new Thickness(0, m.SpacingSmall, 0, 0)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
     public event EventHandler<string>? Invoked;
@@ -103,20 +102,19 @@ public sealed class PanelActionBar : UserControl
         return true;
     }
 
-    private Button Button(IIconCatalog icons, DesignTokens.Metrics metrics, PanelAction action)
+    private Button Button(IIconCatalog icons, PanelAction action)
     {
-        var size = metrics.ControlHeight + 2;
         var button = new Button
         {
-            Width = size,
-            Height = size,
             Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = icons.Find(action.Icon) is { } geometry
-                ? new IconView(geometry, metrics.IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                ? new IconView(geometry, m => m.IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
                 : new TextBlock { Text = action.Tip },
-        };
+        }
+            .Sized(Avalonia.Controls.Button.WidthProperty, m => m.ControlHeight + 2)
+            .Sized(Avalonia.Controls.Button.HeightProperty, m => m.ControlHeight + 2);
         button.Classes.Add("ribbon");
         button.Classes.Add("panelAction");
         ToolTip.SetTip(button, action.Tip);

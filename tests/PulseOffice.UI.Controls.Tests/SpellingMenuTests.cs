@@ -71,6 +71,28 @@ public sealed class SpellingMenuTests
     }
 
     [Fact]
+    public Task Right_clicking_another_misspelled_word_offers_its_corrections_while_a_word_is_selected() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var box = new Avalonia.Controls.TextBox { Text = "fine teh", FontSize = 20, Width = 300 };
+        var window = new Avalonia.Controls.Window { Width = 320, Height = 100, Content = box };
+        window.Show();
+        var presenter = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(box).OfType<Avalonia.Controls.Presenters.TextPresenter>().Single();
+        Avalonia.Point At(int index) => Avalonia.VisualExtensions.TranslatePoint(presenter, presenter.TextLayout.HitTestTextPosition(index).Center, box)!.Value;
+        box.SelectionStart = 0;
+        box.SelectionEnd = 4;
+
+        Assert.Empty(Menu().Choices(box, At(2), "en-US", _ => "cell"));
+        Assert.Equal("fine", box.SelectedText);
+        Assert.NotEmpty(Menu().Choices(box, At(6), "en-US", _ => "cell"));
+        Assert.Equal(string.Empty, box.SelectedText);
+
+        box.SelectAll();
+        Assert.NotEmpty(Menu().Choices(box, At(6), "en-US", _ => "cell"));
+        Assert.Equal("fine teh", box.SelectedText);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public void No_choices_away_from_a_mistake()
     {
         Assert.Empty(Menu().Choices(new SpellingSpot("teh cat", 6, "en-US", "cell", (_, _) => { })));

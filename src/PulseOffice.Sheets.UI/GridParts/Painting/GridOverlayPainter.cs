@@ -11,9 +11,11 @@ internal sealed class GridOverlayPainter(
     GridViewport viewport, SheetSelection selection, GridDisplayOptions options, IGridTheme theme, ITraceRuns traces,
     PulseOffice.Sheets.Printing.ISheetAutomaticPageBreaks automaticBreaks)
 {
-    public Rect ChoiceButtonBounds()
+    public Rect ChoiceButtonBounds() => ChoiceButtonBounds(viewport.AnchorOf(selection.Active));
+
+    public Rect ChoiceButtonBounds(CellAddress address)
     {
-        var cell = viewport.CellRect(viewport.AnchorOf(selection.Active));
+        var cell = viewport.CellRect(address);
         var size = Math.Min(Math.Max(cell.Height, 12), 22);
         return new Rect(cell.Right + 1, cell.Y + (cell.Height - size) / 2, size, size);
     }
@@ -28,9 +30,15 @@ internal sealed class GridOverlayPainter(
 
     public void PaintChoiceButton(DrawingContext context)
     {
-        if (viewport.Sheet is null || !selection.IsSingleCell || !options.ChoicesAvailable(viewport.AnchorOf(selection.Active))) return;
+        if (viewport.Sheet is null) return;
+        var active = viewport.AnchorOf(selection.Active);
+        if (selection.IsSingleCell && options.ChoicesAvailable(active)) PaintChoiceButton(context, ChoiceButtonBounds(active));
+        foreach (var address in options.StandingChoices())
+            if (address != active || !selection.IsSingleCell) PaintChoiceButton(context, ChoiceButtonBounds(address));
+    }
 
-        var box = ChoiceButtonBounds();
+    private void PaintChoiceButton(DrawingContext context, Rect box)
+    {
         if (!box.Intersects(viewport.GridArea())) return;
         context.FillRectangle(theme.Brush(Palette.Keys.SurfaceRaised, Brushes.White), box, 2);
         context.DrawRectangle(new Pen(theme.Brush(Palette.Keys.Border, Brushes.LightGray)), box, 2);

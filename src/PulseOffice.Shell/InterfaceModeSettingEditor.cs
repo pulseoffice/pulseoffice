@@ -36,8 +36,7 @@ internal sealed class InterfaceModeSettingField : SettingField
                 ThumbnailHeight = 100,
                 Columns = _modes.Count,
                 AccessibleName = context.Text(context.Definition.TitleKey),
-            },
-            context.Metrics);
+            });
         _gallery.SelectionChanged += (_, _) =>
         {
             if (_gallery.SelectedIndex >= 0) Commit(_modes[_gallery.SelectedIndex]);

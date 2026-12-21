@@ -16,7 +16,6 @@ public sealed class ListPanel : UserControl
     private readonly ListPanelModel _model;
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog _icons;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ListBox _list = new();
     private readonly TextBlock _empty = new();
     private bool _filling;
@@ -28,11 +27,11 @@ public sealed class ListPanel : UserControl
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _model = new ListPanelModel(source);
 
-        Search = new PanelSearchBox(icons, _metrics, texts["listPanel.search"]);
+        Search = new PanelSearchBox(icons, texts["listPanel.search"]);
         Search.TextChanged += (_, _) => _model.Search = Search.Text;
         Search.Descend += (_, _) => _list.Focus();
 
-        Actions = new PanelActionBar(icons, _metrics,
+        Actions = new PanelActionBar(icons,
             [
                 new PanelAction(ListPanelActions.GoTo, "link.place.next", texts["listPanel.goTo"]),
                 .. source.Actions.Select(action => new PanelAction(action.Key, action.Icon, action.Tip) { StartsGroup = action.StartsGroup }),
@@ -63,17 +62,17 @@ public sealed class ListPanel : UserControl
         };
 
         _empty.Text = source.EmptyText;
-        _empty.FontSize = _metrics.FontSize;
+        _empty.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         _empty.TextWrapping = TextWrapping.Wrap;
-        _empty.Margin = new Thickness(_metrics.SpacingMedium);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var stack = new StackPanel { Spacing = _metrics.SpacingMedium, Margin = new Thickness(_metrics.SpacingSmall) };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium).Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall));
         stack.Children.Add(Search);
         stack.Children.Add(Actions);
-        stack.Children.Add(new PanelListFrame(_metrics, _list, _empty));
+        stack.Children.Add(new PanelListFrame(_list, _empty));
         if (source.Hint is { Length: > 0 } hint)
-            stack.Children.Add(new TextBlock { Text = hint, FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+            stack.Children.Add(new TextBlock { Text = hint, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         Content = stack;
         AutomationProperties.SetName(this, source.Name);
@@ -125,11 +124,11 @@ public sealed class ListPanel : UserControl
 
     private Control Row(ListPanelRow row)
     {
-        var title = new TextBlock { Text = row.Title, FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis };
+        var title = new TextBlock { Text = row.Title, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { title } };
         var secondary = string.Join(" · ", new[] { row.Group, row.Detail }.Where(text => !string.IsNullOrEmpty(text)));
         if (secondary.Length > 0)
-            lines.Children.Add(new TextBlock { Text = secondary, FontSize = _metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
+            lines.Children.Add(new TextBlock { Text = secondary, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         ToolTip.SetTip(lines, secondary.Length > 0 ? row.Title + "\n" + secondary : row.Title);
 
@@ -139,7 +138,7 @@ public sealed class ListPanel : UserControl
         {
             var go = new Button
             {
-                Content = new IconView(geometry, _metrics.IconSize - 2),
+                Content = new IconView(geometry, m => m.IconSize - 2),
                 Padding = new Thickness(2),
                 VerticalAlignment = VerticalAlignment.Center,
                 Focusable = false,

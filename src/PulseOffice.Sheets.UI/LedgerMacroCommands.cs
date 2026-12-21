@@ -19,7 +19,7 @@ public sealed class LedgerMacroCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Macro("ledger.macro.editor") with { DefaultGesture = "Ctrl+Alt+M" },
+        Macro("ledger.macro.editor") with { DefaultGesture = "Alt+F11" },
     ];
 
     private CommandDefinition Macro(string id) =>

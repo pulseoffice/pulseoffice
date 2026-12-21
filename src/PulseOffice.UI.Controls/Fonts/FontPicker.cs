@@ -32,12 +32,12 @@ public sealed record FontPickerServices(
 
 public interface IFontPickerFactory
 {
-    FontPicker Create(string initial, InterfaceDensity density = InterfaceDensity.Compact);
+    FontPicker Create(string initial);
 }
 
 public sealed class FontPickerFactory(FontPickerServices services) : IFontPickerFactory
 {
-    public FontPicker Create(string initial, InterfaceDensity density = InterfaceDensity.Compact) => new(initial, services, density);
+    public FontPicker Create(string initial) => new(initial, services);
 }
 
 public sealed class FontPicker : UserControl
@@ -45,7 +45,6 @@ public sealed class FontPicker : UserControl
     private const int MaximumOnlineRows = 200;
 
     private readonly FontPickerServices _services;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly TextBlock _name = new();
     private readonly Button _face;
     private readonly TextBox _search = new();
@@ -61,14 +60,13 @@ public sealed class FontPicker : UserControl
 
     public string Family { get; private set; }
 
-    public FontPicker(string initial, FontPickerServices services, InterfaceDensity density = InterfaceDensity.Compact)
+    public FontPicker(string initial, FontPickerServices services)
     {
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
-        _metrics = DesignTokens.For(density);
         Family = initial ?? string.Empty;
 
-        _name.FontSize = _metrics.FontSize + 1;
+        _name.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
         _name.VerticalAlignment = VerticalAlignment.Center;
         _name.TextTrimming = TextTrimming.CharacterEllipsis;
 
@@ -76,7 +74,7 @@ public sealed class FontPicker : UserControl
         faceLayout.Children.Add(_name);
         if (services.Icons.Find("ui.chevronDown") is { } chevron)
         {
-            var icon = new IconView(chevron, _metrics.IconSize * 0.75) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0) };
+            var icon = new IconView(chevron, m => m.IconSize * 0.75) { VerticalAlignment = VerticalAlignment.Center }.Sized(IconView.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
             Grid.SetColumn(icon, 1);
             faceLayout.Children.Add(icon);
         }
@@ -87,10 +85,10 @@ public sealed class FontPicker : UserControl
             Content = faceLayout,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            MinHeight = _metrics.ControlHeight,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall / 2),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+        }
+            .Sized(Button.MinHeightProperty, m => m.ControlHeight)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall / 2))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         ToolTip.SetTip(_face, services.Descriptions.Texts["font.picker.tip"]);
 
         _flyout = new Flyout
@@ -117,9 +115,9 @@ public sealed class FontPicker : UserControl
         var texts = _services.Descriptions.Texts;
 
         _search.PlaceholderText = texts["font.picker.search"];
-        _search.FontSize = _metrics.FontSize;
+        _search.Sized(TextBox.FontSizeProperty, m => m.FontSize);
         if (_services.Icons.Find("ui.search") is { } glass)
-            _search.InnerLeftContent = new IconView(glass, _metrics.IconSize * 0.8) { Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            _search.InnerLeftContent = new IconView(glass, m => m.IconSize * 0.8) { VerticalAlignment = VerticalAlignment.Center }.Sized(IconView.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         _search.TextChanged += (_, _) => Fill();
         _search.KeyDown += OnSearchKey;
 
@@ -129,13 +127,14 @@ public sealed class FontPicker : UserControl
         {
             Setters =
             {
-                new Avalonia.Styling.Setter(ListBoxItem.PaddingProperty, new Thickness(_metrics.SpacingSmall, 1)),
                 new Avalonia.Styling.Setter(ListBoxItem.MinHeightProperty, 0d),
-                new Avalonia.Styling.Setter(ListBoxItem.CornerRadiusProperty, new CornerRadius(_metrics.RadiusTight)),
             },
         });
+        _list.ContainerPrepared += (_, args) => (args.Container as ListBoxItem)?
+            .Sized(ListBoxItem.PaddingProperty, m => new Thickness(m.SpacingSmall, 1))
+            .Sized(ListBoxItem.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _list.Background = Brushes.Transparent;
-        _list.Height = 300;
+        _list.Sized(ListBox.HeightProperty, m => 300 * m.DialogScale);
         _list.AddHandler(PointerReleasedEvent, (_, args) =>
         {
             if (args.Source is Visual visual && visual.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null) Commit();
@@ -147,34 +146,33 @@ public sealed class FontPicker : UserControl
             args.Handled = true;
         };
 
-        _status.FontSize = _metrics.FontSizeSmall;
+        _status.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _status.TextWrapping = TextWrapping.Wrap;
         _status.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var browse = new Button
         {
             Content = texts["font.picker.browse"],
-            FontSize = _metrics.FontSize,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center,
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+        }
+            .Sized(Button.FontSizeProperty, m => m.FontSize)
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         browse.Click += async (_, _) => await BrowseAsync().ConfigureAwait(true);
 
         var surface = new Border
         {
             Width = 320,
             Margin = new Thickness(0, 0, 18, 18),
-            Padding = new Thickness(_metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             BoxShadow = BoxShadows.Parse("0 10 28 -6 #40101828"),
             Child = new StackPanel
             {
-                Spacing = _metrics.SpacingSmall,
                 Children = { _search, _list, _status, browse },
-            },
-        };
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);
         surface.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         return surface;
@@ -282,27 +280,27 @@ public sealed class FontPicker : UserControl
             return new TextBlock
             {
                 Text = row.Title.ToUpperInvariant(),
-                FontSize = _metrics.FontSizeSmall - 1,
                 FontWeight = FontWeight.SemiBold,
                 LetterSpacing = 0.6,
-                Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
                 IsHitTestVisible = false,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         }
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinHeight = _metrics.RowHeight + 6 };
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MinHeightProperty, m => m.RowHeight + 6);
         layout.Children.Add(new TextBlock
         {
             Text = family.Family,
             FontFamily = family.Origin == FontOrigin.Online ? FontFamily.Default : _services.Display.Resolve(family.Family),
-            FontSize = _metrics.FontSize + 3,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        });
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 3));
 
         if (family.Origin == FontOrigin.Online && _services.Icons.Find("ui.cloud") is { } cloud)
         {
-            var icon = new IconView(cloud, _metrics.IconSize * 0.8) { VerticalAlignment = VerticalAlignment.Center };
+            var icon = new IconView(cloud, m => m.IconSize * 0.8) { VerticalAlignment = VerticalAlignment.Center };
             ToolTip.SetTip(icon, _services.Descriptions.Texts["font.picker.downloadTip"]);
             Grid.SetColumn(icon, 1);
             layout.Children.Add(icon);

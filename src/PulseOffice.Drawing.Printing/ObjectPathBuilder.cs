@@ -48,7 +48,7 @@ public sealed class ObjectPathBuilder : IObjectPathBuilder
         ConnectorObject connector => Exact(connector.Style),
         FreeformObject freeform => Exact(freeform.Style),
         ShapeObject shape => shape.Dimension is null && !_lists.Listed(shape) && Exact(shape.Style) && shape.Style.Line.StartArrow is ArrowEnd.None && shape.Style.Line.EndArrow is ArrowEnd.None,
-        VectorGraphicObject vector => vector.Asset.SvgContent is { Length: > 0 },
+        VectorGraphicObject vector => vector.Asset.SvgContent is { Length: > 0 } svg && (vector.RecolorHex is not null || _vectors.Covers(svg)),
         _ => false,
     };
 

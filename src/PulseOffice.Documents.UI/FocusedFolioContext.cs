@@ -48,13 +48,19 @@ public sealed class FocusedFolioContext : IActiveFolioContext
         var slot = _slots.SlotFor(owner);
         foreach (var other in _slots.All)
             if (!ReferenceEquals(other, slot) && other.Target is { } held && ReferenceEquals(held, target)) other.Detach(held);
+        _slots.Own(slot, owner);
         slot.Attach(target);
     }
 
     public void Detach(FolioTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        foreach (var slot in _slots.All) slot.Detach(target);
+        foreach (var slot in _slots.All)
+        {
+            if (!ReferenceEquals(slot.Target, target)) continue;
+            slot.Detach(target);
+            _slots.Own(slot, null);
+        }
     }
 
     private ActiveFolioContext? Holding(FolioTarget target) =>

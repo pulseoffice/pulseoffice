@@ -37,7 +37,6 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
     private readonly ThemeDialogServices _services;
     private readonly Presentation _deck;
     private readonly IReadOnlyList<ThemeChoice> _options;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ThumbnailGallery<int> _gallery;
     private readonly ContentControl _titlePreview = new();
     private readonly ContentControl _contentPreview = new();
@@ -69,8 +68,8 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
         _scope.SelectionChanged += (_, _) => PreviewChanged?.Invoke(this, EventArgs.Empty);
         if (inPanel)
         {
-            _gallery.Height = 280;
-            Content = new StackPanel { Spacing = _metrics.SpacingMedium, Children = { _gallery, Details() } };
+            _gallery.Sized(ThumbnailGallery<int>.HeightProperty, m => 280 * m.DialogScale);
+            Content = new StackPanel { Children = { _gallery, Details() } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         }
         else
             Content = Columns();
@@ -87,7 +86,7 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
     {
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
         var gallery = _gallery;
-        var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var details = Details();
         Grid.SetColumn(divider, 1);
@@ -123,13 +122,12 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
                 TileWidth = TileWidth,
                 ThumbnailWidth = thumbnailWidth,
                 ThumbnailHeight = thumbnailWidth * 9 / 16,
-                CaptionGap = _metrics.SpacingSmall / 2,
-                FrameRadius = _metrics.Radius,
+                CaptionGap = m => m.SpacingSmall / 2,
+                FrameRadius = m => m.Radius,
                 FrameBorder = false,
                 Scrolls = true,
                 AccessibleName = Texts["deck.theme.catalog"],
-            },
-            _metrics);
+            });
         gallery.SelectionChanged += (_, index) => Select(index, resetFonts: true);
         gallery.Invoked += (_, _) => Completed?.Invoke(this, Result());
         return gallery;
@@ -150,16 +148,16 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
 
     private Control Details()
     {
-        _name.FontSize = _metrics.FontSizeHeading;
+        _name.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
         _name.FontWeight = FontWeight.SemiBold;
         _name.TextTrimming = TextTrimming.CharacterEllipsis;
 
         var stack = new StackPanel
         {
-            Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-            Spacing = _metrics.SpacingSmall,
             Children = { _name, Caption(Texts["deck.themeDialog.scope"]), Scope() },
-        };
+        }
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0))
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (!_inPanel)
         {
             stack.Width = PreviewWidth;
@@ -187,10 +185,9 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
         var frame = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             ClipToBounds = true,
             Child = preview,
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
 
         frame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         return frame;
@@ -199,15 +196,14 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
     private Control FontRow(string label, FontPicker picker, TextBlock sample)
     {
         sample.Text = Texts["deck.themeDialog.fontSample"];
-        sample.FontSize = _metrics.FontSizeHeading;
-        sample.Margin = new Thickness(0, 2, 0, _metrics.SpacingSmall);
+        sample.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
+        sample.Sized(TextBlock.MarginProperty, m => new Thickness(0, 2, 0, m.SpacingSmall));
 
         var title = new TextBlock
         {
             Text = label,
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*") };
         Grid.SetColumn(picker, 1);
@@ -220,10 +216,11 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
     private TextBlock Caption(string text) => new TextBlock
     {
         Text = text.ToUpperInvariant(),
-        FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
         LetterSpacing = 0.6,
-        Margin = new Thickness(0, _metrics.SpacingSmall, 0, 2),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 2))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private void Select(int index, bool resetFonts)
     {
@@ -293,11 +290,10 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
         {
             Width = SwatchSize,
             Height = SwatchSize,
-            CornerRadius = new CornerRadius(_metrics.Radius),
             BorderThickness = new Thickness(1),
             HorizontalAlignment = HorizontalAlignment.Center,
             Background = new SolidColorBrush(Color.FromUInt32(0xFF000000 | argb)),
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius));
 
         chip.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
@@ -311,10 +307,9 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
                 new TextBlock
                 {
                     Text = label,
-                    FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
                     TextAlignment = TextAlignment.Center,
                     TextTrimming = TextTrimming.CharacterEllipsis,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             },
         };
 

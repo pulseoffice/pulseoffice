@@ -39,6 +39,7 @@ public sealed class FolioInsertCommands(
 {
     private readonly IReadOnlyList<(string Key, string Text, string? Gesture)> _characters =
     [
+        ("tab", "\t", "Ctrl+Alt+I"),
         ("nonBreakingSpace", "\u00A0", "Ctrl+Shift+Space"),
         ("narrowNonBreakingSpace", "\u202F", null),
         ("nonBreakingHyphen", "\u2011", null),
@@ -80,7 +81,7 @@ public sealed class FolioInsertCommands(
         Action(Noting("folio.insert.endnote"), editor => Note(editor, NoteKind.Endnote)),
         Editing("folio.insert.bookmark") with { Execute = (_, ct) => BookmarkAsync(ct) },
         Editing("folio.edit.bookmarks") with { Execute = (_, ct) => Editor is { } editor ? bookmarkActions.ManageAsync(editor, ct) : Task.CompletedTask },
-        Editing("folio.insert.comment") with { Execute = (_, _) => { Comment(); return Task.CompletedTask; } },
+        Editing("folio.insert.comment") with { DefaultGesture = "Ctrl+Alt+M", Execute = (_, _) => { Comment(); return Task.CompletedTask; } },
         Editing("folio.insert.hyperlink") with { DefaultGesture = "Ctrl+K", Execute = (_, ct) => HyperlinkAsync(ct) },
     ];
 

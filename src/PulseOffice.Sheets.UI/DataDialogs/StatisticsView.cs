@@ -35,8 +35,8 @@ public sealed class StatisticsView : LedgerDialogView
             ("anova", "statistics.anova", "tools.procedure.anova"),
             ("regression", "statistics.regression", "tools.procedure.regression"),
         ], 0, showLabels: true, columns: 3);
-        Input = new RangeFieldControl(new RangeField("input", kit["tools.input"], input, ranges), kit.Texts, kit.Metrics);
-        Destination = new RangeFieldControl(new RangeField("destination", kit["tools.destination"], destination, cells), kit.Texts, kit.Metrics);
+        Input = new RangeFieldControl(new RangeField("input", kit["tools.input"], input, ranges), kit.Texts);
+        Destination = new RangeFieldControl(new RangeField("destination", kit["tools.destination"], destination, cells), kit.Texts);
         Sketch = new CellGridSketch(kit, 64);
         _summary = kit.Note();
         Layout.Preview = PreviewPane("statistics.preview", 350, Sketch, _summary);

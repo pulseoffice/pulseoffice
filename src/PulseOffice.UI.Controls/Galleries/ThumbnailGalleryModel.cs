@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Galleries;
 
@@ -32,11 +33,11 @@ public sealed record ThumbnailGalleryOptions
 
     public Thickness TilePadding { get; init; } = new(4);
 
-    public double CaptionGap { get; init; } = 4;
+    public Func<DesignTokens.Metrics, double> CaptionGap { get; init; } = _ => 4;
 
     public bool ShowsCaptions { get; init; } = true;
 
-    public double FrameRadius { get; init; } = 4;
+    public Func<DesignTokens.Metrics, double> FrameRadius { get; init; } = m => m.RadiusTight;
 
     public bool FrameBorder { get; init; } = true;
 

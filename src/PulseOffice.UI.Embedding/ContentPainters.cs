@@ -108,6 +108,15 @@ public sealed class SignatureLineContentPainter(PulseOffice.UI.Controls.Forms.IS
         Paint(context, line, bounds, 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings());
 }
 
+public sealed class SlicerContentPainter(PulseOffice.UI.Controls.Slicers.ISlicerRenderer slicers, PulseOffice.Text.Rich.ITextCultures cultures) : ContentPainter<PulseOffice.Document.Slicers.DataFilterObject>
+{
+    protected override void Paint(DrawingContext context, PulseOffice.Document.Slicers.DataFilterObject slicer, Rect bounds, double pixelsPerPoint, PulseOffice.UI.Controls.Shapes.ShapeSurroundings surroundings) =>
+        slicers.Render(context, slicer, bounds, pixelsPerPoint, PulseOffice.UI.Controls.Slicers.SlicerInk.OnPaper, cultures.For(surroundings.Language));
+
+    protected override void Paint(DrawingContext context, PulseOffice.Document.Slicers.DataFilterObject slicer, Rect bounds) =>
+        Paint(context, slicer, bounds, 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings());
+}
+
 public sealed class PackagedContentPainter(IPackagedObjectRenderer packaged) : ContentPainter<PackagedObject>
 {
     private readonly PackagedPalette _palette = new(
@@ -156,6 +165,7 @@ public sealed class StandardContentPainters(IDrawingObjectRenderer objects, Puls
         new TableContentPainter(new DataTableRenderer(texts), new PulseOffice.Text.Rich.TextCultures()),
         new FormControlContentPainter(new PulseOffice.UI.Controls.Forms.FormControlRenderer(), new PulseOffice.Text.Rich.TextCultures()),
         new SignatureLineContentPainter(new PulseOffice.UI.Controls.Forms.SignatureLineRenderer(), new PulseOffice.Text.Rich.TextCultures()),
+        new SlicerContentPainter(new PulseOffice.UI.Controls.Slicers.SlicerRenderer(texts), new PulseOffice.Text.Rich.TextCultures()),
         new PackagedContentPainter(new PulseOffice.UI.Controls.Objects.PackagedObjectRenderer()),
         new DrawingContentPainter(objects),
     ]);

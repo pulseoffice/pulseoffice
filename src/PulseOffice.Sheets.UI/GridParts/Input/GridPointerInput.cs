@@ -36,6 +36,7 @@ internal sealed class GridPointerInput(
     ICommentBoxDrag noteDrag,
     PulseOffice.UI.Controls.Links.ILinkTips linkTips,
     PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fieldEditor,
+    SlicerPointer slicers,
     Avalonia.Controls.Control? host)
 {
     private const double NoteGrip = 5;
@@ -88,10 +89,17 @@ internal sealed class GridPointerInput(
         if (BeginPathEdit(point, e)) return;
 
         if (!options.DesignMode && ObjectAt(point) is { Content: FormControlObject form } control
-            && formInteraction.Responds(form.ControlKind)
+            && (formInteraction.Responds(form.ControlKind) || fieldEditor.Edits(form.ControlKind, form.Properties))
             && !e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
             PressControl(control, point, e);
+            return;
+        }
+
+        if (!options.DesignMode && ObjectAt(point) is { } sliced && slicers.Press(sliced, point, e.KeyModifiers) is { Handled: true, Gesture: var slicing })
+        {
+            if (slicing is not null) Begin(slicing, e.Pointer);
+            e.Handled = true;
             return;
         }
 
@@ -364,7 +372,15 @@ internal sealed class GridPointerInput(
 
     private bool TryChoiceButton(Point point)
     {
-        if (viewport.Sheet is null || !selection.IsSingleCell) return false;
+        if (viewport.Sheet is null) return false;
+        foreach (var address in options.StandingChoices())
+        {
+            if (!overlay.ChoiceButtonBounds(address).Contains(point)) continue;
+            selection.MoveTo(address);
+            notifications.Choices(address);
+            return true;
+        }
+        if (!selection.IsSingleCell) return false;
         var active = viewport.AnchorOf(selection.Active);
         if (!options.ChoicesAvailable(active) || !overlay.ChoiceButtonBounds().Contains(point)) return false;
 
@@ -429,6 +445,8 @@ internal sealed class GridPointerInput(
         return placed.Hyperlink is { Length: > 0 } link ? link : null;
     }
 
+    public bool Wheel(Point point, Vector delta) => ObjectAt(point) is { } placed && slicers.Scroll(placed, delta);
+
     private PlacedObject? ObjectAt(Point point)
     {
         if (viewport.Sheet is not { } sheet) return null;
@@ -478,7 +496,7 @@ internal sealed class GridPointerInput(
         var items = renderers.ItemsOf(viewport, form);
         var changed = formInteraction.Press(
             form.ControlKind, form.Properties, relativeX, relativeY, items.Count, horizontal, bounds.Height);
-        if (host is not null && fieldEditor.Edits(form.ControlKind))
+        if (host is not null && fieldEditor.Edits(form.ControlKind, form.Properties))
             fieldEditor.Edit(host, bounds, form.ControlKind, form.Properties with { Items = items }, edited =>
                 notifications.FormControl(new FormControlInteractionEventArgs(placed, edited with { Items = form.Properties.Items })));
 

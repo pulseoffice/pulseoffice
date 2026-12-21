@@ -27,6 +27,8 @@ public sealed record PrintRequest
 
     public PrintSides Sides { get; init; } = PrintSides.OneSided;
 
+    public PrinterTicket Ticket { get; init; } = new();
+
     public bool Collate { get; init; } = true;
 
     public string JobName { get; init; } = "PulseOffice";
@@ -38,6 +40,8 @@ public interface IPrintService
 {
     PrintCapabilities Capabilities { get; }
 
+    IPrinterSettings Settings { get; }
+
     Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default);
 
     Task<OperationResult<bool>> PrintAsync(PrintRequest request, CancellationToken ct = default);
@@ -48,17 +52,19 @@ public interface IPrintServiceProvider
     IPrintService Current { get; }
 }
 
-public sealed class PrintServiceProvider(IHostSystem host, IExternalProcess processes, IPrinterDirectory printers, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintServiceProvider
+public sealed class PrintServiceProvider(IHostSystem host, IExternalProcess processes, IPrinterDirectory printers, IPrintSpooler spooler, IPrinterDriver driver, IDeviceModeTicket tickets, ICupsOptionReader options, ILoggerFactory loggers) : IPrintServiceProvider
 {
     private IPrintService? _current;
 
     public IPrintService Current => _current ??= host.IsWindows
-        ? new WindowsPrintService(printers, spooler, logger)
-        : new CupsPrintService(processes);
+        ? new WindowsPrintService(printers, spooler, new WindowsPrinterSettings(driver, tickets, loggers.CreateLogger<WindowsPrinterSettings>()), loggers.CreateLogger<WindowsPrintService>())
+        : new CupsPrintService(processes, new CupsPrinterSettings(processes, options, loggers.CreateLogger<CupsPrinterSettings>()));
 }
 
-public sealed class CupsPrintService(IExternalProcess processes) : IPrintService
+public sealed class CupsPrintService(IExternalProcess processes, IPrinterSettings settings) : IPrintService
 {
+    public IPrinterSettings Settings => settings;
+
     public PrintCapabilities Capabilities { get; } = new(ChoosePrinter: true, Duplex: true, NativeCopies: true, NativeCollate: true, Verified: true);
 
     public async Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default)
@@ -100,8 +106,13 @@ public sealed class CupsPrintService(IExternalProcess processes) : IPrintService
         if (request.Copies > 1) arguments.AddRange(["-n", request.Copies.ToString()]);
         if (!string.IsNullOrEmpty(request.PageRange)) arguments.AddRange(["-P", request.PageRange]);
         if (request.Copies > 1) arguments.AddRange(["-o", request.Collate ? "collate=true" : "collate=false"]);
-        if (request.Sides != PrintSides.OneSided)
-            arguments.AddRange(["-o", request.Sides == PrintSides.LongEdge ? "sides=two-sided-long-edge" : "sides=two-sided-short-edge"]);
+        arguments.AddRange(["-o", request.Sides switch
+        {
+            PrintSides.LongEdge => "sides=two-sided-long-edge",
+            PrintSides.ShortEdge => "sides=two-sided-short-edge",
+            _ => "sides=one-sided",
+        }]);
+        foreach (var (key, value) in request.Ticket.Values.OrderBy(option => option.Key, StringComparer.Ordinal)) arguments.AddRange(["-o", key + "=" + value]);
 
         arguments.AddRange(["-t", request.JobName, Path.GetFullPath(request.FilePath)]);
 
@@ -132,9 +143,11 @@ public sealed class CupsPrintService(IExternalProcess processes) : IPrintService
     }
 }
 
-public sealed class WindowsPrintService(IPrinterDirectory printers, IPrintSpooler spooler, ILogger<WindowsPrintService> logger) : IPrintService
+public sealed class WindowsPrintService(IPrinterDirectory printers, IPrintSpooler spooler, IPrinterSettings settings, ILogger<WindowsPrintService> logger) : IPrintService
 {
-    public PrintCapabilities Capabilities { get; } = new(ChoosePrinter: true, Duplex: false, NativeCopies: false, NativeCollate: false, Verified: true);
+    public IPrinterSettings Settings => settings;
+
+    public PrintCapabilities Capabilities { get; } = new(ChoosePrinter: true, Duplex: true, NativeCopies: false, NativeCollate: false, Verified: true);
 
     public Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default) => Task.Run(printers.Printers, ct);
 
@@ -142,7 +155,8 @@ public sealed class WindowsPrintService(IPrinterDirectory printers, IPrintSpoole
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (request.Pages is { } pages && spooler.IsAvailable) return spooler.PrintAsync(request.PrinterId, request.JobName, pages, ct);
+        if (request.Pages is { } pages && spooler.IsAvailable)
+            return spooler.PrintAsync(request.PrinterId, request.JobName, pages, request.Ticket with { Sides = request.Sides }, ct);
 
         try
         {

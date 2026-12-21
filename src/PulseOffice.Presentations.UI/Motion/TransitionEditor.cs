@@ -52,7 +52,6 @@ public sealed class TransitionEditor : UserControl
     private const double NarrowestSettings = 264;
     private const double NarrowestGallery = 120;
 
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ThumbnailGallery<TransitionKind> _gallery;
     private readonly ContentControl _directionHost = new();
     private readonly DialogRow _directionRow;
@@ -87,7 +86,7 @@ public sealed class TransitionEditor : UserControl
                 new IconChoice("onClickOrAfterTime", "deck.motion.advance.afterTime", Texts["deck.transitionDialog.onClickOrAfterTime"]),
                 new IconChoice("triggerOnly", "deck.motion.advance.onClick", Texts["deck.transitionDialog.triggerOnly"]),
             ],
-            services.Icons, _metrics, Texts["deck.transitionDialog.advance"], Array.IndexOf(AdvanceModes, _transition.Advance), showLabels: true);
+            services.Icons, Texts["deck.transitionDialog.advance"], Array.IndexOf(AdvanceModes, _transition.Advance), showLabels: true);
         _advance.SelectionChanged += (_, index) =>
             Update(_transition with { Advance = AdvanceModes[Math.Clamp(index, 0, AdvanceModes.Length - 1)] });
 
@@ -108,15 +107,15 @@ public sealed class TransitionEditor : UserControl
             if (!_syncing) Update(_transition with { SoundPlaysToEnd = _cut.IsChecked != true });
         };
 
-        _effectSection = new DialogSection(Texts["deck.motion.effectOptions"], _metrics);
+        _effectSection = new DialogSection(Texts["deck.motion.effectOptions"]);
         _directionRow = _effectSection.Add(Texts["deck.transitionDialog.direction"], _directionHost);
-        var timing = new DialogSection(Texts["deck.motion.timing"], _metrics);
+        var timing = new DialogSection(Texts["deck.motion.timing"]);
         var durationRow = timing.Add(Texts["deck.motion.duration"], _duration, editorWidth: 240);
         if (durationRow.Label is { } scrub) _duration.AttachScrubber(scrub);
         timing.Add(Texts["deck.transitionDialog.advance"], _advance, editorWidth: 260);
         var afterRow = timing.Add(Texts["deck.motion.after"], _after, editorWidth: 240);
         if (afterRow.Label is { } afterScrub) _after.AttachScrubber(afterScrub);
-        var sound = new DialogSection(Texts["deck.motion.sound"], _metrics);
+        var sound = new DialogSection(Texts["deck.motion.sound"]);
         sound.Add(Texts["deck.motion.sound"], SoundRow(), editorWidth: 300);
         sound.Add(null, _loop, DialogRowKind.Indented);
         sound.Add(null, _cut, DialogRowKind.Indented);
@@ -125,13 +124,12 @@ public sealed class TransitionEditor : UserControl
         {
             Content = IconLabel("deck.motion.applyAll", Texts["deck.motion.applyAll"]),
             HorizontalAlignment = HorizontalAlignment.Left,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall / 2),
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall / 2));
         AutomationProperties.SetName(applyAll, Texts["deck.motion.applyAll"]);
         applyAll.Click += (_, _) => ApplyToAllRequested?.Invoke(this, _transition);
         ApplyAllButton = applyAll;
 
-        var settings = new StackPanel { Spacing = _metrics.SpacingLarge };
+        var settings = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         Grid.SetIsSharedSizeScope(settings, true);
         settings.Children.Add(_effectSection);
         settings.Children.Add(timing);
@@ -141,7 +139,7 @@ public sealed class TransitionEditor : UserControl
 
         if (layout == MotionEditorLayout.Panel)
         {
-            var stack = new StackPanel { Spacing = _metrics.SpacingMedium };
+            var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
             stack.Children.Add(_gallery);
             stack.Children.Add(settings);
             Content = stack;
@@ -149,7 +147,7 @@ public sealed class TransitionEditor : UserControl
         else
         {
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
-            var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0) }
+            var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
                 .Themed(Border.BackgroundProperty, Palette.Keys.Border);
             Grid.SetColumn(divider, 1);
             Grid.SetColumn(settings, 2);
@@ -165,7 +163,7 @@ public sealed class TransitionEditor : UserControl
     protected override Size MeasureOverride(Size availableSize)
     {
         if (_layout == MotionEditorLayout.Dialog && double.IsFinite(availableSize.Width))
-            _gallery.MaxWidth = Math.Max(NarrowestGallery, availableSize.Width - (2 * _metrics.SpacingLarge) - 1 - NarrowestSettings);
+            _gallery.Sized(ThumbnailGallery<TransitionKind>.MaxWidthProperty, m => Math.Max(NarrowestGallery, availableSize.Width - (2 * m.SpacingLarge) - 1 - NarrowestSettings));
         return base.MeasureOverride(availableSize);
     }
 
@@ -235,13 +233,12 @@ public sealed class TransitionEditor : UserControl
                 TileWidth = tile,
                 ThumbnailWidth = thumbnailWidth,
                 ThumbnailHeight = Math.Round(thumbnailWidth * 9 / 16),
-                FrameRadius = _metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = panel ? 3 : 4,
                 Scrolls = !panel,
                 MaxViewportHeight = 380,
                 AccessibleName = Texts["deck.transition"],
-            },
-            _metrics);
+            });
         gallery.SelectionChanged += (_, kind) =>
         {
             ChooseKind(kind);
@@ -276,7 +273,7 @@ public sealed class TransitionEditor : UserControl
     private MeasureField Seconds(double initial, double minimum, double maximum, string name, IReadOnlyList<double> presets) =>
         new(new MeasureEntry(new MeasureOptions("s", minimum, maximum, 0.25) { LargeStep = 1, Presets = presets, ShowSlider = _layout == MotionEditorLayout.Dialog },
             _services.Units, CultureInfo.CurrentCulture),
-            initial, Texts, _metrics, name, boxWidth: 64)
+            initial, Texts, name, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };
@@ -290,8 +287,8 @@ public sealed class TransitionEditor : UserControl
         browse.IsEnabled = _services.Files is not null;
         browse.Click += async (_, _) => await BrowseAsync().ConfigureAwait(true);
         if (_layout == MotionEditorLayout.Panel)
-            return new StackPanel { Spacing = _metrics.SpacingSmall, Children = { _sound, browse } };
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+            return new StackPanel { Children = { _sound, browse } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(browse, 1);
         row.Children.Add(_sound);
         row.Children.Add(browse);
@@ -316,9 +313,9 @@ public sealed class TransitionEditor : UserControl
 
     private Control IconLabel(string icon, string label)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (_services.Icons.Find(icon) is { } geometry)
-            row.Children.Add(new IconView(geometry, _metrics.IconSize * 0.8) { VerticalAlignment = VerticalAlignment.Center }
+            row.Children.Add(new IconView(geometry, m => m.IconSize * 0.8) { VerticalAlignment = VerticalAlignment.Center }
                 .Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary));
         row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
         return row;
@@ -377,7 +374,7 @@ public sealed class TransitionEditor : UserControl
             _directions = new IconChoiceGroup(
                 [.. entry.Directions.Select(direction => new IconChoice(direction.ToString(),
                     $"deck.motion.direction.{direction.ToString().ToLowerInvariant()}", DirectionName(direction)))],
-                _services.Icons, _metrics, Texts["deck.transitionDialog.direction"], Math.Max(0, keys.IndexOf(_transition.Direction.ToString())));
+                _services.Icons, Texts["deck.transitionDialog.direction"], Math.Max(0, keys.IndexOf(_transition.Direction.ToString())));
             _directions.SelectionChanged += (_, index) => ChooseDirection(entry.Directions[index]);
             _directionHost.Content = _directions;
         }

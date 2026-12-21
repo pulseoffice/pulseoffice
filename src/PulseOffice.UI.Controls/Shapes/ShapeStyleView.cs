@@ -25,7 +25,6 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
     public Control? Footer { get; }
 
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly Preview _preview;
 
     private StyledOutline _shape;
@@ -33,7 +32,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
     private readonly IFillEditors _fills;
 
     public ShapeStyleView(
-        StyledOutline shape, ITextCatalog texts, Fonts.IFontPickerFactory fonts, InterfaceDensity density = InterfaceDensity.Compact,
+        StyledOutline shape, ITextCatalog texts, Fonts.IFontPickerFactory fonts,
         int initialSection = 0,
         IShapeRenderer? renderer = null,
         Objects.IRasterImageFiles? images = null,
@@ -47,11 +46,10 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
         ArgumentNullException.ThrowIfNull(fonts);
         _shape = shape;
         _texts = texts;
-        _metrics = DesignTokens.For(density);
 
         _preview = new Preview(shape, renderer ?? new ShapeRenderer()) { Width = 190, Height = 150 };
 
-        var sections = new ShapeStyleSections(texts, fonts, _fills, images, _metrics, () => _shape, (_, change) => Update(change));
+        var sections = new ShapeStyleSections(texts, fonts, _fills, images, () => _shape, (_, change) => Update(change));
         Control[] pages =
         [
             Page(sections.Fill()),
@@ -60,7 +58,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
             Page(sections.Text()),
         ];
         string[] titles = ["shape.section.fill", "shape.section.line", "shape.section.effects", "shape.section.text"];
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["dialog.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["dialog.confirm"], () => Completed?.Invoke(this, _shape), primary: true);
         if (inPanel)
@@ -69,9 +67,9 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
             return;
         }
         var first = Math.Clamp(initialSection, 0, pages.Length - 1);
-        var host = new Panel { Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0) };
+        var host = new Panel().Sized(Panel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         foreach (var page in pages) host.Children.Add(page);
-        var strip = new PageTabStrip(_metrics, [.. titles.Select(key => _texts[key])], first);
+        var strip = new PageTabStrip([.. titles.Select(key => _texts[key])], first);
         void Reveal(int index)
         {
             for (var i = 0; i < pages.Length; i++) pages[i].IsVisible = i == index;
@@ -93,11 +91,12 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
         var previewBox = new Border
         {
             Child = _preview,
-            Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0),
-            Padding = new Thickness(_metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             VerticalAlignment = VerticalAlignment.Top,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }
+            .Sized(Border.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         Grid.SetColumn(previewBox, 1);
         layout.Children.Add(previewBox);
@@ -113,7 +112,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
 
     private StackPanel Stacked(Control[] pages, string[] titles, int initialSection)
     {
-        var stack = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         var accordion = new PulseOffice.UI.Controls.Panels.ExpanderAccordion();
         var first = Math.Clamp(initialSection, 0, pages.Length - 1);
         for (var index = 0; index < pages.Length; index++)
@@ -137,12 +136,10 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
         return stack;
     }
 
-    private ScrollViewer Page(Control content) => new()
+    private ScrollViewer Page(Control content) => new ScrollViewer
     {
         Content = content,
-        Height = 300,
-        Padding = new Thickness(0, _metrics.SpacingSmall, _metrics.SpacingSmall, 0),
-    };
+    }.Sized(ScrollViewer.HeightProperty, m => 300 * m.DialogScale).Sized(ScrollViewer.PaddingProperty, m => new Thickness(0, m.SpacingSmall, m.SpacingSmall, 0));
 
     private void Update(Func<StyledOutline, StyledOutline> change)
     {

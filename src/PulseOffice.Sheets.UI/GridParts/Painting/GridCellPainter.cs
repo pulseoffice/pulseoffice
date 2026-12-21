@@ -234,7 +234,7 @@ internal sealed class GridCellPainter(
 
     private FormattedCell Fitted(Cell cell, CellStyle style, Rect bounds)
     {
-        var characters = Math.Floor(bounds.Width / (viewport.Metrics.FontSize * 0.6));
+        var characters = Math.Floor(bounds.Width / GridViewport.CharacterWidth);
         var presented = presenter.Present(cell, viewport.Engine.Workbook.Styles, viewport.Engine.Workbook.NumberFormats, characters);
         if (cell.Value.Kind != ValueKind.Number || !presented.AlignRight || style.WrapText || style.RotationDegrees % 360 != 0) return presented;
 

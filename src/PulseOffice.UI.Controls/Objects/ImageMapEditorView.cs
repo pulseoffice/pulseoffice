@@ -21,7 +21,6 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
     private readonly TextBox _description = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 64 };
     private readonly Button _delete;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly List<ToggleButton> _toolButtons = [];
     private bool _loading;
 
@@ -29,16 +28,15 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
 
     public Control? Footer { get; }
 
-    public ImageMapEditorView(Bitmap? image, ImageMap map, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public ImageMapEditorView(Bitmap? image, ImageMap map, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(map);
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
 
         _canvas = new ImageMapCanvas(image, map.Areas);
         _canvas.Changed += (_, _) => Refresh();
 
-        _delete = new Button { Content = texts["imageMap.delete"], FontSize = _metrics.FontSizeSmall };
+        _delete = new Button { Content = texts["imageMap.delete"] }.Sized(Button.FontSizeProperty, m => m.FontSizeSmall);
         _delete.Click += (_, _) => _canvas.DeleteSelected();
 
         _target.PlaceholderText = "https://…";
@@ -55,15 +53,14 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
         Content = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,260"),
-            ColumnSpacing = _metrics.SpacingLarge,
             Children =
             {
                 Left(),
                 Right(),
             },
-        };
+        }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], () => Completed?.Invoke(this, Result()), primary: true);
 
@@ -73,16 +70,16 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
 
     private Control Left()
     {
-        var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var tools = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         foreach (var tool in Enum.GetValues<ImageMapTool>())
         {
             var button = new ToggleButton
             {
                 Content = _texts[$"imageMap.tool.{tool.ToString().ToLowerInvariant()}"],
-                FontSize = _metrics.FontSizeSmall,
                 Tag = tool,
-                CornerRadius = new CornerRadius(_metrics.RadiusTight),
-            };
+            }
+                .Sized(ToggleButton.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
             button.Click += (_, _) => Choose(tool);
             _toolButtons.Add(button);
             tools.Children.Add(button);
@@ -91,17 +88,16 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
         var frame = new Border
         {
             Child = _canvas,
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             BorderThickness = new Thickness(1),
             ClipToBounds = true,
             Height = 380,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
-        var hint = new TextBlock { FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, Text = _texts["imageMap.hint"] }
+        var hint = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = _texts["imageMap.hint"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var column = new StackPanel { Spacing = _metrics.SpacingMedium, Children = { tools, frame, hint } };
+        var column = new StackPanel { Children = { tools, frame, hint } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         Grid.SetColumn(column, 0);
         return column;
     }
@@ -109,14 +105,13 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
     private Control Right()
     {
         _list.MaxHeight = 170;
-        _list.FontSize = _metrics.FontSizeSmall;
+        _list.Sized(ListBox.FontSizeProperty, m => m.FontSizeSmall);
         var column = new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
             Children =
             {
                 Label("imageMap.areas"),
-                new Border { Child = _list, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(_metrics.RadiusTight), MinHeight = 120 }
+                new Border { Child = _list, BorderThickness = new Thickness(1), MinHeight = 120 }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
                     .Themed(Border.BorderBrushProperty, Palette.Keys.Border),
                 Label("imageMap.target"),
                 _target,
@@ -124,13 +119,13 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
                 _description,
                 _delete,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(column, 1);
         return column;
     }
 
     private TextBlock Label(string key) =>
-        new TextBlock { Text = _texts[key].ToUpperInvariant(), FontSize = _metrics.FontSizeSmall * 0.9, LetterSpacing = 0.6, Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0) }
+        new TextBlock { Text = _texts[key].ToUpperInvariant(), LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall * 0.9).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private void Choose(ImageMapTool tool)

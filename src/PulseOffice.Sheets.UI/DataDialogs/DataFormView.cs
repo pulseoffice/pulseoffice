@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -120,15 +121,14 @@ public sealed class DataFormView : LedgerDialogView
 
         var navigator = new StackPanel
         {
-            Spacing = kit.Metrics.SpacingSmall,
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = kit.Metrics.SpacingSmall, Children = { First, Previous, _position, Next, Last } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = kit.Metrics.SpacingSmall, Children = { New, Restore } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = kit.Metrics.SpacingSmall, Children = { Search, FindPrevious, FindNextButton, Criteria } },
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { First, Previous, _position, Next, Last } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { New, Restore } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { Search, FindPrevious, FindNextButton, Criteria } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
                 _found,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Layout.Preview = PreviewPane("dataForm.preview", 280, Sketch);
         var records = Layout.AddSection((string?)null);
         records.Add(null, navigator, DialogRowKind.Wide);

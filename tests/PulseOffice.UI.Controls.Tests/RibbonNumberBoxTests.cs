@@ -21,7 +21,7 @@ public sealed class RibbonNumberBoxTests
             new IconCatalog(), new TextCatalog(UiLanguage.English), null, new RibbonStripLayout(), new RibbonReductionPlanner(),
             new RibbonSlotCatalog([new NumberBoxSlotFactory()]));
         var invocations = new List<RibbonInvocation>();
-        var slot = new NumberBoxSlot(item, RibbonForm.Full, new RibbonBuildContext(services, DesignTokens.For(InterfaceDensity.Compact), invocations.Add));
+        var slot = new NumberBoxSlot(item, RibbonForm.Full, new RibbonBuildContext(services, invocations.Add));
         var box = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(slot).OfType<TextBox>().Single();
 
         box.Text = "28";

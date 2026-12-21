@@ -477,17 +477,20 @@ public sealed class FolioEditor : IDisposable
             return inside.Control is { Kind: PulseOffice.Documents.Controls.ContentControlKind.PlainText, MultiLine: true } && Type("\u2028");
         if (_services.Controls.Forms.Restricts(Document)) return false;
         if (_services.Assist.AcceptCompletion(this) || _services.Assist.EndEmptyListItem(this)) return true;
+        (string? Style, CharacterProperties Format) carried;
         using (History.BeginTransaction("split-paragraph"))
         {
             DeleteSelection();
             var formatted = Caret.ParagraphId;
             var applied = _services.Assist.FormatBeforeSplit(this);
+            carried = (CurrentParagraph().StyleName, DirectFormatAtCaret());
             var (before, at) = (CaretBeforeObject, Caret);
             _services.Editor.SplitParagraph(Document, History, Caret);
             if (before) _services.ObjectStops.Follow(Document, History, at, Caret);
             _services.Assist.SettleAfterSplit(this, applied, formatted);
         }
         Collapse();
+        if (carried.Format != CharacterProperties.None && CurrentParagraph() is { Text.Length: 0 } next && next.StyleName == carried.Style) _pending.Merge(carried.Format, Caret);
         return true;
     }
 
@@ -658,25 +661,22 @@ public sealed class FolioEditor : IDisposable
         Select(end, end);
     }
 
+    private readonly RunsAtCaret _runs = new();
+
+    private CharacterProperties DirectFormatAtCaret()
+    {
+        var at = Clamp(Caret);
+        var written = _services.Direct.Run(_runs.Before(Paragraph(at.ParagraphId).Content, at.Offset));
+        return _pending.At(Caret) is { } pending ? pending.Over(written) : written;
+    }
+
     public PulseOffice.Text.Rich.TextRun EffectiveRun()
     {
         var position = Clamp(HasSelection ? Selection.Start : Caret);
-        var paragraph = Paragraph(position.ParagraphId);
-        var content = paragraph.Content;
-        var source = content.Runs.Count == 0 ? [new PulseOffice.Text.Rich.TextRun(content.Text)] : content.Runs;
-        var offset = HasSelection ? position.Offset + 1 : position.Offset;
-        var at = 0;
-        var chosen = source[0];
-        foreach (var run in source)
-        {
-            chosen = run;
-            at += run.Text.Length;
-            if (offset <= at) break;
-        }
-        var effective = _services.Styles.EffectiveRun(Document.Styles, content, chosen);
+        var content = Paragraph(position.ParagraphId).Content;
+        var effective = _services.Styles.EffectiveRun(Document.Styles, content, _runs.Before(content, HasSelection ? position.Offset + 1 : position.Offset));
         if (HasSelection || _pending.At(Caret) is not { } pending) return effective;
-        var direct = _services.Direct;
-        return direct.Apply(effective, pending.Over(direct.Run(effective)));
+        return _services.Direct.Apply(effective, pending.Over(_services.Direct.Run(effective)));
     }
 
     public PulseOffice.Text.Rich.TextParagraph EffectiveParagraph() =>

@@ -14,7 +14,7 @@ public interface IImageLinks
 
     RasterImageObject Break(RasterImageObject image);
 
-    Task<ExternalLinkRequest?> ChooseAsync(IReadOnlyList<ExternalLink> links, string titleKey, CancellationToken ct);
+    Task<ExternalLinkRequest?> ChooseAsync(IReadOnlyList<ExternalLink> links, string titleKey, CancellationToken ct, string? selected = null);
 }
 
 public sealed class ImageLinks(IRasterImageFiles files, IDialogService dialogs, ITextCatalog texts) : IImageLinks
@@ -62,9 +62,9 @@ public sealed class ImageLinks(IRasterImageFiles files, IDialogService dialogs, 
         return image with { LinkPath = null };
     }
 
-    public Task<ExternalLinkRequest?> ChooseAsync(IReadOnlyList<ExternalLink> links, string titleKey, CancellationToken ct) =>
+    public Task<ExternalLinkRequest?> ChooseAsync(IReadOnlyList<ExternalLink> links, string titleKey, CancellationToken ct, string? selected = null) =>
         dialogs.ShowAsync<ExternalLinkRequest>(
-            new ExternalLinksView(links, texts),
+            new ExternalLinksView(links, texts, selected),
             new DialogOptions { TitleKey = titleKey, PreferredWidth = 560 },
             ct);
 }

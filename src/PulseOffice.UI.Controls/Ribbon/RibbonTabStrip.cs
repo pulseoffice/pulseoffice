@@ -14,9 +14,9 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
     private const double Gap = 2;
     private const double AccentBar = 2;
 
-    public RibbonTabStrip(DesignTokens.Metrics metrics) : base(metrics)
+    public RibbonTabStrip()
     {
-        Height = metrics.ControlHeight + metrics.SpacingSmall;
+        this.Sized(HeightProperty, m => m.ControlHeight + m.SpacingSmall);
         ClipToBounds = true;
     }
 

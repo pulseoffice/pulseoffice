@@ -116,7 +116,7 @@ public sealed class FolioTextToolCommands(
     {
         if (!await redaction.ConfirmAsync(texts["redact.folio.question"], "command.folio.tools.redact.title", ct).ConfigureAwait(true)) return;
         if (Editor is not { HasSelection: true } editor || !CanRedact(editor)) return;
-        var count = Rewrite(editor, direct, text => new string('■', text.Length), "redact");
+        var count = Rewrite(editor, direct, text => new string(PulseOffice.Text.Redaction.TextRedactor.MaskGlyph, text.Length), "redact");
         status.Report(texts.Format("redact.folio.done", count), NotificationSeverity.Success);
     }
 

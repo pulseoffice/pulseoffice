@@ -110,7 +110,7 @@ public sealed class LedgerGridRound19Tests
     {
         var parts = new Parts();
         var viewport = new PulseOffice.Sheets.UI.GridParts.GridViewport(parts.Engine,
-            PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact), 0, () => new Avalonia.Size(800, 600), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
+            0, () => new Avalonia.Size(800, 600), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
         var painter = new PulseOffice.Sheets.UI.GridParts.Painting.GridOverlayPainter(
             viewport, new SheetSelection(), new PulseOffice.Sheets.UI.GridParts.GridDisplayOptions(), null!, new PulseOffice.Sheets.UI.GridParts.Painting.TraceRuns(), null!);
 

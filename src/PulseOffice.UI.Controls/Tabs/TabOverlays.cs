@@ -9,7 +9,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Tabs;
 
-public sealed class TabOverlays(DesignTokens.Metrics metrics)
+public sealed class TabOverlays()
 {
     public Popup? Open { get; private set; }
 
@@ -26,20 +26,19 @@ public sealed class TabOverlays(DesignTokens.Metrics metrics)
         var box = new TextBox
         {
             Text = current,
-            MinWidth = Math.Max(bounds.Width + metrics.SpacingLarge * 2, 90),
             Height = bounds.Height,
-            Padding = new Thickness(metrics.SpacingSmall, 0),
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
-        var note = new TextBlock { FontSize = metrics.FontSizeSmall, IsVisible = false, Margin = new Thickness(metrics.SpacingSmall, 2), TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 260 }
+        }
+            .Sized(TextBox.MinWidthProperty, m => Math.Max(bounds.Width + m.SpacingLarge * 2, 90))
+            .Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingSmall, 0));
+        var note = new TextBlock { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 260 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 2))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         var noteFrame = new Border
         {
             Child = note,
             IsVisible = false,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         var popup = Popup(strip, bounds, new StackPanel { Children = { box, noteFrame } }, PopupAnchor.TopLeft, PopupGravity.BottomRight);
         Editor = box;
         EditorProblem = note;
@@ -95,11 +94,12 @@ public sealed class TabOverlays(DesignTokens.Metrics metrics)
 
         var body = new Border
         {
-            Padding = new Thickness(metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             Child = content(Finish),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay)
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         body.KeyDown += (_, args) =>
         {
             if (args.Key != Key.Escape) return;

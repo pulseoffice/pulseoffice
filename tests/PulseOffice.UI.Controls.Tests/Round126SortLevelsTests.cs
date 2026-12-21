@@ -20,7 +20,7 @@ public sealed class Round126SortLevelsTests
 
     private (SortLevelsView View, Window Window) Show(SortLevelsRequest request)
     {
-        var view = new SortLevelsView(request, _texts, new DataDialogIcons(), DesignTokens.For(InterfaceDensity.Compact));
+        var view = new SortLevelsView(request, _texts, new DataDialogIcons());
         var window = new Window { Width = 800, Height = 600, Content = view };
         window.Show();
         Dispatcher.UIThread.RunJobs();

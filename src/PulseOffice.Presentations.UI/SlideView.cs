@@ -151,7 +151,13 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         Theme = new Theme { Name = "Light" },
     };
 
-    public double Padding { get; init; } = 12;
+    public static readonly StyledProperty<double> PaddingProperty = AvaloniaProperty.Register<SlideView, double>(nameof(Padding), 12);
+
+    public double Padding
+    {
+        get => GetValue(PaddingProperty);
+        set => SetValue(PaddingProperty, value);
+    }
 
     public bool ShowsPrompts { get; init; } = true;
 
@@ -417,7 +423,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     {
         if (DesignMode || Forms is not { } forms || IsDrawing || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return false;
         if (ElementAt(point) is not ObjectElement { Content: PulseOffice.Document.Forms.FormControlObject form } element) return false;
-        var edits = FieldEditor?.Edits(form.ControlKind) == true;
+        var edits = FieldEditor?.Edits(form.ControlKind, form.Properties) == true;
         if (!forms.Responds(form.ControlKind) && !edits) return false;
 
         var bounds = BoundsOf(element);

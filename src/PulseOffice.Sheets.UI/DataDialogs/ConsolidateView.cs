@@ -51,9 +51,9 @@ public sealed class ConsolidateView : LedgerDialogView
         ];
 
         _sources = new EditableList(sources, unique: true, accepts: previewer.Accepts);
-        Sources = new ListEditorControl(_sources, ListEditMode.Editable, kit.Texts, kit.Metrics, kit["consolidate.placeholder"],
+        Sources = new ListEditorControl(_sources, ListEditMode.Editable, kit.Texts, kit["consolidate.placeholder"],
             pick: new ListReferencePick(kit["consolidate.sources"], areaPicker, previewer.Accepts));
-        Destination = new RangeFieldControl(new RangeField("destination", kit["consolidate.destination"], destination, cells), kit.Texts, kit.Metrics);
+        Destination = new RangeFieldControl(new RangeField("destination", kit["consolidate.destination"], destination, cells), kit.Texts);
         Function = kit.Choices("consolidate.function", _functions.Select(function => (Key(function), "consolidate.fn." + Key(function), "subtotal." + Key(function))),
             Math.Max(0, _functions.IndexOf(initial?.Function ?? SubtotalFunction.Sum)), showLabels: true, columns: 2);
         RowLabels = kit.Check("consolidate.labelsRow", initial?.RowLabels ?? true);

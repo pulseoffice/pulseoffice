@@ -33,9 +33,10 @@ public sealed class ExchangeDragDrop(
     {
         ArgumentNullException.ThrowIfNull(window);
         DragDrop.SetAllowDrop(window, true);
-        window.AddHandler(DragDrop.DragOverEvent, (_, e) => overlay.Move(window, e.GetPosition(window)), RoutingStrategies.Tunnel, handledEventsToo: true);
+        window.AddHandler(DragDrop.DragEnterEvent, (_, e) => overlay.Move(window, e.GetPosition(window)), RoutingStrategies.Bubble, handledEventsToo: true);
+        window.AddHandler(DragDrop.DragOverEvent, (_, e) => overlay.Move(window, e.GetPosition(window)), RoutingStrategies.Bubble, handledEventsToo: true);
         window.AddHandler(DragDrop.DragLeaveEvent, (_, _) => overlay.Hide(), RoutingStrategies.Bubble, handledEventsToo: true);
-        window.AddHandler(DragDrop.DropEvent, (_, _) => overlay.Hide(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        window.AddHandler(DragDrop.DropEvent, (_, _) => overlay.Hide(), RoutingStrategies.Bubble, handledEventsToo: true);
         window.AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
             if (e.Handled || e.DataTransfer.Contains(DataFormat.File) || Target() is null) return;

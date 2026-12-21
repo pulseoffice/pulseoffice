@@ -16,17 +16,16 @@ public class Round206SolverTests(EngineFixture fixture) : IClassFixture<EngineFi
         engine.SetValue(variable, CellValue.Number(1));
         engine.SetFormula(objective, "=A1*A1+5");
 
-        var outcome = new Solver().Solve(engine, new SolverRequest
+        var outcome = SolverKit.Create().Solve(engine, new SolverRequest
         {
             Objective = objective,
             Variables = [variable],
             Goal = SolverGoal.Value,
             TargetValue = 1,
-            MaximumIterations = 200,
-        });
+        }, ct: TestContext.Current.CancellationToken);
 
         Assert.False(outcome.Succeeded);
-        Assert.Equal("target", outcome.Reason);
+        Assert.Equal(SolverStatus.Infeasible, outcome.Status);
         Assert.Equal(1, engine.GetValue(variable).AsNumber());
     }
 }

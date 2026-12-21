@@ -23,15 +23,13 @@ public interface IDialogParts
     Control ListRow(string? icon, string title, string subtitle);
 }
 
-public sealed class DialogParts(DesignTokens.Metrics metrics, IIconCatalog? icons) : IDialogParts
+public sealed class DialogParts(IIconCatalog? icons) : IDialogParts
 {
-    private double SmallFont => Math.Max(9, metrics.FontSizeSmall - 1);
-
     public Control Field(string caption, Control editor)
     {
         var layout = new StackPanel { Spacing = 2 };
         var label = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Words(caption);
-        label.FontSize = metrics.FontSizeSmall;
+        label.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         layout.Children.Add(label.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         layout.Children.Add(editor);
         return layout;
@@ -40,17 +38,16 @@ public sealed class DialogParts(DesignTokens.Metrics metrics, IIconCatalog? icon
     public Button Quiet(string label, string? icon, Action run)
     {
         ArgumentNullException.ThrowIfNull(label);
-        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, VerticalAlignment = VerticalAlignment.Center };
+        var content = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (Icon(icon) is { } view) content.Children.Add(view);
         if (label.Length > 0)
-            content.Children.Add(new TextBlock { Text = label, FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center });
+            content.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
 
         var button = new Button
         {
             Content = content,
-            Padding = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall / 2),
             BorderThickness = default,
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2));
         button.Classes.Add("ribbon");
         button.Click += (_, _) => run();
         return button;
@@ -61,13 +58,13 @@ public sealed class DialogParts(DesignTokens.Metrics metrics, IIconCatalog? icon
         var button = new Button
         {
             Content = label,
-            FontSize = metrics.FontSize,
             FontWeight = FontWeight.SemiBold,
-            Padding = new Thickness(metrics.SpacingLarge, metrics.SpacingSmall / 2),
-            MinHeight = metrics.ControlHeight,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.FontSizeProperty, m => m.FontSize)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingSmall / 2))
+            .Sized(Button.MinHeightProperty, m => m.ControlHeight)
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.Classes.Add("dialogPrimary");
         button.Click += (_, _) => run();
         return button;
@@ -78,12 +75,12 @@ public sealed class DialogParts(DesignTokens.Metrics metrics, IIconCatalog? icon
         var button = new Button
         {
             Content = label,
-            FontSize = metrics.FontSize,
-            Padding = new Thickness(metrics.SpacingLarge, metrics.SpacingSmall / 2),
-            MinHeight = metrics.ControlHeight,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.FontSizeProperty, m => m.FontSize)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingSmall / 2))
+            .Sized(Button.MinHeightProperty, m => m.ControlHeight)
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.Classes.Add("dialogQuiet");
         button.Click += (_, _) => run();
         return button;
@@ -93,24 +90,22 @@ public sealed class DialogParts(DesignTokens.Metrics metrics, IIconCatalog? icon
         new TextBlock
         {
             Text = text.ToUpperInvariant(),
-            FontSize = SmallFont,
             LetterSpacing = 0.6,
-            Margin = new Thickness(0, 0, 0, metrics.SpacingSmall / 2),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     public Control ListRow(string? icon, string title, string subtitle)
     {
-        var layout = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        var layout = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (Icon(icon) is { } view) layout.Children.Add(view);
         var names = new StackPanel { Spacing = 0 };
-        names.Children.Add(new TextBlock { Text = title, FontSize = metrics.FontSize });
-        names.Children.Add(new TextBlock { Text = subtitle, FontSize = SmallFont }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        names.Children.Add(new TextBlock { Text = title }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
+        names.Children.Add(new TextBlock { Text = subtitle }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         layout.Children.Add(names);
         return layout;
     }
 
     private IconView? Icon(string? key) =>
         key is not null && icons?.Find(key) is { } geometry
-            ? new IconView(geometry, metrics.IconSize) { VerticalAlignment = VerticalAlignment.Center }
+            ? new IconView(geometry, m => m.IconSize) { VerticalAlignment = VerticalAlignment.Center }
             : null;
 }

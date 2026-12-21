@@ -16,7 +16,7 @@ public sealed class NumberBox : UserControl
     private double _value;
 
     public NumberBox(
-        NumberEntry entry, double initial, DesignTokens.Metrics metrics,
+        NumberEntry entry, double initial,
         string? unit = null, double boxWidth = 64)
     {
         _entry = entry ?? throw new ArgumentNullException(nameof(entry));
@@ -27,12 +27,11 @@ public sealed class NumberBox : UserControl
             Width = boxWidth,
             MinWidth = 0,
             MinHeight = 0,
-            Padding = new Thickness(metrics.SpacingSmall, 2),
             BorderThickness = new Thickness(0),
             Background = Brushes.Transparent,
             TextAlignment = TextAlignment.Right,
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
         _box.Classes.Add("settingsNumber");
         _box.Classes.Add("measure");
         _box.LostFocus += (_, _) => Accept();
@@ -62,23 +61,25 @@ public sealed class NumberBox : UserControl
             row.Children.Add(new TextBlock
             {
                 Text = unit,
-                FontSize = metrics.FontSizeSmall,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, metrics.SpacingSmall, 0),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
-        row.Children.Add(new StepButtons(metrics, Step));
+        row.Children.Add(new StepButtons(Step));
 
         Content = new Border
         {
-            Height = metrics.ControlHeight,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             ClipToBounds = true,
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
             Child = row,
             Classes = { "measureFrame" },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
+        }
+            .Sized(Border.HeightProperty, m => m.ControlHeight)
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         Show();
     }

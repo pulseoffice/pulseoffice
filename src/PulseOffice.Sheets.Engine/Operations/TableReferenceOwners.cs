@@ -1,3 +1,5 @@
+using PulseOffice.Document.Slicers;
+
 namespace PulseOffice.Sheets.Engine.Operations;
 
 public sealed class TableReferenceOwners
@@ -30,6 +32,12 @@ public sealed class TableReferenceOwners
             }
             for (var index = 0; index < sheet.Objects.Count; index++)
             {
+                if (sheet.Objects[index] is { Content: DataFilterObject filter } slicer)
+                {
+                    var target = Renamed(filter.Target, renames);
+                    if (target != filter.Target) sheet.Objects[index] = slicer with { Content = filter with { Target = target } };
+                    continue;
+                }
                 if (sheet.Objects[index] is not { Content: PulseOffice.Charts.ChartDefinition chart } placed) continue;
                 var renamed = _charts.Rename(chart, renames);
                 if (!ReferenceEquals(renamed, chart)) sheet.Objects[index] = placed with { Content = renamed };
@@ -43,6 +51,16 @@ public sealed class TableReferenceOwners
             workbook.RemoveName(name.Name, name.Scope);
             workbook.DefineName(name with { Expression = expression! });
         }
+    }
+
+    private SlicerTarget Renamed(SlicerTarget target, IReadOnlyList<TableRename> renames)
+    {
+        foreach (var rename in renames.Where(rename => string.Equals(rename.Table, target.TableName, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (rename.NewTable is { } table) target = target with { TableName = table };
+            if (rename.Column is { } column && string.Equals(column, target.FieldName, StringComparison.OrdinalIgnoreCase)) target = target with { FieldName = rename.NewColumn ?? column };
+        }
+        return target;
     }
 
     private string? Renamed(string? formula, IReadOnlyList<TableRename> renames)

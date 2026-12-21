@@ -378,7 +378,7 @@ public sealed class LedgerSheetCommands(
                 var palette = new PulseOffice.UI.Controls.Ribbon.ColorPaletteView(
                     palettes.Build(palettes.OfficeTheme),
                     new PulseOffice.UI.Controls.Ribbon.ColorPaletteLabels(texts["sheet.colour.none"], texts["ribbon.colour.theme"], texts["ribbon.colour.standard"], null),
-                    previous, kit.Metrics);
+                    previous);
                 palette.Chosen += (_, chosen) => done(chosen);
                 return new Avalonia.Controls.StackPanel { Spacing = 4, Children = { kit.Caption("sheet.colour.label"), palette } };
             }).ConfigureAwait(true);

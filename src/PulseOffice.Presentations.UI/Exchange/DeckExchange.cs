@@ -34,7 +34,10 @@ public sealed class DeckExchange(
     ISlideGroupUnits units,
     IDeckSlideClipboard slideClipboard,
     IDeckImagePlacement images,
-    IExchangePictures taken) : IExchangeParticipant
+    IExchangePictures taken,
+    PulseOffice.UI.Controls.Objects.IRangePictures rangePictures,
+    IRangeDigests digests,
+    PulseOffice.Drawing.Assets.IImageExtents extents) : IExchangeParticipant
 {
     private const int PasteOffset = 200;
     private const double FreeFontSize = 18;
@@ -93,7 +96,11 @@ public sealed class DeckExchange(
         if (package.Content is CellRangeContent)
         {
             modes.Add(ExchangePasteMode.Table);
-            if (package.Content is CellRangeContent { Source: not null }) modes.Add(ExchangePasteMode.LinkedTable);
+            if (package.Content is CellRangeContent { Source: not null })
+            {
+                modes.Add(ExchangePasteMode.LinkedTable);
+                if (package.Find(ExchangeFlavor.Svg) is not null || package.Find(ExchangeFlavor.Png) is not null) modes.Add(ExchangePasteMode.LinkedPicture);
+            }
             if (package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is not null) modes.Add(ExchangePasteMode.SheetObject);
         }
         else if (htmlTables.Grid(package) is not null) modes.Add(ExchangePasteMode.Table);
@@ -122,8 +129,13 @@ public sealed class DeckExchange(
                 var table = grids.Table(grid, target.Deck.NextId());
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(table, table.NaturalSize)], aim), 0, 0, []);
             case ExchangePasteMode.LinkedTable when package.Content is CellRangeContent { Source: { } link } linkedGrid:
-                var linked = grids.Table(linkedGrid, target.Deck.NextId()) with { RangeLink = link };
+                var linked = grids.Table(linkedGrid, target.Deck.NextId()) with { RangeLink = link with { Digest = digests.Of(linkedGrid) } };
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(linked, linked.NaturalSize)], aim), 0, 0, []);
+            case ExchangePasteMode.LinkedPicture when package.Content is CellRangeContent { Source: { } origin }:
+                if (rangePictures.Take(package) is not { } drawn
+                    || rangePictures.Create(target.Deck.NextId(), drawn, origin with { Digest = digests.Of(drawn) }) is not { } shown) return false;
+                var fitted = extents.Natural(1, 1, new PulseOffice.Drawing.Assets.ImageBounds(new DocumentSize(target.Deck.Size.Width, target.Deck.Size.Height), Twip.FromPoints(1)), shown.NaturalSize);
+                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(shown, fitted)], aim), 0, 0, []);
             case ExchangePasteMode.SheetObject when package.Content is CellRangeContent grid && package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is { } ods:
                 var sheet = sheets.Create(target.Deck.NextId(), grid, ods);
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(sheet, sheet.NaturalSize)], aim), 0, 0, []);

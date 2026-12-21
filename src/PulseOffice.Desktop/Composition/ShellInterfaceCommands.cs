@@ -18,6 +18,7 @@ public sealed class ShellInterfaceCommands(
     IStatusBarService status,
     Func<IShellPresenter> presenter,
     IDocumentWorkspace workspace,
+    IFullScreenMode fullScreen,
     ITextCatalog texts)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -36,6 +37,8 @@ public sealed class ShellInterfaceCommands(
         {
             Id = new CommandId("shell.file.quit"),
             MenuPath = "file",
+            DefaultGesture = "Ctrl+Q",
+            MacGesture = string.Empty,
             Surface = CommandSurface.Advanced,
             Execute = (_, _) =>
             {
@@ -70,13 +73,10 @@ public sealed class ShellInterfaceCommands(
             DefaultGesture = "Ctrl+Shift+J",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
-            CheckedWhen = _ => Window() is { WindowState: Avalonia.Controls.WindowState.FullScreen },
+            CheckedWhen = _ => Window() is { } shown && fullScreen.IsOn(shown),
             Execute = (_, _) =>
             {
-                if (Window() is { } window)
-                    window.WindowState = window.WindowState == Avalonia.Controls.WindowState.FullScreen
-                        ? Avalonia.Controls.WindowState.Normal
-                        : Avalonia.Controls.WindowState.FullScreen;
+                if (Window() is { } window && !fullScreen.Leave(window)) fullScreen.Enter(window);
                 return Task.CompletedTask;
             },
         },

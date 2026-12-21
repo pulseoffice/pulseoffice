@@ -44,7 +44,7 @@ public sealed class LinuxBatteryControlsTests
     [Fact]
     public Task A_double_click_on_a_replacement_gives_the_keyboard_to_its_field() => Session.Dispatch(() =>
     {
-        var chrome = new AutoCorrectChrome(new TextCatalog(UiLanguage.Italian), new IconCatalog(), DesignTokens.For(InterfaceDensity.Compact));
+        var chrome = new AutoCorrectChrome(new TextCatalog(UiLanguage.Italian), new IconCatalog());
         var row = new ReplacementRowView(chrome, new ReplacementEntry("zzq", "provax", EntryOrigin.User), (_, _, _) => EntryProblem.None, _ => { });
         var window = new Window { Width = 600, Height = 200, Content = row };
         window.Show();
@@ -71,7 +71,7 @@ public sealed class LinuxBatteryControlsTests
     {
         var painter = new CountingPainter();
         var gallery = new ThumbnailGallery<int>([new ThumbnailGalleryItem<int>(1, "a"), new ThumbnailGalleryItem<int>(2, "b")], painter, new GalleryNavigator(),
-            new ThumbnailGalleryOptions(), DesignTokens.For(InterfaceDensity.Compact));
+            new ThumbnailGalleryOptions());
         var window = new Window { Width = 600, Height = 300, Content = gallery, RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light };
         window.Show();
         Pump(window);
@@ -158,7 +158,7 @@ public sealed class LinuxBatteryControlsTests
     {
         var words = new Lexicon("foo", "zork");
         var texts = new TextCatalog(UiLanguage.English);
-        var view = new UserWordsView(words, new DialogChrome(new IconCatalog(), DesignTokens.For(InterfaceDensity.Compact)), texts);
+        var view = new UserWordsView(words, new DialogChrome(new IconCatalog()), texts);
         var window = new Window { Width = 500, Height = 400, Content = view };
         window.Show();
         Pump(window);

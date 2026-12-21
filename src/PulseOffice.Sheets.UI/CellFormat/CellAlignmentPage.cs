@@ -19,7 +19,7 @@ public sealed class CellAlignmentPage : UserControl
     private readonly CellAlignmentPreview _preview;
     private CellStyle _style;
 
-    public CellAlignmentPage(CellStyle style, string sampleText, FormatCellsServices services, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public CellAlignmentPage(CellStyle style, string sampleText, FormatCellsServices services, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(texts);
@@ -35,7 +35,7 @@ public sealed class CellAlignmentPage : UserControl
             new IconChoice("right", "ledger.align.right", texts["align.right"]),
             new IconChoice("justify", "ledger.align.justify", texts["align.justify"]),
             new IconChoice("fill", "ledger.align.fill", texts["align.fill"]),
-        ], services.Icons, metrics, texts["format.align.horizontal"], (int)style.Horizontal);
+        ], services.Icons, texts["format.align.horizontal"], (int)style.Horizontal);
         Horizontal.SelectionChanged += (_, index) => Update(_style with { Horizontal = (CellHorizontalAlignment)index });
 
         Vertical = new IconChoiceGroup(
@@ -43,18 +43,18 @@ public sealed class CellAlignmentPage : UserControl
             new IconChoice("top", "ledger.align.top", texts["align.top"]),
             new IconChoice("middle", "ledger.align.middle", texts["align.middle"]),
             new IconChoice("bottom", "ledger.align.bottom", texts["align.bottom"]),
-        ], services.Icons, metrics, texts["format.align.vertical"], (int)style.Vertical);
+        ], services.Icons, texts["format.align.vertical"], (int)style.Vertical);
         Vertical.SelectionChanged += (_, index) => Update(_style with { Vertical = (CellVerticalAlignment)index });
 
         Indent = new MeasureField(
             new MeasureEntry(new MeasureOptions(texts["format.align.indentUnit"], 0, 15, 1) { Integer = true }, services.Units, CultureInfo.CurrentCulture),
-            style.Indent, texts, metrics, texts["format.align.indent"], boxWidth: 44);
+            style.Indent, texts, texts["format.align.indent"], boxWidth: 44);
         Indent.ValueCommitted += (_, value) => Update(_style with { Indent = (int)value });
 
         var rotationField = new MeasureField(
             new MeasureEntry(new MeasureOptions("°", -90, 90, 1) { Integer = true, LargeStep = 15, Presets = [-90, -45, 0, 45, 90] }, services.Units, CultureInfo.CurrentCulture),
-            style.RotationDegrees, texts, metrics, texts["format.align.rotation"], boxWidth: 44);
-        Rotation = new AngleField(rotationField, services.Angles, metrics.SpacingMedium, texts["format.align.rotation"]);
+            style.RotationDegrees, texts, texts["format.align.rotation"], boxWidth: 44);
+        Rotation = new AngleField(rotationField, services.Angles, m => m.SpacingMedium, texts["format.align.rotation"]);
         Rotation.ValueChanged += (_, value) => Update(_style with { RotationDegrees = (int)Math.Round(value) });
 
         Wrap = new CheckBox { Content = texts["format.align.wrap"], IsChecked = style.WrapText };
@@ -71,7 +71,7 @@ public sealed class CellAlignmentPage : UserControl
             if (Direction.SelectedIndex >= 0) Update(_style with { Direction = (CellTextDirection)Direction.SelectedIndex });
         };
 
-        var layout = new TwoPaneDialogLayout(metrics) { Preview = _preview };
+        var layout = new TwoPaneDialogLayout() { Preview = _preview };
         var position = layout.AddSection(texts["format.align.position"]);
         position.Add(texts["format.align.horizontal"], Horizontal, editorWidth: 240);
         position.Add(texts["format.align.vertical"], Vertical, editorWidth: 240);

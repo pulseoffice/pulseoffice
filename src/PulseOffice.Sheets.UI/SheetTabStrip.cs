@@ -9,12 +9,9 @@ namespace PulseOffice.Sheets.UI;
 
 public sealed class SheetTabStrip : TabStrip<Worksheet>
 {
-    private readonly double _colourBar;
-
-    public SheetTabStrip(DesignTokens.Metrics metrics) : base(metrics)
+    public SheetTabStrip()
     {
-        _colourBar = metrics.SpacingSmall - 1;
-        Height = metrics.ControlHeight;
+        this.Sized(SheetTabStrip.HeightProperty, m => m.ControlHeight);
         ClipToBounds = true;
     }
 
@@ -70,9 +67,10 @@ public sealed class SheetTabStrip : TabStrip<Worksheet>
         else if (hovered) context.DrawRectangle(Themed(Palette.Keys.Hover, Brushes.Transparent), null, shape);
 
         if (item.TabColorHex is { } hex && Color.TryParse(hex, out var colour))
-            context.FillRectangle(
-                new SolidColorBrush(colour),
-                new Rect(bounds.X + _colourBar, bounds.Bottom - _colourBar, bounds.Width - _colourBar * 2, _colourBar));
+        {
+            var bar = Metrics.SpacingSmall - 1;
+            context.FillRectangle(new SolidColorBrush(colour), new Rect(bounds.X + bar, bounds.Bottom - bar, bounds.Width - bar * 2, bar));
+        }
 
         text.SetForegroundBrush(selected || grouped
             ? this.FindResource("PulseAccentText") as IBrush ?? Brushes.SteelBlue

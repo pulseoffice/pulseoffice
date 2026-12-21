@@ -1,11 +1,15 @@
 using System.Globalization;
 using PulseOffice.Documents.Layout.Flow;
 using PulseOffice.Documents.Layout.Measurement;
+using PulseOffice.Text.Redaction;
 using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Documents.Layout.Inline;
 
-public sealed record TypesetSpan(int Start, int End, FontKey Font);
+public sealed record TypesetSpan(int Start, int End, FontKey Font)
+{
+    public FontKey LineFont { get; init; } = Font;
+}
 
 public sealed record TypesetRun(string Text, IReadOnlyList<TypesetSpan> Spans, double[] Advances)
 {
@@ -92,16 +96,19 @@ public sealed class RunTypesetter(
             }
             var start = 0;
             var current = span.Font;
+            var line = span.Font;
             for (var i = 0; i < part.Length; i++)
             {
                 if (char.IsLowSurrogate(part[i])) continue;
                 var font = Font(part, i, missing[i], span.Font, current);
-                if (font == current) continue;
-                if (i > start) result.Add(new TypesetSpan(span.Start + start, span.Start + i, current));
+                var lined = part[i] == TextRedactor.MaskGlyph ? span.Font : font;
+                if (font == current && lined == line) continue;
+                if (i > start) result.Add(new TypesetSpan(span.Start + start, span.Start + i, current) { LineFont = line });
                 start = i;
                 current = font;
+                line = lined;
             }
-            result.Add(new TypesetSpan(span.Start + start, span.End, current));
+            result.Add(new TypesetSpan(span.Start + start, span.End, current) { LineFont = line });
         }
         return result;
     }

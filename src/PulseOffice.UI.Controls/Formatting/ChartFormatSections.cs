@@ -13,7 +13,6 @@ public sealed class ChartFormatSections(
     IChartFamilyCatalog families,
     ITextCatalog texts,
     ChartRenderer? renderer = null,
-    InterfaceDensity density = InterfaceDensity.Compact,
     IChartPartFocus? focus = null,
     IChartTypeTiles? tiles = null) : IFormatSectionProvider
 {
@@ -22,7 +21,6 @@ public sealed class ChartFormatSections(
         LegendPosition.None, LegendPosition.Right, LegendPosition.Left, LegendPosition.Top, LegendPosition.Bottom,
     ];
 
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(density);
     private readonly ChartRenderer _renderer = renderer ?? new ChartRenderer();
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
@@ -35,7 +33,7 @@ public sealed class ChartFormatSections(
         yield return new FormatSection("chartAxes", () => AxesSection(binding));
         yield return new FormatSection("chartSeries", () => SeriesSection(binding));
         yield return new FormatSection("chartLabels", () => LabelsSection(binding));
-        yield return new FormatSection("chartData", () => new ChartDataFormatSection(binding, Fields(binding), _metrics));
+        yield return new FormatSection("chartData", () => new ChartDataFormatSection(binding, Fields(binding)));
         if (ChartStatisticalEditor.Applies(binding.Settings.Type))
             yield return new FormatSection("chartStatistics", () => StatisticsSection(binding));
     }
@@ -48,9 +46,9 @@ public sealed class ChartFormatSections(
         return editor;
     }
 
-    private ChartEditorFields Fields(ChartBinding binding) => new(texts, _metrics, binding.Source.Culture);
+    private ChartEditorFields Fields(ChartBinding binding) => new(texts, binding.Source.Culture);
 
-    private StackPanel Stack() => new() { Spacing = _metrics.SpacingSmall };
+    private StackPanel Stack() => new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     private Control TypeSection(ChartBinding binding)
     {
@@ -102,7 +100,7 @@ public sealed class ChartFormatSections(
 
     private Control TileSection(ChartBinding binding, ChartEditorFields fields, ComboBox family, IReadOnlyList<ChartFamilyInfo> infos, int familyIndex, ChartType current)
     {
-        var gallery = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, ItemSpacing = _metrics.SpacingSmall / 2, LineSpacing = _metrics.SpacingSmall / 2 };
+        var gallery = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall / 2).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall / 2);
         Avalonia.Automation.AutomationProperties.SetName(gallery, texts["chart.panel.type"]);
         var chosen = current;
         void Fill(int index)
@@ -110,7 +108,7 @@ public sealed class ChartFormatSections(
             gallery.Children.Clear();
             foreach (var type in infos[index].Types)
             {
-                var tile = tiles!.Tile(type, binding.Source.Culture, _metrics, PanelTileWidth, PanelThumbnailHeight);
+                var tile = tiles!.Tile(type, binding.Source.Culture, PanelTileWidth, PanelThumbnailHeight);
                 tile.Classes.Set("checked", type == chosen);
                 tile.Click += (_, _) =>
                 {
@@ -224,10 +222,11 @@ public sealed class ChartFormatSections(
     private TextBlock Caption(string key) => new TextBlock
     {
         Text = texts[key],
-        FontSize = _metrics.FontSizeSmall,
         FontWeight = FontWeight.SemiBold,
-        Margin = new Avalonia.Thickness(0, _metrics.SpacingSmall, 0, 0),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        .Sized(TextBlock.MarginProperty, m => new Avalonia.Thickness(0, m.SpacingSmall, 0, 0))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }
 
 public sealed class ChartBinding(IChartFormatTarget target, ChartEditSource source, IChartSettingsMapper mapper)

@@ -69,7 +69,7 @@ public sealed class SheetsSilentLossAuditTests
     }
 
     [Fact]
-    public void XlsxDichiaraLaRegistrazioneEIlBordoDegliScenari()
+    public void XlsxDichiaraIlBordoDegliScenariENonLaRegistrazione()
     {
         var workbook = Protected();
         Assert.DoesNotContain("XLSX052", XlsxLosses(workbook));
@@ -78,7 +78,7 @@ public sealed class SheetsSilentLossAuditTests
         workbook.Changes.IsRecording = true;
         workbook.Sheets[0].Scenarios[0] = workbook.Sheets[0].Scenarios[0] with { BorderColorHex = "#FF0000" };
 
-        Assert.Contains("XLSX052", XlsxLosses(workbook));
+        Assert.DoesNotContain("XLSX052", XlsxLosses(workbook));
         Assert.Contains("XLSX053", XlsxLosses(workbook));
     }
 }

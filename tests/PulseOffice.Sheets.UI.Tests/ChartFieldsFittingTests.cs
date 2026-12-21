@@ -15,7 +15,7 @@ public sealed class ChartFieldsFittingTests
     [Fact]
     public Task Narrow_chart_fields_wrap_at_words_and_trim_choices_with_a_tip() => Session.Dispatch(() =>
     {
-        var fields = new ChartEditorFields(new TextCatalog(UiLanguage.German), DesignTokens.For(InterfaceDensity.Compact), System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+        var fields = new ChartEditorFields(new TextCatalog(UiLanguage.German), System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
         var check = fields.Check("chart.labels.category", () => { });
         var label = fields.Label("chart.point.explosion");
         var choice = fields.Choice("chart.series.dash", ["chart.dash.solid"], () => { });

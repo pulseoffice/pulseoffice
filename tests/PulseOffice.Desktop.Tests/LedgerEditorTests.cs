@@ -379,6 +379,70 @@ public sealed class LedgerEditorTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task Clicks_on_a_slicer_filter_its_pivot_and_undo_in_one_step() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open();
+        var workbook = ledger.Sheet.Workbook!;
+        string[] regions = ["North", "South", "East"];
+        ledger.Active.SetValue(new CellAddress(0, 0), CellValue.Text("Region"));
+        ledger.Active.SetValue(new CellAddress(0, 1), CellValue.Text("Amount"));
+        for (var row = 0; row < regions.Length; row++)
+        {
+            ledger.Active.SetValue(new CellAddress(row + 1, 0), CellValue.Text(regions[row]));
+            ledger.Active.SetValue(new CellAddress(row + 1, 1), CellValue.Number(row + 1));
+        }
+        Assert.True(ledger.Service<PulseOffice.Sheets.Pivot.IPivotCoordinator>().Apply(workbook, new PulseOffice.Sheets.Pivot.PivotDefinition
+        {
+            Id = "p", Name = "P", SourceSheet = ledger.Active.Name, SourceRange = new CellRange(new CellAddress(0, 0), new CellAddress(3, 1)),
+            Destination = new CellAddress(0, 3), DestinationSheet = ledger.Active.Name,
+            Fields =
+            [
+                new PulseOffice.Sheets.Pivot.PivotField { SourceName = "Region", SourceColumnIndex = 0, Area = PulseOffice.Sheets.Pivot.PivotArea.Row },
+                new PulseOffice.Sheets.Pivot.PivotField { SourceName = "Amount", SourceColumnIndex = 1, Area = PulseOffice.Sheets.Pivot.PivotArea.Value },
+            ],
+        }, new PulseOffice.Sheets.Pivot.PivotLabels("Total", "Total {0}")).Succeeded);
+
+        ledger.Select(1, 3, 1, 3);
+        var actions = ledger.Service<PulseOffice.Sheets.UI.Slicers.ILedgerSlicerActions>();
+        var source = actions.SourceUnderCursor()!;
+        Assert.Null(actions.Insert(source, [source.Fields.Single(field => field.Label == "Region")], timeline: false));
+        PlacedObject Placed() => Assert.Single(ledger.Active.Objects);
+        PulseOffice.Document.Slicers.SlicerObject Slicer() => (PulseOffice.Document.Slicers.SlicerObject)Placed().Content;
+        string Shown() => string.Join(",", Slicer().Items.Where(item => item.Selected).Select(item => item.Label));
+
+        var grid = ledger.Grid();
+        Avalonia.Point Middle(string label)
+        {
+            var bounds = grid.ScreenBoundsOf(Placed());
+            var plan = new PulseOffice.UI.Controls.Slicers.SlicerLayout().Plan(Slicer(), new Avalonia.Size(Placed().Size.Width.Value / 20.0, Placed().Size.Height.Value / 20.0));
+            var button = plan.Buttons.Single(button => plan.Items[button.Index].Label == label).Bounds.Center;
+            var scale = bounds.Width * 20 / Placed().Size.Width.Value;
+            return new Avalonia.Point(ledger.GridOrigin().X + bounds.X + (button.X * scale), ledger.GridOrigin().Y + bounds.Y + (button.Y * scale));
+        }
+
+        ledger.Drag(Middle("South"), Middle("South"));
+        Assert.Equal("South", Shown());
+        Assert.Equal(2, workbook.Pivots[0].Fields.Single(field => field.SourceName == "Region").ExcludedValues.Count);
+        Assert.Equal(2, ledger.Value(2, 4).AsNumber());
+
+        ledger.Drag(Middle("East"), Middle("North"));
+        Assert.Equal("East,North", Shown());
+
+        await ledger.Run("ledger.slicer.clear");
+        Assert.Equal("East,North,South", Shown());
+        await ledger.Run("shell.edit.undo");
+        Assert.Equal("East,North", Shown());
+        await ledger.Run("shell.edit.undo");
+        await ledger.Run("shell.edit.undo");
+        Assert.Equal("East,North,South", Shown());
+        Assert.Equal(6, ledger.Value(4, 4).AsNumber());
+
+        ledger.Active.Protection = ledger.Active.Protection with { IsEnabled = true };
+        ledger.Drag(Middle("South"), Middle("South"));
+        Assert.Equal("East,North,South", Shown());
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Elimina_pivot_toglie_solo_quella_sotto_il_cursore_e_si_annulla() => Session.Dispatch(async () =>
     {
         await using var ledger = await Open();
@@ -532,6 +596,9 @@ public sealed class LedgerEditorTests : IDisposable
         await ledger.Run("ledger.clipboard.paste");
         Assert.Equal(7, ledger.Value(0, 2).AsNumber());
         Assert.Equal(8, ledger.Value(1, 2).AsNumber());
+        var offer = ledger.Service<PulseOffice.UI.Controls.Exchange.IPasteOptionsOffer>();
+        Assert.True(offer.IsOffered);
+        Assert.Equal(new CellRange(new CellAddress(0, 2), new CellAddress(1, 2)), ledger.Service<IActiveSheetContext>().Selection);
         Assert.True(ledger.Active.TryGetCell(new CellAddress(1, 2), out var moved));
         Assert.Equal("=C1+1", moved.Formula?.Replace(" ", ""));
 

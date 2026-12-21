@@ -406,6 +406,17 @@ Functions: every one of the 432 appears in the `functions` category (GETPIVOTDAT
 | `ledger.outline.clear` | — | — | — | — | not file-based | action |
 | `ledger.outline.ungroupRows` | — | — | — | — | not file-based | action |
 | `ledger.pivot.delete` | — | — | — | — | not file-based | editing action |
+| `ledger.pivot.group` | pivot grouping levels | — | — | — | not covered | round trips only in unit tests; the generator has no grouped pivot |
+| `ledger.pivot.ungroup` | pivot grouping levels | — | — | — | not covered | round trips only in unit tests; the generator has no grouped pivot |
+| `ledger.pivot.expandItem` | pivot grouping levels | — | — | — | not covered | round trips only in unit tests; the generator has no grouped pivot |
+| `ledger.pivot.collapseItem` | pivot grouping levels | — | — | — | not covered | round trips only in unit tests; the generator has no grouped pivot |
+| `ledger.slicer.insert` | slicers and timelines | — | — | — | not covered | round trips only in unit tests; the generator has no slicer |
+| `ledger.slicer.insertTimeline` | slicers and timelines | — | — | — | not covered | round trips only in unit tests; the generator has no slicer |
+| `ledger.slicer.connections` | slicers and timelines | — | — | — | not covered | round trips only in unit tests; the generator has no slicer |
+| `ledger.slicer.settings` | slicers and timelines | — | — | — | not covered | round trips only in unit tests; the generator has no slicer |
+| `ledger.slicer.choose` | — | — | — | — | not file-based | editing action |
+| `ledger.slicer.clear` | — | — | — | — | not file-based | editing action |
+| `ledger.slicer.multiSelect` | — | — | — | — | not file-based | editing action |
 | `ledger.print.clearRange` | — | — | — | — | not file-based | action |
 | `ledger.review.commentChange` | — | — | — | — | not file-based | action |
 | `ledger.select.all` | — | — | — | — | not file-based | selection |
@@ -777,7 +788,7 @@ Functions: every one of the 432 appears in the `functions` category (GETPIVOTDAT
 | object | `object.delete`, `object.ungroup` | not file-based | - | - | - | editing action; the file holds only its result, checked under the feature it produces |
 | object | `object.enterGroup`, `object.leaveGroup`, `object.openPackaged`, `object.positionSize`, `object.showHidden` | not file-based | - | - | - | view, navigation, dialog or tool action; nothing of its own is stored in the file |
 | object | `object.group` | covered | sections-hidden | shape_details (group) | deck_deck_Groups children |  |
-| object | `object.mediaOptions` | covered | media-show | probes deck.object.mediaOptions | deck_deck_Shapes media (loop, muted, volume, autoPlay, trim, fades) | trim and fades in PPTX only: ODF has no attribute for them (declared) |
+| object | `object.mediaOptions` | covered | media-show | probes deck.object.mediaOptions | deck_deck_Shapes media (loop, muted, volume, start, startDelayMs, stopAfterSlides, hideWhenStopped, rewind, fullScreen, trim, fades) | trim and fades in PPTX only: ODF has no attribute for them (declared) |
 | object | `object.rotateLeft`, `object.rotateRight` | covered | shapes-text | shape_details.rotation | deck_deck_Shapes rotationDegrees |  |
 | order | `order.back`, `order.backward`, `order.beforeObject`, `order.behindObject`, `order.forward`, `order.front` | partial | shapes-text | shapes | deck_deck_Shapes | z-order is not compared |
 | paragraph | `paragraph.alignCenter`, `paragraph.alignEnd`, `paragraph.alignJustify`, `paragraph.alignLeft`, `paragraph.alignRight`, `paragraph.alignStart` | covered | text-formatting | paragraph_details.align | deck_deck_Shapes paragraphs align | text boxes aligned left, centre, right and justified |

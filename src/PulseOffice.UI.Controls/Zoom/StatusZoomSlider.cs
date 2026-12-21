@@ -22,7 +22,7 @@ public sealed class StatusZoomSlider : StackPanel
 
     public event EventHandler<double>? ZoomRequested;
 
-    public StatusZoomSlider(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public StatusZoomSlider(ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(texts);
         _texts = texts;
@@ -45,8 +45,8 @@ public sealed class StatusZoomSlider : StackPanel
             ZoomRequested?.Invoke(this, Math.Round(PercentAt(_slider.Value)));
         };
 
-        _out = StepButton("−", metrics, -Step);
-        _in = StepButton("+", metrics, Step);
+        _out = StepButton("−", -Step);
+        _in = StepButton("+", Step);
         Children.Add(_out);
         Children.Add(_slider);
         Children.Add(_in);
@@ -110,18 +110,18 @@ public sealed class StatusZoomSlider : StackPanel
         ? _minimum + (Middle - _minimum) * position * 2
         : Middle + (_maximum - Middle) * (position - 0.5) * 2;
 
-    private Button StepButton(string glyph, DesignTokens.Metrics metrics, double delta)
+    private Button StepButton(string glyph, double delta)
     {
         var button = new Button
         {
             Content = glyph,
-            FontSize = metrics.FontSizeSmall,
             Padding = new Thickness(4, 0),
             MinHeight = 0,
-            Height = Math.Max(16, metrics.StatusBarHeight - 4),
             VerticalAlignment = VerticalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(Button.HeightProperty, m => Math.Max(16, m.StatusBarHeight - 4));
         button.Classes.Add("ribbon");
         button.Click += (_, _) => StepBy(delta);
         return button;

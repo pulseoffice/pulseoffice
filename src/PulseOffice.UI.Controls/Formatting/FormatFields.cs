@@ -18,17 +18,17 @@ public interface IFormatFields
     Control Text(string labelKey, string? value, Action<string> change, bool multiline = false);
 }
 
-public sealed class FormatFields(ITextCatalog texts, DesignTokens.Metrics metrics, IDialogParts? parts = null) : IFormatFields
+public sealed class FormatFields(ITextCatalog texts, IDialogParts? parts = null) : IFormatFields
 {
-    private readonly IDialogParts _parts = parts ?? new DialogParts(metrics, null);
+    private readonly IDialogParts _parts = parts ?? new DialogParts(null);
 
-    public StackPanel Section() => new() { Spacing = metrics.SpacingSmall };
+    public StackPanel Section() => new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     public Control Number(string labelKey, double value, double minimum, double maximum, Action<double> change, string? unit = null, Action<NumberBox>? created = null)
     {
         var box = new NumberBox(
             new NumberEntry(new NumericBounds(minimum, maximum), false, System.Globalization.CultureInfo.CurrentCulture),
-            double.IsFinite(value) ? value : minimum, metrics, unit, 96);
+            double.IsFinite(value) ? value : minimum, unit, 96);
         Avalonia.Automation.AutomationProperties.SetName(box, texts[labelKey]);
         box.ValueCommitted += (_, current) => change(current);
         box.ValueTyped += (_, typed) => change(typed);
@@ -38,7 +38,7 @@ public sealed class FormatFields(ITextCatalog texts, DesignTokens.Metrics metric
 
     public Control Check(string labelKey, bool value, Action<bool> change)
     {
-        var box = new CheckBox { Content = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Words(texts[labelKey]), IsChecked = value, FontSize = metrics.FontSize };
+        var box = new CheckBox { Content = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Words(texts[labelKey]), IsChecked = value }.Sized(CheckBox.FontSizeProperty, m => m.FontSize);
         box.IsCheckedChanged += (_, _) => change(box.IsChecked ?? false);
         return box;
     }
@@ -49,10 +49,9 @@ public sealed class FormatFields(ITextCatalog texts, DesignTokens.Metrics metric
         {
             ItemsSource = optionKeys.Select(key => texts[key]).ToList(),
             SelectedIndex = Math.Max(0, selected),
-            FontSize = metrics.FontSize,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed,
-        };
+        }.Sized(ComboBox.FontSizeProperty, m => m.FontSize);
         Avalonia.Automation.AutomationProperties.SetName(box, texts[labelKey]);
         box.SelectionChanged += (_, _) =>
         {
@@ -66,11 +65,10 @@ public sealed class FormatFields(ITextCatalog texts, DesignTokens.Metrics metric
         var box = new TextBox
         {
             Text = value ?? string.Empty,
-            FontSize = metrics.FontSize,
             AcceptsReturn = multiline,
             TextWrapping = multiline ? Avalonia.Media.TextWrapping.Wrap : Avalonia.Media.TextWrapping.NoWrap,
             MinHeight = multiline ? 56 : 0,
-        };
+        }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
         Avalonia.Automation.AutomationProperties.SetName(box, texts[labelKey]);
         box.TextChanged += (_, _) => change(box.Text ?? string.Empty);
         return _parts.Field(texts[labelKey], box);

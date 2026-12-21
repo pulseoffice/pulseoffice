@@ -271,6 +271,9 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
         if (undescribed > 0)
             losses.Add(Diagnostic.Warning("XLSX030", $"{undescribed} pivot fields use a grouping, a calculation or an aggregation (median, first, last, distinct count) XLSX cannot describe: they are saved without it.").With(undescribed));
 
+        if (new XlsxSlicerNames(workbook).Unwritable is var detached and > 0)
+            losses.Add(Diagnostic.Info("XLSX252", $"{detached} slicers or timelines are not connected to a pivot table or table XLSX can hold: they are left out, ODS keeps them.").With(detached));
+
         if (new XlsxTablePlanner().Plan(workbook).Unwritable is var untabled and > 0)
             losses.Add(Diagnostic.Info("XLSX031", $"{untabled} named data ranges cannot become Excel tables (a name Excel does not accept, header cells that are not distinct texts, an overlap with merged cells, another table or the sheet filter): they are lost in XLSX with their filters.").With(untabled));
 
@@ -309,18 +312,12 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
         if (workbook.Versions.Count > 0)
             losses.Add(Diagnostic.Warning("XLSX022", $"{workbook.Versions.Count} versions stored inside the document: OOXML cannot hold them.").With(workbook.Versions.Count));
 
-        if (workbook.Changes.Changes.Count > 0)
-            losses.Add(Diagnostic.Warning("XLSX023", $"{workbook.Changes.Changes.Count} recorded changes: OOXML shared revisions are deprecated and are not written.").With(workbook.Changes.Changes.Count));
-
-        if (workbook.Changes.IsRecording || !workbook.Changes.ShowChanges)
-            losses.Add(Diagnostic.Info("XLSX052", "Change recording and the visibility of recorded changes have no XLSX equivalent and are lost."));
+        if (workbook.Changes.Changes.Count > 0 && new XlsxTablePlanner().Plan(workbook).HasTables)
+            losses.Add(Diagnostic.Info("XLSX023", $"{workbook.Changes.Changes.Count} recorded changes: Excel does not allow recorded changes in a workbook with tables, so they are kept in PulseOffice's own part of the XLSX file and read back here, while Excel does not show them.").With(workbook.Changes.Changes.Count));
 
         var scenarioBorders = workbook.Sheets.Sum(sheet => sheet.Scenarios.Count(scenario => scenario.BorderColorHex is not null));
         if (scenarioBorders > 0)
             losses.Add(Diagnostic.Info("XLSX053", $"{scenarioBorders} scenario border colours: XLSX scenarios have no border and the colour is lost.").With(scenarioBorders));
-
-        if (workbook.Changes.IsProtected)
-            losses.Add(Diagnostic.Warning("XLSX032", "The protection of recorded changes and its password have no XLSX equivalent and are lost."));
 
         var unwrittenPapers = workbook.Sheets.Count(sheet => !_pageSetup.WritesPaper(workbook.PageStyles.For(sheet).Setup.Paper));
         if (unwrittenPapers > 0)

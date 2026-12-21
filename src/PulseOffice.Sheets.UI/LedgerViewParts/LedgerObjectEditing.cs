@@ -101,13 +101,7 @@ internal sealed class LedgerObjectEditing(
                 Path = completed.Path,
                 Style = completed.Filled
                     ? Drawing.Shapes.ShapeStyle.Default
-                    : Drawing.Shapes.ShapeStyle.Default with
-                    {
-                        Fill = Drawing.Shapes.ShapeStyle.Default.Fill with
-                        {
-                            Kind = Drawing.Shapes.ShapeFillKind.None,
-                        },
-                    },
+                    : Drawing.Shapes.ShapeStyle.Unfilled,
             },
         };
 

@@ -50,7 +50,7 @@ public sealed class FolioMacroCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Macro("folio.macro.editor") with { DefaultGesture = "Ctrl+Alt+M" },
+        Macro("folio.macro.editor") with { DefaultGesture = "Alt+F11" },
         Editing("folio.form.properties") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => FormPropertiesAsync(ct) },
         Editing("folio.form.controlProperties") with
         {
@@ -130,6 +130,10 @@ public sealed class FolioMacroCommands(
 public interface IFolioFormEvents
 {
     bool Activate(FolioEditor editor, FolioControlPress press);
+
+    void FocusFirst(FolioEditor editor, Func<string, FolioControlPress?> place);
+
+    bool HoldsKeyboard(FolioEditor editor);
 }
 
 public readonly record struct FolioControlPress(string ObjectId, double RelativeX, double RelativeY, double Width, double Height)
@@ -151,13 +155,36 @@ public sealed class FolioFormEvents(
     PulseOffice.Scripting.Editor.IGuardedMacroRuns runs,
     PulseOffice.Scripting.Editor.IBoundMacroNotices notices,
     ILogger<FolioFormEvents> logger,
-    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fields) : IFolioFormEvents
+    PulseOffice.UI.Controls.Forms.IFormControlFieldEditor fields,
+    IFormFocusOrder focusOrder) : IFolioFormEvents
 {
+    public void FocusFirst(FolioEditor editor, Func<string, FolioControlPress?> place)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        ArgumentNullException.ThrowIfNull(place);
+        if (design.IsDesigning || editor.Document.FormSettings is not { AutomaticFocus: true, OpenInDesignMode: false }) return;
+        var controls = editor.Document.Objects.All
+            .Where(item => item.Content is EmbeddedContent { Value: FormControlObject })
+            .Select(item => (item.Id, Control: (FormControlObject)((EmbeddedContent)item.Content).Value))
+            .ToList();
+        if (focusOrder.First([.. controls.Select(entry => entry.Control)]) is not { } first) return;
+        var id = controls.First(entry => ReferenceEquals(entry.Control, first)).Id;
+        if (editor.ReadOnly() || !fields.Edits(first.ControlKind, first.Properties)) editor.SelectObject(id);
+        else if (place(id) is { } press) Activate(editor, press);
+    }
+
+    public bool HoldsKeyboard(FolioEditor editor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        return !design.IsDesigning && editor.SelectedObjectId is { } id
+            && editor.Document.Objects.Find(id) is { Content: EmbeddedContent { Value: FormControlObject } };
+    }
+
     public bool Activate(FolioEditor editor, FolioControlPress press)
     {
         if (design.IsDesigning || editor.Document.Objects.Find(press.ObjectId) is not { Content: EmbeddedContent { Value: FormControlObject control } }) return false;
         Press(editor, press, control);
-        if (press.Host is { } host && fields.Edits(control.ControlKind))
+        if (press.Host is { } host && fields.Edits(control.ControlKind, control.Properties))
             fields.Edit(host, press.Anchor, control.ControlKind, control.Properties, changed =>
             {
                 if (changed != control.Properties && editor.Document.Objects.Find(press.ObjectId) is not null)

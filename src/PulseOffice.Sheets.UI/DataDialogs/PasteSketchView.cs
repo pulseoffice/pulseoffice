@@ -21,17 +21,15 @@ public sealed class PasteSketchView : UserControl
     private readonly IBrush CommentMark = new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26));
     private readonly IBrush FormulaInk = new SolidColorBrush(Color.FromRgb(0x25, 0x63, 0xEB));
 
-    private readonly DesignTokens.Metrics _metrics;
     private readonly string _sourceCaption;
     private readonly string _resultCaption;
     private readonly StackPanel _layout;
 
-    public PasteSketchView(DesignTokens.Metrics metrics, string sourceCaption, string resultCaption)
+    public PasteSketchView(string sourceCaption, string resultCaption)
     {
-        _metrics = metrics;
         _sourceCaption = sourceCaption;
         _resultCaption = resultCaption;
-        _layout = new StackPanel { Spacing = metrics.SpacingMedium, HorizontalAlignment = HorizontalAlignment.Center };
+        _layout = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         Content = _layout;
     }
 
@@ -73,11 +71,10 @@ public sealed class PasteSketchView : UserControl
 
         return new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
             HorizontalAlignment = HorizontalAlignment.Center,
             Children =
             {
-                new TextBlock { Text = caption, FontSize = _metrics.FontSizeSmall, HorizontalAlignment = HorizontalAlignment.Center }
+                new TextBlock { Text = caption, HorizontalAlignment = HorizontalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 new Border
                 {
@@ -88,7 +85,7 @@ public sealed class PasteSketchView : UserControl
                     HorizontalAlignment = HorizontalAlignment.Center,
                 },
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
     }
 
     private Control Cell(PasteSketchCell cell)
@@ -97,14 +94,13 @@ public sealed class PasteSketchView : UserControl
         face.Children.Add(new TextBlock
         {
             Text = cell.Text,
-            FontSize = _metrics.FontSizeSmall,
             FontWeight = cell.Formatted ? FontWeight.Bold : FontWeight.Normal,
             FontStyle = cell.Formula ? FontStyle.Italic : FontStyle.Normal,
             Foreground = cell.Formula ? FormulaInk : Ink,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, cell.Validated ? 9 : 4, 0),
-        });
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall));
 
         if (cell.Comment)
             face.Children.Add(new Path

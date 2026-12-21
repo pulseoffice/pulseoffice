@@ -43,57 +43,54 @@ public sealed class ExternalQueryConsentView : UserControl, IDialogContent, IDia
 
     public Control? Footer { get; }
 
-    public ExternalQueryConsentView(IReadOnlyList<Entry> entries, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public ExternalQueryConsentView(IReadOnlyList<Entry> entries, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(texts);
 
-        var metrics = DesignTokens.For(density);
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         layout.Children.Add(new TextBlock
         {
             Text = texts["data.consent.explanation"],
-            FontSize = metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         foreach (var entry in entries)
-            layout.Children.Add(Card(entry, texts, metrics));
+            layout.Children.Add(Card(entry, texts));
 
         Content = new ScrollViewer { Content = layout, MaxHeight = 460 };
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["data.consent.cancel"], () => Completed?.Invoke(this, false))
             .WithAction(texts["data.consent.run"], () => Completed?.Invoke(this, true), primary: true);
     }
 
-    private static Border Card(Entry entry, ITextCatalog texts, DesignTokens.Metrics metrics)
+    private static Border Card(Entry entry, ITextCatalog texts)
     {
-        var card = new StackPanel { Spacing = metrics.SpacingSmall };
+        var card = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         card.Children.Add(new TextBlock
         {
             Text = texts.Format("data.consent.connection", entry.ConnectionName),
-            FontSize = metrics.FontSize,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
         card.Children.Add(new SelectableTextBlock
         {
             Text = entry.Sql,
             FontFamily = new FontFamily("Menlo, Consolas, DejaVu Sans Mono, monospace"),
-            FontSize = metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
             MaxHeight = 160,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         return new Border
         {
             Child = card,
-            Padding = new Thickness(metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
     }
 }

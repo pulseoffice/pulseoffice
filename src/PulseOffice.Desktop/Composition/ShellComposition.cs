@@ -130,6 +130,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.Remote.DeckRemoteCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckAnimatedImageCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckMediaCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckMediaPlaybackCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckLinkCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckFormFieldCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckFontworkCommands>().GetCommands());
@@ -217,6 +218,8 @@ public sealed class ShellComposition(IServiceProvider services)
                 Fonts = _services.GetService<PulseOffice.UI.Controls.Fonts.IDisplayFonts>(),
             })));
         registry.RegisterRange(_services.GetRequiredService<LedgerPivotCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<LedgerPivotLevelCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<Sheets.UI.Slicers.LedgerSlicerCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerStructureCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerSheetCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerDataCommands>().GetCommands());

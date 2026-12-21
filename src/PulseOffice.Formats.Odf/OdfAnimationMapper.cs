@@ -27,7 +27,6 @@ public sealed class OdfAnimationMapper
     private readonly OdfAnimationBehaviourCodec _codec = new();
 
     private readonly OdfAnimationParagraphs _paragraphs = new();
-    private readonly MediaAutoPlay _autoPlay = new();
 
     public void Identify(XElement page, Slide slide) => _paragraphs.Identify(page, slide);
 
@@ -39,7 +38,7 @@ public sealed class OdfAnimationMapper
 
     public XElement? Build(Slide slide, string pageId)
     {
-        var animations = _autoPlay.Animations(slide);
+        var animations = slide.Animations;
         if (animations.Count == 0 && slide.Transition.IsNone) return null;
 
         var root = new XElement(Anim + "par", new XAttribute(Pres + "node-type", "timing-root"));
@@ -179,7 +178,7 @@ public sealed class OdfAnimationMapper
                 TargetId = target,
                 Category = category,
                 Preset = category == AnimationCategory.Media
-                    ? (string?)effectPar.Descendants(Anim + "command").FirstOrDefault()?.Attribute(Anim + "command") ?? "play"
+                    ? (string?)effectPar.Descendants(Anim + "command").FirstOrDefault()?.Attribute(Anim + "command") ?? MediaPresets.Play
                     : _presets.FromOdf(category, (string?)effectPar.Attribute(Pres + "preset-id") ?? string.Empty),
                 Trigger = _triggers.Value((string?)effectPar.Attribute(Pres + "node-type")),
                 DurationMs = behaviours.NaturalDuration > 0 && double.IsFinite(behaviours.NaturalDuration) ? (int)Math.Min(AnimationEffect.LongestTimingMs, Math.Round(behaviours.NaturalDuration * 1000))

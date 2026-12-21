@@ -3,9 +3,9 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Formatting;
 
-public sealed class ObjectFormatSections(ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact, IFormatFields? fields = null) : IFormatSectionProvider
+public sealed class ObjectFormatSections(ITextCatalog texts, IFormatFields? fields = null) : IFormatSectionProvider
 {
-    private readonly IFormatFields _fields = fields ?? new FormatFields(texts, DesignTokens.For(density));
+    private readonly IFormatFields _fields = fields ?? new FormatFields(texts);
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
     {
@@ -62,9 +62,20 @@ public sealed class ObjectFormatSections(ITextCatalog texts, InterfaceDensity de
         var media = target.Media;
         void Set(string field, Func<MediaPlaybackOptions, MediaPlaybackOptions> change) => target.ChangeMedia(field, change(target.Media));
         const double Longest = 86400;
+        const double LongestDelay = 3600;
+        const int MostSlides = 999;
 
-        panel.Children.Add(_fields.Check("deck.media.options.autoPlay", media.AutoPlay, value => Set("autoPlay", current => current with { AutoPlay = value })));
+        if (media.StartKeys.Count > 0)
+        {
+            panel.Children.Add(_fields.Choice("deck.media.options.start", media.StartKeys, media.Start, index => Set("start", current => current with { Start = index })));
+            panel.Children.Add(_fields.Number("deck.media.options.delay", Seconds(media.Delay), 0, LongestDelay, value => Set("delay", current => current with { Delay = Duration(value, LongestDelay) }), "s"));
+        }
+        panel.Children.Add(_fields.Number("deck.media.options.stopAfterSlides", media.StopAfterSlides, 1, MostSlides, value => Set("stopAfterSlides", current => current with { StopAfterSlides = (int)Math.Round(value) })));
         panel.Children.Add(_fields.Check("deck.media.options.loop", media.Loop, value => Set("loop", current => current with { Loop = value })));
+        panel.Children.Add(_fields.Check("deck.media.options.hideWhenStopped", media.HideWhenStopped, value => Set("hideWhenStopped", current => current with { HideWhenStopped = value })));
+        panel.Children.Add(_fields.Check("deck.media.options.rewind", media.RewindWhenFinished, value => Set("rewind", current => current with { RewindWhenFinished = value })));
+        if (media.ShowsPicture)
+            panel.Children.Add(_fields.Check("deck.media.options.fullScreen", media.FullScreen, value => Set("fullScreen", current => current with { FullScreen = value })));
         panel.Children.Add(_fields.Check("deck.media.options.mute", media.Muted, value => Set("mute", current => current with { Muted = value })));
         panel.Children.Add(_fields.Number("deck.media.options.volume", Math.Round(media.Volume * 100), 0, 100, value => Set("volume", current => current with { Volume = Math.Clamp(value / 100, 0, 1) }), "%"));
         panel.Children.Add(_fields.Number("deck.media.options.trimStart", Seconds(media.TrimStart), 0, Longest, value => Set("trimStart", current => current with { TrimStart = Duration(value, Longest) }), "s"));

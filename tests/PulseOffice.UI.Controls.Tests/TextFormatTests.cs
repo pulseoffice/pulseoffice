@@ -225,7 +225,7 @@ public sealed class TextFormatTests
         var editors = new ListLevelsEditors(new ListPresetCatalog(_texts), new ListSampleRows(_labeler), new GalleryNavigator(), new MeasureUnits(), null!, new TextFormatIcons(), _texts, null!);
         var request = new ListFormatRequest([.. Enumerable.Repeat(new ListLevelFormat(ListNumbering.Arabic), 3)], 0,
             [ListNumbering.None, ListNumbering.Bullet, ListNumbering.Arabic], ListFeatures.All);
-        var editor = editors.Create(request, Metrics);
+        var editor = editors.Create(request);
         var changes = 0;
         editor.Changed += (_, _) => changes++;
 
@@ -244,7 +244,7 @@ public sealed class TextFormatTests
     public Task MarginsEditorHighlightsTheMatchingPreset() => Session.Dispatch(() =>
     {
         var editors = new PageMarginsEditors(new MarginPresetCatalog(new MeasureUnits()), new PageSketchLayout(), new GalleryNavigator(), new MeasureUnits(), _texts);
-        var editor = editors.Create(new PageMargins(2, 2, 2, 2), "cm", true, Metrics);
+        var editor = editors.Create(new PageMargins(2, 2, 2, 2), "cm", true);
 
         Assert.Equal("normal", editor.Gallery.SelectedItem!.Key);
         editor.Apply(editor.Gallery.Items.Single(item => item.Value.Key == "mirrored").Value.Margins);
@@ -260,12 +260,12 @@ public sealed class TextFormatTests
     [Fact]
     public Task ColumnsAndPageNumberGalleriesFeedTheirValues() => Session.Dispatch(() =>
     {
-        var columns = new ColumnLayoutEditors(new PageSketchLayout(), new GalleryNavigator(), new MeasureUnits(), _texts).Create(new ColumnLayout(2, 1.25, true), "cm", Metrics);
+        var columns = new ColumnLayoutEditors(new PageSketchLayout(), new GalleryNavigator(), new MeasureUnits(), _texts).Create(new ColumnLayout(2, 1.25, true), "cm");
         Assert.Equal(2, columns.Gallery.SelectedItem);
         Assert.Equal(new ColumnLayout(2, 1.25, true), columns.Layout);
 
         var galleries = new PageNumberPositionGalleries(new PageSketchLayout(), new GalleryNavigator(), _texts);
-        var gallery = galleries.Create(new PageNumberPosition(false, PageNumberAlignment.Right), Metrics);
+        var gallery = galleries.Create(new PageNumberPosition(false, PageNumberAlignment.Right));
         Assert.Equal(6, galleries.Positions.Count);
         Assert.Equal(new PageNumberPosition(false, PageNumberAlignment.Right), gallery.SelectedItem);
         var sketch = Assert.IsType<PagePreview>(gallery.Thumbnails[gallery.SelectedIndex]).Sketch!;

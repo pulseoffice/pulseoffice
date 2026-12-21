@@ -22,15 +22,16 @@ public sealed class DictionaryManager(
 
     public async Task<DictionaryCatalog> CatalogAsync(bool refresh = false, CancellationToken ct = default)
     {
-        var packages = new List<DictionaryPackage>();
-        var offline = false;
+        var listings = await Task.WhenAll(_sources.Select(source => source.ListAsync(refresh, ct))).ConfigureAwait(false);
+        var languages = await LanguagesAsync([.. listings.SelectMany(listing => listing)], ct).ConfigureAwait(false);
+        return new DictionaryCatalog(languages, _sources.Any(source => source.LastListingFailed));
+    }
 
-        foreach (var source in _sources)
-        {
-            packages.AddRange(await source.ListAsync(refresh, ct).ConfigureAwait(false));
-            offline |= source.LastListingFailed;
-        }
+    public async Task<DictionaryCatalog> LocalCatalogAsync(CancellationToken ct = default) =>
+        new(await LanguagesAsync([], ct).ConfigureAwait(false), false);
 
+    private async Task<IReadOnlyList<DictionaryLanguage>> LanguagesAsync(List<DictionaryPackage> packages, CancellationToken ct)
+    {
         var mine = installed.All;
         var system = await Task.Run(inventory.Scan, ct).ConfigureAwait(false);
 
@@ -40,8 +41,7 @@ public sealed class DictionaryManager(
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(code => code, StringComparer.OrdinalIgnoreCase);
 
-        var languages = all.Select(code => Language(code, packages, mine, system)).ToList();
-        return new DictionaryCatalog(languages, offline);
+        return [.. all.Select(code => Language(code, packages, mine, system))];
     }
 
     public async Task<OperationResult<bool>> InstallAsync(

@@ -24,7 +24,7 @@ public sealed class ShuffleView : LedgerDialogView
         : base(kit, "shuffle.explanation")
     {
         _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
-        Area = new RangeFieldControl(new RangeField("area", kit["shuffle.range"], area, ranges), kit.Texts, kit.Metrics);
+        Area = new RangeFieldControl(new RangeField("area", kit["shuffle.range"], area, ranges), kit.Texts);
         Before = new CellGridSketch(kit, 52);
         After = new CellGridSketch(kit, 52);
         _summary = kit.Note();

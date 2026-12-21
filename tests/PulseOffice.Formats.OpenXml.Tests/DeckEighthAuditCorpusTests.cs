@@ -424,8 +424,9 @@ public sealed class DeckEighthAuditCorpusTests
 
     private void IsPlay(Presentation deck)
     {
-        Assert.Empty(deck.Slides[0].Animations);
-        Assert.True(Assert.Single(deck.Slides[0].Elements.OfType<MediaElement>()).AutoPlay);
+        var film = Assert.Single(deck.Slides[0].Elements.OfType<MediaElement>());
+        var play = Assert.Single(deck.Slides[0].Animations);
+        Assert.Equal((film.Id, AnimationTrigger.AfterPrevious, 4000), (play.TargetId, play.Trigger, play.DurationMs));
     }
 
     [Fact]

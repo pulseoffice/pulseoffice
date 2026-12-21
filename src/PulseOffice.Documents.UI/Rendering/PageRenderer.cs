@@ -28,6 +28,8 @@ public sealed record PageMarks(bool FieldShadings)
 
     public ILayoutVisitor? Structure { get; init; }
 
+    public bool Printing { get; init; }
+
     public static readonly PageMarks None = new(false);
 }
 
@@ -495,6 +497,9 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                     if (fill >> 24 == 0xFF) _fills.Add((bounds, fill));
                     if (decoration.Kind == DecorationKind.PageBackground) surface.Backdrop(fill);
                     break;
+                case DecorationKind.TextGrid when decoration.Grid is { } grid && (marks.Printing ? grid.Print : grid.Display):
+                    TextGrid(bounds, grid);
+                    break;
                 case DecorationKind.ColumnSeparator when bounds.Height > 0:
                     Border(decoration);
                     break;
@@ -511,6 +516,25 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                     break;
             }
         }
+
+        private void TextGrid(LayoutRect area, PulseOffice.Documents.Styles.PageTextGrid grid)
+        {
+            surface.BeginArtifact();
+            var rows = Math.Min(Math.Max(1, grid.LinesPerPage), (int)Math.Floor(area.Height / grid.Pitch + 0.001));
+            var bottom = area.Y + rows * grid.Pitch;
+            for (var row = 0; row <= rows; row++)
+            {
+                var top = area.Y + row * grid.Pitch;
+                surface.Line(area.X, top, area.Right, top, grid.Color, GridStroke);
+                if (row < rows && grid.RubyHeight > 0) surface.Line(area.X, top + grid.RubyHeight, area.Right, top + grid.RubyHeight, grid.Color, GridStroke);
+            }
+            if (grid is { Mode: PulseOffice.Documents.Styles.TextGridMode.LinesAndCharacters, CharacterWidth: > 0 })
+                for (var x = area.X; x <= area.Right + 0.001; x += grid.CharacterWidth)
+                    surface.Line(x, area.Y, x, bottom, grid.Color, GridStroke);
+            surface.EndArtifact();
+        }
+
+        private const double GridStroke = 0.5;
 
         private void Border(DecorationBox decoration)
         {

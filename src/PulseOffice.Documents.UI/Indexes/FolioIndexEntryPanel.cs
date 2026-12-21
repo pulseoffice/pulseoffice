@@ -77,17 +77,16 @@ public sealed class FolioIndexEntryPanel : UserControl
     private bool _typed;
     private bool _seeding;
 
-    public FolioIndexEntryPanel(IActiveFolioContext context, IFolioIndexEntries entries, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public FolioIndexEntryPanel(IActiveFolioContext context, IFolioIndexEntries entries, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(context);
         _context = context;
         _entries = entries;
         _texts = texts;
-        var metrics = DesignTokens.For(density);
         AutomationProperties.SetName(_index, texts["folio.indexEntry.index"]);
         AutomationProperties.SetName(_entry, texts["folio.indexEntry.entry"]);
         AutomationProperties.SetName(_key, texts["folio.indexEntry.key"]);
-        _status.FontSize = metrics.FontSizeSmall;
+        _status.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _status.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
 
@@ -108,19 +107,19 @@ public sealed class FolioIndexEntryPanel : UserControl
 
         Content = new StackPanel
         {
-            Margin = new Thickness(metrics.SpacingMedium),
-            Spacing = metrics.SpacingSmall,
             Children =
             {
-                new TextBlock { Text = texts["folio.indexEntry.panel.explanation"], TextWrapping = TextWrapping.Wrap, FontSize = metrics.FontSizeSmall }
+                new TextBlock { Text = texts["folio.indexEntry.panel.explanation"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                Label(texts["folio.indexEntry.index"], metrics), _index,
-                Label(texts["folio.indexEntry.entry"], metrics), _entry,
-                Label(texts["folio.indexEntry.key"], metrics), _key,
+                Label(texts["folio.indexEntry.index"]), _index,
+                Label(texts["folio.indexEntry.entry"]), _entry,
+                Label(texts["folio.indexEntry.key"]), _key,
                 _insert,
                 _status,
             },
-        };
+        }
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         context.Changed += (_, _) => Watch();
         Watch();
@@ -171,6 +170,6 @@ public sealed class FolioIndexEntryPanel : UserControl
         _insert.IsEnabled = (_entry.Text?.Trim().Length ?? 0) > 0 && _watched is not null;
     }
 
-    private TextBlock Label(string text, DesignTokens.Metrics metrics) =>
-        new() { Text = text, FontSize = metrics.FontSizeSmall, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, metrics.SpacingSmall, 0, 0) };
+    private TextBlock Label(string text) =>
+        new TextBlock { Text = text, FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
 }

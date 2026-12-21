@@ -629,6 +629,7 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
     private readonly IReadOnlyList<DocxGraphicCodec> _codecs = [.. codecs];
 
     private readonly DocxObjectAlignments _alignments = new();
+    private readonly OoxmlRangeLinkMapper _rangeLinks = new();
     private readonly DrawingML.DrawingAspectLock _aspect = new();
 
     private DW.NonVisualGraphicFrameDrawingProperties FrameProperties(AnchoredObject item) =>
@@ -696,6 +697,7 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
             properties.Append(click);
         }
         if (item.Anchor is PageAnchor or ParagraphAnchor || item.WrapFirstParagraph && item.Anchor is not AsCharacterAnchor) properties.Append(Marker(item.Anchor, item.WrapFirstParagraph));
+        if (item.Content is EmbeddedContent { Value: RasterImageObject or VectorGraphicObject } linked && linked.Value.RangeLink is { } range) _rangeLinks.Mark(properties, range);
         var extent = new DW.Extent { Cx = item.Size.Width.Value * PulseOffice.Foundation.Units.Emu.PerTwip, Cy = item.Size.Height.Value * PulseOffice.Foundation.Units.Emu.PerTwip };
         var spacing = item.WrapSpacing;
         if (item.Anchor is AsCharacterAnchor)
@@ -764,7 +766,7 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
         var properties = inline?.DocProperties ?? anchor?.GetFirstChild<DW.DocProperties>();
         var content = graphic.Content;
         if (content is EmbeddedContent embedded)
-            content = embedded.With(embedded.Value with { Description = properties?.Description?.Value, Title = properties?.Title?.Value is { Length: > 0 } title ? title : embedded.Value.Title, NaturalSize = size });
+            content = embedded.With(embedded.Value with { Description = properties?.Description?.Value, Title = properties?.Title?.Value is { Length: > 0 } title ? title : embedded.Value.Title, NaturalSize = size, RangeLink = properties is null ? null : _rangeLinks.Read(properties) });
         var source = (OpenXmlElement?)inline ?? anchor!;
         if (content is EmbeddedContent framed && _aspect.FrameLocked(source)) content = framed.With(framed.Value.WithAspectLock(true));
         var turned = graphic.FlipHorizontal && Math.Abs(graphic.Rotation - 180) < 0.01;

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia.Controls;
 using PulseOffice.Charts;
@@ -43,7 +44,7 @@ public sealed class ChartStatisticalEditor : UserControl
         _subtotals = fields.Text("chart.statistics.subtotals", "chart.statistics.subtotals.hint", Edited);
         _parentLabels = fields.Choice("chart.statistics.parentLabels", _parents.Select(labels => $"chart.statistics.parentLabels.{fields.Lower(labels.ToString())}"), Edited);
 
-        var stack = new StackPanel { Spacing = fields.Metrics.SpacingSmall };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (type is ChartType.Histogram or ChartType.Pareto)
         {
             stack.Children.Add(fields.Pair(fields.Field("chart.statistics.binCount", _binCount), fields.Field("chart.statistics.binWidth", _binWidth)));

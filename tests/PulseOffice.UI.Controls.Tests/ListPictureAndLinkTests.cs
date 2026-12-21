@@ -29,7 +29,7 @@ public sealed class ListPictureAndLinkTests
         var editors = new ListLevelsEditors(new ListPresetCatalog(_texts), new ListSampleRows(new ListLabeler()), new GalleryNavigator(), new MeasureUnits(), null!, new TextFormatIcons(), _texts, null!);
         var request = new ListFormatRequest([new ListLevelFormat(ListNumbering.Bullet), new ListLevelFormat(ListNumbering.Bullet)], 1,
             [ListNumbering.None, ListNumbering.Bullet, ListNumbering.Arabic], ListFeatures.All);
-        var editor = editors.Create(request, DesignTokens.For(InterfaceDensity.Compact));
+        var editor = editors.Create(request);
 
         editor.SetPicture(_picture);
 

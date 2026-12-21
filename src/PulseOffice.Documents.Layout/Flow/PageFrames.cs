@@ -23,7 +23,9 @@ public sealed record PageDecor(uint? Background, BoxBorders? Borders, LayoutRect
 {
     public static readonly PageDecor None = new(null, null, default, null);
 
-    public bool IsEmpty => Background is null && Borders is not { HasLines: true } && Watermark is null;
+    public bool IsEmpty => Background is null && Borders is not { HasLines: true } && Watermark is null && Grid is null;
+
+    public PageTextGrid? Grid { get; init; }
 }
 
 public sealed record PageGeometry(string StyleName, double Width, double Height, LayoutRect Content, string NextStyleName)
@@ -71,7 +73,7 @@ public sealed class PageGeometries : IPageGeometries
                 Shares = [.. columns.Spans.Select(span => new ColumnShare(span.Width.ToPoints(), span.Gap.ToPoints()))],
                 SeparatorLine = columns.SeparatorLine,
             },
-            Decor = new PageDecor(style.Background, borders, frame, style.Watermark),
+            Decor = new PageDecor(style.Background, borders, frame, style.Watermark) { Grid = style.TextGrid is { Mode: not TextGridMode.None } grid ? grid : null },
         };
     }
 }

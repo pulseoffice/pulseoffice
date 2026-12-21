@@ -2,6 +2,7 @@ using PulseOffice.Foundation.Units;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Styling;
 using PulseOffice.Sheets.Values;
+using PulseOffice.Text.Redaction;
 
 namespace PulseOffice.Sheets.Formatting;
 
@@ -153,7 +154,7 @@ public sealed class RowAutoHeight(ICellTextMeasure measure, ICellPresenter prese
         var presented = cell.Value.IsEmpty && !cell.HasFormula
             ? null
             : presenter.Present(styled, workbook.Styles, workbook.NumberFormats, width / (style.Font.Size * 0.6));
-        var text = presented?.Text;
+        var text = presented?.Text?.Replace(TextRedactor.MaskGlyph, UnmaskedLetter);
 
         if (string.IsNullOrEmpty(text)) return LineHeight(style.Font, lines);
 
@@ -177,11 +178,13 @@ public sealed class RowAutoHeight(ICellTextMeasure measure, ICellPresenter prese
     private bool SingleLine(string text)
     {
         foreach (var character in text)
-            if (character is '\n' or '\r' or '\u2028' or '\u2029' || character >= LatinLimit) return false;
+            if (character is '\n' or '\r' or '\u2028' or '\u2029' || character >= LatinLimit && character != TextRedactor.MaskGlyph) return false;
         return true;
     }
 
     private const char LatinLimit = '\u0370';
+
+    private const char UnmaskedLetter = 'M';
 
     private double Width(SheetLayout layout, CellAddress address, CellRange? region)
     {

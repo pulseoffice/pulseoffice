@@ -27,7 +27,7 @@ public sealed class LedgerCommentCommands(
             MenuPath = "insert/comment",
             ContextPaths = ["cell/notes"],
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
-            DefaultGesture = "Ctrl+Alt+C",
+            DefaultGesture = "Ctrl+Alt+M",
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             RequiredSelection = SelectionKind.Cell | SelectionKind.CellRange,

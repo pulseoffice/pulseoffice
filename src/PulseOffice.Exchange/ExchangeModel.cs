@@ -14,6 +14,7 @@ public enum ExchangeFlavor
     Rtf,
     Text,
     Png,
+    Svg,
 }
 
 public sealed record ExchangeRepresentation(ExchangeFlavor Flavor, ReadOnlyMemory<byte> Data)
@@ -53,6 +54,7 @@ public enum ExchangePasteMode
     RichText,
     Html,
     LinkedTable,
+    LinkedPicture,
 }
 
 public interface IExchangeContentVisitor<out T>

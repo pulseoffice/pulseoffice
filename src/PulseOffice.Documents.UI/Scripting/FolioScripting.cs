@@ -43,7 +43,9 @@ public sealed record FolioScriptServices(
     IScriptInsertableFiles Files,
     PulseOffice.Drawing.Assets.IRasterMediaTypes MediaTypes,
     IFolioObjectEditing Objects,
-    PulseOffice.Charts.IDelimitedChartData ChartData);
+    PulseOffice.Charts.IDelimitedChartData ChartData,
+    PulseOffice.Documents.UI.Commands.IFolioRangeLinks RangeLinks,
+    PulseOffice.Exchange.Description.IRangeLinkDescriber RangeLinkText);
 
 public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFolioContext context, FolioScriptServices services)
     : ScriptFacade(dispatcher)
@@ -567,11 +569,13 @@ public sealed class FolioScriptApi : IScriptApiSection
             new("Changes", "string", "Changes()", [], Reads: true),
             new("Fields", "string", "Fields()", [], Reads: true),
             new("Hyperlinks", "string", "Hyperlinks()", [], Reads: true),
+            new("RangeLinks", "string", "RangeLinks()", [], Reads: true),
             new("ContentControls", "string", "ContentControls()", [], Reads: true),
             new("PageStyles", "string", "PageStyles()", [], Reads: true),
             new("Sections", "string", "Sections()", [], Reads: true),
             new("StyleInfo", "string", "StyleInfo(family, name)", ["family:styleFamily", "name:styleName"], Reads: true, Diagnostic: true),
             new("DocumentInfo", "string", "DocumentInfo()", [], Reads: true, Diagnostic: true),
+            new("SetRangeLinkRefresh", "boolean", "SetRangeLinkRefresh(link, refresh)", ["link:rangeLinkNumber", "refresh:rangeLinkRefresh"]),
             new("AddComment", "string", "AddComment(paragraph, start, end, text)", ["paragraph:paragraphNumber", "start:offset", "end:offset", "text:commentText"]),
             new("ReplyComment", "boolean", "ReplyComment(id, text)", ["id:commentId", "text:commentText"]),
             new("EditComment", "boolean", "EditComment(id, text)", ["id:commentId", "text:commentText"]),

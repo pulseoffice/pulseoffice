@@ -27,6 +27,8 @@ public interface IChartPicker
 public interface IChartSampleData
 {
     ChartData For(ChartFamily family);
+
+    ChartData For(ChartFamily family, ChartType type) => For(family);
 }
 
 public sealed class ChartSampleData(ITextCatalog texts) : IChartSampleData
@@ -38,6 +40,13 @@ public sealed class ChartSampleData(ITextCatalog texts) : IChartSampleData
         [8, 10, 9, 11, 11, 13],
         [12, 11, 13, 15, 14, 17],
     ];
+
+    private readonly double[] _leaves = [12, 15, 18, 21, 23, 23, 27, 29, 31, 34, 35, 42, 46, 53];
+
+    public ChartData For(ChartFamily family, ChartType type) => type == ChartType.StemAndLeaf
+        ? new ChartData([.. _leaves.Select((_, index) => (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))],
+            [new ChartSeries(texts.Format("chart.series.fallback", 1), _leaves) { ColorHex = ChartPalette.For(0) }])
+        : For(family);
 
     public ChartData For(ChartFamily family)
     {

@@ -12966,7 +12966,7 @@
  },
  {
   "category": "Media",
-  "preset": "play",
+  "preset": "ooo-media-start",
   "subtype": null,
   "nodes": [
    {
@@ -12981,7 +12981,7 @@
  },
  {
   "category": "Media",
-  "preset": "toggle-pause",
+  "preset": "ooo-media-toggle-pause",
   "subtype": null,
   "nodes": [
    {
@@ -12996,7 +12996,7 @@
  },
  {
   "category": "Media",
-  "preset": "stop",
+  "preset": "ooo-media-stop",
   "subtype": null,
   "nodes": [
    {

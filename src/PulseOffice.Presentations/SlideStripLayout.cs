@@ -11,6 +11,8 @@ public sealed class SlideStripLayout
 {
     private readonly HashSet<string> _folded = new(StringComparer.Ordinal);
 
+    private Slide? _visited;
+
     public event EventHandler? FoldingChanged;
 
     public bool IsFolded(SlideSectionHeader header) =>
@@ -51,7 +53,8 @@ public sealed class SlideStripLayout
             if (slide.SectionName is not null) sectionStart = slide;
             if (sectionStart is not null && _folded.Contains(sectionStart.Id)) folded.Add(slide);
         }
-        if (current is not null && folded.Contains(current)) UnfoldSectionOf(deck, current, folded);
+        if (current is not null && !ReferenceEquals(current, _visited) && folded.Contains(current)) UnfoldSectionOf(deck, current, folded);
+        _visited = current ?? _visited;
         for (var index = 0; index < deck.Slides.Count; index++)
         {
             var slide = deck.Slides[index];

@@ -33,6 +33,8 @@ public sealed class SheetMovePlan
 
     public string? Arriving { get; }
 
+    public string? SuggestedCopyName { get; init; }
+
     public bool Foreign => Arriving is not null;
 
     public string Moved(bool copy, string copyName) => copy ? copyName : Arriving ?? Sheets[Source];
@@ -62,7 +64,7 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
     private readonly LedgerDialogKit _kit;
     private SheetMovePlan _plan;
     private readonly IReadOnlyList<(string Title, SheetMovePlan Plan)> _books;
-    private readonly string _suggested;
+    private readonly string _ownSuggestion;
     private readonly WrapPanel _tabs = new() { Orientation = Orientation.Horizontal };
     private readonly TextBlock _nameError;
     private readonly DialogRow _nameRow;
@@ -72,7 +74,7 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _plan = plan ?? throw new ArgumentNullException(nameof(plan));
         _books = books is { Count: > 1 } ? books : [(string.Empty, plan)];
-        _suggested = suggestedCopyName;
+        _ownSuggestion = suggestedCopyName;
 
         Action = kit.Choices("sheet.move.action",
         [
@@ -96,17 +98,17 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
         _nameError = kit.Note();
         _nameError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
-        var layout = new TwoPaneDialogLayout(kit.Metrics)
+        var layout = new TwoPaneDialogLayout()
         {
             Header = new HelpTip(
-                kit.Texts.Format("sheet.move.explanation", plan.Sheets[plan.Source]) + " " + kit["sheet.move.help"], kit.Texts, kit.Metrics, kit.Splitter),
-            Preview = new StackPanel { Width = 220, Spacing = kit.Metrics.SpacingSmall, Children = { kit.Caption("sheet.move.result"), _tabs } },
+                kit.Texts.Format("sheet.move.explanation", plan.Sheets[plan.Source]) + " " + kit["sheet.move.help"], kit.Texts, kit.Splitter),
+            Preview = new StackPanel { Width = 220, Children = { kit.Caption("sheet.move.result"), _tabs } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         };
         var what = layout.AddSection(kit["sheet.move.action"]);
         what.Add(null, Action, DialogRowKind.Wide);
         var where = layout.AddSection(kit["sheet.move.position"]);
         if (_books.Count > 1) where.Add(kit["sheet.move.book"], Book);
-        where.Add(null, new PanelListFrame(kit.Metrics, Positions), DialogRowKind.Wide);
+        where.Add(null, new PanelListFrame(Positions), DialogRowKind.Wide);
         _nameRow = where.Add(kit["sheet.move.name"], new StackPanel { Spacing = 2, Children = { CopyName, _nameError } });
         Layout = layout;
         Content = layout;
@@ -116,6 +118,7 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
         Book.SelectionChanged += (_, _) =>
         {
             _plan = _books[Math.Max(Book.SelectedIndex, 0)].Plan;
+            CopyName.PlaceholderText = Suggested;
             FillPositions();
             Refresh();
         };
@@ -150,24 +153,27 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
 
     public TextBox CopyName { get; }
 
+    private string Suggested => _plan.SuggestedCopyName ?? _ownSuggestion;
+
+    private string ShownName => (CopyName.Text ?? string.Empty).Trim() is { Length: > 0 } typed ? typed : Suggested;
+
     public Button Confirm { get; }
 
     public IReadOnlyList<string> ResultTabs => [.. _tabs.Children.OfType<Border>().Select(tab => (tab.Child as TextBlock)?.Text ?? string.Empty)];
 
-    public SheetMoveChoice Choice => new(Math.Max(Positions.SelectedIndex, 0), Action.SelectedIndex == 1, (CopyName.Text ?? string.Empty).Trim(), Math.Max(Book.SelectedIndex, 0));
+    public SheetMoveChoice Choice => new(Math.Max(Positions.SelectedIndex, 0), Action.SelectedIndex == 1, ShownName, Math.Max(Book.SelectedIndex, 0));
 
     private void Refresh()
     {
         var choice = Choice;
         _nameRow.IsVisible = choice.Copy;
-        var problem = _plan.NameProblem(choice.Copy && choice.Name.Length == 0 && _plan.Foreign ? _suggested : choice.Name, choice.Copy);
+        var problem = _plan.NameProblem(choice.Name, choice.Copy);
         _nameError.Text = problem is null ? string.Empty : _kit.Texts.Format(problem, choice.Name);
         _nameError.IsVisible = problem is not null;
         Confirm.IsEnabled = problem is null;
 
-        var shownName = choice.Name.Length > 0 ? choice.Name : _suggested;
-        var result = _plan.Result(choice.Position, choice.Copy, shownName);
-        var moved = _plan.Moved(choice.Copy, shownName);
+        var result = _plan.Result(choice.Position, choice.Copy, choice.Name);
+        var moved = _plan.Moved(choice.Copy, choice.Name);
         _tabs.Children.Clear();
         foreach (var name in result)
         {
@@ -178,7 +184,7 @@ public sealed class SheetMoveView : UserControl, IDialogContent, IDialogFooterOw
                 Margin = new Thickness(0, 0, 2, 2),
                 CornerRadius = new CornerRadius(0, 0, 4, 4),
                 BorderThickness = new Thickness(1, 0, 1, highlighted ? 2 : 1),
-                Child = new TextBlock { Text = name, FontSize = _kit.Metrics.FontSizeSmall, FontWeight = highlighted ? FontWeight.SemiBold : FontWeight.Normal },
+                Child = new TextBlock { Text = name, FontWeight = highlighted ? FontWeight.SemiBold : FontWeight.Normal }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
             };
             tab.Themed(Border.BorderBrushProperty, highlighted ? "PulseAccent" : Palette.Keys.Border)
                .Themed(Border.BackgroundProperty, highlighted ? "PulseAccentSubtle" : Palette.Keys.Surface);

@@ -7,7 +7,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
-internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice.Localization.ITextCatalog texts, PulseOffice.UI.Icons.IIconCatalog icons)
+internal sealed class LedgerViewLayout(PulseOffice.Localization.ITextCatalog texts, PulseOffice.UI.Icons.IIconCatalog icons)
 {
     private const int ExpandedLines = 4;
 
@@ -15,9 +15,11 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
     private TextBox? _formulaBox;
     private Button? _expander;
 
-    private double LineHeight => metrics.ControlHeight + metrics.SpacingMedium;
+    private static double LineHeight(DesignTokens.Metrics metrics) => metrics.ControlHeight + 8;
 
     public Border? FormulaBand { get; private set; }
+
+    public GridScrollBars? ScrollBars { get; private set; }
 
     public bool FormulaBarExpanded { get; private set; }
 
@@ -27,8 +29,7 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
     {
         if (_formulaBar is null || _formulaBox is null || _expander is null) return;
         FormulaBarExpanded = expanded;
-        var single = LineHeight;
-        _formulaBar.Height = expanded ? single + (ExpandedLines - 1) * metrics.FontSize * 1.4 : single;
+        _formulaBar.Sized(Grid.HeightProperty, m => expanded ? LineHeight(m) + (ExpandedLines - 1) * m.FontSize * 1.4 : LineHeight(m));
         _formulaBox.TextWrapping = expanded ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _formulaBox.VerticalContentAlignment = expanded ? VerticalAlignment.Top : VerticalAlignment.Center;
         _expander.RenderTransform = expanded ? new ScaleTransform(1, -1) : null;
@@ -48,20 +49,21 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         var formulaBar = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"),
-            Height = LineHeight,
         };
+        formulaBar.Sized(Grid.HeightProperty, LineHeight);
 
         var marker = new TextBlock
         {
             Text = "fx",
             FontStyle = FontStyle.Italic,
-            Margin = new Thickness(metrics.SpacingMedium, 0),
             VerticalAlignment = VerticalAlignment.Top,
-            Height = LineHeight,
-            LineHeight = LineHeight,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.HeightProperty, LineHeight)
+            .Sized(TextBlock.LineHeightProperty, LineHeight)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        nameBox.Height = LineHeight;
+        nameBox.Sized(TextBox.HeightProperty, LineHeight);
         nameBox.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetColumn(nameBox, 0);
         Grid.SetColumn(marker, 1);
@@ -74,19 +76,19 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         var expander = new Button
         {
             Padding = new Thickness(0),
-            Margin = new Thickness(metrics.SpacingSmall, 0, 0, 0),
             MinHeight = 0,
             MinWidth = 0,
-            Width = metrics.ControlHeight,
-            Height = LineHeight,
             VerticalAlignment = VerticalAlignment.Top,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
             Content = icons.Find("ui.chevronDown") is { } chevron
-                ? new PulseOffice.UI.Controls.IconView(chevron, metrics.IconSize - 2).Themed(PulseOffice.UI.Controls.IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+                ? new PulseOffice.UI.Controls.IconView(chevron, m => m.IconSize - 2).Themed(PulseOffice.UI.Controls.IconView.ForegroundProperty, Palette.Keys.TextPrimary)
                 : null,
-        };
+        }
+            .Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0))
+            .Sized(Button.HeightProperty, LineHeight)
+            .Sized(Button.WidthProperty, m => m.ControlHeight);
         ToolTip.SetPlacement(expander, PlacementMode.BottomEdgeAlignedRight);
         expander.Classes.Add("dialogQuiet");
         expander.Click += (_, _) =>
@@ -104,9 +106,8 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         var formulaBand = new Border
         {
             Child = formulaBar,
-            Padding = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall),
             BorderThickness = new Thickness(0, 0, 0, 1),
-        }
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall))
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         FormulaBand = formulaBand;
@@ -131,7 +132,8 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         surface.Children.Add(grid);
         surface.Children.Add(overlay);
 
-        layout.Children.Add(surface);
+        ScrollBars = new GridScrollBars(grid, surface, texts);
+        layout.Children.Add(ScrollBars.Host);
         return layout;
     }
 
@@ -159,12 +161,12 @@ internal sealed class LedgerViewLayout(DesignTokens.Metrics metrics, PulseOffice
         var button = new Button
         {
             Content = glyph,
-            Padding = new Thickness(metrics.SpacingSmall, 0),
             MinHeight = 0,
-            Height = metrics.ControlHeight,
             VerticalAlignment = VerticalAlignment.Bottom,
             Focusable = false,
-        };
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 0))
+            .Sized(Button.HeightProperty, m => m.ControlHeight);
         button.Classes.Add("dialogQuiet");
         ToolTip.SetTip(button, texts[key]);
         Avalonia.Automation.AutomationProperties.SetName(button, texts[key]);

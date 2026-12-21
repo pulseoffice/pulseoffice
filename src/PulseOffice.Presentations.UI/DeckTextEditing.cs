@@ -160,13 +160,11 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
             ? element.Text.Paragraphs[0]
             : new TextParagraph(string.Empty);
 
-        var singleLine = element.Text.Role is PlaceholderRole.Title or PlaceholderRole.Subtitle;
-
         _state.Editing = element;
         _editor = new TextBox
         {
             Text = element.Text.PlainText,
-            AcceptsReturn = !singleLine,
+            AcceptsReturn = true,
             AcceptsTab = true,
             FontSize = Math.Max(8, paragraph.FontSize * 20 * _canvas.Scale),
             FontWeight = paragraph.Bold ? FontWeight.SemiBold : FontWeight.Normal,
@@ -257,16 +255,13 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         if (e.Key == Key.Escape)
         {
             CommitEditor();
-            _canvas.Focus();
             e.Handled = true;
             return;
         }
 
         if (e.Key != Key.Enter) return;
 
-        var multiline = _editor?.AcceptsReturn == true;
-        var commit = !multiline
-            || e.KeyModifiers.HasFlag(KeyModifiers.Shift)
+        var commit = e.KeyModifiers.HasFlag(KeyModifiers.Shift)
             || e.KeyModifiers.HasFlag(KeyModifiers.Control)
             || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
 
@@ -362,7 +357,9 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         _editor = null;
         _state.Editing = null;
 
+        var focused = editor.IsFocused;
         if (_editorHost is { } host) _state.Overlay.Children.Remove(host);
+        if (focused) _canvas.Focus();
         _editorHost = null;
         _canvas.LiveText = null;
         if (_filmstrip.CurrentThumbnail is { } thumbnail) thumbnail.LiveText = null;

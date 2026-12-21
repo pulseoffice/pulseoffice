@@ -13,7 +13,6 @@ namespace PulseOffice.UI.Controls.Settings;
 public sealed class SettingRow
 {
     private readonly SettingsViewServices _services;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly SettingField _field;
     private readonly Border _dot;
     private readonly Button _reset;
@@ -21,14 +20,13 @@ public sealed class SettingRow
     private readonly StackPanel _pills;
     private bool _hovered;
 
-    public SettingRow(SettingDefinition definition, SettingsViewServices services, DesignTokens.Metrics metrics)
+    public SettingRow(SettingDefinition definition, SettingsViewServices services)
     {
         Definition = definition ?? throw new ArgumentNullException(nameof(definition));
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _metrics = metrics;
 
         _field = services.Editors.Create(new SettingEditorContext(
-            definition, services.Settings, services.Texts, services.Icons, metrics, Apply));
+            definition, services.Settings, services.Texts, services.Icons, Apply));
 
         _dot = new Border
         {
@@ -36,18 +34,16 @@ public sealed class SettingRow
             Height = 6,
             CornerRadius = new CornerRadius(3),
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, metrics.SpacingSmall, 0),
-        };
+        }.Sized(Border.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
         _dot.Bind(Border.BackgroundProperty, _dot.GetResourceObservable("PulseAccent"));
         ToolTip.SetTip(_dot, services.Texts["settings.modified"]);
 
         _reset = ResetButton();
         _hint = new TextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
-        _pills = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
+        _pills = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         View = Layout();
         Update();
@@ -100,11 +96,10 @@ public sealed class SettingRow
         var title = new TextBlock
         {
             Text = texts[Definition.TitleKey],
-            FontSize = _metrics.FontSize + 1,
             FontWeight = FontWeight.Medium,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         var heading = new DockPanel();
         DockPanel.SetDock(_dot, Dock.Left);
@@ -120,13 +115,11 @@ public sealed class SettingRow
         labels.Children.Add(heading);
 
         if (texts.Contains(Definition.DescriptionKey))
-            labels.Children.Add(new Dialogs.HelpTip(texts[Definition.DescriptionKey], texts, _metrics)
-            {
-                Margin = new Thickness(_dot.Width + _metrics.SpacingSmall, 0, 0, 0),
-            });
+            labels.Children.Add(new Dialogs.HelpTip(texts[Definition.DescriptionKey], texts)
+                .Sized(Dialogs.HelpTip.MarginProperty, m => new Thickness(_dot.Width + m.SpacingSmall, 0, 0, 0)));
 
-        _hint.Margin = new Thickness(_dot.Width + _metrics.SpacingSmall, 0, 0, 0);
-        _pills.Margin = new Thickness(_dot.Width + _metrics.SpacingSmall, 2, 0, 0);
+        _hint.Sized(TextBlock.MarginProperty, m => new Thickness(_dot.Width + m.SpacingSmall, 0, 0, 0));
+        _pills.Sized(StackPanel.MarginProperty, m => new Thickness(_dot.Width + m.SpacingSmall, 2, 0, 0));
         labels.Children.Add(_hint);
         labels.Children.Add(_pills);
 
@@ -142,9 +135,9 @@ public sealed class SettingRow
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"),
             RowDefinitions = new RowDefinitions("Auto,Auto"),
-            ColumnSpacing = _metrics.SpacingMedium,
-            RowSpacing = _field.IsWide ? _metrics.SpacingMedium : 0,
-        };
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium)
+            .Sized(Grid.RowSpacingProperty, m => _field.IsWide ? m.SpacingMedium : 0);
         Grid.SetColumn(_reset, 1);
         if (_field.IsWide)
         {
@@ -161,10 +154,9 @@ public sealed class SettingRow
 
         var row = new Border
         {
-            Padding = new Thickness(_metrics.SpacingLarge - 2, _metrics.SpacingMedium + 2),
             Background = Brushes.Transparent,
             Child = grid,
-        };
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge - 2, m.SpacingMedium + 2));
 
         row.PointerEntered += (_, _) => Hover(true);
         row.PointerExited += (_, _) => Hover(false);
@@ -183,8 +175,6 @@ public sealed class SettingRow
     {
         var button = new Button
         {
-            Width = 26,
-            Height = 26,
             Padding = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Center,
@@ -192,7 +182,9 @@ public sealed class SettingRow
             Content = _services.Icons.Find("ui.reset") is { } geometry
                 ? new IconView(geometry, 14).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
                 : "↺",
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight)
+            .Sized(Button.HeightProperty, m => m.ControlHeight);
 
         button.Classes.Add("ribbon");
         ToolTip.SetTip(button, _services.Texts["settings.reset"]);
@@ -208,17 +200,15 @@ public sealed class SettingRow
         var label = new TextBlock
         {
             Text = text,
-            FontSize = _metrics.FontSizeSmall - 0.5,
             FontWeight = FontWeight.Medium,
-        }.Themed(TextBlock.ForegroundProperty, colourKey);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5).Themed(TextBlock.ForegroundProperty, colourKey);
 
         return new Border
         {
             CornerRadius = new CornerRadius(999),
-            Padding = new Thickness(_metrics.SpacingSmall + 2, 1),
             BorderThickness = new Thickness(1),
             Child = label,
-        }.Themed(Border.BorderBrushProperty, colourKey)
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, 1)).Themed(Border.BorderBrushProperty, colourKey)
          .Themed(Border.BackgroundProperty, Palette.Keys.Hover);
     }
 }

@@ -20,7 +20,8 @@ public sealed class DeckObjectDialogCommands(
     ITextCatalog texts,
     IFontworkPrompt fontworks,
     PulseOffice.Formulas.Editor.IFormulaPrompt formulas,
-    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null) : IDeckObjectEditing
+    PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null,
+    IPackagedObjectActivation? packaged = null) : IDeckObjectEditing
 {
     private IEnumerable<DeckFormatPanelCommand> PanelCommands()
     {
@@ -34,7 +35,7 @@ public sealed class DeckObjectDialogCommands(
         yield return new DeckFormatPanelCommand("deck.object.positionSize", "size", CommandSurface.Advanced, _ => true, context, format);
         yield return new DeckFormatPanelCommand("deck.object.altText", "properties", CommandSurface.Advanced, element => element is ObjectElement, context, format);
         yield return new DeckFormatPanelCommand("deck.chart.edit", PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection, CommandSurface.Advanced | CommandSurface.ContextMenu, IsChart, context, format);
-        yield return new DeckFormatPanelCommand("deck.object.mediaOptions", "media", CommandSurface.Advanced, element => element is MediaElement, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.mediaOptions", "media", CommandSurface.Common, element => element is MediaElement, context, format);
     }
 
     private IEnumerable<DeckObjectDialog> Dialogs()
@@ -52,6 +53,8 @@ public sealed class DeckObjectDialogCommands(
             format.Open(parts?.Take() ?? PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection);
             return true;
         }
+
+        if (context.Target?.Selected() is ObjectElement { Content: PulseOffice.Document.Embedding.PackagedObject }) return packaged?.Open(PulseOffice.Foundation.Modules.ModuleKind.Presentations) == true;
 
         if (Dialogs().FirstOrDefault(dialog => dialog.EditsOnDoubleClick && dialog.CanEditSelection) is not { } dialog) return false;
 

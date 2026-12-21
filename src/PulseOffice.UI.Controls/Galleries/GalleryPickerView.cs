@@ -16,14 +16,12 @@ public sealed class GalleryPickerView<T> : UserControl, IDialogContent, IDialogF
 
     public GalleryPickerView(
         string explanation, IReadOnlyList<ThumbnailGalleryItem<T>> items, IThumbnailPainter<T> painter, IGalleryNavigator navigator,
-        ThumbnailGalleryOptions options, ITextCatalog texts, T? current = default, Control? extra = null,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        ThumbnailGalleryOptions options, ITextCatalog texts, T? current = default, Control? extra = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
 
-        _gallery = new ThumbnailGallery<T>(items, painter, navigator, options, metrics);
+        _gallery = new ThumbnailGallery<T>(items, painter, navigator, options);
         var index = current is null ? -1 : _gallery.IndexOf(current);
         if (index < 0 && items.Count > 0) index = 0;
         if (index >= 0)
@@ -43,13 +41,13 @@ public sealed class GalleryPickerView<T> : UserControl, IDialogContent, IDialogF
             () => _gallery.TileOf(Math.Max(0, _gallery.SelectedIndex))?.Focus(Avalonia.Input.NavigationMethod.Directional),
             DispatcherPriority.Input);
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], Confirm, primary: true);
 
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         if (explanation.Length > 0)
-            layout.Children.Add(new TextBlock { Text = explanation, FontSize = metrics.FontSize, TextWrapping = TextWrapping.Wrap }
+            layout.Children.Add(new TextBlock { Text = explanation, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         layout.Children.Add(_gallery);
         if (extra is not null) layout.Children.Add(extra);

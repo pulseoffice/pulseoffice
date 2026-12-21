@@ -54,7 +54,6 @@ public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Pan
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
         ArgumentNullException.ThrowIfNull(services);
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
         var thumbnailWidth = TileWidth - 10;
         var ratio = request.Size.Width.Value > 0 ? (double)request.Size.Height.Value / request.Size.Width.Value : 9.0 / 16.0;
         _gallery = new ThumbnailGallery<int>(
@@ -66,13 +65,12 @@ public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Pan
                 TileWidth = TileWidth,
                 ThumbnailWidth = thumbnailWidth,
                 ThumbnailHeight = Math.Round(thumbnailWidth * ratio),
-                FrameRadius = metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = inPanel ? 1 : 4,
                 Scrolls = true,
                 MaxViewportHeight = 440,
                 AccessibleName = request.Explanation,
-            },
-            metrics);
+            });
         _gallery.Select(Math.Clamp(request.Selected, 0, Math.Max(0, request.Items.Count - 1)));
         _gallery.SelectionChanged += (_, index) =>
         {
@@ -85,13 +83,12 @@ public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Pan
 
         var content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock { Text = request.Explanation, TextWrapping = TextWrapping.Wrap }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _gallery,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         if (request.NamePrompt is { } prompt)
         {
@@ -102,9 +99,8 @@ public sealed class MasterGalleryView : UserControl, PulseOffice.UI.Controls.Pan
             var row = new StackPanel
             {
                 Orientation = inPanel ? Orientation.Vertical : Orientation.Horizontal,
-                Spacing = metrics.SpacingMedium,
-                Children = { new TextBlock { Text = prompt, FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), _name },
-            };
+                Children = { new TextBlock { Text = prompt, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), _name },
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
             content.Children.Add(row);
             Suggest(_gallery.SelectedIndex);
         }

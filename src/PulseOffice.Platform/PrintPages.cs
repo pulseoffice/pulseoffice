@@ -87,5 +87,5 @@ public interface IPrintSpooler
 {
     bool IsAvailable { get; }
 
-    Task<PulseOffice.Foundation.Diagnostics.OperationResult<bool>> PrintAsync(string? printer, string jobName, IPrintPageSource pages, CancellationToken ct = default);
+    Task<PulseOffice.Foundation.Diagnostics.OperationResult<bool>> PrintAsync(string? printer, string jobName, IPrintPageSource pages, PrinterTicket ticket, CancellationToken ct = default);
 }

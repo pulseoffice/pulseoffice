@@ -8,9 +8,9 @@ namespace PulseOffice.Documents.UI.ObjectFormatting;
 
 public sealed record FolioWrapOptions(bool? Contour, bool FirstParagraph, bool Background, Margins Spacing);
 
-public sealed class FolioWrapSections(ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact, IFormatFields? fields = null) : IFormatSectionProvider
+public sealed class FolioWrapSections(ITextCatalog texts, IFormatFields? fields = null) : IFormatSectionProvider
 {
-    private readonly IFormatFields _fields = fields ?? new FormatFields(texts, DesignTokens.For(density));
+    private readonly IFormatFields _fields = fields ?? new FormatFields(texts);
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
     {

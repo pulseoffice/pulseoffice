@@ -68,6 +68,7 @@ public sealed class FormControlCatalog : IFormControlCatalog
             Name = name,
             Label = descriptor.HoldsText || descriptor.IsContainer ? name : null,
             TabStop = descriptor.TakesFocus,
+            Dropdown = kind == FormControlKind.ComboBox,
             Range = descriptor.HoldsNumber ? DefaultRange(kind) : null,
         };
     }

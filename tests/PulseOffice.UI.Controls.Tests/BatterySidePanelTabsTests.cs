@@ -11,7 +11,7 @@ public sealed class BatterySidePanelTabsTests
     [Fact]
     public Task Page_tabs_fit_a_narrow_panel_instead_of_running_off_its_edge() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var tabs = new PageTabStrip(DesignTokens.For(InterfaceDensity.Compact), ["Navigatore", "Transizione", "Cronologia delle modifiche"], 2);
+        var tabs = new PageTabStrip(["Navigatore", "Transizione", "Cronologia delle modifiche"], 2);
         var window = new Window { Width = 200, Height = 100, Content = tabs };
         window.Show();
         Dispatcher.UIThread.RunJobs();

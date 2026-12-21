@@ -44,7 +44,6 @@ public sealed class FormatPanel : UserControl
     public const string PageKey = "format";
 
     private readonly FormatPanelServices _services;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly StackPanel _sections;
     private readonly HashSet<string> _expanded = [];
     private readonly Dictionary<string, Expander> _shown = [];
@@ -54,17 +53,15 @@ public sealed class FormatPanel : UserControl
     private object? _state;
     private bool _stale;
 
-    public FormatPanel(FormatPanelServices services, InterfaceDensity density = InterfaceDensity.Compact)
+    public FormatPanel(FormatPanelServices services)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _metrics = DesignTokens.For(density);
-        _sections = new StackPanel { Spacing = _metrics.SpacingSmall };
+        _sections = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Content = new ScrollViewer
         {
             Content = _sections,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-            Padding = new Thickness(0, 0, _metrics.SpacingSmall, 0),
-        };
+        }.Sized(ScrollViewer.PaddingProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
         Avalonia.Automation.AutomationProperties.SetName(this, services.Texts["panel.format.title"]);
 
         AddHandler(LostFocusEvent, (_, _) => Dispatch(LeaveIfOutside), Avalonia.Interactivity.RoutingStrategies.Bubble);
@@ -157,9 +154,10 @@ public sealed class FormatPanel : UserControl
             {
                 Text = _services.Texts["format.empty"],
                 TextWrapping = TextWrapping.Wrap,
-                FontSize = _metrics.FontSizeSmall,
-                Margin = new Thickness(0, _metrics.SpacingMedium),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             return;
         }
 
@@ -172,9 +170,10 @@ public sealed class FormatPanel : UserControl
             {
                 Text = _services.Texts[((IProtectedFormatTarget)target).ProtectedNoticeKey],
                 TextWrapping = TextWrapping.Wrap,
-                FontSize = _metrics.FontSizeSmall,
-                Margin = new Thickness(0, _metrics.SpacingSmall),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
             _sections.Children.Add(ProtectionNotice);
         }
         foreach (var section in sections) _sections.Children.Add(Expander(section, !_services.Selection.ReadOnly && (!protectedTarget || section.OpenUnderProtection)));

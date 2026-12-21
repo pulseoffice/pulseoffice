@@ -59,4 +59,36 @@ public sealed class Round238ImpositionTests
         Assert.Equal(letter.Width, imposed.PageSize(0).Height);
         Assert.True(imposed.Sheets[0][0].Scale < 1);
     }
+
+    private string Sides(int pages, PrintJobOptions options, bool nativeCopies = false) =>
+        string.Join(' ', ((ImposedDocument)_imposition.Impose(new Mixed([.. Enumerable.Repeat(Portrait, pages)]), options, nativeCopies))
+            .Sheets.Select(sheet => sheet.Count == 0 ? "-" : (sheet[0].Page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    [Fact]
+    public void Two_sided_copies_start_on_a_new_paper_and_repeat_whole_papers()
+    {
+        var twoSided = new PrintJobOptions { Copies = 2, Duplex = DuplexMode.LongEdge };
+
+        Assert.Equal("1 2 3 - 1 2 3", Sides(3, twoSided));
+        Assert.Equal("1 2 1 2 3 - 3", Sides(3, twoSided with { Collate = false }));
+        Assert.Equal("1 2 3", Sides(3, twoSided, nativeCopies: true));
+        Assert.Equal("1 1 2 2 3 3", Sides(3, twoSided with { Collate = false, Duplex = DuplexMode.None }));
+    }
+
+    [Fact]
+    public void Reversed_two_sided_pages_keep_their_front_and_back()
+    {
+        var reversed = new PrintJobOptions { Reverse = true, Duplex = DuplexMode.ShortEdge };
+
+        Assert.Equal("3 - 1 2", Sides(3, reversed));
+        Assert.Equal("3 2 1", Sides(3, reversed with { Duplex = DuplexMode.None }));
+    }
+
+    [Fact]
+    public void A_blank_back_has_the_size_of_its_front()
+    {
+        var imposed = _imposition.Impose(new Mixed(Portrait, Portrait, Wide), new PrintJobOptions { Copies = 2, Duplex = DuplexMode.LongEdge }, nativeCopies: false);
+
+        Assert.Equal(Wide, imposed.PageSize(3));
+    }
 }

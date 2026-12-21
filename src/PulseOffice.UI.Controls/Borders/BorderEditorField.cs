@@ -9,9 +9,9 @@ namespace PulseOffice.UI.Controls.Borders;
 public sealed record BorderEditorField(string Key, string Label, IBorderEditors Editors, BorderFrameScope Scope, BorderFrame Initial)
     : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = Editors.Create(Scope, Initial, metrics);
+        var editor = Editors.Create(Scope, Initial);
         return new FormFieldEditor(editor, () => editor.Frame, Labelled: false) { Observe = changed => editor.Model.Changed += (_, _) => changed() };
     }
 }
@@ -45,7 +45,7 @@ public sealed class BorderDialog(IDialogService dialogs, IBorderEditors editors,
 {
     public Task<BorderFrame?> AskAsync(string titleKey, BorderFrameScope scope, BorderFrame initial, CancellationToken ct) =>
         dialogs.ShowAsync<BorderFrame>(
-            new BorderEditorPrompt(editors.Create(scope, initial, DesignTokens.For(InterfaceDensity.Compact)), texts),
+            new BorderEditorPrompt(editors.Create(scope, initial), texts),
             new DialogOptions { TitleKey = titleKey, PreferredWidth = 480 },
             ct);
 }

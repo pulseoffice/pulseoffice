@@ -12,7 +12,7 @@ public sealed class SizeLockTests
     {
         var units = new MeasureUnits();
         MeasureEntry Entry() => new(new MeasureOptions("cm", 0.1, 100, 0.1), units, CultureInfo.InvariantCulture);
-        return new SizeLock(Entry(), Entry(), new LockedSize(8, 4, locked), new TextCatalog(UiLanguage.Italian), DesignTokens.For(InterfaceDensity.Compact));
+        return new SizeLock(Entry(), Entry(), new LockedSize(8, 4, locked), new TextCatalog(UiLanguage.Italian));
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class SizeLockTests
     {
         var units = new MeasureUnits();
         MeasureEntry Entry() => new(new MeasureOptions("cm", 0, 100, 0.1), units, CultureInfo.InvariantCulture);
-        var size = new SizeLock(Entry(), Entry(), new LockedSize(0, 4, true), new TextCatalog(UiLanguage.Italian), DesignTokens.For(InterfaceDensity.Compact));
+        var size = new SizeLock(Entry(), Entry(), new LockedSize(0, 4, true), new TextCatalog(UiLanguage.Italian));
 
         size.WidthField.StepBy(1, large: true);
 

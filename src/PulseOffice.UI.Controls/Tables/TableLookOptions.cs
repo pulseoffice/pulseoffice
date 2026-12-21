@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Document.Tables;
 using PulseOffice.Localization;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Tables;
 
@@ -16,7 +17,7 @@ public sealed class TableLookOptions : WrapPanel
     private readonly CheckBox _lastColumn;
     private readonly CheckBox _lastRow;
 
-    public TableLookOptions(ITextCatalog texts, bool headerRow, TableBanding banding, double fontSize, Thickness optionMargin, Orientation orientation = Orientation.Horizontal)
+    public TableLookOptions(ITextCatalog texts, bool headerRow, TableBanding banding, Func<DesignTokens.Metrics, Thickness> optionMargin, Orientation orientation = Orientation.Horizontal)
     {
         ArgumentNullException.ThrowIfNull(texts);
         ArgumentNullException.ThrowIfNull(banding);
@@ -26,9 +27,8 @@ public sealed class TableLookOptions : WrapPanel
             var option = new CheckBox
             {
                 IsChecked = value,
-                Margin = optionMargin,
-                Content = new TextBlock { Text = texts[key], FontSize = fontSize, TextWrapping = TextWrapping.Wrap },
-            };
+                Content = new TextBlock { Text = texts[key], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
+            }.Sized(CheckBox.MarginProperty, optionMargin);
             option.IsCheckedChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
             Children.Add(option);
             return option;

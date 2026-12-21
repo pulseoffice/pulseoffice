@@ -6,6 +6,7 @@ namespace PulseOffice.Shell;
 public static class ShellSettingKeys
 {
     public const string Theme = "appearance.theme";
+    public const string Density = "appearance.density";
     public const string Language = "general.language";
     public const string DefaultFormat = "documents.defaultFormat";
     public const string AskFormatOnSave = "documents.askFormatOnSave";
@@ -56,6 +57,15 @@ public sealed class ShellSettings : ISettingsProvider
             DefaultValue = "system",
             Category = "appearance",
             Choices = [new("system"), new("light"), new("dark"), new("highContrast")],
+        },
+
+        new()
+        {
+            Key = ShellSettingKeys.Density,
+            Kind = SettingKind.Choice,
+            DefaultValue = "compact",
+            Category = "appearance",
+            Choices = [new("compact"), new("comfortable"), new("touch")],
         },
 
         new()

@@ -75,6 +75,9 @@ public sealed class ContentDescriber(IShapeRichText shapeText) : IContentDescrib
             case DataTableObject table:
                 Table(table, description);
                 break;
+            case PulseOffice.Document.Slicers.DataFilterObject filter:
+                Filter(filter, description);
+                break;
             case PulseOffice.Document.Forms.FormControlObject control:
                 Control(control, description);
                 break;
@@ -172,6 +175,16 @@ public sealed class ContentDescriber(IShapeRichText shapeText) : IContentDescrib
         description["legend"] = chart.Legend.ToString();
         description["categoryAxisTitle"] = chart.CategoryAxisTitle;
         description["valueAxisTitle"] = chart.ValueAxisTitle;
+    }
+
+    private void Filter(PulseOffice.Document.Slicers.DataFilterObject filter, Dictionary<string, object?> description)
+    {
+        description["filterKind"] = filter is PulseOffice.Document.Slicers.TimelineObject ? "timeline" : "slicer";
+        description["field"] = filter.Target.FieldName;
+        description["table"] = filter.Target.TableName;
+        description["caption"] = filter.Caption;
+        description["filtering"] = filter.IsFiltering;
+        description["shown"] = PulseOffice.Document.Slicers.SlicerFallbackText.Lines(filter).Skip(1).ToList();
     }
 
     private void Control(PulseOffice.Document.Forms.FormControlObject control, Dictionary<string, object?> description)

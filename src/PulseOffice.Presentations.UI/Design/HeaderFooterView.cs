@@ -35,7 +35,6 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
     private readonly HeaderFooterServices _services;
     private readonly Presentation _deck;
     private readonly Slide _slide;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly CheckBox _date = new();
     private readonly IconChoiceGroup _dateMode;
     private readonly TextBox _fixedDate = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -74,7 +73,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
                 new IconChoice("auto", "deck.motion.advance.afterTime", Texts["deck.headerFooter.dateAuto"]),
                 new IconChoice("fixed", "deck.headerFooter.fixed", Texts["deck.headerFooter.dateFixedShort"]),
             ],
-            services.Icons, _metrics, Texts["deck.headerFooter.showDate"], current.DateIsFixed ? 1 : 0, showLabels: true);
+            services.Icons, Texts["deck.headerFooter.showDate"], current.DateIsFixed ? 1 : 0, showLabels: true);
         _dateMode.SelectionChanged += (_, _) => Refresh();
         _formats = [.. services.DateFormats.All.Select(info => info.Format)];
         _dateFormat.ItemsSource = services.DateFormats.All
@@ -101,12 +100,12 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
 
         _slidesPage = SlidesPage();
         _notesPage = NotesPage();
-        var tabs = new PageTabStrip(_metrics, [Texts["deck.headerFooter.slidesTab"], Texts["deck.headerFooter.notesTab"]]);
+        var tabs = new PageTabStrip([Texts["deck.headerFooter.slidesTab"], Texts["deck.headerFooter.notesTab"]]);
         tabs.SelectionChanged += (_, index) => _page.Content = index == 1 ? _notesPage : _slidesPage;
         Tabs = tabs;
         _page.Content = _slidesPage;
 
-        Content = new StackPanel { Spacing = _metrics.SpacingMedium, Children = { tabs, _page } };
+        Content = new StackPanel { Children = { tabs, _page } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithNote(Texts["deck.headerFooter.explanation"])
@@ -171,7 +170,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
 
     private Control SlidesPage()
     {
-        var section = new DialogSection(Texts["deck.headerFooter.include"], _metrics);
+        var section = new DialogSection(Texts["deck.headerFooter.include"]);
         section.Add(null, _date, DialogRowKind.Wide);
         var mode = section.Add(null, _dateMode, DialogRowKind.Wide);
         _formatRow = section.Add(Texts["deck.headerFooter.dateFormat"], _dateFormat);
@@ -180,16 +179,16 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         section.Add(null, _number, DialogRowKind.Wide);
         section.Add(null, _footer, DialogRowKind.Wide);
         _footerRow = section.Add(Texts["deck.headerFooter.footerText"], _footerText);
-        var options = new DialogSection(Texts["form.section.options"], _metrics);
+        var options = new DialogSection(Texts["form.section.options"]);
         options.Add(null, _skipTitle, DialogRowKind.Wide);
-        var settings = new StackPanel { Spacing = _metrics.SpacingLarge, Children = { section, options } };
+        var settings = new StackPanel { Children = { section, options } }.Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         Grid.SetIsSharedSizeScope(settings, true);
         return TwoColumns(settings, _slidePreview);
     }
 
     private Control NotesPage()
     {
-        var section = new DialogSection(Texts["deck.headerFooter.includeNotes"], _metrics);
+        var section = new DialogSection(Texts["deck.headerFooter.includeNotes"]);
         section.Add(null, _notesHeader, DialogRowKind.Wide);
         section.Add(Texts["deck.headerFooter.headerText"], _notesHeaderText);
         section.Add(null, _notesFooter, DialogRowKind.Wide);
@@ -204,12 +203,13 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         var frame = new Border
         {
             Child = preview,
-            Padding = new Thickness(_metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             BorderThickness = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Top,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(frame, 1);
         grid.Children.Add(settings);
         grid.Children.Add(frame);

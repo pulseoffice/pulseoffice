@@ -91,7 +91,7 @@ public sealed record FormFieldEditor(Control Editor, Func<object> Read, bool Lab
 
 public abstract record CustomFormField(string Key, string Label) : FormField(Key, Label)
 {
-    public abstract FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics);
+    public abstract FormFieldEditor Create(ITextCatalog texts);
 }
 
 public sealed record CheckField(string Key, string Label, bool Initial = false) : FormField(Key, Label);
@@ -116,44 +116,41 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
     public event EventHandler? ValuesChanged;
 
     public FormPromptView(
-        string explanation, ITextCatalog texts, IReadOnlyList<FormSection> sections,
-        InterfaceDensity density = InterfaceDensity.Compact)
-        : this(explanation, [.. (sections ?? throw new ArgumentNullException(nameof(sections))).SelectMany(section => section.Declared)], texts, density)
+        string explanation, ITextCatalog texts, IReadOnlyList<FormSection> sections)
+        : this(explanation, [.. (sections ?? throw new ArgumentNullException(nameof(sections))).SelectMany(section => section.Declared)], texts)
     {
     }
 
     public FormPromptView(
-        string explanation, IReadOnlyList<FormField> fields, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact, FormServices? services = null)
+        string explanation, IReadOnlyList<FormField> fields, ITextCatalog texts, FormServices? services = null)
     {
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(texts);
         _texts = texts;
         _services = services ?? new FormServices();
 
-        var metrics = DesignTokens.For(density);
-        _layout = new TwoPaneDialogLayout(metrics) { Explanation = explanation };
+        _layout = new TwoPaneDialogLayout() { Explanation = explanation };
         if (explanation.Length > 0)
         {
-            _layout.Header = new HelpTip(explanation, texts, metrics, _services.Help);
+            _layout.Header = new HelpTip(explanation, texts, _services.Help);
         }
         AutomationProperties.SetName(_layout.PreviewHost, texts["form.preview"]);
 
         foreach (var group in new FormSectionGrouping(texts["form.section.options"]).Group(fields))
         {
             var section = _layout.AddSection(group.Title);
-            if (group.Fields.All(field => field is CheckField)) section.RowSpacing = metrics.SpacingSmall;
+            if (group.Fields.All(field => field is CheckField)) section.SpaceRows(m => m.SpacingSmall);
 
             foreach (var field in group.Fields)
             {
-                var row = section.Add(Build(field, metrics));
+                var row = section.Add(Build(field));
                 if (field.ShownWhen is { } shown) _conditional.Add((row, shown));
             }
         }
 
         RefreshVisibility();
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], () => _ = ConfirmAsync(), out _confirm, primary: true);
 
@@ -226,7 +223,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
         foreach (var section in _layout.Sections) section.IsVisible = section.Rows.Count == 0 || section.Rows.Any(row => row.IsVisible);
     }
 
-    private DialogRow Build(FormField field, DesignTokens.Metrics metrics)
+    private DialogRow Build(FormField field)
     {
         switch (field)
         {
@@ -245,7 +242,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 box.TextChanged += (_, _) => Touched();
 
                 _fields.Add((field, () => box.Text ?? string.Empty));
-                return new DialogRow(field.Label, box, metrics, editorWidth: text.Multiline ? 320 : 240, alignTop: text.Multiline);
+                return new DialogRow(field.Label, box, editorWidth: text.Multiline ? 320 : 240, alignTop: text.Multiline);
 
             case PathField path:
                 var pathBox = new TextBox
@@ -272,14 +269,14 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                     }
                 };
                 AutomationProperties.SetName(pathBox, field.Label);
-                var pathRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
+                var pathRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
                 Grid.SetColumn(browse, 1);
                 pathRow.Children.Add(pathBox);
                 pathRow.Children.Add(browse);
 
                 pathBox.TextChanged += (_, _) => Touched();
                 _fields.Add((field, () => pathBox.Text ?? string.Empty));
-                return new DialogRow(field.Label, pathRow, metrics, editorWidth: 340);
+                return new DialogRow(field.Label, pathRow, editorWidth: 340);
 
             case NumberField number when MeasureUnitOf(number) is { } measured:
                 var measure = new MeasureField(
@@ -290,14 +287,14 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                         Presets = number.Presets,
                         ShowSlider = number.ShowSlider,
                     }, _services.Units, System.Globalization.CultureInfo.CurrentCulture),
-                    number.Initial, _texts, metrics, measured.Label, boxWidth: 80)
+                    number.Initial, _texts, measured.Label, boxWidth: 80)
                 {
                     HorizontalAlignment = HorizontalAlignment.Left,
                 };
                 Control measureEditor = measure;
                 if (measured.Symbol == "°" && number.Minimum >= -360 && number.Maximum <= 360 && number.Maximum > number.Minimum)
-                    measureEditor = new AngleField(measure, _services.Angles, metrics.SpacingMedium, measured.Label) { HorizontalAlignment = HorizontalAlignment.Left };
-                var measureRow = new DialogRow(measured.Label, measureEditor, metrics, editorWidth: Natural(measureEditor, 320));
+                    measureEditor = new AngleField(measure, _services.Angles, m => m.SpacingMedium, measured.Label) { HorizontalAlignment = HorizontalAlignment.Left };
+                var measureRow = new DialogRow(measured.Label, measureEditor, editorWidth: Natural(measureEditor, 320));
                 if (measureRow.Label is { } scrubbed) measure.AttachScrubber(scrubbed);
                 measure.ValueCommitted += (_, _) => Touched();
                 _fields.Add((field, () => measure.Read()));
@@ -306,13 +303,13 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
             case NumberField number:
                 var numberBox = new NumberBox(
                     new NumberEntry(new NumericBounds(number.Minimum, number.Maximum, number.Step), number.Integer, System.Globalization.CultureInfo.CurrentCulture),
-                    number.Initial, metrics, unit: number.Unit, boxWidth: 96)
+                    number.Initial, unit: number.Unit, boxWidth: 96)
                 {
                     HorizontalAlignment = HorizontalAlignment.Left,
                 };
                 _fields.Add((field, () => numberBox.Read()));
                 numberBox.ValueCommitted += (_, _) => Touched();
-                return new DialogRow(field.Label, numberBox, metrics, editorWidth: 170);
+                return new DialogRow(field.Label, numberBox, editorWidth: 170);
 
             case ChoiceField choice:
                 var combo = new ComboBox
@@ -321,26 +318,25 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                     SelectedIndex = choice.Initial,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                 };
-                if (choice.Descriptions is { } descriptions) Describe(combo, choice.Options, descriptions, metrics);
+                if (choice.Descriptions is { } descriptions) Describe(combo, choice.Options, descriptions);
 
                 _fields.Add((field, () => Math.Max(combo.SelectedIndex, 0)));
                 combo.SelectionChanged += (_, _) => Touched();
-                return new DialogRow(field.Label, combo, metrics, editorWidth: ChoiceWidth(choice, metrics));
+                return new DialogRow(field.Label, combo, editorWidth: ChoiceWidth(choice));
 
             case FontField font:
                 var picker = font.Fonts.Create(font.Initial);
                 picker.Inherited = font.Inherited;
                 _fields.Add((field, () => picker.Family));
                 picker.FamilyChanged += (_, _) => Touched();
-                return new DialogRow(field.Label, picker, metrics, editorWidth: 240);
+                return new DialogRow(field.Label, picker, editorWidth: 240);
 
             case CheckField check:
                 var caption = new TextBlock
                 {
                     Text = field.Label,
-                    FontSize = metrics.FontSize,
                     TextWrapping = TextWrapping.Wrap,
-                };
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
                 var toggle = new CheckBox
                 {
                     IsChecked = check.Initial,
@@ -351,21 +347,21 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 _fields.Add((field, () => toggle.IsChecked == true));
                 toggle.IsCheckedChanged += (_, _) => Touched();
 
-                return new DialogRow(null, toggle, metrics, DialogRowKind.Indented, editorWidth: Math.Min(360, CaptionWidth(field.Label, metrics) + CheckGlyphAllowance));
+                return new DialogRow(null, toggle, DialogRowKind.Indented, editorWidth: Math.Min(360, CaptionWidth(field.Label) + CheckGlyphAllowance));
 
             case CustomFormField custom:
-                var built = custom.Create(_texts, metrics);
+                var built = custom.Create(_texts);
                 _fields.Add((field, built.Read));
                 built.Observe?.Invoke(Touched);
                 _sizedByCaller = true;
                 var builtRow = built.Labelled
-                    ? new DialogRow(field.Label, built.Editor, metrics, editorWidth: Natural(built.Editor, 420), alignTop: built.AlignTop)
-                    : new DialogRow(null, built.Editor, metrics, DialogRowKind.Wide, editorWidth: Natural(built.Editor, 560));
+                    ? new DialogRow(field.Label, built.Editor, editorWidth: Natural(built.Editor, 420), alignTop: built.AlignTop)
+                    : new DialogRow(null, built.Editor, DialogRowKind.Wide, editorWidth: Natural(built.Editor, 560));
                 if (built.ValidateAsync is { } validateAsync) _validated.Add((builtRow, validateAsync));
                 return builtRow;
 
             default:
-                return new DialogRow(field.Label, new TextBlock(), metrics);
+                return new DialogRow(field.Label, new TextBlock());
         }
     }
 
@@ -374,21 +370,21 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
             ? new LabelledUnit(_services.Labels.Read(number.Label) is { } named && named.Symbol == unit ? named.Label : number.Label, unit)
             : _services.Labels.Read(number.Label);
 
-    private static void Describe(ComboBox combo, IReadOnlyList<string> options, IReadOnlyList<string> descriptions, DesignTokens.Metrics metrics)
+    private static void Describe(ComboBox combo, IReadOnlyList<string> options, IReadOnlyList<string> descriptions)
     {
         var selected = combo.SelectedIndex;
         combo.ItemsSource = options.Select((label, index) => new DescribedChoice(label, index < descriptions.Count ? descriptions[index] : string.Empty)).ToList();
         combo.SelectedIndex = selected;
-        combo.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DescribedChoice>((entry, _) => entry is null ? new Panel() : DescribedRow(entry, metrics), supportsRecycling: false);
+        combo.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DescribedChoice>((entry, _) => entry is null ? new Panel() : DescribedRow(entry), supportsRecycling: false);
         combo.SelectionBoxItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DescribedChoice>((entry, _) => new TextBlock { Text = entry?.Label ?? string.Empty }, supportsRecycling: false);
     }
 
-    private static Control DescribedRow(DescribedChoice entry, DesignTokens.Metrics metrics)
+    private static Control DescribedRow(DescribedChoice entry)
     {
-        var row = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = entry.Label, FontSize = metrics.FontSize } } };
+        var row = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = entry.Label }.Sized(TextBlock.FontSizeProperty, m => m.FontSize) } };
         if (entry.Description.Length > 0)
         {
-            row.Children.Add(new TextBlock { Text = entry.Description, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 360 }
+            row.Children.Add(new TextBlock { Text = entry.Description, TextWrapping = TextWrapping.Wrap, MaxWidth = 360 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         }
 
@@ -396,16 +392,16 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
         return row;
     }
 
-    private static double ChoiceWidth(ChoiceField choice, DesignTokens.Metrics metrics)
+    private static double ChoiceWidth(ChoiceField choice)
     {
         var longest = choice.Options.Count == 0 ? 0 : choice.Options.Max(option => option.Length);
-        return Math.Clamp(longest * metrics.FontSize * 0.6 + 48, DialogLayoutMeasures.MinimumEditorWidth, 320);
+        return Math.Clamp(longest * DialogLayoutMeasures.CharacterWidth + 48, DialogLayoutMeasures.MinimumEditorWidth, 320);
     }
 
     private const double CheckGlyphAllowance = 36;
 
-    private static double CaptionWidth(string caption, DesignTokens.Metrics metrics) =>
-        Math.Clamp(caption.Length * metrics.FontSize * 0.6, DialogLayoutMeasures.MinimumEditorWidth, 360 - CheckGlyphAllowance);
+    private static double CaptionWidth(string caption) =>
+        Math.Clamp(caption.Length * DialogLayoutMeasures.CharacterWidth, DialogLayoutMeasures.MinimumEditorWidth, 360 - CheckGlyphAllowance);
 
     private static double Natural(Control control, double cap)
     {

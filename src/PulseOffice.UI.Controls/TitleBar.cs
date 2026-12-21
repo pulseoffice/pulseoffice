@@ -16,16 +16,14 @@ namespace PulseOffice.UI.Controls;
 public sealed class TitleBar : ContentControl
 {
     private readonly IWindowChrome _chrome;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ITextCatalog _texts;
 
-    public TitleBar(IWindowChrome chrome, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public TitleBar(IWindowChrome chrome, ITextCatalog texts)
     {
         _chrome = chrome ?? throw new ArgumentNullException(nameof(chrome));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
 
-        Height = _metrics.TitleBarHeight;
+        this.Sized(TitleBar.HeightProperty, m => m.TitleBarHeight);
         Build();
     }
 
@@ -45,6 +43,11 @@ public sealed class TitleBar : ContentControl
 
     public Button? CommandSearch { get; private set; }
 
+    public HeaderBand FreeBand =>
+        CenterHost.TranslatePoint(new Point(CenterHost.Bounds.Width, 0), this) is { } from && _centerSlot.TranslatePoint(new Point(_centerSlot.Bounds.Width, 0), this) is { } to
+            ? new HeaderBand(from.X, to.X)
+            : HeaderBand.None;
+
     public void UseCommandSearch(IconGeometry? icon, string textKey, string gesture, Action open)
     {
         ArgumentNullException.ThrowIfNull(open);
@@ -52,44 +55,43 @@ public sealed class TitleBar : ContentControl
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (icon is { } geometry)
-            content.Children.Add(new IconView(geometry, _metrics.IconSize - 2)
+            content.Children.Add(new IconView(geometry, m => m.IconSize - 2)
             {
                 VerticalAlignment = VerticalAlignment.Center,
             }.Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary));
 
         _searchLabel = new TextBlock
         {
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _searchKey = textKey;
         content.Children.Add(_searchLabel);
 
         _searchGesture = new TextBlock
         {
             Text = gesture,
-            FontSize = _metrics.FontSizeSmall,
-            Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
         content.Children.Add(_searchGesture);
 
         var button = new Button
         {
             Content = content,
-            Padding = new Thickness(_metrics.SpacingMedium, 2),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             MinWidth = 0,
             Focusable = false,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
-        };
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 2))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
 
         button.Themed(BackgroundProperty, Palette.Keys.Surface);
         button.Themed(BorderBrushProperty, Palette.Keys.Border);

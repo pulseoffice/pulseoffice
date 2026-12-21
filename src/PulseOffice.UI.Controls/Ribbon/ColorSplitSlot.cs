@@ -68,8 +68,7 @@ public sealed class ColorSplitSlot : RibbonSlot
             var view = new ColorPaletteView(
                 Spec.Palette(),
                 Context.PaletteLabels(Spec.NoneKey, Spec.MoreCommandId is not null),
-                (Spec.Selected ?? Spec.Current)(),
-                Context.Metrics);
+                (Spec.Selected ?? Spec.Current)());
 
             view.Chosen += (_, colour) =>
             {

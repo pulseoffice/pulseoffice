@@ -112,6 +112,8 @@ public interface IDictionaryManager
 {
     IReadOnlyList<DictionaryPart> SupportedParts { get; }
 
+    Task<DictionaryCatalog> LocalCatalogAsync(CancellationToken ct = default);
+
     Task<DictionaryCatalog> CatalogAsync(bool refresh = false, CancellationToken ct = default);
 
     Task<OperationResult<bool>> InstallAsync(

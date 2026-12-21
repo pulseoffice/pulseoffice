@@ -72,6 +72,7 @@ public sealed class WorkbookCopier : IWorkbookCopier
         copy.Objects.AddRange(source.Objects);
         copy.ConditionalRules.AddRange(source.ConditionalRules);
         copy.Scenarios.AddRange(source.Scenarios);
+        copy.Solver = source.Solver;
         copy.Validations.AddRange(source.Validations);
         foreach (var (address, comment) in source.Comments) copy.Comments[address] = comment;
         copy.PrintRanges.AddRange(source.PrintRanges);

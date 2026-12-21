@@ -9,17 +9,17 @@ public sealed record ChoiceItem(string DisplayText, string Value);
 
 public sealed record ChoiceItemsField(string Key, string Label, IReadOnlyList<ChoiceItem> Initial) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new ChoiceItemsEditor(texts, metrics, Initial);
+        var editor = new ChoiceItemsEditor(texts, Initial);
         return new FormFieldEditor(editor, () => editor.Rows.Where(item => item.DisplayText.Length > 0 || item.Value.Length > 0).ToList());
     }
 }
 
 public sealed class ChoiceItemsEditor : ConditionRowsEditor<ChoiceItem>
 {
-    public ChoiceItemsEditor(ITextCatalog texts, DesignTokens.Metrics metrics, IReadOnlyList<ChoiceItem> initial)
-        : base(texts, metrics, new ConditionRowsLayout(["choiceItems.display", "choiceItems.value"], "*,*", "choiceItems.add", "choiceItems.empty"))
+    public ChoiceItemsEditor(ITextCatalog texts, IReadOnlyList<ChoiceItem> initial)
+        : base(texts, new ConditionRowsLayout(["choiceItems.display", "choiceItems.value"], "*,*", "choiceItems.add", "choiceItems.empty"))
     {
         Load(initial);
     }

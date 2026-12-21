@@ -49,6 +49,14 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
         };
     }
 
+    public Scripting.FolioControlPress? ControlPlace(string objectId)
+    {
+        if (services.Objects.Find(editor.DisplayLayout, objectId, out var page) is not { } box || page >= canvas.Slots.Count) return null;
+        var slot = canvas.Slots[page];
+        var centre = new Point(slot.X + (box.Bounds.X + box.Bounds.Width / 2) * canvas.Scale, slot.Y + (box.Bounds.Y + box.Bounds.Height / 2) * canvas.Scale);
+        return ControlPress(new ObjectHit(box, slot), centre);
+    }
+
     public ObjectHit? ObjectAt(Point point)
     {
         var layout = editor.DisplayLayout;

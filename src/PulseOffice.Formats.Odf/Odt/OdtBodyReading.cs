@@ -557,6 +557,8 @@ internal sealed class OdtNoteReader(OdtVocabulary vocabulary) : OdtXml
 
 internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, OdfImageTypes images, OdfImageMapCodec imageMaps, OdtDrawingReader drawings, OdtContours contours, OdfSignatureLineCodec signatures, PulseOffice.Drawing.Assets.ImageHeader header) : OdtXml
 {
+    private readonly OdfRangeLinkCodec _rangeLinks = new();
+
     private readonly OdfImageClip _clip = new(measure);
     private readonly OdfImageTone _tones = new();
     private readonly OdfAspectLockMapper _aspectLocks = new();
@@ -740,7 +742,7 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
             var natural = measure.Integer((string?)image.Attribute(Pt + "natural-width")) is { } w && measure.Integer((string?)image.Attribute(Pt + "natural-height")) is { } h
                 ? new DocumentSize(new Twip(w), new Twip(h))
                 : (DocumentSize?)null;
-            if (!external && drawings.Vector(image, data!, title, description, context) is { } vector) return new EmbeddedContent(vector);
+            if (!external && drawings.Vector(image, data!, title, description, context) is { } vector) return new EmbeddedContent(_rangeLinks.Read(vector, frame));
             var pixels = data is null ? null : header.Size(data);
             var raster = new RasterImageObject
             {
@@ -755,7 +757,7 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
                 Description = description,
             };
             if (natural is { } n) raster = raster with { NaturalSize = n };
-            return new EmbeddedContent(raster);
+            return new EmbeddedContent(_rangeLinks.Read(raster, frame));
         }
 
         if (frame.Element(Draw + "object") is not null || frame.Element(Draw + "object-ole") is not null) context.Losses.Add(OdtReadLosses.UnreadObjects);

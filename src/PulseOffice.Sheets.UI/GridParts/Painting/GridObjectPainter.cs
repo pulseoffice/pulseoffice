@@ -44,7 +44,7 @@ internal sealed class GridObjectPainter(
 
             using (context.PushClip(clip))
             using (viewport.Unmirrored(context, bounds))
-                PaintContent(context, Previewed(placed, gesture), bounds);
+                PaintContent(context, Previewed(placed, gesture), bounds, gesture);
 
             if (!objects.Contains(placed)) continue;
 
@@ -56,7 +56,7 @@ internal sealed class GridObjectPainter(
         }
     }
 
-    private void PaintContent(DrawingContext context, PlacedObject placed, Rect bounds)
+    private void PaintContent(DrawingContext context, PlacedObject placed, Rect bounds, GridGesture? gesture)
     {
         switch (placed.Content)
         {
@@ -71,6 +71,11 @@ internal sealed class GridObjectPainter(
 
             case SignatureLineObject signature:
                 renderers.Signatures.Render(context, signature, bounds, theme.FormPalette(), renderers.Culture);
+                return;
+
+            case Document.Slicers.DataFilterObject filter:
+                services.SlicerRenderer.Render(context, filter, bounds, placed.Size.Width.Value > 0 ? bounds.Width * 20 / placed.Size.Width.Value : 1, theme.SlicerInk(), renderers.Culture,
+                    gesture is SlicerGesture { Preview: { } preview } choosing && choosing.Placed.Id == placed.Id ? preview : null);
                 return;
 
             case Document.Embedding.PackagedObject packaged:

@@ -20,7 +20,6 @@ public sealed class FillEditor : UserControl
     private readonly ITextCatalog _texts;
     private readonly IShapeBrushes _brushes;
     private readonly IRasterImageFiles? _images;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly Dictionary<FillPage, Control> _pages = [];
     private readonly ColorFieldControl _stopColour;
     private readonly NumberBox _stopPosition;
@@ -29,24 +28,23 @@ public sealed class FillEditor : UserControl
     private readonly TextBlock _transparencyValue;
     private readonly FillSwatch? _preview;
 
-    public FillEditor(FillEditorModel model, ITextCatalog texts, IShapeBrushes brushes, DesignTokens.Metrics metrics, IRasterImageFiles? images = null)
+    public FillEditor(FillEditorModel model, ITextCatalog texts, IShapeBrushes brushes, IRasterImageFiles? images = null)
     {
         _model = model ?? throw new ArgumentNullException(nameof(model));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _brushes = brushes ?? throw new ArgumentNullException(nameof(brushes));
         _images = images;
-        _metrics = metrics;
 
-        _stopColour = new ColorFieldControl(CurrentStop.ColorHex, false, texts, metrics);
+        _stopColour = new ColorFieldControl(CurrentStop.ColorHex, false, texts);
         AutomationProperties.SetName(_stopColour, texts["fillEditor.stop.color"]);
         _stopColour.Changed += (_, _) => { if (_stopColour.Value != CurrentStop.ColorHex) _model.RecolorStop(_stopColour.Value); };
-        _stopPosition = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, CultureInfo.CurrentCulture), CurrentStop.Position * 100, metrics, unit: "%", boxWidth: 48);
+        _stopPosition = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, CultureInfo.CurrentCulture), CurrentStop.Position * 100, unit: "%", boxWidth: 48);
         AutomationProperties.SetName(_stopPosition, texts["fillEditor.stop.position"]);
         _stopPosition.ValueCommitted += (_, value) => _model.MoveStop(value / 100);
 
         _transparency = new Slider { Minimum = 0, Maximum = 100, Value = Math.Round(model.Transparency * 100), Width = 160, VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(_transparency, texts["fillEditor.transparency"]);
-        _transparencyValue = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize, MinWidth = 40 };
+        _transparencyValue = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MinWidth = 40 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         _transparency.PropertyChanged += (_, e) =>
         {
             if (e.Property != Avalonia.Controls.Primitives.RangeBase.ValueProperty) return;
@@ -56,7 +54,7 @@ public sealed class FillEditor : UserControl
         _transparencyValue.Text = string.Format(CultureInfo.CurrentCulture, "{0:0} %", _transparency.Value);
 
         var pages = model.Options.Pages;
-        var strip = new PageTabStrip(metrics, [.. pages.Select(page => texts[$"fillEditor.page.{Key(page)}"])], Math.Max(0, IndexOf(pages, model.Page)));
+        var strip = new PageTabStrip([.. pages.Select(page => texts[$"fillEditor.page.{Key(page)}"])], Math.Max(0, IndexOf(pages, model.Page)));
         strip.SelectionChanged += (_, index) => _model.ShowPage(pages[index]);
         Tabs = strip;
         Choices.IconChoiceGroup? segments = null;
@@ -64,11 +62,11 @@ public sealed class FillEditor : UserControl
         {
             segments = new Choices.IconChoiceGroup(
                 [.. pages.Select(page => new Choices.IconChoice(Key(page), string.Empty, texts[$"fillEditor.page.{Key(page)}"]))],
-                null, metrics, texts["fillEditor.pages"], Math.Max(0, IndexOf(pages, model.Page)), showLabels: true);
+                null, texts["fillEditor.pages"], Math.Max(0, IndexOf(pages, model.Page)), showLabels: true);
             segments.SelectionChanged += (_, index) => _model.ShowPage(pages[index]);
         }
 
-        var host = new Panel { Margin = new Thickness(0, metrics.SpacingSmall, 0, 0), MinHeight = 150 };
+        var host = new Panel { MinHeight = 150 }.Sized(Panel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         foreach (var page in pages)
         {
             var content = Build(page);
@@ -76,23 +74,22 @@ public sealed class FillEditor : UserControl
             host.Children.Add(content);
         }
 
-        var settings = new StackPanel { Spacing = metrics.SpacingSmall };
+        var settings = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         settings.Children.Add(segments is null ? new NarrowPageChooser(strip) : segments);
         settings.Children.Add(host);
         if (model.Options.ShowTransparency)
             settings.Children.Add(Row("fillEditor.transparency", new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = metrics.SpacingSmall,
                 Children = { _transparency, _transparencyValue },
-            }));
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)));
 
         if (model.Options.ShowPreview)
         {
             _preview = new FillSwatch(model.Fill, brushes) { Width = 140, Height = 110, VerticalAlignment = VerticalAlignment.Top };
             AutomationProperties.SetName(_preview, texts["fillEditor.preview"]);
-            var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingMedium };
-            var previewColumn = new StackPanel { Spacing = metrics.SpacingSmall, Children = { Caption("fillEditor.preview"), _preview } };
+            var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+            var previewColumn = new StackPanel { Children = { Caption("fillEditor.preview"), _preview } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
             Grid.SetColumn(previewColumn, 1);
             layout.Children.Add(settings);
             layout.Children.Add(previewColumn);
@@ -142,7 +139,7 @@ public sealed class FillEditor : UserControl
             [.. kinds.Select(kind => _texts[$"shape.gradient.kind.{Lower(kind)}"])],
             Array.IndexOf(kinds, _model.Fill.Gradient.Kind),
             index => _model.SetGradientKind(kinds[index]))));
-        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 359, 5), true, CultureInfo.CurrentCulture), _model.Fill.Gradient.AngleDegrees, _metrics, unit: "°", boxWidth: 48);
+        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 359, 5), true, CultureInfo.CurrentCulture), _model.Fill.Gradient.AngleDegrees, unit: "°", boxWidth: 48);
         AutomationProperties.SetName(angle, _texts["fillEditor.gradient.angle"]);
         angle.ValueCommitted += (_, value) => _model.SetGradientAngle(value);
         panel.Children.Add(Row("fillEditor.gradient.angle", angle));
@@ -152,7 +149,7 @@ public sealed class FillEditor : UserControl
         panel.Children.Add(Row("fillEditor.stop.position", _stopPosition));
         var remove = Quiet("fillEditor.stop.remove", _model.RemoveStop);
         var reverse = Quiet("fillEditor.gradient.reverse", _model.ReverseGradient);
-        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Children = { remove, reverse } });
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { remove, reverse } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall));
         return panel;
     }
 
@@ -192,11 +189,11 @@ public sealed class FillEditor : UserControl
             [.. kinds.Select(kind => _texts[$"shape.hatch.kind.{Lower(kind)}"])],
             Array.IndexOf(kinds, _model.Fill.Hatch.Kind),
             index => _model.SetHatch(hatch => hatch with { Kind = kinds[index] }))));
-        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 179, 5), true, CultureInfo.CurrentCulture), _model.Fill.Hatch.AngleDegrees, _metrics, unit: "°", boxWidth: 48);
+        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 179, 5), true, CultureInfo.CurrentCulture), _model.Fill.Hatch.AngleDegrees, unit: "°", boxWidth: 48);
         AutomationProperties.SetName(angle, _texts["fillEditor.hatch.angle"]);
         angle.ValueCommitted += (_, value) => _model.SetHatch(hatch => hatch with { AngleDegrees = value });
         panel.Children.Add(Row("fillEditor.hatch.angle", angle));
-        var distance = new NumberBox(new NumberEntry(new NumericBounds(1, 40, 0.5), false, CultureInfo.CurrentCulture), _model.Fill.Hatch.Distance.ToPoints(), _metrics, unit: "pt", boxWidth: 48);
+        var distance = new NumberBox(new NumberEntry(new NumericBounds(1, 40, 0.5), false, CultureInfo.CurrentCulture), _model.Fill.Hatch.Distance.ToPoints(), unit: "pt", boxWidth: 48);
         AutomationProperties.SetName(distance, _texts["fillEditor.hatch.distance"]);
         distance.ValueCommitted += (_, value) => _model.SetHatchDistance(value);
         panel.Children.Add(Row("fillEditor.hatch.distance", distance));
@@ -219,7 +216,7 @@ public sealed class FillEditor : UserControl
             if (await images.PickAsync(CancellationToken.None).ConfigureAwait(true) is { } picked) _model.SetImage(picked.Data, picked.MediaType);
         };
         panel.Children.Add(choose);
-        var tile = new CheckBox { Content = _texts["fillEditor.image.tile"], IsChecked = _model.Fill.Bitmap?.Tiled ?? false, FontSize = _metrics.FontSize };
+        var tile = new CheckBox { Content = _texts["fillEditor.image.tile"], IsChecked = _model.Fill.Bitmap?.Tiled ?? false }.Sized(CheckBox.FontSizeProperty, m => m.FontSize);
         tile.IsCheckedChanged += (_, _) => _model.SetTiled(tile.IsChecked ?? false);
         panel.Children.Add(tile);
         return panel;
@@ -242,21 +239,21 @@ public sealed class FillEditor : UserControl
 
     private ColorFieldControl Colour(string? value, bool allowNone, Action<string> change)
     {
-        var field = new ColorFieldControl(new ColorFieldValue().Normalize(value), allowNone, _texts, _metrics);
+        var field = new ColorFieldControl(new ColorFieldValue().Normalize(value), allowNone, _texts);
         field.Changed += (_, _) => change(field.Value);
         return field;
     }
 
     private ComboBox Choice(IReadOnlyList<string> options, int selected, Action<int> change)
     {
-        var box = new ComboBox { ItemsSource = options, SelectedIndex = Math.Max(0, selected), FontSize = _metrics.FontSize, MinWidth = 140 };
+        var box = new ComboBox { ItemsSource = options, SelectedIndex = Math.Max(0, selected), MinWidth = 140 }.Sized(ComboBox.FontSizeProperty, m => m.FontSize);
         box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) change(box.SelectedIndex); };
         return box;
     }
 
     private Button Quiet(string key, Action run)
     {
-        var button = new Button { Content = _texts[key], FontSize = _metrics.FontSize };
+        var button = new Button { Content = _texts[key] }.Sized(Button.FontSizeProperty, m => m.FontSize);
         button.Classes.Add("dialogQuiet");
         button.Click += (_, _) => run();
         return button;
@@ -264,8 +261,8 @@ public sealed class FillEditor : UserControl
 
     private Control Row(string key, Control editor)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*"), ColumnSpacing = _metrics.SpacingMedium };
-        var label = new TextBlock { Text = _texts[key], FontSize = _metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center }
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        var label = new TextBlock { Text = _texts[key], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         editor.HorizontalAlignment = HorizontalAlignment.Left;
         Grid.SetColumn(editor, 1);
@@ -274,23 +271,21 @@ public sealed class FillEditor : UserControl
         return grid;
     }
 
-    private StackPanel Section() => new() { Spacing = _metrics.SpacingSmall };
+    private StackPanel Section() => new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     private TextBlock Caption(string key) => new TextBlock
     {
         Text = _texts[key],
-        FontSize = _metrics.FontSizeSmall,
         FontWeight = FontWeight.SemiBold,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private TextBlock Note(string key) => new TextBlock
     {
         Text = _texts[key],
-        FontSize = _metrics.FontSize,
         TextWrapping = TextWrapping.Wrap,
         MaxWidth = 320,
         HorizontalAlignment = HorizontalAlignment.Left,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private int IndexOf(IReadOnlyList<FillPage> pages, FillPage page)
     {
@@ -310,7 +305,7 @@ public sealed class FillEditor : UserControl
 
 public interface IFillEditors
 {
-    FillEditor Create(ShapeFill initial, FillEditorOptions options, DesignTokens.Metrics metrics);
+    FillEditor Create(ShapeFill initial, FillEditorOptions options);
 }
 
 public sealed class FillEditors(
@@ -325,6 +320,6 @@ public sealed class FillEditors(
     {
     }
 
-    public FillEditor Create(ShapeFill initial, FillEditorOptions options, DesignTokens.Metrics metrics) =>
-        new(new FillEditorModel(initial, options, stops, patterns), texts, brushes, metrics, images);
+    public FillEditor Create(ShapeFill initial, FillEditorOptions options) =>
+        new(new FillEditorModel(initial, options, stops, patterns), texts, brushes, images);
 }

@@ -1,5 +1,6 @@
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
+using PulseOffice.Documents.Styles;
 using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Localization;
 using PulseOffice.Text.Rich;
@@ -171,12 +172,12 @@ public sealed class FolioSpellingCommands(
                 new DictionaryLanguage(FolioLanguages.NoProofing, texts["folio.language.none"]), ct).ConfigureAwait(true) is not { } chosen) return;
         var range = scope switch
         {
-            LanguageScope.Selection => editor.CharacterRange(),
+            LanguageScope.Selection => editor.CharacterRange() is { IsCollapsed: false } marked ? marked : Paragraphs(editor),
             LanguageScope.Paragraph => Paragraphs(editor),
             _ => Body(editor),
         };
-        if (range.IsCollapsed && scope != LanguageScope.All) return;
-        editor.Apply((documents, target) =>
+        if (range.IsCollapsed && scope != LanguageScope.All) editor.Format(new CharacterProperties { Language = chosen });
+        else editor.Apply((documents, target) =>
         {
             using var transaction = editor.History.BeginTransaction("language");
             if (scope == LanguageScope.All && chosen != FolioLanguages.NoProofing)

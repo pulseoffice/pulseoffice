@@ -13,7 +13,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.Conditional;
 
-public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGalleryNavigator navigator, ITextCatalog texts, DesignTokens.Metrics metrics, Func<ConditionalRule> current, Action<ConditionalRule> update)
+public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGalleryNavigator navigator, ITextCatalog texts, Func<ConditionalRule> current, Action<ConditionalRule> update)
 {
     private readonly IReadOnlyList<DataBarAxis> _axes = Enum.GetValues<DataBarAxis>();
     private readonly IReadOnlyList<DataBarDirection> _directions = Enum.GetValues<DataBarDirection>();
@@ -23,11 +23,11 @@ public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGall
     public IEnumerable<Control> BarOptions()
     {
         var rule = current();
-        var negative = new ColorFieldControl(rule.NegativeBarColorHex ?? string.Empty, true, texts, metrics);
+        var negative = new ColorFieldControl(rule.NegativeBarColorHex ?? string.Empty, true, texts);
         negative.Changed += (_, _) => update(current() with { NegativeBarColorHex = negative.Value is { Length: > 0 } hex ? hex : null });
         yield return Labelled(texts["conditional.bar.negative"], negative);
 
-        var border = new ColorFieldControl(rule.Bar.BorderColorHex ?? string.Empty, true, texts, metrics);
+        var border = new ColorFieldControl(rule.Bar.BorderColorHex ?? string.Empty, true, texts);
         border.Changed += (_, _) => update(current() with { Bar = current().Bar with { BorderColorHex = border.Value is { Length: > 0 } hex ? hex : null } });
         yield return Labelled(texts["conditional.bar.border"], border);
 
@@ -38,7 +38,7 @@ public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGall
         };
         yield return Labelled(texts["conditional.bar.axis"], axis);
 
-        var axisColour = new ColorFieldControl(rule.Bar.AxisColorHex, false, texts, metrics);
+        var axisColour = new ColorFieldControl(rule.Bar.AxisColorHex, false, texts);
         axisColour.Changed += (_, _) =>
         {
             if (axisColour.Value is { Length: > 0 } hex) update(current() with { Bar = current().Bar with { AxisColorHex = hex } });
@@ -76,14 +76,14 @@ public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGall
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto"),
-            ColumnSpacing = metrics.SpacingSmall,
-            RowSpacing = metrics.SpacingSmall,
-        };
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall)
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall);
         for (var row = 0; row < count; row++) grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         for (var row = 0; row < count; row++)
         {
             var position = count - 1 - row;
-            var icon = new ConditionalIconPicker(painting, navigator, texts, metrics, IconChoices(rule)[position], texts.Format("conditional.icons.icon", row + 1), IconCell);
+            var icon = new ConditionalIconPicker(painting, navigator, texts, IconChoices(rule)[position], texts.Format("conditional.icons.icon", row + 1), IconCell);
             icon.Picked += (_, picked) =>
             {
                 var choices = IconChoices(current()).ToList();
@@ -161,13 +161,12 @@ public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGall
     private Control Labelled(string caption, Control editor) =>
         new StackPanel
         {
-            Spacing = metrics.SpacingSmall / 2,
             Children =
             {
-                new TextBlock { Text = caption, FontSize = metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                new TextBlock { Text = caption }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 editor,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
 
     private string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 

@@ -28,7 +28,6 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
 
     private readonly IReadOnlyList<Swatch> _swatches;
     private readonly ILabelWidth _widths;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly string _more;
     private readonly ExclusiveChoices _group = new();
     private readonly ColorFieldValue _colours = new();
@@ -36,14 +35,13 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
     private readonly Border? _customMark;
 
     public SwatchStrip(
-        IReadOnlyList<Swatch> swatches, ITextCatalog texts, DesignTokens.Metrics metrics, string accessibleName,
+        IReadOnlyList<Swatch> swatches, ITextCatalog texts, string accessibleName,
         string? selectedKey = null, bool allowCustom = true, IFlyoutDismissal? dismissal = null, ILabelWidth? widths = null)
     {
         _widths = widths ?? new LabelWidth(new ThemeInterfaceFont());
         ArgumentNullException.ThrowIfNull(swatches);
         ArgumentNullException.ThrowIfNull(texts);
         _swatches = swatches;
-        _metrics = metrics;
         _more = texts["swatch.more"];
 
         var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = SwatchGap, LineSpacing = SwatchGap };
@@ -52,11 +50,10 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
             var item = new ToggleButton
             {
                 Padding = new Thickness(2),
-                CornerRadius = new CornerRadius(metrics.RadiusTight + 2),
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Content = Face(swatch, metrics),
-            };
+                Content = Face(swatch),
+            }.Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight + 2));
             item.Classes.Add("swatch");
             _group.Add(item, swatch.Label);
             row.Children.Add(item);
@@ -93,17 +90,16 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
 
             var more = new Button
             {
-                Height = metrics.ControlHeight,
-                Padding = new Thickness(metrics.SpacingSmall, 0),
-                CornerRadius = new CornerRadius(metrics.RadiusTight),
                 VerticalAlignment = VerticalAlignment.Center,
                 Content = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Spacing = metrics.SpacingSmall,
-                    Children = { _customMark, new TextBlock { Text = texts["swatch.more"], FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center } },
-                },
-            };
+                    Children = { _customMark, new TextBlock { Text = texts["swatch.more"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize) },
+                }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+            }
+                .Sized(Button.HeightProperty, m => m.ControlHeight)
+                .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 0))
+                .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
             AutomationProperties.SetName(more, texts["swatch.more"]);
             more.Click += (_, _) => flyouts.Toggle(flyout, more);
             MoreButton = more;
@@ -116,19 +112,21 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
 
     public event EventHandler? Changed;
 
+    private DesignTokens.Metrics Metrics => InterfaceMetrics.GetCurrent(this);
+
     public double NaturalWidth
     {
         get
         {
             var tiles = _swatches.Sum(swatch => Math.Max(
-                _metrics.ControlHeight - 4,
-                Math.Max(TextWidth(swatch.Sample, _metrics.FontSize), TextWidth(swatch.Caption, _metrics.FontSizeSmall))) + SwatchFrame);
-            var more = MoreButton is null ? 0 : TextWidth(_more, _metrics.FontSize) + CustomMark + 4 * _metrics.SpacingSmall;
+                Metrics.ControlHeight - 4,
+                Math.Max(TextWidth(swatch.Sample, Metrics.FontSize), TextWidth(swatch.Caption, Metrics.FontSizeSmall))) + SwatchFrame);
+            var more = MoreButton is null ? 0 : TextWidth(_more, Metrics.FontSize) + CustomMark + 4 * Metrics.SpacingSmall;
             return Math.Ceiling(tiles + more + SwatchGap * _swatches.Count);
         }
     }
 
-    private double TextWidth(string? text, double size) => text is { Length: > 0 } ? _widths.Of(text, size) + _metrics.SpacingSmall + 2 : 0;
+    private double TextWidth(string? text, double size) => text is { Length: > 0 } ? _widths.Of(text, size) + Metrics.SpacingSmall + 2 : 0;
 
     public IReadOnlyList<ToggleButton> Items => _group.Items;
 
@@ -171,29 +169,28 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
         _customMark.Background = CustomColour is not null && Color.TryParse(CustomColour, out var colour) ? new SolidColorBrush(colour) : null;
     }
 
-    private static Control Face(Swatch swatch, DesignTokens.Metrics metrics)
+    private static Control Face(Swatch swatch)
     {
-        var size = metrics.ControlHeight - 4;
         var tile = new Border
         {
-            MinWidth = size,
-            Height = size,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             BorderThickness = new Thickness(1),
             Background = Color.TryParse(swatch.Fill, out var fill) ? new SolidColorBrush(fill) : Brushes.Transparent,
-            Padding = new Thickness(metrics.SpacingSmall / 2, 0),
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Sized(Border.MinWidthProperty, m => m.ControlHeight - 4)
+            .Sized(Border.HeightProperty, m => m.ControlHeight - 4)
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall / 2, 0))
+            .Themed(Border.BorderBrushProperty, Palette.Keys.TextSecondary);
 
         if (swatch.Sample is { Length: > 0 } sample)
             tile.Child = new TextBlock
             {
                 Text = sample,
-                FontSize = metrics.FontSize,
                 FontWeight = FontWeight.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 Foreground = swatch.Foreground is { } ink && Color.TryParse(ink, out var colour) ? new SolidColorBrush(colour) : Brushes.Black,
-            };
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
         if (swatch.Caption is not { Length: > 0 } caption) return tile;
 
@@ -203,7 +200,7 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
             Children =
             {
                 tile,
-                new TextBlock { Text = caption, FontSize = metrics.FontSizeSmall, HorizontalAlignment = HorizontalAlignment.Center }
+                new TextBlock { Text = caption, HorizontalAlignment = HorizontalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             },
         };
@@ -213,9 +210,9 @@ public sealed class SwatchStrip : UserControl, INaturalWidth
 public sealed record SwatchStripField(string Key, string Label, IReadOnlyList<Swatch> Swatches, string? Initial = null, bool AllowCustom = true)
     : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var strip = new SwatchStrip(Swatches, texts, metrics, Label, Initial, AllowCustom);
+        var strip = new SwatchStrip(Swatches, texts, Label, Initial, AllowCustom);
         return new FormFieldEditor(strip, () => strip.Value ?? string.Empty) { Observe = changed => strip.Changed += (_, _) => changed() };
     }
 }

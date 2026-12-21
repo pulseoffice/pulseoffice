@@ -27,6 +27,7 @@ public sealed class PptxDeckTableMapper
 
     private const string NumberNamespace = "urn:pulseoffice:table";
 
+    private readonly OoxmlRangeLinkMapper _rangeLinks = new();
     private const string RangeLinkUri = "{3F7B2C14-9D5E-4A61-B8C0-6E1D2A4F7B35}";
 
     private readonly TableNumberColumns _numberColumns = new();
@@ -243,9 +244,7 @@ public sealed class PptxDeckTableMapper
     private D.ExtensionList RangeLinkExtension(SheetRangeLink link)
     {
         var element = new OpenXmlUnknownElement("pt", "rangeLink", NumberNamespace);
-        element.SetAttribute(new OpenXmlAttribute("source", string.Empty, link.Source));
-        element.SetAttribute(new OpenXmlAttribute("sheet", string.Empty, link.Sheet));
-        element.SetAttribute(new OpenXmlAttribute("range", string.Empty, link.Range));
+        _rangeLinks.Fill(element, link);
         var extension = new D.Extension { Uri = RangeLinkUri };
         extension.AppendChild(element);
         return new D.ExtensionList(extension);
@@ -257,11 +256,7 @@ public sealed class PptxDeckTableMapper
             .Where(extension => extension.Uri?.Value == RangeLinkUri)
             .SelectMany(extension => extension.ChildElements)
             .FirstOrDefault(child => child.LocalName == "rangeLink" && child.NamespaceUri == NumberNamespace);
-        if (element is null) return null;
-        var attributes = element.GetAttributes();
-        string Value(string name) => attributes.FirstOrDefault(attribute => attribute.LocalName == name).Value ?? string.Empty;
-        var link = new SheetRangeLink(Value("source"), Value("sheet"), Value("range"));
-        return link.IsComplete ? link : null;
+        return element is null ? null : _rangeLinks.From(element);
     }
 
     private TableCellNumber? NumberOf(D.TableCell cell, int row, int column)

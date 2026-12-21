@@ -40,24 +40,22 @@ public sealed class UpdateOfferView : UserControl, IDialogContent, IDialogFooter
 
     public bool CanClose => !_busy;
 
-    public UpdateOfferView(UpdateOffer offer, ITextCatalog texts, UpdateInstallation install, InterfaceDensity density = InterfaceDensity.Compact)
+    public UpdateOfferView(UpdateOffer offer, ITextCatalog texts, UpdateInstallation install)
     {
         ArgumentNullException.ThrowIfNull(offer);
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _install = install ?? throw new ArgumentNullException(nameof(install));
 
-        var metrics = DesignTokens.For(density);
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         layout.Children.Add(new TextBlock
         {
             Text = texts.Format("updates.offer.headline", offer.Version),
-            FontSize = metrics.FontSize * 1.5,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize * 1.5).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
-        layout.Children.Add(Line(texts.Format("updates.offer.current", offer.CurrentVersion), metrics, Palette.Keys.TextSecondary));
+        layout.Children.Add(Line(texts.Format("updates.offer.current", offer.CurrentVersion), Palette.Keys.TextSecondary));
 
         if (offer.Notes.Count > 0)
             layout.Children.Add(new Border
@@ -65,23 +63,24 @@ public sealed class UpdateOfferView : UserControl, IDialogContent, IDialogFooter
                 Child = new ScrollViewer
                 {
                     MaxHeight = 260,
-                    Content = Notes(offer.Notes, metrics),
+                    Content = Notes(offer.Notes),
                 },
-                Padding = new Thickness(metrics.SpacingMedium),
-                CornerRadius = new CornerRadius(metrics.RadiusTight),
-            }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
+            }
+                .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+                .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+                .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
 
-        layout.Children.Add(Line(texts[offer.Installable ? "updates.offer.installNote" : "updates.offer.manualNote"], metrics, Palette.Keys.TextSecondary));
+        layout.Children.Add(Line(texts[offer.Installable ? "updates.offer.installNote" : "updates.offer.manualNote"], Palette.Keys.TextSecondary));
 
         _progress = new ProgressBar { Minimum = 0, Maximum = 1, Height = 6, IsVisible = false, HorizontalAlignment = HorizontalAlignment.Stretch };
-        _status = Line(string.Empty, metrics, Palette.Keys.TextSecondary);
+        _status = Line(string.Empty, Palette.Keys.TextSecondary);
         _status.IsVisible = false;
         layout.Children.Add(_progress);
         layout.Children.Add(_status);
 
         Content = layout;
 
-        var footer = new DialogFooter(density)
+        var footer = new DialogFooter()
             .WithCancel(texts["updates.offer.skip"], () => Finish(UpdateChoice.Skip))
             .WithAction(texts["updates.offer.later"], () => Finish(UpdateChoice.Later));
         Footer = offer.Installable
@@ -133,19 +132,20 @@ public sealed class UpdateOfferView : UserControl, IDialogContent, IDialogFooter
         base.OnDetachedFromVisualTree(e);
     }
 
-    private static StackPanel Notes(IReadOnlyList<ReleaseNotesBlock> blocks, DesignTokens.Metrics metrics)
+    private static StackPanel Notes(IReadOnlyList<ReleaseNotesBlock> blocks)
     {
-        var panel = new StackPanel { Spacing = metrics.SpacingSmall };
+        var panel = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         foreach (var block in blocks)
         {
             var text = new SelectableTextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                FontSize = block.Kind == ReleaseNotesBlockKind.Heading ? metrics.FontSize * 1.15 : metrics.FontSize,
                 FontWeight = block.Kind == ReleaseNotesBlockKind.Heading ? FontWeight.SemiBold : FontWeight.Normal,
-                Margin = block.Kind == ReleaseNotesBlockKind.Bullet ? new Thickness(metrics.SpacingMedium, 0, 0, 0) : default,
                 Inlines = [],
-            }.Themed(SelectableTextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+            }
+                .Sized(SelectableTextBlock.FontSizeProperty, m => block.Kind == ReleaseNotesBlockKind.Heading ? m.FontSize * 1.15 : m.FontSize)
+                .Sized(SelectableTextBlock.MarginProperty, m => block.Kind == ReleaseNotesBlockKind.Bullet ? new Thickness(m.SpacingMedium, 0, 0, 0) : default)
+                .Themed(SelectableTextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
             if (block.Kind == ReleaseNotesBlockKind.Bullet) text.Inlines!.Add(new Avalonia.Controls.Documents.Run("• "));
             foreach (var span in block.Spans)
                 text.Inlines!.Add(new Avalonia.Controls.Documents.Run(span.Text) { FontWeight = span.Bold ? FontWeight.Bold : text.FontWeight });
@@ -155,6 +155,6 @@ public sealed class UpdateOfferView : UserControl, IDialogContent, IDialogFooter
         return panel;
     }
 
-    private static TextBlock Line(string text, DesignTokens.Metrics metrics, string brush) =>
-        new TextBlock { Text = text, FontSize = metrics.FontSize, TextWrapping = TextWrapping.Wrap }.Themed(TextBlock.ForegroundProperty, brush);
+    private static TextBlock Line(string text, string brush) =>
+        new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, brush);
 }

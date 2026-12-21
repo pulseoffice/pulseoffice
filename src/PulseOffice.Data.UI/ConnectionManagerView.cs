@@ -22,7 +22,6 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     private readonly DatabaseProviderRegistry _providers;
     private readonly IIconCatalog? _icons;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly IDialogParts _parts;
     private readonly IReadOnlyList<DatabaseProviderKind> _kinds;
 
@@ -56,6 +55,10 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     private readonly TextBox _password = new() { PasswordChar = '•' };
     private readonly CheckBox _secretInFile = new();
     private readonly TextBlock _secretWarning = new() { TextWrapping = TextWrapping.Wrap };
+    private const double OutcomeLines = 4;
+
+    private Control? _test;
+
     private readonly TextBlock _outcome = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _caption = new();
 
@@ -74,7 +77,6 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         DatabaseProviderRegistry providers,
         ITextCatalog texts,
         IIconCatalog? icons = null,
-        InterfaceDensity density = InterfaceDensity.Compact,
         IDatabaseProviderNames? providerNames = null,
         IConnectionIds? ids = null,
         ILogger? logger = null,
@@ -88,8 +90,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         _providers = providers ?? throw new ArgumentNullException(nameof(providers));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _icons = icons;
-        _metrics = DesignTokens.For(density);
-        _parts = new DialogParts(_metrics, icons);
+        _parts = new DialogParts(icons);
         _kinds = [.. Enum.GetValues<DatabaseProviderKind>().Where(_providers.IsAvailable)];
 
         Content = Build();
@@ -107,9 +108,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         {
             ColumnDefinitions = new ColumnDefinitions("200,*"),
             RowDefinitions = new RowDefinitions("*,Auto"),
-            ColumnSpacing = _metrics.SpacingMedium,
-            Height = 340,
-        };
+        }.Sized(Grid.HeightProperty, m => 400 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         var sidebar = Sidebar();
         Grid.SetColumn(sidebar, 0);
@@ -118,16 +117,18 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         var editor = Editor();
         Grid.SetColumn(editor, 1);
 
-        _outcome.FontSize = _metrics.FontSizeSmall;
-        _outcome.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
+        _outcome.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _outcome.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        Grid.SetColumn(_outcome, 1);
-        Grid.SetRow(_outcome, 1);
+        var outcome = new ScrollViewer { Content = _outcome }
+            .Sized(ScrollViewer.MaxHeightProperty, m => OutcomeLines * m.FontSizeSmall * 1.4)
+            .Sized(ScrollViewer.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        Grid.SetColumn(outcome, 1);
+        Grid.SetRow(outcome, 1);
 
         layout.Children.Add(sidebar);
         layout.Children.Add(editor);
-        layout.Children.Add(_outcome);
+        layout.Children.Add(outcome);
 
         return layout;
     }
@@ -139,10 +140,11 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         var caption = new TextBlock
         {
             Text = _texts["data.connections.list"].ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
             LetterSpacing = 0.6,
-            Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _list.SelectionChanged += (_, _) =>
         {
@@ -154,33 +156,32 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
 
         actions.Children.Add(_parts.Quiet(_texts["data.connections.new"], "ui.add", () => Edit(null)));
         actions.Children.Add(_parts.Quiet(_texts["data.connections.remove"], "ui.close", () => AskRemoval(Selected())));
 
         _removalQuestion.TextWrapping = TextWrapping.Wrap;
-        _removal.Spacing = _metrics.SpacingSmall;
-        _removal.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
+        _removal.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        _removal.Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         _removal.IsVisible = false;
         _removal.Children.Add(_removalQuestion);
         _removal.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             Children =
             {
                 _parts.Accented(_texts["data.connections.remove"], () => _ = AttemptAsync(RemoveAsync)),
                 _parts.Quiet(_texts["prompt.cancel"], null, () => AskRemoval(null)),
             },
-        });
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall));
         Grid.SetRow(_removal, 3);
         layout.Children.Add(_removal);
 
         Grid.SetRow(caption, 0);
-        var frame = new PanelListFrame(_metrics, _list);
+        var frame = new PanelListFrame(_list);
         Grid.SetRow(frame, 1);
         Grid.SetRow(actions, 2);
 
@@ -193,10 +194,10 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
     private Control Editor()
     {
-        var layout = new StackPanel { Spacing = _metrics.SpacingMedium };
+        var settings = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         _caption.FontWeight = FontWeight.SemiBold;
-        _caption.FontSize = _metrics.FontSize;
+        _caption.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
         _provider.ItemsSource = _kinds.Select(_providerNames.Of).ToList();
         _provider.SelectedIndex = _kinds.Count > 0 ? 0 : -1;
@@ -213,7 +214,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
             if (_dsn.SelectedItem is string name) _connectionString.Text = "DSN=" + name;
         };
 
-        var fields = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var fields = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         fields.Children.Add(_parts.Field(_texts["data.connections.name"], _name));
         fields.Children.Add(_parts.Field(_texts["data.connections.provider"], _provider));
@@ -225,8 +226,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         var credentials = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,*"),
-            ColumnSpacing = _metrics.SpacingMedium,
-        };
+        }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         var user = _parts.Field(_texts["data.connections.user"], _user);
         var password = _parts.Field(_texts["data.connections.password"], _password);
@@ -242,34 +242,39 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         _secretInFile.Content = _texts["data.connections.infile"];
         _secretInFile.IsCheckedChanged += (_, _) => UpdateWarning();
 
-        _secretWarning.FontSize = _metrics.FontSizeSmall;
+        _secretWarning.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _secretWarning.Text = _texts["data.connections.infile.warning"];
         _secretWarning.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
         _warningStrip = new Border
         {
             Child = _secretWarning,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             IsVisible = false,
-        };
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         _warningStrip.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         actions.Children.Add(_parts.Accented(_texts["data.connections.save"], () => _ = AttemptAsync(SaveAsync)));
-        actions.Children.Add(_parts.Framed(_texts["data.connections.test"], () => _ = AttemptAsync(TestAsync)));
+        _test = _parts.Framed(_texts["data.connections.test"], () => _ = AttemptAsync(TestAsync));
+        actions.Children.Add(_test);
+        actions.Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
 
-        layout.Children.Add(_caption);
-        layout.Children.Add(fields);
-        layout.Children.Add(_secretInFile);
-        layout.Children.Add(_warningStrip);
+        settings.Children.Add(_caption);
+        settings.Children.Add(fields);
+        settings.Children.Add(_secretInFile);
+        settings.Children.Add(_warningStrip);
+
+        var layout = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(actions, Dock.Bottom);
         layout.Children.Add(actions);
+        layout.Children.Add(new ScrollViewer { Content = settings });
 
         return layout;
     }
@@ -310,7 +315,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
     private async Task SaveAsync()
     {
-        if (_name.Text is not { Length: > 0 } name || _provider.SelectedIndex < 0) return;
+        if (!IsNamed(out var name) || _provider.SelectedIndex < 0) return;
 
         var id = _editing ?? _ids.NewId(name, _connections.All.Select(known => known.Id));
         var secured = _password.Text is { Length: > 0 } || _connections.Find(id)?.CredentialKey is not null;
@@ -377,7 +382,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
     private async Task TestAsync()
     {
-        if (_provider.SelectedIndex < 0 || _name.Text is not { Length: > 0 }) return;
+        if (!IsNamed(out _) || _provider.SelectedIndex < 0) return;
 
         await SaveAsync().ConfigureAwait(true);
 
@@ -385,8 +390,9 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         _outcome.Text = _texts["data.connections.testing"];
 
-        var test = await _providers.Get(descriptor.Provider)
-            .TestConnectionAsync(descriptor, CancellationToken.None).ConfigureAwait(true);
+        var provider = _providers.Get(descriptor.Provider);
+        var test = await RunTestAsync(() => provider.TestConnectionAsync(descriptor, CancellationToken.None)).ConfigureAwait(true);
+        if (_editing != id) return;
 
         if (!test.Reachable) _logger.LogWarning("Connection test for provider {Provider} failed: {Failure}", descriptor.Provider, test.Failure ?? "connection not open");
         _outcome.Text = test.Reachable
@@ -394,6 +400,28 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
             : test.Failure is { Length: > 0 } failure
                 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.failedBecause"], failure)
                 : _texts["data.connections.failed"];
+    }
+
+    private async Task<T> RunTestAsync<T>(Func<Task<T>> test)
+    {
+        if (_test is not null) _test.IsEnabled = false;
+        try
+        {
+            return await Task.Run(test).ConfigureAwait(true);
+        }
+        finally
+        {
+            if (_test is not null) _test.IsEnabled = true;
+        }
+    }
+
+    private bool IsNamed(out string name)
+    {
+        name = _name.Text?.Trim() ?? string.Empty;
+        if (name.Length > 0) return true;
+        _outcome.Text = _texts["data.connections.nameNeeded"];
+        _name.Focus();
+        return false;
     }
 
     private async Task AttemptAsync(Func<Task> work)

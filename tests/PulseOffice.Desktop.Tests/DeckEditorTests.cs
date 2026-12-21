@@ -772,6 +772,19 @@ public sealed class DeckEditorTests : IDisposable
             string[] Texts() => [.. presenter.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Select(block => block.Text ?? string.Empty)];
             Assert.Contains("Saluta il pubblico", Texts());
             Assert.Contains("1 / 2", Texts());
+
+            var picker = presenter.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Last();
+            picker.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            var menu = picker.ContextMenu!;
+            Assert.True(menu.IsOpen);
+            Assert.True(Avalonia.Controls.ResourceNodeExtensions.TryFindResource(presenter, "MenuFlyoutPresenterBackground", out var surface));
+            var back = ((Avalonia.Media.ISolidColorBrush)surface!).Color;
+            Assert.All(menu.Items.OfType<Avalonia.Controls.MenuItem>(), item =>
+                Assert.True(new PulseOffice.UI.Theming.WcagColorContrast().Ratio(((Avalonia.Media.ISolidColorBrush)item.Foreground!).Color, back) >= 4.5, $"{item.Foreground} {back}"));
+            menu.Close();
+            Dispatcher.UIThread.RunJobs();
+
             Assert.All(presenter.GetVisualDescendants().OfType<Avalonia.Controls.Button>(), button => Assert.False(string.IsNullOrWhiteSpace(Avalonia.Automation.AutomationProperties.GetName(button))));
 
             Press(window, Key.P);

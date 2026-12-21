@@ -60,9 +60,9 @@ public sealed record TextToColumnsField(
 
     public Action<TextToColumnsEditor>? Attached { get; init; }
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new TextToColumnsEditor(this, texts, metrics);
+        var editor = new TextToColumnsEditor(this, texts);
         Attached?.Invoke(editor);
         return new FormFieldEditor(editor, () => editor.Choice, Labelled: false) { Observe = touched => editor.Changed += (_, _) => touched() };
     }
@@ -73,7 +73,6 @@ public sealed class TextToColumnsEditor : UserControl
     private const int PreviewColumns = 12;
 
     private readonly TextToColumnsField _field;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ITextCatalog _texts;
     private readonly CheckBox _tab;
     private readonly CheckBox _semicolon;
@@ -93,11 +92,10 @@ public sealed class TextToColumnsEditor : UserControl
     private readonly TextBlock _summary;
     private IReadOnlyList<string> _sample;
 
-    public TextToColumnsEditor(TextToColumnsField field, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public TextToColumnsEditor(TextToColumnsField field, ITextCatalog texts)
     {
         _field = field ?? throw new ArgumentNullException(nameof(field));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
         _sample = field.Sample;
         var initial = field.Initial ?? new TextToColumnsChoice(false, true, false, false, string.Empty, false, TextQualifier.Double, true);
 
@@ -141,7 +139,7 @@ public sealed class TextToColumnsEditor : UserControl
         Avalonia.Automation.AutomationProperties.SetName(_breaks, texts["textToColumns.breaks"]);
         _breaks.TextChanged += (_, _) => Update();
 
-        _summary = new TextBlock { FontSize = metrics.FontSizeSmall }
+        _summary = new TextBlock().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var separators = new WrapPanel { Orientation = Orientation.Horizontal };
@@ -149,20 +147,18 @@ public sealed class TextToColumnsEditor : UserControl
         separators.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             Children = { _otherOn, _other },
-        });
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall));
 
         var qualifierRow = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             Children =
             {
-                new TextBlock { Text = texts["textToColumns.qualifier"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize },
+                new TextBlock { Text = texts["textToColumns.qualifier"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
                 _qualifier,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var options = new WrapPanel { Orientation = Orientation.Horizontal };
         options.Children.Add(_merge);
@@ -171,7 +167,6 @@ public sealed class TextToColumnsEditor : UserControl
         var preview = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             ClipToBounds = true,
             Child = new ScrollViewer
             {
@@ -179,36 +174,32 @@ public sealed class TextToColumnsEditor : UserControl
                 HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
                 Content = _preview,
             },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         _delimitedOptions = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             Children = { Caption(texts["tools.separators"]), separators, qualifierRow },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         _fixedOptions = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             Children = { Caption(texts["textToColumns.breaks"]), _breaks },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         _mode.SelectionChanged += (_, _) => Update();
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             Children =
             {
                 new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Spacing = metrics.SpacingSmall,
                     Children =
                     {
-                        new TextBlock { Text = texts["textToColumns.mode"], VerticalAlignment = VerticalAlignment.Center, FontSize = metrics.FontSize },
+                        new TextBlock { Text = texts["textToColumns.mode"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
                         _mode,
                     },
-                },
+                }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
                 _delimitedOptions,
                 _fixedOptions,
                 options,
@@ -216,7 +207,7 @@ public sealed class TextToColumnsEditor : UserControl
                 preview,
                 _summary,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         Update();
     }
@@ -259,9 +250,9 @@ public sealed class TextToColumnsEditor : UserControl
         {
             Content = label,
             IsChecked = value,
-            Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-            FontSize = _metrics.FontSize,
-        };
+        }
+            .Sized(CheckBox.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0))
+            .Sized(CheckBox.FontSizeProperty, m => m.FontSize);
         box.IsCheckedChanged += (_, _) => Update();
         return box;
     }
@@ -269,9 +260,8 @@ public sealed class TextToColumnsEditor : UserControl
     private TextBlock Caption(string text) => new TextBlock
     {
         Text = text,
-        FontSize = _metrics.FontSizeSmall,
         FontWeight = FontWeight.SemiBold,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     public event EventHandler? Changed;
 
@@ -315,9 +305,8 @@ public sealed class TextToColumnsEditor : UserControl
         {
             ItemsSource = Enum.GetValues<SplitColumnType>().Select(type => _texts["textToColumns.type." + type.ToString().ToLowerInvariant()]).ToList(),
             SelectedIndex = (int)_types[column],
-            FontSize = _metrics.FontSizeSmall,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-        };
+        }.Sized(ComboBox.FontSizeProperty, m => m.FontSizeSmall);
         Avalonia.Automation.AutomationProperties.SetName(box, _texts.Format("textToColumns.type.column", CellAddress.ColumnName(_field.Range.Start.Column + column)));
         box.SelectionChanged += (_, _) =>
         {
@@ -334,17 +323,15 @@ public sealed class TextToColumnsEditor : UserControl
         var block = new Border
         {
             BorderThickness = new Thickness(0, 0, 1, 1),
-            Padding = new Thickness(_metrics.SpacingSmall, 2),
             MinWidth = 56,
             Child = new TextBlock
             {
                 Text = text,
-                FontSize = _metrics.FontSizeSmall + 0.5,
                 FontWeight = header ? FontWeight.SemiBold : FontWeight.Normal,
                 MaxWidth = 200,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-            },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5),
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 2)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         if (header) block.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
 

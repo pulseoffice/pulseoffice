@@ -126,7 +126,7 @@ public sealed partial class ChartRenderer
         DrawTitle(scene.Text, context, definition, bounds);
         scene.Legend.Paint(context, definition.Legend, items, area, plot, bounds);
 
-        var frame = new Plots.ChartFrame(context, definition, data, plot, bounds, scene.Text.Culture, scene.Text.Ink.Muted, scene.Text.Ink);
+        var frame = new Plots.ChartFrame(context, definition, data, plot, bounds, scene.Text.Culture, scene.Text.Ink.Muted, scene.Text.Ink) { Sketch = thumbnail };
         var horizontal = painter.HorizontalAxis(definition.Type);
         double? categoryLine = null;
 

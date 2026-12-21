@@ -674,6 +674,7 @@ internal sealed class OdsTableReader(TableRows rows, TableCells cells, OdsCellRe
 internal sealed class OdsNamedExpressionReader
 {
     private readonly OdfTableFormulas _tableFormulas = new();
+    private readonly PulseOffice.Sheets.Engine.Operations.SolverNames _solver = new();
 
     public void Read(XDocument content, Workbook workbook)
     {
@@ -688,6 +689,13 @@ internal sealed class OdsNamedExpressionReader
 
     private void Read(XElement container, Workbook workbook, string? scope)
     {
+        var solver = new List<DefinedName>();
+        void Define(DefinedName name)
+        {
+            if (name.Scope is not null && _solver.Claims(name.Name)) solver.Add(name);
+            else workbook.DefineName(name);
+        }
+
         foreach (var element in container.Elements())
         {
             if (element.Attribute(Namespaces.Table + "name")?.Value is not { Length: > 0 } name) continue;
@@ -695,20 +703,23 @@ internal sealed class OdsNamedExpressionReader
 
             if (_tableFormulas.Read(element) is { } structured)
             {
-                workbook.DefineName(new DefinedName(name, structured.TrimStart('='), scope));
+                Define(new DefinedName(name, structured.TrimStart('='), scope));
                 continue;
             }
 
             if (element.Name == Namespaces.Table + "named-range")
             {
                 if (element.Attribute(Namespaces.Table + "cell-range-address")?.Value is { Length: > 0 } address)
-                    workbook.DefineName(new DefinedName(name, FromBase(Internal(address), element), scope));
+                    Define(new DefinedName(name, FromBase(Internal(address), element), scope));
                 continue;
             }
 
             if ((element.Attribute(Namespaces.Table + "expression") ?? element.Attribute(Namespaces.Of + "expression"))?.Value is { Length: > 0 } expression)
-                workbook.DefineName(new DefinedName(name, FromBase((new OdfFormulaSyntax().ToInternal(expression) ?? expression).TrimStart('='), element), scope));
+                Define(new DefinedName(name, FromBase((new OdfFormulaSyntax().ToInternal(expression) ?? expression).TrimStart('='), element), scope));
         }
+
+        if (scope is not null && solver.Count > 0 && workbook.FindSheet(scope) is { } sheet)
+            sheet.Solver = _solver.Read(workbook, workbook.IndexOf(sheet), solver);
     }
 
     private string FromBase(string expression, XElement element)

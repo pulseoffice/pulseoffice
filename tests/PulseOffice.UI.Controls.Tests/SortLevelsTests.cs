@@ -54,7 +54,7 @@ public sealed class SortLevelsTests
                 CustomOrders = ["lun, mar, mer, …"],
                 Initial = [new SortLevel(2)],
             },
-            _texts, new DataDialogIcons(), DesignTokens.For(InterfaceDensity.Compact));
+            _texts, new DataDialogIcons());
         var window = new Window { Width = 700, Height = 500, Content = view };
         window.Show();
         Dispatcher.UIThread.RunJobs();

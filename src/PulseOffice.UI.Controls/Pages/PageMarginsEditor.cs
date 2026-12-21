@@ -80,7 +80,7 @@ public sealed class MarginPresetPainter(IPageSketchLayout layout) : IThumbnailPa
 
 public interface IPageMarginsEditors
 {
-    PageMarginsEditor Create(PageMargins initial, string unit, bool offerMirrored, DesignTokens.Metrics metrics);
+    PageMarginsEditor Create(PageMargins initial, string unit, bool offerMirrored);
 }
 
 public sealed class PageMarginsEditors(
@@ -90,8 +90,8 @@ public sealed class PageMarginsEditors(
     IMeasureUnits units,
     ITextCatalog texts) : IPageMarginsEditors
 {
-    public PageMarginsEditor Create(PageMargins initial, string unit, bool offerMirrored, DesignTokens.Metrics metrics) =>
-        new(initial, unit, presets.Presets(unit, offerMirrored), presets, new MarginPresetPainter(layout), navigator, units, texts, metrics);
+    public PageMarginsEditor Create(PageMargins initial, string unit, bool offerMirrored) =>
+        new(initial, unit, presets.Presets(unit, offerMirrored), presets, new MarginPresetPainter(layout), navigator, units, texts);
 }
 
 public sealed class PageMarginsEditor : UserControl
@@ -112,7 +112,7 @@ public sealed class PageMarginsEditor : UserControl
     public PageMarginsEditor(
         PageMargins initial, string unit, IReadOnlyList<MarginPreset> presets, IMarginPresetCatalog catalog,
         IThumbnailPainter<MarginPreset> painter, IGalleryNavigator navigator, IMeasureUnits units,
-        ITextCatalog texts, DesignTokens.Metrics metrics)
+        ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(initial);
         ArgumentNullException.ThrowIfNull(texts);
@@ -124,14 +124,13 @@ public sealed class PageMarginsEditor : UserControl
         _gallery = new ThumbnailGallery<MarginPreset>(
             [.. presets.Select(preset => new ThumbnailGalleryItem<MarginPreset>(preset, texts[$"page.margins.{preset.Key}"]))],
             painter, navigator,
-            new ThumbnailGalleryOptions { TileWidth = 62, ThumbnailHeight = 60, Columns = 5, AccessibleName = texts["page.margins.presets"] },
-            metrics);
+            new ThumbnailGalleryOptions { TileWidth = 62, ThumbnailHeight = 60, Columns = 5, AccessibleName = texts["page.margins.presets"] });
         _gallery.SelectionChanged += (_, preset) => Apply(preset.Margins);
 
         MeasureField Field(string key, double value)
         {
             var field = new MeasureField(new MeasureEntry(new MeasureOptions(unit, 0, units.Find("cm") is { } cm && units.Find(unit) is { } target ? units.Convert(50, cm, target) : 50, unit == "cm" ? 0.1 : 1), units, culture),
-                value, texts, metrics, texts[key], boxWidth: 48)
+                value, texts, texts[key], boxWidth: 48)
             {
                 HorizontalAlignment = HorizontalAlignment.Left,
             };
@@ -154,15 +153,15 @@ public sealed class PageMarginsEditor : UserControl
                 new ColumnDefinition(GridLength.Auto),
             ],
             RowDefinitions = new RowDefinitions("Auto,Auto"),
-            ColumnSpacing = metrics.SpacingMedium,
-            RowSpacing = metrics.SpacingSmall,
-        };
-        Place(grid, texts["page.margins.top"], _top, 0, 0, metrics);
-        Place(grid, texts["page.margins.bottom"], _bottom, 0, 2, metrics);
-        Place(grid, texts[initial.Mirrored ? "page.margins.inner" : "page.margins.left"], _left, 1, 0, metrics);
-        Place(grid, texts[initial.Mirrored ? "page.margins.outer" : "page.margins.right"], _right, 1, 2, metrics);
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium)
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall);
+        Place(grid, texts["page.margins.top"], _top, 0, 0);
+        Place(grid, texts["page.margins.bottom"], _bottom, 0, 2);
+        Place(grid, texts[initial.Mirrored ? "page.margins.inner" : "page.margins.left"], _left, 1, 0);
+        Place(grid, texts[initial.Mirrored ? "page.margins.outer" : "page.margins.right"], _right, 1, 2);
 
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         layout.Children.Add(_gallery);
         layout.Children.Add(grid);
         MinWidth = EditorWidth;
@@ -203,9 +202,9 @@ public sealed class PageMarginsEditor : UserControl
         else _gallery.Select(-1);
     }
 
-    private void Place(Grid grid, string label, Control field, int row, int column, DesignTokens.Metrics metrics)
+    private void Place(Grid grid, string label, Control field, int row, int column)
     {
-        var caption = new TextBlock { Text = label, FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }
+        var caption = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetRow(caption, row);
         Grid.SetColumn(caption, column);
@@ -219,9 +218,9 @@ public sealed class PageMarginsEditor : UserControl
 public sealed record PageMarginsField(string Key, string Label, PageMargins Initial, string Unit, bool OfferMirrored, IPageMarginsEditors Editors)
     : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = Editors.Create(Initial, Unit, OfferMirrored, metrics);
+        var editor = Editors.Create(Initial, Unit, OfferMirrored);
         return new FormFieldEditor(editor, () => editor.Margins, Labelled: false) { Observe = changed => editor.Changed += (_, _) => changed() };
     }
 }

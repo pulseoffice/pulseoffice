@@ -32,28 +32,25 @@ public sealed class TableLookOptionsView : UserControl, IDialogContent, IDialogF
 
     public event EventHandler<object?>? Completed;
 
-    public TableLookOptionsView(ITextCatalog texts, bool headerRow, TableBanding banding, InterfaceDensity density = InterfaceDensity.Compact)
+    public TableLookOptionsView(ITextCatalog texts, bool headerRow, TableBanding banding)
     {
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
-        _options = new TableLookOptions(texts, headerRow, banding, metrics.FontSize, new Thickness(0, 0, metrics.SpacingLarge, metrics.SpacingSmall));
-        _footer = new DialogFooter(density)
+        _options = new TableLookOptions(texts, headerRow, banding, m => new Thickness(0, 0, m.SpacingLarge, m.SpacingSmall));
+        _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], Confirm, primary: true);
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock
                 {
                     Text = texts["table.style.optionsExplanation"],
-                    FontSize = metrics.FontSize,
                     TextWrapping = TextWrapping.Wrap,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _options,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
     }
 
     public Control? Footer => _footer;

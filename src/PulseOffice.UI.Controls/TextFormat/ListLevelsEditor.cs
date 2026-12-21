@@ -16,7 +16,7 @@ namespace PulseOffice.UI.Controls.TextFormat;
 
 public interface IListLevelsEditors
 {
-    ListLevelsEditor Create(ListFormatRequest request, DesignTokens.Metrics metrics);
+    ListLevelsEditor Create(ListFormatRequest request);
 }
 
 public sealed class ListLevelsEditors(
@@ -29,8 +29,8 @@ public sealed class ListLevelsEditors(
     ITextCatalog texts,
     IListPictureChooser pictures) : IListLevelsEditors
 {
-    public ListLevelsEditor Create(ListFormatRequest request, DesignTokens.Metrics metrics) =>
-        new(request, new ListLevelsEditorServices(presets, new ListPresetPainter(rows), navigator, units, dialogs, icons, texts, pictures), metrics);
+    public ListLevelsEditor Create(ListFormatRequest request) =>
+        new(request, new ListLevelsEditorServices(presets, new ListPresetPainter(rows), navigator, units, dialogs, icons, texts, pictures));
 }
 
 public sealed record ListLevelsEditorServices(
@@ -75,7 +75,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
     private bool _loading;
     private ListBulletPicture? _shownPicture;
 
-    public ListLevelsEditor(ListFormatRequest request, ListLevelsEditorServices services, DesignTokens.Metrics metrics)
+    public ListLevelsEditor(ListFormatRequest request, ListLevelsEditorServices services)
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _services = services ?? throw new ArgumentNullException(nameof(services));
@@ -95,8 +95,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
                 }))],
             services.Painter,
             services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = GalleryTileWidth, ThumbnailHeight = 52, Columns = 4, Scrolls = true, BandHeight = 236, AccessibleName = texts["textFormat.list.gallery"] },
-            metrics);
+            new ThumbnailGalleryOptions { TileWidth = GalleryTileWidth, ThumbnailHeight = 52, Columns = 4, Scrolls = true, BandHeight = 236, AccessibleName = texts["textFormat.list.gallery"] });
         _gallery.SelectionChanged += (_, preset) => Choose(preset);
 
         _levelList = new ListBox
@@ -125,13 +124,13 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         _prefix.TextChanged += (_, _) => Edit(level => level with { Prefix = _prefix.Text ?? string.Empty });
         _suffix.TextChanged += (_, _) => Edit(level => level with { Suffix = _suffix.Text ?? string.Empty });
         _separator.TextChanged += (_, _) => Edit(level => level with { Separator = _separator.Text ?? string.Empty });
-        _start = new NumberBox(new NumberEntry(new NumericBounds(0, 9999), true, culture), 1, metrics, boxWidth: 72);
+        _start = new NumberBox(new NumberEntry(new NumericBounds(0, 9999), true, culture), 1, boxWidth: 72);
         _start.ValueCommitted += (_, value) => Edit(level => level with { Start = (int)Math.Round(value) });
-        _display = new NumberBox(new NumberEntry(new NumericBounds(1, Math.Max(1, request.Levels.Count)), true, culture), 1, metrics, boxWidth: 72);
+        _display = new NumberBox(new NumberEntry(new NumericBounds(1, Math.Max(1, request.Levels.Count)), true, culture), 1, boxWidth: 72);
         _display.ValueCommitted += (_, value) => Edit(level => level with { DisplayLevels = (int)Math.Round(value) });
-        _indent = Measure(texts["textFormat.list.indent"], metrics, culture);
+        _indent = Measure(texts["textFormat.list.indent"], culture);
         _indent.ValueCommitted += (_, value) => Edit(level => level with { Indent = value });
-        _hanging = Measure(texts["textFormat.list.hanging"], metrics, culture);
+        _hanging = Measure(texts["textFormat.list.hanging"], culture);
         _hanging.ValueCommitted += (_, value) => Edit(level => level with { Hanging = value });
 
         _follow = Choice([.. Enum.GetValues<ListLabelSpacing>().Select(value => texts[$"textFormat.list.follow.{value.ToString().ToLowerInvariant()}"])], texts["textFormat.list.follow"]);
@@ -141,10 +140,10 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         _restart = Choice([texts["textFormat.list.restart.always"], texts["textFormat.list.restart.never"]], texts["textFormat.list.restart"]);
         _restart.SelectionChanged += (_, _) => Edit(level => level with { RestartAfter = RestartOf(_restart.SelectedIndex) });
 
-        var details = new DialogSection(texts["textFormat.list.section.level"], metrics);
+        var details = new DialogSection(texts["textFormat.list.section.level"]);
         details.Add(texts["textFormat.list.numbering"], _numbering, editorWidth: 180);
-        _bulletRow = details.Add(texts["textFormat.list.bullet"], BulletEditor(texts, metrics), editorWidth: 180);
-        if (request.Offers(ListFeatures.Picture)) _pictureRow = details.Add(texts["textFormat.list.picture"], PictureEditor(texts, metrics), editorWidth: 220);
+        _bulletRow = details.Add(texts["textFormat.list.bullet"], BulletEditor(texts), editorWidth: 180);
+        if (request.Offers(ListFeatures.Picture)) _pictureRow = details.Add(texts["textFormat.list.picture"], PictureEditor(texts), editorWidth: 220);
         if (request.Offers(ListFeatures.Affixes))
         {
             _numberRows.Add(details.Add(texts["textFormat.list.prefix"], _prefix, editorWidth: 120));
@@ -157,7 +156,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
             AutomationProperties.SetName(_separator, texts["textFormat.list.separator"]);
             _numberRows.Add(details.Add(texts["textFormat.list.separator"], _separator, editorWidth: 120));
         }
-        var position = new DialogSection(null, metrics);
+        var position = new DialogSection(null);
         if (request.Offers(ListFeatures.Alignment)) _numberRows.Add(position.Add(texts["textFormat.list.alignment"], _alignment, editorWidth: 160));
         if (request.Offers(ListFeatures.Restart)) _numberRows.Add(details.Add(texts["textFormat.list.restart"], _restart, editorWidth: 180));
         if (request.Offers(ListFeatures.Follow)) position.Add(texts["textFormat.list.follow"], _follow, editorWidth: 160);
@@ -167,13 +166,13 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
             position.Add(texts["textFormat.list.hanging"], _hanging, editorWidth: 160);
         }
 
-        var lower = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
+        var lower = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetIsSharedSizeScope(lower, true);
-        var levelColumn = new StackPanel { Spacing = metrics.SpacingSmall };
-        levelColumn.Children.Add(new TextBlock { Text = texts["textFormat.list.level"], FontSize = metrics.FontSizeSmall });
-        levelColumn.Children.Add(new Panels.PanelListFrame(metrics, _levelList));
+        var levelColumn = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        levelColumn.Children.Add(new TextBlock { Text = texts["textFormat.list.level"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall));
+        levelColumn.Children.Add(new Panels.PanelListFrame(_levelList));
         lower.Children.Add(levelColumn);
-        var detailColumn = new StackPanel { Spacing = metrics.SpacingMedium };
+        var detailColumn = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         detailColumn.Children.Add(details);
         if (position.Rows.Count > 0)
         {
@@ -189,7 +188,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         Grid.SetColumn(detailColumn, 1);
         lower.Children.Add(detailColumn);
 
-        var layout = new StackPanel { Spacing = metrics.SpacingLarge };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         layout.Children.Add(_gallery);
         if (request.Levels.Count > 1 || request.Features != ListFeatures.None) layout.Children.Add(lower);
         Content = layout;
@@ -222,7 +221,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         _levelList.SelectedIndex = Math.Clamp(level, 0, _levels.Count - 1);
     }
 
-    private Control BulletEditor(ITextCatalog texts, DesignTokens.Metrics metrics)
+    private Control BulletEditor(ITextCatalog texts)
     {
         AutomationProperties.SetName(_bullet, texts["textFormat.list.bullet"]);
         if (!_request.Offers(ListFeatures.Symbol)) return _bullet;
@@ -232,7 +231,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
             if (await _services.Dialogs.ShowAsync<SymbolChoice>(new SymbolPickerView(texts), new DialogOptions { TitleKey = "textFormat.list.symbol.title", PreferredWidth = 900 }).ConfigureAwait(true) is { Glyph: { Length: > 0 } glyph })
                 _bullet.Text = glyph;
         };
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         row.Children.Add(_bullet);
         row.Children.Add(browse);
         return row;
@@ -240,7 +239,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
 
     public void SetPicture(ListBulletPicture? picture) => Edit(level => level with { Picture = picture });
 
-    private Control PictureEditor(ITextCatalog texts, DesignTokens.Metrics metrics)
+    private Control PictureEditor(ITextCatalog texts)
     {
         var choose = new Button { Content = texts["textFormat.list.picture.choose"] };
         AutomationProperties.SetName(choose, texts["textFormat.list.picture.choose"]);
@@ -254,7 +253,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         _removePicture.IsEnabled = false;
         _picturePreview.IsVisible = false;
         AutomationProperties.SetName(_picturePreview, texts["textFormat.list.picture"]);
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         row.Children.Add(_picturePreview);
         row.Children.Add(choose);
         row.Children.Add(_removePicture);
@@ -311,8 +310,8 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         _restart.SelectedIndex = Math.Min(items.Count - 1, RestartIndex(_levels[_level].RestartAfter));
     }
 
-    private MeasureField Measure(string label, DesignTokens.Metrics metrics, CultureInfo culture) =>
-        new(new MeasureEntry(new MeasureOptions("pt", 0, 500, 1) { LargeStep = 18 }, _services.Units, culture), 0, _services.Texts, metrics, label, boxWidth: 64)
+    private MeasureField Measure(string label, CultureInfo culture) =>
+        new(new MeasureEntry(new MeasureOptions("pt", 0, 500, 1) { LargeStep = 18 }, _services.Units, culture), 0, _services.Texts, label, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };
@@ -369,9 +368,9 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
 
 public sealed record ListLevelsField(string Key, string Label, ListFormatRequest Request, IListLevelsEditors Editors) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = Editors.Create(Request, metrics);
+        var editor = Editors.Create(Request);
         return new FormFieldEditor(editor, () => editor.Answer, Labelled: false) { Observe = changed => editor.Changed += (_, _) => changed() };
     }
 }

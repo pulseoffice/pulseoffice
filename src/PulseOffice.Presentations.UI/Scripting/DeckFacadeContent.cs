@@ -367,6 +367,55 @@ public sealed partial class DeckFacade
         return added;
     }
 
+    public bool SetAnimationTrigger(double number, double animation, double shape)
+    {
+        Change(() =>
+        {
+            var target = Writable();
+            var slide = Existing(number);
+            var index = Whole(animation, nameof(animation), slide.Animations.Count) - 1;
+            var trigger = shape == 0 ? null : Shape(slide, shape).Id;
+            target.Actions.ReplaceAnimations(slide, [.. slide.Animations.Select((effect, at) => at == index ? effect with { TriggerShapeId = trigger } : effect)]);
+        });
+        return true;
+    }
+
+    public bool SetMediaStart(double number, double shape, string start, double delayMs)
+    {
+        var chosen = Parse<MediaStart>(start, nameof(start));
+        var delay = Milliseconds(delayMs, nameof(delayMs), AnimationEffect.LongestTimingMs);
+        Change(() =>
+        {
+            var target = Writable();
+            var slide = Existing(number);
+            var media = Medium(slide, shape);
+            target.Actions.ReplaceAnimations(slide, mediaStarts.With(slide, media.Id, new MediaStartChoice(chosen, delay)));
+        });
+        return true;
+    }
+
+    public bool SetMediaPlayback(double number, double shape, bool loop, double stopAfterSlides, bool hideWhenStopped, bool rewind, bool fullScreen)
+    {
+        var slides = Whole(stopAfterSlides, nameof(stopAfterSlides), MediaElement.EverySlide);
+        Change(() =>
+        {
+            var target = Writable();
+            var slide = Existing(number);
+            target.Actions.ReplaceElement(slide, Medium(slide, shape) with
+            {
+                Loop = loop,
+                StopAfterSlides = slides,
+                HideWhenStopped = hideWhenStopped,
+                RewindWhenFinished = rewind,
+                FullScreen = fullScreen,
+            }, "deck.action.mediaOptions");
+        });
+        return true;
+    }
+
+    private MediaElement Medium(Slide slide, double shape) =>
+        Shape(slide, shape) as MediaElement ?? throw new ArgumentException($"Shape {Number(shape)} is not an audio or a video.", nameof(shape));
+
     public bool RemoveAnimation(double number, double animation)
     {
         Change(() =>
@@ -390,6 +439,19 @@ public sealed partial class DeckFacade
             if (removed > 0) target.Actions.ReplaceAnimations(slide, []);
         });
         return removed;
+    }
+
+    public string RangeLinks() => Read(() => rangeLinkText.Json(rangeLinks.Links(Open().Deck)));
+
+    public bool SetRangeLinkRefresh(double link, string refresh)
+    {
+        Change(() =>
+        {
+            var target = Writable();
+            var chosen = rangeLinkText.Refreshing(rangeLinks.Links(target.Deck), link, refresh);
+            rangeLinks.Relink(target.Deck, target.Actions, new Dictionary<string, PulseOffice.Document.Embedding.SheetRangeLink?> { [chosen.Id] = chosen.Link });
+        });
+        return true;
     }
 
     public bool AddComment(double number, string text)
@@ -459,7 +521,14 @@ public sealed partial class DeckFacade
                 description["fileName"] = media.FileName;
                 description["linkedPath"] = media.LinkedPath;
                 description["loop"] = media.Loop;
-                description["autoPlay"] = media.AutoPlay;
+                var start = mediaStarts.Of(slide.Animations, media.Id);
+                description["autoPlay"] = start.IsAutomatic;
+                description["start"] = start.Start.ToString();
+                description["startDelayMs"] = start.DelayMs;
+                description["stopAfterSlides"] = media.StopAfterSlides;
+                description["hideWhenStopped"] = media.HideWhenStopped;
+                description["rewind"] = media.RewindWhenFinished;
+                description["fullScreen"] = media.FullScreen;
                 description["muted"] = media.Muted;
                 description["volume"] = media.Volume;
                 description["trimStartMs"] = media.TrimStart.TotalMilliseconds;

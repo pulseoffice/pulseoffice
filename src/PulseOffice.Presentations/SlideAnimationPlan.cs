@@ -30,6 +30,8 @@ public sealed class SlideAnimationPlan
     public IReadOnlyList<(int StartMs, int EndMs)> TriggerGroups(string triggerShapeId) =>
         _triggered.TryGetValue(triggerShapeId, out var schedule) ? _scheduler.TriggerGroups(schedule) : [];
 
+    public IReadOnlyList<ScheduledEffect> Triggered(string triggerShapeId) => _triggered.GetValueOrDefault(triggerShapeId, []);
+
     public bool LoopsAt(int mainTimeMs) => _scheduler.LoopsAt(Main, mainTimeMs);
 
     public ElementVisual VisualAt(string elementId, int mainTimeMs, Func<string, int> triggerTimeMs, int loopElapsedMs = 0)

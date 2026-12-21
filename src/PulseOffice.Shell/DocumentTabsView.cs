@@ -15,7 +15,6 @@ namespace PulseOffice.Shell;
 public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.Ribbon.IKeyTipRegion
 {
     private readonly IDocumentWorkspace _workspace;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly StackPanel _tabs;
     private readonly Border _dropIndicator;
     private readonly ScrollViewer _scroller;
@@ -26,12 +25,10 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
     private readonly ITextCatalog _texts;
 
     public DocumentTabsView(
-        IDocumentWorkspace workspace, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        IDocumentWorkspace workspace, ITextCatalog texts)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
 
         _tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 1 };
 
@@ -57,7 +54,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         };
         Content = _scroller;
 
-        Height = _metrics.ControlHeight + 4;
+        this.Sized(DocumentTabsView.HeightProperty, m => m.ControlHeight + 4);
         _workspace.ActiveChanged += (_, _) => Refresh();
         _workspace.ActiveUpdated += (_, _) => Refresh();
         _workspace.DocumentClosed += (_, _) => Refresh();
@@ -201,23 +198,22 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         var label = new TextBlock
         {
             Text = LabelOf(document),
-            FontSize = _metrics.FontSize,
             FontWeight = isActive ? FontWeight.SemiBold : FontWeight.Normal,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(
             TextBlock.ForegroundProperty,
             isActive ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary);
 
         var close = new Button
         {
             Content = new IconView(InterfaceGlyphs.Close, 10),
-            Width = 18,
-            Height = 18,
             Classes = { "dialogClose" },
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.IconSize + 2)
+            .Sized(Button.HeightProperty, m => m.IconSize + 2);
 
         close.Click += (_, _) => CloseRequested?.Invoke(this, document);
         ToolTip.SetTip(close, _texts["document.close"]);
@@ -226,8 +222,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (!string.IsNullOrEmpty(document.Path)) ToolTip.SetTip(label, document.Path);
         content.Children.Add(label);
@@ -236,14 +231,13 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         var tab = new Border
         {
             Child = content,
-            Padding = new Thickness(_metrics.SpacingMedium, 2),
 
             BorderThickness = new Thickness(0, 2, 0, 0),
             BorderBrush = isActive ? new SolidColorBrush(accent) : Brushes.Transparent,
             Background = isActive
                 ? new SolidColorBrush(accent, DesignTokens.SubtleAccentOpacity)
                 : Brushes.Transparent,
-        };
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, 2));
 
         tab.ContextMenu = TabMenu(document);
         tab.PointerPressed += (_, e) =>

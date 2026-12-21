@@ -16,7 +16,7 @@ public sealed class SlideSorterView : UserControl
 
     private readonly Slider _size;
 
-    public SlideSorterView(SlideSorterStrip strip, DesignTokens.Metrics metrics, string sizeLabel, IDeckPaneSizes sizes)
+    public SlideSorterView(SlideSorterStrip strip, string sizeLabel, IDeckPaneSizes sizes)
     {
         ArgumentNullException.ThrowIfNull(strip);
         ArgumentNullException.ThrowIfNull(sizes);
@@ -48,21 +48,18 @@ public sealed class SlideSorterView : UserControl
         var label = new TextBlock
         {
             Text = sizeLabel,
-            FontSize = metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var bar = new Border
         {
-            Padding = new Thickness(metrics.SpacingMedium, 0),
             BorderThickness = new Thickness(0, 1, 0, 0),
             Child = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Right,
-                Spacing = metrics.SpacingMedium,
                 Children = { label, _size },
-            },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.Surface).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium),
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, 0)).Themed(Border.BackgroundProperty, Palette.Keys.Surface).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         Grid.SetRow(bar, 1);

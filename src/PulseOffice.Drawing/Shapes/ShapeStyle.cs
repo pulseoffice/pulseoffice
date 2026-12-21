@@ -235,5 +235,18 @@ public sealed record ShapeStyle
 
     public Twip SoftEdge { get; init; } = Twip.Zero;
 
+    public ShapeStyle Filled(ShapeFill fill)
+    {
+        ArgumentNullException.ThrowIfNull(fill);
+        var uncovers = Fill.IsVisible && !fill.IsVisible && string.Equals(Text.ColorHex, ShapeTextStyle.Default.ColorHex, StringComparison.OrdinalIgnoreCase);
+        return this with { Fill = fill, Text = uncovers ? Text with { AutomaticColor = true } : Text };
+    }
+
     public static readonly ShapeStyle Default = new();
+
+    public static readonly ShapeStyle Unfilled = Default with
+    {
+        Fill = ShapeFill.None,
+        Text = ShapeTextStyle.Default with { AutomaticColor = true },
+    };
 }

@@ -472,6 +472,31 @@ The document's pivot tables: create, refresh and remove them.
   - `fromBottom`: True to keep the lowest items instead of the highest
   - Example: `pivot.SetTopFilter(name, field, count, valueField, fromBottom)`
 
+- `GroupItems(name, field, items): boolean`: Groups items of a row or column field under a new outer level.
+  - `name`: The pivot table's name
+  - `field`: A row or column field of the pivot table
+  - `items`: The names of the items
+  - Example: `pivot.GroupItems(name, field, items)`
+
+- `UngroupItems(name, field, items): boolean`: Removes groups of a field, or all its date levels.
+  - `name`: The pivot table's name
+  - `field`: A row or column field of the pivot table
+  - `items`: The names of the groups to remove; ignored for a date field
+  - Example: `pivot.UngroupItems(name, field, items)`
+
+- `GroupDates(name, field, dateLevels): boolean`: Groups a date field by one or more levels, each a field of its own; an empty list ungroups it.
+  - `name`: The pivot table's name
+  - `field`: A row or column field of the pivot table
+  - `dateLevels`: Years, Quarters, Months, Days, Hours, Minutes or Seconds
+  - Example: `pivot.GroupDates(name, field, dateLevels)`
+
+- `SetItemsExpanded(name, field, items, on): boolean`: Shows or hides the inner levels of items of a field.
+  - `name`: The pivot table's name
+  - `field`: A row or column field of the pivot table
+  - `items`: The names of the items
+  - `on`: True to switch on, false to switch off
+  - Example: `pivot.SetItemsExpanded(name, field, items, on)`
+
 - `RefreshPivot(name): boolean`: Recomputes one pivot table from its source.
   - `name`: The pivot table's name
   - Example: `pivot.RefreshPivot(name)`
@@ -481,6 +506,71 @@ The document's pivot tables: create, refresh and remove them.
 - `Describe(name): json` (reads): A pivot table as JSON: source, row, column, page and data fields, functions, layout, filters, grouping and totals.
   - `name`: The pivot table's name
   - Example: `pivot.Describe(name)`
+
+### `slicers` (Slicers)
+
+Slicers and timelines: buttons on the sheet that filter pivot tables and tables.
+
+- `Names: string[]: string[]`: The names of the slicers and timelines of the workbook.
+  - Example: `slicers.Names`
+
+- `Add(source, field, anchor): string`: Adds a slicer for a field of a pivot table or table on the current sheet and returns its name.
+  - `source`: The name of a pivot table or of a table
+  - `field`: A field of the pivot table: a source column header or a calculated field
+  - `anchor`: The cell the object stays anchored to
+  - Example: `slicers.Add(source, field, anchor)`
+
+- `AddTimeline(source, field, anchor): string`: Adds a timeline for a date field of a pivot table on the current sheet and returns its name.
+  - `source`: The name of a pivot table or of a table
+  - `field`: A field of the pivot table: a source column header or a calculated field
+  - `anchor`: The cell the object stays anchored to
+  - Example: `slicers.AddTimeline(source, field, anchor)`
+
+- `Select(name, items): boolean`: Shows only these items of a slicer; an empty list shows all of them.
+  - `name`: The name of the slicer or timeline
+  - `items`: The items to show; none shows all of them
+  - Example: `slicers.Select(name, items)`
+
+- `SelectPeriod(name, first, last): boolean`: Shows only the days from the first to the last in a timeline.
+  - `name`: The name of the slicer or timeline
+  - `first`: A date written as 2024-12-31
+  - `last`: A date written as 2024-12-31
+  - Example: `slicers.SelectPeriod(name, first, last)`
+
+- `Clear(name): boolean`: Removes the filter of a slicer or timeline.
+  - `name`: The name of the slicer or timeline
+  - Example: `slicers.Clear(name)`
+
+- `Connect(name, pivots): boolean`: Sets which pivot tables a slicer or timeline filters.
+  - `name`: The name of the slicer or timeline
+  - `pivots`: The names of the pivot tables
+  - Example: `slicers.Connect(name, pivots)`
+
+- `SetCaption(name, caption): boolean`: Sets the caption of a slicer or timeline; an empty one hides it.
+  - `name`: The name of the slicer or timeline
+  - `caption`: The caption; empty hides it
+  - Example: `slicers.SetCaption(name, caption)`
+
+- `SetStyle(name, style): boolean`: Sets the style of a slicer or timeline by its name.
+  - `name`: The name of the slicer or timeline
+  - `style`: SlicerStyleLight1 to 6 or SlicerStyleDark1 to 6; TimeSlicerStyle… for timelines
+  - Example: `slicers.SetStyle(name, style)`
+
+- `SetColumns(name, columns): boolean`: Sets how many columns of buttons a slicer has.
+  - `name`: The name of the slicer or timeline
+  - `columns`: From 1 to 20
+  - Example: `slicers.SetColumns(name, columns)`
+
+- `SetLevel(name, level): boolean`: Sets the time level of a timeline.
+  - `name`: The name of the slicer or timeline
+  - `level`: Years, Quarters, Months or Days
+  - Example: `slicers.SetLevel(name, level)`
+
+#### Diagnostic
+
+- `Describe(name): json` (reads): The field, connections, look and items of a slicer or timeline.
+  - `name`: The name of the slicer or timeline
+  - Example: `slicers.Describe(name)`
 
 ### `page` (Print)
 
@@ -799,6 +889,47 @@ The scenarios of the active sheet: named snapshots of a group of cells.
 - `Cells(name): json` (reads): Returns JSON: every cell a scenario stores, with its value and formula.
   - `name`: The scenario's name
   - Example: `scenarios.Cells(name)`
+
+### `solver` (Solver)
+
+The solver of the active sheet: a model saved with the sheet and its solution.
+
+- `Model(): json` (reads): Returns JSON: objective, goal, variable cells, constraints, method and options, or null when the sheet has no model.
+  - Example: `solver.Model()`
+
+- `SetObjective(reference, goal, target): boolean`: Chooses the formula cell to optimise and what to reach.
+  - `reference`: A cell reference, for example B2
+  - `goal`: Maximum, Minimum or Value
+  - `target`: The value to reach when the goal is Value
+  - Example: `solver.SetObjective(reference, goal, target)`
+
+- `SetVariables(references): boolean`: Chooses the cells the solver may change.
+  - `references`: Cells or ranges separated by semicolons, for example A1:A3;C1
+  - Example: `solver.SetVariables(references)`
+
+- `AddConstraint(reference, relation, value): boolean`: Adds a condition on a cell or range.
+  - `reference`: A range reference, for example A1:C10
+  - `relation`: <=, =, >=, integer, binary or allDifferent
+  - `value`: A number, a cell or a range of the same shape; empty for integer, binary and allDifferent
+  - Example: `solver.AddConstraint(reference, relation, value)`
+
+- `ClearConstraints(): number`: Removes every constraint and returns how many there were.
+  - Example: `solver.ClearConstraints()`
+
+- `SetMethod(method): boolean`: Chooses the solving method.
+  - `method`: Nonlinear, Linear or Evolutionary
+  - Example: `solver.SetMethod(method)`
+
+- `SetOption(name, value): boolean`: Changes one option of the solver.
+  - `name`: maximumSeconds, maximumIterations, precision, convergence, integerTolerance, nonNegative, automaticScaling, centralDerivatives, multiStart, populationSize, mutationRate, randomSeed or stallSeconds
+  - `value`: The value of the option; 1 and 0 for yes and no
+  - Example: `solver.SetOption(name, value)`
+
+- `Solve(): string`: Solves the model, writes the values found when every constraint is satisfied, and returns JSON with status, objective and variables.
+  - Example: `solver.Solve()`
+
+- `Clear(): boolean`: Removes the model from the sheet.
+  - Example: `solver.Clear()`
 
 ### `book` (Book)
 
@@ -1255,6 +1386,9 @@ The open text document: paragraphs, styles, tables, bookmarks, fields and tracke
 - `Hyperlinks(): string` (reads): Returns JSON: every hyperlink with its text, target and tip.
   - Example: `doc.Hyperlinks()`
 
+- `RangeLinks(): string` (reads): Returns JSON: every table or picture linked to a spreadsheet range, with its number, source, sheet, range, form and refresh.
+  - Example: `doc.RangeLinks()`
+
 - `ContentControls(): string` (reads): Returns JSON: every content control and form field with kind, title, tag, locks and choices.
   - Example: `doc.ContentControls()`
 
@@ -1263,6 +1397,11 @@ The open text document: paragraphs, styles, tables, bookmarks, fields and tracke
 
 - `Sections(): string` (reads): Returns JSON: every section with name, columns, gap (cm) and separator.
   - Example: `doc.Sections()`
+
+- `SetRangeLinkRefresh(link, refresh): boolean`: Chooses when a linked spreadsheet range refreshes by itself; automatic refresh starts after the user has updated the links once.
+  - `link`: Number of the link, from 1, as listed by RangeLinks()
+  - `refresh`: "manual", "open" or the minutes between two refreshes (1 to 1440)
+  - Example: `doc.SetRangeLinkRefresh(link, refresh)`
 
 - `AddComment(paragraph, start, end, text): string`: Adds a comment on characters start to end (from 0) of a paragraph and returns its id.
   - `paragraph`: The paragraph number, starting from 1.
@@ -1428,6 +1567,14 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
   - `slide`: The slide number, starting from 1.
   - Example: `deck.Background(slide)`
 
+- `RangeLinks(): string` (reads): Returns JSON: every table or picture linked to a spreadsheet range, with its number, source, sheet, range, form and refresh.
+  - Example: `deck.RangeLinks()`
+
+- `SetRangeLinkRefresh(link, refresh): boolean`: Chooses when a linked spreadsheet range refreshes by itself; automatic refresh starts after the user has updated the links once.
+  - `link`: Number of the link, from 1, as listed by RangeLinks()
+  - `refresh`: "manual", "open" or the minutes between two refreshes (1 to 1440)
+  - Example: `deck.SetRangeLinkRefresh(link, refresh)`
+
 - `Animations(slide): string` (reads): Returns JSON: every animation in order with shape number, category, preset id, trigger, delay and duration (ms), repeat and native format.
   - `slide`: The slide number, starting from 1.
   - Example: `deck.Animations(slide)`
@@ -1533,6 +1680,29 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
   - `delayMs`: A time in milliseconds
   - `durationMs`: A time in milliseconds
   - Example: `deck.AddAnimation(slide, shape, category, preset, trigger, delayMs, durationMs)`
+
+- `SetAnimationTrigger(slide, animation, shape): boolean`: Makes a click on a shape start an animation, or puts it back in the click sequence.
+  - `slide`: The slide number, starting from 1.
+  - `animation`: Animation number on the slide, from 1, as listed by Animations()
+  - `shape`: Number of the shape whose click starts the effect, or 0 for the click sequence
+  - Example: `deck.SetAnimationTrigger(slide, animation, shape)`
+
+- `SetMediaStart(slide, shape, start, delayMs): boolean`: Chooses how an audio or video starts in the slide show, with a delay.
+  - `slide`: The slide number, starting from 1.
+  - `shape`: Shape number on the slide, from 1, as listed by Shapes()
+  - `start`: WhenClicked, InClickSequence, WithPrevious or AfterPrevious
+  - `delayMs`: A time in milliseconds
+  - Example: `deck.SetMediaStart(slide, shape, start, delayMs)`
+
+- `SetMediaPlayback(slide, shape, loop, stopAfterSlides, hideWhenStopped, rewind, fullScreen): boolean`: Sets loop, slides to play across, hiding, rewinding and full screen of an audio or video.
+  - `slide`: The slide number, starting from 1.
+  - `shape`: Shape number on the slide, from 1, as listed by Shapes()
+  - `loop`: True to switch on, false to switch off
+  - `stopAfterSlides`: Number of slides the media plays across, from 1 (its own slide only) to 999 (until the end)
+  - `hideWhenStopped`: True to switch on, false to switch off
+  - `rewind`: True to switch on, false to switch off
+  - `fullScreen`: True to switch on, false to switch off
+  - Example: `deck.SetMediaPlayback(slide, shape, loop, stopAfterSlides, hideWhenStopped, rewind, fullScreen)`
 
 - `RemoveAnimation(slide, animation): boolean`: Removes one animation from a slide.
   - `slide`: The slide number, starting from 1.

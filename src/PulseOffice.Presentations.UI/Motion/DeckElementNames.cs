@@ -21,6 +21,7 @@ public sealed class DeckElementNames(ITextCatalog texts) : IDeckElementNames
             TextElement text when text.Text.PlainText.Trim() is { Length: > 0 } plain => plain[..Math.Min(TextLength, plain.Length)],
             TextElement text => Role(text.Text.Role),
             ObjectElement { Content.Name: { Length: > 0 } name } => name,
+            MediaElement { FileName: { Length: > 0 } name } => name,
             MediaElement => texts["deck.placeholder.media"],
             ObjectElement => texts["deck.placeholder.free"],
             _ => elementId,

@@ -58,8 +58,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
     [Fact]
     public Task I_numeri_mostrano_il_valore_della_cella_nel_formato_scelto() => headless.Session.Dispatch(() =>
     {
-        var page = new NumberFormatPage("General", new NumberFormatCatalog(), CellValue.Number(-1234.5), "B3", Services(), _texts,
-            DesignTokens.For(InterfaceDensity.Compact));
+        var page = new NumberFormatPage("General", new NumberFormatCatalog(), CellValue.Number(-1234.5), "B3", Services(), _texts);
         page.Choose(new NumberFormatChoice { Category = NumberCategory.Number, Decimals = 1, Thousands = true, Negative = NegativeNumberStyle.Parentheses });
         Assert.Equal("#,##0.0;(#,##0.0)", page.Code);
         Assert.Equal("(1.234,5)", page.SampleText);
@@ -72,7 +71,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
     [Fact]
     public Task L_allineamento_aggiorna_stile_e_anteprima() => headless.Session.Dispatch(() =>
     {
-        var page = new CellAlignmentPage(CellStyle.Default, "Testo", Services(), _texts, DesignTokens.For(InterfaceDensity.Compact));
+        var page = new CellAlignmentPage(CellStyle.Default, "Testo", Services(), _texts);
         page.Horizontal.SelectedIndex = (int)CellHorizontalAlignment.Right;
         page.Rotation.Dial.Step(45);
         Assert.Equal(45, page.Style.RotationDegrees);

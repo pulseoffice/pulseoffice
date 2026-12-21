@@ -8,7 +8,7 @@ namespace PulseOffice.Presentations.UI.ObjectFormatting;
 public sealed class DeckFormatSource(
     IActiveDeckContext context, IFormatEditRounds rounds, ITextCatalog texts,
     PulseOffice.UI.Controls.Charts.IInlineChartData? charts = null, PulseOffice.Text.Rich.ITextCultures? cultures = null,
-    DeckTableFormatServices? tables = null) : IFormatTargetSource
+    DeckTableFormatServices? tables = null, IDeckMediaStarts? mediaStarts = null) : IFormatTargetSource
 {
     public IFormatTarget? Current =>
         context.Target is { } target && target.CurrentSlide() is { } slide && target.Selected() is { } element
@@ -19,7 +19,7 @@ public sealed class DeckFormatSource(
                 {
                     Charts = charts is not null && cultures is not null ? charts.Source(cultures.For(target.Deck.TextLanguage)) : null,
                 },
-                MediaElement => new DeckMediaFormatTarget(target, slide, element.Id, rounds, texts),
+                MediaElement => new DeckMediaFormatTarget(target, slide, element.Id, rounds, texts, mediaStarts),
                 _ => new DeckFormatTarget(target, slide, element.Id, rounds, texts),
             }
             : null;
@@ -43,7 +43,7 @@ public class DeckFormatTarget(DeckTarget target, Slide slide, string id, IFormat
 
     private bool Present => target.Deck.IndexOf(slide) >= 0 && slide.Find(id) is not null;
 
-    public object State => slide.Find(id) ?? (object)id;
+    public virtual object State => slide.Find(id) ?? (object)id;
 
     public EmbeddedObject? Content => slide.Find(id) is ObjectElement placed ? placed.Content : null;
 
@@ -113,26 +113,63 @@ public class DeckObjectFormatTarget(DeckTarget target, Slide slide, string id, I
     }
 }
 
-public sealed class DeckMediaFormatTarget(DeckTarget target, Slide slide, string id, IFormatEditRounds rounds, ITextCatalog texts)
+public sealed class DeckMediaFormatTarget(DeckTarget target, Slide slide, string id, IFormatEditRounds rounds, ITextCatalog texts, IDeckMediaStarts? starts = null)
     : DeckFormatTarget(target, slide, id, rounds, texts), IMediaFormatTarget
 {
+    private readonly IReadOnlyList<string> _startKeys = starts is null ? []
+        : ["deck.media.start.whenClicked", "deck.media.start.inClickSequence", "deck.media.start.withPrevious", "deck.media.start.afterPrevious"];
+
+    private readonly Slide _slide = slide;
+
+    private MediaStartChoice Chosen => starts?.Of(_slide, Id) ?? default;
+
+    public override object State => (base.State, Chosen);
+
     public MediaPlaybackOptions Media => Element is MediaElement media
-        ? new MediaPlaybackOptions(media.AutoPlay, media.Loop, media.Muted, media.Volume, media.TrimStart, media.TrimEnd, media.FadeIn, media.FadeOut)
-        : new MediaPlaybackOptions(false, false, false, 1, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero);
+        ? new MediaPlaybackOptions
+        {
+            StartKeys = _startKeys,
+            Start = (int)Chosen.Start,
+            Delay = TimeSpan.FromMilliseconds(Chosen.DelayMs),
+            ShowsPicture = media.Kind == MediaKind.Video,
+            StopAfterSlides = media.StopAfterSlides,
+            Loop = media.Loop,
+            HideWhenStopped = media.HideWhenStopped,
+            RewindWhenFinished = media.RewindWhenFinished,
+            FullScreen = media.FullScreen,
+            Muted = media.Muted,
+            Volume = media.Volume,
+            TrimStart = media.TrimStart,
+            TrimEnd = media.TrimEnd,
+            FadeIn = media.FadeIn,
+            FadeOut = media.FadeOut,
+        }
+        : new MediaPlaybackOptions();
 
     public void ChangeMedia(string field, MediaPlaybackOptions options)
     {
-        if (Element is MediaElement media)
-            Replace(field, media with
-            {
-                AutoPlay = options.AutoPlay,
-                Loop = options.Loop,
-                Muted = options.Muted,
-                Volume = options.Volume,
-                TrimStart = options.TrimStart,
-                TrimEnd = options.TrimEnd,
-                FadeIn = options.FadeIn,
-                FadeOut = options.FadeOut,
-            }, "deck.action.mediaOptions");
+        ArgumentNullException.ThrowIfNull(options);
+        if (Element is not MediaElement media) return;
+        var choice = new MediaStartChoice((MediaStart)options.Start, (int)options.Delay.TotalMilliseconds);
+        if (choice != Chosen)
+        {
+            _ = starts?.ChooseAsync(Deck, _slide, Id, choice, Rounds.Key(Identity, field));
+            return;
+        }
+
+        Replace(field, media with
+        {
+            StopAfterSlides = Math.Clamp(options.StopAfterSlides, 1, MediaElement.EverySlide),
+            Loop = options.Loop,
+            HideWhenStopped = options.HideWhenStopped,
+            RewindWhenFinished = options.RewindWhenFinished,
+            FullScreen = options.FullScreen,
+            Muted = options.Muted,
+            Volume = options.Volume,
+            TrimStart = options.TrimStart,
+            TrimEnd = options.TrimEnd,
+            FadeIn = options.FadeIn,
+            FadeOut = options.FadeOut,
+        }, "deck.action.mediaOptions");
     }
 }

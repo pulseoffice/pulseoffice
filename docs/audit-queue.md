@@ -32,8 +32,11 @@ large enough for its own round (said in the item), unless the item says otherwis
   have not been seen live or opened in PowerPoint or the reference suite. (274)
 - The pipe audio players on Linux (paplay, pw-cat, aplay, ffplay) report no device position: the played time is
   estimated from the bytes written less the pipe capacity and the requested player latency, not measured. (194)
-- Media "start automatically" is checked only by round trips in our own reader and writer; PowerPoint and the
-  reference suite have not opened such a file here. (194)
+- Media starts, play across slides, hiding, rewinding and full screen are checked against PowerPoint's own markup in
+  hand-written fragments; no PPTX of ours with them has been opened in PowerPoint. (194, MEDIA)
+- Media start: the presenter view, the fallback to the system player, pause and stop effects and triggers in the show are covered by
+  tests or by shared code but not seen live. Done 2026-12-21 (queue block PRINT): a play effect without a length holds back an "after
+  previous" effect until the show has opened the medium and knows its length. (MEDIA)
 - The built-in media player has not run live on any system (Windows and macOS cannot be tested here). (193)
 - Done 2026-12-19 (queue block D1): Mongolian lines are mirrored per column and list labels and pictures follow the
   mirrored band (`TextLineMirror.Columns`, `TypesetLine.LabelY`). Left: None of the East Asian, stacked or Mongolian modes has been seen live. Upright cells are
@@ -281,14 +284,10 @@ large enough for its own round (said in the item), unless the item says otherwis
   which other ODF applications ignore (they keep objects locked); Folio's exact character hit skips rotated text frames; none of this was
   built, run or opened in Excel, Word, PowerPoint or the reference suite. (236)
 
-- Round 261 (Ledger pivots), open: slicers not modelled; ungrouped dates written as serials without format; XLSX
-  `rowItems`/`colItems` (written since queue block L2, not for date or range-grouped axes) not opened in Excel. Manual
-  groups keep one level (the grouped field replaces the base one). Closed in L2: manual groups, label and value
-  filters, compact single label column, tabular parents, blank lines. (261)
-- Round 266 (Ledger pivots), open: XLSX grouping (`fieldGroup`, derived years and days levels, date shared items) not
-  yet opened in Excel; hidden items of a grouped field still declared (XLSX030). (266)
-- Round 264 (Ledger pivots), open: Excel "Months" without years reads as month-and-year items; the x14 show-as
-  extension and the `numFmtId` of data fields not yet seen in Excel. (264)
+- Rounds 261, 264 and 266 (Ledger pivots) closed 2026-12-21 (queue block PIVOT): slicers and timelines, groups of groups,
+  several date levels, collapsed items, ungrouped dates with their number format, "Months" without years, hidden items of a
+  grouped field (XLSX030 no longer covers them). Left: **nothing of this has been opened in Excel** (slicer and timeline
+  parts, `fieldGroup` chains, `rowItems`/`colItems`, the x14 show-as extension, the `numFmtId` of data fields). (261, 264, 266)
 - Closed 2026-12-19 (block L5): display, print, export and pivot grouping follow the epoch of the cell's own workbook
   (`NumberFormatCatalog.DateEpoch` kept by `Workbook.Calculation`, `CellPresenter` and `PivotEngine` enter it). Round 267
   remainder: nothing was opened in Excel or the reference suite.
@@ -327,7 +326,7 @@ large enough for its own round (said in the item), unless the item says otherwis
   values in XLSX files computed by Excel. Decide whether XLSX workbooks should follow Excel (2026-11-29).
 - Done 2026-12-20 (queue block X5): XLSX shared-workbook revisions are read (`XlsxRevisionReader`: `revisionHeaders` and
   each header's revision log, cell changes `rcc` with old and new values and formulas, author and date from the header,
-  `trackRevisions` as recording). Writing them stays declared (XLSX023: shared revisions are deprecated in OOXML).
+  `trackRevisions` as recording). Written since 2026-12-21 (queue block XLSXREV).
 - Done 2026-12-20 (queue block X5): the Ledger generator writes freeform polygons, fontwork and numbered lists in shape
   text in both formats, a dimension line in ODS (XLSX has no dimension-line object; ours is a private extension no
   independent producer writes) and a pivot chart linked to the pivot table (ODS, and XLSX through its conversion).
@@ -392,8 +391,8 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
   remote submenus, menu check marks and the template category field need a recheck on Windows.
 
 ## From the GUI battery, S2.2 and S2.3 on Windows (2026-12-08)
-- Export Directly as PDF: the battery saw two pages on screen and one in the PDF for a Folio document. Not fixed: not
-  reproducible without the battery file and a Windows run; recheck with the same document.
+- Done 2026-12-21 (W22C, Windows recheck passed): Export Directly as PDF gives as many pages as the screen shows (checked with another
+  document: the battery did not name its file).
 - Windows recheck needed for code that cannot run here: MAPI mail (`MAPISendMail` entry point, the "no mail client"
   message for MAPI codes 2, 3 and 26), WIA scanning (device check before the scan, plain PowerShell errors), and the
   Ctrl+Q shortcut of Exit.
@@ -407,38 +406,34 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Closed 2026-12-19 (queue block X4): ODT, ODS and ODP keep the signature (ODT test added); DOCX, XLSX and PPTX do not store JavaScript or Python macros at all and declare it (DOCX004, XLSX011/012, PPTX016), so a signer cannot come back from them.
 - Custom date properties: typed dates are parsed with the interface locale and refused when not a date; a date picker
   in the custom-properties grid is not there yet (shared `CustomPropertiesField` change).
-- Password removal marks nothing modified because the command saves the document at once; recheck on Windows that the
-  new "Remove the protection" choice is clear enough.
+- Done 2026-12-21 (W22C, Windows recheck passed): "Remove the protection" is offered only on a protected file, hides the password rows,
+  confirms in a toast and saves the file unencrypted.
 - Macros have no save API, so only agent saves skip the keep-format prompt; if a macro save is added, run it under the
   same unattended scope.
-- Windows recheck: Properties statistics per module, signature certificate details, password row only for file
-  certificates, PDF signing notification with Open, version delete confirmation.
+- Done 2026-12-21 (W22C, Windows recheck passed): Properties statistics per module, signature certificate details, password row only for
+  file certificates, PDF signing notification with Open, version delete confirmation.
 
 
 ## From the GUI battery, S3.1 on Windows (2026-12-08)
 - Done 2026-12-18 (build-b): tracked-change markup is a print option. Done 2026-12-19 (queue block X4): "Print hidden text" (offered when the body has hidden text) prints a copy with the hidden runs shown.
 - Done 2026-12-19 (queue block D3): Deck outline printing: `DeckExportLayout.Outline` and `DeckOutlinePrintable` (numbered titles, body levels, flowing pages, PDF headings) in print and PDF export.
-- Printer properties button (the driver's own settings: `DocumentProperties` on Windows, native panel on macOS, CUPS
-  options on Linux): needs a new `IPrintService` capability and a per-system implementation that keeps the returned
-  `DEVMODE` for the job; too large for the fix round.
-- Windows recheck: the new layout choice in the print dialog (Ledger all sheets / active sheet / selection; Deck
+- Done 2026-12-21 (queue block PRINT): printer properties button and printer options (two-sided, colour, tray, quality) in the print
+  surface, from the driver on Windows and from CUPS on Linux and macOS. Left: see "Leftovers of block PRINT".
+- Done 2026-12-21 (W22C, Windows recheck passed): the new layout choice in the print dialog (Ledger all sheets / active sheet / selection; Deck
   slides / notes / handouts, include hidden slides).
-- Windows recheck (S3.2): per-field mismatch messages in PDF export security, dimmed disabled fields in the dark
-  theme, comment replies shown as a thread in a PDF viewer.
+- Done 2026-12-21 (W22C, Windows recheck passed): (S3.2) per-field mismatch messages in PDF export security, dimmed disabled fields in the
+  dark theme; comment replies are written as threaded annotations (no viewer with a thread list was on the machine).
 
 ## From the GUI battery, S4.1 on Windows (2026-12-08)
-- Interface density (Compact / Comfortable / Touch): the setting was read by nothing and was removed from the settings
-  page. Bringing it back needs a shared density service that the shell chrome (title bar, ribbon, tabs, status bar,
-  side panels) and the roughly 115 views that now build `DesignTokens.For(InterfaceDensity.Compact)` read, with a live
-  rebuild or relayout when it changes; too large for the fix round.
-- Windows recheck: default format Office Open XML (new documents offered as docx/xlsx/pptx, no keep-format prompt for
+- Done 2026-12-21: interface density (Compact / Comfortable / Touch) is back in Settings > Appearance and applies live
+  (CLAUDE.md, decision 38; worklog "Queue block density").
+- Done 2026-12-21 (W22C, Windows recheck passed): default format Office Open XML (new documents offered as docx/xlsx/pptx, no keep-format prompt for
   Office files), logging detail applied at start and live without restart.
 
 ## From the GUI battery, S4.2 on Windows (2026-12-08)
-- Windows recheck: ribbon collapse (Ctrl+F1, double-click on a tab, chevron, View menu, overlay closing after a
+- Done 2026-12-21 (W22C, Windows recheck passed): ribbon collapse (Ctrl+F1, double-click on a tab, chevron, View menu, overlay closing after a
   command, state kept across restarts); status bar and sidebar check marks; sidebar tab accent after a module switch;
-  "Same as system" following a live Windows light/dark switch (the app now listens to the platform colour change
-  itself, but no headless test can raise that event, so it is verified only on a real Windows).
+  "Same as system" following a live Windows light/dark switch.
 - Done 2026-12-19 (block X1): `CompositionTests` now requires every module command that shares its name with a checked toggle in another module to carry a checked state (object alignment in Deck excepted: an action, not a toggle); it found and fixed Deck double underline, overline, shadow, outline, small caps, numbering and the Ledger drawing tools and point editing.
 
 ## From the GUI battery, S4.3 on Windows (2026-12-08)
@@ -447,14 +442,14 @@ reproduced: hidden Print button, missing dictionaries, dark-theme pasted table. 
 - Ledger error values stay canonical English (`#VALUE!`) in every language, by decision: there is no display
   localization of errors, and files keep the canonical form.
 - Placeholders of an existing deck keep the language they were created in: they are document content (no change).
-- Windows recheck: formula bar and F2 show 1.5 under an English interface on an Italian system and Enter keeps a
+- Done 2026-12-21 (W22C, Windows recheck passed): formula bar and F2 show 1.5 under an English interface on an Italian system and Enter keeps a
   number; Deck transition pane after a language switch made while another document was shown; Print "Order on the
   sheet" on its own row; Animation dialog available on a slide without animations; French "Paramètres" in the menu.
 
 ## From the GUI battery, S5.1 on Windows (2026-12-08)
 
 - Done 2026-12-19 (block X1): stale, Ctrl+H is Replace on Windows and Linux.
-- Windows recheck: Ledger Ctrl+A (region, then sheet), palette greyed entries with reason, Italian synonyms
+- Done 2026-12-21 (W22C, Windows recheck passed): Ledger Ctrl+A (region, then sheet), palette greyed entries with reason, Italian synonyms
   ("neretto"), Find panel buttons wrapping in German, key tips under the menu bar and document tabs no longer clipped,
   Deck Layout gallery key tip clear of the group label.
 
@@ -690,8 +685,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 ## GUI battery L3.3-L4.2 (Windows, 2026-12-09; docs/gui-battery/2026-12-09-windows-L3.3.md, -L4.1.md, -L4.2.md)
 
-- Solver: no engine choice, no options (iterations, precision, non-negative, integer) and no result report; needs a
-  solver options model, an engine strategy and a report sheet writer (too large for a fix round).
+- Solver engines, options, result reports and saved model: closed (block SOLVER, 2026-12-21).
 - ODBC provider: list system and user DSNs behind a Platform interface (Windows registry, unixODBC `odbc.ini` on Linux
   and macOS) instead of only a free connection string.
 - Done 2026-12-19 (queue block L4): the chart data range field shows and accepts the sheet-qualified range when the data
@@ -816,7 +810,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 
 - Done 2026-12-20: linked paste: a Ledger range pasted into Folio or Deck as a linked table, with update, edit links and
   an ask on open; ODT as a DDE section, DOCX and PPTX/ODP through our extensions (declared DOCX282, PPTX243) (worklog,
-  "Queue block LPASTE"). Still open: the linked picture variant and automatic periodic refresh.
+  "Queue block LPASTE"). Linked picture and automatic refresh: done 2026-12-21 (queue block LINKS).
 - Done 2026-12-13: Paste Special from a Ledger range into Folio offers Image and Formatted text (worklog, "Ledger range
   pasted as image and as formatted text").
 - Minor: dropping a dragged Ledger range inside the app still renders its picture, because the drop reads every format;
@@ -1207,13 +1201,56 @@ preview at once.
 
 ## Queue block X4b (2026-12-19)
 - Done 2026-12-19 (queue block X4b): drag picture overlay: an exchange drag (Ctrl+Alt + drag) in any module shows the package picture (or its text) translucent at the pointer in every app window (`DragPictureOverlay`). Not checked on screen.
-- X4 tests: FolioRecordedPlace, DeckRecordedPlace, JPEG encoding of the image export and per-window macro editor close (`UnsavedWorkRegistry.PendingIn`) are now tested. Left without dedicated tests: the video options prompt, image-only drop centring, ribbon keepTab after load, high-contrast detection (needs a platform settings fake); the hidden-text print path is tested since queue block F6.
+- X4 tests: FolioRecordedPlace, DeckRecordedPlace, JPEG encoding of the image export and per-window macro editor close (`UnsavedWorkRegistry.PendingIn`) are now tested. The video options prompt, image-only drop centring, ribbon keepTab after load and high-contrast detection are tested since queue block gaps2; the hidden-text print path is tested since queue block F6.
 - Pre-existing at the base, not from X4b: `Round201IconButtonNameTests` (HistoryListSlot `_main`), `DesignRulesTests` line cap (ShellWindow, FolioEditor) and `SourceRulesTests` (`LedgerStatusSegments._aggregates`) fail; the duplicate `diagnostic.open00x` keys were fixed here (the later, used texts kept).
 - Join: `Directory.Packages.props` changed (Tmds.DBus.Protocol pinned), so `--changed` selects everything; run it in parts.
 - Done 2026-12-20 (queue block gaps2): (2026-12-20, user decision) Deck's right inspector column (transition/animation) is hidden until needed: it opens with the Transition and Animation commands and remembers being left open.
 - Done 2026-12-20 (queue block gaps2): (2026-12-20) Ribbon regression from the new Home undo group: at 1280 px Ledger (and likely Folio) Bold drops into the font group's overflow while grow/shrink stay visible. Fix the reduction order (shrink the undo group first, keep bold/italic/underline before grow/shrink); restore the 1280 px width in LedgerEditorTests.
 - (2026-12-20) Folio Ctrl+Plus / Ctrl+Minus no longer zoom (Ctrl+= is subscript, as in Word); zoom stays on Ctrl+wheel and the status bar, consistent with the Ledger decision.
-- Done 2026-12-20 (queue block gaps2), except the live checks of _GTK_EDGE_CONSTRAINTS and the read-only portal: (2026-12-20, X4b leftovers) ShellWindow back over the line cap (867); Folio/Deck status writers only watch the focused editor (unfocused window status stale until focused); tests missing for the video options prompt, image-only drop centring, ribbon keepTab, high-contrast detection (fake system settings), hidden-text print; live checks of _GTK_EDGE_CONSTRAINTS (needs a tiling WM) and the read-only portal.
+- Done 2026-12-20 (queue block gaps2), except the live checks of _GTK_EDGE_CONSTRAINTS and the read-only portal: (2026-12-20, X4b leftovers) ShellWindow back over the line cap (867); Folio/Deck status writers only watched the focused editor; live checks of _GTK_EDGE_CONSTRAINTS (needs a tiling WM) and the read-only portal.
 - Done 2026-12-20 (queue block F6): hidden runs set through `FolioEditor.Change` printed because `Change` did not mark the editor's layout stale (the print path reused the old layout); it now does. Normal print and PDF (same printable and renderer) leave hidden runs out, the screen renderer never draws them (`FolioPrintMarkupTests`).
-- (2026-12-20, gaps2) No dedicated test yet for per-window Folio/Deck status writes (needs a per-window status fake).
+- Done 2026-12-21 (queue block PRINT): per-window status writes are tested for Folio (`FolioGeneratedAndWindowStatusTests`) and Deck
+  (`DeckSlideStatusTests`).
 
+
+## Planned for 0.23.0 (user, 2026-12-21)
+- Interface density setting (in progress), Ledger solver options/engines/report (done, block SOLVER), pivot slicers and several grouping
+  levels (done, block PIVOT), printer properties, linked paste as a picture and periodic refresh.
+  levels, printer properties; linked paste as a picture and periodic refresh (done, block LINKS).
+- Done 2026-12-21 (queue block MEDIA): Deck audio and video can start by themselves, with the slide or after the previous
+  effect, besides on click (model, PPTX and ODP timing, media panel, slide show, generator probe).
+- Done 2026-12-21 (queue block XLSXREV): Ledger writes recorded changes to XLSX as shared workbook revisions; XLSX023 only
+  for workbooks with tables.
+- Defects from the Windows runs of 2026-12-21 (battery-state, W22 and W22C).
+- Visual battery of the interface density on Windows and Linux ([gui-battery-density.md](gui-battery-density.md)): after
+  everything above is finished and pushed; its defects are fixed, `work` is squashed onto `main` and pushed, and then
+  work **stops**: the audit cycle waits for the user's word (user, 2026-12-21).
+- Release 0.23.0, by the agent this once (user, 2026-12-21; the general rule that only the user releases stands): when
+  everything above, density battery included, is finished, squashed and pushed, run `pulse-cmd.py bump minor --push`,
+  follow the packages workflow until it succeeds (on a failure fix the cause and start it again with the same tag),
+  publish the draft release 0.23.0 and stop. Audits wait for the user.
+- Defects from the second Windows run of 2026-12-21 (battery-state, W22C); the first list, W22, is fixed (worklog, "Queue
+  block W22").
+
+## Leftovers of block W22 (2026-12-21)
+- To see again on Windows: AutoSum and other `=` shortcuts on a layout where `=` is a shifted digit (the layout is asked
+  through a system call that Linux does not use), row height after redaction, header trace, connection test with a
+  missing ODBC driver.
+- Done 2026-12-21 (queue block PRINT): Folio lines with the redaction mask glyph keep the height of their own font; tabbed and
+  justified right-to-left shape paragraphs run from the right; removing the fill of a default shape gives its text the
+  automatic colour.
+
+## Leftovers of block PRINT (2026-12-21)
+- To see on Windows: the driver's own dialog from the Properties button (it opens over the window, its choices reach the
+  job), duplex, colour, tray and quality on a real or virtual printer, `DeviceCapabilities` values of real drivers.
+- macOS: the printer options come from `lpoptions`, as on Linux; not run on a Mac.
+- Not seen on screen, covered by tests only: an "after previous" effect waiting for a medium of unknown length in the show,
+  tabbed and justified right-to-left shape text, the line height with the redaction glyph.
+
+## Leftovers of blocks LINKS and XLSXREV (2026-12-21)
+- Ledger records only cell content changes. Recording row and column insertion and deletion, moves, sheet insertion and
+  renaming (and formats), with review, acceptance and rejection, ODS (`table:insertion`, `table:deletion`, `table:movement`) and
+  XLSX (`rrc`, `rm`, `ris`, `rsnm`, `rfmt`), is a feature of its own. Read from an Excel file, structural revisions only move
+  the cell changes that precede them.
+- To see in Microsoft Office: a workbook of ours with recorded changes in Excel, linked pictures of ours in Word and PowerPoint.
+- A linked picture inside a Folio group neither refreshes nor stores its link.

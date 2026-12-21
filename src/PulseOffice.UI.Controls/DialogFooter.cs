@@ -15,7 +15,6 @@ public interface IDialogFooterOwner
 
 public sealed class DialogFooter : UserControl
 {
-    private readonly DesignTokens.Metrics _metrics;
     private const double ButtonFrame = 2;
 
     private readonly ILabelWidth _widths;
@@ -23,33 +22,30 @@ public sealed class DialogFooter : UserControl
     private readonly WrapPanel _right;
     private readonly StackPanel _notes;
 
-    public DialogFooter(InterfaceDensity density = InterfaceDensity.Compact, ILabelWidth? widths = null)
+    public DialogFooter(ILabelWidth? widths = null)
     {
         _widths = widths ?? new LabelWidth(new ThemeInterfaceFont());
-        _metrics = DesignTokens.For(density);
 
         _left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             HorizontalAlignment = HorizontalAlignment.Left,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         _right = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            ItemSpacing = _metrics.SpacingSmall,
-            LineSpacing = _metrics.SpacingSmall,
             HorizontalAlignment = HorizontalAlignment.Right,
-        };
+        }
+            .Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall)
+            .Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
 
         _notes = new StackPanel
         {
             Spacing = 2,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall),
             IsVisible = false,
-        };
+        }.Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
 
         var layout = new DockPanel();
 
@@ -68,12 +64,13 @@ public sealed class DialogFooter : UserControl
     {
         get
         {
+            var metrics = InterfaceMetrics.GetCurrent(this);
             var buttons = _left.Children.Concat(_right.Children).OfType<Button>().ToList();
             return buttons.Sum(button => Math.Max(
                        button.MinWidth,
                        Math.Ceiling(_widths.Of(button.Content as string ?? string.Empty, button.FontSize, button.FontWeight)
                                     + button.Padding.Left + button.Padding.Right + ButtonFrame)))
-                   + _metrics.SpacingSmall * Math.Max(0, buttons.Count - 1) + 2 * _metrics.SpacingMedium;
+                   + metrics.SpacingSmall * Math.Max(0, buttons.Count - 1) + 2 * metrics.SpacingMedium;
         }
     }
 
@@ -106,10 +103,9 @@ public sealed class DialogFooter : UserControl
         block = new TextBlock
         {
             Text = note,
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _notes.Children.Add(block);
         _notes.IsVisible = true;
 
@@ -121,16 +117,16 @@ public sealed class DialogFooter : UserControl
         var button = new Button
         {
             Content = label,
-            FontSize = _metrics.FontSize,
             FontWeight = primary ? FontWeight.SemiBold : FontWeight.Normal,
-            Padding = new Thickness(_metrics.SpacingLarge, _metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             MinWidth = 96,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             ContentTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Wrapped,
             IsDefault = primary,
             IsCancel = cancel,
-        };
+        }
+            .Sized(Button.FontSizeProperty, m => m.FontSize)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingSmall))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");
 

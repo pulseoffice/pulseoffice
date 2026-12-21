@@ -40,6 +40,8 @@ public interface IFolioCommentMargin
 
     Color HeaderInk(Color author, Color surface);
 
+    (Color Back, Color Header) Look(Color author, bool faded, CommentInks inks);
+
     IReadOnlyList<CommentBalloon> Place(TextDocument document, CommentSheet sheet, PageBox page, string? current = null);
 
     void Paint(DrawingContext context, PageBox page, IReadOnlyList<CommentBalloon> balloons, string? current, double scale, CommentInks inks, CommentFinds? finds = null);
@@ -148,8 +150,7 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         {
             var chosen = balloon.Anchor.Comment.Id == current;
             var faded = balloon.Anchor.Comment.Resolved && !chosen;
-            var back = faded ? inks.Sunken : Color.FromArgb(255, Blend(balloon.Ink.R, inks.Surface.R), Blend(balloon.Ink.G, inks.Surface.G), Blend(balloon.Ink.B, inks.Surface.B));
-            var ink = HeaderInk(balloon.Ink, back);
+            var (back, ink) = Look(balloon.Ink, faded, inks);
             var stroke = new SolidColorBrush(ink, faded ? 0.5 : 1);
             var pen = new Pen(stroke, (chosen ? 1.6 : 0.8) / Math.Max(0.1, scale)) { DashStyle = chosen ? null : DashStyle.Dash };
             var elbow = new Point(page.Width, balloon.Origin.Y);
@@ -158,9 +159,9 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
             var fill = new SolidColorBrush(back);
             context.DrawRectangle(fill, new Pen(stroke, (chosen ? 1.6 : 0.8) / Math.Max(0.1, scale)), new RoundedRect(balloon.Bounds, 4));
             context.DrawRectangle(stroke, null, new Rect(balloon.Bounds.X, balloon.Bounds.Y, 3, balloon.Bounds.Height));
-            using var opacity = context.PushOpacity(faded ? 0.8 : 1);
             balloon.Header.SetForegroundBrush(new SolidColorBrush(ink));
             context.DrawText(balloon.Header, new Point(balloon.Bounds.X + Padding, balloon.Bounds.Y + Padding));
+            using var opacity = context.PushOpacity(faded ? 0.8 : 1);
             var bodyOrigin = new Point(balloon.Bounds.X + Padding, balloon.Bounds.Y + Padding + balloon.Header.Height + 2);
             if (finds is not null) PaintFinds(context, balloon, bodyOrigin, finds);
             balloon.Body.SetForegroundBrush(inks.Text);
@@ -212,6 +213,13 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
         }
         length = position;
         return starts;
+    }
+
+    public (Color Back, Color Header) Look(Color author, bool faded, CommentInks inks)
+    {
+        ArgumentNullException.ThrowIfNull(inks);
+        var back = faded ? inks.Sunken : Color.FromArgb(255, Blend(author.R, inks.Surface.R), Blend(author.G, inks.Surface.G), Blend(author.B, inks.Surface.B));
+        return (back, HeaderInk(author, back));
     }
 
     public Color HeaderInk(Color author, Color surface) => contrast.Readable(author, [surface], TextContrast);

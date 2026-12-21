@@ -55,7 +55,7 @@ public sealed class CellGridSketch : UserControl
     private double WidthOf(IReadOnlyList<IReadOnlyList<SketchCell>> rows, int column)
     {
         var widest = rows.Where(row => column < row.Count).Max(row => _widths.Of(
-            row[column].Text, _kit.Metrics.FontSizeSmall, row[column].Header ? FontWeight.SemiBold : FontWeight.Normal));
+            row[column].Text, InterfaceMetrics.GetCurrent(this).FontSizeSmall, row[column].Header ? FontWeight.SemiBold : FontWeight.Normal));
         return Math.Clamp(Math.Ceiling(widest) + CellPadding, _cellWidth, Math.Max(_cellWidth, WidestCell));
     }
 
@@ -84,14 +84,13 @@ public sealed class CellGridSketch : UserControl
                     Child = new TextBlock
                     {
                         Text = cell.Text,
-                        FontSize = _kit.Metrics.FontSizeSmall,
                         FontWeight = cell.Header ? FontWeight.SemiBold : FontWeight.Normal,
                         Foreground = Brushes.Black,
                         HorizontalAlignment = cell.Number ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                         VerticalAlignment = VerticalAlignment.Center,
                         Margin = new Thickness(4, 0),
                         TextTrimming = TextTrimming.CharacterEllipsis,
-                    },
+                    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
                 };
                 ToolTip.SetTip(border, cell.Text.Length > 8 ? cell.Text : null);
                 Grid.SetRow(border, row);

@@ -29,7 +29,6 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
     private readonly Func<string, IReadOnlyList<CommandPaletteSection>> _sections;
     private readonly IIconCatalog? _icons;
     private readonly IGestureNotation _notation;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly TextBox _query;
     private readonly ListBox _results;
     private readonly TextBlock _empty;
@@ -41,57 +40,54 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
         IIconCatalog? icons,
         IGestureNotation notation,
         string placeholder,
-        string emptyText,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        string emptyText)
     {
         _sections = sections ?? throw new ArgumentNullException(nameof(sections));
         _notation = notation ?? throw new ArgumentNullException(nameof(notation));
         _icons = icons;
-        _metrics = DesignTokens.For(density);
 
         _query = new TextBox
         {
             PlaceholderText = placeholder,
-            FontSize = _metrics.FontSize + 2,
-            MinHeight = _metrics.ControlHeight + 8,
             VerticalContentAlignment = VerticalAlignment.Center,
             InnerLeftContent = SearchGlyph(),
-        };
+        }
+            .Sized(TextBox.FontSizeProperty, m => m.FontSize + 2)
+            .Sized(TextBox.MinHeightProperty, m => m.ControlHeight + 8);
         AutomationProperties.SetName(_query, placeholder);
 
         _results = new ListBox
         {
-            Height = 380,
             BorderThickness = default,
             Background = Brushes.Transparent,
             ItemTemplate = new FuncDataTemplate<CommandPaletteEntry>((entry, _) => entry is null ? new Border() : BuildEntry(entry)),
-        };
+        }.Sized(ListBox.HeightProperty, m => 380 * m.DialogScale);
         _results.Classes.Add("palette");
         AutomationProperties.SetName(_results, placeholder);
 
         _empty = new TextBlock
         {
             Text = emptyText,
-            FontSize = _metrics.FontSize,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, _metrics.SpacingMedium * 3, 0, 0),
             IsVisible = false,
             IsHitTestVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium * 3, 0, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _reason = new TextBlock
         {
-            FontSize = _metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         AutomationProperties.SetLiveSetting(_reason, AutomationLiveSetting.Polite);
 
-        var list = new Panel { Height = 380 };
+        var list = new Panel().Sized(Panel.HeightProperty, m => 380 * m.DialogScale);
         list.Children.Add(_results);
         list.Children.Add(_empty);
 
-        var layout = new StackPanel { Spacing = _metrics.SpacingMedium, MinWidth = 560 };
+        var layout = new StackPanel { MinWidth = 560 }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         layout.Children.Add(_query);
         layout.Children.Add(list);
         layout.Children.Add(_reason);
@@ -175,12 +171,13 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
         var text = new TextBlock
         {
             Text = header.Title.ToUpper(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSize - 2,
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
-            Margin = new Thickness(2, _metrics.SpacingMedium, 0, 2),
             IsHitTestVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSize - 2)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(2, m.SpacingMedium, 0, 2))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         text.Classes.Add("paletteHeader");
         return text;
     }
@@ -190,29 +187,26 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"),
-            MinHeight = _metrics.ControlHeight + 6,
-        };
+        }.Sized(Grid.MinHeightProperty, m => m.ControlHeight + 6);
 
         var glyph = Glyph(command.Command);
         Grid.SetColumn(glyph, 0);
         grid.Children.Add(glyph);
 
-        var text = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(_metrics.SpacingMedium, 0) };
+        var text = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center }.Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium, 0));
         text.Children.Add(new TextBlock
         {
             Text = command.Title.TrimEnd('…', '.', ' '),
-            FontSize = _metrics.FontSize,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, command.IsAvailable ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, command.IsAvailable ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary));
 
         var detail = command.Unavailable is { } reason && command.Path is { Length: > 0 } place ? $"{place} · {reason}" : command.Unavailable ?? command.Path;
         if (detail is { Length: > 0 } path)
             text.Children.Add(new TextBlock
             {
                 Text = path,
-                FontSize = _metrics.FontSize - 2,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize - 2).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
@@ -224,17 +218,16 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
                 Padding = new Thickness(6, 1),
                 CornerRadius = new CornerRadius(8),
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-                Child = new TextBlock { Text = category, FontSize = _metrics.FontSize - 2 }
+                Child = new TextBlock { Text = category }.Sized(TextBlock.FontSizeProperty, m => m.FontSize - 2)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-            }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+            }.Sized(Border.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
             Grid.SetColumn(chip, 2);
             grid.Children.Add(chip);
         }
 
         if (command.Gesture is { Length: > 0 } gesture)
         {
-            var caps = new KeyCapsView(gesture, _notation, _metrics);
+            var caps = new KeyCapsView(gesture, _notation);
             Grid.SetColumn(caps, 3);
             grid.Children.Add(caps);
         }
@@ -270,20 +263,18 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
         {
             Width = IconSize + 10,
             Height = IconSize + 10,
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             VerticalAlignment = VerticalAlignment.Center,
             Child = new IconView(geometry, IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
     }
 
     private Control SearchGlyph() =>
         _icons?.Find("ui.search") is { } geometry
             ? new Border
             {
-                Padding = new Thickness(_metrics.SpacingMedium, 0, 0, 0),
                 Child = new IconView(geometry, 16) { VerticalAlignment = VerticalAlignment.Center }
                     .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
-            }
+            }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0))
             : new Border();
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

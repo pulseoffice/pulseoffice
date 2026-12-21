@@ -5,7 +5,7 @@ using PulseOffice.UI.Controls.Services;
 namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
 internal sealed class LedgerSpellingChoices(Workbook workbook, SheetGridView grid, SheetSelection selection,
-    LedgerCellWriter writer, IContextMenuFactory? contextMenus)
+    LedgerCellWriter writer, IContextMenuFactory? contextMenus, PulseOffice.Localization.ITextCatalog texts)
 {
     private const string EditorMenuRoot = "ledgereditor";
 
@@ -13,15 +13,31 @@ internal sealed class LedgerSpellingChoices(Workbook workbook, SheetGridView gri
 
     public void OpenEditorSpelling(TextBox box, Avalonia.Input.ContextRequestedEventArgs args, Func<int, string> scope)
     {
-        if (contextMenus is null || Menu is null || grid.Spelling is not { Enabled: true } spelling) return;
-        if (box.Text is { } typed && typed.StartsWith('=')) return;
-        var index = grid.SheetIndex;
-        if (index < 0 || index >= workbook.Sheets.Count) return;
-        var language = spelling.LanguageOf(workbook, workbook.Sheets[index], selection.Active).Canonical;
-        var choices = args.TryGetPosition(box, out var pointer) ? Menu.Choices(box, pointer, language, scope) : Menu.Choices(box, language, scope);
+        if (contextMenus is null) return;
+        List<ContextMenuChoice> choices = [.. SpellingOf(box, args, scope), .. Clipboard(box)];
         if (choices.Count == 0) return;
         args.Handled = true;
         contextMenus.Open(EditorMenuRoot, box, () => box.Focus(), choices);
+    }
+
+    private IEnumerable<ContextMenuChoice> Clipboard(TextBox box)
+    {
+        if (box.SelectionStart != box.SelectionEnd)
+        {
+            if (!box.IsReadOnly) yield return new ContextMenuChoice(texts["command.ledger.clipboard.cut.title"], box.Cut);
+            yield return new ContextMenuChoice(texts["command.ledger.clipboard.copy.title"], box.Copy);
+        }
+        if (!box.IsReadOnly) yield return new ContextMenuChoice(texts["command.ledger.clipboard.paste.title"], box.Paste);
+    }
+
+    private IReadOnlyList<ContextMenuChoice> SpellingOf(TextBox box, Avalonia.Input.ContextRequestedEventArgs args, Func<int, string> scope)
+    {
+        if (Menu is null || grid.Spelling is not { Enabled: true } spelling) return [];
+        if (box.Text is { } typed && typed.StartsWith('=')) return [];
+        var index = grid.SheetIndex;
+        if (index < 0 || index >= workbook.Sheets.Count) return [];
+        var language = spelling.LanguageOf(workbook, workbook.Sheets[index], selection.Active).Canonical;
+        return args.TryGetPosition(box, out var pointer) ? Menu.Choices(box, pointer, language, scope) : Menu.Choices(box, language, scope);
     }
 
     public IReadOnlyList<ContextMenuChoice> ForCell(CellAddress address, int? offset)

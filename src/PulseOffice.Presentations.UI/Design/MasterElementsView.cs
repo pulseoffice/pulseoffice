@@ -33,7 +33,6 @@ public sealed class MasterElementsView : UserControl, ILivePreviewContent, IDial
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _master = master ?? throw new ArgumentNullException(nameof(master));
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
 
         Check(_date, "deck.master.elements.date", master.Elements.Date);
         Check(_footer, "deck.master.elements.footer", master.Elements.Footer);
@@ -42,26 +41,26 @@ public sealed class MasterElementsView : UserControl, ILivePreviewContent, IDial
         var frame = new Border
         {
             Child = _preview,
-            Padding = new Thickness(metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             BorderThickness = new Thickness(1),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        var checks = new StackPanel { Spacing = metrics.SpacingSmall, VerticalAlignment = VerticalAlignment.Center, Children = { _date, _footer, _number } };
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
+        var checks = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _date, _footer, _number } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(checks, 1);
         layout.Children.Add(frame);
         layout.Children.Add(checks);
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock { Text = Texts.Format("deck.master.elements.explanation", master.Name), TextWrapping = TextWrapping.Wrap }
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 layout,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))

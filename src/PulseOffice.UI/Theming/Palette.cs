@@ -55,20 +55,24 @@ public static class Palette
     public static void Apply(Application application, PaletteVariant variant)
     {
         ArgumentNullException.ThrowIfNull(application);
+        Apply(application.Resources, variant);
+    }
 
-        var colors = Table(variant);
+    public static void Apply(IResourceDictionary resources, PaletteVariant variant)
+    {
+        ArgumentNullException.ThrowIfNull(resources);
 
-        foreach (var (key, value) in colors)
-            application.Resources[key] = new SolidColorBrush(Color.Parse(value));
+        foreach (var (key, value) in Table(variant))
+            resources[key] = new SolidColorBrush(Color.Parse(value));
 
         foreach (var (alias, key) in ControlAliases)
-            application.Resources[alias] = application.Resources[key];
+            resources[alias] = resources[key];
 
-        application.Resources["MenuFlyoutPresenterBorderThemeThickness"] = new Thickness(1);
-        application.Resources["TextControlPlaceholderOpacity"] = 1.0;
-        application.Resources["SliderPreContentMargin"] = new GridLength(4);
-        application.Resources["SliderPostContentMargin"] = new GridLength(4);
-        application.Resources["OverlayCornerRadius"] = new CornerRadius(12);
+        resources["MenuFlyoutPresenterBorderThemeThickness"] = new Thickness(1);
+        resources["TextControlPlaceholderOpacity"] = 1.0;
+        resources["SliderPreContentMargin"] = new GridLength(4);
+        resources["SliderPostContentMargin"] = new GridLength(4);
+        resources["OverlayCornerRadius"] = new CornerRadius(12);
     }
 
     public static IReadOnlyDictionary<string, Color> Colors(bool dark) =>

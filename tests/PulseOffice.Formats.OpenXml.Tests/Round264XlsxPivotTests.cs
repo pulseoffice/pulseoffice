@@ -106,7 +106,7 @@ public sealed class Round264XlsxPivotTests
     }
 
     [Fact]
-    public void Excel_years_and_months_levels_of_one_date_field_read_as_one_month_grouping()
+    public void Excel_years_and_months_levels_of_one_date_field_read_as_two_levels()
     {
         var read = ReadGrouped((fields, table) =>
         {
@@ -117,8 +117,8 @@ public sealed class Round264XlsxPivotTests
             table.RowFields!.InsertAt(new Field { Index = 3 }, 1);
         });
 
-        var year = Assert.Single(read.In(PivotArea.Row), field => field.SourceName == "Year");
-        Assert.Equal(DateGrouping.Months, year.DateGrouping);
-        Assert.Equal(2, read.In(PivotArea.Row).Count());
+        var levels = read.In(PivotArea.Row).Where(field => field.SourceName == "Year").ToList();
+        Assert.Equal([DateGrouping.Years, DateGrouping.Months], levels.Select(field => field.DateGrouping));
+        Assert.All(levels, level => Assert.True(level.DatePartOnly));
     }
 }

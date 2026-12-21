@@ -72,13 +72,16 @@ public sealed class LedgerDocumentFactory(
     ISheetCopyMarquee copyMarquee,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
     ICellEnterMove? enterMove = null,
+    PulseOffice.Document.Forms.IFormFocusOrder? focusOrder = null,
     IFormulaBarPreference? formulaBar = null,
     LedgerViewParts.IStatusAggregates? statusAggregates = null,
     ILedgerFillToPrompt? fillTo = null,
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
     ISheetSelectionSet? groupedSheets = null,
     LedgerCommentCommands? comments = null,
-    PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null) : ILedgerDocumentFactory, IDocumentViewSource
+    PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
+    IPivotPageChoices? pivotPages = null,
+    Slicers.ILedgerSlicerInput? slicers = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -160,7 +163,9 @@ public sealed class LedgerDocumentFactory(
             NameBox = nameBox,
             References = references,
             RibbonState = ribbonState,
+            FormFocus = focusOrder is null ? null : new LedgerFormFocus(focusOrder),
             SpellingMenu = spellingMenu,
+            PivotPages = pivotPages,
             RowHeights = rowHeights,
             Formulas = formulas,
             Inputs = inputs,
@@ -189,6 +194,7 @@ public sealed class LedgerDocumentFactory(
         {
             if (Editable) _ = sheets.RenameAsync();
         };
+        slicers?.Attach(view, workbook, history, () => Editable);
         view.PointerSelectionEnded += (_, _) => formatBrush.SelectionEnded();
         if (groupedSheets is not null)
         {

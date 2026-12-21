@@ -368,8 +368,9 @@ Central package management in `Directory.Packages.props`: **versions are never w
     size caps, and installed only if `SHA256SUMS` is signed (ECDSA P-256, `SHA256SUMS.sig`) by the key whose public half is
     `src/PulseOffice.Updates/Trust/update-key.pem` and the package matches its SHA-256; without that file the app only
     points to the download page. `IUpdateInstaller` (Platform): macOS mounts the dmg, requires the same Developer ID team,
-    stages the bundle and swaps it after exit, then reopens; Windows runs the NSIS installer with `/S` after exit (UAC
-    prompt) and reopens the app unelevated; Linux replaces the running AppImage (`APPIMAGE`) after exit and reopens it;
+    stages the bundle and swaps it after exit, then reopens; Windows runs the NSIS installer with `/UPDATE` after exit (UAC
+    prompt; since 2026-12-18 the installer shows only its progress, no questions, and closes itself; seen working in a
+    real update by the user, 2026-12-21) and reopens the app unelevated; Linux replaces the running AppImage (`APPIMAGE`) after exit and reopens it;
     runs outside an installed app only point to the download page. The staged version is remembered (`stagedVersion`)
     and the next start reports whether it installed; a cancelled or failed install (unanswered UAC prompt) gives a
     warning with a retry action (2026-12-07). `pulse-cmd.py update-key` creates the signing key (private key outside the repository, passphrase asked
@@ -392,6 +393,13 @@ Central package management in `Directory.Packages.props`: **versions are never w
     macOS) with an `IAudioOutputFactory` (paplay/pw-cat/aplay/ffplay, winmm waveOut, AudioQueue), chosen by
     `MediaPlaybackProvider`. The shared `MediaView` draws it; Deck's show falls back to the system player when no
     backend can open the medium. Log: docs/deep-audit/round-193-media-player.md.
+    **Media start** (2026-12-21): how a medium starts is no property of the medium but a play effect
+    (`AnimationCategory.Media`, preset `play`) in the slide's animations, the only source for the panel, the commands, the
+    show and both formats; without one the medium starts when clicked. `IMediaStarts` reads and writes the choice, and
+    play, pause and stop are ordinary effects. An effect lasts as long as its medium (measured when it is created), which delays what follows it but
+    never keeps a click step open; `IAnimationScheduler.ForPictures()` leaves that time out for the video export and the
+    editor's preview. `ShowMediaStage` owns every player of a show and drops them when the slide, the slide count or the
+    show ends. A medium handed to the system player cannot be stopped by the app.
 
 32. **Module contexts are per window** (round 322, 2026-11-20): `IActiveSheetContext`, `IActiveFolioContext` and
     `IActiveDeckContext` are facades (`Focused*Context`) over `WindowScopedSlots` (Shell), one plain context per
@@ -461,10 +469,57 @@ Central package management in `Directory.Packages.props`: **versions are never w
     colours are the `PulseHeader*` resources that `AccentService` publishes per window from `IHeaderPalette`
     (`ReadableHeaderPalette`): a soft wash from the module accent to a neighbouring hue (green to teal, red to coral,
     violet for the start page), fading downwards so commands sit on a calm surface, plus a still heartbeat trace in the
-    free band between the command search and the caption buttons (hidden under 900 px and when only the title bar shows).
+    free band between the command search or the last ribbon tab and the caption buttons (hidden when it does not fit there and when only the title bar shows).
     Opacities live in `DesignTokens`; a tint is weakened until text reaches 4.5:1. Folio's blue disappears among the
     blue-grey neutrals, so it gets a stronger wash towards sky blue and the header's secondary text (`PulseHeaderInk`)
     is darkened instead. High contrast keeps a plain header. No animation.
+
+38. **Interface density** (user decision, 2026-12-21): Settings > Appearance offers Compact (default), Comfortable and
+    Touch (`appearance.density`), applied live in every window. `IDensityService` (`PulseOffice.UI/Theming`, beside
+    `IThemeService`) publishes one `MetricResources` dictionary in the application resources and raises `DensityChanged`.
+    `PulseTheme` reads its sizes from those resources and sets the inherited attached property
+    `InterfaceMetrics.Current` on every `TopLevel`, so windows, popups and menus receive it without registration and
+    nothing holds a closed window. Views never store metrics nor take them as parameters: a size is bound with
+    `.Sized(Property, m => m.ControlHeight)` (`SizedElement`, the counterpart of `.Themed` for colours); custom drawing
+    and measuring read `InterfaceMetrics.GetCurrent(this)`; a change invalidates measure and drawing by itself. The
+    value inherits as the font size does. The ribbon is the one view that rebuilds its groups. `DialogHost` multiplies preferred dialog sizes by `DialogScale` (1, 1.1, 1.25). Document
+    content (sheet rows, page, slides) never depends on the density. Compact is exactly the former look.
+
+39. **Ledger solver** (2026-12-21): `ISolver` picks an `ISolverEngine` (Strategy) by `SolverMethod`: linear (two-phase
+    simplex over a model read by probing the sheet, which names the first cell that is not linear), smooth nonlinear
+    (augmented Lagrangian with projected BFGS and numeric derivatives, optional multistart) and evolutionary
+    (differential evolution, then a local polish). Integer, binary and all-different constraints share one
+    `IBranchAndBound` over an `ISolverRelaxation` of either gradient engine. A run works on a copy of the workbook
+    (`ISolverSandbox`) off the interface thread; the live cells change only when the user keeps the values, in one undo
+    step with the model and the report sheets (`ISolverChanges`). The model is `Worksheet.Solver` (structured areas that
+    follow row, column and sheet edits); both formats store it as the hidden sheet-scoped `solver_*` names through one
+    codec (`ISolverNames`), which carries settings it does not know unchanged. Log: docs/worklog.md, "Queue block SOLVER".
+40. **Printer settings** (2026-12-21): `IPrintService.Settings` (`IPrinterSettings`) describes the chosen printer and the
+    choices travel as a `PrinterTicket`. Windows opens the driver's own dialog (`IPrinterDriver`; the `DEVMODE` is kept for
+    the session, `IDeviceModeTicket` holds the logic); Linux and macOS read `lpoptions` and use our modal. Two-sided, colour,
+    tray and quality are also plain controls of the shared print surface. Choices are remembered per printer in
+    `printers.json`, never in the document; paper, orientation, copies and collation always belong to the app. Log:
+    docs/worklog.md, "Queue block PRINT".
+41. **Pivot levels and slicers** (2026-12-21): a grouping level is an ordinary `PivotField`; several fields may share one
+    source column (`IPivotLevels`), and groups of groups are stored flattened to the base items, the nesting being derived
+    when a file is written. A slicer or timeline (`DataFilterObject`, a placed object of Ledger) holds no filter of its own:
+    the truth is in the pivot fields (`ExcludedValues`, `DateRanges`) or the table's filter, and `ISlicerFollower` refreshes
+    what it shows. `SnapshotPivotSources` and `IPivotKeyColumns` keep the source read, so a click reads no source cell again.
+    XLSX is native (slicer, timeline and cache parts; pivots joined by a slicer share one cache), with our extension lists
+    for what it cannot say; ODS uses `table:data-pilot-groups` and our `pulsepivot:` elements inside a drawing frame with a
+    text fallback. Copied to Folio or Deck, a slicer is a picture. Log: docs/worklog.md, "Queue block PIVOT".
+
+42. **Links to spreadsheet ranges** (2026-12-21): `EmbeddedObject.RangeLink` (pictures and Deck tables) and `TableBlock.RangeLink`
+    carry source, sheet, range, refresh (manual, on opening, every N minutes) and the digest of the content last applied. One
+    `IRangeLinkHost` per module lists and applies them; `RangeLinkRefresher` (Shell) is the only thing that refreshes by
+    itself: approved links only (`IRangeLinkConsents`, per document path and range, given by the update command or by
+    choosing a refresh), never under a dialog, in a slide show, while typing, read-only or with steps left to redo; it reads
+    on a worker, only when the source's stamp changed, and applies only a new digest. Log: docs/worklog.md, "Queue block LINKS".
+43. **Recorded changes in XLSX** (2026-12-21): written as Excel's shared workbook parts (`XlsxRevisionWriter`) plus our
+    own part (`XlsxChangeHistoryPart`) with everything the schema cannot hold. Our part counts only while the headers'
+    `lastGuid` is the one we wrote; after a save in Excel the native parts win. A workbook with tables, which Excel does not
+    share, gets only our part (declared XLSX023). Log: docs/worklog.md, "Queue block XLSXREV".
+
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.
@@ -545,7 +600,7 @@ native macOS menu, modal service, settings schema.
   (`GdiPrintSpooler`, Platform: `CreateDC` on the chosen or default printer, `DEVMODE` paper and orientation per page,
   `StartDoc`/`StartPage`/`StretchDIBits`/`EndPage`/`EndDoc`, failures logged as PRN006–PRN016); pages are rendered by
   `PrintPageRasterizer` (UI.Controls, the preview's Avalonia page canvas) at the printer's DPI capped at 300. Copies,
-  collation and page range stay in the portable imposition (no native copies, no duplex declared); the shell verb remains
+  collation and page range stay in the portable imposition (no native copies; two-sided comes from the driver since 2026-12-21); the shell verb remains
   only when no page source is given. Printers are listed natively (`WinspoolPrinterDirectory`: `EnumPrintersW` level 4 +
   `GetDefaultPrinterW`, failures logged as PRN017), no PowerShell. Written but **not yet verified** on a real Windows printer.
 - **mp4 video export on Windows (Media Foundation via Vortice)**: written and wired, but **not
@@ -565,7 +620,8 @@ native macOS menu, modal service, settings schema.
   PROPVARIANT, now unwrapped by `MediaDurationValue`) and the failure was an unobserved task, so neither the player nor
   the system-player fallback ran. Every decoder exception is now a failed open that falls back, and embedded media are
   copied once per show (`ShowMediaCopies`). The fixed Windows path and the macOS backends are **not yet verified** on a
-  real machine; media start on click only (no auto-start setting in the model yet).
+  real machine. Media can start by themselves since 2026-12-21 (decision 31); a file of ours with such media has not been opened
+  in PowerPoint, and the system player used as fallback cannot be paused or stopped by the app.
 - **Avalonia 12 developer tools**: `AvaloniaUI.DiagnosticsSupport` hooked into Debug builds (F12);
   the tools window is an external program (`avdt`, AvaloniaUI Developer Tools) that requires an Avalonia
   account: not installed here, so F12 has not been tried live.

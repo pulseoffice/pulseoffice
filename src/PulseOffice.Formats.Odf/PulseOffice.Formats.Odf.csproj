@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../PulseOffice.Sheets.Pivot/PulseOffice.Sheets.Pivot.csproj" />
     <ProjectReference Include="../PulseOffice.Formats/PulseOffice.Formats.csproj" />
     <ProjectReference Include="../PulseOffice.Sheets/PulseOffice.Sheets.csproj" />
     <ProjectReference Include="../PulseOffice.Charts/PulseOffice.Charts.csproj" />

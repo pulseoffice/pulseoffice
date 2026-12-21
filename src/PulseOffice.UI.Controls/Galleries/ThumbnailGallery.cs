@@ -19,7 +19,6 @@ public sealed class ThumbnailGallery<T> : UserControl
     private readonly IThumbnailPainter<T> _painter;
     private readonly IGalleryNavigator _navigator;
     private readonly ThumbnailGalleryOptions _options;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly Dictionary<int, (Button Tile, Control Thumbnail)> _realized = [];
     private readonly ContentControl _host = new();
     private readonly TextBox? _filter;
@@ -35,27 +34,25 @@ public sealed class ThumbnailGallery<T> : UserControl
         IReadOnlyList<ThumbnailGalleryItem<T>> items,
         IThumbnailPainter<T> painter,
         IGalleryNavigator navigator,
-        ThumbnailGalleryOptions options,
-        DesignTokens.Metrics metrics)
+        ThumbnailGalleryOptions options)
     {
         _items = items ?? throw new ArgumentNullException(nameof(items));
         _painter = painter ?? throw new ArgumentNullException(nameof(painter));
         _navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
         _options = options ?? throw new ArgumentNullException(nameof(options));
-        _metrics = metrics;
 
         if (options.AccessibleName.Length > 0) Avalonia.Automation.AutomationProperties.SetName(this, options.AccessibleName);
         AddHandler(KeyDownEvent, Keys, RoutingStrategies.Tunnel);
 
         _empty.Text = options.EmptyText;
-        _empty.FontSize = metrics.FontSize;
-        _empty.Margin = new Thickness(0, metrics.SpacingMedium);
+        _empty.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium));
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         if (options.Filterable)
         {
-            _filter = new TextBox { PlaceholderText = options.FilterPlaceholder, Margin = new Thickness(0, 0, 0, metrics.SpacingSmall) };
+            _filter = new TextBox { PlaceholderText = options.FilterPlaceholder }.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
             Avalonia.Automation.AutomationProperties.SetName(_filter, options.FilterPlaceholder);
             _filter.TextChanged += (_, _) => Rebuild();
             var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
@@ -74,6 +71,8 @@ public sealed class ThumbnailGallery<T> : UserControl
         base.OnPropertyChanged(change);
         if (change.Property == Avalonia.Controls.ThemeVariantScope.ActualThemeVariantProperty) RefreshThumbnails();
     }
+
+    private DesignTokens.Metrics Metrics => InterfaceMetrics.GetCurrent(this);
 
     public event EventHandler<T>? SelectionChanged;
 
@@ -105,7 +104,7 @@ public sealed class ThumbnailGallery<T> : UserControl
     }
 
     public int Columns => _options.Columns is not { } most ? MeasuredColumns()
-        : _virtualRows is null && Bounds.Width > 0 ? Math.Clamp(FittingColumns(Bounds.Width - (_options.Scrolls ? _metrics.SpacingMedium : 0)), 1, most)
+        : _virtualRows is null && Bounds.Width > 0 ? Math.Clamp(FittingColumns(Bounds.Width - (_options.Scrolls ? Metrics.SpacingMedium : 0)), 1, most)
         : most;
 
     public Button? TileOf(int index) => _realized.TryGetValue(index, out var entry) ? entry.Tile : null;
@@ -264,7 +263,7 @@ public sealed class ThumbnailGallery<T> : UserControl
         || CultureInfo.CurrentCulture.CompareInfo.IndexOf(item.Caption, filter, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0
         || (item.Keywords is { } keywords && CultureInfo.CurrentCulture.CompareInfo.IndexOf(keywords, filter, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
 
-    private double Spacing => _options.Spacing ?? _metrics.SpacingSmall;
+    private double Spacing(DesignTokens.Metrics metrics) => _options.Spacing ?? metrics.SpacingSmall;
 
     private Control WrappedLayout()
     {
@@ -273,7 +272,7 @@ public sealed class ThumbnailGallery<T> : UserControl
             body = Wrap(_sections.SelectMany(section => section.Positions));
         else
         {
-            var stack = new StackPanel { Spacing = _metrics.SpacingSmall };
+            var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
             foreach (var section in _sections)
             {
                 if (section.Header is { } header) stack.Children.Add(Header(header));
@@ -287,24 +286,23 @@ public sealed class ThumbnailGallery<T> : UserControl
 
     private WrapPanel Wrap(IEnumerable<int> positions)
     {
-        var wrap = new WrapPanel { ItemSpacing = Spacing, LineSpacing = Spacing };
+        var wrap = new WrapPanel().Sized(WrapPanel.ItemSpacingProperty, Spacing).Sized(WrapPanel.LineSpacingProperty, Spacing);
         if (_options.Columns is { } columns)
         {
-            wrap.MaxWidth = columns * (_options.TileWidth + Spacing);
+            wrap.Sized(WrapPanel.MaxWidthProperty, m => columns * (_options.TileWidth + Spacing(m)));
             wrap.HorizontalAlignment = HorizontalAlignment.Left;
         }
         foreach (var position in positions) wrap.Children.Add(Tile(_visible[position]));
         return wrap;
     }
 
-    private ScrollViewer Scroller(Control content) => new()
+    private ScrollViewer Scroller(Control content) => new ScrollViewer
     {
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        Padding = new Thickness(0, 0, _metrics.SpacingMedium, 0),
         MaxHeight = _options.BandHeight ?? double.PositiveInfinity,
         Content = content,
-    };
+    }.Sized(ScrollViewer.PaddingProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
 
     private Control VirtualLayout()
     {
@@ -329,40 +327,43 @@ public sealed class ThumbnailGallery<T> : UserControl
     {
         if (row is null) return new Panel();
         if (row.Header is { } header) return Header(header);
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Spacing, Margin = new Thickness(0, 0, 0, Spacing) };
+        var panel = new StackPanel { Orientation = Orientation.Horizontal }
+            .Sized(StackPanel.SpacingProperty, Spacing)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, 0, Spacing(m)));
         foreach (var position in row.Positions) panel.Children.Add(Tile(_visible[position]));
         return panel;
     }
 
     private int MeasuredColumns()
     {
-        var width = Bounds.Width > 0 ? Bounds.Width - _metrics.SpacingMedium : 0;
+        var width = Bounds.Width > 0 ? Bounds.Width - Metrics.SpacingMedium : 0;
         return width <= 0 ? 1 : Math.Max(1, FittingColumns(width));
     }
 
-    private int FittingColumns(double width) => (int)Math.Floor((width + Spacing + 0.5) / (_options.TileWidth + Spacing));
+    private int FittingColumns(double width) => (int)Math.Floor((width + Spacing(Metrics) + 0.5) / (_options.TileWidth + Spacing(Metrics)));
 
     private TextBlock Header(string text) => new TextBlock
     {
         Text = text.ToUpperInvariant(),
-        FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
         LetterSpacing = 0.6,
-        Margin = new Thickness(0, _metrics.SpacingSmall, 0, 2),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 2))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private const int CaptionLines = 2;
     private const double SmallestCaption = 9;
     private const double TileBorder = 4;
 
-    private double CaptionSize(string caption, double width)
+    private double CaptionSize(string caption, double width, double size)
     {
-        var widest = caption.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(WordWidth).DefaultIfEmpty(0).Max();
-        return widest <= width ? _metrics.FontSizeSmall : Math.Clamp(Math.Floor(_metrics.FontSizeSmall * width / widest * 2) / 2, SmallestCaption, _metrics.FontSizeSmall);
+        var widest = caption.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => WordWidth(word, size)).DefaultIfEmpty(0).Max();
+        return widest <= width ? size : Math.Clamp(Math.Floor(size * width / widest * 2) / 2, SmallestCaption, size);
     }
 
-    private double WordWidth(string word) => new FormattedText(
+    private double WordWidth(string word, double size) => new FormattedText(
         word, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-        new Typeface(new ThemeInterfaceFont().Family), _metrics.FontSizeSmall, null).WidthIncludingTrailingWhitespace;
+        new Typeface(new ThemeInterfaceFont().Family), size, null).WidthIncludingTrailingWhitespace;
 
     private Button Tile(int index)
     {
@@ -376,10 +377,9 @@ public sealed class ThumbnailGallery<T> : UserControl
 
         var frame = new Border
         {
-            CornerRadius = new CornerRadius(_options.FrameRadius),
             ClipToBounds = true,
             Child = thumbnail,
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(_options.FrameRadius(m)));
         if (_options.FrameBorder) frame.BorderThickness = new Thickness(1);
         frame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
@@ -394,21 +394,19 @@ public sealed class ThumbnailGallery<T> : UserControl
             Content = _options.ShowsCaptions
                 ? new StackPanel
                 {
-                    Spacing = _options.CaptionGap,
                     Children =
                     {
                         frame,
                         new TextBlock
                         {
                             Text = item.Caption,
-                            FontSize = CaptionSize(item.Caption, _options.TileWidth - padding.Left - padding.Right - TileBorder),
                             TextWrapping = TextWrapping.Wrap,
                             MaxLines = CaptionLines,
                             TextTrimming = TextTrimming.CharacterEllipsis,
                             TextAlignment = TextAlignment.Center,
-                        },
+                        }.Sized(TextBlock.FontSizeProperty, m => CaptionSize(item.Caption, _options.TileWidth - padding.Left - padding.Right - TileBorder, m.FontSizeSmall)),
                     },
-                }
+                }.Sized(StackPanel.SpacingProperty, _options.CaptionGap)
                 : frame,
         };
         tile.Classes.Add("ribbon");

@@ -55,9 +55,8 @@ internal sealed class AgentConnectionField : SettingField
     public AgentConnectionField(SettingEditorContext context, AgentConnectionServices services) : base(context)
     {
         _services = services;
-        var metrics = context.Metrics;
 
-        var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { _dot, _state } };
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Children = { _dot, _state } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var show = Action(context.Text("agent.code.show"), () =>
         {
@@ -70,9 +69,9 @@ internal sealed class AgentConnectionField : SettingField
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
             RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto"),
-            ColumnSpacing = metrics.SpacingMedium,
-            RowSpacing = metrics.SpacingSmall + 2,
-        };
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium)
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall + 2);
         Place(grid, 0, Label(context.Text("agent.address")), _address,
             Buttons(Action(context.Text("agent.copy"), () => Copy(_services.Server.Address?.ToString()))));
         Place(grid, 1, Label(context.Text("agent.code")), _code,
@@ -86,25 +85,22 @@ internal sealed class AgentConnectionField : SettingField
         {
             Text = context.Text("agent.connect.hint"),
             TextWrapping = TextWrapping.Wrap,
-            FontSize = metrics.FontSizeSmall,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var recent = new TextBlock
         {
             Text = context.Text("agent.operations"),
             FontWeight = FontWeight.Medium,
-            Margin = new Thickness(0, metrics.SpacingSmall, 0, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
-        _details = new StackPanel { Spacing = metrics.SpacingSmall + 2, Children = { grid, hint, recent, _operations } };
+        _details = new StackPanel { Children = { grid, hint, recent, _operations } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall + 2);
 
         _card = new Border
         {
             CornerRadius = new CornerRadius(8),
             BorderThickness = new Thickness(1),
-            Padding = new Thickness(metrics.SpacingMedium + 2),
-            Child = new StackPanel { Spacing = metrics.SpacingMedium, Children = { header, _details } },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+            Child = new StackPanel { Children = { header, _details } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium),
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium + 2)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         _card.AttachedToVisualTree += (_, _) => Subscribe(true);
@@ -198,26 +194,24 @@ internal sealed class AgentConnectionField : SettingField
     {
         Text = text,
         VerticalAlignment = VerticalAlignment.Center,
-        FontSize = Context.Metrics.FontSizeSmall + 1,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private TextBlock Faint(string text) => new TextBlock
     {
         Text = text,
-        FontSize = Context.Metrics.FontSizeSmall,
         TextTrimming = TextTrimming.CharacterEllipsis,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private StackPanel Buttons(params Control[] buttons)
     {
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Context.Metrics.SpacingSmall, VerticalAlignment = VerticalAlignment.Center };
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         foreach (var button in buttons) panel.Children.Add(button);
         return panel;
     }
 
     private Button Action(string text, Action act)
     {
-        var button = new Button { Content = text, Padding = new Thickness(10, 3), FontSize = Context.Metrics.FontSizeSmall + 1 };
+        var button = new Button { Content = text, Padding = new Thickness(10, 3) }.Sized(Button.FontSizeProperty, m => m.FontSizeSmall + 1);
         button.Click += (_, _) =>
         {
             act();
@@ -226,11 +220,10 @@ internal sealed class AgentConnectionField : SettingField
         return button;
     }
 
-    private static SelectableTextBlock Monospace() => new()
+    private static SelectableTextBlock Monospace() => new SelectableTextBlock
     {
         FontFamily = new FontFamily("Menlo, Consolas, DejaVu Sans Mono, monospace"),
-        FontSize = 12,
         TextWrapping = TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Center,
-    };
+    }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSize);
 }

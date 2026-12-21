@@ -19,7 +19,7 @@ internal sealed class DeckAnimationPlayer(DeckViewState state, IAnimationSchedul
 {
     private readonly DeckViewState _state = state;
     private readonly SlideView _canvas = state.Canvas;
-    private readonly IAnimationScheduler _scheduler = scheduler;
+    private readonly IAnimationScheduler _scheduler = scheduler.ForPictures();
 
     private Avalonia.Threading.DispatcherTimer? _playTimer;
     private System.Diagnostics.Stopwatch? _playClock;

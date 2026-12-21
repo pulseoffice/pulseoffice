@@ -45,6 +45,33 @@ public sealed class PopoverServiceTests
     }
 
     [Fact]
+    public Task Enter_confirms_a_popover_whose_proposed_text_is_selected() => Session.Dispatch(async () =>
+    {
+        var opener = new Button { Content = "Pivot" };
+        var window = new Window { Width = 600, Height = 400, Content = opener };
+        window.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var anchor = new PromptAnchor(() => 0);
+        anchor.Note(opener);
+        var popovers = new PopoverService(new Dialogs(), anchor, new TextCatalog(UiLanguage.English));
+        var box = new TextBox { Text = "Pivot 1" };
+        var confirmed = 0;
+        var accept = new Button { Content = "OK", IsDefault = true };
+        accept.Click += (_, _) => confirmed++;
+
+        var shown = popovers.ShowAsync<string>(new StackPanel { Children = { box, accept } }, new DialogOptions { TitleKey = "zoom.title" });
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsFocused);
+        Assert.Equal((0, 7), (box.SelectionStart, box.SelectionEnd));
+        box.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Enter });
+
+        Assert.Equal(1, confirmed);
+        box.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Escape });
+        Assert.Null(await shown);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task A_popover_wider_than_the_standard_flyout_is_not_clipped() => Session.Dispatch(async () =>
     {
         var opener = new Button { Content = "100 %", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };

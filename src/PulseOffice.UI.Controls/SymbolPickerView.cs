@@ -42,7 +42,6 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
     private readonly TextBlock _code;
     private readonly ComboBox _subset;
     private readonly TextBox _search;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ITextCatalog _texts;
     private readonly ISymbolRecents? _recents;
 
@@ -50,17 +49,16 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
 
     public string? Font => _font?.Family is { Length: > 0 } family ? family : null;
 
-    public SymbolPickerView(ITextCatalog texts, ISymbolRecents? recents = null, InterfaceDensity density = InterfaceDensity.Compact, Fonts.IFontPickerFactory? fonts = null)
+    public SymbolPickerView(ITextCatalog texts, ISymbolRecents? recents = null, Fonts.IFontPickerFactory? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
         _texts = texts;
         _recents = recents;
-        _metrics = DesignTokens.For(density);
 
         _grid = new WrapPanel { Width = GridWidth, HorizontalAlignment = HorizontalAlignment.Left };
         _recent = new WrapPanel { Width = GridWidth, HorizontalAlignment = HorizontalAlignment.Left };
-        _code = new TextBlock { FontSize = _metrics.FontSizeSmall, MinHeight = _metrics.FontSizeSmall * 1.5 }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        _code = new TextBlock().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MinHeightProperty, m => m.FontSizeSmall * 1.5).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _search = new TextBox { PlaceholderText = texts["symbol.search"], MinWidth = 260 };
         AutomationProperties.SetName(_search, texts["symbol.search"]);
@@ -73,7 +71,7 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
         _search.TextChanged += (_, _) => Search(_search.Text ?? string.Empty);
         if (fonts is not null)
         {
-            _font = fonts.Create(string.Empty, density);
+            _font = fonts.Create(string.Empty);
             _font.MinWidth = 200;
             AutomationProperties.SetName(_font, texts["symbol.font"]);
             _font.FamilyChanged += (_, _) => Refont();
@@ -94,36 +92,33 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
 
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
             Children =
             {
                 new TextBlock
                 {
                     Text = texts["symbol.explanation"],
-                    FontSize = _metrics.FontSizeSmall,
                     TextWrapping = TextWrapping.Wrap,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Spacing = _metrics.SpacingMedium,
                     Children =
                     {
                         _search,
-                        new TextBlock { Text = texts["symbol.subset"], FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                        new TextBlock { Text = texts["symbol.subset"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                         _subset,
-                        new TextBlock { Text = texts["symbol.font"], FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center, IsVisible = _font is not null }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                        new TextBlock { Text = texts["symbol.font"], VerticalAlignment = VerticalAlignment.Center, IsVisible = _font is not null }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                         (Control?)_font ?? new Panel(),
                     },
-                },
-                new TextBlock { Text = texts["symbol.recent"], FontSize = _metrics.FontSizeSmall, IsVisible = _recent.Children.Count > 0 },
+                }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium),
+                new TextBlock { Text = texts["symbol.recent"], IsVisible = _recent.Children.Count > 0 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
                 _recent,
                 scroll,
                 _code,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        Footer = new DialogFooter(density).WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null));
+        Footer = new DialogFooter().WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null));
     }
 
     public IReadOnlyList<string> Shown => [.. _grid.Children.OfType<Button>().Select(button => (string)button.Tag!)];
@@ -206,17 +201,16 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
             Content = new TextBlock
             {
                 Text = glyph,
-                FontSize = _metrics.FontSize * 1.35,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-            },
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize * 1.35),
             Width = 40,
             Height = 40,
+            Padding = new Thickness(12, 5),
             Margin = new Thickness(2),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         ApplyFont((TextBlock)cell.Content!);
         var name = "U+" + char.ConvertToUtf32(glyph, 0).ToString("X4", CultureInfo.InvariantCulture);
         cell.Tag = glyph;

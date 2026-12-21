@@ -67,8 +67,7 @@ internal sealed class SheetGridPartsFactory
         Func<Size> bounds,
         PulseOffice.UI.Controls.Shortcuts.TypingChordGuard chords)
     {
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
-        var viewport = new GridViewport(dependencies.Engine, metrics, dependencies.SheetIndex, bounds, new Outline.OutlineGutter());
+        var viewport = new GridViewport(dependencies.Engine, dependencies.SheetIndex, bounds, new Outline.OutlineGutter());
         var notifications = new GridNotifications(sender);
         var services = new GridRenderServices();
         var options = new GridDisplayOptions();
@@ -104,7 +103,8 @@ internal sealed class SheetGridPartsFactory
             decorations, dependencies.Ordering, dependencies.Manipulator, dependencies.Adjusting, dependencies.Frame,
             dependencies.PathEditing, dependencies.FormInteraction, dependencies.GroupLinks,
             new GridCellLinkTarget(viewport, dependencies.Presenter, services, options, new CellLinkHitArea(), dependencies.Conditional, icons),
-            notes, new CommentBoxDrag(), dependencies.LinkTips, dependencies.FieldEditor, sender as Avalonia.Controls.Control);
+            notes, new CommentBoxDrag(), dependencies.LinkTips, dependencies.FieldEditor,
+            new SlicerPointer(viewport, services, objects, notifications, surface), sender as Avalonia.Controls.Control);
 
         var keyboard = new GridKeyboardInput(
             viewport, selection, options, surface, notifications, objects, services, drawing, chords,

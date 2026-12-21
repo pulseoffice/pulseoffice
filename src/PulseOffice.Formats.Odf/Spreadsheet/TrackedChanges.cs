@@ -42,6 +42,7 @@ internal sealed class OdfTrackedChangesMapper(PulseOffice.Formats.Odf.TextCodecs
         if (change.FormulaBefore is { Length: > 0 } formula)
             previous.Add(new XAttribute(Namespaces.Table + "formula", _formulas.ToOdf(formula)));
         if (change.Before.Kind != ValueKind.Empty) _values.Write(previous, change.Before);
+        if (change.Before.Kind == ValueKind.Error) previous.SetAttributeValue(Namespaces.Calcext + "value-type", "error");
 
         var info = new XElement(Namespaces.Office + "change-info",
             new XElement(Namespaces.Dc + "creator", change.Author ?? string.Empty),
@@ -109,7 +110,7 @@ internal sealed class OdfTrackedChangesMapper(PulseOffice.Formats.Odf.TextCodecs
             Id = (string?)element.Attribute(Namespaces.Table + "id") ?? Guid.NewGuid().ToString("N"),
             SheetIndex = sheetIndex,
             Address = cell,
-            Before = previous is null ? CellValue.Empty : _values.Read(previous),
+            Before = previous is null ? CellValue.Empty : Before(previous),
             After = current.Value,
             FormulaBefore = formula is null ? null : _formulas.ToInternal(formula),
             FormulaAfter = current.Formula,
@@ -119,6 +120,13 @@ internal sealed class OdfTrackedChangesMapper(PulseOffice.Formats.Odf.TextCodecs
             Comment = info is not null && info.Elements(Namespaces.Text + "p").Any() ? _paragraphs.Read(info) : null,
         };
     }
+
+    private CellValue Before(XElement previous) =>
+        (string?)previous.Attribute(Namespaces.Calcext + "value-type") == "error" && _errors.Find(_paragraphs.Read(previous).Trim()) is { } error
+            ? CellValue.FromError(error)
+            : _values.Read(previous);
+
+    private readonly TokenMap<CellError> _errors = new(CellError.Value, "#VALUE!", [.. Enum.GetValues<CellError>().Select(error => (error, CellValue.FromError(error).ErrorText)).DistinctBy(entry => entry.ErrorText)]);
 
     private string Integer(int value) => value.ToString(CultureInfo.InvariantCulture);
 

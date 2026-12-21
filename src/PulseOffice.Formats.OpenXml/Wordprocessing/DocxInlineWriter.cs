@@ -16,6 +16,8 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
 {
     private abstract record Segment;
 
+    private readonly OoxmlRangeLinkMapper _rangeLinks = new();
+
     private sealed record Piece(OpenXmlElement Element, string? Hyperlink, string? Change) : Segment
     {
         public string? Tip { get; init; }
@@ -418,6 +420,16 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
                 break;
             case ObjectMark item when context.Document.Objects.Find(item.ObjectId) is { } anchored
                                       && drawings.Write(anchored, context, blocks) is { } drawing:
+                if (state.Deletion is null && anchored.Content is EmbeddedContent { Value: PulseOffice.Drawing.Assets.RasterImageObject or PulseOffice.Drawing.Assets.VectorGraphicObject } picture
+                    && picture.Value.RangeLink is { } source && _rangeLinks.Instruction(source) is { } instruction)
+                {
+                    yield return new Piece(new W.Run(new W.FieldChar { FieldCharType = W.FieldCharValues.Begin }), null, state.Change);
+                    yield return new Piece(new W.Run(new W.FieldCode(instruction) { Space = SpaceProcessingModeValues.Preserve }), null, state.Change);
+                    yield return new Piece(new W.Run(new W.FieldChar { FieldCharType = W.FieldCharValues.Separate }), null, state.Change);
+                    yield return new Piece(drawing, null, state.Change);
+                    yield return new Piece(new W.Run(new W.FieldChar { FieldCharType = W.FieldCharValues.End }), null, state.Change);
+                    break;
+                }
                 yield return new Piece(drawing, null, state.Change);
                 break;
             case ChangeMark change when context.Change(change.ChangeId) is { } tracked:

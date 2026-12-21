@@ -14,7 +14,6 @@ public enum ListState { Hidden, Empty, Loading, Error }
 public sealed class ListStateView : UserControl
 {
     private readonly IIconCatalog? _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ContentControl _glyph = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly ProgressBar _progress = new() { IsIndeterminate = true, Width = 160, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly TextBlock _title = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontWeight = FontWeight.SemiBold };
@@ -22,35 +21,34 @@ public sealed class ListStateView : UserControl
     private readonly Button _action;
     private Action? _run;
 
-    public ListStateView(DesignTokens.Metrics metrics, IIconCatalog? icons)
+    public ListStateView(IIconCatalog? icons)
     {
-        _metrics = metrics;
         _icons = icons;
-        _title.FontSize = metrics.FontSize + 1;
-        _line.FontSize = metrics.FontSize;
+        _title.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
+        _line.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         _line.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _action = new Button
         {
             HorizontalAlignment = HorizontalAlignment.Center,
-            FontSize = metrics.FontSize,
             FontWeight = FontWeight.SemiBold,
-            Padding = new Thickness(metrics.SpacingLarge, metrics.SpacingSmall),
-            MinHeight = metrics.ControlHeight,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
-        };
+        }
+            .Sized(Button.FontSizeProperty, m => m.FontSize)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingSmall))
+            .Sized(Button.MinHeightProperty, m => m.ControlHeight)
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _action.Classes.Add("dialogPrimary");
         _action.Click += (_, _) => _run?.Invoke();
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             MaxWidth = 340,
-            Margin = new Thickness(metrics.SpacingLarge),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _glyph, _progress, _title, _line, _action },
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge));
 
         Show(ListState.Hidden, null, string.Empty, string.Empty, null, null);
     }
@@ -77,7 +75,7 @@ public sealed class ListStateView : UserControl
         IsVisible = state != ListState.Hidden;
 
         _glyph.Content = icon is not null && _icons?.Find(icon) is { } geometry
-            ? new IconView(geometry, _metrics.IconSize * 2.5).Themed(IconView.ForegroundProperty, state == ListState.Error ? Palette.Keys.Danger : Palette.Keys.TextSecondary)
+            ? new IconView(geometry, m => m.IconSize * 2.5).Themed(IconView.ForegroundProperty, state == ListState.Error ? Palette.Keys.Danger : Palette.Keys.TextSecondary)
             : null;
         _glyph.IsVisible = _glyph.Content is not null;
         _progress.IsVisible = state == ListState.Loading;

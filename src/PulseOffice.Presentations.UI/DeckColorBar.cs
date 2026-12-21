@@ -38,14 +38,14 @@ internal sealed class DeckColorBar(DeckViewState state)
         {
             var swatch = new Button
             {
-                Width = 22,
-                Height = 22,
                 Margin = new Thickness(0, 0, 4, 4),
                 Background = new SolidColorBrush(Color.Parse(hex)),
                 BorderThickness = new Thickness(1),
                 BorderBrush = new SolidColorBrush(Color.FromArgb(60, 0, 0, 0)),
                 Classes = { "swatch" },
-            };
+            }
+                .Sized(Button.WidthProperty, m => m.ControlHeight - 4)
+                .Sized(Button.HeightProperty, m => m.ControlHeight - 4);
             ToolTip.SetTip(swatch, _texts["deck.colorBar.tip"]);
             swatch.Click += (_, e) => ApplyBarColor(hex, line: false);
             swatch.PointerReleased += (_, e) =>

@@ -39,7 +39,6 @@ public sealed class NewCellStyleView : UserControl, IDialogContent, IDialogFoote
         _inheritance = inheritance;
         _exists = exists ?? throw new ArgumentNullException(nameof(exists));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
 
         _preview = new CellStyleThumbnail(style, Sample(initialName)) { Width = 180, Height = 44 };
         AutomationProperties.SetName(_preview, texts["format.preview"]);
@@ -58,10 +57,10 @@ public sealed class NewCellStyleView : UserControl, IDialogContent, IDialogFoote
             e.Handled = true;
         };
 
-        _message = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
+        _message = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
 
-        var layout = new TwoPaneDialogLayout(metrics) { Explanation = texts["style.create.explanation"], Preview = _preview };
+        var layout = new TwoPaneDialogLayout() { Explanation = texts["style.create.explanation"], Preview = _preview };
         var section = layout.AddSection((string?)null);
         section.Add(texts["style.name"], _name, editorWidth: 240);
         section.Add(null, _message, DialogRowKind.Indented, editorWidth: 240);

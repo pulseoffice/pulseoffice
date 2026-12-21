@@ -17,16 +17,14 @@ public sealed class DialogRow : Grid
 
     private const double TallEditor = 1.8;
 
-    private readonly DesignTokens.Metrics _metrics;
     private readonly double _editorWidth;
     private bool? _stacked;
 
-    public DialogRow(string? label, Control editor, DesignTokens.Metrics metrics, DialogRowKind kind = DialogRowKind.Labelled,
+    public DialogRow(string? label, Control editor, DialogRowKind kind = DialogRowKind.Labelled,
         double editorWidth = DialogLayoutMeasures.EditorWidth, bool alignTop = false)
     {
         ArgumentNullException.ThrowIfNull(editor);
 
-        _metrics = metrics;
         Kind = kind;
         Editor = editor;
         _editorWidth = editorWidth;
@@ -44,12 +42,16 @@ public sealed class DialogRow : Grid
             Label = new TextBlock
             {
                 Text = label,
-                FontSize = metrics.FontSize,
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = DialogLayoutMeasures.LabelMaxWidth,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = alignTop ? VerticalAlignment.Top : VerticalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+            DimLabel();
+            editor.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == IsEnabledProperty) DimLabel();
+            };
             Children.Add(Label);
             if (string.IsNullOrEmpty(AutomationProperties.GetName(editor))) AutomationProperties.SetName(editor, label);
             AutomationProperties.SetLabeledBy(editor, Label);
@@ -58,6 +60,9 @@ public sealed class DialogRow : Grid
         Children.Add(editor);
         Place(stacked: false);
     }
+
+    private void DimLabel() =>
+        Label?.Themed(TextBlock.ForegroundProperty, Editor.IsEnabled ? Palette.Keys.TextSecondary : Palette.Keys.TextDisabled);
 
     public const int EditorColumn = 1;
 
@@ -92,7 +97,7 @@ public sealed class DialogRow : Grid
             && availableSize.Width < DialogLayoutMeasures.StackRowsUnder;
         Place(stacked);
         var size = base.MeasureOverride(availableSize);
-        if (AlignTop || Label is null || Editor.DesiredSize.Height < _metrics.ControlHeight * TallEditor) return size;
+        if (AlignTop || Label is null || Editor.DesiredSize.Height < InterfaceMetrics.GetCurrent(this).ControlHeight * TallEditor) return size;
 
         AlignTop = true;
         Label.VerticalAlignment = VerticalAlignment.Top;
@@ -111,9 +116,9 @@ public sealed class DialogRow : Grid
             SetRow(Label, 0);
             SetColumn(Label, 0);
             SetColumnSpan(Label, stacked ? EditorColumn + 1 : 1);
-            Label.Margin = stacked
-                ? new Thickness(0, 0, 0, _metrics.SpacingSmall / 2)
-                : new Thickness(0, AlignTop ? _metrics.SpacingSmall : 0, _metrics.SpacingMedium, 0);
+            Label.Sized(TextBlock.MarginProperty, m => stacked
+                ? new Thickness(0, 0, 0, m.SpacingSmall / 2)
+                : new Thickness(0, AlignTop ? m.SpacingSmall : 0, m.SpacingMedium, 0));
         }
 
         var spanning = stacked || Kind == DialogRowKind.Wide;

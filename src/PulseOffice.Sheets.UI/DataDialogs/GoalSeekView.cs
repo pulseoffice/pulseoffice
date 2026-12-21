@@ -36,10 +36,10 @@ public sealed class GoalSeekView : LedgerDialogView
         _probe = probe ?? throw new ArgumentNullException(nameof(probe));
         ArgumentNullException.ThrowIfNull(timers);
         _solve = timers.Create(TimeSpan.FromMilliseconds(250), Solve);
-        FormulaCell = new RangeFieldControl(new RangeField("formula", kit["analysis.formulaCell"], formula, cells), kit.Texts, kit.Metrics);
+        FormulaCell = new RangeFieldControl(new RangeField("formula", kit["analysis.formulaCell"], formula, cells), kit.Texts);
         Target = NumberBox(0, 140);
-        VariableCell = new RangeFieldControl(new RangeField("variable", kit["analysis.variableCell"], string.Empty, cells), kit.Texts, kit.Metrics);
-        _formula = new TextBlock { FontFamily = new FontFamily("Menlo, Consolas, monospace"), TextWrapping = TextWrapping.Wrap, FontSize = kit.Metrics.FontSizeSmall };
+        VariableCell = new RangeFieldControl(new RangeField("variable", kit["analysis.variableCell"], string.Empty, cells), kit.Texts);
+        _formula = new TextBlock { FontFamily = new FontFamily("Menlo, Consolas, monospace"), TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _current = kit.Note();
         _variable = kit.Note();
         _solution = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold };
@@ -86,11 +86,12 @@ public sealed class GoalSeekView : LedgerDialogView
         foreach (var child in children) stack.Children.Add(child);
         return new Border
         {
-            Padding = new Thickness(Kit.Metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(Kit.Metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             Child = stack,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
     }
 
     private void Refresh()

@@ -38,4 +38,18 @@ public sealed class SlideSectionFoldingTests
         Assert.Equal("A,0,1,B,2,3", Shown(null));
         Assert.Equal(3, changes);
     }
+
+    [Fact]
+    public void The_section_of_the_current_slide_folds_and_opens_when_another_of_its_slides_becomes_current()
+    {
+        var a = _layout.Items(_deck, _deck.Slides[0]).First(item => item.Header?.Name == "A").Header!;
+
+        _layout.Toggle(a);
+        Assert.Equal("A,B,2,3", Shown(_deck.Slides[0]));
+        Assert.True(_layout.IsFolded(a));
+
+        _layout.FoldAll(_deck);
+        Assert.Equal("A,B", Shown(_deck.Slides[0]));
+        Assert.Equal("A,0,1,B", Shown(_deck.Slides[1]));
+    }
 }

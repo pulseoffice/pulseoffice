@@ -294,6 +294,25 @@ internal sealed class ScenariosPart : StructurePart
     }
 }
 
+internal sealed class SolverPart : StructurePart
+{
+    private readonly BareFormulaRewrite _bare = new();
+
+    public override void Apply(StructureEdit edit)
+    {
+        foreach (var owner in edit.Engine.Workbook.Sheets)
+        {
+            if (owner.Solver is not { } model) continue;
+            var rewriter = new StructureRewriter(edit.Change, owner.Name);
+            owner.Solver = model.Rewritten(
+                area => string.Equals(area.Sheet ?? owner.Name, edit.Change.SheetName, StringComparison.OrdinalIgnoreCase)
+                    ? edit.Shift.Move(area.Range) is { } moved ? area with { Range = moved } : null
+                    : area,
+                expression => _bare.Rewrite(rewriter, expression) ?? expression);
+        }
+    }
+}
+
 internal sealed class LabelsPart : StructurePart
 {
     public override void Apply(StructureEdit edit)

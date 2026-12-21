@@ -57,15 +57,14 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _codec = codec ?? throw new ArgumentNullException(nameof(codec));
         Model = new FilterMenuModel(facts, current, passing);
-        var metrics = kit.Metrics;
 
-        var title = new TextBlock { Text = column, FontWeight = FontWeight.SemiBold, FontSize = metrics.FontSize + 1 }
+        var title = new TextBlock { Text = column, FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         SortAscending = SortButton(facts.Numeric ? "filter.sort.smallest" : "filter.sort.az", "sort.ascending", false);
         SortDescendingButton = SortButton(facts.Numeric ? "filter.sort.largest" : "filter.sort.za", "sort.descending", true);
 
-        Search = new PanelSearchBox(kit.Icons, metrics, kit["filter.search"]);
+        Search = new PanelSearchBox(kit.Icons, kit["filter.search"]);
         Search.TextChanged += (_, _) => Model.Search = Search.Text;
         Search.Descend += (_, _) => _all!.Focus();
 
@@ -81,7 +80,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         _empty = kit.Note(kit["filter.noMatch"]);
         _more = kit.Note(string.Empty);
 
-        var listFrame = new PanelListFrame(metrics, new ScrollViewer
+        var listFrame = new PanelListFrame(new ScrollViewer
         {
             MaxHeight = 220,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
@@ -129,7 +128,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         AutomationProperties.SetName(TopMode, kit["filter.byTop"]);
         TopCount = new NumberBox(
             new NumberEntry(new NumericBounds(1, 1_000_000), false, System.Globalization.CultureInfo.CurrentCulture),
-            (double)(current?.Top?.Count ?? 10), metrics);
+            (double)(current?.Top?.Count ?? 10));
         AutomationProperties.SetName(TopCount, kit["filter.top.count"]);
         TopUnit = new ComboBox
         {
@@ -146,15 +145,13 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
         var layout = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 title,
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { SortAscending, SortDescendingButton } },
-                Section("filter.section.values", new StackPanel { Spacing = metrics.SpacingSmall, Children = { Search, listFrame } }),
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { SortAscending, SortDescendingButton } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+                Section("filter.section.values", new StackPanel { Children = { Search, listFrame } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)),
                 Folded(facts.Numeric ? "filter.byNumber" : "filter.byText", current?.Criteria is not null, new StackPanel
                 {
-                    Spacing = metrics.SpacingSmall,
                     Children =
                     {
                         Pair(Condition, ConditionValue),
@@ -162,11 +159,11 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
                         Join,
                         _secondRow,
                     },
-                }),
+                }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         if (facts.Numeric || current?.Top is not null || current?.Average is not null)
-            layout.Children.Add(Folded("filter.byTop", current?.Top is not null || current?.Average is not null, new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { TopMode, TopCount, TopUnit } }));
+            layout.Children.Add(Folded("filter.byTop", current?.Top is not null || current?.Average is not null, new StackPanel { Orientation = Orientation.Horizontal, Children = { TopMode, TopCount, TopUnit } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)));
         if (dates) layout.Children.Add(Folded("filter.byPeriod", current?.Period is not null, Period));
         if (colours.Children.Count > 0) layout.Children.Add(Folded("filter.byColour", current?.Color is not null, colours));
         layout.Children.Add(_summary);
@@ -297,15 +294,14 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
             Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = _kit.Metrics.SpacingSmall,
                 Children =
                 {
                     _kit.Icons.Find(icon) is { } geometry
-                        ? new IconView(geometry, _kit.Metrics.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+                        ? new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
                         : new TextBlock(),
                     new TextBlock { Text = _kit[labelKey], VerticalAlignment = VerticalAlignment.Center },
                 },
-            },
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         };
         button.Classes.Add("dialogQuiet");
         AutomationProperties.SetName(button, _kit[labelKey]);
@@ -318,8 +314,6 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
         var key = colour.Target == ColorFilterTarget.Background ? "filter.color.background" : "filter.color.text";
         var swatch = new Border
         {
-            Width = 18,
-            Height = 18,
             CornerRadius = new CornerRadius(3),
             BorderThickness = new Thickness(1),
             BorderBrush = Brushes.Gray,
@@ -327,7 +321,9 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
             Child = colour.Target == ColorFilterTarget.Text
                 ? new TextBlock { Text = "A", FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(_swatches.Ink(colour)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
                 : null,
-        };
+        }
+            .Sized(Border.WidthProperty, m => m.IconSize + 2)
+            .Sized(Border.HeightProperty, m => m.IconSize + 2);
         var button = new ToggleButton { Content = swatch, Tag = colour, IsChecked = chosen, Padding = new Thickness(3), Margin = new Thickness(0, 0, 4, 4) };
         button.Classes.Add("swatch");
         ToolTip.SetTip(button, $"{_kit[key]} {colour.ColorHex}");
@@ -344,7 +340,7 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     private Grid Pair(Control condition, Control value)
     {
         Grid.SetColumn(value, 1);
-        return new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = _kit.Metrics.SpacingSmall, Children = { condition, value } };
+        return new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), Children = { condition, value } }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
     }
 
     public IReadOnlyList<Expander> Folds => _folds;
@@ -366,15 +362,14 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
 
     private Control Section(string titleKey, Control body) => new StackPanel
     {
-        Spacing = _kit.Metrics.SpacingSmall,
         Children = { _kit.Caption(titleKey), body },
-    };
+    }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     private Control Labelled(string text, int count)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _kit.Metrics.SpacingMedium };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
         grid.Children.Add(new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis });
-        var number = new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.CurrentCulture), FontSize = _kit.Metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center }
+        var number = new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.CurrentCulture), VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(number, 1);
         grid.Children.Add(number);

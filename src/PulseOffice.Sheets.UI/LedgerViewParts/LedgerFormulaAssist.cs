@@ -36,7 +36,7 @@ internal sealed class LedgerFormulaAssist
     private string? _shownFor;
 
     public LedgerFormulaAssist(
-        TextBox box, IFormulaVocabulary vocabulary, ITextCatalog texts, Func<bool> active, DesignTokens.Metrics metrics)
+        TextBox box, IFormulaVocabulary vocabulary, ITextCatalog texts, Func<bool> active)
     {
         _box = box;
         _vocabulary = vocabulary;
@@ -45,10 +45,9 @@ internal sealed class LedgerFormulaAssist
 
         Tip = new TextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             Padding = new Thickness(6, 2),
             IsHitTestVisible = false,
-        }.Themed(TextBlock.BackgroundProperty, Palette.Keys.SurfaceRaised).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.BackgroundProperty, Palette.Keys.SurfaceRaised).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         _tipPopup = new Popup
         {
             PlacementTarget = box,

@@ -40,12 +40,11 @@ public sealed class ContainsChoiceListFilter : IChoiceListFilter
     }
 }
 
-public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, string? searchPlaceholder = null, bool acceptsTyped = false) : IChoiceListPopup
+public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, string? searchPlaceholder = null, bool acceptsTyped = false, bool takesKeyboard = false) : IChoiceListPopup
 {
     private const double MaximumHeight = 260;
     private const double MinimumWidth = 140;
 
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private Popup? _popup;
     private ListBox? _list;
     private Action? _commit;
@@ -73,28 +72,42 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
             SelectedIndex = choices.Count == 0 ? -1 : current is null ? 0 : Math.Max(0, IndexOf(choices, current)),
             MaxHeight = MaximumHeight,
             MinWidth = Math.Max(MinimumWidth, anchor.Width),
-            FontSize = _metrics.FontSize,
             Background = Brushes.Transparent,
-        };
+        }.Sized(ListBox.FontSizeProperty, m => m.FontSize);
         list.Classes.Add("choiceList");
         var search = SearchBoxFor(list, choices);
+        var typingOnly = choices.Count == 0;
+        if (typingOnly && search is not null)
+        {
+            list.IsVisible = false;
+            search.Margin = new Thickness(0);
+            search.MinWidth = Math.Max(MinimumWidth, anchor.Width);
+            search.MinHeight = Math.Min(anchor.Height, MaximumHeight);
+        }
 
         var surface = new Border
         {
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(2),
             BoxShadow = BoxShadows.Parse("0 8 22 -6 #40101828"),
             Child = search is null ? list : new DockPanel { Children = { search, list } },
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);
         surface.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+
+        if (takesKeyboard)
+        {
+            list.Focusable = true;
+            list.AddHandler(InputElement.KeyDownEvent, (_, e) => e.Handled |= e.KeyModifiers == KeyModifiers.None && HandleKey(e.Key), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        }
 
         var popup = new Popup
         {
             PlacementTarget = host,
             Placement = PlacementMode.AnchorAndGravity,
-            PlacementAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.BottomLeft,
+            PlacementAnchor = typingOnly
+                ? Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft
+                : Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.BottomLeft,
             PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight,
             PlacementRect = anchor,
             IsLightDismissEnabled = true,
@@ -103,7 +116,7 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
 
         void Commit()
         {
-            if ((list.SelectedItem as string ?? Typed(search)) is not { } value) return;
+            if ((typingOnly ? search?.Text?.Trim() : list.SelectedItem as string ?? Typed(search)) is not { } value) return;
             Close();
             chosen(value);
         }
@@ -130,6 +143,7 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
         popup.IsOpen = true;
         if (list.SelectedItem is { } selected) list.ScrollIntoView(selected);
         search?.Focus();
+        if (takesKeyboard) list.Focus();
     }
 
     private TextBox? SearchBoxFor(ListBox list, IReadOnlyList<string> choices)
@@ -138,9 +152,8 @@ public sealed class ChoiceListPopup(IChoiceListFilter? searchFilter = null, stri
         var box = new TextBox
         {
             PlaceholderText = searchPlaceholder,
-            FontSize = _metrics.FontSize,
             Margin = new Thickness(0, 0, 0, 2),
-        };
+        }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
         DockPanel.SetDock(box, Dock.Top);
         if (searchPlaceholder is not null) Avalonia.Automation.AutomationProperties.SetName(box, searchPlaceholder);
         box.TextChanged += (_, _) =>

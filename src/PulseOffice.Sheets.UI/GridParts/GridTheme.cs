@@ -21,6 +21,8 @@ internal interface IGridTheme
     PulseOffice.UI.Controls.Objects.PackagedPalette PackagedPalette();
 
     PulseOffice.UI.Controls.Charts.ChartInk ChartInk();
+
+    PulseOffice.UI.Controls.Slicers.SlicerInk SlicerInk();
 }
 
 internal sealed class ResourceGridTheme(Control owner) : IGridTheme
@@ -50,4 +52,8 @@ internal sealed class ResourceGridTheme(Control owner) : IGridTheme
     public PulseOffice.UI.Controls.Charts.ChartInk ChartInk() => new(
         Brush(Palette.Keys.TextPrimary, Brushes.Black),
         Brush(Palette.Keys.Surface, Brushes.White));
+
+    public PulseOffice.UI.Controls.Slicers.SlicerInk SlicerInk() => new(
+        Brush(Palette.Keys.TextPrimary, PulseOffice.UI.Controls.Slicers.SlicerInk.OnPaper.Text),
+        Brush(Palette.Keys.Surface, PulseOffice.UI.Controls.Slicers.SlicerInk.OnPaper.Paper));
 }

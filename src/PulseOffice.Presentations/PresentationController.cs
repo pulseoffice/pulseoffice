@@ -14,6 +14,7 @@ public sealed class PresentationController
     private readonly IAnimationScheduler _scheduler;
     private readonly List<int> _stepCounts;
     private readonly bool _ignoreSteps;
+    private readonly Dictionary<(Slide Slide, string MediaId), int> _mediaLengths = [];
     private readonly Dictionary<string, int> _triggerSteps = new(StringComparer.Ordinal);
     private SlideAnimationPlan? _plan;
     private int _slideIndex;
@@ -23,13 +24,13 @@ public sealed class PresentationController
     {
     }
 
-    public PresentationController(IReadOnlyList<Slide> slides, IAnimationScheduler scheduler, int startIndex = 0, bool ignoreSteps = false)
+    public PresentationController(IReadOnlyList<Slide> slides, IAnimationScheduler scheduler, int startIndex = 0, bool ignoreSteps = false, bool learnsMediaLengths = false)
     {
         ArgumentNullException.ThrowIfNull(slides);
         ArgumentNullException.ThrowIfNull(scheduler);
 
         _slides = [.. slides];
-        _scheduler = scheduler;
+        _scheduler = learnsMediaLengths ? scheduler.Knowing(MediaLength) : scheduler;
         _ignoreSteps = ignoreSteps;
         _stepCounts = ignoreSteps ? [.. slides.Select(_ => 0)] : [.. slides.Select(StepsOf)];
 
@@ -138,6 +139,32 @@ public sealed class PresentationController
         return _plan;
     }
 
+    public bool LearnMediaLength(Slide slide, string mediaId, int lengthMs)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        if (!_mediaLengths.TryAdd((slide, mediaId), Math.Clamp(lengthMs, 1, AnimationEffect.LongestTimingMs))) return false;
+        if (!slide.Animations.Any(effect => effect.PlaysForUnknownTime && effect.TargetId == mediaId)) return false;
+        if (ReferenceEquals(_plan?.Slide, slide)) _plan = null;
+        return true;
+    }
+
+    private int? MediaLength(Slide slide, AnimationEffect effect) =>
+        _mediaLengths.TryGetValue((slide, effect.TargetId), out var known) ? known
+            : slide.Find(effect.TargetId) is MediaElement { Hidden: false } ? AnimationEffect.LongestTimingMs
+            : null;
+
+    public (int StartMs, int EndMs)? StepWindow(string? triggerShapeId)
+    {
+        if (triggerShapeId is null) return StepIndex < 0 ? EntryWindow() : CurrentStepWindow();
+        if (Plan is not { } plan || !_triggerSteps.TryGetValue(triggerShapeId, out var step)) return null;
+        var groups = plan.TriggerGroups(triggerShapeId);
+        return step < groups.Count ? groups[step] : null;
+    }
+
+    public int? MediaStartMs(string mediaId, string? triggerShapeId) => Plan is not { } plan ? null
+        : (triggerShapeId is null ? plan.Main : plan.Triggered(triggerShapeId))
+            .Where(scheduled => PlaysItself(scheduled.Effect, mediaId)).Select(scheduled => (int?)scheduled.StartMs).FirstOrDefault();
+
     public bool IsTrigger(string elementId) =>
         !_ignoreSteps && Plan is { } plan && plan.Triggers.Contains(elementId, StringComparer.Ordinal);
 
@@ -166,6 +193,29 @@ public sealed class PresentationController
         Plan is not { } plan ? []
             : [.. plan.Main.Where(scheduled => scheduled.StartMs >= window.StartMs && scheduled.StartMs <= window.EndMs)
                 .Select(scheduled => scheduled.Effect.SoundPath).OfType<string>().Where(path => path.Length > 0).Distinct(StringComparer.Ordinal)];
+
+    public ShowCueTrack CuesIn((int StartMs, int EndMs) window, string? triggerShapeId = null) =>
+        Plan is not { } plan ? ShowCueTrack.Empty
+            : new ShowCueTrack(triggerShapeId is null ? plan.Main : plan.Triggered(triggerShapeId), window);
+
+    public ShowCueTrack EntryCues() =>
+        Plan is { } plan && _scheduler.EntryGroup(plan.Main) is { } window ? CuesIn(window) : ShowCueTrack.Empty;
+
+    public IReadOnlyList<string> MediaNotStartedAt(int mainTimeMs) =>
+        Plan is not { } plan ? []
+            : [.. plan.Main.Where(scheduled => scheduled.Effect is { Category: AnimationCategory.Media, Preset: MediaPresets.Play })
+                .GroupBy(scheduled => scheduled.Effect.TargetId, StringComparer.Ordinal)
+                .Where(plays => plays.All(play => play.StartMs > mainTimeMs))
+                .Select(plays => plays.Key)];
+
+    public bool TriggersPassOver(string mediaId) =>
+        IsTrigger(mediaId) && Plan!.Triggered(mediaId).Any(scheduled => !PlaysItself(scheduled.Effect, mediaId));
+
+    public bool TriggersItself(string mediaId) =>
+        IsTrigger(mediaId) && Plan!.Triggered(mediaId).Any(scheduled => scheduled.Effect.Category == AnimationCategory.Media && scheduled.Effect.TargetId == mediaId);
+
+    private bool PlaysItself(AnimationEffect effect, string mediaId) =>
+        effect is { Category: AnimationCategory.Media, Preset: MediaPresets.Play } && effect.TargetId == mediaId;
 
     public bool LoopsAt(int mainTimeMs) => !_ignoreSteps && Plan is { } plan && plan.LoopsAt(mainTimeMs);
 

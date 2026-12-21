@@ -34,7 +34,8 @@ public sealed record AnimationPaneServices(
     IAnimationSubtypeTable? Subtypes = null,
     ITextIterationReveal? Iteration = null,
     IFileDialogService? Files = null,
-    IAnimationParagraphGrouping? Grouping = null);
+    IAnimationParagraphGrouping? Grouping = null,
+    IMediaLengths? Lengths = null);
 
 public sealed record AnimationPaneContext(
     Slide Slide,
@@ -55,7 +56,6 @@ public sealed class AnimationPane : UserControl
 
     private readonly AnimationPaneServices _services;
     private readonly AnimationPaneContext _context;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly StackPanel _list = new() { Spacing = 2 };
     private readonly ContentControl _options = new();
     private readonly Border _dropMarker = new() { Height = 2, IsHitTestVisible = false, IsVisible = false };
@@ -72,7 +72,7 @@ public sealed class AnimationPane : UserControl
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _dropMarker.Themed(Border.BackgroundProperty, "PulseAccent");
-        _optionsBuilder = new AnimationEffectOptions(this, _context, _services, _metrics);
+        _optionsBuilder = new AnimationEffectOptions(this, _context, _services);
 
         var add = new Button
         {
@@ -87,7 +87,7 @@ public sealed class AnimationPane : UserControl
         add.Flyout = gallery;
         AddButton = add;
 
-        var play = new Button { Content = Icon("deck.anim.play"), Padding = new Thickness(_metrics.SpacingSmall, 2) };
+        var play = new Button { Content = Icon("deck.anim.play") }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
         AutomationProperties.SetName(play, Texts["deck.motion.play"]);
         ToolTip.SetTip(play, Texts["deck.motion.play"]);
         play.Click += (_, _) => _context.Play();
@@ -97,10 +97,9 @@ public sealed class AnimationPane : UserControl
         var caption = new TextBlock
         {
             Text = Texts["deck.animations"].ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(play, 1);
         header.Children.Add(caption);
         header.Children.Add(play);
@@ -116,9 +115,8 @@ public sealed class AnimationPane : UserControl
 
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
             Children = { header, add, listHost, _options },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Refresh();
     }
 
@@ -152,9 +150,8 @@ public sealed class AnimationPane : UserControl
             _list.Children.Add(new TextBlock
             {
                 Text = Texts["deck.animations.none"],
-                FontSize = _metrics.FontSizeSmall,
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         foreach (var row in view.Rows)
         {
@@ -187,6 +184,20 @@ public sealed class AnimationPane : UserControl
             Preset = choice.Preset,
             Trigger = AnimationTrigger.OnClick,
         };
+        if (target is MediaElement media && effect is { Category: AnimationCategory.Media, Preset: MediaPresets.Play } && _services.Lengths is { } lengths)
+            _ = AddMeasuredAsync(effect, media, lengths);
+        else Append(effect with { DurationMs = effect.Category == AnimationCategory.Media ? 1 : effect.DurationMs });
+    }
+
+    private async Task AddMeasuredAsync(AnimationEffect effect, MediaElement media, IMediaLengths lengths)
+    {
+        var length = await lengths.MeasureAsync(media).ConfigureAwait(true);
+        if (_context.Slide.Find(media.Id) is null) return;
+        Append(effect with { Id = _context.Slide.NextAnimationId(), DurationMs = length ?? 1 });
+    }
+
+    private void Append(AnimationEffect effect)
+    {
         _selectedId = effect.Id;
         _context.Replace([.. Effects, effect]);
     }
@@ -222,21 +233,19 @@ public sealed class AnimationPane : UserControl
         var number = new TextBlock
         {
             Text = row.ClickNumber?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
-            FontSize = _metrics.FontSizeSmall,
             Width = 16,
             TextAlignment = TextAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var category = Icon(looks.IconKey(effect.Category), looks.ColorKey(effect.Category));
         var trigger = Icon($"deck.motion.trigger.{char.ToLowerInvariant(effect.Trigger.ToString()[0])}{effect.Trigger.ToString()[1..]}", Palette.Keys.TextSecondary, 0.7);
         ToolTip.SetTip(trigger, looks.TriggerName(effect.Trigger));
         var name = new TextBlock
         {
             Text = $"{_context.TargetName(effect.TargetId)} · {looks.PresetName(effect.Preset)}",
-            FontSize = _metrics.FontSizeSmall,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*"), ColumnSpacing = 4 };
         Grid.SetColumn(category, 1);
@@ -267,10 +276,9 @@ public sealed class AnimationPane : UserControl
             var triggeredBy = new TextBlock
             {
                 Text = Texts.Format("deck.motion.triggeredBy", _context.TargetName(effect.TriggerShapeId!)),
-                FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Margin = new Thickness(44, 2, 0, 0),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
             content.Children.Insert(0, triggeredBy);
         }
 
@@ -280,12 +288,12 @@ public sealed class AnimationPane : UserControl
             Tag = effect.Id,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(2, 3, _metrics.SpacingSmall, 4),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(selected ? 1 : 0),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Content = content,
-        };
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(2, 3, m.SpacingSmall, 4))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         if (selected) button.Themed(Button.BackgroundProperty, "PulseAccentSubtle").Themed(Button.BorderBrushProperty, "PulseAccent");
         AutomationProperties.SetName(button, $"{row.ClickNumber?.ToString(CultureInfo.CurrentCulture) ?? string.Empty} {looks.CategoryName(effect.Category)}, {name.Text}, {looks.TriggerName(effect.Trigger)}{(effect.IsTriggered ? ", " + Texts.Format("deck.motion.triggeredBy", _context.TargetName(effect.TriggerShapeId!)) : string.Empty)}".Trim());
         button.Click += (_, _) =>
@@ -314,14 +322,19 @@ public sealed class AnimationPane : UserControl
             }
             gallery.Invoked += (_, _) => Choose();
             foreach (var tile in gallery.Tiles) tile.Click += (_, _) => Choose();
-            flyout.Content = new Border { Padding = new Thickness(_metrics.SpacingSmall), Child = gallery };
+            flyout.Content = new Border { Child = gallery }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall));
         };
         return flyout;
     }
 
     public ThumbnailGallery<AnimationPresetChoice> EffectGallery(AnimationEffect? current)
     {
-        var categories = new[] { AnimationCategory.Entrance, AnimationCategory.Emphasis, AnimationCategory.Exit, AnimationCategory.MotionPath };
+        var target = current is not null ? _context.Slide.Find(current.TargetId) : _context.Selection();
+        AnimationCategory[] categories =
+        [
+            .. target is MediaElement ? [AnimationCategory.Media] : Array.Empty<AnimationCategory>(),
+            AnimationCategory.Entrance, AnimationCategory.Emphasis, AnimationCategory.Exit, AnimationCategory.MotionPath,
+        ];
         var items = categories.SelectMany(category => _services.Presets.Presets(category)
             .Select(preset => new ThumbnailGalleryItem<AnimationPresetChoice>(
                 new AnimationPresetChoice(category, preset), _services.Looks.PresetName(preset), _services.Looks.CategoryName(category), preset))).ToList();
@@ -334,7 +347,7 @@ public sealed class AnimationPane : UserControl
                 TileWidth = 76,
                 ThumbnailWidth = 68,
                 ThumbnailHeight = 44,
-                FrameRadius = _metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = 6,
                 Scrolls = true,
                 MaxViewportHeight = 420,
@@ -342,8 +355,7 @@ public sealed class AnimationPane : UserControl
                 FilterPlaceholder = Texts["deck.motion.searchEffects"],
                 EmptyText = Texts["deck.motion.noEffects"],
                 AccessibleName = Texts["deck.motion.addEffect"],
-            },
-            _metrics);
+            });
         if (current is not null) gallery.Select(new AnimationPresetChoice(current.Category, current.Preset));
         return gallery;
     }
@@ -413,14 +425,14 @@ public sealed class AnimationPane : UserControl
 
     internal Control Icon(string key, string? colorKey = null, double scale = 0.8)
     {
-        if (_services.Icons.Find(key) is not { } geometry) return new Border { Width = _metrics.IconSize * scale };
-        return new IconView(geometry, _metrics.IconSize * scale) { VerticalAlignment = VerticalAlignment.Center }
+        if (_services.Icons.Find(key) is not { } geometry) return new Border().Sized(Border.WidthProperty, m => m.IconSize * scale);
+        return new IconView(geometry, m => m.IconSize * scale) { VerticalAlignment = VerticalAlignment.Center }
             .Themed(IconView.ForegroundProperty, colorKey ?? Palette.Keys.TextPrimary);
     }
 
     private Control IconLabel(string icon, string label)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         row.Children.Add(Icon(icon, "PulseAccent"));
         row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
         return row;

@@ -37,7 +37,6 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 {
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog? _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly List<SidePanelPage> _pages = [];
     private readonly PageTabStrip _tabs;
     private readonly Border _body = new();
@@ -49,19 +48,18 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
     private readonly Button _close;
 
-    public SidePanelView(ITextCatalog texts, IIconCatalog? icons = null, InterfaceDensity density = InterfaceDensity.Compact)
+    public SidePanelView(ITextCatalog texts, IIconCatalog? icons = null)
     {
         _icons = icons;
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
 
-        _tabs = new PageTabStrip(_metrics);
+        _tabs = new PageTabStrip();
         _tabs.SelectionChanged += (_, index) =>
         {
             if (index >= 0 && index < _pages.Count && _pages[index].Key != _current) Show(_pages[index].Key);
         };
 
-        _title.FontSize = _metrics.FontSizeSmall;
+        _title.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _title.FontWeight = FontWeight.SemiBold;
         _title.TextWrapping = TextWrapping.Wrap;
         _title.VerticalAlignment = VerticalAlignment.Center;
@@ -70,17 +68,16 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         var header = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Margin = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
 
         var close = new Button
         {
             Content = new IconView(InterfaceGlyphs.Close, 12),
-            Width = 24,
-            Height = 24,
             Classes = { "dialogClose" },
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight - 2)
+            .Sized(Button.HeightProperty, m => m.ControlHeight - 2);
         close.Click += (_, _) => Close();
         _close = close;
 
@@ -96,8 +93,8 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         Grid.SetRow(_tabs, 1);
         Grid.SetRow(_body, 2);
 
-        _tabs.Margin = new Thickness(_metrics.SpacingMedium, 0, _metrics.SpacingMedium, _metrics.SpacingSmall);
-        _body.Margin = new Thickness(_metrics.SpacingMedium, 0, _metrics.SpacingMedium, _metrics.SpacingMedium);
+        _tabs.Sized(PageTabStrip.MarginProperty, m => new Thickness(m.SpacingMedium, 0, m.SpacingMedium, m.SpacingSmall));
+        _body.Sized(Border.MarginProperty, m => new Thickness(m.SpacingMedium, 0, m.SpacingMedium, m.SpacingMedium));
 
         layout.Children.Add(header);
         layout.Children.Add(_tabs);

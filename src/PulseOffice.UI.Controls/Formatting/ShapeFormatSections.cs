@@ -11,10 +11,8 @@ public sealed class ShapeFormatSections(
     ITextCatalog texts,
     Fonts.IFontPickerFactory fonts,
     IFillEditors fills,
-    Objects.IRasterImageFiles? images = null,
-    InterfaceDensity density = InterfaceDensity.Compact) : IFormatSectionProvider
+    Objects.IRasterImageFiles? images = null) : IFormatSectionProvider
 {
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(density);
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
     {
@@ -30,7 +28,7 @@ public sealed class ShapeFormatSections(
     {
         var fallback = styling.Editable(target.Content!)!;
         StyledOutline Current() => target.Content is { } live && styling.Editable(live) is { } editable ? editable : fallback;
-        return new ShapeStyleSections(texts, fonts, fills, images, _metrics, Current,
+        return new ShapeStyleSections(texts, fonts, fills, images, Current,
             (field, change) => target.ChangeContent(field, content =>
                 styling.Editable(content) is { } editable && styling.Apply(content, change(editable)) is { } restyled ? restyled : content),
             withContentFields: false);

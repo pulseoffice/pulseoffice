@@ -21,7 +21,6 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
     private readonly IFormulaCatalog _catalog;
     private readonly IFormulaVocabulary _vocabulary = FormulaVocabulary.Default;
     private readonly IReadOnlyDictionary<string, string> _texts;
-    private readonly DesignTokens.Metrics _metrics;
 
     private readonly TextEditor _editor = new();
     private readonly FormulaPreview _preview = new();
@@ -44,7 +43,6 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
     public FormulaEditorView(
         string expression,
         IReadOnlyDictionary<string, string> texts,
-        InterfaceDensity density = InterfaceDensity.Compact,
         IFormulaCatalog? catalog = null,
         IFormulaDiagnostics? diagnostics = null,
         IFormulaParser? parser = null)
@@ -53,8 +51,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _diagnostics = diagnostics ?? new FormulaDiagnostics();
         _catalog = catalog ?? new FormulaCatalog();
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
-        _detail = new FormulaDocumentationPanel(_texts, density);
+        _detail = new FormulaDocumentationPanel(_texts);
         _parsed = _parser.ParseWithSpans(expression ?? string.Empty);
         _category = _catalog.Categories[0];
 
@@ -71,7 +68,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _editor.ShowLineNumbers = true;
         _editor.WordWrap = true;
         _editor.FontFamily = new FontFamily("Menlo, Consolas, monospace");
-        _editor.FontSize = _metrics.FontSize + 1;
+        _editor.Sized(TextEditor.FontSizeProperty, m => m.FontSize + 1);
         _editor.Options.AllowScrollBelowDocument = false;
         _editor.Options.HighlightCurrentLine = true;
         _editor.TextArea.TextView.LineTransformers.Add(new FormulaColorizer(_vocabulary, BrushFor));
@@ -81,9 +78,9 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _preview.NodePicked += (_, node) => SyncFromPreview(node);
         _preview.MinHeight = 170;
 
-        _status.FontSize = _metrics.FontSizeSmall;
+        _status.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _status.TextWrapping = TextWrapping.Wrap;
-        _status.Margin = new Thickness(2, _metrics.SpacingSmall, 0, 0);
+        _status.Sized(TextBlock.MarginProperty, m => new Thickness(2, m.SpacingSmall, 0, 0));
 
         Footer = new DialogFooter()
             .WithCancel(_texts["cancel"], () => Completed?.Invoke(this, null))
@@ -134,9 +131,9 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
             var tab = new ToggleButton
             {
                 Content = _texts[$"category.{category}"],
-                FontSize = _metrics.FontSizeSmall,
-                Padding = new Thickness(_metrics.SpacingMedium, 3),
-            };
+            }
+                .Sized(ToggleButton.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(ToggleButton.PaddingProperty, m => new Thickness(m.SpacingMedium, 3));
 
             tab.Click += (_, _) => ShowCategory(name);
             tab.Tag = name;
@@ -147,18 +144,17 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         var right = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,2*,3*"),
-            Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0));
 
         _search.PlaceholderText = _texts["search"];
         _search.TextChanged += (_, _) => Reload();
-        _search.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
+        _search.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
 
         _entries.Classes.Add("compact");
         _entries.SelectionChanged += (_, _) => ShowDetail();
         _entries.DoubleTapped += (_, _) => InsertSelected();
         _entries.ItemTemplate = new FuncDataTemplate<FormulaEntry>((entry, _) => entry is null ? null : EntryRow(entry));
-        var entries = new PanelListFrame(_metrics, _entries) { Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall) };
+        var entries = new PanelListFrame(_entries).Sized(PanelListFrame.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
 
         Grid.SetRow(_search, 0);
         Grid.SetRow(entries, 1);
@@ -187,9 +183,8 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         {
             Child = child,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Padding = new Thickness(2),
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         frame.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         frame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
@@ -200,9 +195,10 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
     private Control Caption(string text) => new TextBlock
     {
         Text = text,
-        FontSize = _metrics.FontSizeSmall,
-        Margin = new Thickness(0, _metrics.SpacingSmall, 0, 2),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 2))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private IBrush BrushFor(string role)
     {
@@ -237,13 +233,11 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
                 Content = new TextBlock
                 {
                     Text = entry.Label,
-                    FontSize = entry.Label.Length > 3 ? _metrics.FontSizeSmall : _metrics.FontSize + 2,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                },
+                }.Sized(TextBlock.FontSizeProperty, m => entry.Label.Length > 3 ? m.FontSizeSmall : m.FontSize + 2),
                 MinWidth = 38,
-                MinHeight = 28,
                 Padding = new Thickness(7, 3),
-            };
+            }.Sized(Button.MinHeightProperty, m => m.ControlHeight + 2);
 
             ToolTip.SetTip(button, snippet);
 
@@ -271,10 +265,10 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
 
     private Control EntryRow(FormulaEntry entry)
     {
-        var name = new TextBlock { Text = ItemName(entry), FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis };
+        var name = new TextBlock { Text = ItemName(entry), TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         Grid.SetColumn(name, 1);
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("52,*") };
-        row.Children.Add(new TextBlock { Text = entry.Label, FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis });
+        row.Children.Add(new TextBlock { Text = entry.Label, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         row.Children.Add(name);
         Avalonia.Automation.AutomationProperties.SetName(row, ItemName(entry));
         return row;

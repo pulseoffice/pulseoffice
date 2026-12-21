@@ -67,7 +67,7 @@ public sealed class LivePreviewTests
     {
         var timers = new ManualTimers();
         var source = new Source();
-        var pane = new LivePreviewPane(source, timers, new LivePreviewOptions { Backdrop = PreviewBackdrop.Checkerboard, UnavailableText = "Anteprima non disponibile" }, DesignTokens.For(InterfaceDensity.Compact));
+        var pane = new LivePreviewPane(source, timers, new LivePreviewOptions { Backdrop = PreviewBackdrop.Checkerboard, UnavailableText = "Anteprima non disponibile" });
         var window = new Window { Width = 300, Height = 200, Content = pane };
         window.Show();
         Dispatcher.UIThread.RunJobs();

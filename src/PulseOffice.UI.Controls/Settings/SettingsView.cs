@@ -29,7 +29,6 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private readonly SettingsViewServices _services;
     private DialogChrome? _chrome;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly TextBox _search = new();
     private readonly StackPanel _navigation = new() { Spacing = 2 };
     private readonly StackPanel _content = new();
@@ -92,9 +91,8 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0),
             Content = _navigation,
-        };
+        }.Sized(ScrollViewer.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
 
         Grid.SetRow(navigation, 1);
         Grid.SetRow(_advancedRow, 2);
@@ -102,13 +100,13 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         sidebar.Children.Add(navigation);
         sidebar.Children.Add(_advancedRow);
 
-        var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0, 0, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0, 0, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
 
         _scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         _scroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         _scroll.Content = _content;
-        _content.Margin = new Thickness(_metrics.SpacingLarge + 4, 0, _metrics.SpacingLarge + 6, _metrics.SpacingLarge);
+        _content.Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge + 4, 0, m.SpacingLarge + 6, m.SpacingLarge));
 
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"), MinHeight = 460 };
         Grid.SetColumn(divider, 1);
@@ -122,7 +120,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private Control SearchBox()
     {
-        _search.Padding = new Thickness(30, _metrics.SpacingSmall, _metrics.SpacingSmall, _metrics.SpacingSmall);
+        _search.Sized(TextBox.PaddingProperty, m => new Thickness(30, m.SpacingSmall, m.SpacingSmall, m.SpacingSmall));
         _search.VerticalContentAlignment = VerticalAlignment.Center;
 
         var host = new Panel();
@@ -142,12 +140,12 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private Control AdvancedRow()
     {
-        _advancedLabel.FontSize = _metrics.FontSizeSmall + 0.5;
+        _advancedLabel.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5);
         _advancedLabel.VerticalAlignment = VerticalAlignment.Center;
         _advancedLabel.TextWrapping = TextWrapping.Wrap;
         _advancedLabel.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(_advanced, 1);
         grid.Children.Add(_advancedLabel);
         grid.Children.Add(_advanced);
@@ -155,11 +153,12 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         return new Border
         {
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(_metrics.SpacingSmall, _metrics.SpacingMedium, _metrics.SpacingSmall, 0),
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
             Child = grid,
             IsVisible = _services.Navigator.HasAdvanced,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingMedium, m.SpacingSmall, 0))
+            .Sized(Border.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
     private void Translate()
@@ -212,7 +211,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         {
             if (page.IsModule && !moduleCaption)
             {
-                _navigation.Children.Add(Caption(Texts["settings.modules"], new Thickness(_metrics.SpacingSmall, _metrics.SpacingMedium, 0, 2)));
+                _navigation.Children.Add(Caption(Texts["settings.modules"], m => new Thickness(m.SpacingSmall, m.SpacingMedium, 0, 2)));
                 moduleCaption = true;
             }
 
@@ -222,15 +221,14 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private Button NavigationItem(SettingsPage page)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = _metrics.SpacingSmall + 2 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall + 2);
         var icon = Icon(page, 16);
         var title = new TextBlock
         {
             Text = Title(page),
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            FontSize = _metrics.FontSize + 0.5,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 0.5);
 
         Grid.SetColumn(title, 1);
         grid.Children.Add(icon);
@@ -241,9 +239,8 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
             var count = new TextBlock
             {
                 Text = page.Count.ToString(System.Globalization.CultureInfo.CurrentCulture),
-                FontSize = _metrics.FontSizeSmall,
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
             Grid.SetColumn(count, 2);
             grid.Children.Add(count);
         }
@@ -253,8 +250,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
             Content = grid,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(_metrics.SpacingSmall + 2, 7),
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, (m.ControlHeight - 12) / 2));
 
         button.Classes.Add("settingsNav");
         if (page.Id == _pageId) button.Classes.Add("selected");
@@ -309,37 +305,36 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         var stack = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall + 2,
-            Margin = new Thickness(0, _content.Children.Count == 0 ? 2 : _metrics.SpacingLarge * 1.5, 0, _metrics.SpacingSmall),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall + 2)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, _content.Children.Count == 0 ? 2 : m.SpacingLarge * 1.5, 0, m.SpacingSmall));
 
         stack.Children.Add(Icon(page, 20));
         stack.Children.Add(new TextBlock
         {
             Text = Title(page),
-            FontSize = _metrics.FontSizeHeading + 2,
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading + 2).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
         return stack;
     }
 
     private Control Section(SettingsSection section)
     {
-        var stack = new StackPanel { Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0) };
+        var stack = new StackPanel().Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
 
         if (section.TitleKey is { } key)
-            stack.Children.Add(Caption(Texts[key], new Thickness(2, _metrics.SpacingSmall, 0, _metrics.SpacingSmall)));
+            stack.Children.Add(Caption(Texts[key], m => new Thickness(2, m.SpacingSmall, 0, m.SpacingSmall)));
 
         var rows = new StackPanel();
         foreach (var definition in section.Settings)
         {
             if (rows.Children.Count > 0)
-                rows.Children.Add(new Border { Height = 1, Margin = new Thickness(_metrics.SpacingLarge - 2, 0) }
+                rows.Children.Add(new Border { Height = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge - 2, 0))
                     .Themed(Border.BackgroundProperty, Palette.Keys.Border));
 
-            var row = new SettingRow(definition, _services, _metrics);
+            var row = new SettingRow(definition, _services);
             _rows[definition.Key] = row;
             rows.Children.Add(row.View);
         }
@@ -347,10 +342,9 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         stack.Children.Add(new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft - 4),
             ClipToBounds = true,
             Child = rows,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft - 4)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border));
 
         return stack;
@@ -360,10 +354,10 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
     {
         var stack = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, _metrics.SpacingLarge * 5, 0, 0),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingLarge * 5, 0, 0));
 
         if (_services.Icons.Find("ui.search") is { } geometry)
             stack.Children.Add(new IconView(geometry, 32) { HorizontalAlignment = HorizontalAlignment.Center }
@@ -378,9 +372,9 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         return stack;
     }
 
-    private DialogChrome Chrome => _chrome ??= new DialogChrome(_services.Icons, _metrics);
+    private DialogChrome Chrome => _chrome ??= new DialogChrome(_services.Icons);
 
-    private TextBlock Caption(string text, Thickness margin) =>
+    private TextBlock Caption(string text, Func<DesignTokens.Metrics, Thickness> margin) =>
         Chrome.Caption(text, margin);
 
     private Control Icon(SettingsPage page, double size)

@@ -41,6 +41,8 @@ public sealed record VectorDrawing(IReadOnlyList<VectorPath> Paths)
 public interface IVectorOutlineReader
 {
     VectorDrawing Read(string svg);
+
+    bool Covers(string svg) => true;
 }
 
 public sealed class VectorOutlineReader : IVectorOutlineReader
@@ -61,6 +63,31 @@ public sealed class VectorOutlineReader : IVectorOutlineReader
             .Aggregate(AffineMatrix.Identity, (total, node) => total.Then(_transforms.Parse((string?)node.Attribute("transform"))));
 
     public VectorOutlineReader() : this(new SvgPathParser()) { }
+
+    private const double SquareTolerance = 0.01;
+
+    private readonly HashSet<string> _beyondOutlines = new(StringComparer.Ordinal)
+    {
+        "text", "image", "clipPath", "mask", "use", "linearGradient", "radialGradient", "pattern", "filter", "style", "foreignObject",
+    };
+
+    public bool Covers(string svg)
+    {
+        if (string.IsNullOrWhiteSpace(svg)) return true;
+        try
+        {
+            using var reader = System.Xml.XmlReader.Create(new StringReader(svg),
+                new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null });
+            var document = XDocument.Load(reader);
+            if (document.Root is not { } root) return true;
+            return !(ViewBox(root) is { } box && Math.Abs(box.Width / box.Height - 1) > SquareTolerance)
+                && !root.Descendants().Any(element => _beyondOutlines.Contains(element.Name.LocalName));
+        }
+        catch (System.Xml.XmlException)
+        {
+            return true;
+        }
+    }
 
     public VectorDrawing Read(string svg)
     {

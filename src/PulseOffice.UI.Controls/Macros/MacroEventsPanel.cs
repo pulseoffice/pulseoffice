@@ -41,17 +41,15 @@ public sealed class MacroEventsPanel : UserControl
 
         _status = new TextBlock
         {
-            FontSize = chrome.Metrics.FontSize,
             FontWeight = FontWeight.Medium,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         _statusHint = chrome.Description(string.Empty);
         _error = new TextBlock
         {
-            FontSize = chrome.Metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
         _statusCard = StatusCard();
         _empty = EmptyState();
@@ -158,7 +156,7 @@ public sealed class MacroEventsPanel : UserControl
             list.Children.Add(_rows[index].View);
         }
 
-        var root = new StackPanel { Spacing = _chrome.Metrics.SpacingMedium };
+        var root = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         root.Children.Add(_statusCard);
         root.Children.Add(_empty);
         root.Children.Add(_error);
@@ -174,7 +172,6 @@ public sealed class MacroEventsPanel : UserControl
 
     private Border StatusCard()
     {
-        var metrics = _chrome.Metrics;
 
         var labels = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
         labels.Children.Add(_status);
@@ -183,7 +180,7 @@ public sealed class MacroEventsPanel : UserControl
         var open = OpenEditorButton();
         var icon = _chrome.Icon(MacroEventsChrome.MacroIcon, 22);
 
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = metrics.SpacingMedium };
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
         Grid.SetColumn(labels, 1);
         Grid.SetColumn(open, 2);
         header.Children.Add(icon);
@@ -192,15 +189,15 @@ public sealed class MacroEventsPanel : UserControl
 
         return new Border
         {
-            Padding = new Thickness(metrics.SpacingLarge - 4, metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             Child = header,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge - 4, m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
     }
 
     private Border EmptyState()
     {
-        var metrics = _chrome.Metrics;
 
         var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(_chrome.Title(_chrome.Texts["macroEvents.empty.title"]));
@@ -209,27 +206,27 @@ public sealed class MacroEventsPanel : UserControl
         var buttons = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
                 OpenEditorButton(),
                 _chrome.Primary(_chrome.Texts["macroEvents.empty.create"], () => _ = EditAsync(null)),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingMedium };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
         Grid.SetColumn(buttons, 1);
         grid.Children.Add(text);
         grid.Children.Add(buttons);
 
         return new Border
         {
-            Padding = new Thickness(metrics.SpacingLarge - 4, metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             Child = grid,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge - 4, m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Hover);
     }
 }

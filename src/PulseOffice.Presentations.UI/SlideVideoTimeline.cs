@@ -11,6 +11,8 @@ public interface ISlideVideoTimeline
 
 public sealed class SlideVideoTimeline(IAnimationScheduler scheduler) : ISlideVideoTimeline
 {
+    private readonly IAnimationScheduler _pictures = scheduler.ForPictures();
+
     public const int FrameMs = 66;
 
     public const int MostShotsPerPhase = 300;
@@ -20,7 +22,7 @@ public sealed class SlideVideoTimeline(IAnimationScheduler scheduler) : ISlideVi
     public int AnimatedMs(Slide slide)
     {
         ArgumentNullException.ThrowIfNull(slide);
-        return slide.Animations.Count == 0 ? 0 : Math.Max(0, scheduler.Duration(scheduler.Schedule(slide)));
+        return slide.Animations.Count == 0 ? 0 : Math.Max(0, _pictures.Duration(_pictures.Schedule(slide)));
     }
 
     public IReadOnlyList<SlideVideoShot> Shots(IReadOnlyList<Slide> slides, Func<Slide, int> durationOf)

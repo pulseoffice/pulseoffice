@@ -26,8 +26,8 @@ public sealed class FillSheetsView : LedgerDialogView
         : base(kit, "sheet.fill.explanation")
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
-        Area = new RangeFieldControl(new RangeField("area", kit["sheet.fill.range"], area, ranges), kit.Texts, kit.Metrics);
-        Sheets = new ChecklistControl(new ChecklistModel(others, chosen), kit.Texts, kit.Metrics) { MaxHeight = 180 };
+        Area = new RangeFieldControl(new RangeField("area", kit["sheet.fill.range"], area, ranges), kit.Texts);
+        Sheets = new ChecklistControl(new ChecklistModel(others, chosen), kit.Texts) { MaxHeight = 180 };
         What = kit.Choices("sheet.fill.what",
         [
             ("all", "paste.part.all", "sheet.fill.all"),
@@ -39,7 +39,7 @@ public sealed class FillSheetsView : LedgerDialogView
         Formats = kit.Check("sheet.fill.formats", true);
         SkipEmpty = kit.Check("sheet.fill.skipEmpty");
         _parts = [(Text, FillAcrossContent.Text), (Numbers, FillAcrossContent.Numbers), (Formulas, FillAcrossContent.Formulas), (Formats, FillAcrossContent.Formats)];
-        Parts = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = kit.Metrics.SpacingMedium, Children = { Text, Numbers, Formulas, Formats } };
+        Parts = new WrapPanel { Orientation = Orientation.Horizontal, Children = { Text, Numbers, Formulas, Formats } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingMedium);
         _area = kit.Note();
 
         Layout.Preview = PreviewPane("sheet.fill.preview", 220, Chip(source, true), kit.Note(kit["sheet.fill.into"]), _targets, _area);
@@ -106,11 +106,10 @@ public sealed class FillSheetsView : LedgerDialogView
         var chip = new Border
         {
             Padding = new Thickness(8, 2),
-            CornerRadius = new CornerRadius(Kit.Metrics.Radius, Kit.Metrics.Radius, 0, 0),
             BorderThickness = new Thickness(1, 1, 1, source ? 3 : 1),
             HorizontalAlignment = HorizontalAlignment.Left,
-            Child = new TextBlock { Text = name, FontSize = Kit.Metrics.FontSizeSmall, FontWeight = source ? FontWeight.SemiBold : FontWeight.Normal },
-        }.Themed(Border.BorderBrushProperty, source ? "PulseAccent" : Palette.Keys.Border)
+            Child = new TextBlock { Text = name, FontWeight = source ? FontWeight.SemiBold : FontWeight.Normal }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.Radius, m.Radius, 0, 0)).Themed(Border.BorderBrushProperty, source ? "PulseAccent" : Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         return chip;
     }

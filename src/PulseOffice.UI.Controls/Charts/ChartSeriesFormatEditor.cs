@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia.Controls;
 using PulseOffice.Charts;
 
@@ -61,14 +62,13 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _errorAmount = fields.Number("chart.errorBars.amount", Edited);
         _point = fields.Number("chart.point.number", PointChosen);
         _point.PlaceholderText = fields.Texts["chart.point.none"];
-        _pointColour = new ColorFieldControl(string.Empty, true, fields.Texts, fields.Metrics);
+        _pointColour = new ColorFieldControl(string.Empty, true, fields.Texts);
         _pointColour.Changed += (_, _) => PointEdited();
         Avalonia.Automation.AutomationProperties.SetName(_pointColour, fields.Texts["chart.point.colour"]);
         _explosion = fields.Number("chart.point.explosion", PointEdited);
 
         Content = new StackPanel
         {
-            Spacing = fields.Metrics.SpacingSmall,
             Children =
             {
                 fields.Field("chart.series.choose", _series),
@@ -81,7 +81,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
                 fields.Field("chart.point.number", _point),
                 fields.Pair(fields.Field("chart.point.colour", _pointColour), fields.Field("chart.point.explosion", _explosion)),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         ShowSeries(names);
     }

@@ -143,6 +143,8 @@ public abstract class CommandSweepTests : IDisposable
     {
         public IPrintService Current => this;
 
+        public IPrinterSettings Settings { get; } = new UnavailablePrinterSettings();
+
         public PrintCapabilities Capabilities => new(false, false, false, false, false);
 
         public Task<IReadOnlyList<Printer>> PrintersAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<Printer>>([]);

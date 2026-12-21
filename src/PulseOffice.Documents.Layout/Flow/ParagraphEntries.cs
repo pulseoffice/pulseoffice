@@ -37,7 +37,8 @@ public sealed class ParagraphEntries(
     IInlineInserter inliner,
     IParagraphComposition composition,
     IParagraphFlowSettings settings,
-    LayoutOptions options) : IParagraphEntries
+    LayoutOptions options,
+    IParagraphFillInk ink) : IParagraphEntries
 {
     private readonly Dictionary<(string Id, string Variant), (TextParagraph Content, TextParagraph Effective, string Font)> _effective = new();
     private readonly Dictionary<(string Id, StoryKind Story, string Variant), ParagraphEntry> _entries = new();
@@ -121,7 +122,7 @@ public sealed class ParagraphEntries(
     {
         if (_effective.TryGetValue((block.Id, variant), out var cached) && ReferenceEquals(cached.Content, content)) return cached;
         var style = resolver.ResolveParagraphStyle(sheet, content.StyleName);
-        cached = (content, resolver.EffectiveParagraph(sheet, content), style.Character.Font ?? options.DefaultFont);
+        cached = (content, ink.Inked(resolver.EffectiveParagraph(sheet, content)), style.Character.Font ?? options.DefaultFont);
         _effective[(block.Id, variant)] = cached;
         return cached;
     }

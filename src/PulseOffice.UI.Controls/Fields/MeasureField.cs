@@ -20,7 +20,6 @@ public sealed class MeasureField : UserControl
 
     private readonly MeasureEntry _entry;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly TextBox _box;
     private readonly TextBlock _unitText;
     private readonly TextBlock _message;
@@ -36,24 +35,22 @@ public sealed class MeasureField : UserControl
     private double _scrubStart;
 
     public MeasureField(
-        MeasureEntry entry, double initial, ITextCatalog texts, DesignTokens.Metrics metrics,
+        MeasureEntry entry, double initial, ITextCatalog texts,
         string? accessibleName = null, double boxWidth = 72)
     {
         _entry = entry ?? throw new ArgumentNullException(nameof(entry));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
         _value = entry.Normalize(initial);
 
         _box = new TextBox
         {
             MinWidth = 0,
             MinHeight = 0,
-            Padding = new Thickness(metrics.SpacingSmall, 2),
             BorderThickness = new Thickness(0),
             Background = Brushes.Transparent,
             TextAlignment = TextAlignment.Right,
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
         _box.Classes.Add("settingsNumber");
         _box.Classes.Add("measure");
         if (accessibleName is { Length: > 0 }) AutomationProperties.SetName(_box, accessibleName);
@@ -63,9 +60,8 @@ public sealed class MeasureField : UserControl
 
         _unitText = new TextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var unit = UnitPart();
@@ -77,7 +73,7 @@ public sealed class MeasureField : UserControl
         row.Children.Add(value);
         if (entry.Options.Presets.Count > 0) row.Children.Add(PresetsButton());
 
-        row.Children.Add(new StepButtons(metrics, direction =>
+        row.Children.Add(new StepButtons(direction =>
         {
             Accept();
             StepBy(direction, false);
@@ -85,25 +81,25 @@ public sealed class MeasureField : UserControl
 
         var frame = new Border
         {
-            Height = metrics.ControlHeight,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             ClipToBounds = true,
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
             Child = row,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
+        }
+            .Sized(Border.HeightProperty, m => m.ControlHeight)
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         frame.Classes.Add("measureFrame");
         _frame = frame;
         frame.PointerWheelChanged += OnWheel;
 
         _message = new TextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
-        var layout = new StackPanel { Spacing = metrics.SpacingSmall / 2 };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
 
         if (entry.Options.ShowSlider && HasFiniteRange)
         {
@@ -125,8 +121,7 @@ public sealed class MeasureField : UserControl
             var top = new Grid
             {
                 ColumnDefinitions = [_frameColumn, new ColumnDefinition(GridLength.Star)],
-                ColumnSpacing = metrics.SpacingMedium,
-            };
+            }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
             Grid.SetColumn(_slider, 1);
             top.Children.Add(frame);
             top.Children.Add(_slider);
@@ -150,7 +145,7 @@ public sealed class MeasureField : UserControl
         {
             _frame.Measure(Size.Infinity);
             if (_frameColumn is not null) _frameColumn.MinWidth = _frame.DesiredSize.Width;
-            _slider.IsVisible = availableSize.Width >= _frame.DesiredSize.Width + _metrics.SpacingMedium + NarrowestSlider;
+            _slider.Sized(Slider.IsVisibleProperty, m => availableSize.Width >= _frame.DesiredSize.Width + m.SpacingMedium + NarrowestSlider);
         }
 
         return base.MeasureOverride(availableSize);
@@ -338,7 +333,7 @@ public sealed class MeasureField : UserControl
 
     private Control UnitPart()
     {
-        _unitText.Margin = new Thickness(0, 0, _metrics.SpacingSmall, 0);
+        _unitText.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
         if (_entry.Alternatives.Count < 2) return _unitText;
 
         var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
@@ -351,7 +346,7 @@ public sealed class MeasureField : UserControl
 
         var button = FlatButton(_unitText, _texts["measure.unit"]);
         button.Padding = new Thickness(0, 0, 2, 0);
-        _unitText.Margin = new Thickness(0, 0, _metrics.SpacingSmall / 2, 0);
+        _unitText.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall / 2, 0));
         button.Flyout = menu;
         return button;
     }

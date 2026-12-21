@@ -147,6 +147,7 @@ public sealed class DeckInsertCommands(
 
         Prototype("deck.insert.comment") with
         {
+            DefaultGesture = "Ctrl+Alt+M",
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             ContextPaths = ["slide"],
             RequiredState = DocumentState.DocumentOpen,

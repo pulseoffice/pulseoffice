@@ -17,9 +17,9 @@ namespace PulseOffice.Sheets.UI.Dialogs;
 public sealed record ValidationCriteriaField(string Key, ValidationDraft Initial, IValidationRules Rules, IReferenceSource Ranges, IIconCatalog Icons)
     : CustomFormField(Key, string.Empty)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new ValidationCriteriaEditor(this, texts, metrics);
+        var editor = new ValidationCriteriaEditor(this, texts);
         return new FormFieldEditor(editor, () => editor.Draft, Labelled: false);
     }
 }
@@ -30,7 +30,6 @@ public sealed class ValidationCriteriaEditor : UserControl
 
     private readonly ValidationCriteriaField _field;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly IconChoiceGroup _kind;
     private readonly ComboBox _operator;
     private readonly DialogRow _operatorRow;
@@ -53,18 +52,17 @@ public sealed class ValidationCriteriaEditor : UserControl
     private readonly StackPanel _dropdownPreview = new();
     private readonly TextBlock _dropdownMore;
 
-    public ValidationCriteriaEditor(ValidationCriteriaField field, ITextCatalog texts, DesignTokens.Metrics metrics, PulseOffice.Sheets.Engine.Operations.IValidationChoiceOrder? order = null)
+    public ValidationCriteriaEditor(ValidationCriteriaField field, ITextCatalog texts, PulseOffice.Sheets.Engine.Operations.IValidationChoiceOrder? order = null)
     {
         _order = order ?? new PulseOffice.Sheets.Engine.Operations.ValidationChoiceOrder();
         _field = field ?? throw new ArgumentNullException(nameof(field));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
         var initial = field.Initial;
         var rules = field.Rules;
 
         _kind = new IconChoiceGroup(
             [.. rules.Kinds.Select(kind => new IconChoice(Camel(kind.ToString()), "validation.kind." + Camel(kind.ToString()), texts["tools.validation." + Camel(kind.ToString())]))],
-            field.Icons, metrics, texts["tools.validationKind"], Math.Max(0, IndexOf(rules.Kinds, initial.Kind)), showLabels: true, columns: 2);
+            field.Icons, texts["tools.validationKind"], Math.Max(0, IndexOf(rules.Kinds, initial.Kind)), showLabels: true, columns: 2);
         _operator = new ComboBox
         {
             ItemsSource = rules.Operators.Select(op => texts["tools.operator." + Camel(op.ToString())]).ToList(),
@@ -80,20 +78,20 @@ public sealed class ValidationCriteriaEditor : UserControl
                 new IconChoice("values", "validation.kind.list", texts["validation.listValues"]),
                 new IconChoice("range", "names.scope.sheet", texts["validation.listRange"]),
             ],
-            field.Icons, metrics, texts["validation.listSource"], initial.ListFromRange ? 1 : 0, showLabels: true);
+            field.Icons, texts["validation.listSource"], initial.ListFromRange ? 1 : 0, showLabels: true);
         _values = new EditableList(initial.ListValues, unique: true);
-        _valuesEditor = new ListEditorControl(_values, ListEditMode.Editable, texts, metrics, texts["validation.listPlaceholder"]);
-        _range = new RangeFieldControl(new RangeField("listRange", texts["validation.listRange"], initial.ListRange, field.Ranges), texts, metrics);
+        _valuesEditor = new ListEditorControl(_values, ListEditMode.Editable, texts, texts["validation.listPlaceholder"]);
+        _range = new RangeFieldControl(new RangeField("listRange", texts["validation.listRange"], initial.ListRange, field.Ranges), texts);
 
         _blank = new CheckBox { Content = texts["tools.allowBlank"], IsChecked = initial.AllowBlank };
         _dropdown = new CheckBox { Content = texts["validation.showDropdown"], IsChecked = initial.ShowDropdown };
         _sorted = new CheckBox { Content = texts["validation.sortDropdown"], IsChecked = initial.SortDropdown };
 
-        _hint = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+        _hint = new TextBlock { TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _dropdownMore = new TextBlock { FontSize = metrics.FontSizeSmall, Foreground = Ink(0x6B, 0x72, 0x80), Margin = new Thickness(6, 2) };
+        _dropdownMore = new TextBlock { Foreground = Ink(0x6B, 0x72, 0x80), Margin = new Thickness(6, 2) }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
 
-        var layout = new TwoPaneDialogLayout(metrics) { Preview = BuildPreview() };
+        var layout = new TwoPaneDialogLayout() { Preview = BuildPreview() };
         layout.AddSection(texts["tools.validationKind"]).Add(null, _kind, DialogRowKind.Wide);
         var data = layout.AddSection(texts["validation.section.data"]);
         _operatorRow = data.Add(texts["tools.validationOperator"], _operator);
@@ -151,7 +149,6 @@ public sealed class ValidationCriteriaEditor : UserControl
         var cell = new Border
         {
             Width = 150,
-            Height = 22,
             Background = Brushes.White,
             BorderBrush = Ink(0x16, 0xA3, 0x4A),
             BorderThickness = new Thickness(2),
@@ -176,7 +173,7 @@ public sealed class ValidationCriteriaEditor : UserControl
                     },
                 },
             },
-        };
+        }.Sized(Border.HeightProperty, m => m.ControlHeight - 4);
 
         var list = new Border
         {
@@ -194,15 +191,14 @@ public sealed class ValidationCriteriaEditor : UserControl
         return new StackPanel
         {
             Width = 180,
-            Spacing = _metrics.SpacingMedium,
             Children =
             {
-                new TextBlock { Text = _texts["validation.preview"], FontSize = _metrics.FontSizeSmall, FontWeight = FontWeight.SemiBold }
+                new TextBlock { Text = _texts["validation.preview"], FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _dropdownPreview,
                 _hint,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
     }
 
     private void Arrange()
@@ -244,11 +240,10 @@ public sealed class ValidationCriteriaEditor : UserControl
             _dropdownItems.Children.Add(new TextBlock
             {
                 Text = item,
-                FontSize = _metrics.FontSizeSmall,
                 Foreground = Ink(0x1F, 0x29, 0x37),
                 Margin = new Thickness(6, 2),
                 TextTrimming = TextTrimming.CharacterEllipsis,
-            });
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall));
         var hidden = draft.ListFromRange ? 0 : draft.ListValues.Count - DropdownPreviewItems;
         _dropdownMore.Text = hidden > 0 ? _texts.Format("validation.preview.more", hidden) : string.Empty;
         _dropdownMore.IsVisible = hidden > 0;
@@ -256,11 +251,10 @@ public sealed class ValidationCriteriaEditor : UserControl
             _dropdownItems.Children.Add(new TextBlock
             {
                 Text = _texts["validation.preview.empty"],
-                FontSize = _metrics.FontSizeSmall,
                 FontStyle = FontStyle.Italic,
                 Foreground = Ink(0x6B, 0x72, 0x80),
                 Margin = new Thickness(6, 2),
-            });
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall));
     }
 
     private IBrush Ink(byte red, byte green, byte blue) => new SolidColorBrush(Color.FromRgb(red, green, blue));

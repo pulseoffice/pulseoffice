@@ -121,6 +121,19 @@ public sealed class ExchangeSerializerTests
     }
 
     [Fact]
+    public void A_slicer_crosses_the_native_form_with_its_target_and_items()
+    {
+        var slicer = new PulseOffice.Document.Slicers.SlicerObject
+        {
+            Id = "s", StyleName = "SlicerStyleDark2", Columns = 2, Items = [new("k", "K", false, true)],
+            Target = new PulseOffice.Document.Slicers.SlicerTarget { FieldName = "Region", PivotIds = ["p"] },
+        };
+        var package = new ExchangePackage { Id = "q", Origin = ModuleKind.Sheets, Content = new ObjectsContent([new ExchangedObject(slicer, DocumentSize.Empty)]) };
+
+        Assert.Equal(slicer, Assert.IsType<ObjectsContent>(_serializer.Read(_serializer.Write(package))!.Content).Objects[0].Object);
+    }
+
+    [Fact]
     public void Una_porzione_di_foglio_attraversa_la_forma_nativa_con_formule_e_formati()
     {
         var grid = new CellRangeContent

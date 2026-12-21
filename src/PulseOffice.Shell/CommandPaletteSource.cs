@@ -28,7 +28,7 @@ public sealed class CommandPaletteSource(CommandRegistry registry, IRecentComman
         var recentItems = recent.Items
             .Select(id => available.GetValueOrDefault(id.Value))
             .OfType<CommandDefinition>()
-            .Select(registry.Present)
+            .Select(command => registry.Present(command, context))
             .ToList();
 
         var sections = new List<CommandPaletteSection>();
@@ -43,7 +43,7 @@ public sealed class CommandPaletteSource(CommandRegistry registry, IRecentComman
             .ThenBy(group => group.Key, StringComparer.Ordinal)
             .Select(group => new CommandPaletteSection(
                 group.Key.Length == 0 ? texts["palette.other"] : texts[$"menu.{group.Key}"],
-                [.. group.Select(registry.Present).OrderBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase)])));
+                [.. group.Select(command => registry.Present(command, context)).OrderBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase)])));
 
         return sections;
     }

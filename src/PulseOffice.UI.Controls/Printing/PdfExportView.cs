@@ -38,6 +38,7 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
     private readonly RadioButton _lossless = new() { GroupName = "pdf-images", IsChecked = true };
     private readonly RadioButton _jpeg = new() { GroupName = "pdf-images" };
     private readonly Slider _quality = new() { Minimum = 5, Maximum = 100, Value = 90, SmallChange = 5, LargeChange = 10, IsSnapToTickEnabled = true, TickFrequency = 5, MinWidth = 180 };
+    private readonly StackPanel _qualityRow = new() { Orientation = Orientation.Horizontal };
     private readonly TextBlock _qualityValue = new() { MinWidth = 44, VerticalAlignment = VerticalAlignment.Center };
     private readonly CheckBox _reduce = new();
     private readonly ComboBox _resolution = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -62,17 +63,16 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
     private IReadOnlyList<int> _exported = [];
     private int _shown;
 
-    public PdfExportView(PdfExportDefaults defaults, IPageRangeParser ranges, ITextCatalog texts, IPageCanvasFactory canvases, InterfaceDensity density = InterfaceDensity.Compact)
+    public PdfExportView(PdfExportDefaults defaults, IPageRangeParser ranges, ITextCatalog texts, IPageCanvasFactory canvases)
     {
         _pages = new PrintPagesView(new PreviewSpreads(), canvases) { Zoom = PreviewZoom.Fit, Width = 300, Height = 380 };
         _defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
         _ranges = ranges ?? throw new ArgumentNullException(nameof(ranges));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        var metrics = DesignTokens.For(density);
 
         _range.PlaceholderText = texts["print.range.all"];
         AutomationProperties.SetName(_range, texts["pdf.export.range"]);
-        _rangeMessage = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+        _rangeMessage = new TextBlock { TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _bookmarks.IsChecked = defaults.HasHeadings;
         _notes.IsChecked = defaults.HasComments;
@@ -82,9 +82,9 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         _subject.Text = defaults.Subject;
         _keywords.Text = defaults.Keywords;
 
-        var layout = new TwoPaneDialogLayout(metrics)
+        var layout = new TwoPaneDialogLayout()
         {
-            Header = new HelpTip(texts["pdf.export.explanation"], texts, metrics),
+            Header = new HelpTip(texts["pdf.export.explanation"], texts),
         };
 
         var general = layout.AddSection(texts["pdf.section.general"]);
@@ -112,13 +112,13 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         general.Add(texts["pdf.export.range"], rangeStack);
 
         var images = layout.AddSection(texts["pdf.section.images"]);
-        images.Add(null, Choice(_lossless, texts["pdf.images.lossless"], texts["pdf.images.lossless.help"], metrics), DialogRowKind.Indented);
-        images.Add(null, Choice(_jpeg, texts["pdf.images.jpeg"], texts["pdf.images.jpeg.help"], metrics), DialogRowKind.Indented);
-        var qualityRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
-        qualityRow.Children.Add(_quality);
-        qualityRow.Children.Add(_qualityValue);
+        images.Add(null, Choice(_lossless, texts["pdf.images.lossless"], texts["pdf.images.lossless.help"]), DialogRowKind.Indented);
+        images.Add(null, Choice(_jpeg, texts["pdf.images.jpeg"], texts["pdf.images.jpeg.help"]), DialogRowKind.Indented);
+        _qualityRow.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        _qualityRow.Children.Add(_quality);
+        _qualityRow.Children.Add(_qualityValue);
         AutomationProperties.SetName(_quality, texts["pdf.images.quality"]);
-        images.Add(texts["pdf.images.quality"], qualityRow);
+        images.Add(texts["pdf.images.quality"], _qualityRow);
         images.Add(null, Check(_reduce, texts["pdf.images.reduce"]), DialogRowKind.Indented);
         _resolution.ItemsSource = _resolutions.Select(dpi => texts.Format("pdf.images.dpi", dpi)).ToList();
         _resolution.SelectedIndex = 2;
@@ -139,15 +139,15 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         structure.Add(null, Check(_tagged, texts["pdf.export.tagged"]), DialogRowKind.Indented);
 
         var security = layout.AddSection(texts["pdf.section.security"]);
-        _securityArchive = Note(texts["pdf.security.archive"], metrics);
+        _securityArchive = Note(texts["pdf.security.archive"]);
         security.Add(null, _securityArchive, DialogRowKind.Indented);
         Secure(security, texts["pdf.security.open"], _openPassword);
         Secure(security, texts["pdf.security.openRepeat"], _openRepeat);
-        _openMismatch = MismatchMessage(metrics);
+        _openMismatch = MismatchMessage();
         security.Add(null, _openMismatch, DialogRowKind.Indented);
         Secure(security, texts["pdf.security.permissions"], _permissionsPassword);
         Secure(security, texts["pdf.security.permissionsRepeat"], _permissionsRepeat);
-        _permissionsMismatch = MismatchMessage(metrics);
+        _permissionsMismatch = MismatchMessage();
         security.Add(null, _permissionsMismatch, DialogRowKind.Indented);
         _printing.ItemsSource = new[] { texts["pdf.security.print.none"], texts["pdf.security.print.low"], texts["pdf.security.print.high"] };
         _printing.SelectedIndex = 2;
@@ -155,11 +155,11 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         Secure(security, null, Check(_copy, texts["pdf.security.copy"]));
         Secure(security, null, Check(_changes, texts["pdf.security.changes"]));
         Secure(security, null, Check(_comments, texts["pdf.security.comments"]));
-        security.Add(null, Note(texts["pdf.security.note"], metrics), DialogRowKind.Indented);
+        security.Add(null, Note(texts["pdf.security.note"]), DialogRowKind.Indented);
 
         var archive = layout.AddSection(texts["pdf.section.archive"]);
         archive.Add(null, Check(_archive, texts["pdf.export.archive"]), DialogRowKind.Indented);
-        archive.Add(null, Note(texts["pdf.export.archive.note"], metrics), DialogRowKind.Indented);
+        archive.Add(null, Note(texts["pdf.export.archive.note"]), DialogRowKind.Indented);
 
         var description = layout.AddSection(texts["pdf.section.description"]);
         description.Add(texts["pdf.export.title"], _title);
@@ -167,16 +167,16 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         description.Add(texts["pdf.export.subject"], _subject);
         description.Add(texts["pdf.export.keywords"], _keywords);
 
-        _pageLabel = new TextBlock { FontSize = metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center, MinWidth = 120, TextAlignment = Avalonia.Media.TextAlignment.Center }
+        _pageLabel = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MinWidth = 120, TextAlignment = Avalonia.Media.TextAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _previous = new GlyphButton(InterfaceGlyphs.ChevronLeft, texts["template.preview.previous"], () => Turn(-1));
         _next = new GlyphButton(InterfaceGlyphs.ChevronRight, texts["template.preview.next"], () => Turn(1));
-        var paging = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = metrics.SpacingSmall };
+        var paging = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         paging.Children.Add(_previous);
         paging.Children.Add(_pageLabel);
         paging.Children.Add(_next);
 
-        var preview = new StackPanel { Spacing = metrics.SpacingSmall };
+        var preview = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         preview.Children.Add(_pages);
         preview.Children.Add(paging);
         AutomationProperties.SetName(_pages, texts["pdf.preview"]);
@@ -184,7 +184,7 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
 
         Content = new DialogScroller(layout) { MaxHeight = 640 };
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["pdf.export.confirm"], Confirm, out _confirm, primary: true);
 
@@ -209,7 +209,7 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
 
     public bool SecurityEnabled => _securityControls.All(control => control.IsEnabled);
 
-    public bool QualityEnabled => _quality.IsEnabled;
+    public bool QualityEnabled => _qualityRow.IsEnabled;
 
     public string RangeText
     {
@@ -353,7 +353,8 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
 
     private void RefreshImages()
     {
-        _quality.IsEnabled = _jpeg.IsChecked == true;
+        _qualityRow.IsEnabled = _jpeg.IsChecked == true;
+        _qualityValue.Themed(TextBlock.ForegroundProperty, _qualityRow.IsEnabled ? Palette.Keys.TextPrimary : Palette.Keys.TextDisabled);
         _qualityValue.Text = _texts.Format("pdf.images.quality.value", (int)Math.Round(_quality.Value));
         _resolution.IsEnabled = _reduce.IsChecked == true;
     }
@@ -392,8 +393,8 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         repeat.Classes.Set("invalid", mismatched);
     }
 
-    private TextBlock MismatchMessage(DesignTokens.Metrics metrics) =>
-        new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
+    private TextBlock MismatchMessage() =>
+        new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
     private void ShowPage()
@@ -421,11 +422,11 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         else section.Add(label, control);
     }
 
-    private Control Choice(RadioButton button, string label, string help, DesignTokens.Metrics metrics)
+    private Control Choice(RadioButton button, string label, string help)
     {
         var text = new StackPanel { Spacing = 1 };
         text.Children.Add(new TextBlock { Text = label });
-        text.Children.Add(new TextBlock { Text = help, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 320 }
+        text.Children.Add(new TextBlock { Text = help, TextWrapping = TextWrapping.Wrap, MaxWidth = 320 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         button.Content = text;
         AutomationProperties.SetName(button, label);
@@ -438,7 +439,7 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         return box;
     }
 
-    private TextBlock Note(string text, DesignTokens.Metrics metrics) =>
-        new TextBlock { Text = text, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 320 }
+    private TextBlock Note(string text) =>
+        new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 320 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

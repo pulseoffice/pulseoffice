@@ -21,7 +21,15 @@ public sealed class FittingGridPanel : Panel, INaturalWidth
 
     public int MaximumColumns { get; init; } = 2;
 
-    public double ColumnGap { get; init; } = 2;
+    public static readonly StyledProperty<double> ColumnGapProperty = AvaloniaProperty.Register<FittingGridPanel, double>(nameof(ColumnGap), 2);
+
+    static FittingGridPanel() => AffectsMeasure<FittingGridPanel>(ColumnGapProperty);
+
+    public double ColumnGap
+    {
+        get => GetValue(ColumnGapProperty);
+        set => SetValue(ColumnGapProperty, value);
+    }
 
     public double RowGap { get; init; } = 2;
 

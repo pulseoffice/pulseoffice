@@ -15,7 +15,7 @@ public interface IPivotCoordinator
     int FollowCharts(Workbook workbook);
 }
 
-public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer renderer, IPivotSources? sources = null, IPivotChartLinks? charts = null) : IPivotCoordinator
+public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer renderer, IPivotSources? sources = null, IPivotChartLinks? charts = null, Slicers.ISlicerFollower? slicers = null) : IPivotCoordinator
 {
     private readonly IPivotSources _sources = sources ?? new PivotSources();
     private readonly IPivotChartLinks _charts = charts ?? new PivotChartLinks();
@@ -74,6 +74,7 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
         else workbook.Pivots[workbook.Pivots.IndexOf(existing)] = stored;
 
         _charts.Follow(workbook, existing?.Name ?? stored.Name, stored, table);
+        slicers?.Follow(workbook, labels);
 
         return OperationResult<CellRange>.Ok(written);
     }
@@ -122,7 +123,7 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
         if (source is null) return null;
         var formats = new Dictionary<int, int>();
         var range = definition.SourceRange;
-        foreach (var field in definition.In(PivotArea.Value).Where(field => !field.IsCalculated))
+        foreach (var field in definition.Fields.Where(field => !field.IsCalculated && field.Area != PivotArea.Unused))
         {
             var column = range.Start.Column + field.SourceColumnIndex;
             if (formats.ContainsKey(field.SourceColumnIndex) || column > range.End.Column) continue;
@@ -162,6 +163,15 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
             Clear(sheet, range);
 
         workbook.Pivots.Remove(definition);
+        DetachSlicers(workbook, id);
+    }
+
+    private static void DetachSlicers(Workbook workbook, string id)
+    {
+        foreach (var sheet in workbook.Sheets)
+            for (var index = 0; index < sheet.Objects.Count; index++)
+                if (sheet.Objects[index].Content is Document.Slicers.DataFilterObject { Target: var target } content && target.PivotIds.Contains(id))
+                    sheet.Objects[index] = sheet.Objects[index] with { Content = content with { Target = target with { PivotIds = [.. target.PivotIds.Where(known => known != id)] } } };
     }
 
     private static void Clear(Worksheet sheet, CellRange range)

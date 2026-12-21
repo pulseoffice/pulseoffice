@@ -17,7 +17,9 @@ public sealed class TextRedactor : ITextRedactor
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(1);
 
-    public string Mask => "■■■■";
+    public const char MaskGlyph = '■';
+
+    public string Mask { get; } = new(MaskGlyph, 4);
 
     public IReadOnlyList<RedactionPattern> Patterns { get; } =
     [

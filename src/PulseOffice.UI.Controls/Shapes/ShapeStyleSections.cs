@@ -15,7 +15,6 @@ public sealed class ShapeStyleSections(
     Fonts.IFontPickerFactory fonts,
     IFillEditors fills,
     Objects.IRasterImageFiles? images,
-    DesignTokens.Metrics metrics,
     Func<StyledOutline> current,
     Action<string, Func<StyledOutline, StyledOutline>> update,
     bool withContentFields = true,
@@ -25,8 +24,7 @@ public sealed class ShapeStyleSections(
     private readonly Fonts.IFontPickerFactory _fonts = fonts;
     private readonly IFillEditors _fills = fills;
     private readonly Objects.IRasterImageFiles? _images = images;
-    private readonly DesignTokens.Metrics _metrics = metrics;
-    private readonly IDialogParts _parts = parts ?? new DialogParts(metrics, null);
+    private readonly IDialogParts _parts = parts ?? new DialogParts(null);
 
     private string _field = string.Empty;
 
@@ -48,8 +46,8 @@ public sealed class ShapeStyleSections(
         FillPage[] pages = _images is not null || Current.Style.Fill.Kind == ShapeFillKind.Bitmap
             ? [FillPage.None, FillPage.Solid, FillPage.Gradient, FillPage.Pattern, FillPage.Hatch, FillPage.Image]
             : [FillPage.None, FillPage.Solid, FillPage.Gradient, FillPage.Pattern, FillPage.Hatch];
-        var editor = _fills.Create(Current.Style.Fill, new FillEditorOptions(pages) { ShowPreview = false }, _metrics);
-        editor.FillChanged += (_, fill) => In("shape.section.fill", () => Style(style => style with { Fill = fill }));
+        var editor = _fills.Create(Current.Style.Fill, new FillEditorOptions(pages) { ShowPreview = false });
+        editor.FillChanged += (_, fill) => In("shape.section.fill", () => Style(style => style.Filled(fill)));
         return editor;
     }
 
@@ -280,14 +278,15 @@ public sealed class ShapeStyleSections(
         return panel;
     }
 
-    private StackPanel Section() => new() { Spacing = _metrics.SpacingSmall };
+    private StackPanel Section() => new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     private Control Label(string key) => new TextBlock
     {
         Text = _texts[key],
-        FontSize = _metrics.FontSizeSmall,
-        Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private Control Colour(string field, string colour, double opacity, Action<string, double> change)
     {
@@ -303,9 +302,8 @@ public sealed class ShapeStyleSections(
         {
             ItemsSource = options,
             SelectedIndex = Math.Max(0, selected),
-            FontSize = _metrics.FontSize,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-        };
+        }.Sized(ComboBox.FontSizeProperty, m => m.FontSize);
 
         box.SelectionChanged += (_, _) =>
         {
@@ -319,7 +317,7 @@ public sealed class ShapeStyleSections(
     {
         var box = new NumberBox(
             new NumberEntry(new NumericBounds(minimum, maximum), false, System.Globalization.CultureInfo.CurrentCulture),
-            double.IsFinite(value) ? value : minimum, _metrics);
+            double.IsFinite(value) ? value : minimum);
         Avalonia.Automation.AutomationProperties.SetName(box, _texts[key]);
         box.ValueCommitted += (_, current) => In(key, () => change(current));
 
@@ -328,7 +326,7 @@ public sealed class ShapeStyleSections(
 
     private Control TextField(string key, string value, Action<string> change)
     {
-        var box = new TextBox { Text = value, FontSize = _metrics.FontSize };
+        var box = new TextBox { Text = value }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
 
         box.TextChanged += (_, _) => In(key, () => change(box.Text ?? string.Empty));
         return _parts.Field(_texts[key], box);
@@ -340,8 +338,7 @@ public sealed class ShapeStyleSections(
         {
             Content = _texts[key],
             IsChecked = value,
-            FontSize = _metrics.FontSize,
-        };
+        }.Sized(CheckBox.FontSizeProperty, m => m.FontSize);
 
         box.IsCheckedChanged += (_, _) => In(key, () => change(box.IsChecked ?? false));
         return box;

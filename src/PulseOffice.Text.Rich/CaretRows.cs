@@ -8,6 +8,8 @@ public sealed record CaretRow(IReadOnlyList<CaretStop> Stops)
 
     public int Last => Stops[^1].Index;
 
+    public bool RightToLeft => Stops[0].X > Stops[^1].X;
+
     public bool Contains(int index) => Stops.Any(stop => stop.Index == index);
 
     public CaretStop Nearest(double x) => Stops.MinBy(stop => Math.Abs(stop.X - x));
@@ -66,11 +68,12 @@ public sealed class CaretRowNavigation : ICaretRowNavigation
         var at = ordered.FindIndex(stop => stop.Index == caret);
         if (at >= 0 && at + step >= 0 && at + step < ordered.Count) return new CaretTarget(ordered[at + step].Index, null);
 
-        var row = current + step;
+        var forward = rows[current].RightToLeft ? -step : step;
+        var row = current + forward;
         if (row < 0 || row >= rows.Count) return new CaretTarget(caret, null);
-        var other = rows[row].Stops.OrderBy(stop => stop.X).ToList();
-        var edge = step < 0 ? other[^1] : other[0];
-        if (edge.Index == caret && other.Count > 1) edge = step < 0 ? other[^2] : other[1];
+        var other = rows[row].Stops;
+        var edge = forward < 0 ? other[^1] : other[0];
+        if (edge.Index == caret && other.Count > 1) edge = forward < 0 ? other[^2] : other[1];
         return new CaretTarget(edge.Index, null);
     }
 

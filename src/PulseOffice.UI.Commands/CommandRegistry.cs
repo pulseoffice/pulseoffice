@@ -98,7 +98,7 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
     };
 
     public CommandPresentation Present(CommandDefinition command, CommandContext ctx) =>
-        command.IsEnabled(ctx) ? Present(command) : Present(command) with { Unavailable = UnavailableReasonOf(command, ctx) };
+        Present(command) with { Title = TitleOf(command, ctx), Unavailable = command.IsEnabled(ctx) ? null : UnavailableReasonOf(command, ctx) };
 
     public string UnavailableReasonOf(CommandDefinition command, CommandContext ctx)
     {

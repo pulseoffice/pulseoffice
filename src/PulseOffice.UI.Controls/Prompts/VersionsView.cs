@@ -14,7 +14,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Prompts;
 
-public sealed record VersionRow(string Name, DateTimeOffset Created, string? Author, string Comment);
+public sealed record VersionRow(string Title, DateTimeOffset Created, string? Author, string Comment);
 
 public enum VersionActionKind { Save, Open, Delete, Compare }
 
@@ -29,20 +29,19 @@ public sealed class VersionsView : UserControl, IDialogContent, IDialogFooterOwn
     private readonly Button _compare;
     private readonly Button _delete;
 
-    public VersionsView(IReadOnlyList<VersionRow> rows, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public VersionsView(IReadOnlyList<VersionRow> rows, ITextCatalog texts)
     {
         _rows = rows ?? throw new ArgumentNullException(nameof(rows));
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
 
         _comment.PlaceholderText = texts["versions.comment.placeholder"];
         AutomationProperties.SetName(_comment, texts["versions.comment"]);
         AutomationProperties.SetName(_list, texts["versions.list"]);
 
-        foreach (var row in rows.Reverse()) _list.Items.Add(new ListBoxItem { Content = Row(row, metrics, texts) });
+        foreach (var row in rows.Reverse()) _list.Items.Add(new ListBoxItem { Content = Row(row, texts) });
         _list.SelectedIndex = rows.Count > 0 ? 0 : -1;
 
-        var layout = new TwoPaneDialogLayout(metrics) { Header = new HelpTip(texts["versions.explanation"], texts, metrics) };
+        var layout = new TwoPaneDialogLayout() { Header = new HelpTip(texts["versions.explanation"], texts) };
 
         var save = layout.AddSection(texts["versions.section.new"]);
         var saveButton = new Button { Content = texts["versions.saveNow"] };
@@ -61,9 +60,9 @@ public sealed class VersionsView : UserControl, IDialogContent, IDialogFooterOwn
         save.Add(texts["versions.comment"], saveRow, editorWidth: 420);
 
         var saved = layout.AddSection(texts["versions.section.saved"]);
-        var empty = new TextBlock { Text = texts["versions.empty"], FontSize = metrics.FontSizeSmall, Margin = new Thickness(metrics.SpacingMedium) }
+        var empty = new TextBlock { Text = texts["versions.empty"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        saved.Add(null, rows.Count == 0 ? empty : new PanelListFrame(metrics, _list), DialogRowKind.Wide, editorWidth: 520);
+        saved.Add(null, rows.Count == 0 ? empty : new PanelListFrame(_list), DialogRowKind.Wide, editorWidth: 520);
 
         _compare = new Button { Content = texts["versions.compareSelected"] };
         _compare.Classes.Add("dialogPrimary");
@@ -74,14 +73,14 @@ public sealed class VersionsView : UserControl, IDialogContent, IDialogFooterOwn
         _delete = new Button { Content = texts["versions.deleteSelected"] };
         _delete.Classes.Add("dialogQuiet");
         _delete.Click += (_, _) => Act(VersionActionKind.Delete);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         actions.Children.Add(_compare);
         actions.Children.Add(_open);
         actions.Children.Add(_delete);
         if (rows.Count > 0) saved.Add(null, actions, DialogRowKind.Wide);
 
         Content = layout;
-        Footer = new DialogFooter(density).WithCancel(texts["prompt.close"], () => Completed?.Invoke(this, null));
+        Footer = new DialogFooter().WithCancel(texts["prompt.close"], () => Completed?.Invoke(this, null));
 
         _list.SelectionChanged += (_, _) => Update();
         _list.DoubleTapped += (_, _) => Act(VersionActionKind.Compare);
@@ -115,27 +114,27 @@ public sealed class VersionsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private void Update() => _compare.IsEnabled = _open.IsEnabled = _delete.IsEnabled = SelectedIndex is not null;
 
-    private Control Row(VersionRow row, DesignTokens.Metrics metrics, ITextCatalog texts)
+    private Control Row(VersionRow row, ITextCatalog texts)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 2) };
         var left = new StackPanel { Spacing = 1 };
-        left.Children.Add(new TextBlock { Text = row.Comment.Length > 0 ? row.Comment : row.Name, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        left.Children.Add(new TextBlock { Text = row.Comment.Length > 0 ? row.Comment : texts.Format("versions.numbered", row.Title), FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
         left.Children.Add(new TextBlock
         {
-            Text = texts.Format("versions.row", row.Author ?? texts["versions.unknownAuthor"], row.Name),
-            FontSize = metrics.FontSizeSmall,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            Text = row.Author ?? texts["versions.unknownAuthor"],
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         grid.Children.Add(left);
         var date = new TextBlock
         {
             Text = row.Created.LocalDateTime.ToString("g", CultureInfo.CurrentCulture),
-            FontSize = metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(metrics.SpacingMedium, 0, 0, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(date, 1);
         grid.Children.Add(date);
-        AutomationProperties.SetName(grid, $"{row.Name}, {date.Text}, {row.Author}, {row.Comment}");
+        AutomationProperties.SetName(grid, $"{(row.Comment.Length > 0 ? row.Comment : texts.Format("versions.numbered", row.Title))}, {date.Text}, {row.Author}");
         return grid;
     }
 }

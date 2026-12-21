@@ -643,6 +643,13 @@ public sealed class FolioCanvas : Control
 
     private string? _offered;
 
+    public void FocusFirstControl() => _services.FormEvents.FocusFirst(_editor, _objectGestures.ControlPlace);
+
+    public void ActivateSelectedControl()
+    {
+        if (_editor.SelectedObjectId is { } id && _objectGestures.ControlPlace(id) is { } press) _services.FormEvents.Activate(_editor, press);
+    }
+
     private bool BeginDrawing(Point point, PointerPressedEventArgs e)
     {
         if (!Drawing || _editor.ReadOnly()) return false;

@@ -19,7 +19,7 @@ public sealed class FolioPrintables(IPageRenderer renderer, IPageSurfaceFactory 
         var appendix = (printComments ?? marks.PrintComments) && comments.Build(document) is { } sheet ? engines.Layout(sheet).Pages : [];
         return new FolioPrintable(layout, renderer, surfaces, document)
         {
-            Marks = lines.Apply(PageMarks.None with { ChangeBar = bars.For(document) }, document, layout),
+            Marks = lines.Apply(PageMarks.None with { Printing = true, ChangeBar = bars.For(document) }, document, layout),
             Appendix = appendix,
             Navigation = printMarks,
             Index = printMarks.Index(document),

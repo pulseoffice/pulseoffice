@@ -87,7 +87,6 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
     private readonly Func<string, IReadOnlyList<IReadOnlyList<string>>> _read;
     private readonly ITabularSnapshots _snapshots;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ListBox _list = new();
     private readonly DataPreviewControl _preview;
     private readonly TextBlock _summary = new() { TextWrapping = TextWrapping.Wrap };
@@ -105,8 +104,7 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         Func<string, IReadOnlyList<IReadOnlyList<string>>> read,
         ITabularSnapshots snapshots,
         IDataTableRenderer renderer,
-        ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(choices);
         if (choices.Count == 0) throw new ArgumentException("At least one table is required.", nameof(choices));
@@ -114,10 +112,9 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         _read = read ?? throw new ArgumentNullException(nameof(read));
         _snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
         _preview = new DataPreviewControl(renderer);
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["externalData.preview.use"], Confirm, primary: true);
 
@@ -135,10 +132,10 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         var intro = new TextBlock
         {
             Text = explanation,
-            FontSize = _metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium),
-        };
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
 
         _list.Classes.Add("compact");
         _list.ItemsSource = _choices.Select(choice => choice.Label).ToList();
@@ -147,7 +144,7 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
 
         var sidebar = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         var tablesCaption = Caption(_texts["externalData.preview.tables"]);
-        var frame = new PanelListFrame(_metrics, _list);
+        var frame = new PanelListFrame(_list);
         Grid.SetRow(frame, 1);
         sidebar.Children.Add(tablesCaption);
         sidebar.Children.Add(frame);
@@ -156,14 +153,13 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         {
             Child = _preview,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             ClipToBounds = true,
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         plate.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         plate.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
-        _summary.FontSize = _metrics.FontSizeSmall;
-        _summary.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
+        _summary.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
+        _summary.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         _summary.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var content = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
@@ -177,9 +173,7 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         var body = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions(_choices.Count > 1 ? "190,*" : "0,*"),
-            ColumnSpacing = _choices.Count > 1 ? _metrics.SpacingMedium : 0,
-            Height = 380,
-        };
+        }.Sized(Grid.HeightProperty, m => 380 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => _choices.Count > 1 ? m.SpacingMedium : 0);
         sidebar.IsVisible = _choices.Count > 1;
         Grid.SetColumn(content, 1);
         body.Children.Add(sidebar);
@@ -218,8 +212,9 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
         new TextBlock
         {
             Text = text.ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
             LetterSpacing = 0.6,
-            Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall / 2),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

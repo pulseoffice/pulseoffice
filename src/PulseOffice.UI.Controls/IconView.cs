@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using PulseOffice.UI.Icons;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
 
@@ -10,24 +11,28 @@ public sealed class IconView : Control
 {
     private readonly string _path;
     private Geometry? _geometry;
-    private readonly double _scale;
     private readonly bool _filled;
 
     internal const double StrokeOnGrid = 1.6;
 
     private Pen? _pen;
 
-    public IconView(IconGeometry icon, double size)
+    private IconView(IconGeometry icon)
     {
         ArgumentNullException.ThrowIfNull(icon);
 
         _path = icon.Path;
         _filled = icon.Filled;
-        _scale = size / IconGeometry.Grid;
+    }
 
+    public IconView(IconGeometry icon, double size) : this(icon)
+    {
         Width = size;
         Height = size;
     }
+
+    public IconView(IconGeometry icon, Func<DesignTokens.Metrics, double> size) : this(icon) =>
+        this.Sized(WidthProperty, size).Sized(HeightProperty, size);
 
     public override void Render(DrawingContext context)
     {
@@ -35,7 +40,8 @@ public sealed class IconView : Control
 
         _geometry ??= Geometry.Parse(_path);
 
-        using var _ = context.PushTransform(Matrix.CreateScale(_scale, _scale));
+        var scale = Width / IconGeometry.Grid;
+        using var _ = context.PushTransform(Matrix.CreateScale(scale, scale));
         context.DrawGeometry(_filled ? brush : null, _filled ? null : PenFor(brush), _geometry);
     }
 
@@ -58,6 +64,6 @@ public sealed class IconView : Control
 
     static IconView()
     {
-        AffectsRender<IconView>(ForegroundProperty);
+        AffectsRender<IconView>(ForegroundProperty, WidthProperty);
     }
 }

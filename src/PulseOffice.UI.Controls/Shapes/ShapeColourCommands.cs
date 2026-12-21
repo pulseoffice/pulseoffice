@@ -23,12 +23,9 @@ public sealed class ShapeColourChanges : IShapeColourChanges
     public string? OutlineOf(ShapeStyle style) =>
         style.Line is { } line && line.Dash != ShapeStrokeStyle.None ? line.ColorHex : null;
 
-    public ShapeStyle WithFill(ShapeStyle style, string? hex) => style with
-    {
-        Fill = hex is { Length: > 0 }
-            ? style.Fill with { Kind = ShapeFillKind.Solid, ColorHex = hex, Opacity = 1 }
-            : ShapeFill.None,
-    };
+    public ShapeStyle WithFill(ShapeStyle style, string? hex) => style.Filled(hex is { Length: > 0 }
+        ? style.Fill with { Kind = ShapeFillKind.Solid, ColorHex = hex, Opacity = 1 }
+        : ShapeFill.None);
 
     public ShapeStyle WithOutline(ShapeStyle style, string? hex) => style with
     {

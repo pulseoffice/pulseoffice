@@ -154,8 +154,7 @@ public sealed class LedgerTailCommands(
         }, "https://");
 
     private PulseOffice.UI.Controls.Dialogs.StepStrip Steps(int current) =>
-        new([texts["externalData.step.source"], texts["externalData.step.table"]], current,
-            PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact), texts["dialog.step.accessible"]);
+        new([texts["externalData.step.source"], texts["externalData.step.table"]], current, texts["dialog.step.accessible"]);
 
     private async Task<string?> ChooseTableAsync(ExternalDocument document, string titleKey, string initial, CancellationToken ct, bool stepped = false)
     {

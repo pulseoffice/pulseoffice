@@ -24,7 +24,7 @@ public sealed class AnimationBehaviourResolver(IAnimationBehaviourLibrary librar
         [AnimationCategory.Exit] = "ooo-exit-fade-out",
         [AnimationCategory.Emphasis] = "ooo-emphasis-transparency",
         [AnimationCategory.MotionPath] = "ooo-motionpath-down",
-        [AnimationCategory.Media] = "play",
+        [AnimationCategory.Media] = "ooo-media-start",
     };
 
     public AnimationBehaviours Resolve(AnimationEffect effect) => Iterated(effect, Found(effect));

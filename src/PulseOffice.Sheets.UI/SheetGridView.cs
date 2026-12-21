@@ -88,8 +88,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
             groupLinks ?? new GroupChildLinks(),
             linkTips ?? new PulseOffice.UI.Controls.Links.LinkTips(),
             nudges ?? new ObjectNudgeKeys(),
-            fieldEditor ?? new FormControlFieldEditor(new PulseOffice.UI.Controls.Lists.ChoiceListPopup(),
-                new PulseOffice.UI.Controls.Lists.ChoiceListPopup(new PulseOffice.UI.Controls.Lists.ContainsChoiceListFilter(), null, true)));
+            fieldEditor ?? new FormControlFieldEditor(new PulseOffice.UI.Controls.Lists.ChoiceListPopup(takesKeyboard: true), new FieldTextPopup()));
 
         _parts = new SheetGridPartsFactory().Create(dependencies, this, this, _theme, () => Bounds.Size, _chords);
         _parts.Overlay.PageBreaksOutdated += InvalidateVisual;
@@ -111,6 +110,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public IChartDataExtractor ChartData { get => _parts.Services.ChartData; init => _parts.Services.ChartData = value; }
 
     public ChartRenderer ChartRenderer { get => _parts.Services.ChartRenderer; init => _parts.Services.ChartRenderer = value; }
+
+    public PulseOffice.UI.Controls.Slicers.ISlicerRenderer SlicerRenderer { get => _parts.Services.SlicerRenderer; init => _parts.Services.SlicerRenderer = value; }
 
     public ICellOverflow Overflow { get => _parts.Services.Overflow; init => _parts.Services.Overflow = value; }
 
@@ -153,7 +154,17 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public Rect ObjectBounds(PlacedObject placed) => Viewport.BoundsOf(placed);
 
-    public Rect ActiveCellBounds() => Viewport.ToScreen(Viewport.MergedRect(_selection.Active));
+    public Rect ActiveCellBounds() => CellBounds(_selection.Active);
+
+    public bool ShowsCell(CellAddress address)
+    {
+        var cell = Viewport.CellRect(address);
+        var area = Viewport.GridArea();
+        var scrolled = Viewport.ScrollableArea();
+        var left = address.Column < Geometry.FrozenColumns ? area.X : scrolled.X;
+        var top = address.Row < Geometry.FrozenRows ? area.Y : scrolled.Y;
+        return cell.X >= left - 0.5 && cell.Y >= top - 0.5 && cell.X < area.Right && cell.Y < area.Bottom;
+    }
 
     public int SheetIndex
     {
@@ -359,6 +370,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         }
     }
 
+    public Func<IEnumerable<CellAddress>> StandingChoices { set => Options.StandingChoices = value; }
+
     public Func<CellAddress, bool> ChoicesAvailable
     {
         get => Options.ChoicesAvailable;
@@ -483,6 +496,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public override void Render(DrawingContext context)
     {
+        Painted?.Invoke(this, EventArgs.Empty);
         Viewport.ApplyFrozenPanes();
         Options.SpellingSpans.Clear();
         using var scale = context.PushTransform(Matrix.CreateScale(Viewport.Zoom, Viewport.Zoom));
@@ -582,6 +596,12 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
             return;
         }
 
+        if (_parts.Pointer.Wheel(Local(e), e.Delta))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (!(Geometry.PanesAreSplit && Viewport.ScrollPane(Local(e), e.Delta))) Viewport.ScrollBy(e.Delta);
 
         InvalidateVisual();
@@ -633,6 +653,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<PlacedObject?>? SelectedObjectChanged { add => Events.SelectedObjectChanged += value; remove => Events.SelectedObjectChanged -= value; }
 
+    public event EventHandler<SlicerRequest>? SlicerRequested { add => Events.SlicerRequested += value; remove => Events.SlicerRequested -= value; }
+
     public event EventHandler<FormControlInteractionEventArgs>? FormControlChanged { add => Events.FormControlChanged += value; remove => Events.FormControlChanged -= value; }
 
     public event EventHandler<FreeformCompletedEventArgs>? FreeformCompleted { add => Events.FreeformCompleted += value; remove => Events.FreeformCompleted -= value; }
@@ -664,6 +686,26 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         public Engine.Operations.FillMode Mode { get; init; }
 
         public bool Toggled { get; init; }
+    }
+
+    public event EventHandler? Painted;
+
+    public bool Mirrored => Viewport.Mirrored;
+
+    public Vector ScrollLimit => Viewport.ScrollLimit;
+
+    public Vector ScrollStep => Viewport.ScrollStep;
+
+    public Size ScrollPage => Viewport.ScrollableArea().Size;
+
+    public Vector ScrollPosition
+    {
+        get => Viewport.Scroll;
+        set
+        {
+            Viewport.ScrollTo(value);
+            InvalidateVisual();
+        }
     }
 
     public event EventHandler? ViewportMoved { add => Viewport.Moved += value; remove => Viewport.Moved -= value; }

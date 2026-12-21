@@ -46,14 +46,13 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
 
     public event EventHandler<object?>? Completed;
 
-    public HyperlinkView(LinkRequest request, HyperlinkServices services, InterfaceDensity density = InterfaceDensity.Compact)
+    public HyperlinkView(LinkRequest request, HyperlinkServices services)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(services);
         _request = request;
         _services = services;
         _texts = services.Texts;
-        var metrics = DesignTokens.For(density);
         var addresses = services.Addresses;
         var initialKind = addresses.Classify(request.Address, request.Places);
         if (!request.OfferedKinds.Contains(initialKind)) initialKind = request.OfferedKinds[0];
@@ -70,13 +69,13 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         {
             MinHeight = 200,
             MaxHeight = 260,
-            ItemTemplate = new FuncTreeDataTemplate<LinkPlace>((place, _) => PlaceRow(place, metrics), place => place.Children),
+            ItemTemplate = new FuncTreeDataTemplate<LinkPlace>((place, _) => PlaceRow(place), place => place.Children),
         };
         _places.Styles.Add(new Style(selector => selector.OfType<TreeViewItem>())
         {
             Setters = { new Setter(TreeViewItem.IsExpandedProperty, true) },
         });
-        _placesEmpty = new TextBlock { Text = _texts["link.place.none"], FontSize = metrics.FontSize, TextWrapping = TextWrapping.Wrap, IsVisible = false }
+        _placesEmpty = new TextBlock { Text = _texts["link.place.none"], TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         AutomationProperties.SetName(_places, _texts["link.place.tree"]);
         AutomationProperties.SetName(_search, _texts["link.place.search"]);
@@ -107,46 +106,46 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             AutomationProperties.SetName(_frame, _texts["link.frame"]);
         }
 
-        _target = new TextBlock { FontSize = metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
+        _target = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var rail = new StackPanel { Spacing = 2, Width = 150 };
+        var rail = new StackPanel { Spacing = 2 }.Sized(StackPanel.WidthProperty, m => 150 * m.DialogScale);
         foreach (var kind in request.OfferedKinds)
         {
-            var tile = KindTile(kind, metrics);
+            var tile = KindTile(kind);
             _kinds.Add(tile, _texts["link.kind." + KeyOf(kind)]);
             rail.Children.Add(tile);
         }
         AutomationProperties.SetName(rail, _texts["link.kind"]);
 
-        _pages[LinkKind.Web] = WebPage(metrics);
-        _pages[LinkKind.Place] = PlacePage(metrics);
-        _pages[LinkKind.File] = FilePage(metrics);
-        _pages[LinkKind.Mail] = MailPage(metrics);
-        _pages[LinkKind.NewDocument] = NewDocumentPage(metrics);
+        _pages[LinkKind.Web] = WebPage();
+        _pages[LinkKind.Place] = PlacePage();
+        _pages[LinkKind.File] = FilePage();
+        _pages[LinkKind.Mail] = MailPage();
+        _pages[LinkKind.NewDocument] = NewDocumentPage();
 
         var pageHost = new Panel();
         foreach (var kind in request.OfferedKinds) pageHost.Children.Add(_pages[kind]);
 
-        var right = new StackPanel { Spacing = metrics.SpacingMedium };
+        var right = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         Grid.SetIsSharedSizeScope(right, true);
         if (_text is not null)
         {
-            var textSection = new DialogSection(null, metrics);
+            var textSection = new DialogSection(null);
             textSection.Add(_texts["link.text"], _text, editorWidth: 320);
             if (_tip is not null) textSection.Add(_texts["link.tip"], _tip, editorWidth: 320);
             right.Children.Add(textSection);
         }
         else if (_tip is not null)
         {
-            var tipSection = new DialogSection(null, metrics);
+            var tipSection = new DialogSection(null);
             tipSection.Add(_texts["link.tip"], _tip, editorWidth: 320);
             right.Children.Add(tipSection);
         }
         right.Children.Add(pageHost);
         if (_frame is not null)
         {
-            var frameSection = new DialogSection(null, metrics);
+            var frameSection = new DialogSection(null);
             frameSection.Add(_texts["link.frame"], _frame, editorWidth: 320);
             right.Children.Add(frameSection);
         }
@@ -155,19 +154,18 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         var railFrame = new Border
         {
             Padding = new Thickness(4),
-            CornerRadius = new CornerRadius(metrics.RadiusTight + 2),
             BorderThickness = new Thickness(1),
             Child = rail,
             VerticalAlignment = VerticalAlignment.Stretch,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight + 2)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge };
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(right, 1);
         body.Children.Add(railFrame);
         body.Children.Add(right);
 
-        _footer = new DialogFooter(density);
+        _footer = new DialogFooter();
         if (request.CanRemove)
             _footer.WithAction(_texts["link.remove"], () => Completed?.Invoke(this, new LinkChoice(LinkKind.Web, string.Empty, string.Empty) { Remove = true }));
         _footer.WithCancel(_texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -344,30 +342,30 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         return null;
     }
 
-    private Control PlaceRow(LinkPlace place, DesignTokens.Metrics metrics)
+    private Control PlaceRow(LinkPlace place)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (_services.Icons?.Find(place.Icon) is { } geometry)
-            row.Children.Add(new IconView(geometry, metrics.IconSize - 2).Themed(IconView.ForegroundProperty, place.Selectable ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary));
-        var label = new TextBlock { Text = place.Label.Trim(), FontSize = metrics.FontSize, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 360 };
+            row.Children.Add(new IconView(geometry, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, place.Selectable ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary));
+        var label = new TextBlock { Text = place.Label.Trim(), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 360 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         if (!place.Selectable) label.FontWeight = FontWeight.SemiBold;
         row.Children.Add(label);
         AutomationProperties.SetName(row, place.Label.Trim());
         return row;
     }
 
-    private ToggleButton KindTile(LinkKind kind, DesignTokens.Metrics metrics)
+    private ToggleButton KindTile(LinkKind kind)
     {
-        var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingMedium };
+        var face = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         if (_services.Icons?.Find("link.kind." + KeyOf(kind)) is { } geometry)
-            face.Children.Add(new IconView(geometry, metrics.IconSize + 4).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary));
+            face.Children.Add(new IconView(geometry, m => m.IconSize + 4).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary));
         face.Children.Add(new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                new TextBlock { Text = _texts["link.kind." + KeyOf(kind)], FontSize = metrics.FontSize, FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = _texts["link.kind." + KeyOf(kind) + ".hint"], FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, MaxWidth = 100, HorizontalAlignment = HorizontalAlignment.Left }
+                new TextBlock { Text = _texts["link.kind." + KeyOf(kind)], FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
+                new TextBlock { Text = _texts["link.kind." + KeyOf(kind) + ".hint"], TextWrapping = TextWrapping.Wrap, MaxWidth = 100, HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             },
         });
@@ -375,45 +373,44 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-            Padding = new Thickness(metrics.SpacingMedium, metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             BorderThickness = new Thickness(0),
             Content = face,
-        };
+        }
+            .Sized(ToggleButton.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         tile.Classes.Add("iconChoice");
         return tile;
     }
 
-    private Control WebPage(DesignTokens.Metrics metrics)
+    private Control WebPage()
     {
-        var section = new DialogSection(_texts["link.kind.web"], metrics);
+        var section = new DialogSection(_texts["link.kind.web"]);
         section.Add(_texts["link.web.address"], _web, editorWidth: 320);
-        section.Add(null, Hint(_texts["link.web.hint"], metrics), DialogRowKind.Indented, editorWidth: 320);
+        section.Add(null, Hint(_texts["link.web.hint"]), DialogRowKind.Indented, editorWidth: 320);
         return section;
     }
 
-    private Control PlacePage(DesignTokens.Metrics metrics)
+    private Control PlacePage()
     {
-        var stack = new StackPanel { Spacing = metrics.SpacingSmall };
-        stack.Children.Add(new TextBlock { Text = _texts["link.place.explanation"], FontSize = metrics.FontSize, TextWrapping = TextWrapping.Wrap }
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        stack.Children.Add(new TextBlock { Text = _texts["link.place.explanation"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         stack.Children.Add(_search);
         var frame = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             Child = new Panel { Children = { _places, _placesEmpty } },
             Padding = new Thickness(2),
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         stack.Children.Add(frame);
         return stack;
     }
 
-    private Control FilePage(DesignTokens.Metrics metrics)
+    private Control FilePage()
     {
-        var section = new DialogSection(_texts["link.kind.file"], metrics);
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
+        var section = new DialogSection(_texts["link.kind.file"]);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         row.Children.Add(_file);
         if (_services.BrowseFile is { } browse)
         {
@@ -437,22 +434,22 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             row.Children.Add(button);
         }
         section.Add(_texts["link.file.path"], row, editorWidth: 340);
-        section.Add(null, Hint(_texts["link.file.hint"], metrics), DialogRowKind.Indented, editorWidth: 320);
+        section.Add(null, Hint(_texts["link.file.hint"]), DialogRowKind.Indented, editorWidth: 320);
         return section;
     }
 
-    private Control MailPage(DesignTokens.Metrics metrics)
+    private Control MailPage()
     {
-        var section = new DialogSection(_texts["link.kind.mail"], metrics);
+        var section = new DialogSection(_texts["link.kind.mail"]);
         section.Add(_texts["link.mail.to"], _mailTo, editorWidth: 320);
         section.Add(_texts["link.mail.subject"], _mailSubject, editorWidth: 320);
         return section;
     }
 
-    private Control NewDocumentPage(DesignTokens.Metrics metrics)
+    private Control NewDocumentPage()
     {
-        var section = new DialogSection(_texts["link.kind.newDocument"], metrics);
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
+        var section = new DialogSection(_texts["link.kind.newDocument"]);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         row.Children.Add(_newDocument);
         if (_request.CreateDocument is { } create)
         {
@@ -476,12 +473,12 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             row.Children.Add(button);
         }
         section.Add(_texts["link.newDocument.path"], row, editorWidth: 340);
-        section.Add(null, Hint(_texts["link.newDocument.hint"], metrics), DialogRowKind.Indented, editorWidth: 320);
+        section.Add(null, Hint(_texts["link.newDocument.hint"]), DialogRowKind.Indented, editorWidth: 320);
         return section;
     }
 
-    private static TextBlock Hint(string text, DesignTokens.Metrics metrics) =>
-        new TextBlock { Text = text, FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+    private static TextBlock Hint(string text) =>
+        new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private static string KeyOf(LinkKind kind) => kind switch

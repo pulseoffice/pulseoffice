@@ -133,7 +133,7 @@ public sealed class ParagraphShaper(ITextMeasurer measurer, IRunFonts fonts, IHy
             foreach (var span in typeset.Spans)
             {
                 for (var i = span.Start; i < span.End; i++) runOf[offset + i] = runs.Count;
-                var metrics = measurer.Metrics(span.Font);
+                var metrics = measurer.Metrics(span.LineFont);
                 var turned = typeset.TurnedAdvances is { } own ? own.Skip(span.Start).Take(span.End - span.Start).Sum() : 0;
                 runs.Add(new ShapedRun(run, span.Font, fonts.ShiftOf(run), turned > 0 ? metrics with { Ascent = Math.Max(metrics.Ascent, turned) } : metrics, offset + span.Start, offset + span.End, measurer.Advances(span.Font, "-")[0])
                 {

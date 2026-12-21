@@ -17,7 +17,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI.Motion;
 
-internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneContext context, AnimationPaneServices services, DesignTokens.Metrics metrics)
+internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneContext context, AnimationPaneServices services)
 {
     private static readonly string[] SoundExtensions = ["*.wav", "*.mp3", "*.ogg", "*.m4a", "*.aac", "*.flac"];
 
@@ -27,7 +27,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
 
     public Control Build(AnimationEffect effect)
     {
-        var section = new DialogSection(Texts["deck.motion.effectOptions"], metrics);
+        var section = new DialogSection(Texts["deck.motion.effectOptions"]);
         Grid.SetIsSharedSizeScope(section, true);
 
         var change = new Button
@@ -48,20 +48,15 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
         var start = new IconChoiceGroup(
             [.. triggers.Select(trigger => new IconChoice(trigger.ToString(),
                 $"deck.motion.trigger.{char.ToLowerInvariant(trigger.ToString()[0])}{trigger.ToString()[1..]}", services.Looks.TriggerName(trigger)))],
-            services.Icons, metrics, Texts["deck.animationDialog.trigger"], Array.IndexOf(triggers, effect.Trigger));
+            services.Icons, Texts["deck.animationDialog.trigger"], Array.IndexOf(triggers, effect.Trigger));
         start.SelectionChanged += (_, index) => pane.Edit(effect with { Trigger = triggers[index] });
         section.Add(Texts["deck.animationDialog.trigger"], start);
 
         section.Add(Texts["deck.motion.triggerShape"], TriggerShapes(effect));
 
-        var rewind = new CheckBox { Content = Texts["deck.motion.rewind"], IsChecked = effect.Rewind };
-        rewind.IsCheckedChanged += (_, _) =>
-        {
-            if ((rewind.IsChecked == true) != effect.Rewind) pane.Edit(effect with { Rewind = rewind.IsChecked == true });
-        };
-        section.Add(null, rewind, DialogRowKind.Wide);
+        if (effect.Category != AnimationCategory.Media) section.Add(null, RewindBox(effect), DialogRowKind.Wide);
 
-        var duration = Measure("s", effect.DurationMs / 1000.0, 0.05, 600, 0.25, Texts["deck.motion.duration"]);
+        var duration = Measure("s", effect.DurationMs / 1000.0, effect.Category == AnimationCategory.Media ? 0 : 0.05, effect.Category == AnimationCategory.Media ? AnimationEffect.LongestTimingMs / 1000 : 600, 0.25, Texts["deck.motion.duration"]);
         duration.ValueCommitted += (_, value) => pane.Edit(effect with { DurationMs = (int)Math.Round(value * 1000) });
         Scrubbed(section.Add(Texts["deck.motion.duration"], duration), duration);
 
@@ -69,13 +64,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
         delay.ValueCommitted += (_, value) => pane.Edit(effect with { DelayMs = (int)Math.Round(value * 1000) });
         Scrubbed(section.Add(Texts["deck.motion.delay"], delay), delay);
 
-        var repeat = Measure("×", effect.Repeat, 1, 100, 1, Texts["deck.animationDialog.repeat"], integer: true);
-        repeat.ValueCommitted += (_, value) => pane.Edit(effect with { Repeat = Math.Max(1, (int)Math.Round(value)) });
-        Scrubbed(section.Add(Texts["deck.animationDialog.repeat"], repeat), repeat);
-        repeat.IsEnabled = !effect.RepeatsIndefinitely;
-        section.Add(Texts["deck.motion.repeatUntil"], RepeatEnds(effect));
-
-        section.Add(Texts["deck.motion.sound"], SoundRow(effect));
+        if (effect.Category != AnimationCategory.Media) AddRepeatAndSound(section, effect);
 
         var effects = context.Slide.Animations;
         var index = effects.ToList().FindIndex(candidate => candidate.Id == effect.Id);
@@ -89,6 +78,27 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { playFrom, earlier, later, remove } };
         section.Add(null, actions, DialogRowKind.Wide);
         return section;
+    }
+
+    private CheckBox RewindBox(AnimationEffect effect)
+    {
+        var rewind = new CheckBox { Content = Texts["deck.motion.rewind"], IsChecked = effect.Rewind };
+        rewind.IsCheckedChanged += (_, _) =>
+        {
+            if ((rewind.IsChecked == true) != effect.Rewind) pane.Edit(effect with { Rewind = rewind.IsChecked == true });
+        };
+        return rewind;
+    }
+
+    private void AddRepeatAndSound(DialogSection section, AnimationEffect effect)
+    {
+        var repeat = Measure("×", effect.Repeat, 1, 100, 1, Texts["deck.animationDialog.repeat"], integer: true);
+        repeat.ValueCommitted += (_, value) => pane.Edit(effect with { Repeat = Math.Max(1, (int)Math.Round(value)) });
+        Scrubbed(section.Add(Texts["deck.animationDialog.repeat"], repeat), repeat);
+        repeat.IsEnabled = !effect.RepeatsIndefinitely;
+        section.Add(Texts["deck.motion.repeatUntil"], RepeatEnds(effect));
+
+        section.Add(Texts["deck.motion.sound"], SoundRow(effect));
     }
 
     public Button? PlayFromButton { get; private set; }
@@ -171,7 +181,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
                 [new FileFilter(Texts["deck.motion.soundFiles"], SoundExtensions)]).ConfigureAwait(true);
             if (picked is not null) pane.Edit(effect with { SoundPath = picked.Path });
         };
-        return new StackPanel { Spacing = metrics.SpacingSmall, Children = { box, browse } };
+        return new StackPanel { Children = { box, browse } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
     }
 
     private ComboBox Combo(string name, IReadOnlyList<string> items, int selected, Action<int> chosen)
@@ -193,7 +203,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
 
     private Control ChoiceFace(string name)
     {
-        var face = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
+        var face = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         var chevron = new IconView(InterfaceGlyphs.ChevronDown, 10) { VerticalAlignment = VerticalAlignment.Center }
             .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(chevron, 1);
@@ -236,14 +246,14 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
 
     private MeasureField Measure(string unit, double value, double minimum, double maximum, double step, string name, bool integer = false) =>
         new(new MeasureEntry(new MeasureOptions(unit, minimum, maximum, step) { Integer = integer, LargeStep = integer ? 5 : 1 },
-            services.Units, CultureInfo.CurrentCulture), value, Texts, metrics, name, boxWidth: 56)
+            services.Units, CultureInfo.CurrentCulture), value, Texts, name, boxWidth: 56)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };
 
     private Button Action(string icon, string label, Action run)
     {
-        var button = new Button { Content = pane.Icon(icon), Padding = new Thickness(metrics.SpacingSmall, 2) };
+        var button = new Button { Content = pane.Icon(icon) }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
         AutomationProperties.SetName(button, label);
         ToolTip.SetTip(button, label);
         button.Click += (_, _) => run();

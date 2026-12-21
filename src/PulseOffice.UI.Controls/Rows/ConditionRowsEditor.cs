@@ -30,24 +30,24 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
     private readonly List<IConditionRowEditor<TRow>> _editors = [];
     private readonly Button _add;
 
-    protected ConditionRowsEditor(ITextCatalog texts, DesignTokens.Metrics metrics, ConditionRowsLayout layout)
+    protected ConditionRowsEditor(ITextCatalog texts, ConditionRowsLayout layout)
     {
         Texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        Metrics = metrics;
         Layout = layout ?? throw new ArgumentNullException(nameof(layout));
 
-        _add = new Button { Content = "+  " + texts[layout.AddKey], HorizontalAlignment = HorizontalAlignment.Left, FontSize = metrics.FontSize };
+        _add = new Button { Content = "+  " + texts[layout.AddKey], HorizontalAlignment = HorizontalAlignment.Left }.Sized(Button.FontSizeProperty, m => m.FontSize);
         _add.Classes.Add("dialogQuiet");
         _add.Click += (_, _) => Append(NewRow(), focus: true);
 
-        var panel = new StackPanel { Spacing = metrics.SpacingSmall };
+        var panel = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         panel.Children.Add(new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
-            Padding = new Thickness(metrics.SpacingSmall),
             Child = new ScrollViewer { MaxHeight = 260, Content = _rows },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface));
         panel.Children.Add(_add);
 
@@ -57,11 +57,13 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
 
     protected ITextCatalog Texts { get; }
 
-    protected DesignTokens.Metrics Metrics { get; }
-
     protected ConditionRowsLayout Layout { get; }
 
     public IReadOnlyList<TRow> Rows => [.. _editors.Select(editor => editor.Read())];
+
+    public event EventHandler? RowsChanged;
+
+    protected void RaiseRowsChanged() => RowsChanged?.Invoke(this, EventArgs.Empty);
 
     protected IReadOnlyList<IConditionRowEditor<TRow>> Editors => _editors;
 
@@ -84,6 +86,7 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
         _editors.Add(editor);
         Refresh();
         if (focus) editor.First.Focus();
+        RaiseRowsChanged();
     }
 
     private void Refresh()
@@ -96,10 +99,11 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
             _rows.Children.Add(new TextBlock
             {
                 Text = Texts[Layout.EmptyKey],
-                FontSize = Metrics.FontSizeSmall + 0.5,
                 TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(Metrics.SpacingSmall),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             return;
         }
 
@@ -117,12 +121,11 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
             var remove = new Button
             {
                 Content = "✕",
-                FontSize = Metrics.FontSizeSmall,
-                Width = 28,
-                Height = 26,
                 Padding = new Thickness(0),
                 HorizontalContentAlignment = HorizontalAlignment.Center,
-            };
+            }
+                .Sized(Button.WidthProperty, m => m.ControlHeight + 2)
+                .Sized(Button.HeightProperty, m => m.ControlHeight).Sized(Button.FontSizeProperty, m => m.FontSizeSmall);
             remove.Classes.Add("dialogQuiet");
             ToolTip.SetTip(remove, Texts["list.remove"]);
             Avalonia.Automation.AutomationProperties.SetName(remove, Texts["list.remove"]);
@@ -130,6 +133,7 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
             {
                 _editors.Remove(editor);
                 Refresh();
+                RaiseRowsChanged();
             };
             Place(grid, remove, editor.Cells.Count);
             _rows.Children.Add(grid);
@@ -147,9 +151,8 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
             Place(grid, new TextBlock
             {
                 Text = Texts[Layout.HeaderKeys[column]],
-                FontSize = Metrics.FontSizeSmall,
                 IsVisible = _editors.Any(editor => editor.Cells.ElementAtOrDefault(column)?.IsVisible == true),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), column);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), column);
         }
 
         return grid;
@@ -160,7 +163,7 @@ public abstract class ConditionRowsEditor<TRow> : UserControl
         var columns = new ColumnDefinitions(Layout.Columns + ",Auto");
         for (var column = 0; column < columns.Count; column++)
             if (columns[column].Width.IsAuto) columns[column].SharedSizeGroup = ColumnGroup + column;
-        return new Grid { ColumnDefinitions = columns, ColumnSpacing = Metrics.SpacingSmall };
+        return new Grid { ColumnDefinitions = columns }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
     }
 
     private void Place(Grid grid, Control control, int column)

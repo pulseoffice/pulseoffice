@@ -17915,3 +17915,309 @@ not strong, a "pulse" motif and no animation. Design and rules: CLAUDE.md, decis
   the neutrals are blue-grey. Blue brands now take a 25 % wash towards sky blue, with darker secondary text in the header.
 - Checked live on a virtual display in the three modules, light and dark. Tests: `HeaderPaletteTests` (4.5:1 on every
   tint, plain header in high contrast).
+
+## Visible Windows update confirmed (2026-12-21)
+
+The user ran a real automatic update on Windows: the installer shows its progress, closes by itself and PulseOffice
+reopens. Nothing left to verify for the `/UPDATE` mode. CLAUDE.md decision 29 still described the silent `/S` run; fixed.
+## Queue block density (2026-12-21): Compact, Comfortable and Touch
+User request: bring the interface density setting back, working. Design and rules: CLAUDE.md, decision 38.
+
+- About 2000 sizes in 250 files were numbers copied from a compact metrics object when a view was built. They are now
+  bindings to an inherited `InterfaceMetrics.Current` (`.Sized(Property, m => …)`), rewritten with a throwaway Roslyn
+  tool; a second pass removed some 400 `metrics` and `density` parameters, fields and arguments that nothing read any
+  more. Alternatives rejected: threading a service through 120 constructors (stale after a live change), rebuilding
+  every view (loses selection, scroll and unsaved edits), scaling the window (documents would change too).
+- The theme's hard-coded heights, paddings and font sizes, and the menu bar height and button padding of the base theme,
+  come from `MetricResources`.
+- Sizes chosen before a dialog is attached (preferred widths) are computed in compact measures and multiplied by
+  `DialogScale` in `DialogHost`; the fixed content boxes of dialogs with lists use the same factor.
+- The sheet grid took its default row height, wheel step and digits-per-cell estimate from the interface metrics; they
+  are document measures and are now constants of `GridViewport`.
+- The header's heartbeat trace keeps its place between the two rows and narrows in the larger densities, so it stays
+  clear of the command search.
+- Checked live at 1280 x 900, light theme, three modules, three densities, changed while documents were open: 27 dialogs
+  and panels in compact against the previous build, no pixel different. Fixed on the way: clipped menu bar text, empty
+  symbol cells, cut function arguments, print options under the scroll bar, link kinds cut short.
+- Tests: `MetricResourcesTests` (compact values, bindings follow and return), `InterfaceDensityTests` (two windows live,
+  document and history untouched, same layout after returning to compact, closed window released, no ribbon tab clipped
+  at 1280 px in any density and module).
+
+## Ledger scroll bars and scrolling (2026-12-21)
+
+Reported by the user on 0.22.0: Ledger had no scroll bars. Added:
+- `GridScrollBars` (LedgerViewParts) puts a vertical and a horizontal bar, always visible, at the edges of the grid. They
+  follow scroll, zoom, frozen panes, used cells and window size (`SheetGridView.Painted`); on right-to-left sheets the
+  vertical one stands on the left.
+- `GridViewport.ScrollLimit` replaces the limit of the wheel: at least one more screen on tall windows, never before the
+  current position (the wheel jumped back after moving far with the keyboard), no scan of all cells at every notch.
+- The cell editor and the shape text editor follow their cell or shape while the sheet scrolls or zooms; typing brings
+  the edited cell back into view.
+- Found through the density test: a window coming back to the front refreshed its ribbon before it was the focused one,
+  so the font box showed the default font. `ShellWindow` now tells the window host first.
+## Queue block W22C (2026-12-21): the second Windows list
+Defects found by hand on Windows 11, third pass, fixed at the root; the recheck items it confirmed are closed in the audit queue.
+
+- **Data loss: combo box entries.** OpenDocument puts the entries of a combo box in `form:item` and those of a list box in
+  `form:option`; one codec served all kinds with `form:option`, so a standard combo box opened empty and was saved empty,
+  in the three modules. `OdfListEntries` now writes the standard element for each kind and reads both (our older files
+  carry `form:option` in combo boxes). The same code lost the selection of a list box and ignored `form:dropdown`,
+  `form:size` and `form:multiple`: all four are written and read. Entries follow `form:properties` and the listeners, as
+  the schema asks.
+- **Drop-down list boxes.** `Dropdown` was stored but nothing used it. A list box with it draws the arrow and opens its
+  entries; without it, it stays an open list. Our older files said `true` for every list box in a private property, so
+  only the standard attribute counts for list boxes. XLSX writes the native drop-down (it comes back as a combo box, and
+  the fidelity check counts it); a DOCX drop-down list is read as one.
+- **Form fields in run mode.** The list of choices takes the keyboard (Up, Down, Enter, Escape). Typed fields use a new
+  `FieldTextPopup` that covers the field instead of hanging below it, takes an empty text, a maximum length, a password
+  character and several lines, and commits on Enter, Tab or leaving. In Ledger, text fields and combo boxes did not open
+  at all, because only pressable kinds reached the editor.
+- **Automatic control focus in Folio**: the first control in tab order that can take the keyboard (`IFormFocusOrder`)
+  opens its editor, or is selected when it is not a typed field; Space presses it, and typing or Delete never replaces
+  or removes a control in run mode. Ledger and Deck choose the control to select with the same rule (they could pick a
+  label or a disabled field).
+- **Status bar per window**: `StatusBarService` recorded a segment for a window only when the shared value changed, so a
+  value another writer had already set was missing from that window until the next change. Every write is now recorded
+  for its window, one property at a time. Folio also never told the shared slots which view owned its context, so its page,
+  word, language and tracking items were written for no window, and a hidden document could blank those of the shown one.
+- **Keys**: Ctrl+Tab and Ctrl+Shift+Tab switch documents from text too; a tab inside a table cell is Insert > Marks >
+  Tab, Ctrl+Alt+I. Ctrl+Q quits on Windows and Linux and shows in the File menu (macOS keeps its application menu).
+- `IFullScreenMode` remembers the window state before full screen, for the command and for Escape.
+- The overlay of the collapsed ribbon lets the press that closes it reach what it hits, so one click opens a menu; a
+  press on the tab already shown only closes it.
+- The Dictionaries box asked its network sources one after the other and showed nothing until the last had answered. It
+  now shows the local dictionaries at once, on the interface language, and asks the sources together. A bundled
+  dictionary no longer shows the licence and origin of the downloadable one.
+- Small ones: About lists thesauri and hyphenation patterns with their licences; "validità" finds data validation
+  (accents were already ignored, the word was missing); resolved comments keep 4.5:1 on the author line; versions are
+  named by their comment or number; recording a macro turns the ribbon button and the palette entry into Stop; one Zoom
+  entry in the palette; the print section is called Page setup; disabled dialog rows dim their label, and the PDF
+  quality percentage dims too; the start page names the default format.
+## Queue block W22 (2026-12-21): defects of the Windows battery
+Every failure of the Windows run W22 and its smaller findings.
+
+- **Right-to-left editing in Deck and shape text.** The platform's highlight geometry of a right-to-left text is returned
+  mirrored within the line width (measured on 36 combinations of text, alignment and width). `SafeHighlight` undoes it, so
+  squiggles, selection, caret and hit testing agree with the drawn text. A text whose last strong letter is right to
+  left is laid out with a tiny left-to-right mark after it: without it the platform measures the letters of a closing
+  right-to-left run at one single place, so clicks and the caret always landed at the end of the word. `TypesetLine` now carries the bidirectional
+  levels: the caret stands on the leading side of each letter, also for Hebrew words in a left-to-right paragraph, and
+  Left/Right move visually when a frame contains right-to-left text.
+- **AutoSum** stores `=SUM(…)`. `CommandMenuBar` closes itself when Alt is released without an open menu: the platform
+  opens the main menu after any Alt shortcut. `=` shortcuts also work on the shifted digit that types `=`
+  (`IKeyboardCharacters`, asked to the layout on Windows; the key symbol elsewhere).
+- **Paste options in Ledger**: our own cells arrive in the native mode, for which the offer was never made. The pasted
+  range is now selected; a cut and paste (a move) offers nothing. Ctrl alone opens the button also where the key press
+  itself does not report the modifier (X11).
+- **Unfilled shapes** (`ShapeStyle.Unfilled`: Ledger text box, open drawings of the three modules) use the automatic text
+  colour. Form text boxes are named "text field" in the five languages.
+- **Presenter window**: always dark, but its popups took the application palette; it now carries the dark palette.
+- **Header trace**: drawn in the band between the command search or the last ribbon tab and the caption buttons, hidden
+  when the beat does not fit; no width threshold.
+- **Deck**: Enter adds a paragraph in titles and subtitles; closing the editor gives the focus to the slide; the section
+  of the current slide folds and opens again only when another of its slides becomes current; a shape converted to a
+  bitmap grows to the area it draws, overflowing text included.
+- **Folio**: Enter keeps the direct character format unless the next style differs; automatic text is light on a dark
+  paragraph fill (`IParagraphFillInk`); the text grid is drawn on screen (Display) and on paper (Print); the language
+  item without a word at the caret acts on the paragraph.
+- **Embedded documents** open with a double click in the three modules (`IPackagedObjectActivation`).
+- **Pivot**: page field cells show a drop-down, Alt+Down opens it (`IPivotPageChoices`); writing a pivot widens the
+  columns that would clip; popovers confirm with Enter and select the proposed text; field settings labels use the panel
+  size.
+- **Connections**: the test runs off the interface thread, says it is running, asks for a missing name; its message has
+  its own scrolling area below the buttons.
+- **Shortcuts**: Ctrl+Alt+M inserts a comment in the three modules and Shift+F2 edits the note in Ledger. The macro
+  editor, which had Ctrl+Alt+M, moved to Alt+F11.
+- **Copy of a sheet to another workbook** takes the name shown, proposed for that workbook, and is shown there.
+- **Spelling menu**: a right click outside the selected word moves the caret there first, using the composed text of the
+  inline editor; the Ledger cell editor menu has cut, copy and paste.
+- Redacted cells are measured without the mask glyph's fallback font, so rows keep their height. Undo lists use the
+  singular. Dialog veils no longer fade in. Slide show text fields are typed in place and can be emptied. The paper choice
+  of the print dialog has a full row. The drag picture is made from the dragged object when the package has no PNG, and follows
+  the pointer in a layer of the window: its handlers waited for a tunnelling event the platform only raises bubbling.
+  The stem-and-leaf tile of the chart picker draws bars for the digits, which were unreadable at that size.
+- **Verified** on screen on Linux, except these, which were not looked at live: opening an embedded document with a double
+  click, the bitmap of an overflowing shape, light text on a dark paragraph fill, the language item, Alt+F11,
+  the redacted row height, the singular undo lists, the dialog veil and the printed
+  text grid. Nothing was seen again on Windows.
+
+## Queue block MEDIA (2026-12-21): audio and video that start by themselves
+- **Before**: a medium had an `AutoPlay` flag, written as a leading play effect and absorbed back on reading. Everything
+  else about its start was lost, and media effects read from a file did nothing in the show.
+- **Model**: the flag is gone. The play effect in the slide's animations is the start choice (`IMediaStarts`): when
+  clicked, in the click sequence, with the slide or previous effect, after the previous one, each with a delay (a delayed
+  click on the object is a play effect the medium triggers itself). A new automatic start joins the effects that already
+  start with the slide. `MediaElement` gained the slides to play across, hide while not playing, rewind after playing
+  and full screen; loop, mute, volume, trims and fades were there.
+- **Timeline**: play, pause and stop are rows of the animation panel, reorderable and triggerable; the effect gallery offers
+  them on a medium. A play effect lasts as long as the medium, measured when it is created (`IMediaLengths`, three
+  seconds at most); an effect after it waits for its end, a click does not. Macros do not measure: their play effect has
+  no length until one is given.
+- **Show**: `ShowCueTrack` hands the media effects of a step to `ShowMediaStage` as the clock reaches them, also when a
+  click finishes the step early. Leaving a slide stops its media unless they play across slides; stepping back stops
+  what the undone step had started; the end of the show, a restart and closing stop everything, also a medium still opening. The
+  media of the old slide used to stay on screen during the transition. Without an in-app player the system player opens
+  at the same moment, once per show unless clicked again; the app cannot pause or close it.
+- **Formats**: PPTX as PowerPoint writes it (`p:cmd` in `mediacall` effects, `p:cMediaNode` with `numSld`,
+  `showWhenStopped`, `fill="remove"` for rewind, `fullScrn`, `onStopAudio`); ODP with the preset names the reference suite
+  uses (`ooo-media-start`, `ooo-media-toggle-pause`, `ooo-media-stop`; ours were not known to it) and `anim:command`. ODF has no
+  attribute for the four new playback settings, so they travel as `urn:pulseoffice:media` attributes.
+- **Interface**: Start, delay and the playback settings in the media section of the format panel; a Media contextual tab
+  and a Format > Media menu with the same choices; one undo step each. Macro and agent API: `SetMediaStart`,
+  `SetMediaPlayback`, `SetAnimationTrigger`, and the new fields in `Shapes`.
+- **Exports**: the video export is silent and shows media as still pictures, without waiting for their length; its dialog now
+  says so. The HTML export is made of pictures of the slides.
+- The direct-test generator draws the four starts, delays and settings.
+- **Verified live on Linux** with a 6 s clip and a 4 s tone, sound going to a stand-in player that discards it: automatic start of a video
+  and of a tone, going on across slides, hiding at the end, full screen, going back, and no player process left after leaving the slide
+  or the show. The reference suite reads our ODP and PPTX with their play effects, and we read the PPTX it writes: it
+  names the command (`play`) with preset number 0, so the reader now takes the effect from the command, and the writer
+  turns it back into PowerPoint's `playFrom(0.0)`. A named medium shows its file name in the animation panel.
+  **Not seen live**: the presenter view, the fallback to the system player, pause and stop effects, triggers, PowerPoint
+  itself, Windows and macOS.
+
+## Queue block SOLVER (2026-12-21): the Ledger solver
+The solver had a target, variable cells and constraints against numbers only, searched with one simplex-shaped heuristic
+on the interface thread. It is now on a par with the established suites.
+
+- **Engines** (`Sheets.Engine/Operations/Solving`): linear, smooth nonlinear and evolutionary behind `ISolverEngine`, all our
+  own managed code. The linear engine reads the coefficients by probing the sheet, checks them on other points and, when the
+  model is not linear, stops and names the cell. Integer, binary and all-different constraints go through one branch and
+  bound; the integer tolerance defaults to 0, so the integer optimum is exact unless the user relaxes it.
+- **Constraints**: <=, =, >=, integer, binary, all different; a cell or range against a number, a cell, a range of the same
+  shape or a formula. A constraint that sets a constant on a variable cell becomes a bound of that variable.
+- **Options** per method, checked at the field with their limits; reset to defaults. The seed 0 means a different run each time.
+- **Run**: on a copy of the workbook, off the interface thread; after 200 ms a progress dialog shows iteration, best value and
+  time, with Stop. The result dialog says how the search ended, keeps or restores the values, goes back to the model, and
+  adds the Answer, Sensitivity and Limits reports as sheets. Sensitivity and Limits are offered only for an optimum
+  without integer constraints from the linear or nonlinear method. Values, model and reports are one undo step.
+- **Files**: the model is written in the hidden sheet-scoped `solver_*` names in XLSX and, as the reference suite does, in ODS
+  (`table:range-usable-as="hidden"`, `loext:hidden`, areas joined by a semicolon). Checked against a file converted by the
+  reference suite. Settings we do not use are kept and written back; nothing had to be declared as lost. These names no
+  longer appear among the user's defined names.
+- **Macros and agent**: new `solver` object (model, objective, variables, constraints, method, options, solve, clear).
+- **Found on the way, serious**: deleting rows or columns placed after a range stretched the range up to the deleted line
+  (`StructureShift.Move`): validations, print ranges, scenarios, filters and pivot sources were affected. Fixed at the
+  source, with a test.
+- Tests: `SolverEngineTests` (published optima and shadow prices, integers, permutations, infeasible, unbounded, not linear,
+  stop, limits), `SolverModelRoundTripTests`, `SolverModelFollowTests`, `SolverDialogTests`, the facade contract.
+- Checked live at 1280 x 800 in compact and touch density: a file with the established suite's hidden names and one converted
+  by the reference suite open with their model; dialog, progress, result, the Sensitivity report and undo were looked at.
+  A file saved by us went back through the reference suite with the model intact.
+## Queue block PRINT (2026-12-21): printer properties and small leftovers
+
+- **Printer settings**: `IPrintService.Settings` (`IPrinterSettings`, Platform) describes a printer (`PrinterDescription`:
+  sides, options with their choices and current value, each option classified as colour, tray, quality or other) and opens its
+  own dialog where one exists. The choices travel as a `PrinterTicket` (sides, option values, the driver's private settings)
+  from the print surface to `PrintRequest`.
+- **Windows**: `WinspoolPrinterDriver` reads the `DEVMODE`, asks `DeviceCapabilities` for duplex, colour, trays and
+  resolutions and opens the driver's dialog with `DocumentProperties` on an STA thread owned by the app window.
+  `DeviceMode` is an immutable view over the bytes and `DeviceModeTicket` translates between it and the ticket, so all the
+  logic is tested without Windows. The spooler starts from the kept `DEVMODE` (only if driver version and sizes match), lays the
+  generic choices over it, lets the driver check it and still imposes paper and orientation per page and one copy.
+- **Linux and macOS**: options are read with `lpoptions -p <printer> -l` (20 s limit) and shown in our own modal
+  (`PrinterSettingsView`), without page size, page region and collation, which the app decides. A queue without a driver
+  answers with exit code 0 and only an error text: that is "no settings", not a failure. Jobs carry `sides=` always, one-sided
+  included, because the queue's own default may be two-sided.
+- **Print surface**: `PrintPrinterSection` holds the Properties button, two-sided, colour, tray and quality; what the
+  printer does not report is hidden, two-sided is disabled with the reason, a PDF target shows none of them. Common driver
+  words are translated; the rest is shown as the driver names it.
+- **Memory**: `printers.json` keeps the ticket per printer (choices the printer no longer offers are dropped); the driver's
+  private settings live only for the session. "Save as default" was lost at every restart: it now writes `printing.json`.
+- **Two-sided with our own copies**: when the app repeats the pages itself, a copy with an odd number of sides gets a blank
+  back, uncollated copies repeat whole papers and reversed printing reverses papers, not sides. A blank back takes the size of its
+  front, so the paper does not change between the two sides.
+- New codes: PRN018, PRN019 (options not read, no answer), PRN020, PRN021 (driver settings, driver dialog), PRN022 (log only).
+- **Media length**: the show schedules a play effect of unknown length as pending; `ShowMediaStage.Measured` gives the length
+  when the medium opens, the controller learns it (`IAnimationScheduler.Knowing`) and `ShowStepPlayer`, taken out of the show
+  window, continues the running step on the new times. The time spent opening counts, so what follows starts when the medium
+  really ends; a medium that cannot be opened holds nothing back.
+- **Folio**: `TypesetSpan.LineFont` separates the font that draws from the one that gives the line its height; the redaction mask
+  keeps its own font there.
+- **Shape text**: `ParagraphBand` describes the text band of a paragraph with its start side; tabbed text is laid out logically and
+  mirrored, justified words are placed in visual order by their bidirectional levels (also Hebrew or Arabic words in a
+  left-to-right paragraph). First-line indents, hanging labels and bullet pictures of right-to-left paragraphs moved to the
+  right side too.
+- **Shape fill**: `ShapeStyle.Filled` gives the automatic text colour to a shape that loses its fill while its text still has the
+  default light colour (inspector, ribbon, macros).
+- Print surface details seen live: the form's scroll bar no longer covers the right edge of the fields, and the three zoom controls of the
+  preview wrap together in the touch density.
+- **Verified live** (Linux, 1280x800, a private CUPS daemon run as the user with file-backed test queues, no device): the surface
+  in Folio (compact), Ledger (compact) and Deck (comfortable and touch), the properties modal in compact and touch, a
+  printer without two-sided printing, the PDF target, choices kept across a restart, and the spooled jobs, which carried
+  `sides`, `ColorModel` and `InputSlot` as chosen. **Not verified**: everything on Windows and macOS; in the show, an effect
+  waiting for a medium of unknown length; right-to-left shape text and the redaction line height on screen (tests only).
+
+## Queue block PIVOT (2026-12-21): slicers, timelines and grouping levels
+- **Levels**: items can be grouped again and again, and dates by years, quarters, months, days and times at once; each level
+  is a field of its own that can be moved, hidden, subtotalled, collapsed and expanded. The commands are in the pivot
+  tab, the macro API and the agent. Undated months ("Jan") are now distinct from calendar months ("2024-01"), as Excel's
+  "Months" without years means. Ungrouped dates keep the number format of their source.
+- **Slicers and timelines**: placed objects that filter one or more pivots of the same source, or a table with a filter.
+  Click, Ctrl, Shift and drag; multi-select button; clear; items without data dimmed and last, or hidden; columns, button
+  height, caption, twelve styles each, order. A timeline works by years, quarters, months or days. Enter opens a list of
+  the items for the keyboard, and the grid announces the slicer and what it shows. Each change is one undo step; a
+  protected sheet refuses it. They print and export, and have their own ribbon tab and an options panel.
+- **Speed**: a pivot reads its source once. Measured once in a debug build: 100,000 rows, 170 ms for the first pivot,
+  about 70 ms for each slicer click. The suite checks that a click reads no source cell, not the time.
+- **XLSX**: native slicer, timeline and cache parts, the drawing's alternate content with a fallback shape, `fieldGroup` chains.
+  XLSX251 reports slicers that cannot be read, XLSX252 slicers with nothing to filter, which are left out. **ODS**:
+  `table:data-pilot-groups`; slicers in our own elements, which other applications show as a text box.
+- **Following**: slicers follow a renamed table or column; a duplicated sheet gets slicers tied to its own pivots and tables;
+  pasted into another workbook, a slicer loses the pivots that are not there; in Folio and Deck it becomes a picture.
+- **Found on the way**: macros built pivots with only part of the localized labels (quarters, page fields, row labels).
+- **Checked live on Linux** at 1280 x 800: year and month levels, two slicers and a timeline filtering together, the options
+  panel, a style, saving to XLSX and opening it again; slicers in the three densities, in light and dark.
+- **Not done**: no file was opened in Excel or in the reference suite; the direct-test generator has no slicer nor
+  grouped pivot; number-range grouping is not in the macro API.
+## Queue block LINKS (2026-12-21): linked picture and automatic refresh of linked ranges
+- **Linked picture**: Paste Special in Folio and Deck offers "Linked picture" for a range copied from a saved workbook. It is
+  an SVG drawn from the print page of the range (`ISheetRangePicture.Vector`; over 10,000 cells the PNG as before), so it
+  stays sharp; the package carries it as `ExchangeFlavor.Svg`, inside the app only. The link moved to `EmbeddedObject`, where
+  it replaced `Mode` and `Source`, which nothing used. A refresh keeps the scale the user gave the picture when columns or
+  rows of the source change size. Update Links, Edit Links (change source, break) and the question on open cover both forms.
+- **Reading**: `ISheetRangeLinkReader` reads all links of a source at once on a worker, recalculates the workbook as opening it
+  does, and draws an open workbook from its live state. A merged cell reaching out of the used cells now belongs to the link.
+- **Automatic refresh**: the links dialog sets manual, on opening or every 1 to 1440 minutes for one link or for all links of
+  the document (one undo step). Rules: CLAUDE.md, decision 42. A refresh waits while the user has steps to redo, because
+  a new step would drop them. A failing link is reported once until it works again. The consent is remembered on this
+  computer, never in the document; another range, source or document path asks again.
+- **Formats**, after research. DOCX: a complex `LINK Excel.Sheet.12 "file" "Sheet!R1C1:R2C2" \a \p` field around the drawing, as
+  Word writes a link pasted as picture, read back also without our extension, and Word's own `OLEObject Type="Link"` is now
+  read (it was lost before). PPTX: `p:oleObj` with `p:link` and an external relationship around the picture, as PowerPoint does;
+  a turned or mirrored picture, which a graphic frame cannot hold, stays a picture with the link in our extension. ODF has
+  no link from a picture to a range: ODT and ODP keep it in `urn:pulseoffice:range-link` attributes of the frame, and other
+  applications show the last picture. Minutes and digest are ours everywhere; other applications see automatic or manual.
+- **Seen live** (Linux, 1600x1000): the first pasted picture showed coloured boxes without any text, squeezed into a square. Our
+  painters and the print paths draw an SVG only through its outlines, on a square. `IVectorOutlineReader.Covers` now says
+  whether outlines are enough (no text, images, gradients or clips, square view box); otherwise screen and print draw the picture
+  rasterized at twice its size, over its whole frame. This also fixes SVG files with text, gradients or a wide
+  shape inserted by hand, and mirrored vectors drawn away from their place.
+- **Also seen live**: Paste Special with both linked forms in Folio, the linked picture in Deck, the links dialog, and the refresh
+  every minute of both forms in background tabs after a cell of the open workbook changed. The list names the form of each link.
+- The question on open was never seen: a plain information shows only in the status bar, where "opened" replaced it at once. It is
+  now a notification with its button.
+- **Cross-check**: OnlyOffice's converter reads the DOCX and the PPTX; the reference suite reads both and shows the picture of the
+  linked object in the slide.
+- The undo steps "change source" and "break link" had no name in the history; fixed.
+- Macros and agent: `RangeLinks()` and `SetRangeLinkRefresh(link, refresh)` in `doc` and `deck`. They never count as consent.
+- Limit: a linked picture grouped in Folio keeps its picture, but the group does not refresh it nor store its link.
+
+## Queue block XLSXREV (2026-12-21): recorded changes written to XLSX
+- `XlsxRevisionWriter` writes `revisionHeaders`, one `revisionLog` per author and minute and `userNames`, following ECMA-376
+  Part 1, 18.11 and the two shared workbooks of the test corpus: `rcc` with old and new cell, sheet ids, revision ids. Accepted and
+  rejected changes are listed in the `reviewedList` of a last header; a rejection is, as in Excel, a further `rcc` with `ua`.
+- Our own part keeps what the schema cannot hold: comments, exact times, identifiers, missing authors, the visibility of changes
+  and the password of their protection. When Excel has saved the file since, its history wins and our comments are matched
+  by revision. XLSX052 and XLSX032 (recording, visibility and protection lost) are gone.
+- Excel refuses to share a workbook with tables. Such a workbook is written as before, without the shared parts, and the
+  changes go only to our part, declared as XLSX023: it must always open in Excel.
+- Reader: times without zone are local, not UTC; changes read before a later row or column insertion, deletion or a move
+  now follow it (they pointed to the wrong cell); rejected and accepted states are read.
+- ODS kept the old value of a change as text when it was an error; fixed.
+- **Cross-check**: the reference suite opens our workbook and lists the same changes with old values, author and date, the rejection
+  as a further change; OnlyOffice's converter opens it (it has no change history). The parts pass the schema validator.
+  Our reader gives the cell changes of both corpus workbooks. Not opened in Excel.
+- **Not written, because the model does not have them**: Ledger records cell content only, in ODS too, so there are no row and
+  column (`rrc`), move (`rm`), sheet (`ris`, `rsnm`) or format (`rfmt`) changes to write. Recording, reviewing and rejecting
+  them is queued as a feature of its own.

@@ -39,7 +39,7 @@ public sealed class ShellViewToggleTests
     {
         var texts = new TextCatalog(UiLanguage.English);
         var settings = new SettingsService([new ShellSettings()], [new InMemorySettingsStore(SettingScope.User)], texts, NullLogger<SettingsService>.Instance);
-        var commands = new ShellInterfaceCommands(new Panel(), null!, null!, settings, null!, null!, null!, new DocumentWorkspace(), texts).GetCommands()
+        var commands = new ShellInterfaceCommands(new Panel(), null!, null!, settings, null!, null!, null!, new DocumentWorkspace(), new FullScreenMode(), texts).GetCommands()
             .Where(command => command.Id.Value.StartsWith("shell.view.", StringComparison.Ordinal) && !Dialogs.Contains(command.Id.Value)
                 && command.Id.Value != "shell.view.fullScreen")
             .ToList();

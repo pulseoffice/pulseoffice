@@ -127,7 +127,8 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         if (table.KeepWithNext) entry.Add(new XAttribute("keep-with-next", "true"));
         if (!table.AllowSplit) entry.Add(new XAttribute("split", "false"));
         if (table.RangeLink is { } link)
-            entry.Add(new XAttribute("link-source", link.Source), new XAttribute("link-sheet", link.Sheet), new XAttribute("link-range", link.Range));
+            entry.Add(new XAttribute("link-source", link.Source), new XAttribute("link-sheet", link.Sheet), new XAttribute("link-range", link.Range),
+                link.Refresh.IsAutomatic ? new XAttribute("link-refresh", link.Refresh.Token) : null, link.Digest is { } digest ? new XAttribute("link-digest", digest) : null);
         Mark(first, first, entry, writing);
     }
 
@@ -138,7 +139,11 @@ public sealed class DocxBlockProperties(DocxCustomXmlParts parts, DocxListHeader
         table.AllowSplit = (string?)entry.Attribute("split") != "false";
         if ((string?)entry.Attribute("link-source") is { Length: > 0 } source && (string?)entry.Attribute("link-sheet") is { Length: > 0 } sheet
             && (string?)entry.Attribute("link-range") is { Length: > 0 } range)
-            table.RangeLink = new PulseOffice.Document.Embedding.SheetRangeLink(source, sheet, range);
+            table.RangeLink = new PulseOffice.Document.Embedding.SheetRangeLink(source, sheet, range)
+            {
+                Refresh = PulseOffice.Document.Embedding.RangeLinkRefresh.Parse((string?)entry.Attribute("link-refresh")),
+                Digest = (string?)entry.Attribute("link-digest"),
+            };
     }
 
     private TableBlock? TableOf(BlockContainer container, string paragraphId)

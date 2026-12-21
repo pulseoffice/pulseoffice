@@ -30,13 +30,14 @@ public sealed class DrawingObjectRenderer : IDrawingObjectRenderer
     {
     }
 
-    public DrawingObjectRenderer(IShapeRenderer shapes, IVectorOutlineReader vectors, PulseOffice.UI.Controls.Objects.IBitmapPixels pixels, IFontworkRenderer? fontwork = null)
+    public DrawingObjectRenderer(IShapeRenderer shapes, IVectorOutlineReader vectors, PulseOffice.UI.Controls.Objects.IBitmapPixels pixels, IFontworkRenderer? fontwork = null,
+        IVectorRasterizer? rasterizer = null)
     {
         _fontwork = fontwork ?? new FontworkRenderer();
         _painters = new DrawingPainters(
             shapes,
             new FreeformPainter(shapes),
-            new VectorPainter(vectors),
+            new VectorPainter(vectors, rasterizer),
             new RasterPainter(new PixelFilterCatalog(), pixels, new PulseOffice.Drawing.Assets.Gif.GifCodec()),
             new ConnectorPainter(new ShapeBrushes(), new ArrowGeometry()),
             new GroupPainter(),

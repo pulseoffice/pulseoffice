@@ -70,6 +70,7 @@ internal sealed class GridKeyboardInput(
             case Key.End when sheet is { } rowSheet: Place(viewport.AnchorOf(navigator.RowEnd(rowSheet, extend ? selection.Corner : selection.Active)), extend); break;
             case Key.Up: Navigate(-1, 0, extend); break;
             case Key.Down: Navigate(1, 0, extend); break;
+            case Key.Enter when objects.Last is { Content: PulseOffice.Document.Slicers.DataFilterObject } slicer: notifications.Activate(slicer, null); break;
             case Key.Enter: AdvanceOnEnter(extend); break;
             case Key.Left: Navigate(0, -1, extend); break;
             case Key.Right: Navigate(0, 1, extend); break;
@@ -83,6 +84,11 @@ internal sealed class GridKeyboardInput(
             case Key.Home:
                 Place(viewport.AnchorOf(new CellAddress((extend ? selection.Corner : selection.Active).Row, 0)), extend);
                 break;
+
+            case Key.F2 when e.KeyModifiers == KeyModifiers.Shift:
+                notifications.NoteEdit(selection.Active);
+                e.Handled = true;
+                return true;
 
             case Key.F2:
                 notifications.Edit(selection.Active);
@@ -163,6 +169,12 @@ internal sealed class GridKeyboardInput(
         if (objects.Last is { Content: PulseOffice.Drawing.Shapes.ShapeObject } shape && objects.Count == 1)
         {
             notifications.ShapeText(new ShapeTextRequest(shape, null));
+            e.Handled = true;
+            return;
+        }
+
+        if (objects.Last is { Content: PulseOffice.Document.Slicers.DataFilterObject })
+        {
             e.Handled = true;
             return;
         }

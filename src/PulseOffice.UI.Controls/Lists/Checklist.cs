@@ -59,9 +59,9 @@ public sealed record ChecklistField(
 {
     public const int SearchThreshold = 8;
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var control = new ChecklistControl(new ChecklistModel(Options, Checked), texts, metrics);
+        var control = new ChecklistControl(new ChecklistModel(Options, Checked), texts);
         return new FormFieldEditor(control, () => control.Model.Checked) { Observe = touched => control.Changed += (_, _) => touched() };
     }
 }
@@ -72,16 +72,14 @@ public sealed class ChecklistControl : UserControl
     private const double RowHeight = 32;
 
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ListBox _list;
     private readonly TextBlock _count;
     private readonly TextBlock _empty;
 
-    public ChecklistControl(ChecklistModel model, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public ChecklistControl(ChecklistModel model, ITextCatalog texts)
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
 
         _list = new ListBox
         {
@@ -95,25 +93,23 @@ public sealed class ChecklistControl : UserControl
         _empty = new TextBlock
         {
             Text = texts["list.noMatch"],
-            FontSize = metrics.FontSize,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _count = new TextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var toolbar = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"),
-            ColumnSpacing = metrics.SpacingSmall,
-            Margin = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall / 2),
-        };
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall)
+            .Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2));
         toolbar.Children.Add(Quiet(texts["list.selectAll"], () => SetVisible(true)));
         var none = Quiet(texts["list.selectNone"], () => SetVisible(false));
         Grid.SetColumn(none, 1);
@@ -128,8 +124,7 @@ public sealed class ChecklistControl : UserControl
             var search = new TextBox
             {
                 PlaceholderText = texts["list.search"],
-                Margin = new Thickness(metrics.SpacingSmall, metrics.SpacingSmall, metrics.SpacingSmall, 0),
-            };
+            }.Sized(TextBox.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall, m.SpacingSmall, 0));
             Avalonia.Automation.AutomationProperties.SetName(search, texts["list.search"]);
             search.TextChanged += (_, _) =>
             {
@@ -149,17 +144,15 @@ public sealed class ChecklistControl : UserControl
         {
             ClipToBounds = true,
             VerticalAlignment = VerticalAlignment.Top,
-            MaxHeight = Math.Min(ListHeight, Math.Max(1, model.Items.Count) * RowHeight + metrics.SpacingMedium),
             Children = { _list, _empty },
-        });
+        }.Sized(Panel.MaxHeightProperty, m => Math.Min(ListHeight, Math.Max(1, model.Items.Count) * RowHeight + m.SpacingMedium)));
 
         Content = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             ClipToBounds = true,
             Child = layout,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
         Show();
@@ -197,8 +190,7 @@ public sealed class ChecklistControl : UserControl
             Content = new TextBlock { Text = item.Name },
             IsChecked = item.IsChecked,
             MinHeight = 0,
-            Margin = new Thickness(_metrics.SpacingSmall, 0),
-        };
+        }.Sized(CheckBox.MarginProperty, m => new Thickness(m.SpacingSmall, 0));
         box.IsCheckedChanged += (_, _) =>
         {
             item.IsChecked = box.IsChecked == true;
@@ -209,7 +201,7 @@ public sealed class ChecklistControl : UserControl
 
     private Button Quiet(string text, Action run)
     {
-        var button = new Button { Content = text, FontSize = _metrics.FontSizeSmall, Padding = new Thickness(_metrics.SpacingSmall, 2) };
+        var button = new Button { Content = text }.Sized(Button.FontSizeProperty, m => m.FontSizeSmall).Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
         button.Classes.Add("dialogQuiet");
         button.Click += (_, _) => run();
         return button;

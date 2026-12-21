@@ -11,7 +11,9 @@ public sealed class LedgerCommands(
     LedgerShapeCommands shapes,
     LedgerShapeListCommands shapeLists,
     LedgerShapeColourCommands shapeColours,
-    LedgerGalleryCommands gallery)
+    LedgerGalleryCommands gallery,
+    IPackagedObjectActivation? packaged = null,
+    Slicers.LedgerSlicerCommands? slicers = null)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -27,6 +29,8 @@ public sealed class LedgerCommands(
 
     public void EditSelectedObject()
     {
+        if (slicers?.EditSelected() == true) return;
+        if (packaged?.Open(PulseOffice.Foundation.Modules.ModuleKind.Sheets) == true) return;
         if (!gallery.TryEditSelectedFontwork()) charts.EditSelectedChart();
     }
 }

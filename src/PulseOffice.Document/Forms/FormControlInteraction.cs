@@ -114,7 +114,7 @@ internal sealed class ListBehaviour : ControlBehaviour
 
     public override FormControlProperties? Press(FormControlProperties control, ControlPointer pointer)
     {
-        if (pointer.ItemCount == 0) return null;
+        if (control.Dropdown || pointer.ItemCount == 0) return null;
 
         var index = pointer.Height > 0
             ? _layout.RowAt(pointer.Y * pointer.Height, pointer.Height)

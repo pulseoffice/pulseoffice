@@ -15,13 +15,7 @@ public enum EmbeddedObjectKind
     Formula,
     Media,
     FormControl,
-}
-
-public enum EmbedMode
-{
-    Snapshot,
-    Linked,
-    Embedded,
+    Slicer,
 }
 
 public abstract record EmbeddedObject
@@ -36,9 +30,7 @@ public abstract record EmbeddedObject
 
     public DocumentSize NaturalSize { get; init; } = new(Twip.FromCentimeters(12), Twip.FromCentimeters(8));
 
-    public EmbedMode Mode { get; init; } = EmbedMode.Embedded;
-
-    public ObjectSource? Source { get; init; }
+    public SheetRangeLink? RangeLink { get; init; }
 
     public bool? AspectLock { get; init; }
 
@@ -50,12 +42,4 @@ public abstract record EmbeddedObject
         locked == LocksAspectRatio ? this : this with { AspectLock = locked };
 
     public abstract IReadOnlyCollection<ModuleKind> EditableIn { get; }
-}
-
-public sealed record ObjectSource(
-    string DocumentPath,
-    string Reference,
-    DateTimeOffset? LastRefresh = null)
-{
-    public bool IsInternal => string.IsNullOrEmpty(DocumentPath);
 }

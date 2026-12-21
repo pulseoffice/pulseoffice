@@ -18,22 +18,20 @@ public sealed class LedgerDialogKit(ITextCatalog texts, IIconCatalog icons, IHel
 
     public IHelpTextSplitter Splitter { get; } = splitter;
 
-    public DesignTokens.Metrics Metrics { get; } = DesignTokens.For(InterfaceDensity.Compact);
-
     public string this[string key] => Texts[key];
 
-    public HelpTip Help(string key) => new(Texts[key], Texts, Metrics, Splitter);
+    public HelpTip Help(string key) => new(Texts[key], Texts, Splitter);
 
     public IconChoiceGroup Choices(
         string accessibleKey, IEnumerable<(string Key, string Icon, string LabelKey)> choices, int selected = 0,
         bool showLabels = false, int columns = 0) =>
         new([.. choices.Select(choice => new IconChoice(choice.Key, choice.Icon, Texts[choice.LabelKey]))],
-            Icons, Metrics, Texts[accessibleKey], selected, showLabels, columns);
+            Icons, Texts[accessibleKey], selected, showLabels, columns);
 
     public Control Icon(string key, double scale = 1) =>
         Icons.Find(key) is { } icon
-            ? new IconView(icon, Metrics.IconSize * scale) { VerticalAlignment = VerticalAlignment.Center }
-            : new Panel { Width = Metrics.IconSize * scale };
+            ? new IconView(icon, m => m.IconSize * scale) { VerticalAlignment = VerticalAlignment.Center }
+            : new Panel().Sized(Panel.WidthProperty, m => m.IconSize * scale);
 
     public CheckBox Check(string labelKey, bool initial = false) =>
         new() { Content = Texts[labelKey], IsChecked = initial };
@@ -41,15 +39,13 @@ public sealed class LedgerDialogKit(ITextCatalog texts, IIconCatalog icons, IHel
     public TextBlock Note(string text = "") => new TextBlock
     {
         Text = text,
-        FontSize = Metrics.FontSizeSmall,
         TextWrapping = Avalonia.Media.TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Center,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     public TextBlock Caption(string key) => new TextBlock
     {
         Text = Texts[key],
-        FontSize = Metrics.FontSizeSmall,
         FontWeight = Avalonia.Media.FontWeight.SemiBold,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

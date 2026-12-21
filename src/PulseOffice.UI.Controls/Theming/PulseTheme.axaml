@@ -1,10 +1,12 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theming="using:PulseOffice.UI.Theming"
         xmlns:spectrum="using:PulseOffice.UI.Controls.Spectrum"
         x:Class="PulseOffice.UI.Controls.Theming.PulseTheme">
 
-
-
+  <Style Selector=":is(TopLevel)">
+    <Setter Property="theming:InterfaceMetrics.Current" Value="{DynamicResource PulseMetrics}" />
+  </Style>
 
   <Style Selector=":is(Button)">
     <Setter Property="FocusAdorner">
@@ -39,10 +41,10 @@
   </Style>
 
   <Style Selector="TextBox">
-    <Setter Property="MinHeight" Value="26" />
-    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseFieldHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldBorder}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -108,10 +110,10 @@
 
   <Style Selector="ComboBox">
     <Setter Property="FocusAdorner" Value="{x:Null}" />
-    <Setter Property="MinHeight" Value="26" />
-    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseFieldHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseFieldBorder}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -153,10 +155,10 @@
   </Style>
 
   <Style Selector="ComboBoxItem">
-    <Setter Property="MinHeight" Value="26" />
-    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseFieldHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
   </Style>
 
   <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -170,8 +172,8 @@
   </Style>
 
   <Style Selector="CheckBox">
-    <Setter Property="MinHeight" Value="24" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseCheckHeight}" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
   </Style>
   <Style Selector="ScrollBar">
@@ -338,8 +340,8 @@
 
   <Style Selector="TextBox.ribbonNumber">
     <Setter Property="MinHeight" Value="0" />
-    <Setter Property="Padding" Value="6,2" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="{DynamicResource PulseDenseItemPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
@@ -379,14 +381,18 @@
 
   <Style Selector="MenuItem, CheckBox, RadioButton, ToggleSwitch, ComboBox, Slider">
     <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Padding" Value="8,4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="{DynamicResource PulseMenuItemPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
+  </Style>
+
+  <Style Selector="CheckBox, RadioButton">
+    <Setter Property="Padding" Value="{DynamicResource PulseCheckPadding}" />
   </Style>
 
   <Style Selector="ToolTip">
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="8,5" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseHintFontSize}" />
     <Setter Property="Background" Value="{DynamicResource PulseSurfaceOverlay}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -395,7 +401,7 @@
 
 
   <Style Selector="ListBox, TreeView">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
   </Style>
 
   <Style Selector="ListBox">
@@ -403,7 +409,7 @@
   </Style>
 
   <Style Selector="ListBoxItem">
-    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
   </Style>
@@ -428,7 +434,7 @@
   </Style>
 
   <Style Selector="ListBox.compact ListBoxItem">
-    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="Padding" Value="{DynamicResource PulseDenseItemPadding}" />
     <Setter Property="MinHeight" Value="0" />
   </Style>
 
@@ -484,7 +490,7 @@
 
 
   <Style Selector="Button.dialogPrimary">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
@@ -520,7 +526,7 @@
   </Style>
 
   <Style Selector="Button.dialogQuiet">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
   </Style>
 
   <Style Selector="Button.dialogQuiet /template/ ContentPresenter">
@@ -599,10 +605,10 @@
   </Style>
 
   <Style Selector="ToggleButton:not(.keySearch):not(.iconChoice):not(.borderSide):not(.swatch):not(#ExpanderHeader)">
-    <Setter Property="Padding" Value="12,5" />
-    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="{DynamicResource PulseButtonPadding}" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseButtonHeight}" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -677,7 +683,7 @@
   </Style>
 
   <Style Selector="ListBox.checklist ListBoxItem">
-    <Setter Property="Padding" Value="4,1" />
+    <Setter Property="Padding" Value="{DynamicResource PulseChecklistItemPadding}" />
     <Setter Property="MinHeight" Value="0" />
   </Style>
 
@@ -703,10 +709,10 @@
   </Style>
 
   <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav)">
-    <Setter Property="Padding" Value="12,5" />
-    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="{DynamicResource PulseButtonPadding}" />
+    <Setter Property="MinHeight" Value="{DynamicResource PulseButtonHeight}" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource PulseFontSize}" />
     <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -781,7 +787,7 @@
   </Style>
 
   <Style Selector="ListBox.palette ListBoxItem">
-    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="Padding" Value="{DynamicResource PulseFieldPadding}" />
     <Setter Property="CornerRadius" Value="6" />
   </Style>
 

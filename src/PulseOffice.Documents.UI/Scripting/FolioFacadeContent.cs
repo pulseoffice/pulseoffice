@@ -30,6 +30,19 @@ public sealed partial class FolioFacade
 
     public string Hyperlinks() => Read(() => services.Reader.Hyperlinks(AllParagraphs()));
 
+    public string RangeLinks() => Read(() => services.RangeLinkText.Json(services.RangeLinks.Links(Open().Document)));
+
+    public bool SetRangeLinkRefresh(double link, string refresh)
+    {
+        Change(() =>
+        {
+            var editor = Writable();
+            var chosen = services.RangeLinkText.Refreshing(services.RangeLinks.Links(editor.Document), link, refresh);
+            services.RangeLinks.Relink(editor, new Dictionary<string, PulseOffice.Document.Embedding.SheetRangeLink?> { [chosen.Id] = chosen.Link });
+        });
+        return true;
+    }
+
     public string ContentControls() => Read(() => services.Reader.ContentControls(AllParagraphs()));
 
     public string PageStyles() => Read(() => services.Reader.PageStyles(Open().Document));

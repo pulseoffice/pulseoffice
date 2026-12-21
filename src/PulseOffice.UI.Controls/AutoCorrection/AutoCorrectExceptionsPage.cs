@@ -34,8 +34,8 @@ public sealed class AutoCorrectExceptionsPage(AutoCorrectChrome chrome) : AutoCo
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") };
         var left = _abbreviations.View;
         var right = _twoCapitals.View;
-        left.Margin = new Thickness(0, 0, Chrome.Metrics.SpacingMedium, 0);
-        right.Margin = new Thickness(Chrome.Metrics.SpacingMedium, 0, 0, 0);
+        left.Sized(Control.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
+        right.Sized(Control.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0));
         Grid.SetColumn(right, 1);
         grid.Children.Add(left);
         grid.Children.Add(right);
@@ -78,10 +78,9 @@ public sealed class WordListPanel
 
     private Control Build(string key)
     {
-        var metrics = _chrome.Metrics;
 
         var title = new TextBlock { Text = _chrome.Texts[key], FontWeight = FontWeight.SemiBold };
-        _count.FontSize = metrics.FontSizeSmall;
+        _count.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _count.VerticalAlignment = VerticalAlignment.Center;
         _count.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var titleRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -98,7 +97,7 @@ public sealed class WordListPanel
         _word.TextChanged += (_, _) => _chrome.Show(_message, string.Empty);
 
         var add = _chrome.Primary(_chrome.Texts["autocorrect.add"], Add);
-        add.Margin = new Thickness(metrics.SpacingSmall, 0, 0, 0);
+        add.Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         var addRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         addRow.Children.Add(_word);
         Grid.SetColumn(add, 1);
@@ -107,7 +106,7 @@ public sealed class WordListPanel
         _list.Classes.Add("compact");
         _list.ItemTemplate = new FuncDataTemplate<WordEntry>((entry, _) => entry is null ? new Border() : Row(entry), supportsRecycling: false);
         var frame = _chrome.Frame(_list);
-        frame.Margin = new Thickness(0, metrics.SpacingSmall);
+        frame.Sized(Border.MarginProperty, m => new Thickness(0, m.SpacingSmall));
 
         var top = new StackPanel
         {
@@ -130,14 +129,13 @@ public sealed class WordListPanel
         var delete = _chrome.IconButton("ui.delete", _chrome.Texts["autocorrect.delete"], () => _draft?.Remove(entry.Word));
         delete.Opacity = 0;
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), MinHeight = 26 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") }.Sized(Grid.MinHeightProperty, m => m.ControlHeight);
         grid.Children.Add(new TextBlock
         {
             Text = entry.Word,
             FontFamily = new FontFamily("Menlo, Consolas, monospace"),
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(_chrome.Metrics.SpacingSmall, 0),
-        });
+        }.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0)));
         if (entry.Origin is EntryOrigin.User or EntryOrigin.Modified)
         {
             var badge = _chrome.OriginBadge(entry.Origin);

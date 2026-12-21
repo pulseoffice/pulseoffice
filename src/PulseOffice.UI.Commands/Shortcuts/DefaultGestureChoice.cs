@@ -19,6 +19,6 @@ public sealed class MacDefaultGestureChoice : IDefaultGestureChoice
     public string? Choose(CommandDefinition command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        return command.MacGesture ?? command.DefaultGesture;
+        return command.MacGesture is { } own ? own.Length == 0 ? null : own : command.DefaultGesture;
     }
 }

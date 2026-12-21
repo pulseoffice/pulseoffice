@@ -19,7 +19,7 @@ public sealed class PresentationWindow : Window, IShowSteering
     private readonly bool _manualAdvance;
     private readonly bool _kiosk;
     private readonly ShowLoopClock _loopClock;
-    private readonly ShowEffectLoop _effectLoop = new();
+    private readonly ShowAnimator _animator = new();
     private readonly ShowWindowPlacement _placement;
 
     private readonly SlideView _front;
@@ -42,21 +42,20 @@ public sealed class PresentationWindow : Window, IShowSteering
         IsVisible = false,
     };
     private readonly Border _curtain = new() { IsVisible = false, IsHitTestVisible = false, ZIndex = 5 };
-    private int _inkSlideIndex = -1;
+    private int _arrivedSlideIndex = -1;
 
     private readonly bool _rehearse;
     private readonly ShowRehearsalClock _rehearsal = new();
 
-    private DispatcherTimer? _animator;
-    private Action? _finishAnimation;
     private DispatcherTimer? _autoAdvance;
-    private bool _busy;
 
     public event EventHandler? SlideChanged;
 
     public event EventHandler<IReadOnlyDictionary<string, int>>? RehearsalFinished;
 
     private IReadOnlyList<Slide> Playlist => _controller.Slides;
+
+    public void FinishStep() => _animator.Finish();
 
     public Slide? CurrentSlide => _controller.Current;
 
@@ -78,6 +77,7 @@ public sealed class PresentationWindow : Window, IShowSteering
     private readonly Action<string, bool>? _linkFailed;
 
     private readonly ShowMediaStage _media;
+    private readonly ShowStepPlayer _steps;
     private readonly ShowAnnouncer _announcer;
 
     public string Announcement => _announcer.Message;
@@ -106,13 +106,21 @@ public sealed class PresentationWindow : Window, IShowSteering
         _caption = new ShowCurtainCaption(_endMessage, options.EndOfShowText, options.Texts?["deck.present.pauseCountdown"]);
         _curtain.Child = _endMessage;
         _announcer = new ShowAnnouncer(options.Texts, options.EndOfShowText);
-        _controller = new PresentationController([.. options.Playlist is { Count: > 0 } list ? list : deck.Slides], scheduler, options.StartIndex, ignoreSteps: _withoutAnimation);
+        _controller = new PresentationController([.. options.Playlist is { Count: > 0 } list ? list : deck.Slides], scheduler, options.StartIndex, ignoreSteps: _withoutAnimation, learnsMediaLengths: options.Media is not null && !_withoutAnimation);
 
         _front = NewCanvas();
         _back = NewCanvas();
         _back.IsVisible = false;
         _media = new ShowMediaStage(options.Media, _front.BoundsOf, _front.ElementAt);
+        _media.TriggersOthers = media => !_withoutAnimation && _controller.TriggersPassOver(media.Id);
+        _media.Changed += (_, _) => _front.InvalidateVisual();
         _front.SizeChanged += (_, _) => _media.Relayout();
+        _steps = new ShowStepPlayer(_controller, _animator, _media, visuals =>
+        {
+            Look(visuals);
+            _front.InvalidateVisual();
+        }, FreezeFront, Settle);
+        _media.Measured += (_, length) => _steps.Learn(length);
 
         _stage = new Panel
         {
@@ -178,34 +186,45 @@ public sealed class PresentationWindow : Window, IShowSteering
         _setup.Show(canvas, _deck, slide);
     }
 
+    private bool Arrive()
+    {
+        if (_arrivedSlideIndex == _controller.SlideIndex) return false;
+        _pointer.Erase();
+        _arrivedSlideIndex = _controller.SlideIndex;
+        _media.Enter(_controller.Current);
+        _media.Arrive(_controller.Current?.Transition);
+        _announcer.Slide(SlideNumber, SlideTotal);
+        return true;
+    }
+
+    private void Look(Func<string, ElementVisual>? visuals) => _front.PlaybackVisual = Concealing(_front.Slide, visuals);
+
+    private Func<string, ElementVisual>? Concealing(Slide? slide, Func<string, ElementVisual>? visuals) =>
+        slide?.Elements.Any(element => element is MediaElement { HideWhenStopped: true }) != true ? visuals
+            : id => _media.Conceals(slide, id) ? ElementVisual.Absent : visuals?.Invoke(id) ?? ElementVisual.Shown;
+
     private void FreezeFront()
     {
-        if (_inkSlideIndex != _controller.SlideIndex)
-        {
-            _pointer.Erase();
-            _media.Clear();
-            _inkSlideIndex = _controller.SlideIndex;
-            _media.Arrive(_controller.Current?.Transition);
-            _media.StartAutomatic(_controller.Current);
-            _announcer.Slide(SlideNumber, SlideTotal);
-        }
+        Settle();
+        if (_rehearse) _rehearsal.Mark(_controller.Current?.Id);
+        RestartAutoAdvance();
+        SlideChanged?.Invoke(this, EventArgs.Empty);
+    }
 
+    private void Settle()
+    {
         if (_withoutAnimation)
         {
-            _front.PlaybackVisual = null;
+            Look(null);
             _front.InvalidateVisual();
         }
         else
         {
             var frozen = _controller.FrozenTimeMs();
-            _front.PlaybackVisual = frozen < 0 && _controller.Plan is not { NeedsVisuals: true } ? null : id => _controller.VisualAt(id, frozen);
+            Look(frozen < 0 && _controller.Plan is not { NeedsVisuals: true } ? null : id => _controller.VisualAt(id, frozen));
             _front.InvalidateVisual();
-            if (_controller.LoopsAt(frozen)) _effectLoop.Start(elapsed => { _front.PlaybackVisual = id => _controller.VisualAt(id, frozen, loopElapsedMs: elapsed); _front.InvalidateVisual(); });
+            if (_controller.LoopsAt(frozen)) _animator.Loop(elapsed => { Look(id => _controller.VisualAt(id, frozen, loopElapsedMs: elapsed)); _front.InvalidateVisual(); });
         }
-
-        if (_rehearse) _rehearsal.Mark(_controller.Current?.Id);
-        RestartAutoAdvance();
-        SlideChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public ShowCurtain Screen => _keypad.Screen;
@@ -386,9 +405,9 @@ public sealed class PresentationWindow : Window, IShowSteering
             return;
         }
 
-        if (_busy)
+        if (_animator.IsRunning)
         {
-            _finishAnimation?.Invoke();
+            _animator.Finish();
             return;
         }
 
@@ -398,7 +417,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         switch (result)
         {
             case AdvanceResult.RevealedStep:
-                PlayStep();
+                _steps.PlayStep();
                 break;
             case AdvanceResult.ChangedSlide:
                 PlayTransition(slideBefore, _controller.SlideIndex);
@@ -408,6 +427,7 @@ public sealed class PresentationWindow : Window, IShowSteering
                 else if (_rehearse) Close();
                 else
                 {
+                    _media.Clear();
                     _keypad.End();
                     RefreshScreen();
                 }
@@ -417,6 +437,8 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     private void Restart(int last)
     {
+        _media.Clear();
+        _arrivedSlideIndex = -1;
         _controller.GoTo(0);
         _controller.Back();
         if (last == 0) Jump();
@@ -431,14 +453,17 @@ public sealed class PresentationWindow : Window, IShowSteering
             return;
         }
 
-        if (_busy)
+        if (_animator.IsRunning)
         {
-            _finishAnimation?.Invoke();
+            _animator.Finish();
             return;
         }
 
         var result = _controller.Back();
-        if (result != AdvanceResult.None) Jump();
+        if (result == AdvanceResult.None) return;
+        if (result == AdvanceResult.RevealedStep)
+            foreach (var undone in _controller.MediaNotStartedAt(_controller.FrozenTimeMs())) _media.Stop(undone);
+        Jump();
     }
 
     private void OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
@@ -485,7 +510,7 @@ public sealed class PresentationWindow : Window, IShowSteering
             return;
         }
 
-        if (_busy) return;
+        if (_animator.IsRunning) return;
 
         var point = e.GetPosition(_front);
         var element = _front.ElementAt(point);
@@ -497,16 +522,21 @@ public sealed class PresentationWindow : Window, IShowSteering
             return;
         }
 
+        if (element is not null && _media.Conceals(_controller.Current, element.Id)) element = null;
+
         if (element is MediaElement media && _media.Handles(media))
         {
-            _ = _media.ActivateAsync(media);
+            var toggles = _withoutAnimation || _media.IsShown(media.Id) && !_controller.TriggersPassOver(media.Id) || !_controller.TriggersItself(media.Id);
+            if (toggles) _ = _media.ActivateAsync(media);
+            if (!_withoutAnimation && (!toggles || _controller.TriggersPassOver(media.Id)) && _controller.Trigger(media.Id) is { } cued)
+                _steps.PlayTrigger(media.Id, cued);
             e.Handled = true;
             return;
         }
 
-        if (element is not null && !_withoutAnimation && !_busy && _controller.Trigger(element.Id) is { } triggered)
+        if (element is not null && !_withoutAnimation && !_animator.IsRunning && _controller.Trigger(element.Id) is { } triggered)
         {
-            PlayTrigger(element.Id, triggered);
+            _steps.PlayTrigger(element.Id, triggered);
             e.Handled = true;
             return;
         }
@@ -534,7 +564,7 @@ public sealed class PresentationWindow : Window, IShowSteering
     private void ShowLinkTip(Point point)
     {
         if (_linkTips is not { } tips) return;
-        tips.Show(this, _pointer.Tool == ShowPointer.Laser || _busy ? null : _deckLinkTips?.At(_front, point));
+        tips.Show(this, _pointer.Tool == ShowPointer.Laser || _animator.IsRunning ? null : _deckLinkTips?.At(_front, point));
     }
 
     private InteractiveAction? MapTarget(PulseOffice.Drawing.Assets.RasterImageObject image, Rect bounds, Point point)
@@ -623,54 +653,17 @@ public sealed class PresentationWindow : Window, IShowSteering
     {
         _keypad.Resume();
         RefreshScreen();
-        StopAnimator();
+        _animator.Stop();
         ResetBack();
         ShowSlide(_front, _controller.SlideIndex);
+        var cues = Arrive() ? _controller.EntryCues() : ShowCueTrack.Empty;
         FreezeFront();
-    }
-
-    private void PlayStep()
-    {
-        if (_controller.CurrentStepWindow() is not { } window)
-        {
-            FreezeFront();
-            return;
-        }
-
-        PlayWindow(window);
-    }
-
-    private void PlayWindow((int StartMs, int EndMs) window)
-    {
-        foreach (var sound in _controller.SoundsIn(window)) _media.PlaySound(sound, loop: false);
-        var span = Math.Max(1, window.EndMs - window.StartMs);
-        AnimateOver(span, progress =>
-        {
-            var t = window.StartMs + (int)(progress * span);
-            _front.PlaybackVisual = id => _controller.VisualAt(id, t);
-            _front.InvalidateVisual();
-        }, FreezeFront);
-    }
-
-    private void PlayTrigger(string triggerShapeId, (int StartMs, int EndMs) window)
-    {
-        var frozen = _controller.FrozenTimeMs();
-        var span = Math.Max(1, window.EndMs - window.StartMs);
-
-        AnimateOver(span, progress =>
-        {
-            var t = window.StartMs + (int)(progress * span);
-            _front.PlaybackVisual = id => _controller.VisualAt(id, frozen, triggerShapeId, t);
-            _front.InvalidateVisual();
-        }, () =>
-        {
-            _front.PlaybackVisual = id => _controller.VisualAt(id, frozen);
-            _front.InvalidateVisual();
-        });
+        _media.Perform(cues.Rest());
     }
 
     private void PlayTransition(int fromIndex, int toIndex)
     {
+        _media.Enter(Playlist[toIndex]);
         var transition = Playlist[toIndex].Transition;
         if (transition.IsNone)
         {
@@ -686,7 +679,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         var effect = _transitions.EffectFor(transition);
         var dur = Math.Max(120, transition.DurationMs);
 
-        AnimateOver(dur, progress =>
+        _animator.Run(dur, progress =>
         {
             var frame = effect.At(progress);
             _transitions.Apply(_back, frame.Incoming, Bounds.Size);
@@ -714,57 +707,23 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     private void PlayEntry()
     {
+        Arrive();
         if (_withoutAnimation || _controller.EntryWindow() is not { } window)
         {
             FreezeFront();
+            _media.Perform(_controller.EntryCues().Rest());
             return;
         }
 
-        _front.PlaybackVisual = id => _controller.VisualAt(id, window.StartMs);
+        Look(id => _controller.VisualAt(id, window.StartMs));
         _front.InvalidateVisual();
-        PlayWindow(window);
+        _steps.PlayWindow(window);
     }
 
     private Func<string, ElementVisual>? InitialVisualFor(int index)
     {
         var plan = _controller.PlanOf(Playlist[index]);
-        return plan.NeedsVisuals ? id => plan.VisualAt(id, -1, _ => -1) : null;
-    }
-
-    private void AnimateOver(int durationMs, Action<double> onFrame, Action onDone)
-    {
-        StopAnimator();
-        _busy = true;
-
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        _finishAnimation = () =>
-        {
-            onFrame(1.0);
-            StopAnimator();
-            onDone();
-        };
-        _animator = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-        _animator.Tick += (_, _) =>
-        {
-            var progress = Math.Min(1.0, clock.ElapsedMilliseconds / (double)durationMs);
-            onFrame(progress);
-
-            if (progress >= 1.0)
-            {
-                StopAnimator();
-                onDone();
-            }
-        };
-        _animator.Start();
-    }
-
-    private void StopAnimator()
-    {
-        _effectLoop.Stop();
-        _animator?.Stop();
-        _animator = null;
-        _finishAnimation = null;
-        _busy = false;
+        return Concealing(plan.Slide, plan.NeedsVisuals ? id => plan.VisualAt(id, -1, _ => -1) : null);
     }
 
     private void RestartAutoAdvance()
@@ -781,7 +740,7 @@ public sealed class PresentationWindow : Window, IShowSteering
             _autoAdvance = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(t.AdvanceAfterMs) };
             _autoAdvance.Tick += (_, _) =>
             {
-                if (_busy || Suspended) return;
+                if (_animator.IsRunning || Suspended) return;
                 _autoAdvance?.Stop();
                 Advance();
             };
@@ -792,7 +751,7 @@ public sealed class PresentationWindow : Window, IShowSteering
     protected override void OnClosed(EventArgs e)
     {
         _messages?.Close();
-        StopAnimator();
+        _animator.Stop();
         _media.Clear();
         _media.StopSound();
         _autoAdvance?.Stop();

@@ -33,13 +33,12 @@ public sealed class RemoteView : UserControl, IDialogContent, IDialogFooterOwner
 
     public Control? Footer { get; }
 
-    public RemoteView(RemoteEndpoint endpoint, bool[,] qr, bool presenting, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public RemoteView(RemoteEndpoint endpoint, bool[,] qr, bool presenting, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(endpoint);
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["remote.turnOff"], () => Completed?.Invoke(this, false))
             .WithAction(texts["remote.keep"], () => Completed?.Invoke(this, true), primary: true);
 
@@ -51,8 +50,6 @@ public sealed class RemoteView : UserControl, IDialogContent, IDialogFooterOwner
                 new QrCodeView(qr) { Width = 200, Height = 200 },
                 new StackPanel
                 {
-                    Margin = new Thickness(metrics.SpacingLarge, 0, 0, 0),
-                    Spacing = metrics.SpacingMedium,
                     [Grid.ColumnProperty] = 1,
                     Children =
                     {
@@ -64,7 +61,9 @@ public sealed class RemoteView : UserControl, IDialogContent, IDialogFooterOwner
                         new TextBlock { Text = texts[presenting ? "remote.presenting" : "remote.waiting"], TextWrapping = TextWrapping.Wrap }
                             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                     },
-                },
+                }
+                    .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge, 0, 0, 0))
+                    .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium),
             },
         };
     }

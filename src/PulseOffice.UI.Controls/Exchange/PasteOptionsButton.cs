@@ -12,20 +12,18 @@ namespace PulseOffice.UI.Controls.Exchange;
 public sealed class PasteOptionsButton : Button
 {
     private readonly IPasteOptionsOffer _offer;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly Flyout _flyout;
     private readonly StackPanel _list = new() { Spacing = 0, MinWidth = 240 };
 
-    public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons, DesignTokens.Metrics metrics)
+    public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons)
     {
         ArgumentNullException.ThrowIfNull(texts);
         _offer = offer ?? throw new ArgumentNullException(nameof(offer));
-        _metrics = metrics;
         Content = icons?.Find("folio.clipboard.paste") is { } glyph
-            ? new IconView(glyph, metrics.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+            ? new IconView(glyph, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
             : new TextBlock { Text = "⎘" };
         Padding = new Thickness(6, 4);
-        Margin = new Thickness(metrics.SpacingMedium);
+        this.Sized(PasteOptionsButton.MarginProperty, m => new Thickness(m.SpacingMedium));
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Bottom;
         IsVisible = false;
@@ -75,10 +73,11 @@ public sealed class PasteOptionsButton : Button
         {
             HorizontalAlignment = HorizontalAlignment.Right;
             VerticalAlignment = VerticalAlignment.Bottom;
-            Margin = new Thickness(_metrics.SpacingMedium);
+            this.Sized(PasteOptionsButton.MarginProperty, m => new Thickness(m.SpacingMedium));
             return;
         }
-        var size = DesiredSize.Width > 0 ? DesiredSize : new Size(_metrics.IconSize + 12, _metrics.IconSize + 8);
+        var metrics = InterfaceMetrics.GetCurrent(this);
+        var size = DesiredSize.Width > 0 ? DesiredSize : new Size(metrics.IconSize + 12, metrics.IconSize + 8);
         var x = Math.Clamp(at.X + 2, 0, Math.Max(0, area.Bounds.Width - size.Width));
         var y = Math.Clamp(at.Y + 2, 0, Math.Max(0, area.Bounds.Height - size.Height));
         HorizontalAlignment = HorizontalAlignment.Left;
@@ -98,8 +97,8 @@ public sealed class PasteOptionsButton : Button
                 Spacing = 1,
                 Children =
                 {
-                    new TextBlock { Text = option.Label, FontSize = _metrics.FontSize },
-                    new TextBlock { Text = option.Description, FontSize = _metrics.FontSizeSmall, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 320 }
+                    new TextBlock { Text = option.Label }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
+                    new TextBlock { Text = option.Description, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 320 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                         .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 },
             };
@@ -108,8 +107,7 @@ public sealed class PasteOptionsButton : Button
                 Content = face,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
-                Padding = new Thickness(_metrics.SpacingSmall, 4),
-            };
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 4));
             entry.Classes.Add("ribbon");
             entry.Classes.Set("checked", index == _offer.Chosen);
             AutomationProperties.SetName(entry, option.Label);

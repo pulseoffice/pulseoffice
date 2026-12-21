@@ -250,6 +250,8 @@ internal sealed class OdsNamedExpressionWriter
 
     private readonly OdfTableFormulas _tableFormulas = new();
 
+    private readonly PulseOffice.Sheets.Engine.Operations.SolverNames _solver = new();
+
     public XElement? Build(Workbook workbook) => Build(workbook, null);
 
     public XElement? Build(Workbook workbook, string? scope)
@@ -258,6 +260,9 @@ internal sealed class OdsNamedExpressionWriter
             .Where(name => string.Equals(name.Scope, scope, StringComparison.OrdinalIgnoreCase)
                 || scope is null && name.Scope is not null && workbook.FindSheet(name.Scope) is null)
             .ToList();
+        var solver = scope is not null && workbook.FindSheet(scope) is { } sheet ? _solver.Write(workbook, sheet) : [];
+        var hidden = solver.ToHashSet();
+        names.AddRange(solver);
         if (names.Count == 0) return null;
 
         var baseSheet = scope ?? (workbook.Sheets.Count > 0 ? workbook.Sheets[0].Name : "Sheet1");
@@ -272,12 +277,14 @@ internal sealed class OdsNamedExpressionWriter
                     structured,
                     new XAttribute(Namespaces.Table + "name", name.Name),
                     new XAttribute(Namespaces.Table + "base-cell-address", Address(baseSheet, "$A$1")),
-                    new XAttribute(Namespaces.Table + "cell-range-address", Address(baseSheet, expression)))
+                    new XAttribute(Namespaces.Table + "cell-range-address", Address(baseSheet, expression)),
+                    hidden.Contains(name) ? new XAttribute(Namespaces.Table + "range-usable-as", "hidden") : null)
                 : new XElement(Namespaces.Table + "named-expression",
                     structured,
                     new XAttribute(Namespaces.Table + "name", name.Name),
                     new XAttribute(Namespaces.Table + "base-cell-address", Address(baseSheet, "$A$1")),
-                    new XAttribute(Namespaces.Table + "expression", _syntax.ToOdf("=" + expression)));
+                    new XAttribute(Namespaces.Table + "expression", _syntax.ToOdf("=" + expression)),
+                    hidden.Contains(name) ? new XAttribute(Namespaces.Loext + "hidden", "true") : null);
         }));
     }
 

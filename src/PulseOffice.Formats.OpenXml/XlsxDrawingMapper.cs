@@ -20,6 +20,8 @@ public sealed class XlsxDrawingMapper
 
     private readonly SheetObjectNames _names = new();
 
+    private readonly XlsxSlicerDrawing _slicers = new();
+
     public XlsxDrawingMapper(XlsxChartMapper charts, XlsxShapeMapper shapes, XlsxVectorMapper vectors, XlsxImageMapper images)
     {
         _images = images;
@@ -56,6 +58,12 @@ public sealed class XlsxDrawingMapper
         }
 
         foreach (var anchor in _images.BuildAnchors(drawingsPart, sheet))
+        {
+            drawingsPart.WorksheetDrawing.AppendChild(anchor);
+            written++;
+        }
+
+        foreach (var anchor in _slicers.BuildAnchors(sheet, workbook))
         {
             drawingsPart.WorksheetDrawing.AppendChild(anchor);
             written++;

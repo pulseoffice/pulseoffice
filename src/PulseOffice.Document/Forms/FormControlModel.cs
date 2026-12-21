@@ -194,7 +194,7 @@ public sealed record FormControlProperties
 
     public bool Spin { get; init; }
 
-    public bool Dropdown { get; init; } = true;
+    public bool Dropdown { get; init; }
 
     public int DropdownLines { get; init; } = 8;
 

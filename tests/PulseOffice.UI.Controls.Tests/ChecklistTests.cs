@@ -46,9 +46,8 @@ public sealed class ChecklistTests
     [Fact]
     public Task TrecentoVociNonCreanoTrecentoRigheEdHannoUnaAltezzaFissa() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
         var names = Sheets(300).ToList();
-        var control = new ChecklistControl(new ChecklistModel(names, names), new TextCatalog(UiLanguage.Italian), metrics);
+        var control = new ChecklistControl(new ChecklistModel(names, names), new TextCatalog(UiLanguage.Italian));
         control.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
         var window = new Window { Width = 420, Height = 900, Content = control };
         window.Show();
@@ -71,9 +70,8 @@ public sealed class ChecklistTests
     [Fact]
     public Task Names_keep_their_underscores_and_the_list_stays_below_its_toolbar() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
         var names = Sheets(20).Prepend("a_b_c_").ToList();
-        var control = new ChecklistControl(new ChecklistModel(names, []), new TextCatalog(UiLanguage.Italian), metrics) { MaxHeight = 180 };
+        var control = new ChecklistControl(new ChecklistModel(names, []), new TextCatalog(UiLanguage.Italian)) { MaxHeight = 180 };
         control.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
         var window = new Window { Width = 420, Height = 600, Content = control };
         window.Show();

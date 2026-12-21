@@ -112,6 +112,8 @@ public sealed class Worksheet
 
     public List<Scenario> Scenarios { get; } = [];
 
+    public SolverModel? Solver { get; set; }
+
     public List<DataValidation> Validations { get; } = [];
 
     public Dictionary<CellAddress, CellComment> Comments { get; } = [];

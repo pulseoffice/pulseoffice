@@ -31,8 +31,7 @@ public sealed class TextFormatPreviews(IDebounceTimerFactory timers, ITextCatalo
                 Height = preview.Height,
                 UnavailableText = texts["textFormat.preview.unavailable"],
                 AccessibleName = texts["form.preview"],
-            },
-            DesignTokens.For(InterfaceDensity.Compact))
+            })
         {
             Width = 260,
         };

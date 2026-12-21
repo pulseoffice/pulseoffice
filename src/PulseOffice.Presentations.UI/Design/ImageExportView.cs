@@ -37,11 +37,10 @@ public sealed class ImageExportView : UserControl, IDialogContent, IDialogFooter
         ArgumentNullException.ThrowIfNull(deck);
         ArgumentNullException.ThrowIfNull(current);
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
         _ratio = deck.Size.Width.Value > 0 ? (double)deck.Size.Height.Value / deck.Size.Width.Value : 9.0 / 16.0;
 
-        _width = Pixels(initialWidth, Texts["deck.export.images.width"], metrics);
-        _height = Pixels(Math.Round(initialWidth * _ratio), Texts["deck.export.images.height"], metrics);
+        _width = Pixels(initialWidth, Texts["deck.export.images.width"]);
+        _height = Pixels(Math.Round(initialWidth * _ratio), Texts["deck.export.images.height"]);
         _width.ValueCommitted += (_, value) => Link(_height, value * _ratio);
         _height.ValueCommitted += (_, value) => Link(_width, value / _ratio);
 
@@ -50,20 +49,20 @@ public sealed class ImageExportView : UserControl, IDialogContent, IDialogFooter
                 new IconChoice("all", "deck.setup.rangeAll", Texts["deck.export.images.all"]),
                 new IconChoice("current", "deck.slideSize.landscape", Texts["deck.export.images.current"]),
             ],
-            services.Icons, metrics, Texts["deck.export.images.range"], 0, showLabels: true);
+            services.Icons, Texts["deck.export.images.range"], 0, showLabels: true);
 
-        var size = new DialogSection(Texts["deck.export.images.size"], metrics);
+        var size = new DialogSection(Texts["deck.export.images.size"]);
         var widthRow = size.Add(Texts["deck.export.images.width"], _width);
         if (widthRow.Label is { } scrubWidth) _width.AttachScrubber(scrubWidth);
         var heightRow = size.Add(Texts["deck.export.images.height"], _height);
         if (heightRow.Label is { } scrubHeight) _height.AttachScrubber(scrubHeight);
-        size.Add(null, new TextBlock { Text = Texts["deck.export.images.locked"], FontSize = metrics.FontSizeSmall }
+        size.Add(null, new TextBlock { Text = Texts["deck.export.images.locked"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), DialogRowKind.Indented);
-        var range = new DialogSection(Texts["deck.export.images.range"], metrics);
+        var range = new DialogSection(Texts["deck.export.images.range"]);
         range.Add(null, _range, DialogRowKind.Wide, editorWidth: 320);
         range.Add(Texts["deck.export.images.format"], new TextBlock { Text = "PNG", VerticalAlignment = VerticalAlignment.Center });
 
-        var layout = new TwoPaneDialogLayout(metrics)
+        var layout = new TwoPaneDialogLayout()
         {
             Preview = new Border
             {
@@ -104,9 +103,9 @@ public sealed class ImageExportView : UserControl, IDialogContent, IDialogFooter
         _syncing = false;
     }
 
-    private MeasureField Pixels(double value, string name, DesignTokens.Metrics metrics) =>
+    private MeasureField Pixels(double value, string name) =>
         new(new MeasureEntry(new MeasureOptions("px", 16, 8192, 1) { Integer = true, LargeStep = 100, Presets = [640, 1280, 1920, 2560, 3840] },
-            _services.Units, CultureInfo.CurrentCulture), value, Texts, metrics, name, boxWidth: 72)
+            _services.Units, CultureInfo.CurrentCulture), value, Texts, name, boxWidth: 72)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

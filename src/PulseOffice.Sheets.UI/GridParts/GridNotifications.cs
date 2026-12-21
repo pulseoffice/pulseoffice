@@ -29,6 +29,8 @@ internal sealed class GridNotifications(object sender)
 
     public event EventHandler<SheetGridView.PageBreakMove>? PageBreakMoved;
 
+    public event EventHandler<SlicerRequest>? SlicerRequested;
+
     public event EventHandler<CellAddress>? NoteEditRequested;
 
     public void Edit(CellAddress address) => EditRequested?.Invoke(sender, address);
@@ -56,6 +58,8 @@ internal sealed class GridNotifications(object sender)
     public void SelectedObject(PlacedObject? placed) => SelectedObjectChanged?.Invoke(sender, placed);
 
     public void FormControl(FormControlInteractionEventArgs change) => FormControlChanged?.Invoke(sender, change);
+
+    public void Slicer(SlicerRequest request) => SlicerRequested?.Invoke(sender, request);
 
     public void Freeform(FreeformCompletedEventArgs completed) => FreeformCompleted?.Invoke(sender, completed);
 

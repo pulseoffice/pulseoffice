@@ -90,7 +90,7 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         ]),
         ("link",
         [
-            "update-links", "range-link-update",
+            "update-links", "range-link-update", "range-link-source", "range-link-break",
         ]),
         ("comment",
         [

@@ -75,7 +75,7 @@ public sealed class SharedComponentsA1Tests
     public Task MeasureFieldStepsWithKeysWheelAndScrubAndWarns() => Session.Dispatch(() =>
     {
         var texts = new TextCatalog(UiLanguage.English);
-        var field = new MeasureField(Entry("pt", 0, 100, 1), 10, texts, Metrics, accessibleName: "Indent");
+        var field = new MeasureField(Entry("pt", 0, 100, 1), 10, texts, accessibleName: "Indent");
         var window = new Window { Content = field };
         window.Show();
         var box = field.GetVisualDescendants().OfType<TextBox>().Single();
@@ -193,7 +193,7 @@ public sealed class SharedComponentsA1Tests
             new IconChoice("left", "folio.paragraph.alignLeft", "Left"),
             new IconChoice("center", "folio.paragraph.alignCenter", "Center"),
             new IconChoice("right", "folio.paragraph.alignRight", "Right"),
-        ], null, Metrics, "Alignment", selected: 0);
+        ], null, "Alignment", selected: 0);
         var window = new Window { Content = group };
         window.Show();
         var changes = new List<int>();
@@ -221,7 +221,7 @@ public sealed class SharedComponentsA1Tests
         [
             new IconChoice("100", string.Empty, "1"),
             new IconChoice("150", string.Empty, "1.5"),
-        ], new IconCatalog(), Metrics, "Line spacing", selected: 0, showLabels: true);
+        ], new IconCatalog(), "Line spacing", selected: 0, showLabels: true);
         var window = new Window { Content = group };
         window.Show();
 
@@ -237,7 +237,7 @@ public sealed class SharedComponentsA1Tests
         [
             new Swatch("red", "Red", "#FF0000"),
             new Swatch("bad", "Bad", "#FFC7CE") { Foreground = "#9C0006", Sample = "Ab" },
-        ], texts, Metrics, "Style", selectedKey: "red");
+        ], texts, "Style", selectedKey: "red");
         var window = new Window { Content = strip };
         window.Show();
         var changes = 0;

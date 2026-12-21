@@ -13,12 +13,9 @@ public sealed class StepButtons : Border
     private const double ButtonWidth = 20;
     private const double ChevronSize = 9;
 
-    private readonly DesignTokens.Metrics _metrics;
-
-    public StepButtons(DesignTokens.Metrics metrics, Action<int> step, string? increaseName = null, string? decreaseName = null)
+    public StepButtons(Action<int> step, string? increaseName = null, string? decreaseName = null)
     {
         ArgumentNullException.ThrowIfNull(step);
-        _metrics = metrics;
         BorderThickness = new Thickness(1, 0, 0, 0);
         Child = new StackPanel
         {
@@ -37,7 +34,6 @@ public sealed class StepButtons : Border
         var button = new Button
         {
             Width = ButtonWidth,
-            Height = (_metrics.ControlHeight - 2) / 2,
             Padding = new Thickness(0),
             CornerRadius = new CornerRadius(0),
             BorderThickness = new Thickness(0),
@@ -45,7 +41,7 @@ public sealed class StepButtons : Border
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
             Content = new IconView(chevron, ChevronSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
-        };
+        }.Sized(Avalonia.Controls.Button.HeightProperty, m => (m.ControlHeight - 2) / 2);
         button.Classes.Add("ribbon");
         if (name is { Length: > 0 }) AutomationProperties.SetName(button, name);
         button.Click += (_, _) => run();

@@ -29,18 +29,15 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
         ArgumentNullException.ThrowIfNull(texts);
         ArgumentNullException.ThrowIfNull(icons);
 
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
-
         var heading = new TextBlock
         {
             Text = Heading(dialogTitle, request.Label),
-            FontSize = Math.Max(9, metrics.FontSizeSmall - 1),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxWidth = 280,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _entry = new TextBox
         {
@@ -56,28 +53,25 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
         _error = new TextBlock
         {
             Text = texts["range.invalid"],
-            FontSize = metrics.FontSizeSmall,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
-        _done = Action(icons, "ui.check", texts["referencePick.done"], metrics, primary: true);
+        _done = Action(icons, "ui.check", texts["referencePick.done"], primary: true);
         _done.Click += (_, _) => Commit();
 
-        var cancel = Action(icons, "ui.close", texts["referencePick.cancel"], metrics, primary: false);
+        var cancel = Action(icons, "ui.close", texts["referencePick.cancel"], primary: false);
         cancel.Click += (_, _) => Cancel();
 
         var hint = new TextBlock
         {
             Text = texts["referencePick.hint"],
-            FontSize = metrics.FontSizeSmall,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingMedium,
             Children = { heading, _entry, _done, cancel },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         var accent = new Border { Height = 3 };
         accent.Bind(Border.BackgroundProperty, accent.GetResourceObservable("PulseAccent"));
@@ -85,25 +79,22 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
         var body = new StackPanel
         {
             Spacing = 2,
-            Margin = new Thickness(metrics.SpacingLarge, metrics.SpacingMedium, metrics.SpacingMedium, metrics.SpacingMedium),
             Children = { row, _error, hint },
-        };
+        }.Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge, m.SpacingMedium, m.SpacingMedium, m.SpacingMedium));
 
         var frame = new Border
         {
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             ClipToBounds = true,
             BorderThickness = new Thickness(1),
             Child = new StackPanel { Children = { accent, body } },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         Content = new Border
         {
             Child = frame,
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             BoxShadow = BoxShadows.Parse("0 12 32 -8 #3D000000"),
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
 
         Check();
     }
@@ -179,20 +170,20 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
         return clean.Length == 0 ? label : clean + " · " + label;
     }
 
-    private Button Action(IIconCatalog icons, string iconKey, string tip, DesignTokens.Metrics metrics, bool primary)
+    private Button Action(IIconCatalog icons, string iconKey, string tip, bool primary)
     {
         var button = new Button
         {
-            Width = metrics.ControlHeight + 4,
-            Height = metrics.ControlHeight + 4,
             Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Content = icons.Find(iconKey) is { } geometry
-                ? new IconView(geometry, metrics.IconSize)
+                ? new IconView(geometry, m => m.IconSize)
                 : new TextBlock { Text = primary ? "✓" : "✕" },
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight + 4)
+            .Sized(Button.HeightProperty, m => m.ControlHeight + 4);
 
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");
         ToolTip.SetTip(button, tip);

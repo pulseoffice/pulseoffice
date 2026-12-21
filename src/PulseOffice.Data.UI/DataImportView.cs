@@ -24,7 +24,6 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
     private readonly IDataTableLoader _loader;
     private readonly ITextCatalog _texts;
     private readonly IDiagnosticTexts _diagnostics;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly IDialogParts _parts;
 
     private readonly ListBox _connection = new();
@@ -54,7 +53,6 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         ITextCatalog texts,
         IDiagnosticTexts diagnostics,
         IIconCatalog? icons = null,
-        InterfaceDensity density = InterfaceDensity.Compact,
         IDatabaseProviderNames? providerNames = null,
         bool stacked = false)
     {
@@ -66,8 +64,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
         _icons = icons;
-        _metrics = DesignTokens.For(density);
-        _parts = new DialogParts(_metrics, icons);
+        _parts = new DialogParts(icons);
         _preview = new DataPreviewControl(new DataTableRenderer(texts));
 
         Content = Build();
@@ -84,21 +81,19 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         if (_stacked)
         {
             sidebar.Height = 150;
-            _outcome.FontSize = _metrics.FontSizeSmall;
+            _outcome.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
             _outcome.TextWrapping = TextWrapping.Wrap;
             _outcome.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
             var query = QueryArea();
-            query.Height = 420;
-            return new StackPanel { Spacing = _metrics.SpacingMedium, Children = { sidebar, query, _outcome } };
+            query.Sized(Control.HeightProperty, m => 420 * m.DialogScale);
+            return new StackPanel { Children = { sidebar, query, _outcome } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         }
 
         var layout = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("200,*"),
             RowDefinitions = new RowDefinitions("*,Auto"),
-            ColumnSpacing = _metrics.SpacingMedium,
-            Height = 420,
-        };
+        }.Sized(Grid.HeightProperty, m => 420 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         Grid.SetColumn(sidebar, 0);
         Grid.SetRowSpan(sidebar, 2);
@@ -106,8 +101,8 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         var queryArea = QueryArea();
         Grid.SetColumn(queryArea, 1);
 
-        _outcome.FontSize = _metrics.FontSizeSmall;
-        _outcome.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
+        _outcome.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
+        _outcome.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         _outcome.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         Grid.SetColumn(_outcome, 1);
@@ -130,7 +125,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         _connection.SelectionChanged += async (_, _) => await ListTablesAsync().ConfigureAwait(true);
 
         Grid.SetRow(caption, 0);
-        var connections = new PanelListFrame(_metrics, _connection);
+        var connections = new PanelListFrame(_connection);
         Grid.SetRow(connections, 1);
 
         layout.Children.Add(caption);
@@ -156,10 +151,10 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         };
 
         var sqlCaption = _parts.Caption(_texts["data.import.sql"]);
-        sqlCaption.Margin = new Thickness(0, _metrics.SpacingMedium, 0, _metrics.SpacingSmall / 2);
+        sqlCaption.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, m.SpacingSmall / 2));
 
         _sql.FontFamily = new FontFamily("Menlo, Consolas, monospace");
-        _sql.FontSize = _metrics.FontSize;
+        _sql.Sized(TextBox.FontSizeProperty, m => m.FontSize);
 
         var load = new Button { Content = _texts["data.import.load"] };
         load.Classes.Add("dialogQuiet");
@@ -168,9 +163,9 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingMedium,
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
 
         _headers.Content = _texts["data.import.headers"];
         _headers.VerticalAlignment = VerticalAlignment.Center;
@@ -180,21 +175,20 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         actions.Children.Add(_advanceHint);
 
         var previewCaption = _parts.Caption(_texts["data.import.preview"]);
-        previewCaption.Margin = new Thickness(0, _metrics.SpacingMedium, 0, _metrics.SpacingSmall / 2);
+        previewCaption.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, m.SpacingSmall / 2));
 
         var plate = new Border
         {
             Child = _preview,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         plate.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         plate.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         plate.ClipToBounds = true;
 
         Grid.SetRow(tables, 0);
-        var tableFrame = new PanelListFrame(_metrics, _tables);
+        var tableFrame = new PanelListFrame(_tables);
         Grid.SetRow(tableFrame, 1);
         Grid.SetRow(sqlCaption, 2);
         Grid.SetRow(_sql, 3);

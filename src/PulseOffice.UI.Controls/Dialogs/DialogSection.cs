@@ -8,28 +8,29 @@ namespace PulseOffice.UI.Controls.Dialogs;
 
 public sealed class DialogSection : UserControl
 {
-    private readonly DesignTokens.Metrics _metrics;
     private readonly StackPanel _rows;
     private readonly List<DialogRow> _all = [];
 
-    public DialogSection(string? title, DesignTokens.Metrics metrics)
+    private Func<DesignTokens.Metrics, double> _spacing = m => m.SpacingMedium;
+
+    public DialogSection(string? title)
     {
-        _metrics = metrics;
         Title = string.IsNullOrWhiteSpace(title) ? null : title;
 
-        _rows = new StackPanel { Spacing = metrics.SpacingMedium };
-        var layout = new StackPanel { Spacing = metrics.SpacingSmall };
+        _rows = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (Title is not null)
         {
             Caption = new TextBlock
             {
                 Text = Title.ToUpperInvariant(),
-                FontSize = Math.Max(9, metrics.FontSizeSmall - 1),
                 FontWeight = Avalonia.Media.FontWeight.SemiBold,
                 LetterSpacing = 0.6,
-                Margin = new Thickness(0, 0, 0, metrics.SpacingSmall / 2),
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
             AutomationProperties.SetName(this, Title);
             layout.Children.Add(Caption);
         }
@@ -44,19 +45,18 @@ public sealed class DialogSection : UserControl
 
     public IReadOnlyList<DialogRow> Rows => _all;
 
-    public double RowSpacing
+    public double RowSpacing => _rows.Spacing;
+
+    public void SpaceRows(Func<DesignTokens.Metrics, double> spacing)
     {
-        get => _rows.Spacing;
-        set
-        {
-            _rows.Spacing = value;
-            SpaceChecks();
-        }
+        _spacing = spacing ?? throw new ArgumentNullException(nameof(spacing));
+        _rows.Sized(StackPanel.SpacingProperty, spacing);
+        SpaceChecks();
     }
 
     public DialogRow Add(string? label, Control editor, DialogRowKind kind = DialogRowKind.Labelled,
         double editorWidth = DialogLayoutMeasures.EditorWidth, bool alignTop = false) =>
-        Add(new DialogRow(label, editor, _metrics, kind, editorWidth, alignTop));
+        Add(new DialogRow(label, editor, kind, editorWidth, alignTop));
 
     public DialogRow Add(DialogRow row)
     {
@@ -71,7 +71,7 @@ public sealed class DialogSection : UserControl
     {
         for (var index = 1; index < _all.Count; index++)
             if (_all[index].Editor is CheckBox && _all[index - 1].Editor is CheckBox)
-                _all[index].Margin = new Thickness(0, _metrics.SpacingSmall / 2 - _rows.Spacing, 0, 0);
+                _all[index].Sized(DialogRow.MarginProperty, m => new Thickness(0, m.SpacingSmall / 2 - _spacing(m), 0, 0));
     }
 
     public double LabelWidth => _all.Count == 0 ? 0 : _all.Max(row => row.LabelWidth);
@@ -81,7 +81,7 @@ public sealed class DialogSection : UserControl
         var widest = 0.0;
         foreach (var row in _all)
         {
-            var width = row.Kind == DialogRowKind.Wide ? row.EditorWidth : labelWidth + _metrics.SpacingMedium + row.EditorWidth;
+            var width = row.Kind == DialogRowKind.Wide ? row.EditorWidth : labelWidth + InterfaceMetrics.GetCurrent(this).SpacingMedium + row.EditorWidth;
             widest = Math.Max(widest, width);
         }
 

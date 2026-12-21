@@ -22,7 +22,6 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     private readonly Presentation _deck = state.Deck;
     private readonly DeckActions _actions = state.Actions;
     private readonly ITextCatalog _texts = state.Texts;
-    private readonly DesignTokens.Metrics _metrics = state.Metrics;
     private readonly ISlideRenderer _renderer = renderer;
     private readonly DeckSlideTiles _tiles = new(state, renderer, stillImages);
     private readonly DeckMasterViews _masters = masters;
@@ -57,10 +56,10 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     {
         if (_sorterStrip is null || _sorterView is null)
         {
-            _sorterStrip = new SlideSorterStrip(new Thickness(_metrics.SpacingLarge), SorterFrame, sectionHeaders, stripLayout,
-                () => sizes.SorterSlide, new Thickness(_metrics.SpacingSmall), (double)_deck.Size.Height.Value / _deck.Size.Width.Value);
+            _sorterStrip = new SlideSorterStrip(m => new Thickness(m.SpacingLarge), SorterFrame, sectionHeaders, stripLayout,
+                () => sizes.SorterSlide, m => new Thickness(m.SpacingSmall), (double)_deck.Size.Height.Value / _deck.Size.Width.Value);
             _drag = new SlideDragSession(sectionHeaders, _deck, _actions, horizontal: true) { Companions = _state.DraggedSlides };
-            _sorterView = new SlideSorterView(_sorterStrip, _metrics, _texts["deck.sorter.size"], sizes);
+            _sorterView = new SlideSorterView(_sorterStrip, _texts["deck.sorter.size"], sizes);
         }
         _sorterStrip.Update(_deck, _state.Current);
         var live = _sorterStrip.Frames.OfType<PulseOffice.UI.Controls.Panels.ViewportLazySlot>().Where(slot => slot.IsRealized).Select(slot => slot.Content).OfType<Border>().ToHashSet();
@@ -102,13 +101,12 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         {
             Deck = _deck,
             Size = _deck.Size, DeckTheme = _deck.Theme, Master = _deck.Master,
-            Padding = _metrics.SpacingLarge,
-        };
+        }.Sized(SlideView.PaddingProperty, m => m.SpacingLarge);
         canvas.Chrome = _state.ChromeFor(_state.Current);
         canvas.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, _state.Current);
         canvas.Show(_state.Current);
 
-        var pane = new DeckNotesPane(_texts, _metrics, 160, 320) { Margin = new Thickness(_metrics.SpacingLarge) };
+        var pane = new DeckNotesPane(_texts, 160, 320).Sized(DeckNotesPane.MarginProperty, m => new Thickness(m.SpacingLarge));
         if (_state.Current is { } shown) pane.WithNavigation(_deck.IndexOf(shown), _deck.Slides.Count, _host.GoToSlide);
         var notes = pane.Box;
         notes.Text = _state.Current?.Notes ?? string.Empty;
@@ -130,11 +128,10 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     public Control OutlinePane()
     {
         if (_outlineEditor is { } shown && shown.IsKeyboardFocusWithin && shown.Parent is Control pane) return pane;
-        var editor = new DeckOutlineEditor(_metrics, _texts["command.deck.view.outline.title"])
+        var editor = new DeckOutlineEditor(_texts["command.deck.view.outline.title"])
         {
             Text = BuildOutlineText(),
-            Margin = new Thickness(_metrics.SpacingSmall, 0, _metrics.SpacingMedium, _metrics.SpacingMedium),
-        };
+        }.Sized(DeckOutlineEditor.MarginProperty, m => new Thickness(m.SpacingSmall, 0, m.SpacingMedium, m.SpacingMedium));
         editor.LostFocus += (_, _) => ApplyOutline(editor.Text ?? string.Empty);
         editor.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {

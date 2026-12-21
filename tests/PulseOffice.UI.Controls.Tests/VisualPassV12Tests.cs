@@ -161,7 +161,7 @@ public sealed class VisualPassV12Tests
     [Fact]
     public Task A_choice_list_shows_every_option_whole() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var built = new ChoiceListField("issue", "Issues", ["One", "Two"], 1).Create(new TextCatalog(UiLanguage.English), Metrics);
+        var built = new ChoiceListField("issue", "Issues", ["One", "Two"], 1).Create(new TextCatalog(UiLanguage.English));
         var window = Shown(built.Editor);
 
         Assert.Equal(1, built.Read());

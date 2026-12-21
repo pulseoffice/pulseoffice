@@ -39,6 +39,16 @@ public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts, IAbo
         new("about.credit.dictionary.de", "GPL-2.0 or GPL-3.0"),
         new("about.credit.dictionary.es", "GPL-3.0, LGPL-3.0 or MPL-1.1"),
         new("about.credit.dictionary.fr", "MPL-2.0"),
+        new("about.credit.thesaurus.en", "Princeton WordNet 3.0 licence"),
+        new("about.credit.thesaurus.it", "GPL-3.0"),
+        new("about.credit.thesaurus.de", "LGPL-2.1 or later"),
+        new("about.credit.thesaurus.es", "LGPL-2.1 or later"),
+        new("about.credit.thesaurus.fr", "LGPL-2.1 or later"),
+        new("about.credit.hyphenation.en", "LGPL-2.1 or later"),
+        new("about.credit.hyphenation.it", "LGPL-2.1"),
+        new("about.credit.hyphenation.de", "LGPL-2.1 or later"),
+        new("about.credit.hyphenation.es", "GPL-3.0 or later"),
+        new("about.credit.hyphenation.fr", "LGPL-2.1 or later"),
         new("about.credit.autocorrect", "MPL-2.0"),
     ];
 

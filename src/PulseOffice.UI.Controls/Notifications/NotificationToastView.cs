@@ -23,13 +23,12 @@ public sealed class NotificationToastView : Border
     private readonly Animation _shake;
 
     public NotificationToastView(
-        NotificationEntry entry, IIconCatalog icons, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+        NotificationEntry entry, IIconCatalog icons, ITextCatalog texts)
     {
         Entry = entry ?? throw new ArgumentNullException(nameof(entry));
         ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(texts);
 
-        var metrics = DesignTokens.For(density);
         var look = new NotificationLook();
         var tone = look.Tone(entry.Notification.Severity);
 
@@ -37,7 +36,7 @@ public sealed class NotificationToastView : Border
         MinWidth = 280;
         MaxWidth = 520;
         HorizontalAlignment = HorizontalAlignment.Center;
-        CornerRadius = new CornerRadius(metrics.RadiusSoft);
+        this.Sized(NotificationToastView.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         BorderThickness = new Thickness(1);
         ClipToBounds = false;
         BoxShadow = BoxShadows.Parse("0 12 32 -8 #40000000");
@@ -61,32 +60,32 @@ public sealed class NotificationToastView : Border
         var stripe = new Border
         {
             Width = 4,
-            CornerRadius = new CornerRadius(metrics.RadiusSoft, 0, 0, metrics.RadiusSoft),
-        }.Themed(BackgroundProperty, tone);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft, 0, 0, m.RadiusSoft)).Themed(BackgroundProperty, tone);
 
         var glyph = icons.Find(look.Icon(entry.Notification.Severity)) is { } geometry
             ? (Control)new IconView(geometry, 20).Themed(IconView.ForegroundProperty, tone)
             : new Border { Width = 20 };
         glyph.VerticalAlignment = VerticalAlignment.Top;
-        glyph.Margin = new Thickness(metrics.SpacingMedium, metrics.SpacingMedium, 0, metrics.SpacingMedium);
+        glyph.Sized(Control.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingMedium, 0, m.SpacingMedium));
 
         var message = new TextBlock
         {
             Text = entry.Notification.Message,
             TextWrapping = TextWrapping.Wrap,
-            FontSize = metrics.FontSize + 1,
-            LineHeight = metrics.LineHeight + 2,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(metrics.SpacingMedium, metrics.SpacingMedium, metrics.SpacingSmall, metrics.SpacingMedium),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1)
+            .Sized(TextBlock.LineHeightProperty, m => m.LineHeight + 2)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingMedium, m.SpacingSmall, m.SpacingMedium))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
         var trailing = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, metrics.SpacingSmall, metrics.SpacingSmall, metrics.SpacingSmall),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, m.SpacingSmall, m.SpacingSmall));
 
         if (entry.Notification.Action is { } action)
         {
@@ -96,9 +95,8 @@ public sealed class NotificationToastView : Border
                 Focusable = false,
                 Content = action.LabelIn(texts),
                 FontWeight = FontWeight.SemiBold,
-                Padding = new Thickness(metrics.SpacingMedium, 4),
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(Button.ForegroundProperty, tone);
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 4)).Themed(Button.ForegroundProperty, tone);
             ActionButton.Click += (_, _) => ActionRequested?.Invoke(this, action);
             trailing.Children.Add(ActionButton);
         }
@@ -107,12 +105,12 @@ public sealed class NotificationToastView : Border
         {
             Classes = { "dialogClose" },
             Focusable = false,
-            Width = metrics.ControlHeight,
-            Height = metrics.ControlHeight,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            Content = icons.Find("ui.close") is { } close ? new IconView(close, metrics.IconSize) : new TextBlock { Text = "✕" },
-        };
+            Content = icons.Find("ui.close") is { } close ? new IconView(close, m => m.IconSize) : new TextBlock { Text = "✕" },
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight)
+            .Sized(Button.HeightProperty, m => m.ControlHeight);
         ToolTip.SetTip(CloseButton, texts["notification.close"]);
         AutomationProperties.SetName(CloseButton, texts["notification.close"]);
         CloseButton.Click += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);

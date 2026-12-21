@@ -21,7 +21,6 @@ public sealed class AssetPickerView : UserControl, IDialogContent
     private readonly IAssetLibrary _library;
     private readonly IVectorOutlineReader _outlines;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly WrapPanel _results = new();
     private readonly TextBlock _summary = new();
     private readonly ComboBox _packs = new();
@@ -30,8 +29,7 @@ public sealed class AssetPickerView : UserControl, IDialogContent
 
     public AssetPickerView(
         IAssetLibrary library, ITextCatalog texts,
-        IVectorOutlineReader? outlines = null,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        IVectorOutlineReader? outlines = null)
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(texts);
@@ -39,13 +37,11 @@ public sealed class AssetPickerView : UserControl, IDialogContent
         _library = library;
         _texts = texts;
         _outlines = outlines ?? new VectorOutlineReader();
-        _metrics = DesignTokens.For(density);
 
         var search = new TextBox
         {
             PlaceholderText = texts["asset.search"],
-            FontSize = _metrics.FontSize,
-        };
+        }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
 
         Avalonia.Automation.AutomationProperties.SetName(search, texts["asset.search"]);
         Avalonia.Automation.AutomationProperties.SetName(_packs, texts["asset.allPacks"]);
@@ -64,15 +60,14 @@ public sealed class AssetPickerView : UserControl, IDialogContent
             .ToList();
 
         _packs.SelectedIndex = 0;
-        _packs.FontSize = _metrics.FontSize;
+        _packs.Sized(ComboBox.FontSizeProperty, m => m.FontSize);
         _packs.SelectionChanged += (_, _) => _ = ShowAsync(search.Text ?? string.Empty);
 
-        _summary.FontSize = _metrics.FontSizeSmall;
+        _summary.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _summary.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             Children =
             {
                 new Grid
@@ -83,15 +78,14 @@ public sealed class AssetPickerView : UserControl, IDialogContent
                 new ScrollViewer
                 {
                     Content = _results,
-                    Height = 320,
                     HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                },
+                }.Sized(ScrollViewer.HeightProperty, m => 320 * m.DialogScale),
                 _summary,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         Grid.SetColumn(_packs, 1);
-        _packs.Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0);
+        _packs.Sized(ComboBox.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
 
         Searched = ShowAsync(string.Empty);
     }
@@ -138,11 +132,11 @@ public sealed class AssetPickerView : UserControl, IDialogContent
         var button = new Button
         {
             Content = new AssetPreview(_outlines, asset) { Width = 32, Height = 32 },
-            Margin = new Thickness(_metrics.SpacingSmall / 2),
-            Padding = new Thickness(_metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             [ToolTip.TipProperty] = asset.Name,
-        };
+        }
+            .Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall / 2))
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         Avalonia.Automation.AutomationProperties.SetName(button, asset.Name);
         button.Click += (_, _) => Completed?.Invoke(this, asset);

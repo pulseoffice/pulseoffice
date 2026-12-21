@@ -32,7 +32,9 @@ public sealed class XlsxWriter
     private readonly XlsxPageSetupCodec _pages = new();
     private readonly OoxmlProtectionKeys _keys = new();
     private readonly XlsxPivotMapper _pivots = new();
+    private readonly XlsxSlicerMapper _slicers = new();
     private readonly XlsxQueryTableMapper _queries = new();
+    private readonly XlsxRevisionWriter _revisions = new();
 
     public XlsxWriter()
         : this(new SignatureLineImage())
@@ -187,7 +189,7 @@ public sealed class XlsxWriter
 
         _formulas.Write(workbookPart, workbook);
         _queries.Write(workbookPart, workbook, parts);
-        _pivots.Write(workbookPart, workbook, parts, context.Styles);
+        _slicers.Write(workbookPart, workbook, parts, _pivots.Write(workbookPart, workbook, parts, context.Styles));
         if (context.UsesDynamicArrays) new XlsxDynamicArrays().Write(workbookPart);
 
         var sharedStringPart = workbookPart.AddNewPart<SharedStringTablePart>();
@@ -199,6 +201,7 @@ public sealed class XlsxWriter
         if (context.Conditionals.HasFormats) stylePart.Stylesheet.AppendChild(context.Conditionals.Build());
         stylePart.Stylesheet.Save();
 
+        _revisions.Write(workbookPart, workbook);
         new OoxmlCorePropertiesMapper().Write(document, workbook.Properties);
         if (workbook.Properties.Language is null && workbook.DefaultLanguage is { } language) document.PackageProperties.Language = language;
         workbookPart.Workbook.Save();

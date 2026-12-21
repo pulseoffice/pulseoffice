@@ -7,7 +7,7 @@ public interface IDocumentFormatFamily
     bool IsTemplate(string? path);
 }
 
-public sealed class DocumentFormatFamily : IDocumentFormatFamily
+public sealed class DocumentFormatFamily(IDefaultSaveFormat defaults) : IDocumentFormatFamily
 {
     private const string OpenDocument = "ODF";
     private const string OfficeOpenXml = "OOXML";
@@ -24,7 +24,7 @@ public sealed class DocumentFormatFamily : IDocumentFormatFamily
 
     public string Of(string? path)
     {
-        if (string.IsNullOrEmpty(path)) return OpenDocument;
+        if (string.IsNullOrEmpty(path)) return defaults.PrefersOfficeOpenXml ? OfficeOpenXml : OpenDocument;
         var extension = Path.GetExtension(path);
         if (_openDocument.Contains(extension)) return OpenDocument;
         if (_officeOpenXml.Contains(extension)) return OfficeOpenXml;

@@ -8,11 +8,9 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Charts;
 
-public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics metrics, CultureInfo culture)
+public sealed class ChartEditorFields(ITextCatalog texts, CultureInfo culture)
 {
     public ITextCatalog Texts { get; } = texts ?? throw new ArgumentNullException(nameof(texts));
-
-    public DesignTokens.Metrics Metrics { get; } = metrics;
 
     public CultureInfo Culture { get; } = culture ?? throw new ArgumentNullException(nameof(culture));
 
@@ -23,7 +21,7 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
     public TextBlock Label(string key)
     {
         var label = _fitted.Words(Texts[key]);
-        label.FontSize = Metrics.FontSizeSmall;
+        label.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         return label.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
     }
 
@@ -35,7 +33,7 @@ public sealed class ChartEditorFields(ITextCatalog texts, DesignTokens.Metrics m
 
     public Control Pair(Control first, Control second)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = Metrics.SpacingSmall };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(second, 1);
         first.VerticalAlignment = VerticalAlignment.Bottom;
         second.VerticalAlignment = VerticalAlignment.Bottom;

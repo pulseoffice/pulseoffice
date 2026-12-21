@@ -24,7 +24,7 @@ public sealed class HeaderFooterZonesEditor : UserControl
 
     public HeaderFooterZonesEditor(
         string title, HeaderFooterZones initial, IReadOnlyList<HeaderFooterField> fields, IReadOnlyList<HeaderFooterPreset> presets,
-        IHeaderFooterTokens tokens, IIconCatalog? icons, ITextCatalog texts, DesignTokens.Metrics metrics)
+        IHeaderFooterTokens tokens, IIconCatalog? icons, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(initial);
         ArgumentNullException.ThrowIfNull(texts);
@@ -35,7 +35,7 @@ public sealed class HeaderFooterZonesEditor : UserControl
         var keys = new[] { "headerFooter.left", "headerFooter.center", "headerFooter.right" };
         var values = new[] { initial.Left, initial.Center, initial.Right };
         _zones = new TextBox[3];
-        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = metrics.SpacingSmall };
+        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         for (var index = 0; index < 3; index++)
         {
             var zone = new TextBox
@@ -45,10 +45,9 @@ public sealed class HeaderFooterZonesEditor : UserControl
                 AcceptsReturn = true,
                 TextWrapping = TextWrapping.Wrap,
                 Height = 54,
-                FontSize = metrics.FontSize,
                 TextAlignment = index switch { 0 => TextAlignment.Left, 1 => TextAlignment.Center, _ => TextAlignment.Right },
                 VerticalContentAlignment = VerticalAlignment.Top,
-            };
+            }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
             AutomationProperties.SetName(zone, title + " — " + texts[keys[index]]);
             var captured = zone;
             zone.GotFocus += (_, _) => _target = captured;
@@ -70,8 +69,7 @@ public sealed class HeaderFooterZonesEditor : UserControl
             PlaceholderText = texts["headerFooter.presets"],
             MinWidth = 180,
             HorizontalAlignment = HorizontalAlignment.Right,
-            FontSize = metrics.FontSizeSmall + 0.5,
-        };
+        }.Sized(ComboBox.FontSizeProperty, m => m.FontSizeSmall + 0.5);
         AutomationProperties.SetName(_presetBox, title + " — " + texts["headerFooter.presets"]);
         _presetBox.SelectionChanged += (_, _) =>
         {
@@ -83,11 +81,10 @@ public sealed class HeaderFooterZonesEditor : UserControl
         var caption = new TextBlock
         {
             Text = title.ToUpper(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = metrics.FontSizeSmall - 0.5,
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         head.Children.Add(caption);
@@ -99,7 +96,7 @@ public sealed class HeaderFooterZonesEditor : UserControl
         {
             var face = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
             if (icons?.Find(field.Icon) is { } glyph) face.Children.Add(new IconView(glyph, 14) { VerticalAlignment = VerticalAlignment.Center });
-            face.Children.Add(new TextBlock { Text = field.Label, FontSize = metrics.FontSizeSmall + 0.5, VerticalAlignment = VerticalAlignment.Center });
+            face.Children.Add(new TextBlock { Text = field.Label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5));
             var button = new Button { Content = face, Padding = new Thickness(8, 3), Focusable = true };
             button.Classes.Add("dialogQuiet");
             AutomationProperties.SetName(button, texts.Format("headerFooter.insert", field.Label));
@@ -112,9 +109,8 @@ public sealed class HeaderFooterZonesEditor : UserControl
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             Children = { head, band, inserts },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
     }
 
     public event EventHandler? Changed;

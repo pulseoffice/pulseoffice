@@ -47,9 +47,9 @@ public sealed class PasteSpecialView : UserControl, IDialogContent, IDialogFoote
         _transpose = kit.Check("dialog.pasteSpecial.transpose", start.Transpose);
         _summary = kit.Note();
 
-        Sketch = new PasteSketchView(kit.Metrics, kit["paste.sketch.clipboard"], kit["paste.sketch.result"]);
+        Sketch = new PasteSketchView(kit["paste.sketch.clipboard"], kit["paste.sketch.result"]);
 
-        Layout = new TwoPaneDialogLayout(kit.Metrics) { Header = kit.Help("dialog.pasteSpecial.explanation"), Preview = Sketch };
+        Layout = new TwoPaneDialogLayout() { Header = kit.Help("dialog.pasteSpecial.explanation"), Preview = Sketch };
         Layout.AddSection(kit["paste.section.paste"]).Add(null, _parts, DialogRowKind.Wide);
         var operation = Layout.AddSection(kit["paste.section.operation"]);
         operation.Add(null, _operations, DialogRowKind.Wide);

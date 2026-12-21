@@ -39,7 +39,7 @@ public sealed class Round284FormulaBarPointingTests
         var writer = new LedgerCellWriter(Workbook, engine, new UndoStack(), status, texts, new PulseOffice.Shell.DocumentWorkspace(), grid,
             null, null, null, null);
         var editing = new LedgerCellEditing(Workbook, engine, grid, selection, new Canvas(), status, texts, writer,
-            null, new AutoInput(), DesignTokens.For(InterfaceDensity.Compact));
+            null, new AutoInput());
         selection.Changed += (_, _) => editing.TryPoint(selection.Range);
 
         editing.FormulaBox.Text = "=1+";

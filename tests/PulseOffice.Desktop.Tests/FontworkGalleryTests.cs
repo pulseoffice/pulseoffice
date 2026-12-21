@@ -146,13 +146,13 @@ public sealed class FontworkGalleryTests(HeadlessDesktopSession headless)
         var designer = Designer();
         designer.Text = "Wave";
 
-        var arch = Paint(new FontworkPreview(renderer, default), designer.Thumbnail(FontworkWarp.ArchUp));
-        var wave = Paint(new FontworkPreview(renderer, default), designer.Thumbnail(FontworkWarp.Wave));
+        var arch = Paint(new FontworkPreview(renderer, _ => default), designer.Thumbnail(FontworkWarp.ArchUp));
+        var wave = Paint(new FontworkPreview(renderer, _ => default), designer.Thumbnail(FontworkWarp.Wave));
         Assert.NotEqual(arch.Pixels, wave.Pixels);
         Assert.Contains(Enumerable.Range(0, arch.Width * arch.Height), index => Near(arch, index, 0x25, 0x63, 0xEB));
 
         designer.ChooseLook(1);
-        var red = Paint(new FontworkPreview(renderer, default), designer.Thumbnail(FontworkWarp.Wave));
+        var red = Paint(new FontworkPreview(renderer, _ => default), designer.Thumbnail(FontworkWarp.Wave));
         Assert.Contains(Enumerable.Range(0, red.Width * red.Height), index => Near(red, index, 0xDC, 0x26, 0x26));
 
         using var direct = new RenderTargetBitmap(new PixelSize(160, 60), new Vector(96, 96));

@@ -65,17 +65,16 @@ public sealed class TableStyleGalleryView : UserControl, IDialogContent, IDialog
     public event EventHandler<object?>? Completed;
 
     public TableStyleGalleryView(IReadOnlyList<TableLook> looks, ITextCatalog texts, ITableStyleGallery names, string? current, bool headerRow, TableBanding banding,
-        IGalleryNavigator navigator, InterfaceDensity density = InterfaceDensity.Compact)
+        IGalleryNavigator navigator)
     {
         ArgumentNullException.ThrowIfNull(looks);
         ArgumentNullException.ThrowIfNull(texts);
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(navigator);
-        var metrics = DesignTokens.For(density);
         _looks = looks;
         _selected = looks.FirstOrDefault(look => look.Key == current) ?? looks[0];
 
-        _options = new TableLookOptions(texts, headerRow, banding, metrics.FontSize, new Thickness(0, 0, metrics.SpacingLarge, metrics.SpacingSmall));
+        _options = new TableLookOptions(texts, headerRow, banding, m => new Thickness(0, 0, m.SpacingLarge, m.SpacingSmall));
 
         _gallery = new ThumbnailGallery<int>(
             [.. Enumerable.Range(0, looks.Count).Select(index => new ThumbnailGalleryItem<int>(index, names.Name(looks[index])))],
@@ -86,11 +85,10 @@ public sealed class TableStyleGalleryView : UserControl, IDialogContent, IDialog
                 TileWidth = 136,
                 ThumbnailHeight = 72,
                 TilePadding = new Thickness(5),
-                FrameRadius = metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = TilesPerRow,
                 AccessibleName = texts["table.style.explanation"],
-            },
-            metrics);
+            });
         _gallery.Select(IndexOfSelected());
         _gallery.SelectionChanged += (_, index) => _selected = _looks[index];
         _gallery.Invoked += (_, index) =>
@@ -105,25 +103,23 @@ public sealed class TableStyleGalleryView : UserControl, IDialogContent, IDialog
 
         _options.Changed += (_, _) => _gallery.RefreshThumbnails();
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], Confirm, primary: true);
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock
                 {
                     Text = texts["table.style.explanation"],
-                    FontSize = metrics.FontSize,
                     TextWrapping = TextWrapping.Wrap,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _gallery,
                 _options,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
     }
 
     public Control? Footer => _footer;

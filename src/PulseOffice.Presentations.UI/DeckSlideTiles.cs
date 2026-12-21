@@ -42,8 +42,6 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
 
     private const double VeilOpacity = 0.55;
 
-    private readonly DesignTokens.Metrics _metrics = state.Metrics;
-
     public SlideTile Create(Slide slide, int index)
     {
         var deck = state.Deck;
@@ -51,13 +49,13 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
         var number = new TextBlock
         {
             Text = (index + 1).ToString(CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
-            Width = Math.Ceiling(digits * _metrics.FontSizeSmall * DigitShare),
             TextAlignment = TextAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 2, _metrics.SpacingSmall, 0),
             TextDecorations = slide.Hidden ? _decorations.Strikethrough() : null,
-        };
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.WidthProperty, m => Math.Ceiling(digits * m.FontSizeSmall * DigitShare))
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 2, m.SpacingSmall, 0));
 
         SlideTile? tile = null;
         var deferred = new PulseOffice.UI.Controls.Panels.ViewportDeferredHost(() => Picture(tile!), (double)deck.Size.Height.Value / deck.Size.Width.Value);
@@ -71,11 +69,11 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
         var frame = new Border
         {
             Child = row,
-            Padding = new Thickness(_metrics.SpacingSmall / 2),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Background = Brushes.Transparent,
             Cursor = new Cursor(StandardCursorType.Hand),
-        };
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall / 2))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         tile = new SlideTile(slide, frame, edge, number, deferred);
         Mark(tile);
         return tile;

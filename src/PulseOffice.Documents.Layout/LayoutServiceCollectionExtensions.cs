@@ -17,6 +17,7 @@ public static class LayoutServiceCollectionExtensions
 
         services.TryAddSingleton(new LayoutOptions());
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IShapeTextInk, PulseOffice.Drawing.Shapes.ShapeTextInk>();
+        services.TryAddSingleton<IParagraphFillInk, ParagraphFillInk>();
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IShapeTextArea, PulseOffice.Drawing.Shapes.ShapeTextArea>();
         services.TryAddSingleton<IHyphenationPoints, NoHyphenation>();
         services.TryAddSingleton<IParagraphFlowSettings, ModelFlowSettings>();

@@ -15,7 +15,7 @@ public sealed class IssueFiveSheetTabTests
         var workbook = Workbook.CreateDefault();
         workbook.AddSheet("Hidden").IsHidden = true;
         workbook.AddSheet("Last");
-        var strip = new SheetTabStrip(DesignTokens.For(InterfaceDensity.Compact));
+        var strip = new SheetTabStrip();
         var chosen = new List<int>();
         strip.SheetChosen += (_, index) => chosen.Add(index);
         strip.Show(workbook.Sheets, 0);

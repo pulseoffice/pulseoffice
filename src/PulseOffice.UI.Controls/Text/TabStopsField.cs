@@ -58,10 +58,10 @@ public sealed class TabStopList(IEnumerable<TabStop> initial)
 
 public sealed record TabStopsField(string Key, string Label, IReadOnlyList<TabStop> Initial) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
         var list = new TabStopList(Initial);
-        var editor = new TabStopsControl(list, texts, metrics);
+        var editor = new TabStopsControl(list, texts);
         return new FormFieldEditor(editor, () => editor.Stops.ToList(), Labelled: false) { Observe = changed => list.Changed += (_, _) => changed() };
     }
 }
@@ -72,23 +72,20 @@ public sealed class TabStopsControl : UserControl
 
     private readonly TabStopList _list;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly StackPanel _rows = new();
     private readonly TabAlignment[] _alignments = [TabAlignment.Left, TabAlignment.Center, TabAlignment.Right, TabAlignment.Decimal];
     private readonly TabLeader[] _leaders = [TabLeader.None, TabLeader.Dots, TabLeader.Dashes, TabLeader.Underline];
 
-    public TabStopsControl(TabStopList list, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public TabStopsControl(TabStopList list, ITextCatalog texts)
     {
         _list = list ?? throw new ArgumentNullException(nameof(list));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
 
-        var layout = new StackPanel { Spacing = metrics.SpacingSmall };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         layout.Children.Add(Header());
         layout.Children.Add(new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             ClipToBounds = true,
             Child = new ScrollViewer
             {
@@ -96,10 +93,10 @@ public sealed class TabStopsControl : UserControl
                 HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                 Content = _rows,
             },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface));
 
-        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Next(), metrics, unit: "cm", boxWidth: 72);
+        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Next(), unit: "cm", boxWidth: 72);
         Avalonia.Automation.AutomationProperties.SetName(position, texts["tabs.position"]);
         var add = new Button { Content = texts["tabs.add"], VerticalAlignment = VerticalAlignment.Center };
         add.Classes.Add("dialogQuiet");
@@ -114,9 +111,8 @@ public sealed class TabStopsControl : UserControl
         layout.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             Children = { position, add, clear },
-        });
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall));
 
         _list.Changed += (_, _) => Rebuild();
         Rebuild();
@@ -137,14 +133,14 @@ public sealed class TabStopsControl : UserControl
         return grid;
     }
 
-    private Grid Columns() => new()
+    private Grid Columns() => new Grid
     {
         ColumnDefinitions = new ColumnDefinitions("96,*,*,56,Auto"),
-        ColumnSpacing = _metrics.SpacingSmall,
-        Margin = new Thickness(_metrics.SpacingSmall, 2),
-    };
+    }
+        .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall)
+        .Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, 2));
 
-    private TextBlock Caption(string text) => new TextBlock { Text = text, FontSize = _metrics.FontSizeSmall }
+    private TextBlock Caption(string text) => new TextBlock { Text = text }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
         .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private void Add(Grid grid, int column, Control control)
@@ -161,10 +157,11 @@ public sealed class TabStopsControl : UserControl
             _rows.Children.Add(new TextBlock
             {
                 Text = _texts["tabs.none"],
-                FontSize = _metrics.FontSizeSmall + 0.5,
-                Margin = new Thickness(_metrics.SpacingMedium),
                 TextWrapping = TextWrapping.Wrap,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             return;
         }
         for (var index = 0; index < _list.Stops.Count; index++) _rows.Children.Add(Row(index));
@@ -174,8 +171,8 @@ public sealed class TabStopsControl : UserControl
     {
         var stop = _list.Stops[index];
         var grid = Columns();
-        grid.MinHeight = 32;
-        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Math.Round(stop.Position / PointsPerCentimetre, 3), _metrics, unit: "cm", boxWidth: 64);
+        grid.Sized(Grid.MinHeightProperty, m => m.ControlHeight + 6);
+        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Math.Round(stop.Position / PointsPerCentimetre, 3), unit: "cm", boxWidth: 64);
         position.ValueCommitted += (_, value) => _list.Replace(index, stop with { Position = value * PointsPerCentimetre });
         var alignment = new ComboBox
         {
@@ -199,13 +196,12 @@ public sealed class TabStopsControl : UserControl
         var remove = new Button
         {
             Content = "✕",
-            Width = 28,
-            Height = 26,
             Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight + 2)
+            .Sized(Button.HeightProperty, m => m.ControlHeight).Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         remove.Classes.Add("dialogQuiet");
         ToolTip.SetTip(remove, _texts["list.remove"]);
         Avalonia.Automation.AutomationProperties.SetName(remove, _texts["list.remove"]);

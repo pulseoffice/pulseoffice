@@ -13,10 +13,10 @@ internal sealed class ShellPasteOptions
     private readonly PasteOptionsButton _button;
     private bool _controlAlone;
 
-    public ShellPasteOptions(IPasteOptionsOffer offer, IDocumentWorkspace workspace, ITextCatalog texts, IIconCatalog? icons, DesignTokens.Metrics metrics)
+    public ShellPasteOptions(IPasteOptionsOffer offer, IDocumentWorkspace workspace, ITextCatalog texts, IIconCatalog? icons)
     {
         _offer = offer;
-        _button = new PasteOptionsButton(offer, texts, icons, metrics);
+        _button = new PasteOptionsButton(offer, texts, icons);
         workspace.ActiveChanged += (_, _) => offer.Dismiss();
     }
 
@@ -24,7 +24,7 @@ internal sealed class ShellPasteOptions
 
     public void KeyDown(KeyEventArgs e)
     {
-        _controlAlone = e.Key is Key.LeftCtrl or Key.RightCtrl && e.KeyModifiers == KeyModifiers.Control;
+        _controlAlone = e.Key is Key.LeftCtrl or Key.RightCtrl && (e.KeyModifiers & ~KeyModifiers.Control) == KeyModifiers.None;
         if (e.Key == Key.Escape && _button.IsVisible) _offer.Dismiss();
     }
 

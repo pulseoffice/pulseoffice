@@ -99,6 +99,7 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
     {
         var xml = XElement.Parse(element.OuterXml);
         var ole = xml.Descendants(O + "OLEObject").FirstOrDefault();
+        if (string.Equals((string?)ole?.Attribute("Type"), "Link", StringComparison.OrdinalIgnoreCase)) return Linked(xml, ole!, context, paragraphId);
         if ((string?)ole?.Attribute(R + "id") is not { } id || !context.Part.TryGetPartById(id, out var part)) return null;
         using var stream = part.GetStream();
         using var buffer = new MemoryStream();
@@ -124,6 +125,26 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
                 : PackagedObjectKind.File,
         };
         return Inline(context, paragraphId, packaged, size);
+    }
+
+    private readonly OoxmlRangeLinkMapper _rangeLinks = new();
+    private readonly ExternalRelationshipIndex _externals = new();
+
+    private AnchoredObject? Linked(XElement xml, XElement ole, DocxReadContext context, string paragraphId)
+    {
+        var shape = xml.Descendants(V + "shape").FirstOrDefault();
+        if ((string?)shape?.Element(V + "imagedata")?.Attribute(R + "id") is not { } pictureId || !context.Part.TryGetPartById(pictureId, out var picture)) return null;
+        var link = ((string?)ole.Attribute("ProgID"))?.StartsWith("Excel.", StringComparison.OrdinalIgnoreCase) == true
+            && (string?)ole.Attribute(R + "id") is { } id && _externals.Of(context.Part, id) is { } external
+                ? _rangeLinks.FromTarget(external.Uri.OriginalString, (string?)ole.Attribute("UpdateMode") == "Always")
+                : null;
+        return Inline(context, paragraphId, new PulseOffice.Drawing.Assets.RasterImageObject
+        {
+            Id = context.Document.NextId("obj"),
+            Data = Bytes(picture),
+            MediaType = picture.ContentType,
+            RangeLink = link,
+        }, Size((string?)shape.Attribute("style")));
     }
 
     private byte[] Bytes(OpenXmlPart part)
@@ -257,6 +278,7 @@ public sealed class DocxFormControlCodec : DocxInlineObjectCodec
                 Name = tag[TagPrefix.Length..],
                 Label = properties.GetFirstChild<W.SdtAlias>()?.Val?.Value,
                 Items = items,
+                Dropdown = kind is FormControlKind.ListBox or FormControlKind.ComboBox,
                 Value = value,
                 FormatCode = format,
                 MultiLine = properties.GetFirstChild<W.SdtContentText>()?.MultiLine?.Value ?? false,

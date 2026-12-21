@@ -14,9 +14,9 @@ public sealed class PageTabStrip : TabStrip<string>
     private const double Indicator = 2.5;
     private const double IndicatorInset = 6;
 
-    public PageTabStrip(DesignTokens.Metrics metrics, IReadOnlyList<string>? titles = null, int selected = 0) : base(metrics)
+    public PageTabStrip(IReadOnlyList<string>? titles = null, int selected = 0)
     {
-        Height = metrics.ControlHeight + metrics.SpacingSmall + 2;
+        this.Sized(PageTabStrip.HeightProperty, m => m.ControlHeight + m.SpacingSmall + 2);
         HorizontalAlignment = HorizontalAlignment.Stretch;
         Reachable = true;
         Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand);

@@ -102,7 +102,8 @@ public static class FolioServiceCollectionExtensions
         services.AddDocumentIntake();
         services.AddSingleton<IFolioRichTransfer, FolioRichTransfer>();
         services.AddSingleton<Exchange.IFolioRangeTables, Exchange.FolioRangeTables>();
-        services.AddSingleton<PulseOffice.Shell.IRangeLinkProbe, FolioRangeLinkProbe>();
+        services.AddSingleton<IFolioRangeLinks, FolioRangeLinks>();
+        services.AddSingleton<PulseOffice.Shell.IRangeLinkHost>(provider => provider.GetRequiredService<IFolioRangeLinks>());
         services.AddSingleton<PulseOffice.Exchange.IExchangeParticipant, Exchange.FolioExchange>();
         PulseOffice.Exchange.ExchangeServiceCollectionExtensions.AddObjectExchange(services);
         services.TryAddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePasteChooser, PulseOffice.UI.Controls.Exchange.ExchangePasteChooser>();
@@ -236,7 +237,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<FolioMailMergeCommands>();
         services.AddSingleton<IMergeFileReader, MergeFileReader>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>(_ => new PulseOffice.UI.Controls.Forms.FormControlFieldEditor(
-            new PulseOffice.UI.Controls.Lists.ChoiceListPopup(), new PulseOffice.UI.Controls.Lists.ChoiceListPopup(new PulseOffice.UI.Controls.Lists.ContainsChoiceListFilter(), null, true)));
+            new PulseOffice.UI.Controls.Lists.ChoiceListPopup(takesKeyboard: true), new PulseOffice.UI.Controls.Forms.FieldTextPopup()));
         services.TryAddSingleton<PulseOffice.Formats.ILinkedFiles, PulseOffice.Formats.LinkedFiles>();
         services.AddSingleton<FolioMasterCommands>();
         services.AddSingleton<FolioToolViews>();
@@ -279,6 +280,8 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.Foundation.Text.IDelimitedText, PulseOffice.Foundation.Text.DelimitedText>();
         services.TryAddSingleton<PulseOffice.Charts.IDelimitedChartData, PulseOffice.Charts.DelimitedChartData>();
         services.TryAddSingleton<PulseOffice.Drawing.Assets.IRasterMediaTypes, PulseOffice.Drawing.Assets.RasterMediaTypes>();
+        services.TryAddSingleton<PulseOffice.Document.Forms.IFormControlCatalog, PulseOffice.Document.Forms.FormControlCatalog>();
+        services.TryAddSingleton<PulseOffice.Document.Forms.IFormFocusOrder, PulseOffice.Document.Forms.FormFocusOrder>();
         services.TryAddSingleton<PulseOffice.Document.Forms.IFormControlInteraction, PulseOffice.Document.Forms.FormControlInteraction>();
         services.AddSingleton<Scripting.IFolioFormEvents, Scripting.FolioFormEvents>();
         services.AddSingleton<FolioSpellingCommands>();
@@ -324,6 +327,7 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.Drawing.Assets.IImageExtents, PulseOffice.Drawing.Assets.ImageExtents>();
         services.AddSingleton<IFolioImages, FolioImages>();
         services.AddSingleton<PulseOffice.Documents.UI.Exchange.IFolioCellText, PulseOffice.Documents.UI.Exchange.FolioCellText>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Objects.IRangePictures, PulseOffice.UI.Controls.Objects.RangePictures>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Exchange.IExchangePictures, PulseOffice.UI.Controls.Exchange.ExchangePictures>();
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IContentFlipping, PulseOffice.Drawing.Shapes.ContentFlipping>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Objects.IImageContourTracer, PulseOffice.UI.Controls.Objects.ImageContourTracer>();

@@ -22,8 +22,8 @@ public sealed class SheetAutoSumTests
     {
         var sheet = Sheet((0, 0), (1, 0), (2, 0), (5, 0), (5, 1));
 
-        Assert.Equal("SUM(A1:A3)", Assert.Single(_autoSum.Plan(sheet, CellRange.Single(new CellAddress(3, 0)))).Formula);
-        Assert.Equal("SUM(A6:B6)", Assert.Single(_autoSum.Plan(sheet, CellRange.Single(new CellAddress(5, 2)))).Formula);
+        Assert.Equal("=SUM(A1:A3)", Assert.Single(_autoSum.Plan(sheet, CellRange.Single(new CellAddress(3, 0)))).Formula);
+        Assert.Equal("=SUM(A6:B6)", Assert.Single(_autoSum.Plan(sheet, CellRange.Single(new CellAddress(5, 2)))).Formula);
         Assert.Empty(_autoSum.Plan(sheet, CellRange.Single(new CellAddress(9, 9))));
     }
 
@@ -34,6 +34,6 @@ public sealed class SheetAutoSumTests
         var plan = _autoSum.Plan(sheet, new CellRange(new CellAddress(0, 0), new CellAddress(1, 2)));
 
         Assert.Equal([new CellAddress(2, 0), new CellAddress(2, 2)], plan.Select(p => p.Target));
-        Assert.Equal("SUM(C1:C2)", plan[1].Formula);
+        Assert.Equal("=SUM(C1:C2)", plan[1].Formula);
     }
 }

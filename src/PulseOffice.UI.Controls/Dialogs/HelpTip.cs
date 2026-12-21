@@ -59,7 +59,7 @@ public sealed class HelpTip : UserControl
 {
     private readonly Button? _more;
 
-    public HelpTip(string text, ITextCatalog texts, DesignTokens.Metrics metrics, IHelpTextSplitter? splitter = null)
+    public HelpTip(string text, ITextCatalog texts, IHelpTextSplitter? splitter = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
@@ -68,10 +68,9 @@ public sealed class HelpTip : UserControl
         var summary = new TextBlock
         {
             Text = Help.Summary,
-            FontSize = metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         if (!Help.HasDetails)
         {
@@ -82,17 +81,13 @@ public sealed class HelpTip : UserControl
         var details = new TextBlock
         {
             Text = Help.Details,
-            FontSize = metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 360,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
         var name = texts["help.more"];
         _more = new Button
         {
-            Width = 18,
-            Height = 18,
-            MinHeight = 18,
             Padding = new Thickness(0),
             CornerRadius = new CornerRadius(9),
             BorderThickness = new Thickness(1),
@@ -102,21 +97,22 @@ public sealed class HelpTip : UserControl
             Content = new TextBlock
             {
                 Text = "?",
-                FontSize = metrics.FontSize - 1,
                 FontWeight = FontWeight.SemiBold,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize - 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             Flyout = new Flyout
             {
                 Placement = PlacementMode.BottomEdgeAlignedLeft,
                 Content = new TextBlock
                 {
                     Text = Help.Details,
-                    FontSize = metrics.FontSize,
                     TextWrapping = TextWrapping.Wrap,
                     MaxWidth = 360,
-                },
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
             },
-        }.Themed(Button.BorderBrushProperty, Palette.Keys.Border)
+        }
+            .Sized(Button.WidthProperty, m => m.IconSize + 2)
+            .Sized(Button.HeightProperty, m => m.IconSize + 2)
+            .Sized(Button.MinHeightProperty, m => m.IconSize + 2).Themed(Button.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Button.BackgroundProperty, Palette.Keys.SurfaceSunken);
         _more.Classes.Add("helpTip");
         AutomationProperties.SetName(_more, name);
@@ -124,7 +120,7 @@ public sealed class HelpTip : UserControl
         ToolTip.SetTip(_more, details);
         ToolTip.SetShowDelay(_more, 150);
 
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall, HorizontalAlignment = HorizontalAlignment.Left };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), HorizontalAlignment = HorizontalAlignment.Left }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(_more, 1);
         summary.MaxWidth = 560;
         row.Children.Add(summary);

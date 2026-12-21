@@ -30,41 +30,48 @@ public static class DesignTokens
 
     public static Metrics For(InterfaceDensity density) => density switch
     {
-        InterfaceDensity.Comfortable => new Metrics(
-            TitleBarHeight: 40, StatusBarHeight: 26,
-            RowHeight: 30, ControlHeight: 30, IconSize: 18,
-            SpacingSmall: 6, SpacingMedium: 12, SpacingLarge: 20,
-            FontSize: 13, RadiusTight: 5, RadiusSoft: 14),
-
-        InterfaceDensity.Touch => new Metrics(
-            TitleBarHeight: 48, StatusBarHeight: 32,
-            RowHeight: 38, ControlHeight: 38, IconSize: 22,
-            SpacingSmall: 8, SpacingMedium: 16, SpacingLarge: 24,
-            FontSize: 14, RadiusTight: 6, RadiusSoft: 16),
-
-        _ => new Metrics(
-            TitleBarHeight: 36, StatusBarHeight: 24,
-            RowHeight: 22, ControlHeight: 26, IconSize: 16,
-            SpacingSmall: 4, SpacingMedium: 8, SpacingLarge: 16,
-            FontSize: 12, RadiusTight: 4, RadiusSoft: 12),
+        InterfaceDensity.Comfortable => Comfortable,
+        InterfaceDensity.Touch => Touch,
+        _ => Compact,
     };
 
-    public readonly record struct Metrics(
-    double TitleBarHeight,
-    double StatusBarHeight,
-    double RowHeight,
-    double ControlHeight,
-    double IconSize,
-    double SpacingSmall,
-    double SpacingMedium,
-    double SpacingLarge,
-    double FontSize,
-    double RadiusTight,
-    double RadiusSoft)
+    private static readonly Metrics Comfortable = new(
+        TitleBarHeight: 40, StatusBarHeight: 26,
+        RowHeight: 30, ControlHeight: 30, IconSize: 18,
+        SpacingSmall: 6, SpacingMedium: 12, SpacingLarge: 20,
+        FontSize: 13, RadiusTight: 5, RadiusSoft: 14, DialogScale: 1.1);
+
+    private static readonly Metrics Touch = new(
+        TitleBarHeight: 48, StatusBarHeight: 32,
+        RowHeight: 38, ControlHeight: 38, IconSize: 22,
+        SpacingSmall: 8, SpacingMedium: 16, SpacingLarge: 24,
+        FontSize: 14, RadiusTight: 6, RadiusSoft: 16, DialogScale: 1.25);
+
+    private static readonly Metrics Compact = new(
+        TitleBarHeight: 36, StatusBarHeight: 24,
+        RowHeight: 22, ControlHeight: 26, IconSize: 16,
+        SpacingSmall: 4, SpacingMedium: 8, SpacingLarge: 16,
+        FontSize: 12, RadiusTight: 4, RadiusSoft: 12, DialogScale: 1);
+
+    public sealed record Metrics(
+        double TitleBarHeight,
+        double StatusBarHeight,
+        double RowHeight,
+        double ControlHeight,
+        double IconSize,
+        double SpacingSmall,
+        double SpacingMedium,
+        double SpacingLarge,
+        double FontSize,
+        double RadiusTight,
+        double RadiusSoft,
+        double DialogScale)
     {
         public double Radius => RadiusTight;
 
         public double FontSizeSmall => FontSize - 2;
+
+        public double FontSizeTiny => Math.Max(9, FontSizeSmall - 1);
 
         public double FontSizeHeading => FontSize + 4;
 

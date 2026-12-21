@@ -169,7 +169,8 @@ internal static class CommandingComposition
         services.AddSingleton<PulseOffice.Shell.IMacroScriptWriter, PulseOffice.Shell.JavaScriptMacroWriter>();
         services.AddSingleton<PulseOffice.Scripting.Editor.Facades.IScriptCommands, ScriptCommands>();
         services.AddSingleton<ShellTemplateCommands>();
-        services.AddSingleton<PulseOffice.Shell.IPrintPreferences, PulseOffice.Shell.PrintPreferences>();
+        services.AddSingleton<PulseOffice.Shell.IPrintPreferences>(provider => new PulseOffice.Shell.JsonPrintPreferences(
+            paths.Configuration("printing.json"), provider.GetRequiredService<ILoggerFactory>().CreateLogger<PulseOffice.Shell.JsonPrintPreferences>()));
         services.AddSingleton<PulseOffice.Shell.IDocumentOperationsCatalog, PulseOffice.Shell.DocumentOperationsCatalog>();
         services.AddSingleton<PulseOffice.Shell.IDocumentOperations, LedgerDocumentOperations>();
         services.AddSingleton<PulseOffice.Shell.IDocumentOperations, PulseOffice.Presentations.UI.DeckDocumentOperations>();

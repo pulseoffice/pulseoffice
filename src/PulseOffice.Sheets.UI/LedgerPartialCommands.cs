@@ -121,7 +121,7 @@ public sealed class LedgerPartialCommands(
             new DataDialogs.SheetMoveView(kit, home,
                 tabs.UniqueName(workbook, arriving, keepWhenFree: false),
                 [(workspace?.Active?.Title ?? string.Empty, home),
-                 .. others.Select(book => (book.Document.Title, new DataDialogs.SheetMovePlan([.. book.Workbook.Sheets.Select(sheet => sheet.Name)], -1, tabs, arriving)))]),
+                 .. others.Select(book => (book.Document.Title, new DataDialogs.SheetMovePlan([.. book.Workbook.Sheets.Select(sheet => sheet.Name)], -1, tabs, arriving) { SuggestedCopyName = tabs.UniqueName(book.Workbook, arriving) }))]),
             new DialogOptions { TitleKey = "command.ledger.sheet.moveOrCopy.title" },
             ct).ConfigureAwait(true);
 
@@ -233,6 +233,7 @@ public sealed class LedgerPartialCommands(
 
         Context.RequestRefresh();
         workspace!.Activate(book.Document);
+        if (book.Document.View is LedgerView shown && book.Workbook.FindSheet(name) is { } arrived) shown.ShowSheet(arrived);
         status.Report(texts.Format("sheet.move.toBook", name, book.Document.Title));
     }
 

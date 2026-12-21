@@ -10,7 +10,6 @@ namespace PulseOffice.UI.Controls.Dialogs;
 
 public sealed class TwoPaneDialogLayout : UserControl
 {
-    private readonly DesignTokens.Metrics _metrics;
     private readonly Grid _grid;
     private readonly StackPanel _settings;
     private readonly Border _previewHost;
@@ -20,31 +19,29 @@ public sealed class TwoPaneDialogLayout : UserControl
     private readonly List<DialogSection> _sections = [];
     private bool? _previewBelow;
 
-    public TwoPaneDialogLayout(DesignTokens.Metrics metrics)
+    public TwoPaneDialogLayout()
     {
-        _metrics = metrics;
 
         _explanation = new TextBlock
         {
-            FontSize = metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        _header = new ContentControl { Content = _explanation, Margin = new Thickness(0, 0, 0, metrics.SpacingLarge) };
+        _header = new ContentControl { Content = _explanation }.Sized(ContentControl.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingLarge));
 
-        _settings = new StackPanel { Spacing = metrics.SpacingLarge };
+        _settings = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         _settingsHost = _settings;
         Grid.SetIsSharedSizeScope(_settings, true);
 
         _previewHost = new Border
         {
             IsVisible = false,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
-            Padding = new Thickness(metrics.SpacingMedium),
             BorderThickness = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Top,
         }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
         .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
         .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
@@ -94,7 +91,7 @@ public sealed class TwoPaneDialogLayout : UserControl
         {
             _previewHost.Child = value;
             _previewHost.IsVisible = value is not null;
-            _grid.ColumnSpacing = value is null || IsPreviewBelow ? 0 : _metrics.SpacingLarge;
+            _grid.Sized(Grid.ColumnSpacingProperty, m => value is null || IsPreviewBelow ? 0 : m.SpacingLarge);
         }
     }
 
@@ -117,7 +114,7 @@ public sealed class TwoPaneDialogLayout : UserControl
 
     public DialogSection AddSection(string? title)
     {
-        var section = new DialogSection(title, _metrics);
+        var section = new DialogSection(title);
         return AddSection(section);
     }
 
@@ -136,12 +133,12 @@ public sealed class TwoPaneDialogLayout : UserControl
             var label = _sections.Count == 0 ? 0 : _sections.Max(section => section.LabelWidth);
             var settings = _sections.Count == 0 ? 0 : _sections.Max(section => section.SuggestedWidth(label));
             if (_sections.Any(section => section.Rows.Any(row => row.Label is not null))) settings = Math.Max(settings, DialogLayoutMeasures.StackRowsUnder + 1);
-            var width = settings + (Preview is null ? 0 : _metrics.SpacingLarge + PreviewWidth);
+            var width = settings + (Preview is null ? 0 : InterfaceMetrics.GetCurrent(this).SpacingLarge + PreviewWidth);
             return Math.Clamp(width + DialogLayoutMeasures.ChromeAllowance, DialogLayoutMeasures.MinimumDialogWidth, DialogLayoutMeasures.MaximumDialogWidth);
         }
     }
 
-    private double PreviewFrame => 2 * _metrics.SpacingMedium + 2;
+    private double PreviewFrame => 2 * InterfaceMetrics.GetCurrent(this).SpacingMedium + 2;
 
     private double PreviewWidth
     {
@@ -169,8 +166,8 @@ public sealed class TwoPaneDialogLayout : UserControl
         Grid.SetColumn(_previewHost, below ? 0 : 1);
         Grid.SetColumnSpan(_settingsHost, below ? 2 : 1);
         Grid.SetColumnSpan(_previewHost, below ? 2 : 1);
-        _grid.ColumnSpacing = below || Preview is null ? 0 : _metrics.SpacingLarge;
-        _previewHost.Margin = below ? new Thickness(0, _metrics.SpacingLarge, 0, 0) : default;
+        _grid.Sized(Grid.ColumnSpacingProperty, m => below || Preview is null ? 0 : m.SpacingLarge);
+        _previewHost.Sized(Border.MarginProperty, m => below ? new Thickness(0, m.SpacingLarge, 0, 0) : default);
         _previewHost.MaxWidth = below ? double.PositiveInfinity : DialogLayoutMeasures.PreviewWidth * 1.5;
     }
 }

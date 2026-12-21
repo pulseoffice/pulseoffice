@@ -16,9 +16,9 @@ public sealed record CertificateAnswer(X509Certificate2? Certificate);
 
 public sealed record CertificateField(string Key, string Label, ICertificateChoices Choices) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var picker = new CertificatePicker(Choices, texts, metrics);
+        var picker = new CertificatePicker(Choices, texts);
         return new FormFieldEditor(picker, () => new CertificateAnswer(picker.Chosen), Labelled: false) { ValidateAsync = picker.ResolveAsync };
     }
 }
@@ -36,14 +36,14 @@ public sealed class CertificatePicker : UserControl, INaturalWidth
     private readonly TextBlock _problem;
     private IReadOnlyList<X509Certificate2>? _loaded;
 
-    public CertificatePicker(ICertificateChoices choices, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public CertificatePicker(ICertificateChoices choices, ITextCatalog texts)
     {
         _choices = choices ?? throw new ArgumentNullException(nameof(choices));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
 
         _installed = new RadioButton { Content = texts["signature.source.installed"], GroupName = "signatureSource", IsChecked = true };
         var fromFile = new RadioButton { Content = texts["signature.source.file"], GroupName = "signatureSource" };
-        var sources = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingLarge, Children = { _installed, fromFile } };
+        var sources = new StackPanel { Orientation = Orientation.Horizontal, Children = { _installed, fromFile } }.Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
 
         _certificates = new ComboBox { PlaceholderText = texts["signature.certificate.placeholder"], HorizontalAlignment = HorizontalAlignment.Stretch };
         _certificates.DropDownOpened += (_, _) => Load();
@@ -52,30 +52,29 @@ public sealed class CertificatePicker : UserControl, INaturalWidth
         AutomationProperties.SetName(_file, texts["signature.fromFile"]);
         var browse = new Button { Content = texts["signature.fromFile.browse"], VerticalAlignment = VerticalAlignment.Center };
         browse.Click += (_, _) => _ = BrowseAsync(browse);
-        var picker = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
+        var picker = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(browse, 1);
         picker.Children.Add(_file);
         picker.Children.Add(browse);
 
-        _problem = new TextBlock { FontSize = metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap, IsVisible = false }
+        _problem = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         AutomationProperties.SetLiveSetting(_problem, AutomationLiveSetting.Assertive);
 
-        var certificateRow = new DialogRow(texts["signature.certificate"], _certificates, metrics);
-        var fileRow = new DialogRow(texts["signature.fromFile"], picker, metrics);
-        var passwordRow = new DialogRow(texts["signature.password"], _password, metrics);
+        var certificateRow = new DialogRow(texts["signature.certificate"], _certificates);
+        var fileRow = new DialogRow(texts["signature.fromFile"], picker);
+        var passwordRow = new DialogRow(texts["signature.password"], _password);
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
-                new DialogRow(texts["signature.source"], sources, metrics),
+                new DialogRow(texts["signature.source"], sources),
                 certificateRow,
                 fileRow,
                 passwordRow,
-                new DialogRow(null, _problem, metrics, DialogRowKind.Indented),
+                new DialogRow(null, _problem, DialogRowKind.Indented),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         void Show()
         {

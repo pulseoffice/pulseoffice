@@ -48,6 +48,7 @@ internal sealed class FormControlCodec
     private readonly FormSettings _settings = new();
     private readonly FormListeners _listeners;
     private readonly OdfCellBindings _bindings = new();
+    private readonly OdfListEntries _entries = new();
 
     public FormControlCodec() => _listeners = new FormListeners(_vocabulary);
 
@@ -78,21 +79,20 @@ internal sealed class FormControlCodec
             element.SetAttributeValue(Namespaces.Form + "current-state", state);
         }
 
-        if (properties.Value.Text is { } text)
+        if ((properties.Value.Text ?? _entries.ChosenText(control)) is { } text)
         {
             element.SetAttributeValue(Namespaces.Form + "value", text);
             element.SetAttributeValue(Namespaces.Form + "current-value", text);
         }
 
-        foreach (var item in properties.Items)
-            element.Add(new XElement(Namespaces.Form + "option", new XAttribute(Namespaces.Form + "label", item), item));
+        _entries.WriteAttributes(element, control);
 
         if (sheetName is not null) _bindings.Write(element, control, sheetName);
 
         var bag = new FormPropertyBag();
         var context = new FormSettingContext(control.ControlKind, bag);
         foreach (var setting in _settings.All) setting.Write(properties, context);
-        element.Add(bag.Element, _listeners.Build(properties));
+        element.Add(bag.Element, _listeners.Build(properties), _entries.Build(control));
 
         return element;
     }
@@ -122,7 +122,7 @@ internal sealed class FormControlCodec
             DataField = Attr("data-field"),
             TabStop = Attr("tab-stop") != "false",
             TabIndex = int.TryParse(Attr("tab-index"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var index) ? index : 0,
-            Items = [.. element.Elements(Namespaces.Form + "option").Select(option => option.Attribute(Namespaces.Form + "label")?.Value ?? option.Value)],
+            Items = _entries.Read(element),
             Events = _listeners.Read(element),
             Text = new FormTextStyle(),
             Value = new FormControlValue
@@ -132,7 +132,8 @@ internal sealed class FormControlCodec
             },
         };
 
-        return _bindings.Read(element, _settings.All.Aggregate(properties, (current, setting) => setting.Read(current, bag)), ownSheet);
+        properties = _settings.All.Aggregate(properties, (current, setting) => setting.Read(current, bag));
+        return _bindings.Read(element, _entries.ReadAttributes(element, properties, KindOf(element), bag), ownSheet);
     }
 }
 

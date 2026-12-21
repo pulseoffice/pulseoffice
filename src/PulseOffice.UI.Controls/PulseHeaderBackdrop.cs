@@ -6,8 +6,19 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
 
+public readonly record struct HeaderBand(double Left, double Right)
+{
+    public static HeaderBand None { get; } = new(0, 0);
+
+    public double Width => Math.Max(0, Right - Left);
+
+    public HeaderBand StartingAfter(double edge) => edge > Left ? this with { Left = edge } : this;
+}
+
 public sealed class PulseHeaderBackdrop : Control
 {
+    public static readonly StyledProperty<HeaderBand> FreeBandProperty = AvaloniaProperty.Register<PulseHeaderBackdrop, HeaderBand>(nameof(FreeBand));
+
     public static readonly StyledProperty<Color> StrongProperty = AvaloniaProperty.Register<PulseHeaderBackdrop, Color>(nameof(Strong));
 
     public static readonly StyledProperty<Color> CompanionProperty = AvaloniaProperty.Register<PulseHeaderBackdrop, Color>(nameof(Companion));
@@ -20,9 +31,11 @@ public sealed class PulseHeaderBackdrop : Control
 
     private const double Reach = 34;
 
+    private const double DrawnRows = 66;
+
     private const double LowestHeight = 60;
 
-    private const double NarrowestWidth = 900;
+    private const double Clearance = 16;
 
     private const double TraceWidth = 620;
 
@@ -43,7 +56,7 @@ public sealed class PulseHeaderBackdrop : Control
         (0.34, 0.28, 1), (0.66, 0.48, 1.2), (1, 1, 1.8),
     ];
 
-    static PulseHeaderBackdrop() => AffectsRender<PulseHeaderBackdrop>(StrongProperty, CompanionProperty, SoftProperty, LineProperty);
+    static PulseHeaderBackdrop() => AffectsRender<PulseHeaderBackdrop>(StrongProperty, CompanionProperty, SoftProperty, LineProperty, FreeBandProperty);
 
     public PulseHeaderBackdrop()
     {
@@ -73,6 +86,12 @@ public sealed class PulseHeaderBackdrop : Control
         set => SetValue(SoftProperty, value);
     }
 
+    public HeaderBand FreeBand
+    {
+        get => GetValue(FreeBandProperty);
+        set => SetValue(FreeBandProperty, value);
+    }
+
     public Color Line
     {
         get => GetValue(LineProperty);
@@ -97,11 +116,26 @@ public sealed class PulseHeaderBackdrop : Control
 
         context.FillRectangle(Gradient(new RelativePoint(1, 0, RelativeUnit.Relative), (Strong, 0), (Companion, 1)), area);
         context.FillRectangle(Gradient(new RelativePoint(0, 1, RelativeUnit.Relative), (Faded(Soft, 0), 0), (Faded(Soft, 0.15), 0.2), (Soft, 0.85)), area);
-        if (Line.A == 0 || area.Height < LowestHeight || area.Width < NarrowestWidth) return;
+        if (Line.A == 0 || area.Height < LowestHeight) return;
 
-        var left = area.Width - TraceWidth;
+        var rows = Rows();
+        if (BeatStart(area.Width, rows) is not { } beat) return;
+        var left = Math.Max(FreeBand.Left + Clearance, area.Width - TraceWidth);
         foreach (var (swing, strength, thickness) in _strands)
-            context.DrawGeometry(null, Pen(strength * DesignTokens.HeaderLineOpacity, thickness, left, area.Width), Trace(left, area.Width, swing));
+            context.DrawGeometry(null, Pen(strength * DesignTokens.HeaderLineOpacity, thickness, left, area.Width), Trace(left, area.Width, beat, swing, rows));
+    }
+
+    public double? BeatStart(double width, double rows)
+    {
+        var first = FreeBand.Left + Clearance;
+        var last = Math.Min(FreeBand.Right, width) - Clearance - BeatWidth / rows;
+        return first > last ? null : Math.Clamp(width - BeatFromRight / rows, first, last);
+    }
+
+    private double Rows()
+    {
+        var metrics = InterfaceMetrics.GetCurrent(this);
+        return (metrics.TitleBarHeight + metrics.ControlHeight + metrics.SpacingSmall) / DrawnRows;
     }
 
     private LinearGradientBrush Gradient(RelativePoint end, params (Color Color, double At)[] stops)
@@ -121,21 +155,21 @@ public sealed class PulseHeaderBackdrop : Control
 
     private Color Faded(Color color, double opacity) => new((byte)Math.Round(255 * opacity), color.R, color.G, color.B);
 
-    private StreamGeometry Trace(double left, double right, double swing)
+    private StreamGeometry Trace(double left, double right, double start, double swing, double rows)
     {
-        var start = right - BeatFromRight;
-        var points = _beat.Select(point => new Point(start + point.X * BeatWidth, Baseline + point.Y * Reach * swing)).ToList();
+        var baseline = Baseline * rows;
+        var points = _beat.Select(point => new Point(start + point.X * BeatWidth / rows, baseline + point.Y * Reach * rows * swing)).ToList();
 
         var geometry = new StreamGeometry();
         using var path = geometry.Open();
-        path.BeginFigure(new Point(left, Baseline), false);
+        path.BeginFigure(new Point(left, baseline), false);
         for (var index = 1; index < points.Count - 1; index++)
         {
             path.LineTo(Towards(points[index], points[index - 1]));
             path.QuadraticBezierTo(points[index], Towards(points[index], points[index + 1]));
         }
 
-        path.LineTo(new Point(right, Baseline));
+        path.LineTo(new Point(right, baseline));
         path.EndFigure(false);
         return geometry;
     }

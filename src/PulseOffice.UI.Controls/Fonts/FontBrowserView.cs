@@ -19,7 +19,6 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
     private readonly FontPickerServices _services;
     private readonly FontDescriptions _describe;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly TextBox _search = new();
     private readonly ListBox _list = new();
     private readonly TextBlock _count = new();
@@ -48,12 +47,11 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
     public Control? Footer => _footer;
 
-    public FontBrowserView(string initial, FontPickerServices services, InterfaceDensity density = InterfaceDensity.Compact)
+    public FontBrowserView(string initial, FontPickerServices services)
     {
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
         _describe = services.Descriptions;
-        _metrics = DesignTokens.For(density);
         _initial = initial ?? string.Empty;
         var texts = _describe.Texts;
 
@@ -72,7 +70,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         layout.Children.Add(detail);
         Content = layout;
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["dialog.cancel"], Cancel)
             .WithAction(texts["font.browser.confirm"], () => _ = ConfirmAsync(), primary: true);
 
@@ -115,11 +113,12 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
     private Control Section(string title) => new TextBlock
     {
         Text = title.ToUpperInvariant(),
-        FontSize = _metrics.FontSizeSmall - 1,
         FontWeight = FontWeight.SemiBold,
         LetterSpacing = 0.6,
-        Margin = new Thickness(0, _metrics.SpacingMedium, 0, _metrics.SpacingSmall / 2),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, m.SpacingSmall / 2))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private Control Filters()
     {
@@ -144,32 +143,32 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         _script.SelectedIndex = 0;
         Avalonia.Automation.AutomationProperties.SetName(_script, texts["font.browser.script"]);
         _script.HorizontalAlignment = HorizontalAlignment.Stretch;
-        _script.FontSize = _metrics.FontSize;
+        _script.Sized(ComboBox.FontSizeProperty, m => m.FontSize);
         _script.SelectionChanged += (_, _) => Fill();
         panel.Children.Add(_script);
 
         _freeOnly.Content = texts["font.browser.freeOnly"];
-        _freeOnly.FontSize = _metrics.FontSize;
-        _freeOnly.Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0);
+        _freeOnly.Sized(CheckBox.FontSizeProperty, m => m.FontSize);
+        _freeOnly.Sized(CheckBox.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
         _freeOnly.IsCheckedChanged += (_, _) => Fill();
         panel.Children.Add(_freeOnly);
 
         _refresh.Content = texts["font.browser.refresh"];
-        _refresh.FontSize = _metrics.FontSizeSmall;
-        _refresh.Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0);
+        _refresh.Sized(Button.FontSizeProperty, m => m.FontSizeSmall);
+        _refresh.Sized(Button.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
         _refresh.HorizontalAlignment = HorizontalAlignment.Stretch;
         _refresh.HorizontalContentAlignment = HorizontalAlignment.Center;
-        _refresh.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        _refresh.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _refresh.Click += async (_, _) => await ReachOnlineAsync().ConfigureAwait(true);
         panel.Children.Add(_refresh);
 
         var surface = new Border
         {
-            Padding = new Thickness(_metrics.SpacingMedium, 0, _metrics.SpacingMedium, _metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
-            Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
             Child = new Dialogs.DialogScroller(panel),
-        };
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, 0, m.SpacingMedium, m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Sized(Border.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
         return surface;
     }
@@ -180,12 +179,12 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         {
             Content = label,
             IsChecked = selected,
-            FontSize = _metrics.FontSizeSmall + 1,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall - 1),
-            Margin = new Thickness(0, 0, _metrics.SpacingSmall, _metrics.SpacingSmall),
             CornerRadius = new CornerRadius(999),
             MinHeight = 0,
-        };
+        }
+            .Sized(ToggleButton.FontSizeProperty, m => m.FontSizeSmall + 1)
+            .Sized(ToggleButton.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall - 1))
+            .Sized(ToggleButton.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, m.SpacingSmall));
         chip.Click += (_, _) =>
         {
             foreach (var other in group) other.IsChecked = ReferenceEquals(other, chip);
@@ -200,14 +199,14 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
     {
         var texts = _describe.Texts;
         _search.PlaceholderText = texts["font.picker.search"];
-        _search.FontSize = _metrics.FontSize;
+        _search.Sized(TextBox.FontSizeProperty, m => m.FontSize);
         if (_services.Icons.Find("ui.search") is { } glass)
-            _search.InnerLeftContent = new IconView(glass, _metrics.IconSize * 0.8) { Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            _search.InnerLeftContent = new IconView(glass, m => m.IconSize * 0.8) { VerticalAlignment = VerticalAlignment.Center }.Sized(IconView.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         _search.TextChanged += (_, _) => Fill();
         Avalonia.Automation.AutomationProperties.SetName(_search, texts["font.picker.search"]);
         Avalonia.Automation.AutomationProperties.SetName(_list, texts["font.browser.family"]);
 
-        _count.FontSize = _metrics.FontSizeSmall;
+        _count.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _count.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _list.ItemTemplate = new FuncDataTemplate<FontFamilyInfo>((family, _) => family is null ? new TextBlock() : Row(family));
@@ -216,19 +215,20 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         {
             Setters =
             {
-                new Avalonia.Styling.Setter(ListBoxItem.PaddingProperty, new Thickness(_metrics.SpacingSmall, 3)),
                 new Avalonia.Styling.Setter(ListBoxItem.MinHeightProperty, 0d),
-                new Avalonia.Styling.Setter(ListBoxItem.CornerRadiusProperty, new CornerRadius(_metrics.RadiusTight)),
             },
         });
+        _list.ContainerPrepared += (_, args) => (args.Container as ListBoxItem)?
+            .Sized(ListBoxItem.PaddingProperty, m => new Thickness(m.SpacingSmall, 3))
+            .Sized(ListBoxItem.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _list.Background = Brushes.Transparent;
         _list.SelectionChanged += (_, _) => Select(_list.SelectedItem as FontFamilyInfo);
         _list.DoubleTapped += (_, _) => _ = ConfirmAsync();
 
-        var frame = new RoundedFrame(_list, _metrics.RadiusTight);
+        var frame = new RoundedFrame(_list, m => m.RadiusTight);
         frame.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
-        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), RowSpacing = _metrics.SpacingSmall };
+        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") }.Sized(Grid.RowSpacingProperty, m => m.SpacingSmall);
         Grid.SetRow(_count, 1);
         Grid.SetRow(frame, 2);
         grid.Children.Add(_search);
@@ -243,24 +243,21 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         {
             Text = family.Family,
             FontFamily = family.Origin == FontOrigin.Online ? FontFamily.Default : _services.Display.Resolve(family.Family),
-            FontSize = _metrics.FontSize + 6,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 6);
 
         var meta = new TextBlock
         {
             Text = $"{_describe.Category(family.Category)} · {_describe.Origin(family.Origin)}",
-            FontSize = _metrics.FontSizeSmall,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var text = new StackPanel { Spacing = 0, Children = { name, meta } };
-        var badge = new LicenseBadge(_describe.Freedom(family.License), _describe.FreedomKey(family.License), _metrics, family.License.Name);
+        var badge = new LicenseBadge(_describe.Freedom(family.License), _describe.FreedomKey(family.License), family.License.Name);
 
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Margin = new Thickness(_metrics.SpacingSmall, _metrics.SpacingSmall / 2),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2));
         Grid.SetColumn(badge, 1);
         grid.Children.Add(text);
         grid.Children.Add(badge);
@@ -274,7 +271,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         _sample.Text = texts["font.browser.sampleText"];
         _sample.AcceptsReturn = true;
         _sample.TextWrapping = TextWrapping.Wrap;
-        _sample.FontSize = _metrics.FontSize;
+        _sample.Sized(TextBox.FontSizeProperty, m => m.FontSize);
         _sample.MaxHeight = 64;
         _sample.TextChanged += (_, _) => _preview.Text = _sample.Text;
 
@@ -288,18 +285,18 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         _preview.FontSize = _size.Value;
         _preview.TextWrapping = TextWrapping.Wrap;
 
-        _previewNote.FontSize = _metrics.FontSizeSmall;
+        _previewNote.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _previewNote.TextWrapping = TextWrapping.Wrap;
         _previewNote.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var stage = new Border
         {
-            Padding = new Thickness(_metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
-            Height = 160,
             ClipToBounds = true,
             Child = new ScrollViewer { Content = _preview, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden },
-        };
+        }
+            .Sized(Border.HeightProperty, m => 160 * m.DialogScale)
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         stage.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         stage.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         stage.BorderThickness = new Thickness(1);
@@ -309,18 +306,18 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
         _progress.IsVisible = false;
         _download.Content = texts["font.browser.download"];
         _download.Classes.Add("dialogPrimary");
-        _download.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        _download.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _download.Click += async (_, _) => await DownloadSelectedAsync().ConfigureAwait(true);
         _cancelDownload.Content = texts["font.browser.cancelDownload"];
         _cancelDownload.IsVisible = false;
-        _cancelDownload.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        _cancelDownload.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         _cancelDownload.Click += (_, _) => _transfer?.Cancel();
-        _downloadStatus.FontSize = _metrics.FontSizeSmall;
+        _downloadStatus.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _downloadStatus.TextWrapping = TextWrapping.Wrap;
         _downloadStatus.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var size = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = _metrics.SpacingSmall };
-        var sizeLabel = new TextBlock { Text = texts["font.browser.size"], FontSize = _metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center }
+        var size = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
+        var sizeLabel = new TextBlock { Text = texts["font.browser.size"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(_size, 1);
         size.Children.Add(sizeLabel);
@@ -328,7 +325,6 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
         var panel = new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
             Children =
             {
                 stage,
@@ -337,25 +333,24 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
                 size,
                 _details,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var transfer = new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Children = { _download, _cancelDownload } },
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { _download, _cancelDownload } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
                 _progress,
                 _downloadStatus,
             },
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         DockPanel.SetDock(transfer, Dock.Bottom);
         return new DockPanel
         {
-            Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0),
             Children = { transfer, new Dialogs.DialogScroller(panel) },
-        };
+        }.Sized(DockPanel.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0));
     }
 
     private void Fill()
@@ -412,14 +407,14 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
             _details.Children.Add(Detail(texts["font.browser.scripts"], Plain(string.Join(", ", family.Scripts.Select(_describe.Script)))));
 
         var license = new StackPanel { Spacing = 2 };
-        license.Children.Add(new LicenseBadge(_describe.Freedom(family.License), _describe.FreedomKey(family.License), _metrics));
+        license.Children.Add(new LicenseBadge(_describe.Freedom(family.License), _describe.FreedomKey(family.License)));
         license.Children.Add(Plain(family.License.Name));
         if (family.License.Url is { Length: > 0 } url) license.Children.Add(Plain(url, secondary: true));
         if (family.License.Text is { Length: > 0 } description) license.Children.Add(Plain(Shorten(description), secondary: true));
         _details.Children.Add(Detail(texts["font.browser.license"], license));
 
         _details.Children.Add(Detail(texts["font.browser.embedding"],
-            new LicenseBadge(_describe.Embedding(family.Embedding), _describe.EmbeddingKey(family.Embedding), _metrics)));
+            new LicenseBadge(_describe.Embedding(family.Embedding), _describe.EmbeddingKey(family.Embedding))));
         _details.Children.Add(Detail(texts["font.browser.origin"], Plain($"{_describe.Origin(family.Origin)} · {family.SourceId}")));
         if (family.Designer is { Length: > 0 } designer) _details.Children.Add(Detail(texts["font.browser.designer"], Plain(designer)));
         if (family.Homepage is { Length: > 0 } homepage) _details.Children.Add(Detail(texts["font.browser.homepage"], Plain(homepage, secondary: true)));
@@ -429,20 +424,19 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
     private TextBlock Plain(string text, bool secondary = false)
     {
-        var block = new TextBlock { Text = text, FontSize = _metrics.FontSize, TextWrapping = TextWrapping.Wrap };
+        var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         return secondary ? block.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary) : block;
     }
 
     private Control Detail(string label, Control value) => new StackPanel
     {
         Spacing = 2,
-        Margin = new Thickness(0, _metrics.SpacingSmall / 2, 0, 0),
         Children =
         {
-            new TextBlock { Text = label, FontSize = _metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            new TextBlock { Text = label }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             value,
         },
-    };
+    }.Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall / 2, 0, 0));
 
     private async Task<bool> DownloadSelectedAsync()
     {

@@ -121,12 +121,14 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<Sheets.UI.Scripting.IScriptProtection, Sheets.UI.Scripting.ScriptProtection>();
         services.AddSingleton<Sheets.UI.Scripting.SheetFacade>();
         services.AddSingleton<Sheets.UI.Scripting.PivotFacade>();
+        services.AddSingleton<Sheets.UI.Scripting.SlicerFacade>();
         services.AddSingleton<Sheets.UI.Scripting.PrintFacade>();
         services.AddSingleton<Sheets.UI.Scripting.FormatRuleFacade>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptSheetEdits, Sheets.UI.Scripting.ScriptSheetEdits>();
         services.AddSingleton<Sheets.UI.Scripting.ValidationFacade>();
         services.AddSingleton<Sheets.UI.Scripting.FilterFacade>();
         services.AddSingleton<Sheets.UI.Scripting.ScenarioFacade>();
+        services.AddSingleton<Sheets.UI.Scripting.SolverFacade>();
         services.AddSingleton<Sheets.UI.Scripting.BookFacade>();
         services.AddSingleton<Sheets.UI.Scripting.CellsFacade>();
         services.AddSingleton<Sheets.UI.Scripting.ObjectsFacade>();

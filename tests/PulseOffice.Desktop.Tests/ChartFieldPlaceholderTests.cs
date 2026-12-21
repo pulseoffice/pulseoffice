@@ -18,7 +18,7 @@ public sealed class ChartFieldPlaceholderTests(HeadlessDesktopSession headless)
     [Fact]
     public Task A_long_placeholder_in_a_narrow_box_ends_with_an_ellipsis_and_a_tip() => _session.Dispatch(() =>
     {
-        var fields = new ChartEditorFields(new TextCatalog(UiLanguage.German), DesignTokens.For(InterfaceDensity.Compact), System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+        var fields = new ChartEditorFields(new TextCatalog(UiLanguage.German), System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
         var box = fields.Number("chart.point.explosion", () => { });
         box.IsEnabled = false;
         var window = new Window { Width = 200, Height = 200, Content = new StackPanel { Width = 40, Children = { box } } };

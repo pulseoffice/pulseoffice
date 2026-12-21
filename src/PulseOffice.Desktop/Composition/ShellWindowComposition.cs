@@ -109,6 +109,9 @@ internal static class ShellWindowComposition
             () => provider.GetRequiredService<IShellWindowHost>().Focused as IShellPresenter ?? provider.GetRequiredService<ShellWindow>());
         services.AddSingleton<Func<PulseOffice.Shell.CommandExecutor>>(
             provider => provider.GetRequiredService<PulseOffice.Shell.CommandExecutor>);
+        services.AddSingleton<PulseOffice.UI.Commands.IPackagedObjectActivation, PulseOffice.Shell.PackagedObjectActivation>();
+        services.AddSingleton<PulseOffice.Platform.KeyboardCharactersProvider>();
+        services.AddSingleton<PulseOffice.Platform.IKeyboardCharacters>(provider => provider.GetRequiredService<PulseOffice.Platform.KeyboardCharactersProvider>().Current);
         services.AddSingleton<IShortcutDispatcher, ShortcutDispatcher>();
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IGestureNotation>(
             provider => PulseOffice.UI.Commands.Shortcuts.GestureNotation.ForSystem(provider.GetRequiredService<PulseOffice.Platform.IHostSystem>().IsMacOS));
@@ -123,6 +126,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutBindingStore>(_ => new ShortcutBindingStore(paths.Configuration("shortcuts.json")));
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutCustomization, PulseOffice.UI.Commands.Shortcuts.ShortcutCustomization>();
         services.AddSingleton<ShortcutEditorServices>();
+        services.AddSingleton<IFullScreenMode, FullScreenMode>();
         services.AddSingleton<PulseOffice.UI.Controls.Services.IToolTipDismissal, PulseOffice.UI.Controls.Services.ToolTipDismissal>();
         services.AddSingleton<PulseOffice.UI.Controls.Text.ITextEditingRouter, PulseOffice.UI.Controls.Text.TextEditingRouter>();
         services.AddSingleton<PulseOffice.UI.Controls.Services.IDocumentKeyScope, PulseOffice.UI.Controls.Services.DocumentKeyScope>();

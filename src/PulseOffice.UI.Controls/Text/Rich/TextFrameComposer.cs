@@ -365,10 +365,10 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
         var length = segment.End - segment.Start;
         var local = Math.Clamp(content - segment.Start, 0, length);
 
-        if (length == 0) return Edge(segment.Text.SafeHighlight(origin, 0, 1), origin, segment.Text.Height, leading: true);
-        return local < length
-            ? Edge(segment.Text.SafeHighlight(origin, local, 1), origin, segment.Text.Height, leading: true)
-            : Edge(segment.Text.SafeHighlight(origin, length - 1, 1), origin, segment.Text.Height, leading: false);
+        if (length == 0) return Edge(segment.Text.SafeHighlight(origin, 0, 1), origin, segment.Text.Height, left: !typeset.RightToLeftAt(content));
+        var beside = Math.Min(local, length - 1);
+        var reversed = typeset.RightToLeftAt(segment.Start + beside);
+        return Edge(segment.Text.SafeHighlight(origin, beside, 1), origin, segment.Text.Height, left: local < length != reversed);
     }
 
     private Rect StackCaret(ComposedTextFrame frame, int line, int content)
@@ -382,11 +382,11 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
         return new Rect(origin.X, below ? origin.Y + segment.Text.Height : origin.Y, Math.Max(1, segment.Text.WidthIncludingTrailingWhitespace), 0);
     }
 
-    private Rect Edge(Geometry? geometry, Point origin, double height, bool leading)
+    private Rect Edge(Geometry? geometry, Point origin, double height, bool left)
     {
         if (geometry is null || geometry.Bounds.Height <= 0) return new Rect(origin.X, origin.Y, 0, height);
         var bounds = geometry.Bounds;
-        return new Rect(leading ? bounds.Left : bounds.Right, bounds.Top, 0, bounds.Height);
+        return new Rect(left ? bounds.Left : bounds.Right, bounds.Top, 0, bounds.Height);
     }
 
     private TypesetSegment SegmentFor(TypesetLine line, int content)

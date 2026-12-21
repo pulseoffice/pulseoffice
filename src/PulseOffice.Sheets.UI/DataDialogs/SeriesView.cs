@@ -63,7 +63,7 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
         _stepError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         _more = kit.Note();
 
-        var layout = new TwoPaneDialogLayout(kit.Metrics) { Header = kit.Help("series.explanation"), Preview = BuildPreview() };
+        var layout = new TwoPaneDialogLayout() { Header = kit.Help("series.explanation"), Preview = BuildPreview() };
         var shape = layout.AddSection(kit["series.section.shape"]);
         shape.Add(kit["series.direction"], Direction);
         shape.Add(kit["series.kind"], Kind, alignTop: true);
@@ -133,7 +133,6 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
     {
         Width = 150,
         HorizontalAlignment = HorizontalAlignment.Left,
-        Spacing = _kit.Metrics.SpacingSmall,
         Children =
         {
             _kit.Caption("series.preview"),
@@ -147,7 +146,7 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
             },
             _more,
         },
-    };
+    }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     private void Refresh()
     {
@@ -168,21 +167,19 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
             _cells.Children.Add(new Border
             {
                 Width = 66,
-                Height = 20,
                 Background = index == 0 ? new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7)) : Brushes.White,
                 BorderBrush = line,
                 BorderThickness = new Thickness(0, 0, 1, 1),
                 Child = new TextBlock
                 {
                     Text = value,
-                    FontSize = _kit.Metrics.FontSizeSmall,
                     Foreground = Brushes.Black,
                     HorizontalAlignment = HorizontalAlignment.Right,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(0, 0, 4, 0),
                     TextTrimming = TextTrimming.CharacterEllipsis,
-                },
-            });
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall),
+            }.Sized(Border.HeightProperty, m => m.ControlHeight - 6));
         _more.Text = preview.Values.Count <= 1 ? _kit["series.preview.none"] : preview.Truncated ? _kit["series.preview.more"] : string.Empty;
         _more.IsVisible = _more.Text.Length > 0;
     }

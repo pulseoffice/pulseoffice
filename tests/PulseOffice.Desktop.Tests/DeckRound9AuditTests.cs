@@ -191,7 +191,7 @@ public sealed class DeckRound9AuditTests : IDisposable
             shell.Service<IShowMediaPlayer>(), shell.Service<IShowMediaSessions>(), shell.Service<ShowSetupServices>(),
             shell.Service<PulseOffice.UI.Controls.Links.ILinkTips>(), shell.Service<IDeckLinkTips>(),
             shell.Service<IDeckShowMacros>(), shell.Service<IShowMessagesFactory>(),
-            shell.Service<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>());
+            shell.Service<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>(), shell.Service<ISlideShowActivity>());
         var command = commands.GetCommands().Single(each => each.Id == new CommandId("deck.setupShow"));
         await command.Execute(null!, CancellationToken.None);
 

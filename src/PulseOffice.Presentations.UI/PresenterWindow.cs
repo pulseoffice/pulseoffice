@@ -47,6 +47,7 @@ public sealed class PresenterWindow : Window
         Title = texts["deck.presenter.title"];
         Background = new SolidColorBrush(Color.FromRgb(18, 18, 22));
         RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        PulseOffice.UI.Theming.Palette.Apply(Resources, PulseOffice.UI.Theming.PaletteVariant.Dark);
         Width = 1100;
         Height = 680;
         Content = BuildLayout();
@@ -164,6 +165,7 @@ public sealed class PresenterWindow : Window
             Background = Brushes.Transparent,
             BorderBrush = _edge,
             BorderThickness = new Thickness(1),
+            Padding = new Thickness(8, 5, 8, 6),
             Width = 46,
             Height = 40,
             Margin = new Thickness(4, 0, 0, 0),

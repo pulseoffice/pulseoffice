@@ -42,7 +42,6 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
 
     private readonly ConditionalEditorServices _services;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ThumbnailGallery<ConditionalRuleKind> _kinds;
     private readonly StackPanel _parameters = new();
     private readonly StackPanel _appearance = new();
@@ -67,7 +66,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
         _operands = [.. initial.Operands.Select(operand => DisplayOperand(_kind, operand))];
         _formula = displayFormula ?? string.Empty;
         _byKind[_kind] = initial;
-        _visual = new ConditionalVisualOptions(services.Painting, services.Navigator, texts, _metrics, () => _rule, Update);
+        _visual = new ConditionalVisualOptions(services.Painting, services.Navigator, texts, () => _rule, Update);
 
         _kinds = new ThumbnailGallery<ConditionalRuleKind>(
             [.. services.Catalog.Kinds.Select(kind => new ThumbnailGalleryItem<ConditionalRuleKind>(
@@ -79,11 +78,10 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
             {
                 TileWidth = 96,
                 ThumbnailHeight = 52,
-                FrameRadius = _metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = narrow ? 3 : 6,
                 AccessibleName = texts["conditional.kind"],
-            },
-            _metrics);
+            });
         _kinds.Select(_kind);
         _kinds.SelectionChanged += (_, kind) => SwitchKind(kind);
 
@@ -91,18 +89,18 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
         AutomationProperties.SetName(_preview, texts["format.preview"]);
         _preview.Rule = _rule;
 
-        _range = new RangeFieldControl(new RangeField("range", texts["conditional.appliesTo"], initial.RangeText, ranges), texts, _metrics);
+        _range = new RangeFieldControl(new RangeField("range", texts["conditional.appliesTo"], initial.RangeText, ranges), texts);
         _range.TextChanged += (_, _) => PreviewChanged?.Invoke(this, EventArgs.Empty);
 
-        _parameters.Spacing = _metrics.SpacingSmall;
-        _appearance.Spacing = _metrics.SpacingSmall;
+        _parameters.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        _appearance.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        _message.FontSize = _metrics.FontSizeSmall;
+        _message.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _message.TextWrapping = TextWrapping.Wrap;
         _message.IsVisible = false;
         _message.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
-        var layout = new TwoPaneDialogLayout(_metrics) { Preview = _preview };
+        var layout = new TwoPaneDialogLayout() { Preview = _preview };
         var type = layout.AddSection(texts["conditional.kind"]);
         type.Add(null, _kinds, DialogRowKind.Wide, editorWidth: narrow ? 300 : 600);
         var condition = layout.AddSection(texts["conditional.section.condition"]);
@@ -250,7 +248,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
                 var count = new MeasureField(
                     new MeasureEntry(new MeasureOptions(string.Empty, 1, IsPercent ? 100 : 1000, 1) { Integer = true }, _services.Units, CultureInfo.CurrentCulture),
                     double.TryParse(_operands.FirstOrDefault(), NumberStyles.Float, CultureInfo.CurrentCulture, out var n) ? n : 10,
-                    _texts, _metrics, _texts["condition.count"], boxWidth: 56);
+                    _texts, _texts["condition.count"], boxWidth: 56);
                 Operand(0, count.Value.ToString(CultureInfo.CurrentCulture));
                 count.ValueCommitted += (_, value) => Operand(0, value.ToString(CultureInfo.CurrentCulture));
                 _parameters.Children.Add(Labelled(_texts["condition.count"], count));
@@ -309,7 +307,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
 
     private Control Values(int count)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         for (var index = 0; index < count; index++)
         {
             var position = index;
@@ -341,18 +339,17 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
             Sample = "AaBb",
         }).ToList();
         var current = catalog.PresetOf(_rule.Style);
-        var strip = new SwatchStrip(swatches, _texts, _metrics, _texts["conditional.style"], current?.Key, allowCustom: false);
+        var strip = new SwatchStrip(swatches, _texts, _texts["conditional.style"], current?.Key, allowCustom: false);
         _appearance.Children.Add(strip);
 
-        var background = new ColorFieldControl(_rule.Style.BackgroundHex ?? string.Empty, true, _texts, _metrics);
-        var font = new ColorFieldControl(_rule.Style.Font.ColorHex, false, _texts, _metrics);
+        var background = new ColorFieldControl(_rule.Style.BackgroundHex ?? string.Empty, true, _texts);
+        var font = new ColorFieldControl(_rule.Style.Font.ColorHex, false, _texts);
         var bold = new CheckBox { Content = _texts["condition.bold"], IsChecked = _rule.Style.Font.Bold };
         var custom = new StackPanel
         {
-            Spacing = _metrics.SpacingSmall,
             IsVisible = current is null,
             Children = { Labelled(_texts["condition.background"], background), Labelled(_texts["condition.fontColor"], font), bold },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         var toggle = new Button { Content = _texts["conditional.style.custom"], HorizontalAlignment = HorizontalAlignment.Left };
         toggle.Classes.Add("dialogQuiet");
         toggle.Click += (_, _) => custom.IsVisible = !custom.IsVisible;
@@ -389,7 +386,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
     {
         var catalog = _services.Catalog;
         var swatches = catalog.BarColors.Select(hex => new Swatch(hex, hex, hex)).ToList();
-        var strip = new SwatchStrip(swatches, _texts, _metrics, _texts["conditional.bar.colour"], _rule.BarColorHex);
+        var strip = new SwatchStrip(swatches, _texts, _texts["conditional.bar.colour"], _rule.BarColorHex);
         strip.Changed += (_, _) =>
         {
             if (strip.Value is { } colour) Update(_rule with { BarColorHex = colour });
@@ -400,7 +397,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
         [
             new IconChoice("gradient", string.Empty, _texts["conditional.bar.gradient"]),
             new IconChoice("solid", string.Empty, _texts["conditional.bar.solid"]),
-        ], null, _metrics, _texts["conditional.bar.fill"], _rule.Bar.Gradient ? 0 : 1, showLabels: true);
+        ], null, _texts["conditional.bar.fill"], _rule.Bar.Gradient ? 0 : 1, showLabels: true);
         fill.SelectionChanged += (_, index) => Update(_rule with { Bar = _rule.Bar with { Gradient = index == 0 } });
         _appearance.Children.Add(Labelled(_texts["conditional.bar.fill"], fill));
         foreach (var option in _visual.BarOptions()) _appearance.Children.Add(option);
@@ -414,8 +411,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
             [.. presets.Select(preset => new ThumbnailGalleryItem<ColorScalePreset>(preset, _texts[$"conditional.scale.{preset.Key}"]))],
             new ColorScalePainter(_services.Painting),
             _services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = 92, ThumbnailHeight = 54, Columns = 4, FrameRadius = _metrics.RadiusTight, AccessibleName = _texts["conditional.kind.colorScale"] },
-            _metrics);
+            new ThumbnailGalleryOptions { TileWidth = 92, ThumbnailHeight = 54, Columns = 4, FrameRadius = m => m.RadiusTight, AccessibleName = _texts["conditional.kind.colorScale"] });
         var current = presets.FirstOrDefault(preset => preset.Colors.SequenceEqual(_rule.ScaleColors, StringComparer.OrdinalIgnoreCase));
         if (current is not null) gallery.Select(current);
         gallery.SelectionChanged += (_, preset) => Update(_rule with { ScaleColors = preset.Colors, Thresholds = [] });
@@ -429,8 +425,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
             [.. names.Select(name => new ThumbnailGalleryItem<string>(name, _texts.Contains($"conditional.iconSet.{name}") ? _texts[$"conditional.iconSet.{name}"] : name))],
             new IconSetPainter(_services.Painting),
             _services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = 132, ThumbnailHeight = 26, Columns = 4, FrameRadius = _metrics.RadiusTight, Scrolls = true, MaxViewportHeight = 200, AccessibleName = _texts["conditional.kind.iconSet"] },
-            _metrics);
+            new ThumbnailGalleryOptions { TileWidth = 132, ThumbnailHeight = 26, Columns = 4, FrameRadius = m => m.RadiusTight, Scrolls = true, MaxViewportHeight = 200, AccessibleName = _texts["conditional.kind.iconSet"] });
         if (names.Contains(_rule.IconSetName)) gallery.Select(_rule.IconSetName);
         gallery.SelectionChanged += (_, name) =>
         {
@@ -460,16 +455,15 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
     private Control Labelled(string caption, Control editor) =>
         new StackPanel
         {
-            Spacing = _metrics.SpacingSmall / 2,
             Children =
             {
-                new TextBlock { Text = caption, FontSize = _metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                new TextBlock { Text = caption }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 editor,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
 
     private TextBlock Note(string text) =>
-        new TextBlock { Text = text, FontSize = _metrics.FontSizeSmall + 0.5, TextWrapping = TextWrapping.Wrap }
+        new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private string DisplayOperand(ConditionalRuleKind kind, string operand) =>

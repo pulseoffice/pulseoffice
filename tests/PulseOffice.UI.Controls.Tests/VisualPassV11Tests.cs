@@ -70,8 +70,8 @@ public sealed class VisualPassV11Tests
     public Task Number_and_measure_fields_share_one_spinner() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var culture = System.Globalization.CultureInfo.InvariantCulture;
-        var number = new NumberBox(new NumberEntry(new NumericBounds(0, 10), true, culture), 1, Metrics);
-        var measure = new MeasureField(new MeasureEntry(new MeasureOptions("cm", 0, 10, 1), new MeasureUnits(), culture), 1, new TextCatalog(UiLanguage.English), Metrics);
+        var number = new NumberBox(new NumberEntry(new NumericBounds(0, 10), true, culture), 1);
+        var measure = new MeasureField(new MeasureEntry(new MeasureOptions("cm", 0, 10, 1), new MeasureUnits(), culture), 1, new TextCatalog(UiLanguage.English));
         var window = Shown(new StackPanel { Children = { number, measure } });
 
         Assert.Single(number.GetVisualDescendants().OfType<StepButtons>());

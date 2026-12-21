@@ -4,7 +4,7 @@ namespace PulseOffice.Sheets.Engine.Operations;
 
 public readonly record struct AutoSumPlacement(CellAddress Target, CellRange Source)
 {
-    public string Formula => $"SUM({Source})";
+    public string Formula => $"=SUM({Source})";
 }
 
 public interface ISheetAutoSum

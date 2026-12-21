@@ -30,7 +30,6 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
     private readonly TableInsertDesigner _designer;
     private readonly TableInsertServices _services;
     private readonly TableInsertRequest _request;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly DialogChrome _chrome;
     private readonly TableSizeGrid _grid;
     private readonly TextBlock _size = new();
@@ -48,8 +47,8 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
         _designer = designer ?? throw new ArgumentNullException(nameof(designer));
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _chrome = new DialogChrome(services.Icons, _metrics);
-        _options = new TableLookOptions(services.Texts, designer.HeaderRow, designer.Banding, _metrics.FontSize, new Thickness(0, 0, 0, 2), Orientation.Vertical);
+        _chrome = new DialogChrome(services.Icons);
+        _options = new TableLookOptions(services.Texts, designer.HeaderRow, designer.Banding, _ => new Thickness(0, 0, 0, 2), Orientation.Vertical);
         _options.Changed += (_, _) =>
         {
             _designer.HeaderRow = _options.HeaderRow;
@@ -57,7 +56,7 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
         };
         _grid = new TableSizeGrid(designer.Size) { HorizontalAlignment = HorizontalAlignment.Center };
         _grid.Picked += (_, _) => _grid.Focus();
-        _preview = new TableLookPreview(designer.Look) { Height = PreviewHeight, MaxRowHeight = PreviewRowHeight, Margin = new Thickness(_metrics.SpacingMedium) };
+        _preview = new TableLookPreview(designer.Look) { Height = PreviewHeight, MaxRowHeight = PreviewRowHeight }.Sized(TableLookPreview.MarginProperty, m => new Thickness(m.SpacingMedium));
         _gallery = new ThumbnailGallery<int>(
             [.. Enumerable.Range(0, designer.Looks.Count).Select(index => new ThumbnailGalleryItem<int>(index, services.Names.Name(designer.Looks[index])))],
             new TableLookPainter(designer.Looks, designer),
@@ -67,11 +66,10 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
                 TileWidth = TileWidth,
                 ThumbnailHeight = ThumbnailHeight,
                 TilePadding = new Thickness(5),
-                FrameRadius = _metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = TilesPerRow,
                 AccessibleName = services.Texts["table.insert.style"],
-            },
-            _metrics);
+            });
         _gallery.SelectionChanged += (_, index) => _designer.ChooseLook(index);
         _gallery.Invoked += (_, _) => Confirm();
         _rows = Number(designer.Size.Limits.MaxRows, designer.Size.Rows);
@@ -113,7 +111,7 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
     private Control Layout()
     {
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{LeftWidth},Auto,*") };
-        var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var right = Right();
         Avalonia.Controls.Grid.SetColumn(divider, 1);
@@ -123,14 +121,13 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
         layout.Children.Add(right);
         return new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             Children = { _chrome.Description(Texts[_request.ExplanationKey]), layout },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
     }
 
     private Control Left()
     {
-        _size.FontSize = _metrics.FontSizeHeading + 2;
+        _size.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading + 2);
         _size.FontWeight = FontWeight.SemiBold;
         _size.HorizontalAlignment = HorizontalAlignment.Center;
         _size.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
@@ -138,25 +135,25 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
         var hint = new TextBlock
         {
             Text = Texts["table.insert.sizeHint"],
-            FontSize = _metrics.FontSizeSmall,
             HorizontalAlignment = HorizontalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var card = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
-            Padding = new Thickness(_metrics.SpacingMedium),
             MinHeight = 244,
             Child = new StackPanel
             {
                 Spacing = 2,
-                Children = { _grid, new Border { Height = _metrics.SpacingSmall }, _size, hint },
+                Children = { _grid, new Border().Sized(Border.HeightProperty, m => m.SpacingSmall), _size, hint },
             },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
 
-        var numbers = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = _metrics.SpacingMedium };
+        var numbers = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") }.Sized(Avalonia.Controls.Grid.ColumnSpacingProperty, m => m.SpacingMedium);
         var columns = Labelled(Texts["table.insert.columns"], _columns);
         var rows = Labelled(Texts["table.insert.rows"], _rows);
         Avalonia.Controls.Grid.SetColumn(rows, 1);
@@ -171,9 +168,9 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
             {
                 _chrome.Caption(Texts["table.insert.size"]),
                 card,
-                new Border { Height = _metrics.SpacingSmall },
+                new Border().Sized(Border.HeightProperty, m => m.SpacingSmall),
                 numbers,
-                _chrome.Caption(Texts["table.insert.options"], new Thickness(0, _metrics.SpacingMedium, 0, 0)),
+                _chrome.Caption(Texts["table.insert.options"], m => new Thickness(0, m.SpacingMedium, 0, 0)),
                 _options,
             },
         };
@@ -182,34 +179,33 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
     private Control Right()
     {
         _lookName.FontWeight = FontWeight.SemiBold;
-        _lookName.FontSize = _metrics.FontSizeSmall;
+        _lookName.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _lookName.VerticalAlignment = VerticalAlignment.Center;
         _lookName.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _previewSize.FontSize = _metrics.FontSizeSmall;
+        _previewSize.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _previewSize.VerticalAlignment = VerticalAlignment.Center;
         _previewSize.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _truncated.FontSize = _metrics.FontSizeSmall;
+        _truncated.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _truncated.Margin = new Thickness(0, 4, 0, 0);
         _truncated.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var styleHeader = Header(_chrome.Caption(Texts["table.insert.style"]), _lookName, new Thickness(0, 0, 0, 4));
-        var previewHeader = Header(_chrome.Caption(Texts["table.insert.preview"]), _previewSize, new Thickness(0, _metrics.SpacingMedium, 0, 4));
+        var styleHeader = Header(_chrome.Caption(Texts["table.insert.style"]), _lookName, _ => new Thickness(0, 0, 0, 4));
+        var previewHeader = Header(_chrome.Caption(Texts["table.insert.preview"]), _previewSize, m => new Thickness(0, m.SpacingMedium, 0, 4));
 
         var frame = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             ClipToBounds = true,
             Child = _preview,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         return new StackPanel { Children = { styleHeader, _gallery, previewHeader, frame, _truncated } };
     }
 
-    private Grid Header(Control caption, Control detail, Thickness margin)
+    private Grid Header(Control caption, Control detail, Func<DesignTokens.Metrics, Thickness> margin)
     {
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = margin };
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Avalonia.Controls.Grid.MarginProperty, margin);
         header.Children.Add(caption);
         Avalonia.Controls.Grid.SetColumn(detail, 1);
         header.Children.Add(detail);
@@ -227,13 +223,13 @@ public sealed class TableInsertView : UserControl, IDialogContent, IDialogFooter
         Spacing = 3,
         Children =
         {
-            new TextBlock { Text = label, FontSize = _metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            new TextBlock { Text = label }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             editor,
         },
     };
 
     private NumberBox Number(int maximum, int value) =>
-        new(new NumberEntry(new NumericBounds(1, maximum), true, CultureInfo.CurrentCulture), value, _metrics, boxWidth: 70);
+        new(new NumberEntry(new NumericBounds(1, maximum), true, CultureInfo.CurrentCulture), value, boxWidth: 70);
 
     private void Refresh()
     {

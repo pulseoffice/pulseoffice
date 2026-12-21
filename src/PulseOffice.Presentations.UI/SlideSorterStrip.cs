@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using PulseOffice.Presentations;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI;
 
@@ -10,20 +11,20 @@ public sealed class SlideSorterStrip
     private readonly SlideFrameCache<PulseOffice.UI.Controls.Panels.ViewportLazySlot> _cache = new();
     private readonly Func<Slide, Border> _build;
     private readonly Func<double> _width;
-    private readonly Thickness _itemMargin;
+    private readonly Func<DesignTokens.Metrics, Thickness> _itemMargin;
     private readonly double _aspect;
     private readonly DeckSectionHeaders _headers;
     private readonly SlideStripLayout _layout;
     private readonly List<Control> _children = [];
     private IReadOnlyList<Control> _frames = [];
 
-    public SlideSorterStrip(Thickness margin, Func<Slide, Border> build, DeckSectionHeaders headers, SlideStripLayout layout,
-        Func<double>? width = null, Thickness itemMargin = default, double aspect = 9.0 / 16.0)
+    public SlideSorterStrip(Func<DesignTokens.Metrics, Thickness> margin, Func<Slide, Border> build, DeckSectionHeaders headers, SlideStripLayout layout,
+        Func<double>? width = null, Func<DesignTokens.Metrics, Thickness>? itemMargin = null, double aspect = 9.0 / 16.0)
     {
         _width = width ?? (() => double.NaN);
-        _itemMargin = itemMargin;
+        _itemMargin = itemMargin ?? (_ => default);
         _aspect = aspect;
-        _rows = new StackPanel { Margin = margin };
+        _rows = new StackPanel().Sized(StackPanel.MarginProperty, margin);
         _build = build;
         _headers = headers;
         _layout = layout;
@@ -38,8 +39,7 @@ public sealed class SlideSorterStrip
         var frames = _cache.Refresh(deck, current, (slide, _) => new PulseOffice.UI.Controls.Panels.ViewportLazySlot(() => _build(slide), width => width * _aspect + 8)
         {
             Width = _width(),
-            Margin = _itemMargin,
-        });
+        }.Sized(Control.MarginProperty, _itemMargin));
         var children = new List<Control>();
         _headers.Begin();
         foreach (var item in _layout.Items(deck, current))

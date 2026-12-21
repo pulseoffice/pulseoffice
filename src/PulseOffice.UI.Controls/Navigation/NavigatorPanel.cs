@@ -64,7 +64,6 @@ public sealed class NavigatorPanel : UserControl
 
     private readonly INavigatorSource _source;
     private readonly OwnWindowRefresh _ownWindow;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly PanelChoiceBox _categories;
     private bool _filling;
     private readonly PanelSearchBox _filter;
@@ -78,21 +77,20 @@ public sealed class NavigatorPanel : UserControl
     private bool _refillPending;
     private ListBoxItem? _indicated;
 
-    public NavigatorPanel(INavigatorSource source, IIconCatalog icons, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public NavigatorPanel(INavigatorSource source, IIconCatalog icons, ITextCatalog texts)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(texts);
-        _metrics = DesignTokens.For(density);
         _category = source.Categories.Count > 0 ? source.Categories[0].Key : string.Empty;
 
-        _categories = new PanelChoiceBox(icons, _metrics) { Tip = texts["navigator.panel.category"] };
+        _categories = new PanelChoiceBox(icons) { Tip = texts["navigator.panel.category"] };
         _categories.Chosen += (_, key) =>
         {
             if (_filling) return;
             Choose(key);
         };
-        _filter = new PanelSearchBox(icons, _metrics, texts["navigator.panel.filter"]);
+        _filter = new PanelSearchBox(icons, texts["navigator.panel.filter"]);
         _filter.TextChanged += (_, _) => Refill();
         _filter.Descend += (_, _) => FocusList();
         _filter.Submitted += (_, _) =>
@@ -101,15 +99,15 @@ public sealed class NavigatorPanel : UserControl
             GoSelected();
         };
         _empty.Text = texts["navigator.panel.empty"];
-        _empty.FontSize = _metrics.FontSizeSmall;
-        _empty.Margin = new Thickness(_metrics.SpacingMedium);
+        _empty.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _list.SelectionMode = SelectionMode.Single;
         _list.ItemTemplate = new FuncDataTemplate<NavigatorItem>((entry, _) => entry is null ? null : Row(entry));
         _list.ContainerPrepared += (_, args) =>
         {
             if (_list.ItemFromContainer(args.Container) is NavigatorItem)
-                args.Container.SetValue(PaddingProperty, new Thickness(_metrics.SpacingMedium, 4, _metrics.SpacingSmall, 4));
+                args.Container.Sized(PaddingProperty, m => new Thickness(m.SpacingMedium, 4, m.SpacingSmall, 4));
             if (args.Container is ListBoxItem item && item.BorderBrush is null) item.Themed(BorderBrushProperty, PulseOffice.UI.Theming.AccentService.AccentKey);
         };
         _list.DoubleTapped += (_, _) => GoSelected();
@@ -126,7 +124,7 @@ public sealed class NavigatorPanel : UserControl
         _list.AddHandler(PointerMovedEvent, OnMoved, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _list.AddHandler(PointerReleasedEvent, OnReleased, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
-        _actions = new PanelActionBar(icons, _metrics,
+        _actions = new PanelActionBar(icons,
         [
             new PanelAction("go", "panel.go", texts["navigator.panel.go.tip"]),
             new PanelAction("up", "panel.move.up", texts["navigator.panel.up.tip"]) { StartsGroup = true },
@@ -148,10 +146,10 @@ public sealed class NavigatorPanel : UserControl
         var layout = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"),
-            RowSpacing = _metrics.SpacingSmall,
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-        };
-        Control[] rows = [_categories, _filter, new PanelListFrame(_metrics, _list, _empty), _actions];
+        }
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall)
+            .Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        Control[] rows = [_categories, _filter, new PanelListFrame(_list, _empty), _actions];
         for (var i = 0; i < rows.Length; i++)
         {
             Grid.SetRow(rows[i], i);
@@ -264,10 +262,9 @@ public sealed class NavigatorPanel : UserControl
         {
             Text = entry.Title,
             Margin = new Thickness(entry.Depth * DepthIndent, 0, 0, 0),
-            FontSize = _metrics.FontSize,
             FontWeight = entry.Depth == 0 && entry.Movable ? FontWeight.SemiBold : FontWeight.Normal,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         ToolTip.SetTip(text, entry.Title);
         return text;
     }

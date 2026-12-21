@@ -562,7 +562,6 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
             new XElement(Style + "graphic-properties", TemplateFlags(table.Style))));
         var frame = Placed(Draw + "frame", element, body);
         frame.SetAttributeValue(Draw + "style-name", frameStyle);
-        if (table.RangeLink is { } link) frame.Add(_rangeLinks.Attributes(link));
         return frame;
     }
 

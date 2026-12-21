@@ -54,10 +54,17 @@ public sealed class TableEditorLayout
         _sheet = sheet ?? throw new ArgumentNullException(nameof(sheet));
         _lines = lines ?? throw new ArgumentNullException(nameof(lines));
         Metrics = metrics ?? throw new ArgumentNullException(nameof(metrics));
-        Recompute();
     }
 
-    public TableEditorMetrics Metrics { get; }
+    public TableEditorMetrics Metrics
+    {
+        get;
+        set
+        {
+            field = value ?? throw new ArgumentNullException(nameof(value));
+            Recompute();
+        }
+    }
 
     public double HeaderHeight { get; private set; }
 

@@ -1,18 +1,23 @@
-using PulseOffice.Sheets;
+using PulseOffice.Sheets.Engine.Operations.Solving;
 using PulseOffice.Sheets.Engine.Recalculation;
 using PulseOffice.Sheets.Values;
 
 namespace PulseOffice.Sheets.Engine.Operations;
 
-public enum SolverGoal { Maximum, Minimum, Value }
+public sealed record SolverConstraint(SheetCell Cell, ConstraintOperator Operator, double Value = 0)
+{
+    public SheetCell? Reference { get; init; }
 
-public enum ConstraintOperator { LessOrEqual, Equal, GreaterOrEqual, Integer, Binary }
+    public string? Expression { get; init; }
 
-public sealed record SolverConstraint(SheetCell Cell, ConstraintOperator Operator, double Value = 0);
+    public int Source { get; init; }
+
+    public bool ComparesValues => Operator is ConstraintOperator.LessOrEqual or ConstraintOperator.Equal or ConstraintOperator.GreaterOrEqual;
+}
 
 public sealed record SolverRequest
 {
-    public required SheetCell Objective { get; init; }
+    public required SheetCell? Objective { get; init; }
 
     public required IReadOnlyList<SheetCell> Variables { get; init; }
 
@@ -22,33 +27,72 @@ public sealed record SolverRequest
 
     public IReadOnlyList<SolverConstraint> Constraints { get; init; } = [];
 
-    public bool AssumeNonNegative { get; init; } = true;
+    public SolverMethod Method { get; init; } = SolverMethod.Nonlinear;
 
-    public int MaximumIterations { get; init; } = 2000;
+    public SolverOptions Options { get; init; } = SolverOptions.Default;
 
-    public double Tolerance { get; init; } = 1e-9;
+    public bool HasIntegers => Constraints.Any(constraint => !constraint.ComparesValues);
 }
 
-public sealed record SolverOutcome(
-    bool Succeeded, double Objective, IReadOnlyList<double> Variables, int Iterations, string? Reason = null);
+public enum SolverStatus
+{
+    Optimal, Converged, Infeasible, Unbounded, TimeLimit, IterationLimit, Stopped, NotLinear, ErrorValue, NoVariables,
+}
+
+public sealed record SolverVariableSensitivity(double ReducedCost, double ObjectiveCoefficient, double AllowableIncrease, double AllowableDecrease);
+
+public sealed record SolverConstraintSensitivity(int Constraint, double ShadowPrice, double AllowableIncrease, double AllowableDecrease);
+
+public sealed record SolverSensitivity(
+    bool Linear, IReadOnlyList<SolverVariableSensitivity> Variables, IReadOnlyList<SolverConstraintSensitivity> Constraints);
+
+public sealed record SolverConstraintValue(double Left, double Right);
+
+public sealed record SolverOutcome
+{
+    public required SolverStatus Status { get; init; }
+
+    public bool Feasible { get; init; }
+
+    public double Objective { get; init; } = double.NaN;
+
+    public double OriginalObjective { get; init; } = double.NaN;
+
+    public IReadOnlyList<double> Variables { get; init; } = [];
+
+    public IReadOnlyList<double> OriginalVariables { get; init; } = [];
+
+    public IReadOnlyList<SolverConstraintValue> ConstraintValues { get; init; } = [];
+
+    public int Iterations { get; init; }
+
+    public TimeSpan Elapsed { get; init; }
+
+    public SheetCell? Culprit { get; init; }
+
+    public SolverSensitivity? Sensitivity { get; init; }
+
+    public bool Succeeded => Feasible && Status is SolverStatus.Optimal or SolverStatus.Converged;
+}
+
+public sealed record SolverProgress(int Iteration, double? Best, TimeSpan Elapsed);
 
 public interface ISolver
 {
-    SolverOutcome Solve(CalculationEngine engine, SolverRequest request);
+    SolverOutcome Solve(CalculationEngine engine, SolverRequest request, IProgress<SolverProgress>? progress = null, CancellationToken ct = default);
 }
 
-public sealed class Solver : ISolver
+public sealed class Solver(IEnumerable<ISolverEngine> engines, TimeProvider? clock = null) : ISolver
 {
-    private const double Penalty = 1e6;
-    private const double TargetTolerance = 1e-6;
+    private readonly IReadOnlyDictionary<SolverMethod, ISolverEngine> _engines = engines.ToDictionary(engine => engine.Method);
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
-    public SolverOutcome Solve(CalculationEngine engine, SolverRequest request)
+    public SolverOutcome Solve(CalculationEngine engine, SolverRequest request, IProgress<SolverProgress>? progress = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(request);
 
-        if (request.Variables.Count == 0)
-            return new SolverOutcome(false, double.NaN, [], 0, "no-variables");
+        if (request.Variables.Count == 0) return new SolverOutcome { Status = SolverStatus.NoVariables };
 
         var originals = request.Variables
             .Select(cell => engine.Workbook.Sheets[cell.SheetIndex][cell.Address])
@@ -56,195 +100,57 @@ public sealed class Solver : ISolver
 
         try
         {
-            return Search(engine, request);
+            return Search(new SolverProblem(engine, request), new SolverRun(request.Options, _clock, progress, ct), request);
         }
         finally
         {
-            for (var index = 0; index < request.Variables.Count; index++)
-                Restore(engine, request.Variables[index], originals[index]);
+            engine.Batch(() =>
+            {
+                for (var index = 0; index < request.Variables.Count; index++)
+                    Restore(engine, request.Variables[index], originals[index]);
+            });
         }
     }
 
-    private SolverOutcome Search(CalculationEngine engine, SolverRequest request)
+    private SolverOutcome Search(SolverProblem problem, SolverRun run, SolverRequest request)
     {
-        var dimension = request.Variables.Count;
-        var start = request.Variables.Select(cell => Read(engine, cell)).ToArray();
+        problem.Attach(run);
+        var original = problem.RawObjective(problem.Start);
+        var solution = problem.HasCrossedBounds
+            ? new SolverSolution(SolverStatus.Infeasible)
+            : _engines[request.Method].Solve(problem, run);
+        var (point, kept) = Chosen(problem, run, solution);
 
-        var simplex = new List<double[]> { start };
-
-        for (var index = 0; index < dimension; index++)
+        var outcome = new SolverOutcome
         {
-            var point = (double[])start.Clone();
-            point[index] += Math.Abs(point[index]) > 1e-9 ? point[index] * 0.05 : 1;
-            simplex.Add(point);
-        }
-
-        var scores = simplex.Select(point => Score(engine, request, point)).ToList();
-        var iterations = 0;
-
-        while (iterations < request.MaximumIterations)
-        {
-            iterations++;
-
-            var order = Enumerable.Range(0, simplex.Count).OrderBy(index => scores[index]).ToList();
-            simplex = [.. order.Select(index => simplex[index])];
-            scores = [.. order.Select(index => scores[index])];
-
-            if (Math.Abs(scores[^1] - scores[0]) <= request.Tolerance * (Math.Abs(scores[0]) + 1)) break;
-
-            var centroid = new double[dimension];
-
-            for (var index = 0; index < simplex.Count - 1; index++)
-                for (var axis = 0; axis < dimension; axis++)
-                    centroid[axis] += simplex[index][axis] / (simplex.Count - 1);
-
-            var worst = simplex[^1];
-
-            var reflected = Toward(centroid, worst, 1);
-            var reflectedScore = Score(engine, request, reflected);
-
-            if (reflectedScore < scores[0])
-            {
-                var expanded = Toward(centroid, worst, 2);
-                var expandedScore = Score(engine, request, expanded);
-
-                simplex[^1] = expandedScore < reflectedScore ? expanded : reflected;
-                scores[^1] = Math.Min(expandedScore, reflectedScore);
-                continue;
-            }
-
-            if (reflectedScore < scores[^2])
-            {
-                simplex[^1] = reflected;
-                scores[^1] = reflectedScore;
-                continue;
-            }
-
-            var contracted = Toward(centroid, worst, -0.5);
-            var contractedScore = Score(engine, request, contracted);
-
-            if (contractedScore < scores[^1])
-            {
-                simplex[^1] = contracted;
-                scores[^1] = contractedScore;
-                continue;
-            }
-
-            for (var index = 1; index < simplex.Count; index++)
-            {
-                for (var axis = 0; axis < dimension; axis++)
-                    simplex[index][axis] = simplex[0][axis] + (simplex[index][axis] - simplex[0][axis]) * 0.5;
-
-                scores[index] = Score(engine, request, simplex[index]);
-            }
-        }
-
-        var best = simplex[0];
-        var rounded = Round(request, best);
-
-        Write(engine, request, rounded);
-
-        var objective = engine.GetValue(request.Objective);
-        var feasible = Violation(engine, request) <= 1e-6;
-        var reached = objective.TryCoerceToNumber(out var number) && Reaches(request, number);
-
-        return new SolverOutcome(
-            feasible && objective.IsNumeric && reached,
-            objective.IsNumeric ? number : double.NaN,
-            rounded,
-            iterations,
-            !feasible ? "constraints" : reached ? null : "target");
-    }
-
-    private bool Reaches(SolverRequest request, double objective) =>
-        request.Goal != SolverGoal.Value
-        || Math.Abs(objective - request.TargetValue) <= TargetTolerance * Math.Max(1, Math.Abs(request.TargetValue));
-
-    private double[] Round(SolverRequest request, double[] point)
-    {
-        var result = (double[])point.Clone();
-
-        for (var index = 0; index < request.Variables.Count; index++)
-        {
-            if (request.AssumeNonNegative) result[index] = Math.Max(result[index], 0);
-
-            var constraint = request.Constraints.FirstOrDefault(
-                c => c.Cell.Equals(request.Variables[index])
-                     && c.Operator is ConstraintOperator.Integer or ConstraintOperator.Binary);
-
-            if (constraint is null) continue;
-
-            result[index] = Math.Round(result[index], MidpointRounding.AwayFromZero);
-
-            if (constraint.Operator == ConstraintOperator.Binary)
-                result[index] = Math.Clamp(result[index], 0, 1);
-        }
-
-        return result;
-    }
-
-    private double Score(CalculationEngine engine, SolverRequest request, double[] point)
-    {
-        Write(engine, request, Round(request, point));
-
-        var value = engine.GetValue(request.Objective);
-        if (!value.TryCoerceToNumber(out var objective)) return double.MaxValue;
-
-        var score = request.Goal switch
-        {
-            SolverGoal.Maximum => -objective,
-            SolverGoal.Minimum => objective,
-            _ => Math.Abs(objective - request.TargetValue),
+            Status = point is null && solution.Status is SolverStatus.Optimal or SolverStatus.Converged ? SolverStatus.Infeasible : solution.Status,
+            Feasible = point is not null,
+            OriginalObjective = original,
+            OriginalVariables = [.. problem.Start],
+            Iterations = run.Iterations,
+            Elapsed = run.Elapsed,
+            Culprit = solution.Culprit,
         };
+        if (point is null) return outcome;
 
-        return score + Penalty * Violation(engine, request);
-    }
-
-    private double Violation(CalculationEngine engine, SolverRequest request)
-    {
-        var total = 0.0;
-
-        foreach (var constraint in request.Constraints)
+        return outcome with
         {
-            if (constraint.Operator is ConstraintOperator.Integer or ConstraintOperator.Binary) continue;
-
-            if (!engine.GetValue(constraint.Cell).TryCoerceToNumber(out var value)) return double.MaxValue;
-
-            total += constraint.Operator switch
-            {
-                ConstraintOperator.LessOrEqual => Math.Max(value - constraint.Value, 0),
-                ConstraintOperator.GreaterOrEqual => Math.Max(constraint.Value - value, 0),
-                _ => Math.Abs(value - constraint.Value),
-            };
-        }
-
-        if (!request.AssumeNonNegative) return total;
-
-        foreach (var variable in request.Variables)
-            if (engine.GetValue(variable).TryCoerceToNumber(out var value))
-                total += Math.Max(-value, 0);
-
-        return total;
+            Objective = problem.RawObjective(point),
+            Variables = point,
+            ConstraintValues = problem.Measure(point),
+            Sensitivity = kept && !request.HasIntegers ? solution.Sensitivity : null,
+        };
     }
 
-    private double[] Toward(double[] centroid, double[] worst, double factor)
+    private (double[]? Point, bool Kept) Chosen(SolverProblem problem, SolverRun run, SolverSolution solution)
     {
-        var result = new double[centroid.Length];
-
-        for (var index = 0; index < centroid.Length; index++)
-            result[index] = centroid[index] + factor * (centroid[index] - worst[index]);
-
-        return result;
+        if (solution.Point is not { } proposed) return (run.Best?.Point, false);
+        var evaluated = problem.Evaluate(proposed);
+        if (!problem.IsFeasible(evaluated)) return (run.Best?.Point, false);
+        return run.Best is { } best && best.Cost < evaluated.Cost - 1e-4 * (1 + Math.Abs(evaluated.Cost))
+            ? (best.Point, false)
+            : (proposed, true);
     }
-
-    private void Write(CalculationEngine engine, SolverRequest request, double[] point)
-    {
-        for (var index = 0; index < request.Variables.Count; index++)
-            engine.SetValue(request.Variables[index], CellValue.Number(point[index]));
-    }
-
-    private double Read(CalculationEngine engine, SheetCell cell) =>
-        engine.GetValue(cell).TryCoerceToNumber(out var number) ? number : 0;
 
     private void Restore(CalculationEngine engine, SheetCell cell, Cell original)
     {

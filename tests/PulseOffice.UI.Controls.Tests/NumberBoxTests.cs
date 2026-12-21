@@ -64,7 +64,7 @@ public sealed class NumberBoxTests
     [Fact]
     public Task KeyboardStepsAcceptsAndCancels() => Session.Dispatch(() =>
     {
-        var box = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, Italian), 10, DesignTokens.For(InterfaceDensity.Compact));
+        var box = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, Italian), 10);
         var window = new Window { Content = box };
         window.Show();
         var text = box.GetVisualDescendants().OfType<TextBox>().Single();
@@ -91,7 +91,7 @@ public sealed class NumberBoxTests
     [Fact]
     public Task Invio_nella_casella_conferma_il_dialogo() => Session.Dispatch(() =>
     {
-        var box = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, Italian), 10, DesignTokens.For(InterfaceDensity.Compact));
+        var box = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, Italian), 10);
         var ok = new Button { IsDefault = true, Content = "OK" };
         var pressed = 0;
         ok.Click += (_, _) => pressed++;

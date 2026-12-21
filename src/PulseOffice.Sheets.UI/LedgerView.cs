@@ -43,7 +43,6 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private readonly IStatusBarService _status;
     private readonly IContextMenuFactory? _contextMenus;
     private readonly IContextMenuKey _menuKey;
-    private readonly DesignTokens.Metrics _metrics;
 
     private readonly SheetSelection _selection = new();
     private readonly SheetGridView _grid;
@@ -203,6 +202,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public IRibbonStateNotifier? RibbonState { get; init; }
 
+    public LedgerFormFocus? FormFocus { init => value?.Start(_workbook, _grid); }
+
+    public IPivotPageChoices? PivotPages { init => _editing.PivotPages = value; }
+
     public PulseOffice.UI.Controls.Spelling.ISpellingMenu? SpellingMenu { get => _spelling.Menu; init => _spelling.Menu = value; }
 
     public PulseOffice.Sheets.Formatting.IRowAutoHeight? RowHeights
@@ -251,18 +254,17 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
         _status = status ?? throw new ArgumentNullException(nameof(status));
 
-        _metrics = DesignTokens.For(InterfaceDensity.Compact);
-
         _history.Changed += OnHistoryChanged;
 
         var binding = formBinding ?? throw new ArgumentNullException(nameof(formBinding));
         _grid = new SheetGridView(_engine, presenter, conditional, _selection, formBinding: binding, linkTips: linkTips, nudges: nudges)
         {
             ChartRenderer = new PulseOffice.UI.Controls.Charts.ChartRenderer(_texts),
+            SlicerRenderer = new PulseOffice.UI.Controls.Slicers.SlicerRenderer(_texts),
             ChartData = new Engine.Operations.ChartDataExtractor(new LocalizedSeriesNames(_texts), new Engine.Operations.PresentedChartCellText(presenter)),
         };
 
-        _overlay = new Canvas { IsHitTestVisible = false };
+        _overlay = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
 
         _sheetEvents = new LedgerSheetEvents(_workbook, _engine, () => _grid.SheetIndex,
             action => Avalonia.Threading.Dispatcher.UIThread.Post(action, Avalonia.Threading.DispatcherPriority.Background));
@@ -271,9 +273,9 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _writer = new LedgerCellWriter(_workbook, _engine, _history, _status, _texts, _workspace, _grid,
             validator, autoCorrect, autoCorrectSettings, spelling);
-        _spelling = new LedgerSpellingChoices(_workbook, _grid, _selection, _writer, contextMenus);
+        _spelling = new LedgerSpellingChoices(_workbook, _grid, _selection, _writer, contextMenus, texts);
         _editing = new LedgerCellEditing(_workbook, _engine, _grid, _selection, _overlay, _status, _texts, _writer,
-            validator, autoInput ?? throw new ArgumentNullException(nameof(autoInput)), _metrics);
+            validator, autoInput ?? throw new ArgumentNullException(nameof(autoInput)));
         _objects = new LedgerObjectEditing(_workbook, _grid, _history, _status, _texts,
             connectors ?? new SheetConnectors(), binding, _writer);
         _operations = new LedgerCellOperations(_workbook, _engine, _grid, _selection, _history, _status, _texts, _writer, new Outline.OutlineGutter());
@@ -296,15 +298,14 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _shapeText.Editor.Box.AddHandler(ContextRequestedEvent, (_, args) => _spelling.OpenEditorSpelling(_shapeText.Editor.Box, args,
             paragraph => "ledger-shape:" + _shapeText.Editor.EditingId + ":" + paragraph), Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
-        _sheetTabs = new SheetTabStrip(_metrics)
+        _sheetTabs = new SheetTabStrip()
         {
-            Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Bottom,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             IsVisible = _workbook.ShowSheetTabs,
-        };
+        }.Sized(SheetTabStrip.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
 
-        _tabSurface = new SheetTabSurface(_sheetTabs, new PulseOffice.UI.Controls.Tabs.TabOverlays(_metrics));
+        _tabSurface = new SheetTabSurface(_sheetTabs, new PulseOffice.UI.Controls.Tabs.TabOverlays());
         _sheetTabs.SheetChosen += (_, index) => SelectSheet(index);
         _sheetTabs.RenameRequested += (_, index) =>
         {
@@ -337,7 +338,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         ShowZoom(_grid.Zoom);
 
         _grid.ErrorTips = new GridParts.CellErrorTips(_texts);
-        _layout = new LedgerViewLayout(_metrics, _texts, new PulseOffice.UI.Icons.IconCatalog());
+        _layout = new LedgerViewLayout(_texts, new PulseOffice.UI.Icons.IconCatalog());
         _layout.ExpansionChosen += expanded =>
         {
             if (_formulaBarPreference is { } preference) preference.Expanded = expanded;
@@ -378,13 +379,6 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             EventHandler handler = (_, _) => _grid.DesignMode = design.IsDesigning;
             _globalLinks.Add((() => { design.Changed += handler; _grid.DesignMode = design.IsDesigning; }, () => design.Changed -= handler));
         }
-
-        if (design?.IsDesigning != true && !_workbook.FormSettings.OpenInDesignMode && _workbook.FormSettings.AutomaticFocus
-            && _workbook.Sheets.ElementAtOrDefault(_grid.SheetIndex)?.Objects
-                .Where(placed => placed.Content is FormControlObject)
-                .OrderBy(placed => ((FormControlObject)placed.Content).Properties.TabIndex)
-                .FirstOrDefault() is { } first)
-            _grid.SelectObject(first);
 
         if (tools is not null)
         {
@@ -539,6 +533,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     public void ShowGroupedSheets(IReadOnlySet<int> sheets) => _sheetTabs.Grouped = sheets;
 
     public event EventHandler? ObjectEditRequested;
+
+    public event EventHandler<SlicerRequest>? SlicerRequested { add => _grid.SlicerRequested += value; remove => _grid.SlicerRequested -= value; }
+
+    public event EventHandler<PlacedObject?>? SelectedObjectChanged { add => _grid.SelectedObjectChanged += value; remove => _grid.SelectedObjectChanged -= value; }
 
     public event EventHandler? CommentEditRequested;
 
@@ -764,6 +762,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         OnSelectionChanged();
         _grid.Refresh();
     }
+
+    public void ShowSheet(Worksheet sheet) => SelectSheet(_workbook.IndexOf(sheet));
 
     private void SelectSheet(int index)
     {

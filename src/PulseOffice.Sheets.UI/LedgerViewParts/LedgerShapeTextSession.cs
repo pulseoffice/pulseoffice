@@ -38,6 +38,8 @@ internal sealed class LedgerShapeTextSession
 
         Editor = new ShapeTextEditor(editing, new Drawing.Shapes.ShapeTextInk(), new ShapeBrushes(), new PulseOffice.UI.Controls.Text.TextEditingFocus(), new PulseOffice.Text.Rich.CaretWord());
         Editor.LiveChanged += (_, _) => RefreshLiveShape();
+        _grid.ViewportMoved += (_, _) => FollowViewport();
+        _grid.ZoomChanged += (_, _) => FollowViewport();
         Editor.Committed += (_, edited) => OnCommitted(edited);
         Editor.Exited += (_, _) => _grid.Focus();
         Editor.PendingChanged += (_, _) => PendingChanged?.Invoke(this, EventArgs.Empty);
@@ -143,6 +145,12 @@ internal sealed class LedgerShapeTextSession
     private ShapeTextPlacement Placement(PlacedObject placed) =>
         new(_grid.ScreenBoundsOf(placed), _grid.Zoom,
             placed.Content is Drawing.Shapes.ShapeObject shape ? shape.RotationDegrees : 0);
+
+    private void FollowViewport()
+    {
+        if (Editor.IsEditing && _target is { } target && ReferenceEquals(target.Sheet, _workbook.Sheets[_grid.SheetIndex]))
+            Editor.Place(Placement(target.Placed));
+    }
 
     private void RefreshLiveShape()
     {

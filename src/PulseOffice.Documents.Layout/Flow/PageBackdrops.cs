@@ -27,6 +27,7 @@ public sealed class PageBackdrops(IBorderStrokes strokes, ITextMeasurer measurer
         if (decor.Borders is { HasLines: true } borders)
             foreach (var line in strokes.Lines(decor.Frame, borders))
                 boxes.Add(new DecorationBox(DecorationKind.PageBorder, line.Bounds, line.Line.Color, line.Line.Width) { LineStyle = line.Line.Style });
+        if (decor.Grid is { Pitch: > 0 } grid) boxes.Add(new DecorationBox(DecorationKind.TextGrid, geometry.Body, grid.Color, 0) { Grid = grid });
         _cache[geometry] = boxes;
         return boxes;
     }

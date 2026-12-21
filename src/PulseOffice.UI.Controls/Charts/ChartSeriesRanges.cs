@@ -27,18 +27,16 @@ public sealed class ChartSeriesRanges : StackPanel
 {
     private readonly ChartSeriesRangeEditing _editing;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly List<TextBox> _boxes = [];
     private readonly Dictionary<TextBox, TextBlock> _captions = new();
     private IReadOnlyList<ChartSeriesSource> _sources = [];
     private readonly Dictionary<TextBox, string> _shown = new();
 
-    public ChartSeriesRanges(ChartSeriesRangeEditing editing, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public ChartSeriesRanges(ChartSeriesRangeEditing editing, ITextCatalog texts)
     {
         _editing = editing ?? throw new ArgumentNullException(nameof(editing));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
-        Spacing = metrics.SpacingSmall;
+        this.Sized(ChartSeriesRanges.SpacingProperty, m => m.SpacingSmall);
     }
 
     public event EventHandler? Edited;
@@ -72,7 +70,7 @@ public sealed class ChartSeriesRanges : StackPanel
             box.TextChanged += (_, _) => Changed(box);
             _boxes.Add(box);
             _shown[box] = Text(box);
-            Children.Add(new TextBlock { Text = name, FontSize = _metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
+            Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             Children.Add(Row(box));
             if (_editing.Tables is not null)
@@ -97,7 +95,7 @@ public sealed class ChartSeriesRanges : StackPanel
 
     private TextBlock Caption(TextBox box)
     {
-        var caption = new TextBlock { FontSize = _metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
+        var caption = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Describe(box, caption);
         return caption;
@@ -154,20 +152,20 @@ public sealed class ChartSeriesRanges : StackPanel
         if (_editing.Picker is not { } picker)
         {
             if (tablePicker is null) return box;
-            var plain = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+            var plain = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
             Grid.SetColumn(tablePicker, 1);
             plain.Children.Add(box);
             plain.Children.Add(tablePicker);
             return plain;
         }
 
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         if (tablePicker is not null)
         {
             Grid.SetColumn(tablePicker, 2);
             row.Children.Add(tablePicker);
         }
-        var pick = new PulseOffice.UI.Controls.References.ReferencePickButton(picker, _texts, _metrics);
+        var pick = new PulseOffice.UI.Controls.References.ReferencePickButton(picker, _texts);
         pick.Click += async (_, _) =>
         {
             var chosen = await picker.PickAsync(new PulseOffice.UI.Controls.References.ReferencePickRequest(

@@ -57,7 +57,6 @@ public sealed class NumberFormatPage : UserControl
     private readonly FormatCellsServices _services;
     private readonly NumberFormatCatalog _catalog;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly CellValue _cellValue;
     private readonly string _cellName;
 
@@ -72,12 +71,11 @@ public sealed class NumberFormatPage : UserControl
 
     public NumberFormatPage(
         string code, NumberFormatCatalog catalog, CellValue cellValue, string cellName,
-        FormatCellsServices services, ITextCatalog texts, DesignTokens.Metrics metrics)
+        FormatCellsServices services, ITextCatalog texts)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
         _cellValue = cellValue;
         _cellName = cellName;
         _choice = _services.Designer.Recognize(code);
@@ -85,7 +83,7 @@ public sealed class NumberFormatPage : UserControl
         _categories.Classes.Add("compact");
         _categories.ItemsSource = _services.Designer.Categories.Select(CategoryName).ToList();
         _categories.SelectedIndex = IndexOf(_choice.Category);
-        _categories.Width = 132;
+        _categories.Sized(ListBox.WidthProperty, m => 132 * m.DialogScale);
         _categories.MinHeight = 290;
         AutomationProperties.SetName(_categories, texts["format.category"]);
         _categories.SelectionChanged += (_, _) =>
@@ -94,7 +92,7 @@ public sealed class NumberFormatPage : UserControl
             ChangeCategory(_services.Designer.Categories[_categories.SelectedIndex]);
         };
 
-        _options = new StackPanel { Spacing = metrics.SpacingMedium };
+        _options = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         Write(code);
         AutomationProperties.SetName(_code, texts["format.code"]);
@@ -108,12 +106,12 @@ public sealed class NumberFormatPage : UserControl
             ShowSample();
         };
 
-        var right = new StackPanel { Spacing = metrics.SpacingMedium };
+        var right = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         right.Children.Add(SampleCard());
         right.Children.Add(_options);
         right.Children.Add(CodeRow());
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = metrics.SpacingLarge, MinWidth = 520 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), MinWidth = 520 }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         grid.Children.Add(_categories);
         Grid.SetColumn(right, 1);
         grid.Children.Add(right);
@@ -180,17 +178,17 @@ public sealed class NumberFormatPage : UserControl
 
     private Control SampleCard()
     {
-        _sample.FontSize = _metrics.FontSize + 7;
+        _sample.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 7);
         _sample.FontWeight = FontWeight.SemiBold;
         _sample.TextTrimming = TextTrimming.CharacterEllipsis;
         _sample.HorizontalAlignment = HorizontalAlignment.Right;
         AutomationProperties.SetName(_sample, _texts["format.sample"]);
         AutomationProperties.SetLiveSetting(_sample, Avalonia.Automation.AutomationLiveSetting.Polite);
 
-        _sampleSource.FontSize = _metrics.FontSizeSmall;
+        _sampleSource.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _sampleSource.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var caption = new TextBlock { Text = _texts["format.sample"].ToUpper(CultureInfo.CurrentCulture), FontSize = _metrics.FontSizeSmall - 0.5, FontWeight = FontWeight.SemiBold, LetterSpacing = 0.6 }
+        var caption = new TextBlock { Text = _texts["format.sample"].ToUpper(CultureInfo.CurrentCulture), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -201,38 +199,37 @@ public sealed class NumberFormatPage : UserControl
         var cell = new Border
         {
             BorderThickness = new Thickness(1),
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
             MinHeight = 40,
             Child = _sample,
             Background = Brushes.White,
             BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB)),
-        };
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
 
         return new Border
         {
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             BorderThickness = new Thickness(1),
-            Padding = new Thickness(_metrics.SpacingMedium),
-            Child = new StackPanel { Spacing = _metrics.SpacingSmall, Children = { header, cell } },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+            Child = new StackPanel { Children = { header, cell } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
     private Control CodeRow()
     {
-        _codeMessage.FontSize = _metrics.FontSizeSmall;
+        _codeMessage.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _codeMessage.TextWrapping = TextWrapping.Wrap;
         _codeMessage.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         return new StackPanel
         {
-            Spacing = _metrics.SpacingSmall / 2,
             Children =
             {
                 Caption(_texts["format.code"]),
                 _code,
                 _codeMessage,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
     }
 
     private void ChangeCategory(NumberCategory category)
@@ -281,18 +278,17 @@ public sealed class NumberFormatPage : UserControl
         _options.Children.Add(new TextBlock
         {
             Text = _texts[$"format.category.{Key(category)}.help"],
-            FontSize = _metrics.FontSizeSmall + 0.5,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 0.5).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
-        var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = _metrics.SpacingLarge, LineSpacing = _metrics.SpacingSmall };
+        var row = new WrapPanel { Orientation = Orientation.Horizontal }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingLarge).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
 
         if (designer.HasDecimals(category))
         {
             var decimals = new MeasureField(
                 new MeasureEntry(new MeasureOptions(string.Empty, 0, NumberFormatDesigner.MaximumDecimals, 1) { Integer = true },
                     _services.Units, CultureInfo.CurrentCulture),
-                _choice.Decimals, _texts, _metrics, _texts["format.decimals"], boxWidth: 44);
+                _choice.Decimals, _texts, _texts["format.decimals"], boxWidth: 44);
             decimals.ValueCommitted += (_, value) =>
             {
                 _choice = _choice with { Decimals = (int)value };
@@ -362,7 +358,7 @@ public sealed class NumberFormatPage : UserControl
             _choice = _choice with { Negative = designer.NegativeStyles[list.SelectedIndex] };
             Recompose();
         };
-        return new StackPanel { Spacing = _metrics.SpacingSmall / 2, Children = { Caption(_texts["format.negatives"]), list } };
+        return new StackPanel { Children = { Caption(_texts["format.negatives"]), list } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
     }
 
     private Control PresetList(IReadOnlyList<string> presets)
@@ -381,18 +377,18 @@ public sealed class NumberFormatPage : UserControl
             _choice = _choice with { Code = presets[list.SelectedIndex] };
             Recompose();
         };
-        return new StackPanel { Spacing = _metrics.SpacingSmall / 2, Children = { Caption(_texts["format.presets"]), list } };
+        return new StackPanel { Children = { Caption(_texts["format.presets"]), list } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
     }
 
     private Control SampleLine(FormattedSample sample, string? code)
     {
-        var text = new TextBlock { Text = sample.Valid ? sample.Text : "—", FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center };
+        var text = new TextBlock { Text = sample.Valid ? sample.Text : "—", VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         if (sample.ColorName is { } colour && Color.TryParse(colour, out var parsed)) text.Foreground = new SolidColorBrush(parsed);
         if (code is null) return text;
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         grid.Children.Add(text);
-        var codeText = new TextBlock { Text = _services.Codes.Shown(code), FontSize = _metrics.FontSizeSmall, FontFamily = new FontFamily("Menlo, Consolas, monospace"), VerticalAlignment = VerticalAlignment.Center }
+        var codeText = new TextBlock { Text = _services.Codes.Shown(code), FontFamily = new FontFamily("Menlo, Consolas, monospace"), VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(codeText, 1);
         grid.Children.Add(codeText);
@@ -413,10 +409,10 @@ public sealed class NumberFormatPage : UserControl
     }
 
     private Control Labelled(string caption, Control editor) =>
-        new StackPanel { Spacing = _metrics.SpacingSmall / 2, Children = { Caption(caption), editor } };
+        new StackPanel { Children = { Caption(caption), editor } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
 
     private TextBlock Caption(string text) =>
-        new TextBlock { Text = text, FontSize = _metrics.FontSizeSmall }
+        new TextBlock { Text = text }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private string CategoryName(NumberCategory category) => _texts[$"format.category.{Key(category)}"];

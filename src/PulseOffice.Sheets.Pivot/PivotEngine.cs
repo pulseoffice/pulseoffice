@@ -8,8 +8,12 @@ public interface IPivotEngine
     PivotTable Build(PivotDefinition definition, IPivotSource source);
 }
 
-public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas, IPivotItemFilters? itemFilters = null, IDateEpoch? epochs = null) : IPivotEngine
+public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas, IPivotItemFilters? itemFilters = null, IDateEpoch? epochs = null, IPivotKeyColumns? keyColumns = null) : IPivotEngine
 {
+    private readonly IPivotKeyColumns _keys = keyColumns ?? new PivotKeyColumns(grouping);
+
+    private readonly PivotItemOrder _order = new(grouping);
+
     private readonly IPivotItemFilters _itemFilters = itemFilters ?? new PivotItemFilters();
 
     private readonly ValueDisplays _displays = new();
@@ -30,14 +34,13 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
         if (valueFields.Count == 0) return new PivotTable([], [], new CellValue[0, 0]);
 
         var rows = new List<SourceRow>();
+        var kept = new PivotRowFilter(definition, source, _keys);
+        var rowKeys = rowFields.Select(field => _keys.Of(source, field)).ToArray();
+        var columnKeys = columnFields.Select(field => _keys.Of(source, field)).ToArray();
 
         for (var index = 0; index < source.RowCount; index++)
-        {
-            if (IsExcluded(source, index, rowFields.Concat(columnFields).Concat(filterFields))) continue;
-
-            rows.Add(new SourceRow(
-                PathOf(source, index, rowFields), PathOf(source, index, columnFields), index));
-        }
+            if (kept.Keeps(index))
+                rows.Add(new SourceRow(PathOf(rowKeys, index), PathOf(columnKeys, index), index));
 
         var hiddenRows = new HashSet<IReadOnlyList<string>>(PathComparer.Instance);
         var hiddenColumns = new HashSet<IReadOnlyList<string>>(PathComparer.Instance);
@@ -92,10 +95,8 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
         var pages = new List<PivotPage>();
         foreach (var field in filterFields)
         {
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            for (var index = 0; index < source.RowCount; index++) seen.Add(KeyOf(source, index, field));
-            var all = seen.ToList();
-            all.Sort((left, right) => Compare(left, right, field));
+            var all = _keys.Of(source, field).Distinct(StringComparer.Ordinal).ToList();
+            all.Sort((left, right) => _order.Compare(left, right, field));
             var kept = all.Where(key => !field.ExcludedValues.Contains(key)).ToList();
             pages.Add(new PivotPage(field, kept, kept.Count == all.Count));
         }
@@ -148,24 +149,13 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
             .Where(value => value.Kind == ValueKind.Number)
             .Sum(value => value.AsNumber());
 
-    private bool IsExcluded(IPivotSource source, int row, IEnumerable<PivotField> fields)
+    private string[] PathOf(IReadOnlyList<string>[] keys, int row)
     {
-        foreach (var field in fields)
-        {
-            if (field.ExcludedValues.Count == 0) continue;
-
-            var key = KeyOf(source, row, field);
-            if (field.ExcludedValues.Contains(key)) return true;
-        }
-
-        return false;
+        if (keys.Length == 0) return [];
+        var path = new string[keys.Length];
+        for (var level = 0; level < keys.Length; level++) path[level] = keys[level][row];
+        return path;
     }
-
-    private IReadOnlyList<string> PathOf(IPivotSource source, int row, IReadOnlyList<PivotField> fields) =>
-        [.. fields.Select(field => KeyOf(source, row, field))];
-
-    private string KeyOf(IPivotSource source, int row, PivotField field) =>
-        grouping.KeyOf(source.ValueAt(row, field.SourceColumnIndex), field);
 
     private bool HiddenBy(HashSet<IReadOnlyList<string>> hidden, IReadOnlyList<string> path)
     {
@@ -199,7 +189,7 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
             }
 
             var items = groups.Keys.ToList();
-            items.Sort((left, right) => Compare(left, right, field));
+            items.Sort((left, right) => _order.Compare(left, right, field));
 
             if (field.SortByValue is { } sortIndex && sortIndex >= 0 && sortIndex < valueFields.Count)
             {
@@ -241,7 +231,7 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
                 var path = new List<string>(prefix) { item };
                 nodes.Add(new PivotNode(path, PivotNodeKind.Item));
 
-                if (depth + 1 >= fields.Count) continue;
+                if (depth + 1 >= fields.Count || field.CollapsedItems.Contains(item)) continue;
 
                 Walk(path, depth + 1, groups[item]);
 
@@ -261,41 +251,6 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
         if (valueField.IsCalculated) return 0;
         var value = aggregator.Aggregate(valueField.Aggregation, [.. rows.Select(row => source.ValueAt(row.Index, valueField.SourceColumnIndex))]);
         return value.IsNumeric ? value.AsNumber() : double.NegativeInfinity;
-    }
-
-    private int Compare(string left, string right, PivotField field)
-    {
-        var result = CompareAscending(left, right, field);
-        return field.SortDescending ? -result : result;
-    }
-
-    private int CompareAscending(string left, string right, PivotField field)
-    {
-        var leftKey = SortKeyOf(left, field);
-        var rightKey = SortKeyOf(right, field);
-
-        if (leftKey.Rank != rightKey.Rank) return leftKey.Rank.CompareTo(rightKey.Rank);
-
-        var result = leftKey.Rank == ItemSortKey.TextRank
-            ? string.Compare(left, right, StringComparison.CurrentCulture)
-            : leftKey.Number.CompareTo(rightKey.Number);
-
-        return result != 0 ? result : string.CompareOrdinal(left, right);
-    }
-
-    private ItemSortKey SortKeyOf(string item, PivotField field)
-    {
-        if (grouping.OrderOf(item, field) is { } start) return new ItemSortKey(ItemSortKey.GroupRank, start);
-        return double.TryParse(item, NumberStyles.Any, CultureInfo.InvariantCulture, out var number)
-            ? new ItemSortKey(ItemSortKey.NumberRank, number)
-            : new ItemSortKey(ItemSortKey.TextRank, 0);
-    }
-
-    private readonly record struct ItemSortKey(int Rank, double Number)
-    {
-        public const int GroupRank = 0;
-        public const int NumberRank = 1;
-        public const int TextRank = 2;
     }
 }
 
@@ -368,6 +323,8 @@ internal sealed class ValueDisplays
     {
         if (field.BaseField is not { Length: > 0 } name) return 0;
         for (var level = 0; level < rowFields.Count; level++)
+            if (string.Equals(rowFields[level].Label, name, StringComparison.Ordinal)) return level;
+        for (var level = 0; level < rowFields.Count; level++)
             if (string.Equals(rowFields[level].SourceName, name, StringComparison.Ordinal)) return level;
         return 0;
     }
@@ -381,7 +338,8 @@ internal sealed class DisplayPass
         Rows = rows;
         Columns = columns;
         Column = column;
-        _leafDepth = rows.Where(node => node.Kind == PivotNodeKind.Item).Select(node => node.Path.Count).DefaultIfEmpty(0).Max();
+        _leafRows = Leaves(rows);
+        _leafColumns = Leaves([.. columns.Select(entry => entry.Node)]);
 
         var items = Enumerable.Range(0, rows.Count)
             .Where(r => IsItem(r) && cells[r, column].IsNumeric)
@@ -455,7 +413,17 @@ internal sealed class DisplayPass
         return true;
     }
 
-    private readonly int _leafDepth;
+    private readonly HashSet<IReadOnlyList<string>> _leafRows;
+
+    private readonly HashSet<IReadOnlyList<string>> _leafColumns;
+
+    private HashSet<IReadOnlyList<string>> Leaves(IReadOnlyList<PivotNode> nodes)
+    {
+        var paths = nodes.Where(node => node.Kind == PivotNodeKind.Item).Select(node => node.Path).ToHashSet(PathComparer.Instance);
+        foreach (var path in paths.ToList())
+            for (var length = 1; length < path.Count; length++) paths.Remove(new PathPrefix(path, length));
+        return paths;
+    }
 
     public CellValue? PreviousOuter(int row)
     {
@@ -515,7 +483,7 @@ internal sealed class DisplayPass
         return sum;
     }
 
-    public bool IsItem(int row) => Rows[row].Kind == PivotNodeKind.Item && Rows[row].Path.Count == _leafDepth;
+    public bool IsItem(int row) => Rows[row].Kind == PivotNodeKind.Item && _leafRows.Contains(Rows[row].Path);
 
     public double RowTotal(int row)
     {
@@ -526,8 +494,7 @@ internal sealed class DisplayPass
 
         if (leafColumns.Count > 0)
         {
-            var depth = leafColumns.Max(c => Columns[c].Node.Path.Count);
-            leafColumns = [.. leafColumns.Where(c => Columns[c].Node.Path.Count == depth)];
+            leafColumns = [.. leafColumns.Where(c => _leafColumns.Contains(Columns[c].Node.Path))];
         }
         else
         {

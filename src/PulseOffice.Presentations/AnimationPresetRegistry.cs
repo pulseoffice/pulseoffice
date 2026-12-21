@@ -82,9 +82,9 @@ public sealed class AnimationPresetRegistry(INativeAnimationPresetTable natives)
         new(AnimationCategory.MotionPath, "line", 42, "ooo-motionpath-down"),
         new(AnimationCategory.MotionPath, "curve", 23, "ooo-motionpath-curvy-star"),
 
-        new(AnimationCategory.Media, "play", 1, "play"),
-        new(AnimationCategory.Media, "toggle-pause", 2, "toggle-pause"),
-        new(AnimationCategory.Media, "stop", 3, "stop"),
+        new(AnimationCategory.Media, MediaPresets.Play, 1, "ooo-media-start"),
+        new(AnimationCategory.Media, MediaPresets.TogglePause, 2, "ooo-media-toggle-pause"),
+        new(AnimationCategory.Media, MediaPresets.Stop, 3, "ooo-media-stop"),
     ];
 
     public IReadOnlyList<string> Presets(AnimationCategory category) =>

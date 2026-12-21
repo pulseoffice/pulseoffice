@@ -45,23 +45,22 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
 
     public Control? Footer => _footer;
 
-    public MediaPlayerView(IReadOnlyList<MediaItem> items, IFileDialogService files, IEmbeddedFileLauncher launcher, IStatusBarService status, ITextCatalog texts, IDiagnosticTexts diagnostics, InterfaceDensity density = InterfaceDensity.Compact)
+    public MediaPlayerView(IReadOnlyList<MediaItem> items, IFileDialogService files, IEmbeddedFileLauncher launcher, IStatusBarService status, ITextCatalog texts, IDiagnosticTexts diagnostics)
     {
         _items = [.. items];
         _launcher = launcher;
         _status = status;
         _texts = texts;
         _diagnostics = diagnostics;
-        var metrics = DesignTokens.For(density);
 
-        _play = new Button { Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { Glyph(InterfaceGlyphs.Play), new TextBlock { Text = texts["media.player.play"] } } } };
+        _play = new Button { Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph(InterfaceGlyphs.Play), new TextBlock { Text = texts["media.player.play"] } } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall) };
         Avalonia.Automation.AutomationProperties.SetName(_play, texts["media.player.play"]);
         _play.Click += async (_, _) => await PlayAsync().ConfigureAwait(true);
 
         var open = new Button { Content = texts["media.player.open"] };
         open.Click += async (_, _) => await OpenAsync(files, open).ConfigureAwait(true);
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["document.close"], () => Completed?.Invoke(this, null))
             .WithAction(texts["media.player.insert"], () =>
             {
@@ -73,15 +72,14 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
                 new TextBlock { Text = texts["media.player.explanation"], TextWrapping = TextWrapping.Wrap }
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                new Panels.PanelListFrame(metrics, _list),
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall, Children = { _play, open } },
+                new Panels.PanelListFrame(_list),
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { _play, open } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
     }
 
     private MediaItem? Chosen() => _list.SelectedIndex is var index && index >= 0 && index < _items.Count ? _items[index] : null;

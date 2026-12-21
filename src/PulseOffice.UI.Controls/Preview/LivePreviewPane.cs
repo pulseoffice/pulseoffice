@@ -47,7 +47,7 @@ public sealed class LivePreviewPane : UserControl, IDisposable
     private readonly TextBlock _unavailable = new();
     private readonly ResourceBrushes _brushes = new();
 
-    public LivePreviewPane(IPreviewSource source, IDebounceTimerFactory timers, LivePreviewOptions options, DesignTokens.Metrics metrics, ILogger? logger = null)
+    public LivePreviewPane(IPreviewSource source, IDebounceTimerFactory timers, LivePreviewOptions options, ILogger? logger = null)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         ArgumentNullException.ThrowIfNull(timers);
@@ -56,12 +56,12 @@ public sealed class LivePreviewPane : UserControl, IDisposable
         _timer = timers.Create(options.Delay, RefreshNow);
 
         _unavailable.Text = options.UnavailableText;
-        _unavailable.FontSize = metrics.FontSizeSmall;
+        _unavailable.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _unavailable.TextWrapping = TextWrapping.Wrap;
         _unavailable.TextAlignment = TextAlignment.Center;
         _unavailable.HorizontalAlignment = HorizontalAlignment.Center;
         _unavailable.VerticalAlignment = VerticalAlignment.Center;
-        _unavailable.Margin = new Thickness(metrics.SpacingMedium);
+        _unavailable.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _unavailable.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         if (options.AccessibleName.Length > 0) Avalonia.Automation.AutomationProperties.SetName(this, options.AccessibleName);
 
@@ -77,10 +77,9 @@ public sealed class LivePreviewPane : UserControl, IDisposable
         {
             Height = options.Height,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
             ClipToBounds = true,
             Child = surface,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, options.Backdrop == PreviewBackdrop.Surface ? Palette.Keys.Surface : Palette.Keys.SurfaceSunken);
         Content = frame;
         DetachedFromVisualTree += (_, _) => _timer.Dispose();

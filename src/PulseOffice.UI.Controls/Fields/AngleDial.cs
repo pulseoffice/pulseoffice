@@ -247,7 +247,7 @@ public sealed class AngleField : UserControl
     private readonly MeasureField _field;
     private bool _syncing;
 
-    public AngleField(MeasureField field, IAngleDialGeometry geometry, double spacing, string accessibleName)
+    public AngleField(MeasureField field, IAngleDialGeometry geometry, Func<DesignTokens.Metrics, double> spacing, string accessibleName)
     {
         _field = field ?? throw new ArgumentNullException(nameof(field));
         _dial = new AngleDial(geometry, field.Entry.Bounds.Minimum, field.Entry.Bounds.Maximum, field.Value, accessibleName);
@@ -272,9 +272,8 @@ public sealed class AngleField : UserControl
         Content = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = spacing,
             Children = { _dial, _field },
-        };
+        }.Sized(StackPanel.SpacingProperty, spacing);
     }
 
     public event EventHandler<double>? ValueChanged;

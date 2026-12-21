@@ -15,6 +15,7 @@ public sealed class PptxDeckShapeMapper
     private readonly DeckFormulaShapeCodec _formulas = new(new DrawingML.DrawingPlainText());
     private readonly DeckPictureCodec _pictures = new(new OoxmlImageTypes(), new DrawingML.DrawingDuotone());
     private readonly DeckOleObjectCodec _ole = new();
+    private readonly DeckLinkedPictureCodec _linked = new();
     private readonly IReadOnlyList<DeckElementBuilder> _builders;
     private readonly DeckFontworkCodec _fontwork;
     private readonly DeckConnectionShapeReader _connections;
@@ -44,7 +45,12 @@ public sealed class PptxDeckShapeMapper
     }
 
     public OpenXmlElement? Build(ObjectElement element, uint id, SlidePart part) =>
-        _builders.FirstOrDefault(builder => builder.Builds(element.Content))?.Build(element, id, part) is { } built ? _aspect.Mark(built, element.Content) : null;
+        _builders.FirstOrDefault(builder => builder.Builds(element.Content))?.Build(element, id, part) is { } built
+            ? Linked(element, _aspect.Mark(built, element.Content), id, part)
+            : null;
+
+    private OpenXmlElement Linked(ObjectElement element, OpenXmlElement built, uint id, SlidePart part) =>
+        element.Content.RangeLink is not null && built is P.Picture picture ? _linked.Wrap(element, picture, id, part) : built;
 
     public bool IsDecoration(ObjectElement element) => element.Content is ShapeObject;
 
@@ -65,12 +71,13 @@ public sealed class PptxDeckShapeMapper
     public ObjectElement? ReadFormula(P.Shape shape, string id) => Locked(_formulas.Read(shape, id), shape);
 
     public ObjectElement? ReadImage(P.Picture picture, SlidePart part, string id) =>
-        Locked(_vectors.Read(picture, part, id) ?? _pictures.Read(picture, part, id), picture);
+        Locked(_vectors.Read(picture, part, id) ?? _pictures.Read(picture, part, id), picture) is { } read ? _linked.Marked(read, picture) : null;
 
     private ObjectElement? Locked(ObjectElement? element, OpenXmlElement source) =>
         element is null ? null : element with { Content = _aspect.Apply(element.Content, source) };
 
     public P.GraphicFrame BuildOle(ObjectElement element, PackagedObject package, uint id, SlidePart part) => _ole.Build(element, package, id, part);
 
-    public ObjectElement? ReadOle(P.GraphicFrame frame, SlidePart part, string id) => _ole.Read(frame, part, id);
+    public ObjectElement? ReadOle(P.GraphicFrame frame, SlidePart part, string id) =>
+        _ole.Read(frame, part, id) ?? _linked.Read(frame, part, picture => ReadImage(picture, part, id));
 }

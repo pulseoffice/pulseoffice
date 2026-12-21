@@ -19,7 +19,6 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
 {
     private readonly FolioFieldsModel _model;
     private readonly IIconCatalog? _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly IconChoiceGroup _pages;
     private readonly Control _fieldsPage;
     private readonly Control _referencesPage;
@@ -46,27 +45,26 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
 
     public event EventHandler<object?>? Completed;
 
-    public FolioFieldsView(FolioFieldsModel model, IIconCatalog? icons, InterfaceDensity density = InterfaceDensity.Compact)
+    public FolioFieldsView(FolioFieldsModel model, IIconCatalog? icons)
     {
         ArgumentNullException.ThrowIfNull(model);
         _model = model;
         _icons = icons;
-        _metrics = DesignTokens.For(density);
         var texts = model.Texts;
 
         _pages = new IconChoiceGroup(
             [new IconChoice("fields", "folio.insert.fieldDialog", texts["folio.fields.page.fields"]), new IconChoice("references", "folio.insert.crossReference", texts["folio.fields.page.references"])],
-            icons, _metrics, texts["folio.fields.page"], model.Start.Page == FolioFieldsPage.Fields ? 0 : 1, showLabels: true);
+            icons, texts["folio.fields.page"], model.Start.Page == FolioFieldsPage.Fields ? 0 : 1, showLabels: true);
         _pages.IsVisible = !model.IsEditing;
 
         _fieldsPage = BuildFieldsPage();
         _referencesPage = BuildReferencesPage();
 
-        _status.FontSize = _metrics.FontSizeSmall;
+        _status.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _status.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _status.VerticalAlignment = VerticalAlignment.Center;
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts[model.IsEditing ? "prompt.cancel" : "folio.fields.close"], () => Completed?.Invoke(this, null))
             .WithAction(texts[model.IsEditing ? "folio.fields.apply" : "folio.fields.insert"], Apply, out _apply, primary: true);
 
@@ -79,14 +77,13 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
 
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             Children =
             {
                 _pages,
                 new Panel { Children = { _fieldsPage, _referencesPage } },
                 _status,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         Loaded += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(
             () => (Page == FolioFieldsPage.Fields ? _fields : (Control)_targets).Focus(NavigationMethod.Tab), Avalonia.Threading.DispatcherPriority.Input);
@@ -207,7 +204,7 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
             LastChildFill = true,
             Children = { Docked(_fieldSearch, Dock.Top), Framed(_fields) },
         });
-        _fieldSearch.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
+        _fieldSearch.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
 
         var right = new DockPanel { LastChildFill = true };
         right.Children.Add(Docked(PreviewBox(_fieldPreview, texts["folio.fields.preview"]), Dock.Bottom));
@@ -220,14 +217,14 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
     {
         var texts = _model.Texts;
         _targetSearch.PlaceholderText = texts["folio.fields.search"];
-        _targetSearch.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
+        _targetSearch.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         AutomationProperties.SetName(_targetSearch, texts["folio.fields.search"]);
         AutomationProperties.SetName(_kinds, texts["folio.reference.kind"]);
         AutomationProperties.SetName(_targets, texts["folio.reference.target"]);
         AutomationProperties.SetName(_formats, texts["folio.reference.format"]);
         _targetsEmpty.Text = texts["folio.reference.none"];
         _targetsEmpty.TextWrapping = TextWrapping.Wrap;
-        _targetsEmpty.Margin = new Thickness(_metrics.SpacingMedium);
+        _targetsEmpty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _targetsEmpty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _kinds.SelectionChanged += (_, _) =>
         {
@@ -383,25 +380,25 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
 
     private ListBoxItem Item(string? icon, string title, string? example)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         if (icon is not null && _icons?.Find(icon) is { } geometry)
-            row.Children.Add(new IconView(geometry, _metrics.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary));
+            row.Children.Add(new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary));
         var label = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        label.Children.Add(new TextBlock { Text = title, FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis });
+        label.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         if (example is { Length: > 0 })
         {
-            label.Children.Add(new TextBlock { Text = example, FontSize = _metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
+            label.Children.Add(new TextBlock { Text = example, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         }
         row.Children.Add(label);
-        var item = new ListBoxItem { Content = row, Padding = new Thickness(_metrics.SpacingSmall, 3) };
+        var item = new ListBoxItem { Content = row }.Sized(ListBoxItem.PaddingProperty, m => new Thickness(m.SpacingSmall, 3));
         AutomationProperties.SetName(item, example is { Length: > 0 } ? title + ", " + example : title);
         return item;
     }
 
     private Control PreviewBox(TextBlock text, string caption)
     {
-        text.FontSize = _metrics.FontSize + 1;
+        text.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
         text.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         text.TextWrapping = TextWrapping.Wrap;
         text.MaxHeight = 60;
@@ -411,17 +408,17 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
         var paper = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
             MinHeight = 40,
             Child = text,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
         return new StackPanel
         {
-            Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0),
             Spacing = 4,
             Children = { Caption(caption), paper },
-        };
+        }.Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
     }
 
     private Control Column(string title, Control body)
@@ -437,11 +434,10 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
         var caption = new TextBlock
         {
             Text = text.ToUpper(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.4,
             Margin = new Thickness(0, 0, 0, 6),
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         caption.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         return caption;
     }
@@ -449,10 +445,9 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
     private Border Framed(Control content) => new Border
     {
         BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(_metrics.RadiusTight),
         Padding = new Thickness(2),
         Child = content,
-    }.Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
+    }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
      .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
     private Grid ThreeColumns(Control first, Control second, Control third)
@@ -460,9 +455,7 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("180,230,*"),
-            ColumnSpacing = _metrics.SpacingLarge,
-            Height = 340,
-        };
+        }.Sized(Grid.HeightProperty, m => 340 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(second, 1);
         Grid.SetColumn(third, 2);
         grid.Children.Add(first);

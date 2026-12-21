@@ -72,7 +72,7 @@ public sealed class Round208DialogKeyboardWalkTests
     private Control MediaOptions() => new FormPromptView(
         _texts["deck.media.options.explanation"],
         [
-            new CheckField("autoPlay", _texts["deck.media.options.autoPlay"], true),
+            new CheckField("rewind", _texts["deck.media.options.rewind"], true),
             new CheckField("loop", _texts["deck.media.options.loop"]),
             new NumberField("volume", _texts["deck.media.options.volume"], 80, 0, 100, 1) { Unit = "%", Integer = true, ShowSlider = true },
             new NumberField("fadeIn", _texts["deck.media.options.fadeIn"], 0, 0, 86400, 0.25),

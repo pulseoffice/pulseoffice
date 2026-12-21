@@ -48,7 +48,7 @@ public sealed class PageNumberPositionPainter(IPageSketchLayout layout) : IThumb
 
 public interface IPageNumberPositionGalleries
 {
-    ThumbnailGallery<PageNumberPosition> Create(PageNumberPosition initial, DesignTokens.Metrics metrics);
+    ThumbnailGallery<PageNumberPosition> Create(PageNumberPosition initial);
 
     IReadOnlyList<PageNumberPosition> Positions { get; }
 }
@@ -60,14 +60,13 @@ public sealed class PageNumberPositionGalleries(IPageSketchLayout layout, IGalle
         .. new[] { true, false }.SelectMany(top => Enum.GetValues<PageNumberAlignment>().Select(alignment => new PageNumberPosition(top, alignment))),
     ];
 
-    public ThumbnailGallery<PageNumberPosition> Create(PageNumberPosition initial, DesignTokens.Metrics metrics)
+    public ThumbnailGallery<PageNumberPosition> Create(PageNumberPosition initial)
     {
         var gallery = new ThumbnailGallery<PageNumberPosition>(
             [.. Positions.Select(position => new ThumbnailGalleryItem<PageNumberPosition>(position, texts[$"page.number.{position.Key}"],
                 texts[position.Top ? "page.number.group.top" : "page.number.group.bottom"]))],
             new PageNumberPositionPainter(layout), navigator,
-            new ThumbnailGalleryOptions { TileWidth = 116, ThumbnailHeight = 100, Columns = 3, AccessibleName = texts["page.number.gallery"] },
-            metrics);
+            new ThumbnailGalleryOptions { TileWidth = 116, ThumbnailHeight = 100, Columns = 3, AccessibleName = texts["page.number.gallery"] });
         gallery.Select(initial);
         return gallery;
     }
@@ -75,9 +74,9 @@ public sealed class PageNumberPositionGalleries(IPageSketchLayout layout, IGalle
 
 public sealed record PageNumberPositionField(string Key, string Label, PageNumberPosition Initial, IPageNumberPositionGalleries Galleries) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var gallery = Galleries.Create(Initial, metrics);
+        var gallery = Galleries.Create(Initial);
         return new FormFieldEditor(gallery, () => gallery.SelectedItem ?? Initial, Labelled: false) { Observe = changed => gallery.SelectionChanged += (_, _) => changed() };
     }
 }

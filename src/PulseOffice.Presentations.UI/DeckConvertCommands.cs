@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using PulseOffice.Document.Embedding;
 using PulseOffice.Drawing.Assets;
@@ -125,21 +126,33 @@ public sealed class DeckConvertCommands(
         return margin + (style.Line.IsVisible ? style.Line.Width.Value : 0);
     }
 
+    private Rect DrawnArea(ObjectElement element)
+    {
+        var recording = new DrawingGroup();
+        var size = new Rect(0, 0, element.Bounds.Width.Value / PulseOffice.Foundation.Units.Twip.PerPoint, element.Bounds.Height.Value / PulseOffice.Foundation.Units.Twip.PerPoint);
+        using (var context = recording.Open()) renderer.Render(context, element.Content, size);
+        var area = recording.GetBounds();
+        if (!double.IsFinite(area.X + area.Y + area.Width + area.Height)) return size * PulseOffice.Foundation.Units.Twip.PerPoint;
+        return area * PulseOffice.Foundation.Units.Twip.PerPoint;
+    }
+
     private ObjectElement Bitmap(ObjectElement element)
     {
         var margin = Overflow(element);
+        var shape = new Rect(0, 0, element.Bounds.Width.Value, element.Bounds.Height.Value);
+        var drawn = shape.Inflate(margin).Union(DrawnArea(element));
+        var (left, top) = ((int)Math.Floor(drawn.Left), (int)Math.Floor(drawn.Top));
         var bounds = new PulseOffice.Foundation.Units.DocumentRect(
-            new PulseOffice.Foundation.Units.Twip(element.Bounds.Left.Value - margin),
-            new PulseOffice.Foundation.Units.Twip(element.Bounds.Top.Value - margin),
-            new PulseOffice.Foundation.Units.Twip(element.Bounds.Width.Value + margin * 2),
-            new PulseOffice.Foundation.Units.Twip(element.Bounds.Height.Value + margin * 2));
+            new PulseOffice.Foundation.Units.Twip(element.Bounds.Left.Value + left),
+            new PulseOffice.Foundation.Units.Twip(element.Bounds.Top.Value + top),
+            new PulseOffice.Foundation.Units.Twip((int)Math.Ceiling(drawn.Right) - left),
+            new PulseOffice.Foundation.Units.Twip((int)Math.Ceiling(drawn.Bottom) - top));
         var scale = Math.Min(PixelsPerTwip, MaxBitmapSide / (double)Math.Max(1, Math.Max(bounds.Width.Value, bounds.Height.Value)));
         var width = Math.Max(1, (int)Math.Round(bounds.Width.Value * scale));
         var height = Math.Max(1, (int)Math.Round(bounds.Height.Value * scale));
-        var inset = margin * scale;
         using var bitmap = new RenderTargetBitmap(new PixelSize(width, height));
         using (var drawing = bitmap.CreateDrawingContext())
-        using (drawing.PushTransform(Matrix.CreateScale(scale * PulseOffice.Foundation.Units.Twip.PerPoint, scale * PulseOffice.Foundation.Units.Twip.PerPoint) * Matrix.CreateTranslation(inset, inset)))
+        using (drawing.PushTransform(Matrix.CreateScale(scale * PulseOffice.Foundation.Units.Twip.PerPoint, scale * PulseOffice.Foundation.Units.Twip.PerPoint) * Matrix.CreateTranslation(-left * scale, -top * scale)))
             renderer.Render(drawing, element.Content, new Rect(0, 0, element.Bounds.Width.Value / PulseOffice.Foundation.Units.Twip.PerPoint, element.Bounds.Height.Value / PulseOffice.Foundation.Units.Twip.PerPoint));
 
         return element with { Bounds = bounds, Content = new RasterImageObject

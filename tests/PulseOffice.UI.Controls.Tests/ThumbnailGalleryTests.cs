@@ -181,6 +181,5 @@ public sealed class ThumbnailGalleryTests
             FilterPlaceholder = "Cerca",
             EmptyText = "Nessun risultato",
             MaxViewportHeight = 300,
-        },
-        DesignTokens.For(InterfaceDensity.Compact));
+        });
 }

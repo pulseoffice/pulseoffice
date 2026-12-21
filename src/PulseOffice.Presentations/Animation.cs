@@ -63,6 +63,8 @@ public sealed record AnimationEffect
 
     public bool IsTriggered => !string.IsNullOrEmpty(TriggerShapeId);
 
+    public bool PlaysForUnknownTime => Category == AnimationCategory.Media && Preset == MediaPresets.Play && DurationMs <= 1;
+
     public NativeAnimation? Native { get; init; }
 
     public NativeAnimation? CurrentNative => Native is { } native && native.Describes(this) ? native : null;

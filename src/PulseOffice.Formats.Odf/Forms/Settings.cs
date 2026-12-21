@@ -191,7 +191,6 @@ internal sealed class FormSettings
         new FlagSetting("FontUnderline", false, p => p.Text.Underline, (p, v) => p with { Text = p.Text with { Underline = v } }),
         new FlagSetting("MultiLine", false, p => p.MultiLine, (p, v) => p with { MultiLine = v }),
         new FlagSetting("ShowThousandsSeparator", false, p => p.ThousandsSeparator, (p, v) => p with { ThousandsSeparator = v }),
-        new FlagSetting("Dropdown", true, p => p.Dropdown, (p, v) => p with { Dropdown = v }),
         new FlagSetting("MultiSelection", false, p => p.MultiSelect, (p, v) => p with { MultiSelect = v }),
         new FlagSetting("Toggle", false, p => p.Toggle, (p, v) => p with { Toggle = v }),
         new FlagSetting("Spin", false, p => p.Spin, (p, v) => p with { Spin = v }),

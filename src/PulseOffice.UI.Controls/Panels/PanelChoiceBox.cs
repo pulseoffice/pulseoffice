@@ -14,21 +14,18 @@ public sealed record PanelChoice(string Key, string Title, string? Icon = null);
 public sealed class PanelChoiceBox : UserControl
 {
     private readonly IIconCatalog _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ComboBox _box;
     private IReadOnlyList<PanelChoice> _choices = [];
     private bool _filling;
 
-    public PanelChoiceBox(IIconCatalog icons, DesignTokens.Metrics metrics)
+    public PanelChoiceBox(IIconCatalog icons)
     {
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
-        _metrics = metrics;
         _box = new ComboBox
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            MinHeight = metrics.ControlHeight + 2,
             ItemTemplate = new FuncDataTemplate<PanelChoice>((choice, _) => choice is null ? new Panel() : Row(choice), supportsRecycling: false),
-        };
+        }.Sized(ComboBox.MinHeightProperty, m => m.ControlHeight + 2);
         _box.SelectionChanged += (_, _) =>
         {
             if (_filling || _box.SelectedItem is not PanelChoice choice) return;
@@ -69,17 +66,16 @@ public sealed class PanelChoiceBox : UserControl
 
     private Control Row(PanelChoice choice)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall + 2, VerticalAlignment = VerticalAlignment.Center };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall + 2);
         if (choice.Icon is { } key && _icons.Find(key) is { } geometry)
-            row.Children.Add(new IconView(geometry, _metrics.IconSize) { VerticalAlignment = VerticalAlignment.Center }
+            row.Children.Add(new IconView(geometry, m => m.IconSize) { VerticalAlignment = VerticalAlignment.Center }
                 .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary));
         row.Children.Add(new TextBlock
         {
             Text = choice.Title,
-            FontSize = _metrics.FontSize,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        });
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         return row;
     }
 }

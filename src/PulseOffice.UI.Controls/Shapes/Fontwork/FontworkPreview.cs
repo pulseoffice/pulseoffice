@@ -2,10 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Drawing.Fontwork;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Shapes.Fontwork;
 
-public sealed class FontworkPreview(IFontworkRenderer renderer, Thickness inset) : Control
+public sealed class FontworkPreview(IFontworkRenderer renderer, Func<DesignTokens.Metrics, Thickness> inset) : Control
 {
     private FontworkObject? _fontwork;
 
@@ -25,7 +26,7 @@ public sealed class FontworkPreview(IFontworkRenderer renderer, Thickness inset)
         context.FillRectangle(Brushes.White, area);
         if (_fontwork is null) return;
 
-        var art = area.Deflate(inset);
+        var art = area.Deflate(inset(InterfaceMetrics.GetCurrent(this)));
         if (art.Width <= 0 || art.Height <= 0) return;
         using (context.PushClip(area))
             renderer.Render(context, _fontwork, art);

@@ -10,12 +10,10 @@ public sealed class FindChoicesGrid : Expander
 {
     private readonly List<(FindChoice Choice, ComboBox Box)> _choices = [];
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
 
-    public FindChoicesGrid(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public FindChoicesGrid(ITextCatalog texts)
     {
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = metrics;
         Header = texts["find.format.title"];
         HorizontalAlignment = HorizontalAlignment.Stretch;
         IsVisible = false;
@@ -67,9 +65,9 @@ public sealed class FindChoicesGrid : Expander
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions(ReplacementVisible ? "*,*" : "*"),
-            ColumnSpacing = _metrics.SpacingSmall,
-            RowSpacing = _metrics.SpacingSmall / 2,
-        };
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall)
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall / 2);
         grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         grid.Children.Add(ColumnHeader(_texts["find.format.find"], 0));
         if (ReplacementVisible) grid.Children.Add(ColumnHeader(_texts["find.format.replace"], 1));
@@ -79,7 +77,7 @@ public sealed class FindChoicesGrid : Expander
             if (!rows.TryGetValue(choice.LabelKey, out var row))
             {
                 grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                var label = new TextBlock { Text = _texts[choice.LabelKey], FontSize = _metrics.FontSizeSmall, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
+                var label = new TextBlock { Text = _texts[choice.LabelKey], TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
                 Grid.SetRow(label, grid.RowDefinitions.Count - 1);
                 Grid.SetColumnSpan(label, grid.ColumnDefinitions.Count);
                 grid.Children.Add(label);
@@ -95,7 +93,7 @@ public sealed class FindChoicesGrid : Expander
 
     private TextBlock ColumnHeader(string text, int column)
     {
-        var header = new TextBlock { Text = text, FontSize = _metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        var header = new TextBlock { Text = text }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(header, column);
         return header;
     }

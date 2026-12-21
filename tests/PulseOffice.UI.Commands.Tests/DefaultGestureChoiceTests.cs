@@ -31,4 +31,8 @@ public sealed class DefaultGestureChoiceTests
     [Fact]
     public void A_command_without_a_mac_gesture_keeps_its_default_on_macOS() =>
         Assert.Equal("Ctrl+H", new MacDefaultGestureChoice().Choose(Replace with { MacGesture = null }));
+
+    [Fact]
+    public void A_command_whose_mac_gesture_is_empty_has_none_on_macOS() =>
+        Assert.Null(new MacDefaultGestureChoice().Choose(Replace with { MacGesture = string.Empty }));
 }

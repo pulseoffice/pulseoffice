@@ -29,11 +29,13 @@ public sealed class PopoverService(
 
         var ticket = admission?.Open();
         var completion = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var frame = Frame(content, options);
+        frame.AddHandler(InputElement.KeyDownEvent, ConfirmWithEnter, RoutingStrategies.Bubble);
         var flyout = new Flyout
         {
             Placement = PlacementBeside(beside),
             ShowMode = FlyoutShowMode.Standard,
-            Content = Frame(content, options),
+            Content = frame,
             FlyoutPresenterTheme = UnboundedPresenter(beside),
         };
         void Finish(object? result)
@@ -53,7 +55,7 @@ public sealed class PopoverService(
         if (anchor.RecentSpot() is { } spot) AtSpot(flyout, spot);
         flyout.Closed += (_, _) => completion.TrySetResult(null);
         flyout.ShowAt(beside);
-        Dispatcher.UIThread.Post(() => FirstField(content)?.Focus(), DispatcherPriority.Loaded);
+        Dispatcher.UIThread.Post(() => FocusFirstField(content), DispatcherPriority.Loaded);
 
         try
         {
@@ -101,17 +103,32 @@ public sealed class PopoverService(
 
     private Control Frame(Control content, DialogOptions options)
     {
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
         var title = new TextBlock
         {
             Text = options.Headline(texts),
             FontWeight = Avalonia.Media.FontWeight.SemiBold,
         }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
-        var body = new StackPanel { Spacing = metrics.SpacingMedium, MaxWidth = Math.Max(280, options.PreferredWidth), Children = { title, content } };
+        var body = new StackPanel { Children = { title, content } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium).Sized(StackPanel.MaxWidthProperty, m => Math.Max(280, options.PreferredWidth) * m.DialogScale);
         if (content is IDialogFooterOwner { Footer: { } footer }) body.Children.Add(footer);
         Avalonia.Automation.AutomationProperties.SetName(body, title.Text ?? string.Empty);
         if (options.AccessibleDescription is { } description) Avalonia.Automation.AutomationProperties.SetHelpText(body, description);
-        return new Border { Padding = new Thickness(metrics.SpacingMedium), Child = body, HorizontalAlignment = HorizontalAlignment.Stretch };
+        return new Border { Child = body, HorizontalAlignment = HorizontalAlignment.Stretch }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium));
+    }
+
+    private static void ConfirmWithEnter(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || sender is not Control frame) return;
+        if (e.Source is Button || e.Source is ComboBox { IsDropDownOpen: true }) return;
+        if (frame.GetLogicalDescendants().OfType<Button>().FirstOrDefault(button => button is { IsDefault: true, IsEffectivelyEnabled: true }) is not { } confirm) return;
+        e.Handled = true;
+        confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+
+    private static void FocusFirstField(Control content)
+    {
+        if (FirstField(content) is not { } field) return;
+        field.Focus();
+        if (field is TextBox { AcceptsReturn: false } box) box.SelectAll();
     }
 
     private static InputElement? FirstField(Control content) =>

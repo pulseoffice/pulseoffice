@@ -14,7 +14,7 @@ public sealed class CellAlignmentDialogView : UserControl, IDialogContent, IDial
     public CellAlignmentDialogView(CellStyle style, string sample, FormatCellsServices services, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(texts);
-        Page = new CellAlignmentPage(style, sample, services, texts, DesignTokens.For(InterfaceDensity.Compact));
+        Page = new CellAlignmentPage(style, sample, services, texts);
         _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], () => Completed?.Invoke(this, Page.Style), primary: true);

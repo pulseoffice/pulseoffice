@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -29,7 +30,6 @@ public sealed class PivotFieldPanel : UserControl
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _target = target ?? throw new ArgumentNullException(nameof(target));
-        var metrics = kit.Metrics;
 
         Editor = new PivotZonesEditor(model, kit, previewer, this);
         _note = kit.Note();
@@ -66,10 +66,10 @@ public sealed class PivotFieldPanel : UserControl
         DockPanel.SetDock(UpdateButton, Dock.Right);
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
-            Margin = new Thickness(0, 0, metrics.SpacingSmall, 0),
             Children = { kit.Note(kit["pivot.panel.explanation"]), sourceCaption, Source, Editor.Fields, Editor.Zones, _note, update, Settings },
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
         HorizontalAlignment = HorizontalAlignment.Stretch;
         AutomationProperties.SetName(this, kit["panel.pivotFields.title"]);
 

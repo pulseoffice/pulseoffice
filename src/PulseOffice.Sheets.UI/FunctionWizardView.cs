@@ -27,7 +27,6 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
     private string ArgumentLabel(int index) => Chosen is { } function && Signatures.ArgumentName(function.Name, index) is { Length: > 0 } name
         ? ArgumentNames.Localize(name, Language)
         : _texts.Format("functions.argument", index + 1);
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
     private readonly ListBox _categories = new();
     private readonly ListBox _list = new();
@@ -90,11 +89,9 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         {
             ColumnDefinitions = new ColumnDefinitions("198,190,*"),
             RowDefinitions = new RowDefinitions("Auto,*"),
-            ColumnSpacing = _metrics.SpacingMedium,
-            Height = 360,
-        };
+        }.Sized(Grid.HeightProperty, m => 360 * m.DialogScale).Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
-        _search.Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium);
+        _search.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
         Grid.SetColumnSpan(_search, 3);
 
         var categories = Column(_texts["functions.categories"], Plate(_categories));
@@ -136,18 +133,17 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
     private Control CategoryRow(FunctionCategoryEntry entry)
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         if (_icons.Find(entry.Icon) is { } icon)
-            row.Children.Add(new PulseOffice.UI.Controls.IconView(icon, _metrics.IconSize * 0.85) { VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new PulseOffice.UI.Controls.IconView(icon, m => m.IconSize * 0.85) { VerticalAlignment = VerticalAlignment.Center });
         var label = new TextBlock { Text = entry.Label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         Grid.SetColumn(label, 1);
         row.Children.Add(label);
         var count = new TextBlock
         {
             Text = entry.Count.ToString(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(count, 2);
         row.Children.Add(count);
         Avalonia.Automation.AutomationProperties.SetName(row, entry.Label);
@@ -159,43 +155,43 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto,Auto") };
 
         _signature.FontWeight = FontWeight.SemiBold;
-        _signature.FontSize = _metrics.FontSize;
+        _signature.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         _signature.FontFamily = new FontFamily("Menlo, Consolas, monospace");
 
         var signaturePlate = new Border
         {
             Child = _signature,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         signaturePlate.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
-        _description.FontSize = _metrics.FontSizeSmall;
-        _description.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
-        _description.LineHeight = _metrics.FontSizeSmall * 1.5;
+        _description.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
+        _description.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        _description.Sized(TextBlock.LineHeightProperty, m => m.FontSizeSmall * 1.5);
         _description.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var argumentsCaption = Caption(_texts["functions.arguments"]);
-        argumentsCaption.Margin = new Thickness(0, _metrics.SpacingMedium, 0, _metrics.SpacingSmall / 2);
+        argumentsCaption.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, m.SpacingSmall / 2));
 
         _preview.FontFamily = new FontFamily("Menlo, Consolas, monospace");
-        _preview.FontSize = _metrics.FontSizeSmall;
+        _preview.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
 
-        _value.FontSize = _metrics.FontSizeSmall;
+        _value.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _value.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var previewPlate = new Border
         {
-            Child = new StackPanel { Spacing = _metrics.SpacingSmall / 2, Children = { _preview, _value } },
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+            Child = new StackPanel { Children = { _preview, _value } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2),
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         previewPlate.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         var resultCaption = Caption(_texts["functions.result"]);
-        resultCaption.Margin = new Thickness(0, _metrics.SpacingMedium, 0, _metrics.SpacingSmall / 2);
+        resultCaption.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, m.SpacingSmall / 2));
 
         var scroller = new ScrollViewer
         {
@@ -246,8 +242,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         {
             Child = content,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         plate.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         plate.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
@@ -265,10 +260,11 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         new TextBlock
         {
             Text = text.ToUpperInvariant(),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
             LetterSpacing = 0.6,
-            Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall / 2),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private void Reload()
     {
@@ -338,8 +334,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         if (slots == 0) _arguments.Children.Add(new TextBlock
         {
             Text = "—",
-            FontSize = _metrics.FontSizeSmall,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         UpdatePreview();
     }
@@ -349,13 +344,12 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         var name = new TextBlock
         {
             Text = label,
-            FontSize = _metrics.FontSize,
             TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         ToolTip.SetTip(name, label);
         Grid.SetColumn(box, 1);
-        return new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), ColumnSpacing = _metrics.SpacingSmall, Children = { name, box } };
+        return new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), Children = { name, box } }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
     }
 
     private string CategoryLabel(string category) =>

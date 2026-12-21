@@ -111,7 +111,9 @@ retries the request once. The same program acts as a test client
    destination sheet refuses them. Scenarios: `scenarios.Rename`, `SetComment`, `SetCell` (value or formula stored
    for one cell of the range), `Update` (recapture) and the reader `Cells`; `Apply` shows a scenario and `Remove`
    deletes it. Each is one undoable step, refused on read-only documents and protected sheets.
-   Not covered yet: creating pivots from external sources, date and number grouping and value number formats of pivot
+   Since 2026-12-21 `pivot.GroupItems`, `UngroupItems`, `GroupDates` (several levels at once) and `SetItemsExpanded` cover
+   the levels, and the `slicers` object adds, connects, filters, styles and describes slicers and timelines.
+   Not covered yet: creating pivots from external sources, number-range grouping and value number formats of pivot
    fields, editing per-series chart formats, axes scales and per-point formats, and image insertion (it needs a path,
    so the files level).
    **Folio and Deck read every feature and edit it** (2026-11-28, 49 tools more). Readers return compact JSON text,
@@ -134,7 +136,7 @@ retries the request once. The same program acts as a test client
    duration, repeat, native format), `Comments`, `Masters` (layouts with their placeholders), `Sections`,
    `ShowSettings` (show kind, range, custom shows, slide size, first number, headers and footers). Deck editors:
    `MoveSlide`, `DuplicateSlide`, `SetLayout`, `RenameSlide`, `SetSection`, `SetShapeText`, `PlaceShape`,
-   `DeleteShape`, `SetTableCell`, `SetTransition`, `SetAdvance`, `AddAnimation`, `RemoveAnimation`,
+   `DeleteShape`, `SetTableCell`, `SetTransition`, `SetAdvance`, `AddAnimation`, `SetAnimationTrigger`, `SetMediaStart`, `SetMediaPlayback`, `RemoveAnimation`,
    `ClearAnimations`, `AddComment`, `DeleteComment`. Each editor goes through the module's own history actions, so it
    is one undoable step and respects read-only documents and Folio's edit guard.
    **Classification** is declared in the API metadata, not inferred from names: `ApiMemberSpec.Reads` makes a member a

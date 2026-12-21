@@ -43,17 +43,16 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
     public DictionaryManagerView(DictionaryManagerServices services)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _chrome = new DialogChrome(services.Icons, DesignTokens.For(InterfaceDensity.Compact));
+        _chrome = new DialogChrome(services.Icons);
         _describe = new DictionaryDescriptions(services.Texts, services.LanguageNames);
         _byName = StringComparer.Create(new InterfaceCulture(services.Texts).Culture, ignoreCase: true);
 
         _search = new TextBox
         {
             PlaceholderText = Texts["dictionaries.search"],
-            Padding = new Thickness(Metrics.SpacingMedium, Metrics.SpacingSmall),
             VerticalContentAlignment = VerticalAlignment.Center,
-            InnerLeftContent = new Border { Padding = new Thickness(Metrics.SpacingSmall, 0, 0, 0), Child = _chrome.Icon("ui.search", 14) },
-        };
+            InnerLeftContent = new Border { Child = _chrome.Icon("ui.search", 14) }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0)),
+        }.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
         _search.TextChanged += (_, _) => ShowList();
         Avalonia.Automation.AutomationProperties.SetName(_search, Texts["dictionaries.search"]);
 
@@ -94,8 +93,6 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
     public bool IsBusy => _operation is not null;
 
     private ITextCatalog Texts => _services.Texts;
-
-    private DesignTokens.Metrics Metrics => _chrome.Metrics;
 
     public UserWordsView? OwnWords => _ownWords ? _detail.Children.OfType<UserWordsView>().FirstOrDefault() : null;
 
@@ -155,16 +152,16 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         Avalonia.Automation.AutomationProperties.SetName(refresh, Texts["dictionaries.refresh"]);
         refresh.Click += (_, _) => _ = LoadAsync(true);
 
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, Metrics.SpacingSmall) };
+        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         top.Children.Add(_search);
         Grid.SetColumn(refresh, 1);
-        refresh.Margin = new Thickness(Metrics.SpacingSmall, 0, 0, 0);
+        refresh.Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
         top.Children.Add(refresh);
 
         var left = new DockPanel { Width = ListWidth };
         DockPanel.SetDock(top, Dock.Top);
         DockPanel.SetDock(_note, Dock.Bottom);
-        _note.Margin = new Thickness(0, Metrics.SpacingSmall, 0, 0);
+        _note.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         left.Children.Add(top);
         left.Children.Add(_note);
         var legend = Legend();
@@ -172,7 +169,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         left.Children.Add(legend);
         left.Children.Add(_chrome.Card(new ScrollViewer { Content = _list, Padding = new Thickness(4) }));
 
-        var divider = new Border { Width = 1, Margin = new Thickness(Metrics.SpacingLarge, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
 
         var right = new ScrollViewer { Content = _detail, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -194,6 +191,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         DictionaryCatalog catalog;
         try
         {
+            if (_languages.Count == 0 && await _services.Manager.LocalCatalogAsync(_closing.Token).ConfigureAwait(true) is { Languages.Count: > 0 } local) ShowLocal(local);
             catalog = await _services.Manager.CatalogAsync(refresh, _closing.Token).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
@@ -203,12 +201,33 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
         _languages = catalog.Languages;
         _loading = false;
-        _selected ??= _languages.FirstOrDefault(language => language.HasInstalled)?.Code ?? _languages.FirstOrDefault()?.Code;
+        ChooseFirst();
         _note.Text = catalog.Offline ? Texts["dictionaries.offline"] : string.Empty;
         _note.IsVisible = catalog.Offline;
         _updateAll.IsEnabled = _operation is null && _languages.Any(language => language.HasUpdate);
         ShowList();
         ShowDetail();
+    }
+
+    private void ShowLocal(DictionaryCatalog local)
+    {
+        _languages = local.Languages;
+        ChooseFirst();
+        _note.Text = Texts["dictionaries.loading"];
+        _note.IsVisible = true;
+        ShowList();
+        ShowDetail();
+    }
+
+    private void ChooseFirst()
+    {
+        if (Current is not null) return;
+        var spoken = new InterfaceCulture(Texts).Culture;
+        _selected = _languages
+            .OrderByDescending(language => language.Code.Replace('_', '-').Equals(spoken.Name, StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(language => language.Base.Equals(spoken.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(language => language.HasInstalled)
+            .FirstOrDefault()?.Code;
     }
 
     private void ShowList()
@@ -247,10 +266,9 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             Content = Texts.Format("dictionaries.words.count", Texts["dictionaries.words"], _services.Words.Words.Count),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-            Padding = new Thickness(Metrics.SpacingSmall, 6),
             BorderThickness = default,
             Tag = "words",
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
         button.Classes.Add("ribbon");
         button.Classes.Set("checked", _ownWords);
         button.Click += (_, _) => ShowOwnWords();
@@ -261,7 +279,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private Control Padded(Control child)
     {
-        child.Margin = new Thickness(Metrics.SpacingMedium);
+        child.Sized(Control.MarginProperty, m => new Thickness(m.SpacingMedium));
         return child;
     }
 
@@ -291,7 +309,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private Control Legend()
     {
-        var legend = new WrapPanel { Margin = new Thickness(0, Metrics.SpacingSmall, 0, 0) };
+        var legend = new WrapPanel().Sized(WrapPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         foreach (var part in Enum.GetValues<DictionaryPart>()) legend.Children.Add(LegendEntry(Mark(part, Palette.Keys.TextSecondary), _describe.Part(part)));
         foreach (var status in LegendStatuses)
             legend.Children.Add(LegendEntry(
@@ -302,17 +320,16 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private static readonly DictionaryStatus[] LegendStatuses = [DictionaryStatus.Installed, DictionaryStatus.OnSystem, DictionaryStatus.UpdateAvailable, DictionaryStatus.Available];
 
-    private StackPanel LegendEntry(Control mark, string label) => new()
+    private StackPanel LegendEntry(Control mark, string label) => new StackPanel
     {
         Orientation = Orientation.Horizontal,
         Spacing = 4,
-        Margin = new Thickness(0, 0, Metrics.SpacingMedium, 2),
         Children =
         {
             mark,
-            new TextBlock { Text = label, FontSize = Metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            new TextBlock { Text = label }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         },
-    };
+    }.Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 2));
 
     private Button Row(string root, IReadOnlyList<DictionaryLanguage> variants)
     {
@@ -329,11 +346,10 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         var code = new TextBlock
         {
             Text = variants.Count > 1 ? Texts.Format("dictionaries.variants.count", root, variants.Count) : variants[0].Code,
-            FontSize = Metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = Metrics.SpacingSmall };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         grid.Children.Add(name);
         Grid.SetColumn(code, 1);
         Grid.SetColumn(marks, 2);
@@ -345,10 +361,9 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             Content = grid,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(Metrics.SpacingSmall, 6),
             BorderThickness = default,
             Tag = root,
-        };
+        }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
         button.Classes.Add("ribbon");
         button.Classes.Set("checked", !_ownWords && string.Equals(Current?.Base, root, StringComparison.OrdinalIgnoreCase));
         button.Click += (_, _) => Select((variants.FirstOrDefault(language => language.Code == root) ?? variants[0]).Code);
@@ -363,11 +378,11 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             var button = new Button
             {
                 Content = _describe.LanguageName(variant.Code),
-                Padding = new Thickness(Metrics.SpacingMedium, 4),
-                Margin = new Thickness(0, 0, Metrics.SpacingSmall, Metrics.SpacingSmall),
-                CornerRadius = new CornerRadius(Metrics.RadiusSoft),
                 Tag = $"variant:{variant.Code}",
-            };
+            }
+                .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 4))
+                .Sized(Button.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, m.SpacingSmall))
+                .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
             button.Classes.Add("ribbon");
             button.Classes.Set("checked", variant.Code == current.Code);
             ToolTip.SetTip(button, variant.Code);
@@ -395,13 +410,12 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             return;
         }
 
-        _detail.Spacing = Metrics.SpacingMedium;
+        _detail.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         _detail.Children.Add(new TextBlock
         {
             Text = _describe.LanguageName(language.Base),
-            FontSize = Metrics.FontSizeHeading,
             FontWeight = FontWeight.SemiBold,
-        });
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading));
         if (Variants(language.Base).Count > 1)
         {
             _detail.Children.Add(_chrome.Description(Texts["dictionaries.variants"]));
@@ -412,31 +426,32 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         foreach (var state in language.Parts) _detail.Children.Add(PartCard(state));
 
         if (_message is { Length: > 0 })
-            _detail.Children.Add(new TextBlock { Text = _message, TextWrapping = TextWrapping.Wrap, FontSize = Metrics.FontSizeSmall }
+            _detail.Children.Add(new TextBlock { Text = _message, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                 .Themed(TextBlock.ForegroundProperty, _messageIsError ? Palette.Keys.Danger : Palette.Keys.Success));
     }
 
     private Control PartCard(DictionaryPartState state)
     {
-        var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Metrics.SpacingSmall };
+        var title = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         title.Children.Add(_chrome.Icon(_describe.PartIcon(state.Part), 18));
         title.Children.Add(new TextBlock { Text = _describe.Part(state.Part), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-        title.Children.Add(new LicenseBadge(_describe.Status(state.Status), _describe.StatusColour(state.Status), Metrics));
+        title.Children.Add(new LicenseBadge(_describe.Status(state.Status), _describe.StatusColour(state.Status)));
 
         var chosen = Chosen(state);
         var switching = chosen is not null && state.Installed is not null && !SameOrigin(chosen, state.Installed);
-        var license = switching ? chosen!.License : state.Installed?.License ?? chosen?.License;
+        var shipped = state.Status == DictionaryStatus.Bundled;
+        var license = switching ? chosen!.License : state.Installed?.License ?? (shipped ? null : chosen?.License);
         if (license is not null)
-            title.Children.Add(new LicenseBadge(_describe.Freedom(license), _describe.FreedomColour(license), Metrics, license.Name));
+            title.Children.Add(new LicenseBadge(_describe.Freedom(license), _describe.FreedomColour(license), license.Name));
 
-        var body = new StackPanel { Spacing = Metrics.SpacingSmall };
+        var body = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         body.Children.Add(title);
         body.Children.Add(_chrome.Description(_describe.PartDescription(state.Part)));
 
         if (license is not null)
             body.Children.Add(_chrome.Description(Texts.Format("dictionaries.licenseLine", license.Name)));
 
-        var origin = switching ? chosen!.Origin : state.Installed?.Origin ?? chosen?.Origin;
+        var origin = switching ? chosen!.Origin : state.Installed?.Origin ?? (shipped ? null : chosen?.Origin);
         if (origin is not null) body.Children.Add(_chrome.Description(Texts.Format("dictionaries.origin", origin)));
 
         if (state.Inherited && (switching ? chosen?.Code : state.Installed?.Code ?? chosen?.Code) is { } wider)
@@ -445,11 +460,11 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         if (state.Alternatives.Count > 1) body.Children.Add(SourcePicker(state, chosen));
 
         if (state.Status == DictionaryStatus.Unavailable || (state.Status == DictionaryStatus.OnSystem && state.Package is null))
-            body.Children.Add(_chrome.Description(Texts[UnavailableKey(state)]));
+            body.Children.Add(_chrome.Description(Texts[_loading ? "dictionaries.loading" : UnavailableKey(state)]));
 
         body.Children.Add(_busyPart == state.Part ? Progress() : Actions(state));
 
-        return _chrome.Card(new Border { Padding = new Thickness(Metrics.SpacingLarge), Child = body });
+        return _chrome.Card(new Border { Child = body }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge)));
     }
 
     private string UnavailableKey(DictionaryPartState state) =>
@@ -487,7 +502,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         Avalonia.Automation.AutomationProperties.SetName(picker, label.Text ?? string.Empty);
         label.VerticalAlignment = VerticalAlignment.Center;
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         row.Children.Add(label);
         row.Children.Add(picker);
         return row;
@@ -503,7 +518,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private Control Actions(DictionaryPartState state)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         var idle = _operation is null;
         var chosen = Chosen(state);
 
@@ -525,11 +540,11 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         var button = new Button
         {
             Content = Texts[key],
-            Padding = new Thickness(Metrics.SpacingMedium, Metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(Metrics.RadiusTight),
             IsEnabled = enabled,
             Tag = key,
-        };
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         if (primary) button.Classes.Add("dialogPrimary");
         button.Click += (_, _) => run();
         return button;
@@ -544,7 +559,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         var label = _chrome.Description(_progress is { } current ? Texts.Format("dictionaries.progress", _describe.Size(current.Bytes)) : Texts["dictionaries.loading"]);
         var cancel = Action("dictionaries.cancel", primary: false, enabled: true, Cancel);
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Metrics.SpacingMedium };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         row.Children.Add(bar);
         row.Children.Add(label);
         row.Children.Add(cancel);

@@ -13,6 +13,9 @@ internal sealed class GridViewport
 
     private readonly SheetObjectEdges _edges = new();
     private readonly IObjectStrokeHit _strokes;
+    internal const double CharacterWidth = 12 * 0.6;
+
+    private const double RowHeight = 22;
     private const double DefaultColumnHeaderHeight = 20;
     private const double RowHeaderDigitWidth = 7;
     private const double RowHeaderPadding = 14;
@@ -22,22 +25,19 @@ internal sealed class GridViewport
     private readonly Dictionary<Worksheet, GridGeometry> _geometries = [];
     private readonly GridGeometry _detached;
 
-    public GridViewport(CalculationEngine engine, DesignTokens.Metrics metrics, int sheetIndex, Func<Size> bounds, Outline.IOutlineGutter gutter, IObjectStrokeHit? strokes = null)
+    public GridViewport(CalculationEngine engine, int sheetIndex, Func<Size> bounds, Outline.IOutlineGutter gutter, IObjectStrokeHit? strokes = null)
     {
         _strokes = strokes ?? new ObjectStrokeHit(new StrokeHit());
         _engine = engine;
         Gutter = gutter;
         _bounds = bounds;
-        Metrics = metrics;
         SheetIndex = sheetIndex;
-        _detached = new GridGeometry { DefaultRowHeight = metrics.RowHeight };
+        _detached = new GridGeometry { DefaultRowHeight = RowHeight };
     }
 
     public CalculationEngine Engine => _engine;
 
     public Outline.IOutlineGutter Gutter { get; }
-
-    public DesignTokens.Metrics Metrics { get; }
 
     public int SheetIndex { get; set; }
 
@@ -492,19 +492,38 @@ internal sealed class GridViewport
 
         PaneScroll = new Vector(
             inColumns ? Math.Max(PaneScroll.X - delta.X * Geometry.DefaultColumnWidth, 0) : PaneScroll.X,
-            inRows ? Math.Max(PaneScroll.Y - delta.Y * Metrics.RowHeight * 3, 0) : PaneScroll.Y);
+            inRows ? Math.Max(PaneScroll.Y - delta.Y * RowHeight * 3, 0) : PaneScroll.Y);
 
         return true;
     }
 
-    public void ScrollBy(Vector delta)
-    {
-        var (extentWidth, extentHeight) = Geometry.Extent(Sheet?.UsedRange());
+    public Vector ScrollStep => new(Geometry.DefaultColumnWidth, RowHeight);
 
-        Scroll = new Vector(
-            Math.Clamp(Scroll.X - delta.X * Geometry.DefaultColumnWidth, 0,
-                Math.Max(extentWidth - GridArea().Width, 0)),
-            Math.Clamp(Scroll.Y - delta.Y * Metrics.RowHeight * 3, 0,
-                Math.Max(extentHeight - GridArea().Height, 0)));
+    public Vector ScrollLimit
+    {
+        get
+        {
+            var geometry = Geometry;
+            var area = GridArea();
+            var used = Sheet is { LastUsedRow: >= 0, LastUsedColumn: >= 0 } sheet
+                ? new CellRange(CellAddress.First, new CellAddress(sheet.LastUsedRow, sheet.LastUsedColumn))
+                : (CellRange?)null;
+            var (width, height) = geometry.Extent(used);
+            return new Vector(
+                Limit(width, area.Width, geometry.ColumnOffset(CellAddress.MaxColumns), Scroll.X),
+                Limit(height, area.Height, geometry.RowOffset(CellAddress.MaxRows), Scroll.Y));
+        }
     }
+
+    private static double Limit(double extent, double page, double sheetEnd, double current) =>
+        Math.Max(Math.Min(Math.Max(extent - page, page), Math.Max(sheetEnd - page, 0)), current);
+
+    public void ScrollTo(Vector position)
+    {
+        var limit = ScrollLimit;
+        Scroll = new Vector(Math.Clamp(position.X, 0, limit.X), Math.Clamp(position.Y, 0, limit.Y));
+    }
+
+    public void ScrollBy(Vector delta) =>
+        ScrollTo(new Vector(Scroll.X - delta.X * ScrollStep.X, Scroll.Y - delta.Y * ScrollStep.Y * 3));
 }

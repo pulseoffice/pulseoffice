@@ -57,7 +57,7 @@ internal sealed class GridCellLinkTarget(
         }
 
         if (own && !bounds.Contains(point)) return null;
-        var presented = presenter.Present(cell with { StyleId = sheet.StyleIdAt(address) }, styles, viewport.Engine.Workbook.NumberFormats, bounds.Width / (viewport.Metrics.FontSize * 0.6));
+        var presented = presenter.Present(cell with { StyleId = sheet.StyleIdAt(address) }, styles, viewport.Engine.Workbook.NumberFormats, bounds.Width / GridViewport.CharacterWidth);
         var text = services.TextComposer.Compose(presented.Text, style.Font, Brushes.Transparent);
         var padding = 3.0 + style.Indent * 8;
         var wraps = style.WrapText || style.RotationDegrees % 360 != 0;

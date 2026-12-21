@@ -85,7 +85,6 @@ public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog tex
 public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
     private readonly SlideSizeServices _services;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ThumbnailGallery<SlideSizePreset> _gallery;
     private readonly MeasureField _width;
     private readonly MeasureField _height;
@@ -98,7 +97,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
     public SlideSizeView(SlideSize current, SlideSizeServices services, int firstSlideNumber = 1)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _firstNumber = new NumberBox(new NumberEntry(new NumericBounds(0, 9999), true, CultureInfo.CurrentCulture), firstSlideNumber, _metrics, boxWidth: 72);
+        _firstNumber = new NumberBox(new NumberEntry(new NumericBounds(0, 9999), true, CultureInfo.CurrentCulture), firstSlideNumber, boxWidth: 72);
         Avalonia.Automation.AutomationProperties.SetName(_firstNumber, Texts["deck.slideSize.firstNumber"]);
         var presets = Enum.GetValues<SlideSizePreset>();
         _gallery = new ThumbnailGallery<SlideSizePreset>(
@@ -111,10 +110,9 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
                 TileWidth = 104,
                 ThumbnailHeight = 64,
                 Columns = 4,
-                FrameRadius = _metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 AccessibleName = Texts["deck.slideSize.preset"],
-            },
-            _metrics);
+            });
         _gallery.SelectionChanged += (_, preset) => ChoosePreset(preset);
 
         _width = Centimetres(current.Width.ToCentimeters(), Texts["deck.slideSize.widthShort"]);
@@ -127,10 +125,10 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
                 new IconChoice("landscape", "deck.slideSize.landscape", Texts["deck.slideSize.landscape"]),
                 new IconChoice("portrait", "deck.slideSize.portrait", Texts["deck.slideSize.portrait"]),
             ],
-            services.Icons, _metrics, Texts["deck.slideSize.orientation"], services.Resize.IsPortrait(current) ? 1 : 0, showLabels: true);
+            services.Icons, Texts["deck.slideSize.orientation"], services.Resize.IsPortrait(current) ? 1 : 0, showLabels: true);
         _orientation.SelectionChanged += (_, _) => Rotate();
 
-        var size = new DialogSection(Texts["deck.slideSize.custom"], _metrics);
+        var size = new DialogSection(Texts["deck.slideSize.custom"]);
         var widthRow = size.Add(Texts["deck.slideSize.widthShort"], _width);
         if (widthRow.Label is { } scrubWidth) _width.AttachScrubber(scrubWidth);
         var heightRow = size.Add(Texts["deck.slideSize.heightShort"], _height);
@@ -138,27 +136,26 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
         size.Add(Texts["deck.slideSize.orientation"], _orientation, editorWidth: 260);
         size.Add(Texts["deck.slideSize.firstNumber"], _firstNumber);
 
-        var scaling = new DialogSection(Texts["deck.slideSize.scaling"], _metrics);
+        var scaling = new DialogSection(Texts["deck.slideSize.scaling"]);
         scaling.Add(null, _scaling, DialogRowKind.Wide);
         BuildScaling();
 
-        var settings = new StackPanel { Spacing = _metrics.SpacingLarge, Width = 300, Children = { size, scaling } };
+        var settings = new StackPanel { Width = 300, Children = { size, scaling } }.Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         Grid.SetIsSharedSizeScope(settings, true);
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = _metrics.SpacingLarge };
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(settings, 1);
         layout.Children.Add(_gallery);
         layout.Children.Add(settings);
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             Children =
             {
                 new TextBlock { Text = Texts["deck.slideSize.explanation"], TextWrapping = TextWrapping.Wrap }
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 layout,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
@@ -212,7 +209,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
             {
                 Description = Texts[$"deck.slideSize.scaling.{key}.description"],
                 Icon = icon,
-            }, _metrics, _services.Icons);
+            }, _services.Icons);
             card.Click += (_, _) => ChooseScaling(fit);
             _scaling.Children.Add(card);
         }
@@ -256,7 +253,7 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
 
     private MeasureField Centimetres(double value, string name) =>
         new(new MeasureEntry(new MeasureOptions("cm", 1, 150, 0.1) { LargeStep = 1 }, _services.Units, CultureInfo.CurrentCulture),
-            Math.Round(value, 2), Texts, _metrics, name, boxWidth: 72)
+            Math.Round(value, 2), Texts, name, boxWidth: 72)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };

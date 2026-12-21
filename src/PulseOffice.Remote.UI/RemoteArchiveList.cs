@@ -17,19 +17,17 @@ public sealed class RemoteArchiveList : UserControl
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog? _icons;
     private readonly IRemoteSignIn? _signIn;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ListBox _list = new();
     private IReadOnlyList<RemoteConnection> _shown = [];
     private readonly List<Action> _reveals = [];
 
-    public RemoteArchiveList(ITextCatalog texts, DesignTokens.Metrics metrics, IIconCatalog? icons, IRemoteSignIn? signIn)
+    public RemoteArchiveList(ITextCatalog texts, IIconCatalog? icons, IRemoteSignIn? signIn)
     {
         _texts = texts;
-        _metrics = metrics;
         _icons = icons;
         _signIn = signIn;
 
-        var parts = new DialogParts(metrics, icons);
+        var parts = new DialogParts(icons);
         var add = parts.Quiet(string.Empty, "ui.add", () => AddRequested?.Invoke(this, EventArgs.Empty));
         ToolTip.SetTip(add, texts["remote.addArchive"]);
         AutomationProperties.SetName(add, texts["remote.addArchive"]);
@@ -39,7 +37,7 @@ public sealed class RemoteArchiveList : UserControl
         caption.VerticalAlignment = VerticalAlignment.Center;
         caption.Margin = default;
 
-        var header = new DockPanel { Margin = new Thickness(0, 0, 0, metrics.SpacingSmall / 2) };
+        var header = new DockPanel().Sized(DockPanel.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2));
         DockPanel.SetDock(add, Dock.Right);
         header.Children.Add(add);
         header.Children.Add(caption);
@@ -66,8 +64,7 @@ public sealed class RemoteArchiveList : UserControl
         {
             Child = _list,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         frame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         frame.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
@@ -123,7 +120,7 @@ public sealed class RemoteArchiveList : UserControl
 
     private Control Row(RemoteConnection connection)
     {
-        var parts = new DialogParts(_metrics, _icons);
+        var parts = new DialogParts(_icons);
 
         var edit = parts.Quiet(string.Empty, "ledger.shape.edit", () => EditRequested?.Invoke(this, connection));
         var delete = parts.Quiet(string.Empty, "ui.delete", () => DeleteRequested?.Invoke(this, connection));
@@ -140,24 +137,22 @@ public sealed class RemoteArchiveList : UserControl
         actions.Children.Add(delete);
 
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(new TextBlock { Text = connection.Name, FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis });
+        names.Children.Add(new TextBlock { Text = connection.Name, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         names.Children.Add(new TextBlock
         {
             Text = Status(connection),
-            FontSize = Math.Max(9, _metrics.FontSizeSmall),
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => Math.Max(9, m.FontSizeSmall)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var row = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
-            ColumnSpacing = _metrics.SpacingSmall,
             Background = Brushes.Transparent,
             Tag = connection,
-        };
+        }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
 
         if (_icons?.Find(IconOf(connection.Protocol)) is { } geometry)
-            row.Children.Add(new IconView(geometry, _metrics.IconSize + 2) { VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new IconView(geometry, m => m.IconSize + 2) { VerticalAlignment = VerticalAlignment.Center });
 
         Grid.SetColumn(names, 1);
         Grid.SetColumn(actions, 2);

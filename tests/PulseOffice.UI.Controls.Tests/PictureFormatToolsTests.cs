@@ -144,7 +144,7 @@ public sealed class PictureFormatToolsTests
         var target = new PictureTarget();
         var pixels = new BitmapPixels();
         var services = new PictureFormatServices(new TextCatalog(UiLanguage.English), pixels, new RasterRecolor(pixels), new ColorCorrectionPresets(), null!);
-        var section = new ReplaceColoursSection(target, services, PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact));
+        var section = new ReplaceColoursSection(target, services);
 
         Assert.Equal(1, section.RowCount);
         Assert.Empty(section.Rules);

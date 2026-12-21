@@ -22,7 +22,6 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
 
     private readonly ShapePickerModel _model;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly IThumbnailPainter<ShapeChoice> _painter;
     private readonly StackPanel _rail;
     private readonly TextBox _search;
@@ -34,14 +33,13 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
     private readonly List<(ShapeSection? Section, Button Entry)> _entries = [];
     private ThumbnailGallery<ShapeChoice>? _gallery;
 
-    public ShapePickerView(ShapePickerModel model, ITextCatalog texts, IIconCatalog icons, ShapeSection? initial = null, InterfaceDensity density = InterfaceDensity.Compact)
+    public ShapePickerView(ShapePickerModel model, ITextCatalog texts, IIconCatalog icons, ShapeSection? initial = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(texts);
         ArgumentNullException.ThrowIfNull(icons);
         _model = model;
         _texts = texts;
-        _metrics = DesignTokens.For(density);
         _painter = new ShapeChoicePainter(new ShapeGeometry(), icons);
 
         _rail = new StackPanel { Spacing = 2 };
@@ -55,11 +53,11 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
         _search.TextChanged += (_, _) => SearchChanged();
         _search.AddHandler(KeyDownEvent, SearchKeys, RoutingStrategies.Tunnel);
 
-        _heading.FontSize = _metrics.FontSize + 2;
+        _heading.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 2);
         _heading.FontWeight = FontWeight.SemiBold;
         _heading.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithNote(string.Empty, out _note)
             .WithAction(texts["shape.picker.insert"], Confirm, out _insert, primary: true);
@@ -122,19 +120,20 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
         var railFrame = new Border
         {
             Width = RailWidth,
-            Padding = new Thickness(_metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Child = new ScrollViewer { Content = _rail, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled },
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall) };
+        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         _heading.VerticalAlignment = VerticalAlignment.Center;
         _search.Width = 220;
         Grid.SetColumn(_search, 1);
         top.Children.Add(_heading);
         top.Children.Add(_search);
 
-        var body = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(_metrics.SpacingMedium, 0, 0, 0) };
+        var body = new Grid { RowDefinitions = new RowDefinitions("Auto,*") }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0));
         Grid.SetRow(_host, 1);
         body.Children.Add(top);
         body.Children.Add(_host);
@@ -149,14 +148,15 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
     private void AddEntry(ShapeSection? section, string title, int count)
     {
         var label = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        label.Children.Add(new TextBlock { Text = title, FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+        label.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         var number = new TextBlock
         {
             Text = count.ToString(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(_metrics.SpacingSmall, 0, 0, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(number, 1);
         label.Children.Add(number);
 
@@ -165,9 +165,9 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
             Content = label,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        };
+        }
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         entry.Classes.Add("ribbon");
         entry.Click += (_, _) => Section = section;
         Avalonia.Automation.AutomationProperties.SetName(entry, title);
@@ -195,7 +195,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
             EmptyText = _texts["shape.picker.empty"],
             AccessibleName = _heading.Text,
             VirtualizeAbove = 500,
-        }, _metrics) { Height = ViewportHeight };
+        }) { Height = ViewportHeight };
         _gallery.SelectionChanged += (_, choice) => Choose(choice);
         _gallery.Invoked += (_, choice) =>
         {

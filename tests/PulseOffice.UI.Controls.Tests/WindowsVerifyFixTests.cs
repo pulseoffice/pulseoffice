@@ -65,8 +65,7 @@ public sealed class WindowsVerifyFixTests
     [Fact]
     public Task Typed_digits_preview_before_commit() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var box = new NumberBox(new NumberEntry(new NumericBounds(-100, 100), false, System.Globalization.CultureInfo.InvariantCulture), 0,
-            DesignTokens.For(InterfaceDensity.Compact));
+        var box = new NumberBox(new NumberEntry(new NumericBounds(-100, 100), false, System.Globalization.CultureInfo.InvariantCulture), 0);
         var window = new Window { Content = box };
         window.Show();
         var typed = new List<double>();

@@ -22,7 +22,6 @@ public sealed class FolioMergeRecipientsStep : UserControl
     private readonly MergeData _data;
     private readonly IMergeRecipients _recipients;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly HashSet<int> _excluded = [];
     private readonly List<ConditionEditor> _conditions = [];
     private readonly StackPanel _conditionRows;
@@ -38,7 +37,7 @@ public sealed class FolioMergeRecipientsStep : UserControl
 
     public event EventHandler? Changed;
 
-    public FolioMergeRecipientsStep(MergeData data, IMergeRecipients recipients, ITextCatalog texts, DesignTokens.Metrics metrics, MergeSelection initial)
+    public FolioMergeRecipientsStep(MergeData data, IMergeRecipients recipients, ITextCatalog texts, MergeSelection initial)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(recipients);
@@ -47,10 +46,9 @@ public sealed class FolioMergeRecipientsStep : UserControl
         _data = data;
         _recipients = recipients;
         _texts = texts;
-        _metrics = metrics;
         AutomationProperties.SetName(_list, texts["folio.mailMerge.recipients"]);
         _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<FolioMergeRecipient>((entry, _) => entry is null ? new Border() : Recipient(entry), supportsRecycling: false);
-        _conditionRows = new StackPanel { Spacing = _metrics.SpacingSmall };
+        _conditionRows = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         _addCondition = new Button { Content = texts["folio.mailMerge.filter.add"] };
         _addCondition.Click += (_, _) =>
         {
@@ -58,10 +56,10 @@ public sealed class FolioMergeRecipientsStep : UserControl
             Refilter();
         };
 
-        var filter = new DialogSection(texts["folio.mailMerge.filter"], metrics);
-        var filterPanel = new StackPanel { Spacing = _metrics.SpacingSmall, Children = { _conditionRows, _addCondition } };
+        var filter = new DialogSection(texts["folio.mailMerge.filter"]);
+        var filterPanel = new StackPanel { Children = { _conditionRows, _addCondition } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        var sortPanel = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = _metrics.SpacingSmall, LineSpacing = _metrics.SpacingSmall };
+        var sortPanel = new WrapPanel { Orientation = Orientation.Horizontal }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         for (var index = 0; index < SortKeys; index++)
         {
             var column = new ComboBox { ItemsSource = new[] { texts["folio.mailMerge.sort.none"] }.Concat(data.Columns).ToList(), SelectedIndex = 0, MinWidth = 160 };
@@ -74,7 +72,7 @@ public sealed class FolioMergeRecipientsStep : UserControl
             sortPanel.Children.Add(column);
             sortPanel.Children.Add(direction);
         }
-        var sort = new DialogSection(texts["folio.mailMerge.sort"], metrics);
+        var sort = new DialogSection(texts["folio.mailMerge.sort"]);
 
         _uniqueColumns = recipients.UniqueColumns(data);
         _key.ItemsSource = new[] { texts["folio.mailMerge.key.record"] }.Concat(_uniqueColumns).ToList();
@@ -84,27 +82,26 @@ public sealed class FolioMergeRecipientsStep : UserControl
         var keyRow = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            ItemSpacing = _metrics.SpacingSmall,
-            LineSpacing = _metrics.SpacingSmall,
             IsVisible = _uniqueColumns.Count > 0,
             Children = { new TextBlock { Text = texts["folio.mailMerge.key"], VerticalAlignment = VerticalAlignment.Center }, _key },
-        };
+        }
+            .Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall)
+            .Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         var all = new Button { Content = texts["folio.mailMerge.selectAll"] };
         all.Click += (_, _) => Include(true);
         var none = new Button { Content = texts["folio.mailMerge.selectNone"] };
         none.Click += (_, _) => Include(false);
         _count.VerticalAlignment = VerticalAlignment.Center;
         AutomationProperties.SetLiveSetting(_count, AutomationLiveSetting.Polite);
-        var actions = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = _metrics.SpacingSmall, LineSpacing = _metrics.SpacingSmall, Children = { all, none, _count } };
-        var frame = new Border { CornerRadius = new CornerRadius(_metrics.RadiusTight), BorderThickness = new Thickness(1), Child = _list }
+        var actions = new WrapPanel { Orientation = Orientation.Horizontal, Children = { all, none, _count } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
+        var frame = new Border { BorderThickness = new Thickness(1), Child = _list }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
             .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             Children =
             {
-                new TextBlock { Text = texts["folio.mailMerge.recipients.explanation"], TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = _metrics.FontSize }
+                new TextBlock { Text = texts["folio.mailMerge.recipients.explanation"], TextWrapping = Avalonia.Media.TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 filter,
                 filterPanel,
@@ -114,7 +111,7 @@ public sealed class FolioMergeRecipientsStep : UserControl
                 actions,
                 keyRow,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         Apply(initial);
     }
 
@@ -278,7 +275,7 @@ public sealed class FolioMergeRecipientsStep : UserControl
             _column.SelectionChanged += (_, _) => _owner.Refilter();
             _operator.SelectionChanged += (_, _) => _owner.Refilter();
             _value.TextChanged += (_, _) => _owner.Refilter();
-            Row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = owner._metrics.SpacingSmall, LineSpacing = owner._metrics.SpacingSmall, Children = { _join, _column, _operator, _value, remove } };
+            Row = new WrapPanel { Orientation = Orientation.Horizontal, Children = { _join, _column, _operator, _value, remove } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         }
 
         public Control Row { get; }

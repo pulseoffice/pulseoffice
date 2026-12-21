@@ -35,7 +35,7 @@ public sealed class ReplacementRowView : Border
         _delete.Opacity = 0;
         _display = Display();
 
-        Padding = new Thickness(chrome.Metrics.SpacingSmall, 2);
+        this.Sized(ReplacementRowView.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
         Background = Brushes.Transparent;
         Child = _display;
         ToolTip.SetTip(this, chrome.Texts["autocorrect.editHint"]);
@@ -53,7 +53,7 @@ public sealed class ReplacementRowView : Border
 
     private Grid Display()
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions(Columns), MinHeight = 26 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions(Columns) }.Sized(Grid.MinHeightProperty, m => m.ControlHeight);
 
         Add(grid, Text(_entry.From, Palette.Keys.TextPrimary, mono: true), 0);
         Add(grid, Arrow(), 1);
@@ -119,15 +119,13 @@ public sealed class ReplacementRowView : Border
         FontFamily = mono ? new FontFamily("Menlo, Consolas, monospace") : FontFamily.Default,
         VerticalAlignment = VerticalAlignment.Center,
         TextTrimming = TextTrimming.CharacterEllipsis,
-        Margin = new Thickness(_chrome.Metrics.SpacingSmall, 0),
-    }.Themed(TextBlock.ForegroundProperty, colour);
+    }.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0)).Themed(TextBlock.ForegroundProperty, colour);
 
     private TextBlock Arrow() => new TextBlock
     {
         Text = "→",
         VerticalAlignment = VerticalAlignment.Center,
-        Margin = new Thickness(_chrome.Metrics.SpacingSmall, 0),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
+    }.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
 
     private void Add(Grid grid, Control control, int column)
     {

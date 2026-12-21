@@ -41,8 +41,7 @@ public sealed class ColorPickerView : UserControl
     private bool _syncing;
 
     public ColorPickerView(
-        string? colour, double opacity, ITextCatalog texts, bool allowNone = false,
-        InterfaceDensity density = InterfaceDensity.Compact, bool showOpacity = false)
+        string? colour, double opacity, ITextCatalog texts, bool allowNone = false, bool showOpacity = false)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
@@ -50,18 +49,15 @@ public sealed class ColorPickerView : UserControl
         _hsv = SpectrumColor.From(Rgb(parsed));
         _alpha = double.IsFinite(opacity) ? Math.Clamp(opacity, 0, 1) : 1;
 
-        var metrics = DesignTokens.For(density);
-
         _preview = new Border
         {
             Width = 30,
             Height = 30,
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
             BorderThickness = new Thickness(1),
             Background = Fill(_value, _alpha),
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        _hex = new TextBox { Text = _value, Width = 132, FontSize = metrics.FontSize };
+        _hex = new TextBox { Text = _value, Width = 132 }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
         _hex.TextChanged += (_, _) =>
         {
             if (_syncing) return;
@@ -78,19 +74,18 @@ public sealed class ColorPickerView : UserControl
         var top = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _preview, _hex },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (allowNone)
         {
             var none = new Button
             {
                 Content = texts["colour.none"],
-                FontSize = metrics.FontSizeSmall,
-                Padding = new Thickness(metrics.SpacingSmall, 2),
-            };
+            }
+                .Sized(Button.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
 
             none.Click += (_, _) =>
             {
@@ -103,7 +98,7 @@ public sealed class ColorPickerView : UserControl
             top.Children.Add(none);
         }
 
-        _tabs = new PageTabStrip(metrics, [texts["colour.palette"], texts["colour.spectrum"]]) { Width = PanelWidth };
+        _tabs = new PageTabStrip([texts["colour.palette"], texts["colour.spectrum"]]) { Width = PanelWidth };
         _tabs.SelectionChanged += (_, index) => ShowSpectrum(index == 1);
         var tabs = _tabs;
 
@@ -118,7 +113,7 @@ public sealed class ColorPickerView : UserControl
         _hueStrip.Picked += (_, _) => FromSpectrum(_hsv.WithHue(_hueStrip.Hue));
 
         var entry = new NumberEntry(new NumericBounds(0, 255, 1), true, CultureInfo.CurrentCulture);
-        _channels = Enumerable.Range(0, 3).Select(_ => new NumberBox(entry, 0, metrics, boxWidth: 44)).ToArray();
+        _channels = Enumerable.Range(0, 3).Select(_ => new NumberBox(entry, 0, boxWidth: 44)).ToArray();
         foreach (var channel in _channels) channel.ValueCommitted += (_, _) => FromChannels();
 
         var channelRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,*,Auto,*"), Width = PanelWidth };
@@ -129,11 +124,12 @@ public sealed class ColorPickerView : UserControl
             var label = new TextBlock
             {
                 Text = names[index],
-                FontSize = metrics.FontSizeSmall,
                 FontWeight = FontWeight.SemiBold,
-                Margin = new Thickness(index == 0 ? 0 : metrics.SpacingSmall, 0, 3, 0),
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(index == 0 ? 0 : m.SpacingSmall, 0, 3, 0))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
             Avalonia.Automation.AutomationProperties.SetName(_channels[index], channelNames[index]);
             ToolTip.SetTip(label, channelNames[index]);
@@ -145,11 +141,10 @@ public sealed class ColorPickerView : UserControl
 
         _spectrum = new StackPanel
         {
-            Spacing = metrics.SpacingSmall + 2,
             Children = { _area, _hueStrip, channelRow },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall + 2);
 
-        var body = new StackPanel { Spacing = metrics.SpacingSmall, HorizontalAlignment = HorizontalAlignment.Left, Width = PanelWidth, Margin = new Thickness(2, 2, 4, 2), Children = { top, tabs, _palette, _spectrum } };
+        var body = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Width = PanelWidth, Margin = new Thickness(2, 2, 4, 2), Children = { top, tabs, _palette, _spectrum } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (showOpacity)
         {
@@ -167,18 +162,16 @@ public sealed class ColorPickerView : UserControl
             body.Children.Add(new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = metrics.SpacingSmall,
                 Children =
                 {
                     new TextBlock
                     {
                         Text = texts["colour.opacity"],
-                        FontSize = metrics.FontSizeSmall,
                         VerticalAlignment = VerticalAlignment.Center,
-                    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                     _opacity,
                 },
-            });
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall));
         }
 
         Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = body };
@@ -323,14 +316,14 @@ public sealed class ColorPickerView : UserControl
     {
         var button = new Button
         {
-            Width = 22,
-            Height = 22,
             Padding = default,
             BorderThickness = new Thickness(1),
             Background = new SolidColorBrush(Parse(colour)),
             CornerRadius = new CornerRadius(3),
             [ToolTip.TipProperty] = colour,
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight - 4)
+            .Sized(Button.HeightProperty, m => m.ControlHeight - 4);
         button.Classes.Add("swatch");
 
         button.Click += (_, _) => Choose(colour, notify: true);

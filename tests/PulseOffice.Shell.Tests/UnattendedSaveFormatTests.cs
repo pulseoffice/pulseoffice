@@ -18,7 +18,7 @@ public sealed class UnattendedSaveFormatTests
     [Fact]
     public async Task With_office_formats_as_default_an_office_file_is_saved_without_asking()
     {
-        var prompt = new SaveFormatPrompt(null!, null!, new DocumentFormatFamily(), null!, new UnattendedOpening(), new FixedDefaultSaveFormat(true));
+        var prompt = new SaveFormatPrompt(null!, null!, new DocumentFormatFamily(new FixedDefaultSaveFormat(false)), null!, new UnattendedOpening(), new FixedDefaultSaveFormat(true));
 
         Assert.Equal(SaveFormatChoice.KeepCurrent, await prompt.AskAsync("/tmp/report.docx", TestContext.Current.CancellationToken));
     }

@@ -353,6 +353,8 @@ def mp4(rng):
 
 
 VOLUMES_DB = [0, -3, -6, -10, -20]
+MEDIA_STARTS = {"WhenClicked": None, "InClickSequence": ("clickEffect", "on-click"),
+                "WithPrevious": ("withEffect", "with-previous"), "AfterPrevious": ("afterEffect", "after-previous")}
 
 
 def media_item(rng, n, kind):
@@ -361,7 +363,9 @@ def media_item(rng, n, kind):
             "mime": "video/mp4" if video else "audio/wav", "kind": kind,
             "x": rng.uniform(1, 8), "y": rng.uniform(3, 6), "w": 6.0, "h": 4.0 if video else 3.0,
             "loop": rng.random() < 0.5, "muted": rng.random() < 0.25,
-            "volume": round(10 ** (rng.choice(VOLUMES_DB) / 20), 4), "autoplay": rng.random() < 0.5,
+            "volume": round(10 ** (rng.choice(VOLUMES_DB) / 20), 4), "start": rng.choice(list(MEDIA_STARTS)),
+            "delay": rng.choice([0, 250, 1500]), "slides": rng.choice([1, 1, 3, 999]), "hide": rng.random() < 0.25,
+            "rewind": rng.random() < 0.25, "full_screen": video and rng.random() < 0.25,
             "trim_start": rng.choice([0, 250, 1000]), "trim_end": rng.choice([0, 500, 1500]),
             "fade_in": rng.choice([0, 250, 750]), "fade_out": rng.choice([0, 500, 1000])}
 
@@ -379,8 +383,14 @@ def media_probes(deck, n, media, fmt):
     probe("loop", media["loop"], "media loops")
     probe("muted", media["muted"], "media muted")
     probe("volume", media["volume"], "media volume", 0.002)
-    probe("autoPlay", media["autoplay"], "media starts with the slide")
+    probe("start", media["start"], "media start")
+    if media["start"] != "WhenClicked":
+        probe("startDelayMs", media["delay"], "media start delay")
     if fmt == "pptx":
+        probe("stopAfterSlides", media["slides"], "slides the media plays across")
+        probe("hideWhenStopped", media["hide"], "media hidden while not playing")
+        probe("rewind", media["rewind"], "media rewinds after playing")
+        probe("fullScreen", media["full_screen"], "video plays full screen")
         probe("trimStartMs", media["trim_start"], "media trim start", 1)
         probe("trimEndMs", media["trim_end"], "media trim end", 1)
         probe("fadeInMs", media["fade_in"], "media fade-in", 1)
@@ -431,12 +441,12 @@ def build_media_show(rng, t, i, fmt):
     probe("deck.insert.dateTime", "headerFooter.dateIsFixed", deck.date[0] == "fixed", "date is fixed")
     if deck.date[0] == "fixed":
         probe("deck.insert.dateTime", "headerFooter.fixedDate", deck.date[1], "fixed date text")
-    notes = "%s, show kind %s, %s date, footer and %s; media options loop, mute, volume and autoplay%s." % (
+    notes = "%s, show kind %s, %s date, footer and %s; media options loop, mute, volume and start%s." % (
         ", ".join(kinds), kind, "fixed" if deck.date[0] == "fixed" else "automatic",
         "slide numbers" if deck.slide_numbers else "no slide numbers",
-        ", trim and fades" if fmt == "pptx" else "")
+        ", trim, fades, slides to play across, hiding, rewinding and full screen" if fmt == "pptx" else "")
     if fmt == "odp":
-        notes += (" ODF has no attributes for media trim and fades, kiosk mode, the last slide of the range or the pen colour"
+        notes += (" ODF has no attributes for media trim, fades, slides to play across, hiding, rewinding and full screen, kiosk mode, the last slide of the range or the pen colour"
                   " (declared losses): only the PPTX copy checks them.")
     return deck, notes
 
@@ -660,30 +670,38 @@ def pptx_media_options(slide, movie, media):
             cmedia.set("mute", "1")
         if media["loop"]:
             cmedia.find("{%s}cTn" % pns).set("repeatCount", "indefinite")
-    if media["autoplay"]:
+        if media["slides"] > 1:
+            cmedia.set("numSld", str(media["slides"]))
+        if media["hide"]:
+            cmedia.set("showWhenStopped", "0")
+        if media["rewind"]:
+            cmedia.find("{%s}cTn" % pns).set("fill", "remove")
+        if media["full_screen"]:
+            cmedia.getparent().set("fullScrn", "1")
+    commanded = MEDIA_STARTS[media["start"]]
+    if commanded:
         root = timing.find("{%s}tnLst/{%s}par/{%s}cTn/{%s}childTnLst" % (pns, pns, pns, pns))
         sequence = root.find("{%s}seq" % pns)
-        play = ('<p:par xmlns:p="%s"><p:cTn id="0" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect">'
-                '<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr>'
-                '<p:cTn id="0" dur="1" fill="hold"/><p:tgtEl><p:spTgt spid="%d"/></p:tgtEl></p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par>') % (pns, spid)
+        play = ('<p:par xmlns:p="%s"><p:cTn id="0" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="%s">'
+                '<p:stCondLst><p:cond delay="%d"/></p:stCondLst><p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr>'
+                '<p:cTn id="0" dur="1" fill="hold"/><p:tgtEl><p:spTgt spid="%d"/></p:tgtEl></p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par>') % (pns, commanded[0], media["delay"], spid)
         if sequence is None:
             sequence = etree.fromstring(
                 '<p:seq xmlns:p="%s" concurrent="1" nextAc="seek"><p:cTn id="0" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
-                '<p:par><p:cTn id="0" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="0"/></p:cond>'
+                '<p:par><p:cTn id="0" fill="hold"><p:stCondLst><p:cond delay="indefinite"/>%s'
                 '</p:stCondLst><p:childTnLst><p:par><p:cTn id="0" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst/>'
                 '</p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>'
                 '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
-                '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>' % pns)
+                '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
+                % (pns, "" if media["start"] == "InClickSequence" else '<p:cond evt="onBegin" delay="0"><p:tn val="0"/></p:cond>'))
             root.insert(0, sequence)
         step = sequence.findall(".//{%s}par" % pns)[1].find("{%s}cTn/{%s}childTnLst" % (pns, pns))
         effect = etree.fromstring(play)
-        if len(step):
-            effect.find("{%s}cTn" % pns).set("nodeType", "withEffect")
         step.append(effect)
     ids = [ctn for ctn in timing.iter("{%s}cTn" % pns)]
     for k, ctn in enumerate(ids, 1):
         ctn.set("id", str(k))
-    main = sequence.find("{%s}cTn" % pns) if media["autoplay"] else None
+    main = sequence.find("{%s}cTn" % pns) if commanded else None
     if main is not None:
         for tn in sequence.iter("{%s}tn" % pns):
             tn.set("val", main.get("id"))
@@ -1030,7 +1048,7 @@ def write_odp(deck, path):
                 cs.addElement(D.EnhancedGeometry(type=gtype, viewbox="0 0 21600 21600", enhancedpath=gpath))
                 g.addElement(cs)
             page.addElement(g)
-        autoplay = []
+        commanded = []
         for media in s.media:
             href = "Media/" + media["name"]
             mime = "video/mp4" if media.get("kind") == "Video" else "audio/x-wav"
@@ -1045,8 +1063,8 @@ def write_odp(deck, path):
                 decibels = 0 if media["volume"] >= 1 else round(20 * math.log10(media["volume"]))
                 for pname, pvalue in (("Loop", media["loop"]), ("Mute", media["muted"]), ("VolumeDB", decibels)):
                     plugin.addElement(D.Param(name=pname, value=str(pvalue).lower()))
-                if media["autoplay"]:
-                    autoplay.append(ident)
+                if MEDIA_STARTS[media["start"]]:
+                    commanded.append((ident, MEDIA_STARTS[media["start"]][1], media["delay"]))
             fr.addElement(plugin)
             page.addElement(fr)
         for k, (author, text) in enumerate(s.comments):
@@ -1057,14 +1075,14 @@ def write_odp(deck, path):
             a.addElement(dc.Date(text="2025-05-01T10:00:00"))
             a.addElement(X.P(text=text))
             page.addElement(a, check_grammar=False)
-        if autoplay:
+        if commanded:
             root = A.Par(nodetype="timing-root")
             seq = A.Seq(nodetype="main-sequence")
-            outer = A.Par(begin="0s")
+            outer = A.Par(begin="indefinite" if commanded[0][1] == "on-click" else "0s")
             mid = A.Par(begin="0s")
-            for k, target in enumerate(autoplay):
-                node = A.Par(begin="0s", fill="hold", nodetype="after-previous" if k == 0 else "with-previous",
-                             presetclass="media-call")
+            for target, trigger, delay in commanded:
+                node = A.Par(begin="%gs" % (delay / 1000), fill="hold", nodetype=trigger,
+                             presetclass="media-call", presetid="ooo-media-start")
                 node.addElement(A.Command(begin="0s", targetelement=target, command="play"))
                 mid.addElement(node)
             outer.addElement(mid)

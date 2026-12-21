@@ -27,7 +27,7 @@ public sealed class LedgerPivotCommands(
     IPivotFormulas? pivotFormulas = null,
     PulseOffice.Sheets.Engine.Operations.ISheetRegions? regions = null,
     IPivotStarterLayout? starter = null,
-    PulseOffice.Sheets.Engine.Operations.ISheetRangeReferences? references = null) : LedgerCommandSet(context), IPivotPanelTarget
+    PulseOffice.Sheets.Engine.Operations.ISheetRangeReferences? references = null) : LedgerCommandSet(context), IPivotPanelTarget, IPivotPageTarget
 {
     public const string FieldsPageKey = "pivotFields";
 
@@ -135,6 +135,19 @@ public sealed class LedgerPivotCommands(
         {
             _applying = false;
         }
+    }
+
+    public string? FilterPage(string pivotId, PivotField field, IReadOnlyCollection<string> excluded)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        if (Context.Workbook is not { } workbook || workbook.Pivots.FirstOrDefault(pivot => pivot.Id == pivotId) is not { } current) return texts["pivot.panel.gone"];
+        if (workbook.FindSheet(current.DestinationSheet)?.Protection.IsEnabled == true) return texts["status.protection.locked"];
+        if (excluded.ToHashSet(StringComparer.Ordinal).SetEquals(field.ExcludedValues)) return null;
+
+        var updated = current with { Fields = [.. current.Fields.Select(known => known == field ? known with { ExcludedValues = excluded } : known)] };
+        var result = Checkpointed(checkpoints, texts["command.ledger.pivot.edit.title"], () => pivots.Apply(workbook, updated, Labels()), outcome => outcome.Succeeded);
+        Context.RequestRefresh();
+        return result.Succeeded ? null : Describe(result.Diagnostics[0]);
     }
 
     private Avalonia.Controls.Control BuildPanel(string pivotId)

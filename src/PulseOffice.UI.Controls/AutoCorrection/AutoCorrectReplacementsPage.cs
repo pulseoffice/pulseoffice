@@ -46,10 +46,9 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
 
     protected override Control Build()
     {
-        var metrics = Chrome.Metrics;
 
         _search.PlaceholderText = Chrome.Texts["autocorrect.search"];
-        _search.Padding = new Thickness(30, metrics.SpacingSmall, metrics.SpacingSmall, metrics.SpacingSmall);
+        _search.Sized(TextBox.PaddingProperty, m => new Thickness(30, m.SpacingSmall, m.SpacingSmall, m.SpacingSmall));
         _search.VerticalContentAlignment = VerticalAlignment.Center;
         _search.TextChanged += (_, _) => Refill();
         Avalonia.Automation.AutomationProperties.SetName(_search, Chrome.Texts["autocorrect.search"]);
@@ -59,9 +58,9 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
         searchIcon.HorizontalAlignment = HorizontalAlignment.Left;
         searchIcon.Margin = new Thickness(10, 0, 0, 0);
 
-        _count.FontSize = metrics.FontSizeSmall;
+        _count.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _count.VerticalAlignment = VerticalAlignment.Center;
-        _count.Margin = new Thickness(metrics.SpacingMedium, 0, 0, 0);
+        _count.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0));
         _count.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var searchRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -77,7 +76,7 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
         _to.TextChanged += (_, _) => Chrome.Show(_message, string.Empty);
 
         var add = Chrome.Primary(Chrome.Texts["autocorrect.add"], Add);
-        add.Margin = new Thickness(metrics.SpacingSmall, 0, 0, 0);
+        add.Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
 
         var addRow = new Grid { ColumnDefinitions = new ColumnDefinitions("2*,Auto,3*,Auto") };
         Place(addRow, _from, 0);
@@ -85,17 +84,15 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
         {
             Text = "→",
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(metrics.SpacingSmall, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled), 1);
+        }.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled), 1);
         Place(addRow, _to, 2);
         Place(addRow, add, 3);
 
         var addBlock = new StackPanel
         {
-            Margin = new Thickness(0, metrics.SpacingMedium, 0, 0),
             Children = { Chrome.Caption(Chrome.Texts["autocorrect.newEntry"]), addRow, _message },
             Spacing = 4,
-        };
+        }.Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
 
         _list.Classes.Add("compact");
         _list.SelectionMode = SelectionMode.Single;
@@ -104,7 +101,7 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
         _empty.Text = Chrome.Texts["autocorrect.none"];
         _empty.IsVisible = false;
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
-        _empty.Margin = new Thickness(0, metrics.SpacingLarge * 2);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingLarge * 2));
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var table = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
@@ -116,7 +113,7 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
         table.Children.Add(body);
 
         var frame = Chrome.Frame(table);
-        frame.Margin = new Thickness(0, metrics.SpacingMedium);
+        frame.Sized(Border.MarginProperty, m => new Thickness(0, m.SpacingMedium));
 
         _restore = Chrome.Quiet(Chrome.Texts["autocorrect.restoreDefaults"], () => _draft?.RestoreDefaults());
         var hint = Chrome.Description(Chrome.Texts["autocorrect.editHint"]);
@@ -126,9 +123,8 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             Children = { importButton, _restore },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         var bottom = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         bottom.Children.Add(hint);
         Grid.SetColumn(actions, 1);
@@ -149,7 +145,6 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
 
     private Control Header()
     {
-        var metrics = Chrome.Metrics;
         SortButton(_sortFrom, ReplacementSort.FromAscending, ReplacementSort.FromDescending);
         SortButton(_sortTo, ReplacementSort.ToAscending, ReplacementSort.ToDescending);
 
@@ -162,10 +157,9 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
 
         return new Border
         {
-            Padding = new Thickness(metrics.SpacingSmall, 4),
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = grid,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 4)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
@@ -174,7 +168,7 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
         button.HorizontalAlignment = HorizontalAlignment.Left;
         button.Background = Brushes.Transparent;
         button.BorderThickness = new Thickness(0);
-        button.Padding = new Thickness(Chrome.Metrics.SpacingSmall, 2);
+        button.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
         button.Classes.Add("ribbon");
         button.Click += (_, _) =>
         {
@@ -258,7 +252,7 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
     {
         box.PlaceholderText = placeholder;
         Avalonia.Automation.AutomationProperties.SetName(box, placeholder.TrimEnd('…'));
-        box.Padding = new Thickness(Chrome.Metrics.SpacingMedium, Chrome.Metrics.SpacingSmall);
+        box.Sized(TextBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
         box.VerticalContentAlignment = VerticalAlignment.Center;
     }
 

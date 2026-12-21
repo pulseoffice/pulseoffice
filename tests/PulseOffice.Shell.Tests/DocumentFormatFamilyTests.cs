@@ -5,7 +5,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class DocumentFormatFamilyTests
 {
-    private readonly DocumentFormatFamily _family = new();
+    private readonly DocumentFormatFamily _family = new(new FixedDefaultSaveFormat(false));
 
     [Theory]
     [InlineData(null, "ODF")]
@@ -15,6 +15,10 @@ public sealed class DocumentFormatFamilyTests
     [InlineData("/tmp/dati.csv", "CSV")]
     public void LaBarraDiStatoDiceIlFormatoDelFileAperto(string? path, string expected) =>
         Assert.Equal(expected, _family.Of(path));
+
+    [Fact]
+    public void Without_a_file_the_status_bar_names_the_default_format() =>
+        Assert.Equal("OOXML", new DocumentFormatFamily(new FixedDefaultSaveFormat(true)).Of(null));
 
     [Theory]
     [InlineData("/tmp/Letter.ott", true)]

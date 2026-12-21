@@ -24,7 +24,6 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
     private readonly Presentation _deck = state.Deck;
     private readonly DeckActions _actions = state.Actions;
     private readonly ITextCatalog _texts = state.Texts;
-    private readonly DesignTokens.Metrics _metrics = state.Metrics;
     private readonly ISlideRenderer _renderer = renderer;
     private readonly IHandoutLayout _handoutLayout = handoutLayout;
     private readonly ISlideFactory _masterSlides = masterSlides;
@@ -54,8 +53,8 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         var canvas = new SlideView(_renderer)
         {
             Size = _deck.Size, DeckTheme = _deck.ThemeOfMaster(master), Master = master,
-            Padding = _metrics.SpacingLarge, Editable = true,
-        };
+            Editable = true,
+        }.Sized(SlideView.PaddingProperty, m => m.SpacingLarge);
         var shown = _masterSlides.Create("__master__", template);
         canvas.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, null);
         canvas.Show(shown);
@@ -150,7 +149,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             Labelled(_texts["deck.master.masterName"], masterName),
             Labelled(_texts["deck.master.layout"], layoutPicker),
             custom ? Labelled(_texts["deck.master.layoutName"], nameBox) : null,
-            new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Children = { duplicate, delete } },
+            new StackPanel { Orientation = Orientation.Horizontal, Children = { duplicate, delete } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
             Labelled(_texts["deck.master.backgroundColour"], backgroundPicker));
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
@@ -208,7 +207,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         Control extra;
         if (notes)
         {
-            var size = new NumberBox(new NumberEntry(new NumericBounds(6, 48), true, System.Globalization.CultureInfo.CurrentCulture), _deck.NotesMaster.FontSize, _metrics);
+            var size = new NumberBox(new NumberEntry(new NumericBounds(6, 48), true, System.Globalization.CultureInfo.CurrentCulture), _deck.NotesMaster.FontSize);
             size.ValueCommitted += (_, value) => Apply(size: value);
             extra = Labelled(_texts["deck.printMaster.fontSize"], size);
         }
@@ -232,14 +231,13 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
 
     private Control Bar(params Control?[] fields)
     {
-        var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = _metrics.SpacingLarge, LineSpacing = _metrics.SpacingSmall };
+        var row = new WrapPanel { Orientation = Orientation.Horizontal }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingLarge).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         row.Children.AddRange(fields.OfType<Control>());
         return new Border
         {
             Child = row,
-            Padding = new Thickness(_metrics.SpacingLarge, _metrics.SpacingSmall),
             BorderThickness = new Thickness(0, 0, 0, 1),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.Surface).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge, m.SpacingSmall)).Themed(Border.BackgroundProperty, Palette.Keys.Surface).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 
     private Button ToolButton(string key, bool enabled, Action run)
@@ -252,11 +250,10 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
     private Control Labelled(string label, Control control) => new StackPanel
     {
         Orientation = Orientation.Horizontal,
-        Spacing = _metrics.SpacingSmall,
         Children =
         {
             new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             control,
         },
-    };
+    }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 }

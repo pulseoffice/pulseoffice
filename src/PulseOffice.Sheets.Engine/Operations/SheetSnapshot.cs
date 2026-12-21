@@ -45,6 +45,10 @@ public sealed record SheetSnapshot(
 
     public IReadOnlyList<Scenario> Scenarios { get; init; } = [];
 
+    public SolverModel? Solver { get; init; }
+
+    public IReadOnlyList<(Worksheet Sheet, SolverModel? Model)> OtherSolvers { get; init; } = [];
+
     public IReadOnlyList<QueryBinding> QueryBindings { get; init; } = [];
 
     public IReadOnlyList<LabelRange> Labels { get; init; } = [];
@@ -99,6 +103,8 @@ public sealed class SheetSnapshots : ISheetSnapshots
             RangeFilters = [.. (sheet.Owner?.Sheets ?? [sheet]).Select(owner => (owner, owner.RangeFilter))],
             RangeSort = sheet.RangeSort,
             Scenarios = [.. sheet.Scenarios],
+            Solver = sheet.Solver,
+            OtherSolvers = [.. (sheet.Owner?.Sheets ?? []).Where(other => !ReferenceEquals(other, sheet)).Select(other => (other, other.Solver))],
             QueryBindings = [.. sheet.QueryBindings.All],
             Labels = [.. sheet.Labels.All],
             Frozen = sheet.Frozen,
@@ -166,6 +172,8 @@ public sealed class SheetSnapshots : ISheetSnapshots
         sheet.ColumnBreaks.UnionWith(snapshot.ColumnBreaks);
 
         Replace(sheet.Scenarios, snapshot.Scenarios);
+        sheet.Solver = snapshot.Solver;
+        foreach (var (other, model) in snapshot.OtherSolvers) other.Solver = model;
         foreach (var binding in sheet.QueryBindings.All.ToList()) sheet.QueryBindings.Remove(binding.Id);
         foreach (var binding in snapshot.QueryBindings) sheet.QueryBindings.AddOrUpdate(binding);
         sheet.Labels.Clear();

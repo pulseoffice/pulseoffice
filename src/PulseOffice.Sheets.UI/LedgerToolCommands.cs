@@ -348,7 +348,7 @@ public sealed class LedgerToolCommands(
         var initial = validationRules.From(existing);
 
         var criteria = new Dialogs.ValidationCriteriaEditor(
-            new Dialogs.ValidationCriteriaField("criteria", initial, validationRules, references.For(Dialogs.ReferenceShape.Range), kit.Icons), texts, kit.Metrics);
+            new Dialogs.ValidationCriteriaField("criteria", initial, validationRules, references.For(Dialogs.ReferenceShape.Range), kit.Icons), texts);
         var help = new DataDialogs.ValidationHelpPane(kit, initial.InputTitle, initial.InputMessage, initial.ShowInputMessage);
         var error = new DataDialogs.ValidationErrorPane(kit, initial.Alert, initial.ErrorTitle, initial.ErrorMessage, initial.ShowErrorAlert);
 

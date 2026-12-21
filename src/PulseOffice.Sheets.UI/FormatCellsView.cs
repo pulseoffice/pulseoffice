@@ -25,7 +25,6 @@ public sealed class FormatCellsView
     private readonly CellStyle _original;
     private readonly NumberFormatCatalog _numbers;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
     private const double FontSampleWidth = 240;
     private const double FontSampleHeight = 120;
@@ -128,13 +127,14 @@ public sealed class FormatCellsView
         var frame = new Border
         {
             Child = preview,
-            Padding = new Thickness(_metrics.SpacingMedium),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             VerticalAlignment = VerticalAlignment.Top,
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
          .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         grid.Children.Add(content);
         Grid.SetColumn(frame, 1);
         grid.Children.Add(frame);
@@ -157,7 +157,7 @@ public sealed class FormatCellsView
 
     private Control Numbers()
     {
-        _numberPage = new NumberFormatPage(_numbers.CodeOf(_style.NumberFormatId), _numbers, _cellValue, _cellName, _services, _texts, _metrics);
+        _numberPage = new NumberFormatPage(_numbers.CodeOf(_style.NumberFormatId), _numbers, _cellValue, _cellName, _services, _texts);
         return _numberPage;
     }
 
@@ -181,7 +181,7 @@ public sealed class FormatCellsView
     private Control Alignment()
     {
         var sample = _cellValue.Kind == Values.ValueKind.Text && _cellValue.AsText() is { Length: > 0 and <= 24 } text ? text : _texts["format.sample.text"];
-        var page = new CellAlignmentPage(_style, sample, _services, _texts, _metrics);
+        var page = new CellAlignmentPage(_style, sample, _services, _texts);
         page.StyleChanged += (_, aligned) => _style = _style with
         {
             Horizontal = aligned.Horizontal,
@@ -196,21 +196,21 @@ public sealed class FormatCellsView
 
     private Control Borders()
     {
-        var layout = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         layout.Children.Add(Label(_texts[_scope.IsRange ? "format.borders.rangeExplanation" : "format.borders.explanation"]));
-        _borderEditor = _borders.Create(_scope, InitialFrame, _metrics);
+        _borderEditor = _borders.Create(_scope, InitialFrame);
         layout.Children.Add(_borderEditor);
         return layout;
     }
 
     private Control Background()
     {
-        var layout = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         layout.Children.Add(Label(_texts["format.background.explanation"]));
         var initial = _style.BackgroundHex is { Length: > 0 } hex
             ? new ShapeFill { Kind = ShapeFillKind.Solid, ColorHex = hex }
             : ShapeFill.None;
-        var editor = _fills.Create(initial, new FillEditorOptions([FillPage.None, FillPage.Solid]) { ShowTransparency = false, ShowPreview = false, Segmented = true }, _metrics);
+        var editor = _fills.Create(initial, new FillEditorOptions([FillPage.None, FillPage.Solid]) { ShowTransparency = false, ShowPreview = false, Segmented = true });
         editor.FillChanged += (_, fill) =>
         {
             _style = _style with { BackgroundHex = fill.Kind == ShapeFillKind.None ? null : fill.ColorHex };
@@ -222,7 +222,7 @@ public sealed class FormatCellsView
 
     private Control Protection()
     {
-        var layout = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         layout.Children.Add(Label(_texts["format.protection.explanation"]));
 
@@ -240,7 +240,7 @@ public sealed class FormatCellsView
 
     private Control AsianTypography()
     {
-        var layout = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         layout.Children.Add(Label(_texts["format.asian.explanation"]));
 
@@ -260,10 +260,9 @@ public sealed class FormatCellsView
         new TextBlock
         {
             Text = caption,
-            FontSize = _metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private static CheckBox Toggle(string caption, bool value, Action<bool> write)
     {

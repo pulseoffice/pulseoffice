@@ -32,7 +32,6 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
     private readonly IIconCatalog _icons;
     private readonly ITextCatalog _texts;
     private readonly IDiagnosticTexts _diagnostics;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly IDialogParts _parts;
     private readonly bool _saving;
 
@@ -86,8 +85,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         bool saving,
         IIconCatalog icons,
         string? suggestedName = null,
-        IRemoteSignIn? signIn = null,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        IRemoteSignIn? signIn = null)
     {
         _connections = connections ?? throw new ArgumentNullException(nameof(connections));
         _storages = storages ?? throw new ArgumentNullException(nameof(storages));
@@ -97,14 +95,13 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         _diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
         _signIn = signIn;
-        _metrics = DesignTokens.For(density);
-        _parts = new DialogParts(_metrics, icons);
+        _parts = new DialogParts(icons);
         _saving = saving;
         _name.Text = suggestedName ?? string.Empty;
 
-        _archives = new RemoteArchiveList(texts, _metrics, icons, signIn);
-        _folder = new RemoteFolderPane(storages, texts, diagnostics, _metrics, icons);
-        _welcome = new ListStateView(_metrics, icons);
+        _archives = new RemoteArchiveList(texts, icons, signIn);
+        _folder = new RemoteFolderPane(storages, texts, diagnostics, icons);
+        _welcome = new ListStateView(icons);
         _undo = _parts.Quiet(texts["remote.undo"], null, Undo);
 
         Content = Build();
@@ -121,24 +118,24 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
 
         _layout.ColumnDefinitions = new ColumnDefinitions("220,*");
         _layout.RowDefinitions = new RowDefinitions("*,Auto");
-        _layout.ColumnSpacing = _metrics.SpacingLarge;
-        _layout.Height = 420;
+        _layout.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
+        _layout.Sized(Grid.HeightProperty, m => 420 * m.DialogScale);
         _layout.MinWidth = 640;
 
         Grid.SetColumn(_archives, 0);
         Grid.SetRowSpan(_archives, 2);
         Grid.SetColumn(_right, 1);
 
-        _outcome.FontSize = _metrics.FontSizeSmall;
+        _outcome.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _outcome.VerticalAlignment = VerticalAlignment.Center;
         _outcome.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        _warning.FontSize = _metrics.FontSizeSmall;
+        _warning.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _warning.Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
 
         _undo.IsVisible = false;
-        var note = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, Children = { _outcome, _undo } };
-        var messages = new StackPanel { Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0), Children = { _warning, note } };
+        var note = new StackPanel { Orientation = Orientation.Horizontal, Children = { _outcome, _undo } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var messages = new StackPanel { Children = { _warning, note } }.Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         Grid.SetColumn(messages, 1);
         Grid.SetRow(messages, 1);
 
@@ -169,7 +166,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         if (!_saving) return _folder;
 
         var naming = _parts.Field(_texts["remote.name"], _name);
-        naming.Margin = new Thickness(0, _metrics.SpacingMedium, 0, 0);
+        naming.Sized(Control.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
         AutomationProperties.SetName(_name, _texts["remote.name"]);
 
         var layout = new DockPanel();
@@ -181,19 +178,19 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
 
     private Control Editor()
     {
-        var layout = new StackPanel { Spacing = _metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         var caption = _editorCaption;
         caption.Text = _texts["remote.newArchive.title"];
         caption.FontWeight = FontWeight.SemiBold;
-        caption.FontSize = _metrics.FontSize;
+        caption.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
         _protocol.ItemsSource = Protocols.Select(protocol => _texts[$"remote.protocol.{protocol}"]).ToList();
         _protocol.SelectedIndex = 0;
         _protocol.SelectionChanged += (_, _) => ShowFieldsForProtocol();
         _protocol.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-        var fields = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var fields = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         fields.Children.Add(_parts.Field(_texts["remote.archiveName"], _title));
         fields.Children.Add(_parts.Field(_texts["remote.protocol"], _protocol));
@@ -204,8 +201,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
         var buttons = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         _forgetButton = _parts.Quiet(_texts["remote.delete"], "ui.delete", ForgetConnection);
 

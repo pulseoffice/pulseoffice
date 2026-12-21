@@ -179,15 +179,6 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             _backdrop = new Border
             {
                 IsVisible = false,
-                Opacity = 0,
-                Transitions =
-                [
-                    new Avalonia.Animation.DoubleTransition
-                    {
-                        Property = OpacityProperty,
-                        Duration = TimeSpan.FromMilliseconds(160),
-                    },
-                ],
             };
             _backdrop.Bind(Border.BackgroundProperty, _backdrop.GetResourceObservable(Palette.Keys.Scrim));
             _backdrop.PointerPressed += OnBackdropPressed;
@@ -308,11 +299,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             _growthSubscription = null;
             _sizeSubscription?.Dispose();
             _sizeSubscription = null;
-            if (_backdrop is not null)
-            {
-                _backdrop.Opacity = 0;
-                _backdrop.IsVisible = false;
-            }
+            if (_backdrop is not null) _backdrop.IsVisible = false;
             if (_dialogPresenter is not null)
             {
                 _dialogPresenter.IsVisible = false;
@@ -339,11 +326,10 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     {
         if (_backdrop is null || _dialogPresenter is null) return;
 
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
         var content = entry.Content;
         var options = entry.Options;
 
-        if (entry.Shell is null || entry.Frame is null) Build(entry, metrics);
+        if (entry.Shell is null || entry.Frame is null) Build(entry);
         else
         {
             _title = entry.Title;
@@ -352,7 +338,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
         Describe(entry);
 
-        FitToHost(entry.Frame!, options, metrics.SpacingLarge * 2);
+        FitToHost(entry.Frame!, options);
 
         _dialogPresenter.Content = entry.Shell;
         Unpin();
@@ -374,7 +360,6 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         }));
 
         _backdrop.IsVisible = true;
-        _backdrop.Opacity = 1;
         _dialogPresenter.IsVisible = true;
 
         Avalonia.Threading.Dispatcher.UIThread.Post(() => FocusInside(entry), Avalonia.Threading.DispatcherPriority.Loaded);
@@ -420,21 +405,19 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             .Where(element => element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible
                 && KeyboardNavigation.GetIsTabStop(element));
 
-    private void Build(DialogEntry entry, DesignTokens.Metrics metrics)
+    private void Build(DialogEntry entry)
     {
         var content = entry.Content;
         var options = entry.Options;
 
         var frame = new Border
         {
-            Child = BuildFrameContent(content, options, metrics),
-
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
+            Child = BuildFrameContent(content, options),
             Width = options.PreferredWidth,
             BorderThickness = new Thickness(0),
             BoxShadow = BoxShadows.Parse("0 24 64 -12 #3D000000"),
             ClipToBounds = true,
-        };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
 
         frame.Bind(BackgroundProperty, frame.GetResourceObservable(Palette.Keys.SurfaceOverlay));
 
@@ -445,12 +428,11 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             Content = frame,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            Margin = new Thickness(metrics.SpacingLarge),
-        };
+        }.Sized(ScrollViewer.MarginProperty, m => new Thickness(m.SpacingLarge));
 
         KeyboardNavigation.SetTabNavigation(shell, KeyboardNavigationMode.Cycle);
 
-        frame.Loaded += (_, _) => Fit(frame, options, metrics.SpacingLarge * 2, Bounds);
+        frame.Loaded += (_, _) => Fit(frame, options, Bounds);
 
         if (options.Accent is { } module && _accents is { } accents) accents.SetModule(frame, module);
 
@@ -467,18 +449,25 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         Avalonia.Automation.AutomationProperties.SetHelpText(frame, entry.Options.AccessibleDescription);
     }
 
-    private void FitToHost(Border frame, DialogOptions options, double margin)
+    private void FitToHost(Border frame, DialogOptions options)
     {
-        Fit(frame, options, margin, Bounds);
+        Fit(frame, options, Bounds);
         _sizeSubscription?.Dispose();
         _sizeSubscription = this.GetObservable(BoundsProperty).Subscribe(new AnonymousObserver<Rect>(bounds =>
         {
-            Fit(frame, options, margin, bounds);
+            Fit(frame, options, bounds);
             Unpin();
         }));
     }
 
     public double? PinnedTop => _pinned ? _dialogPresenter?.Margin.Top : null;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == InterfaceMetrics.CurrentProperty && _dialogs is [.., { Frame: { } frame } shown])
+            Fit(frame, shown.Options, Bounds);
+    }
 
     private void Unpin()
     {
@@ -502,9 +491,13 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         _dialogPresenter.Margin = new Thickness(0, top, 0, 0);
     }
 
-    private static void Fit(Border frame, DialogOptions options, double margin, Rect bounds)
+    private void Fit(Border frame, DialogOptions options, Rect bounds)
     {
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
+
+        var metrics = InterfaceMetrics.GetCurrent(this);
+        var margin = metrics.SpacingLarge * 2;
+        var preferred = options.PreferredWidth * metrics.DialogScale;
 
         var width = Math.Max(240, bounds.Width - margin);
         var height = Math.Max(200, bounds.Height - margin);
@@ -516,10 +509,10 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             return;
         }
 
-        frame.Width = Math.Min(options.FitsContent ? ContentWidth(frame, options.PreferredWidth, height) : options.PreferredWidth, width);
+        frame.Width = Math.Min(options.FitsContent ? ContentWidth(frame, preferred, height) : preferred, width);
 
         if (!double.IsNaN(options.PreferredHeight))
-            frame.Height = Math.Min(options.PreferredHeight, height);
+            frame.Sized(Border.HeightProperty, m => Math.Min(options.PreferredHeight * m.DialogScale, height));
         else
             frame.MaxHeight = height;
     }
@@ -531,10 +524,10 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         return Math.Clamp(Math.Ceiling(child.DesiredSize.Width), Dialogs.DialogLayoutMeasures.MinimumDialogWidth, cap);
     }
 
-    private Control BuildFrameContent(Control content, DialogOptions options, DesignTokens.Metrics metrics)
+    private Control BuildFrameContent(Control content, DialogOptions options)
     {
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
-        Avalonia.Controls.Documents.TextElement.SetFontSize(layout, DesignTokens.For(InterfaceDensity.Compact).FontSize);
+        layout.Sized(Avalonia.Controls.Documents.TextElement.FontSizeProperty, m => m.FontSize);
 
         var accent = new Border { Height = 3 };
 
@@ -543,26 +536,25 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         var title = new TextBlock
         {
             Text = options.Headline(_texts),
-            FontSize = metrics.FontSizeHeading,
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
 
         title.Bind(TextBlock.ForegroundProperty, title.GetResourceObservable(Palette.Keys.TextPrimary));
 
         var close = new Button
         {
             Classes = { "dialogClose" },
-            Width = metrics.ControlHeight,
-            Height = metrics.ControlHeight,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = _icons?.Find("ui.close") is { } geometry
-                ? new IconView(geometry, metrics.IconSize)
+                ? new IconView(geometry, m => m.IconSize)
                 : new TextBlock { Text = "✕" },
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight)
+            .Sized(Button.HeightProperty, m => m.ControlHeight);
 
         Avalonia.Automation.AutomationProperties.SetName(close, _texts?["prompt.close"] ?? "Close");
         close.Click += (_, _) => Close(null);
@@ -572,9 +564,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         var row = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Margin = new Thickness(
-                metrics.SpacingLarge, metrics.SpacingMedium, metrics.SpacingMedium, metrics.SpacingMedium),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(
+                m.SpacingLarge, m.SpacingMedium, m.SpacingMedium, m.SpacingMedium));
 
         Grid.SetColumn(title, 0);
         Grid.SetColumn(close, 1);
@@ -596,12 +587,11 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         var body = new Border
         {
             Child = content,
-            Padding = new Thickness(
-                metrics.SpacingLarge,
-                metrics.SpacingLarge,
-                metrics.SpacingLarge,
-                metrics.SpacingLarge),
-        };
+        }.Sized(Border.PaddingProperty, m => new Thickness(
+                m.SpacingLarge,
+                m.SpacingLarge,
+                m.SpacingLarge,
+                m.SpacingLarge));
 
         Grid.SetRow(accent, 0);
         Grid.SetRow(band, 1);
@@ -617,9 +607,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             {
                 Child = footer,
                 BorderThickness = new Thickness(0, 1, 0, 0),
-                Padding = new Thickness(
-                    metrics.SpacingLarge, metrics.SpacingMedium, metrics.SpacingLarge, metrics.SpacingMedium),
-            };
+            }.Sized(Border.PaddingProperty, m => new Thickness(
+                    m.SpacingLarge, m.SpacingMedium, m.SpacingLarge, m.SpacingMedium));
 
             tray.Bind(BackgroundProperty, tray.GetResourceObservable(Palette.Keys.SurfaceRaised));
             tray.Bind(Border.BorderBrushProperty, tray.GetResourceObservable(Palette.Keys.Border));
@@ -713,7 +702,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
         bar.HorizontalAlignment = HorizontalAlignment.Center;
         bar.VerticalAlignment = VerticalAlignment.Top;
-        bar.Margin = new Thickness(DesignTokens.For(InterfaceDensity.Compact).SpacingLarge);
+        bar.Sized(Control.MarginProperty, m => new Thickness(m.SpacingLarge));
 
         var collapsed = new Collapsed(this, _dialogs[^1], bar, accent, interrupted);
         _collapsed = collapsed;
@@ -745,11 +734,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
         if (_dialogs.Count == 0 || _dialogs[^1] != collapsed.Entry) return;
 
-        if (_backdrop is not null)
-        {
-            _backdrop.IsVisible = true;
-            _backdrop.Opacity = 1;
-        }
+        if (_backdrop is not null) _backdrop.IsVisible = true;
         if (_dialogPresenter is not null) _dialogPresenter.IsVisible = true;
         var entry = collapsed.Entry;
         Dispatcher.UIThread.Post(() => FocusInside(entry), DispatcherPriority.Loaded);

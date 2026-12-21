@@ -15,6 +15,8 @@ internal sealed class XlsxTablePlan(IReadOnlyDictionary<int, IReadOnlyList<Plann
 {
     public int Unwritable => unwritable;
 
+    public bool HasTables => bySheet.Values.Any(tables => tables.Count > 0);
+
     public IReadOnlyList<PlannedTable> For(int sheetIndex) => bySheet.TryGetValue(sheetIndex, out var tables) ? tables : [];
 
     public bool CarriesSheetFilter(int sheetIndex) => For(sheetIndex).Any(table => table.CarriesSheetFilter);

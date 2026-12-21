@@ -118,7 +118,27 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
             ["name:pivotName", "field:pivotFilterField", "hiddenItems:pivotHiddenItems"]),
         ("SetTopFilter", "boolean", "SetTopFilter(name, field, count, valueField, fromBottom)",
             ["name:pivotName", "field:pivotAxisField", "count:pivotTopCount", "valueField:pivotValueField", "fromBottom:pivotFromBottom"]),
+        ("GroupItems", "boolean", "GroupItems(name, field, items)", ["name:pivotName", "field:pivotAxisField", "items:pivotItems"]),
+        ("UngroupItems", "boolean", "UngroupItems(name, field, items)", ["name:pivotName", "field:pivotAxisField", "items:pivotGroups"]),
+        ("GroupDates", "boolean", "GroupDates(name, field, dateLevels)", ["name:pivotName", "field:pivotAxisField", "dateLevels:pivotDateLevels"]),
+        ("SetItemsExpanded", "boolean", "SetItemsExpanded(name, field, items, on)", ["name:pivotName", "field:pivotAxisField", "items:pivotItems", "on:flag"]),
         ("RefreshPivot", "boolean", "RefreshPivot(name)", ["name:pivotName"]),
+    ];
+
+    private static readonly (string Member, string Type, string Signature, string[] Parameters)[] SlicerMembers =
+    [
+        ("Names", "string[]", "Names: string[]", []),
+        ("Add", "string", "Add(source, field, anchor)", ["source:slicerSource", "field:pivotField", "anchor:anchorCell"]),
+        ("AddTimeline", "string", "AddTimeline(source, field, anchor)", ["source:slicerSource", "field:pivotField", "anchor:anchorCell"]),
+        ("Select", "boolean", "Select(name, items)", ["name:slicerName", "items:slicerItems"]),
+        ("SelectPeriod", "boolean", "SelectPeriod(name, first, last)", ["name:slicerName", "first:isoDate", "last:isoDate"]),
+        ("Clear", "boolean", "Clear(name)", ["name:slicerName"]),
+        ("Connect", "boolean", "Connect(name, pivots)", ["name:slicerName", "pivots:slicerPivots"]),
+        ("SetCaption", "boolean", "SetCaption(name, caption)", ["name:slicerName", "caption:slicerCaption"]),
+        ("SetStyle", "boolean", "SetStyle(name, style)", ["name:slicerName", "style:slicerStyle"]),
+        ("SetColumns", "boolean", "SetColumns(name, columns)", ["name:slicerName", "columns:slicerColumns"]),
+        ("SetLevel", "boolean", "SetLevel(name, level)", ["name:slicerName", "level:slicerLevel"]),
+        ("Describe", "json", "Describe(name)", ["name:slicerName"]),
     ];
 
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] PrintMembers =
@@ -219,6 +239,19 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("Cells", "json", "Cells(name)", ["name:scenarioName"]),
     ];
 
+    private static readonly (string Member, string Type, string Signature, string[] Parameters)[] SolverMembers =
+    [
+        ("Model", "json", "Model()", []),
+        ("SetObjective", "boolean", "SetObjective(reference, goal, target)", ["reference:cell", "goal:solverGoal", "target:solverTarget"]),
+        ("SetVariables", "boolean", "SetVariables(references)", ["references:solverVariables"]),
+        ("AddConstraint", "boolean", "AddConstraint(reference, relation, value)", ["reference:range", "relation:solverRelation", "value:solverValue"]),
+        ("ClearConstraints", "number", "ClearConstraints()", []),
+        ("SetMethod", "boolean", "SetMethod(method)", ["method:solverMethod"]),
+        ("SetOption", "boolean", "SetOption(name, value)", ["name:solverOption", "value:solverOptionValue"]),
+        ("Solve", "string", "Solve()", []),
+        ("Clear", "boolean", "Clear()", []),
+    ];
+
     private static readonly (string Member, string Type, string Signature, string[] Parameters)[] BookMembers =
     [
         ("Describe", "json", "Describe()", []),
@@ -306,11 +339,13 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         Root("doc", "Document", DocMembers),
         Root("sheet", "Sheet", SheetMembers),
         Root("pivot", "Pivot", PivotMembers),
+        Root("slicers", "Slicers", SlicerMembers),
         Root("page", "Print", PrintMembers),
         Root("rules", "Rules", RuleMembers),
         Root("validation", "Validation", ValidationMembers),
         Root("filter", "Filter", FilterMembers),
         Root("scenarios", "Scenarios", ScenarioMembers),
+        Root("solver", "Solver", SolverMembers),
         Root("book", "Book", BookMembers),
         Root("cells", "Cells", CellsMembers),
         Root("objects", "Objects", ObjectsMembers),

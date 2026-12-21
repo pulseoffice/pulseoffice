@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -47,24 +48,23 @@ public sealed class UserWordsView : UserControl
         _add.Content = texts["dictionaries.words.add"];
         _add.IsEnabled = false;
         _add.Click += (_, _) => Add(_entry.Text ?? string.Empty);
-        var adding = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = chrome.Metrics.SpacingSmall };
+        var adding = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         adding.Children.Add(_entry);
         Grid.SetColumn(_add, 1);
         adding.Children.Add(_add);
 
         Content = new StackPanel
         {
-            Spacing = chrome.Metrics.SpacingMedium,
             Children =
             {
-                new TextBlock { Text = texts["dictionaries.words"], FontSize = chrome.Metrics.FontSizeHeading, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = texts["dictionaries.words"], FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading),
                 chrome.Description(texts["dictionaries.words.description"]),
                 adding,
                 _search,
                 _empty,
                 _list,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         Fill();
     }

@@ -32,8 +32,6 @@ public sealed class LedgerVisualPassV13Tests(HeadlessDesktopSession headless)
         "ledger.image.filterSepia", "ledger.object.hyperlink", "ledger.clipboard.copy",
     ];
 
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
-
     [Fact]
     public void Object_commands_have_their_own_menu()
     {
@@ -107,7 +105,7 @@ public sealed class LedgerVisualPassV13Tests(HeadlessDesktopSession headless)
     public Task Tiles_with_names_are_never_narrower_than_their_longest_word() => headless.Session.Dispatch(() =>
     {
         IconChoice[] choices = [new("a", "statistics.descriptive", "Beschreibende Statistik"), new("b", "statistics.anova", "Varianzanalyse"), new("c", "statistics.covariance", "Kovarianz")];
-        var group = new IconChoiceGroup(choices, new IconCatalog(), _metrics, "x", showLabels: true, columns: 3);
+        var group = new IconChoiceGroup(choices, new IconCatalog(), "x", showLabels: true, columns: 3);
         var window = new Window { Width = 800, Height = 300, Content = new Border { Width = 260, Child = group, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left } };
         window.Show();
         try
@@ -126,7 +124,7 @@ public sealed class LedgerVisualPassV13Tests(HeadlessDesktopSession headless)
     public Task A_single_filter_condition_hides_the_header_of_the_missing_join() => headless.Session.Dispatch(() =>
     {
         var texts = new TextCatalog(UiLanguage.Italian);
-        var editor = new StandardFilterEditor(texts, _metrics, ["Nome", "Totale"]);
+        var editor = new StandardFilterEditor(texts, ["Nome", "Totale"]);
         var window = new Window { Width = 600, Height = 300, Content = editor };
         window.Show();
         try

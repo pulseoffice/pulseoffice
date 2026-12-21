@@ -44,13 +44,13 @@ public sealed class ColumnPresetPainter(IPageSketchLayout layout) : IThumbnailPa
 
 public interface IColumnLayoutEditors
 {
-    ColumnLayoutEditor Create(ColumnLayout initial, string unit, DesignTokens.Metrics metrics);
+    ColumnLayoutEditor Create(ColumnLayout initial, string unit);
 }
 
 public sealed class ColumnLayoutEditors(IPageSketchLayout layout, IGalleryNavigator navigator, IMeasureUnits units, ITextCatalog texts) : IColumnLayoutEditors
 {
-    public ColumnLayoutEditor Create(ColumnLayout initial, string unit, DesignTokens.Metrics metrics) =>
-        new(initial, unit, new ColumnPresetPainter(layout), navigator, units, texts, metrics);
+    public ColumnLayoutEditor Create(ColumnLayout initial, string unit) =>
+        new(initial, unit, new ColumnPresetPainter(layout), navigator, units, texts);
 }
 
 public sealed class ColumnLayoutEditor : UserControl
@@ -73,12 +73,11 @@ public sealed class ColumnLayoutEditor : UserControl
     private readonly double _textWidth;
     private readonly IMeasureUnits _units;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private bool _loading;
 
     public ColumnLayoutEditor(
         ColumnLayout initial, string unit, IThumbnailPainter<int> painter, IGalleryNavigator navigator, IMeasureUnits units,
-        ITextCatalog texts, DesignTokens.Metrics metrics)
+        ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(initial);
         ArgumentNullException.ThrowIfNull(texts);
@@ -86,14 +85,12 @@ public sealed class ColumnLayoutEditor : UserControl
         _textWidth = initial.TextWidth > 0 ? initial.TextWidth : 17;
         _units = units;
         _texts = texts;
-        _metrics = metrics;
         var culture = CultureInfo.CurrentCulture;
-        _count = new NumberBox(new NumberEntry(new NumericBounds(1, MaximumColumns), true, culture), Math.Clamp(initial.Count, 1, MaximumColumns), metrics, boxWidth: 64);
+        _count = new NumberBox(new NumberEntry(new NumericBounds(1, MaximumColumns), true, culture), Math.Clamp(initial.Count, 1, MaximumColumns), boxWidth: 64);
         _gallery = new ThumbnailGallery<int>(
             [.. _presets.Select(count => new ThumbnailGalleryItem<int>(count, texts[$"page.columns.{count}"]))],
             painter, navigator,
-            new ThumbnailGalleryOptions { TileWidth = 76, ThumbnailHeight = 70, Columns = 4, AccessibleName = texts["page.columns.presets"] },
-            metrics);
+            new ThumbnailGalleryOptions { TileWidth = 76, ThumbnailHeight = 70, Columns = 4, AccessibleName = texts["page.columns.presets"] });
         _gallery.SelectionChanged += (_, count) =>
         {
             _count.Value = count;
@@ -110,17 +107,17 @@ public sealed class ColumnLayoutEditor : UserControl
         AutomationProperties.SetName(_equal, texts["page.columns.equal"]);
         _equal.IsCheckedChanged += (_, _) => Edited();
 
-        var section = new DialogSection(null, metrics);
+        var section = new DialogSection(null);
         section.Add(texts["page.columns.count"], _count, editorWidth: 120);
         _gapRow = section.Add(texts["page.columns.gap"], _gap, editorWidth: 160);
         _separatorRow = section.Add(null, _separator, DialogRowKind.Indented, editorWidth: 240);
-        _line = new ColumnLineFields(initial.Line, section, texts, metrics, Edited);
+        _line = new ColumnLineFields(initial.Line, section, texts, Edited);
         _equalRow = section.Add(null, _equal, DialogRowKind.Indented, editorWidth: 240);
-        var details = new StackPanel { Spacing = metrics.SpacingSmall };
+        var details = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         details.Children.Add(section);
         details.Children.Add(_widthsHost);
 
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         layout.Children.Add(_gallery);
         layout.Children.Add(details);
         Content = layout;
@@ -150,7 +147,7 @@ public sealed class ColumnLayoutEditor : UserControl
     private MeasureField Measure(double value, string name)
     {
         var field = new MeasureField(new MeasureEntry(new MeasureOptions(_unit, 0, 1000, _unit == "cm" ? 0.05 : 1), _units, CultureInfo.CurrentCulture),
-            value, _texts, _metrics, name, boxWidth: 64)
+            value, _texts, name, boxWidth: 64)
         {
             HorizontalAlignment = HorizontalAlignment.Left,
         };
@@ -185,14 +182,14 @@ public sealed class ColumnLayoutEditor : UserControl
             _widthsHost.Child = null;
             return;
         }
-        var section = new DialogSection(null, _metrics);
+        var section = new DialogSection(null);
         for (var index = 0; index < widths.Count; index++)
         {
             var label = _texts.Format("page.columns.column", index + 1);
             var width = Measure(widths[index].Width, label + " " + _texts["page.columns.width"]);
             width.ValueCommitted += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
             MeasureField? gap = null;
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingMedium };
+            var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
             row.Children.Add(width);
             if (index < widths.Count - 1)
             {
@@ -222,9 +219,9 @@ public sealed class ColumnLayoutEditor : UserControl
 
 public sealed record ColumnLayoutField(string Key, string Label, ColumnLayout Initial, string Unit, IColumnLayoutEditors Editors) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = Editors.Create(Initial, Unit, metrics);
+        var editor = Editors.Create(Initial, Unit);
         return new FormFieldEditor(editor, () => editor.Layout, Labelled: false) { Observe = changed => editor.Changed += (_, _) => changed() };
     }
 }

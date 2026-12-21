@@ -16,8 +16,6 @@ internal sealed class DeckViewState(Presentation deck, DeckActions actions, ITex
 
     public DeckViewOptions Options => options;
 
-    public DesignTokens.Metrics Metrics { get; } = DesignTokens.For(InterfaceDensity.Compact);
-
     public Avalonia.Controls.Canvas Overlay { get; } = new();
 
     public Slide? Current { get; set; }

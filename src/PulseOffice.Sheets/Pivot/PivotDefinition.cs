@@ -52,6 +52,9 @@ public sealed record PivotField
     public string? NumberFormat { get; init; }
 
     public DateGrouping DateGrouping { get; init; } = DateGrouping.None;
+
+    public bool DatePartOnly { get; init; }
+
     public double? NumericGroupInterval { get; init; }
 
     public bool ShowSubtotals { get; init; } = true;
@@ -59,6 +62,8 @@ public sealed record PivotField
     public bool SortDescending { get; init; }
 
     public IReadOnlyCollection<string> ExcludedValues { get; init; } = [];
+
+    public IReadOnlyCollection<string> CollapsedItems { get; init; } = [];
 
     public int? SortByValue { get; init; }
     public PivotTopFilter? TopFilter { get; init; }
@@ -68,6 +73,8 @@ public sealed record PivotField
     public IReadOnlyList<PivotItemGroup> ManualGroups { get; init; } = [];
 
     public string? Formula { get; init; }
+
+    public bool IsGrouped => DateGrouping != DateGrouping.None || NumericGroupInterval is not null || ManualGroups.Count > 0;
 
     public bool IsCalculated => Formula is not null;
 
@@ -99,6 +106,8 @@ public sealed record PivotItemGroup(string Name, IReadOnlyList<string> Items)
     public override int GetHashCode() => HashCode.Combine(Name, Items.Count);
 }
 
+public sealed record PivotDateRange(string SourceName, DateOnly First, DateOnly Last);
+
 public enum PivotLayout { Compact, Outline, Tabular }
 
 public sealed record PivotDefinition
@@ -119,6 +128,8 @@ public sealed record PivotDefinition
     public required string DestinationSheet { get; init; }
 
     public IReadOnlyList<PivotField> Fields { get; init; } = [];
+
+    public IReadOnlyList<PivotDateRange> DateRanges { get; init; } = [];
 
     public PivotLayout Layout { get; init; } = PivotLayout.Compact;
     public bool ShowGrandTotalRows { get; init; } = true;

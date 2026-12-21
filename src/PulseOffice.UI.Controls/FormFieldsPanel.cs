@@ -10,12 +10,11 @@ public sealed class FormFieldsPanel : UserControl
 
     public FormFieldsPanel(
         IReadOnlyList<FormField> fields,
-        Localization.ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        Localization.ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(fields);
 
-        _fields = new FormPromptView(string.Empty, fields, texts, density) { ShowButtons = false };
+        _fields = new FormPromptView(string.Empty, fields, texts) { ShowButtons = false };
 
         Content = _fields;
         HorizontalAlignment = HorizontalAlignment.Stretch;

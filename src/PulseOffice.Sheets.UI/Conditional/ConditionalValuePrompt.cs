@@ -32,8 +32,7 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         ArgumentNullException.ThrowIfNull(texts);
         _culture = culture ?? throw new ArgumentNullException(nameof(culture));
-        var metrics = DesignTokens.For(InterfaceDensity.Compact);
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingSmall };
+        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (entry.Need == ConditionalValueNeed.Period)
         {
@@ -79,7 +78,7 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
 
         _message.Text = texts["conditional.error.value"];
         _message.IsVisible = false;
-        _message.FontSize = metrics.FontSizeSmall;
+        _message.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _message.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
         _footer = new DialogFooter()
@@ -88,15 +87,14 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingSmall,
             Children =
             {
                 row,
-                new TextBlock { Text = texts["conditional.prompt.with"], FontSize = metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                new TextBlock { Text = texts["conditional.prompt.with"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _style,
                 _message,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
     }
 
     public event EventHandler<object?>? Completed;

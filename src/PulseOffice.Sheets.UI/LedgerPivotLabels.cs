@@ -9,6 +9,7 @@ public sealed class LedgerPivotLabels(ITextCatalog texts)
     public PivotLabels Create() => new(texts["pivot.grandTotal"], texts["pivot.subtotal"], texts["pivot.blank"])
     {
         Quarter = texts["pivot.quarter"],
+        QuarterPart = texts["pivot.quarterPart"],
         All = texts["pivot.page.all"],
         MultipleItems = texts["pivot.page.multiple"],
         RowLabels = texts["pivot.rowLabels"],

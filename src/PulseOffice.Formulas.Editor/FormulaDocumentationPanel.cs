@@ -13,23 +13,20 @@ public sealed class FormulaDocumentationPanel : UserControl
 {
     private static readonly FontFamily Mono = new("Menlo, Consolas, monospace");
 
-    private readonly DesignTokens.Metrics _metrics;
     private readonly IReadOnlyDictionary<string, string> _texts;
     private readonly StackPanel _body;
 
-    public FormulaDocumentationPanel(IReadOnlyDictionary<string, string> texts, InterfaceDensity density)
+    public FormulaDocumentationPanel(IReadOnlyDictionary<string, string> texts)
     {
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
 
-        _body = new StackPanel { Spacing = _metrics.SpacingSmall };
+        _body = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         Content = new ScrollViewer
         {
             Content = _body,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            Padding = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-        };
+        }.Sized(ScrollViewer.PaddingProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
     }
 
     public void ShowEmpty(string message)
@@ -67,19 +64,18 @@ public sealed class FormulaDocumentationPanel : UserControl
         _body.Children.Add(new TextBlock
         {
             Text = _texts["insertHint"],
-            FontSize = _metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
     }
 
     private Control Plate(Control child)
     {
         var plate = new Border
         {
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Child = child,
-        };
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         plate.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
         plate.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
@@ -93,9 +89,8 @@ public sealed class FormulaDocumentationPanel : UserControl
         var text = new TextBlock
         {
             FontFamily = Mono,
-            FontSize = _metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
 
         text.Inlines?.Add(new Run(snippet)
             .ThemedInline(Run.ForegroundProperty, "PulseAccentText"));
@@ -106,17 +101,17 @@ public sealed class FormulaDocumentationPanel : UserControl
     private Control Heading(string text) => new TextBlock
     {
         Text = text,
-        FontSize = _metrics.FontSize,
         FontWeight = FontWeight.SemiBold,
         TextWrapping = TextWrapping.Wrap,
         HorizontalAlignment = HorizontalAlignment.Left,
-    };
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
     private Control Secondary(string text) => new TextBlock
     {
         Text = text,
-        FontSize = _metrics.FontSizeSmall,
         TextWrapping = TextWrapping.Wrap,
-        LineHeight = _metrics.FontSizeSmall * 1.5,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        .Sized(TextBlock.LineHeightProperty, m => m.FontSizeSmall * 1.5)
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

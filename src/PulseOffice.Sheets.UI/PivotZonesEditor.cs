@@ -36,9 +36,8 @@ public sealed class PivotZonesEditor
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
         _root = root ?? throw new ArgumentNullException(nameof(root));
-        var metrics = kit.Metrics;
 
-        var zoneGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = metrics.SpacingSmall, RowSpacing = metrics.SpacingSmall };
+        var zoneGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall).Sized(Grid.RowSpacingProperty, m => m.SpacingSmall);
         foreach (var (area, index) in Model.Areas.Select((area, index) => (area, index)))
         {
             var zone = Zone(area);
@@ -48,12 +47,12 @@ public sealed class PivotZonesEditor
         }
 
         Zones = zoneGrid;
-        var fields = new StackPanel { Spacing = metrics.SpacingSmall, Children = { kit.Caption("pivot.fields") } };
-        _search = new PanelSearchBox(kit.Icons, metrics, kit["pivot.panel.search"]);
+        var fields = new StackPanel { Children = { kit.Caption("pivot.fields") } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        _search = new PanelSearchBox(kit.Icons, kit["pivot.panel.search"]);
         _search.TextChanged += (_, _) => Filter();
         fields.Children.Add(_search);
 
-        fields.Children.Add(new PanelListFrame(metrics, new ScrollViewer { MaxHeight = 200, Content = _fieldList, Padding = new Thickness(6, 4) }));
+        fields.Children.Add(new PanelListFrame(new ScrollViewer { MaxHeight = 200, Content = _fieldList, Padding = new Thickness(6, 4) }));
         fields.Children.Add(kit.Note(kit["pivot.dragHint"]));
         Fields = fields;
 
@@ -103,7 +102,6 @@ public sealed class PivotZonesEditor
         var frame = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_kit.Metrics.RadiusTight),
             Padding = new Thickness(6),
             MinHeight = 84,
             Child = new StackPanel
@@ -118,7 +116,7 @@ public sealed class PivotZonesEditor
                         Children =
                         {
                             _kit.Icons.Find("pivot.area." + AreaKey(area)) is { } icon
-                                ? new IconView(icon, _kit.Metrics.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
+                                ? new IconView(icon, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
                                 : new TextBlock(),
                             _kit.Caption("pivot.zone." + AreaKey(area)),
                         },
@@ -126,7 +124,7 @@ public sealed class PivotZonesEditor
                     items,
                 },
             },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
         AutomationProperties.SetName(frame, _kit["pivot.zone." + AreaKey(area)]);
         _zones[area] = (frame, items);
         return frame;

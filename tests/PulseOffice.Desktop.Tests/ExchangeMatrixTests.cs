@@ -69,7 +69,7 @@ public sealed class ExchangeMatrixTests : IDisposable
             InlineData = new ChartData(["Gen", "Feb"], [new ChartSeries("Vendite", [12, 30])]),
         },
         "shape-lists" => ListShape(id),
-        "image-linked" => new RasterImageObject { Id = id, Data = Pixel, MediaType = "image/png", PixelWidth = 1, PixelHeight = 1, LinkPath = "/tmp/missing-picture.png", Mode = EmbedMode.Linked },
+        "image-linked" => new RasterImageObject { Id = id, Data = Pixel, MediaType = "image/png", PixelWidth = 1, PixelHeight = 1, LinkPath = "/tmp/missing-picture.png" },
         "group-links" => new ShapeGroupObject
         {
             Id = id,

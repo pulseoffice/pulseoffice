@@ -14,13 +14,11 @@ public sealed class PanelSearchBox : UserControl
     private readonly TextBox _box;
     private readonly Button _clear;
 
-    public PanelSearchBox(IIconCatalog icons, DesignTokens.Metrics metrics, string placeholder)
+    public PanelSearchBox(IIconCatalog icons, string placeholder)
     {
         ArgumentNullException.ThrowIfNull(icons);
         _clear = new Button
         {
-            Width = 20,
-            Height = 20,
             Padding = new Thickness(0),
             Margin = new Thickness(0, 0, 3, 0),
             IsVisible = false,
@@ -29,17 +27,18 @@ public sealed class PanelSearchBox : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = Icon(icons, "ui.close", 12),
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight - 6)
+            .Sized(Button.HeightProperty, m => m.ControlHeight - 6);
         _clear.Classes.Add("ribbon");
         _clear.Click += (_, _) => Clear();
         _box = new TextBox
         {
             PlaceholderText = placeholder,
-            MinHeight = metrics.ControlHeight + 2,
             VerticalContentAlignment = VerticalAlignment.Center,
-            InnerLeftContent = new Border { Padding = new Thickness(metrics.SpacingSmall + 2, 0, 0, 0), Child = Icon(icons, "ui.search", 14) },
+            InnerLeftContent = new Border { Child = Icon(icons, "ui.search", 14) }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, 0, 0, 0)),
             InnerRightContent = _clear,
-        };
+        }.Sized(TextBox.MinHeightProperty, m => m.ControlHeight + 2);
         AutomationProperties.SetName(_box, placeholder);
         _box.TextChanged += (_, _) =>
         {

@@ -51,9 +51,9 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
         _kit = kit ?? throw new ArgumentNullException(nameof(kit));
         _probe = probe ?? throw new ArgumentNullException(nameof(probe));
 
-        Data = new RangeFieldControl(new RangeField("data", kit["advancedFilter.data"], initial.Data, ranges), kit.Texts, kit.Metrics);
-        Criteria = new RangeFieldControl(new RangeField("criteria", kit["advancedFilter.criteria"], initial.Criteria, ranges), kit.Texts, kit.Metrics);
-        Output = new RangeFieldControl(new RangeField("output", kit["advancedFilter.output"], initial.Output, ranges) { Optional = true }, kit.Texts, kit.Metrics);
+        Data = new RangeFieldControl(new RangeField("data", kit["advancedFilter.data"], initial.Data, ranges), kit.Texts);
+        Criteria = new RangeFieldControl(new RangeField("criteria", kit["advancedFilter.criteria"], initial.Criteria, ranges), kit.Texts);
+        Output = new RangeFieldControl(new RangeField("output", kit["advancedFilter.output"], initial.Output, ranges) { Optional = true }, kit.Texts);
         Action = kit.Choices("advancedFilter.action",
         [
             ("inPlace", "ledger.data.advancedFilter", "advancedFilter.inPlace"),
@@ -70,15 +70,14 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
         _count = kit.Note();
         _count.FontWeight = FontWeight.SemiBold;
 
-        var layout = new TwoPaneDialogLayout(kit.Metrics)
+        var layout = new TwoPaneDialogLayout()
         {
             Header = Notice is null
                 ? kit.Help("advancedFilter.explanation")
-                : new StackPanel { Spacing = kit.Metrics.SpacingSmall, Children = { kit.Help("advancedFilter.explanation"), Notice } },
+                : new StackPanel { Children = { kit.Help("advancedFilter.explanation"), Notice } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
             Preview = new StackPanel
             {
                 Width = 240,
-                Spacing = kit.Metrics.SpacingSmall,
                 Children =
                 {
                     kit.Caption("advancedFilter.preview"),
@@ -86,7 +85,7 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
                     kit.Note(kit["advancedFilter.rowsHint"]),
                     _count,
                 },
-            },
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         };
         var ranges2 = layout.AddSection(kit["advancedFilter.section.ranges"]);
         ranges2.Add(kit["advancedFilter.data"], Data);
@@ -160,7 +159,7 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
         if (Conditions is not null && key == _fieldsKey) return;
 
         _fieldsKey = key;
-        Conditions = new Dialogs.StandardFilterEditor(_kit.Texts, _kit.Metrics, fields, Conditions?.Rows ?? _initialConditions);
+        Conditions = new Dialogs.StandardFilterEditor(_kit.Texts, fields, Conditions?.Rows ?? _initialConditions);
         _conditionsHost.Content = Conditions;
     }
 
@@ -201,9 +200,8 @@ public sealed class AdvancedFilterView : UserControl, IDialogContent, IDialogFoo
                     Child = new TextBlock
                     {
                         Text = row[column],
-                        FontSize = _kit.Metrics.FontSizeSmall,
                         FontWeight = index == 0 ? FontWeight.SemiBold : FontWeight.Normal,
-                    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+                    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
                 }
                     .Themed(Border.BorderBrushProperty, Palette.Keys.Border)
                     .Themed(Border.BackgroundProperty, index == 0 ? Palette.Keys.SurfaceSunken : Palette.Keys.Surface);

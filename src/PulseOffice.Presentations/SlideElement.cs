@@ -95,9 +95,20 @@ public sealed record MediaElement : SlideElement
 
     public bool Muted { get; init; }
 
-    public bool HasPlaybackSettings => Loop || Muted || Volume < 0.9995;
+    public const int EverySlide = 999;
 
-    public bool AutoPlay { get; init; }
+    public int StopAfterSlides { get; init; } = 1;
+
+    public bool HideWhenStopped { get; init; }
+
+    public bool RewindWhenFinished { get; init; }
+
+    public bool FullScreen { get; init; }
+
+    public bool PlaysFullScreen => FullScreen && Kind == MediaKind.Video;
+
+    public bool HasPlaybackSettings =>
+        Loop || Muted || Volume < 0.9995 || StopAfterSlides > 1 || HideWhenStopped || RewindWhenFinished || PlaysFullScreen;
 
     public TimeSpan TrimStart { get; init; }
 

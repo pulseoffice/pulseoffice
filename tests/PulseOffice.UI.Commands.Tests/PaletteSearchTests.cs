@@ -115,4 +115,19 @@ public sealed class PaletteSearchTests
         Assert.Equal("read-only", registry.Present(results[1], readOnly).Unavailable);
         Assert.True(registry.Present(results[0], readOnly).IsAvailable);
     }
+
+    [Theory]
+    [InlineData("validita")]
+    [InlineData("VALIDITÀ")]
+    public void Accents_do_not_matter_in_a_synonym(string query) =>
+        Assert.Single(Registry(Command("data.validation", "Convalida dei dati…", "validazione, validità")).Search(query, Deck()));
+
+    [Fact]
+    public void The_palette_shows_the_title_of_the_moment()
+    {
+        _texts.Add("stop", "Stop recording");
+        var command = Command("record", "Record a macro") with { TitleKeyWhen = _ => "stop" };
+
+        Assert.Equal("Stop recording", Registry(command).Present(command, Deck()).Title);
+    }
 }

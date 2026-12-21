@@ -18,6 +18,8 @@ public sealed record SheetRenamePlan(
 
     public IReadOnlyList<SheetRuleRename> Rules { get; init; } = [];
 
+    public IReadOnlyList<(Worksheet Sheet, SolverModel Before, SolverModel? After)> Solvers { get; init; } = [];
+
     public IReadOnlyList<(Pivot.PivotDefinition Before, Pivot.PivotDefinition After)> Pivots { get; init; } = [];
 
     public IReadOnlyList<(Worksheet Sheet, IReadOnlyList<SparklineGroup> Before, IReadOnlyList<SparklineGroup> After)> Sparklines { get; init; } = [];
@@ -84,6 +86,12 @@ public sealed class SheetRenaming(IChartSheetReferences charts) : ISheetRenaming
                     DestinationSheet = Same(pivot.DestinationSheet, oldName) ? newName : pivot.DestinationSheet,
                 }))
                 .Where(pair => pair.After != pair.Before)],
+            Solvers = [.. workbook.Sheets
+                .Where(owner => owner.Solver is not null)
+                .Select(owner => (Sheet: owner, Before: owner.Solver!, After: owner.Solver!.Rewritten(
+                    area => Same(area.Sheet, oldName) ? area with { Sheet = newName } : area,
+                    expression => Rewritten("=" + expression.TrimStart('='), oldName, newName)?.TrimStart('=') ?? expression)))
+                .Where(entry => !ReferenceEquals(entry.Before, entry.After))],
             Sparklines = [.. workbook.Sheets
                 .Select(owner => (Sheet: owner, Before: (IReadOnlyList<SparklineGroup>)[.. owner.Sparklines.Groups],
                     After: (IReadOnlyList<SparklineGroup>)[.. owner.Sparklines.Groups.Select(group => RenamedSparklines(group, oldName, newName))]))
@@ -145,6 +153,8 @@ public sealed class SheetRenaming(IChartSheetReferences charts) : ISheetRenaming
             owner.Sparklines.Clear();
             owner.Sparklines.AddRange(forward ? after : before);
         }
+
+        foreach (var (owner, before, after) in plan.Solvers) owner.Solver = forward ? after : before;
 
         foreach (var rename in plan.Rules)
         {

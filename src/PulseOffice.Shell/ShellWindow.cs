@@ -22,7 +22,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Shell;
 
-public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRunner, IShellWindowHandle, IShellWindowScopeOwner
+public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRunner, IShellWindowHandle, IShellWindowScopeOwner, IDragPictureHost
 {
     private readonly Func<IShellWindowHost> _windowHost;
     private readonly ShellWindowStanding _standing;
@@ -36,7 +36,6 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private readonly DocumentTabCloser _closer;
     private readonly IAccentService _accent;
-    private readonly DesignTokens.Metrics _metrics;
 
     private readonly TitleBar _titleBar;
     private readonly StatusBarView _statusBar;
@@ -91,6 +90,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         ApplicationQuitTarget applicationQuit,
         IDocumentModuleOf modules,
         PulseOffice.UI.Controls.Services.IToolTipDismissal toolTips,
+        IFullScreenMode fullScreen,
         PulseOffice.UI.Controls.Popovers.IPromptAnchor? promptAnchor = null,
         PulseOffice.UI.Controls.Exchange.IPasteOptionsOffer? pasteOffer = null)
     {
@@ -131,7 +131,6 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _status = status;
         _closer = new DocumentTabCloser(workspace, status);
         _accent = accent;
-        _metrics = DesignTokens.For(InterfaceDensity.Compact);
 
         Title = "PulseOffice";
         Width = 1280;
@@ -141,7 +140,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         ExtendClientAreaToDecorationsHint = true;
 
-        ExtendClientAreaTitleBarHeightHint = _metrics.TitleBarHeight;
+        this.Sized(ShellWindow.ExtendClientAreaTitleBarHeightHintProperty, m => m.TitleBarHeight);
 
         WindowDecorations = WindowDecorations.Full;
 
@@ -157,7 +156,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             () => _ = ShowCommandPaletteAsync());
         _statusBar = new StatusBarView(_status);
         _statusBar.UseHistory(new NotificationHistoryButton(history, _icons, _texts, this));
-        _zoom = new ShellStatusZoom(_statusZoom, _surfaces, () => _context, _icons, _texts, _metrics);
+        _zoom = new ShellStatusZoom(_statusZoom, _surfaces, () => _context, _icons, _texts);
         _statusBar.UseZoom(_zoom.View);
         _statusBar.CommandRequested += (_, commandId) =>
         {
@@ -204,7 +203,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         var documentArea = new Panel { Children = { documentLayer } };
         if (pasteOffer is not null)
         {
-            _pasteOptions = new ShellPasteOptions(pasteOffer, workspace, texts, _icons, _metrics);
+            _pasteOptions = new ShellPasteOptions(pasteOffer, workspace, texts, _icons);
             documentArea.Children.Add(_pasteOptions.View);
         }
         Grid.SetColumn(documentArea, 0);
@@ -232,6 +231,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         var header = new PulseHeaderBackdrop();
         Grid.SetRowSpan(header, 2);
         header.LendInkTo(_titleBar, _ribbonLayer);
+        layout.LayoutUpdated += (_, _) => header.FreeBand = _titleBar.FreeBand.StartingAfter(_ribbon.TabsRight);
         layout.Children.Add(header);
         layout.Children.Add(_titleBar);
         layout.Children.Add(_ribbonLayer);
@@ -247,6 +247,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             {
                 dialogHost,
                 _toasts,
+                DragLayer,
             },
         };
         Activated += (_, _) => OnWindowActivated();
@@ -281,7 +282,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         var shellKeys = new ShellWindowKeys(this,
             new ShellWindowKeyParts(_ribbon, _workspaceHost, _sidePanel, _statusBar, _pasteOptions, () => _context, FocusShownDocument),
-            _interfaceLock, _textEditing, _dialogHost, _surfaces, _shortcuts, _keys, _regionCycle, _workspace);
+            _interfaceLock, _textEditing, _dialogHost, _surfaces, _shortcuts, _keys, _regionCycle, _workspace, fullScreen);
         AddHandler(KeyDownEvent, shellKeys.PreviewKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, (_, e) => _pasteOptions?.KeyUp(e), Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, (_, e) => e.Handled |= _interfaceLock.IsLocked, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -321,7 +322,17 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private void OnRibbonStateChanged(object? sender, EventArgs e) => RefreshRibbon();
 
     private void OnSettingsChanged(object? sender, SettingChangedEventArgs e) =>
-        Avalonia.Threading.Dispatcher.UIThread.Post(ApplyVisibility);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            ApplyVisibility();
+            if (e.Key == ShellSettingKeys.DefaultFormat) ShowFormat(_workspace.Active);
+        });
+
+    private void ShowFormat(OpenDocument? document)
+    {
+        using var writing = _status.WritingFor(this);
+        _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(document?.Path ?? document?.LoadingPath);
+    }
 
     private void OnInterfaceLockChanged(object? sender, EventArgs e)
     {
@@ -408,8 +419,17 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         }
     }
 
+    private EventHandler? _takingFocus;
+
+    event EventHandler? IShellWindowHandle.Activated
+    {
+        add => _takingFocus += value;
+        remove => _takingFocus -= value;
+    }
+
     private void OnWindowActivated()
     {
+        _takingFocus?.Invoke(this, EventArgs.Empty);
         _toasts.IsVisible = true;
         _statusBar.IsFrozen = false;
         FreezeOtherStatusBars();
@@ -451,7 +471,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _documentTabs.Refresh();
         using var writing = _status.WritingFor(this);
         _status.ActiveModule = document.Module;
-        _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(document.Path ?? document.LoadingPath);
+        ShowFormat(document);
 
         var title = TitleOf(document);
         Title = $"{title} — PulseOffice";
@@ -510,16 +530,19 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _titleBar.TitleHost.Children.Add(new TextBlock
         {
             Text = title,
-            FontSize = _metrics.FontSize,
             FontWeight = FontWeight.Medium,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, _metrics.SpacingMedium, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
     }
 
     public Panel WorkspaceHost => _workspaceHost;
 
     private CommandContext _context = CommandContext.Empty;
+
+    public Canvas DragLayer { get; } = new() { IsHitTestVisible = false, ClipToBounds = true };
 
     private readonly NativeMenu _nativeMenu = new();
 
@@ -648,7 +671,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         using var writing = _status.WritingFor(this);
         _status.ActiveModule = PulseOffice.Foundation.Modules.ModuleKind.Shell;
-        _status.Register("shell.format", StatusSegmentKind.Permanent).Text = _formatFamily.Of(null);
+        ShowFormat(null);
         ShowTitleInChrome(null);
         Title = "PulseOffice";
         _status.Register("shell.ready", StatusSegmentKind.Contextual, PulseOffice.Foundation.Modules.ModuleKind.Shell).Text = _texts["status.ready"];

@@ -120,6 +120,7 @@ public partial class App : Application
     {
         var services = _services!;
         ApplyThemeFromSettings(services);
+        ApplyDensityFromSettings(services);
         ApplyLogDetailFromSettings(services);
         _ = services.GetRequiredService<LanguageCoordinator>();
         _ = services.GetRequiredService<PulseOffice.UI.Controls.Services.IAutoCorrectPreferences>();
@@ -132,7 +133,7 @@ public partial class App : Application
         services.GetRequiredService<PulseOffice.Shell.SignatureStatusIndicator>().Start();
         services.GetRequiredService<PulseOffice.Shell.FormDesignModeOnOpen>().Start();
         services.GetRequiredService<PulseOffice.Shell.ReadOnlyOnOpen>().Start();
-        services.GetRequiredService<PulseOffice.Shell.RangeLinksOnOpen>().Start();
+        services.GetRequiredService<PulseOffice.Shell.RangeLinkRefresher>().Start();
         services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IMissingFontSubstitution>().Apply();
         _ = services.GetRequiredService<DocumentFontRegistrar>();
         services.GetRequiredService<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>().Start();
@@ -346,6 +347,26 @@ public partial class App : Application
             if (e.Key == ShellSettingKeys.LogLevel) detail.Apply(settings.Get<string>(ShellSettingKeys.LogLevel));
         };
         detail.Apply(settings.Get<string>(ShellSettingKeys.LogLevel));
+    }
+
+    private void ApplyDensityFromSettings(IServiceProvider services)
+    {
+        var density = services.GetRequiredService<IDensityService>();
+        var settings = services.GetRequiredService<ISettingsService>();
+
+        void Apply() => density.Apply(settings.Get<string>(ShellSettingKeys.Density) switch
+        {
+            "comfortable" => InterfaceDensity.Comfortable,
+            "touch" => InterfaceDensity.Touch,
+            _ => InterfaceDensity.Compact,
+        });
+
+        settings.Changed += (_, e) =>
+        {
+            if (e.Key == ShellSettingKeys.Density) Apply();
+        };
+
+        Apply();
     }
 
     private void ApplyThemeFromSettings(IServiceProvider services)

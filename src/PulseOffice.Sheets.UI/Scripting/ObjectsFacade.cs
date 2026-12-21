@@ -126,10 +126,7 @@ public sealed class ObjectsFacade(
 
     public bool SetShapeFill(string id, string hex) => Shape(id, "SetShapeFill", shape => shape with
     {
-        Style = shape.Style with
-        {
-            Fill = string.IsNullOrEmpty(hex) ? ShapeFill.None : shape.Style.Fill with { Kind = ShapeFillKind.Solid, ColorHex = colors.Hex(hex) },
-        },
+        Style = shape.Style.Filled(string.IsNullOrEmpty(hex) ? ShapeFill.None : shape.Style.Fill with { Kind = ShapeFillKind.Solid, ColorHex = colors.Hex(hex) }),
     });
 
     public bool SetShapeLine(string id, string hex, double widthPt) => Shape(id, "SetShapeLine", shape => shape with

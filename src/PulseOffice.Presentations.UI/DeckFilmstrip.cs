@@ -27,7 +27,6 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     private readonly IDeckViewHost _host = host;
     private readonly Presentation _deck = state.Deck;
     private readonly ITextCatalog _texts = state.Texts;
-    private readonly DesignTokens.Metrics _metrics = state.Metrics;
     private readonly ISlideKeyNavigation _slideKeys = slideKeys;
     private readonly PulseOffice.UI.Controls.Services.IContextMenuFactory _contextMenus = contextMenus;
 
@@ -75,10 +74,8 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
 
         var rail = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
 
-        var caption = new PageTabStrip(_metrics, PaneTitles(), 0)
-        {
-            Margin = new Thickness(_metrics.SpacingSmall, _metrics.SpacingSmall, _metrics.SpacingMedium, _metrics.SpacingSmall),
-        };
+        var caption = new PageTabStrip(PaneTitles(), 0)
+            .Sized(PageTabStrip.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall, m.SpacingMedium, m.SpacingSmall));
         caption.SelectionChanged += (_, index) => _host.SetViewMode(index == 1 ? DeckViewMode.Outline : DeckViewMode.Normal);
         _paneTabs = caption;
 
@@ -90,8 +87,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             Content = new Border
             {
                 Child = _filmstrip,
-                Padding = new Thickness(_metrics.SpacingSmall, 0, _metrics.SpacingMedium, _metrics.SpacingMedium),
-            },
+            }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 0, m.SpacingMedium, m.SpacingMedium)),
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
 
@@ -181,6 +177,12 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         }
 
         if (_currentThumbnailFrame is not { } frame) return;
+        if (_state.Current is { } current && !children.Contains(entries[_deck.IndexOf(current)].Slot))
+        {
+            if (_filmstripHadFocus) _host.FocusDocument();
+            _filmstripHadFocus = false;
+            return;
+        }
         if (!_filmstripHadFocus)
         {
             if (ReferenceEquals(_shownSlide, _state.Current)) return;
@@ -238,7 +240,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     private LazySlideTile Thumbnail(Slide slide, int index)
     {
         var aspect = (double)_deck.Size.Height.Value / _deck.Size.Width.Value;
-        var entry = new LazySlideTile(slide, () => Build(slide, index), width => Math.Max(0, width - 3 * _metrics.FontSizeSmall) * aspect + _metrics.SpacingSmall + 4);
+        var entry = new LazySlideTile(slide, () => Build(slide, index), width => Math.Max(0, width - 3 * InterfaceMetrics.GetCurrent(_filmstrip).FontSizeSmall) * aspect + InterfaceMetrics.GetCurrent(_filmstrip).SpacingSmall + 4);
         Avalonia.Automation.AutomationProperties.SetControlTypeOverride(entry.Slot, Avalonia.Automation.Peers.AutomationControlType.ListItem);
         return entry;
     }

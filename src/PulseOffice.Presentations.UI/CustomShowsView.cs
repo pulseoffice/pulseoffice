@@ -49,7 +49,6 @@ public sealed class CustomShowsView : UserControl, IDialogContent
 
     private readonly Presentation _deck;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
 
     private readonly List<WorkingShow> _shows;
     private readonly ListBox _showList = new();
@@ -73,8 +72,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent
     private WorkingShow? _current;
 
     public CustomShowsView(
-        Presentation deck, ITextCatalog texts, Motion.IDeckSlidePictures pictures, ICustomShowEditing editing,
-        InterfaceDensity density = InterfaceDensity.Compact, ICustomShowNaming? naming = null)
+        Presentation deck, ITextCatalog texts, Motion.IDeckSlidePictures pictures, ICustomShowEditing editing, ICustomShowNaming? naming = null)
     {
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         for (var index = 0; index < deck.Slides.Count; index++)
@@ -85,11 +83,10 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         _dropLayer.Children.Add(_dropMarker);
         _texts = texts;
         _naming = naming ?? new CustomShowNaming();
-        _metrics = DesignTokens.For(density);
 
         _shows = deck.CustomShows.Select(FromShow).ToList();
 
-        _nameBox = new TextBox { PlaceholderText = texts["deck.customShows.name"], FontSize = _metrics.FontSize };
+        _nameBox = new TextBox { PlaceholderText = texts["deck.customShows.name"] }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
         _nameBox.PropertyChanged += (_, e) =>
         {
             if (e.Property == TextBox.TextProperty && _current is not null)
@@ -102,11 +99,10 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         _empty = new TextBlock
         {
             Text = texts["deck.customShows.empty"],
-            FontSize = _metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _showList.SelectionChanged += (_, _) =>
         {
@@ -129,18 +125,17 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         var leftButtons = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             Children = { newButton, copyButton, deleteButton },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        var left = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto"), Width = 260 };
+        var left = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto") }.Sized(Grid.WidthProperty, m => 260 * m.DialogScale);
         var title = SectionLabel(_texts["deck.customShows.list"]);
         Grid.SetRow(title, 0);
-        var list = new PulseOffice.UI.Controls.Panels.PanelListFrame(_metrics, _showList) { Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall) };
+        var list = new PulseOffice.UI.Controls.Panels.PanelListFrame(_showList).Sized(PulseOffice.UI.Controls.Panels.PanelListFrame.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         Grid.SetRow(list, 1);
         Grid.SetRow(leftButtons, 2);
         Grid.SetRow(presentButton, 3);
-        presentButton.Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0);
+        presentButton.Sized(Button.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         presentButton.HorizontalAlignment = HorizontalAlignment.Stretch;
         left.Children.Add(title);
         left.Children.Add(list);
@@ -152,7 +147,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), MinHeight = 360 };
         Grid.SetColumn(left, 0);
-        left.Margin = new Thickness(0, 0, _metrics.SpacingLarge, 0);
+        left.Sized(Grid.MarginProperty, m => new Thickness(0, 0, m.SpacingLarge, 0));
         Grid.SetColumn(_editorHost, 1);
         grid.Children.Add(left);
         grid.Children.Add(_editorHost);
@@ -191,14 +186,14 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         var nameLabel = SectionLabel(_texts["deck.customShows.name"]);
         Grid.SetRow(nameLabel, 0);
         Grid.SetRow(_nameBox, 1);
-        _nameBox.Margin = new Thickness(0, 0, 0, _metrics.SpacingMedium);
+        _nameBox.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
 
         var add = TextButton(_texts["deck.customShows.add"], () => AddToShow(_deckSelected, _current?.Ids.Count ?? 0));
         var remove = TextButton(_texts["deck.customShows.remove"], () => RemoveFromShow(_showSelected));
-        var middle = new StackPanel { Spacing = _metrics.SpacingSmall, VerticalAlignment = VerticalAlignment.Center, Children = { add, remove } };
+        var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { add, remove } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var showHost = new Panel { Children = { new ScrollViewer { Content = _slidePanel }, _dropLayer } };
-        var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*"), ColumnSpacing = _metrics.SpacingMedium };
+        var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
         var left = Column(_texts["deck.customShows.inDeck"], new ScrollViewer { Content = _deckPanel });
         var right = Column(_texts["deck.customShows.slides"], showHost);
         Grid.SetColumn(middle, 1);
@@ -222,10 +217,9 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         {
             Child = body,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             Padding = new Thickness(4),
             MinHeight = 260,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         Grid.SetRow(frame, 1);
         grid.Children.Add(SectionLabel(title));
@@ -304,17 +298,16 @@ public sealed class CustomShowsView : UserControl, IDialogContent
     {
         var ratio = _deck.Size.Width.Value > 0 ? (double)_deck.Size.Height.Value / _deck.Size.Width.Value : 9.0 / 16.0;
         var picture = new Border { Background = Brushes.White, Child = _pictures.Create(_deck, slide, 64, 64 * ratio) };
-        var label = new TextBlock { Text = LabelFor(slide), FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = _metrics.SpacingSmall, Margin = new Thickness(4, 2) };
+        var label = new TextBlock { Text = LabelFor(slide), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(4, 2) }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(label, 1);
         line.Children.Add(picture);
         line.Children.Add(label);
         var highlight = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
             IsVisible = false,
-        }.Themed(Border.BackgroundProperty, "PulseAccentSubtle").Themed(Border.BorderBrushProperty, "PulseAccent");
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BackgroundProperty, "PulseAccentSubtle").Themed(Border.BorderBrushProperty, "PulseAccent");
         var row = new SlideRow(slide.Id, line, highlight)
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -470,8 +463,9 @@ public sealed class CustomShowsView : UserControl, IDialogContent
     private TextBlock SectionLabel(string text) => new TextBlock
     {
         Text = text.ToUpperInvariant(),
-        FontSize = _metrics.FontSizeSmall,
         FontWeight = FontWeight.SemiBold,
-        Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

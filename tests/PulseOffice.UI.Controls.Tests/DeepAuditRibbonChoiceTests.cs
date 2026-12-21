@@ -21,7 +21,7 @@ public sealed class DeepAuditRibbonChoiceTests
         var services = new RibbonServices(
             new IconCatalog(), new TextCatalog(UiLanguage.English), null, new RibbonStripLayout(), new RibbonReductionPlanner(),
             new RibbonSlotCatalog([new ChoiceSlotFactory(new WcagColorContrast())]));
-        var context = new RibbonBuildContext(services, DesignTokens.For(InterfaceDensity.Compact), _ => { });
+        var context = new RibbonBuildContext(services, _ => { });
         var slot = new ChoiceSlot(item, RibbonForm.Full, context, new WcagColorContrast());
 
         var first = AllButtons(slot);

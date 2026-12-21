@@ -194,7 +194,7 @@ public sealed class StylesPanelTests
     [Fact]
     public Task LaBarraDAzioniRispettaAbilitazioneEVisibilita() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var bar = new PanelActionBar(new PanelIcons(), DesignTokens.For(InterfaceDensity.Compact),
+        var bar = new PanelActionBar(new PanelIcons(),
         [
             new PanelAction("a", "panel.go", "Vai"),
             new PanelAction("b", "panel.delete", "Elimina") { Trailing = true, StartsGroup = true },

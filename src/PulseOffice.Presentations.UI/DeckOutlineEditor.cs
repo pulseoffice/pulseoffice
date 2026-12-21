@@ -105,17 +105,17 @@ public sealed class DeckOutlineEditor : TextBox
 
     protected override Type StyleKeyOverride => typeof(TextBox);
 
-    public DeckOutlineEditor(DesignTokens.Metrics metrics, string name)
+    public DeckOutlineEditor(string name)
     {
         AcceptsReturn = true;
         TextWrapping = TextWrapping.Wrap;
-        FontSize = metrics.FontSize + 1;
+        this.Sized(DeckOutlineEditor.FontSizeProperty, m => m.FontSize + 1);
         MaxWidth = ReadableWidth;
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Top;
         BorderThickness = new Thickness(1);
-        CornerRadius = new CornerRadius(metrics.RadiusTight);
-        Padding = new Thickness(0, metrics.SpacingSmall, metrics.SpacingLarge, metrics.SpacingLarge);
+        this.Sized(DeckOutlineEditor.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
+        this.Sized(DeckOutlineEditor.PaddingProperty, m => new Thickness(0, m.SpacingSmall, m.SpacingLarge, m.SpacingLarge));
         Template = new FuncControlTemplate<DeckOutlineEditor>((box, scope) => box.Face(scope));
         Avalonia.Automation.AutomationProperties.SetName(this, name);
         this.Themed(BackgroundProperty, Palette.Keys.Surface);

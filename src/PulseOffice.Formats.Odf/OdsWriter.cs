@@ -116,6 +116,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             new FrameSource(FormulaFrames),
             new FrameSource(_images.BuildFrames),
             new FrameSource(_packaged.BuildFrames),
+            new FrameSource(new OdsSlicers().BuildFrames),
             new FrameSource(_forms.BuildFrames),
         ]);
 

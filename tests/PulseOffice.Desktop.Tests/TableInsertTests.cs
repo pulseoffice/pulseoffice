@@ -154,7 +154,7 @@ public sealed class TableInsertTests(HeadlessDesktopSession headless)
     [Fact]
     public Task La_scheda_disegnata_cambia_con_frecce_e_clic() => Session.Dispatch(() =>
     {
-        var strip = new PageTabStrip(PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact), ["Tabella", "Bordi", "Sfondo"]);
+        var strip = new PageTabStrip(["Tabella", "Bordi", "Sfondo"]);
         var chosen = new List<int>();
         strip.SelectionChanged += (_, index) => chosen.Add(index);
         var window = new Window { Width = 500, Height = 120, Content = new StackPanel { Children = { strip } } };

@@ -29,7 +29,7 @@ public sealed class TableRangeLinks(IStoryCatalog stories, IFragmentAdoption ado
         if (Locate(document, tableId) is not { Block: TableBlock target } location) return recorder.Commit(history);
         var copy = adoption.Adopt(document, recorder, fresh);
         if (copy.Blocks.Blocks.OfType<TableBlock>().FirstOrDefault() is not { } table) return recorder.Commit(history);
-        table.RangeLink = target.RangeLink;
+        table.RangeLink ??= target.RangeLink;
         table.Name = target.Name;
         recorder.Touch(location.Container);
         location.Container.RemoveAt(location.Index);

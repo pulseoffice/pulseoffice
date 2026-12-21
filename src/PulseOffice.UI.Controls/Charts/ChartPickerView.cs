@@ -35,7 +35,6 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private readonly ChartPickerRequest _request;
     private readonly ChartPickerServices _services;
     private DialogChrome? _chrome;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly List<ChartPickerSection> _sections;
     private readonly List<Button> _sectionButtons = [];
     private readonly List<Button> _tiles = [];
@@ -76,13 +75,13 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _preview = new ChartPreview(services.Renderer, request.Culture);
         _tilePanel = new WrapPanel
         {
-            ItemSpacing = _metrics.SpacingSmall,
-            LineSpacing = _metrics.SpacingSmall,
-            MaxWidth = TilesPerRow * (TileWidth + _metrics.SpacingSmall),
             HorizontalAlignment = HorizontalAlignment.Left,
-        };
+        }
+            .Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall)
+            .Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall)
+            .Sized(WrapPanel.MaxWidthProperty, m => TilesPerRow * (TileWidth + m.SpacingSmall));
         _data = request.Data(request.Settings);
-        _fields = new ChartEditorFields(services.Texts, _metrics, request.Culture);
+        _fields = new ChartEditorFields(services.Texts, request.Culture);
         _axes = new ChartAxisScaleEditor(_fields, request.Settings.CategoryAxisScale, request.Settings.ValueAxisScale, request.Settings.SecondaryValueAxisScale);
         _axes.Changed += (_, _) => Refresh();
         _seriesFormats = new ChartSeriesFormatEditor(_fields, request.Settings.SeriesFormats, SeriesNames());
@@ -122,7 +121,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private Control Layout()
     {
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{FamilyListWidth},Auto,*") };
-        var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var main = Main();
         Grid.SetColumn(divider, 1);
@@ -146,18 +145,16 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
             var row = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = _metrics.SpacingSmall,
                 Children = { Icon(section.TitleKey), new TextBlock { Text = Texts[section.TitleKey], VerticalAlignment = VerticalAlignment.Center } },
-            };
+            }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
             var button = new Button
             {
                 Content = row,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
-                Padding = new Thickness(_metrics.SpacingSmall, 6),
                 BorderThickness = default,
-            };
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6));
 
             button.Classes.Add("ribbon");
             Avalonia.Automation.AutomationProperties.SetName(button, Texts[section.TitleKey]);
@@ -182,7 +179,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Control Main()
     {
-        _sectionTitle.FontSize = _metrics.FontSizeHeading;
+        _sectionTitle.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
         _sectionTitle.FontWeight = FontWeight.SemiBold;
         _typeName.FontWeight = FontWeight.SemiBold;
         _typeName.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -191,11 +188,10 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            MaxHeight = (ThumbnailHeight + 44) * 2 + _metrics.SpacingSmall,
             Content = _tilePanel,
-        };
+        }.Sized(ScrollViewer.MaxHeightProperty, m => (ThumbnailHeight + 44) * 2 + m.SpacingSmall);
 
-        var previewFrame = new LandscapeBox { Child = new RoundedFrame(_preview, _metrics.RadiusSoft) };
+        var previewFrame = new LandscapeBox { Child = new RoundedFrame(_preview, m => m.RadiusSoft) };
 
         var grid = new Grid
         {
@@ -208,11 +204,11 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         Place(grid, Caption(Texts["chart.picker.preview"]), 2, 0, 1);
         Place(grid, _typeName, 3, 0, 1);
         Place(grid, previewFrame, 4, 0, 1);
-        var gap = new Border { Width = _metrics.SpacingLarge };
+        var gap = new Border().Sized(Border.WidthProperty, m => m.SpacingLarge);
         Place(grid, gap, 4, 1, 1);
         Place(grid, Options(), 4, 2, 1);
-        _typeName.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
-        tiles.Margin = new Thickness(0, _metrics.SpacingSmall, 0, _metrics.SpacingMedium);
+        _typeName.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
+        tiles.Sized(ScrollViewer.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, m.SpacingMedium));
         return grid;
     }
 
@@ -280,7 +276,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _pages.Add(Page(_dataLabels));
         _pages.Add(Page(DataOptions(settings)));
 
-        var tabs = new PageTabStrip(_metrics,
+        var tabs = new PageTabStrip(
         [
             Texts["chart.tab.general"], Texts["chart.tab.axes"], Texts["chart.tab.series"], Texts["chart.tab.labels"], Texts["chart.tab.data"],
         ]);
@@ -289,7 +285,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
         var panel = new DockPanel();
         DockPanel.SetDock(tabs, Dock.Top);
-        tabs.Margin = new Thickness(0, 0, 0, _metrics.SpacingSmall);
+        tabs.Sized(PageTabStrip.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         panel.Children.Add(tabs);
         panel.Children.Add(_page);
         return panel;
@@ -297,7 +293,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Control Page(params Control[] children)
     {
-        var stack = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         foreach (var child in children) stack.Children.Add(child);
         return new ScrollViewer
         {
@@ -309,7 +305,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Control DataOptions(ChartSettings settings)
     {
-        var stack = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         stack.Children.Add(_seriesLayout);
         stack.Children.Add(_header);
@@ -364,16 +360,15 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         PieSplit = _pieSplit.Split,
     };
 
-    private DialogChrome Chrome => _chrome ??= new DialogChrome(_services.Icons, _metrics);
+    private DialogChrome Chrome => _chrome ??= new DialogChrome(_services.Icons);
 
     private TextBlock Caption(string text) =>
-        Chrome.Caption(text, new Thickness(0, _metrics.SpacingSmall, 0, 2));
+        Chrome.Caption(text, m => new Thickness(0, m.SpacingSmall, 0, 2));
 
     private TextBlock FieldLabel(string text) => new TextBlock
     {
         Text = text,
-        FontSize = _metrics.FontSizeSmall,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private void ShowSection(int index, bool keepType)
     {
@@ -393,7 +388,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Button Tile(ChartType type)
     {
-        var button = _services.Tiles.Tile(type, _request.Culture, _metrics, TileWidth, ThumbnailHeight);
+        var button = _services.Tiles.Tile(type, _request.Culture, TileWidth, ThumbnailHeight);
         button.Click += (_, _) => Choose(type);
         button.DoubleTapped += (_, _) =>
         {

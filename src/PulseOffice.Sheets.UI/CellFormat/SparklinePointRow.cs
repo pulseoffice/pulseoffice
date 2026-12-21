@@ -9,7 +9,7 @@ public sealed class SparklinePointRow : Grid, INaturalWidth
 {
     private const string CaptionGroup = "SparklinePointCaption";
 
-    public SparklinePointRow(string caption, bool shown, SwatchStrip colour, DesignTokens.Metrics metrics)
+    public SparklinePointRow(string caption, bool shown, SwatchStrip colour)
     {
         Colour = colour ?? throw new ArgumentNullException(nameof(colour));
         Box = new CheckBox { Content = caption, IsChecked = shown, VerticalAlignment = VerticalAlignment.Center };
@@ -18,8 +18,8 @@ public sealed class SparklinePointRow : Grid, INaturalWidth
             new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = CaptionGroup },
             new ColumnDefinition(GridLength.Star),
         ];
-        ColumnSpacing = metrics.SpacingLarge;
-        MinHeight = metrics.ControlHeight + 2;
+        this.Sized(SparklinePointRow.ColumnSpacingProperty, m => m.SpacingLarge);
+        this.Sized(SparklinePointRow.MinHeightProperty, m => m.ControlHeight + 2);
         colour.VerticalAlignment = VerticalAlignment.Center;
         colour.IsVisible = shown;
         Box.IsCheckedChanged += (_, _) => Colour.IsVisible = Box.IsChecked == true;

@@ -27,11 +27,11 @@ public sealed record RibbonServices(
     IRibbonSlotCatalog Slots, IReadOnlyList<IRibbonThumbnailPainter>? Thumbnails = null, Fonts.IDisplayFonts? Display = null,
     IFlyoutDismissal? Dismissal = null);
 
-public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Metrics metrics, Action<RibbonInvocation> invoke)
+public sealed class RibbonBuildContext(RibbonServices services, Action<RibbonInvocation> invoke)
 {
     private const double ShadowRoom = 18;
 
-    public DesignTokens.Metrics Metrics => metrics;
+    public DesignTokens.Metrics Metrics { get; set; } = DesignTokens.For(InterfaceDensity.Compact);
 
     public IFlyoutDismissal Dismissal { get; } = services.Dismissal ?? new FlyoutDismissal();
 
@@ -49,11 +49,11 @@ public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Met
 
     public IRibbonSlotCatalog Slots => services.Slots;
 
-    public double ItemHeight => metrics.ControlHeight;
+    public double ItemHeight => Metrics.ControlHeight;
 
     public bool IsLow { get; set; }
 
-    public double GroupLabelHeight => metrics.FontSize + metrics.SpacingSmall;
+    public double GroupLabelHeight => Metrics.FontSize + Metrics.SpacingSmall;
 
     public void Invoke(CommandDefinition command, object? argument = null) =>
         invoke(new RibbonInvocation(command.Id.Value, argument));
@@ -62,7 +62,7 @@ public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Met
 
     public IconView? Icon(string? key, double? size = null) =>
         key is not null && services.Icons.Find(key) is { } geometry
-            ? new IconView(geometry, size ?? metrics.IconSize)
+            ? new IconView(geometry, size ?? Metrics.IconSize)
             : null;
 
     public Control? Thumbnail(RibbonThumbnail? thumbnail, double width, double height) =>
@@ -70,7 +70,7 @@ public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Met
             ? painter.Paint(thumbnail, width, height)
             : null;
 
-    public IconView? Chevron(double scale = 0.7) => Icon("ui.chevronDown", metrics.IconSize * scale);
+    public IconView? Chevron(double scale = 0.7) => Icon("ui.chevronDown", Metrics.IconSize * scale);
 
     public string Tooltip(RibbonItem item)
     {
@@ -87,7 +87,7 @@ public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Met
         {
             Content = content,
             Height = height ?? ItemHeight,
-            Padding = new Thickness(metrics.SpacingSmall / 2, 0),
+            Padding = new Thickness(Metrics.SpacingSmall / 2, 0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             BorderThickness = default,
@@ -136,8 +136,8 @@ public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Met
         var surface = new Border
         {
             Margin = new Thickness(0, 0, ShadowRoom, ShadowRoom),
-            Padding = new Thickness(metrics.SpacingMedium, metrics.SpacingSmall + 2),
-            CornerRadius = new CornerRadius(metrics.RadiusSoft),
+            Padding = new Thickness(Metrics.SpacingMedium, Metrics.SpacingSmall + 2),
+            CornerRadius = new CornerRadius(Metrics.RadiusSoft),
             BoxShadow = BoxShadows.Parse("0 10 28 -6 #40101828"),
             BorderThickness = new Thickness(1),
             Child = new ScrollViewer
@@ -158,9 +158,9 @@ public sealed class RibbonBuildContext(RibbonServices services, DesignTokens.Met
     public TextBlock Caption(string text) => new TextBlock
     {
         Text = text.ToUpperInvariant(),
-        FontSize = Math.Max(9, metrics.FontSizeSmall - 1),
+        FontSize = Metrics.FontSizeTiny,
         LetterSpacing = 0.6,
-        Margin = new Thickness(0, metrics.SpacingSmall / 2, 0, 2),
+        Margin = new Thickness(0, Metrics.SpacingSmall / 2, 0, 2),
     }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     public ColorPaletteLabels PaletteLabels(string noneKey, bool more) => new(

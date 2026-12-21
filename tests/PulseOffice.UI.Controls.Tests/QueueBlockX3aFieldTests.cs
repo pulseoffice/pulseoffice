@@ -30,7 +30,7 @@ public sealed class QueueBlockX3aFieldTests
     [Fact]
     public Task TheDatePickerShowsOnlyForTheDateKind() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var editor = new CustomPropertiesEditor(new TextCatalog(UiLanguage.English), PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact),
+        var editor = new CustomPropertiesEditor(new TextCatalog(UiLanguage.English),
             [new("When", "2026-01-02", 1), new("Note", "x", 0)], ["Text", "Date"], dateKind: 1, culture: System.Globalization.CultureInfo.InvariantCulture);
         var window = new Window { Content = editor };
         window.Show();
@@ -45,7 +45,7 @@ public sealed class QueueBlockX3aFieldTests
     [Fact]
     public Task TheZoomSliderPutsOneHundredInTheMiddleAndStepsByTen() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        var slider = new PulseOffice.UI.Controls.Zoom.StatusZoomSlider(new TextCatalog(UiLanguage.English), PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact));
+        var slider = new PulseOffice.UI.Controls.Zoom.StatusZoomSlider(new TextCatalog(UiLanguage.English));
         var asked = new List<double>();
         slider.ZoomRequested += (_, percent) => asked.Add(percent);
         slider.Show(105, 10, 400);

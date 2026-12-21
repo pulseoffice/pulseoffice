@@ -28,9 +28,9 @@ public sealed class MultipleOperationsView : LedgerDialogView
         : base(kit, "operations.explanation")
     {
         _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
-        Formulas = new RangeFieldControl(new RangeField("formulas", kit["operations.formulas"], string.Empty, formulas) { Placeholder = "B1:B3" }, kit.Texts, kit.Metrics);
-        RowInput = new RangeFieldControl(new RangeField("rowInput", kit["operations.rowInput"], string.Empty, cells) { Optional = true }, kit.Texts, kit.Metrics);
-        ColumnInput = new RangeFieldControl(new RangeField("columnInput", kit["operations.columnInput"], string.Empty, cells) { Optional = true }, kit.Texts, kit.Metrics);
+        Formulas = new RangeFieldControl(new RangeField("formulas", kit["operations.formulas"], string.Empty, formulas) { Placeholder = "B1:B3" }, kit.Texts);
+        RowInput = new RangeFieldControl(new RangeField("rowInput", kit["operations.rowInput"], string.Empty, cells) { Optional = true }, kit.Texts);
+        ColumnInput = new RangeFieldControl(new RangeField("columnInput", kit["operations.columnInput"], string.Empty, cells) { Optional = true }, kit.Texts);
         Mode = kit.Choices("operations.mode",
         [
             ("column", "operations.mode.column", "operations.mode.column"),

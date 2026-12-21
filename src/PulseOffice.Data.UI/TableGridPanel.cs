@@ -51,10 +51,9 @@ public sealed class TableGridPanel : Panel
             CornerRadius = new CornerRadius(0),
             ZIndex = EditorLayer,
             IsVisible = false,
-            FontSize = _layout.Metrics.FontSize,
-            Padding = new Thickness(_layout.Metrics.PaddingX - 2, _layout.Metrics.PaddingY - 2),
             VerticalContentAlignment = VerticalAlignment.Top,
         };
+        DressEditor();
         _editor.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
         _editor.LostFocus += (_, _) => Commit(refocus: false);
         Children.Add(_cursor);
@@ -65,6 +64,18 @@ public sealed class TableGridPanel : Panel
     }
 
     public event EventHandler? ScrollChanged;
+
+    public void Rescale()
+    {
+        DressEditor();
+        InvalidateMeasure();
+    }
+
+    private void DressEditor()
+    {
+        _editor.FontSize = _layout.Metrics.FontSize;
+        _editor.Padding = new Thickness(_layout.Metrics.PaddingX - 2, _layout.Metrics.PaddingY - 2);
+    }
 
     public Size BodyViewport => new(
         Math.Max(0, _viewport.Width - _layout.Metrics.RowNumberWidth),

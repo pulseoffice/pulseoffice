@@ -230,6 +230,9 @@ public sealed class XlsxReader
             if (new XlsxPivotMapper().Read(workbookPart, workbook) is var external and > 0)
                 diagnostics.Add(Diagnostic.Warning("XLSX081",
                     $"{external} pivot tables draw on an OLAP cube, a consolidation of ranges, a non-database connection or a named range of another workbook: their results stay as values, the pivot table itself is not kept.").With(external));
+            if (new XlsxSlicerMapper().Read(workbookPart, workbook) is var unreadSlicers and > 0)
+                diagnostics.Add(Diagnostic.Warning("XLSX251",
+                    $"{unreadSlicers} slicers or timelines filter a cube or a pivot table that could not be read: they are not kept.").With(unreadSlicers));
             if (workbook.Calculation.UsesStandardDateEpoch && _leapYear.ShiftToStandardSystem(workbook).Fictitious is var fictitious and > 0)
                 diagnostics.Add(Diagnostic.Info("XLSX191",
                     $"{fictitious} dates are 29 February 1900, a day that exists only in Excel's calendar: they are read as 28 February 1900.").With(fictitious));

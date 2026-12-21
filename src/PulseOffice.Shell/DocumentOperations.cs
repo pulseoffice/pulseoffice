@@ -89,25 +89,3 @@ public sealed class DocumentOperationsCatalog(IEnumerable<IDocumentOperations> o
     public IDocumentOperations? For(OpenDocument? document) =>
         document is null ? null : _operations.FirstOrDefault(candidate => candidate.Module == document.Module);
 }
-
-public interface IPrintPreferences
-{
-    string? PrinterId { get; set; }
-
-    int Copies { get; set; }
-
-    bool Duplex { get; set; }
-
-    bool Collate { get; set; }
-}
-
-public sealed class PrintPreferences : IPrintPreferences
-{
-    public string? PrinterId { get; set; }
-
-    public int Copies { get; set; } = 1;
-
-    public bool Duplex { get; set; }
-
-    public bool Collate { get; set; } = true;
-}

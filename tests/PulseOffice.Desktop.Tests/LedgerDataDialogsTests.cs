@@ -83,7 +83,7 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
         var editor = new PulseOffice.Sheets.UI.Dialogs.ValidationCriteriaEditor(
             new PulseOffice.Sheets.UI.Dialogs.ValidationCriteriaField("criteria", new PulseOffice.Sheets.UI.Dialogs.ValidationDraft(), rules,
                 new FixedReferences(), kit.Icons),
-            kit.Texts, kit.Metrics);
+            kit.Texts);
         var window = Show(editor);
 
         Assert.Equal(8, editor.Kind.Items.Count);
@@ -337,7 +337,7 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
         var policy = new PulseOffice.Sheets.UI.WorksheetTabPolicy();
         var home = new SheetMovePlan(["Uno", "Due"], 0, policy);
         var view = new SheetMoveView(provider.GetRequiredService<LedgerDialogKit>(), home, "Uno (2)",
-            [("Libro1", home), ("Libro2", new SheetMovePlan(["Alfa", "Uno"], -1, policy, "Uno"))]);
+            [("Libro1", home), ("Libro2", new SheetMovePlan(["Alfa", "Uno"], -1, policy, "Uno") { SuggestedCopyName = "Uno (3)" })]);
         var window = Show(view);
 
         Assert.True(view.Book.IsVisible);
@@ -347,6 +347,9 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
         Assert.Equal(3, view.Positions.ItemCount);
         Assert.False(view.Confirm.IsEnabled);
         view.Action.SelectKey("copy");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Uno (3)", view.CopyName.PlaceholderText);
+        Assert.Equal("Uno (3)", view.Choice.Name);
         view.CopyName.Text = "Beta";
         Dispatcher.UIThread.RunJobs();
         Assert.True(view.Confirm.IsEnabled);

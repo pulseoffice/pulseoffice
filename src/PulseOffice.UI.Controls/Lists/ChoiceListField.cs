@@ -12,18 +12,18 @@ public sealed record ChoiceListField(string Key, string Label, IReadOnlyList<str
 {
     private const double ListHeight = 280;
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
         var list = new ListBox { MaxHeight = ListHeight };
         ScrollViewer.SetHorizontalScrollBarVisibility(list, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
         foreach (var option in Options)
-            list.Items.Add(new TextBlock { Text = option, FontSize = metrics.FontSize, TextWrapping = TextWrapping.Wrap });
+            list.Items.Add(new TextBlock { Text = option, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         list.SelectedIndex = Options.Count == 0 ? -1 : Math.Clamp(Initial, 0, Options.Count - 1);
         AutomationProperties.SetName(list, Label);
 
-        var layout = new StackPanel { Spacing = metrics.SpacingSmall };
-        layout.Children.Add(new TextBlock { Text = Label, FontSize = metrics.FontSize }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
-        layout.Children.Add(new PanelListFrame(metrics, list));
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        layout.Children.Add(new TextBlock { Text = Label }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        layout.Children.Add(new PanelListFrame(list));
 
         return new FormFieldEditor(layout, () => Math.Max(list.SelectedIndex, 0), Labelled: false)
         {

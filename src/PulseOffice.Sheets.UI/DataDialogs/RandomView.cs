@@ -60,7 +60,7 @@ public sealed class RandomView : LedgerDialogView
         : base(kit, "random.explanation")
     {
         _sampler = sampler ?? throw new ArgumentNullException(nameof(sampler));
-        Area = new RangeFieldControl(new RangeField("area", kit["random.range"], area, ranges), kit.Texts, kit.Metrics);
+        Area = new RangeFieldControl(new RangeField("area", kit["random.range"], area, ranges), kit.Texts);
         Distribution = kit.Choices("random.distribution",
         [
             ("uniform", "random.kind.uniform", "random.uniform"),

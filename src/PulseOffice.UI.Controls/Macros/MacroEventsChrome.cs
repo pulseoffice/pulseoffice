@@ -12,7 +12,7 @@ using PulseOffice.UI.Theming;
 namespace PulseOffice.UI.Controls.Macros;
 
 public sealed class MacroEventsChrome(ITextCatalog texts, IIconCatalog icons)
-    : DialogChrome(icons, DesignTokens.For(InterfaceDensity.Compact))
+    : DialogChrome(icons)
 {
     public const string MacroIcon = "shell.tools.macros";
 
@@ -21,27 +21,26 @@ public sealed class MacroEventsChrome(ITextCatalog texts, IIconCatalog icons)
     public TextBlock Title(string text) => new TextBlock
     {
         Text = text,
-        FontSize = Metrics.FontSize + 1,
         FontWeight = FontWeight.Medium,
         TextWrapping = TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Center,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
     public Button Quiet(string iconKey, string label, string tip, Action run)
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         content.Children.Add(Icon(iconKey, 14));
-        content.Children.Add(new TextBlock { Text = label, FontSize = Metrics.FontSize, VerticalAlignment = VerticalAlignment.Center });
+        content.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
 
         var button = new Button
         {
             Content = content,
-            MinHeight = 30,
-            Padding = new Thickness(Metrics.SpacingSmall + 4, Metrics.SpacingSmall / 2 + 1),
-            CornerRadius = new CornerRadius(Metrics.RadiusTight),
             VerticalAlignment = VerticalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.MinHeightProperty, m => m.ControlHeight + 4)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall + 4, m.SpacingSmall / 2 + 1))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.Classes.Add("dialogQuiet");
         ToolTip.SetTip(button, tip);
         button.Click += (_, _) => run();
@@ -53,13 +52,13 @@ public sealed class MacroEventsChrome(ITextCatalog texts, IIconCatalog icons)
         var button = new Button
         {
             Content = label,
-            FontSize = Metrics.FontSize,
-            MinHeight = 30,
-            Padding = new Thickness(Metrics.SpacingMedium, Metrics.SpacingSmall / 2 + 1),
-            CornerRadius = new CornerRadius(Metrics.RadiusTight),
             VerticalAlignment = VerticalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        }
+            .Sized(Button.MinHeightProperty, m => m.ControlHeight + 4)
+            .Sized(Button.FontSizeProperty, m => m.FontSize)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall / 2 + 1))
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.Classes.Add("dialogPrimary");
         button.Click += (_, _) => run();
         return button;
@@ -69,16 +68,14 @@ public sealed class MacroEventsChrome(ITextCatalog texts, IIconCatalog icons)
     {
         var pill = new Border
         {
-            Padding = new Thickness(Metrics.SpacingSmall, 0),
             CornerRadius = new CornerRadius(8),
             VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock
             {
                 Text = Texts[LanguageKey(language)],
-                FontSize = Math.Max(9, Metrics.FontSizeSmall - 1),
                 VerticalAlignment = VerticalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall, 0)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         return pill;
     }

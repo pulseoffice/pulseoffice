@@ -22,8 +22,29 @@ public class RowAutoHeightTests
         }
     }
 
-    private static IRowAutoHeight Service() =>
-        new RowAutoHeight(new FixedMeasure(), new CellPresenter(
+    private sealed class TallFallbackMeasure : ICellTextMeasure
+    {
+        public TextExtent Measure(string text, CellFont font, double? wrapWidth, int rotationDegrees) =>
+            new(text.Length * 6.0, font.Size * (text.Contains('■') ? 2.6 : 1.3));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Redacted_cells_keep_the_row_height_even_when_the_mask_glyph_comes_from_a_taller_font(bool wrapped)
+    {
+        var workbook = Workbook.CreateDefault();
+        var sheet = workbook.Sheets[0];
+        sheet.SetValue(CellAddress.First, CellValue.Text("Mail ■■■■"));
+        sheet.SetStyle(CellAddress.First, workbook.Styles.Intern(CellStyle.Default with { WrapText = wrapped }));
+
+        Service(new TallFallbackMeasure()).Refresh(workbook, sheet);
+
+        Assert.Equal(sheet.Layout.DefaultRowHeight, sheet.Layout.RowHeight(0));
+    }
+
+    private static IRowAutoHeight Service(ICellTextMeasure? measure = null) =>
+        new RowAutoHeight(measure ?? new FixedMeasure(), new CellPresenter(
             new NumberFormatter(CultureInfo.InvariantCulture,
                 serial => new DateOnly(1899, 12, 30).ToDateTime(TimeOnly.MinValue).AddDays(serial))));
 

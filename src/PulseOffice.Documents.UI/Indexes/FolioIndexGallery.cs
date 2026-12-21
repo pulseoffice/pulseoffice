@@ -153,11 +153,10 @@ public sealed class FolioIndexGalleryView : UserControl, IDialogContent, IDialog
 
     public event EventHandler<object?>? Completed;
 
-    public FolioIndexGalleryView(IReadOnlyList<FolioIndexPreset> presets, ITextCatalog texts, IGalleryNavigator navigator, InterfaceDensity density = InterfaceDensity.Compact)
+    public FolioIndexGalleryView(IReadOnlyList<FolioIndexPreset> presets, ITextCatalog texts, IGalleryNavigator navigator)
     {
         ArgumentNullException.ThrowIfNull(presets);
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
         _selected = presets[0];
         _gallery = new ThumbnailGallery<FolioIndexPreset>(
             [.. presets.Select(preset => new ThumbnailGalleryItem<FolioIndexPreset>(preset, texts["folio.index.preset." + preset.Key], texts["folio.index.group." + preset.Group]))],
@@ -169,11 +168,10 @@ public sealed class FolioIndexGalleryView : UserControl, IDialogContent, IDialog
                 ThumbnailHeight = 92,
                 ThumbnailWidth = 72,
                 TilePadding = new Thickness(6),
-                FrameRadius = metrics.RadiusTight,
+                FrameRadius = m => m.RadiusTight,
                 Columns = 4,
                 AccessibleName = texts["folio.index.gallery.explanation"],
-            },
-            metrics);
+            });
         _gallery.Select(0);
         _gallery.SelectionChanged += (_, preset) => _selected = preset;
         _gallery.Invoked += (_, preset) =>
@@ -184,21 +182,20 @@ public sealed class FolioIndexGalleryView : UserControl, IDialogContent, IDialog
         Loaded += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(
             () => _gallery.TileOf(_gallery.SelectedIndex)?.Focus(Avalonia.Input.NavigationMethod.Directional), Avalonia.Threading.DispatcherPriority.Input);
 
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["folio.index.gallery.customize"], Customize)
             .WithAction(texts["folio.fields.insert"], Confirm, primary: true);
 
         Content = new StackPanel
         {
-            Spacing = metrics.SpacingMedium,
             Children =
             {
-                new TextBlock { Text = texts["folio.index.gallery.explanation"], FontSize = metrics.FontSize, TextWrapping = TextWrapping.Wrap }
+                new TextBlock { Text = texts["folio.index.gallery.explanation"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 _gallery,
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
     }
 
     public Control? Footer => _footer;

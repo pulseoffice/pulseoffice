@@ -86,6 +86,11 @@ public sealed class OdfMediaMapper(ILinkedFiles links, OdfMediaPlayback playback
             TrimEnd = Duration(frame, "trim-end"),
             FadeIn = Duration(frame, "fade-in"),
             FadeOut = Duration(frame, "fade-out"),
+            StopAfterSlides = int.TryParse((string?)frame.Attribute(_pulse + "slides"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var slides)
+                ? Math.Clamp(slides, 1, MediaElement.EverySlide) : 1,
+            HideWhenStopped = Flag(frame, "hide-when-stopped"),
+            RewindWhenFinished = Flag(frame, "rewind"),
+            FullScreen = Flag(frame, "full-screen"),
         };
     }
 
@@ -98,7 +103,13 @@ public sealed class OdfMediaMapper(ILinkedFiles links, OdfMediaPlayback playback
         if (media.TrimEnd > TimeSpan.Zero) yield return new XAttribute(_pulse + "trim-end", XmlConvert.ToString(media.TrimEnd));
         if (media.FadeIn > TimeSpan.Zero) yield return new XAttribute(_pulse + "fade-in", XmlConvert.ToString(media.FadeIn));
         if (media.FadeOut > TimeSpan.Zero) yield return new XAttribute(_pulse + "fade-out", XmlConvert.ToString(media.FadeOut));
+        if (media.StopAfterSlides > 1) yield return new XAttribute(_pulse + "slides", Math.Min(media.StopAfterSlides, MediaElement.EverySlide));
+        if (media.HideWhenStopped) yield return new XAttribute(_pulse + "hide-when-stopped", "true");
+        if (media.RewindWhenFinished) yield return new XAttribute(_pulse + "rewind", "true");
+        if (media.PlaysFullScreen) yield return new XAttribute(_pulse + "full-screen", "true");
     }
+
+    private bool Flag(XElement frame, string name) => (string?)frame.Attribute(_pulse + name) == "true";
 
     private double? ExactVolume(XElement frame) =>
         double.TryParse((string?)frame.Attribute(_pulse + "volume"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var volume)

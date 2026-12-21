@@ -172,6 +172,13 @@ public sealed record TypesetLine(
 
     public double LabelY { get; init; }
 
+    public IReadOnlyList<byte> Levels { get; init; } = [];
+
+    public bool HasRightToLeft => Paragraph.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft || Levels.Count > 0;
+
+    public bool RightToLeftAt(int content) =>
+        content >= 0 && content < Levels.Count ? Levels[content] % 2 == 1 : Paragraph.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft;
+
     public double Height => Math.Max(Segments.Count == 0 ? 0 : Segments.Max(segment => segment.Y + segment.Text.Height), Picture?.Box.Bottom ?? 0);
 
     public double Advance => Before + Height * Paragraph.LineSpacing + After;
@@ -207,14 +214,35 @@ public sealed class StyledParagraph(
 
     private readonly Dictionary<int, double?> _cellSizes = [];
 
+    public PulseOffice.Text.Rich.Bidi.IBidiClasses Letters { get; init; } = new PulseOffice.Text.Rich.Bidi.UnicodeBidiClasses();
+
+    private const string LeftToRightMark = "\u200E";
+
     public FormattedText Build(int start, int end, double maxWidth)
     {
-        var formatted = Styled(content[start..end], start, end, maxWidth);
+        var piece = content[start..end];
+        var closed = EndsRightToLeft(piece);
+        var formatted = Styled(closed ? piece + LeftToRightMark : piece, start, end, maxWidth);
+        if (closed) formatted.SetFontSize(ParagraphTypesetter.MinimumEm, piece.Length, 1);
         foreach (var cell in Cells)
             if (cell.Start >= start && cell.End <= end && CellSize(cell) is { } size)
                 formatted.SetFontSize(size, cell.Start - start, cell.End - cell.Start);
         return formatted;
     }
+
+    private bool EndsRightToLeft(string piece)
+    {
+        for (var index = piece.Length - 1; index >= 0; index--)
+        {
+            if (piece[index] < FirstRightToLeftLetter && char.IsLetter(piece[index])) return false;
+            var kind = Letters.Of(piece[index]);
+            if (kind is PulseOffice.Text.Rich.Bidi.BidiClass.R or PulseOffice.Text.Rich.Bidi.BidiClass.AL) return true;
+            if (kind is PulseOffice.Text.Rich.Bidi.BidiClass.L) return false;
+        }
+        return false;
+    }
+
+    private const char FirstRightToLeftLetter = '\u0590';
 
     public FormattedText Glyph(int start, int end, IVerticalForms forms)
     {
@@ -269,18 +297,34 @@ public sealed class StyledParagraph(
     }
 }
 
+public readonly record struct ParagraphBand(double Left, double FirstLeft, double Right, double FirstRight, double Frame, bool Mirrored)
+{
+    public double Start => Mirrored ? Frame - Right : Left;
+
+    public double FirstStart => Mirrored ? Frame - FirstRight : FirstLeft;
+
+    public double Width => Math.Max(1, Right - Left);
+
+    public double FirstWidth => Math.Max(1, FirstRight - FirstLeft);
+
+    public double Physical(double start, double width) => Mirrored ? Frame - start - width : start;
+}
+
 public sealed class TextBlockTypesetter(
-    ITextTheme theme, IListLabels labels, RunText runText, IFirstLineBreaker breaker, IParagraphLineBreaker lines, ILineJustifier justifier, ITabLayout tabs, IBulletPictureSizing pictures)
+    ITextTheme theme, IListLabels labels, RunText runText, IFirstLineBreaker breaker, IParagraphLineBreaker lines, ILineJustifier justifier, ITabLayout tabs, IBulletPictureSizing pictures, PulseOffice.Text.Rich.Bidi.IBidiAlgorithm bidi)
 {
     private const string PictureSpace = "\u2003";
 
+    private const char FirstRightToLeftLetter = '\u0590';
+
     private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
+    private readonly PulseOffice.Text.Rich.Bidi.BidiReordering _reordering = new();
     private readonly EastAsianUprightText _eastAsian = new();
     private readonly VerticalForms _forms = new();
     private readonly UprightGlyphs _glyphs = new();
 
     public TextBlockTypesetter(ITextTheme theme, IListLabels labels, RunText runText)
-        : this(theme, labels, runText, new FirstLineBreaker(), new ParagraphLineBreaker(), new LineJustifier(), new TabLayout(), new BulletPictureSizing())
+        : this(theme, labels, runText, new FirstLineBreaker(), new ParagraphLineBreaker(), new LineJustifier(), new TabLayout(), new BulletPictureSizing(), new PulseOffice.Text.Rich.Bidi.BidiAlgorithm())
     {
     }
 
@@ -312,34 +356,46 @@ public sealed class TextBlockTypesetter(
             };
 
             var width = Math.Max(1, area.Inner.Width - (mirrored ? startMargin : endMargin));
+            var lead = hanging ? 0 : Math.Max(0, indent);
+            var band = new ParagraphBand(margin, mirrored ? margin : margin + lead, width, mirrored ? width - lead : width, area.Inner.Width, mirrored);
+            var levels = Levels(content, paragraph);
             var segments = stacked
                 ? Stacked(styled, margin)
                 : content.Contains('\t')
-                ? Tabbed(styled, width, margin, hanging ? margin : margin + Math.Max(0, indent), wrap, paragraph.TabStops, area)
+                ? Tabbed(styled, band, wrap, paragraph.TabStops, area)
                 : !wrap
-                    ? Unwrapped(styled, width, margin + (hanging ? 0 : Math.Max(0, indent)), _aligns.Physical(paragraph.Align, paragraph.Direction))
+                    ? Unwrapped(styled, band, _aligns.Physical(paragraph.Align, paragraph.Direction))
                     : paragraph.Align == TextAlign.Justify
-                        ? Justified(styled, width, margin, hanging ? margin : margin + Math.Max(0, indent))
+                        ? Justified(styled, band, levels)
                         : broken
-                        ? Broken(styled, width, margin, hanging ? margin : margin + Math.Max(0, indent))
-                        : Wrapped(styled, width, margin, hanging ? 0 : indent, hanging);
+                        ? Broken(styled, band)
+                        : Wrapped(styled, band, lead);
             if (upright && !stacked) segments = Lifted(styled, segments);
 
             var labelText = hanging ? typesetter.Typeset(label, paragraph, typesetter.Ink(paragraph), Math.Max(1, -indent), runText.Culture(runs.FirstOrDefault(), fields)) : null;
             if (labelText is not null && runs.FirstOrDefault() is { } first) styler.Apply(labelText, label, Bulleted(first with { Underline = false, DoubleUnderline = false, Strikethrough = false, Outline = false, Hyperlink = null }, paragraph), paragraph, 0, label.Length);
 
-            var labelX = hanging ? Math.Max(0, margin + indent) : margin + Math.Max(0, indent);
+            var labelX = hanging ? Math.Max(0, startMargin + indent) : startMargin + lead;
             var placed = picture is null ? null : Placed(picture, paragraph, runs, typesetter, styled.Build(0, Math.Min(1, content.Length), double.PositiveInfinity), segments.Count > 0 ? segments[0].Text.Baseline : 0, labelX);
+            if (placed is not null) placed = placed with { Box = placed.Box.WithX(band.Physical(placed.Box.X, placed.Box.Width)) };
             if (placed is not null && placed.Drop > 0)
                 segments = segments.Select(segment => segment with { Y = segment.Y + placed.Drop }).ToList();
-            result.Add(new TypesetLine(segments, placed is null ? labelText : null, Math.Max(0, margin + indent),
+            result.Add(new TypesetLine(segments, placed is null ? labelText : null, band.Physical(Math.Max(0, startMargin + indent), hanging ? -indent : 0),
                 typesetter.Points(paragraph.SpaceBefore), typesetter.Points(paragraph.SpaceAfter) + 2 * area.Scale, inline.Length, paragraph)
             {
                 Picture = placed,
+                Levels = levels,
             });
         }
 
         return result;
+    }
+
+    private IReadOnlyList<byte> Levels(string content, TextParagraph paragraph)
+    {
+        if (paragraph.Direction != PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft && content.All(letter => letter < FirstRightToLeftLetter)) return [];
+        var levels = bidi.Resolve(content, paragraph.Direction ?? PulseOffice.Text.Rich.Bidi.TextDirection.LeftToRight).Levels;
+        return levels.Any(level => level > 0) ? levels : [];
     }
 
     public double Height(IReadOnlyList<TypesetLine> lines) => lines.Sum(line => line.Advance);
@@ -370,63 +426,61 @@ public sealed class TextBlockTypesetter(
             ? run with { Color = symbol.Color ?? run.Color, FontSize = symbol.RelativeSize is { } scale ? run.FontSize * scale : run.FontSize }
             : run;
 
-    private IReadOnlyList<TypesetSegment> Wrapped(StyledParagraph styled, double width, double margin, double indent, bool hanging)
+    private IReadOnlyList<TypesetSegment> Wrapped(StyledParagraph styled, ParagraphBand band, double lead)
     {
         var content = styled.Content;
-        var textX = hanging ? margin : margin + Math.Max(0, indent);
-        if (hanging || indent <= 0 || content.Length == 0)
-            return [new TypesetSegment(styled.Build(0, content.Length, width - textX), textX, 0, 0, content.Length)];
+        if (lead <= 0 || content.Length == 0)
+            return [new TypesetSegment(styled.Build(0, content.Length, band.FirstWidth), band.FirstLeft, 0, 0, content.Length)];
 
-        var firstWidth = Math.Max(1, width - textX);
-        var split = breaker.Break(content, firstWidth, end => styled.Build(0, end, double.PositiveInfinity).Width);
-        var first = styled.Build(0, split.End, firstWidth);
+        var split = breaker.Break(content, band.FirstWidth, end => styled.Build(0, end, double.PositiveInfinity).Width);
+        var first = styled.Build(0, split.End, band.FirstWidth);
         if (split.Next >= content.Length)
-            return [new TypesetSegment(first, textX, 0, 0, split.End)];
+            return [new TypesetSegment(first, band.FirstLeft, 0, 0, split.End)];
 
-        var rest = styled.Build(split.Next, content.Length, width - margin);
+        var rest = styled.Build(split.Next, content.Length, band.Width);
         return
         [
-            new TypesetSegment(first, textX, 0, 0, split.End),
-            new TypesetSegment(rest, margin, first.Height, split.Next, content.Length),
+            new TypesetSegment(first, band.FirstLeft, 0, 0, split.End),
+            new TypesetSegment(rest, band.Left, first.Height, split.Next, content.Length),
         ];
     }
 
-    private IReadOnlyList<TypesetSegment> Broken(StyledParagraph styled, double width, double margin, double firstX)
+    private IReadOnlyList<TypesetSegment> Broken(StyledParagraph styled, ParagraphBand band)
     {
         var content = styled.Content;
         double Natural(int start, int end) => end <= start ? 0 : styled.Build(start, end, double.PositiveInfinity).Width;
 
         var segments = new List<TypesetSegment>();
         var y = 0.0;
-        foreach (var line in lines.Break(content, Math.Max(1, width - firstX), Math.Max(1, width - margin), Natural))
+        foreach (var line in lines.Break(content, band.FirstWidth, band.Width, Natural))
         {
-            var x = line.Start == 0 ? firstX : margin;
             var end = line.Next > line.End && content[line.Next - 1] is '\n' or '\r' or '\v' or '\u2028' ? line.End : Math.Max(line.End, line.Next);
-            var formatted = styled.Build(line.Start, end, Math.Max(1, width - x) + 0.5);
-            segments.Add(new TypesetSegment(formatted, x, y, line.Start, end));
+            var formatted = styled.Build(line.Start, end, (line.Start == 0 ? band.FirstWidth : band.Width) + 0.5);
+            segments.Add(new TypesetSegment(formatted, line.Start == 0 ? band.FirstLeft : band.Left, y, line.Start, end));
             y += formatted.Height;
         }
         return segments;
     }
 
-    private IReadOnlyList<TypesetSegment> Justified(StyledParagraph styled, double width, double margin, double firstX)
+    private IReadOnlyList<TypesetSegment> Justified(StyledParagraph styled, ParagraphBand band, IReadOnlyList<byte> levels)
     {
         var content = styled.Content;
         double Natural(int start, int end) => end <= start ? 0 : styled.Build(start, end, double.PositiveInfinity).Width;
         double Advance(int start, int end) => end <= start ? 0 : styled.Build(start, end, double.PositiveInfinity).WidthIncludingTrailingWhitespace;
 
-        var broken = lines.Break(content, Math.Max(1, width - firstX), Math.Max(1, width - margin), Natural);
         var segments = new List<TypesetSegment>();
         var y = 0.0;
-        foreach (var line in broken)
+        foreach (var line in lines.Break(content, band.FirstWidth, band.Width, Natural))
         {
-            var x = line.Start == 0 ? firstX : margin;
-            var available = Math.Max(1, width - x);
+            var start = line.Start == 0 ? band.FirstStart : band.Start;
+            var available = line.Start == 0 ? band.FirstWidth : band.Width;
+            var spread = justifier.Spread(content, line, available, Advance);
+            var placed = levels.Count == 0 ? [.. spread.Select(piece => start + piece.X)] : Reordered(content, spread, levels, start, band, Advance);
             var height = 0.0;
-            foreach (var piece in justifier.Spread(content, line, available, Advance))
+            for (var index = 0; index < spread.Count; index++)
             {
-                var formatted = styled.Build(piece.Start, piece.End, double.PositiveInfinity);
-                segments.Add(new TypesetSegment(formatted, x + piece.X, y, piece.Start, piece.End));
+                var formatted = styled.Build(spread[index].Start, spread[index].End, double.PositiveInfinity);
+                segments.Add(new TypesetSegment(formatted, placed[index], y, spread[index].Start, spread[index].End));
                 height = Math.Max(height, formatted.Height);
             }
             y += height;
@@ -434,7 +488,34 @@ public sealed class TextBlockTypesetter(
         return segments;
     }
 
-    private IReadOnlyList<TypesetSegment> Tabbed(StyledParagraph styled, double width, double margin, double firstX, bool wrap, IReadOnlyList<TabStop>? stops, TextFrameArea area)
+    private double[] Reordered(string content, IReadOnlyList<SpreadPiece> pieces, IReadOnlyList<byte> levels, double start, ParagraphBand band, Func<int, int, double> advance)
+    {
+        var words = new double[pieces.Count];
+        var spaces = new double[pieces.Count];
+        var items = new List<(int Piece, bool Gap, double Width, byte Level)>();
+        for (var index = 0; index < pieces.Count; index++)
+        {
+            var piece = pieces[index];
+            var end = piece.End;
+            while (end > piece.Start && char.IsWhiteSpace(content[end - 1])) end--;
+            words[index] = advance(piece.Start, end);
+            spaces[index] = Math.Max(0, advance(piece.Start, piece.End) - words[index]);
+            var following = index + 1 < pieces.Count ? Math.Max(0, pieces[index + 1].X - piece.X - words[index]) : 0;
+            items.Add((index, false, words[index], levels[Math.Min(piece.Start, levels.Count - 1)]));
+            if (following > 0) items.Add((index, true, following, levels[Math.Min(Math.Max(end, piece.Start), levels.Count - 1)]));
+        }
+
+        var x = band.Physical(start, band.Mirrored ? items.Sum(item => item.Width) : 0);
+        var placed = new double[pieces.Count];
+        foreach (var item in _reordering.VisualOrder([.. items.Select(item => item.Level)]).Select(index => items[index]))
+        {
+            if (!item.Gap) placed[item.Piece] = band.Mirrored ? x - spaces[item.Piece] : x;
+            x += item.Width;
+        }
+        return placed;
+    }
+
+    private IReadOnlyList<TypesetSegment> Tabbed(StyledParagraph styled, ParagraphBand band, bool wrap, IReadOnlyList<TabStop>? stops, TextFrameArea area)
     {
         var content = styled.Content;
         var scaled = stops?.Select(stop => stop with { Position = area.Points(stop.Position) }).ToList();
@@ -442,22 +523,23 @@ public sealed class TextBlockTypesetter(
         double Natural(int start, int end) => end <= start ? 0 : styled.Build(start, end, double.PositiveInfinity).WidthIncludingTrailingWhitespace;
         double Expanded(int start, int end)
         {
-            var placed = tabs.Place(content, start, end, margin, margin, scaled, interval, Natural);
-            return placed.Count == 0 ? 0 : placed[^1].X + Natural(placed[^1].Start, placed[^1].End) - margin;
+            var placed = tabs.Place(content, start, end, band.Start, band.Start, scaled, interval, Natural);
+            return placed.Count == 0 ? 0 : placed[^1].X + Natural(placed[^1].Start, placed[^1].End) - band.Start;
         }
 
         var broken = wrap
-            ? lines.Break(content, Math.Max(1, width - firstX), Math.Max(1, width - margin), Expanded)
+            ? lines.Break(content, band.FirstWidth, band.Width, Expanded)
             : [new BrokenLine(0, content.Length, content.Length, true)];
         var segments = new List<TypesetSegment>();
         var y = 0.0;
         foreach (var line in broken)
         {
             var height = styled.Build(line.Start, line.Start, double.PositiveInfinity).Height;
-            foreach (var piece in tabs.Place(content, line.Start, line.End, margin, line.Start == 0 ? firstX : margin, scaled, interval, Natural))
+            foreach (var piece in tabs.Place(content, line.Start, line.End, band.Start, line.Start == 0 ? band.FirstStart : band.Start, scaled, interval, Natural))
             {
                 var formatted = styled.Build(piece.Start, piece.End, double.PositiveInfinity);
-                segments.Add(new TypesetSegment(formatted, piece.X, y, piece.Start, piece.End));
+                var width = piece.End > piece.Start ? formatted.WidthIncludingTrailingWhitespace : 0;
+                segments.Add(new TypesetSegment(formatted, band.Physical(piece.X, width), y, piece.Start, piece.End));
                 height = Math.Max(height, formatted.Height);
             }
             y += height;
@@ -489,13 +571,13 @@ public sealed class TextBlockTypesetter(
         return segments;
     }
 
-    private IReadOnlyList<TypesetSegment> Unwrapped(StyledParagraph styled, double width, double textX, TextAlign align)
+    private IReadOnlyList<TypesetSegment> Unwrapped(StyledParagraph styled, ParagraphBand band, TextAlign align)
     {
         var formatted = styled.Build(0, styled.Content.Length, double.PositiveInfinity);
         var natural = Math.Max(1, formatted.WidthIncludingTrailingWhitespace);
         formatted.MaxTextWidth = natural + 1;
-        var free = width - textX - natural;
-        var x = textX + align switch
+        var free = band.FirstRight - band.FirstLeft - natural;
+        var x = band.FirstLeft + align switch
         {
             TextAlign.Center => free / 2,
             TextAlign.Right => free,

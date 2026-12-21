@@ -14,16 +14,15 @@ public sealed class StatusZoomButton : Button
     private readonly TextBlock _value;
     private readonly string _name;
 
-    public StatusZoomButton(IIconCatalog? icons, string accessibleName, DesignTokens.Metrics metrics)
+    public StatusZoomButton(IIconCatalog? icons, string accessibleName)
     {
         _name = accessibleName;
         _value = new TextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             VerticalAlignment = VerticalAlignment.Center,
             MinWidth = 34,
             TextAlignment = Avalonia.Media.TextAlignment.Right,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
         if (icons?.Find("ledger.view.zoomIn") is { } glyph)
@@ -33,7 +32,7 @@ public sealed class StatusZoomButton : Button
 
         Content = row;
         Padding = new Thickness(6, 0);
-        Height = Math.Max(16, metrics.StatusBarHeight - 4);
+        this.Sized(StatusZoomButton.HeightProperty, m => Math.Max(16, m.StatusBarHeight - 4));
         VerticalAlignment = VerticalAlignment.Center;
         Focusable = true;
         IsVisible = false;

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia.Controls;
 using PulseOffice.Charts;
 
@@ -37,7 +38,6 @@ public sealed class ChartDataLabelEditor : UserControl
 
         _details = new StackPanel
         {
-            Spacing = fields.Metrics.SpacingSmall,
             Children =
             {
                 fields.Pair(_value, _percent),
@@ -45,8 +45,8 @@ public sealed class ChartDataLabelEditor : UserControl
                 fields.Field("chart.labels.placement", _placement),
                 fields.Field("chart.numberFormat", _numberFormat),
             },
-        };
-        Content = new StackPanel { Spacing = fields.Metrics.SpacingSmall, Children = { _shown, _details } };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        Content = new StackPanel { Children = { _shown, _details } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         _shown.IsChecked = shown;
         _value.IsChecked = _original.ShowValue;

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia.Controls;
 using PulseOffice.Charts;
 
@@ -42,7 +43,6 @@ public sealed class ChartAxisScaleEditor : UserControl
 
         Content = new StackPanel
         {
-            Spacing = fields.Metrics.SpacingSmall,
             Children =
             {
                 fields.Field("chart.scale.axis", _axis),
@@ -54,7 +54,7 @@ public sealed class ChartAxisScaleEditor : UserControl
                 fields.Field("chart.scale.crossingValue", _crossingValue),
                 fields.Field("chart.numberFormat", _numberFormat),
             },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         _loading = true;
         _axis.SelectedIndex = _shown;

@@ -47,6 +47,11 @@ public sealed class Round337ShortcutDefaultsTests : IDisposable
             Assert.Equal("Ctrl+H", registry.Find(new CommandId(replace))!.DefaultGesture);
         }
 
+        foreach (var comment in new[] { "folio.insert.comment", "ledger.comment.edit", "deck.insert.comment" })
+            Assert.Equal("Ctrl+Alt+M", registry.Find(new CommandId(comment))!.DefaultGesture);
+        foreach (var editor in new[] { "folio.macro.editor", "ledger.macro.editor", "deck.macro.editor" })
+            Assert.Equal("Alt+F11", registry.Find(new CommandId(editor))!.DefaultGesture);
+
         var nudges = provider.GetRequiredService<IObjectNudgeCommands>();
         var keys = provider.GetRequiredService<IObjectNudgeKeys>();
         Assert.True(registry.Rebind(nudges.IdOf(ModuleKind.Presentations, "moveLeft"), "Ctrl+Alt+J"));

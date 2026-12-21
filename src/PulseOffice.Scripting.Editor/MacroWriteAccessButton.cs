@@ -42,7 +42,7 @@ public sealed class MacroWriteAccessButton : Button
         Func<ScriptLanguage> language,
         Func<string> source,
         Func<string?> name,
-        Thickness padding)
+        Func<DesignTokens.Metrics, Thickness> padding)
     {
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -50,14 +50,14 @@ public sealed class MacroWriteAccessButton : Button
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _name = name ?? throw new ArgumentNullException(nameof(name));
 
-        Padding = padding;
-        MinHeight = 28;
+        this.Sized(PaddingProperty, padding);
+        this.Sized(MacroWriteAccessButton.MinHeightProperty, m => m.ControlHeight + 2);
         BorderThickness = new Thickness(1);
         Background = Brushes.Transparent;
         HorizontalContentAlignment = HorizontalAlignment.Center;
         VerticalContentAlignment = VerticalAlignment.Center;
         _tint.Themed(Border.BackgroundProperty, Palette.Keys.Warning);
-        _tint.Margin = new Thickness(-padding.Left, -padding.Top, -padding.Right, -padding.Bottom);
+        _tint.Sized(MarginProperty, m => default(Thickness) - padding(m));
         Content = new Panel
         {
             Children =

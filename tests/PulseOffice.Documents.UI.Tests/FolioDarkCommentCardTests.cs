@@ -43,4 +43,20 @@ public sealed class FolioDarkCommentCardTests
             .SelectMany(x => Enumerable.Range((int)bounds.Y + 4, (int)bounds.Height - 8).Select(y => Luma(x, y))).Max();
         Assert.True(brightest > 170, $"no light text on the card ({brightest})");
     }, CancellationToken.None);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task The_author_line_of_a_resolved_comment_stays_readable(bool dark) => FolioScene.Session.Dispatch(() =>
+    {
+        var margin = new FolioScene().Services.GetRequiredService<IFolioCommentMargin>();
+        var colors = Palette.Colors(dark);
+        var inks = new CommentInks(colors[Palette.Keys.SurfaceRaised], colors[Palette.Keys.SurfaceSunken], new SolidColorBrush(colors[Palette.Keys.TextPrimary]));
+        foreach (var author in new uint[] { 0xFF2563EB, 0xFF16A34A, 0xFFDC2626 })
+            foreach (var faded in new[] { true, false })
+            {
+                var (back, header) = margin.Look(Color.FromUInt32(author), faded, inks);
+                Assert.True(new WcagColorContrast().Ratio(header, back) >= 4.5);
+            }
+    }, CancellationToken.None);
 }

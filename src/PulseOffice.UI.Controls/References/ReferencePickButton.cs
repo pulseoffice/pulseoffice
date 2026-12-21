@@ -12,20 +12,20 @@ public sealed class ReferencePickButton : Button
 {
     protected override Type StyleKeyOverride => typeof(Button);
 
-    public ReferencePickButton(IReferencePicker picker, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public ReferencePickButton(IReferencePicker picker, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(picker);
         ArgumentNullException.ThrowIfNull(texts);
 
         Picker = picker;
-        Width = metrics.ControlHeight + 4;
-        MinHeight = metrics.ControlHeight;
+        this.Sized(ReferencePickButton.WidthProperty, m => m.ControlHeight + 4);
+        this.Sized(ReferencePickButton.MinHeightProperty, m => m.ControlHeight);
         Padding = new Thickness(0);
         VerticalAlignment = VerticalAlignment.Stretch;
         HorizontalContentAlignment = HorizontalAlignment.Center;
         VerticalContentAlignment = VerticalAlignment.Center;
         Content = picker.Icon is { } geometry
-            ? new IconView(geometry, metrics.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
+            ? new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary)
             : new TextBlock { Text = "▦" };
 
         Classes.Add("dialogQuiet");

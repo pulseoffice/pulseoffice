@@ -41,7 +41,6 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
     private readonly FontworkDesigner _designer;
     private readonly FontworkGalleryServices _services;
     private readonly FontworkGalleryMode _mode;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly DialogChrome _chrome;
     private readonly ThumbnailGallery<FontworkWarp> _gallery;
     private readonly List<(Button Swatch, int Look)> _swatches = [];
@@ -61,8 +60,8 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         _designer = designer ?? throw new ArgumentNullException(nameof(designer));
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _mode = mode;
-        _chrome = new DialogChrome(services.Icons, _metrics);
-        _preview = new FontworkPreview(services.Renderer, new Thickness(_metrics.SpacingLarge, _metrics.SpacingMedium)) { Height = PreviewHeight };
+        _chrome = new DialogChrome(services.Icons);
+        _preview = new FontworkPreview(services.Renderer, m => new Thickness(m.SpacingLarge, m.SpacingMedium)) { Height = PreviewHeight };
         _gallery = new ThumbnailGallery<FontworkWarp>(
             [.. designer.Warps.Select(warp => new ThumbnailGalleryItem<FontworkWarp>(warp, WarpName(warp)))],
             new FontworkWarpPainter(services.Renderer, designer),
@@ -71,11 +70,10 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
             {
                 TileWidth = TileWidth,
                 ThumbnailHeight = ThumbnailHeight,
-                FrameRadius = _metrics.Radius,
+                FrameRadius = m => m.Radius,
                 Columns = TilesPerRow,
                 AccessibleName = Texts["fontwork.warp"],
-            },
-            _metrics);
+            });
         _gallery.SelectionChanged += (_, warp) => _designer.Warp = warp;
         _gallery.Invoked += (_, _) => Confirm();
 
@@ -117,7 +115,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
     private Control CreateLayout()
     {
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions($"{OptionsWidth},Auto,*") };
-        var divider = new Border { Width = 1, Margin = new Thickness(_metrics.SpacingLarge, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
         var main = Main();
         Grid.SetColumn(divider, 1);
@@ -130,18 +128,17 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
 
     private Control WarpLayout() => new StackPanel
     {
-        Spacing = _metrics.SpacingSmall,
         Children = { _chrome.Description(Texts["fontwork.path.explanation"]), Main() },
-    };
+    }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
     private Control Main()
     {
         _warpName.FontWeight = FontWeight.SemiBold;
-        _warpName.FontSize = _metrics.FontSizeSmall;
+        _warpName.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _warpName.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _warpName.VerticalAlignment = VerticalAlignment.Center;
 
-        var previewHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, _metrics.SpacingMedium, 0, 4) };
+        var previewHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 4));
         previewHeader.Children.Add(_chrome.Caption(Texts["fontwork.gallery.preview"]));
         Grid.SetColumn(_warpName, 1);
         previewHeader.Children.Add(_warpName);
@@ -149,17 +146,16 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         var frame = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             ClipToBounds = true,
             Child = _preview,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         return new StackPanel
         {
             Margin = new Thickness(0, 0, 0, 2),
             Children =
             {
-                _chrome.Caption(Texts["fontwork.warp"], new Thickness(0, 0, 0, 4)),
+                _chrome.Caption(Texts["fontwork.warp"], _ => new Thickness(0, 0, 0, 4)),
                 _gallery,
                 previewHeader,
                 frame,
@@ -188,9 +184,9 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         var looks = new WrapPanel { ItemSpacing = 6, LineSpacing = 6 };
         for (var i = 0; i < _designer.Looks.Count; i++) looks.Children.Add(Swatch(i));
 
-        _fill = new ColorFieldControl(_designer.Fill, false, Texts, _metrics);
+        _fill = new ColorFieldControl(_designer.Fill, false, Texts);
         _fill.Changed += (_, _) => { if (!_syncing && _fill.Value.Length > 0) _designer.Fill = _fill.Value; };
-        _line = new ColorFieldControl(_designer.Line, true, Texts, _metrics);
+        _line = new ColorFieldControl(_designer.Line, true, Texts);
         _line.Changed += (_, _) => { if (!_syncing) _designer.Line = _line.Value; };
 
         _shadow.Content = new TextBlock { Text = Texts["fontwork.shadow"], TextWrapping = TextWrapping.Wrap };
@@ -204,13 +200,13 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
             {
                 _chrome.Caption(Texts["fontwork.text"]),
                 _text,
-                _chrome.Caption(Texts["fontwork.font"], new Thickness(0, _metrics.SpacingMedium, 0, 0)),
+                _chrome.Caption(Texts["fontwork.font"], m => new Thickness(0, m.SpacingMedium, 0, 0)),
                 fontRow,
-                _chrome.Caption(Texts["fontwork.palette"], new Thickness(0, _metrics.SpacingMedium, 0, 0)),
+                _chrome.Caption(Texts["fontwork.palette"], m => new Thickness(0, m.SpacingMedium, 0, 0)),
                 looks,
                 Labelled(Texts["fontwork.fill"], _fill),
                 Labelled(Texts["fontwork.outline"], _line),
-                _chrome.Caption(Texts["fontwork.effects"], new Thickness(0, _metrics.SpacingMedium, 0, 0)),
+                _chrome.Caption(Texts["fontwork.effects"], m => new Thickness(0, m.SpacingMedium, 0, 0)),
                 _shadow,
             },
         };
@@ -219,7 +215,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
     private Control Labelled(string label, Control editor)
     {
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("90,*"), Margin = new Thickness(0, 4, 0, 0) };
-        var caption = new TextBlock { Text = label, FontSize = _metrics.FontSize, VerticalAlignment = VerticalAlignment.Center };
+        var caption = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         Grid.SetColumn(editor, 1);
         row.Children.Add(caption);
         row.Children.Add(editor);
@@ -231,7 +227,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         toggle.Content = new TextBlock { Text = glyph, FontWeight = weight, FontStyle = style, FontFamily = new FontFamily("Georgia, Times New Roman, serif"), HorizontalAlignment = HorizontalAlignment.Center };
         toggle.Width = 30;
         toggle.Padding = new Thickness(0, 4);
-        toggle.CornerRadius = new CornerRadius(_metrics.RadiusTight);
+        toggle.Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         toggle.HorizontalContentAlignment = HorizontalAlignment.Center;
         toggle.IsChecked = initial;
         toggle.IsCheckedChanged += (_, _) => changed(toggle.IsChecked == true);
@@ -252,11 +248,10 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
             VerticalContentAlignment = VerticalAlignment.Stretch,
             Content = new Border
             {
-                CornerRadius = new CornerRadius(_metrics.RadiusTight),
                 ClipToBounds = true,
                 BorderThickness = new Thickness(1),
                 Child = new SwatchFace(_services.Renderer, _designer, look),
-            }.Themed(Border.BorderBrushProperty, Palette.Keys.Border),
+            }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border),
         };
         swatch.Classes.Add("ribbon");
         swatch.Classes.Add("tile");
@@ -322,7 +317,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
 
     private sealed class FontworkWarpPainter(IFontworkRenderer renderer, FontworkDesigner designer) : IThumbnailPainter<FontworkWarp>
     {
-        public Control Create(FontworkWarp item, Size size) => new FontworkPreview(renderer, new Thickness(6, 4)) { Height = size.Height };
+        public Control Create(FontworkWarp item, Size size) => new FontworkPreview(renderer, _ => new Thickness(6, 4)) { Height = size.Height };
 
         public void Repaint(Control thumbnail, FontworkWarp item)
         {

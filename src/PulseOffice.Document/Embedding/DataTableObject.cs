@@ -165,8 +165,6 @@ public sealed record DataTableObject : EmbeddedObject
 
     public string? LastError { get; init; }
 
-    public SheetRangeLink? RangeLink { get; init; }
-
     public override IReadOnlyCollection<ModuleKind> EditableIn =>
         [ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations];
 }

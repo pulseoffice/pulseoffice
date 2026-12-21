@@ -179,9 +179,20 @@ internal static class DeckEditingComposition
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IContentFlipping, PulseOffice.Drawing.Shapes.ContentFlipping>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckAnimatedImageCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMediaCommands>();
+        services.AddSingleton<PulseOffice.Presentations.IMediaStarts, PulseOffice.Presentations.MediaStarts>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IMediaLengths, PulseOffice.Presentations.UI.MediaLengths>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IDeckMediaStarts, PulseOffice.Presentations.UI.DeckMediaStarts>();
+        services.AddSingleton<PulseOffice.Presentations.UI.DeckMediaPlaybackCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckLinkCommands>();
-        services.AddSingleton<PulseOffice.Shell.IRangeLinkProbe, PulseOffice.Presentations.UI.DeckRangeLinkProbe>();
-        services.AddSingleton<PulseOffice.Shell.RangeLinksOnOpen>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IDeckRangeLinks, PulseOffice.Presentations.UI.DeckRangeLinks>();
+        services.AddSingleton<PulseOffice.Shell.IRangeLinkHost>(provider => provider.GetRequiredService<PulseOffice.Presentations.UI.IDeckRangeLinks>());
+        services.TryAddSingleton<PulseOffice.UI.Controls.Objects.IRangePictures, PulseOffice.UI.Controls.Objects.RangePictures>();
+        services.AddSingleton<PulseOffice.Shell.ISlideShowActivity, PulseOffice.Shell.SlideShowActivity>();
+        services.AddSingleton<PulseOffice.Shell.IRangeLinkConsents>(provider => new PulseOffice.Shell.FileRangeLinkConsents(
+            provider.GetRequiredService<PulseOffice.Settings.IUserDataPaths>().Configuration("range-link-consents.json"),
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.Shell.FileRangeLinkConsents>>()));
+        services.AddSingleton<PulseOffice.Shell.RangeLinkRefresher>();
+        services.AddSingleton<PulseOffice.Shell.IRangeLinkApprovals>(provider => provider.GetRequiredService<PulseOffice.Shell.RangeLinkRefresher>());
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFormFieldCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFontworkCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMotionCommands>();

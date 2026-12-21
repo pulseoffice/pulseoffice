@@ -78,6 +78,12 @@ public sealed class DeckFacadeContractTests
             return "oggetto";
         }
 
+        public void AddLinkedTable()
+        {
+            var placed = (ObjectElement)Deck.Slides[1].Find(AddTable())!;
+            Actions.ReplaceElement(Deck.Slides[1], placed with { Content = placed.Content with { RangeLink = new PulseOffice.Document.Embedding.SheetRangeLink("/books/a.ods", "Q1", "A1:B2") } }, "deck.action.links");
+        }
+
         public T Reading<T>(Func<T> read)
         {
             using (Permissions.Enter(PulseOffice.Scripting.ScriptPermissions.Sandboxed with { FileSystemRead = true }))
@@ -375,6 +381,34 @@ public sealed class DeckFacadeContractTests
             Assert.Throws<ArgumentException>(() => f.Facade.AddAnimation(2, 1, "Entrance", "", "OnClick", 0, 500));
             f.ReadOnly(() => f.Facade.AddAnimation(2, 1, "Exit", "fade", "OnClick", 0, 500));
         },
+        ["SetAnimationTrigger"] = f =>
+        {
+            f.Facade.AddAnimation(2, 1, "Entrance", "fade", "OnClick", 0, 500);
+            Assert.True(f.Facade.SetAnimationTrigger(2, 1, 2));
+            Assert.Equal(f.Deck.Slides[1].InZOrder().ElementAt(1).Id, f.Deck.Slides[1].Animations[0].TriggerShapeId);
+            f.Facade.SetAnimationTrigger(2, 1, 0);
+            Assert.False(f.Deck.Slides[1].Animations[0].IsTriggered);
+            f.ReadOnly(() => f.Facade.SetAnimationTrigger(2, 1, 1));
+        },
+        ["SetMediaStart"] = f =>
+        {
+            var shape = Film(f);
+            Assert.True(f.Facade.SetMediaStart(2, shape, "AfterPrevious", 250));
+            var play = Assert.Single(f.Deck.Slides[1].Animations);
+            Assert.Equal((MediaPresets.Play, AnimationTrigger.AfterPrevious, 250), (play.Preset, play.Trigger, play.DelayMs));
+            Assert.Contains("\"start\":\"AfterPrevious\"", f.Facade.Shapes(2));
+            Assert.Throws<ArgumentException>(() => f.Facade.SetMediaStart(2, 1, "AfterPrevious", 0));
+            f.ReadOnly(() => f.Facade.SetMediaStart(2, shape, "WhenClicked", 0));
+        },
+        ["SetMediaPlayback"] = f =>
+        {
+            var shape = Film(f);
+            Assert.True(f.Facade.SetMediaPlayback(2, shape, true, 999, true, true, true));
+            var film = f.Deck.Slides[1].Elements.OfType<MediaElement>().Single();
+            Assert.Equal((true, 999, true, true, true), (film.Loop, film.StopAfterSlides, film.HideWhenStopped, film.RewindWhenFinished, film.FullScreen));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.SetMediaPlayback(2, shape, false, 0, false, false, false));
+            f.ReadOnly(() => f.Facade.SetMediaPlayback(2, shape, false, 1, false, false, false));
+        },
         ["RemoveAnimation"] = f =>
         {
             f.Facade.AddAnimation(2, 1, "Entrance", "fade", "OnClick", 0, 500);
@@ -390,6 +424,20 @@ public sealed class DeckFacadeContractTests
             Assert.Empty(f.Deck.Slides[1].Animations);
             f.Actions.History.Undo();
             Assert.Equal(2, f.Deck.Slides[1].Animations.Count);
+        },
+        ["RangeLinks"] = f =>
+        {
+            Assert.Equal("[]", f.Facade.RangeLinks());
+            f.AddLinkedTable();
+            Assert.Contains("\"range\":\"A1:B2\",\"form\":\"table\",\"refresh\":\"manual\"", f.Facade.RangeLinks());
+        },
+        ["SetRangeLinkRefresh"] = f =>
+        {
+            f.AddLinkedTable();
+            Assert.True(f.Facade.SetRangeLinkRefresh(1, "open"));
+            Assert.Contains("\"refresh\":\"open\"", f.Facade.RangeLinks());
+            Assert.Throws<ArgumentException>(() => f.Facade.SetRangeLinkRefresh(1, "often"));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.SetRangeLinkRefresh(3, "open"));
         },
         ["AddComment"] = f =>
         {
@@ -673,6 +721,12 @@ public sealed class DeckFacadeContractTests
             Assert.Throws<ArgumentException>(() => f.Reading(() => f.Facade.InsertMedia(2, f.File("x.png", [1]))));
         },
     };
+
+    private static int Film(Fixture f)
+    {
+        f.Actions.InsertMedia(f.Deck.Slides[1], new MediaElement { Id = "film", Kind = MediaKind.Video, Data = [1], MimeType = "video/mp4" });
+        return f.Deck.Slides[1].InZOrder().ToList().FindIndex(element => element.Id == "film") + 1;
+    }
 
     [Fact]
     public void Ogni_membro_del_catalogo_di_Deck_ha_il_suo_caso()

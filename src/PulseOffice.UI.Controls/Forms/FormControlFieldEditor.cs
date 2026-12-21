@@ -8,12 +8,12 @@ namespace PulseOffice.UI.Controls.Forms;
 
 public interface IFormControlFieldEditor
 {
-    bool Edits(FormControlKind kind);
+    bool Edits(FormControlKind kind, FormControlProperties control);
 
     void Edit(Control host, Rect anchor, FormControlKind kind, FormControlProperties control, Action<FormControlProperties> changed);
 }
 
-public sealed class FormControlFieldEditor(IChoiceListPopup choices, IChoiceListPopup typing) : IFormControlFieldEditor
+public sealed class FormControlFieldEditor(IChoiceListPopup choices, IFieldTextPopup typing) : IFormControlFieldEditor
 {
     private readonly FormControlKind[] _typed =
     [
@@ -21,41 +21,42 @@ public sealed class FormControlFieldEditor(IChoiceListPopup choices, IChoiceList
         FormControlKind.NumericField, FormControlKind.CurrencyField, FormControlKind.PatternField,
     ];
 
-    public bool Edits(FormControlKind kind) => kind == FormControlKind.ComboBox || _typed.Contains(kind);
+    public bool Edits(FormControlKind kind, FormControlProperties control)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+        return kind == FormControlKind.ComboBox || (kind == FormControlKind.ListBox && control.Dropdown) || _typed.Contains(kind);
+    }
 
     public void Edit(Control host, Rect anchor, FormControlKind kind, FormControlProperties control, Action<FormControlProperties> changed)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(control);
         ArgumentNullException.ThrowIfNull(changed);
-        if (!control.Enabled || control.ReadOnly || !Edits(kind)) return;
-        var current = control.Value.Text;
-        if (kind == FormControlKind.ComboBox && control.Items.Count > 0)
+        if (!control.Enabled || control.ReadOnly || !Edits(kind, control)) return;
+        if (kind == FormControlKind.ListBox || (kind == FormControlKind.ComboBox && control.Items.Count > 0))
         {
-            choices.Show(host, anchor, control.Items, current, chosen => changed(control with
-            {
-                Value = control.Value with { Text = chosen, SelectedIndices = IndexOf(control.Items, chosen) is >= 0 and var index ? [index] : [] },
-            }));
+            choices.Show(host, anchor, control.Items, Current(control), chosen => changed(control with { Value = Chosen(kind, control, chosen) }));
             return;
         }
-        typing.Show(host, anchor, [], null, typed => changed(control with { Value = Typed(kind, control.Value, typed) }));
-        if (typing is ChoiceListPopup { SearchBox: { } box })
-        {
-            box.Text = current ?? string.Empty;
-            box.SelectAll();
-        }
+        typing.Show(host, anchor, new FieldText(control.Value.Text ?? string.Empty, control.MultiLine, control.MaxTextLength, control.PasswordCharacter),
+            typed => changed(control with { Value = Typed(kind, control.Value, typed) }));
     }
 
-    private FormControlValue Typed(FormControlKind kind, FormControlValue value, string typed) =>
-        kind is FormControlKind.NumericField or FormControlKind.CurrencyField
-            && double.TryParse(typed, NumberStyles.Float | NumberStyles.AllowThousands | NumberStyles.AllowCurrencySymbol, CultureInfo.CurrentCulture, out var number)
+    private string? Current(FormControlProperties control) =>
+        control.Value.SelectedIndices is [var index, ..] && control.Items.ElementAtOrDefault(index) is { } selected ? selected : control.Value.Text;
+
+    private FormControlValue Chosen(FormControlKind kind, FormControlProperties control, string chosen) => control.Value with
+    {
+        Text = kind == FormControlKind.ListBox ? null : chosen,
+        SelectedIndices = control.Items.ToList().IndexOf(chosen) is >= 0 and var index ? [index] : [],
+    };
+
+    private FormControlValue Typed(FormControlKind kind, FormControlValue value, string typed)
+    {
+        if (kind is not (FormControlKind.NumericField or FormControlKind.CurrencyField)) return value with { Text = typed };
+        if (typed.Length == 0) return value with { Text = typed, Number = null };
+        return double.TryParse(typed, NumberStyles.Float | NumberStyles.AllowThousands | NumberStyles.AllowCurrencySymbol, CultureInfo.CurrentCulture, out var number)
             ? value with { Text = typed, Number = number }
             : value with { Text = typed };
-
-    private int IndexOf(IReadOnlyList<string> items, string chosen)
-    {
-        for (var index = 0; index < items.Count; index++)
-            if (string.Equals(items[index], chosen, StringComparison.Ordinal)) return index;
-        return -1;
     }
 }

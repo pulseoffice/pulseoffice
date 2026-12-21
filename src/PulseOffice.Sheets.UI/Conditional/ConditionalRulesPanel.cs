@@ -35,7 +35,6 @@ public sealed class ConditionalRulesPanel : UserControl
     private readonly IConditionalRuleEditing _editing;
     private readonly ConditionalEditorServices _services;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly ListBox _list = new();
     private readonly PanelActionBar _actions;
     private readonly IconChoiceGroup _scope;
@@ -58,10 +57,10 @@ public sealed class ConditionalRulesPanel : UserControl
         [
             new IconChoice("selection", string.Empty, texts.Format("conditional.scope.selection", selection().ToString())),
             new IconChoice("sheet", string.Empty, texts["conditional.scope.sheet"]),
-        ], null, _metrics, texts["conditional.scope"], _rules.Any(Covers) ? 0 : 1, showLabels: true);
+        ], null, texts["conditional.scope"], _rules.Any(Covers) ? 0 : 1, showLabels: true);
         _scope.SelectionChanged += (_, _) => Refresh(-1);
 
-        _actions = new PanelActionBar(services.Icons, _metrics,
+        _actions = new PanelActionBar(services.Icons,
         [
             new PanelAction(ActionNew, "panel.style.new", texts["conditional.action.new"]),
             new PanelAction(ActionEdit, "panel.style.edit", texts["conditional.action.edit"]),
@@ -111,28 +110,27 @@ public sealed class ConditionalRulesPanel : UserControl
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
 
         _empty.Text = texts["conditional.empty"];
-        _empty.FontSize = _metrics.FontSize;
+        _empty.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         _empty.TextWrapping = TextWrapping.Wrap;
-        _empty.Margin = new Thickness(_metrics.SpacingMedium);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium));
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var frame = new Border
         {
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             Child = new Grid { Children = { _list, _empty } },
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
 
-        var hint = new TextBlock { Text = texts["conditional.order.hint"], FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+        var hint = new TextBlock { Text = texts["conditional.order.hint"], TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         Content = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
-            Margin = new Thickness(_metrics.SpacingSmall),
             Children = { _scope, _actions, frame, hint },
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall));
         AutomationProperties.SetName(this, texts["conditional.rules"]);
         Refresh(_visible.Count > 0 ? 0 : -1);
     }
@@ -282,14 +280,14 @@ public sealed class ConditionalRulesPanel : UserControl
     {
         var preview = new ConditionalRulePreview(_services.Painting, _texts["conditional.sample"]) { Rule = rule, Width = 56, Height = 28 };
         var description = _services.Catalog.Describe(rule, _texts);
-        var title = new TextBlock { Text = description, FontSize = _metrics.FontSize, TextTrimming = TextTrimming.CharacterEllipsis };
-        var range = new TextBlock { Text = _texts.Format("conditional.appliesToValue", rule.RangeText), FontSize = _metrics.FontSizeSmall, TextTrimming = TextTrimming.CharacterEllipsis }
+        var title = new TextBlock { Text = description, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        var range = new TextBlock { Text = _texts.Format("conditional.appliesToValue", rule.RangeText), TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        var stop = new CheckBox { Content = _texts["conditional.stopShort"], IsChecked = rule.StopIfTrue, FontSize = _metrics.FontSizeSmall };
+        var stop = new CheckBox { Content = _texts["conditional.stopShort"], IsChecked = rule.StopIfTrue }.Sized(CheckBox.FontSizeProperty, m => m.FontSizeSmall);
         AutomationProperties.SetName(stop, _texts["condition.stopIfTrue"]);
         ToolTip.SetTip(stop, _texts["condition.stopIfTrue"]);
         stop.Click += (_, _) => ToggleStop(index);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = _metrics.SpacingSmall, Margin = new Thickness(0, 2) };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 2) }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         grid.Children.Add(preview);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { title, range, stop } };
         Grid.SetColumn(text, 1);

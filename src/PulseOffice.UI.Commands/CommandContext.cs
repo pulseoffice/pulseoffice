@@ -21,10 +21,12 @@ public enum SelectionKind
     Comment = 1 << 12,
     Field = 1 << 13,
     PivotTable = 1 << 14,
+    Media = 1 << 15,
+    Slicer = 1 << 16,
 
     AnyText = TextCaret | TextRange,
     AnyCell = Cell | CellRange | Row | Column,
-    AnyObject = Shape | Image | Chart | Frame,
+    AnyObject = Shape | Image | Chart | Frame | Media | Slicer,
 }
 
 [Flags]

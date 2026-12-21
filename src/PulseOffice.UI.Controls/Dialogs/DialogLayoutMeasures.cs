@@ -4,6 +4,8 @@ public static class DialogLayoutMeasures
 {
     public const double LabelMaxWidth = 190;
 
+    public const double CharacterWidth = 12 * 0.6;
+
     public const double MinimumEditorWidth = 150;
 
     public const double EditorWidth = 220;

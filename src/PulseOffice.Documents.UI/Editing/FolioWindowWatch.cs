@@ -24,7 +24,7 @@ internal sealed class FolioWindowWatch
         var editors = windows.Select(window => window.Target?.Editor).OfType<FolioEditor>().ToHashSet();
         foreach (var gone in _watched.Except(editors).ToList()) Unwatch(gone);
         foreach (var added in editors.Except(_watched).ToList()) Watch(added);
-        foreach (var window in windows) _write(window);
+        foreach (var window in windows.OrderBy(window => window.Target is not null)) _write(window);
     }
 
     private void Watch(FolioEditor editor)

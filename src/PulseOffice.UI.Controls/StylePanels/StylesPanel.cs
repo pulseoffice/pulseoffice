@@ -25,7 +25,6 @@ public sealed class StylesPanel : UserControl
     private readonly StylesPanelModel _model;
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly StylePreviewPainter _painter;
     private readonly PanelChoiceBox _families;
     private readonly Button _filter;
@@ -39,32 +38,31 @@ public sealed class StylesPanel : UserControl
     private bool _filling;
     private IReadOnlyList<StyleRow>? _rendered;
 
-    public StylesPanel(IStylesPanelSource source, StylesPanelServices services, InterfaceDensity density = InterfaceDensity.Compact)
+    public StylesPanel(IStylesPanelSource source, StylesPanelServices services)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         ArgumentNullException.ThrowIfNull(services);
         _texts = services.Texts;
         _icons = services.Icons;
-        _metrics = DesignTokens.For(density);
-        _painter = new StylePreviewPainter(_metrics, fonts: services.Fonts);
+        _painter = new StylePreviewPainter(fonts: services.Fonts);
         _model = new StylesPanelModel(source, services.Recents);
 
-        _families = new PanelChoiceBox(_icons, _metrics) { Tip = _texts["styles.panel.family"] };
+        _families = new PanelChoiceBox(_icons) { Tip = _texts["styles.panel.family"] };
         _families.Chosen += (_, key) => _model.Choose(key);
 
         _filter = new Button
         {
-            Width = _metrics.ControlHeight + 2,
-            Height = _metrics.ControlHeight + 2,
             Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = Icon("panel.filter"),
-        };
+        }
+            .Sized(Button.WidthProperty, m => m.ControlHeight + 2)
+            .Sized(Button.HeightProperty, m => m.ControlHeight + 2);
         _filter.Classes.Add("ribbon");
         _filter.Click += (_, _) => OpenFilterMenu();
 
-        _search = new PanelSearchBox(_icons, _metrics, _texts["styles.panel.filter"]);
+        _search = new PanelSearchBox(_icons, _texts["styles.panel.filter"]);
         _search.TextChanged += (_, _) => _model.SetSearch(_search.Text);
         _search.Descend += (_, _) => FocusList();
         _search.Submitted += (_, _) =>
@@ -73,8 +71,8 @@ public sealed class StylesPanel : UserControl
             _model.Apply();
         };
 
-        _empty.FontSize = _metrics.FontSizeSmall;
-        _empty.Margin = new Thickness(_metrics.SpacingMedium, _metrics.SpacingLarge);
+        _empty.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
+        _empty.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingLarge));
         _empty.VerticalAlignment = VerticalAlignment.Top;
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
@@ -93,7 +91,7 @@ public sealed class StylesPanel : UserControl
         _list.ContextMenu = new ContextMenu();
         _list.ContextMenu.Opening += (_, _) => FillContextMenu(_list.ContextMenu);
 
-        _actions = new PanelActionBar(_icons, _metrics,
+        _actions = new PanelActionBar(_icons,
         [
             new PanelAction("new", "panel.style.new", _texts["styles.panel.new.tip"]),
             new PanelAction("update", "panel.style.update", _texts["styles.panel.update.tip"]),
@@ -104,7 +102,7 @@ public sealed class StylesPanel : UserControl
 
         BuildConfirm();
 
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         Grid.SetColumn(_filter, 1);
         top.Children.Add(_families);
         top.Children.Add(_filter);
@@ -112,12 +110,12 @@ public sealed class StylesPanel : UserControl
         var layout = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto,Auto"),
-            RowSpacing = _metrics.SpacingSmall,
-            Margin = new Thickness(0, _metrics.SpacingSmall, 0, 0),
-        };
-        _failure.FontSize = _metrics.FontSizeSmall;
+        }
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall)
+            .Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        _failure.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _failure.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
-        Control[] rows = [top, _search, new PanelListFrame(_metrics, _list, _empty), _confirm, _failure, _actions];
+        Control[] rows = [top, _search, new PanelListFrame(_list, _empty), _confirm, _failure, _actions];
         for (var i = 0; i < rows.Length; i++)
         {
             Grid.SetRow(rows[i], i);
@@ -328,7 +326,7 @@ public sealed class StylesPanel : UserControl
 
     private void BuildConfirm()
     {
-        _confirmText.FontSize = _metrics.FontSizeSmall;
+        _confirmText.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _confirmText.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         var delete = new Button { Content = _texts["styles.panel.delete"] };
         delete.Classes.Add("dialogPrimary");
@@ -344,21 +342,21 @@ public sealed class StylesPanel : UserControl
             _model.CancelDelete();
             FocusList();
         };
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall, HorizontalAlignment = HorizontalAlignment.Right };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         buttons.Children.Add(cancel);
         buttons.Children.Add(delete);
-        var stack = new StackPanel { Spacing = _metrics.SpacingSmall };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         stack.Children.Add(_confirmText);
         stack.Children.Add(buttons);
         _confirm.Child = stack;
-        _confirm.Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall + 2);
-        _confirm.CornerRadius = new CornerRadius(_metrics.RadiusTight + 2);
+        _confirm.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall + 2));
+        _confirm.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight + 2));
         _confirm.BorderThickness = new Thickness(1);
         _confirm.Themed(Border.BorderBrushProperty, Palette.Keys.Danger).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
     }
 
     private Control Icon(string key) =>
         _icons.Find(key) is { } geometry
-            ? new IconView(geometry, _metrics.IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-            : new Border { Width = _metrics.IconSize, Height = _metrics.IconSize };
+            ? new IconView(geometry, m => m.IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+            : new Border().Sized(Border.WidthProperty, m => m.IconSize).Sized(Border.HeightProperty, m => m.IconSize);
 }

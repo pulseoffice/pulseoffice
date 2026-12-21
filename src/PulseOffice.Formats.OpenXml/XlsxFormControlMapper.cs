@@ -34,9 +34,12 @@ public sealed class XlsxFormControlMapper(ISheetPlacement placement)
         return sheet.Objects
             .Where(item => item.Content is FormControlObject)
             .OrderBy(item => item.ZOrder)
-            .Select(item => new DrawnControl(item, (FormControlObject)item.Content, shapes.NextNumber()))
+            .Select(item => new DrawnControl(item, Stored((FormControlObject)item.Content), shapes.NextNumber()))
             .ToList();
     }
+
+    private FormControlObject Stored(FormControlObject form) =>
+        form is { ControlKind: FormControlKind.ListBox, Properties.Dropdown: true } ? form with { ControlKind = FormControlKind.ComboBox } : form;
 
     public IEnumerable<XElement> Shapes(Worksheet sheet, IReadOnlyList<DrawnControl> drawn, XlsxVmlShapes shapes)
     {
@@ -175,7 +178,7 @@ public sealed class XlsxFormControlMapper(ISheetPlacement placement)
             OffsetY = placement.OffsetY,
             Size = placement.Size,
             Anchoring = placement.Anchoring,
-            Content = new FormControlObject { Id = id, ControlKind = placement.Kind, Properties = properties },
+            Content = new FormControlObject { Id = id, ControlKind = placement.Kind, Properties = properties with { Dropdown = placement.Kind == FormControlKind.ComboBox } },
         });
     }
 
@@ -613,6 +616,7 @@ public sealed class XlsxFormControlFidelity
         ArgumentNullException.ThrowIfNull(form);
         var source = form.Properties;
         return !_standard.Contains(form.ControlKind)
+            || (form.ControlKind == FormControlKind.ListBox && source.Dropdown)
             || (source.Items.Count > 0 && source.SourceRange is null)
             || source.Value.SelectedIndices.Count > 1
             || source.Value.Text is not null

@@ -233,9 +233,8 @@ public sealed class CommandSurfaceFactory(
             Child = new TextBlock
             {
                 Text = title.ToUpperInvariant(),
-                FontSize = 10,
                 LetterSpacing = 0.6,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         },
     };
 
@@ -277,7 +276,7 @@ public sealed class CommandSurfaceFactory(
     {
         if (node.Command is { } command)
         {
-            var leaf = new NativeMenuItem(node.Segment)
+            var leaf = new NativeMenuItem(command.TitleKeyWhen is null ? node.Segment : registry.TitleOf(command, context))
             {
                 Gesture = NativeGesture(ParseGesture(command.DefaultGesture)),
                 IsEnabled = Available(command, context),

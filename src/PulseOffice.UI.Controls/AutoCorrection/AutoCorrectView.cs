@@ -43,7 +43,7 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
         _services = services ?? throw new ArgumentNullException(nameof(services));
         ArgumentNullException.ThrowIfNull(profile);
 
-        _chrome = new AutoCorrectChrome(services.Texts, services.Icons, DesignTokens.For(InterfaceDensity.Compact));
+        _chrome = new AutoCorrectChrome(services.Texts, services.Icons);
         _draft = services.Drafts.Create(profile);
         _pages =
         [
@@ -73,14 +73,13 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
 
     private Control Layout()
     {
-        var metrics = _chrome.Metrics;
         var navigation = new StackPanel { Spacing = 2, Width = NavigationWidth };
 
         for (var i = 0; i < _pages.Count; i++)
         {
             var index = i;
             var page = _pages[i];
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = metrics.SpacingMedium };
+            var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
             row.Children.Add(_chrome.Icon(page.IconKey, 16));
             row.Children.Add(new TextBlock { Text = Texts[page.TitleKey], VerticalAlignment = VerticalAlignment.Center });
 
@@ -89,16 +88,15 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
                 Content = row,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
-                Padding = new Thickness(metrics.SpacingSmall, 7),
                 BorderThickness = default,
-            };
+            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 7));
             button.Classes.Add("ribbon");
             button.Click += (_, _) => Select(index);
             _navigation.Add(button);
             navigation.Children.Add(button);
         }
 
-        var divider = new Border { Width = 1, Margin = new Thickness(metrics.SpacingLarge, 0) }
+        var divider = new Border { Width = 1 }.Sized(Border.MarginProperty, m => new Thickness(m.SpacingLarge, 0))
             .Themed(Border.BackgroundProperty, Palette.Keys.Border);
 
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -108,7 +106,7 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
         top.Children.Add(_languageRow);
 
         var main = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
-        _host.Margin = new Thickness(0, metrics.SpacingLarge, 0, 0);
+        _host.Sized(ContentControl.MarginProperty, m => new Thickness(0, m.SpacingLarge, 0, 0));
         Grid.SetRow(_host, 1);
         main.Children.Add(top);
         main.Children.Add(_host);
@@ -133,11 +131,11 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
         return new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _chrome.Metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(_chrome.Metrics.SpacingLarge, 0, 0, 0),
             Children = { _chrome.Icon("ui.language", 16), _language },
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge, 0, 0, 0));
     }
 
     private void Select(int index)

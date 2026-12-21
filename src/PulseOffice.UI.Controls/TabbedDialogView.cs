@@ -17,7 +17,6 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
     private readonly List<(string Title, Control Content)> _tabs = [];
     private readonly PageTabStrip _strip;
     private readonly Grid _host = new();
-    private readonly DesignTokens.Metrics _metrics;
     private readonly Func<object?> _collect;
     private readonly Func<Task<int?>>? _problemTabAsync;
 
@@ -29,15 +28,12 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
     public Control? Footer { get; private set; }
 
     public TabbedDialogView(
-        IReadOnlyList<DialogTab> tabs, Func<object?> collect, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact, int initialTab = 0, Func<Task<int?>>? problemTabAsync = null)
+        IReadOnlyList<DialogTab> tabs, Func<object?> collect, ITextCatalog texts, int initialTab = 0, Func<Task<int?>>? problemTabAsync = null)
     {
         ArgumentNullException.ThrowIfNull(tabs);
         _collect = collect ?? throw new ArgumentNullException(nameof(collect));
         _problemTabAsync = problemTabAsync;
         ArgumentNullException.ThrowIfNull(texts);
-
-        _metrics = DesignTokens.For(density);
 
         foreach (var tab in tabs)
         {
@@ -46,11 +42,11 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
             _host.Children.Add(content);
         }
 
-        _strip = new PageTabStrip(_metrics, [.. tabs.Select(tab => tab.Title)], initialTab);
+        _strip = new PageTabStrip([.. tabs.Select(tab => tab.Title)], initialTab);
         _strip.SelectionChanged += (_, index) => Show(index);
         _strip.IsVisible = tabs.Count > 1;
 
-        _host.Margin = new Thickness(0, tabs.Count > 1 ? _metrics.SpacingMedium : 0, 0, 0);
+        _host.Sized(Grid.MarginProperty, m => new Thickness(0, tabs.Count > 1 ? m.SpacingMedium : 0, 0, 0));
 
         Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))

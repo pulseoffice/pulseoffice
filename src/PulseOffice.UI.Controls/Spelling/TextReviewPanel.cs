@@ -19,19 +19,17 @@ public sealed class TextReviewPanel : UserControl
     private readonly ITextDecorationFactory _decorations;
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog _icons;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ContentControl _body = new();
 
     private readonly Action? _openDictionaries;
 
-    public TextReviewPanel(ITextReviewSession session, ITextCatalog texts, IIconCatalog icons, InterfaceDensity density = InterfaceDensity.Compact, Action? openDictionaries = null, ITextDecorationFactory? decorations = null)
+    public TextReviewPanel(ITextReviewSession session, ITextCatalog texts, IIconCatalog icons, Action? openDictionaries = null, ITextDecorationFactory? decorations = null)
     {
         _decorations = decorations ?? new TextDecorationFactory();
         _openDictionaries = openDictionaries;
         _session = session ?? throw new ArgumentNullException(nameof(session));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
-        _metrics = DesignTokens.For(density);
         Content = new ScrollViewer { Content = _body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Rebuild();
     }
@@ -111,9 +109,10 @@ public sealed class TextReviewPanel : UserControl
         {
             Text = _texts[_session.Pending is null ? "textReview.changed.cancelled" : "textReview.changed.recheck"],
             TextWrapping = TextWrapping.Wrap,
-            FontSize = _metrics.FontSizeSmall,
-            Margin = new Thickness(_metrics.SpacingMedium, _metrics.SpacingMedium, _metrics.SpacingMedium, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingMedium, m.SpacingMedium, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
         var stack = new StackPanel();
         stack.Children.Add(Notice);
         stack.Children.Add(content);
@@ -153,24 +152,24 @@ public sealed class TextReviewPanel : UserControl
         var word = new TextBlock
         {
             Text = finding.Word.Trim(),
-            FontSize = _metrics.FontSize + 4,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
             TextDecorations = _decorations.Underline(),
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 4);
         word.Themed(TextBlock.ForegroundProperty, grammar ? Palette.Keys.Info : Palette.Keys.Danger);
         AutomationProperties.SetName(word, finding.Word);
 
         var card = new Border
         {
-            Padding = new Thickness(_metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(_metrics.RadiusSoft),
             BorderThickness = new Thickness(1),
             Child = Stack(
                 Secondary(grammar ? _texts[$"grammar.rule.{finding.Rule}"] : _texts["textReview.notInDictionary"]),
                 word,
                 Secondary(finding.Where)),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken)
+            .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
         var suggestions = new ListBox
         {
@@ -212,7 +211,7 @@ public sealed class TextReviewPanel : UserControl
         var buttons = Paired(pairs);
 
         var list = finding.Suggestions.Count > 0
-            ? (Control)new PanelListFrame(_metrics, suggestions)
+            ? (Control)new PanelListFrame(suggestions)
             : Secondary(_texts["spelling.prompt.noSuggestions"]);
 
         var focus = finding.Suggestions.Count > 0 ? (Control)suggestions : Custom;
@@ -286,13 +285,13 @@ public sealed class TextReviewPanel : UserControl
         };
         list.AttachedToVisualTree += (_, _) => list.Focus();
 
-        var word = new TextBlock { Text = request.Word, FontSize = _metrics.FontSize + 4, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        var word = new TextBlock { Text = request.Word, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 4);
 
         return Stack(
             Heading(_texts[request.TitleKey]),
             word,
             Caption(_texts["thesaurus.synonyms"]),
-            new PanelListFrame(_metrics, list),
+            new PanelListFrame(list),
             Row(Action("apply", "textReview.replace", Choose, primary: true), Action("cancel", "prompt.cancel", _session.Dismiss)));
     }
 
@@ -314,7 +313,7 @@ public sealed class TextReviewPanel : UserControl
     {
         var list = new ListBox { MaxHeight = 360 };
         AutomationProperties.SetName(list, _texts["spelling.language"]);
-        var search = new PanelSearchBox(_icons, _metrics, _texts["textReview.language.search"]);
+        var search = new PanelSearchBox(_icons, _texts["textReview.language.search"]);
         var shown = new List<int>();
 
         void Fill()
@@ -358,7 +357,7 @@ public sealed class TextReviewPanel : UserControl
         return Stack(
             Heading(_texts[request.TitleKey]),
             search,
-            new PanelListFrame(_metrics, list),
+            new PanelListFrame(list),
             Row(Action("apply", "textReview.apply", Choose, primary: true), Action("cancel", "prompt.cancel", _session.Dismiss)));
     }
 
@@ -370,7 +369,7 @@ public sealed class TextReviewPanel : UserControl
         {
             Padding = new Thickness(5, 0),
             CornerRadius = new CornerRadius(4),
-            Child = new TextBlock { Text = choice.Code, FontSize = _metrics.FontSizeSmall }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            Child = new TextBlock { Text = choice.Code }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
         Grid.SetColumn(code, 1);
         grid.Children.Add(code);
@@ -384,9 +383,9 @@ public sealed class TextReviewPanel : UserControl
         {
             ColumnDefinitions = new ColumnDefinitions("*,*"),
             RowDefinitions = [.. pairs.Select(_ => new RowDefinition(GridLength.Auto))],
-            ColumnSpacing = _metrics.SpacingMedium,
-            RowSpacing = _metrics.SpacingMedium,
-        };
+        }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium)
+            .Sized(Grid.RowSpacingProperty, m => m.SpacingMedium);
         for (var row = 0; row < pairs.Count; row++)
         {
             var (left, right) = pairs[row];
@@ -415,8 +414,7 @@ public sealed class TextReviewPanel : UserControl
             VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            MinHeight = _metrics.ControlHeight + 2,
-        };
+        }.Sized(Button.MinHeightProperty, m => m.ControlHeight + 2);
         AutomationProperties.SetName(button, _texts[textKey]);
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");
         button.Click += (_, _) => run();
@@ -435,19 +433,19 @@ public sealed class TextReviewPanel : UserControl
 
     private StackPanel Stack(params Control[] children)
     {
-        var stack = new StackPanel { Spacing = _metrics.SpacingMedium };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         foreach (var child in children) stack.Children.Add(child);
         return stack;
     }
 
     private TextBlock Heading(string text) =>
-        new() { Text = text.TrimEnd('…'), FontSize = _metrics.FontSize + 1, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        new TextBlock { Text = text.TrimEnd('…'), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
 
     private TextBlock Caption(string text) =>
-        new TextBlock { Text = text.ToUpper(System.Globalization.CultureInfo.CurrentCulture), FontSize = _metrics.FontSizeSmall, FontWeight = FontWeight.SemiBold, LetterSpacing = 0.5 }
+        new TextBlock { Text = text.ToUpper(System.Globalization.CultureInfo.CurrentCulture), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.5 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private TextBlock Secondary(string text) =>
-        new TextBlock { Text = text, FontSize = _metrics.FontSizeSmall, TextWrapping = TextWrapping.Wrap }
+        new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

@@ -190,4 +190,32 @@ public sealed class RibbonCollapseTests
         Assert.Equal(new[] { "toggle" }, scene.Toggles);
         scene.Window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task A_press_outside_the_open_overlay_also_reaches_what_it_hits() => Session.Dispatch(() =>
+    {
+        var scene = Open();
+        var pressed = 0;
+        var target = new Button { Height = 40, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
+        target.Click += (_, _) => pressed++;
+        var root = (DockPanel)scene.Window.Content!;
+        root.Children.RemoveAt(1);
+        root.Children.Add(target);
+        scene.Ribbon.Collapsed = true;
+        Pump(scene.Window);
+
+        Click(scene, 0);
+        Assert.True(scene.Ribbon.OverlayOpen);
+        Click(scene, 0);
+        Assert.False(scene.Ribbon.OverlayOpen);
+        Click(scene, 1);
+        Assert.True(scene.Ribbon.OverlayOpen);
+        var point = target.TranslatePoint(new Point(20, 20), scene.Window)!.Value;
+        scene.Window.MouseDown(point, MouseButton.Left);
+        scene.Window.MouseUp(point, MouseButton.Left);
+        Pump(scene.Window);
+        Assert.False(scene.Ribbon.OverlayOpen);
+        Assert.Equal(1, pressed);
+        scene.Window.Close();
+    }, TestContext.Current.CancellationToken);
 }

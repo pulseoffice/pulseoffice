@@ -19,47 +19,42 @@ public sealed class NotificationHistoryView : Border
     private readonly IIconCatalog _icons;
     private readonly ITextCatalog _texts;
     private readonly INotificationActionRunner _runner;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly NotificationLook _look = new();
     private readonly StackPanel _rows;
     private readonly Button _clear;
 
     public NotificationHistoryView(
-        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner,
-        InterfaceDensity density = InterfaceDensity.Compact)
+        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner)
     {
         _history = history ?? throw new ArgumentNullException(nameof(history));
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
-        _metrics = DesignTokens.For(density);
 
         Width = 420;
         Margin = new Thickness(0, 0, ShadowRoom, ShadowRoom);
-        CornerRadius = new CornerRadius(_metrics.RadiusSoft);
+        this.Sized(NotificationHistoryView.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         BorderThickness = new Thickness(1);
         BoxShadow = BoxShadows.Parse("0 10 28 -6 #40101828");
         ClipToBounds = true;
         this.Themed(BackgroundProperty, Palette.Keys.SurfaceOverlay);
         this.Themed(BorderBrushProperty, Palette.Keys.Border);
 
-        _clear = new Button { Content = texts["notification.history.clear"], FontSize = _metrics.FontSizeSmall };
+        _clear = new Button { Content = texts["notification.history.clear"] }.Sized(Button.FontSizeProperty, m => m.FontSizeSmall);
         _clear.Classes.Add("dialogQuiet");
         _clear.Click += (_, _) => _history.Clear();
 
         var header = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Margin = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall, _metrics.SpacingSmall, _metrics.SpacingSmall),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall, m.SpacingSmall, m.SpacingSmall));
         header.Children.Add(new TextBlock
         {
             Text = texts["notification.history.title"].ToUpper(CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         Grid.SetColumn(_clear, 1);
         header.Children.Add(_clear);
 
@@ -111,10 +106,11 @@ public sealed class NotificationHistoryView : Border
             _rows.Children.Add(new TextBlock
             {
                 Text = _texts["notification.history.empty"],
-                FontSize = _metrics.FontSize,
-                Margin = new Thickness(_metrics.SpacingMedium, _metrics.SpacingLarge),
                 HorizontalAlignment = HorizontalAlignment.Center,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }
+                .Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+                .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingLarge))
+                .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
             return;
         }
 
@@ -137,26 +133,23 @@ public sealed class NotificationHistoryView : Border
         {
             Text = notification.Message,
             TextWrapping = TextWrapping.Wrap,
-            FontSize = _metrics.FontSize,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
-        var meta = new StackPanel { Orientation = Orientation.Horizontal, Spacing = _metrics.SpacingSmall };
+        var meta = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         meta.Children.Add(new TextBlock
         {
             Text = record.At.ToLocalTime().ToString("T", CultureInfo.CurrentCulture),
-            FontSize = _metrics.FontSizeSmall,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         if (record.Repeats > 1)
             meta.Children.Add(new TextBlock
             {
                 Text = _texts.Format("notification.history.repeats", record.Repeats),
-                FontSize = _metrics.FontSizeSmall,
-            }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var text = new StackPanel { Spacing = 2, Children = { message, meta } };
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = _metrics.SpacingSmall + 2 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall + 2);
         grid.Children.Add(glyph);
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
@@ -166,9 +159,8 @@ public sealed class NotificationHistoryView : Border
             var run = new Button
             {
                 Content = action.LabelIn(_texts),
-                FontSize = _metrics.FontSizeSmall,
                 VerticalAlignment = VerticalAlignment.Top,
-            };
+            }.Sized(Button.FontSizeProperty, m => m.FontSizeSmall);
             run.Classes.Add("dialogQuiet");
             run.Click += (_, _) => _runner.Run(action);
             Grid.SetColumn(run, 2);
@@ -177,9 +169,8 @@ public sealed class NotificationHistoryView : Border
 
         return new Border
         {
-            Padding = new Thickness(_metrics.SpacingMedium, _metrics.SpacingSmall + 2),
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = grid,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall + 2)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 }

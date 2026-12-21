@@ -82,10 +82,95 @@ public sealed class Round266XlsxPivotGroupTests
     }
 
     [Fact]
-    public void A_grouping_with_hidden_items_is_still_declared()
+    public void Hidden_items_of_a_grouping_come_back_and_are_not_declared()
     {
-        var workbook = Pivoted(Key(DateGrouping.Months) with { ExcludedValues = ["2024-01"] }, AcrossYears);
+        var calendar = Pivoted(Key(DateGrouping.Months) with { ExcludedValues = ["2024-01"] }, AcrossYears);
+        var parts = Pivoted(Key(DateGrouping.Months) with { DatePartOnly = true, ExcludedValues = ["02"] }, AcrossYears);
+        var ranges = Pivoted(Key(interval: 10) with { ExcludedValues = ["10-20"] }, 3, 14, 27);
 
-        Assert.Contains(new XlsxSpreadsheetWriter().CheckFidelity(workbook).Losses, loss => loss.Code == "XLSX030");
+        foreach (var (workbook, hidden) in new[] { (calendar, "2024-01"), (parts, "02"), (ranges, "10-20") })
+        {
+            Assert.DoesNotContain(new XlsxSpreadsheetWriter().CheckFidelity(workbook).Losses, loss => loss.Code == "XLSX030");
+            using var stream = Written(workbook);
+            var field = Assert.Single(Assert.Single(new XlsxReader().Read(stream).Value!.Pivots).In(PivotArea.Row));
+            Assert.Equal([hidden], field.ExcludedValues);
+            Assert.Equal(workbook.Pivots[0].Fields[0].DatePartOnly, field.DatePartOnly);
+        }
+    }
+
+    private static PivotField[] Levels(params PivotField[] levels) => [.. levels.Select((level, order) => level with { AreaOrder = order })];
+
+    private static Workbook Leveled(double[] keys, params PivotField[] levels)
+    {
+        var workbook = Pivoted(levels[0], keys);
+        workbook.Pivots[0] = workbook.Pivots[0] with { Fields = [.. Levels(levels), workbook.Pivots[0].Fields[^1]] };
+        return workbook;
+    }
+
+    private static PivotDefinition Back(Workbook workbook)
+    {
+        using var stream = Written(workbook);
+        return Assert.Single(new XlsxReader().Read(stream).Value!.Pivots);
+    }
+
+    [Fact]
+    public void Several_date_levels_are_fields_of_their_own()
+    {
+        var years = Key(DateGrouping.Years) with { DatePartOnly = true, DisplayName = "Years", CollapsedItems = ["2025"] };
+        var months = Key(DateGrouping.Months) with { DatePartOnly = true };
+        var back = Back(Leveled(AcrossYears, years, months));
+
+        var rows = back.In(PivotArea.Row).ToList();
+        Assert.Equal([DateGrouping.Years, DateGrouping.Months], rows.Select(field => field.DateGrouping));
+        Assert.Equal(["Years", "Key"], rows.Select(field => field.Label));
+        Assert.All(rows, field => Assert.Equal(0, field.SourceColumnIndex));
+        Assert.Equal(["2025"], rows[0].CollapsedItems);
+        Assert.Empty(rows[1].CollapsedItems);
+    }
+
+    [Fact]
+    public void Groups_of_groups_are_written_over_the_level_below_and_come_back()
+    {
+        var inner = Key() with { DisplayName = "Key2", ManualGroups = [new PivotItemGroup("Low", ["1", "2"])] };
+        var outer = Key() with { DisplayName = "Key3", ManualGroups = [new PivotItemGroup("Most", ["1", "2", "3"])] };
+        var workbook = Leveled([1, 2, 3, 4], outer, inner, Key());
+
+        using (var stream = Written(workbook))
+        using (var document = SpreadsheetDocument.Open(stream, false))
+        {
+            var cache = document.WorkbookPart!.PivotTableCacheDefinitionParts.Single().PivotCacheDefinition!.CacheFields!.Elements<CacheField>().ToList();
+            Assert.Equal(["Key", "Amount", "Key2", "Key3"], cache.Select(field => field.Name!.Value));
+            Assert.Equal(2u, cache[0].FieldGroup!.ParentId!.Value);
+            Assert.Equal((0u, 3u), (cache[2].FieldGroup!.Base!.Value, cache[2].FieldGroup!.ParentId!.Value));
+            Assert.Equal(2u, cache[3].FieldGroup!.Base!.Value);
+            Assert.Equal([0u, 0u, 1u], cache[3].FieldGroup!.GetFirstChild<DiscreteProperties>()!.Elements<FieldItem>().Select(item => item.Val!.Value));
+        }
+
+        var rows = Back(workbook).In(PivotArea.Row).ToList();
+        Assert.Equal(["Key3", "Key2", "Key"], rows.Select(field => field.Label));
+        Assert.Equal(outer.ManualGroups, rows[0].ManualGroups);
+        Assert.Equal(inner.ManualGroups, rows[1].ManualGroups);
+        Assert.Empty(rows[2].ManualGroups);
+    }
+
+    [Fact]
+    public void Date_ranges_hidden_unplaced_fields_and_date_formats_cross()
+    {
+        var workbook = Pivoted(Key() with { Area = PivotArea.Unused, ExcludedValues = ["45306"] }, AcrossYears);
+        workbook.Sheets[0].SetStyle(new CellAddress(1, 0), workbook.Styles.Intern(PulseOffice.Sheets.Styling.CellStyle.Default with { NumberFormatId = 14 }));
+        workbook.Pivots[0] = workbook.Pivots[0] with { DateRanges = [new PivotDateRange("Key", new DateOnly(2024, 1, 1), new DateOnly(2024, 6, 30))] };
+
+        using (var stream = Written(workbook))
+        using (var document = SpreadsheetDocument.Open(stream, false))
+        {
+            var cache = document.WorkbookPart!.PivotTableCacheDefinitionParts.Single().PivotCacheDefinition!.CacheFields!.Elements<CacheField>().First();
+            Assert.Equal(14u, cache.NumberFormatId!.Value);
+            Assert.Equal(3, cache.SharedItems!.Elements<DateTimeItem>().Count());
+        }
+
+        var back = Back(workbook);
+        Assert.Equal(workbook.Pivots[0].DateRanges, back.DateRanges);
+        var field = Assert.Single(back.Fields, field => field.Area == PivotArea.Unused);
+        Assert.Equal(["45306"], field.ExcludedValues);
     }
 }

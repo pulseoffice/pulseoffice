@@ -19,14 +19,46 @@ public sealed class OdfRangeLinkCodec
             new XAttribute(Office + "dde-application", Application),
             new XAttribute(Office + "dde-topic", Topic(link.Source)),
             new XAttribute(Office + "dde-item", Item(link)),
-            new XAttribute(Office + "automatic-update", "false"));
+            new XAttribute(Office + "automatic-update", link.Refresh.IsAutomatic ? "true" : "false"),
+            link.Refresh.IsAutomatic || link.Digest is not null ? new XAttribute(XNamespace.Xmlns + "prl", Pulse) : null,
+            State(link));
     }
 
     public SheetRangeLink? FromDde(XElement? source)
     {
         if (source is null || (string?)source.Attribute(Office + "dde-topic") is not { Length: > 0 } topic
             || (string?)source.Attribute(Office + "dde-item") is not { Length: > 0 } item) return null;
-        return Parse(SourcePath(topic), item);
+        return Stated(Parse(SourcePath(topic), item), source);
+    }
+
+    public XElement Mark(XElement node, EmbeddedObject content)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentNullException.ThrowIfNull(content);
+        if (content.RangeLink is { } link)
+            foreach (var attribute in Attributes(link)) node.SetAttributeValue(attribute.Name, attribute.Value);
+        return node;
+    }
+
+    public EmbeddedObject Read(EmbeddedObject content, XElement node)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        return FromAttributes(node) is { } link ? content with { RangeLink = link } : content;
+    }
+
+    private IEnumerable<XAttribute> State(SheetRangeLink link)
+    {
+        if (link.Refresh.IsAutomatic) yield return new XAttribute(Pulse + "refresh", link.Refresh.Token);
+        if (link.Digest is { Length: > 0 } digest) yield return new XAttribute(Pulse + "digest", digest);
+    }
+
+    private SheetRangeLink? Stated(SheetRangeLink? link, XElement element)
+    {
+        if (link is null) return null;
+        var refresh = (string?)element.Attribute(Pulse + "refresh") is { } token ? RangeLinkRefresh.Parse(token)
+            : (string?)element.Attribute(Office + "automatic-update") == "true" ? RangeLinkRefresh.OnOpen
+            : RangeLinkRefresh.Manual;
+        return link with { Refresh = refresh, Digest = (string?)element.Attribute(Pulse + "digest") };
     }
 
     public IEnumerable<XAttribute> Attributes(SheetRangeLink link)
@@ -35,13 +67,14 @@ public sealed class OdfRangeLinkCodec
         yield return new XAttribute(XNamespace.Xmlns + "prl", Pulse);
         yield return new XAttribute(Pulse + "source", Topic(link.Source));
         yield return new XAttribute(Pulse + "item", Item(link));
+        foreach (var attribute in State(link)) yield return attribute;
     }
 
     public SheetRangeLink? FromAttributes(XElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
         return (string?)element.Attribute(Pulse + "source") is { Length: > 0 } source && (string?)element.Attribute(Pulse + "item") is { Length: > 0 } item
-            ? Parse(SourcePath(source), item)
+            ? Stated(Parse(SourcePath(source), item), element)
             : null;
     }
 

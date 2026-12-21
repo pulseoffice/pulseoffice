@@ -94,7 +94,7 @@ public sealed class BorderGallerySlot : RibbonSlot
         layout.Children.Add(Context.Caption(Context.Texts["ribbon.border.colour"]));
 
         var palette = new ColorPaletteView(
-            Spec.Palette(), Context.PaletteLabels("ribbon.colour.automatic", more: false), _colour, Context.Metrics);
+            Spec.Palette(), Context.PaletteLabels("ribbon.colour.automatic", more: false), _colour);
 
         palette.Chosen += (_, colour) =>
         {

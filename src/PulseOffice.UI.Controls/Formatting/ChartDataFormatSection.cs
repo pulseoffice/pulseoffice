@@ -19,11 +19,11 @@ public sealed class ChartDataFormatSection : StackPanel
     private readonly bool _ready;
     private string _shownRange;
 
-    public ChartDataFormatSection(ChartBinding binding, ChartEditorFields fields, DesignTokens.Metrics metrics)
+    public ChartDataFormatSection(ChartBinding binding, ChartEditorFields fields)
     {
         _binding = binding;
         _fields = fields;
-        Spacing = metrics.SpacingSmall;
+        this.Sized(ChartDataFormatSection.SpacingProperty, m => m.SpacingSmall);
         var settings = binding.Settings;
         var source = binding.Source;
         var hasRange = settings.SourceRange is not null && source.RangeValidator is not null;
@@ -35,10 +35,10 @@ public sealed class ChartDataFormatSection : StackPanel
             Avalonia.Automation.AutomationProperties.SetName(_range, fields.Texts["chart.range"]);
             _range.TextChanged += (_, _) => RangeChanged();
             _rangeError.Text = fields.Texts["status.analysis.badReference"];
-            _rangeError.FontSize = metrics.FontSizeSmall;
+            _rangeError.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
             _rangeError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
             Children.Add(fields.Label("chart.range"));
-            Children.Add(RangeRow(metrics));
+            Children.Add(RangeRow());
             Children.Add(_rangeError);
         }
         _shownRange = RangeText;
@@ -54,7 +54,7 @@ public sealed class ChartDataFormatSection : StackPanel
 
         if (source.SeriesRanges is { } editing && (settings.SourceRange is not null || settings.SeriesSources is not null))
         {
-            _seriesRanges = new ChartSeriesRanges(editing, fields.Texts, metrics);
+            _seriesRanges = new ChartSeriesRanges(editing, fields.Texts);
             _seriesRanges.Show(settings, binding.Data(settings), perSeries: true);
             _seriesRanges.Edited += (_, _) => Apply("series");
             Children.Add(fields.Label("chart.seriesRanges"));
@@ -94,11 +94,11 @@ public sealed class ChartDataFormatSection : StackPanel
         if (valid) _binding.Change($"data.{field}", Edited);
     }
 
-    private Control RangeRow(DesignTokens.Metrics metrics)
+    private Control RangeRow()
     {
         if (_binding.Source.RangePicker is not { } picker || _binding.Source.RangeValidator is not { } validator) return _range;
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingSmall };
-        var pick = new PulseOffice.UI.Controls.References.ReferencePickButton(picker, _fields.Texts, metrics);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
+        var pick = new PulseOffice.UI.Controls.References.ReferencePickButton(picker, _fields.Texts);
         pick.Click += async (_, _) =>
         {
             var chosen = await picker.PickAsync(new PulseOffice.UI.Controls.References.ReferencePickRequest(

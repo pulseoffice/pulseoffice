@@ -45,7 +45,7 @@ public sealed class SheetStructure : ISheetStructure
         new LayoutPart(), new BreaksPart(), new FrozenPanesPart(), new CellsPart(), new NeighbourFormatPart(), new FormulasPart(),
         new NamesPart(), new ObjectsPart(anchoring), new FormLinksPart(), new ChartLinksPart(), new RulesPart(), new ValidationsPart(), new ConditionsElsewherePart(),
         new CommentsPart(), new PrintRangesPart(), new PrintTitlesPart(), new MergesPart(), new GroupsPart(), new FiltersPart(), new ExternalDataPart(),
-        new QueryBindingsPart(), new PivotsPart(), new SparklinesPart(), new ScenariosPart(), new LabelsPart(), new TrackedChangesPart(),
+        new QueryBindingsPart(), new PivotsPart(), new SparklinesPart(), new ScenariosPart(), new SolverPart(), new LabelsPart(), new TrackedChangesPart(),
     ];
 
     public void InsertRows(CalculationEngine engine, int sheetIndex, int index, int count) =>
@@ -200,6 +200,7 @@ internal sealed class StructureShift(StructureChange change)
             return opening >= Limit ? null : (opening, Math.Min(last >= change.Index ? last + change.Count : last, Limit - 1));
         }
 
+        if (last < change.Index) return (first, last);
         if (first >= change.Index && last <= Last) return null;
 
         var start = first > Last ? first - change.Count : Math.Min(first, change.Index);

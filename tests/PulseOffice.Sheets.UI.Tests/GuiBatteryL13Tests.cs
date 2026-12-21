@@ -154,7 +154,7 @@ public sealed class GuiBatteryL13Tests
     public void A_right_to_left_sheet_mirrors_pointer_and_screen_coordinates()
     {
         var workbook = Workbook.CreateDefault();
-        var viewport = new GridViewport(Engines.Create(workbook), DesignTokens.For(InterfaceDensity.Compact), 0,
+        var viewport = new GridViewport(Engines.Create(workbook), 0,
             () => new Size(1000, 400), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
         var cell = viewport.CellRect(new CellAddress(0, 0));
 

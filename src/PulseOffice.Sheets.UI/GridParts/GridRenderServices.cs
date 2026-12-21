@@ -13,6 +13,8 @@ internal sealed class GridRenderServices
 
     public ChartRenderer ChartRenderer { get; set; } = new();
 
+    public PulseOffice.UI.Controls.Slicers.ISlicerRenderer SlicerRenderer { get; set; } = new PulseOffice.UI.Controls.Slicers.SlicerRenderer();
+
     public ICellOverflow Overflow { get; set; } = new CellOverflow();
 
     public ICellTextPlacement TextPlacement { get; set; } = new CellTextPlacement();

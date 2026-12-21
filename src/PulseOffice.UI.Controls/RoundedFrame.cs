@@ -9,13 +9,13 @@ public sealed class RoundedFrame : Border
 {
     private const double Line = 1;
 
-    public RoundedFrame(Control child, double radius)
+    public RoundedFrame(Control child, Func<DesignTokens.Metrics, double> radius)
     {
         ArgumentNullException.ThrowIfNull(child);
         BorderThickness = new Thickness(Line);
-        CornerRadius = new CornerRadius(radius);
         Content = child;
-        Child = new Border { CornerRadius = new CornerRadius(Math.Max(0, radius - Line)), ClipToBounds = true, Child = child };
+        Child = new Border { ClipToBounds = true, Child = child }.Sized(CornerRadiusProperty, m => new CornerRadius(Math.Max(0, radius(m) - Line)));
+        this.Sized(CornerRadiusProperty, m => new CornerRadius(radius(m)));
         this.Themed(BorderBrushProperty, Palette.Keys.Border);
     }
 

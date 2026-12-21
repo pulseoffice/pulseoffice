@@ -35,7 +35,7 @@ public sealed class ColumnLineFields
     private readonly ComboBox _position;
     private readonly List<DialogRow> _rows = [];
 
-    public ColumnLineFields(ColumnLine initial, DialogSection section, ITextCatalog texts, DesignTokens.Metrics metrics, Action edited)
+    public ColumnLineFields(ColumnLine initial, DialogSection section, ITextCatalog texts, Action edited)
     {
         ArgumentNullException.ThrowIfNull(initial);
         ArgumentNullException.ThrowIfNull(section);
@@ -45,13 +45,13 @@ public sealed class ColumnLineFields
         _style = Choice(texts["page.columns.lineStyle"],
             [texts["page.columns.solid"], texts["border.dotted"], texts["border.dashed"], texts["border.double"]],
             Math.Max(0, Array.IndexOf(Styles, initial.Style)), edited);
-        _width = new NumberBox(new NumberEntry(new NumericBounds(0.05, ColumnLine.LargestWidth), false, culture), initial.Width, metrics, boxWidth: 64);
+        _width = new NumberBox(new NumberEntry(new NumericBounds(0.05, ColumnLine.LargestWidth), false, culture), initial.Width, boxWidth: 64);
         AutomationProperties.SetName(_width, texts["page.columns.lineWidth"]);
         _width.ValueCommitted += (_, _) => edited();
-        _colour = new ColorFieldControl(initial.ColorHex, false, texts, metrics);
+        _colour = new ColorFieldControl(initial.ColorHex, false, texts);
         AutomationProperties.SetName(_colour, texts["page.columns.lineColour"]);
         _colour.Changed += (_, _) => edited();
-        _height = new NumberBox(new NumberEntry(new NumericBounds(1, 100), true, culture), Math.Clamp(initial.HeightPercent, 1, 100), metrics, boxWidth: 64);
+        _height = new NumberBox(new NumberEntry(new NumericBounds(1, 100), true, culture), Math.Clamp(initial.HeightPercent, 1, 100), boxWidth: 64);
         AutomationProperties.SetName(_height, texts["page.columns.lineHeight"]);
         _height.ValueCommitted += (_, _) => edited();
         _position = Choice(texts["page.columns.linePosition"],

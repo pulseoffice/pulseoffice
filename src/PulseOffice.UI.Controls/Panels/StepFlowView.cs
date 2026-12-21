@@ -22,7 +22,6 @@ public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwn
     private readonly IReadOnlyList<FlowStep> _steps;
     private readonly Func<Task<object?>> _finish;
     private readonly ITextCatalog _texts;
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ContentControl _strip = new();
     private readonly ContentControl _body = new();
     private readonly DialogFooter _footer;
@@ -31,21 +30,19 @@ public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwn
     private readonly Button _done;
     private bool _moving;
 
-    public StepFlowView(IReadOnlyList<FlowStep> steps, string finishLabel, Func<Task<object?>> finish, ITextCatalog texts,
-        InterfaceDensity density = InterfaceDensity.Compact, int start = 0)
+    public StepFlowView(IReadOnlyList<FlowStep> steps, string finishLabel, Func<Task<object?>> finish, ITextCatalog texts, int start = 0)
     {
         ArgumentNullException.ThrowIfNull(steps);
         if (steps.Count == 0) throw new ArgumentException("A flow needs at least one step.", nameof(steps));
         _steps = steps;
         _finish = finish ?? throw new ArgumentNullException(nameof(finish));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        _metrics = DesignTokens.For(density);
-        _footer = new DialogFooter(density)
+        _footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["dialog.step.back"], () => Go(Current - 1), out _back)
             .WithAction(texts["dialog.step.next"], () => _ = AdvanceAsync(), out _next, primary: true)
             .WithAction(finishLabel, () => _ = FinishAsync(), out _done, primary: true);
-        _strip.Margin = new Avalonia.Thickness(0, 0, 0, _metrics.SpacingMedium);
+        _strip.Sized(ContentControl.MarginProperty, m => new Avalonia.Thickness(0, 0, 0, m.SpacingMedium));
         DockPanel.SetDock(_strip, Dock.Top);
         Content = new DockPanel
         {
@@ -134,7 +131,7 @@ public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwn
     private void Show(int step)
     {
         Current = step;
-        _strip.Content = new StepStrip([.. _steps.Select(entry => entry.Title)], step, _metrics, _texts["dialog.step.accessible"], Go, wrap: true);
+        _strip.Content = new StepStrip([.. _steps.Select(entry => entry.Title)], step, _texts["dialog.step.accessible"], Go, wrap: true);
         _body.Content = _steps[step].Body;
         AutomationProperties.SetName(this, string.Format(System.Globalization.CultureInfo.CurrentCulture,
             _texts["dialog.step.accessible"], step + 1, _steps.Count, _steps[step].Title));

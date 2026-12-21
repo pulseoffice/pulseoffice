@@ -29,7 +29,9 @@ public sealed class PivotGrouping(Func<double, DateTime>? serialToDate = null) :
     {
 
         if (field.DateGrouping != DateGrouping.None && value.TryCoerceToNumber(out var serial) && serial is > MinimumSerial and < MaximumSerial)
-            return DateKey(_serialToDate(serial), field.DateGrouping);
+            return field.DatePartOnly
+                ? DatePartKey(_serialToDate(serial), field.DateGrouping)
+                : DateKey(_serialToDate(serial), field.DateGrouping);
 
         if (field.NumericGroupInterval is { } interval && interval > 0
             && value.TryCoerceToNumber(out var number))
@@ -61,6 +63,18 @@ public sealed class PivotGrouping(Func<double, DateTime>? serialToDate = null) :
     private const double MaximumSerial = 2958466;
 
     private readonly NumericBins _bins = new();
+
+    private static string DatePartKey(DateTime moment, DateGrouping grouping) => grouping switch
+    {
+        DateGrouping.Years => moment.ToString("yyyy", CultureInfo.InvariantCulture),
+        DateGrouping.Quarters => string.Create(CultureInfo.InvariantCulture, $"T{(moment.Month - 1) / 3 + 1}"),
+        DateGrouping.Months => moment.ToString("MM", CultureInfo.InvariantCulture),
+        DateGrouping.Days => moment.ToString("MM-dd", CultureInfo.InvariantCulture),
+        DateGrouping.Hours => moment.ToString("HH", CultureInfo.InvariantCulture),
+        DateGrouping.Minutes => moment.ToString("mm", CultureInfo.InvariantCulture),
+        DateGrouping.Seconds => moment.ToString("ss", CultureInfo.InvariantCulture),
+        _ => moment.ToString("O", CultureInfo.InvariantCulture),
+    };
 
     private static string DateKey(DateTime moment, DateGrouping grouping) => grouping switch
     {

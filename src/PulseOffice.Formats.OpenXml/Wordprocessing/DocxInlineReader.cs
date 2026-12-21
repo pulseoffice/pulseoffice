@@ -94,6 +94,8 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
 
         public string? NativeData { get; set; }
 
+        public int ResultMarks { get; set; }
+
         public string? OpenForm { get; set; }
 
         public string? FormShown { get; set; }
@@ -499,6 +501,7 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
                         collector.InInstruction = false;
                         collector.Field = Locked(fields.WithNativeData(fields.Parse(Resolved(collector).Text), collector.NativeData), collector.FieldLocked);
                         collector.FieldEmitted = false;
+                        collector.ResultMarks = collector.Marks.Count;
                         OpenForm(collector);
                         if (fields.HyperlinkTarget(Resolved(collector).Text) is { } target)
                         {
@@ -532,6 +535,7 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
                             }
                             if (indexEntries.Read(resolved.Text, collector.Length, collector.Context) is { } complexEntry)
                                 collector.Marks.Add(complexEntry);
+                            if (!collector.InInstruction && LinkPictures(resolved.Text, collector)) collector.Field = null;
                             EmptyField(collector);
                             collector.Instruction.Clear();
                             collector.InInstruction = false;
@@ -634,6 +638,21 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
 
     private void Alternate(AlternateContent alternate, Collector collector) =>
         Object(AlternateObject(alternate, collector, collector.ParagraphId), collector);
+
+    private readonly OoxmlRangeLinkMapper _rangeLinks = new();
+
+    private bool LinkPictures(string instruction, Collector collector)
+    {
+        if (_rangeLinks.FromInstruction(instruction) is not { } link) return false;
+        var found = false;
+        foreach (var mark in collector.Marks.Skip(collector.ResultMarks).OfType<ObjectMark>())
+        {
+            if (collector.Context.Document.Objects.Find(mark.ObjectId) is not { Content: EmbeddedContent { Value: PulseOffice.Drawing.Assets.RasterImageObject or PulseOffice.Drawing.Assets.VectorGraphicObject } picture } item) continue;
+            found = true;
+            if (picture.Value.RangeLink is null) collector.Context.Document.Objects.Exchange(item.CopyAs(item.Id, item.Anchor, picture.With(picture.Value with { RangeLink = link })));
+        }
+        return found;
+    }
 
     private void Object(AnchoredObject? item, Collector collector)
     {

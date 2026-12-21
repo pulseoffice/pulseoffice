@@ -27,23 +27,21 @@ public sealed class FormSectionsPanel : UserControl, ILivePreviewContent, IDialo
     private readonly FormValuesFeed _feed = new();
     private bool _confirming;
 
-    public FormSectionsPanel(string title, IReadOnlyList<FormTab> sections, ITextCatalog texts, InterfaceDensity density = InterfaceDensity.Compact)
+    public FormSectionsPanel(string title, IReadOnlyList<FormTab> sections, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(sections);
         ArgumentNullException.ThrowIfNull(texts);
-        var metrics = DesignTokens.For(density);
-        var stack = new StackPanel { Spacing = metrics.SpacingSmall };
+        var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         var heading = new TextBlock
         {
             Text = title,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, metrics.SpacingSmall),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
+        }.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
         stack.Children.Add(heading);
         foreach (var section in sections)
         {
-            var panel = new FormPromptView(section.Explanation, section.Fields, texts, density) { ShowButtons = false };
+            var panel = new FormPromptView(section.Explanation, section.Fields, texts) { ShowButtons = false };
             _feed.Attach(panel);
             _panels.Add(panel);
             var expander = new Expander
@@ -60,7 +58,7 @@ public sealed class FormSectionsPanel : UserControl, ILivePreviewContent, IDialo
         }
         _feed.Changed += (_, _) => PreviewChanged?.Invoke(this, EventArgs.Empty);
         AutomationProperties.SetName(this, title);
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], () => _ = ConfirmAsync(), primary: true);
         Content = stack;

@@ -17,14 +17,14 @@ internal sealed class ShellStatusZoom
     private readonly StatusZoomButton _button;
     private readonly StatusZoomSlider _slider;
 
-    public ShellStatusZoom(IStatusZoomSource source, CommandSurfaceFactory surfaces, Func<CommandContext> context, IIconCatalog icons, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public ShellStatusZoom(IStatusZoomSource source, CommandSurfaceFactory surfaces, Func<CommandContext> context, IIconCatalog icons, ITextCatalog texts)
     {
         _source = source;
         _surfaces = surfaces;
         _context = context;
-        _button = new StatusZoomButton(icons, texts["zoom.title"], metrics);
+        _button = new StatusZoomButton(icons, texts["zoom.title"]);
         _button.Click += (_, _) => Execute(null);
-        _slider = new StatusZoomSlider(texts, metrics);
+        _slider = new StatusZoomSlider(texts);
         _slider.ZoomRequested += (_, percent) =>
         {
             Execute(percent);

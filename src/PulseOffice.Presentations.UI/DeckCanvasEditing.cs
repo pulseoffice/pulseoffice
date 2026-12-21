@@ -104,10 +104,7 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
             Path = ready.Path,
             Style = ready.Filled
                 ? PulseOffice.Drawing.Shapes.ShapeStyle.Default
-                : PulseOffice.Drawing.Shapes.ShapeStyle.Default with
-                {
-                    Fill = PulseOffice.Drawing.Shapes.ShapeStyle.Default.Fill with { Kind = PulseOffice.Drawing.Shapes.ShapeFillKind.None },
-                },
+                : PulseOffice.Drawing.Shapes.ShapeStyle.Unfilled,
         };
 
         var element = new ObjectElement { Id = freeform.Id, Bounds = ready.Bounds, ZOrder = _state.Current.Elements.Count, Content = freeform };

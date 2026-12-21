@@ -12,9 +12,9 @@ namespace PulseOffice.Sheets.UI.Analysis;
 
 public sealed record PivotFormulaField(string Key, string Label, string Initial, IReadOnlyList<string> Headers) : CustomFormField(Key, Label)
 {
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var editor = new PivotFormulaEditor(this, texts, metrics);
+        var editor = new PivotFormulaEditor(this, texts);
         return new FormFieldEditor(editor, () => editor.Formula);
     }
 }
@@ -23,7 +23,7 @@ public sealed class PivotFormulaEditor : UserControl
 {
     private readonly TextBox _box;
 
-    public PivotFormulaEditor(PivotFormulaField field, ITextCatalog texts, DesignTokens.Metrics metrics)
+    public PivotFormulaEditor(PivotFormulaField field, ITextCatalog texts)
     {
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(texts);
@@ -34,7 +34,7 @@ public sealed class PivotFormulaEditor : UserControl
         foreach (var header in field.Headers)
         {
             var name = header;
-            var chip = new Button { Content = header, Padding = new Thickness(8, 2), FontSize = metrics.FontSizeSmall + 0.5 };
+            var chip = new Button { Content = header, Padding = new Thickness(8, 2) }.Sized(Button.FontSizeProperty, m => m.FontSizeSmall + 0.5);
             chip.Classes.Add("dialogQuiet");
             AutomationProperties.SetName(chip, texts.Format("pivot.calculated.insertField", header));
             ToolTip.SetTip(chip, texts.Format("pivot.calculated.insertField", header));
@@ -43,9 +43,9 @@ public sealed class PivotFormulaEditor : UserControl
             chips.Children.Add(chip);
         }
 
-        var caption = new TextBlock { Text = texts["pivot.calculated.fields"], FontSize = metrics.FontSizeSmall, VerticalAlignment = VerticalAlignment.Center }
+        var caption = new TextBlock { Text = texts["pivot.calculated.fields"], VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        Content = new StackPanel { Spacing = metrics.SpacingSmall, Children = { _box, caption, chips } };
+        Content = new StackPanel { Children = { _box, caption, chips } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
     }
 
     public List<Button> Chips { get; } = [];

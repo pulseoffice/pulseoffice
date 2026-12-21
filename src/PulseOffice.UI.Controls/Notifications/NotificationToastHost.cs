@@ -23,7 +23,6 @@ public sealed class NotificationToastHost : Panel
         IIconCatalog icons,
         ITextCatalog texts,
         INotificationActionRunner runner,
-        InterfaceDensity density = InterfaceDensity.Compact,
         Func<NotificationEntry, bool>? shows = null)
     {
         _center = center ?? throw new ArgumentNullException(nameof(center));
@@ -33,16 +32,14 @@ public sealed class NotificationToastHost : Panel
 
         _shows = shows;
 
-        var metrics = DesignTokens.For(density);
-
         _stack = new StackPanel
         {
             Orientation = Orientation.Vertical,
-            Spacing = metrics.SpacingSmall,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(metrics.SpacingLarge, 0, metrics.SpacingLarge, metrics.StatusBarHeight + metrics.SpacingMedium),
-        };
+        }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingLarge, 0, m.SpacingLarge, m.StatusBarHeight + m.SpacingMedium));
 
         Children.Add(_stack);
     }

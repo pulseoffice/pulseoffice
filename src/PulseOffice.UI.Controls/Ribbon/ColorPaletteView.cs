@@ -14,22 +14,18 @@ public sealed class ColorPaletteView : UserControl
 {
     private const double SwatchSize = 18;
 
-    private readonly DesignTokens.Metrics _metrics;
-
     public event EventHandler<RibbonColor>? Chosen;
 
     public event EventHandler? MoreRequested;
 
     private bool _marked;
 
-    public ColorPaletteView(RibbonPalette palette, ColorPaletteLabels labels, string? current, DesignTokens.Metrics metrics)
+    public ColorPaletteView(RibbonPalette palette, ColorPaletteLabels labels, string? current)
     {
         ArgumentNullException.ThrowIfNull(palette);
         ArgumentNullException.ThrowIfNull(labels);
 
-        _metrics = metrics;
-
-        var layout = new StackPanel { Spacing = metrics.SpacingSmall, MinWidth = 10 * (SwatchSize + 3) };
+        var layout = new StackPanel { MinWidth = 10 * (SwatchSize + 3) }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var none = Wide(labels.None, () => Chosen?.Invoke(this, new RibbonColor(null)), None());
         if (current is null)
@@ -134,37 +130,36 @@ public sealed class ColorPaletteView : UserControl
     private TextBlock Caption(string text) => new TextBlock
     {
         Text = text.ToUpperInvariant(),
-        FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
         LetterSpacing = 0.6,
-        Margin = new Thickness(0, _metrics.SpacingSmall / 2, 0, 0),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }
+        .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
+        .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall / 2, 0, 0))
+        .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private Button Wide(string text, Action click, Control? glyph)
     {
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = _metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (glyph is not null) content.Children.Add(glyph);
 
         content.Children.Add(new TextBlock
         {
             Text = text,
-            FontSize = _metrics.FontSize,
             VerticalAlignment = VerticalAlignment.Center,
-        });
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
 
         var button = new Button
         {
             Content = content,
-            Height = _metrics.ControlHeight,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-            Padding = new Thickness(_metrics.SpacingSmall, 0),
-        };
+        }
+            .Sized(Button.HeightProperty, m => m.ControlHeight)
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 0));
 
         button.Classes.Add("ribbon");
         button.Click += (_, _) => click();

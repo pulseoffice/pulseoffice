@@ -25,7 +25,7 @@ public sealed class SidePanelIconTabsTests(HeadlessDesktopSession desktop)
         var texts = new TextCatalog(language);
         var icons = new PanelIcons();
         var titles = Pages.Select(page => texts[$"panel.{page}.title"]).ToList();
-        var tabs = new PageTabStrip(Metrics);
+        var tabs = new PageTabStrip();
         var window = new Window { Width = 256, Height = 100, Content = tabs };
         window.Show();
         Dispatcher.UIThread.RunJobs();
@@ -56,7 +56,7 @@ public sealed class SidePanelIconTabsTests(HeadlessDesktopSession desktop)
         var icons = new PanelIcons();
         string[] pages = [.. Pages, .. Pages.Take(3)];
         var titles = pages.Select(page => texts[$"panel.{page}.title"]).ToList();
-        var tabs = new PageTabStrip(Metrics);
+        var tabs = new PageTabStrip();
         var window = new Window { Width = 256, Height = 100, Content = tabs };
         window.Show();
         tabs.Show(titles, 3, [.. pages.Select(page => icons.Find($"panel.page.{page}"))]);

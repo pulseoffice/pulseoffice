@@ -18,6 +18,7 @@ public sealed class ObjectSelectionKinds : IObjectSelectionKinds
         RasterImageObject or VectorGraphicObject => SelectionKind.Image,
         ChartDefinition => SelectionKind.Chart,
         DataTableObject => SelectionKind.Table | SelectionKind.Shape,
+        PulseOffice.Document.Slicers.DataFilterObject => SelectionKind.Slicer,
         _ => SelectionKind.Shape,
     };
 }

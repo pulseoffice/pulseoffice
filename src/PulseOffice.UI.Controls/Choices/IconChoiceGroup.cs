@@ -24,19 +24,17 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
 
     private readonly IReadOnlyList<IconChoice> _choices;
     private readonly ExclusiveChoices _group = new();
-    private readonly DesignTokens.Metrics _metrics;
     private readonly ILabelWidth _widths;
     private readonly bool _sized;
     private readonly int _columns;
 
     public IconChoiceGroup(
-        IReadOnlyList<IconChoice> choices, IIconCatalog? icons, DesignTokens.Metrics metrics,
+        IReadOnlyList<IconChoice> choices, IIconCatalog? icons,
         string accessibleName, int selected = 0, bool showLabels = false, int columns = 0, ILabelWidth? widths = null)
     {
         _widths = widths ?? new LabelWidth(new ThemeInterfaceFont());
         ArgumentNullException.ThrowIfNull(choices);
         _choices = choices;
-        _metrics = metrics;
         _columns = showLabels ? columns : 0;
         _sized = showLabels && columns == 0;
 
@@ -47,19 +45,18 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
         {
             var item = new ToggleButton
             {
-                MinWidth = columns > 0 && showLabels
-                    ? Math.Ceiling(_widths.WidestWord(choice.Label, metrics.FontSize) + Chrome) + 2
-                    : metrics.ControlHeight + 4,
-                Height = columns > 0 || showLabels ? double.NaN : metrics.ControlHeight,
-                MinHeight = metrics.ControlHeight,
-                Padding = new Thickness(showLabels ? metrics.SpacingSmall : 0, showLabels ? 2 : 0),
-                CornerRadius = new CornerRadius(metrics.RadiusTight),
                 BorderThickness = new Thickness(0),
                 HorizontalContentAlignment = columns > 0 || showLabels ? HorizontalAlignment.Left : HorizontalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Content = Face(choice, icons, metrics, showLabels, wraps: columns > 0 || showLabels),
-            };
+                Content = Face(choice, icons, showLabels, wraps: columns > 0 || showLabels),
+            }.Sized(ToggleButton.MinWidthProperty, m => columns > 0 && showLabels
+                    ? Math.Ceiling(_widths.WidestWord(choice.Label, m.FontSize) + Chrome(m)) + 2
+                    : m.ControlHeight + 4)
+                .Sized(ToggleButton.HeightProperty, m => columns > 0 || showLabels ? double.NaN : m.ControlHeight)
+                .Sized(ToggleButton.MinHeightProperty, m => m.ControlHeight)
+                .Sized(ToggleButton.PaddingProperty, m => new Thickness(showLabels ? m.SpacingSmall : 0, showLabels ? 2 : 0))
+                .Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
             item.Classes.Add("iconChoice");
             _group.Add(item, choice.Label);
             row.Children.Add(item);
@@ -72,10 +69,9 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
         {
             Padding = new Thickness(2),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(metrics.RadiusTight + 2),
             HorizontalAlignment = HorizontalAlignment.Left,
             Child = row,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight + 2)).Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         AutomationProperties.SetName(this, accessibleName);
@@ -86,11 +82,13 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
     public event EventHandler<int>? SelectionChanged;
 
     public double NaturalWidth =>
-        _sized ? Math.Ceiling(_choices.Sum(choice => _widths.Of(choice.Label, _metrics.FontSize) + Chrome)) + FrameAllowance
+        _sized ? Math.Ceiling(_choices.Sum(choice => _widths.Of(choice.Label, Metrics.FontSize) + Chrome(Metrics))) + FrameAllowance
         : _columns > 0 ? Math.Min(_columns, _choices.Count) * (Items.Max(item => item.MinWidth) + SegmentPanel.Gap) + FrameAllowance
         : 0;
 
-    private double Chrome => 3 * _metrics.SpacingSmall + _metrics.IconSize + SegmentPanel.Gap;
+    private DesignTokens.Metrics Metrics => InterfaceMetrics.GetCurrent(this);
+
+    private double Chrome(DesignTokens.Metrics metrics) => 3 * metrics.SpacingSmall + metrics.IconSize + SegmentPanel.Gap;
 
     public IReadOnlyList<ToggleButton> Items => _group.Items;
 
@@ -118,10 +116,10 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
         if (index >= 0) SelectedIndex = index;
     }
 
-    private static Control Face(IconChoice choice, IIconCatalog? icons, DesignTokens.Metrics metrics, bool showLabel, bool wraps)
+    private static Control Face(IconChoice choice, IIconCatalog? icons, bool showLabel, bool wraps)
     {
         Control? glyph = !string.IsNullOrEmpty(choice.Icon) && icons?.Find(choice.Icon) is { } geometry
-            ? new IconView(geometry, metrics.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+            ? new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
             : null;
 
         if (glyph is null || showLabel)
@@ -129,15 +127,14 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
             var label = new TextBlock
             {
                 Text = choice.Label,
-                FontSize = metrics.FontSize,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = wraps ? Avalonia.Media.TextWrapping.Wrap : Avalonia.Media.TextWrapping.NoWrap,
-            };
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
             if (glyph is null) return label;
             glyph.VerticalAlignment = VerticalAlignment.Center;
             var face = new DockPanel { Children = { glyph, label } };
             DockPanel.SetDock(glyph, Dock.Left);
-            glyph.Margin = new Thickness(0, 0, metrics.SpacingSmall, 0);
+            glyph.Sized(Control.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0));
             return face;
         }
 
@@ -152,9 +149,9 @@ public sealed record IconChoiceField(string Key, string Label, IReadOnlyList<Ico
 
     public int Columns { get; init; }
 
-    public override FormFieldEditor Create(ITextCatalog texts, DesignTokens.Metrics metrics)
+    public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var group = new IconChoiceGroup(Choices, Icons, metrics, Label, Initial, ShowLabels, Columns);
+        var group = new IconChoiceGroup(Choices, Icons, Label, Initial, ShowLabels, Columns);
         return new FormFieldEditor(group, () => Math.Max(group.SelectedIndex, 0)) { Observe = changed => group.SelectionChanged += (_, _) => changed() };
     }
 }

@@ -90,6 +90,18 @@ internal sealed class ControlCanvas(
         Text(text, area.Deflate(new Thickness(6, 2)), TextAlignment.Left);
     }
 
+    public void DropDown()
+    {
+        context.DrawRectangle(palette.Field, new Pen(palette.Border), bounds, Radius, Radius);
+        Text(Display, bounds.Deflate(new Thickness(6, 2, 24, 2)), TextAlignment.Left);
+
+        var centre = new Point(bounds.Right - 14, bounds.Y + (bounds.Height / 2));
+        var pen = new Pen(palette.Muted, 1.4);
+        var tip = new Point(centre.X, centre.Y + 2);
+        context.DrawLine(pen, new Point(centre.X - 4, centre.Y - 2), tip);
+        context.DrawLine(pen, tip, new Point(centre.X + 4, centre.Y - 2));
+    }
+
     public void Button(string text, Rect area)
     {
         context.DrawRectangle(palette.Surface, new Pen(palette.Border), area, Radius, Radius);
@@ -218,6 +230,12 @@ internal sealed class ListPainter : ControlPainter
 
     public override void Paint(ControlCanvas canvas)
     {
+        if (canvas.Control.Dropdown)
+        {
+            canvas.DropDown();
+            return;
+        }
+
         var bounds = canvas.Bounds;
         canvas.Context.DrawRectangle(canvas.Palette.Field, new Pen(canvas.Palette.Border), bounds, ControlCanvas.Radius, ControlCanvas.Radius);
 
@@ -236,17 +254,7 @@ internal sealed class ComboPainter : ControlPainter
 {
     public override FormControlKind Kind => FormControlKind.ComboBox;
 
-    public override void Paint(ControlCanvas canvas)
-    {
-        var bounds = canvas.Bounds;
-        canvas.Field(canvas.Display, bounds);
-
-        var centre = new Point(bounds.Right - 14, bounds.Y + (bounds.Height / 2));
-        var pen = new Pen(canvas.Palette.Muted, 1.4);
-        var tip = new Point(centre.X, centre.Y + 2);
-        canvas.Context.DrawLine(pen, new Point(centre.X - 4, centre.Y - 2), tip);
-        canvas.Context.DrawLine(pen, tip, new Point(centre.X + 4, centre.Y - 2));
-    }
+    public override void Paint(ControlCanvas canvas) => canvas.DropDown();
 }
 
 internal sealed class SpinPainter : ControlPainter

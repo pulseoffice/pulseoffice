@@ -55,4 +55,27 @@ public sealed class ChoiceListSearchTests
         popup.Close();
         window.Close();
     }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task A_field_without_choices_is_typed_in_place_and_can_be_emptied() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var host = new Border { Width = 300, Height = 200 };
+        var window = new Window { Content = host };
+        window.Show();
+        var popup = new ChoiceListPopup(new ContainsChoiceListFilter(), "Search", acceptsTyped: true);
+        string? chosen = null;
+
+        popup.Show(host, new Rect(20, 60, 180, 30), [], null, value => chosen = value);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var box = popup.SearchBox!;
+        var field = host.PointToScreen(new Point(20, 60));
+        var typed = box.PointToScreen(default);
+
+        Assert.InRange(typed.Y - field.Y, 0, 8);
+        Assert.True(box.Bounds.Height >= 30, $"{box.Bounds}");
+        box.Text = string.Empty;
+        Assert.True(popup.HandleKey(Key.Enter));
+        Assert.Equal(string.Empty, chosen);
+        window.Close();
+    }, TestContext.Current.CancellationToken);
 }

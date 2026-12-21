@@ -27,38 +27,34 @@ public sealed class AboutView : UserControl, IDialogContent, IDialogFooterOwner
 
     public Control? Footer { get; }
 
-    public AboutView(AboutFacts facts, ITextCatalog texts, Func<string>? licence = null, Action<string>? open = null,
-        InterfaceDensity density = InterfaceDensity.Compact)
+    public AboutView(AboutFacts facts, ITextCatalog texts, Func<string>? licence = null, Action<string>? open = null)
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(texts);
 
-        var metrics = DesignTokens.For(density);
-        var layout = new StackPanel { Spacing = metrics.SpacingMedium };
+        var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
 
         layout.Children.Add(new TextBlock
         {
             Text = "PulseOffice",
-            FontSize = metrics.FontSize * 2,
             FontWeight = FontWeight.SemiBold,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize * 2).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary));
 
-        layout.Children.Add(Line(texts.Format("about.version", facts.Version), metrics, Palette.Keys.TextPrimary));
-        layout.Children.Add(Line(texts.Format("about.runtime", facts.Runtime, facts.System), metrics, Palette.Keys.TextSecondary));
+        layout.Children.Add(Line(texts.Format("about.version", facts.Version), Palette.Keys.TextPrimary));
+        layout.Children.Add(Line(texts.Format("about.runtime", facts.Runtime, facts.System), Palette.Keys.TextSecondary));
 
-        layout.Children.Add(Line(texts["about.licence"], metrics, Palette.Keys.TextPrimary));
+        layout.Children.Add(Line(texts["about.licence"], Palette.Keys.TextPrimary));
 
         var licenceText = new SelectableTextBlock
         {
-            FontSize = metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var licenceBox = new ScrollViewer { Content = licenceText, MaxHeight = 220, IsVisible = false };
         var actions = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal };
         if (licence is not null)
         {
-            var view = new Button { Content = texts["about.licence.view"], Margin = new Thickness(0, 0, metrics.SpacingSmall, metrics.SpacingSmall) };
+            var view = new Button { Content = texts["about.licence.view"] }.Sized(Button.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, m.SpacingSmall));
             view.Click += (_, _) =>
             {
                 licenceText.Text ??= licence();
@@ -69,7 +65,7 @@ public sealed class AboutView : UserControl, IDialogContent, IDialogFooterOwner
 
         foreach (var link in facts.Links)
         {
-            var button = new Button { Content = texts[link.TitleKey], Margin = new Thickness(0, 0, metrics.SpacingSmall, metrics.SpacingSmall) };
+            var button = new Button { Content = texts[link.TitleKey] }.Sized(Button.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, m.SpacingSmall));
             ToolTip.SetTip(button, link.Url);
             button.Click += (_, _) => open?.Invoke(link.Url);
             button.IsEnabled = open is not null;
@@ -82,34 +78,35 @@ public sealed class AboutView : UserControl, IDialogContent, IDialogFooterOwner
         layout.Children.Add(new TextBlock
         {
             Text = texts["about.credits"],
-            FontSize = metrics.FontSizeSmall,
             FontWeight = FontWeight.SemiBold,
-            Margin = new Thickness(0, metrics.SpacingMedium, 0, 0),
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
 
         var credits = new StackPanel { Spacing = 2 };
         foreach (var pack in facts.Credits)
-            credits.Children.Add(Line(pack.License.AttributionText ?? $"{pack.DisplayName} — {pack.License.Name}", metrics, Palette.Keys.TextSecondary));
+            credits.Children.Add(Line(pack.License.AttributionText ?? $"{pack.DisplayName} — {pack.License.Name}", Palette.Keys.TextSecondary));
         foreach (var component in facts.Components)
-            credits.Children.Add(Line($"{texts[component.NameKey]} — {component.Licence}", metrics, Palette.Keys.TextSecondary));
+            credits.Children.Add(Line($"{texts[component.NameKey]} — {component.Licence}", Palette.Keys.TextSecondary));
         layout.Children.Add(new Border
         {
             Child = credits,
-            Padding = new Thickness(metrics.SpacingMedium),
-            CornerRadius = new CornerRadius(metrics.RadiusTight),
-        }.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
+        }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium))
+            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
+            .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken));
 
         Content = new ScrollViewer { Content = layout, MaxHeight = 460 };
 
-        Footer = new DialogFooter(density)
+        Footer = new DialogFooter()
             .WithAction(texts["about.close"], () => Completed?.Invoke(this, null), primary: true);
     }
 
-    private TextBlock Line(string text, DesignTokens.Metrics metrics, string brush) =>
+    private TextBlock Line(string text, string brush) =>
         new TextBlock
         {
             Text = text,
-            FontSize = metrics.FontSize,
             TextWrapping = TextWrapping.Wrap,
-        }.Themed(TextBlock.ForegroundProperty, brush);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, brush);
 }

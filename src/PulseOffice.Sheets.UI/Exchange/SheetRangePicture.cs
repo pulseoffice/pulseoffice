@@ -15,19 +15,23 @@ namespace PulseOffice.Sheets.UI.Exchange;
 public interface ISheetRangePicture
 {
     ExchangeRepresentation? Capture(Workbook workbook, Worksheet sheet, CellRange range, CalculationEngine? engine);
+
+    ExchangeRepresentation? Vector(Workbook workbook, Worksheet sheet, CellRange range, CalculationEngine? engine);
 }
 
 public sealed class SheetRangePicture(
     ICellPresenter presenter,
     IHeaderFooterFields fields,
     ConditionalFormattingEvaluator conditional,
-    IPrintPageRasterizer rasterizer) : ISheetRangePicture
+    IPrintPageRasterizer rasterizer,
+    PulseOffice.Printing.Svg.ISvgPageWriter vectors) : ISheetRangePicture
 {
     private const double PixelsPerPoint = 2;
     private const double SmallestPixelsPerPoint = 0.75;
     private const double MaximumSide = 8192;
     private const double MaximumPixels = 16_000_000;
     private const long MaximumCells = 100_000;
+    private const long MaximumVectorCells = 10_000;
 
     private readonly Margins _margins = Margins.Uniform(Twip.FromPoints(1));
 
@@ -35,17 +39,30 @@ public sealed class SheetRangePicture(
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(sheet);
-        var width = sheet.Layout.ColumnOffset(range.End.Column + 1) - sheet.Layout.ColumnOffset(range.Start.Column);
-        var height = sheet.Layout.RowOffset(range.End.Row + 1) - sheet.Layout.RowOffset(range.Start.Row);
-        if (width.Value <= 0 || height.Value <= 0) return null;
-
-        var size = new DocumentSize(width + _margins.Horizontal, height + _margins.Vertical);
+        if (Extent(sheet, range) is not { } size) return null;
         var scale = Scale(size);
         if (scale < SmallestPixelsPerPoint || (long)range.RowCount * range.ColumnCount > MaximumCells)
             return new ExchangeRepresentation(ExchangeFlavor.Png, ReadOnlyMemory<byte>.Empty);
 
         var document = Document(workbook, sheet, range, size, engine);
         return new ExchangeRepresentation(ExchangeFlavor.Png, () => Dispatcher.UIThread.Invoke(() => rasterizer.Png(document, 0, scale))) { Size = size };
+    }
+
+    public ExchangeRepresentation? Vector(Workbook workbook, Worksheet sheet, CellRange range, CalculationEngine? engine)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentNullException.ThrowIfNull(sheet);
+        if ((long)range.RowCount * range.ColumnCount > MaximumVectorCells) return Capture(workbook, sheet, range, engine);
+        if (Extent(sheet, range) is not { } size) return null;
+        var document = Document(workbook, sheet, range, size, engine);
+        return new ExchangeRepresentation(ExchangeFlavor.Svg, () => System.Text.Encoding.UTF8.GetBytes(vectors.Page(document, 0))) { Size = size };
+    }
+
+    private DocumentSize? Extent(Worksheet sheet, CellRange range)
+    {
+        var width = sheet.Layout.ColumnOffset(range.End.Column + 1) - sheet.Layout.ColumnOffset(range.Start.Column);
+        var height = sheet.Layout.RowOffset(range.End.Row + 1) - sheet.Layout.RowOffset(range.Start.Row);
+        return width.Value <= 0 || height.Value <= 0 ? null : new DocumentSize(width + _margins.Horizontal, height + _margins.Vertical);
     }
 
     private double Scale(DocumentSize size)

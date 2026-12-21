@@ -60,4 +60,52 @@ public sealed class RichTextDirectionTests
         Assert.Equal(TextDirection.RightToLeft, formatter.ReadParagraph(turned, null).Direction);
         Assert.Equal(TextDirection.LeftToRight, formatter.ReadParagraph(text, null).Direction);
     }
+
+    private const double Frame = 6000;
+
+    private IReadOnlyList<(string Text, double Left, double Right)> Pieces(string text, TextParagraph shape) =>
+        [.. new TextFrameComposer(new ListLabels()).Compose(new RichText(PlaceholderRole.Body, [shape with { Text = text }]), new Rect(0, 0, Frame, 8000), new PlainTheme(), new TextFields(), 1.0)
+            .Lines[0].Segments.Where(segment => segment.Y == 0).Select(segment =>
+            {
+                var shown = text[segment.Start..segment.End];
+                var spaces = segment.Text.WidthIncludingTrailingWhitespace - segment.Text.Width;
+                return (shown.Trim(), segment.X + (segment.Text.FlowDirection == FlowDirection.RightToLeft ? spaces : 0), segment.X + segment.Text.WidthIncludingTrailingWhitespace);
+            })];
+
+    private TextFrameArea Area(TextParagraph paragraph) => new TextFrameGeometry().Area(new Rect(0, 0, Frame, 8000), new RichText(PlaceholderRole.Body, [paragraph]).Frame, 1);
+
+    [Fact]
+    public Task Tabbed_right_to_left_text_runs_from_the_right_edge_to_the_left() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var paragraph = new TextParagraph(string.Empty) { Direction = TextDirection.RightToLeft, FontSize = 12, MarginLeft = 20 };
+        var pieces = Pieces("אב\tגד", paragraph);
+
+        Assert.Equal(["אב", "גד"], pieces.Select(piece => piece.Text));
+        Assert.Equal(Area(paragraph).Inner.Width - 20 * ParagraphTypesetter.PointToTwip, pieces[0].Right, 1);
+        Assert.True(pieces[1].Right < pieces[0].Left);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Justified_right_to_left_words_run_leftwards_and_an_embedded_phrase_keeps_its_order() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var paragraph = new TextParagraph(string.Empty) { Direction = TextDirection.RightToLeft, FontSize = 12, Align = TextAlign.Justify };
+        var pieces = Pieces("אב red fox גד " + string.Join(' ', Enumerable.Repeat("הוזח", 30)), paragraph);
+        (string Text, double Left, double Right) Word(string text) => pieces.First(piece => piece.Text == text);
+
+        Assert.Equal(Area(paragraph).Inner.Width, Word("אב").Right, 1);
+        Assert.True(Word("אב").Left > Word("fox").Right);
+        Assert.True(Word("fox").Left > Word("red").Right);
+        Assert.True(Word("red").Left > Word("גד").Right);
+        Assert.Equal(0, pieces.Min(piece => piece.Left), 1);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task The_first_line_indent_of_a_right_to_left_paragraph_is_on_the_right() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var plain = Segment(new TextParagraph("שלום") { Direction = TextDirection.RightToLeft, FontSize = 12 });
+        var indented = Segment(new TextParagraph("שלום") { Direction = TextDirection.RightToLeft, FontSize = 12, Indent = 30 });
+
+        Assert.Equal(plain.X, indented.X, 3);
+        Assert.Equal(plain.Text.MaxTextWidth - 30 * ParagraphTypesetter.PointToTwip, indented.Text.MaxTextWidth, 3);
+    }, CancellationToken.None);
 }

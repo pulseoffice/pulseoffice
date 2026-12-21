@@ -19,7 +19,7 @@ public sealed class KeyCaptureBox : Border, IKeyCaptureTarget
     private readonly string _activePrompt;
     private string? _shown;
 
-    public KeyCaptureBox(IShortcutCapture capture, IGestureNotation notation, string idlePrompt, string activePrompt, DesignTokens.Metrics metrics)
+    public KeyCaptureBox(IShortcutCapture capture, IGestureNotation notation, string idlePrompt, string activePrompt)
     {
         _capture = capture ?? throw new ArgumentNullException(nameof(capture));
         _notation = notation ?? throw new ArgumentNullException(nameof(notation));
@@ -29,17 +29,16 @@ public sealed class KeyCaptureBox : Border, IKeyCaptureTarget
         Focusable = true;
         Avalonia.Automation.AutomationProperties.SetName(this, idlePrompt);
         Cursor = new Cursor(StandardCursorType.Hand);
-        MinHeight = metrics.ControlHeight + 6;
-        Padding = new Thickness(metrics.SpacingMedium, metrics.SpacingSmall);
-        CornerRadius = new CornerRadius(metrics.RadiusTight);
+        this.Sized(KeyCaptureBox.MinHeightProperty, m => m.ControlHeight + 6);
+        this.Sized(KeyCaptureBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
+        this.Sized(KeyCaptureBox.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         BorderThickness = new Thickness(1);
 
         _text = new TextBlock
         {
-            FontSize = metrics.FontSize + 1,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        };
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
 
         Child = _text;
 

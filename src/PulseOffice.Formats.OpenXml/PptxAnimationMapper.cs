@@ -38,15 +38,13 @@ public sealed class PptxAnimationMapper
 
     private readonly PptxMediaTiming _media = new();
 
-    private readonly MediaAutoPlay _autoPlay = new();
-
     private readonly PptxAnimationSound _sound = new();
 
     public P.Timing? ToTiming(Slide slide, IReadOnlyDictionary<string, uint> spidByElement, Func<string?, PptxSoundReference?>? sounds = null)
     {
         sounds ??= _ => null;
         var media = _media.Nodes(slide, spidByElement, 200000);
-        var animations = _autoPlay.Animations(slide);
+        var animations = slide.Animations;
         if (animations.Count == 0)
             return media.Length == 0 ? null : new P.Timing(
                 $"<p:timing xmlns:p=\"{PNs}\" xmlns:a=\"{ANs}\"><p:tnLst>" +
@@ -216,6 +214,8 @@ public sealed class PptxAnimationMapper
             node.SetAttributeValue("id", id++);
         foreach (var target in par.Descendants(p + "spTgt").ToList())
             target.SetAttributeValue("spid", spid);
+        foreach (var command in par.Descendants(p + "cmd").Select(node => node.Attribute("cmd")).OfType<System.Xml.Linq.XAttribute>())
+            command.Value = _codec.CommandToken(command.Value);
         _paragraphs.Target(par, effect.Paragraph);
         if (par.Element(p + "cTn") is { } head)
         {
@@ -267,7 +267,9 @@ public sealed class PptxAnimationMapper
                 TargetId = elementId,
                 Paragraph = targets.Count == 1 ? _paragraphs.Read(spTgt) : null,
                 Category = category,
-                Preset = _presets.FromOoxml(category, presetId.ToString(CultureInfo.InvariantCulture)),
+                Preset = category == AnimationCategory.Media && cTn.Descendants<P.Command>().FirstOrDefault()?.CommandName?.Value is { } command
+                    ? _codec.CommandName(command)
+                    : _presets.FromOoxml(category, presetId.ToString(CultureInfo.InvariantCulture)),
                 Subtype = _subtypes.FromOoxml(category, presetId, cTn.PresetSubtype?.Value ?? 0),
                 Trigger = cTn.NodeType?.Value switch
                 {

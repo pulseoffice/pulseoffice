@@ -54,16 +54,33 @@ internal static class LedgerDataComposition
         services.AddSingleton<IPivotFormulas, PivotFormulas>();
         services.AddSingleton<IPivotEngine, PivotEngine>();
         services.AddSingleton<IPivotRenderer, PivotRenderer>();
-        services.AddSingleton<IPivotSources, PivotSources>();
+        services.AddSingleton<IPivotSources>(_ => new SnapshotPivotSources(new PivotSources()));
+        services.AddSingleton<IPivotKeyColumns, PivotKeyColumns>();
+        services.AddSingleton<IPivotLevels, PivotLevels>();
         services.AddSingleton<IPivotChartLinks>(provider => new PivotChartLinks(
             provider.GetService<PulseOffice.Sheets.Engine.Operations.IChartSourceReferences>() ?? new PulseOffice.Sheets.Engine.Operations.ChartSourceReferences(),
             provider.GetService<PulseOffice.Sheets.Engine.Operations.IChartDataExtractor>() ?? new PulseOffice.Sheets.Engine.Operations.ChartDataExtractor()));
-        services.AddSingleton<IPivotCoordinator, PivotCoordinator>();
+        services.AddSingleton<PivotCoordinator>();
+        services.AddSingleton<IPivotCoordinator>(provider => new ColumnFittingPivotCoordinator(
+            provider.GetRequiredService<PivotCoordinator>(), provider.GetRequiredService<PulseOffice.Sheets.Formatting.IColumnAutoWidth>()));
         services.AddSingleton<IPivotSheetLayout, PivotSheetLayout>();
         services.AddSingleton<IPivotItemFilters, PivotItemFilters>();
         services.AddSingleton<IPivotItemGrouping, PivotItemGrouping>();
         services.AddSingleton<IPivotUpdateCost, CalibratedPivotUpdateCost>(_ => new CalibratedPivotUpdateCost());
         services.AddSingleton<LedgerPivotCommands>();
+        services.AddSingleton<LedgerPivotLevelCommands>();
+        services.AddSingleton<Sheets.Pivot.Slicers.ISlicerFields, Sheets.Pivot.Slicers.SlicerFields>();
+        services.AddSingleton<Sheets.Pivot.Slicers.ISlicerTables, Sheets.Pivot.Slicers.SlicerTables>();
+        services.AddSingleton<Sheets.Pivot.Slicers.ISlicerItems, Sheets.Pivot.Slicers.SlicerItems>();
+        services.AddSingleton<Sheets.Pivot.Slicers.ISlicerFollower, Sheets.Pivot.Slicers.SlicerFollower>();
+        services.AddSingleton<Sheets.Pivot.Slicers.ISlicerFiltering, Sheets.Pivot.Slicers.SlicerFiltering>();
+        services.AddSingleton<UI.Controls.Slicers.ISlicerLayout, UI.Controls.Slicers.SlicerLayout>();
+        services.AddSingleton<UI.Controls.Slicers.ISlicerStyles>(_ => new UI.Controls.Slicers.SlicerStyles());
+        services.AddSingleton<Sheets.UI.Slicers.ILedgerSlicerActions, Sheets.UI.Slicers.LedgerSlicerActions>();
+        services.AddSingleton<Sheets.UI.Slicers.ILedgerSlicerInput, Sheets.UI.Slicers.LedgerSlicerInput>();
+        services.AddSingleton<Sheets.UI.Slicers.LedgerSlicerCommands>();
+        services.AddSingleton<IPivotPageTarget>(provider => provider.GetRequiredService<LedgerPivotCommands>());
+        services.AddSingleton<IPivotPageChoices, PivotPageChoices>();
 
         services.AddSingleton<ISheetStructure, SheetStructure>();
         services.AddSingleton<ISheetOutline, SheetOutline>();

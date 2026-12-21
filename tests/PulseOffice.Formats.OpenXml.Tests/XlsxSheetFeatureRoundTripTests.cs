@@ -126,13 +126,17 @@ public sealed class XlsxSheetFeatureRoundTripTests
     }
 
     [Fact]
-    public void LaProtezioneDelleModificheSiDichiaraPersa()
+    public void The_protection_of_recorded_changes_survives()
     {
         var source = Workbook.CreateDefault();
         source.Changes.IsProtected = true;
         source.Changes.ProtectionHash = WorkbookProtection.Hash("x");
 
-        Assert.Contains(new XlsxSpreadsheetWriter().CheckFidelity(source).Losses, loss => loss.Code == "XLSX032");
+        var read = RoundTrip(source).Changes;
+
+        Assert.True(read.IsProtected);
+        Assert.True(read.AcceptsProtection("x"));
+        Assert.False(read.AcceptsProtection("y"));
     }
 
     [Fact]

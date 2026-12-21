@@ -44,33 +44,45 @@ public sealed class SpellingMenu(
     public IReadOnlyList<ContextMenuChoice> Choices(Avalonia.Controls.TextBox box, Avalonia.Point pointer, string? language, Func<int, string> scope)
     {
         ArgumentNullException.ThrowIfNull(box);
-        PlaceCaret(box, pointer);
-        return Choices(box, language, scope);
+        if (IndexAt(box, pointer) is not { } index) return Choices(box, language, scope);
+        LeaveSelectionElsewhere(box, index);
+        return ChoicesAt(box, index, language, scope);
     }
 
-    private static void PlaceCaret(Avalonia.Controls.TextBox box, Avalonia.Point pointer)
+    private static void LeaveSelectionElsewhere(Avalonia.Controls.TextBox box, int index)
     {
-        if (box.SelectionStart != box.SelectionEnd) return;
-        if (Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(box).OfType<Avalonia.Controls.Presenters.TextPresenter>().FirstOrDefault() is not { } presenter) return;
-        if (Avalonia.VisualExtensions.TranslatePoint(box, pointer, presenter) is not { } local) return;
-        var hit = presenter.TextLayout.HitTestPoint(local);
-        var index = Math.Clamp(hit.TextPosition + (hit.IsTrailing ? 1 : 0), 0, box.Text?.Length ?? 0);
+        if (index >= Math.Min(box.SelectionStart, box.SelectionEnd) && index <= Math.Max(box.SelectionStart, box.SelectionEnd) && box.SelectionStart != box.SelectionEnd) return;
         box.SelectionStart = index;
         box.SelectionEnd = index;
         box.CaretIndex = index;
     }
 
+    private static int? IndexAt(Avalonia.Controls.TextBox box, Avalonia.Point pointer)
+    {
+        if (box.Parent is Text.Editing.InlineTextEditor { Frame: not null } inline)
+            return Avalonia.VisualExtensions.TranslatePoint(box, pointer, inline) is { } at ? inline.IndexAt(at) : null;
+        if (Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(box).OfType<Avalonia.Controls.Presenters.TextPresenter>().FirstOrDefault() is not { } presenter) return null;
+        if (Avalonia.VisualExtensions.TranslatePoint(box, pointer, presenter) is not { } local) return null;
+        var hit = presenter.TextLayout.HitTestPoint(local);
+        return Math.Clamp(hit.TextPosition + (hit.IsTrailing ? 1 : 0), 0, box.Text?.Length ?? 0);
+    }
+
     public IReadOnlyList<ContextMenuChoice> Choices(Avalonia.Controls.TextBox box, string? language, Func<int, string> scope)
     {
         ArgumentNullException.ThrowIfNull(box);
+        return ChoicesAt(box, box.CaretIndex, language, scope);
+    }
+
+    private IReadOnlyList<ContextMenuChoice> ChoicesAt(Avalonia.Controls.TextBox box, int index, string? language, Func<int, string> scope)
+    {
         ArgumentNullException.ThrowIfNull(scope);
         if (box.IsReadOnly || box.Text is not { Length: > 0 } text) return [];
-        var caret = Math.Clamp(box.CaretIndex, 0, text.Length);
+        var caret = Math.Clamp(index, 0, text.Length);
         var start = caret == 0 ? 0 : text.LastIndexOf('\n', caret - 1) + 1;
         var end = text.IndexOf('\n', caret) is var found and >= 0 ? found : text.Length;
         var paragraph = text[start..end].TrimEnd('\r');
-        var index = text[..start].Count(character => character == '\n');
-        return Choices(new SpellingSpot(paragraph, caret - start, language, scope(index), (word, replacement) =>
+        var line = text[..start].Count(character => character == '\n');
+        return Choices(new SpellingSpot(paragraph, caret - start, language, scope(line), (word, replacement) =>
         {
             box.SelectionStart = start + word.Start;
             box.SelectionEnd = start + word.End;

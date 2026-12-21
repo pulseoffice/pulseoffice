@@ -39,20 +39,18 @@ public sealed class MacroEventRow
         _choice = new ComboBox
         {
             Width = 220,
-            MinHeight = 30,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-        };
+        }.Sized(ComboBox.MinHeightProperty, m => m.ControlHeight + 4);
         _choice.ItemTemplate = new FuncDataTemplate<MacroChoice>((choice, _) => Present(choice));
         _choice.SelectionChanged += (_, _) => Choose();
         Avalonia.Automation.AutomationProperties.SetName(_choice, texts[slot.TitleKey]);
 
         _missing = new TextBlock
         {
-            FontSize = chrome.Metrics.FontSizeSmall,
             TextWrapping = TextWrapping.Wrap,
             IsVisible = false,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
 
         _edit = chrome.Quiet("ledger.comment.edit", texts["macroEvents.edit"], texts["macroEvents.edit.tip"],
             () => _ = _panel.EditAsync(_panel.Assignments.For(_slot.Key)));
@@ -101,9 +99,10 @@ public sealed class MacroEventRow
         _panel.Assignments.Assign(_slot.Key, _options[_choice.SelectedIndex].Name);
     }
 
+    private Thickness Indent(DesignTokens.Metrics metrics) => new(_dot.Width + metrics.SpacingSmall, 0, 0, 0);
+
     private Control Layout()
     {
-        var metrics = _chrome.Metrics;
         var texts = _chrome.Texts;
 
         var heading = new DockPanel();
@@ -111,10 +110,9 @@ public sealed class MacroEventRow
         heading.Children.Add(_dot);
         heading.Children.Add(_chrome.Title(texts[_slot.TitleKey]));
 
-        var indent = new Thickness(_dot.Width + metrics.SpacingSmall, 0, 0, 0);
         var description = _chrome.Description(texts[_slot.DescriptionKey]);
-        description.Margin = indent;
-        _missing.Margin = indent;
+        description.Sized(TextBlock.MarginProperty, Indent);
+        _missing.Sized(TextBlock.MarginProperty, Indent);
 
         var labels = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
         labels.Children.Add(heading);
@@ -124,31 +122,28 @@ public sealed class MacroEventRow
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall / 2,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _edit, _create, _remove },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);
 
         var right = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = metrics.SpacingSmall,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _choice, new Panel { Width = ActionsWidth, Children = { actions } } },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = metrics.SpacingLarge };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(right, 1);
         grid.Children.Add(labels);
         grid.Children.Add(right);
 
         return new Border
         {
-            Padding = new Thickness(metrics.SpacingLarge - 2, metrics.SpacingMedium),
             Background = Brushes.Transparent,
             Child = grid,
-        };
+        }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge - 2, m.SpacingMedium));
     }
 
     private Control Present(MacroChoice? choice) => choice switch

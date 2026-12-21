@@ -17,7 +17,7 @@ public sealed class FrozenPaneViewportTests
     {
         var engine = new ServiceCollection().AddSheetsEngine().BuildServiceProvider()
             .GetRequiredService<ICalculationEngineFactory>().Create(workbook);
-        var viewport = new GridViewport(engine, DesignTokens.For(InterfaceDensity.Compact), 0, () => new Size(1200, 800), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
+        var viewport = new GridViewport(engine, 0, () => new Size(1200, 800), new PulseOffice.Sheets.UI.Outline.OutlineGutter());
         viewport.FreezePanes(1, 0);
         viewport.Scroll = new Vector(0, 5000);
         return viewport;

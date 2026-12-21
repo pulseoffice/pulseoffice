@@ -117,8 +117,8 @@ public sealed class GuiBatteryL21Tests
         var scene = new Scene();
         scene.Engine.SetValue(new SheetCell(0, new CellAddress(0, 1)), CellValue.Number(2));
         scene.Engine.SetFormula(new SheetCell(0, new CellAddress(0, 0)), "=B1*2");
-        var commands = new LedgerAnalysisCommands(scene.Context, Fake<Engine.Operations.IGoalSeek>(), Fake<Engine.Operations.ISolver>(),
-            new Engine.Operations.DependencyTracer(), Fake<Analysis.ISolverConstraintRows>(),
+        var commands = new LedgerAnalysisCommands(scene.Context, Fake<Engine.Operations.IGoalSeek>(), Fake<Analysis.ISolverFlow>(),
+            new Engine.Operations.DependencyTracer(),
             Fake<IDialogService>(), scene.Status, Fake<Dialogs.ISheetReferenceSources>(),
             Fake<Dialogs.ISheetReferenceReader>(), Texts, null!, Fake<DataDialogs.ILedgerDialogProbes>(), new SheetEditGuard(),
             Fake<PulseOffice.UI.Controls.Preview.IDebounceTimerFactory>(), Fake<Engine.Operations.IInvalidDataFinder>(), null!, null!);

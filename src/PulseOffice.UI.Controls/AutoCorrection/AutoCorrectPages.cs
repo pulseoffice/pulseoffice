@@ -86,7 +86,6 @@ public sealed class AutoCorrectOptionsPage(AutoCorrectChrome chrome, AutoCorrect
 
     private Control Row(string key, bool value, Action<bool> changed, bool master)
     {
-        var metrics = Chrome.Metrics;
         var toggle = new SwitchToggle { IsOn = value, VerticalAlignment = VerticalAlignment.Center };
         toggle.Toggled += (_, _) => changed(toggle.IsOn);
         Avalonia.Automation.AutomationProperties.SetName(toggle, Chrome.Texts[key]);
@@ -105,18 +104,16 @@ public sealed class AutoCorrectOptionsPage(AutoCorrectChrome chrome, AutoCorrect
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Margin = new Thickness(0, metrics.SpacingMedium),
-        };
+        }.Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingMedium));
         Grid.SetColumn(toggle, 1);
-        toggle.Margin = new Thickness(metrics.SpacingLarge, 0, 0, 0);
+        toggle.Sized(SwitchToggle.MarginProperty, m => new Thickness(m.SpacingLarge, 0, 0, 0));
         grid.Children.Add(labels);
         grid.Children.Add(toggle);
 
         return new Border
         {
             BorderThickness = new Thickness(0, 0, 0, 1),
-            Padding = new Thickness(0, 0, metrics.SpacingSmall, 0),
             Child = grid,
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+        }.Sized(Border.PaddingProperty, m => new Thickness(0, 0, m.SpacingSmall, 0)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
     }
 }

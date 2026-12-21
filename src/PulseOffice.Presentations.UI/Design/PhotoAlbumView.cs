@@ -40,7 +40,6 @@ public sealed class AlbumLayoutPainter : IThumbnailPainter<int>
 public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
     private readonly PhotoAlbumServices _services;
-    private readonly DesignTokens.Metrics _metrics = DesignTokens.For(InterfaceDensity.Compact);
     private readonly StackPanel _list = new() { Spacing = 2 };
     private readonly ThumbnailGallery<int> _layouts;
     private const int ThumbnailPixels = 128;
@@ -57,25 +56,22 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
         _layouts = new ThumbnailGallery<int>(
             [.. new[] { 1, 2, 4 }.Select(count => new ThumbnailGalleryItem<int>(count, Texts.Format("deck.album.layout", count)))],
             new AlbumLayoutPainter(), services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = 96, ThumbnailHeight = 54, Columns = 3, FrameRadius = _metrics.RadiusTight, AccessibleName = Texts["deck.album.perSlide"] },
-            _metrics);
+            new ThumbnailGalleryOptions { TileWidth = 96, ThumbnailHeight = 54, Columns = 3, FrameRadius = m => m.RadiusTight, AccessibleName = Texts["deck.album.perSlide"] });
         _layouts.Select(0);
         _captions.Content = Texts["deck.album.captions"];
 
         var right = new StackPanel
         {
-            Spacing = _metrics.SpacingMedium,
             Children = { Caption(Texts["deck.album.perSlide"]), _layouts, _captions },
-        };
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         var listFrame = new Border
         {
             Child = new ScrollViewer { Content = _list, MaxHeight = 380 },
             BorderThickness = new Thickness(1),
             Padding = new Thickness(4),
-            CornerRadius = new CornerRadius(_metrics.RadiusTight),
-        }.Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
-        var left = new StackPanel { Spacing = _metrics.SpacingSmall, Children = { Caption(Texts["deck.album.photos"]), listFrame } };
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = _metrics.SpacingLarge };
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        var left = new StackPanel { Children = { Caption(Texts["deck.album.photos"]), listFrame } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(right, 1);
         layout.Children.Add(left);
         layout.Children.Add(right);
@@ -145,7 +141,7 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
         {
             var index = i;
             var photo = _photos[i];
-            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto"), ColumnSpacing = _metrics.SpacingSmall };
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
             row.Children.Add(Thumbnail(photo));
             var name = new TextBlock { Text = photo.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             Grid.SetColumn(name, 1);
@@ -194,7 +190,7 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
     private Button Action(string icon, string label, Action run)
     {
         Control content = _services.Icons.Find(icon) is { } geometry
-            ? new IconView(geometry, _metrics.IconSize * 0.8).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+            ? new IconView(geometry, m => m.IconSize * 0.8).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
             : new TextBlock { Text = label };
         var button = new Button { Content = content, Padding = new Thickness(4, 2), VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(button, label);
@@ -206,7 +202,6 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
     private TextBlock Caption(string text) => new TextBlock
     {
         Text = text.ToUpperInvariant(),
-        FontSize = Math.Max(9, _metrics.FontSizeSmall - 1),
         LetterSpacing = 0.6,
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

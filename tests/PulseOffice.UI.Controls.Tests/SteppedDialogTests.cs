@@ -17,7 +17,7 @@ public sealed class SteppedDialogTests
     {
         var texts = new TextCatalog(UiLanguage.Italian);
         var form = new FormPromptView("Spiegazione", [new TextField("a", "A", "uno")], texts);
-        var strip = new StepStrip(["Sorgente", "Tabella"], 1, DesignTokens.For(InterfaceDensity.Compact), "Passo {0} di {1}: {2}");
+        var strip = new StepStrip(["Sorgente", "Tabella"], 1, "Passo {0} di {1}: {2}");
         var stepped = new SteppedDialog(strip, form);
         object? result = null;
         stepped.Completed += (_, value) => result = value;
