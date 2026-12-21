@@ -229,6 +229,10 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         Grid.SetRow(workArea, 3);
         Grid.SetRow(_statusBar, 4);
 
+        var header = new PulseHeaderBackdrop();
+        Grid.SetRowSpan(header, 2);
+        header.LendInkTo(_titleBar, _ribbonLayer);
+        layout.Children.Add(header);
         layout.Children.Add(_titleBar);
         layout.Children.Add(_ribbonLayer);
         layout.Children.Add(_documentTabs);

@@ -122,6 +122,11 @@ public sealed class AccentService : IAccentService
     public const string AccentTextKey = "PulseAccentText";
     public const string AccentSubtleKey = "PulseAccentSubtle";
     public const string FocusRingKey = "PulseFocusRing";
+    public const string HeaderStrongKey = "PulseHeaderStrong";
+    public const string HeaderCompanionKey = "PulseHeaderCompanion";
+    public const string HeaderSoftKey = "PulseHeaderSoft";
+    public const string HeaderLineKey = "PulseHeaderLine";
+    public const string HeaderInkKey = "PulseHeaderInk";
 
     public static IReadOnlyList<string> AccentFilledControls { get; } =
     [
@@ -134,14 +139,16 @@ public sealed class AccentService : IAccentService
     private readonly Application _application;
     private readonly IThemeService _theme;
     private readonly IAccentPalette _shades;
+    private readonly IHeaderPalette _headers;
     private readonly Dictionary<StyledElement, Scope> _scopes = new(ReferenceEqualityComparer.Instance);
     private (ModuleKind Module, PaletteVariant Variant)? _applied;
 
-    public AccentService(Application application, IThemeService theme, IAccentPalette shades)
+    public AccentService(Application application, IThemeService theme, IAccentPalette shades, IHeaderPalette headers)
     {
         _application = application ?? throw new ArgumentNullException(nameof(application));
         _theme = theme ?? throw new ArgumentNullException(nameof(theme));
         _shades = shades ?? throw new ArgumentNullException(nameof(shades));
+        _headers = headers ?? throw new ArgumentNullException(nameof(headers));
         _theme.ThemeChanged += (_, _) =>
         {
             _applied = null;
@@ -193,12 +200,18 @@ public sealed class AccentService : IAccentService
     {
         var brand = Color.Parse(module == ModuleKind.Shell ? DesignTokens.ShellAccent : ModuleIdentity.For(module).AccentHex);
         var (accent, text) = _shades.For(brand, variant);
+        var header = _headers.For(brand, variant);
         return new Dictionary<string, object>(StringComparer.Ordinal)
         {
             [AccentKey] = new SolidColorBrush(accent),
             [AccentTextKey] = new SolidColorBrush(text),
             [AccentSubtleKey] = new SolidColorBrush(accent, variant == PaletteVariant.Light ? DesignTokens.SubtleAccentOpacity : DesignTokens.SubtleAccentOpacityOnDark),
             [FocusRingKey] = new SolidColorBrush(FocusRing(module, variant, accent)),
+            [HeaderStrongKey] = header.Strong,
+            [HeaderCompanionKey] = header.Companion,
+            [HeaderSoftKey] = header.Soft,
+            [HeaderLineKey] = header.Line,
+            [HeaderInkKey] = new SolidColorBrush(header.Ink),
             ["SystemAccentColor"] = accent,
             ["SystemAccentColorLight1"] = Shift(accent, 0.18),
             ["SystemAccentColorLight2"] = Shift(accent, 0.34),

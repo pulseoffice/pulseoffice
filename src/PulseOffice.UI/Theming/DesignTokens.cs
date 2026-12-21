@@ -12,6 +12,22 @@ public static class DesignTokens
 
     public const double SubtleAccentOpacityOnDark = 0.26;
 
+    public const double HeaderStrongOpacity = 0.20;
+
+    public const double HeaderHueShift = 28;
+
+    public const double HeaderBlueOpacity = 0.25;
+
+    public const double HeaderBlueOpacityOnDark = 0.26;
+
+    public const double HeaderStrongOpacityOnDark = 0.22;
+
+    public const double HeaderSoftOpacity = 0.04;
+
+    public const double HeaderSoftOpacityOnDark = 0.09;
+
+    public const double HeaderLineOpacity = 0.55;
+
     public static Metrics For(InterfaceDensity density) => density switch
     {
         InterfaceDensity.Comfortable => new Metrics(

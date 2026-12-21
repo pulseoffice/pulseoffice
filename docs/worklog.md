@@ -17903,3 +17903,15 @@ with `verify_integrity=True`, the DOCX, XLSX and PPTX our `OoxmlPackageEncryptio
 packages of 1, 4096, 4097 and 8192 stored bytes and a 120 KB compressed one, covering the 4096-byte segment edges), and
 our reader decrypts byte-for-byte the three files msoffcrypto-tool encrypts with its Agile writer. No incompatibility
 found, no change needed.
+
+## Module-coloured header (2026-12-21)
+
+User request: a little more colour in the main areas, with title bar and ribbon tinted by document type, a gradient that is
+not strong, a "pulse" motif and no animation. Design and rules: CLAUDE.md, decision 37.
+
+- First version drew the trace across the whole header: it ran behind the ribbon buttons and was squashed on the start
+  page. It now stays in the free band at the top right and is not drawn when only the title bar shows.
+- The user approved Ledger and Deck at once but could not see Folio's colour: the readability limit cut blue to 15 % and
+  the neutrals are blue-grey. Blue brands now take a 25 % wash towards sky blue, with darker secondary text in the header.
+- Checked live on a virtual display in the three modules, light and dark. Tests: `HeaderPaletteTests` (4.5:1 on every
+  tint, plain header in high contrast).

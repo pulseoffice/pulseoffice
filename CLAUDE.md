@@ -456,6 +456,16 @@ Central package management in `Directory.Packages.props`: **versions are never w
     (OpenPGP) protection remains OpenDocument-only. A failed integrity check is `OdfDecryptionStatus.Corrupted`.
     Known samples from msoffcrypto-tool's tests (MIT, `NOTICE` beside them) are in the OpenXml test fixtures.
 
+37. **Module-coloured header** (user decision, 2026-12-21): title bar and ribbon share one static backdrop,
+    `PulseHeaderBackdrop` (UI.Controls), placed by `ShellWindow` behind both rows; the ribbon itself is transparent. Its
+    colours are the `PulseHeader*` resources that `AccentService` publishes per window from `IHeaderPalette`
+    (`ReadableHeaderPalette`): a soft wash from the module accent to a neighbouring hue (green to teal, red to coral,
+    violet for the start page), fading downwards so commands sit on a calm surface, plus a still heartbeat trace in the
+    free band between the command search and the caption buttons (hidden under 900 px and when only the title bar shows).
+    Opacities live in `DesignTokens`; a tint is weakened until text reaches 4.5:1. Folio's blue disappears among the
+    blue-grey neutrals, so it gets a stronger wash towards sky blue and the header's secondary text (`PulseHeaderInk`)
+    is darkened instead. High contrast keeps a plain header. No animation.
+
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.
 

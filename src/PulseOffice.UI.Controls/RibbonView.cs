@@ -126,33 +126,7 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         BorderThickness = new Thickness(0, 0, 0, 1);
 
         this.Themed(BorderBrushProperty, Palette.Keys.Border);
-        BuildBackground();
-    }
-
-    private void BuildBackground()
-    {
-        var gradient = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-        };
-
-        this.GetResourceObservable(Palette.Keys.SurfaceRaised).Subscribe(
-            new Avalonia.Reactive.AnonymousObserver<object?>(value => gradient.GradientStops = BuildStops(value)));
-
-        Background = gradient;
-    }
-
-    private static GradientStops BuildStops(object? raised)
-    {
-        var top = (raised as SolidColorBrush)?.Color ?? Colors.White;
-
-        var bottom = Color.FromArgb(top.A,
-            (byte)Math.Max(0, top.R - 6),
-            (byte)Math.Max(0, top.G - 6),
-            (byte)Math.Max(0, top.B - 6));
-
-        return [new GradientStop(top, 0), new GradientStop(bottom, 1)];
+        Background = Brushes.Transparent;
     }
 
     private bool _compact;

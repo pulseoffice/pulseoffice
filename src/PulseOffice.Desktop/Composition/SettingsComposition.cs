@@ -51,6 +51,7 @@ internal static class SettingsComposition
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IColorContrast, WcagColorContrast>();
         services.AddSingleton<IAccentPalette, ReadableAccentPalette>();
+        services.AddSingleton<IHeaderPalette, ReadableHeaderPalette>();
         services.AddSingleton<IAccentService, AccentService>();
 
         services.AddSingleton<ISettingsProvider, ShellSettings>();
