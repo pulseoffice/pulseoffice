@@ -20,6 +20,8 @@ public enum ShapeKind
     SmileyFace, Sun, Moon, LightningBolt, Cloud, NoSymbol, Donut, BlockArc, FoldedCorner, Bevel, Frame, Plaque,
     BracketPair, BracePair,
     Arc, Pie, Chord,
+    ActionButtonBackPrevious, ActionButtonForwardNext, ActionButtonBeginning, ActionButtonEnd, ActionButtonHome,
+    ActionButtonReturn, ActionButtonBlank,
 }
 
 public sealed record ShapeObject : EmbeddedObject, IDrawingObject

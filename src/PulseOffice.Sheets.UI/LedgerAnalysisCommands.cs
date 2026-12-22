@@ -28,8 +28,11 @@ public sealed class LedgerAnalysisCommands(
     PulseOffice.UI.Controls.Preview.IDebounceTimerFactory timers,
     IInvalidDataFinder invalidData,
     PulseOffice.UI.Controls.Panels.IListPanels panels,
-    Panels.LedgerScenarioSource scenarioList) : LedgerCommandSet(context)
+    Panels.LedgerScenarioSource scenarioList,
+    GridParts.Painting.ITraceRuns? traceRuns = null) : LedgerCommandSet(context)
 {
+    private readonly GridParts.Painting.ITraceRuns _traceRuns = traceRuns ?? new GridParts.Painting.TraceRuns();
+
     public const string ScenarioPageKey = "scenarios";
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -267,7 +270,7 @@ public sealed class LedgerAnalysisCommands(
                 sheet.TraceArrows.Add(arrow);
 
         Context.RequestRefresh();
-        status.Report(texts.Format("status.trace.drawn", arrows.Count));
+        status.Report(texts.Format("status.trace.drawn", _traceRuns.Group(arrows).Count));
     }
 
     private CommandDefinition Analysis(string id, Func<CancellationToken, Task> run) =>

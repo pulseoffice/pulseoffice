@@ -177,7 +177,7 @@ public sealed class DeckMotionTests : IDisposable
         await commands.GetCommands().Single(command => command.Id.Value == "deck.export.video").Execute(CommandContext.Empty, CancellationToken.None);
 
         var prompt = Assert.IsType<PulseOffice.UI.Controls.FormPromptView>(Assert.Single(dialogs.Shown));
-        Assert.Equal(["width", "rate"], prompt.Fields.Select(field => field.Key));
+        Assert.Equal(["width", "rate", "seconds"], prompt.Fields.Select(field => field.Key));
     }, CancellationToken.None);
 
     [Fact]

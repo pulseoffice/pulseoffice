@@ -36,7 +36,7 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         Editing("folio.object.fontwork") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Content(editor) is FontworkObject or ShapeObject { Text.Length: > 0 },
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Content(editor) is FontworkObject or ShapeObject { Text.Length: > 0 },
             Execute = (_, ct) => FontworkAsync(ct),
         },
         Align("folio.object.alignTop", 0),
@@ -46,23 +46,23 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         {
             Surface = CommandSurface.Advanced,
             DefaultGesture = "Ctrl+Shift+G",
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && services.Grouping.CanGroup(editor.Document, editor.SelectedObjectIds) && SamePage(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && services.Grouping.CanGroup(editor.Document, editor.SelectedObjectIds) && SamePage(editor) is not null,
         }, editor => Group(editor)),
         Action(Editing("folio.object.ungroup") with
         {
             Surface = CommandSurface.Advanced,
             DefaultGesture = "Ctrl+Alt+Shift+G",
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Content(editor) is ShapeGroupObject,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Content(editor) is ShapeGroupObject,
         }, editor => Ungroup(editor)),
         Action(Editing("folio.object.enterGroup") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Content(editor) is ShapeGroupObject,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Content(editor) is ShapeGroupObject,
         }, editor => _entered = Ungroup(editor)),
         Action(Editing("folio.object.leaveGroup") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && _entered.Count > 1 && _entered.All(id => editor.Document.Objects.Find(id) is not null),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && _entered.Count > 1 && _entered.All(id => editor.Document.Objects.Find(id) is not null),
         }, editor =>
         {
             editor.SelectObject(_entered[0]);
@@ -73,7 +73,7 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         Editing("folio.object.contour") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && services.Objects.Selected(editor) is { Anchor: not AsCharacterAnchor },
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && services.Objects.Selected(editor) is { Anchor: not AsCharacterAnchor },
             Execute = (_, ct) => ContourAsync(ct),
         },
         Editing("folio.insert.signatureLine") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SignatureAsync(ct) },
@@ -86,7 +86,7 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         Editing(id) with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Content(editor) is { } content
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Content(editor) is { } content
                 && services.Styling.Editable(content) is not null && (!connectors || content is ConnectorObject),
             Execute = (_, _) =>
         {
@@ -152,7 +152,7 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         Action(Editing(id) with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && services.Objects.Selected(editor) is { Anchor: not AsCharacterAnchor },
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && services.Objects.Selected(editor) is { Anchor: not AsCharacterAnchor },
         }, editor => AlignVertically(editor, fraction));
 
     private void AlignVertically(FolioEditor editor, double fraction)

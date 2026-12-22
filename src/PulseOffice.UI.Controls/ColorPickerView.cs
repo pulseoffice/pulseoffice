@@ -166,7 +166,7 @@ public sealed class ColorPickerView : UserControl
                     {
                         Text = texts["colour.opacity"],
                         VerticalAlignment = VerticalAlignment.Center,
-                    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                     _opacity,
                 },
             }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall));

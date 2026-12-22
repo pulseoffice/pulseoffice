@@ -44,10 +44,17 @@ public sealed class FormulaContentPainter(IFormulaObjectRenderer formulas) : Con
         formulas.Render(context, formula, bounds);
 }
 
-public sealed class ChartContentPainter(ChartRenderer charts, PulseOffice.Text.Rich.ITextCultures cultures) : ContentPainter<ChartDefinition>
+public sealed class ChartContentPainter(ChartRenderer charts, PulseOffice.Text.Rich.ITextCultures cultures, PulseOffice.UI.Theming.IColorContrast contrast) : ContentPainter<ChartDefinition>
 {
+    public ChartContentPainter(ChartRenderer charts, PulseOffice.Text.Rich.ITextCultures cultures) : this(charts, cultures, new PulseOffice.UI.Theming.WcagColorContrast())
+    {
+    }
+
     protected override void Paint(DrawingContext context, ChartDefinition chart, Rect bounds, double pixelsPerPoint, PulseOffice.UI.Controls.Shapes.ShapeSurroundings surroundings) =>
-        charts.Render(context, chart, chart.InlineData ?? ChartData.Empty, bounds, cultures.For(surroundings.Language));
+        charts.Render(context, chart, chart.InlineData ?? ChartData.Empty, bounds, ChartRenderMode.Full, cultures.For(surroundings.Language), Ink(surroundings));
+
+    public ChartInk Ink(PulseOffice.UI.Controls.Shapes.ShapeSurroundings surroundings) =>
+        Color.TryParse(surroundings.Hex, out var paper) ? ChartInk.Over(paper, contrast) : ChartInk.Print;
 
     protected override void Paint(DrawingContext context, ChartDefinition chart, Rect bounds) =>
         Paint(context, chart, bounds, 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings());

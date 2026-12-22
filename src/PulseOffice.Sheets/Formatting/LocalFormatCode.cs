@@ -10,16 +10,42 @@ public interface ILocalFormatCode
     string Canonical(string shown);
 }
 
-public sealed class LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabulary vocabulary) : ILocalFormatCode
+public interface ILocalFormatSeparators
+{
+    string Shown(string canonical);
+
+    string Canonical(string shown);
+}
+
+public sealed class LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabulary vocabulary, ILocalFormatSeparators separators) : ILocalFormatCode
 {
     private const string GeneralName = "General";
     private const string LocalGeneralName = "Standard";
 
     private static readonly HashSet<string> StandardLanguages = ["it", "de", "fr"];
 
-    private CultureInfo Culture => locale.Culture;
+    public LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabulary vocabulary) : this(locale, vocabulary, new LocalFormatSeparators(locale)) { }
 
-    private string Language => Culture.TwoLetterISOLanguageName;
+    private string Language => locale.Culture.TwoLetterISOLanguageName;
+
+    public string Shown(string canonical)
+    {
+        ArgumentNullException.ThrowIfNull(canonical);
+        if (StandardLanguages.Contains(Language) && string.Equals(canonical.Trim(), GeneralName, StringComparison.OrdinalIgnoreCase)) return LocalGeneralName;
+        return vocabulary.ToLanguage(separators.Shown(canonical), Language);
+    }
+
+    public string Canonical(string shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        if (string.Equals(shown.Trim(), LocalGeneralName, StringComparison.OrdinalIgnoreCase)) return GeneralName;
+        return vocabulary.ToCanonical(separators.Canonical(shown), Language);
+    }
+}
+
+public sealed class LocalFormatSeparators(ISpreadsheetLocale locale) : ILocalFormatSeparators
+{
+    private CultureInfo Culture => locale.Culture;
 
     private bool PointGroups => Culture.NumberFormat.NumberDecimalSeparator == "," && !SpaceGroups;
 
@@ -31,8 +57,7 @@ public sealed class LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabul
     public string Shown(string canonical)
     {
         ArgumentNullException.ThrowIfNull(canonical);
-        if (StandardLanguages.Contains(Language) && string.Equals(canonical.Trim(), GeneralName, StringComparison.OrdinalIgnoreCase)) return LocalGeneralName;
-        var separated = Separate(canonical, (text, run) => run switch
+        return Separate(canonical, (text, run) => run switch
         {
             '.' when PointGroups || SpaceGroups => ",",
             ',' when PointGroups => ".",
@@ -40,14 +65,12 @@ public sealed class LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabul
             ' ' when SpaceGroups && !IsFraction(text.Text, text.Index) => "\\ ",
             _ => run.ToString(),
         });
-        return vocabulary.ToLanguage(separated, Language);
     }
 
     public string Canonical(string shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
-        if (string.Equals(shown.Trim(), LocalGeneralName, StringComparison.OrdinalIgnoreCase)) return GeneralName;
-        var separated = Separate(shown, (text, run) => run switch
+        return Separate(shown, (text, run) => run switch
         {
             ',' when PointGroups || SpaceGroups => ".",
             '.' when PointGroups => ",",
@@ -55,7 +78,6 @@ public sealed class LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabul
             ' ' when SpaceGroups && !IsFraction(text.Text, text.Index) => ",",
             _ => run.ToString(),
         });
-        return vocabulary.ToCanonical(separated, Language);
     }
 
     private string Separate(string code, Func<(string Text, int Index), char, string> replace)

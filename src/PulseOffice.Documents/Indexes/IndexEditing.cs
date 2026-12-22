@@ -140,7 +140,7 @@ public interface IIndexEditing
     DocumentEdit Remove(TextDocument document, UndoStack history, string sectionId);
 }
 
-public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexComposer composer, IIndexStyles styles) : IIndexEditing
+public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexComposer composer, IIndexStyles styles, IDirectDocumentEditor editor) : IIndexEditing
 {
     public IReadOnlyList<SectionBlock> Indexes(TextDocument document) =>
         [.. tree.Blocks(document.Body).OfType<SectionBlock>().Where(section => section.IsIndex)];
@@ -153,11 +153,14 @@ public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexC
 
     public DocumentEdit Insert(TextDocument document, UndoStack history, DocumentPosition at, IndexDefinition definition, IFieldLayoutFacts facts)
     {
-        var found = stories.Find(document, at.ParagraphId);
         if (!CanInsert(document, at))
             throw new InvalidOperationException($"An index can only be inserted into the document body, not at paragraph '{at.ParagraphId}'.");
+        using var transaction = history.BeginTransaction("insert-index");
+        var found = stories.Find(document, at.ParagraphId);
+        var inside = at.Offset > 0 && at.Offset < found.Paragraph.Length;
+        if (inside) editor.SplitParagraph(document, history, at);
         var container = found.Location.Container;
-        var index = found.Location.Index + (at.Offset > 0 && at.Offset >= found.Paragraph.Length ? 1 : 0);
+        var index = found.Location.Index + (at.Offset > 0 ? 1 : 0);
         var recorder = new EditRecorder(document, "insert-index").Touch(container);
         var count = Indexes(document).Count(section => section.Index!.Kind == definition.Kind) + 1;
         var section = new SectionBlock(document.NextId("s"), styles.SectionName(definition.Kind) + count.ToString(CultureInfo.InvariantCulture),

@@ -35,6 +35,12 @@ public interface IMediaPlayback : IDisposable
 
     double Volume { get; set; }
 
+    bool Silent
+    {
+        get => false;
+        set { }
+    }
+
     void Play();
 
     void Pause();

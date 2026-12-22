@@ -153,7 +153,11 @@ public sealed class DeckSpellingCommands(
         synonymsPrompt.Dismiss();
         if (Context.Target is not { } t) return;
         if (t.SelectedText() is null) t.SelectLookupWord();
-        if (t.SelectedText()?.Trim() is not { Length: > 0 } word) return;
+        if (t.SelectedText()?.Trim() is not { Length: > 0 } word)
+        {
+            status.Report(texts["thesaurus.noWordAtCaret"], NotificationSeverity.Warning);
+            return;
+        }
         if (await thesaurus.LoadAsync(Language, ct).ConfigureAwait(true) is not { } book)
         {
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);

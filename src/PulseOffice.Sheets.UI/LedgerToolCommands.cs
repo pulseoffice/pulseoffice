@@ -276,7 +276,7 @@ public sealed class LedgerToolCommands(
             .ToList();
 
         var answers = await AskLiveAsync("textToColumns",
-            [new Dialogs.TextToColumnsField("options", sample, range, textToColumns)],
+            [new Dialogs.TextToColumnsField("options", sample, range, textToColumns) { Initial = Dialogs.TextToColumnsChoice.ForSample(sample) }],
             preview =>
             {
                 if (preview.GetValueOrDefault("options") is not Dialogs.TextToColumnsChoice shown || !shown.IsUsable) return;

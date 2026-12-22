@@ -2,14 +2,14 @@ using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.UI.GridParts.Painting;
 
-internal sealed record TraceRun(CellRange From, CellAddress To, TraceKind Kind);
+public sealed record TraceRun(CellRange From, CellAddress To, TraceKind Kind);
 
-internal interface ITraceRuns
+public interface ITraceRuns
 {
     IReadOnlyList<TraceRun> Group(IEnumerable<TraceArrow> arrows);
 }
 
-internal sealed class TraceRuns : ITraceRuns
+public sealed class TraceRuns : ITraceRuns
 {
     public IReadOnlyList<TraceRun> Group(IEnumerable<TraceArrow> arrows)
     {

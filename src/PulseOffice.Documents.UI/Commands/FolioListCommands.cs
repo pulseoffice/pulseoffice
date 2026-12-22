@@ -126,12 +126,12 @@ public sealed class FolioListCommands(IActiveFolioContext context, IListEditing 
         },
         Editing("folio.list.continue") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && lists.CanContinue(editor.Document, editor.ParagraphRange()),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && lists.CanContinue(editor.Document, editor.ParagraphRange()),
             Execute = (_, _) => Run(editor => lists.Continue(editor.Document, editor.History, editor.ParagraphRange())),
         },
         Editing("folio.list.none") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.EffectiveParagraph().ListStyleName is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.EffectiveParagraph().ListStyleName is not null,
             Execute = (_, _) => Run(editor => editor.Services.Editor.SetList(editor.Document, editor.History, editor.ParagraphRange(), null, 0)),
         },
         Jump("folio.list.nextInLevel", 1),
@@ -144,14 +144,14 @@ public sealed class FolioListCommands(IActiveFolioContext context, IListEditing 
     private CommandDefinition InList(string id) =>
         Editing(id) with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.CurrentParagraph().ListStyleName is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.CurrentParagraph().ListStyleName is not null,
         };
 
     private CommandDefinition Shift(string id, int delta, bool withSubpoints, string? gesture) =>
         Editing(id) with
         {
             DefaultGesture = gesture,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && (editor.CurrentParagraph().ListStyleName is not null || editor.EffectiveParagraph().OutlineLevel is not null),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && (editor.CurrentParagraph().ListStyleName is not null || editor.EffectiveParagraph().OutlineLevel is not null),
             Execute = (_, _) => Run(editor => lists.ShiftLevel(editor.Document, editor.History, editor.ParagraphRange(), delta, withSubpoints)),
         };
 
@@ -159,7 +159,7 @@ public sealed class FolioListCommands(IActiveFolioContext context, IListEditing 
         Editing(id) with
         {
             DefaultGesture = gesture,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && lists.CanMove(editor.Document, editor.ParagraphRange(), direction, withSubpoints),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && lists.CanMove(editor.Document, editor.ParagraphRange(), direction, withSubpoints),
             Execute = (_, _) => Run(editor => lists.Move(editor.Document, editor.History, editor.ParagraphRange(), direction, withSubpoints)),
         };
 

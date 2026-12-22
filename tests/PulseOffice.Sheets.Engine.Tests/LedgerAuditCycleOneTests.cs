@@ -233,12 +233,13 @@ public class LedgerIterationTests(EngineFixture fixture) : IClassFixture<EngineF
     }
 
     [Fact]
-    public void SenzaIterazioniUnRiferimentoCircolareDaErrore()
+    public void SenzaIterazioniUnRiferimentoCircolareValeZeroERestaSegnalato()
     {
         var (_, engine) = fixture.CreateWorkbook();
         engine.SetFormula(C("A1"), "=A2*0.5+10");
         engine.SetFormula(C("A2"), "=A1*0.5+1");
-        Assert.True(engine.GetValue(C("A1")).IsError);
+        Assert.Equal(0, engine.GetValue(C("A1")).AsNumber());
+        Assert.Contains(C("A1"), engine.CircularCells);
     }
 
     [Fact]

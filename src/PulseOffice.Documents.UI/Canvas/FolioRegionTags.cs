@@ -27,7 +27,7 @@ public sealed class FolioRegionTags(IFolioViewLayout view, ITextCatalog texts, I
         var height = Math.Max(sizes.Scaled(TagHeight), sizes.TargetHeight);
         ArgumentNullException.ThrowIfNull(editor);
         ArgumentNullException.ThrowIfNull(slots);
-        if (!view.HeaderFooterMenu || view.ModeOf(editor) != FolioViewMode.Print || editor.DocumentLocked() || editor.SelectedObjectIds.Count > 0) return null;
+        if (!view.HeaderFooterMenu || view.ModeOf(editor) != FolioViewMode.Print || editor.Gate.DocumentLocked() || editor.SelectedObjectIds.Count > 0) return null;
         if (slots.FirstOrDefault(slot => slot.Contains(point.X, point.Y)) is not { } slot || slot.Index >= editor.DisplayLayout.Pages.Count) return null;
         var page = editor.DisplayLayout.Pages[slot.Index];
         if (editor.Document.Styles.Page.Find(page.StyleName) is not { } style) return null;

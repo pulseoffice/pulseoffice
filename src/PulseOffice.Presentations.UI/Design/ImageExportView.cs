@@ -17,7 +17,10 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI.Design;
 
-public sealed record ImageExportResult(int Width, bool CurrentOnly);
+public sealed record ImageExportResult(int Width, bool CurrentOnly)
+{
+    public bool Jpeg { get; init; }
+}
 
 public sealed record ImageExportServices(IDeckSlidePictures Pictures, IMeasureUnits Units, IIconCatalog Icons, ITextCatalog Texts);
 
@@ -30,6 +33,7 @@ public sealed class ImageExportView : UserControl, IDialogContent, IDialogFooter
     private readonly MeasureField _width;
     private readonly MeasureField _height;
     private readonly IconChoiceGroup _range;
+    private readonly ComboBox _format = new() { ItemsSource = new[] { "PNG", "JPEG" }, SelectedIndex = 0, MinWidth = 120 };
     private bool _syncing;
 
     public ImageExportView(Presentation deck, Slide current, int initialWidth, ImageExportServices services)
@@ -60,7 +64,8 @@ public sealed class ImageExportView : UserControl, IDialogContent, IDialogFooter
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary), DialogRowKind.Indented);
         var range = new DialogSection(Texts["deck.export.images.range"]);
         range.Add(null, _range, DialogRowKind.Wide, editorWidth: 320);
-        range.Add(Texts["deck.export.images.format"], new TextBlock { Text = "PNG", VerticalAlignment = VerticalAlignment.Center });
+        Avalonia.Automation.AutomationProperties.SetName(_format, Texts["deck.export.images.format"]);
+        range.Add(Texts["deck.export.images.format"], _format);
 
         var layout = new TwoPaneDialogLayout()
         {
@@ -91,9 +96,11 @@ public sealed class ImageExportView : UserControl, IDialogContent, IDialogFooter
 
     public IconChoiceGroup Range => _range;
 
+    public ComboBox Format => _format;
+
     private ITextCatalog Texts => _services.Texts;
 
-    public ImageExportResult Result() => new((int)Math.Round(_width.Value), _range.SelectedIndex == 1);
+    public ImageExportResult Result() => new((int)Math.Round(_width.Value), _range.SelectedIndex == 1) { Jpeg = _format.SelectedIndex == 1 };
 
     private void Link(MeasureField other, double value)
     {

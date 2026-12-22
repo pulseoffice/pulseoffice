@@ -131,10 +131,11 @@ public sealed class ShapeRenderer : IShapeRenderer
 
         using (context.PushTransform(transform))
         {
+            if (style.Glow.Enabled) DrawGlow(context, geometry, style.Glow, local);
             if (style.Shadow.Enabled) DrawShadow(context, geometry, style.Shadow, local);
             if (style.Extrusion.Enabled) DrawExtrusion(context, geometry, style, local);
-            if (style.Glow.Enabled) DrawGlow(context, geometry, style.Glow, local);
 
+            using (SoftEdgeClip(context, geometry, style.SoftEdge))
             using (SoftEdge(context, style.SoftEdge, local))
             {
                 if (scaled.Figures.All(figure => figure.Filled && figure.Stroked && figure.Shade is ShapeShade.Normal))
@@ -274,6 +275,9 @@ public sealed class ShapeRenderer : IShapeRenderer
             context.DrawGeometry(new SolidColorBrush(colour), null, geometry);
         }
     }
+
+    private DrawingContext.PushedState SoftEdgeClip(DrawingContext context, Geometry geometry, Twip radius) =>
+        _effects.Radius(radius.ToPoints()) > 0 ? context.PushGeometryClip(geometry) : context.PushOpacity(1);
 
     private DrawingContext.PushedState SoftEdge(
         DrawingContext context, Twip radius, Rect local) =>

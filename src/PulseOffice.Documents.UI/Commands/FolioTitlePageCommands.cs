@@ -47,7 +47,7 @@ public sealed class FolioTitlePageCommands(IActiveFolioContext context, ITitlePa
     private CommandDefinition TitlePage(string id, bool insert) =>
         Editing(id) with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && titles.CanStart(editor.Document),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && titles.CanStart(editor.Document),
             Execute = (_, _) => Apply(insert),
         };
 

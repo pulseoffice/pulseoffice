@@ -223,14 +223,16 @@ internal sealed class BevelPropertyReader : GraphicPropertyReader
 {
     public override ShapeStyle Read(GraphicReadContext context, ShapeStyle style)
     {
-        if (context.Get(Namespaces.Draw + "extrusion") != "true") return style;
+        var bevel = context.Get(context.Vocabulary.PulseShape + "bevel-style");
+        if (bevel is null && context.Get(Namespaces.Draw + "extrusion") != "true") return style;
 
-        var depth = context.Get(Namespaces.Draw + "extrusion-depth")?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        var depth = context.Get(context.Vocabulary.PulseShape + "bevel-depth")
+            ?? context.Get(Namespaces.Draw + "extrusion-depth")?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
         return style with
         {
             Bevel = ShapeBevel.Default with
             {
-                Style = context.Get(context.Vocabulary.PulseShape + "bevel-style") is { } bevel ? context.Vocabulary.Bevels.Value(bevel) : BevelStyle.Round,
+                Style = bevel is not null ? context.Vocabulary.Bevels.Value(bevel) : BevelStyle.Round,
                 Depth = context.Measure.ParseLength(depth, ShapeBevel.Default.Depth),
             },
         };

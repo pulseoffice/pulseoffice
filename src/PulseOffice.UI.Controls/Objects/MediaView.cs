@@ -67,7 +67,7 @@ public sealed class MediaView : UserControl, IDisposable
             Background = new SolidColorBrush(Color.FromArgb(0xB0, 0x10, 0x10, 0x10)),
             VerticalAlignment = VerticalAlignment.Bottom,
             Child = controls,
-            Opacity = showsPicture ? 0 : 1,
+            Opacity = 0,
         };
 
         Background = showsPicture ? Brushes.Black : Brushes.Transparent;
@@ -75,9 +75,9 @@ public sealed class MediaView : UserControl, IDisposable
         _picture.IsVisible = showsPicture;
 
         PointerEntered += (_, _) => _bar.Opacity = 1;
-        PointerExited += (_, _) => _bar.Opacity = showsPicture && !IsKeyboardFocusWithin ? 0 : 1;
+        PointerExited += (_, _) => _bar.Opacity = IsKeyboardFocusWithin ? 1 : 0;
         GotFocus += (_, _) => _bar.Opacity = 1;
-        LostFocus += (_, _) => _bar.Opacity = showsPicture && !IsPointerOver && !IsKeyboardFocusWithin ? 0 : 1;
+        LostFocus += (_, _) => _bar.Opacity = IsPointerOver || IsKeyboardFocusWithin ? 1 : 0;
 
         _session.Playback.FrameReady += OnFrame;
         _session.Progress += OnProgress;

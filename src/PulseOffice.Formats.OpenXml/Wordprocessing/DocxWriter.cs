@@ -485,6 +485,7 @@ public sealed class DocxWriter : ITextDocumentWriter
         {
             LineStart = _pageUsage.LineRestart(document, blocks.FirstOrDefault() is SectionBlock firstSection ? firstSection.Content.Blocks.FirstOrDefault() : blocks.FirstOrDefault()),
         };
+        W.SectionProperties? closing = null;
         for (var index = 0; index < blocks.Count; index++)
         {
             switch (blocks[index])
@@ -539,8 +540,10 @@ public sealed class DocxWriter : ITextDocumentWriter
                         var columns = PageStyle(document, state.Style).Clone() as PageStyle;
                         columns!.Columns = section.Columns;
                         var continuous = piece == 0;
-                        Close(body, _sections.Write(columns, state.Restart, continuous, !continuous || opening || deferring is not null, lineRestart, main, context,
-                            piece == 0 && opening ? state.LineStart : null, piece == 0 && section.StartsInNextColumn && !opening && deferring is null));
+                        var written = _sections.Write(columns, state.Restart, continuous, !continuous || opening || deferring is not null, lineRestart, main, context,
+                            piece == 0 && opening ? state.LineStart : null, piece == 0 && section.StartsInNextColumn && !opening && deferring is null);
+                        if (index == blocks.Count - 1 && piece == pieces.Count - 1) closing = written;
+                        else Close(body, written);
                         state.Restart = null;
                     }
                     state.Restart = null;
@@ -561,6 +564,12 @@ public sealed class DocxWriter : ITextDocumentWriter
             }
         }
 
+        if (closing is not null && context.PendingPageObjects.Count == 0)
+        {
+            body.Append(closing);
+            return;
+        }
+        if (closing is not null) Close(body, closing);
         if (blocks.Count == 0 || context.PendingPageObjects.Count > 0)
             body.Append(_blocks.Block(new ParagraphBlock(PageObjectCarrier, string.Empty, DefaultStyleNames.Standard), context));
         body.Append(Section(document, state, main, context));

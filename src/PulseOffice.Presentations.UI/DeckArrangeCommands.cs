@@ -12,10 +12,12 @@ public sealed class DeckArrangeCommands : DeckCommandSet
     private readonly ISlideGroupUnits units;
     private readonly ISlideGroupEditing editing;
     private readonly ISlideGroupDecomposition decomposition;
+    private readonly PulseOffice.Drawing.Layout.IBoxDistribution distribution;
     private DeckTarget? _watched;
 
-    public DeckArrangeCommands(IActiveDeckContext context, IDeckGrouping grouping, PulseOffice.Drawing.Shapes.IContentFlipping flipping, ISlideGroupUnits units, ISlideGroupEditing editing, ISlideGroupDecomposition decomposition) : base(context)
+    public DeckArrangeCommands(IActiveDeckContext context, IDeckGrouping grouping, PulseOffice.Drawing.Shapes.IContentFlipping flipping, ISlideGroupUnits units, ISlideGroupEditing editing, ISlideGroupDecomposition decomposition, PulseOffice.Drawing.Layout.IBoxDistribution distribution) : base(context)
     {
+        this.distribution = distribution;
         this.grouping = grouping;
         this.units = units;
         this.editing = editing;
@@ -79,6 +81,9 @@ public sealed class DeckArrangeCommands : DeckCommandSet
         AlignCommand("deck.align.top", Align.Top),
         AlignCommand("deck.align.middleV", Align.MiddleV),
         AlignCommand("deck.align.bottom", Align.Bottom),
+        DistributeCommand("deck.align.distributeHorizontally", horizontal: true),
+        DistributeCommand("deck.align.distributeVertically", horizontal: false),
+        AlignToSlideCommand(),
 
         RotateCommand("deck.object.rotateRight", 90),
         RotateCommand("deck.object.rotateLeft", -90),
@@ -273,7 +278,7 @@ public sealed class DeckArrangeCommands : DeckCommandSet
         SelectionCommand(id, (slide, elements) =>
         {
             var size = Context.Target!.Deck.Size;
-            var (left, top, right, bottom) = elements.Count > 1
+            var (left, top, right, bottom) = elements.Count > 1 && !Context.Target!.Options.AlignToSlide
                 ? (elements.Min(e => e.Bounds.Left.Value), elements.Min(e => e.Bounds.Top.Value),
                    elements.Max(e => e.Bounds.Left.Value + e.Bounds.Width.Value), elements.Max(e => e.Bounds.Top.Value + e.Bounds.Height.Value))
                 : (0, 0, size.Width.Value, size.Height.Value);
@@ -294,6 +299,40 @@ public sealed class DeckArrangeCommands : DeckCommandSet
                 return (element.Id, new DocumentRect(new Twip(x), new Twip(y), b.Width, b.Height));
             })]);
         });
+
+    private CommandDefinition DistributeCommand(string id, bool horizontal) =>
+        SelectionCommand(id, (slide, elements) =>
+        {
+            var target = Context.Target!;
+            var boxes = elements.Select(element => horizontal
+                ? new PulseOffice.Drawing.Layout.DistributedBox(element.Id, element.Bounds.Left.Value, element.Bounds.Width.Value)
+                : new PulseOffice.Drawing.Layout.DistributedBox(element.Id, element.Bounds.Top.Value, element.Bounds.Height.Value)).ToList();
+            var span = horizontal ? target.Deck.Size.Width.Value : target.Deck.Size.Height.Value;
+            var placed = target.Options.AlignToSlide ? distribution.EqualGapsWithin(boxes, 0, span) : distribution.EqualGaps(boxes);
+            target.Actions.AlignElements(slide, [.. placed.Select(box =>
+            {
+                var bounds = slide.Find(box.Id)!.Bounds;
+                var start = new Twip((int)Math.Round(box.Start));
+                return (box.Id, horizontal
+                    ? new DocumentRect(start, bounds.Top, bounds.Width, bounds.Height)
+                    : new DocumentRect(bounds.Left, start, bounds.Width, bounds.Height));
+            })]);
+        }, enabled: (_, elements) => elements.Count >= (Context.Target!.Options.AlignToSlide ? 1 : 3));
+
+    private CommandDefinition AlignToSlideCommand() =>
+        Prototype("deck.align.toSlide") with
+        {
+            Surface = CommandSurface.Common,
+            RequiredState = DocumentState.DocumentOpen,
+            IsChoice = true,
+            CheckedWhen = _ => Context.Target?.Options.AlignToSlide == true,
+            EnabledWhen = _ => Context.Target is not null,
+            Execute = (_, _) =>
+            {
+                Context.Target?.Options.ToggleAlignToSlide();
+                return Task.CompletedTask;
+            },
+        };
 
     private CommandDefinition SelectionCommand(
         string id,

@@ -86,8 +86,7 @@ public class CalculationEngineTests : IClassFixture<EngineFixture>
         engine.SetFormula(C("A1"), "=B1+1");
         engine.SetFormula(C("B1"), "=A1+1");
 
-        Assert.True(engine.GetValue(C("A1")).IsError);
-        Assert.Equal(CellError.Circular, engine.GetValue(C("A1")).Error);
+        Assert.Equal(CellValue.Number(0), engine.GetValue(C("A1")));
         Assert.Contains(C("A1"), engine.CircularCells);
         Assert.Contains(C("B1"), engine.CircularCells);
     }
@@ -97,7 +96,8 @@ public class CalculationEngineTests : IClassFixture<EngineFixture>
     {
         var (_, engine) = Nuovo();
         engine.SetFormula(C("A1"), "=A1+1");
-        Assert.Equal(CellError.Circular, engine.GetValue(C("A1")).Error);
+        Assert.Equal(CellValue.Number(0), engine.GetValue(C("A1")));
+        Assert.Contains(C("A1"), engine.CircularCells);
     }
 
     [Theory]

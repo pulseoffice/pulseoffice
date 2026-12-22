@@ -11,7 +11,7 @@ public sealed class FolioEditCommands(IActiveFolioContext context) : FolioComman
         {
             DefaultGesture = "Ctrl+X",
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target?.Editor is { } editor && (editor.HasSelection || editor.SelectedObjectId is not null),
+            EnabledWhen = _ => Context.Target?.Editor is { } editor && !editor.Gate.ContentLocked() && (editor.HasSelection || editor.SelectedObjectId is not null),
             Execute = (_, _) => Context.Target?.CutAsync() ?? Task.CompletedTask,
         },
         Prototype("folio.clipboard.copy") with
@@ -24,7 +24,7 @@ public sealed class FolioEditCommands(IActiveFolioContext context) : FolioComman
         {
             DefaultGesture = "Ctrl+V",
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is not null,
+            EnabledWhen = _ => Context.Target?.Editor is { } editor && !editor.Gate.ContentLocked(),
             Execute = (_, _) => Context.Target?.PasteAsync() ?? Task.CompletedTask,
         },
         Prototype("folio.edit.selectAll") with
@@ -48,7 +48,7 @@ public sealed class FolioEditCommands(IActiveFolioContext context) : FolioComman
         {
             DefaultGesture = gesture,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is not null,
+            EnabledWhen = _ => Context.Target?.Editor is { } editor && !editor.Gate.ContentLocked(),
             CheckedWhen = _ => Context.Target?.Editor.IsOn(toggle) == true,
             Execute = (_, _) =>
             {

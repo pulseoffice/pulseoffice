@@ -28,7 +28,7 @@ public sealed class Round342EntryRecognitionTests
         var input = For(culture).Recognize(typed);
 
         Assert.Equal(ValueKind.Number, input.Value.Kind);
-        Assert.Equal("d-mmm", input.FormatCode);
+        Assert.Equal(culture.StartsWith("en", StringComparison.Ordinal) ? "d-mmm" : "dd-mmm", input.FormatCode);
         Assert.Equal(new DateTime(2026, 2, 1), DateTime.FromOADate(input.Value.AsNumber()));
     }
 

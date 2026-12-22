@@ -34,6 +34,61 @@ public sealed class OutlineTitles
     }
 }
 
+public sealed record OutlineBodyLine(int Start, int Content);
+
+public sealed class OutlineBodies
+{
+    private readonly OutlineIndent _indent = new();
+
+    public IReadOnlyList<OutlineBodyLine> Of(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var bodies = new List<OutlineBodyLine>();
+        var start = 0;
+        foreach (var line in text.Split('\n'))
+        {
+            var indent = _indent.Of(line).Length;
+            if (indent > 0 && line.TrimEnd('\r').Length > indent) bodies.Add(new OutlineBodyLine(start, start + indent));
+            start += line.Length + 1;
+        }
+        return bodies;
+    }
+}
+
+public sealed class OutlineIndent
+{
+    private const string BodyIndent = "    ";
+
+    public string Of(string line)
+    {
+        var at = 0;
+        while (at < line.Length)
+        {
+            if (line[at] == '\t') at++;
+            else if (string.CompareOrdinal(line, at, BodyIndent, 0, BodyIndent.Length) == 0) at += BodyIndent.Length;
+            else break;
+        }
+        return line[..at];
+    }
+}
+
+public sealed class OutlineLineBreak
+{
+    private readonly OutlineIndent _indent = new();
+
+    public (string Text, int Caret) Break(string text, int caret, int selectionStart, int selectionEnd)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var (from, to) = (Math.Clamp(Math.Min(selectionStart, selectionEnd), 0, text.Length), Math.Clamp(Math.Max(selectionStart, selectionEnd), 0, text.Length));
+        if (from == to) from = to = Math.Clamp(caret, 0, text.Length);
+        var lineStart = text.LastIndexOf('\n', Math.Max(0, from - 1)) is var found && found >= 0 && from > 0 ? found + 1 : 0;
+        var inserted = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var indent = _indent.Of(text[lineStart..from]);
+        var broken = text[..from] + inserted + indent + text[to..];
+        return (broken, from + inserted.Length + indent.Length);
+    }
+}
+
 public sealed class OutlineTextPresenter : TextPresenter
 {
     private const double TitleScale = 1.15;
@@ -67,6 +122,7 @@ public sealed class OutlineTextPresenter : TextPresenter
 public sealed class OutlineSlideMarks : Control
 {
     private readonly OutlineTextPresenter _text;
+    private readonly OutlineBodies _bodies = new();
     private readonly double _gutter;
 
     public OutlineSlideMarks(OutlineTextPresenter text, double gutter)
@@ -94,6 +150,12 @@ public sealed class OutlineSlideMarks : Control
             var number = new FormattedText(title.Number.ToString(CultureInfo.CurrentCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, _text.FontSize, ink);
             context.DrawText(number, new Point(_gutter - number.Width, top + (area.Height - number.Height) / 2));
         }
+        var bullet = new FormattedText("\u2022", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(_text.FontFamily), _text.FontSize, ink);
+        foreach (var body in _bodies.Of(_text.Text ?? string.Empty))
+        {
+            var area = layout.HitTestTextPosition(body.Content);
+            context.DrawText(bullet, new Point(_text.Bounds.X + area.X - bullet.Width * 2, _text.Bounds.Y + area.Y + (area.Height - bullet.Height) / 2));
+        }
     }
 }
 
@@ -103,7 +165,22 @@ public sealed class DeckOutlineEditor : TextBox
 
     private const double ReadableWidth = 820;
 
+    private readonly OutlineLineBreak _lineBreak = new();
+
     protected override Type StyleKeyOverride => typeof(TextBox);
+
+    protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e)
+    {
+        if (e.Key == Avalonia.Input.Key.Enter && e.KeyModifiers == Avalonia.Input.KeyModifiers.None && !IsReadOnly)
+        {
+            var (text, caret) = _lineBreak.Break(Text ?? string.Empty, CaretIndex, SelectionStart, SelectionEnd);
+            Text = text;
+            SelectionStart = SelectionEnd = CaretIndex = caret;
+            e.Handled = true;
+            return;
+        }
+        base.OnKeyDown(e);
+    }
 
     public DeckOutlineEditor(string name)
     {

@@ -10,6 +10,8 @@ public interface IDeckTableLooks
     DataTableObject Apply(DataTableObject table, TableLook look, bool headerRow, TableBanding banding);
 
     bool Shows(DataTableObject table, TableLook look);
+
+    TableLook Themed(Theme theme);
 }
 
 public sealed class DeckTableLooks : IDeckTableLooks
@@ -40,7 +42,7 @@ public sealed class DeckTableLooks : IDeckTableLooks
                     Look = new TableCellLook
                     {
                         FillHex = fill is { } colour ? Hex(colour) : null,
-                        TextHex = header && look.HeaderInk is { } ink ? Hex(ink) : null,
+                        TextHex = (header ? look.HeaderInk : look.BodyInk) is { } ink ? Hex(ink) : null,
                         Bold = header ? look.HeaderBold : banding.Emphasizes(row, column, rows, columns),
                         Top = look.InnerLines || opening ? line : null,
                         Bottom = look.InnerLines || closing ? line : null,
@@ -74,6 +76,16 @@ public sealed class DeckTableLooks : IDeckTableLooks
             actual.TryGetValue((expected.Row, expected.Column), out var have) && have is not null && expected.Look is { } want
             && have.FillHex == want.FillHex && have.TextHex == want.TextHex && have.Bold == want.Bold
             && have.Top == want.Top && have.Bottom == want.Bottom && have.Left == want.Left && have.Right == want.Right);
+    }
+
+    public TableLook Themed(Theme theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        var colours = theme.Colors;
+        return new TableLook("theme", theme.Name, colours.Accent1, colours.Background, colours.Background2, colours.Background, colours.Text2, 0.75, true)
+        {
+            BodyInk = colours.Text,
+        };
     }
 
     private string Hex(uint argb) => new ArgbColor(argb).ToHashedHex();

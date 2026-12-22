@@ -10,5 +10,8 @@ public sealed class PulseTheme : Styles
     {
         Resources = new MetricResources(DesignTokens.For(InterfaceDensity.Compact));
         AvaloniaXamlLoader.Load(this);
+        Popups.Attach();
     }
+
+    public OpaquePopupSurfaces Popups { get; } = new();
 }

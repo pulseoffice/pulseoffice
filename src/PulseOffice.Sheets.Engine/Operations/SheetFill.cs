@@ -32,6 +32,16 @@ public interface ISheetFill
     IReadOnlyList<DataValidation>? Validations(Worksheet sheet, CellRange source, CellRange target, FillDirection direction);
 }
 
+public interface IFillLists
+{
+    IReadOnlyList<IReadOnlyList<string>> Lists();
+}
+
+public sealed class NoFillLists : IFillLists
+{
+    public IReadOnlyList<IReadOnlyList<string>> Lists() => [];
+}
+
 public sealed class SheetFill : ISheetFill
 {
     private readonly IReadOnlyDictionary<FillDirection, FillAxis> _axes;
@@ -47,11 +57,16 @@ public sealed class SheetFill : ISheetFill
     }
 
     public SheetFill(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, PulseOffice.Sheets.Formatting.ICalendarFormats calendars)
+        : this(locale, calendars, new NoFillLists())
+    {
+    }
+
+    public SheetFill(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, PulseOffice.Sheets.Formatting.ICalendarFormats calendars, IFillLists userLists)
     {
         ArgumentNullException.ThrowIfNull(locale);
         _calendars = calendars ?? throw new ArgumentNullException(nameof(calendars));
         _axes = new FillAxis[] { new DownAxis(), new UpAxis(), new RightAxis(), new LeftAxis() }.ToDictionary(axis => axis.Direction);
-        _rules = [new FormulaFillRule(), new ProgressionFillRule(), new SingleDateFillRule(), new NamedListFillRule(locale), new NumberedTextFillRule(), new SingleNumberSeriesFillRule(), new RepeatFillRule()];
+        _rules = [new FormulaFillRule(), new ProgressionFillRule(), new SingleDateFillRule(), new NamedListFillRule(locale, userLists), new NumberedTextFillRule(), new SingleNumberSeriesFillRule(), new RepeatFillRule()];
         _copyRules = [new FormulaFillRule(), new RepeatFillRule()];
     }
 
@@ -321,7 +336,7 @@ internal sealed class SingleDateFillRule : FillRule
             : null;
 }
 
-internal sealed class NamedListFillRule(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale) : FillRule
+internal sealed class NamedListFillRule(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, IFillLists userLists) : FillRule
 {
     public override Cell? Produce(FillStep step)
     {
@@ -344,6 +359,7 @@ internal sealed class NamedListFillRule(PulseOffice.Sheets.Formatting.ISpreadshe
 
     private IEnumerable<string[]> Lists()
     {
+        foreach (var list in userLists.Lists()) yield return [.. list];
         foreach (var culture in new[] { locale.Culture, CultureInfo.InvariantCulture }.Distinct())
         {
             var format = culture.DateTimeFormat;

@@ -27,7 +27,7 @@ public sealed class DeckExchange(
     PulseOffice.UI.Embedding.ISheetObjectFactory sheets,
     IDeckPortableTextBox textBoxes,
     PulseOffice.Shell.IHtmlTableGrids htmlTables,
-    IFreeAreaPlacement placement,
+    IContentSlots slots,
     ISlideGroupEditing groupEditing,
     ISlideGroupDecomposition decomposition,
     IDeckGrouping grouping,
@@ -123,6 +123,13 @@ public sealed class DeckExchange(
                 return aim is { } point && Shift(native.Elements, point) is var (dx, dy)
                     ? Place(target, slide, native.Elements, dx, dy, native.Groups, native.Behaviours)
                     : Place(target, slide, native.Elements, PasteOffset, PasteOffset, native.Groups, native.Behaviours);
+            case ExchangePasteMode.Objects when package.Content is ObjectsContent { Objects: [var single] } content && aim is null
+                && single.Object is not Drawing.Shapes.ShapeGroupObject
+                && slots.For(slide, new DocumentSize(target.Deck.Size.Width, target.Deck.Size.Height), single.Size.IsEmpty ? single.Object.NaturalSize : single.Size).Placeholder is { } placeholder:
+                var taking = new ObjectElement { Id = single.Object.Id, Content = single.Object, Bounds = placeholder.Bounds, ZOrder = placeholder.ZOrder };
+                target.Actions.ReplaceElementsWith(slide, [placeholder.Id], taking, PasteLabel);
+                target.Select([taking]);
+                return true;
             case ExchangePasteMode.Objects when package.Content is ObjectsContent content:
                 return PlaceForeign(target, slide, Elements(target.Deck, slide, content.Objects, aim));
             case ExchangePasteMode.Table when (package.Content as CellRangeContent ?? htmlTables.Grid(package)) is { } grid:
@@ -187,20 +194,25 @@ public sealed class DeckExchange(
     {
         var size = deck.Size;
         DocumentRect? first = null;
+        var scale = 1.0;
         return [.. objects.Select((item, index) =>
         {
             var extent = item.Size.IsEmpty ? item.Object.NaturalSize : item.Size;
             var width = Math.Min(extent.Width.Value, size.Width.Value);
             var height = Math.Min(extent.Height.Value, size.Height.Value);
-            first ??= aim is { } point
-                ? Centered(new DocumentSize(size.Width, size.Height), new DocumentSize(new Twip(width), new Twip(height)), point)
-                : placement.Place(new DocumentSize(size.Width, size.Height), new DocumentSize(new Twip(width), new Twip(height)), slide.Elements.Select(element => element.Bounds));
+            if (first is null)
+            {
+                first = aim is { } point
+                    ? Centered(new DocumentSize(size.Width, size.Height), new DocumentSize(new Twip(width), new Twip(height)), point)
+                    : slots.FreeArea(slide, new DocumentSize(size.Width, size.Height), new DocumentSize(new Twip(width), new Twip(height)));
+                scale = width > 0 ? Math.Min(1, (double)first.Value.Width.Value / width) : 1;
+            }
             var shift = PasteOffset * index;
             return (SlideElement)new ObjectElement
             {
                 Id = item.Object.Id,
                 Content = item.Object,
-                Bounds = new DocumentRect(new Twip(first.Value.Left.Value + shift), new Twip(first.Value.Top.Value + shift), new Twip(width), new Twip(height)),
+                Bounds = new DocumentRect(new Twip(first.Value.Left.Value + shift), new Twip(first.Value.Top.Value + shift), new Twip((int)(width * scale)), new Twip((int)(height * scale))),
             };
         })];
     }

@@ -41,6 +41,22 @@ public sealed class MasterEditing
             Placeholders = [.. template.Placeholders.Select(p => p.Role == role ? p with { Seed = seed } : p)],
         });
 
+    public SlideMaster WithPlaceholderSeedAt(SlideMaster master, string layoutId, int index, TextParagraph seed) =>
+        ReplaceLayout(master, layoutId, template => template with
+        {
+            Placeholders = [.. template.Placeholders.Select((p, at) => at == index ? p with { Seed = seed } : p)],
+        });
+
+    public TextParagraph Restyled(TextParagraph paragraph, TextParagraph before, TextParagraph after) => paragraph with
+    {
+        FontSize = paragraph.FontSize.Equals(before.FontSize) ? after.FontSize : paragraph.FontSize,
+        Bold = paragraph.Bold == before.Bold ? after.Bold : paragraph.Bold,
+        Italic = paragraph.Italic == before.Italic ? after.Italic : paragraph.Italic,
+        Underline = paragraph.Underline == before.Underline ? after.Underline : paragraph.Underline,
+        Color = paragraph.Color == before.Color ? after.Color : paragraph.Color,
+        ColorRole = paragraph.ColorRole == before.ColorRole ? after.ColorRole : paragraph.ColorRole,
+    };
+
     private SlideMaster ReplaceLayout(
         SlideMaster master, string layoutId, Func<SlideLayoutTemplate, SlideLayoutTemplate> change) =>
         master with

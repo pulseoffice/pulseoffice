@@ -25,7 +25,14 @@ public abstract class FolioCommandSet(IActiveFolioContext context)
         Prototype(id) with
         {
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly(),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked(),
+        };
+
+    protected CommandDefinition Annotating(string id) =>
+        Prototype(id) with
+        {
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => Editor is { } editor && editor.Gate.CanComment(),
         };
 
     protected CommandDefinition Viewing(string id) =>
@@ -51,7 +58,7 @@ public abstract class FolioCommandSet(IActiveFolioContext context)
         option with
         {
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = ctx => Editor is { } editor && !editor.ReadOnly() && (option.EnabledWhen?.Invoke(ctx) ?? true),
+            EnabledWhen = ctx => Editor is { } editor && !editor.Gate.ContentLocked() && (option.EnabledWhen?.Invoke(ctx) ?? true),
         };
 
     protected sealed class OptionFeedback(IStatusBarService status, ITextCatalog texts)

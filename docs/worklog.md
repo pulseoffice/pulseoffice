@@ -18892,3 +18892,127 @@ Tests updated because the rounds changed the behaviour on purpose:
 - Pasted ranges keep the sheet's column widths since round 345 (60 pt default), so the long labels the embedded-sheet
   update test appended wrapped in the picture and the height grew by more than the row count; the appended labels are
   short now, which keeps the test about the row count.
+
+## Round 346 (2026-12-22): Ledger fixes
+Fixes for the Ledger audit of round 346 (named ranges, find, page setup, charts, what-if tools, text to columns, entry in
+German and French). Tests are written and compiled; the join runs them.
+- Alt+= (AutoSum) left the keyboard in the menu bar every other time: the shortcut moves focus into the cell editor
+  during the chord, and the framework's access-key handling then took the Alt release for a lone Alt and opened the
+  menu bar. `CommandMenuBar.Open` refuses while the Alt press was a chord; verified live with keys only.
+- Remove duplicates shifted every cell below the range up; it now deletes the duplicate rows inside the range and
+  inserts the same number of cells back at its bottom, so nothing outside the range moves.
+- Renaming a defined name rewrites the formulas and names that resolve to it (`IDefinedNameRenaming`, scope aware),
+  in the same undo step as the rename. Define name opens the same form as the names panel, with the scope.
+- Fraction autocorrect (shared by the three modules) no longer touches `1/2` inside dates or longer numbers.
+- TEXT reads the group and decimal separators of the interface language in its format (`ILocalFormatSeparators`,
+  shared with the number format dialog).
+- Cell entry: a plain space groups digits where the culture groups with a non-breaking space; day-month entries get a
+  format per language (`dd. mmm` in German, `dd-mmm` elsewhere, `d-mmm` in English) and German `15.3.` is a date;
+  typed error literals (`#N/A`, `#NV`, `#VALEUR!`...) are errors.
+- Error values are shown in the interface language (`IErrorNames`); files keep the canonical codes. Booleans and
+  errors are centred under General alignment.
+- A circular cell is 0, as in Excel, and still reported in the status bar.
+- The English formula punctuation shows the sheet separator as `!` everywhere (formula bar, names, charts); the
+  canonical form keeps the dot.
+- Quick charts take their only series' name as title and are untitled otherwise (the type name was stored as title).
+  Points past the category labels are numbered.
+- AutoFill continues the user lists of the sort settings (`IFillLists`).
+- Text to columns starts with the separator found in every sampled line (Tab otherwise). Leading zeros still stay
+  text, as in CSV import.
+- Goal seek shows its formula localized and with one `=`; the scenario form has its own explanation; trace arrows are
+  counted as drawn; Shift+F2 opens the cell note.
+## Round 347 (2026-12-22)
+
+Folio audit fixes (areas not covered by rounds 339 and 343).
+- **347-1** An index or table of contents inserted with the caret inside a paragraph splits the paragraph there
+  (`IndexEditing` takes `IDirectDocumentEditor`, one `insert-index` step).
+- **347-2** Not a defect: the app log shows the right-to-left command run after the split; the contextual Table tab
+  closes when the caret moves to the gap paragraph, so a click meant for a Table button hit Home's direction button.
+- **347-3** The Folio thesaurus looks up the word touching the caret (`ICaretWord.Enclosing`); with no word, Folio and
+  Deck say so (`thesaurus.noWordAtCaret`).
+- **347-4** Inflected forms fall back to the Hunspell stem: `ISpellDictionary.Stems` and `StemmingThesaurus`, applied
+  by the shared `ThesaurusLoading` for the three modules. Case matching already existed (`WordCaseMatch`).
+- **347-5** DOCX: a final column section is written as the body `w:sectPr` instead of gaining an empty one-column
+  section after it; `w:titlePg` is written only on sections that carry their own header references.
+- **347-6** Header and footer distances survive when there is no header or footer
+  (`HeaderFooterContent.DistanceWhenOff`; DOCX `w:pgMar`, ODT `pt:distance-when-off`).
+- **347-7** A tracked replacement takes the direct format of the replaced text.
+- **347-8** Read-only and comments-only protection disable the editing commands (`FolioEditGate.ContentLocked`);
+  comments stay available; whole-document refusals have their own message (`folio.protect.documentBlocked`).
+- **347-9** Document choosers start with "All supported documents" (shared `IFileChooserFilters`, also used by the
+  module Open, Folio compare/merge/master document and Ledger compare/sheet from file).
+Tests (written and compiled, run at the join): `Round347IndexInsertionTests`, `Round347ProtectionCommandTests`,
+`Round347ChooserFilterTests`, `Round347ThesaurusWordTests`, `Round347ThesaurusStemTests`, `Round347TrackedReplacementTests`,
+`Round347DocxSectionTests`, `Round347OdtFooterDistanceTests`.
+## Round 348 (2026-12-22): Deck fixes
+- **Valid ODF identifiers**: `XmlIdentifierFilter` (Formats.Package) writes xml:id, draw:id and the attributes that
+  refer to them as NCNames (prefix `pulse-id-`, escaped as XML names) in every part written by `OdfPackage.WriteXml`
+  and by the ODS streaming writer, and decodes them when parts are read and in the ODT streaming body, so ids round-trip.
+- **Bevel in ODP** lives in our `bevel-style`/`bevel-depth` graphic attributes; draw:extrusion* is no longer written on
+  graphic properties (it belongs on draw:enhanced-geometry); older files still read.
+- **Shape effects**: soft edges are clipped to the shape (inward fade); glow is drawn before the shadow.
+- **Multiple selection**: format panel changes reach every selected object of the same kind in one step; Ctrl or Cmd
+  click toggles an object in the selection.
+- **Align menu**: Distribute horizontally and vertically, and an Align to slide toggle (`DeckViewOptions.AlignToSlide`,
+  `IBoxDistribution.EqualGapsWithin`).
+- **Outline view**: Enter keeps the indentation of the line (`OutlineLineBreak`); body lines show bullet glyphs.
+- **Theme**: charts on dark slides get light ink (`ChartContentPainter.Ink`); quick tables use the deck theme colours
+  (`DeckTableLooks.Themed`, `TableLook.BodyInk`).
+- **Slide size**: fitting scales text sizes too (`ISlideResize.Fit(SlideElement, …)`); the size dialog no longer marks
+  the custom tile as chosen nor shrinks labels.
+- **Parity (rule 9)**: Replace fonts (`IDeckFontReplacement`); action buttons (seven `ShapeKind.ActionButton*` kinds,
+  `IActionButtonActions` sets the interaction on insertion; PPTX prst names and ODP `ooxml-` types); fifteen more motion
+  path presets as registry rows with native ids, their drawn paths in the shared `MotionPathShapes` table and icons;
+  the master view is found by "schema" in Italian.
+- **Master view**: the context exposes no current slide or selection in the master views, so slide commands no longer
+  change the hidden slide; Close master view; the status bar names the master; the master toolbar restyles placeholder
+  text (bold, italic, size; Ctrl+B and Ctrl+I) and the change reaches every slide paragraph still following the layout
+  seed, in one undo step (`DeckDesignActions.SetPlaceholderStyle`, `MasterEditing.Restyled`).
+- **Export**: seconds per slide for the video; PNG or JPEG for images.
+- **Media**: muted media open no audio output (`IMediaPlayback.Silent`); the control bar hides over audio; the volume
+  field is disabled while muted.
+- **Comments** are placed at a right-click point only, otherwise at the selection or top-left.
+- **PPTX charts** embed their workbook as an .xlsx part.
+- Icons for the remaining Deck commands and emphasis presets; opacity label at normal size.
+Open, in docs/audit-queue.md: objects on master and layouts, Summary and Slide Zoom, custom motion paths, animation
+panel scroll position, "File" highlight after Alt then Esc.
+## Round 349 (2026-12-22): cross-cutting fixes
+- EPUB and XHTML export of Folio draw charts, shapes and formulas as PNG pictures through the shared
+  `IEmbeddedObjectPicture` (`IFolioExportPictures` works on a copy) and report the format's losses in the status bar.
+- `OpaquePopupSurfaces` (UI.Controls/Theming, attached by `PulseTheme`) generalises the round 343-1 ribbon fix to every
+  popup window: without transparency, shadowed cards drop margin, corners and shadow and fill the popup.
+- Template gallery: the explanation's menu path is built from the menu texts; templates saved anywhere are listed from the
+  recent documents.
+- EPUB/XHTML default names follow the shown document name; EPUB title defaults to it; short language label with a
+  per-language example.
+- Deck: shared `IContentSlots` places pasted and inserted objects in an empty content placeholder, otherwise in a free
+  area, shrinking the object rather than covering placeholders.
+- Signature dialog remembers the last source, file or certificate for the session (never the password); OpenPGP
+  recipients are not offered for OOXML documents, with an explanation; recovery snapshots no longer serialize their
+  computed file names.
+- Not a defect: the read-only box in the shortcuts import chooser comes from the GTK portal backend (as 343-11).
+- Left open: the `SlideView`/`RtfReadSession` splits and the JavaScript stop position (Jint gives no location without
+  debug mode); Markdown stays a queued feature.
+- Tests (written, not run): Round349ExportPicturesTests, Round349OpaqueMenuTests, Round349PromptTests,
+  Round349ShellTests, Round349ContentSlotTests; Round343OpaquePopoverTests updated.
+
+## Join of rounds 346-349: test fixes (2026-12-22)
+
+The join's test pass failed thirteen tests and one density shard. Root causes and fixes:
+- `FolioEditor` passed the 800-line ceiling after round 347. The protection queries already live on `FolioEditGate`; the
+  editor's pass-through copies (`DocumentLocked`, `RefusesDocumentEdit`, `RefusesRange`, `Verdict`) were removed and callers
+  ask `editor.Gate`.
+- `ContentPainters` had three new colour literals (chart ink on a dark fill). The choice moved to `ChartInk.Over`, which
+  derives both inks from `ChartInk.Print`.
+- Round 348 action buttons were seven commands on a menu submenu, breaking the rule of one shape entry per module that
+  opens the shared picker, and had no ribbon icons. They are now tools of Deck's shape picker
+  (`DeckActionButtonCommands.ShapeTools`, inserted with their action) and palette commands, with icons.
+- The slide-size preview label had a fixed 10 px font, so it did not grow with the density; it now uses `FontSizeSmall`.
+- `TEXT` format reading left upper-case date letters as typed (`TT.MM.JJJJ` gave `dd.MM.yyyy`); translated date sections
+  now write every date letter in canonical lower case.
+- Tests updated because the rounds changed the behaviour on purpose: a circular reference is 0 and listed (346-14);
+  comments-only protection disables writing commands, so they are not applicable rather than refused (347-8); master views
+  expose no current slide (348-1); video export also asks seconds per slide (348-12); a quick chart over one data row and
+  two value columns has one series by rows, as in Excel, so the title test uses three data rows. Two tests had wrong
+  inputs: the renaming test wrote the sheet of a name with a leading `$`, and the names-from-headers test passed a null
+  names source, which the define command now uses.

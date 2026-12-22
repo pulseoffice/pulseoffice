@@ -170,6 +170,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<IChartSourceReferences, ChartSourceReferences>();
         services.AddSingleton<IDefinedNameRules, DefinedNameRules>();
         services.AddSingleton<ITableRenaming, TableRenaming>();
+        services.AddSingleton<IDefinedNameRenaming, DefinedNameRenaming>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableStructure, PulseOffice.Document.Embedding.TableStructure>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableCellMerging, PulseOffice.Document.Embedding.TableCellMerging>();
         services.AddSingleton<IGoalSeek, GoalSeek>();

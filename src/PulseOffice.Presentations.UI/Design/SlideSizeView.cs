@@ -41,29 +41,29 @@ public sealed class SlideProportionPainter(ISlideResize resize, ITextCatalog tex
         var slide = item == SlideSizePreset.Custom ? custom() : Oriented(resize.For(item));
         var ratio = (double)Math.Max(1, slide.Width.Value) / Math.Max(1, slide.Height.Value);
         var width = Math.Min(frame.Width - 12, (frame.Height - 12) * ratio);
-        frame.Child = new Border
+        frame.Child = new Panel
         {
-            Width = width,
-            Height = width / ratio,
-            BorderThickness = new Thickness(item == SlideSizePreset.Custom ? 1.5 : 1),
-            CornerRadius = new CornerRadius(2),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Child = new Viewbox
+            Children =
             {
-                Stretch = Stretch.Uniform,
-                StretchDirection = StretchDirection.DownOnly,
-                Margin = new Thickness(2, 1),
-                Child = new TextBlock
+                new Border
                 {
-                    Text = Label(slide),
-                    FontSize = 10,
+                    Width = width,
+                    Height = width / ratio,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(2),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Themed(Border.BorderBrushProperty, Palette.Keys.BorderStrong)
+                 .Themed(Border.BackgroundProperty, Palette.Keys.Surface),
+                new TextBlock
+                {
+                    Text = Label(slide),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             },
-        }.Themed(Border.BorderBrushProperty, item == SlideSizePreset.Custom ? "PulseAccent" : Palette.Keys.BorderStrong)
-         .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
+        };
     }
 
     private SlideSize Oriented(SlideSize size) => portrait() && !resize.IsPortrait(size) ? resize.Rotated(size) : size;

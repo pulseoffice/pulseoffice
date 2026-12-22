@@ -12,6 +12,9 @@ public sealed class HunspellDictionary(LanguageTag language, WordList words) : I
 
     public IReadOnlyList<string> Suggest(string word) =>
         string.IsNullOrWhiteSpace(word) ? [] : [.. words.Suggest(word)];
+
+    public IReadOnlyList<string> Stems(string word) =>
+        !string.IsNullOrWhiteSpace(word) && words.CheckDetails(word) is { Correct: true, Root: { Length: > 0 } root } && root != word ? [root] : [];
 }
 
 public sealed class HunspellDictionaryProvider : ISpellDictionaryProvider

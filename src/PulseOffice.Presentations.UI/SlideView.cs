@@ -541,7 +541,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
         var unit = picked is null ? [] : _units.Unit(Slide, picked, OpenSlideGroupId);
 
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) && picked is not null)
+        if ((e.KeyModifiers & (KeyModifiers.Shift | KeyModifiers.Control | KeyModifiers.Meta)) != 0 && picked is not null)
         {
             if (_selection.Any(x => x.Id == picked.Id))
             {

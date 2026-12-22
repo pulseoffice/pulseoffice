@@ -11,6 +11,8 @@ public interface ISketchCells
 
     string Shown(CellValue value);
 
+    string ShownFormula(string formula);
+
     SketchCell Cell(CellValue value, bool header = false, bool marked = false);
 
     SketchPreview From(
@@ -19,13 +21,19 @@ public interface ISketchCells
     IReadOnlyList<IReadOnlyList<SketchCell>> Read(Worksheet sheet, CellRange range, bool headerRow, Func<CellAddress, bool>? marked = null);
 }
 
-public sealed class SketchCells(ITextCatalog texts) : ISketchCells
+public sealed class SketchCells(ITextCatalog texts, Engine.Localization.IFormulaLocalization? formulas = null) : ISketchCells
 {
     public const int Rows = 6;
 
     public const int Columns = 4;
 
     public ITextCatalog Texts { get; } = texts;
+
+    public string ShownFormula(string formula)
+    {
+        var canonical = formula.StartsWith('=') ? formula : "=" + formula;
+        return formulas?.ToDisplay(canonical, Texts.Language.ToCode()) ?? canonical;
+    }
 
     public string Shown(CellValue value) =>
         value.IsEmpty ? string.Empty

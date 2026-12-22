@@ -45,7 +45,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
 
         using var package = OdfPackage.Create(stream, _mimeType);
 
-        var builder = new ContentBuilder(workbook, _altText, package.Characters, _paragraphs, signatureImages, vectors, spool);
+        var builder = new ContentBuilder(workbook, _altText, package.Characters, package.Identifiers, _paragraphs, signatureImages, vectors, spool);
         using (var body = builder.WriteBody())
             package.WriteXml("content.xml", writer => builder.WriteDocument(writer, body));
         package.WriteXml("styles.xml", new OdsStylesDocumentBuilder().Build(builder.ConditionalStyles, builder.ShapeDefinitions, workbook));
@@ -80,7 +80,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
         package.WriteManifest(_mimeType, entries);
     }
 
-    private sealed class ContentBuilder(Workbook workbook, OdfAltTextMapper altText, XmlCharacterFilter characters, IOdfParagraphText paragraphs, SignatureLineImage signatureImages, VectorFallback vectors, IContentSpool spool)
+    private sealed class ContentBuilder(Workbook workbook, OdfAltTextMapper altText, XmlCharacterFilter characters, XmlIdentifierFilter identifiers, IOdfParagraphText paragraphs, SignatureLineImage signatureImages, VectorFallback vectors, IContentSpool spool)
     {
         private readonly OdfStyleMapper _styles = new();
         private readonly OdfConditionalMapper _conditionals = new();
@@ -236,6 +236,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
         private void Open(XmlWriter writer, XElement shell)
         {
             characters.Clean(shell);
+            identifiers.Encode(shell);
             writer.WriteStartElement(shell.Name.LocalName, shell.Name.NamespaceName);
             foreach (var attribute in shell.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration))
                 writer.WriteAttributeString(attribute.Name.LocalName, attribute.Name.NamespaceName, attribute.Value);
@@ -245,6 +246,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
         private void Emit(XmlWriter writer, XElement element)
         {
             characters.Clean(element);
+            identifiers.Encode(element);
             element.WriteTo(writer);
         }
 

@@ -108,6 +108,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.ObjectDialogs.IDeckObjectEditing>(provider =>
             provider.GetRequiredService<PulseOffice.Presentations.UI.ObjectDialogs.DeckObjectDialogCommands>());
         services.AddSingleton<PulseOffice.Presentations.IFreeAreaPlacement, PulseOffice.Presentations.FreeAreaPlacement>();
+        services.AddSingleton<PulseOffice.Presentations.IContentSlots, PulseOffice.Presentations.ContentSlots>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckCommentPlacement, PulseOffice.Presentations.UI.DeckCommentPlacement>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckInsertCommands>();
         services.AddSingleton<PulseOffice.Presentations.IDeckConnectors, PulseOffice.Presentations.DeckConnectors>();
@@ -176,6 +177,10 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.Fontwork.IFontworkLooks, PulseOffice.UI.Controls.Shapes.Fontwork.FontworkLooks>();
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.IFontworkPrompt, PulseOffice.UI.Controls.Shapes.FontworkPrompt>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckArrangeCommands>();
+        services.AddSingleton<PulseOffice.Presentations.IDeckFontReplacement, PulseOffice.Presentations.DeckFontReplacement>();
+        services.AddSingleton<PulseOffice.Presentations.UI.DeckReplaceFontsCommands>();
+        services.AddSingleton<PulseOffice.Presentations.IActionButtonActions, PulseOffice.Presentations.ActionButtonActions>();
+        services.AddSingleton<PulseOffice.Presentations.UI.DeckActionButtonCommands>();
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IContentFlipping, PulseOffice.Drawing.Shapes.ContentFlipping>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckAnimatedImageCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMediaCommands>();

@@ -69,6 +69,7 @@ public sealed class OdfPackage : IDisposable
 
     private readonly ZipArchive _archive;
     private readonly XmlCharacterFilter _characters = new();
+    private readonly XmlIdentifierFilter _identifiers = new();
     private readonly XmlPartLoader _loader = new();
     private readonly bool _writing;
     private readonly long _largestEntry;
@@ -116,7 +117,9 @@ public sealed class OdfPackage : IDisposable
         if (entry is null) return null;
 
         using var stream = Open(entry);
-        return _loader.Load(stream);
+        var document = _loader.Load(stream);
+        _identifiers.Decode(document);
+        return document;
     }
 
     public void WriteXml(string path, XDocument document)
@@ -125,12 +128,15 @@ public sealed class OdfPackage : IDisposable
         if (!_writing) throw new InvalidOperationException("The package is open read-only.");
 
         _characters.Clean(document);
+        _identifiers.Encode(document);
         var entry = _archive.CreateEntry(path, CompressionLevel.Optimal);
         using var stream = entry.Open();
         document.Save(stream, SaveOptions.DisableFormatting);
     }
 
     public XmlCharacterFilter Characters => _characters;
+
+    public XmlIdentifierFilter Identifiers => _identifiers;
 
     public void WriteXml(string path, Action<XmlWriter> write)
     {

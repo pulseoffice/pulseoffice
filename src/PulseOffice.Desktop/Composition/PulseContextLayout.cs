@@ -68,7 +68,7 @@ public static class PulseContextLayout
             "deck.order.beforeObject", "deck.order.behindObject", "deck.object.reverse"),
         .. Place("object/arrange/align",
             "deck.align.left", "deck.align.centerH", "deck.align.right", "deck.align.top", "deck.align.middleV", "deck.align.bottom",
-            "deck.object.distribute"),
+            "deck.align.distributeHorizontally", "deck.align.distributeVertically", "deck.align.toSlide", "deck.object.distribute"),
         .. Place("object/arrange/rotate",
             "deck.object.rotateLeft", "deck.object.rotateRight", "deck.object.flipHorizontal", "deck.object.flipVertical"),
         .. Place("object/format",

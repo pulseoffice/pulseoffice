@@ -72,6 +72,16 @@ public sealed class ExtendedShapes : IExtendedShapes
             [ShapeKind.BracketPair] = b => b.Polyline((0.12, 0), (0, 0), (0, 1), (0.12, 1)).Polyline((0.88, 0), (1, 0), (1, 1), (0.88, 1)),
             [ShapeKind.BracePair] = b => b.Move(0.12, 0).Cubic(0.04, 0, 0.06, 0.45, 0, 0.5).Cubic(0.06, 0.55, 0.04, 1, 0.12, 1)
                 .Move(0.88, 0).Cubic(0.96, 0, 0.94, 0.45, 1, 0.5).Cubic(0.94, 0.55, 0.96, 1, 0.88, 1),
+            [ShapeKind.ActionButtonBackPrevious] = b => b.Rectangle(0, 0, 1, 1).Polygon((0.72, 0.25), (0.72, 0.75), (0.28, 0.5)).Shaded(ShapeShade.Darken),
+            [ShapeKind.ActionButtonForwardNext] = b => b.Rectangle(0, 0, 1, 1).Polygon((0.28, 0.25), (0.72, 0.5), (0.28, 0.75)).Shaded(ShapeShade.Darken),
+            [ShapeKind.ActionButtonBeginning] = b => b.Rectangle(0, 0, 1, 1).Polygon((0.75, 0.25), (0.75, 0.75), (0.36, 0.5)).Shaded(ShapeShade.Darken)
+                .Rectangle(0.25, 0.25, 0.08, 0.5).Shaded(ShapeShade.Darken),
+            [ShapeKind.ActionButtonEnd] = b => b.Rectangle(0, 0, 1, 1).Polygon((0.25, 0.25), (0.64, 0.5), (0.25, 0.75)).Shaded(ShapeShade.Darken)
+                .Rectangle(0.67, 0.25, 0.08, 0.5).Shaded(ShapeShade.Darken),
+            [ShapeKind.ActionButtonHome] = b => b.Rectangle(0, 0, 1, 1).Polygon((0.5, 0.22), (0.8, 0.5), (0.7, 0.5), (0.7, 0.78), (0.3, 0.78), (0.3, 0.5), (0.2, 0.5)).Shaded(ShapeShade.Darken),
+            [ShapeKind.ActionButtonReturn] = b => b.Rectangle(0, 0, 1, 1)
+                .Polygon((0.7, 0.3), (0.7, 0.62), (0.42, 0.62), (0.42, 0.74), (0.24, 0.55), (0.42, 0.36), (0.42, 0.48), (0.56, 0.48), (0.56, 0.3)).Shaded(ShapeShade.Darken),
+            [ShapeKind.ActionButtonBlank] = b => b.Rectangle(0, 0, 1, 1),
         };
 
     public bool Knows(ShapeKind kind) => _shapes.ContainsKey(kind);

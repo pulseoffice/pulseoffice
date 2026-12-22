@@ -183,9 +183,17 @@ public sealed class LedgerDataCommands(
     {
         Checkpointed(checkpoints, texts["command.ledger.data.removeDuplicates.title"], () =>
         {
+            var removed = 0;
             foreach (var (first, count) in Blocks(rows))
+            {
                 shifts.Delete(engine, sheetIndex,
                     new CellRange(new CellAddress(first, area.Start.Column), new CellAddress(first + count - 1, area.End.Column)),
+                    CellShift.Down);
+                removed += count;
+            }
+            if (area.End.Row + 1 < CellAddress.MaxRows)
+                shifts.Insert(engine, sheetIndex,
+                    new CellRange(new CellAddress(area.End.Row - removed + 1, area.Start.Column), new CellAddress(area.End.Row, area.End.Column)),
                     CellShift.Down);
             return true;
         });

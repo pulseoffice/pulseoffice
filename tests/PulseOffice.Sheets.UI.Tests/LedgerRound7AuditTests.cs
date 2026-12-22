@@ -247,7 +247,7 @@ public class LedgerRound7AuditTests
             new DataDialogs.LedgerDialogKit(Texts, Fake<PulseOffice.UI.Icons.IIconCatalog>(), new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
             Fake<DataDialogs.ILedgerDialogProbes>(),
             Fake<Engine.Operations.ISheetRegions>(), Fake<Engine.Operations.ICellEditText>(), Fake<Engine.Operations.ICellInputRecognizer>(),
-            writes, Fake<PulseOffice.Formats.ISpreadsheetFormatRegistry>(), new WorksheetTabPolicy());
+            writes, Fake<PulseOffice.Formats.ISpreadsheetFormatRegistry>(), new WorksheetTabPolicy(), new PulseOffice.Shell.FileChooserFilters(Texts));
 
         await Run(commands.GetCommands(), "ledger.data.form");
 

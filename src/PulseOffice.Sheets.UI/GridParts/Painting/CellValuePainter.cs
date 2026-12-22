@@ -34,7 +34,9 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             _ => style.GeneralAlignsRight(presented.AlignRight, presented.Text),
         };
 
-        var x = style.Horizontal == CellHorizontalAlignment.Center
+        var centred = style.Horizontal == CellHorizontalAlignment.Center
+            || style.Horizontal == CellHorizontalAlignment.General && presented.CentredInGeneral;
+        var x = centred
             ? bounds.X + (bounds.Width - text.Width) / 2
             : alignRight
                 ? bounds.Right - text.Width - padding

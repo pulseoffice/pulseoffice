@@ -66,6 +66,10 @@ public sealed class DeckViewOptions
 
     public void ToggleComments() => Apply(() => ShowComments = !ShowComments);
 
+    public bool AlignToSlide { get; private set; }
+
+    public void ToggleAlignToSlide() => Apply(() => AlignToSlide = !AlignToSlide);
+
     public void SetQuality(SlideOutputQuality quality) => Apply(() => Quality = quality);
 
     private void Apply(Action change)

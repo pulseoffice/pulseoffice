@@ -66,6 +66,43 @@ public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, Dec
             });
     }
 
+    public void SetPlaceholderStyle(SlideMaster master, string layoutId, int index, Func<TextParagraph, TextParagraph> change)
+    {
+        if (!deck.Masters.Contains(master)) return;
+        if (master.Layouts.FirstOrDefault(layout => string.Equals(layout.Id, layoutId, StringComparison.Ordinal)) is not { } layout) return;
+        if (index < 0 || index >= layout.Placeholders.Count) return;
+        var old = layout.Placeholders[index];
+        var seed = change(old.Seed);
+        if (seed == old.Seed) return;
+        var editing = new MasterEditing();
+        var occurrence = layout.Placeholders.Take(index).Count(placeholder => placeholder.Role == old.Role);
+        var edited = editing.WithPlaceholderSeedAt(master, layoutId, index, seed);
+        var followers = deck.Slides
+            .Where(slide => ReferenceEquals(deck.MasterOf(slide), master) && ReferenceEquals(master.Template(slide), layout))
+            .Select(slide => (Slide: slide, Element: slide.Elements.OfType<TextElement>().Where(text => text.Text.Role == old.Role).ElementAtOrDefault(occurrence)))
+            .Where(entry => entry.Element is not null)
+            .Select(entry => (entry.Slide, Before: entry.Element!, After: entry.Element! with
+            {
+                Text = entry.Element!.Text with { Paragraphs = [.. entry.Element.Text.Paragraphs.Select(paragraph => editing.Restyled(paragraph, old.Seed, seed))] },
+            }))
+            .Where(entry => entry.After != entry.Before)
+            .ToList();
+
+        Do(texts["deck.action.masterTextStyle"],
+            () =>
+            {
+                deck.ReplaceMaster(edited);
+                foreach (var (slide, _, after) in followers) slide.Replace(after);
+                deck.Raise();
+            },
+            () =>
+            {
+                deck.ReplaceMaster(master);
+                foreach (var (slide, before, _) in followers) slide.Replace(before);
+                deck.Raise();
+            });
+    }
+
     private void ChangeMaster(SlideMaster before, SlideMaster after, string labelKey)
     {
         if (ReferenceEquals(before, after) || before == after || !deck.Masters.Contains(before)) return;

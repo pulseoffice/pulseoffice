@@ -104,7 +104,7 @@ public sealed class FolioStyleDialogs(
 
     public async Task EditAsync(FolioEditor editor, StyleFamily family, string name, CancellationToken ct)
     {
-        if (editor.RefusesDocumentEdit()) return;
+        if (editor.Gate.RefusesDocumentEdit()) return;
         var sheet = editor.Document.Styles;
         switch (family)
         {
@@ -245,6 +245,6 @@ public sealed class FolioStyleDialogs(
         });
         var values = await panels.EditAsync<Dictionary<string, object>>(editor.History, PanelKey, "style-edit", view, Apply, ct, ReturnKey)
             .ConfigureAwait(true);
-        if (values is not null && !editor.RefusesDocumentEdit()) Apply(values);
+        if (values is not null && !editor.Gate.RefusesDocumentEdit()) Apply(values);
     }
 }

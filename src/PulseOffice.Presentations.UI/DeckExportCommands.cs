@@ -70,14 +70,14 @@ public sealed class DeckExportCommands(
         if (options is null) return;
 
         var chosen = await files.SaveFileAsync(new SaveFileRequest(
-            texts["deck.export.images.title"], Name(deck) + ".png",
-            [new FileFilter("PNG", ["png"]), new FileFilter("JPEG", ["jpg", "jpeg"])]) { NameOnly = true }, ct).ConfigureAwait(true);
+            texts["deck.export.images.title"], Name(deck) + (options.Jpeg ? ".jpg" : ".png"),
+            options.Jpeg ? [new FileFilter("JPEG", ["jpg", "jpeg"])] : [new FileFilter("PNG", ["png"])]) { NameOnly = true }, ct).ConfigureAwait(true);
 
         if (chosen is null) return;
 
         var directory = Path.GetDirectoryName(chosen.Path) ?? Directory.GetCurrentDirectory();
         var stem = Path.GetFileNameWithoutExtension(chosen.Path);
-        var extension = Path.GetExtension(chosen.Path).ToLowerInvariant() is ".jpg" or ".jpeg" ? Path.GetExtension(chosen.Path) : ".png";
+        var extension = options.Jpeg ? (Path.GetExtension(chosen.Path).ToLowerInvariant() is ".jpeg" ? ".jpeg" : ".jpg") : ".png";
         var renderer = publisher.Renderer();
 
         var visible = options.CurrentOnly ? [deck.Slides[currentIndex]] : deck.Slides.Where(slide => !slide.Hidden).ToList();
@@ -208,11 +208,13 @@ public sealed class DeckExportCommands(
             [
                 new ChoiceField("width", texts["deck.export.video.size"], [.. VideoWidths.Select(width => $"{width} × {(int)Math.Round(width * (double)deck.Size.Height.Value / Math.Max(1, deck.Size.Width.Value))}")], 1),
                 new ChoiceField("rate", texts["deck.export.video.rate"], [.. VideoRates.Select(rate => texts.Format("deck.export.video.perSecond", rate))], 2),
+                new NumberField("seconds", texts["deck.export.video.secondsPerSlide"], VideoSlideDuration.DefaultSlideMs / 1000.0, 0.5, VideoSlideDuration.LongestSlideMs / 1000.0, 0.5) { Unit = "s" },
             ], texts), new DialogOptions { TitleKey = "deck.export.video.title" }, ct).ConfigureAwait(true);
         if (settings is null) return;
         var video = new VideoSettings(
             VideoWidths[Math.Clamp(Convert.ToInt32(settings["width"], System.Globalization.CultureInfo.InvariantCulture), 0, VideoWidths.Length - 1)],
-            VideoRates[Math.Clamp(Convert.ToInt32(settings["rate"], System.Globalization.CultureInfo.InvariantCulture), 0, VideoRates.Length - 1)]);
+            VideoRates[Math.Clamp(Convert.ToInt32(settings["rate"], System.Globalization.CultureInfo.InvariantCulture), 0, VideoRates.Length - 1)],
+            settings.TryGetValue("seconds", out var seconds) ? (int)Math.Round(Convert.ToDouble(seconds, System.Globalization.CultureInfo.InvariantCulture) * 1000) : VideoSlideDuration.DefaultSlideMs);
 
         var chosen = await files.SaveFileAsync(
             texts["deck.export.video.title"], Name(deck) + ".mp4",
@@ -248,7 +250,7 @@ public sealed class DeckExportCommands(
         IVideoFrameSource frames;
         try
         {
-            frames = await videoFrames.CreateAsync(visible, videoDurations.Of, renderer, ct).ConfigureAwait(true);
+            frames = await videoFrames.CreateAsync(visible, slide => videoDurations.Of(slide, video.SlideMs), renderer, ct).ConfigureAwait(true);
         }
         catch (VideoFrameException ex)
         {
@@ -271,4 +273,4 @@ public sealed class DeckExportCommands(
             : publisher.SuggestedName(deck);
 }
 
-internal sealed record VideoSettings(int Width, int Rate);
+internal sealed record VideoSettings(int Width, int Rate, int SlideMs);

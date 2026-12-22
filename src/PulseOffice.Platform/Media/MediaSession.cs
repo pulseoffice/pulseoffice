@@ -64,6 +64,7 @@ public sealed class MediaSession : IDisposable
         _playback = playback;
         _settings = settings;
         _curve = curve;
+        _playback.Silent = settings.Muted;
         _playback.PositionChanged += OnPositionChanged;
         _playback.Ended += OnEnded;
     }
@@ -119,6 +120,7 @@ public sealed class MediaSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(settings);
         _settings = settings;
+        _playback.Silent = settings.Muted;
         _playback.Volume = _curve.GainAt(_settings, Window, _playback.Position);
     }
 

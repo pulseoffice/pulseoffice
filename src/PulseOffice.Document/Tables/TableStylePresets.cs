@@ -10,7 +10,10 @@ public sealed record TableLook(
     uint BorderColor,
     double BorderWidth,
     bool HeaderBold,
-    bool InnerLines = true);
+    bool InnerLines = true)
+{
+    public uint? BodyInk { get; init; }
+}
 
 public interface ITableStylePresets
 {

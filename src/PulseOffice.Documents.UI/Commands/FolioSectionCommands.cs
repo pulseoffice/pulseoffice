@@ -25,7 +25,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
         Editing("folio.format.sections") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && sections.Sections(editor.Document).Count > 0,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && sections.Sections(editor.Document).Count > 0,
             Execute = (_, _) =>
             {
                 panels.Show(PageKey, () => Source);

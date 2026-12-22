@@ -9,11 +9,14 @@ public interface IThesaurusLoading
     Task<IThesaurus?> LoadAsync(LanguageTag language, CancellationToken ct);
 }
 
-public sealed class ThesaurusLoading(IThesaurusProvider thesauri, IStatusBarService status, ITextCatalog texts) : IThesaurusLoading
+public sealed class ThesaurusLoading(IThesaurusProvider thesauri, ISpellDictionaryProvider dictionaries, IStatusBarService status, ITextCatalog texts) : IThesaurusLoading
 {
     private static readonly TimeSpan ShowAfter = TimeSpan.FromMilliseconds(200);
 
-    public async Task<IThesaurus?> LoadAsync(LanguageTag language, CancellationToken ct)
+    public async Task<IThesaurus?> LoadAsync(LanguageTag language, CancellationToken ct) =>
+        await LoadBookAsync(language, ct).ConfigureAwait(true) is { } book ? new StemmingThesaurus(book, dictionaries) : null;
+
+    private async Task<IThesaurus?> LoadBookAsync(LanguageTag language, CancellationToken ct)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var loading = thesauri.ForAsync(language, cancellation.Token);

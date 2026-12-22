@@ -22,7 +22,7 @@ public sealed class FolioExportChooserTitleTests
         var services = scene.Services;
         var files = new TitleRecorder();
         var commands = new FolioExportCommands(services.GetRequiredService<IActiveFolioContext>(), new XhtmlOnly(), files, null!,
-            services.GetRequiredService<IStatusBarService>(), services.GetRequiredService<ITextCatalog>(), null!, null!, NullLogger<FolioExportCommands>.Instance);
+            services.GetRequiredService<IStatusBarService>(), services.GetRequiredService<ITextCatalog>(), null!, null!, null!, null!, services.GetRequiredService<PulseOffice.Shell.IDocumentWorkspace>(), NullLogger<FolioExportCommands>.Instance);
 
         await commands.GetCommands().Single(command => command.Id.Value == "folio.file.exportXhtml")
             .Execute(new CommandContext(ModuleKind.Documents, SelectionKind.None, DocumentState.DocumentOpen), CancellationToken.None);

@@ -156,7 +156,7 @@ public sealed class LedgerScenarioSource(
         var initial = cells.ToDictionary(address => address, address => Shown(existing!.CellAt(address)));
         foreach (var address in cells)
             fields.Add(new TextField(ValueKey(address), ValueLabel(Sheet(Context.Workbook!), address), initial[address]));
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(new FormPromptView(texts["scenarios.explanation"], fields, texts),
+        var values = await dialogs.ShowAsync<Dictionary<string, object>>(new FormPromptView(texts["scenarios.form.explanation"], fields, texts),
             new DialogOptions { TitleKey = "dialog.scenarios.title" }, ct).ConfigureAwait(true);
         if (values is null) return null;
         var row = new Dialogs.ScenarioRow(null, (values["name"] as string ?? string.Empty).Trim(), (values["comment"] as string ?? string.Empty).Trim(),

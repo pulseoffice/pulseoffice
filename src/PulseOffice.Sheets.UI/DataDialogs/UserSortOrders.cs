@@ -46,3 +46,8 @@ public sealed class UserSortOrders(ICustomSortOrders builtIn, ISettingsService s
             .Select(items => new CustomSortOrder(string.Join(", ", items.Take(3)) + (items.Count > 3 ? ", …" : string.Empty), items)),
     ];
 }
+
+public sealed class UserFillLists(ISettingsService settings, ISortListText text) : PulseOffice.Sheets.Engine.Operations.IFillLists
+{
+    public IReadOnlyList<IReadOnlyList<string>> Lists() => text.Parse(settings.Get<string>(SortListSettings.Lists));
+}

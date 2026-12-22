@@ -58,7 +58,7 @@ public sealed record FolioEditingServices(
         if (!range.IsCollapsed) Editor.Delete(document, history, range);
     }
 
-    private CharacterProperties DirectFormatOf(TextDocument document, DocumentPosition first)
+    public CharacterProperties DirectFormatOf(TextDocument document, DocumentPosition first)
     {
         if (Stories.Find(document, first.ParagraphId).Paragraph is not { } paragraph) return CharacterProperties.None;
         var position = 0;

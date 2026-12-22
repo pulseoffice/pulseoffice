@@ -14,6 +14,8 @@ public sealed class SpellingRound30Tests
 
         public bool Check(string word) => false;
 
+        public IReadOnlyList<string> Stems(string word) => [];
+
         public IReadOnlyList<string> Suggest(string word)
         {
             Suggestions++;

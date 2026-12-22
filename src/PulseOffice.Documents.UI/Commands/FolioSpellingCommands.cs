@@ -139,10 +139,10 @@ public sealed class FolioSpellingCommands(
         if (Editor is not { } editor || editor.ContentOf(editor.Caret.ParagraphId) is not { } content) return;
         var (start, end) = editor.HasSelection && editor.Selection.Start.ParagraphId == editor.Selection.End.ParagraphId
             ? (editor.Selection.Start.Offset, editor.Selection.End.Offset)
-            : words.Around(content.Text, editor.Caret.Offset);
+            : words.Enclosing(content.Text, editor.Caret.Offset);
         if (end <= start)
         {
-            status.Report(texts["thesaurus.noSynonyms"], NotificationSeverity.Warning);
+            status.Report(texts["thesaurus.noWordAtCaret"], NotificationSeverity.Warning);
             return;
         }
         var word = content.Text[start..end];

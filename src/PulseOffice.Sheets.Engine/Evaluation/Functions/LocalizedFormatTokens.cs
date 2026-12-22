@@ -8,7 +8,7 @@ public interface ILocalizedFormatTokens
     string ToCanonical(string format);
 }
 
-public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale) : ILocalizedFormatTokens
+public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale, ILocalFormatSeparators separators) : ILocalizedFormatTokens
 {
     private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<char, char>> DateLettersByLanguage =
         new Dictionary<string, IReadOnlyDictionary<char, char>>(StringComparer.OrdinalIgnoreCase)
@@ -19,11 +19,14 @@ public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale) : ILocalize
             ["de"] = new Dictionary<char, char> { ['j'] = 'y', ['t'] = 'd' },
         };
 
+    private const string CanonicalDateLetters = "dmyhs";
+
     private static readonly string[] Keywords = ["AM/PM", "A/P", "General", "Standard"];
 
     public string ToCanonical(string format)
     {
         ArgumentNullException.ThrowIfNull(format);
+        format = separators.Canonical(format);
         if (!DateLettersByLanguage.TryGetValue(locale.Culture.TwoLetterISOLanguageName, out var letters)) return format;
 
         var sections = Split(format);
@@ -95,7 +98,8 @@ public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale) : ILocalize
             }
             else
             {
-                result.Append(letters.TryGetValue(char.ToLowerInvariant(character), out var canonical) ? canonical : character);
+                var lower = char.ToLowerInvariant(character);
+                result.Append(letters.TryGetValue(lower, out var canonical) ? canonical : CanonicalDateLetters.Contains(lower) ? lower : character);
                 index++;
             }
         }

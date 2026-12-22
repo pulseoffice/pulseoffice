@@ -71,6 +71,7 @@ public sealed record DocumentServiceContext(
     IUnattendedOpening Unattended,
     IDocumentLoadIndicator LoadIndicator,
     ILanguageResourcesPreload LanguageResources,
+    IFileChooserFilters Choosers,
     ILogger<DocumentServiceContext> Log);
 
 public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> formats, DocumentServiceContext context)
@@ -82,6 +83,8 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
     protected PulseOffice.Foundation.Identity.IUserIdentity Identity => context.Identity;
 
     public IReadOnlyList<FileFilter> ReadableFilters => formats.ReadableFilters;
+
+    public IReadOnlyList<FileFilter> ChooserFilters => context.Choosers.WithAllSupported(formats.ReadableFilters);
 
     public bool Handles(string path) => formats.CanRead(path);
 
@@ -146,7 +149,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     public async Task OpenAsync(CancellationToken ct = default)
     {
-        var file = await context.Dialogs.OpenFileAsync(context.Texts["dialog.open.title"], formats.ReadableFilters, ct).ConfigureAwait(true);
+        var file = await context.Dialogs.OpenFileAsync(context.Texts["dialog.open.title"], ChooserFilters, ct).ConfigureAwait(true);
         if (file is null) return;
 
         await using (file.ConfigureAwait(true))

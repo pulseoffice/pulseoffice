@@ -282,6 +282,7 @@ internal sealed class OdtStylesReader(
     {
         if (measure.Twips((string?)properties.Attribute(Fo + "min-height")) is not { } height) return region.MinimumHeight;
         region.DynamicSpacing = (string?)properties.Attribute(Style + "dynamic-spacing") == "true";
+        region.DistanceWhenOff = measure.Twips((string?)properties.Attribute(Pt + "distance-when-off"));
         return new Twip(Math.Max(0, height.Value - region.Spacing.Value));
     }
 

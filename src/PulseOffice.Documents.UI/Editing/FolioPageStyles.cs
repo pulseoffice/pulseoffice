@@ -49,7 +49,7 @@ public sealed class FolioPageStyles(IBlockTree tree) : IFolioPageStyles
 
     public bool Change(FolioEditor editor, Func<PageGeometry, PageGeometry> change, string description)
     {
-        if (editor.RefusesDocumentEdit()) return false;
+        if (editor.Gate.RefusesDocumentEdit()) return false;
         var style = Current(editor);
         var before = Read(style);
         var after = change(before);

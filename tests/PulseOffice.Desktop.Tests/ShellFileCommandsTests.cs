@@ -16,6 +16,8 @@ public sealed class ShellFileCommandsTests
     {
         public ModuleKind Module => ModuleKind.Sheets;
 
+        public IReadOnlyList<PulseOffice.Platform.FileFilter> ChooserFilters => [];
+
         public Task SaveAsync(OpenDocument document, CancellationToken ct = default) => Task.CompletedTask;
 
         public Task SaveAsAsync(OpenDocument document, CancellationToken ct = default) => Task.CompletedTask;

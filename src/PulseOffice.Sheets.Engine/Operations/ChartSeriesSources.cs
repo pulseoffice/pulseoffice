@@ -198,7 +198,7 @@ internal sealed class SeriesSourceReader(IChartSourceReferences references, ICha
         }
 
         var length = series.Select(item => item.Values.Count).DefaultIfEmpty(0).Max();
-        var labels = categories ?? [.. Enumerable.Range(1, length).Select(index => index.ToString(System.Globalization.CultureInfo.CurrentCulture))];
+        var labels = (IReadOnlyList<string>)[.. categories ?? [], .. Enumerable.Range((categories?.Count ?? 0) + 1, Math.Max(0, length - (categories?.Count ?? 0))).Select(index => index.ToString(System.Globalization.CultureInfo.CurrentCulture))];
         return new ChartData(labels, series) { OrdinalCategories = categories is null }.WithCategoryLevels(levelled?.Levels ?? definition.CategoryLevels);
     }
 

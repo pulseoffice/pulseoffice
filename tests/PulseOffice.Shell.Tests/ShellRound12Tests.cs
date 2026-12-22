@@ -98,7 +98,7 @@ public sealed class TemplatePreviewCacheTests
     private readonly Operations _operations = new();
 
     private TemplateLibrary Library() =>
-        new(new DocumentOperationsCatalog([_operations]), new Paths(), NullLogger<TemplateLibrary>.Instance);
+        new(new DocumentOperationsCatalog([_operations]), new Paths(), new RecentDocuments(NullLogger<RecentDocuments>.Instance, Path.Combine(Path.GetTempPath(), "r12-recent-absent.json")), NullLogger<TemplateLibrary>.Instance);
 
     [Fact]
     public void A_changed_template_replaces_its_old_preview()

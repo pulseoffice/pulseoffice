@@ -24,6 +24,7 @@ public interface ITemplateLibrary
 public sealed class TemplateLibrary(
     IDocumentOperationsCatalog operations,
     Settings.IUserDataPaths paths,
+    IRecentDocuments recent,
     ILogger<TemplateLibrary> logger) : ITemplateLibrary
 {
     public const int PreviewCapacity = 64;
@@ -41,11 +42,16 @@ public sealed class TemplateLibrary(
     {
         try
         {
-            if (!Directory.Exists(Folder)) return [];
-
-            var files = Directory.EnumerateFiles(Folder).Select(path => (Path: path, Category: (string?)null))
-                .Concat(Directory.EnumerateDirectories(Folder).SelectMany(folder => Directory.EnumerateFiles(folder)
-                    .Select(path => (Path: path, Category: (string?)System.IO.Path.GetFileName(folder)))));
+            var stored = Directory.Exists(Folder)
+                ? Directory.EnumerateFiles(Folder).Select(path => (Path: path, Category: (string?)null))
+                    .Concat(Directory.EnumerateDirectories(Folder).SelectMany(folder => Directory.EnumerateFiles(folder)
+                        .Select(path => (Path: path, Category: (string?)System.IO.Path.GetFileName(folder)))))
+                    .ToList()
+                : [];
+            var known = new HashSet<string>(stored.Select(file => System.IO.Path.GetFullPath(file.Path)), StringComparer.Ordinal);
+            var files = stored.Concat(recent.Items
+                .Where(item => IsTemplate(item.Path) && File.Exists(item.Path) && known.Add(System.IO.Path.GetFullPath(item.Path)))
+                .Select(item => (Path: item.Path, Category: (string?)null)));
             return [.. files
                 .Select(file => (file.Path, file.Category, Module: ModuleFor(file.Path)))
                 .Where(found => found.Module is not null)

@@ -42,12 +42,12 @@ public sealed class FolioParagraphCommands(IActiveFolioContext context) : FolioC
         Action(Editing("folio.paragraph.indentMore"), editor => Indent(editor, IndentStep)),
         Action(Editing("folio.paragraph.indentLess") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && ((editor.EffectiveParagraph().MarginLeft ?? 0) > 0 || editor.CurrentParagraph().ListStyleName is not null),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && ((editor.EffectiveParagraph().MarginLeft ?? 0) > 0 || editor.CurrentParagraph().ListStyleName is not null),
         }, editor => Indent(editor, -IndentStep)),
         Action(Editing("folio.paragraph.spacingMore"), editor => Space(editor, SpacingStep)),
         Action(Editing("folio.paragraph.spacingLess") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.EffectiveParagraph() is { } p && p.SpaceBefore + p.SpaceAfter > 0,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.EffectiveParagraph() is { } p && p.SpaceBefore + p.SpaceAfter > 0,
         }, editor => Space(editor, -SpacingStep)),
         Action(Editing("folio.paragraph.border") with
         {

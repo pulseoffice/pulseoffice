@@ -107,6 +107,40 @@ public sealed class W22DesktopTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task Round346_AutoSum_on_empty_cells_keeps_the_keyboard_in_the_editor_every_time() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open("sheets");
+        var menu = ledger.Window.GetVisualDescendants().OfType<PulseOffice.Shell.Surfaces.CommandMenuBar>().Single();
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            ledger.Window.KeyPress(Key.LeftAlt, RawInputModifiers.Alt, PhysicalKey.AltLeft, null);
+            ledger.Window.KeyPress(Key.OemPlus, RawInputModifiers.Alt, PhysicalKey.Equal, "=");
+            ledger.Window.KeyRelease(Key.OemPlus, RawInputModifiers.Alt, PhysicalKey.Equal, "=");
+            ledger.Window.KeyRelease(Key.LeftAlt, RawInputModifiers.None, PhysicalKey.AltLeft, null);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(menu.IsOpen);
+            Assert.IsType<Avalonia.Controls.TextBox>(ledger.Window.FocusManager?.GetFocusedElement());
+            ledger.Press(Key.Escape, PhysicalKey.Escape);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        var sheet = ledger.Service<PulseOffice.Sheets.UI.IActiveSheetContext>();
+        Assert.Null(sheet.Workbook!.Sheets[0][new PulseOffice.Sheets.Addressing.CellAddress(0, 0)].Formula);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Round346_Shift_F2_opens_the_note_of_the_cell_for_typing() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open("sheets");
+        ledger.Press(Key.F2, PhysicalKey.F2, RawInputModifiers.Shift);
+        ledger.Type("Check");
+
+        var editor = Assert.IsType<Avalonia.Controls.TextBox>(ledger.Window.FocusManager?.GetFocusedElement(), exactMatch: false);
+        Assert.Contains("Check", editor.Text, StringComparison.Ordinal);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task The_picture_of_a_dragged_object_follows_the_pointer_in_the_window() => Session.Dispatch(async () =>
     {
         await using var folio = await Open("documents");

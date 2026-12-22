@@ -19,20 +19,20 @@ public class ReferenceSemanticsTests(EngineFixture fixture) : IClassFixture<Engi
     }
 
     [Theory]
-    [InlineData("I5", "=INDEX(I1:I10;2)", "5")]
-    [InlineData("J5", "=SUM(J1:J4)+INDEX(J1:J10;1)", "0")]
-    [InlineData("K5", "=ROWS(K1:K10)", "10")]
-    [InlineData("K5", "=COLUMNS(A5:Z5)", "26")]
-    [InlineData("L5", "=VLOOKUP(5;I1:L10;1;0)", "5")]
-    [InlineData("M5", "=SUM(M1:M10)", "#VALUE!")]
-    [InlineData("N5", "=N5+1", "#VALUE!")]
-    public void Un_intervallo_che_contiene_la_cella_e_circolare_solo_se_la_cella_si_legge(string cell, string formula, string atteso)
+    [InlineData("I5", "=INDEX(I1:I10;2)", "5", false)]
+    [InlineData("J5", "=SUM(J1:J4)+INDEX(J1:J10;1)", "0", false)]
+    [InlineData("K5", "=ROWS(K1:K10)", "10", false)]
+    [InlineData("K5", "=COLUMNS(A5:Z5)", "26", false)]
+    [InlineData("L5", "=VLOOKUP(5;I1:L10;1;0)", "5", false)]
+    [InlineData("M5", "=SUM(M1:M10)", "0", true)]
+    [InlineData("N5", "=N5+1", "0", true)]
+    public void Un_intervallo_che_contiene_la_cella_e_circolare_solo_se_la_cella_si_legge(string cell, string formula, string atteso, bool circolare)
     {
         var (_, engine) = fixture.CreateWorkbook();
         engine.SetValue(C("I2"), CellValue.Number(5));
         engine.SetFormula(C(cell), formula);
         Assert.Equal(atteso, engine.GetValue(C(cell)).ToString());
-        Assert.Equal(atteso.StartsWith('#'), engine.CircularCells.Contains(C(cell)));
+        Assert.Equal(circolare, engine.CircularCells.Contains(C(cell)));
     }
 
     [Fact]

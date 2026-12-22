@@ -49,6 +49,8 @@ public interface ISpellDictionary
     bool Check(string word);
 
     IReadOnlyList<string> Suggest(string word);
+
+    IReadOnlyList<string> Stems(string word);
 }
 
 public interface ISpellDictionaryProvider

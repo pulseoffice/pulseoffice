@@ -81,7 +81,7 @@ public sealed class FolioInsertCommands(
         Action(Noting("folio.insert.endnote"), editor => Note(editor, NoteKind.Endnote)),
         Editing("folio.insert.bookmark") with { Execute = (_, ct) => BookmarkAsync(ct) },
         Editing("folio.edit.bookmarks") with { Execute = (_, ct) => Editor is { } editor ? bookmarkActions.ManageAsync(editor, ct) : Task.CompletedTask },
-        Editing("folio.insert.comment") with { DefaultGesture = "Ctrl+Alt+M", Execute = (_, _) => { Comment(); return Task.CompletedTask; } },
+        Annotating("folio.insert.comment") with { DefaultGesture = "Ctrl+Alt+M", Execute = (_, _) => { Comment(); return Task.CompletedTask; } },
         Editing("folio.insert.hyperlink") with { DefaultGesture = "Ctrl+K", Execute = (_, ct) => HyperlinkAsync(ct) },
     ];
 
@@ -116,7 +116,7 @@ public sealed class FolioInsertCommands(
         }, label);
 
     private CommandDefinition Noting(string id) =>
-        Editing(id) with { EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Services.Stories.AcceptsNotes(editor.Document, editor.Caret.ParagraphId) };
+        Editing(id) with { EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.Services.Stories.AcceptsNotes(editor.Document, editor.Caret.ParagraphId) };
 
     private void Note(FolioEditor editor, NoteKind kind)
     {

@@ -121,6 +121,7 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<PulseOffice.Shell.IDocumentLoadStageWeights, PulseOffice.Shell.DocumentLoadStageWeights>();
         services.AddSingleton<PulseOffice.Shell.IDocumentLoadingSurfaces, PulseOffice.Shell.DocumentLoadingSurfaces>();
         services.AddSingleton<PulseOffice.Shell.IDocumentLoadIndicator, PulseOffice.Shell.WorkspaceDocumentLoadIndicator>();
+        services.AddSingleton<PulseOffice.Shell.IFileChooserFilters, PulseOffice.Shell.FileChooserFilters>();
         services.AddSingleton<PulseOffice.Shell.DocumentServiceContext>();
         services.AddSingleton<SpreadsheetModuleFormats>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckModuleFormats>();

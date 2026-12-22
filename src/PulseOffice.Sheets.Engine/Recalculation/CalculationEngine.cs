@@ -10,6 +10,8 @@ namespace PulseOffice.Sheets.Engine.Recalculation;
 
 public sealed class CalculationEngine
 {
+    private static readonly CellValue CircularResult = CellValue.Number(0);
+
     private readonly FormulaParser _parser = new();
     private readonly Evaluation.Functions.ValueCoercion _coercion = new();
 
@@ -343,7 +345,7 @@ public sealed class CalculationEngine
             if (pass.SelfReads.Remove(cell))
             {
                 _circular.Add(cell);
-                produced = CellValue.FromError(CellError.Circular);
+                produced = CircularResult;
             }
             _values[cell] = produced;
             WriteBack(cell, produced);
@@ -418,9 +420,9 @@ public sealed class CalculationEngine
         if (_pass is { } pass && pass.Evaluating.Contains(cell))
         {
             pass.SelfReads.Add(cell);
-            return CellValue.FromError(CellError.Circular);
+            return CircularResult;
         }
-        if (_circular.Contains(cell)) return CellValue.FromError(CellError.Circular);
+        if (_circular.Contains(cell)) return CircularResult;
         if (_values.TryGetValue(cell, out var value)) return value;
 
         var sheet = SheetAt(cell.SheetIndex);
@@ -705,7 +707,7 @@ public sealed class CalculationEngine
             foreach (var cell in certain)
             {
                 _circular.Add(cell);
-                _values[cell] = CellValue.FromError(CellError.Circular);
+                _values[cell] = CircularResult;
                 WriteBack(cell, _values[cell]);
             }
 

@@ -16,7 +16,7 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
         Action(Editing("folio.insert.landscapeBreak") with
             {
                 Surface = CommandSurface.Advanced,
-                EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && StartsPages(editor, editor.Caret.ParagraphId),
+                EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && StartsPages(editor, editor.Caret.ParagraphId),
             },
             editor => PageBreak(editor, DefaultStyleNames.Landscape, null)),
         Editing("folio.insert.breakDialog") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => DialogAsync(ct) },

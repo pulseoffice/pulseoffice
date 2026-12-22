@@ -77,7 +77,9 @@ public sealed class ObjectFormatSections(ITextCatalog texts, IFormatFields? fiel
         if (media.ShowsPicture)
             panel.Children.Add(_fields.Check("deck.media.options.fullScreen", media.FullScreen, value => Set("fullScreen", current => current with { FullScreen = value })));
         panel.Children.Add(_fields.Check("deck.media.options.mute", media.Muted, value => Set("mute", current => current with { Muted = value })));
-        panel.Children.Add(_fields.Number("deck.media.options.volume", Math.Round(media.Volume * 100), 0, 100, value => Set("volume", current => current with { Volume = Math.Clamp(value / 100, 0, 1) }), "%"));
+        var volume = _fields.Number("deck.media.options.volume", Math.Round(media.Volume * 100), 0, 100, value => Set("volume", current => current with { Volume = Math.Clamp(value / 100, 0, 1) }), "%");
+        volume.IsEnabled = !media.Muted;
+        panel.Children.Add(volume);
         panel.Children.Add(_fields.Number("deck.media.options.trimStart", Seconds(media.TrimStart), 0, Longest, value => Set("trimStart", current => current with { TrimStart = Duration(value, Longest) }), "s"));
         panel.Children.Add(_fields.Number("deck.media.options.trimEnd", Seconds(media.TrimEnd), 0, Longest, value => Set("trimEnd", current => current with { TrimEnd = Duration(value, Longest) }), "s"));
         panel.Children.Add(_fields.Number("deck.media.options.fadeIn", Seconds(media.FadeIn), 0, Longest, value => Set("fadeIn", current => current with { FadeIn = Duration(value, Longest) }), "s"));

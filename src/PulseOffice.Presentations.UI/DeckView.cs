@@ -365,6 +365,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         RefreshMode();
 
         AttachContext();
+        PublishSelection();
     }
 
     public DeckViewMode ViewMode => _state.Mode;
@@ -454,13 +455,13 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private DeckTarget BuildTarget() => new(
         _deck, _actions,
-        () => _state.Current,
+        () => EditsMaster ? null : _state.Current,
         () => CurrentSlideIndex,
         () => _player.TogglePlay(),
         _text.ApplyTextFormat,
         () => _state.Editing is not null || _state.SelectedText is not null || _shapes.Editor.IsEditing || _state.Selected is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject { Text.Length: > 0 } },
-        () => _state.Selected,
-        () => _canvas.Selection,
+        () => EditsMaster ? null : _state.Selected,
+        () => EditsMaster ? [] : _canvas.Selection,
         SelectElements,
         GoToSlide,
         () => _text.Editor?.SelectedText is { Length: > 0 } s ? s : null,
@@ -640,8 +641,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private void OnStagePressed(object? sender, PointerPressedEventArgs e)
     {
-        _pressed = _state.Current is { } pressedSlide && _canvas.SlidePointAt(e.GetPosition(_canvas)) is { } pressedPoint ? (pressedSlide.Id, pressedPoint) : null;
-        if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed && _menus.OpenCanvasMenu(e)) return;
+        var secondary = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
+        _pressed = secondary && _state.Current is { } pressedSlide && _canvas.SlidePointAt(e.GetPosition(_canvas)) is { } pressedPoint ? (pressedSlide.Id, pressedPoint) : null;
+        if (secondary && _menus.OpenCanvasMenu(e)) return;
         if (_navigation.HandleTool(e)) return;
 
         if (_shapes.Editor.IsEditing && !(e.Source is Control pressed && (ReferenceEquals(pressed, _shapes.Editor) || _ancestry.IsInside(pressed, _shapes.Editor))))
@@ -689,8 +691,14 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         PublishSelection();
     }
 
+    private bool EditsMaster => _state.Mode is DeckViewMode.Master or DeckViewMode.NotesMaster or DeckViewMode.HandoutMaster;
+
     private void PublishSelection() =>
-        Workspace?.UpdateContext(this, context => context with { Selection = SelectionKindOf(_state.Selected), SelectedObject = _state.Selected?.Id });
+        Workspace?.UpdateContext(this, context => context with
+        {
+            Selection = EditsMaster ? PulseOffice.UI.Commands.SelectionKind.None : SelectionKindOf(_state.Selected),
+            SelectedObject = EditsMaster ? null : _state.Selected?.Id,
+        });
 
     public PulseOffice.Shell.IDocumentWorkspace? Workspace { get; init; }
 

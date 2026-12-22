@@ -78,7 +78,7 @@ public sealed class FolioSelectedObject(FolioEditor editor)
     public bool Locked(AnchoredObject item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        if (editor.DocumentLocked()) return true;
+        if (editor.Gate.DocumentLocked()) return true;
         return item.Anchor.Accept(new AnchorParagraph()) is { } paragraph
             && editor.Services.Guard.Check(editor.Document, paragraph) != EditVerdict.Allowed;
     }

@@ -70,6 +70,7 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
     private IAudioOutput? _audible;
     private double _volume = 1;
     private bool _ended;
+    private bool _silent;
 
     public MediaInfo? Info { get; private set; }
 
@@ -90,6 +91,21 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
     {
         get => Volatile.Read(ref _volume);
         set => Volatile.Write(ref _volume, Math.Clamp(value, 0, 1));
+    }
+
+    public bool Silent
+    {
+        get => _silent;
+        set
+        {
+            lock (_gate)
+            {
+                if (_silent == value) return;
+                _silent = value;
+                if (!_clock.IsRunning) return;
+            }
+            Seek(Position);
+        }
     }
 
     public event EventHandler<TimeSpan>? PositionChanged;
@@ -228,7 +244,7 @@ public sealed class DecodedMediaPlayback(IMediaDecoder decoder, IAudioOutputFact
         _run = run;
         var start = _origin;
         _timeline.Restart(start);
-        if (info.HasAudio && audio.IsAvailable)
+        if (info.HasAudio && !_silent && audio.IsAvailable)
         {
             _output = audio.Open(PcmFormat.Standard);
             var output = _output;

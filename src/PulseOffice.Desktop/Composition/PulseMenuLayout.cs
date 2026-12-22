@@ -100,6 +100,7 @@ public static class PulseMenuLayout
         ("deck.format.highlight", "format/text/color"),
         ("deck.format.character", "format/text"),
         ("deck.format.clear", "format/text"),
+        ("deck.format.replaceFonts", "format/text"),
         ("deck.format.paragraph", "format/paragraph"),
         ("deck.format.textFrame", "format/paragraph"),
         ("deck.paragraph.anchor*", "format/paragraph/anchor"),

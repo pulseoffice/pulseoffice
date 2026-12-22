@@ -11,7 +11,7 @@ public sealed class FolioObjectLinkCommands(IActiveFolioContext context, IFolioO
         Editing("folio.object.hyperlink") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Editable(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Editable(editor) is not null,
             Execute = (_, ct) => EditAsync(ct),
         },
         Viewing("folio.object.hyperlink.open") with
@@ -27,7 +27,7 @@ public sealed class FolioObjectLinkCommands(IActiveFolioContext context, IFolioO
         Action(Editing("folio.object.hyperlink.remove") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Editable(editor) is { } target && objectLinks.Link(editor, target) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Editable(editor) is { } target && objectLinks.Link(editor, target) is not null,
         }, editor =>
         {
             if (Editable(editor) is { } target) editor.Change(() => objectLinks.Set(editor, target, null));

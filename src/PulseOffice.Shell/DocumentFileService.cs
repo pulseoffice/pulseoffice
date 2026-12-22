@@ -6,6 +6,8 @@ public interface IDocumentFileService
 {
     ModuleKind Module { get; }
 
+    IReadOnlyList<PulseOffice.Platform.FileFilter> ChooserFilters { get; }
+
     Task SaveAsync(OpenDocument document, CancellationToken ct = default);
 
     Task SaveAsAsync(OpenDocument document, CancellationToken ct = default);

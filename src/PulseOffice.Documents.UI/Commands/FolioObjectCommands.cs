@@ -92,7 +92,7 @@ public sealed class FolioObjectCommands(
         Editing("folio.object.caption") with
         {
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && (objects.Selected(editor) is not null || editor.TableAt() is not null),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && (objects.Selected(editor) is not null || editor.TableAt() is not null),
             Execute = (_, ct) => CaptionAsync(ct),
         },
     ];
@@ -112,7 +112,7 @@ public sealed class FolioObjectCommands(
         {
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             RequiredSelection = ObjectSelection,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && objects.Selected(editor) is { } item && when(item),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && objects.Selected(editor) is { } item && when(item),
         };
 
     private CommandDefinition Toggle(string id, Func<AnchoredObject, bool> when, Func<AnchoredObject, bool> state, Action<FolioEditor, bool> apply) =>

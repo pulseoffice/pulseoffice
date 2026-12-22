@@ -390,7 +390,7 @@ public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFol
     {
         var editor = Writable();
         if (editor.Locked())
-            throw new InvalidOperationException($"The cursor is in content that cannot be changed: {Reason(editor.Verdict())}.");
+            throw new InvalidOperationException($"The cursor is in content that cannot be changed: {Reason(editor.Gate.Verdict())}.");
         return editor;
     }
 

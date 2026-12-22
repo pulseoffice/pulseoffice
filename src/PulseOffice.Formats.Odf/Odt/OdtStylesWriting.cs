@@ -181,7 +181,8 @@ internal sealed class OdtStylesWriter(
         new(Style + "header-footer-properties",
             new XAttribute(Fo + "min-height", measure.Length(region.MinimumHeight + region.Spacing)),
             new XAttribute(Fo + side, measure.Length(region.Spacing)),
-            region.DynamicSpacing ? new XAttribute(Style + "dynamic-spacing", "true") : null);
+            region.DynamicSpacing ? new XAttribute(Style + "dynamic-spacing", "true") : null,
+            !region.Enabled && region.DistanceWhenOff is { } distance ? new XAttribute(Pt + "distance-when-off", measure.Length(distance)) : null);
 
     private XElement? TextProperties(CharacterProperties character, ParagraphProperties paragraph, OdtWriteSession session)
     {

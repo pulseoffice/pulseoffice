@@ -71,7 +71,7 @@ public sealed class FolioReviewCommands(
         Editing("folio.changes.comment") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && ChangeHere(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && editor.Gate.CanComment() && ChangeHere(editor) is not null,
             Execute = (_, ct) => CommentChangeAsync(ct),
         },
         Editing("folio.changes.compare") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => CompareAsync(ct, merge: false) },
@@ -251,7 +251,7 @@ public sealed class FolioReviewCommands(
             status.Report(texts["folio.changes.compare.pending"], NotificationSeverity.Warning);
             return;
         }
-        var chosen = await dialogs.OpenFileAsync(texts[merge ? "folio.changes.merge.choose" : "folio.changes.compare.choose"], files.ReadableFilters, ct).ConfigureAwait(true);
+        var chosen = await dialogs.OpenFileAsync(texts[merge ? "folio.changes.merge.choose" : "folio.changes.compare.choose"], files.ChooserFilters, ct).ConfigureAwait(true);
         if (chosen is null) return;
         var other = await files.ReadAsync(chosen.Path, ct).ConfigureAwait(true);
         if (other is null)

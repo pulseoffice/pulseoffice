@@ -276,6 +276,8 @@ public sealed class DeckDesignDialogTests : IDisposable
         Assert.Equal(1921, export.Result().Width);
         export.Range.SelectedIndex = 1;
         Assert.True(export.Result().CurrentOnly);
+        export.Format.SelectedIndex = 1;
+        Assert.True(export.Result().Jpeg);
         window.Close();
     }, CancellationToken.None);
 

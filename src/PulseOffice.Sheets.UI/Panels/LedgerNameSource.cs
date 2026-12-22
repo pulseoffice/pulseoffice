@@ -17,7 +17,9 @@ public sealed class LedgerNameSource(
     IDefinedNameRules rules,
     INameAnchoring anchoring,
     Dialogs.ISheetReferenceSources sources,
-    ISheetRangeReferences ranges) : LedgerListSource(context)
+    ISheetRangeReferences ranges,
+    IDefinedNameRenaming renaming,
+    PulseOffice.Sheets.Engine.Localization.IFormulaLocalization localization) : LedgerListSource(context)
 {
     public override string Name => texts["panel.names.title"];
 
@@ -34,12 +36,15 @@ public sealed class LedgerNameSource(
         new ListPanelAction(ListPanelActions.Delete, "ui.delete", texts["names.remove"]),
     ];
 
+    public Task DefineAsync(CancellationToken ct) =>
+        Context.Workbook is { } workbook ? ActAsync(workbook, ListPanelActions.New, null, ct) : Task.CompletedTask;
+
     protected override bool CanAct(Workbook workbook, string action, ListPanelRow? row) => action == ListPanelActions.New || Find(workbook, row) is not null;
 
     protected override IReadOnlyList<ListPanelRow> Rows(Workbook workbook) =>
         [.. workbook.DefinedNames
             .OrderBy(name => name.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(name => new ListPanelRow(Key(name), name.Name, anchoring.ToCell(name.Expression, Context.Selection.Start))
+            .Select(name => new ListPanelRow(Key(name), name.Name, Shown(anchoring.ToCell(name.Expression, Context.Selection.Start)))
             {
                 Group = name.Scope ?? texts["names.scope.workbook"],
                 CanGoTo = ranges.Parse(workbook, name.Expression.TrimStart('='), Context.SheetIndex) is not null,
@@ -76,6 +81,7 @@ public sealed class LedgerNameSource(
         var expression = current is null
             ? new Engine.Parsing.SheetNameQuoting().Qualified(sheet.Name, selection.IsSingleCell ? selection.Start.ToA1(true, true) : $"{selection.Start.ToA1(true, true)}:{selection.End.ToA1(true, true)}")
             : anchoring.ToCell(current.Expression, anchor);
+        expression = Shown(expression);
         var form = new FormPromptView(texts["names.define.explanation"],
         [
             new TextField("name", texts["names.name"], current?.Name ?? rules.Suggested(sheet, selection)),
@@ -97,22 +103,28 @@ public sealed class LedgerNameSource(
             status.Report(texts.Format("names.problem.taken", name), NotificationSeverity.Error);
             return null;
         }
-        var kept = current is not null && anchoring.ToCell(current.Expression, anchor) == reference.Trim() ? current.Expression : anchoring.FromCell(reference.Trim(), anchor);
+        var typed = Canonical(reference.Trim());
+        var kept = current is not null && anchoring.ToCell(current.Expression, anchor) == typed ? current.Expression : anchoring.FromCell(typed, anchor);
         return new DefinedName(name, kept, chosenScope);
     }
 
     private void Apply(Workbook workbook, DefinedName? before, DefinedName? after, string title)
     {
-        if (before == after) return;
+        if (before == after || Context.Engine is not { } engine || !ReferenceEquals(engine.Workbook, workbook)) return;
         void Set(DefinedName? remove, DefinedName? add)
         {
-            if (remove is not null) workbook.RemoveName(remove.Name, remove.Scope);
-            if (add is not null) workbook.DefineName(add);
+            renaming.Replace(engine, remove, add);
             Context.RequestRefresh();
         }
         Set(before, after);
         Context.History?.Push(new DelegateAction(title, redo: () => Set(before, after), undo: () => Set(after, before)));
     }
+
+    private string Shown(string expression) =>
+        localization.ToDisplay("=" + expression, texts.Language.ToCode()) is { Length: > 1 } shown ? shown[1..] : expression;
+
+    private string Canonical(string typed) =>
+        localization.ToCanonical("=" + typed.TrimStart('='), texts.Language.ToCode()) is { Length: > 1 } canonical ? canonical[1..] : typed;
 
     private static string Key(DefinedName name) => (name.Scope ?? string.Empty) + "!" + name.Name;
 

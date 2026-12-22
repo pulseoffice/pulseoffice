@@ -25,6 +25,7 @@ public sealed class CellEditText(ISpreadsheetLocale locale, INumberFormatParser 
     {
         ValueKind.Number => Number(value.AsNumber(), formatCode),
         ValueKind.Boolean => new CultureBooleanNames(locale.Culture).Name(value.AsBoolean()),
+        ValueKind.Error => new CultureErrorNames(locale.Culture).Name(value.Error),
         _ => value.ToString(),
     };
 

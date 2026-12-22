@@ -142,9 +142,9 @@ public sealed class GuiBatteryL21Tests
         sheet.SetValue(new CellAddress(0, 1), CellValue.Text("Qty"));
         scene.Workbook.DefineName(new DefinedName("Price", "$Sheet1.$A$2:$A$3"));
         scene.Selection = new CellRange(new CellAddress(0, 0), new CellAddress(2, 1));
-        var commands = new LedgerNameCommands(scene.Context, Fake<IDialogService>(), scene.Status, Texts,
-            new Engine.Operations.DefinedNameRules(), Fake<Engine.Evaluation.INameAnchoring>(), Fake<Dialogs.ISheetReferenceSources>(),
-            null!, null!);
+        var source = new Panels.LedgerNameSource(scene.Context, Fake<IDialogService>(), scene.Status, Texts, new Engine.Operations.DefinedNameRules(),
+            Fake<Engine.Evaluation.INameAnchoring>(), Fake<Dialogs.ISheetReferenceSources>(), new Engine.Operations.SheetRangeReferences(), new Engine.Operations.DefinedNameRenaming(), Fake<Engine.Localization.IFormulaLocalization>());
+        var commands = new LedgerNameCommands(scene.Context, scene.Status, Texts, new Engine.Operations.DefinedNameRules(), Fake<PulseOffice.UI.Controls.Panels.IListPanels>(), source);
 
         await Run(commands.GetCommands(), "ledger.name.fromLabels");
 
@@ -157,7 +157,7 @@ public sealed class GuiBatteryL21Tests
         var scene = new Scene();
         scene.Workbook.DefineName(new DefinedName("Price", "$Sheet1.$A$2:$A$3"));
         var source = new Panels.LedgerNameSource(scene.Context, Fake<IDialogService>(), scene.Status, Texts, new Engine.Operations.DefinedNameRules(),
-            Fake<Engine.Evaluation.INameAnchoring>(), Fake<Dialogs.ISheetReferenceSources>(), new Engine.Operations.SheetRangeReferences());
+            Fake<Engine.Evaluation.INameAnchoring>(), Fake<Dialogs.ISheetReferenceSources>(), new Engine.Operations.SheetRangeReferences(), new Engine.Operations.DefinedNameRenaming(), Fake<Engine.Localization.IFormulaLocalization>());
         using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
         model.Attach();
 

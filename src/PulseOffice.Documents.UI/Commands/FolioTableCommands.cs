@@ -94,7 +94,7 @@ public sealed class FolioTableCommands(
         {
             Surface = CommandSurface.Common,
             RequiredSelection = SelectionKind.Table,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.TableAt() is { } at && (when?.Invoke(at) ?? true),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.TableAt() is { } at && (when?.Invoke(at) ?? true),
         };
 
     private CommandDefinition Table(string id, Func<FolioEditor, TableSelection, DocumentEdit> change, Func<TableSelection, bool>? when = null, Func<TableSelection, bool>? checkedWhen = null) =>
@@ -170,7 +170,7 @@ public sealed class FolioTableCommands(
     private CommandDefinition TextToTable() =>
         Editing("folio.table.textToTable") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && !editor.InTable
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && !editor.InTable
                 && editing.Conversion.CanConvertToTable(editor.Document, editor.ParagraphRange()),
             Execute = async (_, ct) =>
             {

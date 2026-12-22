@@ -82,7 +82,7 @@ public sealed class FolioStyleActions(
 
     public async Task NewAsync(FolioEditor editor, StyleFamily family, CancellationToken ct)
     {
-        if (editor.RefusesDocumentEdit()) return;
+        if (editor.Gate.RefusesDocumentEdit()) return;
         var basis = Current(editor, family) ?? Fallback(family);
         var suggestion = Unique(editor.Document.Styles, family, names.Title(basis));
         if (await dialogs.NameAsync(editor, family, suggestion, basis, ct).ConfigureAwait(true) is not { } name) return;
@@ -102,7 +102,7 @@ public sealed class FolioStyleActions(
 
     public async Task DeriveAsync(FolioEditor editor, StyleFamily family, string parent, CancellationToken ct)
     {
-        if (editor.RefusesDocumentEdit()) return;
+        if (editor.Gate.RefusesDocumentEdit()) return;
         var suggestion = Unique(editor.Document.Styles, family, names.Title(parent));
         if (await dialogs.NameAsync(editor, family, suggestion, parent, ct).ConfigureAwait(true) is not { } name) return;
         AddCopy(editor, family, parent, name, asChild: true);
@@ -110,7 +110,7 @@ public sealed class FolioStyleActions(
 
     public void Update(FolioEditor editor, StyleFamily family)
     {
-        if (editor.RefusesDocumentEdit()) return;
+        if (editor.Gate.RefusesDocumentEdit()) return;
         switch (family)
         {
             case StyleFamily.Paragraph:
@@ -124,15 +124,15 @@ public sealed class FolioStyleActions(
 
     public void Delete(FolioEditor editor, StyleFamily family, string name)
     {
-        if (names.IsBuiltIn(family, name) || editor.RefusesDocumentEdit()) return;
+        if (names.IsBuiltIn(family, name) || editor.Gate.RefusesDocumentEdit()) return;
         editor.Change(() => styles.Delete(editor.Document, editor.History, family, name));
     }
 
     public async Task RenameAsync(FolioEditor editor, StyleFamily family, string name, CancellationToken ct)
     {
-        if (names.IsBuiltIn(family, name) || editor.RefusesDocumentEdit()) return;
+        if (names.IsBuiltIn(family, name) || editor.Gate.RefusesDocumentEdit()) return;
         if (await dialogs.RenameAsync(family, name, ct).ConfigureAwait(true) is not { } chosen || chosen == name) return;
-        if (editor.RefusesDocumentEdit() || names.IsBuiltIn(family, name)) return;
+        if (editor.Gate.RefusesDocumentEdit() || names.IsBuiltIn(family, name)) return;
         var target = Taken(editor.Document.Styles, family, chosen) ? Unique(editor.Document.Styles, family, chosen) : chosen;
         editor.Change(() => styles.Rename(editor.Document, editor.History, family, name, target));
     }
@@ -276,7 +276,7 @@ public sealed class FolioStylesSource : IStylesPanelSource
 
     public bool Can(StylePanelAction action, string family, string? style)
     {
-        if (Editor is not { } editor || editor.DocumentLocked()) return false;
+        if (Editor is not { } editor || editor.Gate.DocumentLocked()) return false;
         var kind = Family(family);
         return action switch
         {

@@ -76,7 +76,7 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
         Editing("folio.tools.sort") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { HasSelection: true } editor && !editor.ReadOnly() && services.Sorting.CanSort(editor.Document, editor.Selection),
+            EnabledWhen = _ => Editor is { HasSelection: true } editor && !editor.Gate.ContentLocked() && services.Sorting.CanSort(editor.Document, editor.Selection),
             Execute = (_, ct) => SortAsync(ct),
         },
         Editing("folio.format.comments") with
@@ -89,7 +89,7 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
         Editing("folio.format.ruby") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { HasSelection: true } editor && !editor.ReadOnly(),
+            EnabledWhen = _ => Editor is { HasSelection: true } editor && !editor.Gate.ContentLocked(),
             Execute = (_, ct) => RubyAsync(ct),
         },
         Editing("folio.format.theme") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ThemeAsync(ct) },

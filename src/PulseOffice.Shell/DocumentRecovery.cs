@@ -13,8 +13,10 @@ public sealed record RecoverySnapshot(
     string Id, ModuleKind Module, string Title, string? OriginalPath, DateTimeOffset SavedAt, bool ReadOnly = false,
     RecoveryOwner? Owner = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
     public string DataFileName => Id + ".data";
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public string LegacyDataFileName => Id + ".dati";
 }
 

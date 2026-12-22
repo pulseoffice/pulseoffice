@@ -302,7 +302,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, indicator ?? new WorkspaceDocumentLoadIndicator(status, _workspace, new RecordingLoadingSurfaces(), texts, new DocumentLoadStageWeights()), _preload, Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, indicator ?? new WorkspaceDocumentLoadIndicator(status, _workspace, new RecordingLoadingSurfaces(), texts, new DocumentLoadStageWeights()), _preload, new FileChooserFilters(texts), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
     }
 
     private readonly RecordingPreload _preload = new();

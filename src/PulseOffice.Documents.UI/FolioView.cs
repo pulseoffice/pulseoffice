@@ -156,7 +156,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     private void AddRegion(RegionOffer offer)
     {
-        if (offer.Page >= _editor.Layout.Pages.Count || _editor.RefusesDocumentEdit()) return;
+        if (offer.Page >= _editor.Layout.Pages.Count || _editor.Gate.RefusesDocumentEdit()) return;
         if (offer.Existing)
         {
             var before = (_editor.Anchor, _editor.Caret);
@@ -175,7 +175,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     private void SetRegion(RegionOffer offer, bool enabled)
     {
-        if (offer.Page >= _editor.Layout.Pages.Count || _editor.RefusesDocumentEdit()) return;
+        if (offer.Page >= _editor.Layout.Pages.Count || _editor.Gate.RefusesDocumentEdit()) return;
         var name = _editor.Layout.Pages[offer.Page].StyleName;
         _editor.Change(() => _services.Styles.Change(_editor.Document, _editor.History, _editor.Document.Styles.Page, name,
             style => (offer.Header ? style.Header : style.Footer).Enabled = enabled, offer.Header ? "folio.page.header" : "folio.page.footer"));

@@ -421,6 +421,7 @@ public static class PulseRibbonLayout
         ("deck.view.outline", "view/modes"),
         ("deck.view.notes", "view/modes"),
         ("deck.view.master", "view/modes"),
+        ("deck.view.closeMaster", "view/modes"),
         ("deck.view.notesMaster", "view/modes"),
         ("deck.view.handoutMaster", "view/modes"),
         ("deck.zoom.set", "view/zoom"),

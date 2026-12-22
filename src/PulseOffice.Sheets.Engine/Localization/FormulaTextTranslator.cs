@@ -21,7 +21,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     {
         ArgumentNullException.ThrowIfNull(canonical);
         ArgumentNullException.ThrowIfNull(local);
-        return Translate(canonical, functionName, name => bareName(Parameter(name)), _tableReferences.Display, (text, index, inArray) => text[index] switch
+        return Translate(canonical, local.Sheet, functionName, name => bareName(Parameter(name)), _tableReferences.Display, (text, index, inArray) => text[index] switch
         {
             CanonicalSeparator => inArray ? local.ArrayColumn : local.Argument,
             CanonicalArrayRow when inArray => local.ArrayRow,
@@ -34,7 +34,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     {
         ArgumentNullException.ThrowIfNull(typed);
         ArgumentNullException.ThrowIfNull(local);
-        return Translate(typed, functionName, bareName, reference => reference, (text, index, inArray) =>
+        return Translate(typed, '.', functionName, bareName, reference => reference, (text, index, inArray) =>
         {
             var character = text[index];
             if (local.Decimal != '.' && character == local.Decimal && IsDecimalPoint(text, index)) return '.';
@@ -50,7 +50,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     private string Parameter(string name) =>
         name.StartsWith(ParameterPrefix, StringComparison.OrdinalIgnoreCase) ? name[ParameterPrefix.Length..] : name;
 
-    private string Translate(string text, Func<string, string> functionName, Func<string, string> otherName, Func<string, string> tableReference, Func<string, int, bool, char> punctuation)
+    private string Translate(string text, char sheet, Func<string, string> functionName, Func<string, string> otherName, Func<string, string> tableReference, Func<string, int, bool, char> punctuation)
     {
         var builder = new StringBuilder(text.Length);
         var arrayDepth = 0;
@@ -63,6 +63,11 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
                 var end = QuotedEnd(text, index, character);
                 builder.Append(text, index, end - index);
                 index = end;
+                if (character == '\'' && sheet != '.' && end < text.Length && text[end] == '.')
+                {
+                    builder.Append(sheet);
+                    index++;
+                }
                 continue;
             }
             if (character == '#')
@@ -85,7 +90,10 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
                     index = close;
                     continue;
                 }
-                builder.Append(end < text.Length && text[end] == '(' ? functionName(name.ToUpperInvariant()) : otherName(name));
+                var called = end < text.Length && text[end] == '(';
+                if (!called && sheet != '.' && SheetQualified(name, end < text.Length && text[end] == ':') is { } dot)
+                    builder.Append(name, 0, dot).Append(sheet).Append(name, dot + 1, name.Length - dot - 1);
+                else builder.Append(called ? functionName(name.ToUpperInvariant()) : otherName(name));
                 index = end;
                 continue;
             }
@@ -118,6 +126,18 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
         var start = index;
         while (start > 0 && char.IsAsciiDigit(text[start - 1])) start--;
         return start < index && !IsNamePart(Previous(text, start)) && Previous(text, start) != '.';
+    }
+
+    private int? SheetQualified(string name, bool startsRange)
+    {
+        var dot = name.LastIndexOf('.');
+        if (dot <= 0) return null;
+        var rest = name[(dot + 1)..].Replace("$", string.Empty, StringComparison.Ordinal);
+        var letters = rest.TakeWhile(char.IsAsciiLetter).Count();
+        var digits = rest.Length - letters;
+        var cell = letters is >= 1 and <= 3 && digits > 0 && rest[letters..].All(char.IsAsciiDigit);
+        var line = startsRange && rest.Length > 0 && (letters == rest.Length && letters <= 3 || letters == 0 && rest.All(char.IsAsciiDigit));
+        return cell || line ? dot : null;
     }
 
     private char Previous(string text, int index) => index > 0 ? text[index - 1] : ' ';

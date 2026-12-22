@@ -3,6 +3,8 @@ namespace PulseOffice.Presentations.UI;
 public interface IVideoSlideDuration
 {
     int Of(Slide slide);
+
+    int Of(Slide slide, int unadvancedMs);
 }
 
 public sealed class VideoSlideDuration(IAnimationScheduler scheduler) : IVideoSlideDuration
@@ -11,12 +13,14 @@ public sealed class VideoSlideDuration(IAnimationScheduler scheduler) : IVideoSl
 
     public const int LongestSlideMs = 600_000;
 
-    public int Of(Slide slide)
+    public int Of(Slide slide) => Of(slide, DefaultSlideMs);
+
+    public int Of(Slide slide, int unadvancedMs)
     {
         ArgumentNullException.ThrowIfNull(slide);
         var shown = slide.Transition is { AdvancesAfterTime: true, AdvanceAfterMs: > 0 } transition
             ? transition.AdvanceAfterMs
-            : DefaultSlideMs;
+            : Math.Clamp(unadvancedMs, 1, LongestSlideMs);
         var entering = slide.Transition.IsNone ? 0 : Math.Max(0, slide.Transition.DurationMs);
         var pictures = scheduler.ForPictures();
         var animated = pictures.Duration(pictures.Schedule(slide));

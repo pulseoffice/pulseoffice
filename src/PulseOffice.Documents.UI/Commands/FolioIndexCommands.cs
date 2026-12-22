@@ -53,22 +53,22 @@ public sealed class FolioIndexCommands(
         Editing("folio.index.edit") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Around(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Around(editor) is not null,
             Execute = (_, ct) => EditIndexAsync(ct),
         },
         Action(Editing("folio.index.update") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Around(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Around(editor) is not null,
         }, editor => refresh.UpdateIndexes(editor, Around(editor)!.Id)),
         Action(Editing("folio.tools.updateIndexes") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && indexes.Indexes(editor.Document).Count > 0,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && indexes.Indexes(editor.Document).Count > 0,
         }, editor => refresh.UpdateIndexes(editor)),
         Action(Editing("folio.index.remove") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Around(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Around(editor) is not null,
         }, editor =>
         {
             var section = Around(editor)!;
@@ -80,14 +80,14 @@ public sealed class FolioIndexCommands(
         Editing("folio.index.editEntry") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && EntryAt(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && EntryAt(editor) is not null,
             Execute = (_, ct) => EditEntryAsync(ct),
         },
         Editing("folio.insert.bibliographyEntry") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => CitationAsync(ct) },
         Editing("folio.edit.citation") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.EffectiveRun().Field == TextFieldKind.Citation,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.EffectiveRun().Field == TextFieldKind.Citation,
             Execute = (_, ct) => EditCitationAsync(ct),
         },
         Editing("folio.tools.bibliography") with { Surface = CommandSurface.Advanced, Execute = (_, _) =>
@@ -158,7 +158,7 @@ public sealed class FolioIndexCommands(
     private bool IsTable(string sequence) => sequence is "Table" or "Tabella" or "Tabelle" or "Tabla" or "Tableau";
 
     private CommandDefinition Indexing(string id) =>
-        Editing(id) with { EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && indexes.CanInsert(editor.Document, editor.Caret) };
+        Editing(id) with { EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && indexes.CanInsert(editor.Document, editor.Caret) };
 
     private void Insert(FolioEditor editor, IndexDefinition definition, IndexLayout? layout = null)
     {

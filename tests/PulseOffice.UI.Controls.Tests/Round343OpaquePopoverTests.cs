@@ -28,7 +28,9 @@ public sealed class Round343OpaquePopoverTests
         Dispatcher.UIThread.RunJobs();
 
         var surface = Assert.IsType<Border>(flyout.Content);
-        if (TopLevel.GetTopLevel(surface)?.ActualTransparencyLevel == WindowTransparencyLevel.None)
+        var root = Assert.IsAssignableFrom<TopLevel>(TopLevel.GetTopLevel(surface));
+        new PulseOffice.UI.Controls.Theming.OpaquePopupSurfaces().Fit(root);
+        if (root.ActualTransparencyLevel == WindowTransparencyLevel.None)
         {
             Assert.Equal(default, surface.Margin);
             Assert.Equal(default, surface.CornerRadius);

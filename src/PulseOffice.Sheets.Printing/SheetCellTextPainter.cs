@@ -91,7 +91,7 @@ public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedTex
         CellHorizontalAlignment.Left or CellHorizontalAlignment.Justify or CellHorizontalAlignment.Fill => TextAlignment.Left,
         CellHorizontalAlignment.Center => TextAlignment.Center,
         CellHorizontalAlignment.Right => TextAlignment.Right,
-        _ => formatted.AlignRight ? TextAlignment.Right : TextAlignment.Left,
+        _ => formatted.CentredInGeneral ? TextAlignment.Center : formatted.AlignRight ? TextAlignment.Right : TextAlignment.Left,
     };
 
     private TextBaseline Baseline(CellStyle style) => style.Vertical switch

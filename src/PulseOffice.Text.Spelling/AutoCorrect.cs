@@ -227,7 +227,20 @@ internal sealed class SymbolReplacement(string key, string value)
         if (key.All(character => character == '-'))
             return IsJoin(before) && IsJoin(after);
 
+        if (key.Any(char.IsDigit))
+            return !ContinuesNumber(text, start - 1, -1) && !ContinuesNumber(text, afterIndex, 1);
+
         return true;
+    }
+
+    private static bool ContinuesNumber(string text, int index, int direction)
+    {
+        if (index < 0 || index >= text.Length) return false;
+        var character = text[index];
+        if (char.IsDigit(character) || character == '/') return true;
+        if (character is not ('.' or ',' or '-')) return false;
+        var next = index + direction;
+        return next >= 0 && next < text.Length && char.IsDigit(text[next]);
     }
 
     private static bool IsWordCharacter(char? character) => character is { } value && char.IsLetterOrDigit(value);

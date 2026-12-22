@@ -190,7 +190,7 @@ public sealed class ContextRefusalTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Con_il_documento_protetto_per_i_soli_commenti_i_comandi_che_scrivono_coi_servizi_si_annullano() => Session.Dispatch(async () =>
+    public Task Con_il_documento_protetto_per_i_soli_commenti_i_comandi_che_scrivono_coi_servizi_sono_disattivati() => Session.Dispatch(async () =>
     {
         await using var folio = await Open("documents");
         folio.Type("Riservato");
@@ -200,7 +200,7 @@ public sealed class ContextRefusalTests : IDisposable
 
         var list = await folio.Run("folio.list.style.number");
 
-        Assert.Equal(CommandOutcomeKind.Refused, list.Kind);
+        Assert.Equal(CommandOutcomeKind.NotApplicable, list.Kind);
         Assert.Equal(blocks, editor.Document.Body.Count);
         var paragraph = editor.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().First();
         Assert.Equal("Riservato", paragraph.Text);

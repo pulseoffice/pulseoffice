@@ -17,6 +17,16 @@ public sealed record TextToColumnsChoice(
     bool Tab, bool Semicolon, bool Comma, bool Space, string Other,
     bool MergeSeparators, TextQualifier Qualifier, bool DetectNumbers)
 {
+    public static TextToColumnsChoice ForSample(IReadOnlyList<string> sample)
+    {
+        ArgumentNullException.ThrowIfNull(sample);
+        bool Everywhere(char separator) => sample.Count > 0 && sample.All(line => line.Contains(separator, StringComparison.Ordinal));
+        var tab = Everywhere('\t');
+        var semicolon = !tab && Everywhere(';');
+        var comma = !tab && !semicolon && Everywhere(',');
+        return new TextToColumnsChoice(tab || !semicolon && !comma, semicolon, comma, false, string.Empty, false, TextQualifier.Double, true);
+    }
+
     public IReadOnlyList<char> Separators()
     {
         var separators = new List<char>();
@@ -101,7 +111,7 @@ public sealed class TextToColumnsEditor : UserControl
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _sample = field.Sample;
         _cut = field.SampleCut;
-        var initial = field.Initial ?? new TextToColumnsChoice(false, true, false, false, string.Empty, false, TextQualifier.Double, true);
+        var initial = field.Initial ?? new TextToColumnsChoice(true, false, false, false, string.Empty, false, TextQualifier.Double, true);
 
         _tab = Check(texts["textToColumns.tab"], initial.Tab);
         _semicolon = Check(texts["textToColumns.semicolon"], initial.Semicolon);

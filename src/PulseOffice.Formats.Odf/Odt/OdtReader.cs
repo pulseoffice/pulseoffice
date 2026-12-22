@@ -179,6 +179,7 @@ internal sealed class OdtDocumentReader(
     ISectionNoteCollection sectionNotes,
     PulseOffice.Documents.IDocumentIdInventory ids) : OdtXml
 {
+    private readonly XmlIdentifierFilter _identifiers = new();
     private static readonly XNamespace Config = "urn:oasis:names:tc:opendocument:xmlns:config:1.0";
 
     public OperationResult<TextDocument> Read(OdfPackage package)
@@ -197,6 +198,7 @@ internal sealed class OdtDocumentReader(
         if (reader.NamespaceURI == Office.NamespaceName && reader.LocalName == "document")
         {
             var single = XDocument.Load(reader);
+            package.Identifiers.Decode(single);
             reader.Dispose();
             stylesDocument = single;
             stylesRoot = single.Root;
@@ -314,6 +316,7 @@ internal sealed class OdtDocumentReader(
             }
 
             var element = (XElement)XNode.ReadFrom(reader);
+            _identifiers.Decode(element);
             if (element.Name == Text + "tracked-changes") changes.Read(element, context, blocks);
             else if (element.Name == Text + "user-field-decls") Variables(element, context.Document);
             else if (element.Name == Text + "variable-decls") { }

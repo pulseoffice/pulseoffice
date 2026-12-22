@@ -63,6 +63,13 @@ public sealed class OutlineBuilder
         return this;
     }
 
+    public OutlineBuilder Shaded(ShapeShade shade)
+    {
+        Flush();
+        if (_figures.Count > 0) _figures[^1] = _figures[^1] with { Shade = shade };
+        return this;
+    }
+
     public ShapeOutline Build()
     {
         Flush();

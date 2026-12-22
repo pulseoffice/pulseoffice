@@ -119,6 +119,9 @@ public sealed class DeckActions
     public void SetPlaceholderBounds(SlideMaster master, string layoutId, int index, DocumentRect bounds) =>
         _design.SetPlaceholderBounds(master, layoutId, index, bounds);
 
+    public void SetPlaceholderStyle(SlideMaster master, string layoutId, int index, Func<TextParagraph, TextParagraph> change) =>
+        _design.SetPlaceholderStyle(master, layoutId, index, change);
+
     public void SetPlaceholderBounds(string layoutId, PlaceholderRole role, DocumentRect bounds) =>
         _design.SetPlaceholderBounds(layoutId, role, bounds);
 

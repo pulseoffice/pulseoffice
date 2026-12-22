@@ -284,12 +284,13 @@ public sealed class DeckEditorTests : IDisposable
     {
         await using var deck = await Open();
         Assert.True(deck.CanRun("deck.slide.masterBackground"));
+        var slide = deck.Slide;
         deck.Target.SetViewMode(DeckViewMode.HandoutMaster);
         Dispatcher.UIThread.RunJobs();
 
         Assert.False(deck.CanRun("deck.slide.masterBackground"));
         Assert.False(deck.CanRun("deck.slide.masterObjects"));
-        Assert.True(deck.Slide.ShowMasterBackground);
+        Assert.True(slide.ShowMasterBackground);
     }, CancellationToken.None);
 
     [Fact]

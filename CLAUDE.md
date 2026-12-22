@@ -226,6 +226,7 @@ Central package management in `Directory.Packages.props`: **versions are never w
     language too (`InterfaceSpreadsheetLocale`; the system region is kept when its language matches).
     With the English convention CEILING and FLOOR take Excel's meaning (user decision, 2026-12-22): they map to the canonical
     CEILING.XCL/FLOOR.XCL, and the OpenFormula variants are shown as CEILING.ODF/FLOOR.ODF (`FunctionNameVocabulary`, English table).
+    Since round 346 the English convention also shows the sheet separator as `!` (`FormulaPunctuation.Sheet`); the canonical form keeps the dot.
 
 18. **AI agent via MCP** (2026-10-24): MCP server built into `PulseOffice.Agent` (our own protocol, no SDK;
     local HTTP on 127.0.0.1 with an access code in a 0600 file, never in the keychain) and `PulseOffice.Agent.UI`

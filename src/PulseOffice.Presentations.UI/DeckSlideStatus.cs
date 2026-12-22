@@ -48,6 +48,16 @@ public sealed class DeckSlideStatus : IDeckSlideStatus
     private void Write(DeckWindowTarget window)
     {
         using var writing = _status.WritingFor(window.Owner is { } owner ? Avalonia.Controls.TopLevel.GetTopLevel(owner) : null);
+        if (window.Target is { } editing && editing.ViewMode() is DeckViewMode.Master or DeckViewMode.NotesMaster or DeckViewMode.HandoutMaster)
+        {
+            Segment.Text = editing.ViewMode() == DeckViewMode.Master
+                ? _texts.Format("deck.status.master", editing.EditedMaster().Name)
+                : _texts[editing.ViewMode() == DeckViewMode.NotesMaster ? "command.deck.view.notesMaster.title" : "command.deck.view.handoutMaster.title"];
+            Segment.AccessibleName = Segment.Text;
+            Segment.IsVisible = true;
+            NotesToggle.IsVisible = false;
+            return;
+        }
         if (window.Target is not { } target || target.Deck.Slides.Count == 0 || target.CurrentSlide() is not { } slide)
         {
             Segment.IsVisible = false;

@@ -11,7 +11,6 @@ namespace PulseOffice.Formats.OpenXml;
 internal sealed class ChartDataWorkbook
 {
     public const string SheetName = "Sheet1";
-    private const string WorkbookContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     private static readonly HashSet<ChartType> CategoryTypes =
     [
@@ -28,7 +27,7 @@ internal sealed class ChartDataWorkbook
 
     public void Attach(ChartPart chartPart, ChartData data)
     {
-        var embedded = chartPart.AddEmbeddedPackagePart(WorkbookContentType);
+        var embedded = chartPart.AddEmbeddedPackagePart(EmbeddedPackagePartType.Xlsx);
         using (var stream = embedded.GetStream(FileMode.Create)) Write(stream, data);
         var external = new C.ExternalData { Id = chartPart.GetIdOfPart(embedded), AutoUpdate = new C.AutoUpdate { Val = false } };
         var space = chartPart.ChartSpace!;

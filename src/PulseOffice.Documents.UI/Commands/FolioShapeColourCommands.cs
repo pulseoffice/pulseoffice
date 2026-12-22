@@ -28,7 +28,7 @@ public sealed class FolioShapeColourCommands(
         Editing(id) with
         {
             Surface = CommandSurface.Common,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && SelectedStyle() is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && SelectedStyle() is not null,
         };
 
     private EmbeddedObject? Content(FolioEditor editor) =>

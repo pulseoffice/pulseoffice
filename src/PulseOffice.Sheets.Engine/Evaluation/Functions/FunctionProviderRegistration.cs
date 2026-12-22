@@ -63,6 +63,7 @@ public static class SheetsEngineServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.Sheets.Formatting.ISpreadsheetLocale, PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale>();
         services.TryAddSingleton<PulseOffice.Sheets.Formatting.ISystemDateCode, PulseOffice.Sheets.Formatting.SystemDateCode>();
         services.TryAddSingleton<NumericText>();
+        services.TryAddSingleton<PulseOffice.Sheets.Formatting.ILocalFormatSeparators, PulseOffice.Sheets.Formatting.LocalFormatSeparators>();
         services.TryAddSingleton<ILocalizedFormatTokens, LocalizedFormatTokens>();
         services.TryAddSingleton<ReferenceText>();
         services.TryAddSingleton<ArrayParameterClasses>();

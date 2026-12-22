@@ -29,7 +29,7 @@ public sealed class FolioContentControlCommands(IActiveFolioContext context, IFo
         Editing("folio.contentControl.properties") with
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Inside(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Inside(editor) is not null,
             Execute = async (_, ct) =>
             {
                 if (Editor is { } editor) await controls.PropertiesAsync(editor, ct).ConfigureAwait(true);
@@ -38,7 +38,7 @@ public sealed class FolioContentControlCommands(IActiveFolioContext context, IFo
         Action(Editing("folio.contentControl.remove") with
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Inside(editor) is { Control.ControlLocked: false },
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Inside(editor) is { Control.ControlLocked: false },
         }, editor => controls.Remove(editor)),
     ];
 

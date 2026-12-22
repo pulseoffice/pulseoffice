@@ -18,7 +18,8 @@ public sealed class LedgerCompareCommands(
     IStatusBarService status,
     ITextCatalog texts,
     PulseOffice.Sheets.Engine.Operations.IWorkbookCheckpoints checkpoints,
-    PulseOffice.Foundation.Identity.IUserIdentity identity) : LedgerCommandSet(context)
+    PulseOffice.Foundation.Identity.IUserIdentity identity,
+    PulseOffice.Shell.IFileChooserFilters choosers) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -92,8 +93,8 @@ public sealed class LedgerCompareCommands(
 
         var chosen = await files.OpenFileAsync(
             texts[titleKey],
-            [.. formats.ReadableFormats.Select(format =>
-                new FileFilter(format.DisplayName, [.. format.Extensions.Select(item => "*" + item)]))],
+            choosers.WithAllSupported([.. formats.ReadableFormats.Select(format =>
+                new PulseOffice.Platform.FileFilter(format.DisplayName, [.. format.Extensions.Select(item => "*" + item)]))]),
             ct).ConfigureAwait(true);
 
         if (chosen is null) return (mine, null);

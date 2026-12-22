@@ -22,6 +22,7 @@ public sealed class DeckInsertCommands(
     PulseOffice.UI.Controls.Charts.IEmbeddedChartPrompt charts,
     PulseOffice.UI.Controls.Objects.IPackagedFilePrompt packages,
     IFreeAreaPlacement placement,
+    IContentSlots slots,
     ITableInsertPrompt tables,
     IDeckTableLooks tableLooks,
     IHyperlinkPrompt hyperlinks,
@@ -33,7 +34,8 @@ public sealed class DeckInsertCommands(
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
     PulseOffice.Formulas.Editor.IFormulaPrompt formulas,
     IDeckCommentPlacement? commentPlacement = null,
-    PulseOffice.Shell.ILinkedDocumentCreator<Presentation>? linkedDocuments = null) : DeckCommandSet(context)
+    PulseOffice.Shell.ILinkedDocumentCreator<Presentation>? linkedDocuments = null,
+    DeckActionButtonCommands? actionButtons = null) : DeckCommandSet(context)
 {
     private static readonly (string Id, ShapeKind Kind)[] Shapes =
     [
@@ -306,6 +308,7 @@ public sealed class DeckInsertCommands(
                 InsertContent(t, slide, dimensions.Create(NewId()), dimensions.Size.Width.ToCentimeters(), dimensions.Size.Height.ToCentimeters());
         }),
         .. DeckDrawCommands.Pens.Select(pen => new ShapeTool($"deck.draw.{pen.Id}", $"command.deck.draw.{pen.Id}.title", pen.IconKey, () => drawing.Choose(pen.Pen, pen.Filled))),
+        .. actionButtons?.ShapeTools() ?? [],
     ];
 
     private async Task ChartAsync(CancellationToken ct)
@@ -337,7 +340,7 @@ public sealed class DeckInsertCommands(
                 Rows = [.. Enumerable.Range(0, body).Select(_ => (IReadOnlyList<object?>)[.. Enumerable.Repeat<object?>(string.Empty, choice.Columns)])],
             },
         };
-        InsertContent(t, slide, tableLooks.Apply(table, choice.Look, choice.HeaderRow, choice.Banding), 16, 0, intoPlaceholder: true);
+        InsertContent(t, slide, tableLooks.Apply(table, quick is null ? choice.Look : tableLooks.Themed(t.Deck.ThemeOf(slide)), choice.HeaderRow, choice.Banding), 16, 0, intoPlaceholder: true);
     }
 
     private CommandDefinition Insert(string id, Func<DeckTarget, EmbeddedObject> build, double widthCm, double heightCm) =>
@@ -376,9 +379,6 @@ public sealed class DeckInsertCommands(
         t.EditText(element.Id);
     }
 
-    private static TextElement? EmptyContentPlaceholder(Slide slide) =>
-        slide.InZOrder().OfType<TextElement>().FirstOrDefault(text => text.Text.Role is PlaceholderRole.Body or PlaceholderRole.Text && text.Text.IsEmpty);
-
     private DocumentRect FreeArea(DeckTarget t, Slide slide, Twip width, Twip height) =>
         placement.Place(
             new DocumentSize(t.Deck.Size.Width, t.Deck.Size.Height),
@@ -408,7 +408,7 @@ public sealed class DeckInsertCommands(
         var w = Twip.FromCentimeters(widthCm);
         var h = Twip.FromCentimeters(heightCm);
 
-        if (intoPlaceholder && EmptyContentPlaceholder(slide) is { } placeholder)
+        if (intoPlaceholder && slots.For(slide, new DocumentSize(t.Deck.Size.Width, t.Deck.Size.Height), new DocumentSize(w, h)).Placeholder is { } placeholder)
         {
             var box = placeholder.Bounds;
             var height = content is DataTableObject ? new Twip(Math.Min(h.Value, box.Height.Value)) : box.Height;

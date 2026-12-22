@@ -177,7 +177,7 @@ public class LedgerCommandsAuditA2Tests
             harness.Context, null!, null!, new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
             null!, null!, new SheetSelectionSet(), null!, null!, null!, new OneFileDialog(buffer.ToArray()), Status(), Texts,
             null!, null!, null!, null!, null!, null!,
-            new Formats.SpreadsheetFormatRegistry([new Formats.Odf.OdsSpreadsheetReader()], [new Formats.Odf.OdsSpreadsheetWriter()], new Formats.Intake.DocumentIntake()), new WorksheetTabPolicy());
+            new Formats.SpreadsheetFormatRegistry([new Formats.Odf.OdsSpreadsheetReader()], [new Formats.Odf.OdsSpreadsheetWriter()], new Formats.Intake.DocumentIntake()), new WorksheetTabPolicy(), new PulseOffice.Shell.FileChooserFilters(Texts));
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.sheet.fromFile").Execute(Run, CancellationToken.None);
 

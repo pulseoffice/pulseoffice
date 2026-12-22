@@ -36,6 +36,12 @@ public static class ShapeFamilies
         ShapeKind.FlowMagneticDisk, ShapeKind.FlowDirectAccess, ShapeKind.FlowDisplay,
     ];
 
+    public static readonly IReadOnlyList<ShapeKind> ActionButtons =
+    [
+        ShapeKind.ActionButtonBackPrevious, ShapeKind.ActionButtonForwardNext, ShapeKind.ActionButtonBeginning, ShapeKind.ActionButtonEnd,
+        ShapeKind.ActionButtonHome, ShapeKind.ActionButtonReturn, ShapeKind.ActionButtonBlank,
+    ];
+
     public static readonly IReadOnlyList<ShapeKind> Symbols =
     [
         ShapeKind.SmileyFace, ShapeKind.Sun, ShapeKind.Moon, ShapeKind.LightningBolt, ShapeKind.Heart, ShapeKind.Cloud,

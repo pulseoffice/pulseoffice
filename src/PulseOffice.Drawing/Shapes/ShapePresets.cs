@@ -86,6 +86,13 @@ public sealed class ShapePresets : IShapePresets
         [ShapeKind.Arc] = ("mso-spt19", "arc"),
         [ShapeKind.Pie] = ("pie", "pie"),
         [ShapeKind.Chord] = ("chord", "chord"),
+        [ShapeKind.ActionButtonBackPrevious] = ("ooxml-actionButtonBackPrevious", "actionButtonBackPrevious"),
+        [ShapeKind.ActionButtonForwardNext] = ("ooxml-actionButtonForwardNext", "actionButtonForwardNext"),
+        [ShapeKind.ActionButtonBeginning] = ("ooxml-actionButtonBeginning", "actionButtonBeginning"),
+        [ShapeKind.ActionButtonEnd] = ("ooxml-actionButtonEnd", "actionButtonEnd"),
+        [ShapeKind.ActionButtonHome] = ("ooxml-actionButtonHome", "actionButtonHome"),
+        [ShapeKind.ActionButtonReturn] = ("ooxml-actionButtonReturn", "actionButtonReturn"),
+        [ShapeKind.ActionButtonBlank] = ("ooxml-actionButtonBlank", "actionButtonBlank"),
     };
 
     private static readonly Dictionary<string, ShapeKind> Kinds = BuildKinds();

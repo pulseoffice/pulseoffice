@@ -1,4 +1,5 @@
 using PulseOffice.Foundation.Units;
+using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations;
 
@@ -19,6 +20,8 @@ public interface ISlideResize
     SlideMaster Fit(SlideMaster master, SlideSize from, SlideSize to);
 
     DocumentRect Stretch(DocumentRect bounds, SlideSize from, SlideSize to);
+
+    SlideElement Fit(SlideElement element, SlideSize from, SlideSize to);
 }
 
 public sealed class SlideResize : ISlideResize
@@ -49,6 +52,39 @@ public sealed class SlideResize : ISlideResize
 
     public DocumentRect Fit(DocumentRect bounds, SlideSize from, SlideSize to) =>
         from.Width.Value <= 0 || from.Height.Value <= 0 ? bounds : new UniformFit(from, to).Apply(bounds);
+
+    public SlideElement Fit(SlideElement element, SlideSize from, SlideSize to)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        if (from.Width.Value <= 0 || from.Height.Value <= 0) return element;
+        var factor = Math.Min((double)to.Width.Value / from.Width.Value, (double)to.Height.Value / from.Height.Value);
+        var placed = element with { Bounds = Fit(element.Bounds, from, to) };
+        if (Math.Abs(factor - 1) < 1e-6) return placed;
+        return placed switch
+        {
+            TextElement text => text with { Text = Scaled(text.Text, factor) },
+            ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject shape } placedShape => placedShape with
+            {
+                Content = shape with
+                {
+                    Style = shape.Style with { Text = shape.Style.Text with { Size = Points(shape.Style.Text.Size * factor) } },
+                    Runs = shape.Runs is { } runs ? [.. runs.Select(run => run with { Size = run.Size * factor is { } size ? Points(size) : null })] : null,
+                },
+            },
+            _ => placed,
+        };
+    }
+
+    private static RichText Scaled(RichText text, double factor) => text with
+    {
+        Paragraphs = [.. text.Paragraphs.Select(paragraph => paragraph with
+        {
+            FontSize = Points(paragraph.FontSize * factor),
+            Runs = [.. paragraph.Runs.Select(run => run with { FontSize = run.FontSize * factor is { } size ? Points(size) : null })],
+        })],
+    };
+
+    private static double Points(double size) => Math.Max(1, Math.Round(size * 2, MidpointRounding.AwayFromZero) / 2);
 
     public SlideMaster Fit(SlideMaster master, SlideSize from, SlideSize to) =>
         master with

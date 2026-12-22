@@ -31,6 +31,7 @@ public sealed class LedgerSheetExtraCommands(
     ISheetValueWrites writes,
     PulseOffice.Formats.ISpreadsheetFormatRegistry formats,
     IWorksheetTabPolicy tabs,
+    PulseOffice.Shell.IFileChooserFilters choosers,
     ISheetBookTransfer? transfer = null) : LedgerCommandSet(context)
 {
     private readonly ISheetBookTransfer _transfer = transfer ?? new SheetBookTransfer();
@@ -86,8 +87,8 @@ public sealed class LedgerSheetExtraCommands(
 
         await using var chosen = await files.OpenFileAsync(
             texts["sheet.fromFile.title"],
-            [.. formats.ReadableFormats.Select(format =>
-                new PulseOffice.Platform.FileFilter(format.DisplayName, [.. format.Extensions.Select(extension => "*" + extension)]))],
+            choosers.WithAllSupported([.. formats.ReadableFormats.Select(format =>
+                new PulseOffice.Platform.FileFilter(format.DisplayName, [.. format.Extensions.Select(item => "*" + item)]))]),
             ct).ConfigureAwait(true);
 
         if (chosen is null) return;

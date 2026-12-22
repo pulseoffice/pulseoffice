@@ -85,6 +85,12 @@ public sealed class CertificatePicker : UserControl, INaturalWidth
             Report(null);
         }
 
+        if (choices.Last is { FromFile: true } last)
+        {
+            fromFile.IsChecked = true;
+            _file.Text = last.FilePath;
+        }
+        else if (choices.Last is { Thumbprint: not null }) Load();
         _installed.IsCheckedChanged += (_, _) => Show();
         _certificates.SelectionChanged += (_, _) => Report(null);
         _file.TextChanged += (_, _) => Report(null);
@@ -108,7 +114,11 @@ public sealed class CertificatePicker : UserControl, INaturalWidth
         Chosen = _loaded is { } loaded && _certificates.SelectedIndex >= 0 && _certificates.SelectedIndex < loaded.Count
             ? loaded[_certificates.SelectedIndex]
             : null;
-        if (Chosen is not null) return true;
+        if (Chosen is not null)
+        {
+            _choices.Last = new CertificateChoiceMemory(false, null, Chosen.Thumbprint);
+            return true;
+        }
 
         Report(_texts["signature.noCertificate"]);
         return false;
@@ -127,6 +137,7 @@ public sealed class CertificatePicker : UserControl, INaturalWidth
         switch (reading.Status)
         {
             case CertificateFileStatus.Opened:
+                _choices.Last = new CertificateChoiceMemory(true, path, null);
                 return true;
             case CertificateFileStatus.WrongPassword:
                 Report(_texts["signature.file.wrongPassword"], _password);
@@ -159,7 +170,11 @@ public sealed class CertificatePicker : UserControl, INaturalWidth
         if (_loaded is not null) return;
         _loaded = _choices.Installed();
         _certificates.ItemsSource = _loaded.Select(certificate => SignerIdentity.From(certificate).Name).ToList();
-        if (_certificates.ItemCount > 0 && _certificates.SelectedIndex < 0) _certificates.SelectedIndex = 0;
+        if (_certificates.ItemCount == 0 || _certificates.SelectedIndex >= 0) return;
+        var remembered = _choices.Last?.Thumbprint is { } thumbprint
+            ? _loaded.ToList().FindIndex(certificate => string.Equals(certificate.Thumbprint, thumbprint, StringComparison.OrdinalIgnoreCase))
+            : -1;
+        _certificates.SelectedIndex = Math.Max(0, remembered);
     }
 
     private void Report(string? problem, TextBox? at = null)

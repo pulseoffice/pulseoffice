@@ -12,11 +12,17 @@ public interface ICertificateChoices
     Task<string?> BrowseAsync();
 
     Task<CertificateFileReading> OpenAsync(string path, string password);
+
+    CertificateChoiceMemory? Last { get => null; set { } }
 }
+
+public sealed record CertificateChoiceMemory(bool FromFile, string? FilePath, string? Thumbprint);
 
 public sealed class CertificateChoices(ICertificateSource certificates, IFileDialogService files, ITextCatalog texts) : ICertificateChoices
 {
     public IReadOnlyList<X509Certificate2> Installed() => certificates.Personal();
+
+    public CertificateChoiceMemory? Last { get; set; }
 
     public async Task<string?> BrowseAsync()
     {

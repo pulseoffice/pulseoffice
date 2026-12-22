@@ -38,7 +38,7 @@ public sealed class FolioCellCommands(
         {
             Surface = CommandSurface.Advanced,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Editor is { InTable: true } editor && !editor.ReadOnly(),
+            EnabledWhen = _ => Editor is { InTable: true } editor && !editor.Gate.ContentLocked(),
         }, run);
 
     private void Protect(FolioEditor editor, bool on)
@@ -87,7 +87,7 @@ public sealed class FolioNumberRecognition(ICellNumberFormatting formatting) : I
 
     public void Leave(FolioEditor editor, PulseOffice.Documents.Editing.TableCellLocation at)
     {
-        if (!Enabled || editor.ReadOnly() || editor.Verdict() != PulseOffice.Documents.Protection.EditVerdict.Allowed) return;
+        if (!Enabled || editor.ReadOnly() || editor.Gate.Verdict() != PulseOffice.Documents.Protection.EditVerdict.Allowed) return;
         var cell = at.Table.Rows[at.Row].Cells[at.Column];
         if (cell.NumberFormat is null) return;
         formatting.Recognise(editor.Document, editor.History, cell, editor.Culture());

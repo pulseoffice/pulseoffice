@@ -47,7 +47,7 @@ public sealed class FolioStyleCommands(
         Editing("folio.style.new") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => Run(editor => actions.NewAsync(editor, StyleFamily.Paragraph, ct)) },
         Editing("folio.style.update") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Document.Styles.Paragraph.Contains(editor.CurrentParagraph().StyleName ?? DefaultStyleNames.Standard),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.Document.Styles.Paragraph.Contains(editor.CurrentParagraph().StyleName ?? DefaultStyleNames.Standard),
             Execute = (_, _) => Run(editor =>
             {
                 actions.Update(editor, StyleFamily.Paragraph);

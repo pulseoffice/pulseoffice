@@ -26,6 +26,14 @@ public sealed record ChartInk(IBrush Text, IBrush Paper)
 
     public const double MarkContrast = 3.0;
 
+    public static ChartInk Over(Color paper, IColorContrast contrast)
+    {
+        ArgumentNullException.ThrowIfNull(contrast);
+        var dark = ((ISolidColorBrush)Print.Text).Color;
+        var light = ((ISolidColorBrush)Print.Paper).Color;
+        return contrast.Ratio(dark, paper) >= contrast.Ratio(light, paper) ? Print : new ChartInk(Print.Paper, new SolidColorBrush(paper));
+    }
+
     public Color Mark(Color colour) =>
         ReferenceEquals(this, Print) || Paper is not ISolidColorBrush paper
             ? colour

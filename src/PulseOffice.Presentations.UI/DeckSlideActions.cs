@@ -393,7 +393,7 @@ public sealed class DeckSlideActions(Presentation deck, ITextCatalog texts, Deck
         var beforeMasters = deck.Masters.ToList();
         var before = deck.Slides.SelectMany(slide => slide.Elements.Select(e => (slide, e))).ToList();
         var after = fitContents
-            ? before.Select(pair => (pair.slide, e: pair.e with { Bounds = resize.Fit(pair.e.Bounds, beforeSize, size) })).ToList()
+            ? before.Select(pair => (pair.slide, e: resize.Fit(pair.e, beforeSize, size))).ToList()
             : before;
         var afterMasters = fitContents ? beforeMasters.Select(master => resize.Fit(master, beforeSize, size)).ToList() : beforeMasters;
 

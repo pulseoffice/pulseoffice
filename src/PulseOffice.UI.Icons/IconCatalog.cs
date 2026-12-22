@@ -133,6 +133,7 @@ public sealed class IconCatalog : IIconCatalog
         ["shell.file.saveAs"] = new("M5 4h10l4 4v5 M8 4v6h7V4 M13 21l6.5-6.5 2.5 2.5L15.5 21z"),
         ["shell.file.templates"] = new("M4 3h16v18H4z M4 8h16 M10 8v13 M13 12h4 M13 16h4"),
         ["shell.file.saveAsOffice"] = new("M5 4h10l4 4v4 M8 4v6h7V4 M5 4v16h6 M14 15h7 M18 12l3 3-3 3"),
+        ["shell.file.webPreview"] = new("M3 5h18v14H3z M3 9h18 M6 7h.01 M8 7h.01 M12 11a3 3 0 1 0 0 6a3 3 0 0 0 0-6 M9 14h6"),
         ["shell.file.exportPdf"] = new("M6 3h8l5 5v13H6z M14 3v5h5 M9 13h2a1.5 1.5 0 0 1 0 3H9 M9 16v3"),
         ["shell.file.exportPdfDirect"] = new("M6 3h8l5 5v13H6z M14 3v5h5 M9 13h2a1.5 1.5 0 0 1 0 3H9 M9 16v3 M14 14l3 2.5-3 2.5"),
 

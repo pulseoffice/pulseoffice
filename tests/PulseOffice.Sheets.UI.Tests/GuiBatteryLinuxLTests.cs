@@ -16,7 +16,7 @@ namespace PulseOffice.Sheets.UI.Tests;
 
 public sealed class GuiBatteryLinuxLTests
 {
-    private static T Fake<T>() where T : class => System.Reflection.DispatchProxy.Create<T, LedgerCommandsAuditTests.Inert>();
+    internal static T Fake<T>() where T : class => System.Reflection.DispatchProxy.Create<T, LedgerCommandsAuditTests.Inert>();
 
     private static PlacedObject Chart(string id) => new()
     {
@@ -94,7 +94,7 @@ public sealed class GuiBatteryLinuxLTests
             targetMethod is not null && Answers.TryGetValue(targetMethod.Name, out var answer) ? answer : base.Invoke(targetMethod, args);
     }
 
-    private static T Answered<T>(params (string Name, object? Value)[] answers) where T : class
+    internal static T Answered<T>(params (string Name, object? Value)[] answers) where T : class
     {
         var proxy = System.Reflection.DispatchProxy.Create<T, Answering>();
         foreach (var (name, value) in answers) ((Answering)(object)proxy).Answers[name] = value;
@@ -113,7 +113,7 @@ public sealed class GuiBatteryLinuxLTests
             Answered<PulseOffice.Formats.ISpreadsheetFormatRegistry>(("get_ReadableFormats", Array.Empty<PulseOffice.Formats.SpreadsheetFormat>())),
             Fake<IWorkbookComparer>(), Fake<IWorkbookMerger>(), files,
             Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), texts,
-            Fake<Engine.Operations.IWorkbookCheckpoints>(), Fake<PulseOffice.Foundation.Identity.IUserIdentity>());
+            Fake<Engine.Operations.IWorkbookCheckpoints>(), Fake<PulseOffice.Foundation.Identity.IUserIdentity>(), new PulseOffice.Shell.FileChooserFilters(texts));
 
         await commands.GetCommands().Single(definition => definition.Id.Value == command).Execute(null!, CancellationToken.None);
 
@@ -138,5 +138,35 @@ public sealed class GuiBatteryLinuxLTests
 
         var inserted = (PlacedObject)((Answering)(object)insertion).Log.Single(call => call.Method == "Insert").Arguments[0]!;
         Assert.Equal(new CellAddress(2, 4), inserted.Anchor);
+    }
+}
+
+public sealed class Round346ChartTitleTests
+{
+    [Theory]
+    [InlineData(1, "Price")]
+    [InlineData(2, null)]
+    public async Task A_quick_chart_is_titled_by_its_only_series_and_never_by_its_type(int lastColumn, string? expected)
+    {
+        var workbook = Workbook.CreateDefault();
+        var sheet = workbook.Sheets[0];
+        string[] header = ["Item", "Price", "Cost"];
+        for (var column = 0; column < header.Length; column++)
+        {
+            sheet.SetValue(new CellAddress(0, column), PulseOffice.Sheets.Values.CellValue.Text(header[column]));
+            for (var row = 1; row <= 3; row++)
+                sheet.SetValue(new CellAddress(row, column), column == 0 ? PulseOffice.Sheets.Values.CellValue.Text($"Fig{row}") : PulseOffice.Sheets.Values.CellValue.Number(column + row));
+        }
+        var insertion = GuiBatteryLinuxLTests.Answered<ISheetImageInsertion>();
+        var commands = new LedgerChartCommands(GuiBatteryLinuxLTests.Fake<ISheetFormattingService>(),
+            GuiBatteryLinuxLTests.Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(0, 0), new CellAddress(3, lastColumn)))),
+            GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), insertion, GuiBatteryLinuxLTests.Fake<IChartPicker>(),
+            GuiBatteryLinuxLTests.Fake<Charts.IChartSettingsMapper>(), new Engine.Operations.ChartDataExtractor(),
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
+
+        await commands.GetCommands().Single(command => command.Id.Value == "ledger.chart.column").Execute(null!, CancellationToken.None);
+
+        var inserted = (PlacedObject)((GuiBatteryLinuxLTests.Answering)(object)insertion).Log.Single(call => call.Method == "Insert").Arguments[0]!;
+        Assert.Equal(expected, ((PulseOffice.Charts.ChartDefinition)inserted.Content).ChartTitle);
     }
 }

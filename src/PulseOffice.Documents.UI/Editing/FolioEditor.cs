@@ -320,15 +320,7 @@ public sealed class FolioEditor : IDisposable
 
     public bool RefusesEdit(string paragraphId) => Gate.RefusesEdit(paragraphId);
 
-    public bool DocumentLocked() => Gate.DocumentLocked();
-
-    public bool RefusesEdit(DocumentRange range) => RefusesEdit() || RefusesRange(range);
-
-    public bool RefusesRange(DocumentRange range) => Gate.RefusesRange(range);
-
-    public bool RefusesDocumentEdit() => Gate.RefusesDocumentEdit();
-
-    public PulseOffice.Documents.Protection.EditVerdict Verdict() => Gate.Verdict();
+    public bool RefusesEdit(DocumentRange range) => RefusesEdit() || Gate.RefusesRange(range);
 
     public bool Type(string text) =>
         Insert(text, () => History.BeginTransaction("typing", TypingRun.Of(HasSelection ? Selection.Start : Caret, text)), assisted: true);
@@ -346,7 +338,7 @@ public sealed class FolioEditor : IDisposable
         if (!HasSelection && _pastControlEnd && Beside(text)) return true;
         if (FillPlaceholder(text)) return true;
         if (!HasSelection && !Typable(Caret, text)) return !_services.Controls.Forms.Restricts(Document) && Beside(text);
-        var taken = HasSelection ? null : _pending.Take(Caret);
+        var taken = HasSelection ? ReplacedFormat() : _pending.Take(Caret);
         var pending = forced is null ? taken : taken is null ? forced : forced.Over(taken);
         var before = CaretBeforeObject && !text.Contains('\n');
         using (transaction())
@@ -366,6 +358,9 @@ public sealed class FolioEditor : IDisposable
         _services.Assist.AfterTyping(this, text);
         return true;
     }
+
+    private CharacterProperties? ReplacedFormat() =>
+        Document.Changes.IsRecording && _services.DirectFormatOf(Document, Selection.Start) is { } format && format != CharacterProperties.None ? format : null;
 
     public PulseOffice.Documents.Controls.ContentControlSpan? ControlAt(DocumentPosition position) => _services.Controls.Catalog.At(Document, position);
 

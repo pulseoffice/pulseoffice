@@ -149,7 +149,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 2));
         panel.Children.Add(new TextBlock
         {
-            Text = _texts.Format("template.empty.explanation", hint.Folder),
+            Text = _texts.Format("template.empty.explanation", hint.Folder, string.Join(" > ", _texts["menu.file"], _texts["menu.file.document"], _texts["command.shell.file.saveAsTemplate.title"].TrimEnd('…'))),
             TextAlignment = Avalonia.Media.TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));

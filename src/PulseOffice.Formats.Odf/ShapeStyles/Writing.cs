@@ -201,9 +201,8 @@ internal sealed class BevelPropertyWriter : GraphicPropertyWriter
     {
         if (!style.Bevel.Enabled) return;
 
-        context.Set(Namespaces.Draw + "extrusion", "true");
         context.Set(context.Vocabulary.PulseShape + "bevel-style", context.Vocabulary.Bevels.Token(style.Bevel.Style));
-        context.Set(Namespaces.Draw + "extrusion-depth", $"{context.Measure.Length(style.Bevel.Depth)} 0");
+        context.Set(context.Vocabulary.PulseShape + "bevel-depth", context.Measure.Length(style.Bevel.Depth));
     }
 }
 

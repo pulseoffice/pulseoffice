@@ -134,7 +134,7 @@ public sealed class EngineGoalSeekProbe(
         if (Cell(choice.Formula) is not { } formula) return new GoalSeekProbe(cells.Texts["goalSeek.badFormula"]);
         var formulaCell = workbook.Sheets[formula.SheetIndex][formula.Address];
         if (!formulaCell.HasFormula) return new GoalSeekProbe(cells.Texts["goalSeek.notFormula"], Current: cells.Shown(formulaCell.Value));
-        var shown = "=" + formulaCell.Formula;
+        var shown = cells.ShownFormula(formulaCell.Formula!);
         if (Cell(choice.Variable) is not { } variable)
             return new GoalSeekProbe(cells.Texts["goalSeek.badVariable"], shown, cells.Shown(formulaCell.Value));
         var variableCell = workbook.Sheets[variable.SheetIndex][variable.Address];

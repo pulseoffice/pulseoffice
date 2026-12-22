@@ -238,7 +238,7 @@ public sealed class FolioReviewSource : IReviewSource
     {
         if (Editor is not { } editor || editor.ReadOnly() || !_guard.CanResolveChanges(editor.Document)) return;
         var regions = _regions.Map(editor.Document).Regions;
-        var open = ids.Where(id => regions.Where(region => region.Change.Id == id).All(region => !editor.RefusesRange(new DocumentRange(region.Start, region.End)))).ToList();
+        var open = ids.Where(id => regions.Where(region => region.Change.Id == id).All(region => !editor.Gate.RefusesRange(new DocumentRange(region.Start, region.End)))).ToList();
         if (open.Count == 0) return;
         editor.Change(() => _resolver.Resolve(editor.Document, editor.History, open, verdict));
     }

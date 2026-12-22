@@ -34,11 +34,17 @@ public sealed class CommandMenuBar : Menu, PulseOffice.UI.Controls.Text.ITextEdi
         else if (e.KeyModifiers.HasFlag(KeyModifiers.Alt)) _chord = true;
     }
 
+    public override void Open()
+    {
+        if (_chord) return;
+        base.Open();
+    }
+
     private void OnTopKeyUp(object? sender, KeyEventArgs e)
     {
         if (e.Key is not (Key.LeftAlt or Key.RightAlt)) return;
         if (_chord && e.Route == RoutingStrategies.Tunnel) e.Handled = true;
-        _chord = false;
+        if (_chord) Avalonia.Threading.Dispatcher.UIThread.Post(() => _chord = false, Avalonia.Threading.DispatcherPriority.Input);
         if (IsOpen && !Items.OfType<MenuItem>().Any(item => item.IsSubMenuOpen)) Close();
     }
 }

@@ -144,7 +144,31 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
                 _actions.SetMasterBackground(master, role);
         };
 
+        int PlaceholderIndex() => canvas.SelectedElement is TextElement selected
+            ? shown.Elements.OfType<TextElement>().Select(element => element.Id).ToList().IndexOf(selected.Id)
+            : -1;
+        void Restyle(Func<TextParagraph, TextParagraph> change)
+        {
+            if (_actions.IsReadOnly || PlaceholderIndex() is var index && index < 0) return;
+            _actions.SetPlaceholderStyle(master, template.Id, index, change);
+        }
+        var bold = ToolButton("command.deck.format.bold.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { Bold = !seed.Bold }));
+        var italic = ToolButton("command.deck.format.italic.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { Italic = !seed.Italic }));
+        var grow = ToolButton("command.deck.format.grow.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { FontSize = Math.Min(400, seed.FontSize + 2) }));
+        var shrink = ToolButton("command.deck.format.shrink.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { FontSize = Math.Max(4, seed.FontSize - 2) }));
+        canvas.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) == 0 || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
+            if (e.Key == Key.B) Restyle(seed => seed with { Bold = !seed.Bold });
+            else if (e.Key == Key.I) Restyle(seed => seed with { Italic = !seed.Italic });
+            else return;
+            e.Handled = true;
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        var close = ToolButton("command.deck.view.closeMaster.title", true, () => _host.SetViewMode(DeckViewMode.Normal));
+
         var toolbar = Bar(
+            close,
+            Labelled(_texts["deck.master.textStyle"], new StackPanel { Orientation = Orientation.Horizontal, Children = { bold, italic, grow, shrink } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)),
             Labelled(_texts["deck.master.master"], masterPicker),
             Labelled(_texts["deck.master.masterName"], masterName),
             Labelled(_texts["deck.master.layout"], layoutPicker),

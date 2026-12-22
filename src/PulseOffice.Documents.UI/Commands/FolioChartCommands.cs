@@ -17,7 +17,7 @@ public sealed class FolioChartCommands(
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredSelection = SelectionKind.Chart,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Chart(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Chart(editor) is not null,
             Execute = (_, _) => { Edit(); return Task.CompletedTask; },
         },
     ];

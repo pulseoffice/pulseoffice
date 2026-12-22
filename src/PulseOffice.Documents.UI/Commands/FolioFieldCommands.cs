@@ -102,32 +102,32 @@ public sealed class FolioFieldCommands(
         Editing("folio.edit.field") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && FieldAtCaret(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && FieldAtCaret(editor) is not null,
             Execute = (_, ct) => EditFieldAsync(ct),
         },
         Action(Editing("folio.tools.updateFields") with { DefaultGesture = "F9" }, editor => Refreshed(refresh.UpdateFields(editor))),
         Action(Editing("folio.tools.updateField") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Selected(editor).Count > 0,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Selected(editor).Count > 0,
         }, editor => refresh.UpdateFields(editor, Selected(editor).Select(hit => hit.ParagraphId).ToHashSet(StringComparer.Ordinal))),
         Action(Editing("folio.tools.updateAll") with { DefaultGesture = "Ctrl+Shift+F9" }, editor => Refreshed(refresh.UpdateAll(editor))),
         Action(Editing("folio.tools.fieldToText") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Selected(editor).Count > 0,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Selected(editor).Count > 0,
         }, ConvertToText),
         Editing("folio.insert.crossReference") with { Execute = (_, ct) => CrossReferenceAsync(ct) },
         Editing("folio.insert.footnoteDialog") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Services.Stories.AcceptsNotes(editor.Document, editor.Caret.ParagraphId),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.Services.Stories.AcceptsNotes(editor.Document, editor.Caret.ParagraphId),
             Execute = (_, ct) => SpecialNoteAsync(ct),
         },
         Editing("folio.edit.footnote") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && NoteAtCaret(editor) is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && NoteAtCaret(editor) is not null,
             Execute = (_, ct) => EditNoteAsync(ct),
         },
         Editing("folio.format.notes") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => NoteSettingsAsync(ct) },
@@ -146,7 +146,7 @@ public sealed class FolioFieldCommands(
         Action(Editing("folio.hyperlink.remove") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.EffectiveRun().Hyperlink is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.EffectiveRun().Hyperlink is not null,
         }, RemoveLink),
     ];
 

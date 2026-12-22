@@ -145,14 +145,16 @@ public sealed class LedgerChartCommands(
         EnabledWhen = _ => formatting.CanFormat,
         Execute = (_, _) =>
         {
-            InsertChart(type, texts[$"chart.type.{Lower(type.ToString())}"]);
+            InsertDefaultChart(type);
             return Task.CompletedTask;
         },
     };
 
-    private void InsertChart(ChartType type, string title)
+    private void InsertDefaultChart(ChartType type)
     {
-        if (Draft(type) is { } draft) InsertChart(draft with { ChartTitle = title });
+        if (Draft(type) is not { } draft || Context.Workbook is not { } workbook) return;
+        var named = chartData.Extract(workbook, draft) is { Series: [{ Name: { Length: > 0 } name }] } && name != texts.Format("chart.series.fallback", 1) && name != new CanonicalSeriesNames().Fallback(1) ? name : null;
+        InsertChart(draft with { ChartTitle = named });
     }
 
     private ChartDefinition? Draft(ChartType type)

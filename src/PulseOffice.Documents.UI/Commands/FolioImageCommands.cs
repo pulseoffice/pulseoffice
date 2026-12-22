@@ -35,7 +35,7 @@ public sealed class FolioImageCommands(
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredSelection = FolioObjectCommands.ObjectSelection,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Picture() is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Picture() is not null,
             Execute = (_, ct) => CompressAsync(ct),
         },
         Tool("folio.image.color", () => tools.Open("picture")),
@@ -56,7 +56,7 @@ public sealed class FolioImageCommands(
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredSelection = FolioObjectCommands.ObjectSelection,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Picture() is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Picture() is not null,
             Execute = async (_, ct) =>
             {
                 if (Editor is not { SelectedObjectId: { } id } editor || Picture() is not { } image) return;
@@ -106,7 +106,7 @@ public sealed class FolioImageCommands(
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredSelection = FolioObjectCommands.ObjectSelection,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Picture() is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Picture() is not null,
             Execute = (_, _) =>
             {
                 if (Picture() is not null) open();
@@ -119,7 +119,7 @@ public sealed class FolioImageCommands(
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredSelection = FolioObjectCommands.ObjectSelection,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && Picture() is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Picture() is not null,
             Execute = async (_, ct) =>
             {
                 if (Editor is not { SelectedObjectId: { } id } editor || Picture() is not { } image) return;

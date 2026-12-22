@@ -1,6 +1,6 @@
 namespace PulseOffice.Sheets.Engine.Localization;
 
-public sealed record FormulaPunctuation(char Argument, char ArrayColumn, char ArrayRow, char Decimal)
+public sealed record FormulaPunctuation(char Argument, char ArrayColumn, char ArrayRow, char Decimal, char Sheet = '.')
 {
     public bool ArrayRowIsSemicolon => ArrayRow == ';';
 }
@@ -16,7 +16,7 @@ public interface IFormulaPunctuationConvention
 
 public sealed class FormulaPunctuationConvention : IFormulaPunctuationConvention
 {
-    private readonly FormulaPunctuation _english = new(',', ',', ';', '.');
+    private readonly FormulaPunctuation _english = new(',', ',', ';', '.', '!');
     private readonly FormulaPunctuation _continental = new(';', ';', '|', ',');
     private readonly IReadOnlySet<string> _continentalLanguages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "it", "de", "es", "fr" };
 

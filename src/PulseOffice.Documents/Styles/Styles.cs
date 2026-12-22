@@ -211,6 +211,8 @@ public sealed class HeaderFooterContent
 
     public bool DynamicSpacing { get; set { field = value; Touch(); } }
 
+    public Twip? DistanceWhenOff { get; set { field = value; Touch(); } }
+
     public HeaderFooterContent Clone() => new()
     {
         Enabled = Enabled,
@@ -220,6 +222,7 @@ public sealed class HeaderFooterContent
         Spacing = Spacing,
         MinimumHeight = MinimumHeight,
         DynamicSpacing = DynamicSpacing,
+        DistanceWhenOff = DistanceWhenOff,
     };
 }
 

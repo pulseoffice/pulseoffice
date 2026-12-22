@@ -5,6 +5,8 @@ namespace PulseOffice.Sheets.Formatting;
 
 public sealed record FormattedCell(string Text, string? ColorName, bool AlignRight)
 {
+    public bool CentredInGeneral { get; init; }
+
     public static readonly FormattedCell Empty = new(string.Empty, null, false);
 }
 
@@ -16,6 +18,7 @@ public interface INumberFormatter
 public sealed class NumberFormatter : INumberFormatter
 {
     private readonly IBooleanNames _booleans;
+    private readonly IErrorNames _errors;
     private readonly GeneralNumberRenderer _general;
     private readonly IReadOnlyDictionary<FormatValueKind, SectionRenderer> _renderers;
 
@@ -25,7 +28,13 @@ public sealed class NumberFormatter : INumberFormatter
     }
 
     public NumberFormatter(CultureInfo culture, Func<double, DateTime> serialToDate, IBooleanNames booleans)
+        : this(culture, serialToDate, booleans, new CultureErrorNames(culture))
     {
+    }
+
+    public NumberFormatter(CultureInfo culture, Func<double, DateTime> serialToDate, IBooleanNames booleans, IErrorNames errors)
+    {
+        _errors = errors ?? throw new ArgumentNullException(nameof(errors));
         ArgumentNullException.ThrowIfNull(culture);
         ArgumentNullException.ThrowIfNull(serialToDate);
         _booleans = booleans ?? throw new ArgumentNullException(nameof(booleans));
@@ -47,8 +56,8 @@ public sealed class NumberFormatter : INumberFormatter
         return value.Kind switch
         {
             ValueKind.Empty => FormattedCell.Empty,
-            ValueKind.Error => new FormattedCell(value.ErrorText, "Red", true),
-            ValueKind.Boolean => new FormattedCell(_booleans.Name(value.AsBoolean()), null, false),
+            ValueKind.Error => new FormattedCell(_errors.Name(value.Error), "Red", false) { CentredInGeneral = true },
+            ValueKind.Boolean => new FormattedCell(_booleans.Name(value.AsBoolean()), null, false) { CentredInGeneral = true },
             ValueKind.Text => FormatText(value.AsText(), format),
             _ => FormatNumber(value.AsNumber(), format, columnWidthInCharacters),
         };

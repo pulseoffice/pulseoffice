@@ -49,8 +49,26 @@ public class DeckFormatTarget(DeckTarget target, Slide slide, string id, IFormat
 
     public void ChangeContent(string field, Func<EmbeddedObject, EmbeddedObject> change)
     {
-        if (slide.Find(id) is ObjectElement placed)
-            Replace(field, placed with { Content = change(placed.Content) }, placed.Content is PulseOffice.Charts.ChartDefinition ? "deck.action.chartEdit" : "deck.action.shapeStyle");
+        if (slide.Find(id) is not ObjectElement placed) return;
+        var label = placed.Content is PulseOffice.Charts.ChartDefinition ? "deck.action.chartEdit" : "deck.action.shapeStyle";
+        var updated = Companions(field, placed)
+            .Select(element => element with { Content = change(element.Content) })
+            .Where(element => element != slide.Find(element.Id))
+            .Cast<SlideElement>()
+            .ToList();
+        if (!Present || updated.Count == 0) return;
+        using (target.Actions.History.BeginTransaction(texts[label], rounds.Key(Identity, field)))
+            if (updated.Count == 1) target.Actions.ReplaceElement(slide, updated[0], label);
+            else target.Actions.ReplaceElements(slide, updated, label);
+    }
+
+    private IEnumerable<ObjectElement> Companions(string field, ObjectElement placed)
+    {
+        yield return placed;
+        if (field.StartsWith("chart", StringComparison.Ordinal) || field == "crop") yield break;
+        foreach (var other in target.SelectedMany().OfType<ObjectElement>())
+            if (other.Id != placed.Id && slide.Find(other.Id) is ObjectElement live && live.Content.GetType() == placed.Content.GetType())
+                yield return live;
     }
 
     public ObjectFrame Frame

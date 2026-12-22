@@ -47,8 +47,8 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
             Bottom = style.Margins.Bottom.Value + footerExtent + Twips(inset, PulseOffice.Text.Rich.BorderSide.Bottom),
             Left = (uint)(style.Margins.Left.Value + Twips(inset, PulseOffice.Text.Rich.BorderSide.Left)),
             Right = (uint)(style.Margins.Right.Value + Twips(inset, PulseOffice.Text.Rich.BorderSide.Right)),
-            Header = (uint)style.Margins.Top.Value,
-            Footer = (uint)style.Margins.Bottom.Value,
+            Header = (uint)(style.Header.Enabled ? style.Margins.Top : style.Header.DistanceWhenOff ?? style.Margins.Top).Value,
+            Footer = (uint)(style.Footer.Enabled ? style.Margins.Bottom : style.Footer.DistanceWhenOff ?? style.Margins.Bottom).Value,
             Gutter = (uint)Math.Max(0, style.Gutter.Value),
         });
         if (style.Borders is { HasLines: true } box)
@@ -78,7 +78,7 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
         }
 
         section.Append(columns);
-        if (style.FirstPageDifferent) section.Append(new W.TitlePage());
+        if (style.FirstPageDifferent && headers) section.Append(new W.TitlePage());
         if (style.TextGrid is { Mode: not TextGridMode.None } grid)
             section.Append(new W.DocGrid
             {
@@ -118,6 +118,8 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
         var bottom = values.Bounded(Math.Abs((long)(margin?.Bottom?.Value ?? 1440)), 0, LargestPage) - (fromPage ? 0 : Twips(box, PulseOffice.Text.Rich.BorderSide.Bottom));
         var headerDistance = values.Bounded(margin?.Header?.Value ?? 720, 0, LargestPage);
         var footerDistance = values.Bounded(margin?.Footer?.Value ?? 720, 0, LargestPage);
+        if (!style.Header.Enabled && margin?.Header is not null) style.Header.DistanceWhenOff = new Twip(headerDistance);
+        if (!style.Footer.Enabled && margin?.Footer is not null) style.Footer.DistanceWhenOff = new Twip(footerDistance);
         if (style.Header.Enabled) ReachBody(style.Header, Math.Abs(top) - headerDistance);
         if (style.Footer.Enabled) ReachBody(style.Footer, Math.Abs(bottom) - footerDistance);
         style.Margins = new Margins(

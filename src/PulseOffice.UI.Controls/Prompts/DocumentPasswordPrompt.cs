@@ -70,7 +70,8 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
 
     private async Task<ProtectionRequest?> AskProtectionFormAsync(string documentName, bool isProtected, CancellationToken ct)
     {
-        List<Method> methods = [Method.Password, Method.Recipients, .. isProtected ? new[] { Method.Remove } : []];
+        var recipients = !OfficeOpenXml(documentName);
+        List<Method> methods = [Method.Password, .. recipients ? new[] { Method.Recipients } : [], .. isProtected ? new[] { Method.Remove } : []];
         var choices = methods.Select(method => method switch
         {
             Method.Password => new Choices.IconChoice("password", "encrypt.password", texts["encrypt.password"]),
@@ -81,7 +82,8 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
             values.TryGetValue("method", out var value) && Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture) is var index
             && index >= 0 && index < methods.Count && methods[index] == method;
 
-        var explanation = texts.Format("encrypt.question", documentName) + Environment.NewLine + texts["encrypt.explanation"];
+        var explanation = texts.Format("encrypt.question", documentName) + Environment.NewLine + texts["encrypt.explanation"]
+            + (recipients ? string.Empty : Environment.NewLine + texts["encrypt.recipients.openDocumentOnly"]);
         var answers = await AskFormAsync(
             explanation,
             [
@@ -110,6 +112,9 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         if (password != confirm) return null;
         return new PasswordRequest(password.Length == 0 ? null : password);
     }
+
+    private static bool OfficeOpenXml(string documentName) =>
+        Path.GetExtension(documentName).ToLowerInvariant() is ".docx" or ".docm" or ".dotx" or ".dotm" or ".xlsx" or ".xlsm" or ".xltx" or ".xltm" or ".pptx" or ".pptm" or ".potx" or ".potm";
 
     private IReadOnlyList<string> Paths(IReadOnlyDictionary<string, object> answers) =>
         (answers.GetValueOrDefault("keys") as string ?? string.Empty)

@@ -103,6 +103,8 @@ public sealed class SpellCheckerTests
 
         public bool Check(string word) => words.Contains(word, StringComparer.CurrentCultureIgnoreCase);
 
+        public IReadOnlyList<string> Stems(string word) => [];
+
         public IReadOnlyList<string> Suggest(string word) => [word + "o", word + "a"];
     }
 

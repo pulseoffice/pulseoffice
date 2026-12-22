@@ -67,13 +67,13 @@ public sealed class FolioMasterCommands(
         Editing("folio.edit.links") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && HasLinks(editor),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && HasLinks(editor),
             Execute = (_, ct) => LinksAsync(ct),
         },
         Editing("folio.tools.updateLinks") with
         {
             Surface = CommandSurface.Advanced,
-            EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && (subdocuments.Linked(editor.Document).Count > 0 || ranges.Links(editor.Document).Count > 0),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && (subdocuments.Linked(editor.Document).Count > 0 || ranges.Links(editor.Document).Count > 0),
             Execute = (_, ct) => UpdateLinksAsync(null, ct),
         },
     ];
@@ -200,7 +200,7 @@ public sealed class FolioMasterCommands(
 
     private async Task<(TextDocument Document, string Path, string Name)?> ChooseAsync(string titleKey, CancellationToken ct)
     {
-        var chosen = await dialogs.OpenFileAsync(texts[titleKey], files.ReadableFilters, ct).ConfigureAwait(true);
+        var chosen = await dialogs.OpenFileAsync(texts[titleKey], files.ChooserFilters, ct).ConfigureAwait(true);
         if (chosen is null) return null;
         await using (chosen.ConfigureAwait(true))
         {

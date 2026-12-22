@@ -13,8 +13,12 @@ public interface IMotionPaths
     string Line(MotionPoint end);
 }
 
-public sealed class MotionPaths : IMotionPaths
+public sealed class MotionPaths(IMotionPathShapes shapes) : IMotionPaths
 {
+    public MotionPaths() : this(new MotionPathShapes())
+    {
+    }
+
     private const int CurveSamples = 24;
     private const double DefaultDrop = 0.25;
 
@@ -22,6 +26,7 @@ public sealed class MotionPaths : IMotionPaths
     {
         ArgumentNullException.ThrowIfNull(effect);
         if (effect.MotionPath is { Length: > 0 } path && Parse(path) is { Count: > 1 } parsed) return parsed;
+        if (effect.Preset != "line" && shapes.PathOf(effect.Preset) is { } shape && Parse(shape) is { Count: > 1 } drawn) return drawn;
         return effect.Preset == "curve"
             ? [.. Enumerable.Range(0, CurveSamples + 1).Select(step => (double)step / CurveSamples)
                 .Select(t => new MotionPoint(0.2 * Math.Sin(t * Math.PI), DefaultDrop * t))]

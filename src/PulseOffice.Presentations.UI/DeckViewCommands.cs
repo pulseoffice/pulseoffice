@@ -34,6 +34,18 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
             },
         }),
 
+        Prototype("deck.view.closeMaster") with
+        {
+            Surface = CommandSurface.Common,
+            RequiredState = DocumentState.DocumentOpen,
+            EnabledWhen = _ => Context.Target?.ViewMode() is DeckViewMode.Master or DeckViewMode.NotesMaster or DeckViewMode.HandoutMaster,
+            Execute = (_, _) =>
+            {
+                Context.Target?.SetViewMode(DeckViewMode.Normal);
+                return Task.CompletedTask;
+            },
+        },
+
         Option("deck.view.slidePane", o => o.ToggleSlidePane(), o => o.SlidePane),
         Option("deck.view.notesPane", o => o.ToggleNotesPane(), o => o.NotesPane),
         Option("deck.view.inspector", o => o.ToggleInspector(), o => o.Inspector),
