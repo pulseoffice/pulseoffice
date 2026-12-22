@@ -161,6 +161,10 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         [
             "delete-unused-masters",
         ]),
+        ("placeholderFormat",
+        [
+            "placeholder-format",
+        ]),
     }.SelectMany(group => group.Steps.Select(step => (step, group.Family))).ToDictionary(entry => entry.step, entry => entry.Family, StringComparer.Ordinal);
 
     private static readonly IReadOnlyDictionary<string, string> ScriptSteps = new Dictionary<string, string>(StringComparer.Ordinal)

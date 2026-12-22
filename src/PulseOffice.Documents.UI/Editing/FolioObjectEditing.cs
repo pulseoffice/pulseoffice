@@ -184,8 +184,16 @@ public sealed class FolioObjectEditing(
             Cascade(editor.Document, item, at.ParagraphId);
             documents.InsertObject(editor.Document, editor.History, item, at);
         }, "insert-object");
+        if (inserted && FlowsAsText(insertion))
+        {
+            editor.Refresh();
+            return true;
+        }
         return inserted && Settle(editor, id);
     }
+
+    private static bool FlowsAsText(ObjectInsertion insertion) =>
+        insertion.Anchor == ObjectAnchorKind.AsCharacter && insertion.Content is FormulaObject;
 
     private void Cascade(TextDocument document, AnchoredObject item, string paragraphId)
     {

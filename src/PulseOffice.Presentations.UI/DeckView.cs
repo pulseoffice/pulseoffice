@@ -12,7 +12,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelease, PulseOffice.Shell.IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, IDeckViewHost, PulseOffice.Shell.IActiveContextClaim, PulseOffice.UI.Controls.Services.IDropPointTarget
+public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelease, PulseOffice.Shell.IPendingEditsOwner, PulseOffice.Shell.ILivePendingEdits, IDeckPendingCopy, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, IDeckViewHost, PulseOffice.Shell.IActiveContextClaim, PulseOffice.UI.Controls.Services.IDropPointTarget
 {
     private readonly DeckViewState _state;
     private readonly DeckCommentInPlace _comments;
@@ -223,6 +223,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _text.Attach();
+        _text.LiveTextChanged += () => PendingEdited?.Invoke(this, EventArgs.Empty);
         _shapes.Attach();
         cellEditor.Attach();
         _tableEdges.Attach();
@@ -262,6 +263,12 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         Sync();
     }
 
+    public bool HasPendingEdits => _text.PendingText() is not null;
+
+    public event EventHandler? PendingEdited;
+
+    public Presentation CopyWithPendingEdits() => _text.CopyWithPendingText(_deck);
+
     public void CommitPendingEdits()
     {
         _text.CommitEditor();
@@ -288,7 +295,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         var railPanel = _filmstrip.BuildRail();
 
         var stage = new Panel { Background = Brushes.Transparent, Children = { _canvas, _state.Overlay } };
-        _transitionPreview = new Motion.StageTransitionPreview(stage, _canvas, new SlideImageRenderer(_slideRenderer), new TransitionStage());
+        _transitionPreview = new Motion.StageTransitionPreview(stage, _canvas, new SlideImageRenderer(_slideRenderer), new TransitionStage(), _slideRenderer);
         stage.DoubleTapped += new DeckStageDoubleTap(_state, _actions, _canvas, _text, _shapes, () => ChartParts, () => ObjectEditing, () => FileInsertion).OnDoubleTapped;
         stage.AddHandler(PointerPressedEvent, OnStagePressed,
             Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -684,8 +691,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private bool BeginTableCell()
     {
         if (_state.Current is not { } slide || _state.Selected is null || _actions.IsReadOnly) return false;
-        if (slide.Find(_state.Selected.Id) is not ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject } element) return false;
-        var range = _options.TableCells is { } cells && cells.ElementId == element.Id ? cells.Range : new PulseOffice.Document.Tables.TableCellRange(0, 0, 0, 0);
+        if (slide.Find(_state.Selected.Id) is not ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject table } element) return false;
+        var first = table.Style.HeaderRow ? PulseOffice.Document.Embedding.TableCellFormat.HeaderRow : 0;
+        var range = _options.TableCells is { } cells && cells.ElementId == element.Id ? cells.Range : new PulseOffice.Document.Tables.TableCellRange(first, 0, first, 0);
         return _cellEditor.Begin(slide, element, range, null);
     }
 

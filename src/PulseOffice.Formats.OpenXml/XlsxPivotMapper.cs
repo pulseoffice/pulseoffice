@@ -312,7 +312,7 @@ public sealed class XlsxPivotMapper
         {
             Reference = location.ToString(),
             FirstHeaderRow = 1u,
-            FirstDataRow = (uint)Math.Max(pivot.In(PivotArea.Column).Count(), 1),
+            FirstDataRow = (uint)(pivot.In(PivotArea.Column).Count() + 1),
             FirstDataColumn = (uint)(compact ? 1 : Math.Max(Axis(pivot, groups, PivotArea.Row).Count, 1)),
             RowPageCount = pivot.PageRowCount > 0 ? (uint)(pivot.PageRowCount - 1) : null,
             ColumnsPerPage = pivot.PageRowCount > 0 ? 1u : null,

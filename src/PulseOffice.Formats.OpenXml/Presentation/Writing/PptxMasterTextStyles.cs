@@ -40,19 +40,19 @@ internal sealed class PptxMasterTextStyles(IOutlineLevelFormats levels)
 
     public bool Writes(int level, bool bulleted, double? marginPoints, double? indentPoints) =>
         level >= 0 && level < levels.LevelCount
-        && Same(marginPoints, Margin(level, bulleted)) && Same(indentPoints, Indent(level, bulleted));
+        && Same(marginPoints, Margin(level)) && Same(indentPoints, Indent(level, bulleted));
 
     private bool Same(double? points, long emu) => points is { } value && Math.Abs(PulseOffice.Foundation.Units.Emu.FromPoints(value).Value - emu) <= 1;
 
-    private long Margin(int level, bool bulleted) =>
-        bulleted ? PulseOffice.Foundation.Units.Emu.FromPoints(levels.MarginPoints(level) - levels.IndentPoints(level)).Value : 0;
+    private long Margin(int level) =>
+        PulseOffice.Foundation.Units.Emu.FromPoints(levels.MarginPoints(level)).Value;
 
     private long Indent(int level, bool bulleted) =>
         bulleted ? PulseOffice.Foundation.Units.Emu.FromPoints(levels.IndentPoints(level)).Value : 0;
 
     private OpenXmlCompositeElement Level(int level, D.CharacterBullet? bullet, double size, string font)
     {
-        var margin = Margin(level, bullet is not null);
+        var margin = Margin(level);
         var indent = Indent(level, bullet is not null);
         OpenXmlCompositeElement properties = level switch
         {

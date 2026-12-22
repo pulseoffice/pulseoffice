@@ -355,10 +355,10 @@ public sealed class ThumbnailGallery<T> : UserControl
     private const double SmallestCaption = 9;
     private const double TileBorder = 4;
 
-    private double CaptionSize(string caption, double width, double size)
+    private double CaptionSize(string caption, double width, double size, double smallest)
     {
         var widest = caption.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => WordWidth(word, size)).DefaultIfEmpty(0).Max();
-        return widest <= width ? size : Math.Clamp(Math.Floor(size * width / widest * 2) / 2, SmallestCaption, size);
+        return widest <= width ? size : Math.Clamp(Math.Floor(size * width / widest * 2) / 2, Math.Min(smallest, size), size);
     }
 
     private double WordWidth(string word, double size) => new FormattedText(
@@ -405,7 +405,7 @@ public sealed class ThumbnailGallery<T> : UserControl
                             MaxLines = CaptionLines,
                             TextTrimming = TextTrimming.CharacterEllipsis,
                             TextAlignment = TextAlignment.Center,
-                        }.Sized(TextBlock.FontSizeProperty, m => CaptionSize(item.Caption, m.Scaled(_options.TileWidth) - padding.Left - padding.Right - TileBorder, m.FontSizeSmall)),
+                        }.Sized(TextBlock.FontSizeProperty, m => CaptionSize(item.Caption, m.Scaled(_options.TileWidth) - padding.Left - padding.Right - TileBorder, m.FontSizeSmall, m.Scaled(SmallestCaption))),
                     },
                 }.Sized(StackPanel.SpacingProperty, _options.CaptionGap)
                 : frame,

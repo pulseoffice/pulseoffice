@@ -25,6 +25,7 @@ public interface IConditionalGallery
 public sealed class ConditionalGallery : IConditionalGallery
 {
     private const int SampleLimit = 20000;
+    private static readonly string[] BarColorNames = ["blue", "green", "red", "orange", "lightBlue", "purple"];
     private static readonly CellRange Placeholder = CellRange.Single(CellAddress.First);
     private readonly IConditionalRuleCatalog _catalog;
     private readonly Dictionary<string, ConditionalGalleryEntry> _byKey;
@@ -53,7 +54,7 @@ public sealed class ConditionalGallery : IConditionalGallery
         foreach (var gradient in new[] { true, false })
             entries.AddRange(catalog.BarColors.Select(colour => new ConditionalGalleryEntry(
                 $"bar.{(gradient ? "gradient" : "solid")}.{colour.TrimStart('#')}", "conditional.kind.dataBar",
-                gradient ? "conditional.bar.gradient" : "conditional.bar.solid",
+                $"conditional.gallery.bar.{(gradient ? "gradient" : "solid")}.{BarColorNames[catalog.BarColors.ToList().IndexOf(colour) % BarColorNames.Length]}",
                 new ConditionalRule { Range = Placeholder, Visual = ConditionalVisual.DataBar, BarColorHex = colour, NegativeBarColorHex = catalog.NegativeBarColor, Bar = DataBarOptions.Default with { Gradient = gradient } },
                 ConditionalValueNeed.None)));
         entries.AddRange(catalog.ScalePresets.Select(preset => new ConditionalGalleryEntry(
@@ -108,8 +109,6 @@ public sealed class ConditionalGallery : IConditionalGallery
 
     private string Title(ConditionalGalleryEntry entry, ITextCatalog texts)
     {
-        if (entry.Template.Visual == ConditionalVisual.DataBar)
-            return texts.Format("conditional.gallery.bar", texts[entry.TitleKey], _catalog.BarColors.ToList().IndexOf(entry.Template.BarColorHex) + 1);
         return texts.Contains(entry.TitleKey) ? texts[entry.TitleKey] : entry.Template.IconSetName;
     }
 

@@ -38,7 +38,7 @@ public sealed class CellEditText(ISpreadsheetLocale locale, INumberFormatParser 
     private string Number(double number, string formatCode, DateOnly epoch)
     {
         var culture = locale.Culture;
-        var plain = number.ToString("R", culture);
+        var plain = Significant(number).ToString("R", culture);
         if (string.IsNullOrEmpty(formatCode) || !double.IsFinite(number)) return plain;
 
         var section = parser.Parse(formatCode).Sections.FirstOrDefault();
@@ -56,6 +56,9 @@ public sealed class CellEditText(ISpreadsheetLocale locale, INumberFormatParser 
         var fraction = number - Math.Floor(number);
         return time || Math.Round(fraction * 86400) > 0 ? $"{text} {Clock(fraction)}" : text;
     }
+
+    private static double Significant(double number) =>
+        double.IsFinite(number) ? double.Parse(number.ToString("G15", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) : number;
 
     private string Day(DateTime day, CultureInfo culture)
     {

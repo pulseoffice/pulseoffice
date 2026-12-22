@@ -144,28 +144,14 @@ public sealed class FolioEditor : IDisposable
 
     public event EventHandler? PreeditChanged;
 
-    public string? TextOf(string paragraphId)
-    {
-        try
-        {
-            return Paragraph(paragraphId).Text;
-        }
-        catch (KeyNotFoundException)
-        {
-            return null;
-        }
-    }
+    public string? TextOf(string paragraphId) => Existing(paragraphId)?.Text;
 
-    public PulseOffice.Text.Rich.TextParagraph? ContentOf(string paragraphId)
+    public PulseOffice.Text.Rich.TextParagraph? ContentOf(string paragraphId) => Existing(paragraphId)?.Content;
+
+    private ParagraphBlock? Existing(string paragraphId)
     {
-        try
-        {
-            return Paragraph(paragraphId).Content;
-        }
-        catch (KeyNotFoundException)
-        {
-            return null;
-        }
+        try { return Paragraph(paragraphId); }
+        catch (KeyNotFoundException) { return null; }
     }
 
     public DocumentLayout? CurrentLayout => _layout;
@@ -263,7 +249,11 @@ public sealed class FolioEditor : IDisposable
 
     public void SelectLayoutText(PulseOffice.Documents.Layout.Queries.LayoutText text) => Select(Caret, Caret, text);
 
-    public void PlaceCaret(DocumentPosition position, bool extend) => Select(extend ? Anchor : position, position);
+    public void PlaceCaret(DocumentPosition position, bool extend)
+    {
+        History.EndMerging();
+        Select(extend ? Anchor : position, position);
+    }
 
     public void SelectWord(DocumentPosition position)
     {
@@ -283,6 +273,7 @@ public sealed class FolioEditor : IDisposable
 
     public void Move(CaretMotion motion, bool extend, int pageLines = 20)
     {
+        History.EndMerging();
         BlockRanges = [];
         if (!extend && HasSelection && motion is CaretMotion.Left or CaretMotion.Right)
         {
@@ -643,6 +634,18 @@ public sealed class FolioEditor : IDisposable
         }
         Collapse();
         return true;
+    }
+
+    public int? RegionPage { get; set; }
+
+    public bool InsertAfterSelection(Action<IDocumentEditor, DocumentPosition> change, string description)
+    {
+        if (HasSelection && BlockRanges.Count == 0)
+        {
+            var end = Selection.End;
+            Select(end, end);
+        }
+        return Insert(change, description);
     }
 
     public void EnterNote(PulseOffice.Documents.Annotations.Note note)

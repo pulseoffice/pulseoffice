@@ -143,7 +143,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
             .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
             .Sized(StackPanel.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
         form.Children.Add(Section(texts["print.section.printer"],
-            [parts.Field(texts["print.printer"], _printer), _device.Properties,
+            [parts.Field(texts["print.printer.name"], _printer), _device.Properties,
             Row(parts.Field(texts["print.copies"], _copies), Check(_collate, texts["print.collate"])), .. _device.Fields]));
         form.Children.Add(Section(texts["print.section.pages"],
             request.Profile.Layouts.Count > 1 ? parts.Field(request.Profile.LayoutLabel, _layout) : new Border(),

@@ -26,7 +26,7 @@ public sealed record FormControlInteractionEventArgs(PlacedObject Placed, FormCo
 
 public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurface, PulseOffice.UI.Controls.Services.IDocumentSurface, IGridSurface, PulseOffice.UI.Controls.Accessibility.IAccessibleSurface
 {
-    public const double MinimumZoom = 0.25;
+    public const double MinimumZoom = 0.1;
     public const double MaximumZoom = 4.0;
 
     private const double AccessibleWidth = 255;

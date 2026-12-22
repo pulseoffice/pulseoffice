@@ -23,19 +23,15 @@ public sealed class OutlineLevelFormats : IOutlineLevelFormats
 
     private static readonly string[] Glyphs = ["•", "–", "•", "–", "»", "•", "–", "•", "–"];
 
-    private const double Step = 36;
-
-    private const double Hanging = 18;
-
     public int LevelCount => Factors.Length;
 
     public double SizeFactor(int level) => Factors[Clamp(level)];
 
     public string Glyph(int level) => Glyphs[Clamp(level)];
 
-    public double MarginPoints(int level) => Clamp(level) * Step;
+    public double MarginPoints(int level) => Clamp(level) * TextParagraph.LevelStepPoints;
 
-    public double IndentPoints(int level) => -Hanging;
+    public double IndentPoints(int level) => 0;
 
     public TextParagraph AtLevel(TextParagraph paragraph, int level)
     {
@@ -48,7 +44,8 @@ public sealed class OutlineLevelFormats : IOutlineLevelFormats
         {
             BulletLevel = target,
             FontSize = size,
-            MarginLeft = target == 0 ? null : MarginPoints(target),
+            MarginLeft = null,
+            Indent = null,
             BulletSymbol = paragraph.BulletSymbol is null || Glyphs.Contains(paragraph.BulletSymbol.Character)
                 ? paragraph.Bullet && !paragraph.Numbered ? new BulletSymbol(Glyph(target)) { Font = paragraph.BulletSymbol?.Font, Color = paragraph.BulletSymbol?.Color, RelativeSize = paragraph.BulletSymbol?.RelativeSize } : paragraph.BulletSymbol
                 : paragraph.BulletSymbol,

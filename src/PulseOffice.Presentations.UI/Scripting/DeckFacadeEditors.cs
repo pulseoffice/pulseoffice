@@ -69,7 +69,14 @@ public sealed partial class DeckFacade
 
     public int InsertImage(double number, string path) => Inserted(number, insertions.InsertImage(path));
 
-    public int InsertMedia(double number, string path) => Inserted(number, insertions.InsertMedia(path));
+    public int InsertMedia(double number, string path)
+    {
+        var media = insertions.Media(path);
+        var deck = Read(() => Open().Deck);
+        MediaLook? look = null;
+        Complete(async () => look = await insertions.LookAsync(deck, media).ConfigureAwait(true));
+        return Inserted(number, insertions.InsertMedia(media, look));
+    }
 
     public int InsertChart(double number, string path, string kind) => Inserted(number, insertions.InsertChart(path, kind));
 

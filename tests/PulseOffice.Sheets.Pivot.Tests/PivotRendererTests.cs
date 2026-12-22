@@ -161,8 +161,22 @@ public class PivotRendererTests
             Field("Prodotto", 1, PivotArea.Column),
             Field("Importo", 2, PivotArea.Value));
 
-        Assert.Equal("Dado", sheet.GetValue(new CellAddress(0, 1)).AsText());
-        Assert.Equal("Vite", sheet.GetValue(new CellAddress(0, 2)).AsText());
-        Assert.Equal("Totale generale", sheet.GetValue(new CellAddress(0, 3)).AsText());
+        Assert.Equal("Dado", sheet.GetValue(new CellAddress(1, 1)).AsText());
+        Assert.Equal("Vite", sheet.GetValue(new CellAddress(1, 2)).AsText());
+        Assert.Equal("Totale generale", sheet.GetValue(new CellAddress(1, 3)).AsText());
+    }
+
+    [Fact]
+    public void Round358_a_column_field_adds_the_value_caption_and_the_column_labels_header()
+    {
+        var (sheet, _) = Render(
+            CellAddress.First,
+            Field("Regione", 0, PivotArea.Row),
+            Field("Prodotto", 1, PivotArea.Column),
+            Field("Importo", 2, PivotArea.Value));
+
+        Assert.NotEqual(string.Empty, sheet.GetValue(CellAddress.First).AsText());
+        Assert.Equal("Column Labels", sheet.GetValue(new CellAddress(0, 1)).AsText());
+        Assert.Equal("Etichette di riga", sheet.GetValue(new CellAddress(1, 0)).AsText());
     }
 }

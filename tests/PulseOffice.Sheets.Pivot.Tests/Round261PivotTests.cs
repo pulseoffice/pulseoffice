@@ -115,9 +115,9 @@ public sealed class Round261PivotTests
         var sheet = new Worksheet("Pivot");
         new PivotRenderer().Render(Engine.Build(definition, Sales), definition, sheet, new StyleCatalog(), Labels);
 
-        Assert.Equal(ValueKind.Number, sheet.GetValue(new CellAddress(0, 1)).Kind);
-        Assert.Equal(2023, sheet.GetValue(new CellAddress(0, 1)).AsNumber());
-        Assert.Equal("(blank)", sheet.GetValue(new CellAddress(1, 0)).AsText());
+        Assert.Equal(ValueKind.Number, sheet.GetValue(new CellAddress(1, 1)).Kind);
+        Assert.Equal(2023, sheet.GetValue(new CellAddress(1, 1)).AsNumber());
+        Assert.Equal("(blank)", sheet.GetValue(new CellAddress(2, 0)).AsText());
     }
 
     [Fact]

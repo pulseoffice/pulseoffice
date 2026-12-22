@@ -14,6 +14,10 @@ public sealed record LinkPlace(string Label, string Address, string Icon)
     public IReadOnlyList<LinkPlace> Children { get; init; } = [];
 
     public bool Selectable { get; init; } = true;
+
+    public string? ReferenceBase { get; init; }
+
+    public string AddressFor(string reference) => ReferenceBase is null ? Address : ReferenceBase + reference.Trim();
 }
 
 public sealed record LinkRequest(string TitleKey)
@@ -27,6 +31,10 @@ public sealed record LinkRequest(string TitleKey)
     public bool TextEditable { get; init; } = true;
 
     public IReadOnlyList<LinkPlace> Places { get; init; } = [];
+
+    public Func<string, bool> AcceptsReference { get; init; } = _ => false;
+
+    public Func<string, (LinkPlace Place, string Reference)?> TypedPlace { get; init; } = _ => null;
 
     public IReadOnlyList<LinkKind> Kinds { get; init; } = [LinkKind.Web, LinkKind.Place, LinkKind.File, LinkKind.Mail];
 

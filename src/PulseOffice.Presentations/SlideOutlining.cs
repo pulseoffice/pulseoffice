@@ -2,7 +2,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations;
 
-public sealed record OutlineSlide(string Title, IReadOnlyList<TextParagraph> Body);
+public sealed record OutlineSlide(string Title, IReadOnlyList<TextParagraph> Body, bool TakesLayoutLists = false);
 
 public interface ISlideOutlining
 {

@@ -57,6 +57,8 @@ public sealed class KeyCaptureBox : Border, IKeyCaptureTarget
 
     public event EventHandler<GestureChord>? Captured;
 
+    public event EventHandler? CaptureCancelled;
+
     public void Show(string? gesture)
     {
         _shown = gesture;
@@ -72,7 +74,11 @@ public sealed class KeyCaptureBox : Border, IKeyCaptureTarget
     {
         if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift) return;
         e.Handled = true;
-        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None) return;
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+        {
+            CaptureCancelled?.Invoke(this, EventArgs.Empty);
+            return;
+        }
         if (_capture.Chord(e.Key, e.KeyModifiers) is { } chord) Captured?.Invoke(this, chord);
     }
 

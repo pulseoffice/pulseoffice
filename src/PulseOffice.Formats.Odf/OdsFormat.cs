@@ -232,7 +232,7 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
     }
 
     private bool IsExcelKey(string? hash) =>
-        hash is not null && (hash.StartsWith(PasswordKey.OoxmlPrefix, StringComparison.Ordinal) || hash.StartsWith(PasswordKey.OoxmlLegacyPrefix, StringComparison.Ordinal));
+        PasswordKey.ForOdf(hash) is { } key && (key.StartsWith(PasswordKey.OoxmlPrefix, StringComparison.Ordinal) || key.StartsWith(PasswordKey.OoxmlLegacyPrefix, StringComparison.Ordinal));
 
     private readonly OdfChartVocabulary _charts = new();
 

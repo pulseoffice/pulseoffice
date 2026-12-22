@@ -20,11 +20,22 @@ public sealed class FolioPageJump : IFolioPageJump
     {
         ArgumentNullException.ThrowIfNull(editor);
         var starts = _indexes.GetValue(editor.Layout, IndexOf);
-        if (!starts.TryGetValue(position.ParagraphId, out var lines)) return 1;
+        if (!starts.TryGetValue(position.ParagraphId, out var lines)) return StoryPage(editor, position.ParagraphId);
         var page = 1;
         foreach (var line in lines)
             if (line.Start <= position.Offset && line.Page > page) page = line.Page;
         return page;
+    }
+
+    private static int StoryPage(FolioEditor editor, string paragraphId)
+    {
+        var pages = editor.Layout.Pages;
+        bool Shows(int index) => index >= 0 && index < pages.Count
+            && (pages[index].Header?.Lines ?? []).Concat(pages[index].Footer?.Lines ?? []).Any(line => line.ParagraphId == paragraphId);
+        if (editor.RegionPage is { } entered && Shows(entered)) return entered + 1;
+        for (var index = 0; index < pages.Count; index++)
+            if (Shows(index)) return index + 1;
+        return 1;
     }
 
     private readonly ConditionalWeakTable<DocumentLayout, Dictionary<string, List<PageLineStart>>> _indexes = new();

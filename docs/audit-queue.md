@@ -240,6 +240,8 @@ large enough for its own round (said in the item), unless the item says otherwis
   appearance after the user types new characters may lack them. Not opened in an external viewer. (254)
 
 ## Ledger
+- Round 358 (open): in the macro editor a long single line was reported to show its horizontal scroll bar in the middle
+  of the editor area instead of at its bottom edge; not reproduced from the screenshot, to check live.
 - Direct tests (2026-11-28): the XLSX pivot written by the converter stores `location ref="A3:F8"` for a table whose
   cells start at A1, so GETPIVOTDATA references above the stored location. Since 2026-12-19 the lookup also takes a
   reference in the filter rows above a pivot (as many rows as it has filter fields, plus one) on a sheet with several
@@ -1358,6 +1360,7 @@ preview at once.
 - 354-1 (follow-up): ODS files keep the model default style; check that a workbook's ODS default cell style also
   becomes the catalog default style.
 ## Leftovers of round 356 (2026-12-22)
+- Round 360: Relayout now re-seeds placeholder text from the old layout to the new one (360-8), as master edits already did; the file-level part below stays open.
 - 356-9 (suspected, needs PowerPoint): slide runs carry resolved size, bold, italic and theme font because paragraph
   formatting in the model is not nullable (`TextParagraph.FontSize` and friends), so the writer cannot tell inherited
   from direct formatting; `TextRun.Explicit` exists but is not filled consistently. Needs run and paragraph formatting
@@ -1373,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 0 since release 0.23.2 (rounds 338-357, 20 audits, 2026-12-22). Next release after 20.
+rule 2-quater): 4 since release 0.23.2 (rounds 358-361, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1385,4 +1388,20 @@ rule 2-quater): 0 since release 0.23.2 (rounds 338-357, 20 audits, 2026-12-22). 
 
 ## Found at the join of rounds 354-357 (2026-12-22)
 - Deck outline level margins disagree between the model and PPTX: `OutlineLevelFormats.AtLevel` uses n x 36 pt, the PPTX master text styles write n x 36 + 18 pt, and the Deck rulers treat an unset margin as level x 18 pt. Make one source of truth.
+- Fixed in round 360: Deck, inserted table: typing after Insert > Table starts in the header row; a look without a header fill rules the header off. Left as designed: a free table is placed by the shared free-area placement below the subtitle without overlap.
+- ~~Deck outline level margins disagree between the model and PPTX: `OutlineLevelFormats.AtLevel` uses n x 36 pt, the PPTX master text styles write n x 36 + 18 pt, and the Deck rulers treat an unset margin as level x 18 pt. Make one source of truth.~~ Done in round 361: `TextParagraph.EffectiveMarginLeft` (level x 18 pt when unset) is the one rule; `OutlineLevelFormats` and the PPTX master text styles follow it and promoting or demoting leaves the margin unset.
 - Deck, inserted table (visual check at the join of rounds 354-357): typing right after Insert > Table goes to the first cell of the SECOND row, not the header row's first cell; the "Predefinito" style with a header row shows no visible header styling in the editor; the table sits close under the subtitle placeholder.
+
+## Left open by round 361 (2026-12-22)
+- Accessibility tree on Linux: about 590 unnamed layout panels per window stay in the AT-SPI tree. Avalonia 12.1.2 gives
+  plain panels a `NoneAutomationPeer` and its peers list every visible child; `AccessibilityView.Raw` changes
+  `IsControlElement` but the AT-SPI bridge does not filter on it (checked: a raw panel is still a child of its parent's
+  peer). Needs a flattening peer on our own containers or an upstream change.
+- Accessibility names "LayerWrapper" (x2), "WindowChrome" and "TitleBar" come from Avalonia's own decoration and overlay
+  elements (string literals in Avalonia.Controls), not from our controls; the `ClassNameOverride` style does not reach them.
+- Document tab close buttons are no longer in the automation tree since the tabs are a tab list (closing stays on
+  Ctrl+W and the tab context menu).
+
+## Found at the join of rounds 358-361 (visual check, 2026-12-23)
+- Template gallery: built-in templates show "Modificato il <build date>"; show "Predefinito" (or nothing) instead of a file date.
+- Built-in letter template: sender block, date and recipient block run together without the usual spacing; the subject heading sits tight on the salutation. Lay the letter out like a standard business letter in all five languages.

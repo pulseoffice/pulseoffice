@@ -15,8 +15,12 @@ public interface ISlideFactory
     Slide Relayout(Slide source, SlideMaster master, SlideLayoutTemplate template);
 }
 
-public sealed class SlideFactory : ISlideFactory
+public sealed class SlideFactory(IPlaceholderRestyle restyle) : ISlideFactory
 {
+    public SlideFactory() : this(new PlaceholderRestyle())
+    {
+    }
+
     public Slide Create(string id, SlideMaster master, SlideLayout layout) => Create(id, master.Template(layout));
 
     public Slide Create(string id, SlideLayoutTemplate template)
@@ -33,7 +37,8 @@ public sealed class SlideFactory : ISlideFactory
                 Id = $"{id}.{placeholder.Role.ToString().ToLowerInvariant()}{order}",
                 Bounds = placeholder.Bounds,
                 ZOrder = order,
-                Text = new RichText(placeholder.Role, [placeholder.Seed]) { Frame = placeholder.Frame, Slot = template.SlotAt(index) },
+                Text = new RichText(placeholder.Role, [Unwritten(placeholder.Seed)]) { Frame = placeholder.Frame, Slot = template.SlotAt(index) },
+                Prompt = placeholder.Seed.Text.Length > 0 ? placeholder.Seed.Text : null,
             });
             order++;
         }
@@ -109,6 +114,8 @@ public sealed class SlideFactory : ISlideFactory
     public Slide Relayout(Slide source, SlideMaster master, SlideLayoutTemplate template)
     {
         var fresh = Create(source.Id, template);
+        var previous = master.Layouts.FirstOrDefault(layout => string.Equals(layout.Id, source.LayoutId, StringComparison.Ordinal))
+            ?? master.Template(source.Layout);
 
         var target = new Slide(source.Id, template.Kind)
         {
@@ -140,7 +147,7 @@ public sealed class SlideFactory : ISlideFactory
             if (element is TextElement placeholder && waiting.TryGetValue(placeholder.Text.Role, out var queue) && queue.TryDequeue(out var existing))
             {
                 taken.Add(existing.Id);
-                var moved = placeholder with { Id = existing.Id, Text = existing.Text with { Frame = placeholder.Text.Frame, Slot = placeholder.Text.Slot } };
+                var moved = placeholder with { Id = existing.Id, Text = Reseeded(existing.Text, previous, placeholder.Text) with { Frame = placeholder.Text.Frame, Slot = placeholder.Text.Slot } };
                 placed[existing.Id] = moved;
                 continue;
             }
@@ -174,6 +181,16 @@ public sealed class SlideFactory : ISlideFactory
             target.AddDiagram(diagram);
 
         return target;
+    }
+
+    private TextParagraph Unwritten(TextParagraph seed) =>
+        seed.Text.Length == 0 ? seed : seed with { Text = string.Empty, Runs = seed.Runs.Count > 0 ? [seed.Runs[0] with { Text = string.Empty }] : [] };
+
+    private RichText Reseeded(RichText text, SlideLayoutTemplate previous, RichText fresh)
+    {
+        if (fresh.Paragraphs.Count == 0 || previous.Placeholders.FirstOrDefault(placeholder => placeholder.Role == text.Role) is not { } before) return text;
+        var after = fresh.Paragraphs[0];
+        return text with { Paragraphs = [.. text.Paragraphs.Select(paragraph => restyle.Restyled(paragraph, before.Seed with { BulletLevel = paragraph.BulletLevel }, after))] };
     }
 
     private string FreeId(string id, HashSet<string> surviving, HashSet<string> taken)

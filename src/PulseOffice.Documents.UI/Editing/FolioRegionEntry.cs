@@ -34,6 +34,7 @@ public sealed class FolioRegionEntry(IFolioHeaderTarget headers, IStyleEditing s
         if (target.Blocks.OfType<ParagraphBlock>().LastOrDefault() is not { } last) return false;
         var end = new DocumentPosition(last.Id, last.Length);
         editor.Select(end, end);
+        editor.RegionPage = pageIndex;
         return true;
     }
 

@@ -161,7 +161,11 @@ public sealed class FolioIndexCommands(
     private bool IsTable(string sequence) => sequence is "Table" or "Tabella" or "Tabelle" or "Tabla" or "Tableau";
 
     private CommandDefinition Indexing(string id) =>
-        Editing(id) with { EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && indexes.CanInsert(editor.Document, editor.Caret) };
+        Editing(id) with
+        {
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && indexes.CanInsert(editor.Document, editor.Caret),
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && !indexes.CanInsert(editor.Document, editor.Caret) ? "folio.insert.index.bodyOnly" : null,
+        };
 
     private void Insert(FolioEditor editor, IndexDefinition definition, IndexLayout? layout = null)
     {
@@ -409,7 +413,7 @@ public sealed class FolioIndexCommands(
         using (editor.History.BeginTransaction("insert-citation"))
         {
             if (choice >= sources.Count && !Save(editor, null, source)) return;
-            editor.Insert((documents, position) =>
+            editor.InsertAfterSelection((documents, position) =>
                 documents.InsertField(editor.Document, editor.History, position, TextFieldKind.Citation, "[" + source.Identifier + "]", source.Identifier), "insert-citation");
         }
     }
@@ -434,7 +438,7 @@ public sealed class FolioIndexCommands(
     public void DeleteSource(FolioEditor editor, string identifier) => Store(editor, identifier, null);
 
     public void Cite(FolioEditor editor, string identifier) =>
-        editor.Insert((documents, position) =>
+        editor.InsertAfterSelection((documents, position) =>
             documents.InsertField(editor.Document, editor.History, position, TextFieldKind.Citation, "[" + identifier + "]", identifier), "insert-citation");
 
     public string? FirstCitation(FolioEditor editor, string identifier) =>

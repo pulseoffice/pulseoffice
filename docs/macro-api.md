@@ -197,7 +197,7 @@ The active sheet: cells, formats, structure, data and objects.
   - `formula`: The formula, with or without the leading equals sign
   - Example: `sheet.SetFormulaLocal(reference, formula)`
 
-- `Range(reference): string[][]`: Reads a range as an array of text rows.
+- `Range(reference): string[][]`: Reads a range as an array of text rows, each cell as it is shown (like Read).
   - `reference`: A range reference, for example A1:C10
   - Example: `sheet.Range(reference)`
 
@@ -1655,7 +1655,7 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
 
 - `SetTransition(slide, kind, direction, durationMs): boolean`: Sets the transition of a slide, with direction and duration in milliseconds.
   - `slide`: The slide number, starting from 1.
-  - `kind`: Transition: None, Fade, Push, Wipe, Split, Reveal, Cover, Uncover, Cut, Dissolve, Morph or Zoom
+  - `kind`: Transition: None, Fade, Push, Wipe, Split, Reveal, Cover, Uncover, Cut, Dissolve, Morph, Zoom or another family of the transition gallery, such as Blinds, Vortex, Curtains or FlyThrough
   - `direction`: Direction, such as None, Left, Right, Up, Down, In or Out
   - `durationMs`: A time in milliseconds
   - Example: `deck.SetTransition(slide, kind, direction, durationMs)`
@@ -1686,6 +1686,12 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
   - `animation`: Animation number on the slide, from 1, as listed by Animations()
   - `shape`: Number of the shape whose click starts the effect, or 0 for the click sequence
   - Example: `deck.SetAnimationTrigger(slide, animation, shape)`
+
+- `GroupAnimationText(slide, animation, level): boolean`: Animates the text of an effect's shape as one object (level 0) or paragraph by paragraph down to an outline level, as the effect options do.
+  - `slide`: The slide number, starting from 1.
+  - `animation`: Animation number on the slide, from 1, as listed by Animations()
+  - `level`: 0 to animate the text as one object, or the outline level (1 to 5) down to which paragraphs start on their own click
+  - Example: `deck.GroupAnimationText(slide, animation, level)`
 
 - `SetMediaStart(slide, shape, start, delayMs): boolean`: Chooses how an audio or video starts in the slide show, with a delay.
   - `slide`: The slide number, starting from 1.

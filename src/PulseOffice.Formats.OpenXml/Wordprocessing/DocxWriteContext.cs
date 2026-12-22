@@ -61,6 +61,10 @@ public sealed class DocxWriteContext(TextDocument document, OpenXmlPart part)
 
     public HashSet<string> WrittenPageStyles { get; } = new(StringComparer.Ordinal);
 
+    public HashSet<(bool Header, DocumentFormat.OpenXml.Wordprocessing.HeaderFooterValues Type)> WrittenRegions { get; } = [];
+
+    public Dictionary<bool, string> BlankRegionParts { get; } = [];
+
     public IReadOnlySet<string>? ReferencedNames { get; set; }
 
     public HashSet<string> BlockControls { get; } = new(StringComparer.Ordinal);

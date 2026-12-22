@@ -51,16 +51,26 @@ public sealed class ListPresetCatalog(ITextCatalog texts) : IListPresetCatalog
     {
         ArgumentNullException.ThrowIfNull(levels);
         ArgumentNullException.ThrowIfNull(preset);
+        if (preset.Key == FullOutline) return [.. levels.Select((existing, index) => Outlined(existing, index, preset))];
         return [.. levels.Select((existing, index) => index != level ? existing : existing with
         {
             Numbering = preset.Level.Numbering,
             Bullet = preset.Level.Numbering == ListNumbering.Bullet ? preset.Level.Bullet : existing.Bullet,
             Prefix = preset.Level.Prefix,
             Suffix = preset.Level.Suffix,
-            DisplayLevels = preset.Key == FullOutline ? level + 1 : 1,
+            DisplayLevels = 1,
             Picture = null,
         })];
     }
+
+    private static ListLevelFormat Outlined(ListLevelFormat existing, int index, ListPreset preset) => existing with
+    {
+        Numbering = preset.Level.Numbering,
+        Prefix = preset.Level.Prefix,
+        Suffix = preset.Level.Suffix,
+        DisplayLevels = index + 1,
+        Picture = null,
+    };
 
     public ListPreset? Matching(IReadOnlyList<ListPreset> presets, ListLevelFormat level, int index)
     {

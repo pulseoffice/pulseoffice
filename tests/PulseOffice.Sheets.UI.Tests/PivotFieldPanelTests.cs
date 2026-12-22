@@ -241,6 +241,23 @@ public sealed class PivotFieldPanelTests
         Assert.Equal(["Region"], editor.VisibleFieldBoxes.Select(box => (string)box.Content!));
     }, TestContext.Current.CancellationToken);
 
+    [Fact]
+    public Task Round358_ticking_a_field_keeps_the_same_field_boxes() => Session.Dispatch(() =>
+    {
+        var model = new PivotLayoutModel(["Name", "Region", "Amount"]);
+        var kit = new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
+            new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter());
+        var editor = new PivotZonesEditor(model, kit, new FixedPreviewer(), new Border());
+        var before = editor.FieldBoxes;
+
+        before[1].IsChecked = true;
+
+        Assert.Equal(before, editor.FieldBoxes);
+        Assert.NotEqual(PivotArea.Unused, model.AreaOf(1));
+        model.Place(1, PivotArea.Unused);
+        Assert.False(before[1].IsChecked);
+    }, TestContext.Current.CancellationToken);
+
     private sealed class FixedPreviewer : IPivotPreviewer
     {
         public IReadOnlyList<IReadOnlyList<string>> Preview(IReadOnlyList<PivotField> fields, int rows, int columns) => [];

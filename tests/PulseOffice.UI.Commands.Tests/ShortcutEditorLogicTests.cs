@@ -142,7 +142,8 @@ public class ShortcutEditorLogicTests
             Command("ledger.other", null, ModuleKind.Sheets)));
 
         Assert.Empty(draft.ConflictsOf("ledger.bold"));
-        Assert.Equal(["shell.find"], draft.Check("ledger.other", Chord("Ctrl+F")).Conflicts.Select(entry => entry.Id));
+        Assert.Empty(draft.Check("ledger.other", Chord("Ctrl+F")).Conflicts);
+        Assert.Equal(["shell.find"], draft.Check("ledger.other", Chord("Ctrl+F")).Shadowed.Select(entry => entry.Id));
         Assert.Equal(["ledger.bold"], draft.Check("ledger.other", Chord("Ctrl+B")).Conflicts.Select(entry => entry.Id));
     }
 
@@ -150,13 +151,13 @@ public class ShortcutEditorLogicTests
     public void RiassegnareTogliendoLaScorciatoiaAllAltroComando()
     {
         var draft = Draft(Registry(
-            Command("shell.find", "Ctrl+F", ModuleKind.Shell),
+            Command("ledger.find", "Ctrl+F", ModuleKind.Sheets),
             Command("ledger.other", null, ModuleKind.Sheets)));
 
         Assert.False(draft.Assign("ledger.other", Chord("Ctrl+F"), reassign: false));
         Assert.True(draft.Assign("ledger.other", Chord("Ctrl+F"), reassign: true));
 
-        Assert.Null(draft.GestureOf("shell.find"));
+        Assert.Null(draft.GestureOf("ledger.find"));
         Assert.Equal("Ctrl+F", draft.GestureOf("ledger.other"));
         Assert.Equal(2, draft.Edits().Count);
     }

@@ -61,7 +61,7 @@ public sealed class TemplateGalleryTests : IDisposable
             Assert.True(writer.WriteTo(document, Path.Combine(library.Folder, $"Modello {module}.{writer.TemplateExtension}")));
         }
 
-        var entries = library.Entries();
+        var entries = library.Entries().Where(entry => !entry.BuiltIn).ToList();
         Assert.Equal(3, entries.Count);
         Assert.All(entries, entry => Assert.True(library.FirstPages(entry)?.PageCount > 0, entry.Name));
 

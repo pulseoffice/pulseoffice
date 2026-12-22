@@ -59,6 +59,8 @@ public sealed class Round356PlaceholderBindingTests
         var first = body.GetFirstChild<D.Level1ParagraphProperties>()!;
         var second = body.GetFirstChild<D.Level2ParagraphProperties>()!;
         Assert.True(second.LeftMargin!.Value > first.LeftMargin!.Value);
+        Assert.Equal(PulseOffice.Foundation.Units.Emu.FromPoints(new OutlineLevelFormats().MarginPoints(1)).Value, (long)second.LeftMargin!.Value);
+        Assert.Equal(0, second.Indent!.Value);
         Assert.True(second.GetFirstChild<D.DefaultRunProperties>()!.FontSize!.Value < first.GetFirstChild<D.DefaultRunProperties>()!.FontSize!.Value);
         Assert.NotEqual(first.GetFirstChild<D.CharacterBullet>()!.Char!.Value, second.GetFirstChild<D.CharacterBullet>()!.Char!.Value);
     }

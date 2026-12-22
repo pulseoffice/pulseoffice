@@ -12,8 +12,29 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Shell;
 
-public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.Ribbon.IKeyTipRegion
+public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.Ribbon.IKeyTipRegion, PulseOffice.UI.Controls.Tabs.ITabStripAccess
 {
+    private PulseOffice.UI.Controls.Tabs.TabStripAutomationPeer? _peer;
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        _peer = new PulseOffice.UI.Controls.Tabs.TabStripAutomationPeer(this, this);
+
+    int PulseOffice.UI.Controls.Tabs.ITabStripAccess.TabCount => _shown.Count;
+
+    string PulseOffice.UI.Controls.Tabs.ITabStripAccess.TabTitle(int index) => LabelOf(_shown[index].Document);
+
+    bool PulseOffice.UI.Controls.Tabs.ITabStripAccess.IsTabSelected(int index) => ReferenceEquals(_workspace.Active, _shown[index].Document);
+
+    bool PulseOffice.UI.Controls.Tabs.ITabStripAccess.IsTabShown(int index) => index < _shown.Count;
+
+    void PulseOffice.UI.Controls.Tabs.ITabStripAccess.ChooseTab(int index)
+    {
+        if (index >= 0 && index < _shown.Count) _workspace.Activate(_shown[index].Document);
+    }
+
+    Rect? PulseOffice.UI.Controls.Tabs.ITabStripAccess.BoundsOf(int index) =>
+        index < _shown.Count && _shown[index].Tab.TranslatePoint(default, this) is { } at ? new Rect(at, _shown[index].Tab.Bounds.Size) : null;
+
     private readonly IDocumentWorkspace _workspace;
     private readonly StackPanel _tabs;
     private readonly Border _dropIndicator;
@@ -32,6 +53,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
 
         _tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 1 };
+        AutomationProperties.SetName(this, _texts["document.tabs"]);
 
         this.Themed(BackgroundProperty, Palette.Keys.SurfaceRaised);
 
@@ -68,7 +90,11 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         Refresh();
     }
 
-    private void OnLanguageChanged(object? sender, EventArgs e) => Refresh();
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        AutomationProperties.SetName(this, _texts["document.tabs"]);
+        Refresh();
+    }
 
     public event EventHandler<OpenDocument>? CloseRequested;
 
@@ -173,6 +199,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
             _tabs.Children.Add(tab);
             if (ReferenceEquals(_workspace.Active, document)) RevealWhenPlaced(tab);
         }
+        _peer?.Refresh();
     }
 
     private List<(OpenDocument Document, string Label, string Title, string? Path, bool Active)> StripState() =>

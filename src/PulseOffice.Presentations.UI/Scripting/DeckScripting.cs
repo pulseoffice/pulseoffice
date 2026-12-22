@@ -29,7 +29,10 @@ public sealed partial class DeckFacade(IScriptDispatcher dispatcher, IActiveDeck
     IDeckScriptInsertion insertions,
     IMediaStarts mediaStarts,
     IDeckRangeLinks rangeLinks,
-    PulseOffice.Exchange.Description.IRangeLinkDescriber rangeLinkText) : ScriptFacade(dispatcher)
+    PulseOffice.Exchange.Description.IRangeLinkDescriber rangeLinkText,
+    ISlideSections sections,
+    IAnimationParagraphGrouping grouping,
+    IDeckElementDescription elements) : ScriptFacade(dispatcher)
 {
     public string Name => Read(() => Target()?.Deck.FileName ?? string.Empty);
 
@@ -206,6 +209,7 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("SetAdvance", "boolean", "SetAdvance(slide, mode, afterMs)", ["slide:slideNumber", "mode:advanceMode", "afterMs:milliseconds"]),
             new("AddAnimation", "number", "AddAnimation(slide, shape, category, preset, trigger, delayMs, durationMs)", ["slide:slideNumber", "shape:shapeNumber", "category:animationCategory", "preset:animationPreset", "trigger:animationTrigger", "delayMs:milliseconds", "durationMs:milliseconds"]),
             new("SetAnimationTrigger", "boolean", "SetAnimationTrigger(slide, animation, shape)", ["slide:slideNumber", "animation:animationNumber", "shape:triggerShapeNumber"]),
+            new("GroupAnimationText", "boolean", "GroupAnimationText(slide, animation, level)", ["slide:slideNumber", "animation:animationNumber", "level:textGroupLevel"]),
             new("SetMediaStart", "boolean", "SetMediaStart(slide, shape, start, delayMs)", ["slide:slideNumber", "shape:shapeNumber", "start:mediaStart", "delayMs:milliseconds"]),
             new("SetMediaPlayback", "boolean", "SetMediaPlayback(slide, shape, loop, stopAfterSlides, hideWhenStopped, rewind, fullScreen)", ["slide:slideNumber", "shape:shapeNumber", "loop:flag", "stopAfterSlides:slideSpan", "hideWhenStopped:flag", "rewind:flag", "fullScreen:flag"]),
             new("RemoveAnimation", "boolean", "RemoveAnimation(slide, animation)", ["slide:slideNumber", "animation:animationNumber"]),

@@ -1,4 +1,3 @@
-using System.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -37,43 +36,40 @@ public interface IFolioMergeLetters
     IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int maximum);
 }
 
-public sealed class FolioMergeLetters(IBlockTree tree, IMergeValueFormat shown, ITextCultures cultures) : IFolioMergeLetters
+public sealed class FolioMergeLetters(IBlockTree tree, IMailMergeEngine engine) : IFolioMergeLetters
 {
     public IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int maximum)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(data);
+        var letter = engine.Record(document, data, row);
         var blocks = new List<MergePreviewBlock>();
-        foreach (var block in document.Body.Blocks)
+        foreach (var block in letter.Body.Blocks)
         {
             if (blocks.Count >= maximum) break;
             switch (block)
             {
                 case ParagraphBlock paragraph:
-                    blocks.Add(new MergePreviewLine(Merged(paragraph, document, data, row)));
+                    if (!Hidden(paragraph)) blocks.Add(new MergePreviewLine(Shown(paragraph)));
                     break;
                 case TableBlock table:
                     blocks.Add(new MergePreviewTable([.. table.Rows.Select(tableRow => (IReadOnlyList<string>)[.. tableRow.Cells.Select(cell =>
-                        string.Join(" ", tree.Paragraphs(cell.Content).Select(paragraph => Merged(paragraph, document, data, row))))])]));
+                        string.Join(" ", tree.Paragraphs(cell.Content).Where(paragraph => !Hidden(paragraph)).Select(Shown)))])]));
                     break;
                 default:
-                    foreach (var paragraph in tree.Paragraphs(new BlockContainer([block])))
-                        blocks.Add(new MergePreviewLine(Merged(paragraph, document, data, row)));
+                    foreach (var paragraph in tree.Paragraphs(new BlockContainer([block])).Where(paragraph => !Hidden(paragraph)))
+                        blocks.Add(new MergePreviewLine(Shown(paragraph)));
                     break;
             }
         }
         return blocks;
     }
 
-    private string Merged(ParagraphBlock paragraph, TextDocument document, MergeData data, int row)
-    {
-        var text = new StringBuilder();
-        foreach (var run in paragraph.Content.Runs)
-            text.Append(run.Field == TextFieldKind.Database && run.FieldArgument is { } column
-                ? shown.Shown(data.Value(row, column), run.FieldDetail, cultures.For(run.Language, document.Language))
-                : run.Text);
-        return text.ToString().ReplaceLineEndings(" ");
-    }
+    private static bool Hidden(ParagraphBlock paragraph) =>
+        paragraph.Content.Runs.Any(run => run.Field == TextFieldKind.HiddenParagraph && run.Hidden == true);
+
+    private static string Shown(ParagraphBlock paragraph) =>
+        string.Concat(paragraph.Content.Runs.Where(run => run.Hidden != true).Select(run => run.Text)).ReplaceLineEndings(" ");
 }
 
 public sealed class FolioMergeSteps

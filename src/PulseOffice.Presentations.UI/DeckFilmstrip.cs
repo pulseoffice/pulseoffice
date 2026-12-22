@@ -63,6 +63,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     {
         if (!ReferenceEquals(_paneHost.Child, pane)) _paneHost.Child = pane;
         _paneHost.IsVisible = pane is not null;
+        if (_railPanel is not null) _railPanel.Width = FittingWidth(ShownWidth);
         if (_slidesScroll is not null) _slidesScroll.IsVisible = pane is null;
         _syncingTabs = true;
         try
@@ -114,7 +115,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         rail.Children.Add(_paneHost);
 
         _wantedWidth = Math.Clamp(sizes.SlidePane, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane);
-        var grip = new PulseOffice.UI.Controls.Panels.PaneGrip(_texts["deck.slides.resize"], () => FittingWidth(_wantedWidth), Resize,
+        var grip = new PulseOffice.UI.Controls.Panels.PaneGrip(_texts["deck.slides.resize"], () => FittingWidth(ShownWidth), Resize,
             () => sizes.SlidePane = _wantedWidth)
         {
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -143,8 +144,14 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     public void FitInto(double room)
     {
         _widestFitting = Math.Clamp(room, DeckPaneSettings.NarrowestPane, DeckPaneSettings.WidestPane);
-        if (_railPanel is not null) _railPanel.Width = FittingWidth(_wantedWidth);
+        if (_railPanel is not null) _railPanel.Width = FittingWidth(ShownWidth);
     }
+
+    private const double OutlineWidth = 360;
+
+    private double _outlineWidth = OutlineWidth;
+
+    private double ShownWidth => _paneHost.IsVisible ? Math.Max(_wantedWidth, _outlineWidth) : _wantedWidth;
 
     private double FittingWidth(double width) => Math.Clamp(width, DeckPaneSettings.NarrowestPane, _widestFitting);
 
@@ -152,7 +159,12 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     {
         var fitting = FittingWidth(width);
         if (_railPanel is null || Math.Abs(fitting - _railPanel.Width) < 0.5) return;
-        _wantedWidth = fitting;
+        if (_paneHost.IsVisible)
+        {
+            _outlineWidth = fitting;
+            _wantedWidth = Math.Min(_wantedWidth, fitting);
+        }
+        else _wantedWidth = fitting;
         _railPanel.Width = fitting;
     }
 

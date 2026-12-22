@@ -25,13 +25,19 @@ public class ShortcutConflictTests
     }
 
     [Fact]
-    public void UnComandoDiModuloCheCopreUnoDelGuscioEUnConflitto()
+    public void UnComandoDiModuloCheCopreUnoDelGuscioLoOscuraSoloNelSuoModulo()
     {
-        var conflicts = Conflicts(
+        Assert.Empty(Conflicts(
             Command("shell.palette", "Ctrl+Shift+P", ModuleKind.Shell),
-            Command("sheet.preview", "Ctrl+Shift+P", ModuleKind.Sheets));
+            Command("sheet.preview", "Ctrl+Shift+P", ModuleKind.Sheets)));
+    }
 
-        Assert.Equal(["Ctrl+Shift+P: sheet.preview, shell.palette"], conflicts);
+    [Fact]
+    public void DueComandiDelGuscioSonoUnConflitto()
+    {
+        Assert.Equal(["Ctrl+Shift+P: shell.a, shell.b"], Conflicts(
+            Command("shell.a", "Ctrl+Shift+P", ModuleKind.Shell),
+            Command("shell.b", "Ctrl+Shift+P", ModuleKind.Shell)));
     }
 
     [Fact]

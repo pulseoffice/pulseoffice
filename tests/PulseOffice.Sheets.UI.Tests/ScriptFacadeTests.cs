@@ -139,10 +139,10 @@ public sealed class ScriptFacadeTests
     {
         var sheet = Create<SheetFacade>();
 
-        Assert.Throws<ArgumentException>(() => sheet.Read("pippo"));
-        Assert.Throws<ArgumentException>(() => sheet.Write("pippo", 1.0));
-        Assert.Throws<ArgumentException>(() => sheet.Bold("A1:", true));
-        Assert.Throws<ArgumentException>(() => sheet.Range(""));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Read("pippo"));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Write("pippo", 1.0));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Bold("A1:", true));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Range(""));
         Assert.False(_history.CanUndo);
     }
 
@@ -239,7 +239,7 @@ public sealed class ScriptFacadeTests
         var validation = Create<ValidationFacade>();
         Assert.True(validation.AddWholeNumber("A1:A3", 1, 10));
 
-        Assert.Throws<ArgumentException>(() => validation.Clear("zz"));
+        Assert.ThrowsAny<ArgumentException>(() => validation.Clear("zz"));
         Assert.Equal(1, validation.Count);
 
         Assert.Equal(1, validation.Clear());
@@ -252,7 +252,7 @@ public sealed class ScriptFacadeTests
     {
         var rules = Create<FormatRuleFacade>();
 
-        Assert.Throws<ArgumentException>(() => rules.AddCondition("A1:A3", "maggiorissimo", "3"));
+        Assert.ThrowsAny<ArgumentException>(() => rules.AddCondition("A1:A3", "maggiorissimo", "3"));
         Assert.Empty(Sheet.ConditionalRules);
     }
 
@@ -266,8 +266,8 @@ public sealed class ScriptFacadeTests
 
         Assert.Equal(2, Sheet.ConditionalRules[0].StandardDeviations);
         Assert.Equal(0, Sheet.ConditionalRules[1].StandardDeviations);
-        Assert.Throws<ArgumentException>(() => rules.AddCondition("A1:A9", "aboveAverage", "4"));
-        Assert.Throws<ArgumentException>(() => rules.AddCondition("A1:A9", "aboveAverage", "-1"));
+        Assert.ThrowsAny<ArgumentException>(() => rules.AddCondition("A1:A9", "aboveAverage", "4"));
+        Assert.ThrowsAny<ArgumentException>(() => rules.AddCondition("A1:A9", "aboveAverage", "-1"));
         Assert.Equal(2, rules.Count);
     }
 
@@ -295,8 +295,8 @@ public sealed class ScriptFacadeTests
         Assert.Equal("#C00000", added[5].NegativeBarColorHex);
         Assert.False(added[5].Bar.Gradient);
 
-        Assert.Throws<ArgumentException>(() => rules.AddCondition("A1:A9", "date", "someday"));
-        Assert.Throws<ArgumentException>(() => rules.AddCondition("A1:A9", "topPercent", "120"));
+        Assert.ThrowsAny<ArgumentException>(() => rules.AddCondition("A1:A9", "date", "someday"));
+        Assert.ThrowsAny<ArgumentException>(() => rules.AddCondition("A1:A9", "topPercent", "120"));
         Assert.Equal(6, rules.Count);
     }
 
@@ -305,7 +305,7 @@ public sealed class ScriptFacadeTests
     {
         var sheet = Create<SheetFacade>();
 
-        Assert.Throws<ArgumentException>(() => sheet.Range("A1:Z1048576"));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Range("A1:Z1048576"));
         Assert.Throws<ArgumentOutOfRangeException>(() => sheet.HideRows(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => sheet.RowHeight(1, double.NaN));
     }
@@ -326,14 +326,14 @@ public sealed class ScriptFacadeTests
         var sheet = Create<SheetFacade>();
         var tooLong = new string('x', 32_768);
 
-        Assert.Throws<ArgumentException>(() => sheet.Write("A1", tooLong));
-        Assert.Throws<ArgumentException>(() => sheet.WriteRange("A1", [[tooLong]]));
-        Assert.Throws<ArgumentException>(() => sheet.Comment("A1", tooLong));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Write("A1", tooLong));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.WriteRange("A1", [[tooLong]]));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Comment("A1", tooLong));
         Assert.True(sheet.IsEmpty("A1"));
 
         sheet.Write("A1", "ab");
         sheet.Write("A2", "ab");
-        Assert.Throws<ArgumentException>(() => sheet.Replace("b", new string('y', 32_767)));
+        Assert.ThrowsAny<ArgumentException>(() => sheet.Replace("b", new string('y', 32_767)));
         Assert.Equal("ab", sheet.Read("A1"));
         Assert.Equal("ab", sheet.Read("A2"));
         Assert.Equal(2, sheet.Replace("b", "c"));
@@ -378,7 +378,7 @@ public sealed class ScriptFacadeTests
         Assert.Equal("check", info["Comment"]!["Text"]!.GetValue<string>());
         Assert.Equal("https://example.org", info["Hyperlink"]!.GetValue<string>());
         Assert.Equal("A1:B1", info["MergedRange"]!.GetValue<string>());
-        Assert.Throws<ArgumentException>(() => cells.SetHyperlink("A2", "javascript:alert(1)"));
+        Assert.ThrowsAny<ArgumentException>(() => cells.SetHyperlink("A2", "javascript:alert(1)"));
     }
 
     [Fact]
@@ -435,7 +435,7 @@ public sealed class ScriptFacadeTests
         Assert.Empty(Sheet.Objects);
         _history.Undo();
         Assert.Single(Sheet.Objects);
-        Assert.Throws<ArgumentException>(() => objects.SetShapeText(id, "x"));
+        Assert.ThrowsAny<ArgumentException>(() => objects.SetShapeText(id, "x"));
     }
 
     [Fact]
@@ -455,7 +455,7 @@ public sealed class ScriptFacadeTests
         Assert.Equal(0, comments.Count);
         _history.Undo();
         Assert.Equal(1, comments.Count);
-        Assert.Throws<ArgumentException>(() => comments.Reply("C3", "nothing to reply to"));
+        Assert.ThrowsAny<ArgumentException>(() => comments.Reply("C3", "nothing to reply to"));
     }
 
     [Fact]

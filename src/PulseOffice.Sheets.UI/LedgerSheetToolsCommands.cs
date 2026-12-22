@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.Document.Commands;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
@@ -15,8 +16,11 @@ public sealed class LedgerSheetToolsCommands(
     ISheetSnapshots snapshots,
     PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
     IStatusBarService status,
-    ITextCatalog texts) : LedgerCommandSet(context)
+    ITextCatalog texts,
+    ILedgerPlaceNavigation? places = null) : LedgerCommandSet(context)
 {
+    private readonly ILedgerPlaceNavigation _places = places ?? new LedgerPlaceNavigation(new NameBoxResolver());
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Change("ledger.break.insertRow", "sheet/breaks", sheet =>
@@ -106,11 +110,19 @@ public sealed class LedgerSheetToolsCommands(
         Prototype("ledger.worksheet.goTo") with
         {
             MenuPath = "sheet/navigate",
-            DefaultGesture = "Ctrl+G",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Workbook is { Sheets.Count: > 1 },
             Execute = (_, ct) => GoToAsync(ct),
+        },
+        Prototype("ledger.edit.goToReference") with
+        {
+            MenuPath = "edit/find",
+            DefaultGesture = "Ctrl+G",
+            Surface = CommandSurface.Advanced,
+            RequiredState = DocumentState.DocumentOpen,
+            EnabledWhen = _ => Context.HasTarget,
+            Execute = (_, ct) => GoToReferenceAsync(ct),
         },
     ];
 
@@ -182,5 +194,23 @@ public sealed class LedgerSheetToolsCommands(
 
         Context.SelectSheet(index);
         status.Report(names[index]);
+    }
+
+    private async Task GoToReferenceAsync(CancellationToken ct)
+    {
+        if (Context.Workbook is null) return;
+
+        var form = new FormPromptView(
+            texts["sheet.goToReference.explanation"],
+            [new TextField("reference", texts["sheet.goToReference.label"], Context.Selection.ToString())],
+            texts);
+
+        var values = await popovers.ShowAsync<Dictionary<string, object>>(
+            form, new DialogOptions { TitleKey = "command.ledger.edit.goToReference.title" }, ct)
+            .ConfigureAwait(true);
+
+        if (values?["reference"] is not string reference) return;
+        if (!_places.GoTo(Context, reference.Trim()))
+            status.Report(texts.Format("sheet.goToReference.invalid", reference.Trim()), NotificationSeverity.Error);
     }
 }

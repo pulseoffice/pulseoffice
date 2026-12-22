@@ -59,7 +59,7 @@ public sealed class DeckRulers
             var insets = element.Text.Frame.Insets;
             var start = box.X + insets.Left;
             var end = box.Right - insets.Right;
-            var left = start + (paragraph.MarginLeft ?? paragraph.BulletLevel * 18);
+            var left = start + paragraph.EffectiveMarginLeft;
             List<RulerMarker> markers =
             [
                 new(InsetStart, RulerMarkerKind.MarginStart, start),
@@ -102,7 +102,7 @@ public sealed class DeckRulers
         var insets = element.Text.Frame.Insets;
         var start = box.X + insets.Left;
         var end = box.Right - insets.Right;
-        var marginLeft = paragraph.MarginLeft ?? paragraph.BulletLevel * 18;
+        var marginLeft = paragraph.EffectiveMarginLeft;
         var left = start + marginLeft;
         var formatter = _sources.Formatter;
         switch (move.Marker.Id)
@@ -145,7 +145,7 @@ public sealed class DeckRulers
     {
         if (Editing() is not { } editing || _sources.Target() is not { } target) return;
         var (element, paragraph) = editing;
-        var offset = position - Box(element).X - element.Text.Frame.Insets.Left - (paragraph.MarginLeft ?? paragraph.BulletLevel * 18);
+        var offset = position - Box(element).X - element.Text.Frame.Insets.Left - paragraph.EffectiveMarginLeft;
         if (offset <= 0) return;
         Tabs(target, paragraph, tabs => _sources.Paragraph.AddTab(tabs, offset));
     }

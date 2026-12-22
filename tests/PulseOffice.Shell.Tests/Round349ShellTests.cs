@@ -25,7 +25,7 @@ public sealed class Round349ShellTests
             var saved = Path.Combine(home, "Letter.ott");
             File.WriteAllText(saved, "x");
             var recent = new Recent([new RecentDocument(saved, "Letter.ott", DateTimeOffset.UnixEpoch), new RecentDocument(Path.Combine(home, "plain.odt"), "plain.odt", DateTimeOffset.UnixEpoch)]);
-            var library = new TemplateLibrary(new Catalog(), new Paths(home), recent, NullLogger<TemplateLibrary>.Instance);
+            var library = new TemplateLibrary(new Catalog(), new Paths(home), recent, new BuiltInTemplates(new BuiltInTemplateFolder(Path.Combine(home, "no-built-ins")), new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)), NullLogger<TemplateLibrary>.Instance);
 
             var entry = Assert.Single(library.Entries());
 

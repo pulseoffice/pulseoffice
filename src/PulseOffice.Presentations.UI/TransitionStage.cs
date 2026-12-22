@@ -6,11 +6,23 @@ using PulseOffice.Presentations;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class TransitionStage(ITransitionEffectFactory effects, SmilTransitionMapper smil)
+public sealed class TransitionStage(ITransitionEffectFactory effects, SmilTransitionMapper smil, ISlideMorph morph)
 {
-    public TransitionStage() : this(new TransitionEffectFactory(), new SmilTransitionMapper())
+    public TransitionStage() : this(new TransitionEffectFactory(), new SmilTransitionMapper(), new SlideMorph())
     {
     }
+
+    public ISlideMorph Morph => morph;
+
+    public MorphPlan? PlanMorph(SlideTransition transition, Slide? from, Slide to) =>
+        transition.Kind == TransitionKind.Morph && from is not null ? morph.Plan(from, to) : null;
+
+    public (Func<string, ElementVisual> Outgoing, Func<string, ElementVisual> Incoming) MorphVisuals(MorphPlan plan, double progress,
+        Func<string, ElementVisual>? leaving = null, Func<string, ElementVisual>? entering = null) =>
+        (id => plan.From(id) is null && leaving is not null ? Faded(leaving(id), morph.Outgoing(plan, id, progress)) : morph.Outgoing(plan, id, progress),
+            id => plan.To(id) is null && entering is not null ? entering(id) : morph.Incoming(plan, id, progress));
+
+    private static ElementVisual Faded(ElementVisual animated, ElementVisual morphed) => animated with { Opacity = animated.Opacity * morphed.Opacity };
 
     public ITransitionEffect EffectFor(SlideTransition transition) => effects.Create(smil.ToSmil(transition));
 

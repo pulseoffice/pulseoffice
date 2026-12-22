@@ -154,7 +154,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _titleBar.UseCommandSearch(
             _icons.Find("shell.view.commandPalette"),
             "titlebar.search",
-            ShortcutGesture.Parse("Ctrl+Shift+P")?.Display() ?? string.Empty,
+            _surfaces.GestureText("shell.view.commandPalette"),
             () => _ = ShowCommandPaletteAsync());
         _statusBar = new StatusBarView(_status);
         _statusBar.UseHistory(new NotificationHistoryButton(history, _icons, _texts, this));
@@ -642,14 +642,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _context = context;
         RefreshZoom();
 
-        if (_chrome.MenuPlacement == MenuPlacement.SystemMenuBar)
-        {
-            _surfaces.FillNativeMenu(_nativeMenu, context);
-        }
-        else
-        {
-            Menus.Show(context);
-        }
+        if (_chrome.MenuPlacement == MenuPlacement.SystemMenuBar) _surfaces.FillNativeMenu(_nativeMenu, context);
+        else Menus.Show(context);
 
         if (!_standing.AnotherHasFocus) _ribbon.Update(_surfaces.BuildRibbon(context), _workspace.Active?.IsLoading != true);
 
@@ -661,6 +655,9 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             context.Module == ModuleKind.Shell ? null : ModuleIdentity.For(context.Module).BrandName,
             context.Module == ModuleKind.Shell ? null : ModuleIdentity.For(context.Module).AccentHex);
         _statusBar.Refresh();
+        var paletteGesture = _surfaces.GestureText("shell.view.commandPalette");
+        _titleBar.ShowSearchGesture(paletteGesture);
+        foreach (var start in _workspaceHost.Children.OfType<StartView>()) start.ShowPaletteGesture(paletteGesture);
     }
 
     private readonly CoalescedRefresh _contextRefresh;
@@ -686,6 +683,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     {
         if (_welcomeHeld || _applicationQuit.IsRequested) return;
         var start = new StartView(_recent, _texts, _icons, null, _modules);
+        start.ShowPaletteGesture(_surfaces.GestureText("shell.view.commandPalette"));
 
         start.CommandRequested += (_, id) =>
         {

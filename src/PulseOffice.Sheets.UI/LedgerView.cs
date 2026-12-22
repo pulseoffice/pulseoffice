@@ -531,6 +531,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private void ShowZoom(double zoom)
     {
         _editing.ApplyZoom(zoom);
+        RibbonState?.Notify();
     }
 
     public void ShowGroupedSheets(IReadOnlySet<int> sheets) => _sheetTabs.Grouped = sheets;
@@ -609,7 +610,9 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             EditShapeText = _shapeText.Begin,
             PlaceOf = placed => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.ObjectBounds(placed)) : null,
             SelectionPlace = () => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.CellBounds(_selection.Range.End)) : null,
-            CommentAnchor = address => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, _grid.NoteBounds(address) ?? _grid.CellBounds(address)) : null,
+            CommentAnchor = address => !_grid.IsEffectivelyVisible ? null
+                : _grid.NoteBounds(address) is { } note ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, note)
+                : new PulseOffice.UI.Controls.Review.CommentPlace(_grid, _grid.CellBounds(address)) { IsCommentBox = false },
             ReadViewOption = key => key switch
             {
                 "formulas" => _grid.ShowFormulas,

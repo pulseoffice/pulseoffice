@@ -81,7 +81,7 @@ public sealed class XlsxWriter
                     SpinCount = _keys.Decode(sheet.Protection.PasswordHash)?.SpinCount,
                     SaltValue = _keys.Decode(sheet.Protection.PasswordHash)?.Salt,
                     HashValue = _keys.Decode(sheet.Protection.PasswordHash)?.Hash,
-                    Password = _keys.Decode(sheet.Protection.PasswordHash)?.LegacyPassword,
+                    Password = _keys.Decode(sheet.Protection.PasswordHash)?.LegacyPassword is { } legacy ? new DocumentFormat.OpenXml.HexBinaryValue(legacy) : null,
                 }
                 : null),
             new ElementSection((sheet, _) => _scenarios.Build(sheet)),
@@ -155,7 +155,7 @@ public sealed class XlsxWriter
                 WorkbookSpinCount = key?.SpinCount,
                 WorkbookSaltValue = key?.Salt,
                 WorkbookHashValue = key?.Hash,
-                WorkbookPassword = key?.LegacyPassword,
+                WorkbookPassword = key?.LegacyPassword is { } legacy ? new DocumentFormat.OpenXml.HexBinaryValue(legacy) : null,
             });
         }
 

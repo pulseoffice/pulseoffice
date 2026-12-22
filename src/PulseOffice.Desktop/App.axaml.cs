@@ -215,7 +215,6 @@ public partial class App : Application
         {
             logger.LogInformation("Main window opened");
             _ = Task.Run(() => services.GetRequiredService<PulseOffice.Platform.ILegacyDesktopIntegrationCleanup>().RunOnceAsync());
-            services.GetRequiredService<PulseOffice.Desktop.Composition.UncleanExitNotice>().Show();
             try
             {
                 await recovery.OfferPendingAsync();
@@ -224,6 +223,7 @@ public partial class App : Application
             {
                 logger.LogError(ex, "Recovery offer failed");
             }
+            services.GetRequiredService<PulseOffice.Desktop.Composition.UncleanExitNotice>().Show();
             var startupOpenedFiles = arrivals.StartupPending;
             try
             {

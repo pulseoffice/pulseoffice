@@ -134,6 +134,8 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckMasterEditing, PulseOffice.Presentations.UI.Scripting.DeckMasterEditing>();
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckTableEditing, PulseOffice.Presentations.UI.Scripting.DeckTableEditing>();
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckScriptInsertion, PulseOffice.Presentations.UI.Scripting.DeckScriptInsertion>();
+        services.AddSingleton<PulseOffice.Presentations.ISlideSections, PulseOffice.Presentations.SlideSections>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Scripting.IDeckElementDescription, PulseOffice.Presentations.UI.Scripting.DeckElementDescription>();
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.DeckFacade>();
         services.AddSingleton<PulseOffice.Presentations.UI.Scripting.DeckScriptGlobals>();
         services.AddSingleton<PulseOffice.Scripting.IModuleScriptGlobals>(provider => provider.GetRequiredService<PulseOffice.Presentations.UI.Scripting.DeckScriptGlobals>());

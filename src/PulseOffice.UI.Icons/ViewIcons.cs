@@ -31,6 +31,7 @@ public sealed class ViewIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.view.unsplit", "M3 5h18v14H3z M12 9l-3 3 3 3 M12 9h-3 M12 15h-3"),
         ("shell.window.new", "M4 4h12v12H4z M8 8h12v12H8z"),
         ("shell.window.close", "M4 4h16v16H4z M9 9l6 6 M15 9l-6 6"),
+        ("ledger.edit.goToReference", "M4 12h12 M12 7l5 5-5 5 M20 5v14"),
         ("ledger.worksheet.goTo", "M4 5h16v14H4z M8 12h8 M13 9l3 3-3 3"),
     ];
 }

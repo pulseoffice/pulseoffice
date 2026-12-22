@@ -15,8 +15,11 @@ public sealed class PasteOptionsButton : Button
     private readonly Flyout _flyout;
     private readonly StackPanel _list = new StackPanel { Spacing = 0 }.Sized(StackPanel.MinWidthProperty, m => m.Scaled(240));
 
-    public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons)
+    private readonly Func<bool> _belongsHere;
+
+    public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons, Func<bool>? belongsHere = null)
     {
+        _belongsHere = belongsHere ?? (() => true);
         ArgumentNullException.ThrowIfNull(texts);
         _offer = offer ?? throw new ArgumentNullException(nameof(offer));
         Content = icons?.Find("folio.clipboard.paste") is { } glyph
@@ -70,7 +73,7 @@ public sealed class PasteOptionsButton : Button
 
     public void Follow()
     {
-        IsVisible = _offer.IsOffered;
+        IsVisible = _offer.IsOffered && _belongsHere();
         if (!IsVisible) _flyout.Hide();
         Settle();
         _tracker.IsEnabled = IsVisible && _offer.Place is not null;

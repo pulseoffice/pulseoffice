@@ -42,6 +42,12 @@ public sealed class MediaVolumeCurve
         return level * Ramp(intoWindow, settings.FadeIn) * Ramp(beforeEnd, settings.FadeOut);
     }
 
+    public double PictureAt(MediaPlaybackSettings settings, MediaWindow window, TimeSpan position)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return Ramp(position - window.Start, settings.FadeIn) * Ramp(window.End - position, settings.FadeOut);
+    }
+
     private static double Ramp(TimeSpan elapsed, TimeSpan fade) =>
         fade <= TimeSpan.Zero ? 1 : Math.Clamp(elapsed / fade, 0, 1);
 
@@ -76,6 +82,8 @@ public sealed class MediaSession : IDisposable
     public MediaWindow Window => _curve.Window(_settings, _playback.Duration);
 
     public bool IsPlaying => _playback.IsPlaying;
+
+    public double PictureOpacity => _curve.PictureAt(_settings, Window, _playback.Position);
 
     public TimeSpan Elapsed => Clamp(_playback.Position - Window.Start, Window.Length);
 

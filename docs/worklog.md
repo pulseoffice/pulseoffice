@@ -19308,3 +19308,168 @@ The join run failed 19 tests; each was fixed at its root.
   raised asynchronously); the decode-size test needs real bitmaps and moved to `PulseOffice.Presentations.UI.Tests`
   (Skia session); the filter-menu focus test needs a themed window with an overlay layer and moved to
   `AutoFilterPopupAnswerTests` in `PulseOffice.Desktop.Tests`.
+
+## Round 358 (2026-12-22): Ledger fixes
+- Sheet and structure passwords typed in Ledger give a paired key (`IProtectionKeys`): the ODF SHA-256 digest for ODS and Excel's salted SHA-512 key (16-byte salt, 100000 spins) for XLSX, so a reopened XLSX still asks for the password; empty key attributes are never written; keys read from files are kept as they were.
+- Hyperlink dialog: sheet places take a cell reference field, and `Sheet!Ref` typed in the search box is a target.
+- Ctrl+G opens a Go To dialog that takes a reference or defined name (`ledger.edit.goToReference`); go to sheet keeps its menu entry.
+- Pivot: the field panel keeps its check boxes across changes (no scroll jump, focus kept); a new pivot selects its first cell and never sums an identifier column; with column fields a caption row carries the value caption and "Column Labels" as in Excel's compact layout (XLSX `firstDataRow` follows).
+- Edit text shows at most 15 significant digits; editing a comment anchored on a cell keeps the comment box width; Ctrl+wheel zoom reaches the status bar and ribbon.
+- Macros: `Range` gives the shown text like `Read`; reference, range and colour errors are catalog texts in five languages. Conditional-format gallery: one translated name per data bar, two-line captions.
+- Open: the macro editor's horizontal scroll bar placement was not reproduced; queued.
+## Round 359 (2026-12-22): Folio fixes
+
+Fixes of the round 359 Folio audit (`.worktrees/battery-state/audit-359.md`) and of the round 361 finding 361-1.
+
+- 361-1 (data loss): inserting a footnote, endnote or citation over a selection deleted the selected text, because
+  `FolioEditor.Insert` always deletes the selection first. `FolioEditor.InsertAfterSelection` collapses to the end of
+  the selection and inserts there, as Word does; notes (command and macro API) and citations use it. Fields,
+  references, tables and pictures keep replacing the selection. Test: `Round361FolioNoteSelectionTests`.
+- 359-12: an inline formula stayed selected after its dialog, so the next key replaced it. An as-character formula is
+  now inserted with the caret after it (`ObjectMark` follows the preceding text, so typing goes after the formula);
+  floating objects and pictures stay selected. Test: `Round359FolioFormulaCaretTests`.
+- 359-6: "+ Header/Footer" enabled the region but left the caret in the body; it now enters the new region. A double
+  click in the band of an enabled but empty header or footer (`RegionOffer.Blank`) enters it too. Test:
+  `Round359FolioRegionEntryTests`.
+- 359-7: the status bar page of a caret in a header or footer is the page whose region was entered
+  (`FolioEditor.RegionPage`), or the first page that shows that story. Test: `Round359FolioHeaderPageTests`.
+- 359-3/4: the cross-reference preview goes through the field source (`IFieldUpdater.PreviewReference` →
+  `ReferenceFieldSource.Preview`), so number without context, full context and chapter show what the field will; the
+  destination list shows numbered headings with their numbers. Test: `Round359ReferencePreviewTests`.
+- 359-5: the "1.1" chapter numbering preset sets the whole hierarchy (every level Arabic, showing its parents). Test:
+  `Round359ChapterPresetTests`.
+- 359-9: the mail-merge preview is built from `IMailMergeEngine.Record`, so conditional text, hidden text and hidden
+  paragraphs show per record as in the merged document. Test: `Round359MergePreviewConditionTests`.
+- 359-15: a DOCX section whose header or footer is off after a section that had one now references a shared empty part
+  (one bare paragraph) for each variant written earlier, so Word and other readers no longer carry the earlier header
+  forward; the reader takes such a part as "off". Test: `Round359DocxBlankHeaderTests`.
+- 359-13: agent calls that need a confirmation run one at a time (`AgentToolInvoker` queues them from the confirmation
+  to the end of the call), so a second confirmation no longer stacks over the first and steals its consent. Test:
+  `Round359AgentConfirmationQueueTests`.
+- 359-14: HTML from elsewhere gets the browser default paragraph spacing (12 pt after a `p` unless the page sets a
+  margin; the `margin` shorthand is read). Our own HTML carries `<meta name="generator" content="PulseOffice">` and is
+  read without the default. Test: `Round359HtmlParagraphSpacingTests`.
+- 359-11: `lim from {…}` is a limit under the name, like `lim_{…}`. Test: `Round359FormulaLimitTests`.
+- 359-10: the macro editor's selection is the subtle accent with no selection foreground, so syntax colours stay
+  readable. Test: `Round359MacroSelectionTests`.
+- 359-8: Italian uses "agente AI" everywhere (one text said "IA"). Test: `Round359AgentWordingTests`.
+- 359-1/2: built-in templates. `PulseOffice.Shell/Templates/<language>/` ships a letter, a CV and a report (Folio), a
+  monthly budget with formulas (Ledger) and a short talk (Deck) in the five interface languages, written for the app as
+  flat ODF (`.fodt`, `.fods`, `.fodp`) and copied to `templates/` in the output. `BuiltInTemplates` lists the files of
+  the interface language (English as fallback) under the category "Built-in"; `TemplateLibrary` adds them to the
+  gallery and resolves their module only inside that folder, so other flat files are not taken for templates. An empty
+  gallery shows only its empty state (no preview card, no filter). Tests: `Round359BuiltInTemplateTests`,
+  `Round359BuiltInTemplateReadTests`.
+## Round 360 (2026-12-22): Deck fixes (audit 360, queued Deck table detail, 361-4, 361-9)
+- **Transitions as shared data (rule 9)**: `TransitionFamilies` (Presentations) is one row per family with, for every
+  direction, its OOXML form (element and attributes, `p`, `p14`, `p15` or `p159`) and its SMIL form. The catalog, the PPTX
+  mapper and the SMIL mapper read the same rows; adding a family is adding a row. 57 families: the former twelve plus
+  Random bars, Circle, Diamond, Plus, Flash, Strips, the twelve `p15:prstTrans` presets (Fall over … Origami),
+  Checkerboard, Blinds, Clock, Wedge, Wheel, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors,
+  Box, Comb, Newsflash, Warp, Random, Pan, Ferris wheel, Conveyor, Rotate, Window, Orbit and Fly through. PPTX reads
+  match the effect element and its attributes (OOXML defaults filled in) to the closest form; an effect that differs from
+  the standard form is kept whole as the native payload, so variants the table lacks (wheel spokes, glitter hexagons,
+  fade through black) survive. Split writes `orient` and `dir` (four directions), Zoom `dir`, Reveal is `p14:reveal` with
+  a direction inside `mc:AlternateContent`, no longer `p:fade thruBlk`. In ODP every family writes its closest SMIL
+  effect; when that effect belongs to another family, or to another direction of the same family, our
+  `pulsetransition:kind` carries `family` or `family:direction`. New directions: Horizontal/Vertical In/Out, Center.
+- **Morph**: `ISlideMorph` pairs elements of two slides (same id, same object name, same placeholder role, same text, the
+  only object of a content type) and tweens bounds with a smoothstep; the outgoing slide's matched elements stretch and
+  move towards the new place while the incoming slide fades in over them (colour cross-fade), unmatched outgoing elements
+  fade out. `ElementVisual.Stretch` carries non-uniform scaling. Played in the show and in the editor preview (live slide
+  views instead of pictures for Morph).
+- **Layouts**: `SlideFactory.Relayout` re-seeds moved placeholder text from the old layout's seed to the new one
+  (`IPlaceholderRestyle`: size, bold, italic, underline, strike, colour, alignment, heading font, spacing, list), so a
+  customised layout's formatting reaches existing slides and direct formatting is kept. The agent's placeholder format
+  and text edits go through `SetPlaceholderStyle`, like the master view. A layout seed's text is a prompt only:
+  `SlideFactory.Create` copies its formatting, never its text, and `TextElement.Prompt` gives the grey hint.
+- **Outline**: slides built from the outline pane or outline import take the body placeholder's list format (bullets);
+  the outline pane opens at least 360 px wide.
+- **Handouts**: three per page puts the slides in the left half and rules note lines beside each (PDF, print, handout
+  master view); `IHandoutLayout.NoteAreas`.
+- **Media**: fade in and out dim the video picture as well as the sound (`MediaVolumeCurve.PictureAt`).
+- **Custom shows**: a new show starts empty, the right list is "Slides in custom show", hidden slides are marked.
+- **Agent and macros**: `SlideInfo` names the section every slide belongs to (`ISlideSections` injected);
+  `InsertMedia` takes the first look (aspect and poster) like Insert > Media, and media inserted on a slide are placed
+  apart from media already there; a file-reading tool whose path does not exist runs without asking (the call then
+  fails) and the read confirmation no longer says the action cannot be undone; `GroupAnimationText` groups an effect's
+  text by paragraph level.
+- **Tables**: typing after Insert > Table starts in the header row; a look without a header fill rules the header off
+  with a line three times as heavy.
+- **361-4**: `ILivePendingEdits` (Shell): text being typed in a Deck shape marks the document modified, raises
+  `OpenDocument.PendingEdited` (the autosave schedule listens) and the recovery snapshot writes a copy with the pending
+  text (`IDeckPendingCopy`).
+- **361-9**: the paste-options button shows only in the window whose active document holds the paste
+  (`IPasteOptionsOffer.History`), and is dismissed when that window's selection changes.
+- Tests (written, not run): `Round360TransitionTests`, `Round360DeckModelTests`, `Round360DeckAgentTests`,
+  `Round360DeckTableTests`, `Round360AgentFileReadTests`, `Round361PendingEditTests`, `Round361PasteOptionsWindowTests`;
+  three custom-show tests and the agent file-read test were adjusted to the new behaviour.
+- Left open: placeholder text that inherits from the layout in files (344-25 / 356-9): the model still holds resolved
+  paragraph values, so the PPTX writer cannot leave inherited run properties empty; Relayout now follows the seed as the
+  master view does. Shape text inside drawn shapes (not placeholders) is not yet part of the pending-edit snapshot.
+## Round 361 (2026-12-22): cross-cutting fixes
+- Shortcuts: a module command that takes a general command's key shadows it only in that module (`ShortcutScope.Shadows`,
+  `ShortcutCheck.Shadowed`, an informational message instead of the reassign prompt); the palette hint in the title bar
+  and on the start page shows the palette's current gesture and follows changes (`CommandSurfaceFactory.GestureText`).
+  Escape in a key capture box ends the capture; a second Escape closes the dialog. A typed chord in the shortcut search
+  matches whole key names ("Ctrl+C" no longer finds "Ctrl+,"); the conflict banner's buttons share one size.
+- The unclean-exit notice is reported after the recovery offer through the status bar service, so it stays in the
+  messages list with its log-folder action.
+- Undo: `UndoStack.EndMerging` closes the merge group; `CommandExecutor` calls it before and after every command,
+  Folio's `PlaceCaret` and `Move` call it, and a pause longer than `UndoStack.MergePause` (5 s) also ends a typing group.
+- Palette reasons: Folio sort asks for two or more paragraphs, contents and index say they work only in the body text;
+  the text review panel drops its "document changed" notice at the next edit once idle.
+- Accessibility: document tabs use `TabStripAutomationPeer` (named "Open documents"); one Italian name for the font size
+  field. Unnamed layout panels and three Avalonia-internal names stay open (docs/audit-queue.md).
+- Deck outline margins: one rule, `TextParagraph.EffectiveMarginLeft`, for the renderer, rulers, editor padding,
+  `OutlineLevelFormats` and the PPTX master text styles (level x 18 pt, no hanging indent).
+- Debug builds: `IncludeSourceRevisionInInformationalVersion` and `EnableSourceControlManagerQueries` were conditioned on
+  `'$(Configuration)' == 'Debug'`, but `Directory.Build.props` is imported before the SDK gives `Configuration` its
+  default, so a plain `dotnet build` saw an empty value and kept the commit hash; the condition is now
+  `!= 'Release'`.
+- Cosmetic: status-bar totals use the menu's names (Minimum, Maximum), Deck clipboard and edit commands have icons, the
+  print dialog's printer field is "Name" under the "Printer" section.
+- Tests: Round361ShortcutCaptureEscapeTests, Round361ShortcutSearchTests, Round361ShortcutScopeTests,
+  Round361UncleanExitNoticeTests, Round361TypingGroupTests, Round361UnavailableReasonTests,
+  Round361StaleReviewNoticeTests, Round361DocumentTabListTests, Round361OutlineMarginTests, Round361LabelTextsTests,
+  Round361DeckEditIconTests; Round356PlaceholderBindingTests checks the master margin.
+## Join of rounds 358-361 (2026-12-22): failing tests fixed
+The join run failed 49 tests. Causes and fixes:
+- **PPTX transitions** (12 `TransitionDirectionSpecTests`): the family table's effect XML carried its own `xmlns:p`
+  declaration into the slide, so `<p:push dir="l"` became `<p:push xmlns:p="…" dir="l"`; `PptxTransitionMapper`
+  now drops declarations of the four transition namespaces the slide already declares. `Round360TransitionTests`:
+  `p:wheel spokes="3"` tied between Clock (`spokes=1`) and Wheel (`spokes=4`, the default); ties now go to the form
+  whose attributes are the OOXML defaults. Changed on purpose by round 360, tests updated: Blinds and Vortex are
+  families now, so a standard form reads as that family with no native payload (`PresentationsSilentLossAuditTests`);
+  Cover and Uncover offer the eight directions of ECMA-376 (`MotionModelTests`).
+- **XLSX protection**: a null legacy password still wrote `password=""` (the SDK turns a null string into an empty
+  `HexBinaryValue`); sheet and workbook protection now leave the attribute out.
+- **Pivot**: the round 358 fixer moved `LeIntestazioniDeiCampiRigaStannoInCima` to the caption-row layout, but that
+  pivot has no column field and no caption row; the assertion is back to row 0.
+- **Shortcuts, one rule**: the startup check (`ShortcutAudit`) called a module command sharing a general command's key a
+  conflict, while round 361 made it a shadow in the editor. Both now use `ShortcutScope.Coexist`: a module command
+  shadows a general one only in its module, two commands of one scope conflict. `ShortcutEditorLogicTests` and
+  `ShortcutConflictTests` follow that rule.
+- **Deck macro API**: `GroupAnimationText` got its contract case and argument checks. `Round359MacroSelectionTests`
+  looked for the text area of an untemplated editor (the Deck test app has no themes); it moved to `Desktop.Tests`,
+  whose headless app carries the real themes.
+- **Texts and names**: "Centre" in British English, English quotes in the Go To and file-read texts, the shortcut
+  shadow message reworded (it read as a count), and the master view's placeholder step has a readable name
+  (`placeholder-format`) in five languages.
+- **Chapter preset**: round 359 made "1.1" set every level to Arabic, so `TextFormatTests` expects Arabic on level 1.
+- **Hyperlink dialog**: a typed `Sheet!Ref` lost to a place still selected in a hidden (filtered out) tree; the typed
+  target wins whenever the filter leaves no place (decided from the filter, not from the tree's visibility).
+- **Windows kept alive**: `ShellPasteOptions` (round 361-9) subscribed each window to the app-wide paste offer and never
+  left; it now subscribes while its button is in the visual tree.
+- **Desktop tests**: `Round361UncleanExitNoticeTests` joins the shared headless collection; the capture-box Escape
+  test registers and selects a command first (the capture box lives in the hidden detail pane until then); Escape in
+  the capture box now focuses the selected row (the list itself may refuse focus), so the capture really ends.
+- **Line ceiling**: `DeckFacade` element descriptions moved to `IDeckElementDescription`; the Morph frame composition
+  moved from `PresentationWindow` to `TransitionStage` (`PlanMorph`, `MorphVisuals` with the leaving and entering
+  visuals); Deck's pending-text copy moved to `DeckTextEditing`; `FolioEditor`'s paragraph lookups share one
+  `Existing`.
+- **Density sweep** (14 shards): the template gallery's preview column (now filled by the built-in templates) is cut in
+  Touch, so it scrolls; transition tile captions shrank to a fixed 9 px floor for long words ("Accartocciamento"), so
+  they did not grow with the density; the floor is now scaled with the density.
+- Built-in templates have ASCII file names (`es/Curriculum.fodt`, `fr/Expose.fodp`); the gallery shows each file's
+  `dc:title`, so the accented titles stay.

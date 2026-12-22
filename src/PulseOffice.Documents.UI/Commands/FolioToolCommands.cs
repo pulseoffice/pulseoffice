@@ -77,6 +77,9 @@ public sealed class FolioToolCommands(IActiveFolioContext context, FolioToolServ
         {
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { HasSelection: true } editor && !editor.Gate.ContentLocked() && services.Sorting.CanSort(editor.Document, editor.Selection),
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && !(editor.HasSelection && services.Sorting.CanSort(editor.Document, editor.Selection))
+                ? "folio.tools.sort.needsParagraphs"
+                : null,
             Execute = (_, ct) => SortAsync(ct),
         },
         Editing("folio.format.comments") with

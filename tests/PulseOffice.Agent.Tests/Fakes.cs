@@ -292,7 +292,7 @@ internal sealed class Harness
             new CommandToolSource(Commands, new AgentCommandPolicy(), Modules, Preferences),
             new ScriptCatalogToolSource(new FakeCatalog(), Workspace,
                 new ModuleAgentScripts([new PulseOffice.Scripting.JavaScript.JavaScriptEngine()], [new FakeGlobals(Sheet)], Permissions),
-                new ScriptMemberAccess(), Modules),
+                new ScriptMemberAccess(), Modules, Files),
             new ViewToolSource(Workspace, Modules),
         ]);
         Invoker = new AgentToolInvoker(Preferences, Confirmation, Log, TimeProvider.System,

@@ -86,6 +86,7 @@ public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, Dec
             .Select(entry => (entry.Slide, Before: entry.Element!, After: entry.Element! with
             {
                 Text = entry.Element!.Text with { Paragraphs = [.. entry.Element.Text.Paragraphs.Select(paragraph => editing.Restyled(paragraph, old.Seed, seed))] },
+                Prompt = seed.Text.Length > 0 ? seed.Text : null,
             }))
             .Where(entry => entry.After != entry.Before)
             .ToList();

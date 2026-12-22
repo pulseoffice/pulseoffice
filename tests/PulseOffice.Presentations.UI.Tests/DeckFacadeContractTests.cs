@@ -381,6 +381,16 @@ public sealed class DeckFacadeContractTests
             Assert.Throws<ArgumentException>(() => f.Facade.AddAnimation(2, 1, "Entrance", "", "OnClick", 0, 500));
             f.ReadOnly(() => f.Facade.AddAnimation(2, 1, "Exit", "fade", "OnClick", 0, 500));
         },
+        ["GroupAnimationText"] = f =>
+        {
+            f.Facade.AddAnimation(2, 1, "Entrance", "fade", "OnClick", 0, 500);
+            Assert.True(f.Facade.GroupAnimationText(2, 1, 1));
+            Assert.True(f.Facade.GroupAnimationText(2, 1, 0));
+            Assert.Single(f.Deck.Slides[1].Animations);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.GroupAnimationText(2, 1, 1.5));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.GroupAnimationText(2, 1, -1));
+            f.ReadOnly(() => f.Facade.GroupAnimationText(2, 1, 1));
+        },
         ["SetAnimationTrigger"] = f =>
         {
             f.Facade.AddAnimation(2, 1, "Entrance", "fade", "OnClick", 0, 500);

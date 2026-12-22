@@ -26,6 +26,7 @@ public sealed class DeckPrintable : IPrintableDocument
     private readonly NotesMaster _notesMaster;
     private readonly HandoutMaster _handout;
     private readonly IReadOnlyList<PageBox> _cells;
+    private readonly IReadOnlyList<PageBox> _noteAreas;
 
     public DeckPrintable(
         PageSetup setup, IReadOnlyList<PulseOffice.Presentations.UI.Rendering.IPrintableSlide> slides, IReadOnlyList<string> notes, DeckExportLayout layout,
@@ -54,7 +55,9 @@ public sealed class DeckPrintable : IPrintableDocument
             DeckExportLayout.Handout => _handout.SlidesPerPage,
             _ => 1,
         };
-        _cells = (handoutLayout ?? new HandoutLayout()).Cells(perPage);
+        var handouts = handoutLayout ?? new HandoutLayout();
+        _cells = handouts.Cells(perPage);
+        _noteAreas = handouts.NoteAreas(perPage);
 
         PageCount = layout is DeckExportLayout.Slides or DeckExportLayout.Notes
             ? slides.Count
@@ -160,7 +163,16 @@ public sealed class DeckPrintable : IPrintableDocument
             var fitted = Fit(_slides[slideIndex], Place(_cells[cell]));
             _slides[slideIndex].Paint(canvas, fitted);
             Outline(canvas, fitted);
+            if (cell < _noteAreas.Count) PaintNoteLines(canvas, Place(_noteAreas[cell]), fitted);
         }
+    }
+
+    private void PaintNoteLines(IPageCanvas canvas, DocumentRect area, DocumentRect slide)
+    {
+        var spacing = Twip.FromMillimeters(8).Value;
+        var width = new Twip(10);
+        for (var y = slide.Top.Value + spacing; y <= slide.Bottom.Value; y += spacing)
+            canvas.DrawLine(new DocumentPoint(area.Left, new Twip(y)), new DocumentPoint(area.Right, new Twip(y)), PrintColor.Grid, width);
     }
 
     private void PaintChrome(IPageCanvas canvas, int pageIndex, string header, string footer, bool pageNumber)

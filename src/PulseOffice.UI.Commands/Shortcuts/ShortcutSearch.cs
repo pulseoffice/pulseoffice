@@ -24,8 +24,27 @@ public sealed class ShortcutSearch(IGestureNotation notation) : IShortcutSearch
 
         return query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .All(term => haystack.Contains(term, StringComparison.CurrentCultureIgnoreCase)
-                || shown.Contains(term, StringComparison.CurrentCultureIgnoreCase)
-                || (gesture?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false));
+                || ChordTextMatches(shown, term)
+                || ChordTextMatches(gesture, term));
+    }
+
+    private static bool ChordTextMatches(string? chord, string term)
+    {
+        if (string.IsNullOrEmpty(chord)) return false;
+        if (!term.Contains('+') || term.Length == 1) return chord.Contains(term, StringComparison.CurrentCultureIgnoreCase);
+
+        var keys = chord.Split('+');
+        var typed = term.Split('+');
+        if (typed[^1].Length == 0) typed = typed[..^1];
+        if (typed.Length == 0 || typed.Length > keys.Length) return false;
+
+        for (var index = 0; index < typed.Length - 1; index++)
+            if (!keys[index].Equals(typed[index], StringComparison.CurrentCultureIgnoreCase)) return false;
+
+        var last = keys[typed.Length - 1];
+        var partial = typed[^1];
+        return last.Equals(partial, StringComparison.CurrentCultureIgnoreCase)
+            || (partial.Length > 1 && last.StartsWith(partial, StringComparison.CurrentCultureIgnoreCase));
     }
 
     public bool Matches(string? gesture, GestureChord chord)

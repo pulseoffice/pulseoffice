@@ -172,12 +172,13 @@ public sealed class DeckMasterEditing(IDeckScriptArguments arguments) : IDeckMas
         var template = Layout(found, layout);
         if (template.Placeholders.All(placeholder => placeholder.Role != role))
             throw new ArgumentException($"Layout '{template.Name}' has no {role} placeholder: Masters() lists the placeholders of every layout.", nameof(role));
-        target.Actions.ReplaceMaster(found with
+        using var step = target.Actions.History.BeginTransaction("placeholder-format");
+        for (var index = 0; index < template.Placeholders.Count; index++)
         {
-            Layouts = [.. found.Layouts.Select(candidate => ReferenceEquals(candidate, template)
-                ? candidate with { Stock = false, Placeholders = [.. candidate.Placeholders.Select(placeholder => placeholder.Role == role ? placeholder with { Seed = change(placeholder.Seed) } : placeholder)] }
-                : candidate)],
-        });
+            if (template.Placeholders[index].Role != role) continue;
+            var current = target.Deck.Masters.First(candidate => string.Equals(candidate.Id, found.Id, StringComparison.Ordinal));
+            target.Actions.SetPlaceholderStyle(current, template.Id, index, change);
+        }
     };
 
     private SlideMaster Master(DeckTarget target, string master)

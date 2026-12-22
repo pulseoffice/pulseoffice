@@ -109,6 +109,8 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
         {
             Text = choice.Title,
             FontSize = context.Metrics.FontSizeSmall,
+            TextWrapping = TextWrapping.Wrap,
+            MaxLines = 2,
             TextTrimming = TextTrimming.CharacterEllipsis,
             TextAlignment = TextAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Stretch,

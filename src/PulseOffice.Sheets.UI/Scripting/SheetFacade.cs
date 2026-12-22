@@ -47,10 +47,12 @@ public sealed class SheetFacade(
 
     public int ObjectCount => Read(() => Sheet()?.Objects.Count ?? 0);
 
-    public string? Read(string reference) => Read(() =>
-        Cell(reference) is { } cell && context.Workbook is { } workbook
-            ? cell.Value.IsEmpty ? string.Empty : presenter.Present(cell, workbook.Styles, workbook.NumberFormats, UnclippedWidth).Text
-            : null);
+    public string? Read(string reference) => Read(() => Cell(reference) is { } cell ? Shown(cell) : null);
+
+    private string? Shown(Cell cell) =>
+        context.Workbook is not { } workbook ? null
+        : cell.Value.IsEmpty ? string.Empty
+        : presenter.Present(cell, workbook.Styles, workbook.NumberFormats, UnclippedWidth).Text;
 
     public double Number(string reference) => Read(() =>
         Cell(reference)?.Value is { Kind: ValueKind.Number } value ? value.AsNumber() : double.NaN);
@@ -102,7 +104,7 @@ public sealed class SheetFacade(
             var line = new string?[range.End.Column - range.Start.Column + 1];
 
             for (var column = range.Start.Column; column <= range.End.Column; column++)
-                line[column - range.Start.Column] = sheet[new CellAddress(row, column)].Value.ToString();
+                line[column - range.Start.Column] = Shown(sheet[new CellAddress(row, column)]);
 
             rows.Add(line);
         }

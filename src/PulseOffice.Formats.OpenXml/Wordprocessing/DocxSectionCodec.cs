@@ -229,9 +229,12 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
             var only = main.AddNewPart<HeaderPart>();
             only.Header = new W.Header(watermarks.Paragraph(mark, style, ++context.Watermarks));
             section.Append(new W.HeaderReference { Type = W.HeaderFooterValues.Default, Id = main.GetIdOfPart(only) });
+            context.WrittenRegions.Add((true, W.HeaderFooterValues.Default));
         }
-        foreach (var (type, blocks) in Variants(content, style, context.Document))
+        var variants = Variants(content, style, context.Document);
+        foreach (var (type, blocks) in variants)
         {
+            context.WrittenRegions.Add((isHeader, type));
             var previous = context.Part;
             if (isHeader)
             {
@@ -250,6 +253,22 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
             }
 
             context.Part = previous;
+        }
+        Blank(isHeader, variants.Select(variant => variant.Type).Concat(isHeader && style.Watermark is not null && !content.Enabled ? [W.HeaderFooterValues.Default] : []).ToList(), main, context, section);
+    }
+
+    private void Blank(bool isHeader, List<W.HeaderFooterValues> written, MainDocumentPart main, DocxWriteContext context, W.SectionProperties section)
+    {
+        foreach (var (_, type) in context.WrittenRegions.Where(region => region.Header == isHeader && !written.Contains(region.Type)).ToList())
+        {
+            if (!context.BlankRegionParts.TryGetValue(isHeader, out var id))
+            {
+                OpenXmlPart part = isHeader ? main.AddNewPart<HeaderPart>() : main.AddNewPart<FooterPart>();
+                if (part is HeaderPart header) header.Header = new W.Header(new W.Paragraph());
+                else ((FooterPart)part).Footer = new W.Footer(new W.Paragraph());
+                context.BlankRegionParts[isHeader] = id = main.GetIdOfPart(part);
+            }
+            section.Append(isHeader ? new W.HeaderReference { Type = type, Id = id } : new W.FooterReference { Type = type, Id = id });
         }
     }
 
@@ -283,6 +302,7 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
                 if (watermarks.Extract(root) is { } watermark) context.Watermark ??= watermark;
                 if (!root.ChildElements.Any(child => child is W.Paragraph or W.Table or W.SdtBlock)) continue;
             }
+            if (root.ChildElements is [W.Paragraph { HasChildren: false }]) continue;
             var previous = context.Part;
             context.Part = part;
             var blocks = reader.Read(root.ChildElements, context);

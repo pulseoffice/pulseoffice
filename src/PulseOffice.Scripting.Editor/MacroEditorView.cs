@@ -140,6 +140,9 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _editor.Options.IndentationSize = 2;
         _editor.Options.EnableHyperlinks = false;
         _editor.Options.HighlightCurrentLine = true;
+        _editor.TextArea.SelectionForeground = null;
+        _editor.TextArea.SelectionBorder = null;
+        _editor.TextArea.Themed(AvaloniaEdit.Editing.TextArea.SelectionBrushProperty, AccentService.AccentSubtleKey);
         _editor.TextArea.TextEntered += OnTextEntered;
         _editor.TextArea.KeyDown += OnEditorKeyDown;
 

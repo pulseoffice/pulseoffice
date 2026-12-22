@@ -16,9 +16,48 @@ internal sealed class ShellPasteOptions
     public ShellPasteOptions(IPasteOptionsOffer offer, IDocumentWorkspace workspace, ITextCatalog texts, IIconCatalog? icons)
     {
         _offer = offer;
-        _button = new PasteOptionsButton(offer, texts, icons);
-        workspace.ActiveChanged += (_, _) => offer.Dismiss();
+        _workspace = workspace;
+        _button = new PasteOptionsButton(offer, texts, icons, Pasted);
+        _button.AttachedToVisualTree += (_, _) =>
+        {
+            workspace.ActiveChanged += OnActiveChanged;
+            offer.Changed += OnOfferChanged;
+            workspace.ContextChanged += OnContextChanged;
+        };
+        _button.DetachedFromVisualTree += (_, _) =>
+        {
+            workspace.ActiveChanged -= OnActiveChanged;
+            offer.Changed -= OnOfferChanged;
+            workspace.ContextChanged -= OnContextChanged;
+        };
     }
+
+    private void OnActiveChanged(object? sender, OpenDocument e)
+    {
+        if (Pasted()) _offer.Dismiss();
+        else _button.Follow();
+    }
+
+    private void OnOfferChanged(object? sender, EventArgs e)
+    {
+        _offeredSelection = null;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _offeredSelection = Pasted() ? Selection() : null, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void OnContextChanged(object? sender, EventArgs e)
+    {
+        if (_offeredSelection is { } offered && Pasted() && offered != Selection()) _offer.Dismiss();
+    }
+
+    private readonly IDocumentWorkspace _workspace;
+
+    private (PulseOffice.UI.Commands.SelectionKind Kind, string? Object)? _offeredSelection;
+
+    private bool Pasted() =>
+        _offer.IsOffered && _offer.History is { } history && ReferenceEquals(_workspace.Active?.History, history);
+
+    private (PulseOffice.UI.Commands.SelectionKind Kind, string? Object) Selection() =>
+        (_workspace.Context.Selection, _workspace.Context.SelectedObject);
 
     public Control View => _button;
 

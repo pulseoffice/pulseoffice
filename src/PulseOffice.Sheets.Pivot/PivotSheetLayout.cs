@@ -16,6 +16,8 @@ public sealed record PivotSheetGeometry(
     IReadOnlyList<PivotSheetRow> Rows,
     int ColumnCount)
 {
+    public int CaptionRows { get; init; }
+
     public int FirstDataRow => Body.Row + HeaderRows;
 
     public int FirstDataColumn => Body.Column + RowHeaderColumns;
@@ -60,7 +62,8 @@ public sealed class PivotSheetLayout : IPivotSheetLayout
 
         var origin = definition.Destination;
         var pageRows = definition.PageRowCount;
-        var body = new CellAddress(origin.Row + pageRows, origin.Column);
+        var captionRows = definition.In(PivotArea.Column).Any() ? 1 : 0;
+        var body = new CellAddress(origin.Row + pageRows + captionRows, origin.Column);
         var headerRows = Math.Max(definition.In(PivotArea.Column).Count(), 1);
         var rowFields = definition.In(PivotArea.Row).Count();
         var rowHeaderColumns = definition.Layout == PivotLayout.Compact ? 1 : Math.Max(rowFields, 1);
@@ -90,7 +93,7 @@ public sealed class PivotSheetLayout : IPivotSheetLayout
             if (definition.InsertBlankRows && EndsItem(table.Rows, index, rowFields)) next++;
         }
 
-        return new PivotSheetGeometry(origin, pageRows, body, headerRows, rowHeaderColumns, rows, table.Columns.Count);
+        return new PivotSheetGeometry(origin, pageRows, body, headerRows, rowHeaderColumns, rows, table.Columns.Count) { CaptionRows = captionRows };
     }
 
     public int LabelColumn(PivotSheetGeometry geometry, PivotDefinition definition, int depth)

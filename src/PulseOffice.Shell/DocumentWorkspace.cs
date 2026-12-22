@@ -9,6 +9,13 @@ public interface IPendingEditsOwner
     void CommitPendingEdits();
 }
 
+public interface ILivePendingEdits
+{
+    bool HasPendingEdits { get; }
+
+    event EventHandler? PendingEdited;
+}
+
 public sealed class OpenDocument
 {
     private readonly DocumentFileState _file;
@@ -34,7 +41,15 @@ public sealed class OpenDocument
         history.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         history.ChangedOutsideHistory += (_, _) => MarkModified();
         file.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        if (view is ILivePendingEdits live)
+            live.PendingEdited += (_, _) =>
+            {
+                PendingEdited?.Invoke(this, EventArgs.Empty);
+                Changed?.Invoke(this, EventArgs.Empty);
+            };
     }
+
+    public event EventHandler? PendingEdited;
 
     public OpenDocument CreateWindow(Control view, string title) =>
         new(Module, title, view, History, _file) { Model = Model, SuggestedExtension = SuggestedExtension };
@@ -86,7 +101,7 @@ public sealed class OpenDocument
 
     public string? Path => _file.Path;
 
-    public bool IsModified => _file.IsModified;
+    public bool IsModified => _file.IsModified || View is ILivePendingEdits { HasPendingEdits: true };
 
     public void CommitPendingEdits() => (View as IPendingEditsOwner)?.CommitPendingEdits();
 

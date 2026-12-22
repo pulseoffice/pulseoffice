@@ -289,7 +289,7 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
             if (entry.Title.Length == 0 && entry.Body.All(line => line.Text.Length == 0)) continue;
             var after = order.Count == 0 ? -1 : _deck.IndexOf(order[^1]);
             var created = _actions.InsertOutlineSlides(after,
-                [new OutlineSlide(entry.Title, [.. entry.Body.Select(line => new TextParagraph(line.Text) { BulletLevel = line.Level })])],
+                [new OutlineSlide(entry.Title, [.. entry.Body.Select(line => new TextParagraph(line.Text) { BulletLevel = line.Level })], TakesLayoutLists: true)],
                 "deck.action.editText");
             if (created.Count > 0) order.Add(created[0]);
         }

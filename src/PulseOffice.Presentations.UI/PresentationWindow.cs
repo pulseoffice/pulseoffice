@@ -713,9 +713,18 @@ public sealed class PresentationWindow : Window, IShowSteering
 
         var effect = _transitions.EffectFor(transition);
         var dur = Math.Max(120, transition.DurationMs);
+        var morph = _transitions.PlanMorph(transition, fromIndex >= 0 && fromIndex < Playlist.Count ? Playlist[fromIndex] : null, Playlist[toIndex]);
+        var entering = _back.PlaybackVisual;
+        var leaving = _front.PlaybackVisual;
 
         _animator.Run(dur, progress =>
         {
+            if (morph is not null)
+            {
+                (_front.PlaybackVisual, _back.PlaybackVisual) = _transitions.MorphVisuals(morph, progress, leaving, entering);
+                _front.InvalidateVisual();
+                _back.InvalidateVisual();
+            }
             var frame = effect.At(progress);
             _transitions.Apply(_back, frame.Incoming, Bounds.Size);
             _transitions.Apply(_front, frame.Outgoing, Bounds.Size);

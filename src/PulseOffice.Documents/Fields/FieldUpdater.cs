@@ -100,6 +100,8 @@ public interface IFieldUpdater
     DocumentEdit Update(TextDocument document, UndoStack history, FieldUpdate request);
 
     string Preview(TextDocument document, TextRun run, FieldUpdate request, DocumentPosition at);
+
+    string PreviewReference(TextDocument document, ParagraphBlock target, string format, FieldUpdate request, DocumentPosition at);
 }
 
 public sealed class FieldUpdater(IEnumerable<IFieldValueSource> sources, IDocumentReadingOrder order, IFieldRunRewriter rewriter, IDocumentOutline outline) : IFieldUpdater
@@ -148,7 +150,13 @@ public sealed class FieldUpdater(IEnumerable<IFieldValueSource> sources, IDocume
         }
     }
 
-    public string Preview(TextDocument document, TextRun run, FieldUpdate request, DocumentPosition at)
+    public string Preview(TextDocument document, TextRun run, FieldUpdate request, DocumentPosition at) =>
+        Evaluate(run, ContextAt(document, request, at)).Text;
+
+    public string PreviewReference(TextDocument document, ParagraphBlock target, string format, FieldUpdate request, DocumentPosition at) =>
+        _sources.Values.OfType<ReferenceFieldSource>().FirstOrDefault()?.Preview(target, format, ContextAt(document, request, at)) ?? target.Text;
+
+    private FieldContext ContextAt(TextDocument document, FieldUpdate request, DocumentPosition at)
     {
         var paragraphs = order.Paragraphs(document).ToList();
         var positions = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -170,10 +178,10 @@ public sealed class FieldUpdater(IEnumerable<IFieldValueSource> sources, IDocume
             }
             if (!here) continue;
             context.Offset = at.Offset;
-            return Evaluate(run, context).Text;
+            return context;
         }
         if (paragraphs.Count > 0) context.Paragraph = paragraphs[^1];
-        return Evaluate(run, context).Text;
+        return context;
     }
 
     private TextRun Evaluate(TextRun run, FieldContext context)

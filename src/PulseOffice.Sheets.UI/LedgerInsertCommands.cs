@@ -117,6 +117,8 @@ public sealed class LedgerInsertCommands(
             Address = cell.Hyperlink ?? string.Empty,
             Text = cell.Value.ToString(),
             Places = Places(workbook),
+            AcceptsReference = AcceptsReference,
+            TypedPlace = typed => TypedPlace(workbook, typed),
             CanRemove = cell.Hyperlink is not null,
             ShowsTip = true,
             Tip = cell.HyperlinkTip,
@@ -141,12 +143,30 @@ public sealed class LedgerInsertCommands(
 
     private IReadOnlyList<LinkPlace> Places(Workbook workbook)
     {
-        var sheets = workbook.Sheets.Select(sheet => new LinkPlace(sheet.Name, "#" + SheetReference(sheet.Name) + ".A1", "link.place.sheet")).ToList();
+        var sheets = workbook.Sheets.Select(SheetPlace).ToList();
         var names = workbook.DefinedNames.Where(name => name.Scope is null).OrderBy(name => name.Name, StringComparer.CurrentCulture)
             .Select(name => new LinkPlace(name.Name, "#" + name.Name, "link.place.range")).ToList();
         var places = new List<LinkPlace> { new(texts["link.place.sheets"], string.Empty, "link.place.sheet") { Selectable = false, Children = sheets } };
         if (names.Count > 0) places.Add(new LinkPlace(texts["link.place.names"], string.Empty, "link.place.range") { Selectable = false, Children = names });
         return places;
+    }
+
+    private LinkPlace SheetPlace(Worksheet sheet) =>
+        new(sheet.Name, "#" + SheetReference(sheet.Name) + ".A1", "link.place.sheet") { ReferenceBase = "#" + SheetReference(sheet.Name) + "." };
+
+    private bool AcceptsReference(string reference) =>
+        reference.Trim().Replace("$", string.Empty, StringComparison.Ordinal) is { Length: > 0 } plain
+        && PulseOffice.Sheets.Addressing.CellRange.TryParseA1(plain, out _);
+
+    private (LinkPlace Place, string Reference)? TypedPlace(Workbook workbook, string typed)
+    {
+        var split = Math.Max(typed.LastIndexOf('!'), typed.LastIndexOf('.'));
+        if (split <= 0 || split == typed.Length - 1) return null;
+        var name = typed[..split].Trim();
+        if (name.Length > 1 && name[0] == '\'' && name[^1] == '\'') name = name[1..^1].Replace("''", "'", StringComparison.Ordinal);
+        var reference = typed[(split + 1)..].Trim();
+        var sheet = workbook.Sheets.FirstOrDefault(candidate => string.Equals(candidate.Name, name, StringComparison.CurrentCultureIgnoreCase));
+        return sheet is null || !AcceptsReference(reference) ? null : (SheetPlace(sheet), reference);
     }
 
     private string SheetReference(string name) =>

@@ -17,7 +17,10 @@ public readonly record struct ElementVisual(double Opacity, double OffsetX, doub
 
     public double SlideShiftY { get; init; }
 
-    public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole && Paragraphs is null && SlideShiftX == 0 && SlideShiftY == 0;
+    public (double X, double Y)? Stretch { get; init; }
+
+    public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole && Paragraphs is null && SlideShiftX == 0 && SlideShiftY == 0
+        && Stretch is null;
 
     public ElementVisual OfParagraph(int paragraph) =>
         Paragraphs is { } own && own.TryGetValue(paragraph, out var visual) ? visual : Shown;

@@ -7,7 +7,11 @@ public interface IDeckScriptInsertion
 {
     Func<DeckTarget, Slide, SlideElement> InsertImage(string path);
 
-    Func<DeckTarget, Slide, SlideElement> InsertMedia(string path);
+    PulseOffice.Scripting.ScriptFile Media(string path);
+
+    Task<MediaLook?> LookAsync(Presentation deck, PulseOffice.Scripting.ScriptFile media);
+
+    Func<DeckTarget, Slide, SlideElement> InsertMedia(PulseOffice.Scripting.ScriptFile media, MediaLook? look);
 
     Func<DeckTarget, Slide, SlideElement> InsertChart(string path, string kind);
 }
@@ -31,12 +35,13 @@ public sealed class DeckScriptInsertion(
         };
     }
 
-    public Func<DeckTarget, Slide, SlideElement> InsertMedia(string path)
-    {
-        var file = files.Media(path);
-        return (target, slide) =>
-            insertion.PlaceMedia(target, slide, file.Name, PulseOffice.UI.Controls.Objects.MediaTypes.Of(file.Name), file.Data);
-    }
+    public PulseOffice.Scripting.ScriptFile Media(string path) => files.Media(path);
+
+    public Task<MediaLook?> LookAsync(Presentation deck, PulseOffice.Scripting.ScriptFile media) =>
+        insertion.LookAsync(deck, media.Name, PulseOffice.UI.Controls.Objects.MediaTypes.Of(media.Name), media.Data);
+
+    public Func<DeckTarget, Slide, SlideElement> InsertMedia(PulseOffice.Scripting.ScriptFile media, MediaLook? look) =>
+        (target, slide) => insertion.PlaceMedia(target, slide, media.Name, PulseOffice.UI.Controls.Objects.MediaTypes.Of(media.Name), media.Data, look);
 
     public Func<DeckTarget, Slide, SlideElement> InsertChart(string path, string kind)
     {

@@ -27,8 +27,11 @@ public sealed class LedgerPartialCommands(
     ISheetRegions? regions = null,
     PulseOffice.Shell.IDocumentWorkspace? workspace = null,
     IWorkbookCheckpoints? checkpoints = null,
-    ISheetBookTransfer? transfer = null) : LedgerCommandSet(context)
+    ISheetBookTransfer? transfer = null,
+    IProtectionKeys? protectionKeys = null) : LedgerCommandSet(context)
 {
+    private readonly IProtectionKeys _protectionKeys = protectionKeys ?? new PortableProtectionKeys();
+
     private readonly ISheetBookTransfer _transfer = transfer ?? new SheetBookTransfer();
 
     private readonly ISheetRegions _regions = regions ?? new SheetRegions();
@@ -324,7 +327,7 @@ public sealed class LedgerPartialCommands(
         {
             Structure = values["structure"] is true,
             Windows = values["windows"] is true,
-            PasswordHash = password is { Length: > 0 } ? WorkbookProtection.Hash(password) : null,
+            PasswordHash = password is { Length: > 0 } ? _protectionKeys.Create(password) : null,
         });
 
         status.Report(texts[workbook.Protection.IsEnabled ? "protect.on" : "protect.off"]);

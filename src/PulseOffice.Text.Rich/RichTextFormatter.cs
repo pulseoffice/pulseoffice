@@ -172,7 +172,7 @@ public sealed class RichTextFormatter : IRichTextFormatter
             _common.Of(paragraphs.Select(p => p.LineSpacing)),
             _common.Of(paragraphs.Select(p => p.Bullet)),
             _common.Of(paragraphs.Select(p => p.BulletLevel)),
-            _common.Of(paragraphs.Select(p => p.MarginLeft ?? p.BulletLevel * 18.0)),
+            _common.Of(paragraphs.Select(p => p.EffectiveMarginLeft)),
             _common.Of(paragraphs.Select(p => p.Indent ?? 0.0)))
         {
             Direction = _common.Of(paragraphs.Select(p => p.Direction ?? Bidi.TextDirection.LeftToRight)),

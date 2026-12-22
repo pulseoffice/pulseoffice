@@ -56,6 +56,7 @@ public sealed class AgentReaderAndDestructiveToolTests
         var reader = harness.Catalog.Find("ledger_sheet_ImportPicture")!;
         var writer = harness.Catalog.Find("ledger_sheet_ExportPdf")!;
         var arguments = new AgentArguments(new JsonObject { ["path"] = "/tmp/x" });
+        harness.Files.Existing.Add("/tmp/x");
 
         Assert.Equal(AgentAccessLevel.Files, reader.Access);
         Assert.False(reader.Annotations.Destructive);

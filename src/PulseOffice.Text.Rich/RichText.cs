@@ -256,6 +256,12 @@ public sealed record TextParagraph(string Text)
 
     public double? MarginLeft { get; init; }
 
+    public const double LevelStepPoints = 18;
+
+    public double LevelMarginPoints(int level) => Math.Max(0, level) * LevelStepPoints;
+
+    public double EffectiveMarginLeft => MarginLeft ?? LevelMarginPoints(BulletLevel);
+
     public double? Indent { get; init; }
 
     public IReadOnlyList<TextRun> Runs { get; init; } = [];

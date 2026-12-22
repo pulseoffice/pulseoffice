@@ -8,7 +8,14 @@ public sealed record EmptySection(string Name, string? Id, string? BeforeSlideId
 
 public sealed record OrderedSection(string Name, string? Id, IReadOnlyList<Slide> Slides);
 
-public sealed class SlideSections
+public interface ISlideSections
+{
+    IReadOnlyList<OrderedSection> Ordered(Presentation deck);
+
+    Slide? StartOf(IReadOnlyList<Slide> slides, Slide slide);
+}
+
+public sealed class SlideSections : ISlideSections
 {
     public IReadOnlyList<DeckSection> Group(IReadOnlyList<Slide> slides)
     {

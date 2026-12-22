@@ -42,6 +42,18 @@ public sealed class OutlineDeckBuilder(ISlideFactory slides) : IOutlineDeckBuild
     private void Set(Slide slide, PlaceholderRole role, IReadOnlyList<TextParagraph> paragraphs)
     {
         if (slide.Placeholder(role) is not { } placeholder) return;
-        slide.Replace(placeholder with { Text = placeholder.Text with { Paragraphs = [.. paragraphs] } });
+        var seed = placeholder.Text.Paragraphs.Count > 0 ? placeholder.Text.Paragraphs[0] : new TextParagraph(string.Empty);
+        slide.Replace(placeholder with
+        {
+            Text = placeholder.Text with
+            {
+                Paragraphs = [.. paragraphs.Select(paragraph => seed with
+                {
+                    Text = paragraph.Text,
+                    Runs = paragraph.Runs,
+                    BulletLevel = paragraph.BulletLevel,
+                })],
+            },
+        });
     }
 }

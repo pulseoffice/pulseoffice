@@ -236,6 +236,9 @@ public sealed class CommandSurfaceFactory(
 
     public CommandDefinition? FindCommand(string id) => registry.Find(new CommandId(id));
 
+    public string GestureText(string id) =>
+        PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Parse(FindCommand(id)?.DefaultGesture)?.Display() ?? string.Empty;
+
     private static Control GroupHeader(string title) => new MenuItem
     {
         Focusable = false,

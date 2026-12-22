@@ -27,6 +27,6 @@ public sealed class Round354ExcelShortcutTests
 
         Assert.Contains("Ctrl+Alt+V", paste.Single(command => command.Id.Value == "ledger.clipboard.pasteSpecial").SecondaryGestures);
         Assert.Contains("Shift+F3", functions.Single(command => command.Id.Value == "ledger.formula.wizard").SecondaryGestures);
-        Assert.Equal("Ctrl+G", tools.Single(command => command.Id.Value == "ledger.worksheet.goTo").DefaultGesture);
+        Assert.Equal("Ctrl+G", tools.Single(command => command.Id.Value == "ledger.edit.goToReference").DefaultGesture);
     }
 }

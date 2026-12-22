@@ -4,7 +4,7 @@ using PulseOffice.Printing;
 
 namespace PulseOffice.Shell;
 
-public sealed record TemplateEntry(string Path, string Name, ModuleKind Module, DateTime Modified, string? Category = null);
+public sealed record TemplateEntry(string Path, string Name, ModuleKind Module, DateTime Modified, string? Category = null, bool BuiltIn = false);
 
 public interface ITemplateLibrary
 {
@@ -25,6 +25,7 @@ public sealed class TemplateLibrary(
     IDocumentOperationsCatalog operations,
     Settings.IUserDataPaths paths,
     IRecentDocuments recent,
+    IBuiltInTemplates builtIns,
     ILogger<TemplateLibrary> logger) : ITemplateLibrary
 {
     public const int PreviewCapacity = 64;
@@ -52,14 +53,16 @@ public sealed class TemplateLibrary(
             var files = stored.Concat(recent.Items
                 .Where(item => IsTemplate(item.Path) && File.Exists(item.Path) && known.Add(System.IO.Path.GetFullPath(item.Path)))
                 .Select(item => (Path: item.Path, Category: (string?)null)));
-            return [.. files
+            var bundled = builtIns.Files().Select(file => new TemplateEntry(
+                file.Path, builtIns.TitleOf(file.Path), file.Module, File.GetLastWriteTime(file.Path), builtIns.Category, BuiltIn: true));
+            return [.. bundled.Concat(files
                 .Select(file => (file.Path, file.Category, Module: ModuleFor(file.Path)))
                 .Where(found => found.Module is not null)
                 .Select(found => new TemplateEntry(
                     found.Path, System.IO.Path.GetFileNameWithoutExtension(found.Path), found.Module!.Module, File.GetLastWriteTime(found.Path),
                     found.Category))
                 .OrderBy(entry => entry.Category ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)];
+                .ThenBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase))];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -70,7 +73,8 @@ public sealed class TemplateLibrary(
 
     public IDocumentOperations? ModuleFor(string path) =>
         operations.All.FirstOrDefault(module => ExtensionsOf(module).Any(extension =>
-            string.Equals(System.IO.Path.GetExtension(path), "." + extension, StringComparison.OrdinalIgnoreCase)));
+            string.Equals(System.IO.Path.GetExtension(path), "." + extension, StringComparison.OrdinalIgnoreCase)))
+        ?? (builtIns.ModuleOf(path) is { } bundled ? operations.All.FirstOrDefault(module => module.Module == bundled) : null);
 
     public bool IsTemplate(string path) => !string.IsNullOrEmpty(path) && ModuleFor(path) is not null;
 

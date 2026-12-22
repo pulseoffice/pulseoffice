@@ -368,7 +368,10 @@ public sealed class LedgerPivotCommands(
             : Describe(result.Diagnostics[0]), result.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
 
         if (result.Succeeded && workbook.Sheets.ToList().FindIndex(target => target.Name == destinationSheet) is var destination and >= 0)
+        {
             Context.SelectSheet(destination);
+            Context.SelectRange(CellRange.Single(definition.Destination));
+        }
 
         Context.RequestRefresh();
         return result.Succeeded ? definition.Id : null;

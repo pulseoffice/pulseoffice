@@ -1,6 +1,7 @@
 using PulseOffice.Formats;
 using DocumentFormat.OpenXml;
 using PulseOffice.Presentations;
+using System.Xml.Linq;
 using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
@@ -9,31 +10,45 @@ public sealed class PptxTransitionMapper
 {
     private const int LongestTimingMs = 3_600_000;
 
-    private readonly IReadOnlyList<PptxTransitionEffect> _effects;
-    private readonly INativeTransitionTable _natives;
+    private const string PMain = "http://schemas.openxmlformats.org/presentationml/2006/main";
 
-    public PptxTransitionMapper() : this(new NativeTransitionTable())
+    private const string P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
+
+    private const string P15 = "http://schemas.microsoft.com/office/powerpoint/2012/main";
+
+    private const string P159 = "http://schemas.microsoft.com/office/powerpoint/2015/09/main";
+
+    private readonly INativeTransitionTable _natives;
+    private readonly ITransitionFamilies _families;
+
+    private readonly IReadOnlyList<(string Prefix, string Uri)> _namespaces = [("p", PMain), ("p14", P14), ("p15", P15), ("p159", P159)];
+
+    private readonly IReadOnlyList<(string Element, string Attribute, string Value)> _defaults =
+    [
+        ("p:split", "orient", "horz"), ("p:split", "dir", "out"), ("p:zoom", "dir", "out"),
+        ("p:blinds", "dir", "horz"), ("p:checker", "dir", "horz"), ("p:comb", "dir", "horz"), ("p:randomBar", "dir", "horz"),
+        ("p:push", "dir", "l"), ("p:wipe", "dir", "l"), ("p:cover", "dir", "l"), ("p:pull", "dir", "l"), ("p:strips", "dir", "lu"),
+        ("p:wheel", "spokes", "4"), ("p14:wheelReverse", "spokes", "4"), ("p14:ripple", "dir", "center"),
+        ("p14:prism", "dir", "l"), ("p14:prism", "isContent", "0"), ("p14:prism", "isInverted", "0"),
+        ("p14:vortex", "dir", "l"), ("p14:pan", "dir", "l"), ("p14:glitter", "dir", "l"), ("p14:glitter", "pattern", "diamond"),
+        ("p14:switch", "dir", "r"), ("p14:flip", "dir", "r"), ("p14:gallery", "dir", "l"), ("p14:ferris", "dir", "l"),
+        ("p14:conveyor", "dir", "l"), ("p14:doors", "dir", "vert"), ("p14:window", "dir", "vert"), ("p14:warp", "dir", "in"),
+        ("p14:flythrough", "dir", "in"), ("p14:shred", "dir", "in"), ("p14:shred", "pattern", "strip"), ("p14:reveal", "dir", "l"),
+        ("p15:prstTrans", "invX", "0"),
+    ];
+
+    public PptxTransitionMapper() : this(new NativeTransitionTable(), new TransitionFamilies())
     {
     }
 
-    public PptxTransitionMapper(INativeTransitionTable natives)
+    public PptxTransitionMapper(INativeTransitionTable natives) : this(natives, new TransitionFamilies())
+    {
+    }
+
+    public PptxTransitionMapper(INativeTransitionTable natives, ITransitionFamilies families)
     {
         _natives = natives;
-        var directions = new TransitionDirections();
-        _effects =
-        [
-            new FadeTransition(TransitionKind.Reveal, throughBlack: true),
-            new FadeTransition(TransitionKind.Fade, throughBlack: false),
-            new FadeTransition(TransitionKind.Morph, throughBlack: false),
-            new PlainTransition<P.CutTransition>(TransitionKind.Cut, () => new P.CutTransition()),
-            new PlainTransition<P.DissolveTransition>(TransitionKind.Dissolve, () => new P.DissolveTransition()),
-            new SlidingTransition<P.PushTransition>(TransitionKind.Push, directions, (t, d) => t.Direction = d, t => t.Direction),
-            new SlidingTransition<P.WipeTransition>(TransitionKind.Wipe, directions, (t, d) => t.Direction = d, t => t.Direction),
-            new LetteredTransition<P.CoverTransition>(TransitionKind.Cover, directions, (t, d) => t.Direction = d, t => t.Direction?.Value),
-            new LetteredTransition<P.PullTransition>(TransitionKind.Uncover, directions, (t, d) => t.Direction = d, t => t.Direction?.Value),
-            new PlainTransition<P.SplitTransition>(TransitionKind.Split, () => new P.SplitTransition { Orientation = P.DirectionValues.Vertical }),
-            new PlainTransition<P.ZoomTransition>(TransitionKind.Zoom, () => new P.ZoomTransition { Direction = P.TransitionInOutDirectionValues.In }),
-        ];
+        _families = families;
     }
 
     public P.Transition? ToTransition(SlideTransition transition)
@@ -61,86 +76,30 @@ public sealed class PptxTransitionMapper
             element.AdvanceOnClick = transition.Advance != AdvanceMode.TriggerOnly;
         }
 
-        if (!transition.IsNone) element.Append(Effect(transition));
+        if (!transition.IsNone)
+        {
+            var effect = EffectXml(transition);
+            if (Namespace(effect) == PMain) ReplaceEffect(element, effect);
+            else element.Append(new P.FadeTransition());
+        }
         return element;
     }
 
     public bool ReachesOoxml(SlideTransition transition) =>
         transition.CurrentNative is not { Format: NativeTransition.Odf } native || _natives.OoxmlFor(native.Payload) is not null;
 
-    private string? NativeXml(SlideTransition transition) => transition.CurrentNative switch
-    {
-        { Format: NativeTransition.Ooxml } native => native.Payload,
-        { Format: NativeTransition.Odf } native => _natives.OoxmlFor(native.Payload),
-        _ => null,
-    };
-
-    private void ReplaceEffect(P.Transition transition, string xml)
-    {
-        foreach (var effect in transition.ChildElements.Where(IsEffect).ToList())
-            effect.Remove();
-        var holder = new P.Transition($"<p:transition xmlns:p=\"{PMain}\">{xml}</p:transition>");
-        transition.PrependChild(holder.FirstChild!.CloneNode(true));
-    }
-
-    private bool IsEffect(OpenXmlElement element) =>
-        element is not (P.SoundAction or P.ExtensionListWithModification) && element.LocalName != "extLst";
-
-    private string? NativeEffect(P.Slide? slide)
-    {
-        var transition = slide?.Descendants<AlternateContentChoice>().SelectMany(choice => choice.Elements<P.Transition>()).FirstOrDefault()
-            ?? Find(slide);
-        return transition?.ChildElements.FirstOrDefault(IsEffect) is { } effect
-            ? System.Xml.Linq.XElement.Parse(Qualified(effect)).ToString(System.Xml.Linq.SaveOptions.DisableFormatting)
-            : null;
-    }
-
-    private bool Standardized(string native) =>
-        _effects.Any(effect => System.Xml.Linq.XElement.Parse(Qualified(effect.Build(TransitionDirection.None))).Name == System.Xml.Linq.XElement.Parse(native).Name);
-
-    private string Standard(SlideTransition transition) => Qualified(Effect(transition));
-
-    private string Qualified(OpenXmlElement effect)
-    {
-        var clone = effect.CloneNode(true);
-        if (clone.LookupNamespace(clone.Prefix) is null)
-            clone.AddNamespaceDeclaration(clone.Prefix, clone.NamespaceUri);
-        return clone.OuterXml;
-    }
-
-    private OpenXmlElement Effect(SlideTransition transition) =>
-        (_effects.FirstOrDefault(effect => effect.Kind == transition.Kind) ?? _effects[0]).Build(transition.Direction);
-
-    public P.Transition? Find(P.Slide? slide) =>
-        slide?.GetFirstChild<P.Transition>()
-        ?? slide?.Elements<AlternateContent>().SelectMany(content => content.Elements<AlternateContentFallback>()).SelectMany(fallback => fallback.Elements<P.Transition>()).FirstOrDefault()
-        ?? slide?.Descendants<P.Transition>().LastOrDefault();
-
-    private const string PMain = "http://schemas.openxmlformats.org/presentationml/2006/main";
-
-    private const string P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
-
-    private const string P15 = "http://schemas.microsoft.com/office/powerpoint/2012/main";
-
-    private const string P159 = "http://schemas.microsoft.com/office/powerpoint/2015/09/main";
-
-    private readonly IReadOnlyList<(string Prefix, string Uri)> _extensions = [("p14", P14), ("p15", P15), ("p159", P159)];
-
-    private string StandardMorph => $"<p159:morph xmlns:p159=\"{P159}\" option=\"byObject\"/>";
-
     public void Append(P.Slide slide, SlideTransition transition)
     {
         if (ToTransition(transition) is not { } fallback) return;
 
         var choice = (P.Transition)fallback.CloneNode(true);
-        var native = NativeXml(transition) ?? (transition.Kind == TransitionKind.Morph ? StandardMorph : null);
         var required = "p14";
-        if (native is not null)
+        if (!transition.IsNone)
         {
+            var native = EffectXml(transition);
             ReplaceEffect(choice, native);
-            var space = System.Xml.Linq.XElement.Parse(native).Name.NamespaceName;
-            if (space == PMain) ReplaceEffect(fallback, native);
-            required = _extensions.FirstOrDefault(extension => extension.Uri == space).Prefix ?? required;
+            var space = Namespace(native);
+            required = space == PMain ? required : _namespaces.First(entry => entry.Uri == space).Prefix;
         }
         choice.SetAttribute(new OpenXmlAttribute("p14", "dur", P14,
             Math.Max(1, transition.DurationMs).ToString(System.Globalization.CultureInfo.InvariantCulture)));
@@ -148,13 +107,16 @@ public sealed class PptxTransitionMapper
         slide.AddNamespaceDeclaration("mc", "http://schemas.openxmlformats.org/markup-compatibility/2006");
         slide.AddNamespaceDeclaration("p14", P14);
         if (required != "p14")
-            slide.AddNamespaceDeclaration(required, _extensions.First(extension => extension.Prefix == required).Uri);
+            slide.AddNamespaceDeclaration(required, _namespaces.First(entry => entry.Prefix == required).Uri);
         slide.Append(new AlternateContent(
             new AlternateContentChoice(choice) { Requires = required },
             new AlternateContentFallback(fallback)));
     }
 
-    private bool IsMorph(string native) => System.Xml.Linq.XElement.Parse(native).Name == System.Xml.Linq.XName.Get("morph", P159);
+    public P.Transition? Find(P.Slide? slide) =>
+        slide?.GetFirstChild<P.Transition>()
+        ?? slide?.Elements<AlternateContent>().SelectMany(content => content.Elements<AlternateContentFallback>()).SelectMany(fallback => fallback.Elements<P.Transition>()).FirstOrDefault()
+        ?? slide?.Descendants<P.Transition>().LastOrDefault();
 
     public SlideTransition? FromSlide(P.Slide? slide)
     {
@@ -164,12 +126,16 @@ public sealed class PptxTransitionMapper
             .Select(element => element.GetAttributes().FirstOrDefault(a => a.LocalName == "dur" && a.NamespaceUri == P14).Value)
             .FirstOrDefault(value => value is not null);
 
-        if (NativeEffect(slide) is { } morph && IsMorph(morph))
-            transition = _natives.Key(morph) == _natives.Key(StandardMorph)
-                ? transition with { Kind = TransitionKind.Morph, Direction = TransitionDirection.None }
-                : transition with { Kind = TransitionKind.Morph, Direction = TransitionDirection.None, Native = new NativeTransition(NativeTransition.Ooxml, morph, TransitionKind.Morph, TransitionDirection.None) };
-        else if (NativeEffect(slide) is { } native && _natives.Key(native) != _natives.Key(Standard(transition)) && (_natives.Knows(native) || !Standardized(native)))
-            transition = transition with { Native = new NativeTransition(NativeTransition.Ooxml, native, transition.Kind, transition.Direction) };
+        if (NativeEffect(slide) is { } native && Match(native) is { } read)
+        {
+            transition = transition with { Kind = read.Kind, Direction = read.Direction };
+            if (_natives.Key(native) != _natives.Key(StandardXml(transition)))
+                transition = transition with { Native = new NativeTransition(NativeTransition.Ooxml, native, read.Kind, read.Direction) };
+        }
+        else if (NativeEffect(slide) is { } unknown)
+        {
+            transition = transition with { Native = new NativeTransition(NativeTransition.Ooxml, unknown, transition.Kind, transition.Direction) };
+        }
 
         return int.TryParse(exact, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var ms) && ms > 0
             ? transition with { DurationMs = Math.Min(ms, LongestTimingMs) }
@@ -180,7 +146,10 @@ public sealed class PptxTransitionMapper
     {
         if (transition is null) return null;
 
-        var (kind, direction) = Read(transition);
+        var effect = transition.ChildElements.FirstOrDefault(IsEffect);
+        var (kind, direction) = effect is null
+            ? (TransitionKind.None, TransitionDirection.None)
+            : Match(Qualified(effect)) ?? (TransitionKind.Fade, TransitionDirection.None);
 
         return new SlideTransition
         {
@@ -204,76 +173,94 @@ public sealed class PptxTransitionMapper
         };
     }
 
-    private (TransitionKind, TransitionDirection) Read(P.Transition transition) =>
-        !transition.ChildElements.Any(IsEffect) ? (TransitionKind.None, TransitionDirection.None) : transition.ChildElements
-            .Select(child => _effects.Select(effect => effect.Read(child)).FirstOrDefault(read => read is not null))
-            .FirstOrDefault(read => read is not null)
-        ?? (TransitionKind.Fade, TransitionDirection.None);
-}
+    private string EffectXml(SlideTransition transition) => NativeXml(transition) ?? StandardXml(transition);
 
-internal sealed class TransitionDirections
-{
-    public TokenMap<TransitionDirection> Letters { get; } = new(TransitionDirection.None, "l",
-        (TransitionDirection.Left, "l"), (TransitionDirection.Right, "r"), (TransitionDirection.Up, "u"), (TransitionDirection.Down, "d"));
-
-    public OoxmlValueMap<TransitionDirection, P.TransitionSlideDirectionValues> Slides { get; } =
-        new(TransitionDirection.None, P.TransitionSlideDirectionValues.Left,
-            (TransitionDirection.Left, P.TransitionSlideDirectionValues.Left), (TransitionDirection.Right, P.TransitionSlideDirectionValues.Right),
-            (TransitionDirection.Up, P.TransitionSlideDirectionValues.Up), (TransitionDirection.Down, P.TransitionSlideDirectionValues.Down));
-}
-
-internal abstract class PptxTransitionEffect(TransitionKind kind)
-{
-    public TransitionKind Kind => kind;
-
-    public abstract OpenXmlElement Build(TransitionDirection direction);
-
-    public abstract (TransitionKind, TransitionDirection)? Read(OpenXmlElement element);
-}
-
-internal sealed class FadeTransition(TransitionKind kind, bool throughBlack) : PptxTransitionEffect(kind)
-{
-    public override OpenXmlElement Build(TransitionDirection direction) =>
-        throughBlack ? new P.FadeTransition { ThroughBlack = true } : new P.FadeTransition();
-
-    public override (TransitionKind, TransitionDirection)? Read(OpenXmlElement element) =>
-        element is P.FadeTransition fade && (fade.ThroughBlack?.Value == true) == throughBlack ? (Kind, TransitionDirection.None) : null;
-}
-
-internal sealed class PlainTransition<T>(TransitionKind kind, Func<T> create) : PptxTransitionEffect(kind) where T : OpenXmlElement
-{
-    public override OpenXmlElement Build(TransitionDirection direction) => create();
-
-    public override (TransitionKind, TransitionDirection)? Read(OpenXmlElement element) =>
-        element is T ? (Kind, TransitionDirection.None) : null;
-}
-
-internal sealed class SlidingTransition<T>(TransitionKind kind, TransitionDirections directions, Action<T, EnumValue<P.TransitionSlideDirectionValues>> set, Func<T, EnumValue<P.TransitionSlideDirectionValues>?> get)
-    : PptxTransitionEffect(kind) where T : OpenXmlElement, new()
-{
-    public override OpenXmlElement Build(TransitionDirection direction)
+    private string? NativeXml(SlideTransition transition) => transition.CurrentNative switch
     {
-        var element = new T();
-        set(element, directions.Slides.Sdk(direction));
-        return element;
+        { Format: NativeTransition.Ooxml } native => native.Payload,
+        { Format: NativeTransition.Odf } native => _natives.OoxmlFor(native.Payload),
+        _ => null,
+    };
+
+    private string StandardXml(SlideTransition transition)
+    {
+        var family = _families.Find(transition.Kind) is { Kind: not TransitionKind.None } found ? found : _families.Find(TransitionKind.Fade)!;
+        var form = family.Form(transition.Direction);
+        var element = new XElement(Name(form.Element));
+        foreach (var (name, value) in form.Attributes)
+            element.Add(new XAttribute(name, value));
+        element.Add(new XAttribute(XNamespace.Xmlns + Prefix(form.Element), element.Name.NamespaceName));
+        return element.ToString(SaveOptions.DisableFormatting);
     }
 
-    public override (TransitionKind, TransitionDirection)? Read(OpenXmlElement element) =>
-        element is T typed
-            ? (Kind, get(typed)?.Value is { } value ? directions.Slides.Model(value) : TransitionDirection.None)
+    private (TransitionKind Kind, TransitionDirection Direction)? Match(string xml)
+    {
+        var element = XElement.Parse(xml);
+        var candidates = _families.All
+            .Where(family => family.Kind != TransitionKind.None)
+            .SelectMany(family => family.Forms.Select(form => (family.Kind, form)))
+            .Where(entry => Name(entry.form.Element) == element.Name)
+            .ToList();
+        if (candidates.Count == 0) return null;
+        var actual = Attributes(element, candidates[0].form.Element);
+        var best = candidates
+            .Select(entry => (entry, misses: entry.form.Attributes.Count(attribute => !actual.TryGetValue(attribute.Name, out var value) || value != attribute.Value),
+                hits: entry.form.Attributes.Count(attribute => actual.TryGetValue(attribute.Name, out var value) && value == attribute.Value)))
+            .OrderBy(score => score.misses)
+            .ThenByDescending(score => score.hits)
+            .ThenBy(score => Specific(score.entry.form))
+            .First();
+        return (best.entry.Kind, best.entry.form.Direction);
+    }
+
+    private int Specific(TransitionForm form) =>
+        form.Attributes.Count(attribute => !_defaults.Contains((form.Element, attribute.Name, attribute.Value)));
+
+    private Dictionary<string, string> Attributes(XElement element, string qualified)
+    {
+        var values = element.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration && attribute.Name.Namespace == XNamespace.None)
+            .ToDictionary(attribute => attribute.Name.LocalName, attribute => attribute.Value, StringComparer.Ordinal);
+        foreach (var (_, name, value) in _defaults.Where(entry => entry.Element == qualified))
+            values.TryAdd(name, value);
+        return values;
+    }
+
+    private string Prefix(string qualified) => qualified.Split(':')[0];
+
+    private XName Name(string qualified) =>
+        XName.Get(qualified.Split(':')[1], _namespaces.First(entry => entry.Prefix == Prefix(qualified)).Uri);
+
+    private string Namespace(string xml) => XElement.Parse(xml).Name.NamespaceName;
+
+    private void ReplaceEffect(P.Transition transition, string xml)
+    {
+        foreach (var effect in transition.ChildElements.Where(IsEffect).ToList())
+            effect.Remove();
+        var holder = new P.Transition($"<p:transition xmlns:p=\"{PMain}\">{xml}</p:transition>");
+        var added = holder.FirstChild!.CloneNode(true);
+        foreach (var (prefix, uri) in _namespaces)
+            if (added.NamespaceDeclarations.Any(declaration => declaration.Key == prefix && declaration.Value == uri))
+                added.RemoveNamespaceDeclaration(prefix);
+        transition.PrependChild(added);
+    }
+
+    private bool IsEffect(OpenXmlElement element) =>
+        element is not (P.SoundAction or P.ExtensionListWithModification) && element.LocalName != "extLst";
+
+    private string? NativeEffect(P.Slide? slide)
+    {
+        var transition = slide?.Descendants<AlternateContentChoice>().SelectMany(choice => choice.Elements<P.Transition>()).FirstOrDefault()
+            ?? Find(slide);
+        return transition?.ChildElements.FirstOrDefault(IsEffect) is { } effect
+            ? XElement.Parse(Qualified(effect)).ToString(SaveOptions.DisableFormatting)
             : null;
-}
-
-internal sealed class LetteredTransition<T>(TransitionKind kind, TransitionDirections directions, Action<T, string> set, Func<T, string?> get)
-    : PptxTransitionEffect(kind) where T : OpenXmlElement, new()
-{
-    public override OpenXmlElement Build(TransitionDirection direction)
-    {
-        var element = new T();
-        set(element, directions.Letters.Token(direction));
-        return element;
     }
 
-    public override (TransitionKind, TransitionDirection)? Read(OpenXmlElement element) =>
-        element is T typed ? (Kind, directions.Letters.Value(get(typed))) : null;
+    private string Qualified(OpenXmlElement effect)
+    {
+        var clone = effect.CloneNode(true);
+        if (clone.LookupNamespace(clone.Prefix) is null)
+            clone.AddNamespaceDeclaration(clone.Prefix, clone.NamespaceUri);
+        return clone.OuterXml;
+    }
 }

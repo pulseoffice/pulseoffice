@@ -304,7 +304,7 @@ public sealed class FormulaParser : IFormulaParser
 
             if (Functions.Contains(word))
             {
-                if (_vocabulary.LimitFunctions.Contains(word) && _position < _tokens.Count && _tokens[_position] is { Kind: TokenKind.Script, Text: "_" })
+                if (_vocabulary.LimitFunctions.Contains(word) && _position < _tokens.Count && LimitOf(_tokens[_position]) == "_")
                 {
                     _position++;
                     var limit = ParseTerm() ?? MathRow.Empty;

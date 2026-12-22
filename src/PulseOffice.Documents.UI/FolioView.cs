@@ -111,6 +111,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         _canvas.PointerPlaced += (_, _) => FocusDocument();
         _canvas.MenuRequested += (_, _) => services.Menus.Open(editor, _canvas, FocusDocument, _canvas.MenuOverText);
         _canvas.RegionRequested += (_, offer) => AddRegion(offer);
+        _canvas.RegionEntered += (_, offer) => EditRegion(offer);
         _canvas.DirectCursorRequested += (_, target) => PlaceDirectCursor(target);
         _canvas.ObjectActivated += async (_, _) =>
         {
@@ -155,7 +156,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     public FolioRulers Rulers => _rulers;
 
-    private void AddRegion(RegionOffer offer)
+    public void AddRegion(RegionOffer offer)
     {
         if (offer.Page >= _editor.Layout.Pages.Count || _editor.Gate.RefusesDocumentEdit()) return;
         if (offer.Existing)
@@ -172,6 +173,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
             return;
         }
         SetRegion(offer, true);
+        EditRegion(offer);
     }
 
     private void SetRegion(RegionOffer offer, bool enabled)

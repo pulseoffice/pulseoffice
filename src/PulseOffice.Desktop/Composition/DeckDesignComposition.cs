@@ -87,6 +87,7 @@ internal static class DeckDesignComposition
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonThumbnailPainter, PulseOffice.Presentations.UI.Design.LayoutThumbnailPainter>();
         services.AddSingleton<PulseOffice.Presentations.UI.Design.DeckLayoutCommands>();
         services.AddSingleton(_ => new PulseOffice.Presentations.UI.TransitionStage());
+        services.AddSingleton<PulseOffice.Presentations.ITransitionFamilies, PulseOffice.Presentations.TransitionFamilies>();
         services.AddSingleton<PulseOffice.Presentations.ITransitionCatalog, PulseOffice.Presentations.TransitionCatalog>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationTimeline, PulseOffice.Presentations.AnimationTimeline>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationOrdering, PulseOffice.Presentations.AnimationOrdering>();

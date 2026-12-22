@@ -101,6 +101,7 @@ public sealed class AutosaveCoordinator : IDisposable
             history.Changed += changed;
             history.ChangedOutsideHistory += changed;
             _watched[history] = changed;
+            document.PendingEdited += (_, _) => _schedule.Changed(history, _time.GetUtcNow());
             if (document.IsModified) _schedule.Changed(history, now);
         }
     }

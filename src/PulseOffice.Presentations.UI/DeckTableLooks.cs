@@ -25,6 +25,7 @@ public sealed class DeckTableLooks : IDeckTableLooks
         var rows = table.Snapshot.Rows.Count;
         var columns = table.Snapshot.Columns.Count;
         var line = new TableBorderLine(Hex(look.BorderColor), look.BorderWidth);
+        var headerRule = look.HeaderFill is null ? line with { WidthPoints = look.BorderWidth * 3 } : line;
         var first = headerRow ? TableCellFormat.HeaderRow : 0;
         var formats = new List<TableCellFormat>();
         for (var row = first; row < rows; row++)
@@ -44,8 +45,8 @@ public sealed class DeckTableLooks : IDeckTableLooks
                         FillHex = fill is { } colour ? Hex(colour) : null,
                         TextHex = (header ? look.HeaderInk : look.BodyInk) is { } ink ? Hex(ink) : null,
                         Bold = header ? look.HeaderBold : banding.Emphasizes(row, column, rows, columns),
-                        Top = look.InnerLines || opening ? line : null,
-                        Bottom = look.InnerLines || closing ? line : null,
+                        Top = row == 0 && headerRow ? headerRule : look.InnerLines || opening ? line : null,
+                        Bottom = header ? headerRule : look.InnerLines || closing ? line : null,
                         Left = look.InnerLines ? line : null,
                         Right = look.InnerLines ? line : null,
                     },

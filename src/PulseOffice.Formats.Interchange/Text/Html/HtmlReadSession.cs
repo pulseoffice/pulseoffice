@@ -23,6 +23,9 @@ internal sealed class HtmlReadSession(TextDocumentAssembler assembler, ICssDecla
     private const int MaximumImageBytes = 32 * 1024 * 1024;
     private const int MaximumColumns = 1024;
     private const double DefaultVerticalPadding = 1.5;
+    private const double DefaultFontSize = 12;
+
+    private bool _ownFile;
     private const double DefaultHorizontalPadding = 2.5;
     private const double MaximumPadding = 144;
 
@@ -135,6 +138,7 @@ internal sealed class HtmlReadSession(TextDocumentAssembler assembler, ICssDecla
         var name = tag.Name;
         if (name == "head") _inHead = true;
         if (name == "title") _inTitle = true;
+        if (name == "meta" && string.Equals(tag.Attribute("name"), "generator", StringComparison.OrdinalIgnoreCase) && tag.Attribute("content") == "PulseOffice") _ownFile = true;
         if (name == "meta" && string.Equals(tag.Attribute("name"), "author", StringComparison.OrdinalIgnoreCase) && tag.Attribute("content") is { Length: > 0 } author)
             assembler.Document.Properties.Author = author;
         if (_inHead || _skipAnchor is not null || _inline.Count + _block.Count > MaximumDepth) return;
@@ -402,6 +406,14 @@ internal sealed class HtmlReadSession(TextDocumentAssembler assembler, ICssDecla
         });
     }
 
+    private double? Margin(IReadOnlyDictionary<string, string> style, string side, bool bottom)
+    {
+        if (style.GetValueOrDefault(side) is { } own) return Spacing(own);
+        var parts = style.GetValueOrDefault("margin")?.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        if (parts.Length == 0) return null;
+        return Spacing(bottom && parts.Length >= 3 ? parts[2] : parts[0]);
+    }
+
     private double? Spacing(string? value) => css.Points(value) is { } points ? Math.Max(0, points) : null;
 
     private int Number(string? value, int fallback = 1) => int.TryParse(value, out var number) ? Math.Clamp(number, fallback, 1000) : fallback;
@@ -646,8 +658,8 @@ internal sealed class HtmlReadSession(TextDocumentAssembler assembler, ICssDecla
             MarginLeft = Spacing(style.GetValueOrDefault("margin-left")),
             MarginRight = Spacing(style.GetValueOrDefault("margin-right")),
             Indent = css.Points(style.GetValueOrDefault("text-indent")),
-            SpaceBefore = Spacing(style.GetValueOrDefault("margin-top")),
-            SpaceAfter = Spacing(style.GetValueOrDefault("margin-bottom")),
+            SpaceBefore = Margin(style, "margin-top", false),
+            SpaceAfter = Margin(style, "margin-bottom", true) ?? (tag.Name == "p" && !_ownFile ? DefaultFontSize : null),
             PageBreakBefore = style.GetValueOrDefault("page-break-before") is "always" || style.GetValueOrDefault("break-before") is "page" ? true : null,
             KeepWithNext = style.GetValueOrDefault("page-break-after") is "avoid" || style.GetValueOrDefault("break-after") is "avoid" ? true : null,
             KeepTogether = style.GetValueOrDefault("page-break-inside") is "avoid" || style.GetValueOrDefault("break-inside") is "avoid" ? true : null,

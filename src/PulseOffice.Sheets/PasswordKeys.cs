@@ -9,11 +9,28 @@ public abstract class PasswordKey
     public const string OoxmlPrefix = "ooxml:";
     public const string OoxmlLegacyPrefix = "ooxml-legacy:";
     public const string OdfPrefix = "odf:";
+    public const string PairPrefix = "keys:";
+    private const char PairSeparator = '|';
 
     public abstract bool Matches(string password);
 
+    public static string Pair(string odfKey, string ooxmlKey) => PairPrefix + odfKey + PairSeparator + ooxmlKey;
+
+    public static string? ForOdf(string? hash) => SplitPair(hash) is { } pair ? pair.Odf : hash;
+
+    public static string? ForOoxml(string? hash) => SplitPair(hash) is { } pair ? pair.Ooxml : hash;
+
+    private static (string Odf, string Ooxml)? SplitPair(string? hash)
+    {
+        if (hash is null || !hash.StartsWith(PairPrefix, StringComparison.Ordinal)) return null;
+        var body = hash[PairPrefix.Length..];
+        var split = body.IndexOf(PairSeparator, StringComparison.Ordinal);
+        return split < 0 ? (body, string.Empty) : (body[..split], body[(split + 1)..]);
+    }
+
     public static PasswordKey Parse(string hash) =>
-        hash.StartsWith(OoxmlLegacyPrefix, StringComparison.Ordinal) ? new LegacyExcelKey(hash[OoxmlLegacyPrefix.Length..])
+        SplitPair(hash) is { } pair ? Parse(pair.Odf)
+        : hash.StartsWith(OoxmlLegacyPrefix, StringComparison.Ordinal) ? new LegacyExcelKey(hash[OoxmlLegacyPrefix.Length..])
         : hash.StartsWith(OoxmlPrefix, StringComparison.Ordinal) ? AgileExcelKey.From(hash[OoxmlPrefix.Length..])
         : hash.StartsWith(OdfPrefix, StringComparison.Ordinal) ? OdfDigestKey.From(hash[OdfPrefix.Length..])
         : new NativeKey(hash);
@@ -73,9 +90,13 @@ public sealed class AgileExcelKey(string algorithm, int spinCount, byte[] salt, 
 
     public override bool Matches(string password)
     {
-        using var algorithmInstance = Create();
-        if (algorithmInstance is null) return false;
+        using var algorithmInstance = Create(algorithm);
+        return algorithmInstance is not null
+            && CryptographicOperations.FixedTimeEquals(Spin(algorithmInstance, salt, password, spinCount), hash);
+    }
 
+    public static byte[] Spin(HashAlgorithm algorithmInstance, byte[] salt, string password, int spinCount)
+    {
         var current = algorithmInstance.ComputeHash([.. salt, .. Encoding.Unicode.GetBytes(password)]);
         var buffer = new byte[current.Length + 4];
         for (var iteration = 0; iteration < spinCount; iteration++)
@@ -85,10 +106,10 @@ public sealed class AgileExcelKey(string algorithm, int spinCount, byte[] salt, 
             current = algorithmInstance.ComputeHash(buffer);
         }
 
-        return CryptographicOperations.FixedTimeEquals(current, hash);
+        return current;
     }
 
-    private HashAlgorithm? Create() => algorithm.ToUpperInvariant() switch
+    private static HashAlgorithm? Create(string algorithm) => algorithm.ToUpperInvariant() switch
     {
         "SHA-512" => SHA512.Create(),
         "SHA-384" => SHA384.Create(),

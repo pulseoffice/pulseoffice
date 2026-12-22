@@ -88,6 +88,7 @@ public sealed class OdfProtectionMapper
 
     public void Key(XElement element, string? hash)
     {
+        hash = PasswordKey.ForOdf(hash);
         if (hash is not { Length: > 0 } || hash == Unreadable) return;
         if (hash.StartsWith(PasswordKey.OdfPrefix, StringComparison.Ordinal))
         {

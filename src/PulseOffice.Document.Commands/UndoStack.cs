@@ -14,12 +14,23 @@ public sealed class UndoStack
     private readonly AsyncLocal<object?> _flowOwner = new();
 
     private readonly IUndoApplication _application;
+    private readonly TimeProvider _time;
+    private IUndoableAction? _closedForMerging;
+    private long _lastPush;
 
-    public UndoStack(int capacity = 200, IUndoApplication? application = null)
+    public static readonly TimeSpan MergePause = TimeSpan.FromSeconds(5);
+
+    public UndoStack(int capacity = 200, IUndoApplication? application = null, TimeProvider? time = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         _capacity = capacity;
         _application = application ?? ImmediateUndoApplication.Instance;
+        _time = time ?? TimeProvider.System;
+    }
+
+    public void EndMerging()
+    {
+        if (_done.Count > 0) _closedForMerging = _done[^1];
     }
 
     public bool CanUndo => _done.Count > 0;
@@ -72,7 +83,11 @@ public sealed class UndoStack
 
         _undone.Clear();
 
-        if (_done.Count > 0 && action.TryMergeWith(_done[^1]))
+        var now = _time.GetTimestamp();
+        var paused = _time.GetElapsedTime(_lastPush, now) > MergePause;
+        _lastPush = now;
+
+        if (_done.Count > 0 && !paused && !ReferenceEquals(_done[^1], _closedForMerging) && action.TryMergeWith(_done[^1]))
         {
             _done[^1] = action;
             Changed?.Invoke(this, EventArgs.Empty);

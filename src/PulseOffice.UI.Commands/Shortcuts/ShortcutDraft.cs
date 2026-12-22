@@ -1,3 +1,5 @@
+using PulseOffice.Foundation.Modules;
+
 namespace PulseOffice.UI.Commands.Shortcuts;
 
 public enum ChordProblem
@@ -9,6 +11,8 @@ public enum ChordProblem
 
 public sealed record ShortcutCheck(ChordProblem Problem, IReadOnlyList<ShortcutEntry> Conflicts)
 {
+    public IReadOnlyList<ShortcutEntry> Shadowed { get; init; } = [];
+
     public bool IsAccepted => Problem == ChordProblem.None && Conflicts.Count == 0;
 }
 
@@ -60,11 +64,17 @@ public sealed class ShortcutDraft
         if (!chord.HasCommandModifier && !chord.IsFunctionKey && !TakesPlainKeys(entry)) return new ShortcutCheck(ChordProblem.NeedsModifier, []);
         if (_reserved.IsReserved(chord)) return new ShortcutCheck(ChordProblem.Reserved, []);
 
-        return new ShortcutCheck(ChordProblem.None, ConflictsWith(entry, chord.Canonical()));
+        var canonical = chord.Canonical();
+        return new ShortcutCheck(ChordProblem.None, SharingWith(entry, canonical, _scope.Blocks))
+        {
+            Shadowed = SharingWith(entry, canonical, _scope.Shadows),
+        };
     }
 
     public IReadOnlyList<ShortcutEntry> ConflictsOf(string id) =>
-        GestureOf(id) is { } gesture ? ConflictsWith(Find(id), gesture) : [];
+        GestureOf(id) is { } gesture
+            ? SharingWith(Find(id), gesture, (owner, other) => !_scope.Coexist(owner, other))
+            : [];
 
     public bool Assign(string id, GestureChord chord, bool reassign)
     {
@@ -124,11 +134,11 @@ public sealed class ShortcutDraft
     private ShortcutEntry Find(string id) =>
         _entries.FirstOrDefault(entry => entry.Id == id) ?? throw new KeyNotFoundException(id);
 
-    private IReadOnlyList<ShortcutEntry> ConflictsWith(ShortcutEntry owner, string gesture) =>
+    private IReadOnlyList<ShortcutEntry> SharingWith(ShortcutEntry owner, string gesture, Func<ModuleKind, ModuleKind, bool> relation) =>
         _parser.Parse(gesture) is null ? [] :
     [
         .. _entries.Where(entry => entry.Id != owner.Id
-            && _scope.ActiveTogether(owner.Module, entry.Module)
+            && relation(owner.Module, entry.Module)
             && Same(GestureOf(entry.Id), gesture)),
     ];
 

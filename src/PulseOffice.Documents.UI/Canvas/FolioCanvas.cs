@@ -453,6 +453,7 @@ public sealed class FolioCanvas : Control
             e.Handled = true;
             return;
         }
+        if (e.ClickCount == 2 && _services.RegionTags.Offer(_editor, _arrangement.Pages, Scale, point.Position) is { Blank: true } blank) { RegionEntered?.Invoke(this, blank); e.Handled = true; return; }
         if (PositionAt(point.Position) is not { } position) return;
         if (e.ClickCount == 1 && FollowsLink(e.KeyModifiers) && CharacterAt(point.Position) is { } character && _services.LinkTips.FollowAt(_editor, character))
         {
@@ -616,6 +617,7 @@ public sealed class FolioCanvas : Control
     private RegionOffer? _offer;
 
     public event EventHandler<RegionOffer>? RegionRequested;
+    public event EventHandler<RegionOffer>? RegionEntered;
 
     private void UpdateOffer(Point point)
     {

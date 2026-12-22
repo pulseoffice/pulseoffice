@@ -293,6 +293,7 @@ public static class PulseMenuLayout
 
         ("ledger.data.find", "edit/find"),
         ("ledger.data.findReplace", "edit/find"),
+        ("ledger.edit.goToReference", "edit/find"),
 
         ("ledger.select.all", "edit/select/range"),
         ("ledger.select.row", "edit/select/range"),

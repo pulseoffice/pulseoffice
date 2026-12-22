@@ -200,6 +200,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<LedgerStructureCommands>();
         services.AddSingleton<IWorksheetTabPolicy, WorksheetTabPolicy>();
         services.AddSingleton<IQueryRefreshRunner, QueryRefreshRunner>();
+        services.AddSingleton<PulseOffice.Sheets.IProtectionKeys, PulseOffice.Sheets.PortableProtectionKeys>();
         services.AddSingleton<LedgerSheetCommands>();
 
         return services;

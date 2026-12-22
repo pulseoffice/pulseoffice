@@ -504,6 +504,15 @@
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
+  <Style Selector="ScrollViewer.panelList CheckBox">
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+  </Style>
+
+  <Style Selector="ScrollViewer.panelList CheckBox:focus-visible /template/ Border#PART_Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource PulseAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
 
   <Style Selector="Button.dialogClose">
     <Setter Property="Background" Value="Transparent" />

@@ -16,13 +16,17 @@ internal sealed class OoxmlProtectionKeys
 
     public OoxmlProtectionKey? Decode(string? token)
     {
-        if (token is null) return null;
+        token = PasswordKey.ForOoxml(token);
+        if (token is not { Length: > 0 }) return null;
         if (token.StartsWith(PasswordKey.OoxmlLegacyPrefix, StringComparison.Ordinal))
-            return new OoxmlProtectionKey(null, null, null, null, token[PasswordKey.OoxmlLegacyPrefix.Length..]);
+            return token.Length > PasswordKey.OoxmlLegacyPrefix.Length
+                ? new OoxmlProtectionKey(null, null, null, null, token[PasswordKey.OoxmlLegacyPrefix.Length..])
+                : null;
         if (!token.StartsWith(PasswordKey.OoxmlPrefix, StringComparison.Ordinal)) return null;
 
         var parts = token[PasswordKey.OoxmlPrefix.Length..].Split(':');
         if (parts.Length != 4 || !uint.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var spin)) return null;
+        if (parts.Any(part => part.Length == 0)) return null;
         return new OoxmlProtectionKey(parts[0], spin, parts[2], parts[3], null);
     }
 

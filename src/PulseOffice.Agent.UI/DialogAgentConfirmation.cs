@@ -14,7 +14,12 @@ public sealed class DialogAgentConfirmation(IDialogService dialogs, ITextCatalog
         {
             var view = new ChoicePromptView(
                 texts.Format($"agent.confirm.{request.Kind.ToString().ToLowerInvariant()}", request.Subject),
-                texts.Format(request.Kind == AgentConfirmationKind.Destructive ? "agent.confirm.destructiveExplanation" : "agent.confirm.explanation", titles.Of(request.Tool, request.Title)),
+                texts.Format(request.Kind switch
+                {
+                    AgentConfirmationKind.Destructive => "agent.confirm.destructiveExplanation",
+                    AgentConfirmationKind.FileRead => "agent.confirm.fileReadExplanation",
+                    _ => "agent.confirm.explanation",
+                }, titles.Of(request.Tool, request.Title)),
                 [
                     new PromptChoice(texts["agent.confirm.allow"], true, IsDefault: true),
                     new PromptChoice(texts["agent.confirm.deny"], false, IsCancel: true),

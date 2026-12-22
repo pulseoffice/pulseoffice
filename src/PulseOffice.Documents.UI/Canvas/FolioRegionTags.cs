@@ -7,7 +7,7 @@ using PulseOffice.Localization;
 
 namespace PulseOffice.Documents.UI.Canvas;
 
-public sealed record RegionOffer(int Page, bool Header, Rect Button, bool Existing = false, string Label = "", double FontSize = 11);
+public sealed record RegionOffer(int Page, bool Header, Rect Button, bool Existing = false, string Label = "", double FontSize = 11, bool Blank = false);
 
 public interface IFolioRegionTags
 {
@@ -41,7 +41,8 @@ public sealed class FolioRegionTags(IFolioViewLayout view, ITextCatalog texts, I
         var width = Math.Max(sizes.Scaled(150), Text(label, LabelInk, fontSize).Width + sizes.Scaled(24));
         var edge = header ? page.Content.Y : page.Content.Bottom;
         var top = slot.Y + edge * scale - (header ? height + 4 : -4);
-        return new RegionOffer(slot.Index, header, new Rect(slot.X + page.Content.X * scale, top, width, height), region.Enabled, label, fontSize);
+        return new RegionOffer(slot.Index, header, new Rect(slot.X + page.Content.X * scale, top, width, height), region.Enabled, label, fontSize,
+            region.Enabled && !headers.OnPage(editor, style, region, slot.Index).Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Any());
     }
 
     private string Title(FolioEditor editor, PulseOffice.Documents.Styles.PageStyle style, PulseOffice.Documents.Styles.HeaderFooterContent region, int index)

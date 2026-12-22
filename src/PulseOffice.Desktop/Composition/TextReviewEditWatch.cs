@@ -51,5 +51,6 @@ public sealed class TextReviewEditWatch(IDocumentWorkspace workspace, ITextRevie
     private void OnEdited(object? sender, EventArgs e)
     {
         if (session.Pending is not null) session.Invalidate();
+        else if (session.Invalidated) session.Dismiss();
     }
 }

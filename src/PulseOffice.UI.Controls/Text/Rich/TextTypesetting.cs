@@ -347,7 +347,7 @@ public sealed class TextBlockTypesetter(
         for (var index = 0; index < paragraphs.Count; index++)
         {
             var paragraph = paragraphs[index];
-            var startMargin = area.Points(paragraph.MarginLeft ?? paragraph.BulletLevel * 18);
+            var startMargin = area.Points(paragraph.EffectiveMarginLeft);
             var endMargin = area.Points(paragraph.MarginRight ?? 0);
             var mirrored = typesetter.RightToLeft(paragraph);
             var margin = mirrored ? endMargin : startMargin;

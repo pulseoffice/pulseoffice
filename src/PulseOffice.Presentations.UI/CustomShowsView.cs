@@ -199,7 +199,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         var showHost = new Panel { Children = { new ScrollViewer { Content = _slidePanel }, _dropLayer } };
         var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
         var left = Column(_texts["deck.customShows.inDeck"], new ScrollViewer { Content = _deckPanel });
-        var right = Column(_texts["deck.customShows.slides"], showHost);
+        var right = Column(_texts["deck.customShows.inShow"], showHost);
         Grid.SetColumn(middle, 1);
         Grid.SetColumn(right, 2);
         columns.Children.Add(left);
@@ -378,7 +378,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent
     public void AddShow()
     {
         var name = UniqueName(_texts["deck.customShows.defaultName"]);
-        var show = new WorkingShow { Name = name, Ids = [.. _deck.Slides.Select(slide => slide.Id)] };
+        var show = new WorkingShow { Name = name, Ids = [] };
         _shows.Add(show);
         RefreshList();
         SelectShow(_shows.Count - 1);
@@ -441,7 +441,8 @@ public sealed class CustomShowsView : UserControl, IDialogContent
     {
         var number = _numbers.GetValueOrDefault(slide.Id);
         var title = slide.Placeholder(PlaceholderRole.Title)?.Text.PlainText;
-        return string.IsNullOrWhiteSpace(title) ? $"{number}. {_texts["deck.slide"]}" : $"{number}. {title}";
+        var label = string.IsNullOrWhiteSpace(title) ? $"{number}. {_texts["deck.slide"]}" : $"{number}. {title}";
+        return slide.Hidden ? $"{label} ({_texts["deck.slide.accessibleHidden"]})" : label;
     }
 
     private string UniqueName(string baseName)

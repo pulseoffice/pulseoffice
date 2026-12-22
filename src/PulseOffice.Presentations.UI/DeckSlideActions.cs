@@ -222,9 +222,9 @@ public sealed class DeckSlideActions(Presentation deck, ITextCatalog texts, Deck
                         Text = item.Text,
                         Runs = item.Runs,
                         BulletLevel = item.BulletLevel,
-                        Bullet = item.Bullet,
-                        Numbered = item.Numbered,
-                        NumberFormat = item.NumberFormat,
+                        Bullet = entry.TakesLayoutLists ? seed.Bullet : item.Bullet,
+                        Numbered = entry.TakesLayoutLists ? seed.Numbered : item.Numbered,
+                        NumberFormat = entry.TakesLayoutLists ? seed.NumberFormat : item.NumberFormat,
                     })],
                 },
             });

@@ -4,6 +4,13 @@ public sealed class DeckIcons() : DictionaryIconCatalog(Shapes)
 {
     private static readonly (string, string)[] Shapes =
     [
+        ("deck.clipboard.cut", "M7 4l10 13 M17 4L7 17 M6.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M17.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"),
+        ("deck.clipboard.copy", "M9 9h11v11H9z M15 9V4H4v11h5"),
+        ("deck.clipboard.paste", "M9 3h6v3H9z M7 5H5v16h14V5h-2"),
+        ("deck.clipboard.pasteUnformatted", "M9 3h6v3H9z M7 5H5v16h14V5h-2 M9 11h6 M12 11v7"),
+        ("deck.clipboard.pasteSpecial", "M9 3h6v3H9z M7 5H5v16h6 M17 12l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"),
+        ("deck.edit.selectAll", "M4 4h3 M10 4h4 M17 4h3v3 M20 10v4 M20 17v3h-3 M14 20h-4 M7 20H4v-3 M4 14v-4 M4 7V4 M8 9h8 M8 12h8 M8 15h5"),
+        ("deck.edit.duplicate", "M9 9h11v11H9z M5 15H4V4h11v1"),
         ("deck.table.sortAscending", "M3 6h4 M3 12h7 M3 18h10 M17 20V4 M14 7l3-3 3 3"),
         ("deck.table.sortDescending", "M3 6h10 M3 12h7 M3 18h4 M17 4v16 M14 17l3 3 3-3"),
         ("deck.table.style", "M3 5h18v14H3z M3 10h18 M9 5v14 M15 5v14 M3 5h18v5H3z M15 14h6v5h-6z"),

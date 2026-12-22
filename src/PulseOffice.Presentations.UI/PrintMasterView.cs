@@ -91,9 +91,17 @@ public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layo
     {
         var master = Deck.Handout;
         var cells = layout.Cells(master.SlidesPerPage);
+        var notes = layout.NoteAreas(master.SlidesPerPage);
         for (var index = 0; index < cells.Count; index++)
         {
             var area = Fit(Place(cells[index]));
+            if (index < notes.Count)
+            {
+                var lines = Place(notes[index]);
+                var spacing = _page.Height * 0.028;
+                for (var y = area.Top + spacing; y <= area.Bottom; y += spacing)
+                    context.DrawLine(_slideEdge, new Point(lines.Left, y), new Point(lines.Right, y));
+            }
             if (index < Deck.Slides.Count)
             {
                 var slide = Deck.Slides[index];

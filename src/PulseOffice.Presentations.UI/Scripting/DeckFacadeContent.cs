@@ -24,7 +24,7 @@ public sealed partial class DeckFacade
             ["layoutId"] = slide.LayoutId,
             ["master"] = deck.MasterOf(slide).Name,
             ["hidden"] = slide.Hidden,
-            ["section"] = slide.SectionName,
+            ["section"] = sections.StartOf(deck.Slides, slide)?.SectionName,
             ["shapeCount"] = slide.Elements.Count,
             ["animationCount"] = slide.Animations.Count,
             ["commentCount"] = slide.Comments.Count,
@@ -37,7 +37,7 @@ public sealed partial class DeckFacade
     public string Shapes(double number) => Read(() =>
     {
         var slide = Existing(number);
-        return Json(Ordered(slide).Select((element, index) => Element(slide, element, index + 1)).ToList());
+        return Json(Ordered(slide).Select((element, index) => elements.Describe(slide, element, index + 1)).ToList());
     });
 
     public string Transition(double number) => Read(() =>
@@ -137,7 +137,7 @@ public sealed partial class DeckFacade
     public string Sections() => Read(() =>
     {
         var deck = Open().Deck;
-        return Json(new SlideSections().Ordered(deck).Select(section => new Dictionary<string, object?>
+        return Json(sections.Ordered(deck).Select(section => new Dictionary<string, object?>
         {
             ["name"] = section.Name,
             ["slides"] = section.Slides.Select(slide => deck.IndexOf(slide) + 1).ToList(),
@@ -367,6 +367,26 @@ public sealed partial class DeckFacade
         return added;
     }
 
+    public bool GroupAnimationText(double number, double animation, double level)
+    {
+        var depth = double.IsFinite(level) && level >= 0 && level <= AnimationParagraphGrouping.MaxGroupLevel && level == Math.Floor(level)
+            ? (int)level
+            : throw new ArgumentOutOfRangeException(nameof(level), $"level must be 0 (as one object) or an outline level from 1 to {AnimationParagraphGrouping.MaxGroupLevel}, not {Number(level)}.");
+        Change(() =>
+        {
+            var target = Writable();
+            var slide = Existing(number);
+            var effect = slide.Animations[Whole(animation, nameof(animation), slide.Animations.Count) - 1];
+            if (slide.Find(effect.TargetId) is not TextElement text)
+                throw new ArgumentException("The animated shape holds no text to group by paragraph.", nameof(animation));
+            var levels = text.Text.Paragraphs.Select(paragraph => paragraph.BulletLevel).ToList();
+            target.Actions.ReplaceAnimations(slide, depth == 0
+                ? grouping.AsOneObject(slide.Animations, effect)
+                : grouping.ByLevel(slide.Animations, effect, levels, depth));
+        });
+        return true;
+    }
+
     public bool SetAnimationTrigger(double number, double animation, double shape)
     {
         Change(() =>
@@ -484,60 +504,6 @@ public sealed partial class DeckFacade
     {
         var all = Ordered(slide);
         return all[Whole(shape, "shape", all.Count) - 1];
-    }
-
-    private Dictionary<string, object?> Element(Slide slide, SlideElement element, int number)
-    {
-        var description = new Dictionary<string, object?>
-        {
-            ["number"] = number,
-            ["id"] = element.Id,
-            ["xCm"] = describer.Centimeters(element.Bounds.Left),
-            ["yCm"] = describer.Centimeters(element.Bounds.Top),
-            ["widthCm"] = describer.Centimeters(element.Bounds.Width),
-            ["heightCm"] = describer.Centimeters(element.Bounds.Height),
-            ["rotationDegrees"] = element.RotationDegrees,
-            ["hidden"] = element.Hidden,
-            ["animations"] = slide.Animations.Count(effect => effect.TargetId == element.Id),
-        };
-        switch (element)
-        {
-            case TextElement text:
-                description["type"] = "text";
-                description["placeholder"] = text.Text.Role.ToString();
-                description["text"] = text.Text.PlainText;
-                description["paragraphs"] = describer.Rich(text.Text)["paragraphs"];
-                break;
-            case ObjectElement item:
-                var content = describer.Object(item.Content);
-                description["type"] = content["type"];
-                description["content"] = content;
-                if (content.TryGetValue("text", out var shown)) description["text"] = shown;
-                break;
-            case MediaElement media:
-                description["type"] = "media";
-                description["mediaKind"] = media.Kind.ToString();
-                description["mimeType"] = media.MimeType;
-                description["fileName"] = media.FileName;
-                description["linkedPath"] = media.LinkedPath;
-                description["loop"] = media.Loop;
-                var start = mediaStarts.Of(slide.Animations, media.Id);
-                description["autoPlay"] = start.IsAutomatic;
-                description["start"] = start.Start.ToString();
-                description["startDelayMs"] = start.DelayMs;
-                description["stopAfterSlides"] = media.StopAfterSlides;
-                description["hideWhenStopped"] = media.HideWhenStopped;
-                description["rewind"] = media.RewindWhenFinished;
-                description["fullScreen"] = media.FullScreen;
-                description["muted"] = media.Muted;
-                description["volume"] = media.Volume;
-                description["trimStartMs"] = media.TrimStart.TotalMilliseconds;
-                description["trimEndMs"] = media.TrimEnd.TotalMilliseconds;
-                description["fadeInMs"] = media.FadeIn.TotalMilliseconds;
-                description["fadeOutMs"] = media.FadeOut.TotalMilliseconds;
-                break;
-        }
-        return description;
     }
 
     private int Whole(double value, string name, int count) => arguments.Whole(value, name, count);

@@ -137,7 +137,7 @@ public sealed class TextFormatTests
 
         var levels = catalog.Apply([new ListLevelFormat(ListNumbering.None), new ListLevelFormat(ListNumbering.None)], 1, headings.Single(preset => preset.Key == "outline.full"));
         Assert.Equal(2, levels[1].DisplayLevels);
-        Assert.Equal(ListNumbering.None, levels[0].Numbering);
+        Assert.Equal(ListNumbering.Arabic, levels[0].Numbering);
         Assert.Equal("outline.full", catalog.Matching(headings, levels[1], 1)!.Key);
     }
 

@@ -86,7 +86,7 @@ public sealed class TextElementPainter(ITextCatalog texts, IRichTextFramePainter
     {
         var paragraph = element.Text.Paragraphs.Count > 0 ? element.Text.Paragraphs[0] : new TextParagraph(string.Empty);
         var typesetter = new ParagraphTypesetter(scene.Theme, scene.Scale);
-        var formatted = typesetter.Typeset(PromptFor(element.Text.Role), paragraph, scene.Palette.Placeholder, area.Inner.Width, System.Globalization.CultureInfo.CurrentUICulture);
+        var formatted = typesetter.Typeset(element.Prompt ?? PromptFor(element.Text.Role), paragraph, scene.Palette.Placeholder, area.Inner.Width, System.Globalization.CultureInfo.CurrentUICulture);
         var free = area.Inner.Height - formatted.Height;
         var y = area.Inner.Y + frame.Anchor switch
         {

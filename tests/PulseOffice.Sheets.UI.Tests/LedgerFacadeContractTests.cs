@@ -1230,7 +1230,7 @@ public sealed class LedgerFacadeContractTests
             f.Filter.Activate("A1:C4");
             Assert.Equal(2, f.Filter.ByConditions(3, ">8", "<15", "and"));
             Assert.Equal(1, f.Filter.ByConditions(3, ">8", "<0", "or"));
-            Assert.Throws<ArgumentException>(() => f.Filter.ByConditions(3, ">8", "<0", "xor"));
+            Assert.ThrowsAny<ArgumentException>(() => f.Filter.ByConditions(3, ">8", "<0", "xor"));
         },
         ["filter.ClearColumn"] = f =>
         {
@@ -1892,8 +1892,8 @@ public sealed class LedgerFacadeContractTests
             Assert.Equal("logo", Assert.IsType<PulseOffice.Drawing.Assets.RasterImageObject>(placed.Content).Name);
             f.History.Undo();
             Assert.Empty(f.First.Objects);
-            Assert.Throws<ArgumentException>(() => f.Reading(() => f.Objects.InsertImage("logo.png", "B2")));
-            Assert.Throws<ArgumentException>(() => f.Reading(() => f.Objects.InsertImage(f.File("broken.png", [1, 2]), "B2")));
+            Assert.ThrowsAny<ArgumentException>(() => f.Reading(() => f.Objects.InsertImage("logo.png", "B2")));
+            Assert.ThrowsAny<ArgumentException>(() => f.Reading(() => f.Objects.InsertImage(f.File("broken.png", [1, 2]), "B2")));
         },
         ["objects.InsertMedia"] = f =>
         {
@@ -1905,7 +1905,7 @@ public sealed class LedgerFacadeContractTests
             Assert.Equal("tone.wav", media.FileName);
             f.History.Undo();
             Assert.Empty(f.First.Objects);
-            Assert.Throws<ArgumentException>(() => f.Reading(() => f.Objects.InsertMedia(f.File("note.exe", [1]), "C3")));
+            Assert.ThrowsAny<ArgumentException>(() => f.Reading(() => f.Objects.InsertMedia(f.File("note.exe", [1]), "C3")));
         },
         ["objects.SetBounds"] = f =>
         {

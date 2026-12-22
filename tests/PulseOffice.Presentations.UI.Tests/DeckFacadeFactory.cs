@@ -47,6 +47,9 @@ internal sealed class DeckFacadeFactory
                 new PulseOffice.Charts.DelimitedChartData(new PulseOffice.Foundation.Text.DelimitedText())),
             new MediaStarts(),
             new DeckRangeLinks(null!, new PulseOffice.Exchange.CellGridConversions(), new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)),
-            new PulseOffice.Exchange.Description.RangeLinkDescriber());
+            new PulseOffice.Exchange.Description.RangeLinkDescriber(),
+            new SlideSections(),
+            new AnimationParagraphGrouping(),
+            new DeckElementDescription(describer, new MediaStarts()));
     }
 }

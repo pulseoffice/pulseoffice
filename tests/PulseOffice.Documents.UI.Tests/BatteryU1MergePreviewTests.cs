@@ -21,7 +21,7 @@ public sealed class BatteryU1MergePreviewTests
         var empty = new TableCell(new BlockContainer([new ParagraphBlock(document.NextId("p"), "")]));
         var table = new TableBlock(document.NextId("t"), [new TableRow([empty, cell])], [Twip.FromPoints(100), Twip.FromPoints(100)]);
         document.Body.Replace([new ParagraphBlock(document.NextId("p"), "Prima riga."), table]);
-        var letters = new FolioMergeLetters(new BlockTree(), new MergeValueFormat(), new TextCultures(System.Globalization.CultureInfo.InvariantCulture));
+        var letters = new FolioMergeLetters(new BlockTree(), services.GetRequiredService<IMailMergeEngine>());
 
         var blocks = letters.Blocks(document, new MergeData(["region"], [["Nord"]]), 0, 14);
 

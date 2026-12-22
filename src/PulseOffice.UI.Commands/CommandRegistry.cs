@@ -489,15 +489,15 @@ internal sealed class ShortcutAudit
         [.. commands
             .Where(command => !command.GestureRoutedByView && command.DefaultGesture is { Length: > 0 })
             .GroupBy(command => Canonical(command.DefaultGesture!), StringComparer.Ordinal)
-            .Where(group => group.Count() > 1 && ActiveTogether(group.ToList()))
+            .Where(group => group.Count() > 1 && Clash(group.ToList()))
             .Select(group => $"{group.First().DefaultGesture}: {string.Join(", ", group.Select(command => command.Id.Value).Order(StringComparer.Ordinal))}")
             .Order(StringComparer.Ordinal)];
 
-    private bool ActiveTogether(IReadOnlyList<CommandDefinition> commands)
+    private bool Clash(IReadOnlyList<CommandDefinition> commands)
     {
         for (var i = 0; i < commands.Count; i++)
             for (var j = i + 1; j < commands.Count; j++)
-                if (_scope.ActiveTogether(commands[i], commands[j]))
+                if (!_scope.Coexist(commands[i].Module, commands[j].Module))
                     return true;
 
         return false;

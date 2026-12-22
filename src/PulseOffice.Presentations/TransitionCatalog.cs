@@ -23,26 +23,14 @@ public interface ITransitionCatalog
     IReadOnlyList<string> SoundsIn(Presentation deck);
 }
 
-public sealed class TransitionCatalog : ITransitionCatalog
+public sealed class TransitionCatalog(ITransitionFamilies families) : ITransitionCatalog
 {
-    private static readonly IReadOnlyList<TransitionDirection> Sides =
-        [TransitionDirection.Left, TransitionDirection.Right, TransitionDirection.Up, TransitionDirection.Down];
+    public TransitionCatalog() : this(new TransitionFamilies())
+    {
+    }
 
     public IReadOnlyList<TransitionCatalogEntry> Entries { get; } =
-    [
-        new(TransitionKind.None, TransitionGroup.Subtle, []),
-        new(TransitionKind.Morph, TransitionGroup.Subtle, []),
-        new(TransitionKind.Fade, TransitionGroup.Subtle, []),
-        new(TransitionKind.Push, TransitionGroup.Subtle, Sides),
-        new(TransitionKind.Wipe, TransitionGroup.Subtle, Sides),
-        new(TransitionKind.Split, TransitionGroup.Subtle, []),
-        new(TransitionKind.Reveal, TransitionGroup.Subtle, []),
-        new(TransitionKind.Cut, TransitionGroup.Subtle, []),
-        new(TransitionKind.Cover, TransitionGroup.Exciting, Sides),
-        new(TransitionKind.Uncover, TransitionGroup.Exciting, Sides),
-        new(TransitionKind.Dissolve, TransitionGroup.Exciting, []),
-        new(TransitionKind.Zoom, TransitionGroup.Dynamic, []),
-    ];
+        [.. families.All.Select(family => new TransitionCatalogEntry(family.Kind, family.Group, family.Directions))];
 
     public TransitionCatalogEntry Find(TransitionKind kind) =>
         Entries.FirstOrDefault(entry => entry.Kind == kind) ?? new TransitionCatalogEntry(kind, TransitionGroup.Subtle, []);

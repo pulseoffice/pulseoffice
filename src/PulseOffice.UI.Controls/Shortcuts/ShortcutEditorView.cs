@@ -81,6 +81,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             Refill();
         };
         _capture.Captured += (_, chord) => Propose(chord);
+        _capture.CaptureCancelled += (_, _) => FocusList();
+        _keySearch.CaptureCancelled += (_, _) => _search.Focus();
         _draft.Changed += (_, _) =>
         {
             Refill();
@@ -280,11 +282,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         _messageText.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1);
 
         Quiet(_keep, Texts["shortcuts.editor.keep"], ClearMessage);
-        _reassign.Content = Texts["shortcuts.editor.reassign"];
-        _reassign.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall / 2));
-        _reassign.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
+        Quiet(_reassign, Texts["shortcuts.editor.reassign"], Reassign);
         _reassign.Classes.Add("dialogPrimary");
-        _reassign.Click += (_, _) => Reassign();
 
         var messageRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
         var messageActions = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall).Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
@@ -479,6 +478,11 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             Warn(Texts.Format("shortcuts.editor.conflictExisting", _services.Notation.Display(gesture), Describe(conflicts)), offerReassign: false);
     }
 
+    private void FocusList()
+    {
+        if (_list.ContainerFromIndex(Math.Max(0, _list.SelectedIndex)) is not { } row || !row.Focus()) _list.Focus();
+    }
+
     private void Propose(GestureChord chord)
     {
         if (_selectedId is not { } id) return;
@@ -505,6 +509,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
         ClearMessage();
         _draft.Assign(id, chord, reassign: false);
+        if (check.Shadowed.Count > 0)
+            ShowMessage(Texts.Format("shortcuts.editor.shadows", shown, Describe(check.Shadowed)), Palette.Keys.Info, offerReassign: false);
         _capture.Focus();
     }
 
@@ -602,6 +608,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         button.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
         button.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         button.VerticalAlignment = VerticalAlignment.Center;
+        button.VerticalContentAlignment = VerticalAlignment.Center;
         button.Click += (_, _) => run();
     }
 

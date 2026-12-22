@@ -12,6 +12,8 @@ public interface IPasteOptionsOffer
 
     bool IsOffered { get; }
 
+    UndoStack? History { get; }
+
     event EventHandler? Changed;
 
     Formatting.ObjectPlace? Place { get; }
@@ -41,6 +43,8 @@ public sealed class PasteOptionsOffer(IPasteHistorySource histories) : IPasteOpt
     public int Chosen { get; private set; } = -1;
 
     public bool IsOffered => Options.Count > 1;
+
+    public UndoStack? History => _history;
 
     private Func<Formatting.ObjectPlace?>? _locate;
 

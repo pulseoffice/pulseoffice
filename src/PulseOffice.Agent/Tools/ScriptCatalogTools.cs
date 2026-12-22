@@ -42,7 +42,8 @@ public sealed class ScriptCatalogToolSource(
     IAgentWorkspace workspace,
     IAgentScripts scripts,
     IScriptMemberAccess access,
-    IAgentModuleNames modules) : IAgentToolSource
+    IAgentModuleNames modules,
+    IAgentFileSystem files) : IAgentToolSource
 {
     private readonly IReadOnlyList<ModuleKind> _modules = [ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations];
 
@@ -61,7 +62,7 @@ public sealed class ScriptCatalogToolSource(
                     if (properties.Count > 0)
                         yield return new ScriptPropertiesTool(runner, modules.Prefix(module), module, root, properties);
                     foreach (var method in exposed.Where(member => member.Kind == ApiSymbolKind.Method))
-                        yield return new ScriptMethodTool(runner, modules.Prefix(module), module, root, method, access.AccessOf(method));
+                        yield return new ScriptMethodTool(runner, modules.Prefix(module), module, root, method, access.AccessOf(method), files);
                 }
             }
         }
@@ -126,7 +127,7 @@ public sealed class ScriptCallSource
 }
 
 internal sealed class ScriptMethodTool(
-    ScriptToolRunner runner, string prefix, ModuleKind module, ApiSymbol root, ApiSymbol method, AgentAccessLevel access) : AgentTool
+    ScriptToolRunner runner, string prefix, ModuleKind module, ApiSymbol root, ApiSymbol method, AgentAccessLevel access, IAgentFileSystem files) : AgentTool
 {
     public override string Name => $"{prefix}_{root.Name}_{method.Name}";
 
@@ -155,13 +156,22 @@ internal sealed class ScriptMethodTool(
     }
 
     public override Task<AgentConfirmationNeed?> ConfirmationAsync(AgentArguments arguments, CancellationToken ct) =>
-        Task.FromResult(access == AgentAccessLevel.Files
+        Task.FromResult(access == AgentAccessLevel.Files && method.ReadsFiles && ReadsMissingFile(arguments)
+            ? null
+            : access == AgentAccessLevel.Files
             ? new AgentConfirmationNeed(method.ReadsFiles ? AgentConfirmationKind.FileRead : AgentConfirmationKind.FileAccess, Subject(arguments))
             : method.IsOutsideHistory
                 ? new AgentConfirmationNeed(AgentConfirmationKind.Irreversible, Subject(arguments))
                 : method.IsDestructive && access != AgentAccessLevel.Read
                     ? new AgentConfirmationNeed(AgentConfirmationKind.Destructive, Subject(arguments))
                     : null);
+
+    private bool ReadsMissingFile(AgentArguments arguments) =>
+        arguments.Values
+            .Where(pair => pair.Key.Contains("path", StringComparison.OrdinalIgnoreCase))
+            .Select(pair => pair.Value is JsonValue value && value.TryGetValue<string>(out var text) ? text : null)
+            .OfType<string>()
+            .Any(path => !Path.IsPathFullyQualified(path) || !files.Exists(Path.GetFullPath(path)));
 
     private string Subject(AgentArguments arguments) =>
         $"{root.Name}.{method.Name} {string.Join(", ", arguments.Values.Select(pair => $"{pair.Key}: {Readable(pair.Value)}"))}";

@@ -5,6 +5,11 @@ using PulseOffice.Shell;
 
 namespace PulseOffice.Presentations.UI;
 
+public interface IDeckPendingCopy
+{
+    Presentation CopyWithPendingEdits();
+}
+
 public sealed class DeckSnapshotProvider(
     IPresentationFormatRegistry formats, IDeckDocumentFactory documents) : IDocumentSnapshotProvider
 {
@@ -18,7 +23,7 @@ public sealed class DeckSnapshotProvider(
 
         var writer = formats.WriterFor(formats.Native.Extensions[0])
             ?? throw new InvalidOperationException("No native presentation writer is registered for the recovery snapshot.");
-        return new DeckRecoveryCapture(writer, deck.Copy());
+        return new DeckRecoveryCapture(writer, document.View is IDeckPendingCopy pending ? pending.CopyWithPendingEdits() : deck.Copy());
     }
 
     public Task<OpenDocument?> RestoreAsync(Stream source, string title, CancellationToken ct = default)

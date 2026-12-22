@@ -198,7 +198,11 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         _state.Overlay.Children.Add(_editorHost);
         RefreshLiveText();
 
-        _editor.TextChanged += (_, _) => RefreshLiveText();
+        _editor.TextChanged += (_, _) =>
+        {
+            RefreshLiveText();
+            LiveTextChanged?.Invoke();
+        };
         _editor.PropertyChanged += (_, change) =>
         {
             if (change.Property == TextBox.CaretIndexProperty
@@ -219,6 +223,19 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         _editor.Focus();
         _host.AttachContext();
         _editor.CaretIndex = _editor.Text?.Length ?? 0;
+    }
+
+    public event Action? LiveTextChanged;
+
+    public TextElement? PendingText() =>
+        LiveEditing() is { } live && _state.Current?.Find(live.Id) is TextElement stored && stored.Text.PlainText != live.Text.PlainText ? live : null;
+
+    public Presentation CopyWithPendingText(Presentation deck)
+    {
+        var copy = deck.Copy();
+        if (PendingText() is { } live && _state.Current is { } slide && deck.IndexOf(slide) is var index and >= 0 && index < copy.Slides.Count)
+            copy.Slides[index].Replace(live);
+        return copy;
     }
 
     public TextElement? LiveEditing()
@@ -245,7 +262,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
     {
         var k = PulseOffice.UI.Controls.Text.Rich.ParagraphTypesetter.PointToTwip * _canvas.Scale;
         var insets = frame.Insets;
-        var margin = paragraph.MarginLeft ?? paragraph.BulletLevel * 18;
+        var margin = paragraph.EffectiveMarginLeft;
         return new Thickness((insets.Left + margin) * k, insets.Top * k, insets.Right * k, insets.Bottom * k);
     }
 

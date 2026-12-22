@@ -215,20 +215,33 @@ public sealed class ReferenceFieldSource(IBookmarkCatalog bookmarks, IStoryCatal
         if (run.FieldArgument is not { Length: > 0 } name || bookmarks.Find(context.Document, name) is not { } bookmark)
             return new FieldValue(words.MissingReference);
         var target = stories.Find(context.Document, bookmark.ParagraphId).Paragraph;
-        return new FieldValue((run.FieldDetail?.Format ?? ReferenceFormats.Text) switch
-        {
-            ReferenceFormats.Page => context.Facts.PageOf(bookmark.ParagraphId) ?? run.Text,
-            ReferenceFormats.Number => Number(target, context) ?? run.Text,
-            ReferenceFormats.NumberFullContext => FullContext(target, context) ?? run.Text,
-            ReferenceFormats.NumberNoContext => Innermost(Number(target, context)) ?? run.Text,
-            ReferenceFormats.Direction => context.OrderOf(bookmark.ParagraphId) < context.CurrentOrder
-                || context.OrderOf(bookmark.ParagraphId) == context.CurrentOrder && bookmark.Offset < context.Offset ? words.Above : words.Below,
-            ReferenceFormats.Chapter => Chapter(context, target) ?? run.Text,
-            ReferenceFormats.Caption or ReferenceFormats.Category => Caption(target, false) ?? bookmarks.TextOf(context.Document, bookmark),
-            ReferenceFormats.Value => Caption(target, true) ?? bookmarks.TextOf(context.Document, bookmark),
-            _ => bookmarks.TextOf(context.Document, bookmark),
-        });
+        var format = run.FieldDetail?.Format ?? ReferenceFormats.Text;
+        return new FieldValue(Show(target, bookmark.Offset, format, context)
+            ?? (format is ReferenceFormats.Page or ReferenceFormats.Number or ReferenceFormats.NumberFullContext or ReferenceFormats.NumberNoContext or ReferenceFormats.Chapter
+                ? run.Text
+                : bookmarks.TextOf(context.Document, bookmark)));
     }
+
+    public string Preview(ParagraphBlock target, string format, FieldContext context)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(context);
+        return Show(target, 0, format, context) ?? target.Text;
+    }
+
+    private string? Show(ParagraphBlock target, int offset, string format, FieldContext context) => format switch
+    {
+        ReferenceFormats.Page => context.Facts.PageOf(target.Id),
+        ReferenceFormats.Number => Number(target, context),
+        ReferenceFormats.NumberFullContext => FullContext(target, context),
+        ReferenceFormats.NumberNoContext => Innermost(Number(target, context)),
+        ReferenceFormats.Direction => context.OrderOf(target.Id) < context.CurrentOrder
+            || context.OrderOf(target.Id) == context.CurrentOrder && offset < context.Offset ? words.Above : words.Below,
+        ReferenceFormats.Chapter => Chapter(context, target),
+        ReferenceFormats.Caption or ReferenceFormats.Category => Caption(target, false),
+        ReferenceFormats.Value => Caption(target, true),
+        _ => null,
+    };
 
     private string? Number(ParagraphBlock target, FieldContext context) =>
         context.Facts.ListLabel(target.Id)?.Trim() is { Length: > 0 } label ? label : Caption(target, true);

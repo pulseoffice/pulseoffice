@@ -10,6 +10,8 @@ public interface IDeckFileInsertion
 
     Task InsertMediaAsync(CancellationToken ct);
 
+    Task<MediaLook?> LookAsync(Presentation deck, string fileName, string mediaType, byte[] data);
+
     MediaElement PlaceMedia(DeckTarget target, Slide slide, string fileName, string mediaType, byte[] data, MediaLook? look = null);
 }
 
@@ -27,12 +29,15 @@ public sealed class DeckFileInsertion(IActiveDeckContext context, IRasterImageFi
         if (context.Target is not { } target || target.CurrentSlide() is null) return;
         if (await files.PickAsync(PackagedObjectKind.Media, Guid.NewGuid().ToString("N"), ct).ConfigureAwait(true) is not { } media) return;
         var data = media.Data.ToArray();
-        var look = looks is not null && media.MediaType.StartsWith("video", StringComparison.Ordinal)
-            ? await looks.LookAsync(new MediaElement { Id = "probe", Kind = MediaKind.Video, Data = data, MimeType = media.MediaType, FileName = media.FileName }, target.Deck).ConfigureAwait(true)
-            : null;
+        var look = await LookAsync(target.Deck, media.FileName, media.MediaType, data).ConfigureAwait(true);
         if (context.Target != target || target.CurrentSlide() is not { } slide) return;
         PlaceMedia(target, slide, media.FileName, media.MediaType, data, look);
     }
+
+    public async Task<MediaLook?> LookAsync(Presentation deck, string fileName, string mediaType, byte[] data) =>
+        looks is not null && mediaType.StartsWith("video", StringComparison.Ordinal)
+            ? await looks.LookAsync(new MediaElement { Id = "probe", Kind = MediaKind.Video, Data = data, MimeType = mediaType, FileName = fileName }, deck).ConfigureAwait(true)
+            : null;
 
     public MediaElement PlaceMedia(DeckTarget target, Slide slide, string fileName, string mediaType, byte[] data, MediaLook? look = null)
     {
@@ -48,13 +53,30 @@ public sealed class DeckFileInsertion(IActiveDeckContext context, IRasterImageFi
             MimeType = mediaType,
             FileName = fileName,
             PosterData = look?.Poster,
-            Bounds = new DocumentRect(new Twip((target.Deck.Size.Width.Value - width.Value) / 2), new Twip((target.Deck.Size.Height.Value - height.Value) / 2), width, height),
+            Bounds = Apart(slide, new DocumentRect(new Twip((target.Deck.Size.Width.Value - width.Value) / 2), new Twip((target.Deck.Size.Height.Value - height.Value) / 2), width, height), target.Deck.Size),
             ZOrder = slide.Elements.Count,
         };
         target.Actions.InsertMedia(slide, element);
         target.Select([element]);
         return element;
     }
+
+    private DocumentRect Apart(Slide slide, DocumentRect centred, SlideSize size)
+    {
+        var placed = slide.Elements.OfType<MediaElement>().Select(media => media.Bounds).ToList();
+        var step = Twip.FromCentimeters(1).Value;
+        var candidate = centred;
+        for (var attempt = 0; attempt < 12 && placed.Any(bounds => Overlap(bounds, candidate)); attempt++)
+        {
+            var corner = new DocumentRect(new Twip(size.Width.Value - centred.Width.Value - step / 2), new Twip(size.Height.Value - centred.Height.Value - step / 2), centred.Width, centred.Height);
+            candidate = attempt == 0 ? corner : new DocumentRect(new Twip(Math.Max(0, candidate.Left.Value - step)), candidate.Top, centred.Width, centred.Height);
+        }
+        return candidate;
+    }
+
+    private bool Overlap(DocumentRect a, DocumentRect b) =>
+        a.Left.Value < b.Left.Value + b.Width.Value && b.Left.Value < a.Left.Value + a.Width.Value
+        && a.Top.Value < b.Top.Value + b.Height.Value && b.Top.Value < a.Top.Value + a.Height.Value;
 
     private (Twip Width, Twip Height) Frame(SlideSize slide, MediaLook? look)
     {

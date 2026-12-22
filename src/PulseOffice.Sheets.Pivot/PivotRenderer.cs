@@ -17,6 +17,10 @@ public sealed record PivotLabels(string GrandTotal, string SubtotalFormat, strin
 
     public string RowLabels { get; init; } = "Row Labels";
 
+    public string ColumnLabels { get; init; } = "Column Labels";
+
+    public string Values { get; init; } = "Values";
+
     public System.Globalization.CultureInfo? Culture { get; init; }
 
     public IReadOnlyDictionary<PivotAggregation, string> AggregationNames { get; init; } = new Dictionary<PivotAggregation, string>();
@@ -107,6 +111,18 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
                     ? styles.Intern(styles.Get(headerStyle) with { NumberFormatId = format })
                     : headerStyle);
             }
+        }
+
+        if (geometry.CaptionRows > 0)
+        {
+            var values = definition.In(PivotArea.Value).ToList();
+            var captionRow = body.Row - 1;
+            for (var column = body.Column; column <= geometry.LastColumn; column++)
+                destination.SetStyle(new CellAddress(captionRow, column), headerStyle);
+            var caption = values.Count == 1 ? labels.ValueCaptionOf(values[0]) : values.Count > 1 ? labels.Values : null;
+            if (caption is not null) destination.SetValue(new CellAddress(captionRow, body.Column), CellValue.Text(caption));
+            destination.SetValue(new CellAddress(captionRow, geometry.FirstDataColumn), CellValue.Text(
+                definition.Layout == PivotLayout.Compact ? labels.ColumnLabels : FieldAt(columnFields, 0)?.Label ?? labels.ColumnLabels));
         }
 
         for (var level = 0; level < geometry.RowHeaderColumns; level++)

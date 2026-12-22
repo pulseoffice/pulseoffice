@@ -41,19 +41,8 @@ public sealed class AgentToolInvoker(
         try
         {
             if (await tool.ConfirmationAsync(parsed, ct).ConfigureAwait(true) is { } need)
-            {
-                if (!await confirmation.ConfirmAsync(new AgentConfirmationRequest(tool.Name, need.Kind, need.Subject, tool.Title), ct).ConfigureAwait(true))
-                {
-                    Record(client, tool, AgentOperationOutcome.Declined, $"{need.Kind.ToString().ToLowerInvariant()} {Summary(arguments)}");
-                    return AgentToolResult.Failure($"The user declined: {need.Summary}");
-                }
-
-                parsed.Confirm(need);
-            }
-
-            var result = await tool.InvokeAsync(parsed, ct).ConfigureAwait(true);
-            Record(client, tool, result.IsError ? AgentOperationOutcome.Failed : AgentOperationOutcome.Done, Summary(arguments));
-            return result;
+                return await OneAtATimeAsync(() => ConfirmedAsync(tool, parsed, need, arguments, client, ct)).ConfigureAwait(true);
+            return await RunAsync(tool, parsed, arguments, client, ct).ConfigureAwait(true);
         }
         catch (AgentArgumentException ex)
         {
@@ -75,6 +64,48 @@ public sealed class AgentToolInvoker(
             Record(client, tool, AgentOperationOutcome.Failed, ex.GetType().Name);
             return AgentToolResult.Failure($"The tool '{tool.Name}' failed: {ex.Message}");
         }
+    }
+
+    private readonly Lock _queue = new();
+
+    private Task _last = Task.CompletedTask;
+
+    private async Task<AgentToolResult> OneAtATimeAsync(Func<Task<AgentToolResult>> run)
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task previous;
+        lock (_queue)
+        {
+            previous = _last;
+            _last = done.Task;
+        }
+        try
+        {
+            await previous.ConfigureAwait(true);
+            return await run().ConfigureAwait(true);
+        }
+        finally
+        {
+            done.SetResult();
+        }
+    }
+
+    private async Task<AgentToolResult> ConfirmedAsync(AgentTool tool, AgentArguments parsed, AgentConfirmationNeed need, JsonObject arguments, string client, CancellationToken ct)
+    {
+        if (!await confirmation.ConfirmAsync(new AgentConfirmationRequest(tool.Name, need.Kind, need.Subject, tool.Title), ct).ConfigureAwait(true))
+        {
+            Record(client, tool, AgentOperationOutcome.Declined, $"{need.Kind.ToString().ToLowerInvariant()} {Summary(arguments)}");
+            return AgentToolResult.Failure($"The user declined: {need.Summary}");
+        }
+        parsed.Confirm(need);
+        return await RunAsync(tool, parsed, arguments, client, ct).ConfigureAwait(true);
+    }
+
+    private async Task<AgentToolResult> RunAsync(AgentTool tool, AgentArguments parsed, JsonObject arguments, string client, CancellationToken ct)
+    {
+        var result = await tool.InvokeAsync(parsed, ct).ConfigureAwait(true);
+        Record(client, tool, result.IsError ? AgentOperationOutcome.Failed : AgentOperationOutcome.Done, Summary(arguments));
+        return result;
     }
 
     private void Record(string client, AgentTool tool, AgentOperationOutcome outcome, string? detail) =>

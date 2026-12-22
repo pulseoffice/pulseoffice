@@ -7,7 +7,7 @@ using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.Presentations.UI.Motion;
 
-public sealed class StageTransitionPreview(Panel stage, SlideView canvas, ISlideImageRenderer images, TransitionStage stages)
+public sealed class StageTransitionPreview(Panel stage, SlideView canvas, ISlideImageRenderer images, TransitionStage stages, ISlideRenderer renderer)
 {
     private const int MinimumPlayMs = 400;
     private const int MaximumPlayMs = 2000;
@@ -16,6 +16,7 @@ public sealed class StageTransitionPreview(Panel stage, SlideView canvas, ISlide
     private Control? _outgoing;
     private Control? _incoming;
     private ITransitionEffect? _effect;
+    private MorphPlan? _morph;
     private DispatcherTimer? _timer;
     private DateTime _started;
     private int _durationMs;
@@ -38,8 +39,17 @@ public sealed class StageTransitionPreview(Panel stage, SlideView canvas, ISlide
         _size = target.Size;
         var pixels = Math.Max(1, (int)Math.Ceiling(target.Width));
         var index = deck.Slides.ToList().IndexOf(slide);
-        _outgoing = index > 0 ? Picture(images.Render(deck, deck.Slides[index - 1], pixels)) : new Border().Themed(Border.BackgroundProperty, PulseOffice.UI.Theming.Palette.Keys.Canvas);
-        _incoming = Picture(images.Render(deck, slide, pixels));
+        if (transition.Kind == TransitionKind.Morph && index > 0)
+        {
+            _morph = stages.Morph.Plan(deck.Slides[index - 1], slide);
+            _outgoing = Live(deck, deck.Slides[index - 1]);
+            _incoming = Live(deck, slide);
+        }
+        else
+        {
+            _outgoing = index > 0 ? Picture(images.Render(deck, deck.Slides[index - 1], pixels)) : new Border().Themed(Border.BackgroundProperty, PulseOffice.UI.Theming.Palette.Keys.Canvas);
+            _incoming = Picture(images.Render(deck, slide, pixels));
+        }
         _layers = new Panel
         {
             ClipToBounds = true,
@@ -72,12 +82,21 @@ public sealed class StageTransitionPreview(Panel stage, SlideView canvas, ISlide
         _outgoing = null;
         _incoming = null;
         _effect = null;
+        _morph = null;
     }
 
     public void ShowAt(double progress)
     {
         if (_effect is null || _outgoing is null || _incoming is null) return;
         Progress = Math.Clamp(progress, 0, 1);
+        if (_morph is { } morph && _outgoing is SlideView leaving && _incoming is SlideView entering)
+        {
+            var (outgoing, incoming) = stages.MorphVisuals(morph, Progress);
+            leaving.PlaybackVisual = outgoing;
+            entering.PlaybackVisual = incoming;
+            leaving.InvalidateVisual();
+            entering.InvalidateVisual();
+        }
         var frame = _effect.At(Progress);
         stages.Apply(_outgoing, frame.Outgoing, _size);
         stages.Apply(_incoming, frame.Incoming, _size);
@@ -90,6 +109,21 @@ public sealed class StageTransitionPreview(Panel stage, SlideView canvas, ISlide
         var elapsed = (DateTime.UtcNow - _started).TotalMilliseconds;
         if (elapsed >= _durationMs) Stop();
         else ShowAt(elapsed / _durationMs);
+    }
+
+    private SlideView Live(Presentation deck, Slide slide)
+    {
+        var view = new SlideView(renderer)
+        {
+            Deck = deck,
+            Padding = 0,
+            ShowsPrompts = false,
+            Width = _size.Width,
+            Height = _size.Height,
+            IsHitTestVisible = false,
+        };
+        new ShowSlideSetup().Show(view, deck, slide);
+        return view;
     }
 
     private Control Picture(Avalonia.Media.Imaging.Bitmap bitmap) =>

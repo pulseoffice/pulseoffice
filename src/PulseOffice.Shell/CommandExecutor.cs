@@ -51,6 +51,7 @@ public sealed class CommandExecutor(
 
         history.Changed += Listen;
         var target = workspace.Active;
+        target?.History.EndMerging();
         var startPoint = target?.History.StatePoint;
         var place = recorder.Locate();
         var checks = effects.Open(command);
@@ -78,6 +79,7 @@ public sealed class CommandExecutor(
         finally
         {
             history.Changed -= Listen;
+            target?.History.EndMerging();
         }
 
         Executed?.Invoke(this, command);

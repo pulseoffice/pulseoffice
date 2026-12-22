@@ -1,3 +1,4 @@
+using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
 using PulseOffice.Documents.Fields;
 using PulseOffice.Documents.Marks;
@@ -148,8 +149,16 @@ public sealed class FolioFieldsModel
     {
         ArgumentNullException.ThrowIfNull(kind);
         var trimmed = filter.Trim();
+        var facts = kind.Kind == ReferenceTargetKind.Headings ? SafeFacts() : null;
         return [.. _services.Targets.Targets(_editor.Document, kind.Kind, kind.Sequence)
+            .Select(target => facts?.ListLabel(target.Key)?.Trim() is { Length: > 0 } label ? Numbered(target, label) : target)
             .Where(target => trimmed.Length == 0 || target.Title.Contains(trimmed, StringComparison.CurrentCultureIgnoreCase))];
+    }
+
+    private static ReferenceTarget Numbered(ReferenceTarget target, string label)
+    {
+        var indent = target.Title.Length - target.Title.TrimStart(' ').Length;
+        return target with { Title = target.Title[..indent] + label + " " + target.Title[indent..] };
     }
 
     public IReadOnlyList<FolioReferenceFormat> Formats(FolioReferenceKind kind)
@@ -167,20 +176,24 @@ public sealed class FolioFieldsModel
     {
         ArgumentNullException.ThrowIfNull(target);
         var title = Flat(target.Title);
-        var paragraph = ParagraphOf(target);
-        var facts = SafeFacts();
-        var notes = target.Kind is ReferenceTargetKind.Footnotes or ReferenceTargetKind.Endnotes;
-        var noteNumber = notes ? title.Split('.', 2)[0] : null;
-        return format switch
+        var id = ParagraphOf(target);
+        if (target.Kind is ReferenceTargetKind.Footnotes or ReferenceTargetKind.Endnotes)
         {
-            ReferenceFormats.Page => paragraph is not null && facts?.PageOf(paragraph) is { } page ? page : "1",
-            ReferenceFormats.Direction => Direction(paragraph),
-            ReferenceFormats.Number or ReferenceFormats.Chapter => paragraph is not null && facts?.ListLabel(paragraph) is { Length: > 0 } label ? label.Trim() : noteNumber ?? "1",
-            ReferenceFormats.Category => title.Split(':', 2)[0].Trim(),
-            ReferenceFormats.Value => new string(title.Split(':', 2)[0].Where(char.IsDigit).ToArray()) is { Length: > 0 } digits ? digits : "1",
-            _ => noteNumber ?? BookmarkText(target) ?? title,
-        };
+            var noteNumber = title.Split('.', 2)[0];
+            return format switch
+            {
+                ReferenceFormats.Page => id is not null && SafeFacts()?.PageOf(id) is { } page ? page : "1",
+                ReferenceFormats.Direction => Direction(id),
+                ReferenceFormats.Chapter when id is not null && Block(id) is { } holder => Flat(_services.Updater.PreviewReference(_editor.Document, holder, format, Request(), _editor.Caret)),
+                _ => noteNumber,
+            };
+        }
+        if (id is null || Block(id) is not { } paragraph) return title;
+        if (format == ReferenceFormats.Text) return BookmarkText(target) ?? Flat(paragraph.Text);
+        return Flat(_services.Updater.PreviewReference(_editor.Document, paragraph, format, Request(), _editor.Caret));
     }
+
+    private ParagraphBlock? Block(string id) => _services.Order.Paragraphs(_editor.Document).FirstOrDefault(paragraph => paragraph.Id == id);
 
     private string? BookmarkText(ReferenceTarget target)
     {

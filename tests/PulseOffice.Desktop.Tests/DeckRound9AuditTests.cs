@@ -149,11 +149,13 @@ public sealed class DeckRound9AuditTests : IDisposable
         try
         {
             view.AddShow();
+            Assert.Empty(view.CurrentIds);
+            for (var slide = 0; slide < 6; slide++) view.AddToShow(slide, slide);
             pictures.Created = 0;
             view.AddToShow(3, 0);
             view.MoveInShow(0, 5);
             view.RemoveFromShow(2);
-            Assert.Equal(30, view.CurrentIds.Count);
+            Assert.Equal(6, view.CurrentIds.Count);
             Assert.True(pictures.Created <= 3, $"{pictures.Created} slide pictures drawn for three edits");
         }
         finally

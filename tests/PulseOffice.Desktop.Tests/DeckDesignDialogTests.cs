@@ -244,6 +244,8 @@ public sealed class DeckDesignDialogTests : IDisposable
             shell.Service<PulseOffice.Presentations.UI.Motion.IDeckSlidePictures>(), shell.Service<ICustomShowEditing>());
         window = Host(shows);
         shows.AddShow();
+        Assert.Empty(shows.CurrentIds);
+        for (var slide = 0; slide < 3; slide++) shows.AddToShow(slide, slide);
         Assert.Equal(3, shows.CurrentIds.Count);
         shows.MoveInShow(2, 0);
         Assert.Equal(shell.Deck.Slides[2].Id, shows.CurrentIds[0]);

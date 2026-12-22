@@ -134,7 +134,7 @@ public sealed partial class FolioFacade
         Change(() =>
         {
             var editor = AtCursor();
-            if (!editor.Insert((writer, at) => writer.InsertNote(editor.Document, editor.History, at, noteKind, text ?? string.Empty), "insert-note"))
+            if (!editor.InsertAfterSelection((writer, at) => writer.InsertNote(editor.Document, editor.History, at, noteKind, text ?? string.Empty), "insert-note"))
                 throw new InvalidOperationException("A note cannot be inserted at the cursor.");
         });
         return true;

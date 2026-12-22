@@ -35,6 +35,8 @@ public sealed record TextElement : SlideElement
     public required RichText Text { get; init; }
 
     public TextBackdrop? Backdrop { get; init; }
+
+    public string? Prompt { get; init; }
 }
 
 public sealed record TextBackdrop(PulseOffice.Drawing.Shapes.ShapeKind Shape, PulseOffice.Drawing.Shapes.ShapeFill Fill, PulseOffice.Drawing.Shapes.ShapeLine Line)

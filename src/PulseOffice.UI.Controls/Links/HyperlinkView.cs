@@ -38,6 +38,8 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
     private readonly TextBox _search;
     private readonly TreeView _places;
     private readonly TextBlock _placesEmpty;
+    private readonly TextBox _reference;
+    private readonly StackPanel _referenceRow;
     private readonly TextBlock _target;
     private readonly DialogFooter _footer;
     private readonly Button _confirm;
@@ -75,12 +77,21 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         {
             Setters = { new Setter(TreeViewItem.IsExpandedProperty, true) },
         });
-        _placesEmpty = new TextBlock { Text = _texts["link.place.none"], TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+        _placesEmpty = new TextBlock { Text = _texts["link.place.none"], TextWrapping = TextWrapping.Wrap, IsVisible = false, MinHeight = 200 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        _reference = new TextBox { Text = "A1" };
+        AutomationProperties.SetName(_reference, _texts["link.place.reference"]);
+        _referenceRow = new StackPanel { IsVisible = false, Children = { new TextBlock { Text = _texts["link.place.reference"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSize), _reference } }
+            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         AutomationProperties.SetName(_places, _texts["link.place.tree"]);
         AutomationProperties.SetName(_search, _texts["link.place.search"]);
         ShowPlaces(string.Empty);
         if (initialKind == LinkKind.Place && addresses.FindPlace(request.Address, request.Places) is { } current) _places.SelectedItem = current;
+        else if (initialKind == LinkKind.Place && ReferencedPlace(request.Places, request.Address) is { } referenced)
+        {
+            _places.SelectedItem = referenced;
+            _reference.Text = request.Address[referenced.ReferenceBase!.Length..];
+        }
 
         _textTouched = request.Text is { Length: > 0 } || !request.TextEditable;
         if (request.ShowsText)
@@ -176,8 +187,13 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         ShowKind();
 
         foreach (var box in new[] { _web, _file, _mailTo, _mailSubject, _newDocument }) box.TextChanged += (_, _) => Refresh();
-        _search.TextChanged += (_, _) => ShowPlaces(_search.Text ?? string.Empty);
+        _search.TextChanged += (_, _) =>
+        {
+            ShowPlaces(_search.Text ?? string.Empty);
+            Refresh();
+        };
         _places.SelectionChanged += (_, _) => Refresh();
+        _reference.TextChanged += (_, _) => Refresh();
         _places.DoubleTapped += (_, _) =>
         {
             if (_confirm.IsEnabled) Confirm();
@@ -250,8 +266,36 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         LinkKind.File => _services.Addresses.File(_file.Text ?? string.Empty),
         LinkKind.NewDocument => _newDocument.Text is { Length: > 0 } created ? _services.Addresses.File(created) : string.Empty,
         LinkKind.Mail => _services.Addresses.Mail(new MailAddress(_mailTo.Text ?? string.Empty, _mailSubject.Text ?? string.Empty)),
-        _ => _places.SelectedItem is LinkPlace { Selectable: true } place ? place.Address : string.Empty,
+        _ => PlaceAddress(),
     };
+
+    public TextBox ReferenceBox => _reference;
+
+    private string PlaceAddress()
+    {
+        if (!ShowsPlaces()) return TypedAddress();
+        if (_places.SelectedItem is LinkPlace { Selectable: true } place)
+            return place.ReferenceBase is null || _request.AcceptsReference(_reference.Text ?? string.Empty)
+                ? place.AddressFor(_reference.Text ?? string.Empty)
+                : string.Empty;
+        return string.Empty;
+    }
+
+    private bool ShowsPlaces() => Filter(_request.Places, (_search.Text ?? string.Empty).Trim()).Count > 0;
+
+    private string TypedAddress() =>
+        _request.TypedPlace((_search.Text ?? string.Empty).Trim()) is { } typed ? typed.Place.AddressFor(typed.Reference) : string.Empty;
+
+    private LinkPlace? ReferencedPlace(IReadOnlyList<LinkPlace> places, string address)
+    {
+        foreach (var place in places)
+        {
+            if (place is { Selectable: true, ReferenceBase: { } prefix } && address.StartsWith(prefix, StringComparison.Ordinal)
+                && _request.AcceptsReference(address[prefix.Length..])) return place;
+            if (ReferencedPlace(place.Children, address) is { } nested) return nested;
+        }
+        return null;
+    }
 
     public void SelectKind(LinkKind kind)
     {
@@ -269,7 +313,9 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
 
     private string Fallback(string address) => Kind switch
     {
-        LinkKind.Place => (_places.SelectedItem as LinkPlace)?.Label.Trim() ?? address,
+        LinkKind.Place => ShowsPlaces() && _places.SelectedItem is LinkPlace place
+            ? place.ReferenceBase is null ? place.Label.Trim() : $"{place.Label.Trim()}!{(_reference.Text ?? string.Empty).Trim()}"
+            : (_search.Text ?? address).Trim(),
         LinkKind.Mail => _services.Addresses.ReadMail(address).To,
         LinkKind.File or LinkKind.NewDocument => Path.GetFileName(_services.Addresses.ReadFile(address)) is { Length: > 0 } name ? name : address,
         _ => address,
@@ -301,6 +347,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
 
     private void Refresh()
     {
+        _referenceRow.IsVisible = _places.SelectedItem is LinkPlace { ReferenceBase: not null };
         var address = Address;
         var complete = _services.Addresses.IsComplete(Kind, address);
         _confirm.IsEnabled = complete;
@@ -317,6 +364,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         _places.ItemsSource = shown;
         _placesEmpty.IsVisible = shown.Count == 0;
         _places.IsVisible = shown.Count > 0;
+        _placesEmpty.Text = shown.Count == 0 && TypedAddress().Length > 0 ? _texts.Format("link.place.typed", filter.Trim()) : _texts["link.place.none"];
     }
 
     private IReadOnlyList<LinkPlace> Filter(IReadOnlyList<LinkPlace> places, string filter)
@@ -404,6 +452,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.FieldBorder)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface);
         stack.Children.Add(frame);
+        stack.Children.Add(_referenceRow);
         return stack;
     }
 

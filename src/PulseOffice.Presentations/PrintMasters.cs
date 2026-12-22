@@ -44,6 +44,8 @@ public interface IHandoutLayout
 
     IReadOnlyList<PageBox> Cells(int slidesPerPage);
 
+    IReadOnlyList<PageBox> NoteAreas(int slidesPerPage);
+
     int Nearest(int slidesPerPage);
 }
 
@@ -65,10 +67,17 @@ public sealed class HandoutLayout : IHandoutLayout
     public int Nearest(int slidesPerPage) =>
         HandoutMaster.Choices.OrderBy(choice => Math.Abs(choice - slidesPerPage)).ThenBy(choice => choice).First();
 
+    public IReadOnlyList<PageBox> NoteAreas(int slidesPerPage) =>
+        HasNoteLines(slidesPerPage)
+            ? [.. Cells(slidesPerPage).Select(cell => new PageBox(cell.X + cell.Width + Gap, cell.Y, 1 - Margin - (cell.X + cell.Width + Gap), cell.Height))]
+            : [];
+
+    private bool HasNoteLines(int slidesPerPage) => Nearest(slidesPerPage) == 3;
+
     public IReadOnlyList<PageBox> Cells(int slidesPerPage)
     {
         var (columns, rows) = Grid(slidesPerPage);
-        var width = (1 - 2 * Margin - Gap * (columns - 1)) / columns;
+        var width = HasNoteLines(slidesPerPage) ? (1 - 2 * Margin - Gap) / 2 : (1 - 2 * Margin - Gap * (columns - 1)) / columns;
         var height = (1 - 2 * Margin - Gap * (rows - 1)) / rows;
 
         return

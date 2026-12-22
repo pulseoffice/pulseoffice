@@ -121,7 +121,7 @@ public sealed class FolioInsertCommands(
     private void Note(FolioEditor editor, NoteKind kind)
     {
         if (!editor.Services.Stories.AcceptsNotes(editor.Document, editor.Caret.ParagraphId)) return;
-        if (editor.Insert((documents, at) => documents.InsertNote(editor.Document, editor.History, at, kind, string.Empty), "insert-note"))
+        if (editor.InsertAfterSelection((documents, at) => documents.InsertNote(editor.Document, editor.History, at, kind, string.Empty), "insert-note"))
             editor.EnterNote(editor.Document.Notes.All[^1]);
     }
 

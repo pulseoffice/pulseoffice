@@ -113,13 +113,18 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         var left = new DockPanel { LastChildFill = true };
         var filterRow = new Border { Child = Filter }.Sized(Border.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
         DockPanel.SetDock(filterRow, Dock.Top);
-        left.Children.Add(filterRow);
-        left.Children.Add(cards.Count == 0 && emptyHint is not null ? EmptyState(emptyHint) : _galleryHost);
+        var empty = cards.Count == 0;
+        if (!empty) left.Children.Add(filterRow);
+        left.Children.Add(empty && emptyHint is not null ? EmptyState(emptyHint) : _galleryHost);
 
-        var grid = new Grid().SizedColumns("*,20,Auto");
-        Grid.SetColumn(preview, 2);
+        var grid = new Grid().SizedColumns(empty ? "*" : "*,20,Auto");
         grid.Children.Add(left);
-        grid.Children.Add(preview);
+        if (!empty)
+        {
+            var previewScroll = new ScrollViewer { Content = preview, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+            Grid.SetColumn(previewScroll, 2);
+            grid.Children.Add(previewScroll);
+        }
         Content = new PulseOffice.UI.Controls.Dialogs.PreferredHeight(grid, 420);
 
         Footer = new DialogFooter()

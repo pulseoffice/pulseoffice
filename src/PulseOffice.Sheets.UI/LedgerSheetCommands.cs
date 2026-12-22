@@ -19,8 +19,11 @@ public sealed class LedgerSheetCommands(
     PulseOffice.Sheets.Engine.Operations.IChartSheetReferences charts,
     IWorksheetTabPolicy tabs,
     DataDialogs.LedgerDialogKit kit,
-    PulseOffice.UI.Commands.IRibbonPaletteBuilder palettes) : LedgerCommandSet(context)
+    PulseOffice.UI.Commands.IRibbonPaletteBuilder palettes,
+    IProtectionKeys? protectionKeys = null) : LedgerCommandSet(context)
 {
+    private readonly IProtectionKeys _protectionKeys = protectionKeys ?? new PortableProtectionKeys();
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Sheet("ledger.worksheet.insert", workbook =>
@@ -353,7 +356,7 @@ public sealed class LedgerSheetCommands(
             : choice.Permissions with
             {
                 IsEnabled = true,
-                PasswordHash = password is { Length: > 0 } ? WorkbookProtection.Hash(password) : null,
+                PasswordHash = password is { Length: > 0 } ? _protectionKeys.Create(password) : null,
             };
 
         OutsideHistory(() => sheet.Protection = next);

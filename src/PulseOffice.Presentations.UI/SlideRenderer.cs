@@ -282,10 +282,11 @@ public sealed class SlideRenderer : ISlideRenderer
         {
             var dx = visual.OffsetX * Scale + visual.SlideShiftX * Slide.Width;
             var dy = visual.OffsetY * Scale + visual.SlideShiftY * Slide.Height;
-            if (visual.Scale == 1) return Matrix.CreateTranslation(dx, dy);
+            if (visual.Scale == 1 && visual.Stretch is null) return Matrix.CreateTranslation(dx, dy);
 
+            var (stretchX, stretchY) = visual.Stretch ?? (1, 1);
             return Matrix.CreateTranslation(-centre.X, -centre.Y)
-                * Matrix.CreateScale(visual.Scale, visual.Scale)
+                * Matrix.CreateScale(visual.Scale * stretchX, visual.Scale * stretchY)
                 * Matrix.CreateTranslation(centre.X + dx, centre.Y + dy);
         }
 

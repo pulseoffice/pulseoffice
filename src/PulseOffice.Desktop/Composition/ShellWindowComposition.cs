@@ -75,6 +75,8 @@ internal static class ShellWindowComposition
             provider.GetRequiredService<ILoggerFactory>().CreateLogger<RecentCommands>(), paths.Configuration("recent-commands.json")));
         services.AddSingleton<ISettingsPaletteEntries, SettingsPaletteEntries>();
         services.AddSingleton<ICommandPaletteSource, CommandPaletteSource>();
+        services.AddSingleton(new BuiltInTemplateFolder(Path.Combine(AppContext.BaseDirectory, "templates")));
+        services.AddSingleton<IBuiltInTemplates, BuiltInTemplates>();
         services.AddSingleton<ITemplateLibrary, TemplateLibrary>();
         services.AddSingleton<IStatusZoomSource>(provider => new StatusZoomSource(
             provider.GetRequiredService<PulseOffice.UI.Commands.CommandRegistry>(),

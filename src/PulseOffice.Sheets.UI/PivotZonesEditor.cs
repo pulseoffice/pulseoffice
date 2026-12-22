@@ -133,27 +133,19 @@ public sealed class PivotZonesEditor
     private void Rebuild()
     {
         var focused = TopLevel.GetTopLevel(_root)?.FocusManager?.GetFocusedElement() as Control;
-        var keptField = focused is CheckBox && _fieldList.Children.Contains(focused) ? focused.Tag : null;
         var keptChip = focused is Button && _zones.Values.Any(zone => zone.Items.Children.Contains(focused)) ? focused.Tag : null;
         Populate();
-        if (keptField is int field && _fieldList.Children.FirstOrDefault(child => Equals(child.Tag, field)) is { } box)
-            box.Focus(NavigationMethod.Tab);
-        else if (keptChip is int column
+        if (keptChip is int column
             && _zones.Values.SelectMany(zone => zone.Items.Children).FirstOrDefault(child => Equals(child.Tag, column)) is { } chip)
             chip.Focus(NavigationMethod.Tab);
     }
 
     private void Populate()
     {
-        _fieldList.Children.Clear();
-        for (var column = 0; column < Model.Columns.Count; column++)
-        {
-            var index = column;
-            var box = new CheckBox { Content = Model.Columns[column], IsChecked = Model.AreaOf(column) != PivotArea.Unused, Tag = index };
-            box.IsCheckedChanged += (_, _) => Model.Toggle(index, box.IsChecked == true, _previewer.IsNumeric);
-            Draggable(box, index);
-            _fieldList.Children.Add(box);
-        }
+        if (_fieldList.Children.Count != Model.Columns.Count) CreateFieldBoxes();
+        _syncingBoxes = true;
+        foreach (var box in FieldBoxes) box.IsChecked = box.Tag is int column && Model.AreaOf(column) != PivotArea.Unused;
+        _syncingBoxes = false;
 
         foreach (var (area, zone) in _zones)
         {
@@ -162,6 +154,24 @@ public sealed class PivotZonesEditor
         }
 
         Filter();
+    }
+
+    private bool _syncingBoxes;
+
+    private void CreateFieldBoxes()
+    {
+        _fieldList.Children.Clear();
+        for (var column = 0; column < Model.Columns.Count; column++)
+        {
+            var index = column;
+            var box = new CheckBox { Content = Model.Columns[column], Tag = index };
+            box.IsCheckedChanged += (_, _) =>
+            {
+                if (!_syncingBoxes) Model.Toggle(index, box.IsChecked == true, _previewer.IsNumeric);
+            };
+            Draggable(box, index);
+            _fieldList.Children.Add(box);
+        }
     }
 
     private void Filter()

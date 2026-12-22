@@ -202,7 +202,7 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
             _html.Append(" lang=\"").Append(Attribute(language)).Append('"');
             if (flavor.Xhtml) _html.Append(" xml:lang=\"").Append(Attribute(language)).Append('"');
         }
-        _html.Append(">\n<head>\n<meta charset=\"utf-8\"").Append(Close).Append("\n<title>").Append(Escape(title)).Append("</title>\n");
+        _html.Append(">\n<head>\n<meta charset=\"utf-8\"").Append(Close).Append("\n<meta name=\"generator\" content=\"PulseOffice\"").Append(Close).Append("\n<title>").Append(Escape(title)).Append("</title>\n");
         if (document.Properties.Author is { Length: > 0 } author) _html.Append("<meta name=\"author\" content=\"").Append(Attribute(author)).Append('"').Append(Close).Append('\n');
         _html.Append("<style media=\"screen\">\nbody{max-width:48em;margin:2em auto;line-height:1.4}\ntable{border-collapse:collapse}\ntd,th{padding:2px 6px;vertical-align:top}\n</style>\n<style>\n");
         foreach (var name in _paragraphStyles.Order(StringComparer.Ordinal)) _html.Append('.').Append(ClassName("p", name)).Append('{').Append(ParagraphCss(name)).Append("}\n");

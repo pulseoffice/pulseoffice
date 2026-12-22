@@ -48,6 +48,14 @@ public sealed class TitleBar : ContentControl
             ? new HeaderBand(from.X, to.X)
             : HeaderBand.None;
 
+    public void ShowSearchGesture(string gesture)
+    {
+        if (_searchGesture is null) return;
+        if (_searchGesture.Text == gesture) return;
+        _searchGesture.Text = gesture;
+        FitSearch(_centerSlot.Bounds.Width);
+    }
+
     public void UseCommandSearch(IconGeometry? icon, string textKey, string gesture, Action open)
     {
         ArgumentNullException.ThrowIfNull(open);
@@ -162,7 +170,7 @@ public sealed class TitleBar : ContentControl
     private void FitSearch(double width)
     {
         if (CommandSearch is null) return;
-        if (_searchGesture is not null) _searchGesture.IsVisible = width >= SearchFullWidth;
+        if (_searchGesture is not null) _searchGesture.IsVisible = width >= SearchFullWidth && _searchGesture.Text is { Length: > 0 };
         if (_searchLabel is not null) _searchLabel.IsVisible = width >= SearchLabelWidth;
         CommandSearch.IsVisible = width >= SearchIconWidth;
         TitleHost.IsVisible = width >= SearchFullWidth;

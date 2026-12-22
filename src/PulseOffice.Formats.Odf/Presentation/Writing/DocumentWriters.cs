@@ -290,8 +290,8 @@ internal sealed class OdpFidelityRules
             deck => deck.Masters.Any(master => master.Layouts.GroupBy(layout => layout.Kind).Any(group => group.Count() > 1)),
             Diagnostic.Info("ODP107", "ODF has one page layout per layout type: other applications show further layouts of the same type, such as custom layouts read from PowerPoint files, as the first layout of their type. PulseOffice keeps their names, placeholders, backgrounds and decoration in an extension.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(
-            deck => deck.Slides.Any(slide => slide.Transition.Kind is TransitionKind.Cut or TransitionKind.Zoom or TransitionKind.Morph),
-            Diagnostic.Info("ODP021", "Cut, zoom and morph transitions have no ODF equivalent; other applications show them as a crossfade, while PulseOffice reads the kind back from an extension attribute.")),
+            deck => deck.Slides.Any(slide => _transitions.ExtensionKind(slide.Transition) is not null),
+            Diagnostic.Info("ODP021", "Some transitions (cut, morph and most PowerPoint families) have no exact ODF equivalent; other applications show the closest SMIL effect, while PulseOffice reads the kind back from an extension attribute.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(
             deck => deck.Masters.SelectMany(master => master.Objects.Concat(master.Layouts.SelectMany(layout => layout.Objects)))
                 .Any(element => element is not ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject or PulseOffice.Drawing.Assets.RasterImageObject or PulseOffice.Drawing.Assets.VectorGraphicObject }),

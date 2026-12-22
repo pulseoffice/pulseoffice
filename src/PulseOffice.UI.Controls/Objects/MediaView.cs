@@ -143,6 +143,7 @@ public sealed class MediaView : UserControl, IDisposable
                 Marshal.Copy(frame.Bgra, row * frame.Stride, buffer.Address + row * buffer.RowBytes, frame.Stride);
         }
 
+        _picture.Opacity = _session.PictureOpacity;
         _picture.Source = null;
         _picture.Source = _bitmap;
         _picture.InvalidateVisual();

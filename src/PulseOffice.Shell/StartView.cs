@@ -46,6 +46,14 @@ public sealed class StartView : UserControl
     }
 
     private readonly IDocumentModuleOf? _modules;
+    private readonly TextBlock _paletteGesture = new();
+    private Border? _paletteChip;
+
+    public void ShowPaletteGesture(string gesture)
+    {
+        _paletteGesture.Text = gesture;
+        if (_paletteChip is not null) _paletteChip.IsVisible = gesture.Length > 0;
+    }
 
     private ModuleIdentity IdentityOf(string path) =>
         _modules?.ModuleOf(path) is { } kind and not ModuleKind.Shell
@@ -243,18 +251,17 @@ public sealed class StartView : UserControl
         Grid.SetColumn(prompt, 1);
         row.Children.Add(prompt);
 
-        var chip = new Border
+        if (_paletteChip is not null) _paletteChip.Child = null;
+        _paletteChip = new Border
         {
             BorderThickness = new Thickness(1),
             Padding = new Thickness(6, 2),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock
-            {
-                Text = ShortcutGesture.Parse("Ctrl+Shift+P")?.Display() ?? string.Empty,
-            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            IsVisible = false,
+            Child = _paletteGesture.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
-        Grid.SetColumn(chip, 2);
-        row.Children.Add(chip);
+        Grid.SetColumn(_paletteChip, 2);
+        row.Children.Add(_paletteChip);
 
         var button = new Button
         {

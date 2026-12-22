@@ -97,11 +97,11 @@ public sealed class PresentationsSilentLossAuditTests
         deck.Slides[0].Transition = new PulseOffice.Formats.SmilTransitionMapper().FromSmil("blindsWipe", "vertical", false);
 
         var pptx = ThroughPptx(deck).Slides[0].Transition;
-        Assert.Contains("blinds", pptx.CurrentNative?.Payload);
-        Assert.Contains("dir=\"vert\"", pptx.CurrentNative?.Payload);
+        Assert.Equal((TransitionKind.Blinds, TransitionDirection.Vertical), (pptx.Kind, pptx.Direction));
+        Assert.Null(pptx.CurrentNative);
 
         var odp = ThroughOdp(ThroughPptx(deck)).Slides[0].Transition;
-        Assert.Equal("blindsWipe vertical", odp.CurrentNative?.Payload);
+        Assert.Equal((TransitionKind.Blinds, TransitionDirection.Vertical), (odp.Kind, odp.Direction));
         Assert.DoesNotContain("PPTX033", new PptxWriter().CheckFidelity(deck).Losses.Select(loss => loss.Code));
     }
 
@@ -109,15 +109,12 @@ public sealed class PresentationsSilentLossAuditTests
     public void UnaTransizioneP14RestaInPptxEInOdpDiventaQuellaEsterno()
     {
         var deck = Deck();
-        deck.Slides[0].Transition = new SlideTransition
-        {
-            Kind = TransitionKind.Fade,
-            Native = new NativeTransition(NativeTransition.Ooxml,
-                "<p14:vortex xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" dir=\"r\" />", TransitionKind.Fade, TransitionDirection.None),
-        };
+        deck.Slides[0].Transition = new SlideTransition { Kind = TransitionKind.Vortex, Direction = TransitionDirection.Right };
 
-        Assert.Contains("vortex", ThroughPptx(deck).Slides[0].Transition.CurrentNative?.Payload);
-        Assert.Equal("miscShapeWipe vertical", ThroughOdp(deck).Slides[0].Transition.CurrentNative?.Payload);
+        var pptx = ThroughPptx(deck).Slides[0].Transition;
+        Assert.Equal((TransitionKind.Vortex, TransitionDirection.Right), (pptx.Kind, pptx.Direction));
+        var odp = ThroughOdp(deck).Slides[0].Transition;
+        Assert.Equal((TransitionKind.Vortex, TransitionDirection.Right), (odp.Kind, odp.Direction));
         deck.Slides[0].Transition = deck.Slides[0].Transition with { Kind = TransitionKind.Push };
         Assert.Null(deck.Slides[0].Transition.CurrentNative);
     }

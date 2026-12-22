@@ -14,7 +14,10 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Review;
 
-public sealed record CommentPlace(Control Host, Rect Target);
+public sealed record CommentPlace(Control Host, Rect Target)
+{
+    public bool IsCommentBox { get; init; } = true;
+}
 
 public enum CommentBalloonKind
 {
@@ -84,7 +87,7 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
             Child = new StackPanel { Orientation = Orientation.Vertical, Children = { editor, hint } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall));
-        var covers = request.Kind == CommentBalloonKind.Edit && request.Anchor.Target is { Width: > 0, Height: > 0 };
+        var covers = request.Kind == CommentBalloonKind.Edit && request.Anchor.IsCommentBox && request.Anchor.Target is { Width: > 0, Height: > 0 };
         if (covers)
         {
             surface.Width = Math.Max(request.Anchor.Target.Width, 1);

@@ -18,11 +18,18 @@ public sealed class MotionModelTests
     [Theory]
     [InlineData(TransitionKind.Push)]
     [InlineData(TransitionKind.Wipe)]
-    [InlineData(TransitionKind.Cover)]
-    [InlineData(TransitionKind.Uncover)]
     public void Le_transizioni_direzionali_offrono_i_quattro_lati_che_i_formati_sanno_scrivere(TransitionKind kind) =>
         Assert.Equal(
             [TransitionDirection.Left, TransitionDirection.Right, TransitionDirection.Up, TransitionDirection.Down],
+            _catalog.Find(kind).Directions);
+
+    [Theory]
+    [InlineData(TransitionKind.Cover)]
+    [InlineData(TransitionKind.Uncover)]
+    public void Copertura_e_scopertura_offrono_anche_le_diagonali_come_in_Ecma376(TransitionKind kind) =>
+        Assert.Equal(
+            [TransitionDirection.Left, TransitionDirection.Right, TransitionDirection.Up, TransitionDirection.Down,
+                TransitionDirection.LeftUp, TransitionDirection.RightUp, TransitionDirection.LeftDown, TransitionDirection.RightDown],
             _catalog.Find(kind).Directions);
 
     [Fact]
