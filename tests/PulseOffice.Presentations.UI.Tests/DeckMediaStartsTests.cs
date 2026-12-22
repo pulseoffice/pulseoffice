@@ -14,7 +14,7 @@ public sealed class DeckMediaStartsTests
     {
         public int Measured { get; private set; }
 
-        public Task<int?> MeasureAsync(MediaElement media)
+        public Task<int?> MeasureAsync(MediaElement media, Presentation? deck)
         {
             Measured++;
             return Task.FromResult(length);

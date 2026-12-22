@@ -91,6 +91,8 @@ public sealed class FolioDocumentFactory(
     private void Settle(TextDocument document)
     {
         if (string.IsNullOrEmpty(document.Language)) document.Language = document.Styles.DefaultCharacter.Language ?? culture.Culture.Name;
+        if (!document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Any())
+            document.Body.Add(new PulseOffice.Documents.Blocks.ParagraphBlock(document.NextId("p"), string.Empty, PulseOffice.Documents.Styles.DefaultStyleNames.Standard));
     }
 
     private OpenDocument Open(TextDocument document, string title, Func<UndoStack, Func<bool>, FolioEditor> editorOf)

@@ -41,6 +41,7 @@ public sealed class SettingRow
         ToolTip.SetTip(_dot, services.Texts["settings.modified"]);
 
         _reset = ResetButton();
+        ShowReset();
         _hint = new TextBlock
         {
             TextWrapping = TextWrapping.Wrap,
@@ -54,6 +55,11 @@ public sealed class SettingRow
     public SettingDefinition Definition { get; }
 
     public Control View { get; }
+
+    public Avalonia.Input.InputElement? Field =>
+        new[] { _field.View }.Concat(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_field.View))
+            .OfType<Avalonia.Input.InputElement>()
+            .FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled);
 
     public void Refresh()
     {
@@ -170,7 +176,10 @@ public sealed class SettingRow
         ShowReset();
     }
 
-    private void ShowReset() => _reset.Opacity = _hovered || _reset.IsKeyboardFocusWithin ? 1 : 0;
+    private void ShowReset() =>
+        _reset.Opacity = _hovered || _reset.IsKeyboardFocusWithin || !InterfaceMetrics.GetCurrent(_reset).RevealsActionsOnHover ? 1 : 0;
+
+    public double ResetOpacity => _reset.Opacity;
 
     private Button ResetButton()
     {
@@ -190,6 +199,10 @@ public sealed class SettingRow
         button.Classes.Add("ribbon");
         ToolTip.SetTip(button, _services.Texts["settings.reset"]);
         AutomationProperties.SetName(button, _services.Texts["settings.reset"]);
+        button.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == InterfaceMetrics.CurrentProperty) ShowReset();
+        };
         button.GotFocus += (_, _) => ShowReset();
         button.LostFocus += (_, _) => ShowReset();
         button.Click += (_, _) => _services.States.Reset(Definition);

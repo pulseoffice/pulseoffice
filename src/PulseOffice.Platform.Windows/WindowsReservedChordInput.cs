@@ -53,28 +53,34 @@ public sealed class WindowsReservedChordInput(IImeHotKeyTable hotKeys) : IReserv
     private const ushort Keyboard = 0x06;
     private const uint InputData = 0x10000003;
     private const uint KeyboardType = 1;
-    private const uint KeyDownMessage = 0x0100;
     private const int ControlKey = 0x11;
     private const int ShiftKey = 0x10;
     private const int AltKey = 0x12;
 
-    private readonly Lazy<IReadOnlySet<ReservedChord>> _reserved = new(hotKeys.WithoutTarget);
+    private readonly ReservedChordPresses _presses = new(hotKeys.WithoutTarget);
     private bool _listening;
+    private nint _window;
 
     public void Listen(nint window)
     {
-        if (_listening || _reserved.Value.Count == 0) return;
+        _window = window;
+        if (_listening || !_presses.Any) return;
         var device = new RawInputDevice { UsagePage = GenericDesktop, Usage = Keyboard, Flags = 0, Target = 0 };
         _listening = RegisterRawInputDevices([device], 1, (uint)Marshal.SizeOf<RawInputDevice>());
     }
 
-    public ReservedChord? Pressed(nint rawInput)
+    public void Refresh()
+    {
+        _presses.Refresh();
+        if (_window != 0) Listen(_window);
+    }
+
+    public ReservedChordPress? Read(nint rawInput)
     {
         var size = (uint)Marshal.SizeOf<RawKeyboardInput>();
         if (GetRawInputData(rawInput, InputData, out var input, ref size, (uint)Marshal.SizeOf<RawInputHeader>()) == uint.MaxValue) return null;
-        if (input.Header.Type != KeyboardType || input.Keyboard.Message != KeyDownMessage) return null;
-        var chord = new ReservedChord(Held(ControlKey), Held(ShiftKey), Held(AltKey), input.Keyboard.VirtualKey);
-        return _reserved.Value.Contains(chord) ? chord : null;
+        if (input.Header.Type != KeyboardType) return null;
+        return _presses.Key(input.Keyboard.Message, new ReservedChord(Held(ControlKey), Held(ShiftKey), Held(AltKey), input.Keyboard.VirtualKey));
     }
 
     private static bool Held(int key) => GetKeyState(key) < 0;

@@ -209,6 +209,9 @@ large enough for its own round (said in the item), unless the item says otherwis
   which Deck's `InsertChart` now uses too.
 
 ## Shell and formats
+- Round 341 (code): `SlideView` (1334 lines) and `RtfReadSession` (1088) are single types over the 800-line ceiling,
+  declared exceptions "to split" since 2026-10: split `SlideView`'s object gestures into a component shared with Ledger and
+  Folio, and `RtfReadSession` by control-word groups.
 - The Windows path of the private file spool has not run on a real Windows. (192)
 - Shell (314): the notification history is application-wide by decision. (314)
 - Shell (322): the per-window module contexts are covered by headless two-window tests; the switch between windows has
@@ -1265,9 +1268,19 @@ preview at once.
   green, squash onto main, run `pulse-cmd.py bump patch --push`, follow the packages workflow until it succeeds, publish
   the release 0.23.1, then start the audit cycle (four areas, one test pass at the join).
 
+## Leftovers of round 338 (2026-12-22)
+- 338-4: FIXED (Excel meaning with the English convention; Round338CeilingFloorTests).
+- 338b-7 / 338b-13: date cache fields, ISO date filters and refreshOnLoad when rowItems cannot be written are not yet seen
+  in Excel; refreshOnLoad turns "refresh on open" on after a reopen.
+- 338b-8: the cursor position per sheet is not saved in either format.
+- 338b-10: a held scroll-bar arrow repeats at a fixed rate (no acceleration).
+- 338b-15: the Ledger text box is placed at once (no drawing step); check live that typing starts in the box after the
+  command palette.
+- 338b-16, 338b-17: fill options glyph and page-break preview to be checked live.
+
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 0. Next release after 20.
+rule 2-quater): 4 (rounds 338-341, 2026-12-22). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.

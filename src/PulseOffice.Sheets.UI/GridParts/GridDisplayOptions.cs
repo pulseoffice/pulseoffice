@@ -33,6 +33,8 @@ internal sealed class GridDisplayOptions
 
     public PageBreakPreview? PageBreakPreview { get; set; }
 
+    public string PageLabelFormat { get; set; } = "Page {0}";
+
     public PulseOffice.Sheets.Printing.SheetPageBreaks AutomaticPageBreaks { get; set; } = PulseOffice.Sheets.Printing.SheetPageBreaks.None;
 
     public ICellErrorTips ErrorTips { get; set; } = new NoCellErrorTips();

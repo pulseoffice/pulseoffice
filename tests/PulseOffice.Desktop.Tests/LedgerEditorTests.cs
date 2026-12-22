@@ -1145,4 +1145,14 @@ public sealed class LedgerEditorTests : IDisposable
         await ledger.Run("ledger.view.focusFormulaBar");
         Assert.Equal("FormulaBar", ledger.FocusedControlName());
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Round340_key_tips_of_ribbon_boxes_sit_on_their_lower_edge() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open();
+        var sizeSlot = Avalonia.VisualTree.VisualExtensions.GetVisualAncestors(ledger.FontSizeBox()).OfType<PulseOffice.UI.Controls.Ribbon.RibbonSlot>().First();
+
+        Assert.True(sizeSlot.KeyTip().SitsOnEdge);
+        Assert.False(ledger.Slot("ledger.format.bold").KeyTip().SitsOnEdge);
+    }, CancellationToken.None);
 }

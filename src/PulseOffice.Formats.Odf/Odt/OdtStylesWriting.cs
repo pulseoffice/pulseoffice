@@ -331,6 +331,9 @@ internal sealed class OdtStylesWriter(
         if (bullet) element.Add(new XAttribute(Pt + "start-value", level.StartAt), new XAttribute(Pt + "display-levels", level.DisplayLevels));
 
         element.Add(Properties(level));
+        if (bullet && level.BulletFont is { Length: > 0 } font)
+            element.Add(new XElement(Style + "text-properties", new XAttribute(Fo + "font-family", font),
+                font.Equals("Symbol", StringComparison.OrdinalIgnoreCase) || font.StartsWith("Wingdings", StringComparison.OrdinalIgnoreCase) ? new XAttribute(Style + "font-charset", "x-symbol") : null));
         return element;
     }
 

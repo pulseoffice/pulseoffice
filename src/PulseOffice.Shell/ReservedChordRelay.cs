@@ -15,6 +15,8 @@ public interface IReservedChordRelay
 public sealed class ReservedChordRelay(IWindowChromeProvider chrome, ILogger<ReservedChordRelay>? logger = null) : IReservedChordRelay
 {
     private const uint RawInputMessage = 0x00FF;
+    private const uint InputLanguageChangedMessage = 0x0051;
+    private const uint SettingChangedMessage = 0x001A;
     private const int FirstDigitKey = 0x30;
     private const int FirstLetterKey = 0x41;
     private const int SpaceKey = 0x20;
@@ -29,8 +31,9 @@ public sealed class ReservedChordRelay(IWindowChromeProvider chrome, ILogger<Res
             input.Listen(handle.Handle);
             Win32Properties.AddWndProcHookCallback(window, (nint _, uint message, nint _, nint lParam, ref bool _) =>
             {
-                if (message == RawInputMessage && window.IsActive && input.Pressed(lParam) is { } chord && KeyOf(chord.VirtualKey) is { } key)
-                    Dispatcher.UIThread.Post(() => Raise(window, chord, key));
+                if (message is InputLanguageChangedMessage or SettingChangedMessage) input.Refresh();
+                else if (message == RawInputMessage && window.IsActive && input.Read(lParam) is { } press && KeyOf(press.Chord.VirtualKey) is { } key)
+                    Dispatcher.UIThread.Post(() => Raise(window, press, key));
                 return 0;
             });
         };
@@ -49,10 +52,18 @@ public sealed class ReservedChordRelay(IWindowChromeProvider chrome, ILogger<Res
         | (chord.Shift ? KeyModifiers.Shift : KeyModifiers.None)
         | (chord.Alt ? KeyModifiers.Alt : KeyModifiers.None);
 
-    private void Raise(Window window, ReservedChord chord, Key key)
+    private void Raise(Window window, ReservedChordPress press, Key key)
     {
-        logger?.LogInformation("Relaying key chord {Key} with {Modifiers} that the system reserves for an input method that is not installed", key, ModifiersOf(chord));
+        ArgumentNullException.ThrowIfNull(window);
+        if (press.IsDown)
+            logger?.LogInformation("Relaying key chord {Key} with {Modifiers} that the system reserves for an input method that is not installed", key, ModifiersOf(press.Chord));
         var target = window.FocusManager?.GetFocusedElement() as Interactive ?? window;
-        target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = ModifiersOf(chord), Source = target });
+        target.RaiseEvent(new KeyEventArgs
+        {
+            RoutedEvent = press.IsDown ? InputElement.KeyDownEvent : InputElement.KeyUpEvent,
+            Key = key,
+            KeyModifiers = ModifiersOf(press.Chord),
+            Source = target,
+        });
     }
 }

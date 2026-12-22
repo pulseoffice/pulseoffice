@@ -132,6 +132,9 @@ public sealed record PivotDefinition
     public IReadOnlyList<PivotDateRange> DateRanges { get; init; } = [];
 
     public PivotLayout Layout { get; init; } = PivotLayout.Compact;
+
+    public bool SubtotalsAtTop => Layout != PivotLayout.Tabular;
+
     public bool ShowGrandTotalRows { get; init; } = true;
     public bool ShowGrandTotalColumns { get; init; } = true;
     public bool RepeatItemLabels { get; init; }

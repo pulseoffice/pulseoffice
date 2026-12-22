@@ -112,7 +112,7 @@ internal sealed class ControlCanvas(
     {
         if (string.IsNullOrEmpty(text) || area.Width <= 2) return;
 
-        var formatted = new FormattedText(text, culture, FlowDirection.LeftToRight, Typeface.Default, 12, ink)
+        var formatted = new FormattedText(text, culture, FlowDirection.LeftToRight, Typeface.Default, FieldTextPopup.FieldFontSize, ink)
         {
             MaxTextWidth = area.Width,
             MaxLineCount = 1,

@@ -14,6 +14,7 @@ public sealed class SheetRangeLinkReader(
     IRangeDigests digests,
     ICalculationEngineFactory engines,
     Shell.IDocumentWorkspace workspace,
+    PulseOffice.Platform.IHostSystem host,
     ILogger<SheetRangeLinkReader> logger) : ISheetRangeLinkReader
 {
     public IReadOnlyList<string> Extensions => [.. formats.ReadableFormats.SelectMany(format => format.Extensions).Distinct(StringComparer.OrdinalIgnoreCase)];
@@ -37,37 +38,41 @@ public sealed class SheetRangeLinkReader(
     {
         ArgumentNullException.ThrowIfNull(ranges);
         var readings = new List<RangeLinkReading>();
-        foreach (var group in ranges.Where(range => range.Link.IsComplete).GroupBy(range => range.Link.Source, StringComparer.Ordinal))
+        foreach (var group in ranges.Where(range => range.Link.IsComplete).GroupBy(range => range.Link.Source, StringComparer.FromComparison(host.PathComparison)))
         {
-            var wanted = group.ToList();
-            if (OpenDocument(group.Key) is { Model: Workbook live } open)
+            ct.ThrowIfCancellationRequested();
+            try
             {
-                var captured = wanted.Select(range => Captured(live, (open.View as LedgerView)?.Engine, range)).OfType<Capture>().ToList();
-                readings.AddRange(await Task.Run(() => Read(captured), ct).ConfigureAwait(true));
+                readings.AddRange(await ReadSourceAsync(group.Key, group.ToList(), ct).ConfigureAwait(true));
             }
-            else readings.AddRange(await Task.Run(() => FromFile(group.Key, wanted, ct), ct).ConfigureAwait(true));
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "A linked spreadsheet could not be read");
+            }
         }
         return readings;
+    }
+
+    private async Task<IReadOnlyList<RangeLinkReading>> ReadSourceAsync(string source, List<LinkedRange> wanted, CancellationToken ct)
+    {
+        if (OpenDocument(source) is { Model: Workbook live } open)
+        {
+            var captured = wanted.Select(range => Captured(live, (open.View as LedgerView)?.Engine, range)).OfType<Capture>().ToList();
+            return await Task.Run(() => Read(captured), ct).ConfigureAwait(true);
+        }
+        return await Task.Run(() => FromFile(source, wanted, ct), ct).ConfigureAwait(true);
     }
 
     private sealed record Capture(LinkedRange Range, CellRangeContent? Grid, ExchangeRepresentation? Picture);
 
     private List<RangeLinkReading> FromFile(string path, List<LinkedRange> wanted, CancellationToken ct)
     {
-        try
-        {
-            if (!File.Exists(path) || formats.ReaderFor(path) is null) return [];
-            using var stream = new MemoryStream(File.ReadAllBytes(path));
-            if (formats.Read(path, stream).Value is not { } workbook) return [];
-            var engine = engines.Create(workbook);
-            engine.RecalculateAllObserving(ct);
-            return Read([.. wanted.Select(range => Captured(workbook, engine, range)).OfType<Capture>()]);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
-        {
-            logger.LogWarning(ex, "A linked spreadsheet could not be read");
-            return [];
-        }
+        if (!File.Exists(path) || formats.ReaderFor(path) is null) return [];
+        using var stream = new MemoryStream(File.ReadAllBytes(path));
+        if (formats.Read(path, stream).Value is not { } workbook) return [];
+        var engine = engines.Create(workbook);
+        engine.RecalculateAllObserving(ct);
+        return Read([.. wanted.Select(range => Captured(workbook, engine, range)).OfType<Capture>()]);
     }
 
     private Capture? Captured(Workbook workbook, CalculationEngine? engine, LinkedRange wanted)
@@ -94,7 +99,7 @@ public sealed class SheetRangeLinkReader(
 
     private bool SamePath(string first, string second)
     {
-        try { return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), StringComparison.Ordinal); }
+        try { return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), host.PathComparison); }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
     }
 }

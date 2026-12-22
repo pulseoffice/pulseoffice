@@ -47,6 +47,8 @@ public sealed record AnimationPaneContext(
     public Func<IReadOnlyList<string>> Sounds { get; init; } = () => [];
 
     public Action<string> PlayFrom { get; init; } = _ => { };
+
+    public Presentation? Deck { get; init; }
 }
 
 public sealed class AnimationPane : UserControl
@@ -191,7 +193,7 @@ public sealed class AnimationPane : UserControl
 
     private async Task AddMeasuredAsync(AnimationEffect effect, MediaElement media, IMediaLengths lengths)
     {
-        var length = await lengths.MeasureAsync(media).ConfigureAwait(true);
+        var length = await lengths.MeasureAsync(media, _context.Deck).ConfigureAwait(true);
         if (_context.Slide.Find(media.Id) is null) return;
         Append(effect with { Id = _context.Slide.NextAnimationId(), DurationMs = length ?? 1 });
     }

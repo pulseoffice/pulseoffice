@@ -18605,3 +18605,147 @@ The three items queued for 0.23.1, each confirmed on the Windows 11 VM with a re
   every command found ("densita": "Aspetto › Densità dell'interfaccia" above "Impostazioni"). Seen on the VM. Test:
   `CommandPaletteSettingsTests.A_setting_that_matches_better_than_any_command_comes_first`.
 
+## Round 338 (2026-12-22)
+Fixes of audits 338 and 338b (Ledger), except 338b-9 and 338b-14 (another fixer).
+- AutoSum (`SheetAutoSum`): empty last row and/or column first (column, row and grand totals), a single row sums to its
+  right, sums below skip an occupied row; with nothing to sum the cell opens on the localized `=SUM()`.
+- Solver: `SolverNames` injected (`ISolverNames`, `ISheetRangeReferences`), constraint split aware of parentheses and
+  quotes; branch and bound separates all-different conflicts into disjoint children and re-solves with fixed integers
+  when a rounded point is infeasible.
+- Pivots: date columns are told apart (`IPivotSource.IsDateColumn`): starter layout and field ticking never sum dates, a
+  Sum of dates drops the date format. Compact and outline layouts keep subtotals on the group row only (ODS already
+  wrote `outline-subtotals-top`). Compact header is always Row Labels; value headers read "<aggregation> of <field>"
+  localized. XLSX: date cache fields also off axis, ISO dateBetween bounds, refreshOnLoad when rowItems cannot be
+  written.
+- Slicers and timelines are placed beside existing objects (`ISlicerPlacement`); the ribbon moves to the newest
+  contextual tab when the selected one disappears; singular "1 of 1 selected".
+- Active sheet saved and read in XLSX (`activeTab`) and ODS (`ActiveTable`): `Workbook.ActiveSheet`.
+- Spell check skips pivot output; Ledger text boxes anchor text top-left; fill options icon draws in popups and its menu
+  marks the applied mode; page-break view outlines, numbers and dims pages; scroll bars snap to whole rows and columns.
+- 338-4 (user decision, Excel meaning): the vocabulary had no English table, so typed CEILING/FLOOR were the OpenFormula
+  functions (#NUM! for CEILING(-2.5,2), one argument accepted). An English table now maps CEILING/FLOOR to CEILING.XCL/
+  FLOOR.XCL (XLSX writes CEILING, ODS COM.MICROSOFT.CEILING) and shows the OpenFormula functions, which Excel lacks, as
+  CEILING.ODF/FLOOR.ODF so ODS files stay distinguishable and round-trip; `ToDisplay` no longer skips the vocabulary in
+  English. Other languages unchanged. Round338CeilingFloorTests.
+- Open: Excel checks (queue).
+Tests: Round338LedgerEngineTests, Round338PivotTests, Round338LedgerUiTests, Round338XlsxTests, Round338OdsTests.
+
+
+### Round 339 (2026-12-22): Folio and Deck fixes from audits 339 and 339b
+
+Fixes, each with a fast `Round339*` test (written, run at the join):
+- Folio caret format: a pending format is dropped on any caret or selection move and on any document change, so it
+  cannot come back when the caret returns (`PendingCharacterFormat.Follow/Drop`). Splitting a paragraph keeps an empty
+  run with the format at the split point on the empty side, so a blank line keeps its size on screen and in DOCX
+  (`w:pPr/w:rPr`) and ODT. Automatic corrections use the language of the run being typed.
+- Linked ranges: sources are compared and grouped with the host's path case rule, and one unreadable source no longer
+  fails the links of the others. A medium's length is measured against its own deck's path.
+- Comments edited in place: the editor covers the margin balloon, and the click that commits the edit also reaches
+  the page.
+- Deck: Esc in shape text leaves the shape selected. An inserted video takes its clip's proportions and first frame
+  as poster (`IMediaFirstLook`). The presenter view starts and pauses a medium of the current slide (click in the
+  preview, or its new button) through `PresentationWindow.ActivateExternal`; seeking and a live preview are not there.
+  The PPTX section before the first one is named in the deck language. "Media…" is found by audio and video.
+- Bullets: `ListLevel.BulletFont` carries the bullet's font through DOCX and ODT; Folio labels go through the shared
+  `IBulletGlyphs`, which also maps the private-use U+F0xx form Word writes for Symbol and Wingdings bullets.
+- PDF: a character no face covers stays in an embedded face (its .notdef glyph) instead of an unembedded standard
+  font; pictures whose linked file is missing are not printed by Folio.
+- Forms: numeric and currency fields parse in the interface culture, round, clamp and format, and refuse text that is
+  not a number (as do date and time fields); the field editor uses the size the field is drawn with; every form
+  control kind has an icon, also in Deck.
+- Linux: the portal file chooser opens its own D-Bus connection (the shared autoconnect one refuses `UniqueName`).
+- Mail merge of an unsaved letter is named after its tab.
+Not a defect: "Deck slide content disappears behind the veil" was the title lying under the opaque palette box.
+
+## Round 340 fixes (2026-12-22)
+Fixes for the shell and shared-interface audit of round 340 and for 338b-9.
+- **338b-9, copy and paste stop working on Linux** (serious, reproduced live on a virtual display: Ctrl+C then Ctrl+V
+  in Ledger said "nothing to paste"). Every copy is published through Avalonia (which takes CLIPBOARD for its own
+  window) and then through `X11SelectionClipboard`, whose helper window takes CLIPBOARD back. Avalonia's take for the
+  next copy sends our helper a SelectionClear; the helper's loop runs queued jobs before pending events, so the clear
+  was often handled after our re-take and dropped the text and the `Owns` flag although the helper owned CLIPBOARD
+  again. `SystemClipboard` then read Avalonia's clipboard, whose owner was our helper, and the helper refused every
+  request: nothing could be pasted until something else took the selection. A SelectionClear for our selection now
+  drops the copy only when the server says another window owns it (`XGetSelectionOwner`). The X calls moved behind
+  `IX11SelectionConnection` (`X11SelectionConnection` is the libX11 one, made by `IX11SelectionConnectionFactory`), so
+  the protocol is driven by a fake connection in `Round340SelectionClipboardTests`.
+- **Setting entries' module titles** (340-1, 338b-14): palette, title-bar search and touch drawer named module settings
+  `[settingCategory.module.documents]`. `ISettingsPageTitles` (Settings) gives one page title to the dialog and the
+  palette entries: the module's brand name or the translated category. Tests: `Round340SettingsPageTitlesTests`,
+  `Round340SettingsEntryTests`.
+- **Chosen setting focuses its field** (340-2): `SettingsView` is an `IDialogInitialFocus` that names the revealed
+  row's field, so the dialog host's first-field focus no longer wins the race with the posted reveal.
+- **Drawer search keeps section titles** (340-3): `MenuDrawerView` adds the section title row before each titled
+  palette section. Test: `MenuDrawerTests.Round340_a_query_keeps_the_titles_of_the_palette_sections`.
+- **One percent format** (340-4): `PercentText` (Localization; pure) formats with the culture's percent pattern
+  ("125%" in English, "125 %" in German and French); status zoom, zoom dialog, print preview and fill transparency
+  use it. Test: `Round340PercentTextTests`.
+- **Reserved-chord relay** (340-5): `ReservedChordPresses` (Platform) accepts WM_KEYDOWN and WM_SYSKEYDOWN, gives the
+  matching key-up of a relayed chord (WM_KEYUP or WM_SYSKEYUP), and reads the hot-key table again on `Refresh`, which
+  the relay calls on WM_INPUTLANGCHANGE and WM_SETTINGCHANGE; `ReservedChordRelay` raises KeyDown or KeyUp. Test:
+  `Round340ReservedChordPressTests`.
+- **Reset button in Touch** (340-6): `Metrics.RevealsActionsOnHover` is false in Touch, where a setting's reset button
+  stays visible; it follows live density changes.
+- **Sentence case of command titles** (340-7): 532 English command titles were in Title Case while Italian, Spanish
+  and French use sentence case; they were lowered word by word where the bundled English dictionary has the word in
+  lower case (brand and product names and the case-changing commands kept). Italian, Spanish and French had no
+  remaining Title Case titles ("zone Nom" in French is the name of that box).
+- **Key tips on ribbon boxes** (340-8): in Touch the tips of the font name, size and number format boxes covered
+  their text; a slot holding a text, combo or number box gives a tip that sits on the box's lower edge
+  (`KeyTipTarget.SitsOnEdge`), at its right end over the drop-down arrow. Test: `LedgerEditorTests.Round340_key_tips_of_ribbon_boxes_sit_on_their_lower_edge`.
+- **Torn-off placement store** (340-9): the pass-through `TornOffWindowPlacementStore` is gone; torn-off windows get a
+  keyed `IWindowPlacementStore` (`WindowPlacementStoreKeys.TornOff`, its own file).
+
+## Round 341 (2026-12-22)
+Fixes of the robustness, security and code audit (`audit-341`).
+- **Folio documents without a body paragraph** (serious): an empty or deeply nested RTF or an empty HTML gave a
+  `TextDocument` with no body paragraph, and the editor's constructor threw; the open failed with only a log line.
+  `FolioDocumentFactory.Settle`, which every Folio open and preparation path goes through whatever the reader, now adds
+  one empty Standard paragraph to a body that has none; `ModuleDocumentService.RunLoadAsync` turns any other unexpected
+  open exception into the "Could not open" error notification (logged as an error) instead of a silent failure. Test:
+  `Round341EmptyBodyOpenTests`.
+- **CSV truncation** (medium): rows past the last sheet row and fields past the last column were dropped without a
+  word. The reader now returns the new warning `CSV006` (five languages), which the open path shows. Tabular sources
+  refuse such data as too large because they feed one query result; a CSV file is opened as a document, so it keeps
+  what fits and says so. Test: `Round341CsvTruncationTests`.
+- **CSV import dialog** (medium): the column count came from a 64 KB head whose last line was cut. The preview
+  (`CsvImportPrompt.Preview`) drops the cut last line, says "at least" when a single line is longer than the head, and
+  says when the columns exceed what the sheet has. A detected invariant culture showed an untranslated
+  "Invariant Language (Invariant Country)"; it is now a translated "Neutral" entry. Test: `Round341CsvImportPreviewTests`.
+- **CSV formula-injection warning** (minor) is `CSV005`, no longer the ODF code `ODF259`.
+- **`DesignRulesTests`** (minor): method names, messages and reasons in English.
+- **Files over 800 lines** (minor): the rule (`DesignRulesTests`) counts lines per type. The multi-type files were split
+  by responsibility: ODT body reading and writing (inline, object, table readers and writers), DOCX drawing codecs
+  (graphic, shape, group codecs), the HTML read session, Folio canvas services, XLSX worksheet sections and sheet part
+  readers, Deck table and fontwork codecs. `FolioCanvas`, `FolioEditor`, `LedgerView` and `MacroEditorView` are single
+  types under 800 lines whose files pass 800 only with their using directives: not a defect. `SlideView` and
+  `RtfReadSession` stay declared exceptions to split; they are queued.
+
+## Join of rounds 338-341: failing tests fixed (2026-12-22)
+
+The single test pass after joining rounds 338-341 failed 19 tests. Each was settled at its cause:
+
+- **Pivot subtotals** (round 338b-2 had removed `Subtotal` nodes from the engine outside the tabular layout, which broke
+  percent of parent, grouping levels, collapsed items and node counts). The engine again always builds subtotal nodes,
+  which carry totals other features read; where they are drawn is a layout decision. `PivotDefinition.SubtotalsAtTop`
+  (every layout but tabular, as Excel's default `subtotalTop` and ODS `outline-subtotals-top`) makes `PivotSheetLayout`
+  fold a subtotal node into its group row (`PivotSheetRow.TotalRows`, so lookups and chart links still find a sheet row
+  for it), the XLSX `rowItems` skip those nodes, and the source preview leaves them out. Tabular keeps its own
+  "Total X" rows. Renderer tests that expected a separate subtotal row in compact form now use the tabular layout, and a
+  new test checks the compact group row.
+- **Pivot row header**: compact pivots head the row column with the localized "Row Labels" caption even with one row
+  field, as Excel does (round 338b-6, intentional); outline and tabular keep the field names. The Ledger labels service
+  already gives the caption in the five languages; tests that expected the field name in compact form were updated.
+- **Grid scroll bars** (round 338b-10 snapped every bar move to whole cells, which also snapped the pushes past the end
+  and pulled a held thumb away from the end, so it no longer kept scrolling). Snapping stays for thumb and arrow moves;
+  an arrow or page click at the end of the bar moves the grid by its full step from where it was; the push loop sets the
+  bar without being snapped back; the dragged bar's thumb stays where the pointer holds it until the drag ends. The
+  edge test now expects positions snapped to cell edges.
+- **Page-break view colours**: the two new fallback brushes in `GridOverlayPainter` were literals; they are no longer.
+- **Presenter view test**: round 339 added a media button after the pen picker, so the test finds the picker as the
+  button with a context menu.
+- **Next style after a heading**: round 339-8 keeps an empty run carrying the split point's format on the new side of a
+  split. When Enter moves to a different next style, the new paragraph now starts without runs, so the next style wins
+  over the carried direct format (Word); Enter within the same style still carries it (issue #4).
+- **Localization**: `diagnostic.csv006` counts always the sheet limits, never one, so it joined the singular-free list;
+  the media keywords test matches accent-insensitively, as the command palette's `SearchFolding` does ("vídeo").

@@ -153,6 +153,8 @@ public sealed record ListLevel(NumberFormat Format)
 
     public string Bullet { get; init; } = "•";
 
+    public string? BulletFont { get; init; }
+
     public int StartAt { get; init; } = 1;
 
     public int DisplayLevels { get; init; } = 1;

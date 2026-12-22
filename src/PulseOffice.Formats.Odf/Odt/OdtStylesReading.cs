@@ -418,7 +418,16 @@ internal sealed class OdtStylesReader(
             RestartAfter = measure.Integer((string?)element.Attribute(Pt + "restart-after")) is { } after ? Math.Clamp(after, 0, PulseOffice.Documents.Styles.ListStyle.LevelCount) : null,
             CharacterStyleName = characterStyle is { Length: > 0 } character ? context.StyleNames.Resolve(character) : null,
             Picture = picture,
+            BulletFont = bullet ? BulletFont(element, context) : null,
         };
+    }
+
+    private static string? BulletFont(XElement level, OdtReadContext context)
+    {
+        var properties = level.Element(Style + "text-properties");
+        var family = ((string?)properties?.Attribute(Fo + "font-family"))?.Trim().Trim('\'', '"');
+        if (family is { Length: > 0 }) return family;
+        return (string?)properties?.Attribute(Style + "font-name") is { Length: > 0 } name ? context.FontFaces.GetValueOrDefault(name, name) : null;
     }
 
     private IReadOnlyList<string> Gaps(XElement element)

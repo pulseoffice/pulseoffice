@@ -12,6 +12,8 @@ public interface IPivotPreviewer
 
     bool IsNumeric(int column);
 
+    bool IsDate(int column);
+
     bool IsFormulaValid(string formula);
 }
 
@@ -34,8 +36,11 @@ public sealed class SourcePivotPreviewer(IPivotEngine engine, IPivotSource sourc
         return _cells.Display(key, field, labels);
     }
 
+    public bool IsDate(int column) => source.IsDateColumn(column);
+
     public bool IsNumeric(int column)
     {
+        if (IsDate(column)) return false;
         var numbers = 0;
         var rows = Math.Min(source.RowCount, 20);
         for (var row = 0; row < rows; row++)
@@ -60,7 +65,8 @@ public sealed class SourcePivotPreviewer(IPivotEngine engine, IPivotSource sourc
         var columnFields = fields.Where(field => field.Area == PivotArea.Column).OrderBy(field => field.AreaOrder).ToList();
 
         var shownColumns = Kept(table.Columns.Count, columns - 1, index => table.Columns[index].Node.Kind == PivotNodeKind.GrandTotal);
-        var shownRows = Kept(table.Rows.Count, rows - 1, index => table.Rows[index].Kind == PivotNodeKind.GrandTotal);
+        var lines = Enumerable.Range(0, table.Rows.Count).Where(index => table.Rows[index].Kind != PivotNodeKind.Subtotal).ToList();
+        var shownRows = Kept(lines.Count, rows - 1, index => table.Rows[lines[index]].Kind == PivotNodeKind.GrandTotal).Select(index => lines[index]);
         var result = new List<IReadOnlyList<string>>
         {
             (List<string>)[string.Empty, .. shownColumns.Select(column => columnFields.Count > 0 ? Header(table.Columns[column], columnFields) : table.Columns[column].Field.Label)],

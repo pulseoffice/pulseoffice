@@ -40,7 +40,9 @@ public sealed class IconView : Control
 
         _geometry ??= Geometry.Parse(_path);
 
-        var scale = Width / IconGeometry.Grid;
+        var side = double.IsFinite(Width) && Width > 0 ? Width : Math.Min(Bounds.Width, Bounds.Height);
+        if (side <= 0) return;
+        var scale = side / IconGeometry.Grid;
         using var _ = context.PushTransform(Matrix.CreateScale(scale, scale));
         context.DrawGeometry(_filled ? brush : null, _filled ? null : PenFor(brush), _geometry);
     }

@@ -14,6 +14,11 @@ public sealed class LedgerPivotLabels(ITextCatalog texts)
         MultipleItems = texts["pivot.page.multiple"],
         RowLabels = texts["pivot.rowLabels"],
         Culture = CultureOf(texts.Language),
+        AggregationNames = Enum.GetValues<PivotAggregation>()
+            .Select(aggregation => (aggregation, key: "pivot.aggregation." + char.ToLowerInvariant(aggregation.ToString()[0]) + aggregation.ToString()[1..]))
+            .Where(pair => texts.Contains(pair.key))
+            .ToDictionary(pair => pair.aggregation, pair => texts[pair.key]),
+        ValueCaptionFormat = texts["pivot.valueChip"],
     };
 
     private CultureInfo CultureOf(UiLanguage language)

@@ -773,7 +773,8 @@ public sealed class DeckEditorTests : IDisposable
             Assert.Contains("Saluta il pubblico", Texts());
             Assert.Contains("1 / 2", Texts());
 
-            var picker = presenter.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Last();
+            var slidesName = deck.Service<PulseOffice.Localization.ITextCatalog>()["deck.show.allSlides"];
+            var picker = presenter.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single(button => Avalonia.Automation.AutomationProperties.GetName(button) == slidesName);
             picker.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
             Dispatcher.UIThread.RunJobs();
             var menu = picker.ContextMenu!;

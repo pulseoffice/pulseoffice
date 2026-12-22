@@ -69,7 +69,7 @@ public sealed class Round267PivotTests
     public void Subtotal_labels_of_boolean_items_use_the_language()
     {
         var source = new Table([Row(CellValue.Boolean(true), 2023, 1), Row(CellValue.Boolean(true), 2024, 2)]);
-        var definition = Definition(Key, Year(PivotArea.Row, 1), Amount());
+        var definition = Definition(Key, Year(PivotArea.Row, 1), Amount()) with { Layout = PivotLayout.Tabular };
         var sheet = Workbook.CreateDefault().Sheets[0];
         new PivotRenderer().Render(Engine.Build(definition, source), definition, sheet, new StyleCatalog(), Italian);
 

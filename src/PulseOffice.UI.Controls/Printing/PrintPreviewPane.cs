@@ -43,7 +43,7 @@ public sealed class PrintPreviewPane : UserControl
         _layout.SelectionChanged += (_, _) => ApplyLayout();
 
         var zooms = new List<string> { texts["print.preview.fit"], texts["print.preview.fitWidth"] };
-        zooms.AddRange(ZoomSteps.Select(step => $"{step * 100:0}%"));
+        zooms.AddRange(ZoomSteps.Select(step => PulseOffice.Localization.PercentText.Of(step * 100, System.Globalization.CultureInfo.CurrentCulture)));
         _zoom.ItemsSource = zooms;
         _zoom.SelectedIndex = 0;
         _zoom.SelectionChanged += (_, _) => ApplyZoom();

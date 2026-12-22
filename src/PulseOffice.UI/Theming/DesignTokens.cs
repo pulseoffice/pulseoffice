@@ -87,6 +87,8 @@ public static class DesignTokens
 
         public bool PrefersMenuDrawer => this == Touch;
 
+        public bool RevealsActionsOnHover => this != Touch;
+
         public double DrawerRowHeight => Math.Max(48, ControlHeight + 8);
 
         public double DrawerWidth => Scaled(288);

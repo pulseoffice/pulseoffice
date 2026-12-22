@@ -163,6 +163,7 @@ internal sealed class GridOverlayPainter(
         var automatic = options.AutomaticPageBreaks;
         PaintBreakLines(context, new Pen(brush, 1.5) { DashStyle = DashStyle.Dash }, automatic.Rows, automatic.Columns, visible);
         PaintBreakLines(context, new Pen(brush, 2), sheet.RowBreaks, sheet.ColumnBreaks, visible);
+        PaintPrintedPages(context, automatic.Pages, brush);
         PaintBreakPreview(context);
     }
 
@@ -221,6 +222,32 @@ internal sealed class GridOverlayPainter(
             if (column < visible.FirstColumn || column > visible.LastColumn + 1) continue;
             var x = viewport.CellRect(new CellAddress(0, column)).X;
             context.DrawLine(pen, new Point(x, area.Y), new Point(x, area.Bottom));
+        }
+    }
+
+    private void PaintPrintedPages(DrawingContext context, IReadOnlyList<CellRange> pages, IBrush brush)
+    {
+        if (pages.Count == 0) return;
+        var area = viewport.GridArea();
+        var boxes = pages.Select(page => new Rect(viewport.CellRect(page.Start).TopLeft, viewport.CellRect(page.End).BottomRight)).ToList();
+        var outside = new RectangleGeometry(area);
+        Geometry dimmed = outside;
+        foreach (var box in boxes) dimmed = new CombinedGeometry(GeometryCombineMode.Exclude, dimmed, new RectangleGeometry(box));
+        using (context.PushClip(area))
+        {
+            using (context.PushOpacity(0.55)) context.DrawGeometry(theme.Brush(Palette.Keys.SurfaceSunken, Brushes.Transparent), null, dimmed);
+            var border = new Pen(brush, 2);
+            for (var index = 0; index < boxes.Count; index++)
+            {
+                var box = boxes[index];
+                if (!box.Intersects(area)) continue;
+                context.DrawRectangle(border, box);
+                var label = new FormattedText(string.Format(System.Globalization.CultureInfo.CurrentCulture, options.PageLabelFormat, index + 1),
+                    System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, Math.Clamp(box.Height / 6, 12, 48),
+                    theme.Brush(Palette.Keys.TextDisabled, theme.Accent));
+                var visibleBox = box.Intersect(area);
+                context.DrawText(label, new Point(visibleBox.Center.X - label.Width / 2, visibleBox.Center.Y - label.Height / 2));
+            }
         }
     }
 

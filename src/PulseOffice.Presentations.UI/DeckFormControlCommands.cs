@@ -16,6 +16,7 @@ public sealed class DeckFormControlCommands(IActiveDeckContext context, IFormCon
     private CommandDefinition Control(FormControlKind kind) =>
         Prototype($"deck.control.{Slug(kind)}") with
         {
+            IconKey = $"ledger.form.insert.{Slug(kind)}",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

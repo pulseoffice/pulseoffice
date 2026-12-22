@@ -53,7 +53,8 @@ public sealed class GridScrollBarsTests
         parts.Bars.Vertical.Value = 110;
         parts.Bars.Horizontal.Value = 70;
 
-        Assert.Equal(new Vector(70, 110), parts.Grid.ScrollPosition);
+        Assert.Equal(new Vector(80, 100), parts.Grid.ScrollPosition);
+        Assert.Equal(parts.Grid.ScrollPosition, new Vector(parts.Bars.Horizontal.Value, parts.Bars.Vertical.Value));
         parts.Window.Close();
     }, CancellationToken.None);
 
@@ -111,7 +112,10 @@ public sealed class GridScrollBarsTests
         Click(parts, bar, ScrollEventType.SmallIncrement, small);
         Click(parts, bar, ScrollEventType.LargeIncrement, large);
 
-        Assert.Equal(end + small + large, parts.Grid.ScrollPosition.Y, 3);
+        var reached = parts.Grid.ScrollPosition.Y;
+        const double rowHeight = 20;
+        Assert.InRange(reached, end + small + large - rowHeight, end + small + large);
+        Assert.Equal(0, reached % rowHeight, 3);
         Assert.Equal(parts.Grid.ScrollPosition.Y, bar.Value, 3);
         Assert.True(bar.Maximum >= bar.Value);
         parts.Window.Close();

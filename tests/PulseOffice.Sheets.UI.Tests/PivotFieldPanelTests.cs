@@ -251,6 +251,8 @@ public sealed class PivotFieldPanelTests
 
         public bool IsNumeric(int column) => false;
 
+        public bool IsDate(int column) => false;
+
         public bool IsFormulaValid(string formula) => true;
     }
 

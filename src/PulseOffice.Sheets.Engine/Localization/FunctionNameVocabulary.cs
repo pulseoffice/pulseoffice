@@ -1812,8 +1812,17 @@ public sealed class FunctionNameVocabulary : IFunctionNameVocabulary
         ["ZTEST"] = "TESTZ",
     };
 
+    private static readonly Dictionary<string, string> EnNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["CEILING"] = "CEILING.ODF",
+        ["CEILING.XCL"] = "CEILING",
+        ["FLOOR"] = "FLOOR.ODF",
+        ["FLOOR.XCL"] = "FLOOR",
+    };
+
     private static readonly Dictionary<string, Dictionary<string, string>> ToLocal = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["en"] = EnNames,
         ["it"] = ItNames,
         ["de"] = DeNames,
         ["es"] = EsNames,

@@ -192,7 +192,7 @@ public sealed class FolioEditor : IDisposable
             return;
         }
         _picks.Toggle(objectId);
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     public void SelectObject(string? objectId)
@@ -205,7 +205,7 @@ public sealed class FolioEditor : IDisposable
             LeaveObjectStory(next);
             _anchor.Position = _caret.Position;
         }
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     private void LeaveObjectStory(string objectId)
@@ -225,14 +225,14 @@ public sealed class FolioEditor : IDisposable
             : new DocumentPosition(FirstBodyParagraph().Id, 0);
     }
 
-    public void Refresh() => Changed?.Invoke(this, EventArgs.Empty);
+    public void Refresh() => Notify();
 
     public void Reflow()
     {
         _engine.Invalidate();
         _layout = null;
         _live = null;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     public IReadOnlyList<DocumentRange> BlockRanges { get; private set; } = [];
@@ -242,7 +242,7 @@ public sealed class FolioEditor : IDisposable
         if (ranges.Count == 0) return;
         Select(ranges[0].Start, ranges[^1].End);
         BlockRanges = ranges;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     public void Select(DocumentPosition anchor, DocumentPosition caret, PulseOffice.Documents.Layout.Queries.LayoutText? layoutText = null)
@@ -254,7 +254,7 @@ public sealed class FolioEditor : IDisposable
         _caret.Position = Clamp(caret);
         _preferredX = null;
         _pastControlEnd = _beforeObject = false;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     public PulseOffice.Documents.Layout.Queries.LayoutText? LayoutText { get; private set; }
@@ -293,7 +293,7 @@ public sealed class FolioEditor : IDisposable
         if (!extend && !HasSelection && _services.ObjectStops.Step(Document, Caret, CaretBeforeObject, motion) is { } stop)
         {
             _beforeObject = stop;
-            Changed?.Invoke(this, EventArgs.Empty);
+            Notify();
             return;
         }
         var from = Caret;
@@ -303,7 +303,7 @@ public sealed class FolioEditor : IDisposable
         _caret.Position = target.Position;
         _preferredX = target.PreferredX;
         _pastControlEnd = !extend && (motion is CaretMotion.DocumentEnd or CaretMotion.LineEnd || motion == CaretMotion.Right && from == target.Position) && ControlAt(Caret) is { } span && span.End == Caret;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     public FolioEditGate Gate { get; }
@@ -579,7 +579,7 @@ public sealed class FolioEditor : IDisposable
         if (range.IsCollapsed)
         {
             _pending.Toggle(toggle, !IsOn(toggle), Caret);
-            Changed?.Invoke(this, EventArgs.Empty);
+            Notify();
             return true;
         }
         var on = !IsOn(toggle, range);
@@ -603,7 +603,7 @@ public sealed class FolioEditor : IDisposable
         if (!range.IsCollapsed) return Apply((documents, target) => documents.SetCharacter(Document, History, target, properties), range);
         if (RefusesEdit(range)) return false;
         _pending.Merge(properties, Caret);
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
         return true;
     }
 
@@ -623,7 +623,7 @@ public sealed class FolioEditor : IDisposable
         _dirty = true;
         _live = null;
         Normalize();
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
         return true;
     }
 
@@ -633,7 +633,7 @@ public sealed class FolioEditor : IDisposable
     {
         _engine.Invalidate();
         (_layout, _unsettled, _live) = (layout, true, null);
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     public bool Insert(Action<IDocumentEditor, DocumentPosition> change, string description) => Insert(change, description, null);
@@ -726,7 +726,7 @@ public sealed class FolioEditor : IDisposable
         var caret = Caret;
         var text = Paragraph(caret.ParagraphId).Text;
         var before = text.Remove(caret.Offset - 1, 1);
-        var options = _services.AutoCorrect.Options with { Language = Document.Language };
+        var options = _services.AutoCorrect.Options with { Language = EffectiveRun().Language ?? Document.Language };
         if (_services.Boundary.AfterTyping(before, text, caret.Offset, options) is not { } correction) return;
         using (History.BeginTransaction("autocorrect"))
             _services.Substitute(Document, History, DocumentRange.In(caret.ParagraphId, correction.Start, correction.Start + correction.Length), correction.Replacement);
@@ -775,7 +775,7 @@ public sealed class FolioEditor : IDisposable
         Normalize();
         _anchor.Position = _caret.Position;
         _preferredX = null;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     private ParagraphBlock? Neighbour(string paragraphId, int direction)
@@ -803,6 +803,13 @@ public sealed class FolioEditor : IDisposable
         _dirty = true;
         _live = null;
         Normalize();
+        _pending.Drop();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Notify()
+    {
+        _pending.Follow(Caret, HasSelection);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

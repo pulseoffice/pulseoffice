@@ -2,7 +2,10 @@ using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.Pivot;
 
-public sealed record PivotSheetRow(int SheetRow, int TableRow, IReadOnlyList<int> CarriedRows);
+public sealed record PivotSheetRow(int SheetRow, int TableRow, IReadOnlyList<int> CarriedRows)
+{
+    public IReadOnlyList<int> TotalRows { get; init; } = [];
+}
 
 public sealed record PivotSheetGeometry(
     CellAddress Origin,
@@ -26,7 +29,7 @@ public sealed record PivotSheetGeometry(
     public CellRange BodyRange => new(Body, new CellAddress(LastRow, LastColumn));
 
     public int SheetRowOf(int tableRow) =>
-        Rows.FirstOrDefault(row => row.TableRow == tableRow || row.CarriedRows.Contains(tableRow))?.SheetRow ?? -1;
+        Rows.FirstOrDefault(row => row.TableRow == tableRow || row.CarriedRows.Contains(tableRow) || row.TotalRows.Contains(tableRow))?.SheetRow ?? -1;
 
     public IReadOnlyDictionary<int, int> SheetRowsByTableRow()
     {
@@ -35,6 +38,7 @@ public sealed record PivotSheetGeometry(
         {
             map.TryAdd(row.TableRow, row.SheetRow);
             foreach (var carried in row.CarriedRows) map.TryAdd(carried, row.SheetRow);
+            foreach (var total in row.TotalRows) map.TryAdd(total, row.SheetRow);
         }
         return map;
     }
@@ -64,15 +68,23 @@ public sealed class PivotSheetLayout : IPivotSheetLayout
         var rows = new List<PivotSheetRow>();
         var next = body.Row + headerRows;
         var carried = new List<int>();
+        var groupRows = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var index = 0; index < table.Rows.Count; index++)
         {
             var node = table.Rows[index];
+            if (definition.SubtotalsAtTop && node.Kind == PivotNodeKind.Subtotal && groupRows.TryGetValue(KeyOf(node), out var group))
+            {
+                rows[group] = rows[group] with { TotalRows = [.. rows[group].TotalRows, index] };
+                if (definition.InsertBlankRows && EndsItem(table.Rows, index, rowFields)) next++;
+                continue;
+            }
             if (definition.Layout == PivotLayout.Tabular && node.Kind == PivotNodeKind.Item && node.Path.Count < rowFields)
             {
                 carried.Add(index);
                 continue;
             }
 
+            if (node.Kind == PivotNodeKind.Item) groupRows[KeyOf(node)] = rows.Count;
             rows.Add(new PivotSheetRow(next++, index, [.. carried]));
             carried.Clear();
             if (definition.InsertBlankRows && EndsItem(table.Rows, index, rowFields)) next++;
@@ -89,6 +101,8 @@ public sealed class PivotSheetLayout : IPivotSheetLayout
             ? geometry.Body.Column
             : geometry.Body.Column + Math.Clamp(depth, 0, geometry.RowHeaderColumns - 1);
     }
+
+    private static string KeyOf(PivotNode node) => string.Join('\u0001', node.Path);
 
     private static bool EndsItem(IReadOnlyList<PivotNode> nodes, int index, int rowFields)
     {

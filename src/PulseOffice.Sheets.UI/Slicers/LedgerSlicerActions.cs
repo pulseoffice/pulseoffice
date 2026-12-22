@@ -48,10 +48,9 @@ public sealed class LedgerSlicerActions(
     IWorkbookCheckpoints checkpoints,
     ISheetRangeFilters rangeFilters,
     ISheetRegions regions,
+    ISlicerPlacement placement,
     ITextCatalog texts) : LedgerCommandSet(context), ILedgerSlicerActions
 {
-    private const int CascadeTwips = 360;
-
     private PivotLabels Labels => new LedgerPivotLabels(texts).Create();
 
     public PlacedObject? Selected => Context.SelectedObject is { Content: DataFilterObject } placed ? placed : null;
@@ -132,13 +131,13 @@ public sealed class LedgerSlicerActions(
                 DataFilterObject content = timeline
                     ? new TimelineObject { Id = id, Name = name, Caption = field.Label, StyleName = TimelineObject.DefaultStyle, NaturalSize = TimelineObject.StandardSize, Target = target }
                     : new SlicerObject { Id = id, Name = name, Caption = field.Label, StyleName = SlicerObject.DefaultStyle, NaturalSize = SlicerObject.StandardSize, Target = target };
+                var spot = at is null ? placement.Beside(sheet, anchor, content.NaturalSize, sheet.Objects) : new SlicerSpot(anchor, Twip.Zero);
                 var placed = new PlacedObject
                 {
                     Id = id,
                     Content = follower.Refreshed(workbook, content, Labels),
-                    Anchor = anchor,
-                    OffsetX = new Twip(CascadeTwips * inserted.Count),
-                    OffsetY = new Twip(CascadeTwips * inserted.Count),
+                    Anchor = spot.Anchor,
+                    OffsetX = spot.OffsetX,
                     Size = content.NaturalSize,
                     ZOrder = sheet.Objects.Count == 0 ? 0 : sheet.Objects.Max(known => known.ZOrder) + 1,
                 };

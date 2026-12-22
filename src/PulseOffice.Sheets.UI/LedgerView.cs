@@ -263,6 +263,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             ChartRenderer = new PulseOffice.UI.Controls.Charts.ChartRenderer(_texts),
             SlicerRenderer = new PulseOffice.UI.Controls.Slicers.SlicerRenderer(_texts),
             ChartData = new Engine.Operations.ChartDataExtractor(new LocalizedSeriesNames(_texts), new Engine.Operations.PresentedChartCellText(presenter)),
+            PageLabelFormat = _texts["ledger.pageBreaks.page"],
         };
 
         _overlay = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
@@ -438,6 +439,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ShapeTextRequested += (_, request) => _shapeText.Begin(request);
         _grid.SelectedObjectChanged += (_, _) => _shapeText.FollowSelectedObject();
 
+        _grid.SheetIndex = _workbook.ActiveSheetIndex();
         BuildSheetTabs();
         OnSelectionChanged();
     }

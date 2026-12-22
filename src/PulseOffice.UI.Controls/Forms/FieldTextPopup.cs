@@ -22,6 +22,8 @@ public sealed class FieldTextPopup : IFieldTextPopup
 {
     private const double MinimumWidth = 60;
 
+    public const double FieldFontSize = 12;
+
     private Popup? _popup;
 
     public bool IsOpen => _popup?.IsOpen == true;
@@ -43,7 +45,8 @@ public sealed class FieldTextPopup : IFieldTextPopup
             Width = Math.Max(MinimumWidth, field.Width),
             MinHeight = 0,
             Height = field.Height,
-            Padding = new Thickness(5, 1),
+            Padding = new Thickness(6, 2),
+            FontSize = FieldFontSize,
             AcceptsReturn = text.MultiLine,
             VerticalContentAlignment = text.MultiLine ? VerticalAlignment.Top : VerticalAlignment.Center,
             MaxLength = text.MaximumLength,

@@ -216,6 +216,8 @@ public sealed class XlsxReader
             _metadata.ReadDefinedNames(workbookPart, workbook);
             workbook.Calculation = workbook.Calculation with { BooleansAreNumbersInArrays = false };
             workbook.ShowSheetTabs = workbookPart.Workbook?.BookViews?.GetFirstChild<WorkbookView>()?.ShowSheetTabs?.Value != false;
+            if (workbookPart.Workbook?.BookViews?.GetFirstChild<WorkbookView>()?.ActiveTab?.Value is { } activeTab && activeTab < workbook.Sheets.Count)
+                workbook.ActiveSheet = workbook.Sheets[(int)activeTab];
             if (workbookPart.Workbook?.GetFirstChild<CalculationProperties>() is { } calculation)
                 workbook.Calculation = new PulseOffice.Sheets.CalculationSettings
                 {

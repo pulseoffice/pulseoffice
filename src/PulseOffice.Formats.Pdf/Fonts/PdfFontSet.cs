@@ -260,7 +260,7 @@ public sealed class PdfFontSet(IPdfFaceLocator faces, IPdfFallbackFonts fallback
         if (_chosen.TryGetValue(key, out var chosen)) return chosen;
         chosen = Primary(font) is { } primary && primary.Covers(codePoint)
             ? primary
-            : Fallbacks(font).FirstOrDefault(candidate => candidate.Covers(codePoint)) ?? Standard(font, codePoint);
+            : Fallbacks(font).FirstOrDefault(candidate => candidate.Covers(codePoint)) ?? Uncovered(font, codePoint);
         _chosen[key] = chosen;
         return chosen;
     }
@@ -315,6 +315,13 @@ public sealed class PdfFontSet(IPdfFaceLocator faces, IPdfFallbackFonts fallback
     private void Refuse(FontMetricsFace face, string code, string message)
     {
         if (_refused.Add(code + face.Family)) _diagnostics.Add(Diagnostic.Warning(code, message).With(face.Family));
+    }
+
+    private IPdfFontResource Uncovered(PrintFont font, int codePoint)
+    {
+        if ((Primary(font) ?? Fallbacks(font).FirstOrDefault()) is not { } embedded) return Standard(font, codePoint);
+        if (codePoint > ' ') _missing.Add(codePoint);
+        return embedded;
     }
 
     private IPdfFontResource Standard(PrintFont font, int codePoint)

@@ -21,6 +21,8 @@ public sealed record CsvEncodingChoice(string Key, int CodePage)
     public string Label { get; init; } = Key;
 }
 
+public sealed record CsvPreview(IReadOnlyList<string> Lines, bool Cut);
+
 public sealed record CsvLanguageChoice(string Key, string Culture)
 {
     public string Label { get; init; } = Key;
@@ -28,6 +30,8 @@ public sealed record CsvLanguageChoice(string Key, string Culture)
 
 public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, ITextToColumns splitter, ICodePages codePages) : ICsvImportPrompt
 {
+    public const int HeadLength = 64 * 1024;
+
     private const int PreviewLines = 12;
 
     private readonly IReadOnlyList<CsvEncodingChoice> _encodings =
@@ -57,14 +61,16 @@ public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, 
         var encoding = encodings.FindIndex(choice => choice.CodePage == detected.Encoding.CodePage);
         var language = languages.FindIndex(choice => string.Equals(choice.Culture, detected.Culture.Name, StringComparison.OrdinalIgnoreCase));
         TextToColumnsEditor? editor = null;
+        var first = Preview(head, encodings[encoding].CodePage, 0);
 
         FormField[] fields =
         [
             new ChoiceField("encoding", texts["csvImport.encoding"], [.. encodings.Select(choice => choice.Label)], encoding),
             new ChoiceField("language", texts["csvImport.language"], [.. languages.Select(choice => choice.Label)], language),
             new NumberField("skip", texts["csvImport.skip"], 0, 0, 1000) { Integer = true },
-            new TextToColumnsField("options", Lines(head, encodings[encoding].CodePage, 0), CellRange.Single(new CellAddress(0, 0)), splitter)
+            new TextToColumnsField("options", first.Lines, CellRange.Single(new CellAddress(0, 0)), splitter)
             {
+                SampleCut = first.Cut,
                 Initial = Initial(detected),
                 Attached = created => editor = created,
             },
@@ -78,7 +84,8 @@ public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, 
             var now = (Encoding: Choice(values, "encoding", encodings.Count, encoding), Skip: (int)Number(values, "skip"));
             if (now == shown || editor is null) return;
             shown = now;
-            editor.Resample(Lines(head, encodings[now.Encoding].CodePage, now.Skip));
+            var preview = Preview(head, encodings[now.Encoding].CodePage, now.Skip);
+            editor.Resample(preview.Lines, preview.Cut);
         };
 
         var answers = await dialogs.ShowAsync<Dictionary<string, object>>(
@@ -126,10 +133,18 @@ public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, 
             detected.DetectTypes);
     }
 
-    private IReadOnlyList<string> Lines(byte[] head, int codePage, int skip)
+    public CsvPreview Preview(byte[] head, int codePage, int skip)
     {
-        var text = codePages.Get(codePage).GetString(head).TrimStart('﻿');
-        return [.. text.Split('\n').Select(line => line.TrimEnd('\r')).Skip(skip).Where(line => line.Length > 0).Take(PreviewLines)];
+        ArgumentNullException.ThrowIfNull(head);
+        var text = codePages.Get(codePage).GetString(head).TrimStart('\uFEFF');
+        var lines = text.Split('\n').Select(line => line.TrimEnd('\r')).Skip(skip).Where(line => line.Length > 0).ToList();
+        var cut = head.Length >= HeadLength && !text.EndsWith('\n');
+        if (cut && lines.Count > 1)
+        {
+            lines.RemoveAt(lines.Count - 1);
+            cut = false;
+        }
+        return new CsvPreview([.. lines.Take(PreviewLines)], cut && lines.Count <= PreviewLines);
     }
 
     public IReadOnlyList<CsvEncodingChoice> EncodingChoices(Encoding detected) => Encodings(detected);
@@ -148,7 +163,10 @@ public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, 
     {
         var choices = _languages.Select(choice => choice with { Label = texts[choice.Key] }).ToList();
         if (choices.All(choice => !string.Equals(choice.Culture, detected.Name, StringComparison.OrdinalIgnoreCase)))
-            choices.Add(new CsvLanguageChoice(string.Empty, detected.Name) { Label = detected.NativeName });
+            choices.Add(new CsvLanguageChoice(string.Empty, detected.Name)
+            {
+                Label = string.IsNullOrEmpty(detected.Name) ? texts["csvImport.language.invariant"] : detected.NativeName,
+            });
         return choices;
     }
 

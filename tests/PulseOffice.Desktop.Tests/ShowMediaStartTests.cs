@@ -145,6 +145,22 @@ public sealed class ShowMediaStartTests(HeadlessDesktopSession headless)
     }
 
     [Fact]
+    public Task Round339_the_presenter_starts_a_medium_clicked_in_its_preview()
+    {
+        var player = new Player();
+        return Show(player, [Slide("a", Media("film"))], window =>
+        {
+            Finish(window);
+            Assert.Equal(["film"], window.CurrentMedia.Select(media => media.Id));
+
+            Assert.True(window.ActivateExternal(window.CurrentMedia[0]));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(player.Last.IsPlaying);
+        });
+    }
+
+    [Fact]
     public Task A_medium_with_the_slide_starts_by_itself_and_stops_when_the_slide_is_left()
     {
         var player = new Player();

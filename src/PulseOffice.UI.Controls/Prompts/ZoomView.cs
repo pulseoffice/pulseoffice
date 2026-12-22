@@ -36,7 +36,7 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
 
         _presets = [.. Presets.Where(value => value >= request.MinimumPercent && value <= request.MaximumPercent)];
         _percentages = new IconChoiceGroup(
-            [.. _presets.Select(value => new IconChoice(value.ToString(culture), string.Empty, $"{value.ToString(culture)} %"))],
+            [.. _presets.Select(value => new IconChoice(value.ToString(culture), string.Empty, PercentText.Of(value, culture)))],
             null, texts["zoom.presets"], -1, showLabels: true);
 
         if (request.Fits.Count > 0)

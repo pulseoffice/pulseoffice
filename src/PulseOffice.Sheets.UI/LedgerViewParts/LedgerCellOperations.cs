@@ -27,6 +27,8 @@ internal sealed class LedgerCellOperations(
 
     private (SheetGridView.FillRequest Request, object? State)? _lastFill;
 
+    public FillMode? LastFillMode => _lastFill?.Request.Mode;
+
     public bool RefillAs(FillMode mode)
     {
         if (_lastFill is not { } last || !ReferenceEquals(history.StatePoint, last.State) || !history.CanUndo) return false;

@@ -524,19 +524,8 @@ public sealed class PresentationWindow : Window, IShowSteering
 
         if (element is not null && _media.Conceals(_controller.Current, element.Id)) element = null;
 
-        if (element is MediaElement media && _media.Handles(media))
+        if (element is not null && Activate(element))
         {
-            var toggles = _withoutAnimation || _media.IsShown(media.Id) && !_controller.TriggersPassOver(media.Id) || !_controller.TriggersItself(media.Id);
-            if (toggles) _ = _media.ActivateAsync(media);
-            if (!_withoutAnimation && (!toggles || _controller.TriggersPassOver(media.Id)) && _controller.Trigger(media.Id) is { } cued)
-                _steps.PlayTrigger(media.Id, cued);
-            e.Handled = true;
-            return;
-        }
-
-        if (element is not null && !_withoutAnimation && !_animator.IsRunning && _controller.Trigger(element.Id) is { } triggered)
-        {
-            _steps.PlayTrigger(element.Id, triggered);
             e.Handled = true;
             return;
         }
@@ -549,6 +538,36 @@ public sealed class PresentationWindow : Window, IShowSteering
 
         if (_rehearse || _controller.ClickAdvances(_manualAdvance, _kiosk)) Advance();
         e.Handled = true;
+    }
+
+    public bool ActivateExternal(SlideElement? element)
+    {
+        if (Suspended || _animator.IsRunning || element is null || _keypad.Screen != ShowCurtain.Slide) return false;
+        if (_controller.Current?.Find(element.Id) is not { } shown || _media.Conceals(_controller.Current, shown.Id)) return false;
+        _loopClock.Touch(() => Restart(_controller.SlideIndex));
+        return Activate(shown);
+    }
+
+    public IReadOnlyList<MediaElement> CurrentMedia =>
+        _controller.Current is { } slide ? [.. slide.Elements.OfType<MediaElement>().Where(media => _media.Handles(media) && !_media.Conceals(slide, media.Id))] : [];
+
+    private bool Activate(SlideElement element)
+    {
+        if (element is MediaElement media && _media.Handles(media))
+        {
+            var toggles = _withoutAnimation || _media.IsShown(media.Id) && !_controller.TriggersPassOver(media.Id) || !_controller.TriggersItself(media.Id);
+            if (toggles) _ = _media.ActivateAsync(media);
+            if (!_withoutAnimation && (!toggles || _controller.TriggersPassOver(media.Id)) && _controller.Trigger(media.Id) is { } cued)
+                _steps.PlayTrigger(media.Id, cued);
+            return true;
+        }
+
+        if (!_withoutAnimation && !_animator.IsRunning && _controller.Trigger(element.Id) is { } triggered)
+        {
+            _steps.PlayTrigger(element.Id, triggered);
+            return true;
+        }
+        return false;
     }
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)

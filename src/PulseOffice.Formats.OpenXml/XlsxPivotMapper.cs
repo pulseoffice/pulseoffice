@@ -107,7 +107,6 @@ public sealed class XlsxPivotMapper
                 cachePart.PivotCacheDefinition.AppendChild(new PivotCacheDefinitionExtensionList(new PivotCacheDefinitionExtension(
                     new DocumentFormat.OpenXml.Office2010.Excel.PivotCacheDefinition { PivotCacheId = cacheId })
                 { Uri = CacheIdentityExtension }));
-            cachePart.PivotCacheDefinition.Save();
 
             foreach (var member in bucket)
             {
@@ -115,8 +114,10 @@ public sealed class XlsxPivotMapper
                 tablePart.AddPart(cachePart);
                 tablePart.PivotTableDefinition = Definition(member, slicedFields.ShownIn(member), columns, groups, cacheId, formats, BuiltTable(workbook, member));
                 tablePart.PivotTableDefinition.Save();
+                if (LacksItems(tablePart.PivotTableDefinition)) cachePart.PivotCacheDefinition.RefreshOnLoad = true;
                 written.Add(member, new XlsxWrittenPivot(cacheId, columns, groups, field => IndexOf(field, columns)));
             }
+            cachePart.PivotCacheDefinition.Save();
 
             caches.AppendChild(new PivotCache { CacheId = cacheId, Id = workbookPart.GetIdOfPart(cachePart) });
             cacheId++;
@@ -131,6 +132,10 @@ public sealed class XlsxPivotMapper
         book.InsertAfter(caches, anchor);
         return written;
     }
+
+    private bool LacksItems(PivotTableDefinition definition) =>
+        (definition.RowFields is not null && definition.RowItems is null)
+        || (definition.ColumnFields is not null && definition.ColumnItems is null);
 
     private const string CacheIdentityExtension = "{725AE2AE-9491-48be-B2B4-4EB974FC3084}";
 
@@ -238,6 +243,7 @@ public sealed class XlsxPivotMapper
             foreach (var column in columns)
                 record.AppendChild(column.IsAxis
                     ? new FieldItem { Val = (uint)column.IndexOf(column.Values[row]) }
+                    : column.HoldsDates && column.Values[row].Kind == ValueKind.Number ? new DateTimeItem { Val = _calendar.DateOf(column.Values[row].AsNumber()) }
                     : Item(column.Values[row]));
             records.AppendChild(record);
         }
@@ -326,7 +332,7 @@ public sealed class XlsxPivotMapper
         if (rows.Count > 0)
             definition.AppendChild(new RowFields(rows.Select(index => new Field { Index = index })) { Count = (uint)rows.Count });
         if (rows.Count != pivot.In(PivotArea.Row).Count() || columnAxis.Count - (values.Count > 1 ? 1 : 0) != pivot.In(PivotArea.Column).Count()) table = null;
-        if (table is not null && _items.RowItems(table, pivot.In(PivotArea.Row).ToList(), ItemIndexer(columns, groups, rows)) is { } rowItems)
+        if (table is not null && _items.RowItems(table, pivot.In(PivotArea.Row).ToList(), ItemIndexer(columns, groups, rows), pivot.SubtotalsAtTop) is { } rowItems)
             definition.AppendChild(rowItems);
         if (columnAxis.Count > 0)
             definition.AppendChild(new ColumnFields(columnAxis.Select(index => new Field { Index = index })) { Count = (uint)columnAxis.Count });

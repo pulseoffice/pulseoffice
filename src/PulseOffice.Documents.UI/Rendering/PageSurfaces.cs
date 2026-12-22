@@ -156,6 +156,7 @@ public sealed class CanvasSurface(IPageCanvas canvas, IEmbeddedRasterizer raster
 
     public void Embedded(PulseOffice.Document.Embedding.EmbeddedObject content, LayoutRect bounds, ObjectTransform transform)
     {
+        if (content is PulseOffice.Drawing.Assets.RasterImageObject { Data.IsEmpty: true, LinkPath.Length: > 0 }) return;
         if (_turns.Count > 0)
         {
             var (centerX, centerY) = Turned(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);

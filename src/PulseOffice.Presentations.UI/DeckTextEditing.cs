@@ -254,7 +254,9 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         if (_editorHost?.IsComposing == true) return;
         if (e.Key == Key.Escape)
         {
+            var edited = _state.Editing?.Id;
             CommitEditor();
+            if (edited is not null && _state.Current?.Find(edited) is { } shape) _canvas.EnsureSelected(shape);
             e.Handled = true;
             return;
         }

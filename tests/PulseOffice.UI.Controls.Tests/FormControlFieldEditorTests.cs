@@ -37,7 +37,7 @@ public sealed class FormControlFieldEditorTests
         editor.Edit(new Border(), default, FormControlKind.NumericField, new FormControlProperties(), changed => result = changed);
         typing.Typed!("42");
 
-        Assert.Equal("42", result!.Value.Text);
+        Assert.Equal(42.0.ToString("F2", System.Globalization.CultureInfo.CurrentCulture), result!.Value.Text);
         Assert.Equal(42, result.Value.Number);
         Assert.False(editor.Edits(FormControlKind.CheckBox, new FormControlProperties()));
     }

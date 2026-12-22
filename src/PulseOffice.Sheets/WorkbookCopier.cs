@@ -37,7 +37,12 @@ public sealed class WorkbookCopier : IWorkbookCopier
         foreach (var macro in source.Macros.All) copy.Macros.Store(macro);
         copy.Pivots.AddRange(source.Pivots);
 
-        foreach (var sheet in source.Sheets) CopySheet(sheet, copy.AddSheet(sheet.Name));
+        foreach (var sheet in source.Sheets)
+        {
+            var copied = copy.AddSheet(sheet.Name);
+            CopySheet(sheet, copied);
+            if (ReferenceEquals(sheet, source.ActiveSheet)) copy.ActiveSheet = copied;
+        }
         foreach (var name in source.DefinedNames) copy.DefineName(name);
 
         return copy;

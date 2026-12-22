@@ -19,6 +19,15 @@ public sealed record PivotLabels(string GrandTotal, string SubtotalFormat, strin
 
     public System.Globalization.CultureInfo? Culture { get; init; }
 
+    public IReadOnlyDictionary<PivotAggregation, string> AggregationNames { get; init; } = new Dictionary<PivotAggregation, string>();
+
+    public string ValueCaptionFormat { get; init; } = "{0} of {1}";
+
+    public string ValueCaptionOf(PivotField field) =>
+        field.DisplayName is null && !field.IsCalculated && AggregationNames.TryGetValue(field.Aggregation, out var name)
+            ? string.Format(Culture ?? System.Globalization.CultureInfo.CurrentCulture, ValueCaptionFormat, name, field.SourceName)
+            : field.Label;
+
     public string SubtotalOf(string item) => string.Format(
         Culture ?? System.Globalization.CultureInfo.CurrentCulture, SubtotalFormat, item);
 }
@@ -83,10 +92,10 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
                     ? _items.Value(column.Node.Path[level], FieldAt(columnFields, level), labels)
                     : null;
 
-                if (columnFields.Count == 0) { text = column.Field.Label; typed = null; }
+                if (columnFields.Count == 0) { text = labels.ValueCaptionOf(column.Field); typed = null; }
                 else if (multipleValues && level == headerRows - 1)
                 {
-                    text = text.Length == 0 ? column.Field.Label : $"{text} · {column.Field.Label}";
+                    text = text.Length == 0 ? labels.ValueCaptionOf(column.Field) : $"{text} · {labels.ValueCaptionOf(column.Field)}";
                     typed = null;
                 }
 
@@ -103,7 +112,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
         for (var level = 0; level < geometry.RowHeaderColumns; level++)
         {
             var address = new CellAddress(body.Row + headerRows - 1, body.Column + level);
-            var caption = definition.Layout == PivotLayout.Compact && rowFields.Count > 1 ? labels.RowLabels
+            var caption = definition.Layout == PivotLayout.Compact && rowFields.Count > 0 ? labels.RowLabels
                 : level < rowFields.Count ? rowFields[level].Label
                 : null;
 
@@ -224,9 +233,13 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
     {
         if (field.NumberFormat is { Length: > 0 } code && formats is not null) return formats.Register(code);
         if (_percentModes.Contains(field.DisplayMode)) return PercentFormatId;
-        return !field.IsCalculated && _sourceShaped.Contains(field.Aggregation) && _sourceShapedModes.Contains(field.DisplayMode)
-            && sourceFormats is not null && sourceFormats.TryGetValue(field.SourceColumnIndex, out var source) ? source : 0;
+        if (field.IsCalculated || !_sourceShaped.Contains(field.Aggregation) || !_sourceShapedModes.Contains(field.DisplayMode)
+            || sourceFormats is null || !sourceFormats.TryGetValue(field.SourceColumnIndex, out var source)) return 0;
+        return field.Aggregation == PivotAggregation.Sum && IsDateFormat(formats, source) ? 0 : source;
     }
+
+    private bool IsDateFormat(NumberFormatCatalog? formats, int id) =>
+        formats is not null && formats.Get(id).Sections.Any(section => section.ValueKind == FormatValueKind.DateTime);
 
     private int ItemFormatOf(PivotField? field, CellValue item, IReadOnlyDictionary<int, int>? sourceFormats) =>
         field is { IsGrouped: false } && item.Kind == ValueKind.Number && sourceFormats is not null

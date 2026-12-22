@@ -12,7 +12,7 @@ public sealed class OdsViewSettingsMapper
     public IReadOnlyList<XElement> Build(Workbook workbook)
     {
         var frozen = workbook.Sheets.Where(sheet => sheet.Frozen.IsFrozen || HasViewSettings(sheet)).ToList();
-        if (frozen.Count == 0 && workbook.ShowSheetTabs) return [];
+        if (frozen.Count == 0 && workbook.ShowSheetTabs && workbook.ActiveSheetIndex() == 0) return [];
 
         return
         [
@@ -20,6 +20,7 @@ public sealed class OdsViewSettingsMapper
                 new XElement(_config + "config-item-map-indexed", new XAttribute(_config + "name", "Views"),
                     new XElement(_config + "config-item-map-entry",
                         Item("ViewId", "string", "view1"),
+                        Item("ActiveTable", "string", workbook.Sheets.Count > 0 ? workbook.Sheets[workbook.ActiveSheetIndex()].Name : string.Empty),
                         Item("HasSheetTabs", "boolean", Flag(workbook.ShowSheetTabs)),
                         Item("HasColumnRowHeaders", "boolean", Flag(workbook.Sheets.All(sheet => sheet.ShowHeaders))),
                         new XElement(_config + "config-item-map-named", new XAttribute(_config + "name", "Tables"),
@@ -34,6 +35,7 @@ public sealed class OdsViewSettingsMapper
             .Element(_config + "config-item-map-entry");
         if (view is null) return;
         workbook.ShowSheetTabs = Flag(view, "HasSheetTabs") ?? true;
+        if (Item(view, "ActiveTable")?.Value is { } active && workbook.FindSheet(active) is { } activeSheet) workbook.ActiveSheet = activeSheet;
         var headers = Flag(view, "HasColumnRowHeaders") ?? true;
         foreach (var sheet in workbook.Sheets) sheet.ShowHeaders = headers;
 

@@ -42,7 +42,7 @@ public sealed class Round74TextFormatsTests
 
         Assert.StartsWith("\"'=HYPERLINK", text, StringComparison.Ordinal);
         Assert.Contains(",'@SUM(1),plain,-5", text, StringComparison.Ordinal);
-        Assert.DoesNotContain(writer.CheckFidelity(workbook).Losses, loss => loss.Code == "ODF259");
+        Assert.DoesNotContain(writer.CheckFidelity(workbook).Losses, loss => loss.Code == "CSV005");
     }
 
     [Fact]

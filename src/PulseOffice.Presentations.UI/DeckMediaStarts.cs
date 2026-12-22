@@ -6,17 +6,18 @@ namespace PulseOffice.Presentations.UI;
 
 public interface IMediaLengths
 {
-    Task<int?> MeasureAsync(MediaElement media);
+    Task<int?> MeasureAsync(MediaElement media, Presentation? deck);
 }
 
 public sealed class MediaLengths(IShowMediaSessions sessions, IDocumentWorkspace workspace) : IMediaLengths
 {
     private readonly TimeSpan _patience = TimeSpan.FromSeconds(3);
 
-    public async Task<int?> MeasureAsync(MediaElement media)
+    public async Task<int?> MeasureAsync(MediaElement media, Presentation? deck)
     {
         ArgumentNullException.ThrowIfNull(media);
-        var opening = sessions.OpenAsync(media, workspace.Active?.Path);
+        var owner = deck is null ? workspace.Active : workspace.Documents.FirstOrDefault(document => ReferenceEquals(document.Model, deck));
+        var opening = sessions.OpenAsync(media, owner?.Path);
         try
         {
             using var session = await opening.WaitAsync(_patience).ConfigureAwait(true);
@@ -51,7 +52,7 @@ public sealed class DeckMediaStarts(IMediaStarts starts, IMediaLengths lengths, 
         ArgumentNullException.ThrowIfNull(slide);
         if (Found(target, slide, mediaId) is not { } media || Of(slide, mediaId) == choice) return;
         var adds = starts.EffectOf(slide.Animations, mediaId) is null;
-        var length = adds ? await lengths.MeasureAsync(media).ConfigureAwait(true) : null;
+        var length = adds ? await lengths.MeasureAsync(media, target.Deck).ConfigureAwait(true) : null;
         if (Found(target, slide, mediaId) is null) return;
         using (target.Actions.History.BeginTransaction(texts["deck.action.mediaStart"], round))
             target.Actions.ReplaceAnimations(slide, starts.With(slide, mediaId, choice, length));

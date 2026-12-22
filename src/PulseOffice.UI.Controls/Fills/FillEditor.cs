@@ -50,10 +50,10 @@ public sealed class FillEditor : UserControl
         _transparency.PropertyChanged += (_, e) =>
         {
             if (e.Property != Avalonia.Controls.Primitives.RangeBase.ValueProperty) return;
-            _transparencyValue.Text = string.Format(CultureInfo.CurrentCulture, "{0:0} %", _transparency.Value);
+            _transparencyValue.Text = PulseOffice.Localization.PercentText.Of(_transparency.Value, CultureInfo.CurrentCulture);
             if (Math.Abs(_model.Transparency * 100 - _transparency.Value) > 0.5) _model.SetTransparency(_transparency.Value / 100);
         };
-        _transparencyValue.Text = string.Format(CultureInfo.CurrentCulture, "{0:0} %", _transparency.Value);
+        _transparencyValue.Text = PulseOffice.Localization.PercentText.Of(_transparency.Value, CultureInfo.CurrentCulture);
 
         var pages = model.Options.Pages;
         var strip = new PageTabStrip([.. pages.Select(page => texts[$"fillEditor.page.{Key(page)}"])], Math.Max(0, IndexOf(pages, model.Page)));

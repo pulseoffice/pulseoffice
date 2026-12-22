@@ -37,7 +37,12 @@ public sealed class NumberMarker(IListNumberFormats formats) : IListMarker
         formats.Label(paragraph.NumberFormat, counters.Next(level));
 }
 
-public sealed class BulletGlyphs
+public interface IBulletGlyphs
+{
+    string Shown(BulletSymbol symbol, string fallback);
+}
+
+public sealed class BulletGlyphs : IBulletGlyphs
 {
     private readonly IReadOnlyDictionary<char, string> _wingdings = new Dictionary<char, string>
     {
@@ -54,13 +59,14 @@ public sealed class BulletGlyphs
         if (symbol.Character.Length == 0) return fallback;
         var first = symbol.Character[0];
         var font = symbol.Font ?? string.Empty;
-        if (font.StartsWith("Wingdings", StringComparison.OrdinalIgnoreCase)) return _wingdings.GetValueOrDefault(first, fallback);
-        if (font.Equals("Symbol", StringComparison.OrdinalIgnoreCase)) return _symbol.GetValueOrDefault(first, fallback);
+        var lowered = first is >= '\uF020' and <= '\uF0FF' ? (char)(first - 0xF000) : first;
+        if (font.StartsWith("Wingdings", StringComparison.OrdinalIgnoreCase)) return _wingdings.GetValueOrDefault(lowered, fallback);
+        if (font.Equals("Symbol", StringComparison.OrdinalIgnoreCase)) return _symbol.GetValueOrDefault(lowered, fallback);
         return first is >= '\uE000' and <= '\uF8FF' ? fallback : symbol.Character;
     }
 }
 
-public sealed class BulletMarker(BulletGlyphs glyphs) : IListMarker
+public sealed class BulletMarker(IBulletGlyphs glyphs) : IListMarker
 {
     public const string Symbol = "•";
 

@@ -50,7 +50,7 @@ public sealed class FormulaLocalization(
         ArgumentNullException.ThrowIfNull(canonical);
         if (!canonical.StartsWith('=')) return canonical;
         var local = Language(language);
-        return translator.ToLocal(canonical, punctuation.For(local), name => local == "en" ? name : vocabulary.ToLanguage(name, local), name => LocalLogical(name, local));
+        return translator.ToLocal(canonical, punctuation.For(local), name => vocabulary.ToLanguage(name, local), name => LocalLogical(name, local));
     }
 
     public string Translate(string typed, string fromLanguage, string toLanguage)

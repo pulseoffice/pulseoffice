@@ -99,7 +99,7 @@ public sealed class CsvSpreadsheetReader(
         if (!_options.AutoDetect)
         {
             using var chosen = new StreamReader(stream, _options.Encoding, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
-            return OperationResult<Workbook>.Ok(Fill(chosen, _options));
+            return Filled(chosen, _options);
         }
 
         if (stream.CanSeek)
@@ -109,7 +109,7 @@ public sealed class CsvSpreadsheetReader(
             try
             {
                 using var streamed = new StreamReader(stream, Strict(detected.Encoding), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
-                return OperationResult<Workbook>.Ok(Fill(streamed, detected));
+                return Filled(streamed, detected);
             }
             catch (DecoderFallbackException)
             {
@@ -122,23 +122,39 @@ public sealed class CsvSpreadsheetReader(
         var whole = _encodings.Decode(buffer.ToArray());
         var options = sniffer.Sniff(Head(whole.Text), _options) with { Encoding = whole.Encoding };
         using var decoded = new StringReader(whole.Text);
-        return OperationResult<Workbook>.Ok(Fill(decoded, options));
+        return Filled(decoded, options);
     }
 
     private Encoding Strict(Encoding encoding) =>
         encoding.CodePage == Encoding.UTF8.CodePage ? new UTF8Encoding(false, true) : encoding;
 
-    private Workbook Fill(TextReader reader, CsvOptions options)
+    private OperationResult<Workbook> Filled(TextReader reader, CsvOptions options)
+    {
+        var (workbook, truncated) = Fill(reader, options);
+        return OperationResult<Workbook>.Ok(workbook, truncated
+            ? [Diagnostic.Warning("CSV006", $"The file is larger than a sheet: only the first {CellAddress.MaxRows} rows and {CellAddress.MaxColumns} columns were read.")
+                .With(CellAddress.MaxRows.ToString(System.Globalization.CultureInfo.InvariantCulture), CellAddress.MaxColumns.ToString(System.Globalization.CultureInfo.InvariantCulture))]
+            : null);
+    }
+
+    private (Workbook Workbook, bool Truncated) Fill(TextReader reader, CsvOptions options)
     {
         var workbook = new Workbook();
         var sheet = workbook.AddSheet(_options.SheetName);
 
         var rowIndex = 0;
         var skipped = 0;
+        var truncated = false;
 
         foreach (var fields in delimited.Read(reader, options.Delimiter))
         {
             if (skipped++ < options.SkipRows) continue;
+            if (rowIndex >= CellAddress.MaxRows)
+            {
+                truncated = true;
+                break;
+            }
+            if (fields.Count > CellAddress.MaxColumns) truncated = true;
 
             for (var column = 0; column < Math.Min(fields.Count, CellAddress.MaxColumns); column++)
             {
@@ -152,11 +168,9 @@ public sealed class CsvSpreadsheetReader(
             }
 
             rowIndex++;
-
-            if (rowIndex >= CellAddress.MaxRows) break;
         }
 
-        return workbook;
+        return (workbook, truncated);
     }
 
     private string Head(string text) => text.Length > SampleLength ? text[..SampleLength] : text;
@@ -190,7 +204,7 @@ public sealed class CsvSpreadsheetWriter(
             losses.Add(Diagnostic.Warning("CSV004", "Objects and merged cells do not exist in CSV."));
 
         if (!_options.GuardFormulas && sheet.NonEmptyCells().Any(pair => pair.Value.Value.Kind == ValueKind.Text && LooksLikeFormula(pair.Value.Value.AsText())))
-            losses.Add(Diagnostic.Warning("ODF259", "Some text cells start with =, +, - or @: other spreadsheet programs may run them as formulas when they open the CSV file."));
+            losses.Add(Diagnostic.Warning("CSV005", "Some text cells start with =, +, - or @: other spreadsheet programs may run them as formulas when they open the CSV file."));
 
         return new FidelityReport(losses);
     }

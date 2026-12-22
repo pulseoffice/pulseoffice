@@ -13,13 +13,13 @@ public interface ISolverNames
     SolverModel? Read(Workbook workbook, int sheetIndex, IEnumerable<DefinedName> names);
 }
 
-public sealed class SolverNames : ISolverNames
+public sealed class SolverNames(ISheetRangeReferences? references = null) : ISolverNames
 {
     private const string Prefix = "solver_";
     private const string NativeEngine = "lo_eng";
 
     private readonly Regex _constraintPart = new(@"^(lhs|rel|rhs)\d+$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
-    private readonly SheetRangeReferences _references = new();
+    private readonly ISheetRangeReferences _references = references ?? new SheetRangeReferences();
 
     private readonly (SolverMethod Method, int Code, string[] Engines)[] _methods =
     [
@@ -176,19 +176,49 @@ public sealed class SolverNames : ISolverNames
 
     private IEnumerable<string> Split(string text)
     {
-        var quoted = false;
-        var start = 0;
         var trimmed = text.Trim();
-        if (trimmed.StartsWith('(') && trimmed.EndsWith(')')) trimmed = trimmed[1..^1];
+        if (trimmed.Length >= 2 && trimmed[0] == '(' && ClosingOf(trimmed, 0) == trimmed.Length - 1) trimmed = trimmed[1..^1];
+        var quote = '\0';
+        var depth = 0;
+        var start = 0;
         for (var index = 0; index < trimmed.Length; index++)
         {
-            if (trimmed[index] == '\'') quoted = !quoted;
-            if (quoted || trimmed[index] is not (';' or ',' or '~')) continue;
-            yield return trimmed[start..index];
-            start = index + 1;
+            var character = trimmed[index];
+            if (quote != '\0')
+            {
+                if (character == quote) quote = '\0';
+                continue;
+            }
+            if (character is '\'' or '"') quote = character;
+            else if (character == '(') depth++;
+            else if (character == ')') depth = Math.Max(depth - 1, 0);
+            else if (depth == 0 && character is ';' or ',' or '~')
+            {
+                yield return trimmed[start..index];
+                start = index + 1;
+            }
         }
 
         yield return trimmed[start..];
+    }
+
+    private int ClosingOf(string text, int open)
+    {
+        var quote = '\0';
+        var depth = 0;
+        for (var index = open; index < text.Length; index++)
+        {
+            var character = text[index];
+            if (quote != '\0')
+            {
+                if (character == quote) quote = '\0';
+                continue;
+            }
+            if (character is '\'' or '"') quote = character;
+            else if (character == '(') depth++;
+            else if (character == ')' && --depth == 0) return index;
+        }
+        return -1;
     }
 
     private string Right(SolverOperand? operand, Worksheet sheet) =>

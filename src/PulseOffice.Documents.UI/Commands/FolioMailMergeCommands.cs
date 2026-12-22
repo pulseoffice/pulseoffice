@@ -32,7 +32,8 @@ public sealed class FolioMailMergeCommands(
     FolioMailMergeFlow flow,
     IDocumentPrintFlow printing,
     IMergeFileReader mergeFiles,
-    PulseOffice.Shell.IFileErrorTexts fileErrors) : FolioCommandSet(context)
+    PulseOffice.Shell.IFileErrorTexts fileErrors,
+    IFolioMergeNaming naming) : FolioCommandSet(context)
 {
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -207,7 +208,7 @@ public sealed class FolioMailMergeCommands(
         }
         var nameColumn = plan.NameColumn;
         var template = editor.Document;
-        var stem = string.IsNullOrWhiteSpace(template.FileName) ? texts["document.defaultName"] : Path.GetFileNameWithoutExtension(template.FileName);
+        var stem = naming.Stem(template);
 
         if (target is MergeTarget.SingleDocument or MergeTarget.Print)
         {

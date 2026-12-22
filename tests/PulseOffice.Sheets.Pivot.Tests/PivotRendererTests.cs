@@ -25,7 +25,7 @@ public class PivotRendererTests
 
     private static readonly IPivotEngine Engine = new PivotEngine(new PivotAggregator(), new PivotGrouping(), new PivotFormulas(new PulseOffice.Sheets.Engine.Parsing.FormulaParser()));
     private static readonly IPivotRenderer Renderer = new PivotRenderer();
-    private static readonly PivotLabels Labels = new("Totale generale", "Totale {0}");
+    private static readonly PivotLabels Labels = new("Totale generale", "Totale {0}") { RowLabels = "Etichette di riga" };
 
     private static Table Sales() => new(
         ["Regione", "Prodotto", "Importo"],
@@ -72,7 +72,7 @@ public class PivotRendererTests
         var (sheet, _) = Render(
             CellAddress.First, Field("Regione", 0, PivotArea.Row), Field("Importo", 2, PivotArea.Value));
 
-        Assert.Equal("Regione", sheet.GetValue(CellAddress.First).AsText());
+        Assert.Equal("Etichette di riga", sheet.GetValue(CellAddress.First).AsText());
         Assert.Equal("Importo", sheet.GetValue(new CellAddress(0, 1)).AsText());
     }
 
@@ -93,7 +93,7 @@ public class PivotRendererTests
         var (sheet, written) = Render(
             new CellAddress(5, 3), Field("Regione", 0, PivotArea.Row), Field("Importo", 2, PivotArea.Value));
 
-        Assert.Equal("Regione", sheet.GetValue(new CellAddress(5, 3)).AsText());
+        Assert.Equal("Etichette di riga", sheet.GetValue(new CellAddress(5, 3)).AsText());
         Assert.Equal(new CellAddress(5, 3), written.Start);
         Assert.Equal(new CellAddress(8, 4), written.End);
     }
@@ -101,17 +101,34 @@ public class PivotRendererTests
     [Fact]
     public void ISottototaliSiChiamanoConIlNomeDellaVoce()
     {
-        var (sheet, _) = Render(
-            CellAddress.First,
+        var definition = Definition(CellAddress.First,
             Field("Regione", 0, PivotArea.Row, order: 0),
             Field("Prodotto", 1, PivotArea.Row, order: 1),
-            Field("Importo", 2, PivotArea.Value));
+            Field("Importo", 2, PivotArea.Value)) with { Layout = PivotLayout.Tabular };
+        var sheet = new Worksheet("Pivot");
+        Renderer.Render(Engine.Build(definition, Sales()), definition, sheet, new StyleCatalog(), Labels);
 
         var labels = Enumerable.Range(0, 12)
             .Select(row => sheet.GetValue(new CellAddress(row, 0)).AsText())
             .ToList();
 
         Assert.Contains("Totale Nord", labels);
+    }
+
+    [Fact]
+    public void In_forma_compatta_il_sottototale_sta_sulla_riga_del_gruppo()
+    {
+        var (sheet, _) = Render(
+            CellAddress.First,
+            Field("Regione", 0, PivotArea.Row, order: 0),
+            Field("Prodotto", 1, PivotArea.Row, order: 1),
+            Field("Importo", 2, PivotArea.Value));
+
+        var labels = Enumerable.Range(0, 12).Select(row => sheet.GetValue(new CellAddress(row, 0)).AsText()).ToList();
+
+        Assert.Equal("Nord", labels[1]);
+        Assert.Equal(130, sheet.GetValue(new CellAddress(1, 1)).AsNumber());
+        Assert.DoesNotContain("Totale Nord", labels);
     }
 
     [Fact]

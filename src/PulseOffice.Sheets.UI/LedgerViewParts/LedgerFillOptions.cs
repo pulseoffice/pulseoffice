@@ -68,6 +68,8 @@ internal sealed class LedgerFillOptions
 
     public IReadOnlyList<string> Labels => [.. _options.Select(option => _texts[option.Key]), _texts["ledger.fillOptions.fillTo"]];
 
+    public string? AppliedLabel => _options.Where(option => option.Mode == _operations.LastFillMode).Select(option => _texts[option.Key]).FirstOrDefault();
+
     public event EventHandler? FillToRequested;
 
     public bool IsShown => _popup.IsOpen;
@@ -112,7 +114,7 @@ internal sealed class LedgerFillOptions
     private void Open()
     {
         var labels = Labels;
-        List.Show(Button, new Rect(Button.Bounds.Size), labels, null, chosen =>
+        List.Show(Button, new Rect(Button.Bounds.Size), labels, AppliedLabel, chosen =>
         {
             var index = labels.ToList().IndexOf(chosen);
             Choose(index);

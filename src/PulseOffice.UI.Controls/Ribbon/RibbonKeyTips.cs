@@ -16,6 +16,8 @@ public enum KeyTipLevel { Hidden, Tabs, Commands, Items }
 public sealed record KeyTipTarget(string Title, Visual Anchor, Rect Area, Action Activate, bool OpensLevel = false)
 {
     public bool HangsBelow { get; init; }
+
+    public bool SitsOnEdge { get; init; }
 }
 
 public sealed record KeyTipItems(object Owner, IReadOnlyList<KeyTipTarget> Targets);
@@ -274,8 +276,10 @@ public sealed class RibbonKeyTips
     {
         badge.Measure(Size.Infinity);
         var size = badge.DesiredSize;
-        var inside = !target.HangsBelow && target.Area.Height > 2 * size.Height ? size.Height / 2 + 1 : -size.Height * (target.HangsBelow ? 0.5 : 0.3);
-        var anchor = new Point(target.Area.Center.X, target.Area.Bottom - inside);
+        var inside = target.SitsOnEdge ? 0
+            : !target.HangsBelow && target.Area.Height > 2 * size.Height ? size.Height / 2 + 1
+            : -size.Height * (target.HangsBelow ? 0.5 : 0.3);
+        var anchor = new Point(target.SitsOnEdge ? target.Area.Right - size.Width / 2 : target.Area.Center.X, target.Area.Bottom - inside);
         var point = target.Anchor.TranslatePoint(anchor, _layer) ?? anchor;
         var limit = _layer.Bounds.Size;
         var left = Math.Clamp(point.X - size.Width / 2, 0, Math.Max(0, limit.Width - size.Width));

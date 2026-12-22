@@ -31,6 +31,7 @@ public static class LayoutServiceCollectionExtensions
         var systems = new NumberSystems();
         foreach (var system in Enum.GetValues<NumberSystem>())
             services.AddSingleton<INumberFormatter>(new SystemNumbers(Enum.Parse<PulseOffice.Documents.Styles.NumberFormat>(system.ToString()), system, systems));
+        services.TryAddSingleton<IBulletGlyphs, BulletGlyphs>();
         services.AddSingleton<IListLabeling, ListLabeling>();
         services.AddSingleton<IRunFonts, RunFonts>();
         services.TryAddSingleton<ILineSpacingRules, LineSpacingRules>();

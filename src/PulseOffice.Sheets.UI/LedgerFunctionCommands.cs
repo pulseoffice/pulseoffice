@@ -58,7 +58,11 @@ public sealed class LedgerFunctionCommands(
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
         var placements = autoSum.Plan(sheet, Context.Selection);
-        if (placements.Count == 0) return;
+        if (placements.Count == 0)
+        {
+            if (Context.Selection.IsSingleCell) EditsEmptySum();
+            return;
+        }
         if (EditsInPlace(placements)) return;
 
         var previous = placements.Select(p => (Target: new SheetCell(sheetIndex, p.Target), Cell: sheet[p.Target], p.Formula)).ToList();
@@ -82,6 +86,12 @@ public sealed class LedgerFunctionCommands(
                 }
                 Context.RequestRefresh();
             }));
+    }
+
+    private void EditsEmptySum()
+    {
+        var shown = localization.ToDisplay("=SUM()", texts.Language.ToCode());
+        Context.EditEntry(shown, Math.Max(shown.LastIndexOf(')'), 0), 0);
     }
 
     private bool EditsInPlace(IReadOnlyList<Engine.Operations.AutoSumPlacement> placements)

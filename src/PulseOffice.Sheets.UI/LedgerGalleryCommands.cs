@@ -107,6 +107,7 @@ public sealed class LedgerGalleryCommands(
                 Style = ShapeStyle.Unfilled with
                 {
                     Line = ShapeStyle.Default.Line with { ColorHex = "#94A3B8" },
+                    Text = ShapeStyle.Unfilled.Text with { Horizontal = TextHorizontalPlacement.Left, Vertical = TextVerticalPlacement.Top },
                 },
             },
             5,

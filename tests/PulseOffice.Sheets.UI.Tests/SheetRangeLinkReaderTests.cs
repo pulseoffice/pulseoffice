@@ -14,11 +14,13 @@ using Xunit;
 
 namespace PulseOffice.Sheets.UI.Tests;
 
-public sealed class SheetRangeLinkReaderTests : IDisposable
+public abstract class SheetRangeLinkBench : IDisposable
 {
+    protected PulseOffice.Platform.IHostSystem _host = new PulseOffice.Platform.FixedHostSystem(PulseOffice.Platform.HostSystemKind.Linux);
+
     private readonly SpreadsheetFormatRegistry _formats = new([new OdsSpreadsheetReader()], [new OdsSpreadsheetWriter()], new PulseOffice.Formats.Intake.DocumentIntake());
     private readonly ServiceProvider _services = new ServiceCollection().AddSheetsEngine().BuildServiceProvider();
-    private readonly string _folder = Directory.CreateTempSubdirectory("range-link").FullName;
+    protected readonly string _folder = Directory.CreateTempSubdirectory("range-link").FullName;
 
     private sealed class PlainMeasure : PulseOffice.Printing.Svg.ISvgPageWriter
     {
@@ -28,25 +30,34 @@ public sealed class SheetRangeLinkReaderTests : IDisposable
         public string InlinePage(PulseOffice.Printing.IPrintableDocument document, int index, string idPrefix) => throw new NotSupportedException();
     }
 
-    private SheetRangeLinkReader Reader()
+    protected SheetRangeLinkReader Reader(PulseOffice.Shell.IDocumentWorkspace? workspace = null)
     {
         var presenter = new CellPresenter(new NumberFormatter(CultureInfo.InvariantCulture, serial => DateTime.FromOADate(serial)));
         return new SheetRangeLinkReader(_formats, new SheetRangeCapture(presenter, _formats, new ExchangeCellStyles(), NullLogger<SheetRangeCapture>.Instance),
-            new SheetRangePicture(presenter, new PulseOffice.Printing.HeaderFooterFields(), null!, null!, new PlainMeasure()), new RangeDigests(), _services.GetRequiredService<PulseOffice.Sheets.Engine.Recalculation.ICalculationEngineFactory>(), new PulseOffice.Shell.DocumentWorkspace(),
+            new SheetRangePicture(presenter, new PulseOffice.Printing.HeaderFooterFields(), null!, null!, new PlainMeasure()), new RangeDigests(), _services.GetRequiredService<PulseOffice.Sheets.Engine.Recalculation.ICalculationEngineFactory>(), workspace ?? new PulseOffice.Shell.DocumentWorkspace(), _host,
             NullLogger<SheetRangeLinkReader>.Instance);
     }
 
-    private string Save(double value)
+    protected string Save(double value, string name = "source.ods")
     {
         var workbook = Workbook.CreateDefault();
         workbook.Sheets[0].SetValue(new CellAddress(0, 0), CellValue.Number(value));
         workbook.Sheets[0].SetValue(new CellAddress(0, 1), CellValue.Text("label"));
-        var path = Path.Combine(_folder, "source.ods");
+        var path = Path.Combine(_folder, name);
         using var stream = File.Create(path);
         Assert.True(_formats.WriterFor(_formats.Native)!.Write(workbook, stream).Succeeded);
         return path;
     }
 
+    public void Dispose()
+    {
+        Directory.Delete(_folder, true);
+        GC.SuppressFinalize(this);
+    }
+}
+
+public sealed class SheetRangeLinkReaderTests : SheetRangeLinkBench
+{
     [Fact]
     public async Task Links_read_the_current_content_of_their_source_as_table_and_vector_picture_and_a_broken_source_gives_nothing()
     {
@@ -73,6 +84,4 @@ public sealed class SheetRangeLinkReaderTests : IDisposable
         Assert.NotEqual(stamp, reader.Stamp(path));
         Assert.Null(reader.Stamp(wanted[2].Link.Source));
     }
-
-    public void Dispose() => Directory.Delete(_folder, true);
 }

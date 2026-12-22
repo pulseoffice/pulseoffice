@@ -136,6 +136,7 @@ public sealed class LedgerFacadeContractTests
             .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerItems, PulseOffice.Sheets.Pivot.Slicers.SlicerItems>()
             .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerFollower, PulseOffice.Sheets.Pivot.Slicers.SlicerFollower>()
             .AddSingleton<PulseOffice.Sheets.Pivot.Slicers.ISlicerFiltering, PulseOffice.Sheets.Pivot.Slicers.SlicerFiltering>()
+            .AddSingleton<PulseOffice.Sheets.UI.Slicers.ISlicerPlacement, PulseOffice.Sheets.UI.Slicers.SlicerPlacement>()
             .AddSingleton<PulseOffice.Sheets.UI.Slicers.ILedgerSlicerActions, PulseOffice.Sheets.UI.Slicers.LedgerSlicerActions>()
                 .AddSingleton<PulseOffice.Document.Forms.IFormControlCatalog, PulseOffice.Document.Forms.FormControlCatalog>()
                 .AddSingleton<PulseOffice.UI.Controls.Forms.IFormControlNaming, PulseOffice.UI.Controls.Forms.FormControlNaming>()

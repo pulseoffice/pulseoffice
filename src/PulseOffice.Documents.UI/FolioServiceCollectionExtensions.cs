@@ -234,10 +234,12 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IMergeDataReader, MergeDataReader>();
         services.AddSingleton<IMergeFileNames, MergeFileNames>();
         services.AddSingleton<IFolioMergeOutput, FolioMergeOutput>();
+        services.AddSingleton<IFolioMergeNaming, FolioMergeNaming>();
         services.AddSingleton<FolioMailMergeCommands>();
         services.AddSingleton<IMergeFileReader, MergeFileReader>();
-        services.TryAddSingleton<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>(_ => new PulseOffice.UI.Controls.Forms.FormControlFieldEditor(
-            new PulseOffice.UI.Controls.Lists.ChoiceListPopup(takesKeyboard: true), new PulseOffice.UI.Controls.Forms.FieldTextPopup()));
+        services.TryAddSingleton<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>(provider => new PulseOffice.UI.Controls.Forms.FormControlFieldEditor(
+            new PulseOffice.UI.Controls.Lists.ChoiceListPopup(takesKeyboard: true), new PulseOffice.UI.Controls.Forms.FieldTextPopup(),
+            provider.GetService<PulseOffice.Localization.IInterfaceCulture>()));
         services.TryAddSingleton<PulseOffice.Formats.ILinkedFiles, PulseOffice.Formats.LinkedFiles>();
         services.AddSingleton<FolioMasterCommands>();
         services.AddSingleton<FolioToolViews>();

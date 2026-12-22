@@ -60,7 +60,7 @@ public sealed class QueueBlockL2PivotTests
         var sheet = Render(workbook, Pivot(workbook, PivotLayout.Compact, filtered, City(0), Amount));
 
         Assert.Equal(("Region", "North"), (Text(sheet, 0, 0), Text(sheet, 0, 1)));
-        Assert.Equal("City", Text(sheet, 2, 0));
+        Assert.Equal("Row Labels", Text(sheet, 2, 0));
         Assert.Equal(CellAddress.First, workbook.Pivots.Single().OutputRange!.Value.Start);
 
         var all = Render(workbook, workbook.Pivots.Single() with { Fields = [Region(PivotArea.Filter), City(0), Amount] });

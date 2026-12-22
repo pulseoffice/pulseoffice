@@ -96,7 +96,7 @@ internal sealed class XlsxPivotFilters
                 new CustomFilter { Operator = FilterOperatorValues.LessThanOrEqual, Val = last }) { And = true }) { ColumnId = 0u }) { Reference = "A1" })
             {
                 Field = (uint)column, Type = PivotFilterValues.DateBetween, EvaluationOrder = -1, Id = id++, Name = range.SourceName,
-                StringValue1 = first, StringValue2 = last,
+                StringValue1 = IsoText(range.First), StringValue2 = IsoText(range.Last),
             });
         }
         if (!filters.HasChildren) return null;
@@ -106,6 +106,8 @@ internal sealed class XlsxPivotFilters
 
     private AutoFilter Criteria(CustomFilter filter) =>
         new(new FilterColumn(new CustomFilters(filter)) { ColumnId = 0u }) { Reference = "A1" };
+
+    private string IsoText(DateOnly date) => date.ToDateTime(TimeOnly.MinValue).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 
     private string SerialText(DateOnly date, PulseOffice.Sheets.CalculationSettings calendar) =>
         (date.DayNumber - calendar.DateEpoch.DayNumber).ToString(CultureInfo.InvariantCulture);

@@ -7,7 +7,7 @@ internal sealed class XlsxPivotCacheColumn(string name, List<CellValue> values)
 {
     public string? DateFormat { get; init; }
 
-    public bool HoldsDates => IsAxis && DateFormat is not null && values.All(value => value.Kind is ValueKind.Number or ValueKind.Empty);
+    public bool HoldsDates => DateFormat is not null && values.Any(value => value.Kind == ValueKind.Number) && values.All(value => value.Kind is ValueKind.Number or ValueKind.Empty);
 
     public string Name => name;
 

@@ -17,7 +17,7 @@ public sealed class NoSettingsPaletteEntries : ISettingsPaletteEntries
     public IReadOnlyList<CommandDefinition> Matching(string query) => [];
 }
 
-public sealed class SettingsPaletteEntries(ISettingsService settings, ISettingsDialog dialog, ITextCatalog texts) : ISettingsPaletteEntries
+public sealed class SettingsPaletteEntries(ISettingsService settings, ISettingsDialog dialog, ITextCatalog texts, ISettingsPageTitles titles) : ISettingsPaletteEntries
 {
     private const int Limit = 8;
 
@@ -29,13 +29,12 @@ public sealed class SettingsPaletteEntries(ISettingsService settings, ISettingsD
 
     private CommandDefinition Entry(SettingDefinition definition)
     {
-        var page = SettingCategoryPath.Of(definition).Page;
         return new CommandDefinition
         {
             Id = new CommandId($"shell.settings.open.{definition.Key}"),
             Module = ModuleKind.Shell,
             IconKey = "shell.tools.options",
-            TitleOverride = $"{texts[SettingCategoryPath.TitleKeyOf(page)]} › {texts[definition.TitleKey]}",
+            TitleOverride = $"{titles.Of(definition)} › {texts[definition.TitleKey]}",
             Keywords = [.. Keywords(definition)],
             Surface = CommandSurface.Palette,
             Execute = (_, ct) => dialog.ShowSettingAsync(definition.Key, ct),

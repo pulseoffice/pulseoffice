@@ -200,6 +200,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
             {
                 Sounds = () => motion.SoundsIn(_deck),
                 PlayFrom = _player.PlayFrom,
+                Deck = _deck,
             });
         }
         else _animationPane.Refresh();

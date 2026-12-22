@@ -283,6 +283,11 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             context.Log.LogWarning(ex, "Could not open {Document}", name);
             context.Status.Report(context.FileErrors.Describe(ex, path, FileOperation.Open), NotificationSeverity.Error);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            context.Log.LogError(ex, "Could not open {Document}", name);
+            context.Status.Report(context.Texts.Format("status.open.failed", name), NotificationSeverity.Error);
+        }
     }
 
     private async Task<Decoded?> DecodeFileAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, IDocumentLoadSession session)

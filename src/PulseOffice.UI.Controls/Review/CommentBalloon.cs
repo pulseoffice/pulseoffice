@@ -82,9 +82,15 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
             BorderThickness = new Thickness(1),
             BoxShadow = BoxShadows.Parse("0 8 22 -6 #40101828"),
             Child = new StackPanel { Orientation = Orientation.Vertical, Children = { editor, hint } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-        }.Sized(Border.WidthProperty, m => m.Scaled(Width))
-            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
+        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall));
+        var covers = request.Kind == CommentBalloonKind.Edit && request.Anchor.Target is { Width: > 0, Height: > 0 };
+        if (covers)
+        {
+            surface.Width = Math.Max(request.Anchor.Target.Width, 1);
+            surface.MinHeight = request.Anchor.Target.Height;
+        }
+        else surface.Sized(Border.WidthProperty, m => m.Scaled(Width));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);
         surface.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
@@ -92,13 +98,15 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
         {
             PlacementTarget = host,
             Placement = PlacementMode.AnchorAndGravity,
-            PlacementAnchor = PopupAnchor.BottomLeft,
+            PlacementAnchor = covers ? PopupAnchor.TopLeft : PopupAnchor.BottomLeft,
             PlacementGravity = PopupGravity.BottomRight,
             PlacementConstraintAdjustment = PopupPositionerConstraintAdjustment.FlipY | PopupPositionerConstraintAdjustment.SlideX,
             PlacementRect = request.Anchor.Target,
             IsLightDismissEnabled = true,
+            OverlayDismissEventPassThrough = true,
             Child = surface,
-        }.Sized(Popup.VerticalOffsetProperty, m => m.SpacingSmall);
+        };
+        if (!covers) popup.Sized(Popup.VerticalOffsetProperty, m => m.SpacingSmall);
         editor.AddHandler(InputElement.KeyDownEvent, (_, args) =>
         {
             if (args.Key == Key.Escape) Cancel();

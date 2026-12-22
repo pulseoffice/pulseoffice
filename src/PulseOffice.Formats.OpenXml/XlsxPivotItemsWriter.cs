@@ -7,12 +7,13 @@ namespace PulseOffice.Formats.OpenXml;
 
 public sealed class XlsxPivotItemsWriter
 {
-    public RowItems? RowItems(PivotTable table, IReadOnlyList<PivotField> fields, Func<int, string, int?> itemIndexOf)
+    public RowItems? RowItems(PivotTable table, IReadOnlyList<PivotField> fields, Func<int, string, int?> itemIndexOf, bool subtotalsAtTop = false)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(itemIndexOf);
-        var items = Lines(table.Rows.Select(node => (node, (int?)null)), fields.Count, itemIndexOf);
+        var shown = table.Rows.Where(node => !subtotalsAtTop || node.Kind != PivotNodeKind.Subtotal);
+        var items = Lines(shown.Select(node => (node, (int?)null)), fields.Count, itemIndexOf);
         return items is null ? null : new RowItems(items) { Count = (uint)items.Count };
     }
 

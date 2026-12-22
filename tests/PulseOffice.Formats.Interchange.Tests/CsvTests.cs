@@ -258,7 +258,7 @@ public class CsvTests
 
         var rapporto = new CsvSpreadsheetWriter(Delimited).CheckFidelity(workbook);
 
-        Assert.Contains(rapporto.Losses, loss => loss.Code == "ODF259");
+        Assert.Contains(rapporto.Losses, loss => loss.Code == "CSV005");
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public class CsvTests
 
         var rapporto = new CsvSpreadsheetWriter(Delimited).CheckFidelity(workbook);
 
-        Assert.DoesNotContain(rapporto.Losses, loss => loss.Code == "ODF259");
+        Assert.DoesNotContain(rapporto.Losses, loss => loss.Code == "CSV005");
     }
 
     [Fact]

@@ -222,6 +222,8 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `FormulaPunctuationConvention`. Since round 53 (2026-11-06) the spreadsheet locale (`ISpreadsheetLocale`: cell input,
     cell display, VALUE/NUMBERVALUE/DOLLAR/TEXT, conditional-format operands, pasted text) follows the interface
     language too (`InterfaceSpreadsheetLocale`; the system region is kept when its language matches).
+    With the English convention CEILING and FLOOR take Excel's meaning (user decision, 2026-12-22): they map to the canonical
+    CEILING.XCL/FLOOR.XCL, and the OpenFormula variants are shown as CEILING.ODF/FLOOR.ODF (`FunctionNameVocabulary`, English table).
 
 18. **AI agent via MCP** (2026-10-24): MCP server built into `PulseOffice.Agent` (our own protocol, no SDK;
     local HTTP on 127.0.0.1 with an access code in a 0600 file, never in the keychain) and `PulseOffice.Agent.UI`

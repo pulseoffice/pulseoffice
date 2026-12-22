@@ -9,14 +9,40 @@ public sealed class XdgPortalFileChooser(PortalRequestNaming naming) : IPortalFi
     private const string ChooserInterface = "org.freedesktop.portal.FileChooser";
     private const string RequestInterface = "org.freedesktop.portal.Request";
 
+    private readonly Lock _gate = new();
+    private Task<DBusConnection?>? _connection;
+
+    private Task<DBusConnection?> Connection()
+    {
+        lock (_gate)
+        {
+            if (_connection is { IsFaulted: false, IsCanceled: false } kept) return kept;
+            return _connection = Connect();
+        }
+    }
+
+    private static async Task<DBusConnection?> Connect()
+    {
+        if (DBusAddress.Session is not { Length: > 0 } address) return null;
+        var connection = new DBusConnection(address);
+        try
+        {
+            await connection.ConnectAsync().ConfigureAwait(false);
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
+
     public bool IsAvailable => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS"));
 
     public async Task<PortalOpenResult?> OpenFileAsync(PortalOpenRequest request, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var connection = DBusConnection.Session;
-        if (connection is null) return null;
-        await connection.ConnectAsync().ConfigureAwait(false);
+        if (await Connection().ConfigureAwait(false) is not { } connection) return null;
         var token = naming.Token(Guid.NewGuid());
         var answered = new TaskCompletionSource<PortalOpenResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var rule = new MatchRule

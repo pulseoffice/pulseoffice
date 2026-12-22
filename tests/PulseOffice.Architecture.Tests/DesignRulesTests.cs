@@ -14,26 +14,26 @@ public sealed class DesignRulesTests
 
     private readonly IReadOnlyDictionary<string, string> oversizedTypes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["PulseOffice.Sheets.Engine:FunctionNameVocabulary"] = "tabella dei nomi delle funzioni nelle cinque lingue: dato, non logica",
-        ["PulseOffice.Desktop:PulseMenuLayout"] = "dichiarazione dei menu: dato",
-        ["PulseOffice.Presentations.UI:SlideView"] = "da dividere: gesti degli oggetti da condividere con Ledger e Folio (revisione 2026-10, resta)",
-        ["PulseOffice.Formats.Interchange:RtfReadSession"] = "da dividere per gruppi di parole di controllo (revisione 2026-10, resta)",
+        ["PulseOffice.Sheets.Engine:FunctionNameVocabulary"] = "table of function names in the five languages: data, not logic",
+        ["PulseOffice.Desktop:PulseMenuLayout"] = "menu declaration: data",
+        ["PulseOffice.Presentations.UI:SlideView"] = "to split: object gestures to share with Ledger and Folio (open since 2026-10, queued)",
+        ["PulseOffice.Formats.Interchange:RtfReadSession"] = "to split by control-word groups (open since 2026-10, queued)",
     };
 
     private readonly IReadOnlyDictionary<string, string> statefulStaticClasses = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["PulseOffice.Desktop:Program"] = "punto d'ingresso del processo",
-        ["PulseOffice.Diagnostics:LogConfiguration"] = "registrazione avviata prima del contenitore (decisione 14)",
-        ["PulseOffice.Desktop:ServiceConfiguration"] = "radice di composizione",
-        ["PulseOffice.Desktop:PulseMenuLayout"] = "dichiarazione dei menu",
-        ["PulseOffice.Desktop:PulseRibbonLayout"] = "dichiarazione della ribbon",
-        ["PulseOffice.Desktop:PulseContextLayout"] = "dichiarazione dei menu contestuali",
+        ["PulseOffice.Desktop:Program"] = "process entry point",
+        ["PulseOffice.Diagnostics:LogConfiguration"] = "logging started before the container (decision 14)",
+        ["PulseOffice.Desktop:ServiceConfiguration"] = "composition root",
+        ["PulseOffice.Desktop:PulseMenuLayout"] = "menu declaration",
+        ["PulseOffice.Desktop:PulseRibbonLayout"] = "ribbon declaration",
+        ["PulseOffice.Desktop:PulseContextLayout"] = "context menu declaration",
     };
 
     private readonly Regex duplicatedUnit = new("^(Emu|Twips?)Per(Twip|Point|Inch|Centimet(er|re))$", RegexOptions.CultureInvariant);
 
     [Fact]
-    public void Nessun_tipo_supera_il_tetto_di_righe_senza_un_motivo_dichiarato()
+    public void No_type_exceeds_the_line_ceiling_without_a_declared_reason()
     {
         var sizes = Parsed.Value
             .SelectMany(file => file.Root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>()
@@ -46,12 +46,12 @@ public sealed class DesignRulesTests
             .Select(size => $"{size.Key} ({size.Value})").ToList();
         var stale = oversizedTypes.Keys.Where(key => !sizes.TryGetValue(key, out var lines) || lines <= LineCeiling).ToList();
 
-        Assert.True(unexplained.Count == 0, "oltre il tetto: " + string.Join("; ", unexplained));
-        Assert.True(stale.Count == 0, "eccezioni non più necessarie: " + string.Join("; ", stale));
+        Assert.True(unexplained.Count == 0, "over the ceiling: " + string.Join("; ", unexplained));
+        Assert.True(stale.Count == 0, "exceptions no longer needed: " + string.Join("; ", stale));
     }
 
     [Fact]
-    public void Le_classi_statiche_sono_solo_costanti_estensioni_registrazioni_o_calcoli_puri()
+    public void Static_classes_hold_only_constants_extensions_registrations_or_pure_computations()
     {
         var found = Parsed.Value
             .SelectMany(file => file.Root.DescendantNodes().OfType<ClassDeclarationSyntax>()
@@ -64,7 +64,7 @@ public sealed class DesignRulesTests
     }
 
     [Fact]
-    public void Le_unita_di_misura_si_prendono_da_Foundation_invece_di_ridichiararle()
+    public void Units_of_measure_come_from_Foundation_instead_of_being_redeclared()
     {
         var found = Parsed.Value
             .Where(file => file.Project != "PulseOffice.Foundation")

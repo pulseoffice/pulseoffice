@@ -21,9 +21,10 @@ public sealed record SettingsViewServices(
     ISettingStates States,
     ISettingEditorFactory Editors,
     IIconCatalog Icons,
-    ITextCatalog Texts);
+    ITextCatalog Texts,
+    ISettingsPageTitles PageTitles);
 
-public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwner, IDialogInitialFocus
 {
     private const double NavigationWidth = 236;
 
@@ -44,6 +45,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private IReadOnlyList<SettingsPage> _pages = [];
     private string? _pageId;
+    private readonly string? _revealed;
 
     public SettingsView(SettingsViewServices services, string? initialPage = null, string? initialSetting = null)
     {
@@ -51,6 +53,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         var target = initialSetting is null ? null : services.Settings.Definitions.FirstOrDefault(definition => definition.Key == initialSetting);
         _pageId = target is null ? initialPage : SettingCategoryPath.Of(target).Page;
         _advanced.IsOn = target is { IsAdvanced: true };
+        _revealed = target?.Key;
 
         _search.TextChanged += (_, _) => Rebuild();
         _advanced.Toggled += (_, _) => Rebuild();
@@ -68,8 +71,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         {
             Texts.LanguageChanged += OnLanguageChanged;
             _services.Settings.Changed += OnSettingChanged;
-            if (target is null) _search.Focus();
-            else Dispatcher.UIThread.Post(() => Reveal(target.Key), DispatcherPriority.Loaded);
+            if (target is not null) Dispatcher.UIThread.Post(() => Reveal(target.Key), DispatcherPriority.Loaded);
         };
         DetachedFromVisualTree += (_, _) =>
         {
@@ -79,6 +81,9 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
     }
 
     public event EventHandler<object?>? Completed;
+
+    public Avalonia.Input.InputElement? InitialFocus =>
+        _revealed is not null && _rows.TryGetValue(_revealed, out var row) && row.Field is { } chosen ? chosen : _search;
 
     public Control? Footer { get; }
 
@@ -259,10 +264,6 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
     {
         if (!_rows.TryGetValue(key, out var row)) return;
         row.View.BringIntoView();
-        var field = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(row.View).OfType<Avalonia.Input.InputElement>()
-            .FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled);
-        if (field is not null) field.Focus();
-        else _search.Focus();
     }
 
     private void Select(string pageId)
@@ -398,8 +399,7 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         return icon;
     }
 
-    private string Title(SettingsPage page) =>
-        page.IsModule ? ModuleIdentity.For(page.Module).BrandName : Texts[page.TitleKey];
+    private string Title(SettingsPage page) => _services.PageTitles.Of(page);
 
     private void UpdateResetAll() =>
         _resetAll.IsEnabled = _services.States.AnyResettable(_services.Settings.Definitions);

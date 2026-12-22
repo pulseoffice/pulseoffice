@@ -147,7 +147,9 @@ public sealed class DocumentEditor(IStoryCatalog stories, IParagraphText text, I
         paragraph.State = left;
         var nextStyle = atEnd ? document.Styles.Paragraph.Find(paragraph.StyleName)?.NextStyleName : null;
         var cleared = right.Content with { PageStyleName = null, PageNumberRestart = null, LineNumberRestart = null, PageBreakBefore = null, ColumnBreakBefore = null };
-        var content = nextStyle is null ? cleared : cleared with { StyleName = nextStyle, OutlineLevel = null };
+        var content = nextStyle is null ? cleared
+            : nextStyle == paragraph.StyleName ? cleared with { OutlineLevel = null }
+            : (cleared with { StyleName = nextStyle, OutlineLevel = null }).WithRuns([]);
         var created = new ParagraphBlock(document.NextId(ParagraphPrefix), content) { Marks = right.Marks };
         container.Insert(index, created);
         anchoring.MoveMarked(document, recorder, right.Marks, paragraph.Id, created.Id);

@@ -173,6 +173,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         {
             _objectSheet ??= CurrentSheet();
             Viewport.SheetIndex = value;
+            if (CurrentSheet() is { } shown) _engine.Workbook.ActiveSheet = shown;
             LeaveObjectsOfAnotherSheet();
             Viewport.ApplyFrozenPanes();
             ApplySheetView();
@@ -268,6 +269,12 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     {
         get => Options.ShowHiddenMarkers;
         set { Options.ShowHiddenMarkers = value; InvalidateVisual(); }
+    }
+
+    public string PageLabelFormat
+    {
+        get => Options.PageLabelFormat;
+        set => Options.PageLabelFormat = value;
     }
 
     public bool ShowPageBreaks
@@ -699,6 +706,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public Vector ScrollStep => Viewport.ScrollStep;
 
     public Size ScrollPage => Viewport.ScrollableArea().Size;
+
+    public Vector SnappedToCells(Vector position) => Viewport.SnappedToCells(position);
 
     public Vector ScrollPosition
     {

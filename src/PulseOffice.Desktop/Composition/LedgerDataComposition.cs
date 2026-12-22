@@ -76,6 +76,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<Sheets.Pivot.Slicers.ISlicerFiltering, Sheets.Pivot.Slicers.SlicerFiltering>();
         services.AddSingleton<UI.Controls.Slicers.ISlicerLayout, UI.Controls.Slicers.SlicerLayout>();
         services.AddSingleton<UI.Controls.Slicers.ISlicerStyles>(_ => new UI.Controls.Slicers.SlicerStyles());
+        services.AddSingleton<Sheets.UI.Slicers.ISlicerPlacement, Sheets.UI.Slicers.SlicerPlacement>();
         services.AddSingleton<Sheets.UI.Slicers.ILedgerSlicerActions, Sheets.UI.Slicers.LedgerSlicerActions>();
         services.AddSingleton<Sheets.UI.Slicers.ILedgerSlicerInput, Sheets.UI.Slicers.LedgerSlicerInput>();
         services.AddSingleton<Sheets.UI.Slicers.LedgerSlicerCommands>();

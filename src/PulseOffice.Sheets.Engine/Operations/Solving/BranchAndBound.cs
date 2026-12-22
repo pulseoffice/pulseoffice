@@ -64,8 +64,11 @@ public sealed class BranchAndBound : IBranchAndBound
             }
 
             var evaluated = problem.Evaluate(settled);
-            if (problem.IsFeasible(evaluated) && (incumbent is null || evaluated.Cost < incumbent.Cost))
-                incumbent = relaxed with { Point = settled, Cost = evaluated.Cost };
+            if (problem.IsFeasible(evaluated))
+            {
+                if (incumbent is null || evaluated.Cost < incumbent.Cost) incumbent = relaxed with { Point = settled, Cost = evaluated.Cost };
+            }
+            else if (Fixed(problem, node, relaxed, settled) is { } pinned) open.Push(pinned);
         }
 
         return incumbent is null
@@ -129,11 +132,24 @@ public sealed class BranchAndBound : IBranchAndBound
 
     private void Separate(Stack<Node> open, Node node, RelaxedSolution relaxed, int first, int second, double value)
     {
-        foreach (var variable in new[] { first, second })
+        open.Push(Child(node, relaxed, first, node.Lower[first], value - 1));
+        open.Push(Child(node, relaxed, first, value + 1, node.Upper[first]));
+        var held = Child(node, relaxed, first, value, value);
+        open.Push(Child(held, relaxed, second, held.Lower[second], value - 1));
+        open.Push(Child(held, relaxed, second, value + 1, held.Upper[second]));
+    }
+
+    private Node? Fixed(SolverProblem problem, Node node, RelaxedSolution relaxed, double[] settled)
+    {
+        var alreadyFixed = true;
+        double[] lowers = [.. node.Lower], uppers = [.. node.Upper];
+        for (var index = 0; index < problem.Dimension; index++)
         {
-            open.Push(Child(node, relaxed, variable, node.Lower[variable], value - 1));
-            open.Push(Child(node, relaxed, variable, value + 1, node.Upper[variable]));
+            if (!problem.IsInteger[index]) continue;
+            alreadyFixed &= node.Lower[index] == settled[index] && node.Upper[index] == settled[index];
+            lowers[index] = uppers[index] = settled[index];
         }
+        return alreadyFixed ? null : new Node(lowers, uppers, settled, relaxed.Cost);
     }
 
     private Node Child(Node node, RelaxedSolution relaxed, int variable, double lower, double upper)

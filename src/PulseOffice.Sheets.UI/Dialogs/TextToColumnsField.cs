@@ -58,6 +58,8 @@ public sealed record TextToColumnsField(
 {
     public TextToColumnsChoice? Initial { get; init; }
 
+    public bool SampleCut { get; init; }
+
     public Action<TextToColumnsEditor>? Attached { get; init; }
 
     public override FormFieldEditor Create(ITextCatalog texts)
@@ -91,12 +93,14 @@ public sealed class TextToColumnsEditor : UserControl
     private readonly Grid _preview = new();
     private readonly TextBlock _summary;
     private IReadOnlyList<string> _sample;
+    private bool _cut;
 
     public TextToColumnsEditor(TextToColumnsField field, ITextCatalog texts)
     {
         _field = field ?? throw new ArgumentNullException(nameof(field));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _sample = field.Sample;
+        _cut = field.SampleCut;
         var initial = field.Initial ?? new TextToColumnsChoice(false, true, false, false, string.Empty, false, TextQualifier.Double, true);
 
         _tab = Check(texts["textToColumns.tab"], initial.Tab);
@@ -235,9 +239,10 @@ public sealed class TextToColumnsEditor : UserControl
             .Select(part => int.TryParse(part, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var position) ? position : 0)
             .Where(position => position > 0).Distinct().Order()];
 
-    public void Resample(IReadOnlyList<string> sample)
+    public void Resample(IReadOnlyList<string> sample, bool cut = false)
     {
         _sample = sample ?? throw new ArgumentNullException(nameof(sample));
+        _cut = cut;
         Update();
     }
 
@@ -292,7 +297,15 @@ public sealed class TextToColumnsEditor : UserControl
             for (var column = 0; column < Math.Min(width, rows[row].Count); column++)
                 Cell(rows[row][column], row + 2, column, header: false);
 
-        _summary.Text = rows.Count == 0 ? _texts["textToColumns.noText"] : _texts.Format("textToColumns.columns", widest);
+        _summary.Text = Summary(rows.Count, widest);
+    }
+
+    private string Summary(int rows, int widest)
+    {
+        if (rows == 0) return _texts["textToColumns.noText"];
+        var room = CellAddress.MaxColumns - _field.Range.Start.Column;
+        if (widest > room) return _texts.Format("textToColumns.columns.tooMany", widest, room);
+        return _texts.Format(_cut ? "textToColumns.columns.atLeast" : "textToColumns.columns", widest);
     }
 
     private ComboBox TypeBox(int column)

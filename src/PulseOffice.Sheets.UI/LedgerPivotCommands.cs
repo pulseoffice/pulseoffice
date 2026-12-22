@@ -334,7 +334,7 @@ public sealed class LedgerPivotCommands(
     {
         var previewer = new SourcePivotPreviewer(pivotEngine, source, Labels(), pivotFormulas);
         var model = new PivotLayoutModel(source.Headers);
-        (starter ?? new PivotStarterLayout()).Seed(model, previewer.IsNumeric);
+        (starter ?? new PivotStarterLayout()).Seed(model, previewer.IsNumeric, previewer.IsDate);
         if (Place(workbook, sheet, range, destinationSheet, model.Fields()) is { } id) ShowFields(id);
     }
 

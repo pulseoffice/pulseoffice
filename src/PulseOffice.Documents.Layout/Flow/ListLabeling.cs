@@ -89,7 +89,7 @@ public interface IListLabeling
     IReadOnlyList<ListPlacement?> Place(StyleSheet sheet, IReadOnlyList<TextParagraph> paragraphs, string? language = null);
 }
 
-public sealed class ListLabeling(IListLabels flagLabels, IEnumerable<INumberFormatter> formatters, LayoutOptions options) : IListLabeling
+public sealed class ListLabeling(IListLabels flagLabels, IEnumerable<INumberFormatter> formatters, LayoutOptions options, IBulletGlyphs glyphs) : IListLabeling
 {
     private const string ThreadPrefix = "\u0001";
 
@@ -142,7 +142,7 @@ public sealed class ListLabeling(IListLabels flagLabels, IEnumerable<INumberForm
         var label = definition.Format switch
         {
             NumberFormat.None => string.Empty,
-            NumberFormat.Bullet => definition.Bullet,
+            NumberFormat.Bullet => definition.Bullet.Length == 0 ? string.Empty : glyphs.Shown(new BulletSymbol(definition.Bullet) { Font = definition.BulletFont }, BulletMarker.Symbol),
             _ => definition.Prefix + Numbers(style, counts, level, definition.DisplayLevels, language) + definition.Suffix,
         };
         if (definition.Follow == ListLabelFollow.Space && label.Length > 0) label += " ";

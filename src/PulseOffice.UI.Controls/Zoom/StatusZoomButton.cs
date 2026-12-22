@@ -49,7 +49,7 @@ public sealed class StatusZoomButton : Button
         IsVisible = percent is not null;
         if (percent is not { } value) return;
 
-        _value.Text = $"{Math.Round(value).ToString(CultureInfo.CurrentCulture)} %";
+        _value.Text = PulseOffice.Localization.PercentText.Of(value, CultureInfo.CurrentCulture);
         AutomationProperties.SetName(this, $"{_name}: {_value.Text}");
     }
 }

@@ -134,8 +134,9 @@ public sealed class Round261PivotTests
         new PivotRenderer().Render(table, definition, sheet, new StyleCatalog(), Labels);
 
         var leaf = table.Rows.ToList().FindIndex(node => node.Path.SequenceEqual(["North", "2023"]));
-        Assert.Equal(2023, sheet.GetValue(new CellAddress(1 + leaf, 1)).AsNumber());
-        Assert.Equal("North", sheet.GetValue(new CellAddress(1 + leaf, 0)).AsText());
+        var row = new PivotSheetLayout().Plan(table, definition).SheetRowOf(leaf);
+        Assert.Equal(2023, sheet.GetValue(new CellAddress(row, 1)).AsNumber());
+        Assert.Equal("North", sheet.GetValue(new CellAddress(row, 0)).AsText());
     }
 
     [Fact]

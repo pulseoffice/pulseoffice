@@ -70,12 +70,15 @@ public sealed class SheetSpelling(
 
         var cell = sheet[address];
 
-        if (cell.HasFormula || cell.Value.Kind != ValueKind.Text) return [];
+        if (cell.HasFormula || cell.Value.Kind != ValueKind.Text || InPivotOutput(workbook, sheet, address)) return [];
 
         var text = cell.Value.AsText();
         var scope = ScopeOf(sheet, address);
         return [.. checker.Check(text, LanguageOf(workbook, sheet, address), suggestions).Where(mistake => !ignores.Ignores(text, mistake.Word, scope))];
     }
+
+    private bool InPivotOutput(Workbook? workbook, Worksheet sheet, CellAddress address) =>
+        workbook is not null && workbook.Pivots.Any(pivot => pivot.DestinationSheet == sheet.Name && pivot.OutputRange is { } output && output.Contains(address));
 
     public IEnumerable<SheetMistake> Walk(Workbook workbook, Worksheet sheet, CellAddress from)
     {

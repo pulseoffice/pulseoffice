@@ -34,6 +34,17 @@ public sealed class PendingCharacterFormat
             _ => properties.Underline,
         };
 
+    public void Follow(DocumentPosition caret, bool selecting)
+    {
+        if (selecting || _at != caret) Drop();
+    }
+
+    public void Drop()
+    {
+        _properties = null;
+        _at = null;
+    }
+
     public CharacterProperties? Take(DocumentPosition at)
     {
         var taken = _at == at ? _properties : null;

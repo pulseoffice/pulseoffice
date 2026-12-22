@@ -151,7 +151,7 @@ public sealed class XlsxWriter
 
         workbookPart.Workbook.AppendChild(new BookViews(new WorkbookView
         {
-            ActiveTab = (uint)Math.Max(0, workbook.Sheets.ToList().FindIndex(sheet => !sheet.IsHidden)),
+            ActiveTab = (uint)workbook.ActiveSheetIndex(),
             ShowSheetTabs = workbook.ShowSheetTabs ? null : false,
         }));
         var sheets = workbookPart.Workbook.AppendChild(new DocumentFormat.OpenXml.Spreadsheet.Sheets());

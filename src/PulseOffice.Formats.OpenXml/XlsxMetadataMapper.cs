@@ -10,7 +10,7 @@ using PulseOffice.Sheets;
 
 namespace PulseOffice.Formats.OpenXml;
 
-public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IValidationChoiceOrder? order = null, PulseOffice.Sheets.Engine.Operations.IValidationAnchoring? anchoring = null)
+public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IValidationChoiceOrder? order = null, PulseOffice.Sheets.Engine.Operations.IValidationAnchoring? anchoring = null, PulseOffice.Sheets.Engine.Operations.ISolverNames? solver = null)
 {
     private readonly ValidationVocabulary _vocabulary = new();
     private readonly PulseOffice.Sheets.Engine.Operations.IValidationChoiceOrder _order = order ?? new PulseOffice.Sheets.Engine.Operations.ValidationChoiceOrder();
@@ -194,7 +194,7 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
 
     private readonly XlsxFormulaSyntax _formulas = new();
 
-    private readonly PulseOffice.Sheets.Engine.Operations.SolverNames _solver = new();
+    private readonly PulseOffice.Sheets.Engine.Operations.ISolverNames _solver = solver ?? new PulseOffice.Sheets.Engine.Operations.SolverNames();
 
     private readonly XlsxQueryTableNames _queryNames = new();
 

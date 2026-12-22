@@ -3,20 +3,9 @@ using PulseOffice.Foundation.Windowing;
 
 namespace PulseOffice.Shell;
 
-public interface ITornOffWindowPlacementStore
+public static class WindowPlacementStoreKeys
 {
-    WindowPlacement? Load();
-
-    void Save(WindowPlacement placement);
-}
-
-public sealed class TornOffWindowPlacementStore(IWindowPlacementStore inner) : ITornOffWindowPlacementStore
-{
-    private readonly IWindowPlacementStore _inner = inner ?? throw new ArgumentNullException(nameof(inner));
-
-    public WindowPlacement? Load() => _inner.Load();
-
-    public void Save(WindowPlacement placement) => _inner.Save(placement);
+    public const string TornOff = "torn-off";
 }
 
 public interface ITornOffWindowSizing

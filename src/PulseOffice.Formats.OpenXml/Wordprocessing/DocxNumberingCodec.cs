@@ -203,8 +203,13 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
         if (level.Legal && level.Format != NumberFormat.Bullet) element.InsertBefore(new W.IsLegalNumberingStyle(), element.GetFirstChild<W.LevelText>());
         if (level.Follow != ListLabelFollow.Tab)
             element.InsertBefore(new W.LevelSuffix { Val = level.Follow == ListLabelFollow.Space ? W.LevelSuffixValues.Space : W.LevelSuffixValues.Nothing }, element.GetFirstChild<W.LevelText>());
+        if (level.Format == NumberFormat.Bullet && level.BulletFont is { Length: > 0 } font)
+            element.Append(new W.NumberingSymbolRunProperties(new W.RunFonts { Ascii = font, HighAnsi = font, Hint = W.FontTypeHintValues.Default }));
         return element;
     }
+
+    private static string? BulletFont(W.Level level) =>
+        level.NumberingSymbolRunProperties?.GetFirstChild<W.RunFonts>() is { } fonts ? fonts.Ascii?.Value ?? fonts.HighAnsi?.Value ?? fonts.ComplexScript?.Value : null;
 
     private string Placeholders(ListLevel level, int index)
     {
@@ -276,7 +281,7 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
         var alignment = Alignment(level.LevelJustification);
         int? restartAfter = level.LevelRestart?.Val?.Value is { } restart ? values.Bounded(restart, 0, WordLevels) : null;
         if (kind == NumberFormat.Bullet)
-            return new ListLevel(kind) { Bullet = text.Length > 0 ? text : "•", Prefix = string.Empty, Suffix = string.Empty, StartAt = start, Indent = left - hanging, Hanging = hanging, Follow = follow, Alignment = alignment, RestartAfter = restartAfter };
+            return new ListLevel(kind) { Bullet = text.Length > 0 ? text : "•", BulletFont = BulletFont(level), Prefix = string.Empty, Suffix = string.Empty, StartAt = start, Indent = left - hanging, Hanging = hanging, Follow = follow, Alignment = alignment, RestartAfter = restartAfter };
         var first = text.IndexOf('%');
         var last = text.LastIndexOf('%');
         var placeholders = text.Count(character => character == '%');

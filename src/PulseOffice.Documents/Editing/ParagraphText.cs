@@ -71,12 +71,13 @@ public sealed class ParagraphText : IParagraphText
     {
         Check(state, offset);
         offset = Snap(state, offset);
-        var (before, after) = Cut(Runs(state.Content), offset);
+        var runs = Runs(state.Content);
+        var (before, after) = Cut(runs, offset);
         var collapsed = state.Marks.Where(mark => mark.Offset == offset && mark.Span == MarkEdge.End).Select(mark => mark.Key).ToHashSet(StringComparer.Ordinal);
         var leftMarks = state.Marks.Where(mark => StaysLeft(mark, offset, collapsed)).ToList();
         var rightMarks = state.Marks.Where(mark => !StaysLeft(mark, offset, collapsed)).Select(mark => mark.At(mark.Offset - offset)).ToList();
-        var left = new ParagraphState(state.Content.WithRuns(Normalize(before)), leftMarks);
-        var right = new ParagraphState(state.Content.WithRuns(Normalize(after)), rightMarks);
+        var left = new ParagraphState(state.Content.WithRuns(Marked(runs, Normalize(before), offset)), leftMarks);
+        var right = new ParagraphState(state.Content.WithRuns(Marked(runs, Normalize(after), offset)), rightMarks);
         return (left, right);
     }
 
@@ -268,6 +269,11 @@ public sealed class ParagraphText : IParagraphText
         if (current is not null) result.Add(Joined(current, pending));
         return result;
     }
+
+    private List<TextRun> Marked(IReadOnlyList<TextRun> source, List<TextRun> side, int offset) =>
+        side.Count > 0 || source.Count == 0 || Template(source, offset) is not { } mark || mark with { Text = string.Empty } == new TextRun(string.Empty)
+            ? side
+            : [mark with { Text = string.Empty }];
 
     private TextRun Joined(TextRun run, System.Text.StringBuilder text) =>
         text.Length == run.Text.Length ? run : run with { Text = text.ToString() };

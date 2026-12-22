@@ -122,10 +122,14 @@ public sealed class MenuDrawerView : UserControl, IDialogContent, IDialogInitial
             return;
         }
 
-        var found = _search(query).SelectMany(section => section.Items).ToList();
-        _empty.IsVisible = found.Count == 0;
-        foreach (var item in found)
-            _rows.Children.Add(Leaf(item.Command, item.Title, item.Gesture, item.IsAvailable, null, item.Path ?? item.Unavailable, 0));
+        var sections = _search(query).Where(section => section.Items.Count > 0).ToList();
+        _empty.IsVisible = sections.Count == 0;
+        foreach (var section in sections)
+        {
+            if (section.Title is { Length: > 0 } title) _rows.Children.Add(SectionTitle(title, 0));
+            foreach (var item in section.Items)
+                _rows.Children.Add(Leaf(item.Command, item.Title, item.Gesture, item.IsAvailable, null, item.Path ?? item.Unavailable, 0));
+        }
     }
 
     private Control Group(MenuEntry entry, int depth)
@@ -153,6 +157,12 @@ public sealed class MenuDrawerView : UserControl, IDialogContent, IDialogInitial
         AutomationProperties.SetItemStatus(row.Button, expanded ? "expanded" : "collapsed");
     }
 
+    private static TextBlock SectionTitle(string title, int depth) =>
+        new TextBlock { Text = title.ToUpperInvariant(), LetterSpacing = 0.6, Classes = { "menuDrawerSection" } }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Sized(TextBlock.MarginProperty, m => new Thickness(Indent(m, depth) + m.SpacingMedium, m.SpacingSmall, 0, m.SpacingSmall))
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+
     private void Fill(StackPanel host, IReadOnlyList<MenuBlock> blocks, int depth)
     {
         foreach (var block in blocks)
@@ -161,11 +171,7 @@ public sealed class MenuDrawerView : UserControl, IDialogContent, IDialogInitial
                 host.Children.Add(new Border { Height = 1 }
                     .Sized(Border.MarginProperty, m => new Thickness(Indent(m, depth), m.SpacingSmall, 0, m.SpacingSmall))
                     .Themed(Border.BackgroundProperty, Palette.Keys.Border));
-            if (block.Title is { Length: > 0 } title)
-                host.Children.Add(new TextBlock { Text = title.ToUpperInvariant(), LetterSpacing = 0.6 }
-                    .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
-                    .Sized(TextBlock.MarginProperty, m => new Thickness(Indent(m, depth) + m.SpacingMedium, m.SpacingSmall, 0, m.SpacingSmall))
-                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+            if (block.Title is { Length: > 0 } title) host.Children.Add(SectionTitle(title, depth));
             foreach (var entry in block.Entries)
                 host.Children.Add(entry.Command is { } command
                     ? Leaf(command, entry.Title, entry.Gesture, entry.IsEnabled, entry.IsChecked, null, depth)

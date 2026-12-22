@@ -292,6 +292,7 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         ArgumentNullException.ThrowIfNull(model);
 
         var previous = keepTab && model.Module == _module && !_fallbackShown ? _tabStrip.Current?.Title : null;
+        var leftContextual = _tabStrip.Current?.IsContextual == true;
         var signature = Signature(model);
 
         if (keepTab && signature == _signature && _tabStrip.Current is { } shown && _groups is not null
@@ -319,6 +320,9 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
             return;
         }
 
+        if (previous is not null && leftContextual && model.Tabs.All(tab => tab.Title != previous)
+            && model.Tabs.LastOrDefault(tab => tab.IsContextual) is { } successor)
+            previous = successor.Title;
         _fallbackShown = !keepTab || previous is null || model.Tabs.All(tab => tab.Title != previous);
         _presenting = true;
         try

@@ -37,6 +37,14 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
 
     public bool ShowSheetTabs { get; set; } = true;
 
+    public Worksheet? ActiveSheet { get; set; }
+
+    public int ActiveSheetIndex()
+    {
+        var index = ActiveSheet is { IsHidden: false } active ? _sheets.IndexOf(active) : -1;
+        return index >= 0 ? index : Math.Max(0, _sheets.FindIndex(sheet => !sheet.IsHidden));
+    }
+
     public CalculationSettings Calculation
     {
         get => _calculation;

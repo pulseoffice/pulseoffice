@@ -22,6 +22,9 @@ internal sealed class GridScrollBars
     private ScrollBar? _dragged;
     private Vector _pushAxis;
     private int _pushes;
+    private bool _moved;
+    private bool _clampedAtEnd;
+    private Vector _before;
     private readonly DispatcherTimer _push = new() { Interval = TimeSpan.FromMilliseconds(40) };
 
     public GridScrollBars(SheetGridView grid, Control surface, PulseOffice.Localization.ITextCatalog texts)
@@ -43,8 +46,8 @@ internal sealed class GridScrollBars
         Grid.SetRow(_corner, 1);
         PlaceVertical(false);
 
-        Vertical.ValueChanged += (_, e) => Move(new Vector(_grid.ScrollPosition.X, e.NewValue));
-        Horizontal.ValueChanged += (_, e) => Move(new Vector(e.NewValue, _grid.ScrollPosition.Y));
+        Vertical.ValueChanged += (_, e) => Move(Vertical, new Vector(_grid.ScrollPosition.X, e.NewValue));
+        Horizontal.ValueChanged += (_, e) => Move(Horizontal, new Vector(e.NewValue, _grid.ScrollPosition.Y));
         Vertical.Scroll += (_, e) => OnScroll(Vertical, e.ScrollEventType, new Vector(0, 1));
         Horizontal.Scroll += (_, e) => OnScroll(Horizontal, e.ScrollEventType, new Vector(1, 0));
         _grid.ViewportMoved += (_, _) => Follow();
@@ -108,14 +111,17 @@ internal sealed class GridScrollBars
             _dragged = null;
             Follow();
         }
-        if (_following || bar.Value < bar.Maximum - 0.5) return;
+        var clamped = _moved ? _clampedAtEnd : AtEnd(bar);
+        var from = _moved ? _before : _grid.ScrollPosition;
+        _moved = false;
+        if (_following || !clamped) return;
         var step = kind switch
         {
             ScrollEventType.SmallIncrement => bar.SmallChange,
             ScrollEventType.LargeIncrement => bar.LargeChange,
             _ => 0,
         };
-        if (step > 0) _grid.ScrollPosition += axis * step;
+        if (step > 0) _grid.ScrollPosition = from + axis * step;
     }
 
     private static bool AtEnd(ScrollBar bar) => bar.Value >= bar.Maximum - 0.5;
@@ -142,23 +148,35 @@ internal sealed class GridScrollBars
             _push.Stop();
             return;
         }
-        bar.Maximum = reached;
-        bar.Value = reached;
+        _following = true;
+        try
+        {
+            bar.Maximum = reached;
+            bar.Value = reached;
+        }
+        finally
+        {
+            _following = false;
+        }
     }
 
-    private void Move(Vector position)
+    private void Move(ScrollBar bar, Vector position)
     {
         if (_following) return;
-        _grid.ScrollPosition = position;
+        _moved = true;
+        _clampedAtEnd = AtEnd(bar);
+        _before = _grid.ScrollPosition;
+        _grid.ScrollPosition = _grid.SnappedToCells(position);
     }
 
     private void Show(ScrollBar bar, double value, double maximum, double page, double step)
     {
-        if (!ReferenceEquals(bar, _dragged)) bar.Maximum = Math.Max(maximum, value);
+        var dragged = ReferenceEquals(bar, _dragged);
+        if (!dragged) bar.Maximum = Math.Max(maximum, value);
         bar.ViewportSize = page;
         bar.LargeChange = Math.Max(page - step, step);
         bar.SmallChange = step;
-        bar.Value = value;
+        if (!dragged) bar.Value = value;
     }
 
     private void PlaceVertical(bool mirrored)

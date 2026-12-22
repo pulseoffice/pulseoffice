@@ -19,6 +19,7 @@ public sealed class PresenterWindow : Window
     private readonly ITextCatalog _texts;
 
     private readonly SlideView _current;
+    private Button _mediaButton = null!;
     private readonly SlideView _next;
     private readonly TextBlock _notes = new TextBlock { TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 6);
     private readonly TextBlock _elapsed = new TextBlock { FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay);
@@ -72,6 +73,8 @@ public sealed class PresenterWindow : Window
         var prev = NavButton(InterfaceGlyphs.ChevronLeft, _texts["deck.presenter.previousStep"], _show.BackExternal);
         var advance = NavButton(InterfaceGlyphs.ChevronRight, _texts["deck.presenter.nextStep"], _show.AdvanceExternal);
         var slides = NavButton(InterfaceGlyphs.Slides, _texts["deck.show.allSlides"], () => { });
+        _mediaButton = NavButton(InterfaceGlyphs.Play, _texts["deck.presenter.media"], ToggleMedia);
+        _current.PointerPressed += OnCurrentPressed;
         slides.Click += (_, _) => OpenSlidePicker(slides);
 
         var timerBox = new StackPanel
@@ -81,7 +84,7 @@ public sealed class PresenterWindow : Window
             Children = { Labelled("deck.presenter.elapsed", _elapsed), Labelled("deck.presenter.slideTime", _slideClock) },
         };
 
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto") };
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto") };
         Grid.SetColumn(timerBox, 0);
         var spacer = new Control();
         Grid.SetColumn(spacer, 1);
@@ -89,6 +92,7 @@ public sealed class PresenterWindow : Window
         Grid.SetColumn(prev, 3);
         Grid.SetColumn(advance, 4);
         Grid.SetColumn(slides, 5);
+        Grid.SetColumn(_mediaButton, 6);
         _counter.VerticalAlignment = VerticalAlignment.Center;
         _counter.Margin = new Thickness(0, 0, 12, 0);
         header.Children.Add(timerBox);
@@ -97,6 +101,7 @@ public sealed class PresenterWindow : Window
         header.Children.Add(prev);
         header.Children.Add(advance);
         header.Children.Add(slides);
+        header.Children.Add(_mediaButton);
 
         var notesTitle = new TextBlock
         {
@@ -155,6 +160,17 @@ public sealed class PresenterWindow : Window
         Tint(label);
         Avalonia.Automation.AutomationProperties.SetLabeledBy(clock, label);
         return new StackPanel { Children = { label, clock } };
+    }
+
+    private void OnCurrentPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(_current).Properties.IsLeftButtonPressed) return;
+        if (_show.ActivateExternal(_current.ElementAt(e.GetPosition(_current)))) e.Handled = true;
+    }
+
+    private void ToggleMedia()
+    {
+        if (_show.CurrentMedia is [var first, ..]) _show.ActivateExternal(first);
     }
 
     private Button NavButton(IconGeometry glyph, string name, Action action)
@@ -244,6 +260,7 @@ public sealed class PresenterWindow : Window
             ? _texts["deck.presenter.end"]
             : _texts["deck.presenter.next"];
         _counter.Text = $"{_show.SlideNumber} / {_show.SlideTotal}";
+        _mediaButton.IsEnabled = _show.CurrentMedia.Count > 0;
     }
 
     private void Tick()

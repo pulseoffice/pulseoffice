@@ -80,7 +80,7 @@ public sealed class SpreadsheetDocumentService(
             return stream => formats.ReadDelimited(path, stream, given);
         }
 
-        var head = new byte[64 * 1024];
+        var head = new byte[Dialogs.CsvImportPrompt.HeadLength];
         var origin = content.Position;
         var length = content.Read(head, 0, head.Length);
         content.Position = origin;

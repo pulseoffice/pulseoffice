@@ -7,7 +7,7 @@ public sealed class WindowPlacementCoordinator(
     IWindowPlacementStore store,
     IPlacementPolicy policy,
     IPlacementPixelMapper mapper,
-    ITornOffWindowPlacementStore tornOff,
+    [Microsoft.Extensions.DependencyInjection.FromKeyedServices(WindowPlacementStoreKeys.TornOff)] IWindowPlacementStore tornOff,
     ITornOffWindowSizing sizing)
 {
     public void AttachTornOff(Window window, Window? source)

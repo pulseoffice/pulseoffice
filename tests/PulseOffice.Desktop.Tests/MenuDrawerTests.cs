@@ -150,6 +150,19 @@ public class MenuDrawerTests(HeadlessDesktopSession headless)
     }, TestContext.Current.CancellationToken);
 
     [Fact]
+    public Task Round340_a_query_keeps_the_titles_of_the_palette_sections() => headless.Session.Dispatch(() =>
+    {
+        var rig = new Rig();
+        var open = rig.Registry.Find(new CommandId("test.open"))!;
+        var drawer = rig.Drawer(_ => [new CommandPaletteSection("Settings", [new CommandPresentation(open, "Open", null, "File", null)])]);
+
+        drawer.Query = "op";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(drawer).OfType<TextBlock>(),
+            block => block.Classes.Contains("menuDrawerSection") && block.Text == "SETTINGS");
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
     public Task A_swipe_to_the_left_closes_the_drawer() => headless.Session.Dispatch(() =>
     {
         var rig = new Rig();

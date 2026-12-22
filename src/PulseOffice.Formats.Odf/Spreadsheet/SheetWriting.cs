@@ -240,7 +240,7 @@ internal sealed class AnchoredFrameSet(IReadOnlyList<IFrameSource> sources)
     }
 }
 
-internal sealed class OdsNamedExpressionWriter
+internal sealed class OdsNamedExpressionWriter(PulseOffice.Sheets.Engine.Operations.ISolverNames? solver = null)
 {
     private readonly System.Text.RegularExpressions.Regex _reference = new(
         @"^(?:(?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_]*)[.!])?\$?[A-Za-z]{1,3}\$?[0-9]{1,7}(?::\$?[A-Za-z]{1,3}\$?[0-9]{1,7})?$",
@@ -250,7 +250,7 @@ internal sealed class OdsNamedExpressionWriter
 
     private readonly OdfTableFormulas _tableFormulas = new();
 
-    private readonly PulseOffice.Sheets.Engine.Operations.SolverNames _solver = new();
+    private readonly PulseOffice.Sheets.Engine.Operations.ISolverNames _solver = solver ?? new PulseOffice.Sheets.Engine.Operations.SolverNames();
 
     public XElement? Build(Workbook workbook) => Build(workbook, null);
 

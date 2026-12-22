@@ -24,7 +24,7 @@ public sealed class FolioMailMergePreviewTests
         var commands = new FolioMailMergeCommands(scene.Services.GetRequiredService<IActiveFolioContext>(), records, null!, null!, null!,
                 scene.Services.GetRequiredService<IFolioFieldRefresh>(), null!, null!, null!, null!, null!,
                 scene.Services.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
-                scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!, new ConsentingQueryGate(), null!, null!, null!, null!)
+                scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!, new ConsentingQueryGate(), null!, null!, null!, null!, null!)
             .GetCommands().ToList();
         var before = scene.History.UndoDescription;
 

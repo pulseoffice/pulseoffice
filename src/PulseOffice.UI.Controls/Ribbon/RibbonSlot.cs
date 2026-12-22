@@ -83,7 +83,11 @@ public abstract class RibbonSlot : ContentControl
         }
     }
 
-    public KeyTipTarget KeyTip() => new(Item.Title, this, new Avalonia.Rect(Bounds.Size), ActivateFromKeyTip);
+    public KeyTipTarget KeyTip() => new(Item.Title, this, new Avalonia.Rect(Bounds.Size), ActivateFromKeyTip) { SitsOnEdge = HoldsField };
+
+    private bool HoldsField =>
+        Content is Control root && root.GetSelfAndLogicalDescendants().OfType<Control>()
+            .Any(control => control is TextBox or ComboBox or NumericUpDown or Fonts.FontPicker || control.Classes.Contains("field"));
 
     protected Button? Opener { get; set; }
 

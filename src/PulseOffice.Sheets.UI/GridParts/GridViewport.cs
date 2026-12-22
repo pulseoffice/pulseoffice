@@ -536,6 +536,22 @@ internal sealed class GridViewport
             Math.Clamp(position.Y, 0, Math.Max(geometry.RowOffset(CellAddress.MaxRows) - area.Height, 0)));
     }
 
+    public Vector SnappedToCells(Vector position)
+    {
+        var geometry = Geometry;
+        return new Vector(
+            Snapped(position.X, Scroll.X, geometry.FrozenWidth, geometry.ColumnAt, geometry.ColumnOffset),
+            Snapped(position.Y, Scroll.Y, geometry.FrozenHeight, geometry.RowAt, geometry.RowOffset));
+    }
+
+    private double Snapped(double wanted, double current, double frozen, Func<double, int> indexAt, Func<int, double> offsetOf)
+    {
+        var index = indexAt(Math.Max(wanted, 0) + frozen);
+        if (index < 0) return wanted;
+        var snapped = offsetOf(index) - frozen;
+        return snapped <= current && wanted > current ? offsetOf(index + 1) - frozen : snapped;
+    }
+
     public void ScrollBy(Vector delta) =>
         ScrollTo(new Vector(Scroll.X - delta.X * ScrollStep.X, Scroll.Y - delta.Y * ScrollStep.Y * 3));
 }

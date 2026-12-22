@@ -671,10 +671,10 @@ internal sealed class OdsTableReader(TableRows rows, TableCells cells, OdsCellRe
     }
 }
 
-internal sealed class OdsNamedExpressionReader
+internal sealed class OdsNamedExpressionReader(PulseOffice.Sheets.Engine.Operations.ISolverNames? solver = null)
 {
     private readonly OdfTableFormulas _tableFormulas = new();
-    private readonly PulseOffice.Sheets.Engine.Operations.SolverNames _solver = new();
+    private readonly PulseOffice.Sheets.Engine.Operations.ISolverNames _solver = solver ?? new PulseOffice.Sheets.Engine.Operations.SolverNames();
 
     public void Read(XDocument content, Workbook workbook)
     {
