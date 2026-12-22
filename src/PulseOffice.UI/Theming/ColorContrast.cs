@@ -79,7 +79,7 @@ public sealed class ReadableAccentPalette(IColorContrast contrast) : IAccentPale
         var backgrounds = Palette.Colors(variant);
         var surfaces = Palette.Backgrounds.Select(key => backgrounds[key]).ToList();
         var level = variant == PaletteVariant.HighContrast ? HighContrastText : TextContrast;
-        var fill = contrast.Readable(brand, [Color.Parse(Palette.OnAccent)], TextContrast);
+        var fill = contrast.Readable(brand, [Color.Parse(Palette.OnAccent)], level);
         if (variant != PaletteVariant.Light)
             surfaces.AddRange([.. surfaces.Select(surface => contrast.Over(surface, fill, DesignTokens.SubtleAccentOpacityOnDark))]);
         return new AccentShades(fill, contrast.Readable(brand, surfaces, level));

@@ -163,7 +163,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
                 ?? (UnlockOutcome.Unlocked, new UnlockedDocument(new MemoryStream(buffer.ToArray()), null)));
         }
 
-        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct) => Task.FromResult<ProtectionChoice?>(null);
+        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, CancellationToken ct) => Task.FromResult<ProtectionChoice?>(null);
 
         public bool CanProtect(MemoryStream package, PulseOffice.Formats.Packaging.Encryption.OdfProtection protection) => false;
 

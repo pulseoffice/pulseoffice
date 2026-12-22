@@ -20,8 +20,8 @@ public sealed class Round215DocxLinkedStyleTests
         {
             var main = package.AddMainDocumentPart();
             main.AddNewPart<StyleDefinitionsPart>().Styles = new W.Styles(
-                $"<w:styles {Namespace}><w:style w:type=\"paragraph\" w:styleId=\"Quote\"><w:name w:val=\"Quote\"/><w:link w:val=\"QuoteChar\"/></w:style>"
-                + "<w:style w:type=\"character\" w:styleId=\"QuoteChar\"><w:name w:val=\"Quote Char\"/><w:link w:val=\"Quote\"/></w:style></w:styles>");
+                $"<w:styles {Namespace}><w:style w:type=\"paragraph\" w:styleId=\"Callout\"><w:name w:val=\"Callout\"/><w:link w:val=\"CalloutChar\"/></w:style>"
+                + "<w:style w:type=\"character\" w:styleId=\"CalloutChar\"><w:name w:val=\"Callout Char\"/><w:link w:val=\"Callout\"/></w:style></w:styles>");
             main.Document = new W.Document($"<w:document {Namespace}><w:body><w:p/></w:body></w:document>");
         }
 
@@ -29,16 +29,16 @@ public sealed class Round215DocxLinkedStyleTests
         var read = _composer.Reader(DocxFlavour.Document).Read(stream);
         Assert.True(read.Succeeded);
         var document = read.Value!;
-        Assert.Equal("Quote Char", document.Styles.Paragraph.Find("Quote")!.LinkedStyleName);
-        Assert.Equal("Quote", document.Styles.Character.Find("Quote Char")!.LinkedStyleName);
+        Assert.Equal("Callout Char", document.Styles.Paragraph.Find("Callout")!.LinkedStyleName);
+        Assert.Equal("Callout", document.Styles.Character.Find("Callout Char")!.LinkedStyleName);
 
         var written = new MemoryStream();
         Assert.True(_composer.Writer(DocxFlavour.Document).Write(document, written).Succeeded);
         written.Position = 0;
         using var reopened = WordprocessingDocument.Open(written, false);
         var styles = reopened.MainDocumentPart!.StyleDefinitionsPart!.Styles!.Elements<W.Style>().ToList();
-        var paragraph = styles.Single(style => style.StyleName?.Val?.Value == "Quote");
-        var character = styles.Single(style => style.StyleName?.Val?.Value == "Quote Char");
+        var paragraph = styles.Single(style => style.StyleName?.Val?.Value == "Callout");
+        var character = styles.Single(style => style.StyleName?.Val?.Value == "Callout Char");
         Assert.Equal(character.StyleId!.Value, paragraph.LinkedStyle!.Val!.Value);
         Assert.Equal(paragraph.StyleId!.Value, character.LinkedStyle!.Val!.Value);
     }

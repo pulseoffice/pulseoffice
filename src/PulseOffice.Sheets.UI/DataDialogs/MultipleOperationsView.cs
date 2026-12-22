@@ -28,7 +28,7 @@ public sealed class MultipleOperationsView : LedgerDialogView
         : base(kit, "operations.explanation")
     {
         _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
-        Formulas = new RangeFieldControl(new RangeField("formulas", kit["operations.formulas"], string.Empty, formulas) { Placeholder = "B1:B3" }, kit.Texts);
+        Formulas = new RangeFieldControl(new RangeField("formulas", kit["operations.formulas"], FormulaCells(previewer.Target, byRow: false), formulas) { Placeholder = FormulaCells(previewer.Target, byRow: false) }, kit.Texts);
         RowInput = new RangeFieldControl(new RangeField("rowInput", kit["operations.rowInput"], string.Empty, cells) { Optional = true }, kit.Texts);
         ColumnInput = new RangeFieldControl(new RangeField("columnInput", kit["operations.columnInput"], string.Empty, cells) { Optional = true }, kit.Texts);
         Mode = kit.Choices("operations.mode",
@@ -53,8 +53,24 @@ public sealed class MultipleOperationsView : LedgerDialogView
         Formulas.TextChanged += (_, _) => Refresh();
         RowInput.TextChanged += (_, _) => Refresh();
         ColumnInput.TextChanged += (_, _) => Refresh();
-        Mode.SelectionChanged += (_, _) => Refresh();
+        Mode.SelectionChanged += (_, _) => FollowMode();
         Refresh();
+    }
+
+    private void FollowMode()
+    {
+        var byRow = Mode.SelectedKey is "row";
+        if (Formulas.Text == FormulaCells(_previewer.Target, !byRow) || Formulas.Text.Length == 0)
+            Formulas.Text = FormulaCells(_previewer.Target, byRow);
+        Refresh();
+    }
+
+    private static string FormulaCells(CellRange target, bool byRow)
+    {
+        if (target.RowCount < 2 || target.ColumnCount < 2) return string.Empty;
+        return byRow
+            ? new CellRange(new CellAddress(target.Start.Row + 1, target.Start.Column), new CellAddress(target.End.Row, target.Start.Column)).ToString()
+            : new CellRange(new CellAddress(target.Start.Row, target.Start.Column + 1), new CellAddress(target.Start.Row, target.End.Column)).ToString();
     }
 
     public RangeFieldControl Formulas { get; }
@@ -134,7 +150,7 @@ public sealed class EngineMultipleOperationsPreviewer(
         var sheet = engine.Workbook.Sheets[sheetIndex];
         var shown = new Dictionary<CellAddress, CellValue>();
         foreach (var address in bounded.Cells()) shown[address] = computed.TryGetValue(address, out var value) ? value : sheet[address].Value;
-        var written = Math.Max(0, Target.RowCount - (request.RowInput is null ? 0 : 1)) * Math.Max(0, Target.ColumnCount - (request.ColumnInput is null ? 0 : 1));
+        var written = operations.Formulas(sheet, request).Count;
         return cells.From(shown, Target.Start, true, true, "operations.summary") with { Summary = cells.Texts.Format("operations.summary", written) };
     }
 

@@ -105,7 +105,7 @@ internal sealed class OdtInlineWriter(
     {
         if (block.Text.Length > 0 || block.Content.Runs is not [{ Text.Length: 0 } run]) return [];
         var properties = direct.Run(run);
-        if (properties.Font is { } font) session.Fonts.Add(font);
+        if (properties.FontFace is { } font) session.Fonts.Add(font);
         return [.. characters.Write(properties)];
     }
 
@@ -113,7 +113,7 @@ internal sealed class OdtInlineWriter(
     {
         if (value.Length == 0 && !isField) return null;
         var properties = direct.Run(run);
-        if (properties.Font is { } font) session.Fonts.Add(font);
+        if (properties.FontFace is { } font) session.Fonts.Add(font);
         var attributes = characters.Write(properties).ToList();
         var parent = run.StyleName is null ? null : names.Encode(run.StyleName);
         var styleName = attributes.Count > 0

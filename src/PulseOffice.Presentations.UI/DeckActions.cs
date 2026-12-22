@@ -107,6 +107,9 @@ public sealed class DeckActions
     public void ApplyTheme(Theme theme, SlideMaster master) =>
         _layouts.ApplyTheme(theme, master);
 
+    public void ReplaceTheme(Theme theme) =>
+        _design.ApplyTheme(theme, _design.Master);
+
     public void SetMasterBackground(ColorRole background) =>
         _design.SetMasterBackground(background);
 

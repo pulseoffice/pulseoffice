@@ -250,7 +250,7 @@ public sealed class DeckSlideActions(Presentation deck, ITextCatalog texts, Deck
                 if (photo.Name is { } name) names.Add(name);
             }
             if (captions && slide.Placeholder(PlaceholderRole.Title) is { } title)
-                slide.Replace(title with { Text = title.Text.WithPlainText(string.Join(", ", names)) });
+                slide.Replace(title with { Text = title.Text.WithPlainText(string.Join(", ", names)), ZOrder = slide.Elements.Max(element => element.ZOrder) + 1 });
             created.Add(slide);
         }
 

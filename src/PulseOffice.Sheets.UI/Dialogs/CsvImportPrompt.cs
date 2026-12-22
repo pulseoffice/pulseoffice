@@ -16,6 +16,13 @@ public interface ICsvImportPrompt
     Task<CsvOptions?> AskAsync(string fileName, byte[] head, CsvOptions detected, CancellationToken ct);
 }
 
+public interface ICsvChoiceLists
+{
+    IReadOnlyList<CsvEncodingChoice> EncodingChoices(Encoding detected);
+
+    IReadOnlyList<CsvLanguageChoice> LanguageChoices(CultureInfo detected);
+}
+
 public sealed record CsvEncodingChoice(string Key, int CodePage)
 {
     public string Label { get; init; } = Key;
@@ -28,7 +35,7 @@ public sealed record CsvLanguageChoice(string Key, string Culture)
     public string Label { get; init; } = Key;
 }
 
-public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, ITextToColumns splitter, ICodePages codePages) : ICsvImportPrompt
+public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, ITextToColumns splitter, ICodePages codePages) : ICsvImportPrompt, ICsvChoiceLists
 {
     public const int HeadLength = 64 * 1024;
 

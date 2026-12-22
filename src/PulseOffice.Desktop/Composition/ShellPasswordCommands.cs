@@ -13,6 +13,7 @@ public sealed class ShellPasswordCommands(
     IDocumentFileServices services,
     IUnencryptedSaveGuard unencrypted,
     IDocumentPasswordGate gate,
+    IDocumentFormatFamily families,
     IStatusBarService status,
     ITextCatalog texts)
 {
@@ -38,7 +39,7 @@ public sealed class ShellPasswordCommands(
         var previous = document.Protection;
         var encryptable = previous is not null || document.Path is not { Length: > 0 } current || !File.Exists(current) || gate.CanProtectFile(current);
         if (!encryptable && !await unencrypted.AskOpenDocumentAsync(document.Title, ct).ConfigureAwait(true)) return;
-        if (await gate.ChooseProtectionAsync(document.Title, previous is not null, ct).ConfigureAwait(true) is not { } choice) return;
+        if (await gate.ChooseProtectionAsync(document.Title, previous is not null, !encryptable || families.IsOpenDocument(TargetOf(document)), ct).ConfigureAwait(true) is not { } choice) return;
         if (previous is null && choice.Protection is null)
         {
             status.Report(texts.Format("status.password.none", document.Title));
@@ -61,6 +62,11 @@ public sealed class ShellPasswordCommands(
             _ => "status.password.set",
         }, document.Title), NotificationSeverity.Success);
     }
+
+    private static string? TargetOf(OpenDocument document) =>
+        document.Path is { Length: > 0 } path ? path
+        : document.SuggestedExtension is { Length: > 0 } suggested ? "document" + suggested
+        : null;
 
     private async Task<bool> SaveAsync(OpenDocument document, IDocumentSaver saver, bool encryptable, CancellationToken ct) =>
         encryptable

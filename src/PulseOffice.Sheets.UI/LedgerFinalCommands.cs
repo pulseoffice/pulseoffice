@@ -291,7 +291,7 @@ public sealed class LedgerFinalCommands(
     {
         if (Context.Workbook is not { } workbook) return;
 
-        if (await themeGallery.AskAsync("command.ledger.format.theme.title", "theme.explanation", null, ct).ConfigureAwait(true) is not { } chosen) return;
+        if (await themeGallery.AskAsync("command.ledger.format.theme.title", "theme.explanation", themeApplier.Current(workbook, themeGallery.Palettes)?.Key, ct).ConfigureAwait(true) is not { } chosen) return;
 
         if (Context.Engine is not { } engine || Context.History is not { } history) return;
 

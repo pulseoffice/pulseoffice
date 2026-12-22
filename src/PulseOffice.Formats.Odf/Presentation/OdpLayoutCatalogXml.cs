@@ -42,7 +42,8 @@ internal sealed class OdpLayoutCatalogXml
                         new XAttribute(Pulse + "x", Number(placeholder.Bounds.Left)),
                         new XAttribute(Pulse + "y", Number(placeholder.Bounds.Top)),
                         new XAttribute(Pulse + "width", Number(placeholder.Bounds.Width)),
-                        new XAttribute(Pulse + "height", Number(placeholder.Bounds.Height)))));
+                        new XAttribute(Pulse + "height", Number(placeholder.Bounds.Height)),
+                        _slots.Attributes(placeholder.Slot))));
                 if (layout.Background is { } background) element.Add(new XAttribute(Pulse + "background", background.ToString()));
                 if (!firsts.Contains(layout))
                 {
@@ -102,10 +103,13 @@ internal sealed class OdpLayoutCatalogXml
         var model = basis.Placeholders.Where(placeholder => placeholder.Role == role).ElementAtOrDefault(occurrence - 1)
             ?? basis.Placeholders.FirstOrDefault(placeholder => placeholder.Role == role);
         var bounds = new DocumentRect(Twips(entry, "x"), Twips(entry, "y"), Twips(entry, "width"), Twips(entry, "height"));
+        var slot = _slots.Read(entry, null);
         return model is null
-            ? new PlaceholderTemplate(role, bounds, new PulseOffice.Text.Rich.TextParagraph(string.Empty))
-            : model with { Bounds = bounds };
+            ? new PlaceholderTemplate(role, bounds, new PulseOffice.Text.Rich.TextParagraph(string.Empty)) { Slot = slot }
+            : model with { Bounds = bounds, Slot = slot };
     }
+
+    private readonly OdpPlaceholderSlots _slots = new();
 
     private Twip Twips(XElement entry, string name) =>
         int.TryParse((string?)entry.Attribute(Pulse + name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? new Twip(value) : Twip.Zero;

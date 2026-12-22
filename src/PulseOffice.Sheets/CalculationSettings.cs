@@ -36,6 +36,8 @@ public sealed record CalculationSettings
 
     public bool Iterative { get; init; }
 
+    public bool InfersFormulaFormats { get; init; } = true;
+
     public int MaxIterations { get; init => field = Math.Clamp(value, 1, MaximumIterations); } = DefaultMaxIterations;
 
     public double MaxChange { get; init; } = DefaultMaxChange;

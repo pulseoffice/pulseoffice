@@ -523,7 +523,7 @@ public sealed class XlsxOdsParityTests
         var expected = new CalculationSettings { Iterative = true, MaxIterations = 250, MaxChange = 0.0005 };
 
         Assert.Equal(expected, ThroughOds(Everything()).Calculation);
-        Assert.Equal(expected with { BooleansAreNumbersInArrays = false }, ThroughXlsx(Everything()).Calculation);
+        Assert.Equal(expected with { BooleansAreNumbersInArrays = false, InfersFormulaFormats = false }, ThroughXlsx(Everything()).Calculation);
     }
 
     [Fact]

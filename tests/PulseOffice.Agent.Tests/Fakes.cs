@@ -99,11 +99,13 @@ internal sealed class FakeWorkspace : IAgentWorkspace
 
     public Task<AgentDocumentInfo> SaveAsAsync(string documentId, string path, CancellationToken ct) => Task.FromResult(Find(documentId) with { Path = path });
 
-    public Task<string> ExportAsync(string documentId, string path, CancellationToken ct)
+    public IReadOnlyList<AgentExportLoss> ExportLosses { get; set; } = [];
+
+    public Task<AgentExport> ExportAsync(string documentId, string path, CancellationToken ct)
     {
         Find(documentId);
         Exported.Add(path);
-        return Task.FromResult(path);
+        return Task.FromResult(new AgentExport(path, ExportLosses));
     }
 
     public Task<IReadOnlyList<string>> ExportFormatsAsync(string documentId, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>(["pdf"]);
@@ -138,6 +140,8 @@ internal sealed class FakeCommands : IAgentCommands
 
     public List<string> Ran { get; } = [];
 
+    public List<string> UndoLabels { get; } = [];
+
     public Task<IReadOnlyList<AgentCommandInfo>> ListAsync(bool includeDisabled, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<AgentCommandInfo>>([.. Commands.Where(command => includeDisabled || command.IsEnabled)]);
 
@@ -150,6 +154,7 @@ internal sealed class FakeCommands : IAgentCommands
         if (!command.IsEnabled) return Task.FromResult(new AgentCommandRun(AgentCommandOutcome.Disabled));
         if (Refusal is { } reason) return Task.FromResult(new AgentCommandRun(AgentCommandOutcome.Refused, reason));
         Ran.Add(id);
+        UndoLabels.Add(undoLabel);
         return Task.FromResult(new AgentCommandRun(AgentCommandOutcome.Ran));
     }
 }

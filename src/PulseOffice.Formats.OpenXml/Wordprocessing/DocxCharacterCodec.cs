@@ -34,7 +34,17 @@ public sealed class DocxCharacterCodec(DocxValues values, DocxBorders borders)
     public IEnumerable<OpenXmlElement> Elements(CharacterProperties properties, string? styleId = null)
     {
         if (styleId is not null) yield return new W.RunStyle { Val = styleId };
-        if (properties.Font is { } font) yield return new W.RunFonts { Ascii = font, HighAnsi = font, ComplexScript = font, EastAsia = font };
+        if (properties.FontFace is { } font)
+            yield return properties.ThemeFont is { } theme && theme.Face == font
+                ? new W.RunFonts
+                {
+                    Ascii = font, HighAnsi = font, ComplexScript = font, EastAsia = font,
+                    AsciiTheme = theme.Major ? W.ThemeFontValues.MajorHighAnsi : W.ThemeFontValues.MinorHighAnsi,
+                    HighAnsiTheme = theme.Major ? W.ThemeFontValues.MajorHighAnsi : W.ThemeFontValues.MinorHighAnsi,
+                    EastAsiaTheme = theme.Major ? W.ThemeFontValues.MajorEastAsia : W.ThemeFontValues.MinorEastAsia,
+                    ComplexScriptTheme = theme.Major ? W.ThemeFontValues.MajorBidi : W.ThemeFontValues.MinorBidi,
+                }
+                : new W.RunFonts { Ascii = font, HighAnsi = font, ComplexScript = font, EastAsia = font };
         if (properties.Bold is { } bold) yield return new W.Bold { Val = bold };
         if (properties.Italic is { } italic) yield return new W.Italic { Val = italic };
         if (properties.Case is { } textCase && textCase is TextCase.None or TextCase.Upper) yield return new W.Caps { Val = textCase == TextCase.Upper };
@@ -82,6 +92,9 @@ public sealed class DocxCharacterCodec(DocxValues values, DocxBorders borders)
         return new CharacterProperties
         {
             Font = fonts?.Ascii?.Value ?? fonts?.HighAnsi?.Value,
+            ThemeFont = (fonts?.AsciiTheme?.Value ?? fonts?.HighAnsiTheme?.Value) is { } slot && (fonts?.Ascii?.Value ?? fonts?.HighAnsi?.Value) is { } face
+                ? new ThemeFontSlot(slot == W.ThemeFontValues.MajorAscii || slot == W.ThemeFontValues.MajorHighAnsi || slot == W.ThemeFontValues.MajorEastAsia || slot == W.ThemeFontValues.MajorBidi, face)
+                : null,
             FontSize = size is { } halfPoints ? values.Bounded(halfPoints, 2, LargestHalfPoints) / 2.0 : null,
             Bold = values.Flag(container.GetFirstChild<W.Bold>()),
             Italic = values.Flag(container.GetFirstChild<W.Italic>()),

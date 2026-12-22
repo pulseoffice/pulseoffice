@@ -41,7 +41,7 @@ public sealed class Round174ProtectedCopyTests : IDisposable
         public Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, CancellationToken ct) =>
             throw new NotSupportedException();
 
-        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct) => throw new NotSupportedException();
+        public Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, CancellationToken ct) => throw new NotSupportedException();
 
         public bool CanProtect(MemoryStream package, PulseOffice.Formats.Packaging.Encryption.OdfProtection protection) => odf;
 

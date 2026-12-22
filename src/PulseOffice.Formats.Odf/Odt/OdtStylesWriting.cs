@@ -186,7 +186,7 @@ internal sealed class OdtStylesWriter(
 
     private XElement? TextProperties(CharacterProperties character, ParagraphProperties paragraph, OdtWriteSession session)
     {
-        if (character.Font is { } font) session.Fonts.Add(font);
+        if (character.FontFace is { } font) session.Fonts.Add(font);
         var attributes = characters.Write(character).Concat(paragraphs.Hyphenation(paragraph)).ToList();
         return attributes.Count > 0 ? new XElement(Style + "text-properties", attributes) : null;
     }

@@ -24,8 +24,7 @@ public sealed class FolioEmptyFrameBoundaryTests
         var hidden = new FrameRecorder();
         renderer.Paint(hidden, page, _ => null, new PageMarks(false));
 
-        Assert.Contains(frame, shown.Frames);
-        Assert.DoesNotContain(frame, hidden.Frames);
+        Assert.Equal(hidden.Frames.Count(drawn => drawn == frame) + 1, shown.Frames.Count(drawn => drawn == frame));
     }, CancellationToken.None);
 
     private sealed class FrameRecorder : IPageSurface

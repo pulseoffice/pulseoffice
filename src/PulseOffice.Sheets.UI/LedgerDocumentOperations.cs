@@ -126,6 +126,12 @@ public sealed class LedgerDocumentOperations(
         return writer.Write(workbook, destination).Succeeded;
     }
 
+    public IReadOnlyList<string> WritableExtensions =>
+        [.. formats.WritableFormats.SelectMany(format => format.Extensions).Select(extension => extension.TrimStart('*', '.').ToLowerInvariant()).Distinct(StringComparer.Ordinal)];
+
+    public PulseOffice.Formats.FidelityReport CheckFidelity(OpenDocument document, string path) =>
+        WorkbookOf(document) is not { } workbook || formats.WriterFor(path) is not { } writer ? PulseOffice.Formats.FidelityReport.Perfect : writer.CheckFidelity(workbook);
+
     public string? RenderHtml(OpenDocument document) =>
         WorkbookOf(document) is { } workbook ? html.Render(workbook) : null;
 

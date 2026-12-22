@@ -58,6 +58,8 @@ public enum DecorationKind
     ColumnSeparator,
     SectionBackground,
     TextGrid,
+    FrameBackground,
+    FrameBorder,
 }
 
 public enum ObjectLayer

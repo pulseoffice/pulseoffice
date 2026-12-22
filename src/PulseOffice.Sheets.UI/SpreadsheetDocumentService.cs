@@ -38,6 +38,12 @@ public sealed class SpreadsheetModuleFormats(ISpreadsheetFormatRegistry formats,
     public PulseOffice.Formats.Interchange.CsvSpreadsheetReader? DelimitedReaderFor(string path) =>
         formats.ReaderFor(path) as PulseOffice.Formats.Interchange.CsvSpreadsheetReader;
 
+    public PulseOffice.Formats.Interchange.CsvSpreadsheetWriter? DelimitedWriterFor(string path) =>
+        formats.WriterFor(path) as PulseOffice.Formats.Interchange.CsvSpreadsheetWriter;
+
+    public IModuleWriter<Workbook> DelimitedWriter(PulseOffice.Formats.Interchange.CsvSpreadsheetWriter writer, PulseOffice.Formats.Interchange.CsvOptions options) =>
+        Adapt(writer.WithOptions(options))!;
+
     public OperationResult<Workbook> ReadDelimited(string path, Stream stream, PulseOffice.Formats.Interchange.CsvOptions options) =>
         DelimitedReaderFor(path) is { } reader ? Named(path, reader.WithOptions(options).Read(stream)) : Read(path, stream);
 
@@ -65,6 +71,8 @@ public sealed class SpreadsheetDocumentService(
     ILedgerDocumentFactory documents,
     Dialogs.ICsvImportPrompt delimited,
     Dialogs.ICsvUnattendedOptions unattendedOptions,
+    Dialogs.ICsvExportDefaults exportDefaults,
+    Dialogs.ICsvExportPrompt exportPrompt,
     IUnattendedOpening unattended) : ModuleDocumentService<Workbook>(formats, context), ISpreadsheetDocumentService
 {
     public override ModuleKind Module => ModuleKind.Sheets;
@@ -87,6 +95,22 @@ public sealed class SpreadsheetDocumentService(
 
         if (await delimited.AskAsync(Path.GetFileName(path), head[..length], detected, ct).ConfigureAwait(true) is not { } chosen) return null;
         return stream => formats.ReadDelimited(path, stream, chosen);
+    }
+
+    private readonly Dictionary<string, PulseOffice.Formats.Interchange.CsvOptions> _exported = new(StringComparer.Ordinal);
+
+    protected override async Task<IModuleWriter<Workbook>?> ConfigureWriterAsync(IModuleWriter<Workbook> writer, string path, bool ask, CancellationToken ct)
+    {
+        if (formats.DelimitedWriterFor(path) is not { } delimitedWriter) return writer;
+
+        var options = _exported.GetValueOrDefault(path) ?? exportDefaults.For(delimitedWriter.Format);
+        if (ask)
+        {
+            if (await exportPrompt.AskAsync(Path.GetFileName(path), options, ct).ConfigureAwait(true) is not { } chosen) return null;
+            options = chosen;
+        }
+        _exported[path] = options;
+        return formats.DelimitedWriter(delimitedWriter, options);
     }
 
     protected override string? LanguageOf(Workbook model) => model.TextLanguage;

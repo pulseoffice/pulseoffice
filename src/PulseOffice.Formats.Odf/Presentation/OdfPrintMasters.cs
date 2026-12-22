@@ -69,7 +69,14 @@ internal sealed class OdfPrintMasters(IHandoutLayout layout, PulseOffice.Formats
                 new XAttribute(Draw + "layer", "layout"),
                 new XAttribute(Presentation + "class", "notes"),
                 Geometry(master.NotesBox),
-                new XElement(Draw + "text-box", paragraphs)));
+                new XElement(Draw + "text-box", paragraphs)),
+            master.PageNumber
+                ? new XElement(Draw + "frame",
+                    new XAttribute(Draw + "layer", "layout"),
+                    new XAttribute(Presentation + "class", "page-number"),
+                    Geometry(NumberBox),
+                    new XElement(Draw + "text-box", new XElement(Text + "p", new XElement(Text + "page-number"))))
+                : null);
     }
 
     private double? NamedNotesSize(XElement masterStyles, XElement? namedStyles)

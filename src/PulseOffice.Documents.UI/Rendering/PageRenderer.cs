@@ -508,7 +508,13 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                     surface.Line(bounds.X, bounds.Y, horizontal ? bounds.Right : bounds.X, horizontal ? bounds.Y : bounds.Bottom,
                         decoration.Color ?? Ink, Math.Max(0.5, decoration.StrokeWidth));
                     break;
-                case DecorationKind.CellBorder when decoration.StrokeWidth > 0:
+                case DecorationKind.FrameBackground when decoration.Color is { } frameFill:
+                surface.Fill(bounds, frameFill);
+                break;
+            case DecorationKind.FrameBorder:
+                surface.Frame(bounds, decoration.Color ?? Ink, decoration.StrokeWidth);
+                break;
+            case DecorationKind.CellBorder when decoration.StrokeWidth > 0:
                     surface.Frame(bounds, decoration.Color ?? Ink, decoration.StrokeWidth);
                     break;
                 case DecorationKind.ParagraphBorder or DecorationKind.PageBorder or DecorationKind.CellEdge when decoration.StrokeWidth > 0:

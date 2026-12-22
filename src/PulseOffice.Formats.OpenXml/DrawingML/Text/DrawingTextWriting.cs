@@ -24,6 +24,7 @@ internal sealed class RunPropertiesBuilder(OoxmlWriteUnits units, ITextScripts s
         else if (run.Underline) properties.Underline = D.TextUnderlineValues.Single;
         if (run.Strikethrough) properties.Strike = D.TextStrikeValues.SingleStrike;
         if (run.SmallCaps) properties.Capital = D.TextCapsValues.Small;
+        else if (run.Case == TextCase.Upper) properties.Capital = D.TextCapsValues.All;
         if (run.Baseline == TextBaseline.Superscript) properties.Baseline = 30000;
         else if (run.Baseline == TextBaseline.Subscript) properties.Baseline = -25000;
 

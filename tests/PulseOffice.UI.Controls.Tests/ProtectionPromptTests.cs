@@ -17,7 +17,7 @@ public sealed class ProtectionPromptTests
         var dialogs = new Dialogs(new() { ["method"] = 0, ["password"] = "secret", ["confirm"] = "secret" });
         var prompt = new DocumentPasswordPrompt(dialogs, null!, new TextCatalog(UiLanguage.English));
 
-        var answer = await prompt.AskProtectionAsync("a.odt", isProtected: false, OpenPgpKeyProblem.None, CancellationToken.None);
+        var answer = await prompt.AskProtectionAsync("a.odt", isProtected: false, allowsRecipients: true, OpenPgpKeyProblem.None, CancellationToken.None);
 
         Assert.Equal(new PasswordRequest("secret"), answer);
         Assert.Equal(1, dialogs.Shown);
@@ -29,7 +29,7 @@ public sealed class ProtectionPromptTests
         var dialogs = new Dialogs(new() { ["method"] = 2, ["password"] = string.Empty, ["confirm"] = string.Empty });
         var prompt = new DocumentPasswordPrompt(dialogs, null!, new TextCatalog(UiLanguage.English));
 
-        var answer = await prompt.AskProtectionAsync("a.odt", isProtected: true, OpenPgpKeyProblem.None, CancellationToken.None);
+        var answer = await prompt.AskProtectionAsync("a.odt", isProtected: true, allowsRecipients: true, OpenPgpKeyProblem.None, CancellationToken.None);
 
         Assert.Equal(new PasswordRequest(null), answer);
         Assert.Equal(1, dialogs.Shown);

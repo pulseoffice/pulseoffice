@@ -265,6 +265,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             ChartData = new Engine.Operations.ChartDataExtractor(new LocalizedSeriesNames(_texts), new Engine.Operations.PresentedChartCellText(presenter)),
             PageLabelFormat = _texts["ledger.pageBreaks.page"],
         };
+        Avalonia.Automation.AutomationProperties.SetName(_grid, _texts["a11y.sheetGrid"]);
 
         _overlay = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
 

@@ -50,7 +50,7 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Content = Face(choice, icons, showLabels, wraps: columns > 0 || showLabels),
-            }.Sized(ToggleButton.MinWidthProperty, m => columns > 0 && showLabels
+            }.Sized(ToggleButton.MinWidthProperty, m => showLabels
                     ? Math.Ceiling(_widths.WidestWord(choice.Label, m.FontSize) + Chrome(m)) + 2
                     : m.ControlHeight + 4)
                 .Sized(ToggleButton.HeightProperty, m => columns > 0 || showLabels ? double.NaN : m.ControlHeight)

@@ -15,6 +15,8 @@ public interface ITextCatalog
 
     bool Contains(string key);
 
+    string In(UiLanguage language, string key) => this[key];
+
     void Use(UiLanguage language);
 
     event EventHandler? LanguageChanged;
@@ -74,6 +76,12 @@ public sealed class TextCatalog : ITextCatalog
 
     public bool Contains(string key) =>
         _current.ContainsKey(key) || _fallback.ContainsKey(key);
+
+    public string In(UiLanguage language, string key)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        return Load(language.Resolve()).TryGetValue(key, out var text) ? text : this[key];
+    }
 
     public IReadOnlyCollection<string> KeysIn(UiLanguage language) => Load(language).Keys.ToList();
 

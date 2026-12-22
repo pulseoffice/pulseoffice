@@ -177,11 +177,17 @@ public sealed class CsvSpreadsheetReader(
 }
 
 public sealed class CsvSpreadsheetWriter(
-    IDelimitedText delimited, CsvOptions? options = null) : ISpreadsheetWriter
+    IDelimitedText delimited, CsvOptions? options = null, SpreadsheetFormat? format = null) : ISpreadsheetWriter
 {
     private readonly CsvOptions _options = options ?? CsvOptions.Default;
 
-    public SpreadsheetFormat Format => CsvFormats.Csv;
+    public SpreadsheetFormat Format { get; } = format ?? CsvFormats.Csv;
+
+    public CsvOptions Options => _options;
+
+    public CsvSpreadsheetWriter WithOptions(CsvOptions chosen) => new(delimited, chosen, Format);
+
+    private static Worksheet Saved(Workbook workbook) => workbook.Sheets[workbook.ActiveSheetIndex()];
 
     public FidelityReport CheckFidelity(Workbook workbook)
     {
@@ -189,10 +195,10 @@ public sealed class CsvSpreadsheetWriter(
 
         var losses = new List<Diagnostic>();
 
-        if (workbook.Sheets.Count > 1)
-            losses.Add(Diagnostic.Warning("CSV001", $"CSV holds a single sheet: only '{workbook.Sheets[0].Name}' is saved.").With(workbook.Sheets[0].Name));
+        var sheet = Saved(workbook);
 
-        var sheet = workbook.Sheets[0];
+        if (workbook.Sheets.Count > 1)
+            losses.Add(Diagnostic.Warning("CSV001", $"CSV holds a single sheet: only '{sheet.Name}' is saved.").With(sheet.Name));
 
         if (sheet.NonEmptyCells().Any(pair => pair.Value.HasFormula))
             losses.Add(Diagnostic.Warning("CSV002", "Formulas are saved as their result."));
@@ -218,7 +224,7 @@ public sealed class CsvSpreadsheetWriter(
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(stream);
 
-        var sheet = workbook.Sheets[0];
+        var sheet = Saved(workbook);
         var area = sheet.UsedRange();
 
         using var writer = new StreamWriter(stream, _options.Encoding, leaveOpen: true)

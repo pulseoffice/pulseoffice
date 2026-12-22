@@ -227,7 +227,14 @@ internal sealed class OdpStylesBuilder(OdfUnits units, ISlideLayoutRegistry layo
         new(Style + "presentation-page-layout",
             new XAttribute(Style + "name", prefix + layouts.OdfName(template.Kind)),
             template.Placeholders.Select(placeholder => new XElement(Presentation + "placeholder",
-                new XAttribute(Presentation + "object", ObjectOf(placeholder.Role)),
+                new XAttribute(Presentation + "object", placeholder.Slot?.Kind switch
+                {
+                    "dt" => "date-time",
+                    "ftr" => "footer",
+                    "sldNum" => "page-number",
+                    "hdr" => "header",
+                    _ => ObjectOf(placeholder.Role),
+                }),
                 units.Bounds(placeholder.Bounds, Svg))));
 
     private string ObjectOf(PlaceholderRole role) => role switch

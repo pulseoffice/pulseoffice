@@ -10,6 +10,8 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader reader, DocxValues values, DocxBorders borders, DocxWatermarks watermarks, DocxHeaderFooterExtent extents, DocxSectionStarts starts, IUnusedHeaderVariants hiddenHeaders, DocxNumberFormats formats)
 {
+    private const int DefaultColumnGap = 720;
+
     public DocxSectionStarts Starts { get; } = starts;
 
     private const int SmallestPage = 144;
@@ -65,7 +67,7 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
         if (style.NumberFormat is not (NumberFormat.Arabic or NumberFormat.Bullet) && formats.TryWordPage(style.NumberFormat, out var format)) numbering.Format = format;
         if (restart is { } start) numbering.Start = start;
         if (numbering.HasAttributes) section.Append(numbering);
-        var columns = new W.Columns { Space = values.Text(style.Columns.Gap.Value) };
+        var columns = new W.Columns { Space = values.Text(style.Columns.Count <= 1 && style.Columns.Gap.Value == 0 ? DefaultColumnGap : style.Columns.Gap.Value) };
         if (style.Columns.Count > 1)
         {
             columns.ColumnCount = (short)style.Columns.Count;
@@ -86,6 +88,8 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
                 LinePitch = (int)Math.Round(grid.Pitch * 20),
                 CharacterSpace = grid.Mode == TextGridMode.Lines ? null : (int)Math.Round((grid.CharacterWidth - (context.Document.Styles.DefaultCharacter.FontSize ?? 12)) * 4096),
             });
+        else if (style.TextGrid is { Mode: TextGridMode.None, BaseHeight: > 0 } pitchOnly)
+            section.Append(new W.DocGrid { LinePitch = (int)Math.Round(pitchOnly.BaseHeight * 20) });
         return section;
     }
 
@@ -149,9 +153,11 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
     private PageTextGrid? Grid(W.DocGrid? grid, PageStyle style, double fontSize)
     {
         var mode = grid?.Type?.Value;
-        if (grid is null || mode is null || mode == W.DocGridValues.Default) return null;
+        if (grid is null) return null;
         var pitch = (grid.LinePitch?.Value ?? 360) / 20.0;
         if (!double.IsFinite(pitch) || pitch < 1 || pitch > 500) pitch = 18;
+        if (mode is null || mode == W.DocGridValues.Default)
+            return grid.LinePitch is null ? null : new PageTextGrid { Mode = TextGridMode.None, BaseHeight = pitch };
         var body = (style.Height - style.Margins.Top - style.Margins.Bottom).ToPoints();
         var lines = mode == W.DocGridValues.Lines;
         return new PageTextGrid

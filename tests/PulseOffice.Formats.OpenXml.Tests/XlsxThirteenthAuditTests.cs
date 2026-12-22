@@ -106,7 +106,7 @@ public sealed class XlsxThirteenthAuditTests
         var placed = Assert.Single(new XlsxReader().Read(stream).Value!.Sheets[0].Objects);
         var freeform = Assert.IsType<PulseOffice.Drawing.Freeform.FreeformObject>(placed.Content);
         Assert.Equal("libera", freeform.Id);
-        Assert.Equal("#C0504D", freeform.Style.Fill.ColorHex, ignoreCase: true);
+        Assert.Equal("#ED7D31", freeform.Style.Fill.ColorHex, ignoreCase: true);
     }
 
     [Fact]

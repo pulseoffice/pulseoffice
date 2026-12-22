@@ -219,7 +219,7 @@ public sealed class XlsxReader
                 };
 
             _metadata.ReadDefinedNames(workbookPart, workbook);
-            workbook.Calculation = workbook.Calculation with { BooleansAreNumbersInArrays = false };
+            workbook.Calculation = workbook.Calculation with { BooleansAreNumbersInArrays = false, InfersFormulaFormats = false };
             workbook.ShowSheetTabs = workbookPart.Workbook?.BookViews?.GetFirstChild<WorkbookView>()?.ShowSheetTabs?.Value != false;
             if (workbookPart.Workbook?.BookViews?.GetFirstChild<WorkbookView>()?.ActiveTab?.Value is { } activeTab && activeTab < workbook.Sheets.Count)
                 workbook.ActiveSheet = workbook.Sheets[(int)activeTab];
@@ -227,6 +227,7 @@ public sealed class XlsxReader
                 workbook.Calculation = new PulseOffice.Sheets.CalculationSettings
                 {
                     BooleansAreNumbersInArrays = false,
+                    InfersFormulaFormats = false,
                     Iterative = calculation.Iterate?.Value == true,
                     MaxIterations = calculation.IterateCount?.Value is { } count and > 0 ? (int)count : PulseOffice.Sheets.CalculationSettings.DefaultMaxIterations,
                     MaxChange = calculation.IterateDelta?.Value is { } delta and >= 0 ? delta : PulseOffice.Sheets.CalculationSettings.DefaultMaxChange,

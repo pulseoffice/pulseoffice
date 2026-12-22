@@ -206,7 +206,8 @@ internal sealed class ExportDocumentTool(IAgentWorkspace workspace, AgentOverwri
 
     public override string Description =>
         "Exports a copy of a document to an absolute path without changing the document's own file. " +
-        "The extension chooses the format: .pdf, or the native and Office formats of the module. If the file exists the user must confirm.";
+        "The extension chooses the format: .pdf or any format the module can save (native, Office, and others such as .csv, .html or .epub). " +
+        "If the file exists the user must confirm. The result lists under 'losses' what the chosen format cannot hold.";
 
     public override AgentAccessLevel Access => AgentAccessLevel.Files;
 
@@ -226,6 +227,9 @@ internal sealed class ExportDocumentTool(IAgentWorkspace workspace, AgentOverwri
         var path = new AgentPaths().Absolute(arguments.Text("path"));
         overwrite.EnsureConfirmed(arguments, path);
         var written = await workspace.ExportAsync(id, path, ct).ConfigureAwait(true);
-        return AgentToolResult.Json(new JsonObject { ["path"] = written });
+        var result = new JsonObject { ["path"] = written.Path };
+        if (written.Losses.Count > 0)
+            result["losses"] = new JsonArray([.. written.Losses.Select(loss => (JsonNode)new JsonObject { ["code"] = loss.Code, ["message"] = loss.Message })]);
+        return AgentToolResult.Json(result);
     }
 }

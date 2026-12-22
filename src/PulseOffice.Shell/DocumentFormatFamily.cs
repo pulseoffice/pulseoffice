@@ -5,6 +5,8 @@ public interface IDocumentFormatFamily
     string Of(string? path);
 
     bool IsTemplate(string? path);
+
+    bool IsOpenDocument(string? path);
 }
 
 public sealed class DocumentFormatFamily(IDefaultSaveFormat defaults) : IDocumentFormatFamily
@@ -35,6 +37,8 @@ public sealed class DocumentFormatFamily(IDefaultSaveFormat defaults) : IDocumen
     {
         ".ots", ".ott", ".otp", ".xltx", ".xltm", ".dotx", ".dotm", ".potx", ".potm",
     };
+
+    public bool IsOpenDocument(string? path) => Of(path) == OpenDocument;
 
     public bool IsTemplate(string? path) => !string.IsNullOrEmpty(path) && _templates.Contains(Path.GetExtension(path));
 }

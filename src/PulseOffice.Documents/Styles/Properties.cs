@@ -8,6 +8,10 @@ public sealed record CharacterProperties
 
     public string? Font { get; init; }
 
+    public ThemeFontSlot? ThemeFont { get; init; }
+
+    public string? FontFace => Font ?? ThemeFont?.Face;
+
     public double? FontSize { get; init; }
 
     public bool? Bold { get; init; }
@@ -57,6 +61,7 @@ public sealed record CharacterProperties
     public CharacterProperties Over(CharacterProperties under) => new()
     {
         Font = Font ?? under.Font,
+        ThemeFont = Font is null && ThemeFont is null ? under.ThemeFont : ThemeFont,
         FontSize = FontSize ?? under.FontSize,
         Bold = Bold ?? under.Bold,
         Italic = Italic ?? under.Italic,

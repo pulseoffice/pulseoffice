@@ -26,7 +26,10 @@ public sealed class ShellAgentCommands(
             .Where(command => command.IsPresent(context))
             .Select(command => new AgentCommandInfo(
                 command.Id.Value, protocol.TitleOf(command), protocol.DescriptionOf(command), protocol.CategoryOf(command),
-                registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries))
+                registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries)
+            {
+                InterfaceTitle = command.TitleOverride ?? texts[command.TitleKey],
+            })
             .Where(command => includeDisabled || command.IsEnabled)
             .ToList();
         return Task.FromResult<IReadOnlyList<AgentCommandInfo>>(listed);

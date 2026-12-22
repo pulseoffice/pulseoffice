@@ -24,7 +24,7 @@ namespace PulseOffice.Sheets.UI;
 
 public sealed record FormControlInteractionEventArgs(PlacedObject Placed, FormControlProperties Properties);
 
-public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurface, PulseOffice.UI.Controls.Services.IDocumentSurface, IGridSurface
+public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurface, PulseOffice.UI.Controls.Services.IDocumentSurface, IGridSurface, PulseOffice.UI.Controls.Accessibility.IAccessibleSurface
 {
     public const double MinimumZoom = 0.25;
     public const double MaximumZoom = 4.0;
@@ -96,8 +96,29 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         Focusable = true;
         ClipToBounds = true;
 
-        _selection.Changed += (_, _) => InvalidateVisual();
+        _selection.Changed += (_, _) =>
+        {
+            InvalidateVisual();
+            AccessibleValueChanged?.Invoke(this, EventArgs.Empty);
+        };
     }
+
+    public Avalonia.Automation.Peers.AutomationControlType AccessibleRole => Avalonia.Automation.Peers.AutomationControlType.DataGrid;
+
+    public string AccessibleValue
+    {
+        get
+        {
+            var address = _selection.Active;
+            var sheet = _engine.Workbook.Sheets[Viewport.SheetIndex].Name;
+            return PresentedText(address) is { Length: > 0 } shown ? $"{sheet}!{address}: {shown}" : $"{sheet}!{address}";
+        }
+    }
+
+    public event EventHandler? AccessibleValueChanged;
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.AccessibleSurfacePeer(this, this);
 
     private GridViewport Viewport => _parts.Viewport;
 

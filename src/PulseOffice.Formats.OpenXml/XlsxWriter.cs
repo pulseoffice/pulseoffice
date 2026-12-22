@@ -119,6 +119,10 @@ public sealed class XlsxWriter
         return extensions.Count == 0 ? null : new WorksheetExtensionList(extensions);
     }
 
+    private readonly XlsxThemeWriter _theme = new();
+
+    private readonly XlsxDefaultFont _defaultFont = new();
+
     public void Write(Workbook workbook, Stream stream) => Write(workbook, stream, SpreadsheetDocumentType.Workbook);
 
     public void Write(Workbook workbook, Stream stream, SpreadsheetDocumentType type)
@@ -130,10 +134,12 @@ public sealed class XlsxWriter
 
         var workbookPart = document.AddWorkbookPart();
         workbookPart.Workbook = new DocumentFormat.OpenXml.Spreadsheet.Workbook();
+        _theme.Write(workbookPart, workbook);
         if (new XlsxDateEpochs().Writes1904(workbook.Calculation.DateEpoch))
             workbookPart.Workbook.AppendChild(new WorkbookProperties { Date1904 = true });
 
         var context = new XlsxWriteContext(workbook, new XlsxStyleMapper(), new XlsxConditionalMapper(workbook.NumberFormats), new SharedStrings());
+        context.Styles.DeclareDefaultFont(_defaultFont.Of(workbook));
         context.Styles.DeclareNamedStyles(workbook.NamedStyles, workbook);
         context.Styles.DeclareDefaultFormat(workbook);
         context.ValidationLists.NameFor(workbook);

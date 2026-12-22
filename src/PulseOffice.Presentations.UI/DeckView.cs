@@ -165,6 +165,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _deckContext = deckContext;
         _slideRenderer = renderer;
         _canvas = new SlideView(renderer) { Size = deck.Size, Editable = true, Grid = deck.Grid, Deck = deck, Focusable = true, FocusAdorner = null };
+        _canvas.Accessible = new SlideAccessibleSelection(_canvas, texts);
+        Avalonia.Automation.AutomationProperties.SetName(_canvas, texts["a11y.slideEditor"]);
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
         _comments = new DeckCommentInPlace(_state, _canvas);
         _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, 90, 220) { IsVisible = false });

@@ -13,10 +13,13 @@ public sealed class UndoStack
     private object? _transactionOwner;
     private readonly AsyncLocal<object?> _flowOwner = new();
 
-    public UndoStack(int capacity = 200)
+    private readonly IUndoApplication _application;
+
+    public UndoStack(int capacity = 200, IUndoApplication? application = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         _capacity = capacity;
+        _application = application ?? ImmediateUndoApplication.Instance;
     }
 
     public bool CanUndo => _done.Count > 0;
@@ -91,7 +94,7 @@ public sealed class UndoStack
         if (_done.Count == 0 || _transaction is not null) return;
 
         var action = _done[^1];
-        action.Undo();
+        _application.Apply(action.Undo);
 
         _done.RemoveAt(_done.Count - 1);
         _undone.Add(action);
@@ -104,7 +107,7 @@ public sealed class UndoStack
         if (_undone.Count == 0 || _transaction is not null) return;
 
         var action = _undone[^1];
-        action.Redo();
+        _application.Apply(action.Redo);
 
         _undone.RemoveAt(_undone.Count - 1);
         _done.Add(action);

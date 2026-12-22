@@ -78,7 +78,7 @@ public sealed class ScriptToolRunner(IAgentWorkspace workspace, IAgentScripts sc
 
         if (!outcome.Succeeded) return AgentToolResult.Failure(outcome.Error ?? "The call failed.");
         if (returnsJson && outcome.Value is string json) return AgentToolResult.Json(Parsed(json));
-        if (outcome.Value is null) return returnsValue ? AgentToolResult.Json(null) : AgentToolResult.Text("Done.");
+        if (outcome.Value is null) return returnsValue ? AgentToolResult.Json(null) : AgentToolResult.Json(JsonValue.Create(true));
         return AgentToolResult.Json(JsonSerializer.SerializeToNode(outcome.Value, _json));
     }
 
@@ -175,9 +175,14 @@ internal sealed class ScriptMethodTool(
             module, arguments.OptionalText("document"), access == AgentAccessLevel.Read ? null : Title,
             new ScriptCallSource().Call(root.Name, method.Name, method.Parameters, arguments), method.TypeName is not (null or "void"), access, ct, method.ReturnsJson).ConfigureAwait(true);
         return result.IsError && result.Content is [AgentText { Text: var error }] && method.Signature is { } signature
-            ? AgentToolResult.Failure(string.Join(" ", [error, $"Expected {signature}.", .. method.Parameters.Select(parameter => $"{parameter.Name}: {parameter.Documentation ?? parameter.TypeName}")]))
+            ? AgentToolResult.Failure(string.Join(" ", [Explained(error), $"Expected {signature}.", .. method.Parameters.Select(parameter => $"{parameter.Name}: {parameter.Documentation ?? parameter.TypeName}")]))
             : result;
     }
+
+    private string Explained(string error) =>
+        error.Contains(EngineArgumentMismatch, StringComparison.Ordinal) ? $"The arguments do not match {root.Name}.{method.Name}." : error;
+
+    private const string EngineArgumentMismatch = "No public methods with the specified arguments were found.";
 
     private string Brand => ModuleIdentity.For(module).BrandName;
 }

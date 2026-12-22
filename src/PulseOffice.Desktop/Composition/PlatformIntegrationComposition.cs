@@ -58,6 +58,7 @@ internal static class PlatformIntegrationComposition
                 provider.GetRequiredService<Settings.ISettingsService>(),
                 provider.GetRequiredService<PulseOffice.Foundation.Network.IOutboundHttpClients>()));
         services.AddSingleton<PulseOffice.Foundation.Network.IAddressClassifier, PulseOffice.Foundation.Network.AddressClassifier>();
+        services.AddSingleton<PulseOffice.Foundation.Network.ISystemProxy, PulseOffice.Foundation.Network.SystemProxy>();
         services.AddSingleton<PulseOffice.Foundation.Network.IOutboundHttpClients, PulseOffice.Foundation.Network.OutboundHttpClients>();
         services.AddSingleton<PulseOffice.Foundation.Network.INetworkSharePaths, PulseOffice.Foundation.Network.NetworkSharePaths>();
         services.AddSingleton<IObjectOrdering, ObjectOrdering>();

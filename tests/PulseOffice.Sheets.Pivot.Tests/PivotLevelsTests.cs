@@ -113,7 +113,9 @@ public sealed class PivotLevelsTests
     public void Ungrouped_dates_keep_the_number_format_of_their_source()
     {
         var (book, pivot) = Book(Dates);
-        book.FindSheet("Data")!.SetStyle(new CellAddress(1, 0), book.Styles.Intern(CellStyle.Default with { NumberFormatId = 14 }));
+        var data = book.FindSheet("Data")!;
+        var dated = book.Styles.Intern(CellStyle.Default with { NumberFormatId = 14 });
+        for (var row = 1; row <= data.LastUsedRow; row++) data.SetStyle(new CellAddress(row, 0), dated);
         var coordinator = new PivotCoordinator(Engine(), new PivotRenderer());
         Assert.True(coordinator.Apply(book, pivot, _labels).Succeeded);
         var output = book.FindSheet("Out")!;

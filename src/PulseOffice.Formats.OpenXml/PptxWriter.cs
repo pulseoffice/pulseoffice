@@ -54,7 +54,7 @@ public sealed class PptxWriter : IPresentationWriter
         var altText = new OoxmlAltTextMapper();
         var shapes = new PptxDeckShapeMapper(new VectorFallback(rasterizer));
 
-        _theme = new PptxThemeWriter(units, maps);
+        _theme = new PptxThemeWriter(units, maps, new OoxmlFormatScheme());
         var bodies = new BodyPropertiesBuilder(new DrawingTextAnchors());
         _master = new PptxMasterWriter(units, trees, new SeedListStyleBuilder(units), new SlideLayoutRegistry(), bodies, maps, shapes);
         _slides = new SlideListWriter(_master, new PptxSlideWriter(

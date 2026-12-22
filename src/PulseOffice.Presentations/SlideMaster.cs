@@ -6,6 +6,10 @@ namespace PulseOffice.Presentations;
 public sealed record PlaceholderTemplate(PlaceholderRole Role, DocumentRect Bounds, TextParagraph Seed)
 {
     public TextFrame Frame { get; init; } = TextFrame.Default;
+
+    public PlaceholderSlot? Slot { get; init; }
+
+    public bool IsChrome => Slot?.IsChrome == true;
 }
 
 public sealed record SlideLayoutTemplate
@@ -23,6 +27,36 @@ public sealed record SlideLayoutTemplate
     public IReadOnlyList<SlideElement> Objects { get; init; } = [];
 
     public bool HideMasterObjects { get; init; }
+
+    public bool Stock { get; init; }
+
+    public PlaceholderSlot SlotAt(int index)
+    {
+        var placeholder = Placeholders[index];
+        var derived = Derived(placeholder.Role, index);
+        return placeholder.Slot is not { } slot
+            ? derived
+            : slot with { Index = slot.Index ?? (slot.Kind is "title" or "ctrTitle" ? null : derived.Index) };
+    }
+
+    public PlaceholderSlot? SlotFor(PlaceholderRole role, int occurrence)
+    {
+        var matches = Placeholders.Select((placeholder, index) => (placeholder, index))
+            .Where(pair => !pair.placeholder.IsChrome && pair.placeholder.Role == role)
+            .ToList();
+        return occurrence < matches.Count ? SlotAt(matches[occurrence].index) : null;
+    }
+
+    private PlaceholderSlot Derived(PlaceholderRole role, int index) => role switch
+    {
+        PlaceholderRole.Title => new PlaceholderSlot("title"),
+        PlaceholderRole.Subtitle => new PlaceholderSlot("subTitle", Ordinal(index)),
+        PlaceholderRole.Picture => new PlaceholderSlot("pic", Ordinal(index)),
+        _ => new PlaceholderSlot("body", Ordinal(index)),
+    };
+
+    private uint Ordinal(int index) =>
+        (uint)Placeholders.Take(index + 1).Count(placeholder => placeholder.Role != PlaceholderRole.Title && !placeholder.IsChrome);
 
     public bool HasOwnName =>
         Name.Trim().Length > 0

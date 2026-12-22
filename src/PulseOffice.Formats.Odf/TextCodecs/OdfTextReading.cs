@@ -198,6 +198,7 @@ internal sealed class RunReader(IOdfFieldKinds fields, IOdfParagraphText text) :
             Shadow = style?.Shadow ?? false,
             Outline = style?.Outline ?? false,
             SmallCaps = style?.SmallCaps ?? false,
+            Case = style?.Case is { } own and not TextCase.None ? own : style?.Case is null ? properties.Case : null,
             Strikethrough = style?.Strikethrough ?? false,
             Baseline = style?.Baseline ?? TextBaseline.Normal,
             Color = style?.Color is not null ? style.ColorRole is null ? style.Color : null : properties.OwnColor,

@@ -322,8 +322,12 @@ public sealed class LedgerToolCommands(
     private void WriteColumns(Engine.Recalculation.CalculationEngine engine, Worksheet sheet, TextToColumnsPlan plan)
     {
         var before = snapshots.Capture(sheet);
-        foreach (var (address, value) in plan.Values)
-            engine.SetValue(new SheetCell(Context.SheetIndex, address), value);
+        var sheetIndex = Context.SheetIndex;
+        engine.Batch(() =>
+        {
+            foreach (var (address, value) in plan.Values)
+                engine.SetValue(new SheetCell(sheetIndex, address), value);
+        });
         if (sheet.Owner is { } workbook)
             foreach (var address in plan.Dates)
                 sheet.SetStyle(address, workbook.Styles.Derive(sheet.StyleIdAt(address), style => style with { NumberFormatId = ShortDateFormatId }));

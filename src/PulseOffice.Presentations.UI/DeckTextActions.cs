@@ -172,7 +172,7 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
                 && _lines.Merge(heading.Text, title.Split('\n')) is var retitled && !ReferenceEquals(retitled, heading.Text))
                 swaps.Add((slide, heading, Fitted(slide, heading with { Text = retitled })));
 
-            if (slide.Placeholder(PlaceholderRole.Body) is not { } placeholder) continue;
+            if ((slide.Placeholder(PlaceholderRole.Body) ?? slide.Placeholder(PlaceholderRole.Subtitle)) is not { } placeholder) continue;
             var before = placeholder.Text;
             var after = Levelled(_lines.Merge(before, [.. body.Select(line => line.Text)]), body);
             if (ReferenceEquals(after, before)) continue;

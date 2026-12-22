@@ -110,6 +110,12 @@ public sealed class FolioDocumentOperations(
         return writer.Write(text, destination).Succeeded;
     }
 
+    public IReadOnlyList<string> WritableExtensions =>
+        [.. formats.WritableFormats.Concat(formats.ExportFormats).SelectMany(format => format.Extensions).Select(extension => extension.TrimStart('*', '.').ToLowerInvariant()).Distinct(StringComparer.Ordinal)];
+
+    public PulseOffice.Formats.FidelityReport CheckFidelity(OpenDocument document, string path) =>
+        document.Model is not TextDocument text || formats.WriterFor(path) is not { } writer ? PulseOffice.Formats.FidelityReport.Perfect : writer.CheckFidelity(text);
+
     public string? RenderHtml(OpenDocument document)
     {
         if (document?.Model is not TextDocument text || formats.WriterFor("page.html") is not { } writer) return null;

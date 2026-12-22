@@ -227,7 +227,8 @@ public sealed class TableItem(TableBlock table, IReadOnlyList<double> columns, I
     private double Scale(double available)
     {
         var natural = Columns.Sum();
-        return Table.WidthPercent is { } percent && percent > 0 && natural > 0 && available > 0 ? Math.Clamp(percent, 1, 1000) / 100 * available / natural : 1;
+        if (Table.WidthPercent is { } percent && percent > 0 && natural > 0 && available > 0) return Math.Clamp(percent, 1, 1000) / 100 * available / natural;
+        return Story == StoryKind.Cell && natural > available && available > 0 ? available / natural : 1;
     }
 
     public double Offset(double available)

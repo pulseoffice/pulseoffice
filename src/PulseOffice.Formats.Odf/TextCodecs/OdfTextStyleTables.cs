@@ -15,6 +15,8 @@ internal sealed record ParagraphProperties(
 
     public ColorRole? ColorRole { get; init; }
 
+    public TextCase? Case { get; init; }
+
     public ParagraphProperties Over(ParagraphProperties under) => new(
         Align ?? under.Align, FontSize ?? under.FontSize, Bold ?? under.Bold, Italic ?? under.Italic, Color ?? under.Color,
         LineSpacing ?? under.LineSpacing, SpaceBefore ?? under.SpaceBefore, SpaceAfter ?? under.SpaceAfter,
@@ -22,6 +24,7 @@ internal sealed record ParagraphProperties(
     {
         Direction = Direction ?? under.Direction,
         ColorRole = Color is not null ? ColorRole : ColorRole ?? under.ColorRole,
+        Case = Case ?? under.Case,
     };
 
     public ParagraphFormat Resolve() => new(
@@ -30,6 +33,7 @@ internal sealed record ParagraphProperties(
     {
         Direction = Direction,
         ColorRole = ColorRole,
+        Case = Case,
     };
 }
 
@@ -42,6 +46,8 @@ internal sealed record ParagraphFormat(
     public ColorRole? ColorRole { get; init; }
 
     public uint? OwnColor => ColorRole is null ? Color : null;
+
+    public TextCase? Case { get; init; }
 }
 
 internal sealed class OdfParagraphLevels(IReadOnlyList<ParagraphProperties> levels, XElement? inheritedList = null)
@@ -61,6 +67,28 @@ internal sealed record SpanProperties(
     string? AsianFont = null, string? Language = null, string? AsianLanguage = null)
 {
     public ColorRole? ColorRole { get; init; }
+
+    public TextCase? Case { get; init; }
+}
+
+internal sealed class OdfTextTransforms
+{
+    public TextCase? Read(string? value) => value switch
+    {
+        "uppercase" => TextCase.Upper,
+        "lowercase" => TextCase.Lower,
+        "capitalize" => TextCase.Capitalize,
+        "none" => TextCase.None,
+        _ => null,
+    };
+
+    public string? Write(TextCase? value) => value switch
+    {
+        TextCase.Upper => "uppercase",
+        TextCase.Lower => "lowercase",
+        TextCase.Capitalize => "capitalize",
+        _ => null,
+    };
 }
 
 internal sealed class OdfColorRoles
@@ -129,8 +157,11 @@ internal sealed class OdfParagraphPropertiesReader(OdfValues values, OdfTextFram
         {
             Direction = direction,
             ColorRole = _roles.Read(text),
+            Case = _cases.Read(Attribute(text, Fo + "text-transform")),
         };
     }
+
+    private readonly OdfTextTransforms _cases = new();
 
     private TextAlign Aligned(string align, bool mirrored) =>
         mirrored && align is "left" or "right" ? _aligns.Mirror(values.Align(align)) : values.Align(align);
@@ -174,8 +205,11 @@ internal sealed class TextStyleTable(OdfValues values, OdfLanguageCodec language
             languages.Read(text, OdfScript.Asian))
         {
             ColorRole = _roles.Read(text),
+            Case = _cases.Read((string?)text?.Attribute(Fo + "text-transform")),
         };
     }
+
+    private readonly OdfTextTransforms _cases = new();
 }
 
 internal sealed class ListStyleTable : OdfXml

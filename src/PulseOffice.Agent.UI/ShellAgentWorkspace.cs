@@ -99,7 +99,7 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
         return Describe(document);
     }), ct);
 
-    public Task<string> ExportAsync(string documentId, string path, CancellationToken ct) => Exclusive(() => Holding(Find(documentId), document =>
+    public Task<AgentExport> ExportAsync(string documentId, string path, CancellationToken ct) => Exclusive(() => Holding(Find(documentId), document =>
     {
         services.Gate.CommitPendingEdits(document);
         var operations = services.Operations.For(document) ?? throw new AgentHostException("This document cannot be exported.");
@@ -116,23 +116,31 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
             };
             var written = services.Atomic.Replace(path, stream => services.Pdf.Write(printable, stream, options), result => result.Succeeded);
             return written.Succeeded
-                ? Task.FromResult(path)
+                ? Task.FromResult(new AgentExport(path, []))
                 : throw new AgentHostException($"The PDF export failed: {written.Diagnostics.FirstOrDefault()?.Message}");
         }
 
+        var formats = ExportFormats(operations);
+        if (!formats.Contains(Path.GetExtension(path).TrimStart('.').ToLowerInvariant(), StringComparer.Ordinal))
+            throw new AgentHostException($"'{Path.GetExtension(path)}' is not a format this document can be exported to; use one of: {string.Join(", ", formats.Select(format => "." + format))}.");
+        var losses = operations.CheckFidelity(document, path).Losses.Select(loss => new AgentExportLoss(loss.Code, loss.Message)).ToList();
+
         return services.Copies.Write(document, path) switch
         {
-            DocumentCopyOutcome.Written or DocumentCopyOutcome.WrittenWithoutPassword => Task.FromResult(path),
-            _ => throw new AgentHostException(
-                $"'{Path.GetExtension(path)}' is not a format this document can be exported to; use .pdf, .{operations.NativeExtension} or .{operations.OfficeExtension}."),
+            DocumentCopyOutcome.Written => Task.FromResult(new AgentExport(path, losses)),
+            DocumentCopyOutcome.WrittenWithoutPassword => Task.FromResult(new AgentExport(path, [.. losses, new AgentExportLoss("PASSWORD", "This format cannot be password-protected: the copy is not encrypted.")])),
+            _ => throw new AgentHostException($"The export to '{Path.GetFileName(path)}' failed."),
         };
     }), ct);
 
     public Task<IReadOnlyList<string>> ExportFormatsAsync(string documentId, CancellationToken ct) => services.Ui.InvokeAsync(() =>
     {
         var operations = services.Operations.For(Find(documentId)) ?? throw new AgentHostException("This document cannot be exported.");
-        return Task.FromResult<IReadOnlyList<string>>(["pdf", operations.NativeExtension, operations.OfficeExtension]);
+        return Task.FromResult(ExportFormats(operations));
     });
+
+    private IReadOnlyList<string> ExportFormats(IDocumentOperations operations) =>
+        [.. new[] { "pdf" }.Concat(operations.WritableExtensions).Distinct(StringComparer.Ordinal)];
 
     public Task<T> WithDocumentAsync<T>(AgentTarget target, string? undoLabel, Func<AgentDocumentInfo, CancellationToken, Task<T>> work, CancellationToken ct)
     {
@@ -215,7 +223,10 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
 
     private IEnumerable<OpenDocument> Ready => Workspace.Documents.Where(document => !document.IsLoading);
 
+    private static string? AbsolutePath(string? path) =>
+        path is { Length: > 0 } && !Path.IsPathRooted(path) ? Path.GetFullPath(path) : path;
+
     private AgentDocumentInfo Describe(OpenDocument document) =>
-        new(services.Ids.IdOf(document), document.Module, document.Title, document.Path, document.IsModified,
+        new(services.Ids.IdOf(document), document.Module, document.Title, AbsolutePath(document.Path), document.IsModified,
             ReferenceEquals(Workspace.Active, document), document.IsReadOnly);
 }

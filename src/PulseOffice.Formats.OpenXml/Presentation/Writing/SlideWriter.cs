@@ -1,3 +1,4 @@
+using PulseOffice.Text.Rich;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using PulseOffice.Presentations;
@@ -66,6 +67,8 @@ internal sealed class PptxSlideWriter(
                 nodes.Remember(member.Id, frame);
             }
         }
+        var layoutTemplate = session.Deck.MasterOf(slide).Template(slide);
+        var occurrences = new Dictionary<PlaceholderRole, int>();
         foreach (var element in slide.InZOrder())
         {
             if (diagrams.FirstOrDefault(diagram => diagram.Members.Any(member => ReferenceEquals(member, element))) is { } diagram)
@@ -86,7 +89,10 @@ internal sealed class PptxSlideWriter(
                     var id = shapeId++;
                     shapes[textElement.Id] = id;
                     targets.Add(textElement, id);
-                    var shape = _visibility.Write(_rotation.Write(text.Build(id, textElement, session.Deck.Theme, new PptxSlideRunLinks(part, session)), textElement), textElement);
+                    var occurrence = occurrences.GetValueOrDefault(textElement.Text.Role);
+                    occurrences[textElement.Text.Role] = occurrence + 1;
+                    var layoutSlot = textElement.Text.Role == PlaceholderRole.Free ? null : layoutTemplate.SlotFor(textElement.Text.Role, occurrence);
+                    var shape = _visibility.Write(_rotation.Write(text.Build(id, textElement, session.Deck.Theme, new PptxSlideRunLinks(part, session), layoutSlot), textElement), textElement);
                     if (slide.Interaction(textElement.Id) is { } interaction)
                         interactions.Apply(shape.NonVisualShapeProperties!.NonVisualDrawingProperties!, interaction, part, session);
                     tree.Append(shape);

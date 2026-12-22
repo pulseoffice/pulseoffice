@@ -8,18 +8,22 @@ namespace PulseOffice.Formats.OpenXml;
 
 internal sealed class TextShapeBuilder(OoxmlWriteUnits units, ShapeTreeFactory trees, ParagraphBuilder paragraphs, BodyPropertiesBuilder bodies)
 {
-    public P.Shape Build(uint id, TextElement element, Theme theme, IDrawingRunLinks links)
+    public P.Shape Build(uint id, TextElement element, Theme theme, IDrawingRunLinks links, PlaceholderSlot? layoutSlot = null)
     {
         var body = new P.TextBody(bodies.Build(element.Text.Frame), new D.ListStyle());
         foreach (var paragraph in element.Text.Paragraphs) body.Append(paragraphs.Build(paragraph, theme, links));
         if (element.Text.Paragraphs.Count == 0) body.Append(new D.Paragraph());
 
-        var type = element.Text.Role == PlaceholderRole.Subtitle ? P.PlaceholderValues.SubTitle
-            : element.Text.Role == PlaceholderRole.Title ? P.PlaceholderValues.Title
-            : P.PlaceholderValues.Body;
+        var slot = element.Text.Slot ?? layoutSlot ?? new PlaceholderSlot(element.Text.Role switch
+        {
+            PlaceholderRole.Title => "title",
+            PlaceholderRole.Subtitle => "subTitle",
+            PlaceholderRole.Picture => "pic",
+            _ => "body",
+        });
         var shape = element.Text.Role == PlaceholderRole.Free
             ? trees.TextBox(id, units.Transform(element.Bounds), body)
-            : trees.Placeholder(id, element.Text.Role, type, units.Transform(element.Bounds), body);
+            : trees.Placeholder(id, element.Text.Role, slot, units.Transform(element.Bounds), body);
         if (element.Backdrop is { } backdrop && shape.ShapeProperties is { } properties)
         {
             properties.GetFirstChild<D.PresetGeometry>()?.Remove();

@@ -119,6 +119,12 @@ public sealed class DeckDocumentOperations(
         return writer.Write(deck, destination).Succeeded;
     }
 
+    public IReadOnlyList<string> WritableExtensions =>
+        [.. formats.WritableFormats.SelectMany(format => format.Extensions).Select(extension => extension.TrimStart('*', '.').ToLowerInvariant()).Distinct(StringComparer.Ordinal)];
+
+    public PulseOffice.Formats.FidelityReport CheckFidelity(OpenDocument document, string path) =>
+        document.Model is not Presentation deck || formats.WriterFor(path) is not { } writer ? PulseOffice.Formats.FidelityReport.Perfect : writer.CheckFidelity(deck);
+
     public string? RenderHtml(OpenDocument document) =>
         document.Model is Presentation deck ? publisher.BuildHtml(deck) : null;
 

@@ -26,7 +26,7 @@ public sealed class FormulaSpanTests
         var node = parsed.Spans.DeepestAt(parsed.Formula.Root, source.IndexOf("bcd", System.StringComparison.Ordinal) + 1);
 
         Assert.IsType<MathIdentifier>(node);
-        Assert.Equal("bcd", ((MathIdentifier)node!).Text);
+        Assert.Equal("b", ((MathIdentifier)node!).Text);
     }
 
     [Fact]

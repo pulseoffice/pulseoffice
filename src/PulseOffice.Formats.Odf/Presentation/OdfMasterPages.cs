@@ -356,6 +356,7 @@ internal sealed class OdfMasterPages
         var primaryName = (string?)pages[0].Attribute(Style + "name") ?? PrimaryName;
         deck.Master = deck.Master with
         {
+            Name = (string?)pages[0].Attribute(Style + "display-name") ?? (primaryName == PrimaryName ? deck.Master.Name : primaryName),
             Elements = ElementsOf(pages[0]),
             Background = BackgroundOf(pages[0], automatic, deck.Theme) ?? deck.Master.Background,
             BackgroundColor = ExplicitBackground(pages[0], automatic, deck.Theme),

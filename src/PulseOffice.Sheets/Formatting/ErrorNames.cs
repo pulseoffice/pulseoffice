@@ -24,7 +24,7 @@ public sealed class CultureErrorNames(CultureInfo culture) : IErrorNames
         ["it"] = ["#NULLO!", "#DIV/0!", "#VALORE!", "#RIF!", "#NOME?", "#NUM!", "#N/D", "#ESPANDI!", "#CALC!"],
         ["de"] = ["#NULL!", "#DIV/0!", "#WERT!", "#BEZUG!", "#NAME?", "#ZAHL!", "#NV", "#ÜBERLAUF!", "#BERECHNUNG!"],
         ["fr"] = ["#NUL!", "#DIV/0!", "#VALEUR!", "#REF!", "#NOM?", "#NOMBRE!", "#N/A", "#PROPAGATION!", "#CALC!"],
-        ["es"] = ["#¡NULO!", "#¡DIV/0!", "#¡VALOR!", "#¡REF!", "#¿NOMBRE?", "#¡NUM!", "#N/D", "#¡DESBORDAMIENTO!", "#¡CALC!"],
+        ["es"] = ["#¡NULO!", "#¡DIV/0!", "#¡VALOR!", "#¡REF!", "#¿NOMBRE?", "#¡NUM!", "#N/A", "#¡DESBORDAMIENTO!", "#¡CALC!"],
     };
 
     private string[] Local => Names.GetValueOrDefault(culture.TwoLetterISOLanguageName, Names["en"]);

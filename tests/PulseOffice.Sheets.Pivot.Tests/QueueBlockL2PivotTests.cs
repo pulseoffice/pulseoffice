@@ -133,7 +133,7 @@ public sealed class QueueBlockL2PivotTests
         var workbook = Data();
         var currency = workbook.NumberFormats.Register("#,##0.00 \"€\"");
         var styled = workbook.Styles.Intern(CellStyle.Default with { NumberFormatId = currency });
-        workbook.Sheets[0].SetStyle(new CellAddress(1, 2), styled);
+        for (var row = 1; row <= workbook.Sheets[0].LastUsedRow; row++) workbook.Sheets[0].SetStyle(new CellAddress(row, 2), styled);
 
         var sheet = Render(workbook, Pivot(workbook, PivotLayout.Compact, Region(), Amount));
         Assert.Equal(currency, workbook.Styles.Get(sheet.StyleIdAt(new CellAddress(1, 1))).NumberFormatId);

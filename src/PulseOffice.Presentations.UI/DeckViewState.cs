@@ -50,6 +50,8 @@ internal sealed class DeckViewState(Presentation deck, DeckActions actions, ITex
 
     public string? MasterLayoutId { get; set; }
 
+    public int? MasterPlaceholderIndex { get; set; }
+
     public string? EditedMasterId { get; set; }
 
     public DeckTarget? Target { get; set; }

@@ -55,12 +55,27 @@ public sealed class DocxBibliography
             new XElement(_b + "Tag", source.Identifier),
             new XElement(_b + "SourceType", WordType(source.Type)));
         var people = new XElement(_b + "Author");
-        if (source.Value("author") is { Length: > 0 } author) people.Add(new XElement(_b + "Author", new XElement(_b + "Corporate", author)));
-        if (source.Value("editor") is { Length: > 0 } editor) people.Add(new XElement(_b + "Editor", new XElement(_b + "Corporate", editor)));
+        if (source.Value("author") is { Length: > 0 } author) people.Add(new XElement(_b + "Author", Names(author)));
+        if (source.Value("editor") is { Length: > 0 } editor) people.Add(new XElement(_b + "Editor", Names(editor)));
         if (people.HasElements) element.Add(people);
         foreach (var (ours, word) in _fields)
             if (source.Value(ours) is { Length: > 0 } value) element.Add(new XElement(_b + word, value));
         return element;
+    }
+
+    private XElement Names(string text)
+    {
+        var entries = text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (entries.Length == 0 || entries.Any(entry => entry.IndexOf(',') is var comma && (comma <= 0 || comma == entry.Length - 1)))
+            return new XElement(_b + "Corporate", text);
+        return new XElement(_b + "NameList", entries.Select(entry =>
+        {
+            var comma = entry.IndexOf(',');
+            var given = entry[(comma + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var person = new XElement(_b + "Person", new XElement(_b + "Last", entry[..comma].Trim()), new XElement(_b + "First", given[0]));
+            if (given.Length > 1) person.Add(new XElement(_b + "Middle", string.Join(' ', given[1..])));
+            return person;
+        }));
     }
 
     public void Read(MainDocumentPart main, TextDocument document)
@@ -98,7 +113,8 @@ public sealed class DocxBibliography
         if (role is null) return null;
         if (role.Element(_b + "Corporate")?.Value is { Length: > 0 } corporate) return corporate;
         var names = role.Descendants(_b + "Person")
-            .Select(person => string.Join(' ', new[] { person.Element(_b + "First")?.Value, person.Element(_b + "Middle")?.Value, person.Element(_b + "Last")?.Value }.Where(part => !string.IsNullOrEmpty(part))))
+            .Select(person => (Last: person.Element(_b + "Last")?.Value, Given: string.Join(' ', new[] { person.Element(_b + "First")?.Value, person.Element(_b + "Middle")?.Value }.Where(part => !string.IsNullOrEmpty(part)))))
+            .Select(person => string.IsNullOrEmpty(person.Last) ? person.Given : person.Given.Length == 0 ? person.Last : person.Last + ", " + person.Given)
             .Where(name => name.Length > 0);
         return string.Join("; ", names);
     }

@@ -76,8 +76,13 @@ public sealed class ObjectFormatSections(ITextCatalog texts, IFormatFields? fiel
         panel.Children.Add(_fields.Check("deck.media.options.rewind", media.RewindWhenFinished, value => Set("rewind", current => current with { RewindWhenFinished = value })));
         if (media.ShowsPicture)
             panel.Children.Add(_fields.Check("deck.media.options.fullScreen", media.FullScreen, value => Set("fullScreen", current => current with { FullScreen = value })));
-        panel.Children.Add(_fields.Check("deck.media.options.mute", media.Muted, value => Set("mute", current => current with { Muted = value })));
-        var volume = _fields.Number("deck.media.options.volume", Math.Round(media.Volume * 100), 0, 100, value => Set("volume", current => current with { Volume = Math.Clamp(value / 100, 0, 1) }), "%");
+        Avalonia.Controls.Control? volume = null;
+        panel.Children.Add(_fields.Check("deck.media.options.mute", media.Muted, value =>
+        {
+            Set("mute", current => current with { Muted = value });
+            if (volume is not null) volume.IsEnabled = !value;
+        }));
+        volume = _fields.Number("deck.media.options.volume", Math.Round(media.Volume * 100), 0, 100, value => Set("volume", current => current with { Volume = Math.Clamp(value / 100, 0, 1) }), "%");
         volume.IsEnabled = !media.Muted;
         panel.Children.Add(volume);
         panel.Children.Add(_fields.Number("deck.media.options.trimStart", Seconds(media.TrimStart), 0, Longest, value => Set("trimStart", current => current with { TrimStart = Duration(value, Longest) }), "s"));

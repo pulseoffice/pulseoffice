@@ -1,7 +1,8 @@
 using DocumentFormat.OpenXml.CustomProperties;
-using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.VariantTypes;
 using System.Globalization;
+using System.Xml.Linq;
+using DocumentFormat.OpenXml.Packaging;
 using PulseOffice.Document.Metadata;
 
 namespace PulseOffice.Formats.OpenXml;
@@ -97,22 +98,65 @@ public sealed class OoxmlCorePropertiesMapper
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(properties);
 
+        WriteApplication(package);
         if (properties.IsEmpty && properties.Created is null && properties.Author is null) return;
 
-        var core = package.PackageProperties;
-
-        core.Title = properties.Title;
-        core.Subject = properties.Subject;
-        core.Description = properties.Description;
-        core.Creator = properties.Author;
-        core.LastModifiedBy = properties.LastModifiedBy;
-        core.Keywords = properties.Keywords.Count > 0 ? _keywords.Join(properties.Keywords) : null;
-        core.Created = properties.Created?.UtcDateTime;
-        core.Modified = properties.Modified?.UtcDateTime;
-        core.Language = properties.Language;
-        core.Revision = properties.EditingCycles > 0 ? properties.EditingCycles.ToString(CultureInfo.InvariantCulture) : null;
+        XNamespace cp = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties";
+        XNamespace dc = "http://purl.org/dc/elements/1.1/";
+        XNamespace dcterms = "http://purl.org/dc/terms/";
+        XNamespace xsi = "http://www.w3.org/2001/XMLSchema-instance";
+        var root = new XElement(cp + "coreProperties",
+            new XAttribute(XNamespace.Xmlns + "cp", cp), new XAttribute(XNamespace.Xmlns + "dc", dc),
+            new XAttribute(XNamespace.Xmlns + "dcterms", dcterms), new XAttribute(XNamespace.Xmlns + "xsi", xsi));
+        void Add(XName name, string? value)
+        {
+            if (!string.IsNullOrEmpty(value)) root.Add(new XElement(name, value));
+        }
+        void Moment(XName name, DateTimeOffset? value)
+        {
+            if (value is { } moment)
+                root.Add(new XElement(name, new XAttribute(xsi + "type", "dcterms:W3CDTF"), moment.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)));
+        }
+        Add(dc + "title", properties.Title);
+        Add(dc + "subject", properties.Subject);
+        Add(dc + "creator", properties.Author);
+        Add(cp + "keywords", properties.Keywords.Count > 0 ? _keywords.Join(properties.Keywords) : null);
+        Add(dc + "description", properties.Description);
+        Add(cp + "lastModifiedBy", properties.LastModifiedBy);
+        Add(cp + "revision", properties.EditingCycles > 0 ? properties.EditingCycles.ToString(CultureInfo.InvariantCulture) : null);
+        Moment(dcterms + "created", properties.Created);
+        Moment(dcterms + "modified", properties.Modified);
+        Add(dc + "language", properties.Language);
 
         WriteCustom(package, properties);
+        var part = AddCore(package);
+        using var stream = part.GetStream(FileMode.Create, FileAccess.Write);
+        new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root).Save(stream);
+    }
+
+    private CoreFilePropertiesPart AddCore(OpenXmlPackage package) => package switch
+    {
+        WordprocessingDocument word => word.CoreFilePropertiesPart ?? word.AddCoreFilePropertiesPart(),
+        SpreadsheetDocument sheet => sheet.CoreFilePropertiesPart ?? sheet.AddCoreFilePropertiesPart(),
+        PresentationDocument deck => deck.CoreFilePropertiesPart ?? deck.AddCoreFilePropertiesPart(),
+        _ => throw new NotSupportedException(package.GetType().Name),
+    };
+
+    private void WriteApplication(OpenXmlPackage package)
+    {
+        var part = package switch
+        {
+            WordprocessingDocument word => word.ExtendedFilePropertiesPart ?? word.AddExtendedFilePropertiesPart(),
+            SpreadsheetDocument sheet => sheet.ExtendedFilePropertiesPart ?? sheet.AddExtendedFilePropertiesPart(),
+            PresentationDocument deck => deck.ExtendedFilePropertiesPart ?? deck.AddExtendedFilePropertiesPart(),
+            _ => null,
+        };
+        if (part is null) return;
+        var version = typeof(OoxmlCorePropertiesMapper).Assembly.GetName().Version ?? new Version(0, 0);
+        part.Properties = new DocumentFormat.OpenXml.ExtendedProperties.Properties(
+            new DocumentFormat.OpenXml.ExtendedProperties.Application("PulseOffice"),
+            new DocumentFormat.OpenXml.ExtendedProperties.ApplicationVersion(string.Create(CultureInfo.InvariantCulture, $"{version.Major:00}.{version.Minor:0000}")));
+        part.Properties.Save();
     }
 
     private void WriteCustom(OpenXmlPackage package, DocumentProperties properties)

@@ -127,17 +127,24 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
         {
             var column = range.Start.Column + field.SourceColumnIndex;
             if (formats.ContainsKey(field.SourceColumnIndex) || column > range.End.Column) continue;
-            var last = Math.Min(range.End.Row, source.LastUsedRow);
-            for (var row = range.Start.Row + 1; row <= last; row++)
-            {
-                var address = new CellAddress(row, column);
-                if (source.GetValue(address).Kind != Values.ValueKind.Number) continue;
-                var id = workbook.Styles.Get(source.StyleIdAt(address)).NumberFormatId;
-                if (id != 0) formats[field.SourceColumnIndex] = id;
-                break;
-            }
+            if (SharedFormat(workbook, source, column, range.Start.Row + 1, Math.Min(range.End.Row, source.LastUsedRow)) is { } shared)
+                formats[field.SourceColumnIndex] = shared;
         }
         return formats;
+    }
+
+    private int? SharedFormat(Workbook workbook, Worksheet source, int column, int first, int last)
+    {
+        int? shared = null;
+        for (var row = first; row <= last; row++)
+        {
+            var address = new CellAddress(row, column);
+            if (source.GetValue(address).Kind != Values.ValueKind.Number) continue;
+            var id = workbook.Styles.Get(source.StyleIdAt(address)).NumberFormatId;
+            if (shared is { } seen && seen != id) return null;
+            shared = id;
+        }
+        return shared is 0 ? null : shared;
     }
 
     private OperationResult<CellRange> KeepLastResult(Workbook workbook, PivotDefinition definition)

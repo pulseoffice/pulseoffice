@@ -8,6 +8,8 @@ namespace PulseOffice.Presentations.UI;
 
 public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, IGraphicStyleRelinker relinker)
 {
+    public SlideMaster Master => deck.Master;
+
     public void ApplyTheme(Theme theme, SlideMaster master)
     {
         var beforeTheme = deck.Theme;

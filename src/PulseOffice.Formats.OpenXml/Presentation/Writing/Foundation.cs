@@ -31,14 +31,6 @@ internal sealed class OoxmlWriteUnits(SchemeRoles schemes)
     public P.Background Background(ColorRole role) =>
         new(new P.BackgroundProperties(new D.SolidFill(new D.SchemeColor { Val = Scheme(role) }), new D.EffectList()));
 
-    public P.PlaceholderValues Placeholder(PlaceholderRole role) => role switch
-    {
-        PlaceholderRole.Title => P.PlaceholderValues.Title,
-        PlaceholderRole.Subtitle => P.PlaceholderValues.SubTitle,
-        PlaceholderRole.Picture => P.PlaceholderValues.Picture,
-        _ => P.PlaceholderValues.Body,
-    };
-
     public D.Transform2D Transform(DocumentRect bounds) =>
         new(new D.Offset { X = Emu(bounds.Left), Y = Emu(bounds.Top) },
             new D.Extents { Cx = Emu(bounds.Width), Cy = Emu(bounds.Height) });
@@ -53,13 +45,23 @@ internal sealed class ShapeTreeFactory
                 new P.ApplicationNonVisualDrawingProperties()),
             new P.GroupShapeProperties(new D.TransformGroup()));
 
-    public P.Shape Placeholder(uint id, PlaceholderRole role, P.PlaceholderValues type, D.Transform2D transform, P.TextBody body) =>
+    public P.Shape Placeholder(uint id, PlaceholderRole role, PlaceholderSlot slot, D.Transform2D transform, P.TextBody body) =>
         new(new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = role.ToString() },
                 new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
-                new P.ApplicationNonVisualDrawingProperties(new P.PlaceholderShape { Type = type })),
+                new P.ApplicationNonVisualDrawingProperties(Slot(slot))),
             new P.ShapeProperties(transform, new D.PresetGeometry { Preset = D.ShapeTypeValues.Rectangle }),
             body);
+
+    public P.PlaceholderShape Slot(PlaceholderSlot slot)
+    {
+        var shape = new P.PlaceholderShape();
+        if (slot.Kind is { Length: > 0 } kind && kind != "obj") shape.Type = new P.PlaceholderValues(kind);
+        if (slot.Index is { } index) shape.Index = index;
+        if (slot.Size is { Length: > 0 } size) shape.Size = new P.PlaceholderSizeValues(size);
+        if (slot.Vertical) shape.Orientation = P.DirectionValues.Vertical;
+        return shape;
+    }
 
     public P.Shape TextBox(uint id, D.Transform2D transform, P.TextBody body) =>
         new(new P.NonVisualShapeProperties(

@@ -4,6 +4,8 @@ namespace PulseOffice.Sheets.Styling;
 public interface ISheetThemeApplier
 {
     int Apply(Workbook workbook, ThemePalette theme);
+
+    ThemePalette? Current(Workbook workbook, IEnumerable<ThemePalette> palettes);
 }
 
 public sealed class SheetThemeApplier(ICellStyleDelta delta) : ISheetThemeApplier
@@ -38,6 +40,18 @@ public sealed class SheetThemeApplier(ICellStyleDelta delta) : ISheetThemeApplie
             }
 
         return restyled;
+    }
+
+    public ThemePalette? Current(Workbook workbook, IEnumerable<ThemePalette> palettes)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentNullException.ThrowIfNull(palettes);
+        string? Background(string name) => workbook.NamedStyles.Find(name) is { } named ? workbook.NamedStyles.StyleOf(named).BackgroundHex : null;
+        var accents = (Background("Accent 1"), Background("Accent 2"), Background("Accent 3"));
+        return palettes.FirstOrDefault(palette =>
+            string.Equals(accents.Item1, palette.Accent1, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(accents.Item2, palette.Accent2, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(accents.Item3, palette.Accent3, StringComparison.OrdinalIgnoreCase));
     }
 
     private CellStyle Themed(string name, CellStyle style, ThemePalette theme)

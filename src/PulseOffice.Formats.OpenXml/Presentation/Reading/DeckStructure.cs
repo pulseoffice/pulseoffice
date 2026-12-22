@@ -81,7 +81,7 @@ internal sealed class PptxMasterReader(
         var masterMap = maps.Read(masterPart.SlideMaster?.ColorMap, OoxmlColorMap.Standard);
         using var scope = schemes.Enter(masterMap, masterMap, theme.Colors);
 
-        var byKind = standard.Layouts.ToDictionary(layout => layout.Kind);
+        var byKind = standard.Layouts.ToDictionary(layout => layout.Kind, layout => layout with { Stock = true });
         var custom = new List<SlideLayoutTemplate>();
 
         foreach (var (layoutPart, kind, customId) in identities.Entries(masterPart))
@@ -89,8 +89,8 @@ internal sealed class PptxMasterReader(
             if (!byKind.TryGetValue(kind, out var template)) continue;
             var ownName = layoutPart.SlideLayout?.CommonSlideData?.Name?.Value is { Length: > 0 } readName ? readName : template.Name;
             template = customId is not null
-                ? standard.Template(kind) with { Id = customId, Name = ownName }
-                : template with { Name = ownName };
+                ? standard.Template(kind) with { Id = customId, Name = ownName, Stock = false }
+                : template with { Name = ownName, Stock = false };
             using var layoutScope = schemes.Enter(masterMap, maps.Override(masterMap, layoutPart.SlideLayout?.ColorMapOverride));
 
             var tree = layoutPart.SlideLayout?.CommonSlideData?.ShapeTree;
@@ -192,6 +192,7 @@ internal sealed class PptxMasterReader(
         return new PlaceholderTemplate(role, inheritance.Bounds(chain), Seed(chain.Style.At(0), fallback, theme))
         {
             Frame = frames.Resolve(chain.Shapes.Select(link => link.TextBody?.BodyProperties), TextFrame.Default),
+            Slot = shapes.Slot(shape),
         };
     }
 

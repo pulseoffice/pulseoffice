@@ -124,6 +124,11 @@ public sealed class SheetSorter : ISheetSort
     {
         public void Write(IReadOnlyList<Cell[]> lines)
         {
+            sheet.InBulk(() => WriteCells(lines));
+        }
+
+        private void WriteCells(IReadOnlyList<Cell[]> lines)
+        {
             for (var index = 0; index < lines.Count; index++)
                 for (var offset = 0; offset < lines[index].Length; offset++)
                     sheet[axis.At(range, firstLine + index, offset)] = lines[index][offset];

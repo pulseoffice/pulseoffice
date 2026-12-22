@@ -152,6 +152,15 @@ internal sealed class ShapeClassifier
     public bool IsPlaceholder(P.Shape shape) =>
         shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>() is not null;
 
+    public PlaceholderSlot? Slot(P.Shape shape) =>
+        shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>() is { } placeholder
+            ? new PlaceholderSlot(
+                placeholder.Type?.InnerText ?? "obj",
+                placeholder.Index?.Value,
+                placeholder.Size?.InnerText,
+                placeholder.Orientation?.InnerText == "vert")
+            : null;
+
     public PlaceholderRole Role(P.Shape shape)
     {
         var type = shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?

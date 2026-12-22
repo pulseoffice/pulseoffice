@@ -19,6 +19,8 @@ public sealed class Round339UnloadedLinkPrintTests
             area = bounds;
             return null;
         }
+
+        public PageImage? Rasterize(Avalonia.Media.Drawing drawing, LayoutRect area) => null;
     }
 
     [Fact]

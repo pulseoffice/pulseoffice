@@ -253,6 +253,8 @@ public sealed class NoThemeGallery : PulseOffice.UI.Controls.Themes.IThemePalett
 
     public PulseOffice.UI.Controls.Galleries.GalleryPickerView<PulseOffice.Document.Themes.ThemePalette> Create(string explanation, string? currentKey) =>
         throw new NotSupportedException();
+
+    public IReadOnlyList<PulseOffice.Document.Themes.ThemePalette> Palettes => [];
 }
 
 internal sealed class NoMacroWriteGrants : PulseOffice.Scripting.IMacroWriteGrants

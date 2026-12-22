@@ -151,7 +151,7 @@ internal sealed class XlsxWriteContext(Book workbook, XlsxStyleMapper styles, Xl
     public XlsxTableReferenceRules TableRules { get; } = new(workbook);
     public XlsxValidationListSheet ValidationLists { get; } = new();
     public OutlineLevels Outlines { get; } = new();
-    public XlsxColumnMetrics Columns { get; } = new XlsxColumnMetricsFactory().For(PulseOffice.Sheets.Styling.CellFont.Default);
+    public XlsxColumnMetrics Columns { get; } = new XlsxColumnMetricsFactory().For(new XlsxDefaultFont().Of(workbook));
     public bool UsesDynamicArrays { get; set; }
     public XlsxTablePlan Tables => _tables ??= new XlsxTablePlanner().Plan(workbook);
     private XlsxTablePlan? _tables;

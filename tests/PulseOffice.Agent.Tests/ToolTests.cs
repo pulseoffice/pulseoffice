@@ -342,7 +342,7 @@ public sealed class ScriptResultTests
 
     [Theory]
     [InlineData(true, "null")]
-    [InlineData(false, "Done.")]
+    [InlineData(false, "true")]
     public async Task Una_lettura_senza_valore_torna_null_e_non_Done(bool returnsValue, string expected)
     {
         var workspace = new FakeWorkspace();

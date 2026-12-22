@@ -33,7 +33,7 @@ public sealed class LedgerSheetCommands(
                 () => workbook.InsertSheet(sheet, index),
                 () => workbook.RemoveSheet(sheet),
                 index);
-        }),
+        }) with { DefaultGesture = "Shift+F11" },
 
         Sheet("ledger.worksheet.duplicate", workbook =>
         {

@@ -16,7 +16,7 @@ public sealed class Round349PromptTests
         var dialogs = new Dialogs(new() { ["method"] = 1, ["password"] = string.Empty, ["confirm"] = string.Empty });
         var prompt = new DocumentPasswordPrompt(dialogs, null!, new TextCatalog(UiLanguage.English));
 
-        var answer = await prompt.AskProtectionAsync("a.docx", isProtected: true, OpenPgpKeyProblem.None, CancellationToken.None);
+        var answer = await prompt.AskProtectionAsync("a.docx", isProtected: true, allowsRecipients: false, OpenPgpKeyProblem.None, CancellationToken.None);
 
         Assert.Equal(new PasswordRequest(null), answer);
     }, CancellationToken.None);

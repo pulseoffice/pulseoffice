@@ -63,6 +63,19 @@ public sealed class LedgerAnalysisDialogsTests(HeadlessDesktopSession headless)
     }
 
     [Fact]
+    public Task Round350_Consolidate_suggests_a_sheet_of_the_workbook() => Session.Dispatch(async () =>
+    {
+        await using var provider = Provider();
+        var workbook = Book(out _);
+        var view = new ConsolidateView(provider.GetRequiredService<LedgerDialogKit>(), provider.GetRequiredService<ILedgerDialogProbes>().Consolidation(workbook, 0),
+            [], "H1", new NoPicker(), new Cells(), example: "Dati.A1:C10");
+        var window = Show(view);
+
+        Assert.Contains(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(view).OfType<Avalonia.Controls.TextBox>(), box => box.PlaceholderText == "Dati.A1:C10");
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Consolida_mostra_il_risultato_calcolato_e_controlla_le_aree() => Session.Dispatch(async () =>
     {
         await using var provider = Provider();

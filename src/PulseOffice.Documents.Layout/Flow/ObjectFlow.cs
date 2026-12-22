@@ -122,13 +122,20 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
         _placedObjects.Add(item.Id);
         var layer = item.InBackground ? ObjectLayer.Behind : item.Wrap == WrapMode.Through ? ObjectLayer.Front : ObjectLayer.Wrapped;
         rect = Grown(item, rect);
-        var content = FrameContent(item.Id, rect);
+        var content = (IReadOnlyList<LayoutBox>)[.. Decorations(item.Id, rect), .. FrameContent(item.Id, rect)];
         _objects.Add(new ObjectBox(item.Id, rect, layer) { Content = content, RotationDegrees = item.RotationDegrees, FlipHorizontal = item.FlipHorizontal, FlipVertical = item.FlipVertical, ZOrder = item.ZOrder });
         foreach (var line in content.OfType<LineBox>().Concat(content.OfType<TableBox>().SelectMany(table => table.Lines))) Inline(line);
         if (request.Frame(item.Id) is { } frame)
             foreach (var note in frame.Atoms.SelectMany(atom => atom.Notes).Distinct()) pagination.Footnotes.Reserve(note, pagination.Y);
         var turned = RotatedRect.Around(rect, item.RotationDegrees);
         if (layer == ObjectLayer.Wrapped) _obstacles.Add(Obstacle(item, rect, turned));
+    }
+
+    private IEnumerable<LayoutBox> Decorations(string id, LayoutRect rect)
+    {
+        if (request.FrameLook(id) is not { } look) yield break;
+        if (look.Background is { } fill && fill >> 24 != 0) yield return new DecorationBox(DecorationKind.FrameBackground, rect, fill, 0) { Owner = id };
+        if (look.BorderWidth is > 0 and var width) yield return new DecorationBox(DecorationKind.FrameBorder, rect, look.BorderColor, width) { Owner = id };
     }
 
     private bool Resizes(AnchoredObject item) =>

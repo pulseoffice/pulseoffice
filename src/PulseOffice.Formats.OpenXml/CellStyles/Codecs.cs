@@ -119,10 +119,12 @@ internal sealed class FontCodec(SpreadsheetColours colours, SpreadsheetVocabular
         return element;
     }
 
-    public CellFont Read(Font? font) => font is null ? CellFont.Default : new CellFont
+    public CellFont Read(Font? font) => Read(font, CellFont.Default);
+
+    public CellFont Read(Font? font, CellFont inherited) => font is null ? inherited : new CellFont
     {
-        Family = font.FontName?.Val?.Value ?? "Calibri",
-        Size = font.FontSize?.Val?.Value ?? 10,
+        Family = font.FontName?.Val?.Value ?? inherited.Family,
+        Size = font.FontSize?.Val?.Value ?? inherited.Size,
         Bold = font.Bold is not null,
         Italic = font.Italic is not null,
         Underline = font.Underline is not null,
@@ -287,10 +289,11 @@ public sealed class XlsxStyleReader
         var fonts = new StyleTable<Font>(stylesheet.Fonts ?? new Fonts(), _ => { });
         var fills = new StyleTable<Fill>(stylesheet.Fills ?? new Fills(), _ => { });
         var borders = new StyleTable<Border>(stylesheet.Borders ?? new Borders(), _ => { });
+        var normal = _fonts.Read(fonts.At(0));
 
         return format => _extension.Read(format, new PulseOffice.Sheets.Styling.CellStyle
         {
-            Font = _fonts.Read(fonts.At(format.FontId?.Value)),
+            Font = _fonts.Read(fonts.At(format.FontId?.Value), normal),
             BackgroundHex = _fills.Read(fills.At(format.FillId?.Value)),
             Borders = _borders.Read(borders.At(format.BorderId?.Value)),
             NumberFormatId = (int)(format.NumberFormatId?.Value ?? 0),
@@ -327,9 +330,11 @@ public sealed class XlsxStyleReader
 
     private const string DefaultStyle = "Default";
 
+    private readonly XlsxBuiltInStyles _builtIn = new();
+
     private string? ModelName(DocumentFormat.OpenXml.Spreadsheet.CellStyle style) =>
         style.Name?.Value?.Trim() is not { Length: > 0 } name ? null
-        : string.Equals(name, "Normal", StringComparison.Ordinal) && style.BuiltinId?.Value == 0 ? DefaultStyle
+        : style.BuiltinId?.Value is { } id && _builtIn.NameOf(id) is { } ours ? ours
         : name;
 }
 

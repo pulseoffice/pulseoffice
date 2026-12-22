@@ -15,7 +15,7 @@ public sealed class DocxStyleMap
     {
         if (_ids.TryGetValue((family, name), out var known)) return known;
         var standard = family == StyleFamily.Paragraph && name == DefaultStyleNames.Standard;
-        var id = standard ? WordNormal : family == StyleFamily.Character && _wordLinks.TryGetValue(name, out var linked) ? linked : Sanitize(name);
+        var id = standard ? WordNormal : _wordLinks.TryGetValue(name, out var linked) ? WordId(linked) : Sanitize(name);
         var candidate = id;
         for (var suffix = 2; _names.ContainsKey(candidate) || (!standard && candidate == WordNormal); suffix++) candidate = id + suffix;
         _ids[(family, name)] = candidate;
@@ -62,6 +62,15 @@ public sealed class DocxStyleMap
     {
         [DefaultStyleNames.InternetLink] = "Hyperlink",
         [DefaultStyleNames.VisitedInternetLink] = "FollowedHyperlink",
+        [DefaultStyleNames.TextBody] = "Body Text",
+        [DefaultStyleNames.Caption] = "caption",
+        [DefaultStyleNames.Header] = "header",
+        [DefaultStyleNames.Footer] = "footer",
+        [DefaultStyleNames.Footnote] = "footnote text",
+        [DefaultStyleNames.Endnote] = "endnote text",
+        [DefaultStyleNames.Quotations] = "Quote",
+        [DefaultStyleNames.PreformattedText] = "HTML Preformatted",
+        [DefaultStyleNames.StrongEmphasis] = "Strong",
     };
 
     private const string WordContentsPrefix = "toc ";
@@ -72,6 +81,9 @@ public sealed class DocxStyleMap
         name.StartsWith(prefix, comparison) && int.TryParse(name.AsSpan(prefix.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var level) && level is >= 1 and <= 10
             ? level
             : null;
+
+    private string WordId(string wordName) =>
+        Sanitize(string.Concat(wordName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => char.ToUpperInvariant(word[0]) + word[1..])));
 
     private string Sanitize(string name)
     {

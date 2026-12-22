@@ -149,7 +149,7 @@ public sealed class ChangeMarkup(IChangeSpans spans, IParagraphText text, IMoveD
                     state = text.Map(state, start, end, run => run with { Bold = true, Color = span.Color });
                     break;
                 case ChangeKind.Deletion when document.Changes.Find(span.ChangeId) is Deletion { Removed.Count: > 0 } deletion:
-                    deletions.AddRange(Words(Removed(deletion)).Select(word => new InlineInsertion(start, InlineKind.Deleted, span.ChangeId, word, 0, 0) { Ink = moved ? display.Color ?? span.Color : span.Color, Underlined = Nested(document, deletion), Moved = moved && display.From == MovedFromMark.DoubleStrikethrough }));
+                    deletions.AddRange(Removed(deletion).SelectMany(piece => Words(piece.Text).Select(word => new InlineInsertion(start, InlineKind.Deleted, span.ChangeId, word, 0, 0) { Ink = moved ? display.Color ?? span.Color : span.Color, Underlined = Nested(document, deletion), Moved = moved && display.From == MovedFromMark.DoubleStrikethrough, Style = piece.Style })));
                     break;
             }
         }
@@ -194,8 +194,20 @@ public sealed class ChangeMarkup(IChangeSpans spans, IParagraphText text, IMoveD
     private bool Nested(TextDocument document, Deletion deletion) =>
         deletion.WithinInsertion is { } within && document.Changes.Find(within) is Insertion;
 
-    private string Removed(Deletion deletion) =>
-        string.Join("¶", deletion.Removed.Blocks.Select(block => block is ParagraphBlock paragraph ? paragraph.Text : "▦"));
+    private IEnumerable<(string Text, TextRun? Style)> Removed(Deletion deletion)
+    {
+        var blocks = deletion.Removed.Blocks;
+        for (var index = 0; index < blocks.Count; index++)
+        {
+            if (index > 0) yield return ("¶", null);
+            if (blocks[index] is not ParagraphBlock paragraph)
+            {
+                yield return ("▦", null);
+                continue;
+            }
+            foreach (var run in paragraph.Content.Runs.Where(run => run.Text.Length > 0)) yield return (run.Text, run with { Text = string.Empty });
+        }
+    }
 
     private IEnumerable<string> Words(string removed)
     {

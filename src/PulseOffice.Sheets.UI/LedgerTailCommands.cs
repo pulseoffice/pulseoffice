@@ -26,8 +26,13 @@ public sealed class LedgerTailCommands(
     Dialogs.ISheetReferenceSources sources,
     Dialogs.ISheetReferenceReader reader,
     DataDialogs.LedgerDialogKit kit,
-    PulseOffice.Sheets.Engine.Operations.IDefinedNameRules names) : LedgerCommandSet(context)
+    PulseOffice.Sheets.Engine.Operations.IDefinedNameRules names,
+    IExternalDataDestination? destinations = null,
+    ICellOverwritePrompt? overwrite = null) : LedgerCommandSet(context)
 {
+    private readonly IExternalDataDestination _destinations = destinations ?? new ExternalDataDestination();
+    private readonly ICellOverwritePrompt _overwrite = overwrite ?? new CellOverwritePrompt(dialogs, texts);
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("ledger.review.commentChange", "edit/changes", ct => CommentChangeAsync(ct)),
@@ -243,6 +248,25 @@ public sealed class LedgerTailCommands(
         return true;
     }
 
+    private string SuggestedDestination(Workbook workbook)
+    {
+        var anchor = Context.Selection.Start;
+        var sheet = workbook.Sheets[Context.SheetIndex];
+        return _destinations.RefusalKey(workbook, sheet, new CellRange(anchor, anchor), null) is null ? anchor.ToA1() : string.Empty;
+    }
+
+    private async Task<bool> DestinationAcceptsAsync(Workbook workbook, Worksheet sheet, CellAddress anchor, TabularData data, CellRange? previous, CancellationToken ct)
+    {
+        var target = _destinations.Area(anchor, data.RowCount, data.ColumnCount);
+        if (_destinations.RefusalKey(workbook, sheet, target, previous) is { } refusal)
+        {
+            status.Report(texts[refusal], NotificationSeverity.Error);
+            return false;
+        }
+        var replaced = _destinations.Overwritten(sheet, target, previous);
+        return replaced == 0 || await _overwrite.ConfirmAsync(replaced, ct).ConfigureAwait(true);
+    }
+
     private bool TryWrite(Worksheet sheet, Func<CellRange> write, out CellRange area)
     {
         area = default;
@@ -298,6 +322,7 @@ public sealed class LedgerTailCommands(
 
         if (Read(document, table) is not { } data) return;
         var sheet = workbook.Sheets[sheetIndex];
+        if (!await DestinationAcceptsAsync(workbook, sheet, anchor, data, existing?.Area, ct).ConfigureAwait(true)) return;
 
         var written = Checkpointed(checkpoints, texts["command.ledger.data.externalLinks.title"], () =>
         {
@@ -391,7 +416,7 @@ public sealed class LedgerTailCommands(
                 texts["xmlSource.explanation"],
                 [
                     Location("file", texts["xmlSource.file"], string.Empty, "command.ledger.data.xmlSource.title", ".xml"),
-                    new RangeField("destination", texts["xmlSource.target"], Context.Selection.Start.ToA1(), sources.For(Dialogs.ReferenceShape.Cell)),
+                    new RangeField("destination", texts["xmlSource.target"], SuggestedDestination(workbook), sources.For(Dialogs.ReferenceShape.Cell)),
                 ],
                 texts)),
             new DialogOptions { TitleKey = "command.ledger.data.xmlSource.title" }, ct).ConfigureAwait(true);
@@ -414,6 +439,7 @@ public sealed class LedgerTailCommands(
         }
 
         var sheet = workbook.Sheets[Context.SheetIndex];
+        if (!await DestinationAcceptsAsync(workbook, sheet, destination, data, null, ct).ConfigureAwait(true)) return;
         var written = Checkpointed(checkpoints, texts["command.ledger.data.xmlSource.title"],
             () => TryWrite(sheet, () => writer.Write(sheet, destination, data.Rows, null), out _), done => done);
 
@@ -470,6 +496,8 @@ public sealed class LedgerTailCommands(
         if (Read(document, table) is not { } data) return;
         var sheetIndex = existingRange?.SheetIndex ?? Context.SheetIndex;
         var mapping = new DataMapping { Id = table, Url = url.Trim(), Provider = kind, DatabaseName = name };
+        var target = workbook.Sheets[sheetIndex];
+        if (!await DestinationAcceptsAsync(workbook, target, destination, data, existingRange?.SheetIndex == sheetIndex ? existingRange.Range : null, ct).ConfigureAwait(true)) return;
 
         var written = Checkpointed(checkpoints, texts["command.ledger.data.provider.title"],
             () => ApplyMapping(workbook, mapping, sheetIndex, destination, data, existingRange), done => done);

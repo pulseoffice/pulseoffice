@@ -233,6 +233,28 @@ public sealed class SheetsUiRootAuditTests
         Assert.Equal("Replace all", history.UndoDescription);
     }
 
+    [Fact]
+    public void Round350_Find_all_lists_every_match_and_reveals_the_chosen_one()
+    {
+        var provider = new ServiceCollection().AddSheetsEngine().BuildServiceProvider();
+        var workbook = Workbook.CreateDefault();
+        var engine = provider.GetRequiredService<PulseOffice.Sheets.Engine.Recalculation.ICalculationEngineFactory>().Create(workbook);
+        var context = new ActiveSheetContext();
+        var selected = PulseOffice.Sheets.Addressing.CellRange.Single(PulseOffice.Sheets.Addressing.CellAddress.First);
+        context.Attach(Target(workbook, engine, new PulseOffice.Document.Commands.UndoStack()) with { Selection = () => selected, WriteSelection = range => selected = range });
+        workbook.Sheets[0][PulseOffice.Sheets.Addressing.CellAddress.First] = new Cell { Value = PulseOffice.Sheets.Values.CellValue.Text("alfa") };
+        workbook.Sheets[0][new PulseOffice.Sheets.Addressing.CellAddress(3, 2)] = new Cell { Value = PulseOffice.Sheets.Values.CellValue.Text("alfa beta") };
+        var find = new LedgerFindTarget(context, Status(), new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), new SheetEditGuard(),
+            new PulseOffice.Sheets.Engine.Operations.WorkbookSearch(), readOnly: false);
+
+        var found = find.FindAll(new PulseOffice.UI.Controls.Search.FindRequest("alfa", string.Empty, new HashSet<string> { "allSheets" }));
+        find.Reveal(found[1]);
+
+        Assert.Equal(2, found.Count);
+        Assert.Contains("!C4", found[1].Place, StringComparison.Ordinal);
+        Assert.Equal(new PulseOffice.Sheets.Addressing.CellAddress(3, 2), context.Selection.Start);
+    }
+
     private sealed class WebAllowed : PulseOffice.Settings.ISettingsService
     {
         public IReadOnlyCollection<PulseOffice.Settings.SettingDefinition> Definitions => [];

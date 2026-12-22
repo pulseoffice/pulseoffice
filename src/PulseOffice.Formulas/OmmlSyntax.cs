@@ -69,8 +69,10 @@ public sealed class OmmlSyntax : IOmmlSyntax
                 Attribute(element, "dPr", "begChr") ?? "(",
                 Attribute(element, "dPr", "endChr") ?? ")"),
 
-            "func" => new MathFunction(
-                element.Element(Namespace + "fName")?.Value ?? string.Empty, Part("e")),
+            "func" => element.Element(Namespace + "fName")?.Element(Namespace + "limLow") is { } limited
+                ? new MathFunction(limited.Element(Namespace + "e")?.Value ?? string.Empty, Part("e"),
+                    limited.Element(Namespace + "lim") is { } under ? Sequence(under) : null)
+                : new MathFunction(element.Element(Namespace + "fName")?.Value ?? string.Empty, Part("e")),
 
             "nary" => new MathLargeOperator(
                 Attribute(element, "naryPr", "chr") ?? "\u222B",
@@ -183,7 +185,11 @@ internal sealed class OmmlWriter : MathNodeVisitor<XElement>
             Wrapped(node.Content));
 
     public override XElement VisitFunction(MathFunction node) =>
-        new(Ns + "func", new XElement(Ns + "fName", Run(node.Name)), Wrapped(node.Argument));
+        new(Ns + "func",
+            new XElement(Ns + "fName", node.Limit is { } limit
+                ? new XElement(Ns + "limLow", new XElement(Ns + "e", Run(node.Name)), new XElement(Ns + "lim", Nodes(limit)))
+                : Run(node.Name)),
+            Wrapped(node.Argument));
 
     public override XElement VisitLargeOperator(MathLargeOperator node) =>
         new(Ns + "nary",

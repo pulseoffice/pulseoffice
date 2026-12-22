@@ -15,10 +15,14 @@ public interface IThemePaletteGallery
     Task<ThemePalette?> AskAsync(string titleKey, string explanationKey, string? currentKey, CancellationToken ct);
 
     GalleryPickerView<ThemePalette> Create(string explanation, string? currentKey);
+
+    IReadOnlyList<ThemePalette> Palettes { get; }
 }
 
 public sealed class ThemePaletteGallery(IThemePalettes palettes, IDialogService dialogs, IGalleryNavigator navigator, ITextCatalog texts) : IThemePaletteGallery
 {
+    public IReadOnlyList<ThemePalette> Palettes => palettes.All;
+
     public async Task<ThemePalette?> AskAsync(string titleKey, string explanationKey, string? currentKey, CancellationToken ct) =>
         await dialogs.ShowAsync<ThemePalette>(
             Create(texts[explanationKey], currentKey),

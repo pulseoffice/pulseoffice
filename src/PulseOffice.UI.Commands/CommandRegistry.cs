@@ -85,7 +85,8 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
         foreach (var segment in path.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
             key = $"{key}.{segment}";
-            parts.Add(texts[key]);
+            var title = texts[key];
+            if (parts.Count == 0 || !string.Equals(parts[^1], title, StringComparison.CurrentCultureIgnoreCase)) parts.Add(title);
         }
 
         return string.Join(" › ", parts);

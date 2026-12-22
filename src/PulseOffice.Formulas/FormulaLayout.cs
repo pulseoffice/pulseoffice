@@ -40,6 +40,7 @@ public sealed class FormulaLayout(IGlyphMetrics metrics) : IFormulaLayout
 {
     private const double ScriptRatio = 0.7;
     private const double Gap = 2;
+    private const double OperatorBearing = 0.15;
 
     public FormulaLayout() : this(new ApproximateGlyphMetrics()) { }
 
@@ -185,8 +186,19 @@ public sealed class FormulaLayout(IGlyphMetrics metrics) : IFormulaLayout
         public override MathBox VisitFunction(MathFunction node)
         {
             var argument = Measure(node.Argument);
+            var name = metrics.Width(node.Name, size);
+            if (node.Limit is { } limit)
+            {
+                var under = Script(limit);
+                var column = System.Math.Max(name, under.Width);
+                var baseline = System.Math.Max(LineHeight * 0.78, argument.Baseline);
+                return new MathBox(
+                    column + Gap + argument.Width,
+                    System.Math.Max(baseline + (LineHeight * 0.22) + under.Height, baseline + argument.Height - argument.Baseline),
+                    baseline);
+            }
             return new MathBox(
-                metrics.Width(node.Name, size) + Gap + argument.Width,
+                name + Gap + argument.Width,
                 System.Math.Max(LineHeight, argument.Height),
                 System.Math.Max(LineHeight, argument.Baseline));
         }
@@ -198,7 +210,7 @@ public sealed class FormulaLayout(IGlyphMetrics metrics) : IFormulaLayout
             var lower = node.Lower is null ? default : Script(node.Lower);
             var upper = node.Upper is null ? default : Script(node.Upper);
             var column = System.Math.Max(symbol, System.Math.Max(lower.Width, upper.Width));
-            return new MathBox(column + Gap + body.Width, (size * 1.6) + lower.Height + upper.Height, upper.Height + (size * 1.6 * 0.72));
+            return new MathBox(column + Gap + (size * OperatorBearing) + body.Width, (size * 1.6) + lower.Height + upper.Height, upper.Height + (size * 1.6 * 0.72));
         }
 
         public override MathBox VisitMatrix(MathMatrix node)

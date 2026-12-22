@@ -40,6 +40,11 @@ public enum PlaceholderRole
     Free,
 }
 
+public sealed record PlaceholderSlot(string? Kind = null, uint? Index = null, string? Size = null, bool Vertical = false)
+{
+    public bool IsChrome => Kind is "dt" or "ftr" or "sldNum" or "hdr";
+}
+
 public enum TextFieldKind
 {
     None,
@@ -102,11 +107,15 @@ public sealed record FieldDetail
     public int? RestartLevel { get; init; }
 }
 
+public sealed record ThemeFontSlot(bool Major, string Face);
+
 public sealed record TextRun(string Text)
 {
     public TextFieldKind Field { get; init; }
 
     public string? Font { get; init; }
+
+    public ThemeFontSlot? ThemeFont { get; init; }
 
     public double? FontSize { get; init; }
 
@@ -331,6 +340,8 @@ public sealed record TextParagraph(string Text)
 public sealed record RichText(PlaceholderRole Role, IReadOnlyList<TextParagraph> Paragraphs)
 {
     public TextFrame Frame { get; init; } = TextFrame.Default;
+
+    public PlaceholderSlot? Slot { get; init; }
 
     public static RichText Empty(PlaceholderRole role) => new(role, []);
 

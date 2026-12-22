@@ -87,9 +87,31 @@ public sealed class FormulaDiagnostics : IFormulaDiagnostics
             if (_vocabulary.LargeOperators.ContainsKey(word)) continue;
             if (_vocabulary.Functions.Contains(word)) continue;
             if (_vocabulary.Constructs.Contains(word)) continue;
+            if (!LooksLikeCommand(word)) continue;
 
             yield return new FormulaProblem("unknownWord", start, word);
         }
+    }
+
+    private bool LooksLikeCommand(string word) =>
+        word.Length >= 3 && Names().Any(name => name.Length >= 3 && (string.Equals(name, word, StringComparison.OrdinalIgnoreCase) || OneEditApart(name, word)));
+
+    private IEnumerable<string> Names() =>
+        _vocabulary.Symbols.Keys.Concat(_vocabulary.LargeOperators.Keys).Concat(_vocabulary.Functions).Concat(_vocabulary.Constructs).Concat(_vocabulary.Delimiters.Keys);
+
+    private bool OneEditApart(string first, string second)
+    {
+        if (Math.Abs(first.Length - second.Length) > 1) return false;
+        var (shorter, longer) = first.Length <= second.Length ? (first, second) : (second, first);
+        var edits = 0;
+        for (int i = 0, j = 0; i < shorter.Length || j < longer.Length;)
+        {
+            if (i < shorter.Length && j < longer.Length && shorter[i] == longer[j]) { i++; j++; continue; }
+            if (++edits > 1) return false;
+            if (shorter.Length == longer.Length) i++;
+            j++;
+        }
+        return true;
     }
 
     private bool AfterDelimiterKeyword(string source, int index)

@@ -6,6 +6,11 @@ public sealed class TextInputSink : TextBox, PulseOffice.UI.Controls.Services.ID
 {
     protected override Type StyleKeyOverride => typeof(TextBox);
 
+    public PulseOffice.UI.Controls.Accessibility.IAccessibleSurface? Accessible { get; set; }
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        Accessible is { } accessible ? new PulseOffice.UI.Controls.Accessibility.AccessibleSurfacePeer(this, accessible) : base.OnCreateAutomationPeer();
+
     public TextInputSink()
     {
         Opacity = 0;

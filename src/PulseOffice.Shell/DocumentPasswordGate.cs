@@ -20,7 +20,7 @@ public interface IDocumentPasswordGate
     Task<(UnlockOutcome Outcome, UnlockedDocument? Document)> UnlockAsync(MemoryStream buffer, string documentName, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct) =>
         UnlockAsync(buffer, documentName, ct);
 
-    Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct);
+    Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, CancellationToken ct);
 
     bool CanProtect(MemoryStream package, OdfProtection protection);
 
@@ -119,12 +119,12 @@ public sealed class DocumentPasswordGate(
         }
     }
 
-    public async Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, CancellationToken ct)
+    public async Task<ProtectionChoice?> ChooseProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, CancellationToken ct)
     {
         var problem = OpenPgpKeyProblem.None;
         while (true)
         {
-            switch (await prompt.AskProtectionAsync(documentName, isProtected, problem, ct).ConfigureAwait(true))
+            switch (await prompt.AskProtectionAsync(documentName, isProtected, allowsRecipients, problem, ct).ConfigureAwait(true))
             {
                 case null:
                     return null;

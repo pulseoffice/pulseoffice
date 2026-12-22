@@ -32,7 +32,7 @@ public sealed class UpdateDownloader(
         if (package.Signature is not { } signatureAsset) throw new UpdateVerificationException("The release has no signature for its checksums.");
         if (package.Asset.Size is <= 0 or > MaximumPackageBytes) throw new UpdateVerificationException("The package size is not acceptable.");
 
-        using var client = clients.Create(OutboundAudience.DocumentContent, Timeout);
+        using var client = clients.Create(OutboundAudience.ApplicationUpdate, Timeout);
         var list = await SmallAsync(client, package.Checksums, MaximumListBytes, ct).ConfigureAwait(false);
         var signature = await SmallAsync(client, signatureAsset, MaximumSignatureBytes, ct).ConfigureAwait(false);
         if (!trust.Verifies(list, signature)) throw new UpdateVerificationException("The checksum list is not signed by PulseOffice.");

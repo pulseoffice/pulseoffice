@@ -15,7 +15,28 @@ public sealed class DeckMediaPlaybackCommands(IActiveDeckContext context, IDeckM
         Toggle("deck.media.hideWhenStopped", media => media.HideWhenStopped, (media, on) => media with { HideWhenStopped = on }),
         Toggle("deck.media.rewind", media => media.RewindWhenFinished, (media, on) => media with { RewindWhenFinished = on }),
         Toggle("deck.media.fullScreen", media => media.FullScreen, (media, on) => media with { FullScreen = on }, media => media.Kind == MediaKind.Video),
+        Toggle("deck.media.mute", media => media.Muted, (media, on) => media with { Muted = on }),
+        Volume("deck.media.volume.low", LowVolume),
+        Volume("deck.media.volume.medium", MediumVolume),
+        Volume("deck.media.volume.high", HighVolume),
     ];
+
+    private const double LowVolume = 0.25;
+    private const double MediumVolume = 0.5;
+    private const double HighVolume = 1;
+
+    private CommandDefinition Volume(string id, double level) =>
+        Editing(id, _ => true) with
+        {
+            IsChoice = true,
+            CheckedWhen = _ => Selected() is { } selected && !selected.Media.Muted && Math.Abs(selected.Media.Volume - level) < 0.01,
+            Execute = (_, _) =>
+            {
+                if (Selected() is { } selected)
+                    selected.Target.Actions.ReplaceElement(selected.Slide, selected.Media with { Volume = level, Muted = false }, "deck.action.mediaOptions");
+                return Task.CompletedTask;
+            },
+        };
 
     private CommandDefinition Start(string id, MediaStart start) =>
         Editing(id, _ => true) with

@@ -46,11 +46,19 @@ public sealed class DeckReplaceFontsCommands(
     {
         ArgumentNullException.ThrowIfNull(target);
         using (target.Actions.History.BeginTransaction(texts["deck.action.replaceFonts"]))
-            foreach (var slide in target.Deck.Slides)
+        {
+            var deck = target.Deck;
+            if (replacement.Replace(deck.Theme, from, to) is var theme && !ReferenceEquals(theme, deck.Theme))
+                target.Actions.ReplaceTheme(theme);
+            foreach (var master in deck.Masters.ToList())
+                if (replacement.Replace(master, from, to) is var swapped && !ReferenceEquals(swapped, master))
+                    target.Actions.ReplaceMaster(swapped);
+            foreach (var slide in deck.Slides)
             {
                 var changed = slide.Elements.Select(element => replacement.Replace(element, from, to))
                     .Where(element => !ReferenceEquals(element, slide.Find(element.Id))).ToList();
                 if (changed.Count > 0) target.Actions.ReplaceElements(slide, changed, "deck.action.replaceFonts");
             }
+        }
     }
 }

@@ -175,7 +175,7 @@ public sealed class DeckMasterEditing(IDeckScriptArguments arguments) : IDeckMas
         target.Actions.ReplaceMaster(found with
         {
             Layouts = [.. found.Layouts.Select(candidate => ReferenceEquals(candidate, template)
-                ? candidate with { Placeholders = [.. candidate.Placeholders.Select(placeholder => placeholder.Role == role ? placeholder with { Seed = change(placeholder.Seed) } : placeholder)] }
+                ? candidate with { Stock = false, Placeholders = [.. candidate.Placeholders.Select(placeholder => placeholder.Role == role ? placeholder with { Seed = change(placeholder.Seed) } : placeholder)] }
                 : candidate)],
         });
     };

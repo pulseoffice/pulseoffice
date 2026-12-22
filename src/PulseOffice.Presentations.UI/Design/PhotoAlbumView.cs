@@ -49,8 +49,11 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
     private readonly TextBlock _note;
     private List<AlbumPhoto> _photos;
 
-    public PhotoAlbumView(IReadOnlyList<AlbumPhoto> photos, PhotoAlbumServices services)
+    private readonly Func<Task<IReadOnlyList<AlbumPhoto>>>? _add;
+
+    public PhotoAlbumView(IReadOnlyList<AlbumPhoto> photos, PhotoAlbumServices services, Func<Task<IReadOnlyList<AlbumPhoto>>>? add = null)
     {
+        _add = add;
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _photos = [.. photos];
         _layouts = new ThumbnailGallery<int>(
@@ -70,7 +73,10 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
             BorderThickness = new Thickness(1),
             Padding = new Thickness(4),
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border).Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
-        var left = new StackPanel { Children = { Caption(Texts["deck.album.photos"]), listFrame } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var addButton = new Button { Content = Texts["deck.album.add"], IsEnabled = add is not null, HorizontalAlignment = HorizontalAlignment.Left };
+        AutomationProperties.SetName(addButton, Texts["deck.album.add"]);
+        addButton.Click += async (_, _) => await AddAsync().ConfigureAwait(true);
+        var left = new StackPanel { Children = { Caption(Texts["deck.album.photos"]), listFrame, addButton } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         Grid.SetColumn(right, 1);
         layout.Children.Add(left);
@@ -110,6 +116,20 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
         Rebuild();
     }
 
+    public void Add(IReadOnlyList<AlbumPhoto> photos)
+    {
+        ArgumentNullException.ThrowIfNull(photos);
+        if (photos.Count == 0) return;
+        _photos.AddRange(photos);
+        Rebuild();
+    }
+
+    private async Task AddAsync()
+    {
+        if (_add is null) return;
+        Add(await _add().ConfigureAwait(true));
+    }
+
     public void Remove(int index)
     {
         if (index < 0 || index >= _photos.Count || _photos.Count == 1) return;
@@ -146,12 +166,9 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
             var name = new TextBlock { Text = photo.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             Grid.SetColumn(name, 1);
             row.Children.Add(name);
-            var up = Action("deck.motion.moveEarlier", Texts["deck.animationDialog.earlier"], () => Move(index, index - 1));
-            up.IsEnabled = index > 0;
-            var down = Action("deck.motion.moveLater", Texts["deck.animationDialog.later"], () => Move(index, index + 2));
-            down.IsEnabled = index < _photos.Count - 1;
-            var remove = Action("deck.motion.remove", Texts["deck.album.remove"], () => Remove(index));
-            remove.IsEnabled = _photos.Count > 1;
+            var up = Action("deck.motion.moveEarlier", Texts["deck.animationDialog.earlier"], index > 0, () => Move(index, index - 1));
+            var down = Action("deck.motion.moveLater", Texts["deck.animationDialog.later"], index < _photos.Count - 1, () => Move(index, index + 2));
+            var remove = Action("deck.motion.remove", Texts["deck.album.remove"], _photos.Count > 1, () => Remove(index));
             Grid.SetColumn(up, 2);
             Grid.SetColumn(down, 3);
             Grid.SetColumn(remove, 4);
@@ -171,7 +188,7 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
         }
         return bitmap is null
             ? new Border().Sized(Border.HeightProperty, m => m.Scaled(44)).Sized(Border.WidthProperty, m => m.Scaled(64))
-            : new Image { Source = bitmap, Stretch = Stretch.UniformToFill }.Sized(Image.HeightProperty, m => m.Scaled(44)).Sized(Image.WidthProperty, m => m.Scaled(64));
+            : new Image { Source = bitmap, Stretch = Stretch.Uniform }.Sized(Image.HeightProperty, m => m.Scaled(44)).Sized(Image.WidthProperty, m => m.Scaled(64));
     }
 
     private Bitmap? Decode(AlbumPhoto photo)
@@ -187,12 +204,15 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
         }
     }
 
-    private Button Action(string icon, string label, Action run)
+    private const double DisabledOpacity = 0.35;
+
+    private Button Action(string icon, string label, bool enabled, Action run)
     {
         Control content = _services.Icons.Find(icon) is { } geometry
             ? new IconView(geometry, m => m.IconSize * 0.8).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
             : new TextBlock { Text = label };
-        var button = new Button { Content = content, Padding = new Thickness(4, 2), VerticalAlignment = VerticalAlignment.Center };
+        content.Opacity = enabled ? 1 : DisabledOpacity;
+        var button = new Button { Content = content, Padding = new Thickness(4, 2), VerticalAlignment = VerticalAlignment.Center, IsEnabled = enabled };
         AutomationProperties.SetName(button, label);
         ToolTip.SetTip(button, label);
         button.Click += (_, _) => run();

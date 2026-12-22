@@ -22,7 +22,8 @@ public sealed class Round348ReplaceFontsTests
         deck.AddExisting(slide);
         var fonts = new DeckFontReplacement();
 
-        Assert.Equal(2, fonts.Used(deck).Count);
+        var theme = new[] { deck.Theme.Fonts.Major, deck.Theme.Fonts.Minor }.OfType<string>();
+        Assert.Equal(new[] { "Arial", "Georgia" }.Concat(theme).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase), fonts.Used(deck));
         var text = (TextElement)fonts.Replace(slide.Find("t")!, "Arial", "Inter");
         var shape = (ShapeObject)((ObjectElement)fonts.Replace(slide.Find("o")!, "Arial", "Inter")).Content;
 

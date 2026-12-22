@@ -92,6 +92,8 @@ public sealed class CalculationEngine
         _columns.Reset(workbook);
         _workbook.DatabaseRanges.Changed += OnTablesChanged;
         _workbook.CellContentChanged += OnExternalChange;
+        _workbook.BulkChangeStarted += () => _batchDepth++;
+        _workbook.BulkChangeEnded += EndBatch;
         _workbook.SheetCleared += OnSheetCleared;
         _workbook.NamesChanged += (_, _) => { if (_writing == 0 && _formulas.Count > 0) RecalculateAll(); };
         _workbook.RowVisibilityChanged += OnRowVisibilityChanged;
@@ -648,16 +650,12 @@ public sealed class CalculationEngine
     public void Batch(Action write)
     {
         ArgumentNullException.ThrowIfNull(write);
-        _batchDepth++;
-        try
-        {
-            write();
-        }
-        finally
-        {
-            _batchDepth--;
-        }
+        _workbook.InBulk(write);
+    }
 
+    private void EndBatch()
+    {
+        _batchDepth--;
         if (_batchDepth > 0 || _batched.Count == 0) return;
         var changed = _batched.Distinct().ToList();
         _batched.Clear();
@@ -741,7 +739,7 @@ public sealed class CalculationEngine
     {
         var sheet = SheetAt(cell.SheetIndex);
         if (sheet is null) return;
-        var inferred = _formulas.TryGetValue(cell, out var ast)
+        var inferred = _workbook.Calculation.InfersFormulaFormats && _formulas.TryGetValue(cell, out var ast)
             ? _formats.Infer(ast, new FormatLookup(this, cell, _evaluator, _coercion, _hints))
             : 0;
         sheet[cell.Address] = sheet[cell.Address] with { Value = value, InferredFormatId = inferred };

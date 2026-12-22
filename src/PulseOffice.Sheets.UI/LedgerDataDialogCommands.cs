@@ -60,7 +60,7 @@ public sealed class LedgerDataDialogCommands(
         var sheetIndex = Context.SheetIndex;
         var remembered = workbook.Consolidation is { Sources.Count: > 0 } last && last.TargetSheet == sheetIndex ? last : null;
         IReadOnlyList<string> initialSources = remembered is null
-            ? [Context.Selection.ToString()]
+            ? Context.Selection.IsSingleCell ? [] : [Context.Selection.ToString()]
             : [.. remembered.Sources.Select(area => references.Qualify(workbook, area.SheetIndex, area.Range.ToString(), sheetIndex))];
         var initialTarget = remembered?.Target.ToA1() ?? Context.Selection.Start.ToA1();
         var labels = remembered is null ? null
@@ -70,7 +70,8 @@ public sealed class LedgerDataDialogCommands(
             };
         var choice = await dialogs.ShowAsync<DataDialogs.ConsolidateChoice>(
             new DataDialogs.ConsolidateView(kit, dialogProbes.Consolidation(workbook, sheetIndex), initialSources,
-                initialTarget, sources.Picker(Dialogs.ReferenceShape.Range), sources.For(Dialogs.ReferenceShape.Cell), labels),
+                initialTarget, sources.Picker(Dialogs.ReferenceShape.Range), sources.For(Dialogs.ReferenceShape.Cell), labels,
+                references.Qualify(workbook, workbook.Sheets.Count > 1 && sheetIndex == 0 ? 1 : 0, "A1:C10", workbook.Sheets.Count > 1 ? sheetIndex : -1)),
             new DialogOptions { TitleKey = "command.ledger.data.consolidate.title" }, ct)
             .ConfigureAwait(true);
 
@@ -157,9 +158,11 @@ public sealed class LedgerDataDialogCommands(
             return;
         }
 
-        var result = operations.Compute(engine, Context.SheetIndex, request);
+        var formulas = operations.Formulas(engine.Workbook.Sheets[Context.SheetIndex], request);
+        if (formulas.Count == 0) return;
 
-        Write(engine, result.Values, "command.ledger.data.multipleOperations.title");
+        writes.Write(Context, engine, [], [.. formulas.Select(pair => (pair.Key, pair.Value))], texts["command.ledger.data.multipleOperations.title"]);
+        status.Report(texts.Format("status.cells.written", formulas.Count));
     }
 
     private async Task AdvancedAsync(CancellationToken ct)
@@ -313,28 +316,20 @@ public sealed class LedgerDataDialogCommands(
 
         using var transaction = Context.History?.BeginTransaction(texts["command.ledger.data.advancedFilter.title"]);
 
-        foreach (var (address, cell) in cells)
+        target.InBulk(() =>
         {
-            var previous = target[address];
-            target[address] = cell;
-            Context.History?.Push(new DelegateAction(
-                texts["command.ledger.data.advancedFilter.title"],
-                redo: () => target[address] = cell,
-                undo: () => target[address] = previous));
-        }
+            foreach (var (address, cell) in cells)
+            {
+                var previous = target[address];
+                target[address] = cell;
+                Context.History?.Push(new DelegateAction(
+                    texts["command.ledger.data.advancedFilter.title"],
+                    redo: () => target[address] = cell,
+                    undo: () => target[address] = previous));
+            }
+        });
 
         Context.RequestRefresh();
         status.Report(texts.Format("status.filter.copied", Math.Max(0, cells.Count / Math.Max(1, columns) - 1)));
-    }
-
-    private void Write(
-        Engine.Recalculation.CalculationEngine engine,
-        IReadOnlyDictionary<CellAddress, Values.CellValue> values,
-        string titleKey)
-    {
-        if (values.Count == 0) return;
-
-        writes.Write(Context, engine, [.. values.Select(pair => (pair.Key, pair.Value))], texts[titleKey]);
-        status.Report(texts.Format("status.cells.written", values.Count));
     }
 }

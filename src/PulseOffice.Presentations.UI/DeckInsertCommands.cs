@@ -35,8 +35,11 @@ public sealed class DeckInsertCommands(
     PulseOffice.Formulas.Editor.IFormulaPrompt formulas,
     IDeckCommentPlacement? commentPlacement = null,
     PulseOffice.Shell.ILinkedDocumentCreator<Presentation>? linkedDocuments = null,
-    DeckActionButtonCommands? actionButtons = null) : DeckCommandSet(context)
+    DeckActionButtonCommands? actionButtons = null,
+    PulseOffice.UI.Controls.Formulas.IFormulaObjectRenderer? formulaSizes = null) : DeckCommandSet(context)
 {
+    private const double SlideFormulaPoints = 28;
+
     private static readonly (string Id, ShapeKind Kind)[] Shapes =
     [
         ("rectangle", ShapeKind.Rectangle),
@@ -398,7 +401,9 @@ public sealed class DeckInsertCommands(
             return;
         }
 
-        InsertContent(t, slide, new FormulaObject { Id = NewId(), Expression = expression, NaturalSize = FormulaObject.StandardSize }, 8, 3);
+        var created = new FormulaObject { Id = NewId(), Expression = expression, FontSize = SlideFormulaPoints };
+        var size = formulaSizes?.NaturalSize(created) ?? FormulaObject.StandardSize;
+        InsertContent(t, slide, created with { NaturalSize = size }, size.Width.Value / Twip.PerCentimeter, size.Height.Value / Twip.PerCentimeter);
     }
 
     private void InsertContent(DeckTarget t, Slide slide, EmbeddedObject content, double widthCm, double heightCm, bool intoPlaceholder = false)

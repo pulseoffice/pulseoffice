@@ -206,10 +206,15 @@ public sealed class SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLoc
 
         if (request.Link && snapshot.SourceSheet is { } sourceSheet)
         {
-            PasteLinks(snapshot, sheet, target, origin, sourceSheet, request, history);
+            sheet.InBulk(() => PasteLinks(snapshot, sheet, target, origin, sourceSheet, request, history));
             return;
         }
 
+        sheet.InBulk(() => PasteCells(snapshot, sheet, target, origin, request, history));
+    }
+
+    private void PasteCells(ClipboardSnapshot snapshot, Worksheet sheet, CellAddress target, CellAddress origin, PasteRequest request, UndoStack? history)
+    {
         var rowDelta = target.Row - origin.Row;
         var columnDelta = target.Column - origin.Column;
         var arithmetic = _operations[request.Operation];

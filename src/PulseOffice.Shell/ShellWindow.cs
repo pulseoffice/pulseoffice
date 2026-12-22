@@ -314,7 +314,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _workspace.ActiveUpdated += (_, document) =>
         {
             ShowDocumentName(document);
-            RefreshRibbon();
+            OnRibbonStateChanged(this, EventArgs.Empty);
         };
     }
 
@@ -322,7 +322,18 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private readonly PulseOffice.UI.Controls.Services.IRibbonStateNotifier _ribbonState;
     private readonly Grid _workArea;
 
-    private void OnRibbonStateChanged(object? sender, EventArgs e) => RefreshRibbon();
+    private bool _ribbonRefreshPending;
+
+    private void OnRibbonStateChanged(object? sender, EventArgs e)
+    {
+        if (_ribbonRefreshPending) return;
+        _ribbonRefreshPending = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            _ribbonRefreshPending = false;
+            RefreshRibbon();
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
 
     private void OnSettingsChanged(object? sender, SettingChangedEventArgs e) =>
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>

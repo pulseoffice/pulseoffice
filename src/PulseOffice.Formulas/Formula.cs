@@ -62,7 +62,7 @@ public sealed record MathFenced(MathNode Content, string Open, string Close) : M
     public override TResult Accept<TResult>(IMathNodeVisitor<TResult> visitor) => visitor.VisitFenced(this);
 }
 
-public sealed record MathFunction(string Name, MathNode Argument) : MathNode
+public sealed record MathFunction(string Name, MathNode Argument, MathNode? Limit = null) : MathNode
 {
     public override TResult Accept<TResult>(IMathNodeVisitor<TResult> visitor) => visitor.VisitFunction(this);
 }

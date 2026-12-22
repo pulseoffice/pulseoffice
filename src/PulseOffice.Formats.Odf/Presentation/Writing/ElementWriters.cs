@@ -29,18 +29,22 @@ internal sealed class TextFrameWriter(
             graphic));
 
         var shape = freeText.Applies(element) || freeText.Outlined(element);
+        var presentationClass = _slots.ClassOf(element.Text.Slot, element.Text.Role, element.Text.IsEmpty);
+        var emptyObject = !shape && _slots.IsEmptyObjectClass(presentationClass);
         var frame = new XElement(Draw + (shape ? "custom-shape" : "frame"),
             new XAttribute(Draw + "style-name", style),
             new XAttribute(Xml + "id", element.Id),
             new XAttribute(Draw + "id", element.Id),
-            shape || ClassOf(element.Text.Role) is not { } presentationClass ? null : new XAttribute(Presentation + "class", presentationClass),
-            units.Bounds(element.Bounds, Svg));
+            shape || presentationClass is null ? null : new XAttribute(Presentation + "class", presentationClass),
+            emptyObject ? new XAttribute(Presentation + "placeholder", "true") : null,
+            units.Bounds(element.Bounds, Svg),
+            shape ? null : _slots.Attributes(element.Text.Slot));
 
         if (shape)
         {
             frame.Add(Box(element, session).Nodes(), freeText.Geometry(element));
         }
-        else
+        else if (!emptyObject)
         {
             frame.Add(Box(element, session));
         }
@@ -56,14 +60,7 @@ internal sealed class TextFrameWriter(
         return box;
     }
 
-    private string? ClassOf(PlaceholderRole role) => role switch
-    {
-        PlaceholderRole.Title => "title",
-        PlaceholderRole.Subtitle => "subtitle",
-        PlaceholderRole.Body => "outline",
-        PlaceholderRole.Free => null,
-        _ => "text",
-    };
+    private readonly OdpPlaceholderSlots _slots = new();
 
 }
 

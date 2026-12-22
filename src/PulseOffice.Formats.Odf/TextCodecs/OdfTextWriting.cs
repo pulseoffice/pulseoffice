@@ -54,6 +54,8 @@ internal sealed class ParagraphStyleBuilder(OdfUnits units, OdfTextFrameWriter f
 
 internal sealed class SpanStyleBuilder(OdfUnits units, OdfLanguageCodec languages) : OdfXml
 {
+    private readonly OdfTextTransforms _transforms = new();
+
     public SpanStyleBuilder(OdfUnits units) : this(units, new OdfLanguageCodec())
     {
     }
@@ -95,6 +97,7 @@ internal sealed class SpanStyleBuilder(OdfUnits units, OdfLanguageCodec language
         if (run.Shadow) yield return new XAttribute(Fo + "text-shadow", "1pt 1pt");
         if (run.Outline) yield return new XAttribute(Style + "text-outline", "true");
         if (run.SmallCaps) yield return new XAttribute(Fo + "font-variant", "small-caps");
+        if (_transforms.Write(run.Case) is { } transform) yield return new XAttribute(Fo + "text-transform", transform);
         if (run.Highlight is { } highlight) yield return new XAttribute(Fo + "background-color", units.Hex(highlight));
         if (run.Baseline == TextBaseline.Superscript) yield return new XAttribute(Style + "text-position", "super 58%");
         else if (run.Baseline == TextBaseline.Subscript) yield return new XAttribute(Style + "text-position", "sub 58%");

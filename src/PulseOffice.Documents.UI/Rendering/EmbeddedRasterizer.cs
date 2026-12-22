@@ -23,11 +23,13 @@ public sealed record ObjectTransform(double RotationDegrees, bool FlipHorizontal
 public interface IEmbeddedRasterizer
 {
     PageImage? Rasterize(EmbeddedObject content, LayoutRect bounds, ObjectTransform transform, out LayoutRect area, string? language = null);
+
+    PageImage? Rasterize(Avalonia.Media.Drawing drawing, LayoutRect area);
 }
 
 public sealed class EmbeddedRasterizer(IContentPainter painter, IBitmapPixels pixels, PulseOffice.Drawing.Printing.IOriginalImageSources originals) : IEmbeddedRasterizer
 {
-    private const double PixelsPerPoint = 3;
+    private const double PixelsPerPoint = 4;
     private const int MaximumSide = 4000;
 
     public PageImage? Rasterize(EmbeddedObject content, LayoutRect bounds, ObjectTransform transform, out LayoutRect area, string? language = null)
@@ -37,14 +39,35 @@ public sealed class EmbeddedRasterizer(IContentPainter painter, IBitmapPixels pi
         var scale = Math.Min(PixelsPerPoint, MaximumSide / Math.Max(area.Width, area.Height));
         var width = Math.Max(1, (int)Math.Ceiling(area.Width * scale));
         var height = Math.Max(1, (int)Math.Ceiling(area.Height * scale));
-        using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
         var local = new Rect(bounds.X - area.X, bounds.Y - area.Y, bounds.Width, bounds.Height);
-        using (var context = bitmap.CreateDrawingContext())
+        var image = Picture(width, height, context =>
         {
             using var zoom = context.PushTransform(Matrix.CreateScale(scale, scale));
             using var turn = context.PushTransform(transform.Around(local));
             painter.Paint(context, content, local, 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings() { Language = language });
-        }
+        });
+        return image with { Source = image.Alpha is null ? originals.Original(content, transform.RotationDegrees, transform.Flipped) : null };
+    }
+
+    public PageImage? Rasterize(Avalonia.Media.Drawing drawing, LayoutRect area)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        if (area.Width <= 0 || area.Height <= 0) return null;
+        var scale = Math.Min(PixelsPerPoint, MaximumSide / Math.Max(area.Width, area.Height));
+        var width = Math.Max(1, (int)Math.Ceiling(area.Width * scale));
+        var height = Math.Max(1, (int)Math.Ceiling(area.Height * scale));
+        return Picture(width, height, context =>
+        {
+            using var zoom = context.PushTransform(Matrix.CreateTranslation(-area.X, -area.Y) * Matrix.CreateScale(scale, scale));
+            drawing.Draw(context);
+        });
+    }
+
+    private PageImage Picture(int width, int height, Action<DrawingContext> paint)
+    {
+        using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+        using (var context = bitmap.CreateDrawingContext())
+            paint(context);
         var image = pixels.Read(bitmap);
         var count = image.Width * image.Height;
         var rgb = new byte[count * 3];
@@ -60,11 +83,7 @@ public sealed class EmbeddedRasterizer(IContentPainter painter, IBitmapPixels pi
             alpha[index] = opacity;
             opaque &= alpha[index] == 255;
         }
-        return new PageImage(image.Width, image.Height, rgb)
-        {
-            Alpha = opaque ? null : alpha,
-            Source = opaque ? originals.Original(content, transform.RotationDegrees, transform.Flipped) : null,
-        };
+        return new PageImage(image.Width, image.Height, rgb) { Alpha = opaque ? null : alpha };
     }
 
     private byte Straight(byte premultiplied, byte opacity) =>

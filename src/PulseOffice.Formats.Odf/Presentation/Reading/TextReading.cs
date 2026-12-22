@@ -26,7 +26,9 @@ internal sealed class PlaceholderRoles(OdfFreeTextShape freeText)
     {
         "title" => PlaceholderRole.Title,
         "subtitle" => PlaceholderRole.Subtitle,
-        "outline" or "notes" => PlaceholderRole.Body,
+        "outline" or "notes" or "vertical_outline" or "chart" or "table" or "object" => PlaceholderRole.Body,
+        "vertical_title" => PlaceholderRole.Title,
+        "graphic" => PlaceholderRole.Picture,
         _ => PlaceholderRole.Free,
     };
 }
@@ -37,10 +39,17 @@ internal sealed class TextFrameReader(OdfInteractionMapper interactions, OdfFree
 
     private readonly OdpElementRotation _rotation = new();
 
+    private readonly OdpPlaceholderSlots _slots = new();
+
     public IReadOnlyList<XElement> Frames(XElement page) =>
         [.. page.Elements()
-            .Where(frame => (frame.Name == Draw + "frame" && frame.Element(Draw + "text-box") is not null) || freeText.Is(frame))
+            .Where(frame => (frame.Name == Draw + "frame" && (frame.Element(Draw + "text-box") is not null || EmptyPlaceholder(frame))) || freeText.Is(frame))
             .Where(frame => (string?)frame.Attribute(Presentation + "class") is not ("date-time" or "footer" or "page-number" or "header"))];
+
+    private bool EmptyPlaceholder(XElement frame) =>
+        (string?)frame.Attribute(Presentation + "placeholder") == "true"
+        && _slots.IsEmptyObjectClass((string?)frame.Attribute(Presentation + "class"))
+        && !frame.HasElements;
 
     public override void Read(XElement page, SlideAssembly<string> assembly, OdpReadContext context)
     {
@@ -58,9 +67,10 @@ internal sealed class TextFrameReader(OdfInteractionMapper interactions, OdfFree
                 Id = id,
                 Bounds = context.Values.Bounds(frame),
                 ZOrder = Position(frame),
-                Text = new RichText(role, paragraphs.Read(frame, context.Styles.Text, context.Styles.Presentation.Levels(frame)))
+                Text = new RichText(role, EmptyPlaceholder(frame) ? [] : paragraphs.Read(frame, context.Styles.Text, context.Styles.Presentation.Levels(frame)))
                 {
                     Frame = context.Styles.Frames.Of(frame).ToFrame(TextFrame.Default),
+                    Slot = role == PlaceholderRole.Free ? null : _slots.Read(frame, (string?)frame.Attribute(Presentation + "class")),
                 },
                 Backdrop = _backdrops.Read(frame, context.Styles.Drawings, context.Styles.Tables.FrameStyles) is { } backdrop
                     ? backdrop with { Outline = freeText.Outline(frame) }

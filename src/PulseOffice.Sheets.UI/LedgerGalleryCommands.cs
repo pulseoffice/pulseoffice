@@ -22,8 +22,11 @@ public sealed class LedgerGalleryCommands(
     ISidePanelHost panel,
     ISheetImageInsertion insertion,
     IShapeChooser shapes,
-    ISheetObjectSpot spot) : LedgerCommandSet(context)
+    ISheetObjectSpot spot,
+    PulseOffice.UI.Controls.Formulas.IFormulaObjectRenderer? formulaSizes = null) : LedgerCommandSet(context)
 {
+    private const double SheetFormulaPoints = 11;
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Gallery("ledger.gallery.symbolShapes", ShapeSection.Symbols),
@@ -188,15 +191,9 @@ public sealed class LedgerGalleryCommands(
 
         var id = Guid.NewGuid().ToString("N");
 
-        Place(
-            new Document.Embedding.FormulaObject
-            {
-                Id = id,
-                Expression = trimmed,
-                NaturalSize = Document.Embedding.FormulaObject.StandardSize,
-            },
-            4,
-            1.5);
+        var created = new Document.Embedding.FormulaObject { Id = id, Expression = trimmed, FontSize = SheetFormulaPoints };
+        var size = formulaSizes?.NaturalSize(created) ?? Document.Embedding.FormulaObject.StandardSize;
+        Place(created with { NaturalSize = size }, size.Width.Value / Twip.PerCentimeter, size.Height.Value / Twip.PerCentimeter);
     }
 
     private async Task GalleryPanelAsync(CancellationToken ct)

@@ -55,7 +55,7 @@ public sealed class FormulaPicturePainter(Formulas.IFormulaObjectRenderer formul
 
 public sealed class EmbeddedObjectPicture(IEnumerable<IObjectPicturePainter> painters) : IEmbeddedObjectPicture
 {
-    private const double PixelsPerPoint = 2;
+    private const double PixelsPerPoint = 4;
     private const double MaximumPixels = 4096;
 
     private readonly IReadOnlyList<IObjectPicturePainter> _painters = [.. painters];

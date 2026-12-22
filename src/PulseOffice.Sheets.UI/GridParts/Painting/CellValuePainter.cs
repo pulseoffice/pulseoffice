@@ -11,6 +11,8 @@ internal readonly record struct CellForeground(IBrush Brush, CellInkOrigin Origi
 
 internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices services, GridDisplayOptions options, IGridTheme theme)
 {
+    private readonly CellHashRule _hashes = new();
+
     private const double AnnotatedOpacity = 0.3;
     private const double ShadowOffset = 2;
     private static readonly Color ShadowInk = Color.FromArgb(120, 0, 0, 0);
@@ -73,7 +75,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             return;
         }
 
-        if (presented.AlignRight && alignRight && text.Width > bounds.Width - padding * 2)
+        if (_hashes.ShowsHashesWhenWide(presented, style, alignRight) && text.Width > bounds.Width - padding * 2)
         {
             var hash = Layout("#", brush, style.Font).Width;
             var count = hash > 0 ? Math.Max((int)Math.Floor((bounds.Width - padding * 2) / hash), 1) : 1;

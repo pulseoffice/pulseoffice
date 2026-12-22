@@ -13,7 +13,15 @@ public sealed class RunText(TextFieldResolver resolver, ITextCultures cultures)
     public string Shown(TextRun run, TextFields fields)
     {
         var text = Resolved(run, fields);
-        return run.SmallCaps ? text.ToUpper(Culture(run, fields)) : text;
+        var culture = Culture(run, fields);
+        if (run.SmallCaps) return text.ToUpper(culture);
+        return run.Case switch
+        {
+            TextCase.Upper => text.ToUpper(culture),
+            TextCase.Lower => text.ToLower(culture),
+            TextCase.Capitalize => culture.TextInfo.ToTitleCase(text),
+            _ => text,
+        };
     }
 
     public string Resolved(TextRun run, TextFields fields) => run.Field == TextFieldKind.None ? run.Text : resolver.Resolve(run, fields);

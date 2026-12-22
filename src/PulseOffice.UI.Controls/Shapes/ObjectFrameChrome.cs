@@ -119,8 +119,10 @@ public sealed class ObjectFrameChrome(IObjectManipulator manipulator, FrameStyle
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(scene);
         using var turn = context.PushTransform(scene.Turn);
-        var pen = new Pen(scene.Accent, scene.Unit, new DashStyle([3, 3], 0));
-        DrawOutline(context, scene, pen);
+        DrawOutline(context, scene, OutlinePen(scene, style.OutlineThickness));
+        var edge = new Pen(scene.Accent, style.HandleThickness * scene.Unit);
+        foreach (var (handle, area) in manipulator.Handles(scene.Box, scene.Unit).Where(entry => entry.Handle != ObjectHandle.Rotate).Select(entry => (entry.Handle, ToRect(entry.Area))))
+            context.DrawRectangle(_paper, edge, area);
     }
 
     private Pen OutlinePen(FrameScene scene, double thickness) =>

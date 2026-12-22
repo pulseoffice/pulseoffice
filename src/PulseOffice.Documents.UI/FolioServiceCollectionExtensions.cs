@@ -81,6 +81,10 @@ public static class FolioServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.UI.Controls.Rulers.IParagraphRuler, PulseOffice.UI.Controls.Rulers.ParagraphRuler>();
         services.AddSingleton<FolioRulerServices>();
         services.AddSingleton<IPageSurfaceFactory, PageSurfaceFactory>();
+        services.AddSingleton<IEmbeddedVectorPainter, EmbeddedVectorPainter>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IGeometryReplay, PulseOffice.UI.Controls.Printing.GeometryReplay>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IDrawingReplay>(provider => new PulseOffice.UI.Controls.Printing.DrawingReplay(
+            provider.GetService<PulseOffice.UI.Controls.Printing.IPageImageCapture>() ?? new PulseOffice.UI.Controls.Printing.PageImageCapture(), provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IGeometryReplay>()));
         services.AddSingleton<IFolioPrintMarks, FolioPrintMarks>();
         services.AddSingleton<IFolioStructureIndex, FolioStructureIndex>();
         services.AddSingleton<IFolioPrintables, FolioPrintables>();

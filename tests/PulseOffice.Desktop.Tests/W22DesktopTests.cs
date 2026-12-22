@@ -129,6 +129,51 @@ public sealed class W22DesktopTests : IDisposable
         Assert.Null(sheet.Workbook!.Sheets[0][new PulseOffice.Sheets.Addressing.CellAddress(0, 0)].Formula);
     }, CancellationToken.None);
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task Round350_AutoSum_from_the_shifted_zero_of_a_Spanish_or_Italian_layout_keeps_the_keyboard_in_the_editor(bool altReleasedFirst) => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open("sheets");
+        var menu = ledger.Window.GetVisualDescendants().OfType<PulseOffice.Shell.Surfaces.CommandMenuBar>().Single();
+        ledger.Window.KeyPress(Key.LeftAlt, RawInputModifiers.Alt, PhysicalKey.AltLeft, null);
+        ledger.Window.KeyPress(Key.LeftShift, RawInputModifiers.Alt | RawInputModifiers.Shift, PhysicalKey.ShiftLeft, null);
+        ledger.Window.KeyPress(Key.D0, RawInputModifiers.Alt | RawInputModifiers.Shift, PhysicalKey.Digit0, "=");
+        ledger.Window.KeyRelease(Key.D0, RawInputModifiers.Alt | RawInputModifiers.Shift, PhysicalKey.Digit0, "=");
+        if (altReleasedFirst)
+        {
+            ledger.Window.KeyRelease(Key.LeftAlt, RawInputModifiers.Shift, PhysicalKey.AltLeft, null);
+            ledger.Window.KeyRelease(Key.LeftShift, RawInputModifiers.None, PhysicalKey.ShiftLeft, null);
+        }
+        else
+        {
+            ledger.Window.KeyRelease(Key.LeftShift, RawInputModifiers.Alt, PhysicalKey.ShiftLeft, null);
+            ledger.Window.KeyRelease(Key.LeftAlt, RawInputModifiers.None, PhysicalKey.AltLeft, null);
+        }
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(menu.IsOpen);
+        var editor = Assert.IsType<Avalonia.Controls.TextBox>(ledger.Window.FocusManager?.GetFocusedElement(), exactMatch: false);
+        ledger.Type("5");
+        Assert.Contains("5", editor.Text, StringComparison.Ordinal);
+        ledger.Press(Key.Escape, PhysicalKey.Escape);
+        Dispatcher.UIThread.RunJobs();
+
+        var sheet = ledger.Service<PulseOffice.Sheets.UI.IActiveSheetContext>();
+        Assert.Null(sheet.Workbook!.Sheets[0][new PulseOffice.Sheets.Addressing.CellAddress(0, 0)].Formula);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Round350_Ctrl_Home_with_frozen_panes_goes_to_the_first_scrolling_cell() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open("sheets");
+        var sheet = ledger.Service<PulseOffice.Sheets.UI.IActiveSheetContext>();
+        sheet.Workbook!.Sheets[0].Frozen = new PulseOffice.Sheets.FrozenPanes(1, 1);
+        ledger.Press(Key.Home, PhysicalKey.Home, RawInputModifiers.Control);
+
+        Assert.Equal(new PulseOffice.Sheets.Addressing.CellAddress(1, 1), sheet.Selection.Start);
+    }, CancellationToken.None);
+
     [Fact]
     public Task Round346_Shift_F2_opens_the_note_of_the_cell_for_typing() => Session.Dispatch(async () =>
     {

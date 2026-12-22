@@ -140,22 +140,25 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
         using var transaction = history?.BeginTransaction(options.HistoryLabel);
         var replaced = 0;
 
-        foreach (var match in matches)
+        sheet.InBulk(() =>
         {
-            var previous = sheet[match.Address];
-            var updated = Replace(sheet, previous, matcher, replacement, options);
+            foreach (var match in matches)
+            {
+                var previous = sheet[match.Address];
+                var updated = Replace(sheet, previous, matcher, replacement, options);
 
-            if (previous == updated) continue;
+                if (previous == updated) continue;
 
-            sheet[match.Address] = updated;
-            replaced++;
+                sheet[match.Address] = updated;
+                replaced++;
 
-            var address = match.Address;
-            history?.Push(new DelegateAction(
-                options.HistoryLabel,
-                redo: () => sheet[address] = updated,
-                undo: () => sheet[address] = previous));
-        }
+                var address = match.Address;
+                history?.Push(new DelegateAction(
+                    options.HistoryLabel,
+                    redo: () => sheet[address] = updated,
+                    undo: () => sheet[address] = previous));
+            }
+        });
 
         return replaced;
     }

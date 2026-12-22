@@ -72,6 +72,35 @@ public sealed class DeckExtraInsertCommands(
             [new FileFilter(texts["file.image"], [".png", ".jpg", ".jpeg", ".gif", ".bmp"])], ct).ConfigureAwait(true);
         if (picked.Count == 0) return;
 
+        var photos = await ReadPhotosAsync(picked, ct).ConfigureAwait(true);
+        if (photos.Count == 0 || Context.Target is not { } t) return;
+
+        var result = await dialogs.ShowAsync<Design.PhotoAlbumResult>(
+            new Design.PhotoAlbumView(photos, album, async () =>
+            {
+                var more = await files.OpenFilesAsync(texts["deck.album.pick"],
+                    [new FileFilter(texts["file.image"], [".png", ".jpg", ".jpeg", ".gif", ".bmp"])], ct).ConfigureAwait(true);
+                return more.Count == 0 ? [] : await ReadPhotosAsync(more, ct).ConfigureAwait(true);
+            }),
+            new DialogOptions { TitleKey = "command.deck.insert.photoAlbum.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
+        if (result is null) return;
+
+        var arranger = new PhotoAlbum();
+        var pages = arranger.Pages(arranger.Area(t.Deck.Size, result.Captions ? t.Deck.Master.Template(SlideLayout.TitleOnly) : null),
+            result.Photos.Select(photo => images.PixelSize(photo.Data) is { } pixels && pixels.Height > 0 ? (double)pixels.Width / pixels.Height : 0).ToList(),
+            result.PerSlide);
+        var created = t.Actions.InsertAlbum(t.CurrentIndex(), pages, result.Photos.Select(photo => new RasterImageObject
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Data = photo.Data,
+            MediaType = images.MediaTypeOf(photo.Name),
+            Name = Path.GetFileNameWithoutExtension(photo.Name),
+        }).ToList(), result.Captions);
+        status.Report(texts.Format("deck.album.done", result.Photos.Count, created), NotificationSeverity.Success);
+    }
+
+    private async Task<List<Design.AlbumPhoto>> ReadPhotosAsync(IReadOnlyList<ChosenFile> picked, CancellationToken ct)
+    {
         var photos = new List<Design.AlbumPhoto>();
         var unreadable = new List<string>();
         var tooLarge = new List<string>();
@@ -87,24 +116,7 @@ public sealed class DeckExtraInsertCommands(
             status.Report($"{texts.Format("status.image.tooLarge", reader.ImageLimit / (1024 * 1024))}: {string.Join(", ", tooLarge)}", severity);
         if (unreadable.Count > 0)
             status.Report($"{texts["status.image.unreadable"]}: {string.Join(", ", unreadable)}", severity);
-        if (photos.Count == 0 || Context.Target is not { } t) return;
-
-        var result = await dialogs.ShowAsync<Design.PhotoAlbumResult>(
-            new Design.PhotoAlbumView(photos, album),
-            new DialogOptions { TitleKey = "command.deck.insert.photoAlbum.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
-        if (result is null) return;
-
-        var pages = new PhotoAlbum().Pages(t.Deck.Size,
-            result.Photos.Select(photo => images.PixelSize(photo.Data) is { } pixels && pixels.Height > 0 ? (double)pixels.Width / pixels.Height : 0).ToList(),
-            result.PerSlide);
-        var created = t.Actions.InsertAlbum(t.CurrentIndex(), pages, result.Photos.Select(photo => new RasterImageObject
-        {
-            Id = Guid.NewGuid().ToString("N"),
-            Data = photo.Data,
-            MediaType = images.MediaTypeOf(photo.Name),
-            Name = Path.GetFileNameWithoutExtension(photo.Name),
-        }).ToList(), result.Captions);
-        status.Report(texts.Format("deck.album.done", result.Photos.Count, created), NotificationSeverity.Success);
+        return photos;
     }
 
     private async Task GuideAsync(CancellationToken ct)

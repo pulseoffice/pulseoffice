@@ -52,6 +52,10 @@ public interface IDocumentOperations
 
     bool WriteTo(OpenDocument document, string path, Stream destination);
 
+    IReadOnlyList<string> WritableExtensions => [NativeExtension, OfficeExtension];
+
+    PulseOffice.Formats.FidelityReport CheckFidelity(OpenDocument document, string path) => PulseOffice.Formats.FidelityReport.Perfect;
+
     string? RenderHtml(OpenDocument document);
 
     PulseOffice.Document.Versions.DocumentVersionCollection? Versions(OpenDocument document);

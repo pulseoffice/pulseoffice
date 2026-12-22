@@ -27,9 +27,9 @@ public sealed record SparklineDialogResult(string Data, string Destination, Spar
 
     public bool RightToLeft { get; init; }
 
-    public SparklineAxisBound MinimumAxis { get; init; } = SparklineAxisBound.Group;
+    public SparklineAxisBound MinimumAxis { get; init; } = SparklineAxisBound.Individual;
 
-    public SparklineAxisBound MaximumAxis { get; init; } = SparklineAxisBound.Group;
+    public SparklineAxisBound MaximumAxis { get; init; } = SparklineAxisBound.Individual;
 
     public double? ManualMinimum { get; init; }
 
@@ -98,7 +98,7 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
         _read = read ?? throw new ArgumentNullException(nameof(read));
         _services = services ?? throw new ArgumentNullException(nameof(services));
         ArgumentNullException.ThrowIfNull(texts);
-        var initial = start?.Group ?? new SparklineGroup { Id = "new", Sparklines = [], SameScale = true };
+        var initial = start?.Group ?? new SparklineGroup { Id = "new", Sparklines = [], SameScale = false };
         _kind = initial.Kind;
         _style = initial.Style;
 
@@ -112,7 +112,7 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
             new(SparklineKind.Line, texts["sparkline.kind.line"]),
             new(SparklineKind.Column, texts["sparkline.kind.column"]),
             new(SparklineKind.Stacked, texts["sparkline.kind.stacked"]),
-        ], new SparklineKindPainter(services.Painter, Points, () => _style), services.Navigator,
+        ], new SparklineKindPainter(services.Painter, ShownPoints, () => _style), services.Navigator,
             new ThumbnailGalleryOptions { TileWidth = 112, ThumbnailHeight = 40, Columns = 3, FrameRadius = m => m.RadiusTight, AccessibleName = texts["sparkline.kind"] });
         _kinds.Select(_kind);
         _kinds.SelectionChanged += (_, kind) =>
@@ -121,7 +121,7 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
             Refresh();
         };
 
-        _preview = new SparklineSample(services.Painter, Points, () => _kind, () => _style).Sized(SparklineSample.HeightProperty, m => m.Scaled(56)).Sized(SparklineSample.WidthProperty, m => m.Scaled(200));
+        _preview = new SparklineSample(services.Painter, ShownPoints, () => _kind, () => _style).Sized(SparklineSample.HeightProperty, m => m.Scaled(56)).Sized(SparklineSample.WidthProperty, m => m.Scaled(200));
         AutomationProperties.SetName(_preview, texts["format.preview"]);
         _data.LostFocus += (_, _) => Refresh();
         _data.KeyUp += (_, _) => Refresh();
@@ -231,6 +231,10 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
         2 => SparklineEmptyCells.Span,
         _ => SparklineEmptyCells.Gap,
     };
+
+    private readonly SparklinePoints _example = new([3, 5, 2, 6, 4, 7], 2, 7);
+
+    public SparklinePoints ShownPoints() => Points() is { IsEmpty: false } points ? points : _example;
 
     public SparklinePoints Points()
     {

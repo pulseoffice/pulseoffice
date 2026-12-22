@@ -58,10 +58,14 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         var shown = _masterSlides.Create("__master__", template);
         canvas.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, null);
         canvas.Show(shown);
+        var editable = template.Placeholders.Select((placeholder, index) => (placeholder, index))
+            .Where(pair => !pair.placeholder.IsChrome).Select(pair => pair.index).ToList();
+        int TemplateIndex(string elementId) =>
+            shown.Elements.OfType<TextElement>().Select(element => element.Id).ToList().IndexOf(elementId) is var at && at >= 0 && at < editable.Count ? editable[at] : -1;
         canvas.ElementChangeRequested += (_, change) =>
         {
             if (change.Element is not TextElement) return;
-            var index = shown.Elements.OfType<TextElement>().Select(element => element.Id).ToList().IndexOf(change.Element.Id);
+            var index = TemplateIndex(change.Element.Id);
             if (index >= 0) _actions.SetPlaceholderBounds(master, template.Id, index, change.Bounds);
         };
 
@@ -101,6 +105,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             if (layoutPicker.SelectedItem is DeckNamedChoice<SlideLayoutTemplate> { Value: var chosen } && !ReferenceEquals(chosen, template))
             {
                 _state.MasterLayoutId = chosen.Id;
+                _state.MasterPlaceholderIndex = null;
                 _host.RefreshMode();
             }
         };
@@ -144,18 +149,46 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
                 _actions.SetMasterBackground(master, role);
         };
 
-        int PlaceholderIndex() => canvas.SelectedElement is TextElement selected
-            ? shown.Elements.OfType<TextElement>().Select(element => element.Id).ToList().IndexOf(selected.Id)
-            : -1;
+        int PlaceholderIndex() => canvas.SelectedElement is TextElement selected ? TemplateIndex(selected.Id) : -1;
         void Restyle(Func<TextParagraph, TextParagraph> change)
         {
             if (_actions.IsReadOnly || PlaceholderIndex() is var index && index < 0) return;
+            _state.MasterPlaceholderIndex = index;
             _actions.SetPlaceholderStyle(master, template.Id, index, change);
         }
-        var bold = ToolButton("command.deck.format.bold.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { Bold = !seed.Bold }));
-        var italic = ToolButton("command.deck.format.italic.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { Italic = !seed.Italic }));
-        var grow = ToolButton("command.deck.format.grow.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { FontSize = Math.Min(400, seed.FontSize + 2) }));
-        var shrink = ToolButton("command.deck.format.shrink.title", !_actions.IsReadOnly, () => Restyle(seed => seed with { FontSize = Math.Max(4, seed.FontSize - 2) }));
+        var bold = ToolButton("command.deck.format.bold.title", false, () => Restyle(seed => seed with { Bold = !seed.Bold }));
+        var italic = ToolButton("command.deck.format.italic.title", false, () => Restyle(seed => seed with { Italic = !seed.Italic }));
+        var grow = ToolButton("command.deck.format.grow.title", false, () => Restyle(seed => seed with { FontSize = Math.Min(400, seed.FontSize + 2) }));
+        var shrink = ToolButton("command.deck.format.shrink.title", false, () => Restyle(seed => seed with { FontSize = Math.Max(4, seed.FontSize - 2) }));
+        var left = ToolButton("command.deck.paragraph.alignLeft.title", false, () => Restyle(seed => seed with { Align = TextAlign.Left }));
+        var centre = ToolButton("command.deck.paragraph.alignCenter.title", false, () => Restyle(seed => seed with { Align = TextAlign.Center }));
+        var right = ToolButton("command.deck.paragraph.alignRight.title", false, () => Restyle(seed => seed with { Align = TextAlign.Right }));
+        var bullets = ToolButton("command.deck.paragraph.bullets.title", false, () => Restyle(seed => seed with { Bullet = !seed.Bullet }));
+        var major = ToolButton("deck.master.headingFont", false, () => Restyle(seed => seed with { MajorFont = !seed.MajorFont }));
+        var colours = names.ColorRoles();
+        var inkPicker = new ComboBox { ItemsSource = colours, IsEnabled = false };
+        AutomationProperties.SetName(inkPicker, _texts["deck.master.textColour"]);
+        inkPicker.SelectionChanged += (_, _) =>
+        {
+            if (inkPicker.SelectedItem is DeckNamedChoice<ColorRole> { Value: var ink } && PlaceholderIndex() is var at && at >= 0 && template.Placeholders[at].Seed.ColorRole != ink)
+                Restyle(seed => seed with { ColorRole = ink, Color = null });
+        };
+        Control[] styleTools = [bold, italic, grow, shrink, left, centre, right, bullets, major, inkPicker];
+        void Enable()
+        {
+            var at = PlaceholderIndex();
+            foreach (var tool in styleTools) tool.IsEnabled = at >= 0 && !_actions.IsReadOnly;
+            inkPicker.SelectedItem = at >= 0 ? colours.FirstOrDefault(choice => choice.Value == template.Placeholders[at].Seed.ColorRole) : null;
+        }
+        canvas.SelectionChanged += (_, _) =>
+        {
+            _state.MasterPlaceholderIndex = PlaceholderIndex() is var at && at >= 0 ? at : null;
+            Enable();
+        };
+        if (_state.MasterPlaceholderIndex is { } kept && editable.IndexOf(kept) is var position && position >= 0
+            && shown.Elements.OfType<TextElement>().ElementAtOrDefault(position) is { } reselected)
+            canvas.EnsureSelected(reselected);
+        Enable();
         canvas.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
             if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) == 0 || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
@@ -168,7 +201,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
 
         var toolbar = Bar(
             close,
-            Labelled(_texts["deck.master.textStyle"], new StackPanel { Orientation = Orientation.Horizontal, Children = { bold, italic, grow, shrink } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)),
+            Labelled(_texts["deck.master.textStyle"], new StackPanel { Orientation = Orientation.Horizontal, Children = { bold, italic, grow, shrink, left, centre, right, bullets, major, inkPicker } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)),
             Labelled(_texts["deck.master.master"], masterPicker),
             Labelled(_texts["deck.master.masterName"], masterName),
             Labelled(_texts["deck.master.layout"], layoutPicker),

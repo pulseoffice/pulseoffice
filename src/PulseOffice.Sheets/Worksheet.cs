@@ -201,6 +201,13 @@ public sealed class Worksheet
 
     public Workbook? Owner { get; internal set; }
 
+    public void InBulk(Action write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        if (Owner is { } book) book.InBulk(write);
+        else write();
+    }
+
     private void Store(CellAddress address, Cell value)
     {
         if (value.ExplicitStyle && value.StyleId == Styling.StyleCatalog.DefaultStyleId

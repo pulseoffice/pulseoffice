@@ -26,7 +26,7 @@ public sealed class DeckOutlineText : IDeckOutlineText
         foreach (var slide in slides)
         {
             lines.Add(TitleLine(slide.Placeholder(PlaceholderRole.Title)?.Text.PlainText ?? string.Empty));
-            if (slide.Placeholder(PlaceholderRole.Body)?.Text is not { IsEmpty: false } body) continue;
+            if ((slide.Placeholder(PlaceholderRole.Body) ?? slide.Placeholder(PlaceholderRole.Subtitle))?.Text is not { IsEmpty: false } body) continue;
             foreach (var paragraph in body.Paragraphs)
                 lines.Add(new string('\t', Math.Clamp(paragraph.BulletLevel, 0, MaxLevel) + 1) + paragraph.Text);
         }

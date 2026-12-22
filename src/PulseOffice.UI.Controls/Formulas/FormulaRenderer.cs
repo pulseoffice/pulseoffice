@@ -67,7 +67,7 @@ public sealed class FormulaRenderer : IFormulaRenderer
 
         var scale = measured.Width <= 0 || measured.Height <= 0
             ? 1
-            : System.Math.Min(bounds.Width / measured.Width, bounds.Height / measured.Height);
+            : System.Math.Min((bounds.Width - 4) / measured.Width, (bounds.Height - 4) / measured.Height);
 
         scale = System.Math.Min(scale, 1);
 
@@ -146,6 +146,7 @@ internal sealed class FormulaPainter(DrawingContext context, IFormulaLayout layo
 internal sealed class NodePainter(FormulaPainter painter, double x, double y, double size, MathBox box) : MathNodeVisitor<bool>
 {
     private const double Script = 0.7;
+    private const double OperatorBearing = 0.15;
 
     public override bool VisitRow(MathRow node)
     {
@@ -242,6 +243,17 @@ internal sealed class NodePainter(FormulaPainter painter, double x, double y, do
     {
         var name = Measure(new MathIdentifier(node.Name), size);
         var argument = Measure(node.Argument, size);
+        if (node.Limit is { } limit)
+        {
+            var under = Measure(limit, size * Script);
+            var nameWidth = name.Width;
+            var column = System.Math.Max(nameWidth, under.Width);
+            var nameTop = y + box.Baseline - name.Baseline;
+            painter.Text(node.Name, x + ((column - nameWidth) / 2), nameTop, size, false);
+            painter.Draw(limit, x + ((column - under.Width) / 2), nameTop + name.Height, size * Script);
+            painter.Draw(node.Argument, x + column + 2, painter.Aligned(y, box, argument), size);
+            return true;
+        }
         painter.Text(node.Name, x, painter.Aligned(y, box, name), size, false);
         painter.Draw(node.Argument, x + name.Width + 2, painter.Aligned(y, box, argument), size);
         return true;
@@ -258,7 +270,7 @@ internal sealed class NodePainter(FormulaPainter painter, double x, double y, do
         if (node.Upper is not null) painter.Draw(node.Upper, x + ((column - upper.Width) / 2), y, size * Script);
         painter.Text(node.Symbol, x + ((column - symbolWidth) / 2), y + upper.Height, symbolSize, false);
         if (node.Lower is not null) painter.Draw(node.Lower, x + ((column - lower.Width) / 2), y + upper.Height + symbolSize, size * Script);
-        painter.Draw(node.Body, x + column + 3, painter.Aligned(y, box, Measure(node.Body, size)), size);
+        painter.Draw(node.Body, x + column + 2 + (size * OperatorBearing), painter.Aligned(y, box, Measure(node.Body, size)), size);
         return true;
     }
 

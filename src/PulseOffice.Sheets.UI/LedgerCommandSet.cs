@@ -67,7 +67,8 @@ public abstract class LedgerCommandSet(IActiveSheetContext context)
             return change();
 
         var before = checkpoints.Capture(workbook);
-        var result = change();
+        var result = default(T)!;
+        engine.Batch(() => result = change());
         if (!applied(result))
         {
             checkpoints.Restore(engine, workbook, before);

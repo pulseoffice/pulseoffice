@@ -15,6 +15,8 @@ public sealed record FindRequest(string Query, string Replacement, IReadOnlySet<
     public string? Choice(string key) => Choices.TryGetValue(key, out var value) && value.Length > 0 ? value : null;
 }
 
+public sealed record FoundItem(string Place, string Value, object Key);
+
 public interface IFindReplaceTarget
 {
     IReadOnlyList<FindOption> Options { get; }
@@ -40,4 +42,12 @@ public interface IFindReplaceTarget
     bool SupportsFindPrevious => false;
 
     string FindPrevious(FindRequest request) => FindNext(request);
+
+    bool SupportsFindAll => false;
+
+    IReadOnlyList<FoundItem> FindAll(FindRequest request) => [];
+
+    void Reveal(FoundItem item)
+    {
+    }
 }

@@ -23,6 +23,8 @@ public sealed record MultipleOperationsResult(IReadOnlyDictionary<CellAddress, C
 public interface IMultipleOperations
 {
     MultipleOperationsResult Compute(CalculationEngine engine, int sheetIndex, MultipleOperationsRequest request);
+
+    IReadOnlyDictionary<CellAddress, string> Formulas(Worksheet sheet, MultipleOperationsRequest request);
 }
 
 public sealed class MultipleOperations : IMultipleOperations
@@ -128,6 +130,58 @@ public sealed class MultipleOperations : IMultipleOperations
             }
         }
     }
+
+    public IReadOnlyDictionary<CellAddress, string> Formulas(Worksheet sheet, MultipleOperationsRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(request);
+        var formulas = new Dictionary<CellAddress, string>();
+        if (!request.IsValid) return formulas;
+        var target = request.Target;
+        var corner = target.Start;
+
+        if (request.RowInput is { } rowInput && request.ColumnInput is { } columnInput)
+        {
+            var formula = Absolute(request.Formulas[0].Address);
+            for (var row = corner.Row + 1; row <= target.End.Row; row++)
+                for (var column = corner.Column + 1; column <= target.End.Column; column++)
+                    if (!sheet.GetValue(new CellAddress(row, corner.Column)).IsEmpty && !sheet.GetValue(new CellAddress(corner.Row, column)).IsEmpty)
+                        formulas[new CellAddress(row, column)] =
+                            $"=MULTIPLE.OPERATIONS({formula};{Absolute(columnInput.Address)};{LeftHeader(corner, row)};{Absolute(rowInput.Address)};{TopHeader(corner, column)})";
+            return formulas;
+        }
+
+        var input = Absolute((request.ColumnInput ?? request.RowInput!).Value.Address);
+        var byColumn = request.ColumnInput is not null;
+        for (var index = 0; index < request.Formulas.Count; index++)
+        {
+            var formula = Absolute(request.Formulas[index].Address);
+            if (byColumn)
+            {
+                var column = corner.Column + 1 + index;
+                if (column > target.End.Column) break;
+                for (var row = corner.Row; row <= target.End.Row; row++)
+                    if (!sheet.GetValue(new CellAddress(row, corner.Column)).IsEmpty)
+                        formulas[new CellAddress(row, column)] = $"=MULTIPLE.OPERATIONS({formula};{input};{LeftHeader(corner, row)})";
+            }
+            else
+            {
+                var row = corner.Row + 1 + index;
+                if (row > target.End.Row) break;
+                for (var column = corner.Column; column <= target.End.Column; column++)
+                    if (!sheet.GetValue(new CellAddress(corner.Row, column)).IsEmpty)
+                        formulas[new CellAddress(row, column)] = $"=MULTIPLE.OPERATIONS({formula};{input};{TopHeader(corner, column)})";
+            }
+        }
+
+        return formulas;
+    }
+
+    private string Absolute(CellAddress address) => address.ToA1(true, true);
+
+    private string LeftHeader(CellAddress corner, int row) => new CellAddress(row, corner.Column).ToA1(true, false);
+
+    private string TopHeader(CellAddress corner, int column) => new CellAddress(corner.Row, column).ToA1(false, true);
 
     private Cell? Save(CalculationEngine engine, SheetCell? cell) =>
         cell is null ? null : engine.Workbook.Sheets[cell.Value.SheetIndex][cell.Value.Address];

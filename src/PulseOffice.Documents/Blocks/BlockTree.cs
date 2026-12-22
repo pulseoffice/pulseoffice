@@ -45,7 +45,28 @@ public sealed class BlockTree : IBlockTree
         }
     }
 
-    public BlockLocation? Locate(BlockContainer root, string blockId) => Locate(root, blockId, []);
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<BlockContainer, Dictionary<string, BlockLocation>> _located = new();
+
+    public BlockLocation? Locate(BlockContainer root, string blockId)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        var known = _located.GetValue(root, _ => new Dictionary<string, BlockLocation>(StringComparer.Ordinal));
+        lock (known)
+        {
+            if (known.TryGetValue(blockId, out var cached) && Still(root, cached, blockId)) return cached;
+        }
+        var found = Locate(root, blockId, new List<int>());
+        lock (known)
+        {
+            if (found is null) known.Remove(blockId);
+            else known[blockId] = found;
+        }
+        return found;
+    }
+
+    private bool Still(BlockContainer root, BlockLocation location, string blockId) =>
+        location.Index < location.Container.Count && location.Container[location.Index].Id == blockId
+        && ReferenceEquals(Resolve(root, location.Path), location.Container[location.Index]);
 
     public Block? Resolve(BlockContainer root, BlockPath path)
     {
@@ -66,18 +87,24 @@ public sealed class BlockTree : IBlockTree
         return null;
     }
 
-    private BlockLocation? Locate(BlockContainer container, string blockId, IReadOnlyList<int> prefix)
+    private BlockLocation? Locate(BlockContainer container, string blockId, List<int> path)
     {
         for (var index = 0; index < container.Count; index++)
         {
             var block = container[index];
-            List<int> here = [.. prefix, index];
-            if (block.Id == blockId) return new BlockLocation(container, index, new BlockPath(here));
-            foreach (var nested in block.Accept(_nested))
+            path.Add(index);
+            if (block.Id == blockId) return new BlockLocation(container, index, new BlockPath([.. path]));
+            if (block is not ParagraphBlock)
             {
-                var found = Locate(nested.Container, blockId, [.. here, .. nested.Steps]);
-                if (found is not null) return found;
+                foreach (var nested in block.Accept(_nested))
+                {
+                    path.AddRange(nested.Steps);
+                    var found = Locate(nested.Container, blockId, path);
+                    if (found is not null) return found;
+                    path.RemoveRange(path.Count - nested.Steps.Count, nested.Steps.Count);
+                }
             }
+            path.RemoveAt(path.Count - 1);
         }
         return null;
     }

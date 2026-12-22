@@ -371,6 +371,21 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
     }, CancellationToken.None);
 
     [Fact]
+    public Task Round350_A_new_sparkline_scales_each_line_by_itself_and_shows_the_kinds_before_any_range() => headless.Session.Dispatch(() =>
+    {
+        var sheet = Workbook.CreateDefault().Sheets[0];
+        var view = new SparklineDialogView(sheet, string.Empty, new NoReferences(),
+            text => CellRange.TryParseA1(text, out var range) ? new SparklineSource(range, null) : null,
+            new SparklineDialogServices(new PulseOffice.Sheets.UI.SparklinePainter(), new SparklineData(), new GalleryNavigator()), _texts);
+
+        Assert.Equal(SparklineAxisBound.Individual, view.Minimum.Bound);
+        Assert.Equal(SparklineAxisBound.Individual, view.Maximum.Bound);
+        Assert.True(view.Points().IsEmpty);
+        Assert.False(view.ShownPoints().IsEmpty);
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Editing_a_sparkline_group_starts_from_its_options_and_returns_bounds_and_dates() => headless.Session.Dispatch(() =>
     {
         var workbook = Workbook.CreateDefault();

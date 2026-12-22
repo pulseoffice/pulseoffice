@@ -26,7 +26,8 @@ public sealed class FolioObjectActivation(
     IFontworkPrompt? fontworks = null,
     PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? format = null,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? parts = null,
-    PulseOffice.UI.Commands.IPackagedObjectActivation? packaged = null) : IFolioObjectActivation
+    PulseOffice.UI.Commands.IPackagedObjectActivation? packaged = null,
+    PulseOffice.UI.Controls.Formulas.IFormulaObjectRenderer? formulaSizes = null) : IFolioObjectActivation
 {
     public bool CanEditFormula(FolioEditor editor) => formulas is not null && !editor.ReadOnly() && Formula(editor) is not null;
 
@@ -35,7 +36,12 @@ public sealed class FolioObjectActivation(
         if (formulas is null || Formula(editor) is not { } formula) return false;
         if (await formulas.AskAsync(formula.Expression, "command.folio.object.editFormula.title", ct).ConfigureAwait(true) is not { } expression
             || expression == formula.Expression || !CanEditFormula(editor)) return false;
-        return objects.Replace(editor, value => value is FormulaObject current ? current with { Expression = expression } : value);
+        if (formulaSizes is null || objects.Selected(editor) is not { } placed)
+            return objects.Replace(editor, value => value is FormulaObject current ? current with { Expression = expression } : value);
+        var edited = formula with { Expression = expression };
+        var size = formulaSizes.NaturalSize(edited);
+        return objects.ReplaceContents(editor, new Dictionary<string, EmbeddedObject> { [placed.Id] = edited with { NaturalSize = size } },
+            new Dictionary<string, PulseOffice.Foundation.Units.DocumentSize> { [placed.Id] = size });
     }
 
     public bool CanEditFontwork(FolioEditor editor) => fontworks is not null && !editor.ReadOnly() && Fontwork(editor) is not null;

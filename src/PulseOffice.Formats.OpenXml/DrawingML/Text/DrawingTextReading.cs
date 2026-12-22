@@ -26,7 +26,7 @@ internal sealed class DrawingRunReader(IDrawingFieldTypes fields, LevelStyleRead
     public bool IsDistinct(TextRun run) =>
         run.Underline || run.Strikethrough || run.Baseline != TextBaseline.Normal || run.Field != TextFieldKind.None
         || run.DoubleUnderline || run.SmallCaps || run.Outline || run.Font is not null || run.Highlight is not null
-        || run.AsianFont is not null || run.Language is not null || run.AsianLanguage is not null || run.Hyperlink is not null;
+        || run.AsianFont is not null || run.Language is not null || run.AsianLanguage is not null || run.Hyperlink is not null || run.Case is not (null or TextCase.None);
 
     public TextRun Blank(D.EndParagraphRunProperties? end, LevelStyle inherited)
     {
@@ -40,6 +40,8 @@ internal sealed class DrawingRunReader(IDrawingFieldTypes fields, LevelStyleRead
             ColorRole = style.Color is null ? style.ColorRole : null,
             Font = style.ExplicitFont,
             MajorFont = style.IsMajorFont(false),
+            SmallCaps = style.Caps == "small",
+            Case = style.Caps == "all" ? TextCase.Upper : null,
         };
     }
 
@@ -56,7 +58,8 @@ internal sealed class DrawingRunReader(IDrawingFieldTypes fields, LevelStyleRead
             Italic = style.Italic ?? false,
             Underline = Raw(properties, "u") is { } underline && underline is not "none" and not "dbl",
             DoubleUnderline = Raw(properties, "u") == "dbl",
-            SmallCaps = Raw(properties, "cap") == "small",
+            SmallCaps = style.Caps == "small",
+            Case = style.Caps == "all" ? TextCase.Upper : null,
             Outline = properties?.GetFirstChild<D.Outline>() is not null,
             Strikethrough = Raw(properties, "strike") is "sngStrike" or "dblStrike",
             Highlight = colors.Read(properties?.GetFirstChild<D.Highlight>()),

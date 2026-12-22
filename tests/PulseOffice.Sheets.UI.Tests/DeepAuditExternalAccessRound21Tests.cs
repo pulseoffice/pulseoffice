@@ -13,7 +13,7 @@ public sealed class DeepAuditExternalAccessRound21Tests
     public async Task Webservice_does_not_reach_a_server_on_loopback()
     {
         using var server = new LocalHttpServer("secret");
-        using var access = new WebResourceAccess(new AllowingSettings(), new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier()));
+        using var access = new WebResourceAccess(new AllowingSettings(), new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier(), new PulseOffice.Foundation.Network.DirectConnection()));
 
         var text = await Task.Run(() => access.Fetch($"http://127.0.0.1:{server.Port}/admin"), TestContext.Current.CancellationToken);
 
@@ -25,7 +25,7 @@ public sealed class DeepAuditExternalAccessRound21Tests
     public async Task Webservice_does_not_reach_loopback_through_a_host_name()
     {
         using var server = new LocalHttpServer("secret");
-        using var access = new WebResourceAccess(new AllowingSettings(), new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier()));
+        using var access = new WebResourceAccess(new AllowingSettings(), new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier(), new PulseOffice.Foundation.Network.DirectConnection()));
 
         var text = await Task.Run(() => access.Fetch($"http://localhost:{server.Port}/admin"), TestContext.Current.CancellationToken);
 
@@ -36,7 +36,7 @@ public sealed class DeepAuditExternalAccessRound21Tests
     [Fact]
     public async Task External_data_refuses_a_network_share()
     {
-        using var fetcher = new ExternalDataFetcher(new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier()), new PulseOffice.Foundation.Network.NetworkSharePaths());
+        using var fetcher = new ExternalDataFetcher(new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier(), new PulseOffice.Foundation.Network.DirectConnection()), new PulseOffice.Foundation.Network.NetworkSharePaths());
 
         Assert.IsType<UnauthorizedAccessException>(await Record.ExceptionAsync(() => fetcher.FetchAsync(@"\\attacker.example\share\data.csv", null, TestContext.Current.CancellationToken)));
         Assert.IsType<UnauthorizedAccessException>(await Record.ExceptionAsync(() => fetcher.FetchAsync("file://attacker.example/share/data.csv", null, TestContext.Current.CancellationToken)));
@@ -46,7 +46,7 @@ public sealed class DeepAuditExternalAccessRound21Tests
     [Fact]
     public async Task External_data_does_not_reach_the_cloud_metadata_address()
     {
-        using var fetcher = new ExternalDataFetcher(new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier()), new PulseOffice.Foundation.Network.NetworkSharePaths());
+        using var fetcher = new ExternalDataFetcher(new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier(), new PulseOffice.Foundation.Network.DirectConnection()), new PulseOffice.Foundation.Network.NetworkSharePaths());
 
         var refused = await Record.ExceptionAsync(() => fetcher.FetchAsync("http://169.254.169.254/latest/meta-data/", null, TestContext.Current.CancellationToken));
 
@@ -58,7 +58,7 @@ public sealed class DeepAuditExternalAccessRound21Tests
     public async Task External_data_still_reaches_a_server_on_loopback_chosen_by_the_user()
     {
         using var server = new LocalHttpServer("a;b");
-        using var fetcher = new ExternalDataFetcher(new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier()), new PulseOffice.Foundation.Network.NetworkSharePaths());
+        using var fetcher = new ExternalDataFetcher(new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier(), new PulseOffice.Foundation.Network.DirectConnection()), new PulseOffice.Foundation.Network.NetworkSharePaths());
 
         Assert.Equal("a;b", await fetcher.FetchAsync($"http://127.0.0.1:{server.Port}/data.csv", null, TestContext.Current.CancellationToken));
     }

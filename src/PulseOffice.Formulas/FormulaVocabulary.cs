@@ -17,6 +17,8 @@ public interface IFormulaVocabulary
     IReadOnlyDictionary<string, string> StarMathNames { get; }
 
     IReadOnlyDictionary<string, string> CompoundOperators { get; }
+
+    IReadOnlySet<string> LimitFunctions { get; }
 }
 
 public sealed class FormulaVocabulary : IFormulaVocabulary
@@ -66,6 +68,7 @@ public sealed class FormulaVocabulary : IFormulaVocabulary
     public IReadOnlyDictionary<string, string> CompoundOperators { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["<="] = "≤", [">="] = "≥", ["<>"] = "≠", ["+-"] = "±", ["-+"] = "∓", ["<<"] = "≪", [">>"] = "≫",
+        ["->"] = "→", ["=>"] = "⇒", ["!="] = "≠",
     };
 
     public IReadOnlyDictionary<string, string> LargeOperators { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -84,7 +87,12 @@ public sealed class FormulaVocabulary : IFormulaVocabulary
     {
         "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan",
         "sinh", "cosh", "tanh", "ln", "log", "exp", "abs", "det", "lim", "max", "min",
-        "gcd", "deg", "dim", "ker", "sup", "inf", "mod",
+        "gcd", "deg", "dim", "ker", "sup", "inf", "mod", "liminf", "limsup",
+    };
+
+    public IReadOnlySet<string> LimitFunctions { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "lim", "max", "min", "sup", "inf", "liminf", "limsup",
     };
 
     public IReadOnlySet<string> Constructs { get; } = new HashSet<string>(StringComparer.Ordinal)

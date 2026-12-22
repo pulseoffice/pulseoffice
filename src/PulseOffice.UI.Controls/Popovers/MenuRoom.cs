@@ -56,6 +56,15 @@ public sealed class MenuRoom : IMenuRoom
     private void LimitContext(ContextMenu menu)
     {
         var target = menu.PlacementTarget ?? menu.Parent as Control;
-        if (target is not null) menu.MaxHeight = Within(target);
+        if (target is null) return;
+        menu.MaxHeight = Math.Min(Within(target), FromTop(menu));
+    }
+
+    public double FromTop(Control opened)
+    {
+        ArgumentNullException.ThrowIfNull(opened);
+        if (TopLevel.GetTopLevel(opened) is not { } host || host.Screens?.ScreenFromVisual(host) is not { } screen) return double.PositiveInfinity;
+        var top = host.PointToScreen(new Point(0, 0));
+        return Math.Max(0, (screen.WorkingArea.Bottom - top.Y) / host.RenderScaling - Edge);
     }
 }

@@ -73,7 +73,7 @@ public sealed class MathNodes
 
         public override IEnumerable<MathNode> VisitFenced(MathFenced node) => [node.Content];
 
-        public override IEnumerable<MathNode> VisitFunction(MathFunction node) => [node.Argument];
+        public override IEnumerable<MathNode> VisitFunction(MathFunction node) => new[] { node.Limit, node.Argument }.OfType<MathNode>();
 
         public override IEnumerable<MathNode> VisitLargeOperator(MathLargeOperator node) =>
             new[] { node.Lower, node.Upper, node.Body }.OfType<MathNode>();

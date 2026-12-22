@@ -24,7 +24,7 @@ public interface IAgentWorkspace
 
     Task<AgentDocumentInfo> SaveAsAsync(string documentId, string path, CancellationToken ct);
 
-    Task<string> ExportAsync(string documentId, string path, CancellationToken ct);
+    Task<AgentExport> ExportAsync(string documentId, string path, CancellationToken ct);
 
     Task<IReadOnlyList<string>> ExportFormatsAsync(string documentId, CancellationToken ct);
 
@@ -33,7 +33,12 @@ public interface IAgentWorkspace
     Task<AgentRendering> RenderAsync(AgentTarget target, int page, string? range, int width, CancellationToken ct);
 }
 
-public sealed record AgentCommandInfo(string Id, string Title, string? Description, string? Category, string? CategoryKey, ModuleKind Module, bool IsEnabled, bool OutsideHistory = false, bool RunsDocumentQueries = false);
+public sealed record AgentCommandInfo(string Id, string Title, string? Description, string? Category, string? CategoryKey, ModuleKind Module, bool IsEnabled, bool OutsideHistory = false, bool RunsDocumentQueries = false)
+{
+    public string? InterfaceTitle { get; init; }
+
+    public string ShownTitle => InterfaceTitle is { Length: > 0 } shown ? shown : Title;
+}
 
 public enum AgentCommandOutcome { Ran, NotFound, Disabled, Failed, Refused }
 
@@ -90,3 +95,7 @@ public sealed class AgentFileSystem : IAgentFileSystem
 {
     public bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
 }
+
+public sealed record AgentExportLoss(string Code, string Message);
+
+public sealed record AgentExport(string Path, IReadOnlyList<AgentExportLoss> Losses);

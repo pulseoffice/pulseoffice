@@ -46,6 +46,8 @@ public sealed record PaginationRequest(
 
     public Func<string, double> FrameInset { get; init; } = _ => 0;
 
+    public Func<string, PulseOffice.Documents.Styles.FrameProperties?> FrameLook { get; init; } = _ => null;
+
     public Func<string, double> FrameAlignment { get; init; } = _ => 0;
 
     public Func<string, double> FrameTurn { get; init; } = _ => 0;

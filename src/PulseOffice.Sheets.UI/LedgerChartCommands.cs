@@ -53,7 +53,7 @@ public sealed class LedgerChartCommands(
             IconKey = "ledger.chart.gallery",
             MenuPath = "insert/chart",
             Surface = CommandSurface.Common,
-            RequiredSelection = SelectionKind.CellRange,
+            RequiredSelection = SelectionKind.CellRange | SelectionKind.PivotTable,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => formatting.CanFormat,
             Execute = (_, ct) => InsertFromChartGalleryAsync(ct),
@@ -140,7 +140,7 @@ public sealed class LedgerChartCommands(
         MenuPath = "insert/chart",
         Surface = CommandSurface.Common,
         RequiredState = DocumentState.DocumentOpen,
-        RequiredSelection = SelectionKind.CellRange,
+        RequiredSelection = SelectionKind.CellRange | SelectionKind.PivotTable,
         ForbiddenState = DocumentState.ReadOnly,
         EnabledWhen = _ => formatting.CanFormat,
         Execute = (_, _) =>
@@ -157,9 +157,29 @@ public sealed class LedgerChartCommands(
         InsertChart(draft with { ChartTitle = named });
     }
 
+    private ChartDefinition? PivotDraft(ChartType type)
+    {
+        if (Context.Workbook is not { } workbook) return null;
+        var sheet = workbook.Sheets[Context.SheetIndex].Name;
+        if (workbook.Pivots.FirstOrDefault(pivot => pivot.DestinationSheet == sheet && pivot.OutputRange is { } output && output.Contains(Context.Selection.Start))
+            is not { OutputRange: { } range } chosen) return null;
+        var format = workbook.Sheets.SelectMany(each => each.Objects)
+            .Select(item => item.Content is ChartDefinition { PivotSource: { } link } ? link.FormatId + 1 : 0)
+            .DefaultIfEmpty(0).Max();
+        return new ChartDefinition
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Type = type,
+            SourceSheet = chosen.DestinationSheet,
+            SourceRange = range.ToString(),
+            PivotSource = new ChartPivotSource(chosen.Name) { FormatId = format },
+        };
+    }
+
     private ChartDefinition? Draft(ChartType type)
     {
         if (Context.Workbook is not { } workbook) return null;
+        if (PivotDraft(type) is { } pivotChart) return pivotChart;
 
         var sheet = workbook.Sheets[Context.SheetIndex];
         var layout = _selectionShape.Detect(sheet, Context.Selection).For(type);

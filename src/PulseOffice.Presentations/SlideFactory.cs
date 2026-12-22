@@ -24,14 +24,16 @@ public sealed class SlideFactory : ISlideFactory
         var slide = new Slide(id, template.Kind) { LayoutId = template.Id };
 
         var order = 0;
-        foreach (var placeholder in template.Placeholders)
+        for (var index = 0; index < template.Placeholders.Count; index++)
         {
+            var placeholder = template.Placeholders[index];
+            if (placeholder.IsChrome) continue;
             slide.Add(new TextElement
             {
                 Id = $"{id}.{placeholder.Role.ToString().ToLowerInvariant()}{order}",
                 Bounds = placeholder.Bounds,
                 ZOrder = order,
-                Text = new RichText(placeholder.Role, [placeholder.Seed]) { Frame = placeholder.Frame },
+                Text = new RichText(placeholder.Role, [placeholder.Seed]) { Frame = placeholder.Frame, Slot = template.SlotAt(index) },
             });
             order++;
         }
@@ -138,7 +140,7 @@ public sealed class SlideFactory : ISlideFactory
             if (element is TextElement placeholder && waiting.TryGetValue(placeholder.Text.Role, out var queue) && queue.TryDequeue(out var existing))
             {
                 taken.Add(existing.Id);
-                var moved = placeholder with { Id = existing.Id, Text = existing.Text with { Frame = placeholder.Text.Frame } };
+                var moved = placeholder with { Id = existing.Id, Text = existing.Text with { Frame = placeholder.Text.Frame, Slot = placeholder.Text.Slot } };
                 placed[existing.Id] = moved;
                 continue;
             }
@@ -152,7 +154,7 @@ public sealed class SlideFactory : ISlideFactory
         {
             if (placed.ContainsKey(element.Id) || !Survives(element) || !taken.Add(element.Id)) continue;
             order.Add(element is TextElement { Text.Role: not PlaceholderRole.Free } orphan
-                ? orphan with { Text = orphan.Text with { Role = PlaceholderRole.Free } }
+                ? orphan with { Text = orphan.Text with { Role = PlaceholderRole.Free, Slot = null } }
                 : element);
         }
         foreach (var element in order) target.Add(element);

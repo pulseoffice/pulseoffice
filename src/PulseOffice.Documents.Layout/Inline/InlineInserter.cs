@@ -64,7 +64,8 @@ public sealed class InlineInserter(ITextMeasurer measurer, IRunFonts fonts) : II
         }
         if (item.Kind == InlineKind.Deleted)
         {
-            var struck = run.Style with { Strikethrough = !item.Moved, DoubleStrikethrough = item.Moved, Underline = item.Underlined, Color = item.Ink ?? run.Style.Color, FontSize = run.Style.FontSize ?? run.Font.Size };
+            var own = item.Style is { } removed ? removed with { Font = removed.Font ?? run.Style.Font, FontSize = removed.FontSize ?? run.Style.FontSize } : run.Style;
+            var struck = own with { Strikethrough = !item.Moved, DoubleStrikethrough = item.Moved, Underline = item.Underlined, Color = item.Ink ?? own.Color, FontSize = own.FontSize ?? run.Font.Size };
             var face = fonts.FontOf(struck, run.Font.Family);
             var measured = measurer.Metrics(face);
             return new InlineGlyph(item.Kind, item.Id, item.Text, face, measurer.Advances(face, item.Text), measured.Ascent + measured.LineGap, measured.Descent, fonts.ShiftOf(struck)) { Style = struck };

@@ -141,13 +141,13 @@ internal sealed class RunCommandTool(IAgentCommands commands, IAgentCommandPolic
             throw new AgentArgumentException(
                 $"The command '{command.Id}' needs the '{policy.AccessOf(command).ToString().ToLowerInvariant()}' permission, " +
                 $"but PulseOffice allows only '{preferences.Level.ToString().ToLowerInvariant()}'.");
-        return policy.ConfirmationOf(command) is { } kind ? new AgentConfirmationNeed(kind, $"{command.Title} ({command.Id})") : null;
+        return policy.ConfirmationOf(command) is { } kind ? new AgentConfirmationNeed(kind, $"{command.ShownTitle} ({command.Id})") : null;
     }
 
     public override async Task<AgentToolResult> InvokeAsync(AgentArguments arguments, CancellationToken ct)
     {
         var command = await FindAsync(arguments.Text("id"), ct).ConfigureAwait(true);
-        var run = await commands.RunAsync(command.Id, command.Title, ct).ConfigureAwait(true);
+        var run = await commands.RunAsync(command.Id, command.ShownTitle, ct).ConfigureAwait(true);
         return run.Outcome switch
         {
             AgentCommandOutcome.Ran => AgentToolResult.Text(run.Reason is { Length: > 0 } said ? $"Ran {command.Id}: {said}" : $"Ran {command.Id}."),

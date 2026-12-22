@@ -33,11 +33,15 @@ public sealed class FindPanelView : UserControl
     private readonly ToggleButton _unfold;
     private readonly Button _replace;
     private readonly Button _replaceAll;
+    private readonly Button _findAll;
+    private readonly ListBox _found;
     private readonly StackPanel _replaceRow;
     private readonly StackPanel _options;
     private readonly FindChoicesGrid _choices;
     private readonly TextBlock _summary;
     private readonly List<(FindOption Option, CheckBox Box)> _boxes = [];
+    private readonly Avalonia.Threading.DispatcherTimer _typing;
+    private bool _settingQuery;
 
     public FindPanelView(
         IFindPanelSource source, ITextCatalog texts,
@@ -59,6 +63,14 @@ public sealed class FindPanelView : UserControl
         var previous = new Button { Content = texts["find.previous"] };
         var next = new Button { Content = texts["find.next"] };
         next.Classes.Add("dialogPrimary");
+        _findAll = new Button { Content = texts["find.all"] };
+        _findAll.Click += (_, _) => FindAll();
+        _found = new ListBox { IsVisible = false, SelectionMode = SelectionMode.Single }.Sized(ListBox.MaxHeightProperty, m => m.Scaled(240));
+        Avalonia.Automation.AutomationProperties.SetName(_found, texts["find.all"]);
+        _found.SelectionChanged += (_, _) =>
+        {
+            if (_found.SelectedItem is ListBoxItem { Tag: FoundItem item }) _source.Target()?.Reveal(item);
+        };
         _unfold = new ToggleButton { Content = texts["find.panel.replace"], IsChecked = replaceUnfolded };
         Avalonia.Automation.AutomationProperties.SetName(_unfold, texts["find.panel.replace"]);
         _replace = new Button { Content = texts["find.replace"] };
@@ -69,10 +81,18 @@ public sealed class FindPanelView : UserControl
         _replace.Click += (_, _) => Replace();
         _replaceAll.Click += (_, _) => ReplaceAll();
 
+        _typing = new Avalonia.Threading.DispatcherTimer { Interval = TypingPause };
+        _typing.Tick += (_, _) => Refresh();
         _query.TextChanged += (_, _) =>
         {
             queryChanged?.Invoke(_query.Text ?? string.Empty);
-            Refresh();
+            if (_settingQuery || TypingPause <= TimeSpan.Zero)
+            {
+                Refresh();
+                return;
+            }
+            _typing.Stop();
+            _typing.Start();
         };
         _query.KeyDown += (_, e) =>
         {
@@ -103,21 +123,37 @@ public sealed class FindPanelView : UserControl
             Children =
             {
                 _query,
-                new WrapPanel { Orientation = Orientation.Horizontal, Children = { previous, next, _unfold } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
+                new WrapPanel { Orientation = Orientation.Horizontal, Children = { previous, next, _findAll, _unfold } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
                 _replaceRow,
                 _options,
                 _choices,
                 _summary,
+                _found,
             },
         }
             .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
             .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium)));
     }
 
+    public static TimeSpan TypingPause { get; } = TimeSpan.FromMilliseconds(150);
+
+    public bool RefreshPending => _typing.IsEnabled;
+
     public string Query
     {
         get => _query.Text ?? string.Empty;
-        set => _query.Text = value;
+        set
+        {
+            _settingQuery = true;
+            try
+            {
+                _query.Text = value;
+            }
+            finally
+            {
+                _settingQuery = false;
+            }
+        }
     }
 
     public string Replacement
@@ -146,16 +182,18 @@ public sealed class FindPanelView : UserControl
         _source.Changed += OnSourceChanged;
         Rebuild();
         _query.Focus();
+        var shown = _query.Text;
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             _query.Focus();
-            _query.SelectAll();
+            if (_query.Text == shown) _query.SelectAll();
         }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _source.Changed -= OnSourceChanged;
+        _typing.Stop();
         _source.ClearHighlights();
         base.OnDetachedFromVisualTree(e);
     }
@@ -183,11 +221,13 @@ public sealed class FindPanelView : UserControl
         _replace.IsVisible = target?.SupportsReplace ?? false;
         _replace.IsEnabled = writable;
         _replaceAll.IsEnabled = writable;
+        _findAll.IsVisible = target?.SupportsFindAll ?? false;
         Refresh();
     }
 
     public void Refresh()
     {
+        _typing.Stop();
         var request = Request();
         if (_source.Target() is not { } target || !Searchable(request))
         {
@@ -201,10 +241,29 @@ public sealed class FindPanelView : UserControl
 
     public void Go(bool backwards)
     {
+        if (_typing.IsEnabled) Refresh();
         var request = Request();
         if (!Searchable(request) || _source.Target() is not { } target) return;
         _summary.Text = backwards && target.SupportsFindPrevious ? target.FindPrevious(request) : target.FindNext(request);
         if (_summary.Text.Length == 0) _summary.Text = target.Summarize(request) ?? string.Empty;
+    }
+
+    public IReadOnlyList<FoundItem> Found => [.. _found.Items.OfType<ListBoxItem>().Select(row => row.Tag).OfType<FoundItem>()];
+
+    public void FindAll()
+    {
+        var request = Request();
+        _found.Items.Clear();
+        if (!Searchable(request) || _source.Target() is not { SupportsFindAll: true } target)
+        {
+            _found.IsVisible = false;
+            return;
+        }
+
+        foreach (var item in target.FindAll(request))
+            _found.Items.Add(new ListBoxItem { Content = item.Place + "   " + item.Value, Tag = item });
+        _found.IsVisible = _found.Items.Count > 0;
+        _summary.Text = target.Summarize(request) ?? string.Empty;
     }
 
     public void Replace()

@@ -25,7 +25,7 @@ public sealed class ShellPasswordCommandsTests : IDisposable
         public Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct) =>
             Task.FromResult<SecretKeyAnswer?>(null);
 
-        public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct) =>
+        public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, OpenPgpKeyProblem problem, CancellationToken ct) =>
             Task.FromResult<ProtectionRequest?>(new PasswordRequest(Password));
 
         public string? Password { get; init; } = "segreto";
@@ -72,7 +72,7 @@ public sealed class ShellPasswordCommandsTests : IDisposable
         var openPgp = new BouncyCastleOpenPgp();
         var gate = new DocumentPasswordGate(new OdfPackageEncryption(), new PulseOffice.Formats.Packaging.Encryption.Ooxml.OoxmlPackageEncryption(new PulseOffice.Formats.Packaging.Encryption.Ooxml.CompoundFile()), new AskForPassword { Password = password }, openPgp, new OpenPgpProtectionFactory(openPgp), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentPasswordGate>.Instance);
         var saver = new PlainSaver();
-        var commands = new ShellPasswordCommands(workspace, [saver], new DocumentFileServices([]), unencrypted, gate, status, new TextCatalog(UiLanguage.Italian));
+        var commands = new ShellPasswordCommands(workspace, [saver], new DocumentFileServices([]), unencrypted, gate, new DocumentFormatFamily(new FixedDefaultSaveFormat(false)), status, new TextCatalog(UiLanguage.Italian));
         return (document, saver, history, commands.GetCommands().Single());
     }
 

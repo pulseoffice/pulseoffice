@@ -170,3 +170,37 @@ public sealed class Round346ChartTitleTests
         Assert.Equal(expected, ((PulseOffice.Charts.ChartDefinition)inserted.Content).ChartTitle);
     }
 }
+
+public sealed class Round350PivotChartTests
+{
+    [Fact]
+    public async Task A_chart_inserted_from_a_pivot_cell_is_a_pivot_chart_over_its_output()
+    {
+        var workbook = Workbook.CreateDefault();
+        workbook.Pivots.Add(new PulseOffice.Sheets.Pivot.PivotDefinition
+        {
+            Id = "p1",
+            Name = "Sales",
+            SourceSheet = workbook.Sheets[0].Name,
+            SourceRange = new CellRange(new CellAddress(0, 0), new CellAddress(3, 1)),
+            DestinationSheet = workbook.Sheets[0].Name,
+            Destination = new CellAddress(0, 5),
+            OutputRange = new CellRange(new CellAddress(0, 5), new CellAddress(4, 6)),
+            Fields = [],
+        });
+        var insertion = GuiBatteryLinuxLTests.Answered<ISheetImageInsertion>();
+        var commands = new LedgerChartCommands(GuiBatteryLinuxLTests.Fake<ISheetFormattingService>(),
+            GuiBatteryLinuxLTests.Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(1, 5), new CellAddress(1, 5)))),
+            GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), insertion, GuiBatteryLinuxLTests.Fake<IChartPicker>(),
+            GuiBatteryLinuxLTests.Fake<Charts.IChartSettingsMapper>(), GuiBatteryLinuxLTests.Fake<Engine.Operations.IChartDataExtractor>(),
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
+        var column = commands.GetCommands().Single(command => command.Id.Value == "ledger.chart.column");
+
+        await column.Execute(null!, CancellationToken.None);
+
+        Assert.True(column.RequiredSelection.HasFlag(PulseOffice.UI.Commands.SelectionKind.PivotTable));
+        var chart = (PulseOffice.Charts.ChartDefinition)((PlacedObject)((GuiBatteryLinuxLTests.Answering)(object)insertion).Log.Single(call => call.Method == "Insert").Arguments[0]!).Content;
+        Assert.Equal("Sales", chart.PivotSource?.PivotName);
+        Assert.Equal("F1:G5", chart.SourceRange);
+    }
+}

@@ -76,6 +76,24 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
 
     public event Action<Worksheet, CellAddress>? CellContentChanged;
 
+    public event Action? BulkChangeStarted;
+
+    public event Action? BulkChangeEnded;
+
+    public void InBulk(Action write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        BulkChangeStarted?.Invoke();
+        try
+        {
+            write();
+        }
+        finally
+        {
+            BulkChangeEnded?.Invoke();
+        }
+    }
+
     private Worksheet Attach(Worksheet sheet)
     {
         sheet.ContentChanged -= Relay;

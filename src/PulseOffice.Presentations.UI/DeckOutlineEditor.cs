@@ -89,6 +89,47 @@ public sealed class OutlineLineBreak
     }
 }
 
+public sealed class OutlineLevelShift
+{
+    private const string BodyIndent = "    ";
+
+    public (string Text, int Start, int End) Shift(string text, int selectionStart, int selectionEnd, bool demote)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var (from, to) = (Math.Clamp(Math.Min(selectionStart, selectionEnd), 0, text.Length), Math.Clamp(Math.Max(selectionStart, selectionEnd), 0, text.Length));
+        var first = from > 0 && text.LastIndexOf('\n', from - 1) is var before && before >= 0 ? before + 1 : 0;
+        var last = to > from && to > 0 && text[to - 1] == '\n' ? to - 1 : to;
+        var lineEnd = text.IndexOf('\n', last) is var after && after >= 0 ? after : text.Length;
+        var lines = text[first..lineEnd].Split('\n');
+        var (start, end) = (from, to);
+        var offset = first;
+        for (var index = 0; index < lines.Length; index++)
+        {
+            var line = lines[index];
+            var delta = 0;
+            if (demote)
+            {
+                lines[index] = "\t" + line;
+                delta = 1;
+            }
+            else if (line.StartsWith('\t'))
+            {
+                lines[index] = line[1..];
+                delta = -1;
+            }
+            else if (line.StartsWith(BodyIndent, StringComparison.Ordinal))
+            {
+                lines[index] = line[BodyIndent.Length..];
+                delta = -BodyIndent.Length;
+            }
+            if (start >= offset) start = Math.Max(offset, start + delta);
+            if (end >= offset) end = Math.Max(offset, end + delta);
+            offset += lines[index].Length + 1;
+        }
+        return (text[..first] + string.Join('\n', lines) + text[lineEnd..], start, end);
+    }
+}
+
 public sealed class OutlineTextPresenter : TextPresenter
 {
     private const double TitleScale = 1.15;
@@ -167,6 +208,8 @@ public sealed class DeckOutlineEditor : TextBox
 
     private readonly OutlineLineBreak _lineBreak = new();
 
+    private readonly OutlineLevelShift _levels = new();
+
     protected override Type StyleKeyOverride => typeof(TextBox);
 
     protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e)
@@ -179,12 +222,23 @@ public sealed class DeckOutlineEditor : TextBox
             e.Handled = true;
             return;
         }
+        if (e.Key == Avalonia.Input.Key.Tab && e.KeyModifiers is Avalonia.Input.KeyModifiers.None or Avalonia.Input.KeyModifiers.Shift && !IsReadOnly)
+        {
+            var (text, start, end) = _levels.Shift(Text ?? string.Empty, SelectionStart, SelectionEnd, e.KeyModifiers == Avalonia.Input.KeyModifiers.None);
+            Text = text;
+            SelectionStart = start;
+            SelectionEnd = end;
+            CaretIndex = end;
+            e.Handled = true;
+            return;
+        }
         base.OnKeyDown(e);
     }
 
     public DeckOutlineEditor(string name)
     {
         AcceptsReturn = true;
+        AcceptsTab = true;
         TextWrapping = TextWrapping.Wrap;
         this.Sized(DeckOutlineEditor.FontSizeProperty, m => m.FontSize + 1);
         MaxWidth = ReadableWidth;

@@ -106,8 +106,14 @@ public sealed class DocumentLayoutEngine(
     private double Inset(TextDocument document, AnchoredObject item)
     {
         if (item.Content is EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape }) return shape.Style.Text.Inset.ToPoints();
-        var frame = resolver.ResolveFrameStyle(document.Styles, item.StyleName);
+        var frame = Look(document, item);
         return (frame.Padding ?? 0) + (frame.BorderWidth ?? 0);
+    }
+
+    private PulseOffice.Documents.Styles.FrameProperties Look(TextDocument document, AnchoredObject item)
+    {
+        var frame = resolver.ResolveFrameStyle(document.Styles, item.StyleName);
+        return item.Content is TextBoxContent { Look: { } look } ? look.Over(frame) : frame;
     }
 
     public DocumentLayout Relayout(TextDocument document, DocumentLayout previous)
@@ -225,6 +231,7 @@ public sealed class DocumentLayoutEngine(
             PageCount = Text(count),
             PageNumber = (style, number) => numbers.Render(numbers.FormatOf(document.Styles, style), number),
             FrameInset = id => document.Objects.Find(id) is { } item ? Inset(document, item) : 0,
+            FrameLook = id => document.Objects.Find(id) is { Content: TextBoxContent } item ? Look(document, item) : null,
             FrameMargins = (id, width, height) => document.Objects.Find(id) is { Content: EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } } ? area.Margins(shape, width, height) : PulseOffice.Drawing.Shapes.ShapeTextMargins.None,
             FrameAlignment = id => document.Objects.Find(id) is { Content: EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } } ? Alignment(shape) : 0,
             FrameTurn = id => document.Objects.Find(id) is { Content: EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } } ? shape.Style.Text.Layout.FlowDegrees : 0,

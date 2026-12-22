@@ -16,7 +16,7 @@ public sealed class GitHubReleaseFeed(IOutboundHttpClients clients, IUpdateEndpo
 
     public async Task<ReleaseInfo?> LatestAsync(CancellationToken ct)
     {
-        using var client = clients.Create(OutboundAudience.DocumentContent, Timeout);
+        using var client = clients.Create(OutboundAudience.ApplicationUpdate, Timeout);
         using var request = new HttpRequestMessage(HttpMethod.Get, endpoints.LatestRelease);
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("PulseOffice-Updater", "1"));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));

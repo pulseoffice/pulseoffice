@@ -63,11 +63,11 @@ public interface IPageSurfaceFactory
 
 public sealed class PageSurfaceFactory(
     IRunPainting runs, PulseOffice.UI.Embedding.IContentPainter painter, IEmbeddedRasterizer rasterizer, PulseOffice.Drawing.Printing.IObjectPathBuilder paths,
-    PulseOffice.UI.Controls.Shapes.IShapeBrushes brushes) : IPageSurfaceFactory
+    PulseOffice.UI.Controls.Shapes.IShapeBrushes brushes, IEmbeddedVectorPainter vectors) : IPageSurfaceFactory
 {
     public IPageSurface Screen(DrawingContext context, string? language = null) => new DrawingSurface(context, runs, painter, language, brushes);
 
-    public IPageSurface Print(IPageCanvas canvas, string? language = null) => new CanvasSurface(canvas, rasterizer, paths, language);
+    public IPageSurface Print(IPageCanvas canvas, string? language = null) => new CanvasSurface(canvas, rasterizer, paths, language, vectors);
 }
 
 public sealed class DrawingSurface(DrawingContext context, IRunPainting runs, PulseOffice.UI.Embedding.IContentPainter painter, string? language = null,
@@ -138,7 +138,7 @@ public sealed class DrawingSurface(DrawingContext context, IRunPainting runs, Pu
     private IBrush Brush(uint argb) => new SolidColorBrush(Color.FromUInt32(argb));
 }
 
-public sealed class CanvasSurface(IPageCanvas canvas, IEmbeddedRasterizer rasterizer, PulseOffice.Drawing.Printing.IObjectPathBuilder paths, string? language = null) : IPageSurface
+public sealed class CanvasSurface(IPageCanvas canvas, IEmbeddedRasterizer rasterizer, PulseOffice.Drawing.Printing.IObjectPathBuilder paths, string? language = null, IEmbeddedVectorPainter? vectors = null) : IPageSurface
 {
     private readonly ObjectTurns _turns = new();
 
@@ -172,6 +172,7 @@ public sealed class CanvasSurface(IPageCanvas canvas, IEmbeddedRasterizer raster
             if (rotationDegrees == 0) paths.Paint(new PathlessCanvas(canvas), content, target);
             return;
         }
+        if (vectors?.Paint(canvas, content, bounds, transform, language) == true) return;
         if (rasterizer.Rasterize(content, bounds, transform, out var area, language) is { } image) canvas.DrawImage(image, Rect(area));
     }
 

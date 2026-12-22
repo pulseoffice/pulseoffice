@@ -18,7 +18,8 @@ internal sealed class OdtCharacterCodec(OdtMeasure measure, OdtLanguageTag langu
 
     public IEnumerable<XAttribute> Write(CharacterProperties properties)
     {
-        if (properties.Font is { } font) yield return new XAttribute(Style + "font-name", font);
+        if (properties.FontFace is { } font) yield return new XAttribute(Style + "font-name", font);
+        if (properties.ThemeFont is { } theme && theme.Face == properties.FontFace) yield return new XAttribute(Pt + "theme-font", theme.Major ? "major" : "minor");
         if (properties.FontSize is { } size) yield return new XAttribute(Fo + "font-size", measure.Points(size));
         if (properties.Bold is { } bold) yield return new XAttribute(Fo + "font-weight", bold ? "bold" : "normal");
         if (properties.Italic is { } italic) yield return new XAttribute(Fo + "font-style", italic ? "italic" : "normal");
@@ -84,6 +85,7 @@ internal sealed class OdtCharacterCodec(OdtMeasure measure, OdtLanguageTag langu
         return new CharacterReading(new CharacterProperties
         {
             Font = Font(properties, fontFaces),
+            ThemeFont = (string?)properties.Attribute(Pt + "theme-font") is { } slot && Font(properties, fontFaces) is { } face ? new ThemeFontSlot(slot == "major", face) : null,
             FontSize = relative is null ? measure.Points(sizeText) : null,
             Bold = Weight((string?)properties.Attribute(Fo + "font-weight")),
             Italic = (string?)properties.Attribute(Fo + "font-style") is { } style ? style is "italic" or "oblique" : null,
@@ -442,6 +444,7 @@ internal sealed class OdtFrameCodec(OdtMeasure measure) : OdtXml
         }
         if (look.BorderWidth is not null || look.BorderColor is not null)
             graphic.SetAttributeValue(Fo + "border", $"{measure.Points(look.BorderWidth ?? 0.5)} solid {measure.Hex(look.BorderColor ?? 0xFF000000)}");
+        if (look.Padding is { } padding) graphic.SetAttributeValue(Fo + "padding", measure.Points(padding));
     }
 
     public FrameProperties? ReadLook(XElement? graphic)
@@ -451,8 +454,9 @@ internal sealed class OdtFrameCodec(OdtMeasure measure) : OdtXml
         var fill = (string?)graphic.Attribute(Draw + "fill");
         var background = fill == "none" ? null : read.Background ?? (fill == "solid" ? measure.Color((string?)graphic.Attribute(Draw + "fill-color")) : null);
         var bordered = read.BorderWidth is > 0;
-        return background is null && !bordered ? null : new FrameProperties
+        return background is null && !bordered && read.Padding is null ? null : new FrameProperties
         {
+            Padding = read.Padding,
             Background = background,
             BorderWidth = bordered ? read.BorderWidth : null,
             BorderColor = bordered ? read.BorderColor : null,

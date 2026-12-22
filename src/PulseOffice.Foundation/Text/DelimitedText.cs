@@ -12,6 +12,8 @@ public sealed record DelimitedFormat
 
     public string OtherSeparators { get; init; } = string.Empty;
 
+    public bool AlwaysQuote { get; init; }
+
     public bool IsSeparator(char character) => character == Separator || OtherSeparators.Contains(character, StringComparison.Ordinal);
 
     public static readonly DelimitedFormat Comma = new() { Separator = ',' };
@@ -114,7 +116,8 @@ public sealed class DelimitedText : IDelimitedText
     {
         if (format.Quote is not { } quote) return field;
 
-        var needs = field.Contains(format.Separator, StringComparison.Ordinal)
+        var needs = format.AlwaysQuote
+            || field.Contains(format.Separator, StringComparison.Ordinal)
             || field.Contains(quote)
             || field.Contains('\n', StringComparison.Ordinal)
             || field.Contains('\r', StringComparison.Ordinal);

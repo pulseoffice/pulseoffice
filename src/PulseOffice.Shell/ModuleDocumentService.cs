@@ -187,8 +187,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
 
         if (!await context.SignedSave.ConfirmOverwriteAsync(target, ct).ConfigureAwait(true)) return;
+        if (await ConfigureWriterAsync(writer, target, false, ct).ConfigureAwait(true) is not { } configured) return;
 
-        await GuardedAsync(target, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(target, buffer, ct), document, target, Path.GetFileName(target), ct)).ConfigureAwait(true);
+        await GuardedAsync(target, () => WriteAndReportAsync(configured, model, buffer => context.Files.ReplaceAsync(target, buffer, ct), document, target, Path.GetFileName(target), ct)).ConfigureAwait(true);
     }
 
     public Task SaveAsAsync(OpenDocument document, CancellationToken ct = default) =>
@@ -235,8 +236,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
                 return false;
             }
             if (!await context.SignedSave.ConfirmOverwriteAsync(file.Path, ct).ConfigureAwait(true)) return false;
+            if (await ConfigureWriterAsync(writer, file.Path, !context.Unattended.IsActive, ct).ConfigureAwait(true) is not { } configured) return false;
 
-            return await GuardedAsync(file.Path, () => WriteAndReportAsync(writer, model, buffer => context.Files.WriteAsync(file, buffer, ct), document, file.Path, file.Name, ct, adopt)).ConfigureAwait(true);
+            return await GuardedAsync(file.Path, () => WriteAndReportAsync(configured, model, buffer => context.Files.WriteAsync(file, buffer, ct), document, file.Path, file.Name, ct, adopt)).ConfigureAwait(true);
         }
     }
 
@@ -261,8 +263,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             return false;
         }
         if (!await context.SignedSave.ConfirmOverwriteAsync(path, ct).ConfigureAwait(true)) return false;
+        if (await ConfigureWriterAsync(writer, path, false, ct).ConfigureAwait(true) is not { } configured) return false;
 
-        await GuardedAsync(path, () => WriteAndReportAsync(writer, model, buffer => context.Files.ReplaceAsync(path, buffer, ct), document, path, Path.GetFileName(path), ct)).ConfigureAwait(true);
+        await GuardedAsync(path, () => WriteAndReportAsync(configured, model, buffer => context.Files.ReplaceAsync(path, buffer, ct), document, path, Path.GetFileName(path), ct)).ConfigureAwait(true);
         return string.Equals(document.Path, path, StringComparison.Ordinal) && !document.IsModified;
     }
 
@@ -390,6 +393,9 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         ReportOpened(name, result.HasWarnings ? result.Diagnostics : []);
         Loaded(model);
     }
+
+    protected virtual Task<IModuleWriter<TModel>?> ConfigureWriterAsync(IModuleWriter<TModel> writer, string path, bool ask, CancellationToken ct) =>
+        Task.FromResult<IModuleWriter<TModel>?>(writer);
 
     protected virtual void Loaded(TModel model)
     {

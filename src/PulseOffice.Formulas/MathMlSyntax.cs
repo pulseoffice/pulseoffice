@@ -123,6 +123,12 @@ public sealed class MathMlSyntax : IMathMlSyntax
             && children[1].Value == "\u2061")
             return new MathFunction(children[0].Value, Node(children[2]));
 
+        if (children.Count == 3
+            && children[0] is { Name.LocalName: "munder" } under && under.Elements().ToList() is [{ Name.LocalName: "mi" } name, var limit]
+            && children[1].Name.LocalName == "mo"
+            && children[1].Value == "\u2061")
+            return new MathFunction(name.Value, Node(children[2]), Node(limit));
+
         if (children.Count == 2
             && children[0].Name.LocalName is "munder" or "mover" or "munderover"
             && Node(children[0]) is MathLargeOperator head)
@@ -171,7 +177,9 @@ internal sealed class MathMlWriter : MathNodeVisitor<XElement>
         new(Ns + "mfenced", new XAttribute("open", node.Open), new XAttribute("close", node.Close), Write(node.Content));
 
     public override XElement VisitFunction(MathFunction node) =>
-        new(Ns + "mrow", new XElement(Ns + "mi", node.Name), new XElement(Ns + "mo", "\u2061"), Write(node.Argument));
+        new(Ns + "mrow",
+            node.Limit is { } limit ? new XElement(Ns + "munder", new XElement(Ns + "mi", node.Name), Write(limit)) : new XElement(Ns + "mi", node.Name),
+            new XElement(Ns + "mo", "\u2061"), Write(node.Argument));
 
     public override XElement VisitLargeOperator(MathLargeOperator node)
     {

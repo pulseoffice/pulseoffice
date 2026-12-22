@@ -19016,3 +19016,146 @@ The join's test pass failed thirteen tests and one density shard. Root causes an
   two value columns has one series by rows, as in Excel, so the title test uses three data rows. Two tests had wrong
   inputs: the renaming test wrote the sheet of a name with a leading `$`, and the names-from-headers test passed a null
   names source, which the define command now uses.
+
+## Round 350 (2026-12-22)
+Fixes of audit round 350 (Ledger: large sheets, data tools, XLSX from generators, Spanish interface).
+- 350-1 (serious): bulk writes recalculated the dependants once per written cell, so sorting 100k rows froze the app.
+  `Workbook.InBulk` (and `Worksheet.InBulk`) raises `BulkChangeStarted`/`BulkChangeEnded`, which the engine turns into
+  one `Batch`; `CalculationEngine.Batch` is now built on it. Sort writes, the Ledger undo stack (`UndoStack` takes an
+  `IUndoApplication`; Ledger documents get `WorkbookUndoApplication`, so every undo and redo is one batch), sheet
+  snapshot restore (one full recalculation after the batch instead of per cell), checkpointed commands (remove
+  duplicates, XML and external imports and the rest of `Checkpointed`), paste, replace all, text to columns and the
+  advanced filter copy all write in one batch. Test `Round350SortRecalculationTests` counts one recalculation per sort,
+  undo and redo.
+- 350-2, 350-3: multiple operations writes `MULTIPLE.OPERATIONS` formulas in the shape the XLSX reader produces, so the
+  table follows its model; the formulas field starts from the selection's first row (or column for a row input) and the
+  summary counts the cells that will be written.
+- 350-4: not a defect of the code: the display has no Calibri nor Carlito, so Calibri falls back to wider digits
+  (57 px for seven digits in a 63 px column); with the metric-compatible font the number fits.
+- 350-5: `session.reopen.explanation.one` in the five languages.
+- 350-6, 350-7: the XLSX writer writes the workbook's Normal font as `fonts[0]` and converts column widths with it;
+  fonts without size or name inherit `fonts[0]` when read; built-in named styles carry Excel's `builtinId` both ways
+  (`XlsxBuiltInStyles`); a theme part is written (`XlsxThemeWriter`, accents of an applied theme, default font as
+  major and minor font; the format scheme is shared with PPTX through `OoxmlFormatScheme`); the theme dialog opens on
+  the theme the accent styles match.
+- 350-8: `CalculationSettings.InfersFormulaFormats` is off for workbooks read from XLSX, so a formula keeps the General
+  format the file stores, as in Excel.
+- 350-9: Ctrl+Home and Home go to the first scrolling row and column when panes are frozen.
+- 350-10: not reproduced on this build with Spanish and Italian layouts; a headless test drives Shift+Alt+0.
+- 350-11: Spanish shows `#N/A`; error messages after an entry use the interface language name.
+- 350-12: a logical value or error too wide for its column shows hashes instead of being cut on both sides.
+- 350-13: find messages use the interface's sheet separator; Consolidate suggests a real sheet and starts empty on a
+  single cell. The continental separator itself is queued for a user decision.
+- 350-14: a new sparkline group scales each sparkline by itself; the type tiles and preview show a sample before the
+  ranges are filled.
+- 350-15: the shared find panel has "Find all" (`IFindReplaceTarget.SupportsFindAll`, `FindAll`, `Reveal`), implemented
+  by Ledger; choosing a row selects the cell.
+- 350-16: a pivot value field inherits the source format only when every number of the column shares it.
+- 350-17: Insert > Chart and the chart buttons work in a pivot and create a pivot chart over its output.
+- 350-18: imports (XML source, external links, data provider) refuse destinations that overlap a pivot, split merged
+  cells or cut array formulas (`ExternalDataDestination`), ask before replacing filled cells, and do not propose a cell
+  inside a pivot.
+## Round 351 (2026-12-22): Folio fixes
+- PDF, print and mail merge draw formulas and charts as vectors: `EmbeddedVectorPainter` records the object's painter
+  and replays it through `DrawingReplay`, which now replays line, rectangle, polyline and path geometries too
+  (`GeometryReplay`); leftovers are rasterised at 4 px/pt (`EmbeddedRasterizer`, `EmbeddedObjectPicture`).
+- Formulas are inserted at their natural size (`IFormulaObjectRenderer.NaturalSize`) at the caret font size in Folio,
+  28 pt in Deck and 11 pt in Ledger; edits resize them; drawing fits the font to the frame. Syntax: `->`, `=>`, `!=`,
+  limit functions with `_` limits (`MathFunction.Limit`, OMML `limLow`, MathML `munder`), operator bearing after large
+  operators, unknown letter runs as italic variables, warning only near a known command; equation keywords in five
+  languages.
+- Typing in long documents: ribbon refresh coalesced after input, word tally incremental per paragraph, block lookup
+  cached and allocation-free (dotnet-trace on a 194-page file: UI-thread time for 59 keys 6.3 s to 2.4 s in Debug).
+  The shared find panel searches 150 ms after typing pauses.
+- Text boxes draw their border and background and keep DOCX/ODT inner padding; nested tables shrink to their cell;
+  tracked deletions keep their run format; index titles in the document language (`ITextCatalog.In`); thesaurus
+  meanings headed by their base word; bibliography persons in DOCX; `docProps/core.xml` and `app.xml`; more Word
+  built-in styles mapped to ours; theme fonts kept (`CharacterProperties.ThemeFont`, ODT `pt:theme-font`); default
+  column gap and docGrid pitch kept; labelled choice segments as wide as their label.
+- Left open (audit queue): ODT nested-table difference in the reference suite; display names of unmatched Word
+  built-in styles.
+- Tests (written, not run): Round351FolioExportTests, Round351WordTallyTests, Round351FolioLayoutTests,
+  Round351DocxTests, Round351FormulaTests, Round351ThesaurusStemTests, Round351FindAndReplayTests,
+  Round351BlockLookupTests.
+
+## Round 352 (2026-12-22)
+Deck fixes of audit round 352. Placeholder identity: `PlaceholderSlot` (Text.Rich: native kind, index, size,
+orientation) on `RichText` and `PlaceholderTemplate`; `SlideLayoutTemplate.SlotAt`/`SlotFor` derive the conventional
+index when a slot is missing, so built-in layouts and slides made from them agree; PPTX reads and writes type, idx, sz
+and orient on slides and layouts (layout dt/ftr/sldNum no longer become body placeholders; master chrome gets idx 2-4);
+`SlideFactory` skips date/footer/number templates; ODP keeps the slot in `urn:pulseoffice:presentation-master`
+attributes, maps chrome kinds to presentation:object and keeps empty graphic/chart/table/object placeholders. Built-in
+layouts a PPTX did not have are `Stock` and are written only when used or edited. Caps (`cap`, fo:text-transform) reach
+`TextRun.Case`, shape text draws it, and tinted scheme colours of list styles resolve to their shade. Slide tiles
+release their content far from the viewport. Outline Tab/Shift+Tab and subtitles; master view keeps the placeholder
+selection and has more text tools; Replace Fonts covers theme and master fonts; secondary selections show handles; album
+pictures go below the layout title, the album dialog adds pictures and shows uncropped thumbnails; mute disables the
+volume at once and the Multimedia tab has Mute and three volume levels; ODP notes pages keep a page-number frame and
+the first master its name. 352-4 was not a defect (the sample holds both paragraphs in the origin cell). Open items in
+docs/audit-queue.md, "Leftovers of round 352". Tests written, not run: Round352PlaceholderIdentityTests,
+Round352OdpPlaceholderTests, Round352DeckModelTests, Round352OutlineLevelTests, Round352ViewportReleaseTests,
+Round352FormatAndFrameTests, Round352DeckTests.
+## Round 353 (2026-12-22): cross-cutting fixes
+- CSV and TSV: the writer saves the workbook's active sheet (`Workbook.ActiveSheetIndex`), and CSV001 names that sheet. A
+  CSV or text file chosen with Save As opens a shared export prompt (`CsvExportPrompt`, on `FormPromptView`): separator,
+  language of numbers and dates, quotes only where needed or around every field (`DelimitedFormat.AlwaysQuote`), encoding
+  and the apostrophe guard against formula injection. Its defaults follow the spreadsheet locale (semicolon and decimal
+  comma where the decimal separator is a comma; tab for TSV, `CsvExportDefaults`); a plain Save reuses the options chosen
+  for that path in the session. The hook is `ModuleDocumentService.ConfigureWriterAsync`. Encoding and language lists are
+  shared with the import prompt through `ICsvChoiceLists`. A tab-separated writer is registered for `.tsv`, `.tab` and
+  `.txt`.
+- Agent export: `export_document` returns the fidelity losses of the chosen format (`IDocumentOperations.CheckFidelity`) and
+  a copy that could not keep its password; the formats it accepts and lists are those the module can write
+  (`IDocumentOperations.WritableExtensions`, plus PDF). Commands confirmed by the user and their history steps carry the
+  interface-language title (`AgentCommandInfo.InterfaceTitle`); recent operations name generated catalog tools by their
+  translated `api.<type>.<member>.title`. A void catalog call answers `true` like the boolean writers, an argument
+  mismatch no longer quotes the script engine's text, and document paths are always absolute.
+- Network: every outbound client honours the system proxy (`ISystemProxy`, `HttpClient.DefaultProxy`: environment
+  variables on Linux, system settings on Windows and macOS). Destination checks stay: connections made directly are
+  checked at connect time as before; a proxied request is checked by resolving its host before it is sent
+  (`ProxiedDestinationHandler`), which also follows redirects itself so that every hop is checked. The updater uses its
+  own audience, `OutboundAudience.ApplicationUpdate`.
+- OpenPGP recipients: the protection prompt is told whether they are allowed; `ShellPasswordCommands` decides from the
+  format the document will be saved in (its path, else its suggested extension, else the default save format; the native
+  format when the file cannot be encrypted), not from the title, which has no extension.
+- Screen readers: `IAccessibleSurface` and `AccessibleSurfacePeer` (UI.Controls) give the document surfaces a role and a
+  value pattern that follows the selection: the sheet grid (data grid; `Sheet!B3: shown value`), Folio's typing surface
+  (document; the paragraph at the caret or the selected text, beside the existing caret announcement) and Deck's slide
+  editor (pane; slide number and the text or description of the selected objects). Grid and slide editor get localized
+  names.
+- High contrast: accent fills are darkened until white text reaches 7:1, not 4.5:1.
+- Ledger context menu: held to the room between its top and the bottom of the screen's working area (`MenuRoom.FromTop`),
+  so it scrolls instead of running off the screen. Shift+F11 inserts a sheet. Command trails skip a group named like its
+  submenu ("Tools › Language", not "Tools › Language › Language").
+- Tests (written, not run): Round353CsvSheetTests, Round353CsvExportTests, Round353AgentTests, Round353ScriptResultTests,
+  Round353AgentToolTitlesTests, Round176AgentExportTests (updated, plus a Round353 case), Round353ProxyTests,
+  Round353PasswordTargetTests, Round353GridAutomationTests, Round353FolioAutomationTests, Round353SlideAutomationTests,
+  Round353HighContrastAccentTests, Round353MenuRoomTests, Round353InsertSheetShortcutTests, Round353BreadcrumbTests;
+  ToolTests, ProtectionPromptTests and Round349PromptTests adjusted to the new signatures.
+
+## Rounds 350-353 join: failing tests fixed at their causes (2026-12-22)
+
+The single test pass after joining rounds 350-353 failed 21 tests. Code defects fixed:
+- `TwipsPerCentimetre` redeclared in Ledger and Deck gallery commands: both use `Twip.PerCentimeter`.
+- `Round353AgentToolTitlesTests` joined the shared headless collection.
+- `IconChoiceGroup` (round 351-18) gave labelled segments the width of their whole label as minimum, so a long label
+  ("keyboard or remote only") stood 2 px out of a narrow `SegmentPanel` cell in Touch. The minimum is now the widest
+  word, as for column layouts; the label wraps instead of being cut (density sweep shards green).
+- XLSX default font (350-6): the writer took the default font from cell style 0, which is always the model default
+  (10 pt); fonts[0], the column-width metrics and the theme fonts now come from the Normal named style through one
+  `XlsxDefaultFont`, so a generator file keeps Calibri 11 and `<col width="18">`.
+- Theme fonts (351-17) existed only on styles; a run read with a theme font lost it silently. `ThemeFontSlot` moved to
+  Text.Rich, `TextRun.ThemeFont` carries it, `DirectFormatting` maps it both ways, `CharacterProperties.Over` keeps a
+  layer's own theme font, and ODT/DOCX write the slot's face when the run has no explicit font (`FontFace`).
+- PPTX reading dropped a single run carrying only a text case (352 all caps): `IsDistinct` counts the case.
+- Formula parser (351): letters split from a multi-letter word had no source spans; each letter records its own.
+Tests that encoded behaviour the rounds changed on purpose, updated:
+- XLSX now writes a theme part (350-7), so a scheme colour read back resolves to that theme's accent 2 (#ED7D31).
+- XLSX reading turns off inferred formula formats (350-8), a dialect setting like `BooleansAreNumbersInArrays`.
+- Word's "Quote" maps to our built-in quotation style (351-16): the linked-style test uses a custom name.
+- Pivot values inherit a source format only when every numeric cell shares it (350-16): the tests style whole columns.
+- Replace Fonts lists theme fonts too (352); the empty-frame boundary test allows the inserted frame's own border
+  (351-2); the master-view test finds the master toolbar's button (it has text, not an automation name); the Find all
+  test target stores the selection; the find debounce test lets the posted `TextChanged` run; the drawing replay test
+  moved to Documents.UI, whose headless session renders with Skia (platform geometry has no contour without it); the
+  English index title is "Table of contents".

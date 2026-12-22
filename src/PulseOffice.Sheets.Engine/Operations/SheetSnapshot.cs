@@ -124,7 +124,12 @@ public sealed class SheetSnapshots : ISheetSnapshots
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(snapshot);
+        engine.Batch(() => RestoreCore(engine, sheetIndex, snapshot));
+        engine.RecalculateAll();
+    }
 
+    private void RestoreCore(CalculationEngine engine, int sheetIndex, SheetSnapshot snapshot)
+    {
         var sheet = engine.Workbook.Sheets[sheetIndex];
 
         sheet.Clear();
@@ -199,8 +204,6 @@ public sealed class SheetSnapshots : ISheetSnapshots
             }
             if (!other.PrintRanges.SequenceEqual(printRanges)) Replace(other.PrintRanges, printRanges);
         }
-
-        engine.RecalculateAll();
     }
 
     private void RestoreNames(Workbook book, IReadOnlyList<DefinedName> names)

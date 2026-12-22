@@ -65,14 +65,29 @@ public sealed class PhotoAlbum
 {
     public IReadOnlyList<AlbumPage> Pages(SlideSize size, IReadOnlyList<double> aspects, int perSlide)
     {
+        var top = PulseOffice.Foundation.Units.Twip.FromCentimeters(2.2);
+        return Pages(new PulseOffice.Foundation.Units.DocumentRect(PulseOffice.Foundation.Units.Twip.Zero, top, size.Width, new(Math.Max(1, size.Height.Value - top.Value))), aspects, perSlide);
+    }
+
+    public PulseOffice.Foundation.Units.DocumentRect Area(SlideSize size, SlideLayoutTemplate? layout)
+    {
+        var title = layout?.Placeholders.FirstOrDefault(placeholder => placeholder.Role == PulseOffice.Text.Rich.PlaceholderRole.Title);
+        var top = title is null ? 0 : Math.Clamp(title.Bounds.Top.Value + title.Bounds.Height.Value, 0, size.Height.Value / 2);
+        return new PulseOffice.Foundation.Units.DocumentRect(PulseOffice.Foundation.Units.Twip.Zero, new(top), size.Width, new(Math.Max(1, size.Height.Value - top)));
+    }
+
+    public IReadOnlyList<AlbumPage> Pages(PulseOffice.Foundation.Units.DocumentRect area, IReadOnlyList<double> aspects, int perSlide)
+    {
+        ArgumentNullException.ThrowIfNull(aspects);
         var photos = aspects.Count;
         perSlide = Math.Clamp(perSlide, 1, 4);
         var columns = perSlide == 1 ? 1 : 2;
         var rows = (perSlide + columns - 1) / columns;
         var margin = PulseOffice.Foundation.Units.Twip.FromCentimeters(1).Value;
-        var top = PulseOffice.Foundation.Units.Twip.FromCentimeters(2.2).Value;
-        var cellWidth = Math.Max(1, (size.Width.Value - margin * (columns + 1)) / columns);
-        var cellHeight = Math.Max(1, (size.Height.Value - top - margin * (rows + 1)) / rows);
+        var top = area.Top.Value;
+        var left = area.Left.Value;
+        var cellWidth = Math.Max(1, (area.Width.Value - margin * (columns + 1)) / columns);
+        var cellHeight = Math.Max(1, (area.Height.Value - margin * (rows + 1)) / rows);
 
         var pages = new List<AlbumPage>();
         for (var start = 0; start < photos; start += perSlide)
@@ -86,7 +101,7 @@ public sealed class PhotoAlbum
                 var width = Math.Max(1, (int)Math.Min(cellWidth, Math.Round(cellHeight * aspect)));
                 var height = Math.Max(1, (int)Math.Min(cellHeight, Math.Round(cellWidth / aspect)));
                 frames.Add(new PulseOffice.Foundation.Units.DocumentRect(
-                    new(margin + column * (cellWidth + margin) + (cellWidth - width) / 2),
+                    new(left + margin + column * (cellWidth + margin) + (cellWidth - width) / 2),
                     new(top + margin + row * (cellHeight + margin) + (cellHeight - height) / 2),
                     new(width), new(height)));
             }

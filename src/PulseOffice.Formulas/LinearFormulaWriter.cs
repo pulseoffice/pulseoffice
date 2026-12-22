@@ -51,7 +51,8 @@ public sealed class LinearFormulaWriter : MathNodeVisitor<string>, ILinearFormul
 
     public override string VisitFenced(MathFenced node) => $"left {Delimiter(node.Open)} {node.Content.Accept(this)} right {Delimiter(node.Close)}";
 
-    public override string VisitFunction(MathFunction node) => $"{node.Name} {Group(node.Argument)}";
+    public override string VisitFunction(MathFunction node) =>
+        node.Limit is { } limit ? $"{node.Name}_{Group(limit)} {Group(node.Argument)}" : $"{node.Name} {Group(node.Argument)}";
 
     public override string VisitLargeOperator(MathLargeOperator node)
     {

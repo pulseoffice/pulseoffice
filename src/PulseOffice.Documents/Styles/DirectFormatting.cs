@@ -26,6 +26,7 @@ public sealed class DirectFormatting : IDirectFormatting
     public CharacterProperties Run(TextRun run) => new()
     {
         Font = run.Font,
+        ThemeFont = run.ThemeFont,
         FontSize = run.FontSize,
         Bold = Flag(run, RunOverrides.Bold, run.Bold),
         Italic = Flag(run, RunOverrides.Italic, run.Italic),
@@ -91,6 +92,7 @@ public sealed class DirectFormatting : IDirectFormatting
     public TextRun Apply(TextRun run, CharacterProperties properties) => run with
     {
         Font = properties.Font,
+        ThemeFont = properties.ThemeFont,
         FontSize = properties.FontSize,
         Bold = properties.Bold ?? false,
         Italic = properties.Italic ?? false,

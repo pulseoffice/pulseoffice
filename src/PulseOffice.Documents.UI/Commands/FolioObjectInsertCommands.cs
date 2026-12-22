@@ -31,7 +31,8 @@ public sealed class FolioObjectInsertCommands(
     IDimensionLineTemplate dimensions,
     IFolioDrawingTools drawing,
     IShapeChooser shapes,
-    IFolioObjectActivation activation) : FolioCommandSet(context)
+    IFolioObjectActivation activation,
+    PulseOffice.UI.Controls.Formulas.IFormulaObjectRenderer formulaSizes) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, ShapeSection Section)> _families =
     [
@@ -143,9 +144,9 @@ public sealed class FolioObjectInsertCommands(
             return;
         }
         if (await formulas.AskAsync(string.Empty, "command.folio.insert.formula.title", ct).ConfigureAwait(true) is not { } expression || Editor is not { } editor) return;
-        objects.Insert(editor, new ObjectInsertion(
-            new FormulaObject { Id = Id(editor), Expression = expression, NaturalSize = FormulaObject.StandardSize },
-            FormulaObject.StandardSize, ObjectAnchorKind.AsCharacter, WrapMode.None));
+        var formula = new FormulaObject { Id = Id(editor), Expression = expression, FontSize = editor.EffectiveRun().FontSize ?? 12 };
+        var size = formulaSizes.NaturalSize(formula);
+        objects.Insert(editor, new ObjectInsertion(formula with { NaturalSize = size }, size, ObjectAnchorKind.AsCharacter, WrapMode.None));
     }
 
     private async Task FontworkAsync(CancellationToken ct)

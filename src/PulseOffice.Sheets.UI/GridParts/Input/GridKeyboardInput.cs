@@ -67,7 +67,7 @@ internal sealed class GridKeyboardInput(
             case Key.Down when jump: Jump(1, 0, extend); break;
             case Key.Left when jump: Jump(0, -1, extend); break;
             case Key.Right when jump: Jump(0, 1, extend); break;
-            case Key.Home when jump: Place(viewport.AnchorOf(new CellAddress(0, 0)), extend); break;
+            case Key.Home when jump: Place(viewport.AnchorOf(new CellAddress(sheet?.Frozen.Rows ?? 0, sheet?.Frozen.Columns ?? 0)), extend); break;
             case Key.End when jump && sheet is { } usedSheet: Place(navigator.LastUsed(usedSheet), extend); break;
             case Key.End when sheet is { } rowSheet: Place(viewport.AnchorOf(navigator.RowEnd(rowSheet, extend ? selection.Corner : selection.Active)), extend); break;
             case Key.Up: Navigate(-1, 0, extend); break;
@@ -84,7 +84,7 @@ internal sealed class GridKeyboardInput(
             case Key.PageUp: Navigate(-viewport.PageRows(), 0, extend); break;
             case Key.PageDown: Navigate(viewport.PageRows(), 0, extend); break;
             case Key.Home:
-                Place(viewport.AnchorOf(new CellAddress((extend ? selection.Corner : selection.Active).Row, 0)), extend);
+                Place(viewport.AnchorOf(new CellAddress((extend ? selection.Corner : selection.Active).Row, sheet?.Frozen.Columns ?? 0)), extend);
                 break;
 
             case Key.F2 when e.KeyModifiers == KeyModifiers.Shift:

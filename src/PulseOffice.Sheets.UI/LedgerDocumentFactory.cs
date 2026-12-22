@@ -140,7 +140,7 @@ public sealed class LedgerDocumentFactory(
 
     private OpenDocument Present(LedgerPreparation prepared, string title)
     {
-        var history = new PulseOffice.Document.Commands.UndoStack();
+        var history = new PulseOffice.Document.Commands.UndoStack(application: new WorkbookUndoApplication(prepared.Workbook));
         var view = CreateView(prepared.Workbook, prepared.Engine, history);
 
         return new OpenDocument(ModuleKind.Sheets, title, view, history)

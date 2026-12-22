@@ -26,7 +26,7 @@ public interface IDocumentPasswordPrompt
     Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, PulseOffice.Foundation.Modules.ModuleKind? accent, CancellationToken ct) =>
         AskSecretKeyAsync(documentName, problem, ct);
 
-    Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct);
+    Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, OpenPgpKeyProblem problem, CancellationToken ct);
 }
 
 public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogService files, ITextCatalog texts, PulseOffice.UI.Icons.IIconCatalog? icons = null) : IDocumentPasswordPrompt
@@ -63,14 +63,13 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         return new SecretKeyAnswer(answers.GetValueOrDefault("key") as string ?? string.Empty, answers.GetValueOrDefault("passphrase") as string ?? string.Empty);
     }
 
-    public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct) =>
+    public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, OpenPgpKeyProblem problem, CancellationToken ct) =>
         problem == OpenPgpKeyProblem.None
-            ? AskProtectionFormAsync(documentName, isProtected, ct)
+            ? AskProtectionFormAsync(documentName, isProtected, allowsRecipients, ct)
             : AskRecipientsAsync(documentName, problem, ct);
 
-    private async Task<ProtectionRequest?> AskProtectionFormAsync(string documentName, bool isProtected, CancellationToken ct)
+    private async Task<ProtectionRequest?> AskProtectionFormAsync(string documentName, bool isProtected, bool recipients, CancellationToken ct)
     {
-        var recipients = !OfficeOpenXml(documentName);
         List<Method> methods = [Method.Password, .. recipients ? new[] { Method.Recipients } : [], .. isProtected ? new[] { Method.Remove } : []];
         var choices = methods.Select(method => method switch
         {
@@ -112,9 +111,6 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         if (password != confirm) return null;
         return new PasswordRequest(password.Length == 0 ? null : password);
     }
-
-    private static bool OfficeOpenXml(string documentName) =>
-        Path.GetExtension(documentName).ToLowerInvariant() is ".docx" or ".docm" or ".dotx" or ".dotm" or ".xlsx" or ".xlsm" or ".xltx" or ".xltm" or ".pptx" or ".pptm" or ".potx" or ".potm";
 
     private IReadOnlyList<string> Paths(IReadOnlyDictionary<string, object> answers) =>
         (answers.GetValueOrDefault("keys") as string ?? string.Empty)

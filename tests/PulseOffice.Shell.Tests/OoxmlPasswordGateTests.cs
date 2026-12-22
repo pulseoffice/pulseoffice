@@ -25,7 +25,7 @@ public sealed class OoxmlPasswordGateTests
         public Task<SecretKeyAnswer?> AskSecretKeyAsync(string documentName, OpenPgpKeyProblem problem, CancellationToken ct) =>
             Task.FromResult<SecretKeyAnswer?>(null);
 
-        public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct) =>
+        public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, bool allowsRecipients, OpenPgpKeyProblem problem, CancellationToken ct) =>
             Task.FromResult<ProtectionRequest?>(null);
     }
 

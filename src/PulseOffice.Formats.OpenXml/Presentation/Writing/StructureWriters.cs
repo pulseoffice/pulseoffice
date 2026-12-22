@@ -7,7 +7,7 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps)
+internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps, OoxmlFormatScheme formatScheme)
 {
     public ThemePart Write(OpenXmlPartContainer container, Theme theme)
     {
@@ -34,7 +34,7 @@ internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps)
                     new D.MajorFont(new D.LatinFont { Typeface = theme.Fonts.Major }),
                     new D.MinorFont(new D.LatinFont { Typeface = theme.Fonts.Minor }))
                 { Name = theme.Name },
-                FormatScheme()),
+                formatScheme.Build()),
             new D.ObjectDefaults())
         { Name = theme.Name };
 
@@ -44,20 +44,6 @@ internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps)
 
     private D.RgbColorModelHex Rgb(uint argb) => new() { Val = units.Hex(argb) };
 
-    private D.SolidFill Placeholder() => new(new D.SchemeColor { Val = D.SchemeColorValues.PhColor });
-
-    private D.FormatScheme FormatScheme() =>
-        new(new D.FillStyleList(Placeholder(), Placeholder(), Placeholder()),
-            new D.LineStyleList(
-                new D.Outline(Placeholder()) { Width = 6350 },
-                new D.Outline(Placeholder()) { Width = 12700 },
-                new D.Outline(Placeholder()) { Width = 19050 }),
-            new D.EffectStyleList(
-                new D.EffectStyle(new D.EffectList()),
-                new D.EffectStyle(new D.EffectList()),
-                new D.EffectStyle(new D.EffectList())),
-            new D.BackgroundFillStyleList(Placeholder(), Placeholder(), Placeholder()))
-        { Name = "Office" };
 }
 
 internal sealed class PptxMasterWriter(
@@ -88,9 +74,9 @@ internal sealed class PptxMasterWriter(
         var part = presentation.AddNewPart<SlideMasterPart>();
         var tree = trees.Empty();
         uint shapeId = 2;
-        if (master.Elements.Date) tree.Append(Element(shapeId++, "Date", P.PlaceholderValues.DateAndTime, 0.04));
-        if (master.Elements.Footer) tree.Append(Element(shapeId++, "Footer", P.PlaceholderValues.Footer, 0.36));
-        if (master.Elements.SlideNumber) tree.Append(Element(shapeId++, "SlideNumber", P.PlaceholderValues.SlideNumber, 0.72));
+        if (master.Elements.Date) tree.Append(Element(shapeId++, "Date", P.PlaceholderValues.DateAndTime, 2, 0.04));
+        if (master.Elements.Footer) tree.Append(Element(shapeId++, "Footer", P.PlaceholderValues.Footer, 3, 0.36));
+        if (master.Elements.SlideNumber) tree.Append(Element(shapeId++, "SlideNumber", P.PlaceholderValues.SlideNumber, 4, 0.72));
         Decorate(tree, master.Objects, ref shapeId);
         var background = master.BackgroundImage is { } image
             ? new P.Background(new P.BackgroundProperties(
@@ -115,11 +101,11 @@ internal sealed class PptxMasterWriter(
             anchor = tree.InsertAfter(shapes.BuildDecoration(element, shapeId++), anchor);
     }
 
-    private P.Shape Element(uint id, string name, P.PlaceholderValues type, double left) =>
+    private P.Shape Element(uint id, string name, P.PlaceholderValues type, uint index, double left) =>
         new(new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = name },
                 new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
-                new P.ApplicationNonVisualDrawingProperties(new P.PlaceholderShape { Type = type })),
+                new P.ApplicationNonVisualDrawingProperties(new P.PlaceholderShape { Type = type, Size = P.PlaceholderSizeValues.Quarter, Index = index })),
             new P.ShapeProperties(new D.Transform2D(
                 new D.Offset { X = (long)(left * 12192000), Y = 6356350 },
                 new D.Extents { Cx = 2743200, Cy = 365125 })),
@@ -131,10 +117,13 @@ internal sealed class PptxMasterWriter(
         part.AddPart(master);
         var tree = trees.Empty();
         uint shapeId = 2;
-        foreach (var placeholder in template.Placeholders)
-            tree.Append(trees.Placeholder(shapeId++, placeholder.Role, units.Placeholder(placeholder.Role),
+        for (var index = 0; index < template.Placeholders.Count; index++)
+        {
+            var placeholder = template.Placeholders[index];
+            tree.Append(trees.Placeholder(shapeId++, placeholder.Role, template.SlotAt(index),
                 units.Transform(placeholder.Bounds),
                 new P.TextBody(bodies.Build(placeholder.Frame), seeds.Build(placeholder.Seed), new D.Paragraph())));
+        }
         Decorate(tree, template.Objects, ref shapeId);
 
         var common = template.Background is { } background

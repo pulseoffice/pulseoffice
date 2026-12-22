@@ -304,12 +304,30 @@ public sealed class FormulaParser : IFormulaParser
             }
 
             if (Functions.Contains(word))
+            {
+                if (_vocabulary.LimitFunctions.Contains(word) && _position < _tokens.Count && _tokens[_position] is { Kind: TokenKind.Script, Text: "_" })
+                {
+                    _position++;
+                    var limit = ParseTerm() ?? MathRow.Empty;
+                    return new MathFunction(word, ParseScripted() ?? MathRow.Empty, limit);
+                }
                 return new MathFunction(word, ParseScripted() ?? MathRow.Empty);
+            }
 
             if (Symbols.TryGetValue(word, out var glyph))
                 return Glyph(word, glyph);
 
-            return new MathIdentifier(word);
+            return word.Length > 1 && word.All(char.IsLetter)
+                ? new MathRow([.. word.Select((letter, index) => (MathNode)Letter(letter, index))])
+                : new MathIdentifier(word);
+        }
+
+        private MathIdentifier Letter(char letter, int index)
+        {
+            var identifier = new MathIdentifier(letter.ToString());
+            var start = _tokens[_position - 1].Start + index;
+            _spans.Record(identifier, new FormulaSpan(start, 1));
+            return identifier;
         }
 
         private MathNode ParseDelimited()

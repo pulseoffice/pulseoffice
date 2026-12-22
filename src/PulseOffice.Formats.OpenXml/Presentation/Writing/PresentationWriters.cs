@@ -189,6 +189,7 @@ internal sealed class SlideListWriter(PptxMasterWriter master, PptxSlideWriter s
         var layoutsByMaster = masters.ToDictionary(
             entry => entry.Master.Id,
             entry => entry.Master.Layouts.DistinctBy(template => template.Id, StringComparer.Ordinal)
+                .Where(template => !template.Stock)
                 .ToDictionary(template => template.Id, template => master.Layout(entry.Part, template), StringComparer.Ordinal));
         var list = new P.SlideIdList();
         uint number = 256;

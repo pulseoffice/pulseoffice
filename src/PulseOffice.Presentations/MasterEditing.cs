@@ -61,6 +61,6 @@ public sealed class MasterEditing
         SlideMaster master, string layoutId, Func<SlideLayoutTemplate, SlideLayoutTemplate> change) =>
         master with
         {
-            Layouts = [.. master.Layouts.Select(layout => string.Equals(layout.Id, layoutId, StringComparison.Ordinal) ? change(layout) : layout)],
+            Layouts = [.. master.Layouts.Select(layout => string.Equals(layout.Id, layoutId, StringComparison.Ordinal) ? change(layout) with { Stock = false } : layout)],
         };
 }

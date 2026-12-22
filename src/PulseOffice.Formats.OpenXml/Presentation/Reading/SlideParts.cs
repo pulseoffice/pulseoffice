@@ -93,6 +93,7 @@ internal sealed class TextShapeReader(
                 Text = new RichText(role, paragraphs.Read(shape.TextBody, chain.Style, inheritsBullets, new PptxSlideRunLinkReader(source.Slide, source.Presentation)))
                 {
                     Frame = frames.Resolve(chain.Shapes.Select(link => link.TextBody?.BodyProperties), TextFrame.Default),
+                    Slot = role == PlaceholderRole.Free ? null : shapes.Slot(shape),
                 },
                 Backdrop = backdrops.Read(chain.Shapes),
             }));

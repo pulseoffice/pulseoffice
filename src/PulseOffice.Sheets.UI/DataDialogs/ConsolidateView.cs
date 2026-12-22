@@ -38,7 +38,7 @@ public sealed class ConsolidateView : LedgerDialogView
 
     public ConsolidateView(
         LedgerDialogKit kit, IConsolidatePreviewer previewer, IReadOnlyList<string> sources, string destination,
-        IReferencePicker areaPicker, IReferenceSource cells, ConsolidateLabels? initial = null)
+        IReferencePicker areaPicker, IReferenceSource cells, ConsolidateLabels? initial = null, string? example = null)
         : base(kit, "consolidate.explanation")
     {
         _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
@@ -51,7 +51,7 @@ public sealed class ConsolidateView : LedgerDialogView
         ];
 
         _sources = new EditableList(sources, unique: true, accepts: previewer.Accepts);
-        Sources = new ListEditorControl(_sources, ListEditMode.Editable, kit.Texts, kit["consolidate.placeholder"],
+        Sources = new ListEditorControl(_sources, ListEditMode.Editable, kit.Texts, example ?? kit["consolidate.placeholder"],
             pick: new ListReferencePick(kit["consolidate.sources"], areaPicker, previewer.Accepts));
         Destination = new RangeFieldControl(new RangeField("destination", kit["consolidate.destination"], destination, cells), kit.Texts);
         Function = kit.Choices("consolidate.function", _functions.Select(function => (Key(function), "consolidate.fn." + Key(function), "subtotal." + Key(function))),

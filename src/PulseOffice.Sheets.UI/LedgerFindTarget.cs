@@ -16,8 +16,11 @@ public sealed class LedgerFindTarget(
     bool readOnly,
     IWorkbookMatchOrder? order = null,
     ILedgerFindScope? scopes = null,
-    string? initialQuery = null) : IFindReplaceTarget
+    string? initialQuery = null,
+    Engine.Localization.IFormulaPunctuationConvention? punctuation = null) : IFindReplaceTarget
 {
+    private readonly Engine.Localization.IFormulaPunctuationConvention _punctuation = punctuation ?? new Engine.Localization.FormulaPunctuationConvention();
+
     private readonly IWorkbookMatchOrder _order = order ?? new WorkbookMatchOrder();
     private readonly ILedgerFindScope _scopes = scopes ?? new LedgerFindScope();
 
@@ -72,6 +75,25 @@ public sealed class LedgerFindTarget(
         };
     }
 
+    public bool SupportsFindAll => true;
+
+    public IReadOnlyList<FoundItem> FindAll(FindRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (context.Workbook is not { } workbook || (request.Query.Length == 0 && !request.Has(ByFormat))) return [];
+        return [.. search.FindAll(workbook, context.SheetIndex, request.Query, OptionsOf(request), ScopeOf(request))
+            .Select(match => new FoundItem(Place(match), match.Text, match))];
+    }
+
+    public void Reveal(FoundItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (item.Key is not WorkbookMatch match || context.Workbook is not { } workbook || match.SheetIndex >= workbook.Sheets.Count) return;
+        if (match.SheetIndex != context.SheetIndex) context.SelectSheet(match.SheetIndex);
+        context.SelectRange(new CellRange(match.Address, match.Address));
+        context.RevealCell(match.Address);
+    }
+
     public string FindNext(FindRequest request) => Go(request, backwards: false);
 
     public string FindPrevious(FindRequest request) => Go(request, backwards: true);
@@ -90,7 +112,7 @@ public sealed class LedgerFindTarget(
         context.SelectRange(new CellRange(match.Address, match.Address));
         context.RevealCell(match.Address);
         _scopes.Landed(scope is null ? null : match.Address);
-        var place = request.Has(AllSheets) ? match.SheetName + "." + match.Address.ToA1() : match.Address.ToA1();
+        var place = request.Has(AllSheets) ? Place(match) : match.Address.ToA1();
         return texts.Format("find.foundInCell", place);
     }
 
@@ -146,6 +168,9 @@ public sealed class LedgerFindTarget(
         status.Report(message, replaced == 0 ? NotificationSeverity.Warning : NotificationSeverity.Success);
         return (message, false);
     }
+
+    private string Place(WorkbookMatch match) =>
+        match.SheetName + _punctuation.For(texts.Language.ToCode()).Sheet + match.Address.ToA1();
 
     private CellRange? ScopeOf(FindRequest request) =>
         _scopes.For(context.Selection, request.Has(AllSheets) || request.Has(InComments));

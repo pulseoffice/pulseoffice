@@ -269,7 +269,15 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         Slide = slide;
         InvalidateVisual();
         UpdateAnimationClock();
+        SlideShown?.Invoke(this, EventArgs.Empty);
     }
+
+    public event EventHandler? SlideShown;
+
+    public PulseOffice.UI.Controls.Accessibility.IAccessibleSurface? Accessible { get; set; }
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        Accessible is { } accessible ? new PulseOffice.UI.Controls.Accessibility.AccessibleSurfacePeer(this, accessible) : base.OnCreateAutomationPeer();
 
     private Avalonia.Threading.DispatcherTimer? _clock;
 

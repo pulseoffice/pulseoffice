@@ -119,6 +119,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
             await activation.ActivateAsync(editor, CancellationToken.None).ConfigureAwait(true);
         };
         _canvas.Drawn += (_, sketch) => services.Drawing.Place(editor, sketch, services.Tools.Connector);
+        _sink.Accessible = new FolioAccessibleText(editor);
         _sink.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         _sink.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
         _sink.AddHandler(TextInputMethodClientRequestedEvent, OnClientRequested, RoutingStrategies.Bubble, handledEventsToo: true);

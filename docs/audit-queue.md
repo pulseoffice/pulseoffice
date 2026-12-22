@@ -1306,17 +1306,58 @@ preview at once.
   equivalent, so our own extension); drawing a custom motion path.
 - 348-15: the animation panel opens scrolled to the middle and beside the Format panel; "File" stays highlighted after
   Alt then Esc.
+## Leftovers of round 352 (2026-12-22)
+- 352-3: caps and tinted colours from a layout list style reach the slide runs, but the layout's own list style still
+  does not store caps (seeds have no case).
+- 352-5: realized slide tiles decode pictures at source size; decoding at tile size is still to do.
+- 352-9: the Home tab's font, colour and alignment commands do not act on the master placeholder in master view (the
+  master toolbar has its own tools).
+- 352-14: photo album captions under pictures, all pictures in black and white, rotation, frame shapes, fit to slide and
+  album as a new presentation.
+- Leftovers 344-25, 344-5 and 348-1 stay as above: the placeholder identity work of round 352 did not need the
+  inheriting placeholder text, group targets or editable master objects.
 ## Leftovers of round 345 (2026-12-22)
 - Markdown import and export for Folio (345-8): no reader or writer exists; a missing feature, not a defect.
 - Macro editor language combo (345-4): recheck live with a real keyboard whether Return in the open list closes it.
 - Ledger range pasted into Deck (345-17): ids of the first column seen left aligned; not reproduced from the code,
   recheck live after the column-width fix.
 - JavaScript macros: a timeout or memory stop reports position 1:1, since Jint gives no location without debug mode.
+## Leftovers of round 353 (2026-12-22)
+- 353-8: the Ledger cell context menu has about 35 rows; group it into submenus (a UX change, it now scrolls within the
+  screen).
+- 353-11: the new automation peers of the sheet grid, Folio and Deck have not been heard with Orca, NVDA or VoiceOver.
+- 353-9: the system proxy path has not been tried behind a real proxy.
+
+## Leftovers of round 350 (2026-12-22)
+- 350-10: Alt+= with Spanish and Italian layouts (`setxkbmap es`/`it`, `uiprobe key alt+equal`) works on the fix-350
+  build in every state tried (fresh sheet, generated XLSX, frozen panes, after session reopen, command palette, Save As
+  dialog): the editor gets the typed digit and Escape. The finder's stuck editor was not reproduced; a headless test now
+  drives the real Shift+0 key of those layouts. Recheck live with a real keyboard and a window manager.
+- 350-13 (user decision needed): with a non-English interface the sheet separator is `.` (the continental punctuation of
+  decision 17, as the formula bar shows), while localized Excel always uses `!`. Switching `FormulaPunctuationConvention`
+  continental `Sheet` to `!` would change formula bar, dialogs and messages at once.
+- 350-7: a document theme recolours named cell styles only, not charts that use theme accents; the XLSX theme part now
+  carries the accents of the applied theme, but in-app charts keep their colours.
+- 350-17: the value axis of a pivot chart does not show the value field's number format (no source-linked axis format).
+- 350-8: formulas typed into a workbook read from XLSX no longer take an inferred format; Excel assigns one at entry,
+  which would need entry-time format assignment.
+- 350-6: built-in named styles (Good, Bad, Accent...) are defined with the model default font size (10 pt) even when
+  the workbook's Normal font is 11 pt.
+## Leftovers of round 351 (2026-12-22)
+- Folio ODT round trip of a nested table: after a save by Folio the reference suite draws the inner table overflowing
+  its cell and the outer table taller, although table widths, column widths, cell padding and borders written match
+  the source file; compare paragraph and cell paragraph styles next.
+- Word built-in styles without a counterpart of ours (List Paragraph, No Spacing, macro, Body Text 2/3) keep their
+  English names in the styles panel; a localized display-name table for Word built-ins is needed.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 12 (rounds 338-349, 2026-12-22). Next release after 20.
+rule 2-quater): 16 (rounds 338-353, 2026-12-22). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
 - ~~The command palette's first result for "densita" is "Impostazioni"~~: done 2026-12-22, same log.
+
+## Found at the join of rounds 350-353 (visual check, 2026-12-22)
+- Folio formula dialog: on opening, the keyboard focus is in the symbol search box instead of the linear formula field, so typed text goes to the search (expected: the formula field, as the dialog's purpose).
+- Folio formula inserted inline: the leading "x" of x = ... touches the left edge of its frame; check the frame's left inset at natural size.

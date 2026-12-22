@@ -150,7 +150,7 @@ internal sealed class LedgerCellWriter(
         grid.Refresh();
 
         var value = engine.GetValue(target);
-        if (value.IsError) status.Report($"{target.Address.ToA1()}: {value.ErrorText}");
+        if (value.IsError) status.Report($"{target.Address.ToA1()}: {EditTexts.Value(value, "General")}");
     }
 
     private int FormatAt(SheetCell target) =>

@@ -25,9 +25,13 @@ public sealed class DrawingParts(IReadOnlyList<Action<IPageCanvas>> vector, Aval
     }
 }
 
-public sealed class DrawingReplay(IPageImageCapture images) : IDrawingReplay
+public sealed class DrawingReplay(IPageImageCapture images, IGeometryReplay geometries) : IDrawingReplay
 {
-    public DrawingReplay() : this(new PageImageCapture())
+    public DrawingReplay() : this(new PageImageCapture(), new GeometryReplay())
+    {
+    }
+
+    public DrawingReplay(IPageImageCapture images) : this(images, new GeometryReplay())
     {
     }
 
@@ -83,6 +87,11 @@ public sealed class DrawingReplay(IPageImageCapture images) : IDrawingReplay
             {
                 var brush = text.Foreground as ISolidColorBrush;
                 vector.Add(canvas => PaintGlyphs(Clipped(canvas, clip), run, brush, transform, opacity));
+                return null;
+            }
+            case GeometryDrawing shape when geometries.Replay(shape, transform, opacity) is { } paint:
+            {
+                vector.Add(canvas => paint(Clipped(canvas, clip)));
                 return null;
             }
             case ImageDrawing { ImageSource: Bitmap bitmap } picture when extractImages && Upright(transform):

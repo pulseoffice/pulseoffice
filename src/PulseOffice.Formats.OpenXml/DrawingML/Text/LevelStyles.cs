@@ -20,6 +20,8 @@ internal sealed record LevelStyle
 
     public string? Latin { get; init; }
 
+    public string? Caps { get; init; }
+
     public TextAlign? Align { get; init; }
 
     public bool? Bullet { get; init; }
@@ -56,6 +58,7 @@ internal sealed record LevelStyle
         Color = HasColor ? Color : lower.Color,
         ColorRole = HasColor ? ColorRole : lower.ColorRole,
         Latin = Latin ?? lower.Latin,
+        Caps = Caps ?? lower.Caps,
         Align = Align ?? lower.Align,
         Bullet = Bullet ?? lower.Bullet,
         Numbered = Numbered ?? lower.Numbered,
@@ -182,10 +185,20 @@ internal sealed class LevelStyleReader(OoxmlValues values, SchemeRoles schemes, 
             Color = fill?.RgbColorModelHex?.Val?.Value is { Length: 6 } hex ? values.Color(hex)
                 : fill?.SystemColor?.LastColor?.Value is { Length: 6 } last ? values.Color(last)
                 : null,
-            ColorRole = fill?.SchemeColor?.Val?.Value is { } scheme ? schemes.Of(scheme) : null,
+            ColorRole = fill?.SchemeColor?.Val?.Value is { } scheme && Transformed(fill.SchemeColor) is null ? schemes.Of(scheme) : null,
             Latin = properties.GetFirstChild<D.LatinFont>()?.Typeface?.Value,
-        };
+            Caps = Attribute(properties, "cap"),
+        } is var style && fill?.SchemeColor is { } transformed && Transformed(transformed) is { } argb
+            ? style with { Color = argb }
+            : style;
     }
+
+    private readonly PulseOffice.Formats.OpenXml.DrawingColourModifiers _modifiers = new();
+
+    private uint? Transformed(D.SchemeColor colour) =>
+        colour.ChildElements.Any(child => child is not D.Alpha) && colour.Val?.Value is { } scheme && schemes.Absolute(scheme) is { } absolute
+            ? _modifiers.Apply(absolute | 0xFF000000u, colour)
+            : null;
 
     private string? Attribute(OpenXmlElement element, string name) =>
         element.GetAttributes().FirstOrDefault(a => a.LocalName == name && string.IsNullOrEmpty(a.NamespaceUri)).Value;

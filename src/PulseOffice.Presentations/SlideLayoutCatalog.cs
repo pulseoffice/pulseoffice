@@ -38,7 +38,7 @@ public sealed class SlideLayoutCatalog : ISlideLayoutCatalog
         if (trimmed.Length == 0 || Find(master, layoutId) is not { } layout || IsStandard(master, layout) || layout.Name == trimmed) return master;
         return master with
         {
-            Layouts = [.. master.Layouts.Select(candidate => ReferenceEquals(candidate, layout) ? candidate with { Name = trimmed } : candidate)],
+            Layouts = [.. master.Layouts.Select(candidate => ReferenceEquals(candidate, layout) ? candidate with { Name = trimmed, Stock = false } : candidate)],
         };
     }
 

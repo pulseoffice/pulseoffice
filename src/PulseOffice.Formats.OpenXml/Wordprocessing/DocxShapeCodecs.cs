@@ -51,7 +51,8 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
                 var link = chain.Count == 0 ? (ushort)0 : (ushort)context.Drawings[chain[0].Id];
                 if (chain.Count > 0 && position > 0) shape.Append(new WPS.LinkedTextBox { Id = link, Sequence = (ushort)position });
                 else shape.Append(new WPS.TextBoxInfo2(new W.TextBoxContent(blocks(box.Content))) { Id = chain.Count > 0 ? link : null });
-                var body = new WPS.TextBodyProperties { LeftInset = 0, TopInset = 0, RightInset = 0, BottomInset = 0 };
+                var padding = (int)Math.Round((box.Look?.Padding ?? 0) * 12700);
+                var body = new WPS.TextBodyProperties { LeftInset = padding, TopInset = padding / 2, RightInset = padding, BottomInset = padding / 2 };
                 if (box.AutoGrowHeight) body.Append(new A.ShapeAutoFit());
                 else body.Append(new A.NoAutoFit());
                 shape.Append(body);
@@ -132,7 +133,7 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
             var box = new TextBoxContent(new BlockContainer(content is null ? [] : blocks(content.ChildElements)))
             {
                 AutoGrowHeight = shape.GetFirstChild<WPS.TextBodyProperties>()?.GetFirstChild<A.ShapeAutoFit>() is not null,
-                Look = Visible(properties) ? looks.Read(properties) : null,
+                Look = Padded(Visible(properties) ? looks.Read(properties) : null, shape.GetFirstChild<WPS.TextBodyProperties>()),
             };
             if (looks.Approximated(properties)) context.Losses.Add("DOCX184");
             if (linked is { Id.Value: var chainId }) context.TextBoxLinks.Add(new DocxTextBoxLink(chainId, linked.Sequence?.Value ?? 1, id));
@@ -150,6 +151,14 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
             FlipVertical = transform?.VerticalFlip?.Value ?? false,
         }, geometry, properties?.GetFirstChild<A.PresetGeometry>());
         return new DocxGraphic(new EmbeddedContent(value, story is { Blocks.Count: > 0 } ? story : null), null, null, Rotation(transform));
+    }
+
+    private const int DefaultSideInset = 91440;
+
+    private PulseOffice.Documents.Styles.FrameProperties? Padded(PulseOffice.Documents.Styles.FrameProperties? look, WPS.TextBodyProperties? body)
+    {
+        var padding = (body?.LeftInset?.Value ?? DefaultSideInset) / 12700.0;
+        return padding <= 0 && look is null ? null : (look ?? new PulseOffice.Documents.Styles.FrameProperties()) with { Padding = padding };
     }
 
     private ShapeStyle Bodied(ShapeStyle style, WPS.TextBodyProperties? body) => style with

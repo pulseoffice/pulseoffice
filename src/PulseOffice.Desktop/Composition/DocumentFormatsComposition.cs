@@ -74,6 +74,11 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<ISpreadsheetWriter>(provider =>
             new PulseOffice.Formats.Interchange.CsvSpreadsheetWriter(
                 provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>()));
+        services.AddSingleton<ISpreadsheetWriter>(provider =>
+            new PulseOffice.Formats.Interchange.CsvSpreadsheetWriter(
+                provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>(),
+                PulseOffice.Formats.Interchange.CsvOptions.Default with { Delimiter = PulseOffice.Foundation.Text.DelimitedFormat.Tab },
+                PulseOffice.Formats.Interchange.CsvFormats.Text));
         services.AddSingleton<ISpreadsheetFormatRegistry, SpreadsheetFormatRegistry>();
 
         services.AddSingleton<PulseOffice.UI.Controls.Services.IFileTypeNames, PulseOffice.UI.Controls.Services.FileTypeNames>();
@@ -134,8 +139,12 @@ internal static class DocumentFormatsComposition
             provider.GetRequiredService<PulseOffice.Presentations.UI.DeckModuleFormats>(), provider.GetRequiredService<PulseOffice.Shell.IBlankDocumentModel<PulseOffice.Presentations.Presentation>>(),
             provider.GetRequiredService<PulseOffice.Platform.IFileDialogService>(), provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.Formats.Interchange.Text.Plain.ICodePages, PulseOffice.Formats.Interchange.Text.Plain.CodePages>();
-        services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvImportPrompt, PulseOffice.Sheets.UI.Dialogs.CsvImportPrompt>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.CsvImportPrompt>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvImportPrompt>(provider => provider.GetRequiredService<PulseOffice.Sheets.UI.Dialogs.CsvImportPrompt>());
+        services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvChoiceLists>(provider => provider.GetRequiredService<PulseOffice.Sheets.UI.Dialogs.CsvImportPrompt>());
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvUnattendedOptions, PulseOffice.Sheets.UI.Dialogs.CsvUnattendedOptions>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvExportDefaults, PulseOffice.Sheets.UI.Dialogs.CsvExportDefaults>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvExportPrompt, PulseOffice.Sheets.UI.Dialogs.CsvExportPrompt>();
         services.AddSingleton<ISpreadsheetDocumentService, SpreadsheetDocumentService>();
 
         services.AddSingleton<PulseOffice.Formats.IPresentationReader, PulseOffice.Formats.Odf.OdpReader>();
