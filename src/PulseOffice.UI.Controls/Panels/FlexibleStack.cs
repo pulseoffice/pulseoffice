@@ -61,5 +61,18 @@ public sealed class FlexibleStack : Panel
 
     private double _height;
 
+    public double LeastHeight(double width)
+    {
+        var used = 0.0;
+        foreach (var child in Shown())
+        {
+            used += Spacing;
+            if (child == _flexible) continue;
+            child.Measure(new Size(width, double.PositiveInfinity));
+            used += child.DesiredSize.Height;
+        }
+        return Math.Max(0, used - Spacing) + _usualHeight(InterfaceMetrics.GetCurrent(this)) + Margin.Top + Margin.Bottom;
+    }
+
     private IEnumerable<Control> Shown() => Children.Where(child => child.IsVisible);
 }

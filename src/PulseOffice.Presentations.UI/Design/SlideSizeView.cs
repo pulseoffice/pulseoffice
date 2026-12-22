@@ -140,11 +140,10 @@ public sealed class SlideSizeView : UserControl, IDialogContent, IDialogFooterOw
         scaling.Add(null, _scaling, DialogRowKind.Wide);
         BuildScaling();
 
-        var settings = new StackPanel { Children = { size, scaling } }.Sized(StackPanel.WidthProperty, m => m.Scaled(300)).Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
+        var settings = new StackPanel { Children = { size, scaling } }.Sized(StackPanel.WidthProperty, m => m.Scaled(330)).Sized(StackPanel.SpacingProperty, m => m.SpacingLarge);
         Grid.SetIsSharedSizeScope(settings, true);
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
-        Grid.SetColumn(settings, 1);
+        var layout = new WrapPanel().Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingLarge).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingLarge);
         layout.Children.Add(_gallery);
         layout.Children.Add(settings);
         Content = new DialogScroller(new StackPanel

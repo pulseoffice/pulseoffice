@@ -59,13 +59,13 @@ public sealed class AnchoredPanelPopup : IAnchoredPanelPopup
 
         var surface = new Border
         {
-            Width = request.Width,
-            MaxHeight = request.MaximumHeight,
+            MaxHeight = RoomFor(request),
             BorderThickness = new Thickness(1),
             BoxShadow = BoxShadows.Parse("0 10 28 -8 #50101828"),
             Child = layout,
             HorizontalAlignment = HorizontalAlignment.Left,
         }
+            .Sized(Border.WidthProperty, m => m.Scaled(request.Width))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingLarge))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         surface.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceOverlay);
@@ -78,7 +78,7 @@ public sealed class AnchoredPanelPopup : IAnchoredPanelPopup
             Placement = PlacementMode.AnchorAndGravity,
             PlacementAnchor = PopupAnchor.BottomLeft,
             PlacementGravity = PopupGravity.BottomRight,
-            PlacementConstraintAdjustment = PopupPositionerConstraintAdjustment.FlipY | PopupPositionerConstraintAdjustment.SlideX | PopupPositionerConstraintAdjustment.SlideY | PopupPositionerConstraintAdjustment.ResizeY,
+            PlacementConstraintAdjustment = PopupPositionerConstraintAdjustment.FlipY | PopupPositionerConstraintAdjustment.SlideX | PopupPositionerConstraintAdjustment.ResizeY,
             PlacementRect = request.Anchor,
             IsLightDismissEnabled = true,
             Child = surface,
@@ -120,6 +120,16 @@ public sealed class AnchoredPanelPopup : IAnchoredPanelPopup
         popup.IsOpen = true;
         surface.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled)?.Focus(NavigationMethod.Tab);
         return answer.Task;
+    }
+
+    private static double RoomFor(AnchoredPanelRequest request)
+    {
+        var scaled = request.MaximumHeight * InterfaceMetrics.GetCurrent(request.Host).DialogScale;
+        if (TopLevel.GetTopLevel(request.Host) is not { } top
+            || request.Host.TranslatePoint(request.Anchor.TopLeft, top) is not { } above
+            || request.Host.TranslatePoint(request.Anchor.BottomLeft, top) is not { } below) return scaled;
+        var room = Math.Max(top.Bounds.Height - below.Y, above.Y) - 8;
+        return Math.Clamp(room, Math.Min(scaled, 160), scaled);
     }
 
     public void Close()

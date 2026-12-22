@@ -97,6 +97,9 @@ public sealed class W22DesktopTests : IDisposable
         ledger.Window.KeyRelease(Key.OemPlus, RawInputModifiers.Alt, PhysicalKey.Equal, "=");
         ledger.Window.KeyRelease(Key.LeftAlt, RawInputModifiers.None, PhysicalKey.AltLeft, null);
         Dispatcher.UIThread.RunJobs();
+        Assert.False(ledger.Window.GetVisualDescendants().OfType<PulseOffice.Shell.Surfaces.CommandMenuBar>().Single().IsOpen);
+        Assert.IsType<Avalonia.Controls.TextBox>(ledger.Window.FocusManager?.GetFocusedElement());
+        ledger.Press(Key.Enter, PhysicalKey.Enter);
 
         var sheet = ledger.Service<PulseOffice.Sheets.UI.IActiveSheetContext>();
         Assert.Equal("=SUM(A1)", sheet.Workbook!.Sheets[0][new PulseOffice.Sheets.Addressing.CellAddress(1, 0)].Formula);

@@ -93,6 +93,19 @@ public sealed class WindowsPrinterSettingsTests
     }
 
     [Fact]
+    public async Task An_orientation_chosen_in_the_driver_dialog_comes_back_with_the_ticket()
+    {
+        var portrait = Mode().WithPaper(new PrintPaper(PrintOrientation.Portrait, 9, 2100, 2970));
+        var turned = new WindowsPrinterSettings(new FakeDriver(portrait, portrait.WithPaper(new PrintPaper(PrintOrientation.Landscape, 9, 2100, 2970))), _tickets, NullLogger<WindowsPrinterSettings>.Instance);
+        var kept = new WindowsPrinterSettings(new FakeDriver(portrait, portrait), _tickets, NullLogger<WindowsPrinterSettings>.Instance);
+
+        var landscape = (await turned.EditAsync("Office", new PrinterTicket(), 0, TestContext.Current.CancellationToken)).Value!;
+        var unchanged = (await kept.EditAsync("Office", new PrinterTicket(), 0, TestContext.Current.CancellationToken)).Value!;
+
+        Assert.Equal<(PrintOrientation?, PrintOrientation?)>((PrintOrientation.Landscape, null), (landscape.Orientation, unchanged.Orientation));
+    }
+
+    [Fact]
     public async Task The_driver_dialog_opens_over_the_window_with_the_current_ticket_and_its_answer_is_kept()
     {
         var driver = new FakeDriver(Mode(), Mode(mark: 9).WithDuplex(2).WithColor(1));

@@ -22,6 +22,8 @@ public sealed class W22EqualsShortcutTests
         [
             new CommandDefinition { Id = new CommandId("test.sum"), DefaultGesture = "Alt+Plus", Execute = (_, _) => Task.CompletedTask },
             new CommandDefinition { Id = new CommandId("test.nine"), DefaultGesture = "Alt+Shift+9", Execute = (_, _) => Task.CompletedTask },
+            new CommandDefinition { Id = new CommandId("test.subscript"), DefaultGesture = "Ctrl+Plus", Execute = (_, _) => Task.CompletedTask },
+            new CommandDefinition { Id = new CommandId("test.body"), DefaultGesture = "Ctrl+Shift+0", Execute = (_, _) => Task.CompletedTask },
         ]);
         var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers, KeySymbol = symbol };
         return new ShortcutDispatcher(registry, keyboard).Resolve(args, new CommandContext(ModuleKind.Shell, SelectionKind.None, DocumentState.None))?.Id.Value;
@@ -41,5 +43,37 @@ public sealed class W22EqualsShortcutTests
         Assert.Null(Resolve(Key.D0, KeyModifiers.Alt | KeyModifiers.Shift));
         Assert.Equal("test.nine", Resolve(Key.D9, KeyModifiers.Alt | KeyModifiers.Shift, keyboard: new ItalianKeyboard()));
         Assert.Null(Resolve(Key.D0, KeyModifiers.Shift, symbol: "="));
+    }
+
+    [Fact]
+    public void The_typed_equals_wins_over_a_shifted_digit_shortcut_on_the_same_key()
+    {
+        Assert.Equal("test.subscript", Resolve(Key.D0, KeyModifiers.Control | KeyModifiers.Shift, keyboard: new ItalianKeyboard()));
+        Assert.Equal("test.body", Resolve(Key.D0, KeyModifiers.Control | KeyModifiers.Shift));
+    }
+
+    private sealed class FakeLayout(IReadOnlyDictionary<int, string?> shifted) : IKeyboardLayoutQuery
+    {
+        public string? Shifted(int virtualKey) => shifted.GetValueOrDefault(virtualKey);
+    }
+
+    [Fact]
+    public void The_Windows_layout_path_reads_the_shifted_zero_through_the_layout_query()
+    {
+        var italian = new LayoutKeyboardCharacters(new FakeLayout(new Dictionary<int, string?> { [0x30] = "=", [0x39] = ")" }));
+
+        Assert.Equal('=', italian.OfShiftedDigit(0));
+        Assert.Equal("test.subscript", Resolve(Key.D0, KeyModifiers.Control | KeyModifiers.Shift, keyboard: italian));
+        Assert.Equal("test.nine", Resolve(Key.D9, KeyModifiers.Alt | KeyModifiers.Shift, keyboard: italian));
+    }
+
+    [Fact]
+    public void A_dead_key_or_a_ligature_on_the_shifted_digit_is_no_character()
+    {
+        var layout = new LayoutKeyboardCharacters(new FakeLayout(new Dictionary<int, string?> { [0x30] = "=)", [0x31] = null }));
+
+        Assert.Null(layout.OfShiftedDigit(0));
+        Assert.Null(layout.OfShiftedDigit(1));
+        Assert.Equal("test.body", Resolve(Key.D0, KeyModifiers.Control | KeyModifiers.Shift, keyboard: layout));
     }
 }

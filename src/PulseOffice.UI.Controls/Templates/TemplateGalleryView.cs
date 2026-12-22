@@ -89,8 +89,8 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _pages = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextAlignment = Avalonia.Media.TextAlignment.Center }.Sized(TextBlock.MinWidthProperty, m => m.Scaled(60)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _previous = Small("‹", texts["template.preview.previous"], -1);
-        _next = Small("›", texts["template.preview.next"], 1);
+        _previous = Small(PulseOffice.UI.Icons.InterfaceGlyphs.ChevronLeft, texts["template.preview.previous"], -1);
+        _next = Small(PulseOffice.UI.Icons.InterfaceGlyphs.ChevronRight, texts["template.preview.next"], 1);
 
         var paging = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         paging.Children.Add(_previous);
@@ -255,13 +255,11 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         _next.IsEnabled = _large.Page < count - 1;
     }
 
-    private Button Small(string caption, string name, int direction)
+    private Button Small(PulseOffice.UI.Icons.IconGeometry glyph, string name, int direction)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(10, 0) }.Sized(Button.MinHeightProperty, m => m.ControlHeight - 4);
-        button.Classes.Add("ribbon");
-        AutomationProperties.SetName(button, name);
-        ToolTip.SetTip(button, name);
-        button.Click += (_, _) => Turn(direction);
+        var button = new GlyphButton(glyph, name, () => Turn(direction)) { BorderThickness = new Thickness(1) };
+        button.Classes.Remove("ribbon");
+        button.Classes.Add("dialogQuiet");
         return button;
     }
 }

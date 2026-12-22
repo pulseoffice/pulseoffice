@@ -338,9 +338,9 @@ Preconditions: one document of each module. Platforms: Win, Linux, Mac.
   GNOME dark style) → app follows.
 - [ ] Each module accent (blue, green, red) correct in both themes; focus rings visible.
 - [ ] Density Compact / Comfortable / Touch friendly: ribbon and lists resize, nothing clipped.
-- [ ] Command layout Compact ↔ Ribbon; View → Bars, Sidebar, Status bar toggles; Show the ribbon off → menus still
-  reach every command.
-- [ ] Ribbon collapse and expand; ribbon gallery Next row / Previous row; colour pickers (Theme colours, Standard
+- [ ] Command layout Compact ↔ Ribbon; View → Sidebar toggle; ribbon, status bar and document tabs are always shown
+  (no setting, command, shortcut or double click hides or collapses them, decision of 2026-12-22), also in a short window.
+- [ ] Ribbon gallery Next row / Previous row; colour pickers (Theme colours, Standard
   colours, Automatic, None, More colours…).
 
 ### S4.3 Interface languages (spot checks)

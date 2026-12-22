@@ -60,6 +60,8 @@ public interface IShellWindowHandle
 
     void Show(PixelPoint? position);
 
+    void SettleLayout() { }
+
     void Activate();
 
     void Close();
@@ -152,6 +154,8 @@ public sealed class ShellWindowHost : IShellWindowHost
             return null;
         }
 
+        source.SettleLayout();
+
         Track(target);
         target.Workspace.Open(document);
         target.Show(position);
@@ -174,6 +178,7 @@ public sealed class ShellWindowHost : IShellWindowHost
         }
 
         if (!source.Workspace.Detach(document)) return false;
+        source.SettleLayout();
         target.Workspace.Open(document);
         if (index >= 0) target.Workspace.Move(document, index);
         target.Activate();

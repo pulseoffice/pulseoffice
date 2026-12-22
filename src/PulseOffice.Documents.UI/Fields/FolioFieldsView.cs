@@ -458,7 +458,7 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
         grid.Children.Add(first);
         grid.Children.Add(second);
         grid.Children.Add(third);
-        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(grid, 340);
+        return new PulseOffice.UI.Controls.Dialogs.DialogScroller(new PulseOffice.UI.Controls.Dialogs.PreferredHeight(grid, 340));
     }
 
     private Control Docked(Control control, Dock dock)

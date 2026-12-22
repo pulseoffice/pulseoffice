@@ -23,13 +23,15 @@ public sealed class PasteOptionsButton : Button
             ? new IconView(glyph, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
             : new TextBlock { Text = "⎘" };
         Padding = new Thickness(6, 4);
+        BorderThickness = new Thickness(1);
+        this.Themed(BackgroundProperty, Palette.Keys.SurfaceRaised).Themed(BorderBrushProperty, Palette.Keys.Border);
         this.Sized(PasteOptionsButton.MarginProperty, m => new Thickness(m.SpacingMedium));
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Bottom;
         IsVisible = false;
         AutomationProperties.SetName(this, texts["pasteOptions.button"]);
         ToolTip.SetTip(this, texts["pasteOptions.button"]);
-        _flyout = new Flyout { Content = new ScrollViewer { Content = _list, MaxHeight = 420 }, Placement = Avalonia.Controls.PlacementMode.TopEdgeAlignedRight };
+        _flyout = new Flyout { Content = new ScrollViewer { Content = _list, MaxHeight = 420 }, Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft };
         _flyout.Opening += (_, _) => Fill();
         Flyout = _flyout;
     }
@@ -48,6 +50,8 @@ public sealed class PasteOptionsButton : Button
     }
 
     private void OnOfferChanged(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(Follow);
+
+    protected override Type StyleKeyOverride => typeof(Button);
 
     public IReadOnlyList<Button> Entries => [.. _list.Children.OfType<Button>()];
 

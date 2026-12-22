@@ -59,6 +59,7 @@ public sealed class LedgerFunctionCommands(
         var sheet = workbook.Sheets[sheetIndex];
         var placements = autoSum.Plan(sheet, Context.Selection);
         if (placements.Count == 0) return;
+        if (EditsInPlace(placements)) return;
 
         var previous = placements.Select(p => (Target: new SheetCell(sheetIndex, p.Target), Cell: sheet[p.Target], p.Formula)).ToList();
 
@@ -81,6 +82,15 @@ public sealed class LedgerFunctionCommands(
                 }
                 Context.RequestRefresh();
             }));
+    }
+
+    private bool EditsInPlace(IReadOnlyList<Engine.Operations.AutoSumPlacement> placements)
+    {
+        if (placements is not [var only] || Context.Selection.Start != Context.Selection.End || only.Target != Context.Selection.Start) return false;
+        var shown = localization.ToDisplay(only.Formula, texts.Language.ToCode());
+        var reference = only.Source.ToString();
+        var at = shown.LastIndexOf(reference, StringComparison.Ordinal);
+        return Context.EditEntry(shown, Math.Max(at, 0), at < 0 ? 0 : reference.Length);
     }
 
     private async Task InsertAsync(CancellationToken ct)

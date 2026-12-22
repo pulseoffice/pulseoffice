@@ -35,7 +35,13 @@ public interface ISidePanelHost
 
 public sealed class SidePanelView : UserControl, ISidePanelHost
 {
-    private const double PanelWidth = 280;
+    public const double StandardWidth = 280;
+
+    public const double NarrowestWidth = 220;
+
+    public const double WidestWidth = 560;
+
+    private double _width = StandardWidth;
 
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog? _icons;
@@ -49,6 +55,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
     private WeakReference<IInputElement>? _returnFocus;
 
     private readonly Button _close;
+    private readonly Panels.PaneGrip _grip;
 
     public SidePanelView(ITextCatalog texts, IIconCatalog? icons = null)
     {
@@ -102,12 +109,17 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         layout.Children.Add(_tabs);
         layout.Children.Add(_body);
 
-        this.Sized(WidthProperty, m => PanelWidth * m.DialogScale);
+        _grip = new Panels.PaneGrip(_texts["panel.resize"], () => -_width, width => PanelWidth = -width, () => WidthSettled?.Invoke(this, EventArgs.Empty));
+        var framed = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        Grid.SetColumn(layout, 1);
+        framed.Children.Add(_grip);
+        framed.Children.Add(layout);
+        Follow();
         IsVisible = false;
         Styles.Add(new Avalonia.Styling.Style(selector => Avalonia.Styling.Selectors.OfType<ComboBox>(selector)) { Setters = { new Avalonia.Styling.Setter(MinWidthProperty, 0d) } });
         Styles.Add(new Avalonia.Styling.Style(selector => Avalonia.Styling.Selectors.OfType<NumericUpDown>(selector)) { Setters = { new Avalonia.Styling.Setter(MinWidthProperty, 0d) } });
 
-        Content = layout;
+        Content = framed;
 
         this.Themed(BackgroundProperty, Palette.Keys.SurfaceRaised);
         Avalonia.Automation.AutomationProperties.SetName(_close, _texts["titlebar.close"]);
@@ -126,11 +138,34 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         Avalonia.Automation.AutomationProperties.SetName(_close, _texts["titlebar.close"]);
+        _grip.Rename(_texts["panel.resize"]);
         if (IsVisible && _current is { } current) Show(current);
         else RebuildTabs();
     }
 
     public bool IsOpen => IsVisible;
+
+    public event EventHandler? WidthSettled;
+
+    public double PanelWidth
+    {
+        get => _width;
+        set
+        {
+            var width = Math.Clamp(Math.Round(value), NarrowestWidth, WidestWidth);
+            if (width == _width) return;
+            _width = width;
+            Follow();
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == InterfaceMetrics.CurrentProperty) Follow();
+    }
+
+    private void Follow() => Width = _width * InterfaceMetrics.GetCurrent(this).DialogScale;
 
     public IReadOnlyList<string> Pages => [.. _pages.Select(page => page.Key)];
 
@@ -171,7 +206,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         if (!IsVisible && Focused() is { } before && !Contains(before)) _returnFocus = new WeakReference<IInputElement>(before);
         _current = key;
         _title.Text = _texts[$"panel.{key}.title"];
-        _body.Child = page.Build();
+        _body.Child = Scrolling(page.Build());
 
         IsVisible = true;
 
@@ -199,6 +234,17 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         _returnFocus = null;
 
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static Control Scrolling(Control page)
+    {
+        var viewer = new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        };
+        viewer.Content = new Panels.ViewportFill(viewer, page);
+        return viewer;
     }
 
     private IInputElement? Focused() => TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();

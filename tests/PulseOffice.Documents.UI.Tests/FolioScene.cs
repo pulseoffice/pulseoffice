@@ -227,6 +227,12 @@ public sealed class FolioScene
         Dispatcher.UIThread.RunJobs();
     }
 
+    public void TypeKeystrokes(string text)
+    {
+        foreach (var character in text) Window.KeyTextInput(character.ToString());
+        Dispatcher.UIThread.RunJobs();
+    }
+
     public void Press(Key key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         Window.KeyPress(key, modifiers, PhysicalKey.None, null);

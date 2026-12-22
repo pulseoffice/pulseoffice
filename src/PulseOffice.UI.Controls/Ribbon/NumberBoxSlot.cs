@@ -18,6 +18,8 @@ public sealed class NumberBoxSlotFactory : IRibbonSlotFactory
 public sealed class NumberBoxSlot : RibbonSlot
 {
     private readonly TextBox _box = new();
+    private bool _edited;
+    private bool _showing;
 
     public NumberBoxSlot(RibbonItem item, RibbonForm form, RibbonBuildContext context)
         : base(item, form, context) => Initialise();
@@ -28,17 +30,18 @@ public sealed class NumberBoxSlot : RibbonSlot
     {
         _box.Classes.Add("ribbonNumber");
         _box.Classes.Add("measure");
-        _box.Width = Spec.Width - 18;
+        _box.Width = Context.Metrics.Scaled(Spec.Width) - 18;
         _box.Height = Context.ItemHeight - 2;
         _box.MinHeight = 0;
         _box.FontSize = Context.Metrics.FontSize;
+        _box.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
         _box.VerticalContentAlignment = VerticalAlignment.Center;
 
         _box.KeyDown += (_, args) =>
         {
-            if (args.Key == Key.Enter)
+            if (args.Key is Key.Enter or Key.Tab)
             {
-                Commit();
+                Commit(inPlace: false);
                 args.Handled = true;
             }
             else if (args.Key == Key.Escape)
@@ -48,7 +51,12 @@ public sealed class NumberBoxSlot : RibbonSlot
             }
         };
 
-        _box.LostFocus += (_, _) => Update();
+        _box.TextChanged += (_, _) => _edited |= !_showing;
+        _box.LostFocus += (_, _) =>
+        {
+            if (_edited) Commit(inPlace: true);
+            Update();
+        };
 
         var arrow = Context.Flat(Context.Chevron(0.6), width: 16, height: Context.ItemHeight - 2);
         arrow.Padding = default;
@@ -71,7 +79,7 @@ public sealed class NumberBoxSlot : RibbonSlot
 
         Control Presets()
         {
-            var list = new StackPanel { Spacing = 0, MinWidth = Spec.Width };
+            var list = new StackPanel { Spacing = 0, MinWidth = Context.Metrics.Scaled(Spec.Width) };
 
             foreach (var preset in Spec.Presets)
             {
@@ -108,8 +116,9 @@ public sealed class NumberBoxSlot : RibbonSlot
         ToolTip.SetTip(this, Context.Tooltip(Item));
     }
 
-    private void Commit()
+    private void Commit(bool inPlace)
     {
+        _edited = false;
         var text = WithoutSuffix(_box.Text ?? string.Empty).Trim();
 
         if ((double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value)
@@ -117,8 +126,9 @@ public sealed class NumberBoxSlot : RibbonSlot
             && double.IsFinite(value))
         {
             var clamped = Math.Clamp(value, Spec.Minimum, Spec.Maximum);
-            Context.Invoke(Item.Command, clamped);
-            _box.Text = Format(clamped);
+            if (inPlace) Context.InvokeInPlace(Item.Command, clamped);
+            else Context.Invoke(Item.Command, clamped);
+            Show(Format(clamped));
         }
         else
             ShowCurrent();
@@ -127,7 +137,15 @@ public sealed class NumberBoxSlot : RibbonSlot
     private string WithoutSuffix(string text) =>
         Spec.Suffix.Length > 0 ? text.Replace(Spec.Suffix, string.Empty, StringComparison.Ordinal) : text;
 
-    private void ShowCurrent() => _box.Text = Spec.Current() is { } value ? Format(value) : string.Empty;
+    private void ShowCurrent() => Show(Spec.Current() is { } value ? Format(value) : string.Empty);
+
+    private void Show(string text)
+    {
+        _showing = true;
+        _box.Text = text;
+        _showing = false;
+        _edited = false;
+    }
 
     private string Format(double value) =>
         value.ToString("0.#", CultureInfo.CurrentCulture) + Spec.Suffix;

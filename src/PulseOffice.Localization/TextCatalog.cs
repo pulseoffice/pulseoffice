@@ -62,8 +62,12 @@ public sealed class TextCatalog : ITextCatalog
 
     private string CountedKey(string key, object?[] arguments)
     {
-        var singular = key + ".one";
-        return arguments is [var count, ..] && IsOne(count) && Contains(singular) ? singular : key;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            var singular = key + ".one" + (index == 0 ? string.Empty : index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (IsOne(arguments[index]) && Contains(singular)) return singular;
+        }
+        return key;
     }
 
     private static bool IsOne(object? count) => count is 1 or 1L or (short)1 or (byte)1 or 1U or 1UL;

@@ -1254,3 +1254,10 @@ preview at once.
   the cell changes that precede them.
 - To see in Microsoft Office: a workbook of ours with recorded changes in Excel, linked pictures of ours in Word and PowerPoint.
 - A linked picture inside a Folio group neither refreshes nor stores its link.
+- ~~Touch menu drawer~~ (user, 2026-12-22, for 0.23.0): done 2026-12-22, decision 45; log "Touch menu drawer (2026-12-22)".
+
+## For 0.23.1 (2026-12-22)
+- Windows: dragging a tab of an inactive window activates it but does not tear it off; a second drag is needed.
+- Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio; release builds do not write the
+  dispatcher's debug line, so log it at information level once when a shifted digit maps to a character.
+- The command palette's first result for "densita" is "Impostazioni" (opens at Generale); the setting entry should rank first.

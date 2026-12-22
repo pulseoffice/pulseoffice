@@ -22,9 +22,14 @@ public sealed class GlyphButton : Button
         VerticalContentAlignment = VerticalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Center;
         Classes.Add("ribbon");
+        Rename(name);
+        Click += (_, _) => run();
+    }
+
+    public void Rename(string name)
+    {
         AutomationProperties.SetName(this, name);
         ToolTip.SetTip(this, name);
-        Click += (_, _) => run();
     }
 
     protected override Type StyleKeyOverride => typeof(Button);

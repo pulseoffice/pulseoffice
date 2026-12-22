@@ -90,7 +90,7 @@ public sealed class WindowsNativePrintTests
     [Fact]
     public async Task Without_a_windows_spooler_the_gdi_service_fails_with_a_reason()
     {
-        var spooler = new GdiPrintSpooler(new WinspoolPrinterDriver(NullLogger<WinspoolPrinterDriver>.Instance), new DeviceModeTicket(), NullLogger<GdiPrintSpooler>.Instance);
+        var spooler = new GdiPrintSpooler(new WinspoolPrinterDriver(new Win32DialogCentering(), NullLogger<WinspoolPrinterDriver>.Instance), new Win32DialogCentering(), new DeviceModeTicket(), NullLogger<GdiPrintSpooler>.Instance);
         if (spooler.IsAvailable) return;
 
         var result = await spooler.PrintAsync("Office", "Report", new Pages(), new PrinterTicket(), TestContext.Current.CancellationToken);

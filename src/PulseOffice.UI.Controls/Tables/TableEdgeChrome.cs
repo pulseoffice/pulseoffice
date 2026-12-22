@@ -92,10 +92,11 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         ArgumentNullException.ThrowIfNull(host);
         _actions = actions;
         Table = table;
-        Canvas.SetLeft(_row, table.X - Gap - ButtonSize);
-        Canvas.SetTop(_row, table.Bottom - ButtonSize / 2);
+        var size = Extent(InterfaceMetrics.GetCurrent(host));
+        Canvas.SetLeft(_row, table.X + table.Width / 2 - size / 2);
+        Canvas.SetTop(_row, table.Bottom + Gap);
         Canvas.SetLeft(_column, table.Right + Gap);
-        Canvas.SetTop(_column, table.Y + table.Height / 2 - ButtonSize / 2);
+        Canvas.SetTop(_column, table.Y + table.Height / 2 - size / 2);
         _handles.Place(table, actions);
         if (ReferenceEquals(_host, host)) return;
         Hide();
@@ -131,22 +132,25 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         if (size > 0) _actions?.ResizeRow?.Invoke(index, size);
     }
 
+    public static double Extent(DesignTokens.Metrics metrics) =>
+        Math.Max(metrics.Scaled(ButtonSize), Math.Round(metrics.TargetHeight * 0.8));
+
     private Button Edge(string key, Action run)
     {
         var button = new Button
         {
-            Content = "+",
+            Content = new IconView(PulseOffice.UI.Icons.InterfaceGlyphs.Plus, m => m.IconOf(12)),
             Padding = default,
-            FontSize = 13,
-            FontWeight = FontWeight.Bold,
+            MinHeight = 0,
+            MinWidth = 0,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            CornerRadius = new CornerRadius(ButtonSize / 2),
             BorderThickness = new Thickness(1),
             Focusable = true,
             IsTabStop = true,
             Tag = key,
-        }.Sized(Button.HeightProperty, m => m.Scaled(ButtonSize)).Sized(Button.WidthProperty, m => m.Scaled(ButtonSize))
+        }.Sized(Button.HeightProperty, Extent).Sized(Button.WidthProperty, Extent)
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius(Extent(m) / 2))
             .Themed(Button.BackgroundProperty, Palette.Keys.SurfaceRaised)
             .Themed(Button.BorderBrushProperty, Palette.Keys.BorderStrong)
             .Themed(Button.ForegroundProperty, Palette.Keys.TextPrimary);

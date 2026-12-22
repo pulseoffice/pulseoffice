@@ -30,6 +30,8 @@ public interface ITornOffWindowSizing
 
 public sealed class TornOffWindowSizing : ITornOffWindowSizing
 {
+    private const double ShareOfWorkingArea = 0.75;
+
     public Size Choose(WindowPlacement? saved, double scaling, Size source, Size minimum, Size? workingArea)
     {
         var factor = scaling > 0 && double.IsFinite(scaling) ? scaling : 1;
@@ -40,8 +42,8 @@ public sealed class TornOffWindowSizing : ITornOffWindowSizing
         var height = Math.Max(minimum.Height, wanted.Height);
         if (workingArea is { } area && area.Width > 0 && area.Height > 0)
         {
-            width = Math.Max(minimum.Width, Math.Min(width, area.Width));
-            height = Math.Max(minimum.Height, Math.Min(height, area.Height));
+            width = Math.Max(minimum.Width, Math.Min(width, area.Width * ShareOfWorkingArea));
+            height = Math.Max(minimum.Height, Math.Min(height, area.Height * ShareOfWorkingArea));
         }
 
         return new Size(width, height);

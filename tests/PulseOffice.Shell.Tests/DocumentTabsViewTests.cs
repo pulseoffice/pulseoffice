@@ -17,7 +17,7 @@ public sealed class DocumentTabsViewTests
 
         var view = new DocumentTabsView(workspace, new TextCatalog(UiLanguage.Italian));
 
-        var close = Assert.Single(view.GetLogicalDescendants().OfType<Button>());
+        var close = Assert.Single(view.GetLogicalDescendants().OfType<Button>(), button => button is not PulseOffice.UI.Controls.GlyphButton);
         Assert.Equal("Chiudi «lettera»", AutomationProperties.GetName(close));
     }
 }

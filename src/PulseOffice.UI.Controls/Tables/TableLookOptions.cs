@@ -41,6 +41,8 @@ public sealed class TableLookOptions : WrapPanel
         _lastRow = Option(banding.LastRow, "table.style.lastRow");
     }
 
+    private const int UnboundedColumns = 3;
+
     public event EventHandler? Changed;
 
     protected override Size MeasureOverride(Size constraint)
@@ -49,6 +51,7 @@ public sealed class TableLookOptions : WrapPanel
         {
             foreach (var option in Children) option.Measure(Size.Infinity);
             ItemWidth = Math.Min(constraint.Width, Math.Ceiling(Children.Max(option => option.DesiredSize.Width)));
+            if (double.IsInfinity(constraint.Width)) constraint = constraint.WithWidth(ItemWidth * Math.Min(UnboundedColumns, Children.Count));
         }
 
         return base.MeasureOverride(constraint);

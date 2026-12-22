@@ -63,7 +63,6 @@ internal static class SurfaceCommands
         "shell.help.about",
         "shell.view.history",
         "shell.view.sidebar",
-        "shell.view.toolbars",
         "deck.design.themes",
         "deck.export.images",
         "deck.format.color",

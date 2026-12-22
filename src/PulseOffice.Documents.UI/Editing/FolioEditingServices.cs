@@ -1,3 +1,5 @@
+using PulseOffice.Document.Commands;
+using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Clipboard;
 using PulseOffice.Documents.Editing;
 using PulseOffice.Documents.Layout.Flow;
@@ -41,6 +43,33 @@ public sealed record FolioEditingServices(
     IInlineObjectCoverage InlineObjects,
     IInlineObjectStops ObjectStops)
 {
+    public void Substitute(TextDocument document, UndoStack history, DocumentRange range, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var format = range.IsCollapsed || range.Start.ParagraphId != range.End.ParagraphId
+            ? CharacterProperties.None
+            : DirectFormatOf(document, range.Start);
+        if (text.Length > 0)
+        {
+            Editor.InsertText(document, history, range.End, text);
+            if (format != CharacterProperties.None)
+                Editor.SetCharacter(document, history, new DocumentRange(range.End, range.End with { Offset = range.End.Offset + text.Length }), format);
+        }
+        if (!range.IsCollapsed) Editor.Delete(document, history, range);
+    }
+
+    private CharacterProperties DirectFormatOf(TextDocument document, DocumentPosition first)
+    {
+        if (Stories.Find(document, first.ParagraphId).Paragraph is not { } paragraph) return CharacterProperties.None;
+        var position = 0;
+        foreach (var run in paragraph.Content.Runs)
+        {
+            position += run.Text.Length;
+            if (first.Offset < position) return Direct.Run(run);
+        }
+        return CharacterProperties.None;
+    }
+
     public IReadOnlyList<PulseOffice.Text.Rich.TextRun> EffectiveRuns(TextDocument document, DocumentRange range)
     {
         var runs = new List<PulseOffice.Text.Rich.TextRun>();

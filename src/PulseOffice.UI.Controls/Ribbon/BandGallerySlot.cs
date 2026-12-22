@@ -127,6 +127,20 @@ public sealed class BandGallerySlot : RibbonSlot, INarrowingSlot
         return true;
     }
 
+    public bool WidenOne()
+    {
+        if (_panel?.WidenOne() != true) return false;
+        Settle();
+        return true;
+    }
+
+    public bool Stretch(double extra)
+    {
+        if (_panel?.Stretch(extra) != true) return false;
+        Settle();
+        return true;
+    }
+
     public void Widen()
     {
         if (_panel?.Widen() == true) Settle();

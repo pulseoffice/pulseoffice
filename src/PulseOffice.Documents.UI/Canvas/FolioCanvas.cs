@@ -665,7 +665,7 @@ public sealed class FolioCanvas : Control
 
     private void UpdateOffer(Point point)
     {
-        var offer = _services.RegionTags.Offer(_editor, _arrangement.Pages, Scale, point);
+        var offer = _services.RegionTags.Offer(_editor, _arrangement.Pages, Scale, point, PulseOffice.UI.Theming.InterfaceMetrics.GetCurrent(this));
         if (offer == _offer) return;
         _offer = offer;
         InvalidateVisual();

@@ -127,7 +127,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
 
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         _heading.VerticalAlignment = VerticalAlignment.Center;
-        _search.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(220));
+        _search.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(200));
         Grid.SetColumn(_search, 1);
         top.Children.Add(_heading);
         top.Children.Add(_search);
@@ -137,11 +137,11 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
         body.Children.Add(top);
         body.Children.Add(_host);
 
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Height = ViewportHeight + 48 };
+        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         Grid.SetColumn(body, 1);
         layout.Children.Add(railFrame);
         layout.Children.Add(body);
-        return layout;
+        return new PulseOffice.UI.Controls.Dialogs.PreferredHeight(layout, ViewportHeight + 48);
     }
 
     private void AddEntry(ShapeSection? section, string title, int count)
@@ -194,7 +194,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
             EmptyText = _texts["shape.picker.empty"],
             AccessibleName = _heading.Text,
             VirtualizeAbove = 500,
-        }) { Height = ViewportHeight };
+        });
         _gallery.SelectionChanged += (_, choice) => Choose(choice);
         _gallery.Invoked += (_, choice) =>
         {

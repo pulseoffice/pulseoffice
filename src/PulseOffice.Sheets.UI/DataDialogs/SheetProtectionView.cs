@@ -18,8 +18,8 @@ public sealed class SheetProtectionView : LedgerDialogView
     {
         ArgumentNullException.ThrowIfNull(current);
         _unprotect = current.IsEnabled;
-        Password = new TextBox { PasswordChar = '•', HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(220));
-        Confirmation = new TextBox { PasswordChar = '•', HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(220));
+        Password = new TextBox { PasswordChar = '•', HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(200));
+        Confirmation = new TextBox { PasswordChar = '•', HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(200));
         _permissions =
         [
             ("selectLocked", kit.Check("protect.allow.selectLocked", current.AllowSelectLockedCells)),

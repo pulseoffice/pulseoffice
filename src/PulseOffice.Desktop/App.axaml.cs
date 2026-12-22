@@ -123,7 +123,9 @@ public partial class App : Application
         ApplyDensityFromSettings(services);
         ApplyLogDetailFromSettings(services);
         _ = services.GetRequiredService<LanguageCoordinator>();
+        services.GetRequiredService<IInterfaceCultureFollower>().Start();
         _ = services.GetRequiredService<PulseOffice.UI.Controls.Services.IAutoCorrectPreferences>();
+        _ = services.GetRequiredService<PulseOffice.UI.Controls.Popovers.IMenuRoom>();
     }
 
     private void StartServices(CommandRegistry registry)

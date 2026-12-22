@@ -82,7 +82,7 @@ public sealed class ColorPickerView : UserControl
             {
                 Content = texts["colour.none"],
             }
-                .Sized(Button.FontSizeProperty, m => m.FontSizeSmall)
+                .Sized(Button.FontSizeProperty, m => m.FontSize)
                 .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));
 
             none.Click += (_, _) =>
@@ -320,8 +320,8 @@ public sealed class ColorPickerView : UserControl
             CornerRadius = new CornerRadius(3),
             [ToolTip.TipProperty] = colour,
         }
-            .Sized(Button.WidthProperty, m => m.ControlHeight - 4)
-            .Sized(Button.HeightProperty, m => m.ControlHeight - 4);
+            .Sized(Button.WidthProperty, m => m.Scaled(22))
+            .Sized(Button.HeightProperty, m => m.Scaled(22));
         button.Classes.Add("swatch");
 
         button.Click += (_, _) => Choose(colour, notify: true);

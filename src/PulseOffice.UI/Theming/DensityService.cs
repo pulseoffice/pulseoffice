@@ -42,7 +42,7 @@ public sealed class DensityService(Application application) : IDensityService, I
 
     public void Dispose()
     {
-        if (_published is null) return;
+        if (_published is null || !Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) return;
         _application.Resources.MergedDictionaries.Remove(_published);
         _published = null;
     }

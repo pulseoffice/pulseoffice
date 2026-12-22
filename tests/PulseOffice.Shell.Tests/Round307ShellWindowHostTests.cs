@@ -15,6 +15,9 @@ public sealed class Round307ShellWindowHostTests
         public IDocumentWorkspace Workspace { get; } = new DocumentWorkspace();
         public PixelRect Area { get; set; } = area;
         public bool Shown { get; private set; }
+        public Action? Settling { get; set; }
+
+        public void SettleLayout() => Settling?.Invoke();
 
         public void Show(PixelPoint? position)
         {
@@ -90,6 +93,22 @@ public sealed class Round307ShellWindowHostTests
         Assert.True(window.Shown);
         Assert.Same(second, window.Workspace.Active);
         Assert.Single(_primary.Workspace.Documents);
+    }
+
+    [Fact]
+    public void The_window_left_behind_settles_on_its_new_active_document_while_it_still_has_focus()
+    {
+        var first = Tab("a");
+        var second = Tab("b");
+        _primary.Workspace.Open(first);
+        _primary.Workspace.Open(second);
+        (OpenDocument? Active, IShellWindowHandle? Focused) settled = default;
+        _primary.Settling = () => settled = (_primary.Workspace.Active, _host.Focused);
+
+        _host.TearOff(second, null);
+
+        Assert.Same(first, settled.Active);
+        Assert.Same(_primary, settled.Focused);
     }
 
     [Fact]

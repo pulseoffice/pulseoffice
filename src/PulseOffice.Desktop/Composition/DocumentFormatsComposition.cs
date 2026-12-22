@@ -104,7 +104,8 @@ internal static class DocumentFormatsComposition
                     new PulseOffice.UI.Controls.Services.LockingFileDialogService(
                         new PulseOffice.UI.Controls.Services.PortalFileDialogService(
                             new AvaloniaFileDialogService(() => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(), s.GetRequiredService<IHostSystem>(),
-                                () => s.GetRequiredService<IDocumentWorkspace>().Active?.Path is { } path ? System.IO.Path.GetDirectoryName(path) : null),
+                                () => s.GetRequiredService<IDocumentWorkspace>().Active?.Path is { } path ? System.IO.Path.GetDirectoryName(path) : null,
+                                StartFolders(s.GetRequiredService<PulseOffice.Settings.IUserDataPaths>())),
                             s.GetRequiredService<IPortalFileChooser>(), new PortalRequestNaming(),
                             () => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(),
                             s.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.UI.Controls.Services.PortalFileDialogService>>()),
@@ -166,4 +167,9 @@ internal static class DocumentFormatsComposition
 
         return services;
     }
+
+    private static PulseOffice.UI.Controls.Services.FileDialogStartFolder StartFolders(PulseOffice.Settings.IUserDataPaths paths) =>
+        paths.IsolatedHome is { } home
+            ? new PulseOffice.UI.Controls.Services.FileDialogStartFolder(System.IO.Directory.Exists, () => [home])
+            : new PulseOffice.UI.Controls.Services.FileDialogStartFolder();
 }

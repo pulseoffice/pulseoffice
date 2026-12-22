@@ -13,7 +13,7 @@ namespace PulseOffice.UI.Controls.Ribbon;
 
 public enum RibbonForm { Full, Medium, Condensed, Compact, Popover }
 
-public sealed record RibbonInvocation(string CommandId, object? Argument = null);
+public sealed record RibbonInvocation(string CommandId, object? Argument = null, bool KeepFocus = false);
 
 public interface IRibbonThumbnailPainter
 {
@@ -57,6 +57,9 @@ public sealed class RibbonBuildContext(RibbonServices services, Action<RibbonInv
 
     public void Invoke(CommandDefinition command, object? argument = null) =>
         invoke(new RibbonInvocation(command.Id.Value, argument));
+
+    public void InvokeInPlace(CommandDefinition command, object? argument) =>
+        invoke(new RibbonInvocation(command.Id.Value, argument, KeepFocus: true));
 
     public void Invoke(string commandId) => invoke(new RibbonInvocation(commandId));
 

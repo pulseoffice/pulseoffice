@@ -152,11 +152,13 @@ public sealed class WindowsPrinterSettings(IPrinterDriver driver, IDeviceModeTic
         ArgumentNullException.ThrowIfNull(ticket);
         var standard = await Task.Run(() => driver.Mode(printerId), ct).ConfigureAwait(false);
         if (!standard.Succeeded) return Failure<PrinterTicket?>("PRN020", printerId, standard.Diagnostics[0].Message);
-        var edited = await driver.EditAsync(printerId, tickets.Apply(standard.Value!, ticket), owner).ConfigureAwait(false);
+        var given = tickets.Apply(standard.Value!, ticket);
+        var edited = await driver.EditAsync(printerId, given, owner).ConfigureAwait(false);
         if (!edited.Succeeded) return Failure<PrinterTicket?>("PRN021", printerId, edited.Diagnostics[0].Message);
         if (edited.Value is not { } mode) return OperationResult<PrinterTicket?>.Ok(null);
         var facts = await Task.Run(() => driver.Facts(printerId), ct).ConfigureAwait(false);
-        return OperationResult<PrinterTicket?>.Ok(tickets.Read(mode, facts));
+        var read = tickets.Read(mode, facts);
+        return OperationResult<PrinterTicket?>.Ok(mode.Orientation != given.Orientation ? read with { Orientation = mode.Orientation } : read);
     }
 
     private OperationResult<T> Failure<T>(string code, string printer, string reason)

@@ -123,9 +123,9 @@ public sealed class DataFormView : LedgerDialogView
         {
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { First, Previous, _position, Next, Last } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { New, Restore } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { Search, FindPrevious, FindNextButton, Criteria } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+                new WrapPanel { Children = { First, Previous, _position, Next, Last } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
+                new WrapPanel { Children = { New, Restore } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
+                new WrapPanel { Children = { Search, FindPrevious, FindNextButton, Criteria } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
                 _found,
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);

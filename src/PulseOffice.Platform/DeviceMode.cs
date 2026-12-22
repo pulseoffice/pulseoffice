@@ -55,6 +55,8 @@ public sealed class DeviceMode
             && Word(DriverExtraOffset) == other.Word(DriverExtraOffset);
     }
 
+    public PrintOrientation? Orientation => Field(OrientationField, OrientationOffset) is { } value && Enum.IsDefined((PrintOrientation)value) ? (PrintOrientation)value : null;
+
     public short? Source => Field(SourceField, SourceOffset);
 
     public short? Quality => Field(QualityField, QualityOffset);

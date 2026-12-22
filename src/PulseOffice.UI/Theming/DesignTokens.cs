@@ -84,5 +84,11 @@ public static class DesignTokens
         public double IconOf(double compactSize) => Math.Round(compactSize * IconSize / For(InterfaceDensity.Compact).IconSize);
 
         public double LineHeight => Math.Round(FontSize * 1.45);
+
+        public bool PrefersMenuDrawer => this == Touch;
+
+        public double DrawerRowHeight => Math.Max(48, ControlHeight + 8);
+
+        public double DrawerWidth => Scaled(288);
     }
 }

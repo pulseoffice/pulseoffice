@@ -64,6 +64,7 @@ public sealed class SplitGallerySlot : RibbonSlot
 
         _arrow = Context.Flat(label, height: double.NaN);
         _arrow.Padding = new Thickness(Context.Metrics.SpacingSmall, 2);
+        _arrow.MinHeight = Context.IsLow ? 0 : Context.Metrics.TargetHeight;
         _arrow.CornerRadius = Context.IsLow ? new CornerRadius(0, round, round, 0) : new CornerRadius(0, 0, round, round);
         _arrow.VerticalAlignment = VerticalAlignment.Stretch;
         _arrow.Click += (_, _) => Context.Dismissal.Toggle(_flyout!, this);

@@ -31,14 +31,16 @@ public sealed class CommandSurfaceFactory(
         {
             var leaves = group.Children
                 .Where(child => child.Command is not null)
-                .Select(child => BuildMenuItem(child, context))
-                .OfType<MenuItem>()
+                .Select(child => Entry(child, context))
+                .OfType<MenuEntry>()
+                .Select(BuildMenuItem)
                 .ToList();
 
             var submenus = group.Children
                 .Where(child => child.Command is null)
-                .Select(child => BuildMenuItem(child, context))
-                .OfType<MenuItem>()
+                .Select(child => Entry(child, context))
+                .OfType<MenuEntry>()
+                .Select(BuildMenuItem)
                 .ToList();
 
             if (leaves.Count == 0 && submenus.Count == 0) continue;
@@ -118,22 +120,54 @@ public sealed class CommandSurfaceFactory(
     private MenuItem? FirstItem(ContextMenu menu) =>
         menu.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsEnabled && item.Focusable && item.IsVisible);
 
+    public IReadOnlyList<MenuEntry> MenuTree(CommandContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return [.. registry.BuildMenu(context).Where(HasLeaf).Select(node => Group(node, context))];
+    }
+
+    private MenuEntry Group(CommandNode node, CommandContext context) =>
+        new(node.Segment, null, null, Suspended?.Invoke() != true, null, null, new Lazy<IReadOnlyList<MenuBlock>>(() => Blocks(node, context)));
+
+    private IReadOnlyList<MenuBlock> Blocks(CommandNode node, CommandContext context) =>
+    [
+        .. planner.Blocks(node)
+            .Select(block => new MenuBlock(block.Title, [.. block.Nodes.Select(child => Entry(child, context)).OfType<MenuEntry>()]))
+            .Where(block => block.Entries.Count > 0),
+    ];
+
+    private MenuEntry? Entry(CommandNode node, CommandContext context)
+    {
+        if (node.Command is not { } command)
+        {
+            var group = Group(node, context);
+            return group.Blocks.Count == 0 ? null : group;
+        }
+
+        var enabled = Available(command, context);
+        return new MenuEntry(
+            command.TitleKeyWhen is null ? node.Segment : registry.TitleOf(command, context),
+            command,
+            command.DefaultGesture,
+            enabled,
+            Checked(command, context, enabled),
+            registry.DescriptionOf(command),
+            null);
+    }
+
     public Menu BuildMenu(CommandContext context)
     {
         var menu = new CommandMenuBar();
 
-        foreach (var node in registry.BuildMenu(context))
-            if (BuildTopLevel(node, context) is { } item)
-                menu.Items.Add(item);
+        foreach (var entry in MenuTree(context))
+            menu.Items.Add(BuildTopLevel(entry));
 
         return menu;
     }
 
-    private MenuItem? BuildTopLevel(CommandNode node, CommandContext context)
+    private MenuItem BuildTopLevel(MenuEntry entry)
     {
-        if (!HasLeaf(node)) return null;
-
-        var top = new MenuItem { Header = node.Segment };
+        var top = new MenuItem { Header = entry.Title };
         top.Items.Add(new MenuItem { IsVisible = false });
         var filled = false;
         top.SubmenuOpened += (_, e) =>
@@ -141,7 +175,7 @@ public sealed class CommandSurfaceFactory(
             if (filled || !ReferenceEquals(e.Source, top)) return;
             filled = true;
             top.Items.Clear();
-            FillItems(top.Items, node, context);
+            FillItems(top.Items, entry.Blocks);
         };
         return top;
     }
@@ -149,22 +183,15 @@ public sealed class CommandSurfaceFactory(
     private bool HasLeaf(CommandNode node) =>
         node.Command is not null || planner.Blocks(node).Any(block => block.Nodes.Any(HasLeaf));
 
-    private void FillItems(Avalonia.Controls.ItemCollection items, CommandNode node, CommandContext context)
+    private void FillItems(Avalonia.Controls.ItemCollection items, IReadOnlyList<MenuBlock> blocks)
     {
-        foreach (var block in planner.Blocks(node))
+        foreach (var block in blocks)
         {
-            var built = block.Nodes
-                .Select(child => BuildMenuItem(child, context))
-                .OfType<MenuItem>()
-                .ToList();
-
-            if (built.Count == 0) continue;
-
             if (items.Count > 0) items.Add(new Separator());
 
             if (block.Title is { Length: > 0 } title) items.Add(GroupHeader(title));
 
-            foreach (var item in built) items.Add(item);
+            foreach (var entry in block.Entries) items.Add(BuildMenuItem(entry));
         }
     }
 
@@ -174,34 +201,21 @@ public sealed class CommandSurfaceFactory(
 
         menu.Items.Clear();
 
-        foreach (var node in registry.BuildMenu(context))
-            if (BuildNativeTopLevel(node, context) is { } item)
-                menu.Items.Add(item);
-    }
-
-    private NativeMenuItem? BuildNativeTopLevel(CommandNode node, CommandContext context)
-    {
-        var submenu = new NativeMenu();
-
-        FillNativeItems(submenu, node, context);
-
-        return submenu.Items.Count == 0 ? null : new NativeMenuItem(node.Segment) { Menu = submenu, IsEnabled = Suspended?.Invoke() != true };
-    }
-
-    private void FillNativeItems(NativeMenu menu, CommandNode node, CommandContext context)
-    {
-        foreach (var block in planner.Blocks(node))
+        foreach (var entry in MenuTree(context))
         {
-            var built = block.Nodes
-                .Select(child => BuildNativeMenuItem(child, context))
-                .OfType<NativeMenuItem>()
-                .ToList();
+            var submenu = new NativeMenu();
+            FillNativeItems(submenu, entry.Blocks);
+            if (submenu.Items.Count > 0) menu.Items.Add(new NativeMenuItem(entry.Title) { Menu = submenu, IsEnabled = entry.IsEnabled });
+        }
+    }
 
-            if (built.Count == 0) continue;
-
+    private void FillNativeItems(NativeMenu menu, IReadOnlyList<MenuBlock> blocks)
+    {
+        foreach (var block in blocks)
+        {
             if (menu.Items.Count > 0) menu.Items.Add(new NativeMenuItemSeparator());
 
-            foreach (var item in built) menu.Items.Add(item);
+            foreach (var entry in block.Entries) menu.Items.Add(BuildNativeMenuItem(entry));
         }
     }
 
@@ -241,64 +255,60 @@ public sealed class CommandSurfaceFactory(
     private static bool? Checked(CommandDefinition command, CommandContext context, bool enabled) =>
         command.CheckedWhen is { } check ? enabled && check(context) : null;
 
-    private MenuItem? BuildMenuItem(CommandNode node, CommandContext context)
+    public void Invoke(CommandDefinition command)
     {
-        if (node.Command is { } command)
-        {
-            var leaf = new MenuItem
-            {
-                Header = command.TitleKeyWhen is null ? node.Segment : registry.TitleOf(command, context),
-                InputGesture = ParseGesture(command.DefaultGesture),
-                IsEnabled = Available(command, context),
-            };
-            if (Checked(command, context, leaf.IsEnabled) is { } isChecked)
-            {
-                leaf.ToggleType = MenuItemToggleType.CheckBox;
-                leaf.IsChecked = isChecked;
-            }
-
-            leaf.Click += (_, _) =>
-            {
-                if (!textEditing.TryRoute(command.DefaultGesture)) Execute(command, workspace.Context);
-            };
-            if (registry.DescriptionOf(command) is { } description) ToolTip.SetTip(leaf, description);
-            return leaf;
-        }
-
-        var group = new MenuItem { Header = node.Segment, IsEnabled = Suspended?.Invoke() != true };
-
-        FillItems(group.Items, node, context);
-
-        return group.Items.Count == 0 ? null : group;
+        ArgumentNullException.ThrowIfNull(command);
+        if (!textEditing.TryRoute(command.DefaultGesture)) Execute(command, workspace.Context);
     }
 
-    private NativeMenuItem? BuildNativeMenuItem(CommandNode node, CommandContext context)
+    private MenuItem BuildMenuItem(MenuEntry entry)
     {
-        if (node.Command is { } command)
+        if (entry.Command is not { } command)
         {
-            var leaf = new NativeMenuItem(command.TitleKeyWhen is null ? node.Segment : registry.TitleOf(command, context))
-            {
-                Gesture = NativeGesture(ParseGesture(command.DefaultGesture)),
-                IsEnabled = Available(command, context),
-            };
-            if (Checked(command, context, leaf.IsEnabled) is { } isChecked)
-            {
-                leaf.ToggleType = MenuItemToggleType.CheckBox;
-                leaf.IsChecked = isChecked;
-            }
-
-            leaf.Click += (_, _) =>
-            {
-                if (!textEditing.TryRoute(command.DefaultGesture)) Execute(command, workspace.Context);
-            };
-            return leaf;
+            var group = new MenuItem { Header = entry.Title, IsEnabled = entry.IsEnabled };
+            FillItems(group.Items, entry.Blocks);
+            return group;
         }
 
-        var submenu = new NativeMenu();
+        var leaf = new MenuItem
+        {
+            Header = entry.Title,
+            InputGesture = ParseGesture(entry.Gesture),
+            IsEnabled = entry.IsEnabled,
+        };
+        if (entry.IsChecked is { } isChecked)
+        {
+            leaf.ToggleType = MenuItemToggleType.CheckBox;
+            leaf.IsChecked = isChecked;
+        }
 
-        FillNativeItems(submenu, node, context);
+        leaf.Click += (_, _) => Invoke(command);
+        if (entry.Description is { } description) ToolTip.SetTip(leaf, description);
+        return leaf;
+    }
 
-        return submenu.Items.Count == 0 ? null : new NativeMenuItem(node.Segment) { Menu = submenu, IsEnabled = Suspended?.Invoke() != true };
+    private NativeMenuItem BuildNativeMenuItem(MenuEntry entry)
+    {
+        if (entry.Command is not { } command)
+        {
+            var submenu = new NativeMenu();
+            FillNativeItems(submenu, entry.Blocks);
+            return new NativeMenuItem(entry.Title) { Menu = submenu, IsEnabled = entry.IsEnabled };
+        }
+
+        var leaf = new NativeMenuItem(entry.Title)
+        {
+            Gesture = NativeGesture(ParseGesture(entry.Gesture)),
+            IsEnabled = entry.IsEnabled,
+        };
+        if (entry.IsChecked is { } isChecked)
+        {
+            leaf.ToggleType = MenuItemToggleType.CheckBox;
+            leaf.IsChecked = isChecked;
+        }
+
+        leaf.Click += (_, _) => Invoke(command);
+        return leaf;
     }
 
     private static KeyGesture? NativeGesture(KeyGesture? gesture) =>

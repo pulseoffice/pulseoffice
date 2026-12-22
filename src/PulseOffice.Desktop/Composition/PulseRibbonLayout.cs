@@ -748,10 +748,7 @@ public static class PulseRibbonLayout
         ("shell.window.close@Presentations", "view/modes"),
 
         ("ledger.view.formulaBar", "view/show"),
-        ("shell.view.statusBar", "view/show"),
-        ("shell.view.collapseRibbon", "view/show"),
         ("ledger.view.sheetTabs", "view/show"),
-        ("shell.view.toolbars", "view/show"),
         ("shell.view.sidebar", "view/show"),
         ("ledger.view.navigator", "view/show"),
         ("ledger.view.gallery", "view/show"),

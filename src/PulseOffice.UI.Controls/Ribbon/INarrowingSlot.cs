@@ -5,4 +5,8 @@ public interface INarrowingSlot
     bool Narrow();
 
     void Widen();
+
+    bool WidenOne();
+
+    bool Stretch(double extra);
 }

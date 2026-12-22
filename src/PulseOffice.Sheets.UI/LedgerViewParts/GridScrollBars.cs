@@ -19,6 +19,10 @@ internal sealed class GridScrollBars
     private readonly Border _corner;
     private bool _following;
     private bool _queued;
+    private ScrollBar? _dragged;
+    private Vector _pushAxis;
+    private int _pushes;
+    private readonly DispatcherTimer _push = new() { Interval = TimeSpan.FromMilliseconds(40) };
 
     public GridScrollBars(SheetGridView grid, Control surface, PulseOffice.Localization.ITextCatalog texts)
     {
@@ -41,9 +45,12 @@ internal sealed class GridScrollBars
 
         Vertical.ValueChanged += (_, e) => Move(new Vector(_grid.ScrollPosition.X, e.NewValue));
         Horizontal.ValueChanged += (_, e) => Move(new Vector(e.NewValue, _grid.ScrollPosition.Y));
+        Vertical.Scroll += (_, e) => OnScroll(Vertical, e.ScrollEventType, new Vector(0, 1));
+        Horizontal.Scroll += (_, e) => OnScroll(Horizontal, e.ScrollEventType, new Vector(1, 0));
         _grid.ViewportMoved += (_, _) => Follow();
         _grid.Painted += (_, _) => QueueFollow();
         _grid.SizeChanged += (_, _) => Follow();
+        _push.Tick += (_, _) => PushAtEnd();
         Follow();
     }
 
@@ -83,15 +90,71 @@ internal sealed class GridScrollBars
         }, DispatcherPriority.Render);
     }
 
+    public void Scrolled(ScrollBar bar, ScrollEventType kind) =>
+        OnScroll(bar, kind, ReferenceEquals(bar, Vertical) ? new Vector(0, 1) : new Vector(1, 0));
+
+    private void OnScroll(ScrollBar bar, ScrollEventType kind, Vector axis)
+    {
+        if (kind == ScrollEventType.ThumbTrack)
+        {
+            _dragged = bar;
+            _pushAxis = axis;
+            if (AtEnd(bar)) StartPushing();
+            else _push.Stop();
+        }
+        else if (kind == ScrollEventType.EndScroll && ReferenceEquals(_dragged, bar))
+        {
+            _push.Stop();
+            _dragged = null;
+            Follow();
+        }
+        if (_following || bar.Value < bar.Maximum - 0.5) return;
+        var step = kind switch
+        {
+            ScrollEventType.SmallIncrement => bar.SmallChange,
+            ScrollEventType.LargeIncrement => bar.LargeChange,
+            _ => 0,
+        };
+        if (step > 0) _grid.ScrollPosition += axis * step;
+    }
+
+    private static bool AtEnd(ScrollBar bar) => bar.Value >= bar.Maximum - 0.5;
+
+    private void StartPushing()
+    {
+        if (_push.IsEnabled) return;
+        _pushes = 0;
+        _push.Start();
+    }
+
+    internal void PushAtEnd()
+    {
+        if (_dragged is not { } bar || !AtEnd(bar))
+        {
+            _push.Stop();
+            return;
+        }
+        _pushes++;
+        _grid.ScrollPosition += _pushAxis * bar.SmallChange * Math.Min(1 + _pushes / 5, 20);
+        var reached = _pushAxis.Y > 0 ? _grid.ScrollPosition.Y : _grid.ScrollPosition.X;
+        if (reached <= bar.Maximum + 0.5)
+        {
+            _push.Stop();
+            return;
+        }
+        bar.Maximum = reached;
+        bar.Value = reached;
+    }
+
     private void Move(Vector position)
     {
         if (_following) return;
         _grid.ScrollPosition = position;
     }
 
-    private static void Show(ScrollBar bar, double value, double maximum, double page, double step)
+    private void Show(ScrollBar bar, double value, double maximum, double page, double step)
     {
-        bar.Maximum = Math.Max(maximum, value);
+        if (!ReferenceEquals(bar, _dragged)) bar.Maximum = Math.Max(maximum, value);
         bar.ViewportSize = page;
         bar.LargeChange = Math.Max(page - step, step);
         bar.SmallChange = step;

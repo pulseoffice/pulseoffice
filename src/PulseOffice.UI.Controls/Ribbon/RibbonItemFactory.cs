@@ -227,7 +227,7 @@ public sealed class RibbonItemFactory(RibbonBuildContext context)
 
     private double WidthOf(RibbonItem item, RibbonShape shape, RibbonForm form) =>
         shape == RibbonShape.Wide && item.Control is { } control
-            ? form == RibbonForm.Compact && control is FontFamilySpec ? 112
-                : form == RibbonForm.Condensed && control is ChoiceSpec choice ? choice.Width : control.InlineWidth
+            ? context.Metrics.Scaled(form == RibbonForm.Compact && control is FontFamilySpec ? 112
+                : form == RibbonForm.Condensed && control is ChoiceSpec choice ? choice.Width : control.InlineWidth)
             : ItemHeight + 4;
 }

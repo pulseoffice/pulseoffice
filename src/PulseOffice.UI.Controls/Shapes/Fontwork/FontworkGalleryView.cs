@@ -225,8 +225,10 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
     private void Style(ToggleButton toggle, string glyph, string name, FontWeight weight, FontStyle style, bool initial, Action<bool> changed)
     {
         toggle.Content = new TextBlock { Text = glyph, FontWeight = weight, FontStyle = style, FontFamily = new FontFamily("Georgia, Times New Roman, serif"), HorizontalAlignment = HorizontalAlignment.Center };
-        toggle.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(30));
-        toggle.Padding = new Thickness(0, 4);
+        toggle.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => Math.Max(m.Scaled(30), m.ControlHeight));
+        toggle.Sized(Avalonia.Layout.Layoutable.HeightProperty, m => m.ControlHeight);
+        toggle.VerticalContentAlignment = VerticalAlignment.Center;
+        toggle.Padding = new Thickness(0);
         toggle.Sized(ToggleButton.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         toggle.HorizontalContentAlignment = HorizontalAlignment.Center;
         toggle.IsChecked = initial;

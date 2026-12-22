@@ -95,6 +95,8 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
                 ItemsSource = defaults.Layouts.Select(item => item.Label).ToList(),
                 SelectedIndex = 0,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
+                MinWidth = 0,
+                ItemTemplate = new Text.FittedTextTemplates().Trimmed,
             };
             _layout.SelectionChanged += (_, _) => Rebuild();
             general.Add(defaults.LayoutLabel, _layout);

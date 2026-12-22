@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using PulseOffice.UI.Theming;
@@ -87,6 +88,7 @@ internal sealed class OverlapRule : ILayoutRule
     {
         var solid = scene.Nodes
             .Where(node => node.Control.IsTarget() || node.Control is TextBlock && node.Ink.Width > 0)
+            .Where(node => !node.Ancestors().Any(parent => parent.Control.Classes.Contains(UI.Controls.Ribbon.RibbonKeyTips.BadgeClass)))
             .Where(node => node.Control.IsTarget() || !node.Ancestors().Any(parent => parent.Control.IsTarget()))
             .Select(node => (Node: node, Area: node.Ink.Intersect(node.Seen)))
             .Where(item => item.Area.Width > 2 && item.Area.Height > 2)
@@ -209,6 +211,30 @@ internal sealed class TouchTargetRule : ILayoutRule
     private static double Reach(LayoutNode node) =>
         node.Ancestors().Take(6).Where(parent => parent.Control is Border { BorderThickness.Top: > 0 } && parent.Bounds.Height <= Smallest * 1.3)
             .Select(parent => parent.Bounds.Height).Append(node.Bounds.Height).Max();
+}
+
+internal sealed class UnreachableRule : ILayoutRule
+{
+    public IEnumerable<LayoutFinding> Inspect(LayoutScene scene)
+    {
+        Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+        foreach (var node in scene.Nodes)
+        {
+            if (node.Control is not Button || !node.Control.IsEffectivelyEnabled || node.Bounds.Width < 4 || node.Bounds.Height < 4) continue;
+            var centre = node.Bounds.Center;
+            if (!node.Seen.Contains(centre) || !node.Reachable.Contains(centre)) continue;
+            if (TopLevel.GetTopLevel(node.Control) is not { } top || node.Control.TranslatePoint(new Point(node.Control.Bounds.Width / 2, node.Control.Bounds.Height / 2), top) is not { } spot) continue;
+            if (top.InputHitTest(spot) is not Visual hit) continue;
+            if (ReferenceEquals(hit, node.Control) || node.Control.IsVisualAncestorOf(hit) || hit.IsVisualAncestorOf(node.Control)) continue;
+            if (!scene.Root.IsVisualAncestorOf(hit) || !Drawn(hit)) continue;
+            if (hit.FindAncestorOfType<ScrollViewer>() is { } scroller && ReferenceEquals(scroller, node.Control.FindAncestorOfType<ScrollViewer>())) continue;
+            yield return new LayoutFinding("unreachable", node.Describe(), $"a click at its centre reaches {hit.GetType().Name}", node.Path);
+        }
+    }
+
+    private static bool Drawn(Visual hit) =>
+        hit is Control and not TextBlock and not Panel and not Decorator and not ContentPresenter and not ScrollContentPresenter and not TemplatedControl and not UI.Controls.IconView
+        && hit.GetType().Namespace?.StartsWith("PulseOffice", StringComparison.Ordinal) == true;
 }
 
 internal interface IDensityGrowthRule

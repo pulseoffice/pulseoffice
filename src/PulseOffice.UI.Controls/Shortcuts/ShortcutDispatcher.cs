@@ -1,4 +1,5 @@
 using Avalonia.Input;
+using Microsoft.Extensions.Logging;
 using PulseOffice.UI.Commands;
 
 namespace PulseOffice.UI.Controls.Shortcuts;
@@ -9,7 +10,10 @@ public interface IShortcutDispatcher
 
 }
 
-public sealed class ShortcutDispatcher(CommandRegistry registry, PulseOffice.Platform.IKeyboardCharacters? characters = null) : IShortcutDispatcher
+public sealed class ShortcutDispatcher(
+    CommandRegistry registry,
+    PulseOffice.Platform.IKeyboardCharacters? characters = null,
+    Microsoft.Extensions.Logging.ILogger<ShortcutDispatcher>? logger = null) : IShortcutDispatcher
 {
     private readonly CommandRegistry _registry = registry ?? throw new ArgumentNullException(nameof(registry));
     private readonly Dictionary<string, ShortcutGesture?> _parsed = [];
@@ -23,7 +27,7 @@ public sealed class ShortcutDispatcher(CommandRegistry registry, PulseOffice.Pla
 
         if (key.KeyModifiers == KeyModifiers.None && key.Key is not (>= Key.F1 and <= Key.F24)) return null;
 
-        return Find(context, gesture => gesture.Matches(key)) ?? (TypesEquals(key) ? Find(context, gesture => IsEquals(gesture, key.KeyModifiers)) : null);
+        return (TypesEquals(key) ? Find(context, gesture => IsEquals(gesture, key.KeyModifiers)) : null) ?? Find(context, gesture => gesture.Matches(key));
     }
 
     private CommandDefinition? Find(CommandContext context, Func<ShortcutGesture, bool> matches)
@@ -39,7 +43,10 @@ public sealed class ShortcutDispatcher(CommandRegistry registry, PulseOffice.Pla
     {
         if (key.Key is Key.OemPlus or Key.Add || (key.KeyModifiers & ~KeyModifiers.Shift) == KeyModifiers.None) return false;
         if (key.KeySymbol == "=") return true;
-        return key.KeyModifiers.HasFlag(KeyModifiers.Shift) && key.Key is >= Key.D0 and <= Key.D9 && characters?.OfShiftedDigit(key.Key - Key.D0) == '=';
+        if (!key.KeyModifiers.HasFlag(KeyModifiers.Shift) || key.Key is not (>= Key.D0 and <= Key.D9)) return false;
+        var shifted = characters?.OfShiftedDigit(key.Key - Key.D0);
+        logger?.LogDebug("Shortcut key {Key} with {Modifiers}, symbol {Symbol}, shifted digit gives {Shifted}", key.Key, key.KeyModifiers, key.KeySymbol, shifted);
+        return shifted == '=';
     }
 
     private bool IsEquals(ShortcutGesture gesture, KeyModifiers typed) =>

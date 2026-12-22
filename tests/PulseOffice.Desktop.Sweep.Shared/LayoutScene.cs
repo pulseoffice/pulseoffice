@@ -61,6 +61,8 @@ internal sealed class LayoutScene
 
     public IReadOnlyList<LayoutNode> Nodes => _nodes;
 
+    public Visual Root => _root;
+
     private void Visit(Control control, string path, LayoutNode? parent, Rect reachable, Rect seen)
     {
         if (!control.IsVisible || control.Opacity < 0.01) return;

@@ -27,7 +27,7 @@ public sealed class FontFamilySlot : RibbonSlot
 
     protected override Control Build()
     {
-        var width = Form == RibbonForm.Compact ? CompactWidth : Spec.Width;
+        var width = Context.Metrics.Scaled(Form == RibbonForm.Compact ? CompactWidth : Spec.Width);
 
         if (Context.Fonts is not { } fonts)
         {

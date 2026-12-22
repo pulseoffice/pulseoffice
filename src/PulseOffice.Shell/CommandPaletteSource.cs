@@ -10,7 +10,8 @@ public interface ICommandPaletteSource
     void Chosen(CommandDefinition command);
 }
 
-public sealed class CommandPaletteSource(CommandRegistry registry, IRecentCommands recent, ITextCatalog texts) : ICommandPaletteSource
+public sealed class CommandPaletteSource(
+    CommandRegistry registry, IRecentCommands recent, ITextCatalog texts, ISettingsPaletteEntries? settings = null) : ICommandPaletteSource
 {
     private const int ResultLimit = 50;
 
@@ -18,8 +19,7 @@ public sealed class CommandPaletteSource(CommandRegistry registry, IRecentComman
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (!string.IsNullOrWhiteSpace(query))
-            return [new CommandPaletteSection(null, [.. registry.Search(query, context).Take(ResultLimit).Select(command => registry.Present(command, context))])];
+        if (!string.IsNullOrWhiteSpace(query)) return Found(query, context);
 
         var applicable = registry.Applicable(context, CommandSurface.Palette).ToList();
         var available = new Dictionary<string, CommandDefinition>(StringComparer.Ordinal);
@@ -46,6 +46,16 @@ public sealed class CommandPaletteSource(CommandRegistry registry, IRecentComman
                 [.. group.Select(command => registry.Present(command, context)).OrderBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase)])));
 
         return sections;
+    }
+
+    private IReadOnlyList<CommandPaletteSection> Found(string query, CommandContext context)
+    {
+        var sections = new List<CommandPaletteSection>();
+        var commands = registry.Search(query, context).Take(ResultLimit).Select(command => registry.Present(command, context)).ToList();
+        if (commands.Count > 0) sections.Add(new CommandPaletteSection(null, commands));
+        var found = settings?.Matching(query) ?? [];
+        if (found.Count > 0) sections.Add(new CommandPaletteSection(texts["palette.settings"], [.. found.Select(entry => registry.Present(entry, context))]));
+        return sections.Count > 0 ? sections : [new CommandPaletteSection(null, [])];
     }
 
     public void Chosen(CommandDefinition command)

@@ -112,14 +112,6 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
     }
 
     protected override void Chosen(int index, RibbonTab item) => TabChosen?.Invoke(this, item);
-
-    public event EventHandler<RibbonTab>? TabPressed;
-
-    public event EventHandler<RibbonTab>? TabDoubleTapped;
-
-    protected override void Pressed(int index, RibbonTab item) => TabPressed?.Invoke(this, item);
-
-    protected override void DoubleTappedOn(int index, RibbonTab item) => TabDoubleTapped?.Invoke(this, item);
 }
 
 public sealed record ContextualTabLook(Color Band, Color Tint, Color Text);

@@ -27,8 +27,8 @@ public sealed class PanelActionBar : UserControl
         ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(actions);
 
-        var leading = new WrapPanel { ItemSpacing = 2, LineSpacing = 2, VerticalAlignment = VerticalAlignment.Center };
-        var trailing = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        var leading = new WrapPanel { ItemSpacing = 1, LineSpacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        var trailing = new WrapPanel { ItemSpacing = 2, LineSpacing = 2 };
         foreach (var action in actions)
         {
             Panel target = action.Trailing ? trailing : leading;
@@ -44,10 +44,7 @@ public sealed class PanelActionBar : UserControl
         UpdateSeparators();
 
         trailing.VerticalAlignment = VerticalAlignment.Top;
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        Grid.SetColumn(trailing, 1);
-        row.Children.Add(leading);
-        row.Children.Add(trailing);
+        var row = new ActionRow(leading, trailing, [.. _buttons.Values]);
 
         Content = new Border
         {
@@ -113,7 +110,7 @@ public sealed class PanelActionBar : UserControl
                 ? new IconView(geometry, m => m.IconSize) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
                 : new TextBlock { Text = action.Tip },
         }
-            .Sized(Avalonia.Controls.Button.WidthProperty, m => m.ControlHeight + 2)
+            .Sized(Avalonia.Controls.Button.WidthProperty, m => m.TargetHeight > 0 ? m.ControlHeight : m.ControlHeight + 2)
             .Sized(Avalonia.Controls.Button.HeightProperty, m => m.ControlHeight);
         button.Classes.Add("ribbon");
         button.Classes.Add("panelAction");
@@ -131,7 +128,73 @@ public sealed class PanelActionBar : UserControl
     private Border Separator() => new Border
     {
         Width = 1,
-        Margin = new Thickness(4, 0),
+        Margin = new Thickness(3, 0),
         VerticalAlignment = VerticalAlignment.Center,
     }.Sized(Border.HeightProperty, m => m.Scaled(16)).Themed(Border.BackgroundProperty, Palette.Keys.Border);
+}
+
+internal sealed class ActionRow : Panel
+{
+    private const double Gap = 2;
+    private const double TightestButton = 0.75;
+    private readonly Control _leading;
+    private readonly Control _trailing;
+    private readonly IReadOnlyList<Button> _buttons;
+    private bool _stacked;
+
+    public ActionRow(Control leading, Control trailing, IReadOnlyList<Button> buttons)
+    {
+        _leading = leading;
+        _trailing = trailing;
+        _buttons = buttons;
+        Children.Add(leading);
+        Children.Add(trailing);
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var together = Natural();
+        if (together > availableSize.Width) together = Tightened(together, availableSize.Width);
+        _stacked = together > availableSize.Width;
+        if (!_stacked) return new Size(together, Math.Max(_leading.DesiredSize.Height, _trailing.DesiredSize.Height));
+        _leading.Measure(availableSize);
+        _trailing.Measure(availableSize);
+        return new Size(Math.Max(_leading.DesiredSize.Width, _trailing.DesiredSize.Width), _leading.DesiredSize.Height + Gap + _trailing.DesiredSize.Height);
+    }
+
+    private double Natural()
+    {
+        foreach (var button in _buttons) button.MaxWidth = double.PositiveInfinity;
+        _trailing.Measure(Size.Infinity);
+        _leading.Measure(Size.Infinity);
+        return _leading.DesiredSize.Width + _trailing.DesiredSize.Width + Gap;
+    }
+
+    private double Tightened(double natural, double available)
+    {
+        var shown = _buttons.Where(button => button.IsVisible).ToList();
+        var buttons = shown.Sum(button => button.DesiredSize.Width);
+        if (buttons <= 0) return natural;
+        var scale = Math.Max(TightestButton, (available - (natural - buttons)) / buttons);
+        foreach (var button in shown) button.MaxWidth = Math.Floor(button.DesiredSize.Width * scale);
+        _trailing.Measure(Size.Infinity);
+        _leading.Measure(Size.Infinity);
+        return _leading.DesiredSize.Width + _trailing.DesiredSize.Width + Gap;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var trailing = Math.Min(_trailing.DesiredSize.Width, finalSize.Width);
+        if (_stacked)
+        {
+            _leading.Arrange(new Rect(0, 0, finalSize.Width, _leading.DesiredSize.Height));
+            _trailing.Arrange(new Rect(finalSize.Width - trailing, _leading.DesiredSize.Height + Gap, trailing, _trailing.DesiredSize.Height));
+        }
+        else
+        {
+            _leading.Arrange(new Rect(0, 0, Math.Max(0, finalSize.Width - trailing - Gap), finalSize.Height));
+            _trailing.Arrange(new Rect(finalSize.Width - trailing, 0, trailing, _trailing.DesiredSize.Height));
+        }
+        return finalSize;
+    }
 }

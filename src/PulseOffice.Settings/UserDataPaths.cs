@@ -13,6 +13,8 @@ public interface IUserDataPaths
     string RecoveryDirectory { get; }
 
     string Configuration(string name);
+
+    string? IsolatedHome => null;
 }
 
 public sealed class UserDataPaths(IHostSystem host) : IUserDataPaths
@@ -71,6 +73,8 @@ public sealed class UserDataPaths(IHostSystem host) : IUserDataPaths
     public string RecoveryDirectory => Path.Combine(CacheDirectory, "recovery");
 
     public string Configuration(string name) => Path.Combine(ConfigurationDirectory, name);
+
+    public string? IsolatedHome => DataHome;
 
     private string? DataHome =>
         Environment.GetEnvironmentVariable(DataHomeVariable) is { Length: > 0 } home ? home : null;

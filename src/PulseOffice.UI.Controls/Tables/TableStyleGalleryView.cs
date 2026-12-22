@@ -107,7 +107,7 @@ public sealed class TableStyleGalleryView : UserControl, IDialogContent, IDialog
             .WithCancel(texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithAction(texts["prompt.confirm"], Confirm, primary: true);
 
-        Content = new StackPanel
+        Content = new PulseOffice.UI.Controls.Dialogs.DialogScroller(new StackPanel
         {
             Children =
             {
@@ -119,7 +119,7 @@ public sealed class TableStyleGalleryView : UserControl, IDialogContent, IDialog
                 _gallery,
                 _options,
             },
-        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium));
     }
 
     public Control? Footer => _footer;

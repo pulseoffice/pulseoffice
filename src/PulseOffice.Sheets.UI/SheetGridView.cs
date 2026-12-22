@@ -457,6 +457,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         InvalidateVisual();
     }
 
+    public VisibleRange VisibleCells() => Viewport.VisibleCells();
+
     public void EnsureVisible(CellAddress address)
     {
         Viewport.EnsureVisible(address);

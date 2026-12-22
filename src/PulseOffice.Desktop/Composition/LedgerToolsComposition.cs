@@ -56,6 +56,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Formulas.IFormulaCatalog, PulseOffice.Formulas.FormulaCatalog>();
         services.AddSingleton<PulseOffice.Formulas.Editor.IFormulaEditorTexts, PulseOffice.Formulas.Editor.FormulaEditorTexts>();
         services.AddSingleton<PulseOffice.Formulas.Editor.IFormulaPrompt, PulseOffice.Formulas.Editor.FormulaPrompt>();
+        services.AddSingleton<ISheetObjectSpot, FreeSheetObjectSpot>();
         services.AddSingleton<LedgerGalleryCommands>();
         services.AddSingleton<LedgerFinalCommands>();
         services.AddSingleton<ISheetFormatBrush, SheetFormatBrush>();

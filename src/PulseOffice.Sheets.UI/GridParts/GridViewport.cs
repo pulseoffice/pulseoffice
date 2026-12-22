@@ -439,6 +439,12 @@ internal sealed class GridViewport
             rotation);
     }
 
+    public VisibleRange VisibleCells()
+    {
+        var area = GridArea();
+        return Geometry.VisibleCells(Scroll.X, Scroll.Y, area.Width - Geometry.FrozenWidth, area.Height - Geometry.FrozenHeight);
+    }
+
     public int PageRows()
     {
         var area = GridArea();
@@ -515,13 +521,19 @@ internal sealed class GridViewport
         }
     }
 
-    private static double Limit(double extent, double page, double sheetEnd, double current) =>
-        Math.Max(Math.Min(Math.Max(extent - page, page), Math.Max(sheetEnd - page, 0)), current);
+    private static double Limit(double extent, double page, double sheetEnd, double current)
+    {
+        var last = Math.Max(sheetEnd - page, 0);
+        return Math.Min(Math.Max(Math.Max(extent - page, page), current + 2 * page), last);
+    }
 
     public void ScrollTo(Vector position)
     {
-        var limit = ScrollLimit;
-        Scroll = new Vector(Math.Clamp(position.X, 0, limit.X), Math.Clamp(position.Y, 0, limit.Y));
+        var geometry = Geometry;
+        var area = GridArea();
+        Scroll = new Vector(
+            Math.Clamp(position.X, 0, Math.Max(geometry.ColumnOffset(CellAddress.MaxColumns) - area.Width, 0)),
+            Math.Clamp(position.Y, 0, Math.Max(geometry.RowOffset(CellAddress.MaxRows) - area.Height, 0)));
     }
 
     public void ScrollBy(Vector delta) =>

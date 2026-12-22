@@ -65,7 +65,13 @@ public sealed record SheetTarget
 
     public Func<string, bool>? InsertIntoEntry { get; init; }
 
+    public Func<string, int, int, bool>? EditEntry { get; init; }
+
     public Action<CellAddress>? Reveal { get; init; }
+
+    public Func<VisibleRange>? VisibleCells { get; init; }
+
+    public Action<ShapeTextRequest>? EditShapeText { get; init; }
 
     public Func<CellAddress, PulseOffice.UI.Controls.Review.CommentPlace?>? CommentAnchor { get; init; }
 }
@@ -92,6 +98,10 @@ public interface IActiveSheetContext
     void SelectRange(CellRange range);
 
     void RevealCell(CellAddress address) { }
+
+    VisibleRange? VisibleCells => null;
+
+    void EditShapeText(ShapeTextRequest request) { }
 
     PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(CellAddress address) => null;
 
@@ -134,6 +144,8 @@ public interface IActiveSheetContext
     void RequestRefresh();
 
     bool InsertIntoEntry(string text) => false;
+
+    bool EditEntry(string text, int selectionStart, int selectionLength) => false;
 
     void FreezePanes(int rows, int columns);
 
@@ -185,6 +197,10 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     public void SelectRange(CellRange range) => _target?.WriteSelection(range);
 
     public void RevealCell(CellAddress address) => _target?.Reveal?.Invoke(address);
+
+    public VisibleRange? VisibleCells => _target?.VisibleCells?.Invoke();
+
+    public void EditShapeText(ShapeTextRequest request) => _target?.EditShapeText?.Invoke(request);
 
     public PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(CellAddress address) => _target?.CommentAnchor?.Invoke(address);
 
@@ -238,6 +254,8 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     public void RequestRefresh() => _target?.Refresh();
 
     public bool InsertIntoEntry(string text) => _target?.InsertIntoEntry?.Invoke(text) ?? false;
+
+    public bool EditEntry(string text, int selectionStart, int selectionLength) => _target?.EditEntry?.Invoke(text, selectionStart, selectionLength) ?? false;
 
     public void FreezePanes(int rows, int columns) => _target?.FreezePanes(rows, columns);
 

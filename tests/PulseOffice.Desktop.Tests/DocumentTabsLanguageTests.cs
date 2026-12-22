@@ -25,13 +25,13 @@ public sealed class DocumentTabsLanguageTests(HeadlessDesktopSession headless)
         window.Show();
 
         texts.Use(UiLanguage.English);
-        var close = Assert.Single(view.GetLogicalDescendants().OfType<Button>());
+        var close = Assert.Single(view.GetLogicalDescendants().OfType<Button>(), button => button is not PulseOffice.UI.Controls.GlyphButton);
         Assert.Equal(texts.Format("document.closeNamed", "lettera"), AutomationProperties.GetName(close));
         Assert.NotEqual("Chiudi «lettera»", AutomationProperties.GetName(close));
 
         window.Close();
-        var english = AutomationProperties.GetName(Assert.Single(view.GetLogicalDescendants().OfType<Button>()));
+        var english = AutomationProperties.GetName(Assert.Single(view.GetLogicalDescendants().OfType<Button>(), button => button is not PulseOffice.UI.Controls.GlyphButton));
         texts.Use(UiLanguage.Italian);
-        Assert.Equal(english, AutomationProperties.GetName(Assert.Single(view.GetLogicalDescendants().OfType<Button>())));
+        Assert.Equal(english, AutomationProperties.GetName(Assert.Single(view.GetLogicalDescendants().OfType<Button>(), button => button is not PulseOffice.UI.Controls.GlyphButton)));
     }, TestContext.Current.CancellationToken);
 }

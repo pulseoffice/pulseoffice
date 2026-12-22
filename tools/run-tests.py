@@ -433,6 +433,8 @@ class TestRunner:
         env = dict(os.environ)
         env.update({"DOTNET_gcServer": "0", "DOTNET_GCConserveMemory": "7", "DOTNET_TieredPGO": "0",
                     "MSBUILDDISABLENODEREUSE": "1", "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "NO_COLOR": "1"})
+        for desktop in ("DISPLAY", "WAYLAND_DISPLAY"):
+            env.pop(desktop, None)
         return env
 
     def build(self, projects, everything):

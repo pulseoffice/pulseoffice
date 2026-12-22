@@ -23,7 +23,6 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private readonly IStatusBarService _status;
     private readonly ITextCatalog _texts;
     private readonly LedgerCellWriter _writer;
-    private readonly Engine.Operations.IDataValidator? _validator;
     private readonly Engine.Operations.IAutoInput _autoInput;
 
     private bool _updatingFromSelection;
@@ -47,8 +46,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public LedgerCellEditing(
         Workbook workbook, CalculationEngine engine, SheetGridView grid, SheetSelection selection, Canvas overlay,
-        IStatusBarService status, ITextCatalog texts, LedgerCellWriter writer,
-        Engine.Operations.IDataValidator? validator, Engine.Operations.IAutoInput autoInput)
+        IStatusBarService status, ITextCatalog texts, LedgerCellWriter writer, Engine.Operations.IAutoInput autoInput)
     {
         _workbook = workbook;
         _engine = engine;
@@ -57,9 +55,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _overlay = overlay;
         _status = status;
         _texts = texts;
-        Choices = new PulseOffice.UI.Controls.Lists.ChoiceListPopup(new PulseOffice.UI.Controls.Lists.ContainsChoiceListFilter(), texts["ledger.choices.search"]);
         _writer = writer;
-        _validator = validator;
         _autoInput = autoInput;
 
         NameBox = new TextBox
@@ -85,13 +81,18 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         {
             Padding = new Thickness(2, 0),
             IsVisible = false,
+            MinHeight = 0,
             BorderThickness = new Thickness(2),
-        }.Sized(TextBox.FontSizeProperty, m => m.FontSize);
+        };
+        FollowZoom();
 
         AnnotatedRange = new PulseOffice.UI.Controls.Text.TextRangeHighlight(CellEditor);
-        InputNote = new PulseOffice.UI.Controls.Forms.InputHelpNote("ValidationInputMessage");
         _grid.ViewportMoved += (_, _) => FollowViewport();
-        _grid.ZoomChanged += (_, _) => FollowViewport();
+        _grid.ZoomChanged += (_, _) =>
+        {
+            FollowZoom();
+            FollowViewport();
+        };
 
         CellEditor.AddHandler(InputElement.KeyDownEvent, OnEditorKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         CellAssist = new LedgerFormulaAssist(CellEditor, this, _texts, () => IsEditing && !_suggesting);
@@ -280,8 +281,6 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         return true;
     }
 
-    public PulseOffice.UI.Controls.Lists.IChoiceListPopup Choices { get; set; }
-
     public void ApplyZoom(double zoom) => CellEditor.Sized(TextBox.FontSizeProperty, m => m.FontSize * zoom);
 
     public void ShowSelection(Worksheet sheet)
@@ -322,6 +321,17 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         box.CaretIndex = start + text.Length;
         box.SelectionStart = box.SelectionEnd = box.CaretIndex;
         box.Focus();
+        return true;
+    }
+
+    public bool EditEntry(string text, int selectionStart, int selectionLength)
+    {
+        BeginEdit(text);
+        if (!IsEditing) return false;
+        var length = CellEditor.Text?.Length ?? 0;
+        var start = Math.Clamp(selectionStart, 0, length);
+        CellEditor.SelectionStart = start;
+        CellEditor.SelectionEnd = Math.Clamp(start + selectionLength, start, length);
         return true;
     }
 
@@ -409,6 +419,9 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         if (IsEditing && _editingSheet == _grid.SheetIndex && !_grid.ShowsCell(_editingAddress)) _grid.EnsureVisible(_editingAddress);
     }
 
+    private void FollowZoom() =>
+        CellEditor.FontSize = PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Compact).FontSize * _grid.Zoom;
+
     private void FitEditor()
     {
         if (!IsEditing || _editingSheet < 0 || _editingSheet >= _workbook.Sheets.Count) return;
@@ -464,70 +477,6 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         if (_formulaTarget is null) return;
         Commit();
     }
-
-    public IPivotPageChoices? PivotPages
-    {
-        get;
-        set
-        {
-            field = value;
-            _grid.StandingChoices = StandingChoices;
-        }
-    }
-
-    public bool HasChoices(CellAddress address) => ListRuleAt(address) is not null || PivotPageAt(address) is not null;
-
-    public IEnumerable<CellAddress> StandingChoices() =>
-        PivotPages?.Cells(_workbook, _workbook.Sheets[_grid.SheetIndex]).Select(cell => cell.Address) ?? [];
-
-    private PivotPageCell? PivotPageAt(CellAddress address) =>
-        PivotPages?.Cells(_workbook, _workbook.Sheets[_grid.SheetIndex]).FirstOrDefault(cell => cell.Address == address);
-
-    public void ShowChoices(CellAddress address)
-    {
-        if (IsEditing) CommitEditor();
-        var sheet = _workbook.Sheets[_grid.SheetIndex];
-        var page = PivotPageAt(address);
-        var choices = page is not null ? PivotPages!.Labels(_workbook, page)
-            : ListRuleAt(address) is { } rule && _validator is not null
-            ? _validator.ChoicesOf(_engine, _grid.SheetIndex, rule)
-            : _autoInput.Choices(sheet, address);
-        if (choices.Count == 0) return;
-
-        var target = new SheetCell(_grid.SheetIndex, address);
-        var current = sheet[address].Value is { IsEmpty: false } value ? value.ToString() : null;
-        InputNote.Hide();
-        Choices.Show(_grid, _grid.ActiveCellBounds(), choices, current, chosen =>
-        {
-            if (page is null) _writer.Write(chosen, target.Address, target.SheetIndex);
-            else PivotPages!.Choose(_workbook, page, chosen);
-            SelectionStale?.Invoke(this, EventArgs.Empty);
-        }, () =>
-        {
-            AnnounceInputMessage();
-            _grid.Focus();
-        });
-    }
-
-    public PulseOffice.UI.Controls.Forms.InputHelpNote InputNote { get; }
-
-    public void AnnounceInputMessage()
-    {
-        if (!Choices.IsOpen && InputMessageParts(_selection.Active) is { } parts && _grid.ActiveCellBounds() is { Width: > 0 } bounds)
-            InputNote.Show(parts.Title, parts.Message, bounds);
-        else InputNote.Hide();
-    }
-
-    private (string Title, string Message)? InputMessageParts(CellAddress address)
-    {
-        if (_validator?.RuleAt(_workbook.Sheets[_grid.SheetIndex], address) is not { ShowInputMessage: true } rule) return null;
-        var title = rule.InputTitle?.Trim() ?? string.Empty;
-        var message = rule.InputMessage?.Trim() ?? string.Empty;
-        return title.Length == 0 && message.Length == 0 ? null : (title, message);
-    }
-
-    private DataValidation? ListRuleAt(CellAddress address) =>
-        _validator?.RuleAt(_workbook.Sheets[_grid.SheetIndex], address) is { Kind: ValidationKind.List, ShowDropdown: true } rule ? rule : null;
 
     private void AnnounceCell(Worksheet sheet, Cell cell)
     {

@@ -293,6 +293,8 @@ public sealed class CompositionTests : IDisposable
                 (PulseOffice.Localization.UiLanguage.German, "neue Präsentation", "shell.file.new.presentations"),
                 (PulseOffice.Localization.UiLanguage.Spanish, "nueva hoja", "shell.file.new.sheets"),
                 (PulseOffice.Localization.UiLanguage.French, "nouveau texte", "shell.file.new.documents"),
+                (PulseOffice.Localization.UiLanguage.Italian, "densit", "shell.tools.options"),
+                (PulseOffice.Localization.UiLanguage.English, "interface density", "shell.tools.options"),
             })
             {
                 texts.Use(language);
@@ -598,7 +600,7 @@ public sealed class CompositionTests : IDisposable
         var shown = window.ShowCommandPaletteAsync();
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         var palette = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<PulseOffice.UI.Controls.CommandPaletteView>().Single();
-        palette.Query = provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()["command.shell.view.statusBar.title"];
+        palette.Query = provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()["command.shell.tools.customize.title"];
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         Assert.Contains(palette.Entries.OfType<PulseOffice.UI.Controls.CommandPaletteItem>(), item => item.Presentation.IsAvailable);
         palette.Commit();

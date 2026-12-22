@@ -570,6 +570,60 @@
     <Setter Property="Background" Value="{DynamicResource PulseHover}" />
   </Style>
 
+  <Style Selector="Button.menuDrawerRow">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerRow /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerRow:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulsePressed}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerRow:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource PulseTextPrimary}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulsePressed}" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerButton:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <Style Selector="Button.menuDrawerRow.expanded /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseHover}" />
+  </Style>
+
   <Style Selector="Button.settingsNav">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
@@ -740,7 +794,7 @@
     <Setter Property="Background" Value="{TemplateBinding Background}" />
   </Style>
 
-  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav)">
+  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):not(.menuDrawerRow):not(.menuDrawerButton)">
     <Setter Property="Padding" Value="{DynamicResource PulseButtonPadding}" />
     <Setter Property="MinHeight" Value="{DynamicResource PulseButtonHeight}" />
     <Setter Property="CornerRadius" Value="4" />
@@ -750,28 +804,28 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
-  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav) /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):not(.menuDrawerRow):not(.menuDrawerButton) /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorder}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
   </Style>
 
-  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):not(.menuDrawerRow):not(.menuDrawerButton):pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseHover}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorderStrong}" />
   </Style>
 
-  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):pressed /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):not(.menuDrawerRow):not(.menuDrawerButton):pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulsePressed}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorderStrong}" />
   </Style>
 
-  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):disabled">
+  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):not(.menuDrawerRow):not(.menuDrawerButton):disabled">
     <Setter Property="Foreground" Value="{DynamicResource PulseTextDisabled}" />
   </Style>
 
-  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):disabled /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button:not(.ribbon):not(.dialogPrimary):not(.dialogQuiet):not(.dialogClose):not(.close):not(.swatch):not(.settingsNav):not(.menuDrawerRow):not(.menuDrawerButton):disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PulseSurfaceSunken}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseBorder}" />
   </Style>
@@ -932,6 +986,11 @@
 
   <Style Selector="Button.startQuiet /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.startQuiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PulseHover}" />
   </Style>
 
   <Style Selector="Button.startCreate:pointerover > Border">

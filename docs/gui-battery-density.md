@@ -31,8 +31,17 @@ cosmetic ones included, is fixed and rechecked on both systems.
 - B1 Title bar: menus, search box, caption buttons (hover, click, double click, drag, Windows snap layouts), document
   name; heartbeat trace never behind a control.
 - B2 Ribbon: every tab of the three modules at the three window sizes; reduction order, overflow menus, group labels,
-  split buttons, galleries, font and size boxes, collapsed ribbon and its overlay, contextual tabs.
+  split buttons, galleries, font and size boxes, contextual tabs; the ribbon stays whole in short windows.
 - B3 Menus and submenus: every menu of the menu bar, shortcuts column, check marks, long menus that scroll.
+- B3b Touch menu drawer (Touch only; Windows and Linux): the title bar shows one menu button (at least 40 px, tooltip
+  "Menu", key tip with Alt and F10) instead of the menu bar. Tapping it slides a drawer in from the left with the veil
+  behind it: command search on top (same results as the command palette, as large rows), then every menu as a 48 px row
+  that expands in place, sub-levels indented, with icons, shortcuts, check marks, disabled rows, separators and group
+  titles, the recent files submenu and the other dynamic menus. Check: arrows, Enter, Right/Left expand and collapse,
+  Tab stays inside, Esc, a tap on the veil and a swipe to the left close it and give focus back; a command that opens a
+  dialog opens it after the drawer has gone; it does not open over a dialog or while the interface is locked; it works
+  in a second and a torn-off window; at 1000 px it leaves part of the document visible and scrolls when long; light,
+  dark and high contrast. Switching to Compact or Comfortable brings the menu bar back at once, and back again.
 - B4 Context menus: cell, row, column, sheet tab, text, image, shape, table, chart, slide, document tab.
 - B5 Document tabs: many tabs, close button, scroll arrows, tear-off, loading tab.
 - B6 Status bar: every item of the three modules, zoom slider drag, its menus, progress bar with Cancel.
@@ -72,6 +81,8 @@ cosmetic ones included, is fixed and rechecked on both systems.
   caret, selection, undo list and the unsaved mark stay as they were.
 - H2 Two and three windows, one minimised, one on another module: all change; a closed one is not kept in memory.
 - H3 A document that is loading or a long Folio layout in progress: it goes on and ends well.
+- H3b With the menu drawer open, switching density from Settings is not possible (the drawer is modal); after closing it the
+  title bar shows the right control for the new density in every window.
 - H4 The change itself adds no undo step and does not mark documents as modified.
 
 ## I. Languages, scale and accessibility
@@ -92,7 +103,8 @@ whose title ends with an ellipsis or that is listed in `SurfaceCommands`, at eac
 sweep fails when a command opens a dialog or a panel without being announced that way, so new ones are covered by
 themselves. It reports text cut or trimmed without a tooltip, controls out of their container, siblings that overlap,
 content under a scroll bar, controls of one row with different heights or centres, controls, text and icons that do
-not grow from Compact, and Touch targets under 40 px; findings already present in Compact are marked apart. It finds
+not grow from Compact, Touch targets under 40 px, and buttons whose centre another drawn element takes when
+hit-tested (`unreachable`); with the ribbon it also inspects the key tip badges of every width; findings already present in Compact are marked apart. It finds
 candidates before the visual pass; it does not replace it. Exhaustive mode: `PULSEOFFICE_DENSITY_OUT=<folder>` writes
 one TSV per slice instead of failing, `PULSEOFFICE_DENSITY_ALL=1` runs every enabled command,
 `PULSEOFFICE_DENSITY_LANGUAGE=de|fr`, `PULSEOFFICE_DENSITY_WINDOW=1000,700`, `PULSEOFFICE_DENSITY_ONLY=<ids>` and
@@ -112,5 +124,5 @@ one TSV per slice instead of failing, `PULSEOFFICE_DENSITY_ALL=1` runs every ena
   offers.
 - Slide show, its tool bar and menus, presenter view, Deck animation and transition panes (looked at only as the whole
   document view), the media player while playing.
-- Notifications and their history, tooltips, key tips, the collapsed ribbon overlay, the command search popup in the
+- Notifications and their history, tooltips, key tips, the command search popup in the
   title bar, torn-off windows, dark and high-contrast themes, display scales above 100 %.

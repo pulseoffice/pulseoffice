@@ -8,7 +8,12 @@ public sealed class UiThreadSession
 
     private UiThreadSession(HeadlessUnitTestSession session) => _session = session;
 
-    public static UiThreadSession StartNew(Type entryPointType) => new(HeadlessUnitTestSession.StartNew(entryPointType));
+    public static UiThreadSession StartNew(Type entryPointType)
+    {
+        Environment.SetEnvironmentVariable("DISPLAY", null);
+        Environment.SetEnvironmentVariable("WAYLAND_DISPLAY", null);
+        return new(HeadlessUnitTestSession.StartNew(entryPointType));
+    }
 
     public Task Dispatch(Action action, CancellationToken cancellationToken) =>
         _session.Dispatch(action, cancellationToken);

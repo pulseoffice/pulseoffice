@@ -178,6 +178,16 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public void Search_ignores_accents_so_densita_finds_densita_with_its_accent()
+    {
+        var (service, _, _) = Build(Boolean("appearance.density") with { Keywords = ["densit\u00e0"] }, Boolean("documents.autosave"));
+
+        Assert.Single(service.Search("densita"));
+        Assert.Single(service.Search("DENSITÀ"));
+        Assert.Single(service.Search("density"));
+    }
+
+    [Fact]
     public void LaRicercaGuardaTitoloChiaveCategoriaEParoleChiave()
     {
         var (service, _, _) = Build(

@@ -13,7 +13,6 @@ public sealed class ShellInterfaceCommands(
     ISidePanelHost panel,
     PulseOffice.UI.Controls.Shortcuts.ShortcutEditorServices shortcutEditor,
     PulseOffice.UI.Commands.Shortcuts.IShortcutCustomization shortcutCustomization,
-    ISettingsService settings,
     IDialogService dialogs,
     IStatusBarService status,
     Func<IShellPresenter> presenter,
@@ -47,10 +46,6 @@ public sealed class ShellInterfaceCommands(
             },
         },
 
-        Toggle("shell.view.statusBar", ShellSettingKeys.StatusBarVisible),
-
-        Toggle(ShellWindow.RibbonCollapseCommand, ShellSettingKeys.RibbonCollapsed) with { DefaultGesture = "Ctrl+F1" },
-
         new CommandDefinition
         {
             Id = new CommandId("shell.view.sidebar"),
@@ -65,7 +60,6 @@ public sealed class ShellInterfaceCommands(
             },
         },
 
-        Dialog("shell.view.toolbars", "view", ToolbarsAsync),
         new CommandDefinition
         {
             Id = new CommandId("shell.view.fullScreen"),
@@ -101,27 +95,6 @@ public sealed class ShellInterfaceCommands(
     private Avalonia.Controls.Window? Window() =>
         workspace.Active?.View is { } view ? Avalonia.Controls.TopLevel.GetTopLevel(view) as Avalonia.Controls.Window : null;
 
-    private CommandDefinition Toggle(string id, string key) => new()
-    {
-        Id = new CommandId(id),
-        MenuPath = "view",
-        Surface = CommandSurface.Advanced,
-        CheckedWhen = _ => settings.Get<bool>(key),
-        Execute = (_, _) =>
-        {
-            settings.Set(key, !settings.Get<bool>(key));
-            return Task.CompletedTask;
-        },
-    };
-
-    private static CommandDefinition Dialog(string id, string path, Func<CancellationToken, Task> run) => new()
-    {
-        Id = new CommandId(id),
-        MenuPath = path,
-        Surface = CommandSurface.Advanced,
-        Execute = (_, ct) => run(ct),
-    };
-
     private async Task CustomizeAsync(PulseOffice.Foundation.Modules.ModuleKind module, CancellationToken ct)
     {
         var edits = await dialogs.ShowAsync<IReadOnlyDictionary<string, string?>>(
@@ -141,28 +114,5 @@ public sealed class ShellInterfaceCommands(
         status.Report(refused.Count == 0
             ? texts.Format("customize.done", edits.Count)
             : texts.Format("customize.refused", edits.Count - refused.Count, refused.Count));
-    }
-
-    private async Task ToolbarsAsync(CancellationToken ct)
-    {
-        var answers = await dialogs.ShowAsync<Dictionary<string, object>>(
-            new FormPromptView(
-                texts["toolbars.explanation"],
-                [
-                    new CheckField("ribbon", texts["toolbars.ribbon"], settings.Get<bool>(ShellSettingKeys.RibbonVisible)),
-                    new CheckField("statusBar", texts["toolbars.statusBar"], settings.Get<bool>(ShellSettingKeys.StatusBarVisible)),
-                    new CheckField("tabs", texts["toolbars.tabs"], settings.Get<bool>(ShellSettingKeys.DocumentTabsVisible)),
-                ],
-                texts),
-            new DialogOptions { TitleKey = "command.shell.view.toolbars.title", PreferredWidth = 460 },
-            ct).ConfigureAwait(true);
-
-        if (answers is null) return;
-
-        settings.Set(ShellSettingKeys.RibbonVisible, answers["ribbon"] is true);
-        settings.Set(ShellSettingKeys.StatusBarVisible, answers["statusBar"] is true);
-        settings.Set(ShellSettingKeys.DocumentTabsVisible, answers["tabs"] is true);
-
-        status.Report(texts["toolbars.done"]);
     }
 }

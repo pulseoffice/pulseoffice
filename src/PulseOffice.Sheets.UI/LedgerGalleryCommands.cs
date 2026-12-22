@@ -21,7 +21,8 @@ public sealed class LedgerGalleryCommands(
     IAssetLibrary assets,
     ISidePanelHost panel,
     ISheetImageInsertion insertion,
-    IShapeChooser shapes) : LedgerCommandSet(context)
+    IShapeChooser shapes,
+    ISheetObjectSpot spot) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -98,12 +99,11 @@ public sealed class LedgerGalleryCommands(
 
     private Task TextBox()
     {
-        Place(
+        var placed = Place(
             new ShapeObject
             {
                 Id = Guid.NewGuid().ToString("N"),
                 Shape = ShapeKind.Rectangle,
-                Text = texts["textBox.placeholder"],
                 Style = ShapeStyle.Unfilled with
                 {
                     Line = ShapeStyle.Default.Line with { ColorHex = "#94A3B8" },
@@ -112,6 +112,7 @@ public sealed class LedgerGalleryCommands(
             5,
             1.5);
 
+        if (placed is not null) Context.EditShapeText(new ShapeTextRequest(placed, null) { Placeholder = texts["textBox.placeholder"] });
         return Task.CompletedTask;
     }
 
@@ -212,12 +213,16 @@ public sealed class LedgerGalleryCommands(
         }, 3, 3);
     }
 
-    private void Place(Document.Embedding.EmbeddedObject content, double width, double height) =>
-        insertion.Insert(new PlacedObject
+    private PlacedObject? Place(Document.Embedding.EmbeddedObject content, double width, double height)
+    {
+        if (Context.Workbook is not { } book) return null;
+        var size = new DocumentSize(Twip.FromCentimeters(width), Twip.FromCentimeters(height));
+        return insertion.Insert(new PlacedObject
         {
             Id = content.Id,
             Content = content,
-            Anchor = Context.Selection.Start,
-            Size = new DocumentSize(Twip.FromCentimeters(width), Twip.FromCentimeters(height)),
+            Anchor = spot.For(book.Sheets[Context.SheetIndex], Context.Selection, Context.VisibleCells, size),
+            Size = size,
         }, texts["history.shape.insert"]);
+    }
 }

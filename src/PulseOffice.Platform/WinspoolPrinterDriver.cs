@@ -5,7 +5,7 @@ using PulseOffice.Foundation.Diagnostics;
 
 namespace PulseOffice.Platform;
 
-public sealed class WinspoolPrinterDriver(ILogger<WinspoolPrinterDriver> logger) : IPrinterDriver
+public sealed class WinspoolPrinterDriver(IDialogCentering centering, ILogger<WinspoolPrinterDriver> logger) : IPrinterDriver
 {
     private const int OutBuffer = 2;
     private const int InPrompt = 4;
@@ -37,6 +37,7 @@ public sealed class WinspoolPrinterDriver(ILogger<WinspoolPrinterDriver> logger)
         {
             try
             {
+                using var placed = centering.Over(owner);
                 completion.SetResult(Properties(printer, mode, owner, InBuffer | InPrompt | OutBuffer));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)

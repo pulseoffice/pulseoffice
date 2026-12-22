@@ -27,6 +27,8 @@ public sealed class ReviewPanel : UserControl
     private readonly PanelChoiceBox _authors;
     private readonly PanelChoiceBox _dates;
     private readonly PanelSearchBox _filter;
+    private const double ListLeast = 140;
+
     private readonly ListBox _list = new() { SelectionMode = SelectionMode.Multiple };
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
     private readonly PanelActionBar _changeButtons;
@@ -133,6 +135,7 @@ public sealed class ReviewPanel : UserControl
             Grid.SetRow(rows[i], i);
             layout.Children.Add(rows[i]);
         }
+        this.Sized(MinHeightProperty, m => m.Scaled(ListLeast) + 5 * m.ControlHeight + 8 * m.SpacingSmall);
         Content = layout;
 
         Show(false);

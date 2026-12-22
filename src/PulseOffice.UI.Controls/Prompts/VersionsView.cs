@@ -44,7 +44,7 @@ public sealed class VersionsView : UserControl, IDialogContent, IDialogFooterOwn
         var layout = new TwoPaneDialogLayout() { Header = new HelpTip(texts["versions.explanation"], texts) };
 
         var save = layout.AddSection(texts["versions.section.new"]);
-        var saveButton = new Button { Content = texts["versions.saveNow"] };
+        var saveButton = new Button { Content = texts["versions.saveNow"], VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch, VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center };
         saveButton.Classes.Add("dialogPrimary");
         saveButton.Click += (_, _) => Act(VersionActionKind.Save);
         _comment.KeyDown += (_, e) =>

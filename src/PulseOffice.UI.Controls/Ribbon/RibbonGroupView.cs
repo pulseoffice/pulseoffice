@@ -52,6 +52,12 @@ public sealed class RibbonGroupView : ContentControl
         Apply(RibbonGroupState.Initial(_group.Items.Count, MinimumVisible) with { ShrinksFirst = _group.ShrinksFirst, MenuShare = _group.MenuShare });
     }
 
+    public bool WidenOne() =>
+        _cache.TryGetValue((State.Level, State.Visible), out var shown) && shown.Slots.OfType<INarrowingSlot>().Any(slot => slot.WidenOne());
+
+    public bool Stretch(double extra) =>
+        _cache.TryGetValue((State.Level, State.Visible), out var shown) && shown.Slots.OfType<INarrowingSlot>().Any(slot => slot.Stretch(extra));
+
     public bool Narrow() =>
         _cache.TryGetValue((State.Level, State.Visible), out var shown) && shown.Slots.OfType<INarrowingSlot>().Any(slot => slot.Narrow());
 

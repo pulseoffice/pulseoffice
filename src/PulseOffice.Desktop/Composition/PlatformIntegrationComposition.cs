@@ -49,6 +49,7 @@ internal static class PlatformIntegrationComposition
     public static IServiceCollection AddPlatformIntegration(this IServiceCollection services)
     {
         services.AddLocalization();
+        services.AddSingleton<PulseOffice.Localization.IInterfaceThreadCulture, DispatcherRootCulture>();
         services.TryAddSingleton<PulseOffice.Platform.IHostSystem, PulseOffice.Platform.RuntimeHostSystem>();
         services.TryAddSingleton<PulseOffice.Platform.IPrivateFilesFactory, PulseOffice.Platform.PrivateFilesFactory>();
         services.TryAddSingleton<PulseOffice.Platform.IPrivateFiles>(provider => provider.GetRequiredService<PulseOffice.Platform.IPrivateFilesFactory>().Create());

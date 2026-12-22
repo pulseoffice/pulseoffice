@@ -584,6 +584,32 @@ public sealed class LedgerEditorTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task The_paste_options_button_takes_the_pointer_over_the_grid() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open();
+        PulseOffice.UI.Theming.Palette.Apply(ledger.Service<ShellWindow>().Resources, PulseOffice.UI.Theming.PaletteVariant.Light);
+        ledger.Type("7");
+        ledger.Select(0, 0, 0, 0);
+        await ledger.Run("ledger.clipboard.copy");
+        ledger.Select(0, 1, 0, 1);
+        await ledger.Run("ledger.clipboard.paste");
+        Dispatcher.UIThread.RunJobs();
+        var window = ledger.Service<ShellWindow>();
+        var button = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window)
+            .OfType<PulseOffice.UI.Controls.Exchange.PasteOptionsButton>().Single();
+        Assert.True(button.IsEffectivelyVisible);
+        for (var frame = 0; frame < 3; frame++)
+        {
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+        var centre = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+        var hit = window.InputHitTest(centre) as Avalonia.Visual;
+        var chain = hit is null ? [] : Avalonia.VisualTree.VisualExtensions.GetSelfAndVisualAncestors(hit).ToList();
+        Assert.Contains(button, chain);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Copiare_incollare_e_incollare_testo_a_tabulazioni() => Session.Dispatch(async () =>
     {
         await using var ledger = await Open();

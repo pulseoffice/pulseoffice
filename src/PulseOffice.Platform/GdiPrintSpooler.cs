@@ -5,7 +5,7 @@ using PulseOffice.Foundation.Diagnostics;
 
 namespace PulseOffice.Platform;
 
-public sealed class GdiPrintSpooler(IPrinterDriver driver, IDeviceModeTicket tickets, ILogger<GdiPrintSpooler> logger) : IPrintSpooler
+public sealed class GdiPrintSpooler(IPrinterDriver driver, IDialogCentering centering, IDeviceModeTicket tickets, ILogger<GdiPrintSpooler> logger) : IPrintSpooler
 {
     private const int LogPixelsX = 88;
     private const int LogPixelsY = 90;
@@ -52,7 +52,9 @@ public sealed class GdiPrintSpooler(IPrinterDriver driver, IDeviceModeTicket tic
             if (dc == IntPtr.Zero) return Failure("PRN010", $"printer '{name}' could not be opened: {LastError()}");
 
             var info = new DocumentInfo { Size = Marshal.SizeOf<DocumentInfo>(), DocumentName = jobName };
-            if (StartDocW(dc, ref info) <= 0) return Failure("PRN011", $"the print job could not start on '{name}': {LastError()}");
+            int startedJob;
+            using (centering.Over(IntPtr.Zero)) startedJob = StartDocW(dc, ref info);
+            if (startedJob <= 0) return Failure("PRN011", $"the print job could not start on '{name}': {LastError()}");
             started = true;
 
             for (var index = 0; index < pages.PageCount; index++)

@@ -6,6 +6,8 @@ namespace PulseOffice.Desktop;
 
 public sealed class ApplicationExit(ServiceProvider services)
 {
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(5);
+
     private ServiceProvider? _services = services;
 
     public void Run()
@@ -20,7 +22,10 @@ public sealed class ApplicationExit(ServiceProvider services)
         }
         finally
         {
-            owned.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            var disposal = owned.DisposeAsync().AsTask();
+            var patience = System.Diagnostics.Stopwatch.StartNew();
+            while (!disposal.IsCompleted && patience.Elapsed < Patience) Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            if (disposal.IsCompleted) disposal.GetAwaiter().GetResult();
         }
     }
 }

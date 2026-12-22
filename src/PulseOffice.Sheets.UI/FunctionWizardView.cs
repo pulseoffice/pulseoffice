@@ -136,6 +136,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         if (_icons.Find(entry.Icon) is { } icon)
             row.Children.Add(new PulseOffice.UI.Controls.IconView(icon, m => m.IconSize * 0.85) { VerticalAlignment = VerticalAlignment.Center });
         var label = new TextBlock { Text = entry.Label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        ToolTip.SetTip(label, entry.Label);
         Grid.SetColumn(label, 1);
         row.Children.Add(label);
         var count = new TextBlock
@@ -322,7 +323,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
         for (var index = 0; index < slots; index++)
         {
-            var box = new TextBox();
+            var box = new TextBox().Sized(TextBox.MinHeightProperty, m => m.ControlHeight);
             Avalonia.Automation.AutomationProperties.SetName(box, ArgumentLabel(index));
             box.TextChanged += (_, _) => UpdatePreview();
 

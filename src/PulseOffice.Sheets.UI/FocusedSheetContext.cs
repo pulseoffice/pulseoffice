@@ -82,6 +82,10 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public void RevealCell(CellAddress address) => Current.RevealCell(address);
 
+    public VisibleRange? VisibleCells => Current.VisibleCells;
+
+    public void EditShapeText(ShapeTextRequest request) => Current.EditShapeText(request);
+
     public PulseOffice.UI.Controls.Review.CommentPlace? CommentAnchorAt(CellAddress address) => Current.CommentAnchorAt(address);
 
     public bool ViewOption(string key) => Current.ViewOption(key);
@@ -136,6 +140,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
     public void RequestRefresh() => Current.RequestRefresh();
 
     public bool InsertIntoEntry(string text) => Current.InsertIntoEntry(text);
+
+    public bool EditEntry(string text, int selectionStart, int selectionLength) => Current.EditEntry(text, selectionStart, selectionLength);
 
     public void FreezePanes(int rows, int columns) => Current.FreezePanes(rows, columns);
 

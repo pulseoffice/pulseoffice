@@ -26,6 +26,8 @@ public sealed class FolioRegionTagTests
         Assert.False(add.Existing);
         Assert.Equal(texts["folio.region.addHeader"], add.Label);
         Assert.Equal(texts["folio.region.addFooter"], tags.Offer(scene.Editor, slots, 1, inFooter)?.Label);
+        var touch = tags.Offer(scene.Editor, slots, 1, inHeader, PulseOffice.UI.Theming.DesignTokens.For(PulseOffice.UI.Theming.InterfaceDensity.Touch))!;
+        Assert.True(touch.Button.Height >= 40 && touch.FontSize > add.FontSize);
         Assert.Null(tags.Offer(scene.Editor, slots, 1, new Point(page.Content.X + 5, page.Content.Y + 5)));
 
         scene.Document.Styles.Page.Find(page.StyleName)!.Header.Enabled = true;

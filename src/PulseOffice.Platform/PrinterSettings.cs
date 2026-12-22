@@ -41,6 +41,8 @@ public sealed record PrinterTicket
 
     public ReadOnlyMemory<byte> Native { get; init; }
 
+    public PrintOrientation? Orientation { get; init; }
+
     public PrinterTicket With(string key, string value) =>
         this with { Values = new Dictionary<string, string>(Values, StringComparer.Ordinal) { [key] = value } };
 }

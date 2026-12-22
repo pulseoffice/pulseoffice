@@ -13,7 +13,10 @@ namespace PulseOffice.UI.Controls.Ribbon;
 
 public enum KeyTipLevel { Hidden, Tabs, Commands, Items }
 
-public sealed record KeyTipTarget(string Title, Visual Anchor, Rect Area, Action Activate, bool OpensLevel = false);
+public sealed record KeyTipTarget(string Title, Visual Anchor, Rect Area, Action Activate, bool OpensLevel = false)
+{
+    public bool HangsBelow { get; init; }
+}
 
 public sealed record KeyTipItems(object Owner, IReadOnlyList<KeyTipTarget> Targets);
 
@@ -35,6 +38,8 @@ public interface IKeyTipRegion
 
 public sealed class RibbonKeyTips
 {
+    public const string BadgeClass = "keyTip";
+
     private readonly Canvas _layer;
     private readonly IKeyTipSource _source;
     private readonly IKeyTipAssigner _assigner;
@@ -230,26 +235,28 @@ public sealed class RibbonKeyTips
         var badge = new Border
         {
             Child = text,
-            Padding = new Thickness(4, 1),
             BorderThickness = new Thickness(1),
         }
+            .Sized(Border.PaddingProperty, m => new Thickness(m.Scaled(4), m.Scaled(1)))
             .Sized(Border.MinWidthProperty, m => m.FontSizeSmall + 8)
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BackgroundProperty, Palette.Keys.TextPrimary)
             .Themed(Border.BorderBrushProperty, Palette.Keys.Surface);
 
+        badge.Classes.Add(BadgeClass);
         AutomationProperties.SetName(badge, title + " " + tip);
         return badge;
     }
 
     private Panel Place(Border badge, KeyTipTarget target)
     {
+        InterfaceMetrics.SetCurrent(badge, InterfaceMetrics.GetCurrent(target.Anchor));
         if (!InRibbon(target.Anchor) && AdornerLayer.GetAdornerLayer(target.Anchor) is { } adorners)
         {
             badge.IsHitTestVisible = false;
             badge.Measure(Size.Infinity);
             badge.HorizontalAlignment = HorizontalAlignment.Center;
             badge.VerticalAlignment = VerticalAlignment.Bottom;
-            badge.Margin = new Thickness(0, 0, 0, -badge.DesiredSize.Height / 2);
+            badge.Margin = new Thickness(0, 0, 0, -badge.DesiredSize.Height * 0.5);
             AdornerLayer.SetAdornedElement(badge, target.Anchor);
             AdornerLayer.SetIsClipEnabled(badge, false);
             adorners.Children.Add(badge);
@@ -267,7 +274,7 @@ public sealed class RibbonKeyTips
     {
         badge.Measure(Size.Infinity);
         var size = badge.DesiredSize;
-        var inside = target.Area.Height > 2 * size.Height ? size.Height / 2 + 1 : 0;
+        var inside = !target.HangsBelow && target.Area.Height > 2 * size.Height ? size.Height / 2 + 1 : -size.Height * (target.HangsBelow ? 0.5 : 0.3);
         var anchor = new Point(target.Area.Center.X, target.Area.Bottom - inside);
         var point = target.Anchor.TranslatePoint(anchor, _layer) ?? anchor;
         var limit = _layer.Bounds.Size;

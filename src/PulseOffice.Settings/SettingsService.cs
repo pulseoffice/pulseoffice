@@ -190,14 +190,16 @@ public sealed class SettingsService : ISettingsService
 
         return _definitions.Values.Where(definition =>
             terms.All(term =>
-                _texts[definition.TitleKey].Contains(term, StringComparison.CurrentCultureIgnoreCase)
+                Has(_texts[definition.TitleKey], term)
                 || definition.Key.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || (_texts.Contains(definition.DescriptionKey)
-                    && _texts[definition.DescriptionKey].Contains(term, StringComparison.CurrentCultureIgnoreCase))
-                || definition.Keywords.Any(k => k.Contains(term, StringComparison.CurrentCultureIgnoreCase))
-                || (_texts.Contains(definition.KeywordsKey)
-                    && _texts[definition.KeywordsKey].Contains(term, StringComparison.CurrentCultureIgnoreCase))));
+                || (_texts.Contains(definition.DescriptionKey) && Has(_texts[definition.DescriptionKey], term))
+                || definition.Keywords.Any(keyword => Has(keyword, term))
+                || (_texts.Contains(definition.KeywordsKey) && Has(_texts[definition.KeywordsKey], term))));
     }
+
+    private static bool Has(string text, string term) =>
+        System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(
+            text, term, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
 
     private object? Resolve(string key)
     {

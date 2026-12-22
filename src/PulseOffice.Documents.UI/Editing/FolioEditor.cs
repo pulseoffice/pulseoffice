@@ -502,11 +502,7 @@ public sealed class FolioEditor : IDisposable
         var end = _tracker.Track(range.End);
         try
         {
-            using (History.BeginTransaction("replace"))
-            {
-                if (text.Length > 0) _services.Editor.InsertText(Document, History, range.End, text);
-                if (!range.IsCollapsed) _services.Editor.Delete(Document, History, range);
-            }
+            using (History.BeginTransaction("replace")) _services.Substitute(Document, History, range, text);
             Select(end.Position, end.Position);
         }
         finally
@@ -733,10 +729,7 @@ public sealed class FolioEditor : IDisposable
         var options = _services.AutoCorrect.Options with { Language = Document.Language };
         if (_services.Boundary.AfterTyping(before, text, caret.Offset, options) is not { } correction) return;
         using (History.BeginTransaction("autocorrect"))
-        {
-            _services.Editor.Delete(Document, History, DocumentRange.In(caret.ParagraphId, correction.Start, correction.Start + correction.Length));
-            _services.Editor.InsertText(Document, History, new DocumentPosition(caret.ParagraphId, correction.Start), correction.Replacement);
-        }
+            _services.Substitute(Document, History, DocumentRange.In(caret.ParagraphId, correction.Start, correction.Start + correction.Length), correction.Replacement);
         _caret.Position = new DocumentPosition(caret.ParagraphId, correction.Caret);
         Collapse();
     }

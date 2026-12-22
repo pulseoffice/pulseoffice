@@ -105,7 +105,7 @@ public sealed class PageMarginsEditor : UserControl
     private readonly MeasureField _right;
     private bool _mirrored;
 
-    private const double EditorWidth = 450;
+    private const double CaptionWidth = 72;
 
     private bool _loading;
 
@@ -143,28 +143,15 @@ public sealed class PageMarginsEditor : UserControl
         _left = Field(initial.Mirrored ? "page.margins.inner" : "page.margins.left", initial.Left);
         _right = Field(initial.Mirrored ? "page.margins.outer" : "page.margins.right", initial.Right);
 
-        var grid = new Grid
-        {
-            ColumnDefinitions =
-            [
-                new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = DialogRow.LabelColumnGroup },
-                new ColumnDefinition(GridLength.Auto),
-                new ColumnDefinition(GridLength.Auto),
-                new ColumnDefinition(GridLength.Auto),
-            ],
-            RowDefinitions = new RowDefinitions("Auto,Auto"),
-        }
-            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium)
-            .Sized(Grid.RowSpacingProperty, m => m.SpacingSmall);
-        Place(grid, texts["page.margins.top"], _top, 0, 0);
-        Place(grid, texts["page.margins.bottom"], _bottom, 0, 2);
-        Place(grid, texts[initial.Mirrored ? "page.margins.inner" : "page.margins.left"], _left, 1, 0);
-        Place(grid, texts[initial.Mirrored ? "page.margins.outer" : "page.margins.right"], _right, 1, 2);
+        var grid = new WrapPanel().Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingLarge).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
+        Place(grid, texts["page.margins.top"], _top);
+        Place(grid, texts["page.margins.bottom"], _bottom);
+        Place(grid, texts[initial.Mirrored ? "page.margins.inner" : "page.margins.left"], _left);
+        Place(grid, texts[initial.Mirrored ? "page.margins.outer" : "page.margins.right"], _right);
 
         var layout = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
         layout.Children.Add(_gallery);
         layout.Children.Add(grid);
-        this.Sized(MinWidthProperty, m => m.Scaled(EditorWidth));
         Content = layout;
         Sync();
     }
@@ -202,16 +189,14 @@ public sealed class PageMarginsEditor : UserControl
         else _gallery.Select(-1);
     }
 
-    private void Place(Grid grid, string label, Control field, int row, int column)
+    private void Place(WrapPanel panel, string label, Control field)
     {
-        var caption = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+        var caption = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = Avalonia.Media.TextWrapping.Wrap }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSize)
+            .Sized(TextBlock.MinWidthProperty, m => m.Scaled(CaptionWidth))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        Grid.SetRow(caption, row);
-        Grid.SetColumn(caption, column);
-        Grid.SetRow(field, row);
-        Grid.SetColumn(field, column + 1);
-        grid.Children.Add(caption);
-        grid.Children.Add(field);
+        var pair = new StackPanel { Orientation = Orientation.Horizontal, Children = { caption, field } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
+        panel.Children.Add(pair);
     }
 }
 

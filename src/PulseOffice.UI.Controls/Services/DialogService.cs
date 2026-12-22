@@ -16,6 +16,8 @@ public sealed record DialogOptions
 
     public bool FillsWindow { get; init; }
 
+ public bool DocksAtStart { get; init; }
+
     public bool CanCancelWithEscape { get; init; } = true;
 
     public bool CanCancelWithBackdrop { get; init; }

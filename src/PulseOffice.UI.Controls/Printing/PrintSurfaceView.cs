@@ -125,6 +125,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         _order.SelectedIndex = 0;
         _device = new PrintPrinterSection(request.Configuration, request.Capabilities, texts);
         _device.Changed += (_, _) => Update();
+        _device.OrientationChosen += (_, orientation) => _orientation.SelectedIndex = orientation == PrintOrientation.Landscape ? 2 : 1;
         _comments.IsChecked = request.InitialComments;
         _markup.IsChecked = request.InitialMarkup;
         _collate.IsChecked = request.InitialCollate;

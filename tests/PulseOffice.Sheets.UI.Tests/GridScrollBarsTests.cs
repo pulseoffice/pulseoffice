@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Microsoft.Extensions.DependencyInjection;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Engine.Evaluation;
@@ -95,4 +96,95 @@ public sealed class GridScrollBarsTests
         Assert.True(Grid.GetColumn(parts.Bars.Vertical) < Grid.GetColumn(parts.Grid));
         parts.Window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Arrows_and_page_clicks_go_on_past_the_end_of_the_bar() => Session.Dispatch(() =>
+    {
+        var parts = new Parts();
+        var bar = parts.Bars.Vertical;
+        bar.Value = bar.Maximum;
+        var end = parts.Grid.ScrollPosition.Y;
+
+        var small = bar.SmallChange;
+        var large = bar.LargeChange;
+
+        Click(parts, bar, ScrollEventType.SmallIncrement, small);
+        Click(parts, bar, ScrollEventType.LargeIncrement, large);
+
+        Assert.Equal(end + small + large, parts.Grid.ScrollPosition.Y, 3);
+        Assert.Equal(parts.Grid.ScrollPosition.Y, bar.Value, 3);
+        Assert.True(bar.Maximum >= bar.Value);
+        parts.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task The_wheel_goes_on_past_the_used_area() => Session.Dispatch(() =>
+    {
+        var parts = new Parts();
+        var limit = parts.Grid.ScrollLimit.Y;
+
+        parts.Grid.ScrollPosition = new Vector(0, limit + 5000);
+
+        Assert.Equal(limit + 5000, parts.Grid.ScrollPosition.Y, 3);
+        parts.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Two_more_screens_stay_beyond_the_place_reached_by_dragging() => Session.Dispatch(() =>
+    {
+        var parts = new Parts();
+        var bar = parts.Bars.Vertical;
+
+        bar.Value = bar.Maximum;
+        parts.Bars.Follow();
+
+        Assert.True(bar.Maximum >= bar.Value + 2 * bar.ViewportSize - 0.5);
+        parts.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task The_bar_keeps_its_length_while_the_thumb_is_dragged() => Session.Dispatch(() =>
+    {
+        var parts = new Parts();
+        var bar = parts.Bars.Vertical;
+        var length = bar.Maximum;
+
+        parts.Bars.Scrolled(bar, ScrollEventType.ThumbTrack);
+        bar.Value = length;
+        Assert.Equal(length, bar.Maximum);
+
+        parts.Bars.Scrolled(bar, ScrollEventType.EndScroll);
+        Assert.True(bar.Maximum > length);
+        parts.Window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Holding_the_thumb_at_the_end_keeps_scrolling_faster_and_faster() => Session.Dispatch(() =>
+    {
+        var parts = new Parts();
+        var bar = parts.Bars.Horizontal;
+        parts.Bars.Scrolled(bar, ScrollEventType.ThumbTrack);
+        bar.Value = bar.Maximum;
+        parts.Bars.Scrolled(bar, ScrollEventType.ThumbTrack);
+        var start = parts.Grid.ScrollPosition.X;
+
+        parts.Bars.PushAtEnd();
+        var first = parts.Grid.ScrollPosition.X - start;
+        for (var tick = 0; tick < 20; tick++) parts.Bars.PushAtEnd();
+        var later = parts.Grid.ScrollPosition.X;
+        parts.Bars.PushAtEnd();
+
+        Assert.True(first > 0);
+        Assert.True(parts.Grid.ScrollPosition.X - later > first);
+        Assert.Equal(parts.Grid.ScrollPosition.X, bar.Value, 3);
+        Assert.Equal(bar.Maximum, bar.Value, 3);
+        parts.Bars.Scrolled(bar, ScrollEventType.EndScroll);
+        parts.Window.Close();
+    }, CancellationToken.None);
+
+    private static void Click(Parts parts, ScrollBar bar, ScrollEventType kind, double change)
+    {
+        bar.Value = Math.Min(bar.Value + change, bar.Maximum);
+        parts.Bars.Scrolled(bar, kind);
+    }
 }

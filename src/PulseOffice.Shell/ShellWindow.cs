@@ -39,7 +39,6 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private readonly TitleBar _titleBar;
     private readonly StatusBarView _statusBar;
-    public const string RibbonCollapseCommand = "shell.view.collapseRibbon";
 
     private readonly RibbonView _ribbon;
     private readonly DocumentTabsView _documentTabs;
@@ -148,6 +147,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         if (_chrome.DrawsCaptionButtons) UseOwnCaptionButtons();
 
         _titleBar = new TitleBar(_chrome, _texts);
+        Menus = new TitleBarMenus(_titleBar.MenuHost, _surfaces, _dialogHost, _paletteSource, _icons, _texts, _interfaceLock);
 
         _titleBar.UseCommandSearch(
             _icons.Find("shell.view.commandPalette"),
@@ -170,13 +170,9 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         };
         _ribbon.CommandInvoked += (_, invocation) =>
         {
-            if (_workspace.Active is { } active) FocusShownDocument(active);
+            if (!invocation.KeepFocus && _workspace.Active is { } active) FocusShownDocument(active);
             if (_surfaces.FindCommand(invocation.CommandId) is { } command)
                 _surfaces.Execute(command, _context with { Argument = invocation.Argument });
-        };
-        _ribbon.CollapseToggleRequested += (_, _) =>
-        {
-            if (_surfaces.FindCommand(RibbonCollapseCommand) is { } command) _surfaces.Execute(command, _context);
         };
         _ribbonState = ribbonState ?? throw new ArgumentNullException(nameof(ribbonState));
         _ribbonState.StateChanged += OnRibbonStateChanged;
@@ -191,9 +187,14 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _ribbon.KeyTipRegions.Add(new PulseOffice.UI.Controls.Ribbon.ButtonKeyTipRegion(_statusBar, _ribbon.KeyTipCollector));
         _workspaceHost = new Panel();
         _sidePanel = sidePanel;
+        _ = new SidePanelWidths(sidePanel, workspace, settings);
         _narrowPanel = new NarrowWindowSidePanel(sidePanel);
         (toolTips ?? throw new ArgumentNullException(nameof(toolTips))).Attach(this, sidePanel);
-        PropertyChanged += (_, change) => { if (change.Property == BoundsProperty) _narrowPanel.Resized(Bounds.Width); };
+        PropertyChanged += (_, change) =>
+        {
+            if (change.Property != BoundsProperty) return;
+            _narrowPanel.Resized(Bounds.Width);
+        };
         _workspaceHost.Themed(Panel.BackgroundProperty, Palette.Keys.Surface);
 
         var workArea = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -381,7 +382,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         var anchor = position ?? Screens.Primary?.WorkingArea.Center;
         if (anchor is { } at && (Screens.ScreenFromPoint(at) ?? Screens.Primary) is { } screen)
         {
-            var placed = WorkAreaPlacement.Fit(screen.WorkingArea, screen.Scaling, new Size(Width, Height), position);
+            var grabbed = position is { } pointer ? WorkAreaPlacement.UnderPointer(pointer, screen.Scaling) : (PixelPoint?)null;
+            var placed = WorkAreaPlacement.Fit(screen.WorkingArea, screen.Scaling, new Size(Width, Height), grabbed);
             WindowStartupLocation = WindowStartupLocation.Manual;
             Width = placed.Size.Width;
             Height = placed.Size.Height;
@@ -407,6 +409,18 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     }
 
     public void FreezeStatusBar() => _statusBar.IsFrozen = true;
+
+    public void SettleLayout()
+    {
+        if (_workspace.Active is { } active)
+        {
+            if (active.View is IActiveContextClaim claim) claim.ClaimActiveContext();
+            active.View.InvalidateMeasure();
+            active.View.InvalidateVisual();
+        }
+        UpdateForContext(_workspace.Context);
+        UpdateLayout();
+    }
 
     private void FreezeOtherStatusBars()
     {
@@ -540,6 +554,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     public Panel WorkspaceHost => _workspaceHost;
 
+    public TitleBarMenus Menus { get; }
+
     private CommandContext _context = CommandContext.Empty;
 
     public Canvas DragLayer { get; } = new() { IsHitTestVisible = false, ClipToBounds = true };
@@ -619,8 +635,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         }
         else
         {
-            _titleBar.MenuHost.Children.Clear();
-            _titleBar.MenuHost.Children.Add(_surfaces.BuildMenu(context));
+            Menus.Show(context);
         }
 
         if (!_standing.AnotherHasFocus) _ribbon.Update(_surfaces.BuildRibbon(context), _workspace.Active?.IsLoading != true);
@@ -656,7 +671,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     private void ShowWelcome()
     {
-        if (_welcomeHeld) return;
+        if (_welcomeHeld || _applicationQuit.IsRequested) return;
         var start = new StartView(_recent, _texts, _icons, null, _modules);
 
         start.CommandRequested += (_, id) =>
@@ -739,13 +754,10 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         var mode = _settings.Get<string>(ShellSettingKeys.InterfaceMode);
         var working = _workspace.Active is not null;
 
-        _ribbonLayer.IsVisible = working
-            && _settings.Get<bool>(ShellSettingKeys.RibbonVisible);
+        _ribbonLayer.IsVisible = working;
 
         _ribbon.Compact = mode == "compact";
-        _ribbon.Collapsed = _settings.Get<bool>(ShellSettingKeys.RibbonCollapsed);
-        _statusBar.IsVisible = _settings.Get<bool>(ShellSettingKeys.StatusBarVisible);
-        _documentTabs.IsVisible = working && _settings.Get<bool>(ShellSettingKeys.DocumentTabsVisible);
+        _documentTabs.IsVisible = working;
         _sidePanelHost.IsVisible = working;
     }
 

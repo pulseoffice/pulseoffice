@@ -122,7 +122,7 @@ public sealed class AgentHttpServer(
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);
+    public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(true);
 
     private async Task DrainAsync()
     {

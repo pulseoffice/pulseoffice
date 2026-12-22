@@ -53,6 +53,8 @@ public sealed class PrintPrinterSection
 
     public event EventHandler? Changed;
 
+    public event EventHandler<PrintOrientation>? OrientationChosen;
+
     public Control Properties => _properties;
 
     public IReadOnlyList<Control> Fields => [_duplexField, _note, _features];
@@ -116,8 +118,9 @@ public sealed class PrintPrinterSection
         var edited = await configuration.EditAsync(printer, _shown?.Description ?? new PrinterDescription(null, []), Ticket, owner).ConfigureAwait(true);
         if (_printer != printer) return;
         _problem = edited.Problem;
-        if (edited.Ticket is { } ticket) Keep(ticket);
+        if (edited.Ticket is { } ticket) Keep(ticket with { Orientation = null });
         Refresh();
+        if (edited.Ticket?.Orientation is { } orientation) OrientationChosen?.Invoke(this, orientation);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

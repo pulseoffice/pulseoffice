@@ -131,7 +131,9 @@ public sealed class BorderEditor : UserControl
                 Content = new BorderGlyph(_painter, _model.Scope, preset.Apply(BorderFrame.Empty, _model.Scope, sample)),
                 Padding = new Thickness(4),
                 Margin = new Thickness(0, 0, 4, 4),
-            };
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+            }.Sized(Button.MinWidthProperty, m => m.TargetHeight).Sized(Button.MinHeightProperty, m => m.TargetHeight);
             button.Classes.Add("dialogQuiet");
             AutomationProperties.SetName(button, name);
             ToolTip.SetTip(button, name);
@@ -156,7 +158,9 @@ public sealed class BorderEditor : UserControl
                 Content = new BorderGlyph(_painter, _model.Scope, BorderFrame.Empty.With(position, sample), 18),
                 Padding = new Thickness(3),
                 Margin = new Thickness(0, 0, 4, 4),
-            };
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+            }.Sized(ToggleButton.MinWidthProperty, m => m.TargetHeight).Sized(ToggleButton.MinHeightProperty, m => m.TargetHeight);
             button.Classes.Add("borderSide");
             AutomationProperties.SetName(button, name);
             ToolTip.SetTip(button, name);

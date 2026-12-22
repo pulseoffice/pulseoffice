@@ -10,6 +10,10 @@ public static class InterfaceGlyphs
 
     public static IconGeometry ChevronRight { get; } = new("M9 6l6 6-6 6");
 
+    public static IconGeometry ArrowLeft { get; } = new("M19 12H5 M11 6l-6 6 6 6");
+
+    public static IconGeometry ArrowRight { get; } = new("M5 12h14 M13 6l6 6-6 6");
+
     public static IconGeometry First { get; } = new("M18 6l-6 6 6 6 M7 6v12");
 
     public static IconGeometry Last { get; } = new("M6 6l6 6-6 6 M17 6v12");

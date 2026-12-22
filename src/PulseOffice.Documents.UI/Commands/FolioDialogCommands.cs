@@ -24,7 +24,9 @@ public sealed class FolioDialogCommands(IActiveFolioContext context, IFolioForms
     {
         if (Editor is not { } editor) return;
         if (await characters.AskAsync(editor.EffectiveRun(), editor.SelectedText(), "command.folio.format.character.title", ct).ConfigureAwait(true) is not { IsEmpty: false } change) return;
-        editor.Apply((documents, range) => documents.MapRuns(editor.Document, editor.History, range, "character-format", run => change.Apply(direct, run)), editor.CharacterRange());
+        var target = editor.CharacterRange();
+        if (target.IsCollapsed && change.Link is null) editor.Format(change.Apply(CharacterProperties.None));
+        else editor.Apply((documents, range) => documents.MapRuns(editor.Document, editor.History, range, "character-format", run => change.Apply(direct, run)), target);
     }
 
     public async Task ParagraphAsync(CancellationToken ct) => await ParagraphAsync(0, ct).ConfigureAwait(true);

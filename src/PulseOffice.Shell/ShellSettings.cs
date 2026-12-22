@@ -16,10 +16,8 @@ public static class ShellSettingKeys
     public const string PythonEngine = "macro.pythonEngine";
     public const string LogLevel = "diagnostics.logLevel";
     public const string WebAccess = "security.webAccess";
-    public const string RibbonVisible = "interface.ribbonVisible";
-    public const string RibbonCollapsed = "interface.ribbonCollapsed";
-    public const string StatusBarVisible = "interface.statusBarVisible";
-    public const string DocumentTabsVisible = "interface.documentTabsVisible";
+
+    public static string SidePanelWidth(PulseOffice.Foundation.Modules.ModuleKind module) => "interface.sidePanelWidth." + module.ToString().ToLowerInvariant();
     public const string InterfaceMode = "interface.mode";
     public const string ScannerDevice = "scanner.device";
     public const string ScannerResolution = "scanner.resolution";
@@ -79,34 +77,38 @@ public sealed class ShellSettings : ISettingsProvider
 
         new()
         {
-            Key = ShellSettingKeys.RibbonVisible,
-            Kind = SettingKind.Boolean,
-            DefaultValue = true,
+            Key = ShellSettingKeys.SidePanelWidth(PulseOffice.Foundation.Modules.ModuleKind.Sheets),
+            Kind = SettingKind.Integer,
+            DefaultValue = (int)PulseOffice.UI.Controls.SidePanelView.StandardWidth,
+            Minimum = (int)PulseOffice.UI.Controls.SidePanelView.NarrowestWidth,
+            Maximum = (int)PulseOffice.UI.Controls.SidePanelView.WidestWidth,
             Category = "appearance/interface",
+            Module = PulseOffice.Foundation.Modules.ModuleKind.Sheets,
+            IsAdvanced = true,
         },
 
         new()
         {
-            Key = ShellSettingKeys.RibbonCollapsed,
-            Kind = SettingKind.Boolean,
-            DefaultValue = false,
+            Key = ShellSettingKeys.SidePanelWidth(PulseOffice.Foundation.Modules.ModuleKind.Documents),
+            Kind = SettingKind.Integer,
+            DefaultValue = (int)PulseOffice.UI.Controls.SidePanelView.StandardWidth,
+            Minimum = (int)PulseOffice.UI.Controls.SidePanelView.NarrowestWidth,
+            Maximum = (int)PulseOffice.UI.Controls.SidePanelView.WidestWidth,
             Category = "appearance/interface",
+            Module = PulseOffice.Foundation.Modules.ModuleKind.Documents,
+            IsAdvanced = true,
         },
 
         new()
         {
-            Key = ShellSettingKeys.StatusBarVisible,
-            Kind = SettingKind.Boolean,
-            DefaultValue = true,
+            Key = ShellSettingKeys.SidePanelWidth(PulseOffice.Foundation.Modules.ModuleKind.Presentations),
+            Kind = SettingKind.Integer,
+            DefaultValue = (int)PulseOffice.UI.Controls.SidePanelView.StandardWidth,
+            Minimum = (int)PulseOffice.UI.Controls.SidePanelView.NarrowestWidth,
+            Maximum = (int)PulseOffice.UI.Controls.SidePanelView.WidestWidth,
             Category = "appearance/interface",
-        },
-
-        new()
-        {
-            Key = ShellSettingKeys.DocumentTabsVisible,
-            Kind = SettingKind.Boolean,
-            DefaultValue = true,
-            Category = "appearance/interface",
+            Module = PulseOffice.Foundation.Modules.ModuleKind.Presentations,
+            IsAdvanced = true,
         },
 
         new()

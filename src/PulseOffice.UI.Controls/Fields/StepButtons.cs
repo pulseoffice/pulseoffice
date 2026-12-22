@@ -25,9 +25,13 @@ public sealed class StepButtons : Border
                 Button(InterfaceGlyphs.ChevronUp, increaseName, () => step(1)),
                 Button(InterfaceGlyphs.ChevronDown, decreaseName, () => step(-1)),
             },
-        };
+        }.Sized(StackPanel.OrientationProperty, m => SideBySide(m) ? Orientation.Horizontal : Orientation.Vertical);
         this.Themed(BorderBrushProperty, Palette.Keys.Border);
     }
+
+    private static bool SideBySide(DesignTokens.Metrics metrics) => metrics.TargetHeight >= TouchTargetHeight;
+
+    private const double TouchTargetHeight = 40;
 
     private Button Button(IconGeometry chevron, string? name, Action run)
     {
@@ -40,7 +44,8 @@ public sealed class StepButtons : Border
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
             Content = new IconView(chevron, m => m.IconOf(ChevronSize)).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
-        }.Sized(Avalonia.Controls.Button.WidthProperty, m => m.IconOf(ButtonWidth)).Sized(Avalonia.Controls.Button.HeightProperty, m => (m.ControlHeight - 2) / 2);
+        }.Sized(Avalonia.Controls.Button.WidthProperty, m => SideBySide(m) ? m.ControlHeight - 8 : m.IconOf(ButtonWidth))
+            .Sized(Avalonia.Controls.Button.HeightProperty, m => SideBySide(m) ? m.ControlHeight - 2 : (m.ControlHeight - 2) / 2);
         button.Classes.Add("ribbon");
         if (name is { Length: > 0 }) AutomationProperties.SetName(button, name);
         button.Click += (_, _) => run();

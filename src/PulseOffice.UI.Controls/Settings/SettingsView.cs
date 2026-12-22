@@ -45,10 +45,12 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
     private IReadOnlyList<SettingsPage> _pages = [];
     private string? _pageId;
 
-    public SettingsView(SettingsViewServices services, string? initialPage = null)
+    public SettingsView(SettingsViewServices services, string? initialPage = null, string? initialSetting = null)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _pageId = initialPage;
+        var target = initialSetting is null ? null : services.Settings.Definitions.FirstOrDefault(definition => definition.Key == initialSetting);
+        _pageId = target is null ? initialPage : SettingCategoryPath.Of(target).Page;
+        _advanced.IsOn = target is { IsAdvanced: true };
 
         _search.TextChanged += (_, _) => Rebuild();
         _advanced.Toggled += (_, _) => Rebuild();
@@ -66,7 +68,8 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         {
             Texts.LanguageChanged += OnLanguageChanged;
             _services.Settings.Changed += OnSettingChanged;
-            _search.Focus();
+            if (target is null) _search.Focus();
+            else Dispatcher.UIThread.Post(() => Reveal(target.Key), DispatcherPriority.Loaded);
         };
         DetachedFromVisualTree += (_, _) =>
         {
@@ -120,22 +123,15 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
 
     private Control SearchBox()
     {
-        _search.Sized(TextBox.PaddingProperty, m => new Thickness(30, m.SpacingSmall, m.SpacingSmall, m.SpacingSmall));
         _search.VerticalContentAlignment = VerticalAlignment.Center;
-
-        var host = new Panel();
-        host.Children.Add(_search);
-
         if (_services.Icons.Find("ui.search") is { } geometry)
-            host.Children.Add(new IconView(geometry, m => m.IconSize - 2)
+            _search.InnerLeftContent = new Border
             {
                 IsHitTestVisible = false,
-                HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(10, 0, 0, 0),
-            }.Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary));
-
-        return host;
+                Child = new IconView(geometry, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
+            }.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, 0, m.SpacingSmall / 2, 0));
+        return _search;
     }
 
     private Control AdvancedRow()
@@ -257,6 +253,16 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         button.Click += (_, _) => Select(page.Id);
 
         return button;
+    }
+
+    private void Reveal(string key)
+    {
+        if (!_rows.TryGetValue(key, out var row)) return;
+        row.View.BringIntoView();
+        var field = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(row.View).OfType<Avalonia.Input.InputElement>()
+            .FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled);
+        if (field is not null) field.Focus();
+        else _search.Focus();
     }
 
     private void Select(string pageId)
@@ -417,6 +423,8 @@ public interface ISettingsDialog
     Task ShowAsync(CancellationToken ct = default);
 
     Task ShowAsync(string page, CancellationToken ct = default);
+
+    Task ShowSettingAsync(string key, CancellationToken ct = default);
 }
 
 public sealed class SettingsDialog(IDialogService dialogs, SettingsViewServices services) : ISettingsDialog
@@ -424,12 +432,14 @@ public sealed class SettingsDialog(IDialogService dialogs, SettingsViewServices 
     private readonly IDialogService _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
     private readonly SettingsViewServices _services = services ?? throw new ArgumentNullException(nameof(services));
 
-    public Task ShowAsync(CancellationToken ct = default) => Show(null, ct);
+    public Task ShowAsync(CancellationToken ct = default) => Show(new SettingsView(_services), ct);
 
-    public Task ShowAsync(string page, CancellationToken ct = default) => Show(page, ct);
+    public Task ShowAsync(string page, CancellationToken ct = default) => Show(new SettingsView(_services, page), ct);
 
-    private Task Show(string? page, CancellationToken ct) => _dialogs.ShowAsync(
-        new SettingsView(_services, page),
+    public Task ShowSettingAsync(string key, CancellationToken ct = default) => Show(new SettingsView(_services, initialSetting: key), ct);
+
+    private Task Show(SettingsView view, CancellationToken ct) => _dialogs.ShowAsync(
+        view,
         new DialogOptions
         {
             TitleKey = "dialog.settings.title",

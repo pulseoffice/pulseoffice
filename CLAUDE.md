@@ -491,7 +491,9 @@ Central package management in `Directory.Packages.props`: **versions are never w
     compact look keeps its natural heights). Every `ScrollViewer` keeps its content beside its scroll bar, tabbed and
     two-pane dialogs scroll when they do not fit, a fixed dialog height is a `PreferredHeight` that yields to the window,
     and a list that should fill a side panel sits in a `FlexibleStack`. The density sweep (`DensitySweepShard1..8` in the
-    command-sweep projects; docs/gui-battery-density.md, "Automatic help") guards all of this.
+    command-sweep projects; docs/gui-battery-density.md, "Automatic help") guards all of this. Since 2026-12-22 side panel pages sit in a scroll viewer (`ViewportFill`), the side panel has a
+    grip (220–560 compact px, remembered per module), long menus are held to the room below their anchor (`MenuRoom`),
+    the ribbon gives back reductions it did not need; in short windows the ribbon stays whole (decision 44).
 
 39. **Ledger solver** (2026-12-21): `ISolver` picks an `ISolverEngine` (Strategy) by `SolverMethod`: linear (two-phase
     simplex over a model read by probing the sheet, which names the first cell that is not linear), smooth nonlinear
@@ -527,6 +529,28 @@ Central package management in `Directory.Packages.props`: **versions are never w
     own part (`XlsxChangeHistoryPart`) with everything the schema cannot hold. Our part counts only while the headers'
     `lastGuid` is the one we wrote; after a save in Excel the native parts win. A workbook with tables, which Excel does not
     share, gets only our part (declared XLSX023). Log: docs/worklog.md, "Queue block XLSXREV".
+44. **Ribbon, status bar and document tabs are never hidden** (user decision, 2026-12-22): they are vital to the
+    interface, so no setting, command, shortcut (the former Ctrl+F1), double click on a ribbon tab, chevron, macro or
+    agent call hides or collapses them, and no window size does (the automatic collapse under 560 px is gone: a short
+    window keeps the whole ribbon and the document area shrinks). The settings `interface.ribbonVisible`,
+    `interface.ribbonCollapsed`, `interface.statusBarVisible` and `interface.documentTabsVisible`, the commands
+    `shell.view.statusBar`, `shell.view.collapseRibbon` and `shell.view.toolbars`, and the ribbon's collapsed overlay
+    were removed; an old settings file carrying those keys is read without error and the keys are ignored. The
+    side panel, the rulers, full screen (which only changes the window state) and the slide show are not affected.
+45. **Touch menu drawer** (user request, 2026-12-22): in Touch density (`Metrics.PrefersMenuDrawer`) on Windows and Linux
+    the title bar holds one menu button instead of the menu bar; macOS keeps the system menu bar, Compact and Comfortable
+    keep the menu bar. `TitleBarMenus` (Shell/Surfaces, one per `ShellWindow`) fills `TitleBar.MenuHost` and swaps the
+    two when the window's inherited `InterfaceMetrics` changes, so a live density change needs no restart and holds no
+    window. The button opens `MenuDrawerView` through the window's `DialogHost` with `DialogOptions.DocksAtStart` (full
+    height at the left edge, `Metrics.DrawerWidth`, a short slide in): veil, focus trap, Esc, tap outside, the interface
+    lock and "never over a modal" come from the dialog layer. Its content is one tree, `CommandSurfaceFactory.MenuTree`
+    (`MenuEntry`/`MenuBlock`), from which the menu bar, the macOS native menu, the context menus and the drawer are all
+    built, so they cannot drift. Rows are 48 px buttons that expand in place (accordion, indented levels, Right/Left,
+    item status for screen readers); a query shows the command palette's results (`ICommandPaletteSource`). The chosen
+    command is returned as the dialog result and run by `CommandSurfaceFactory.Invoke` after the drawer has closed, so
+    commands that open dialogs work. A swipe or drag to the left closes it. Alt and F10 reach the button through
+    `MenuKeyTipRegion`. The density sweep opens the drawer and every menu in Touch. There is no radio-item concept in
+    the command model, so the drawer, like the menu bar, shows check marks only.
 
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,

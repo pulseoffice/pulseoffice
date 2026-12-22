@@ -8,6 +8,14 @@ public static class WorkAreaPlacement
 {
     private const double FrameAllowance = 48;
 
+    private static readonly Vector GrabOffset = new(96, 18);
+
+    public static PixelPoint UnderPointer(PixelPoint pointer, double scaling)
+    {
+        var scale = scaling > 0 ? scaling : 1;
+        return new PixelPoint(pointer.X - (int)(GrabOffset.X * scale), pointer.Y - (int)(GrabOffset.Y * scale));
+    }
+
     public static WorkAreaFit Fit(PixelRect workArea, double scaling, Size wanted, PixelPoint? at)
     {
         var scale = scaling > 0 ? scaling : 1;

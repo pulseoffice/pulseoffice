@@ -105,6 +105,7 @@ public sealed class FontPicker : UserControl
             Dispatcher.UIThread.Post(() => _search.Focus(), DispatcherPriority.Input);
         };
 
+        _flyout.Closed += (_, _) => _ = ChooseTypedAsync();
         _face.Click += (_, _) => services.Dismissal.Toggle(_flyout, _face);
         Content = _face;
         ShowFamily();
@@ -190,6 +191,12 @@ public sealed class FontPicker : UserControl
                 _ = EnterAsync((_search.Text ?? string.Empty).Trim());
                 args.Handled = true;
                 break;
+            case Key.Tab:
+                var query = (_search.Text ?? string.Empty).Trim();
+                if (query.Length > 0) _ = EnterAsync(query);
+                else _flyout.Hide();
+                args.Handled = true;
+                break;
         }
     }
 
@@ -201,6 +208,16 @@ public sealed class FontPicker : UserControl
         if (exact is not null) await ChooseAsync(exact).ConfigureAwait(true);
         else if (first is not null) await ChooseAsync(first).ConfigureAwait(true);
         else if (query.Length > 0) _status.Text = _services.Descriptions.Texts.Format("font.picker.noMatch", query);
+    }
+
+    private async Task ChooseTypedAsync()
+    {
+        var query = (_search.Text ?? string.Empty).Trim();
+        if (query.Length == 0 || string.Equals(query, Family, StringComparison.OrdinalIgnoreCase)) return;
+        await _loading.ConfigureAwait(true);
+        if (_families.FirstOrDefault(family => string.Equals(family.Family, query, StringComparison.OrdinalIgnoreCase)) is { } exact
+            && !string.Equals(exact.Family, Family, StringComparison.OrdinalIgnoreCase))
+            await ChooseAsync(exact).ConfigureAwait(true);
     }
 
     private int FirstSelectable(int start, int step)
@@ -353,6 +370,7 @@ public sealed class FontPicker : UserControl
             }
         }
 
+        _search.Text = string.Empty;
         _flyout.Hide();
         Apply(family.Family);
     }

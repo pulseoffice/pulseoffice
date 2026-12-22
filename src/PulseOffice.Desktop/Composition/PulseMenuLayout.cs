@@ -315,8 +315,6 @@ public static class PulseMenuLayout
 
         ("ledger.view.formulaBar", "view/show/chrome"),
         ("ledger.view.formulaBarExpanded", "view/show/chrome"),
-        ("shell.view.statusBar", "view/show/chrome"),
-        ("shell.view.collapseRibbon", "view/show/chrome"),
         ("ledger.view.sheetTabs", "view/show/chrome"),
         ("ledger.view.headers", "view/show/chrome"),
         ("ledger.view.focusNameBox", "view/show/chrome"),
@@ -346,7 +344,6 @@ public static class PulseMenuLayout
         ("ledger.view.sidebarStyles", "view/panels"),
         ("ledger.view.gallery", "view/panels"),
         ("ledger.view.navigator", "view/panels"),
-        ("shell.view.toolbars", "view/panels"),
         ("shell.view.commandPalette", "view/panels"),
         ("shell.view.history", "view/panels"),
 

@@ -88,9 +88,8 @@ public sealed class HelpTip : UserControl
         _more = new Button
         {
             Padding = new Thickness(0),
-            CornerRadius = new CornerRadius(9),
             BorderThickness = new Thickness(1),
-            VerticalAlignment = VerticalAlignment.Top,
+            VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = new TextBlock
@@ -110,7 +109,8 @@ public sealed class HelpTip : UserControl
         }
             .Sized(Button.WidthProperty, m => m.IconSize + 2)
             .Sized(Button.HeightProperty, m => m.IconSize + 2)
-            .Sized(Button.MinHeightProperty, m => m.IconSize + 2).Themed(Button.BorderBrushProperty, Palette.Keys.Border)
+            .Sized(Button.MinHeightProperty, m => m.IconSize + 2)
+            .Sized(Button.CornerRadiusProperty, m => new CornerRadius((m.IconSize + 2) / 2)).Themed(Button.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Button.BackgroundProperty, Palette.Keys.SurfaceSunken);
         _more.Classes.Add("helpTip");
         AutomationProperties.SetName(_more, name);

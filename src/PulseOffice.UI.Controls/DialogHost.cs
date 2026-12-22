@@ -346,6 +346,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         var stale = true;
         _placementSubscription = _dialogPresenter.GetObservable(BoundsProperty).Subscribe(new AnonymousObserver<Rect>(placed =>
         {
+            if (options.DocksAtStart) return;
             if (stale)
             {
                 stale = false;
@@ -417,9 +418,10 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             BorderThickness = new Thickness(0),
             BoxShadow = BoxShadows.Parse("0 24 64 -12 #3D000000"),
             ClipToBounds = true,
-        }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
+        }.Sized(Border.CornerRadiusProperty, m => options.DocksAtStart ? default : new CornerRadius(m.RadiusSoft));
 
         frame.Bind(BackgroundProperty, frame.GetResourceObservable(Palette.Keys.SurfaceOverlay));
+        if (options.DocksAtStart) SlideIn(frame);
 
         if (!double.IsNaN(options.PreferredHeight)) frame.Height = options.PreferredHeight;
 
@@ -428,7 +430,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             Content = frame,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-        }.Sized(ScrollViewer.MarginProperty, m => new Thickness(m.SpacingLarge));
+        }.Sized(ScrollViewer.MarginProperty, m => options.DocksAtStart ? default : new Thickness(m.SpacingLarge));
 
         KeyboardNavigation.SetTabNavigation(shell, KeyboardNavigationMode.Cycle);
 
@@ -439,6 +441,13 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         entry.Shell = shell;
         entry.Frame = frame;
         entry.Title = _title;
+    }
+
+    private static void SlideIn(Border frame)
+    {
+        frame.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateX(-48px)");
+        frame.Transitions = [new Avalonia.Animation.TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(140) }];
+        frame.Loaded += (_, _) => frame.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Identity;
     }
 
     private void Describe(DialogEntry entry)
@@ -473,7 +482,9 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     {
         if (_dialogPresenter is null) return;
         _pinned = false;
-        _dialogPresenter.VerticalAlignment = VerticalAlignment.Center;
+        var docked = _dialogs.Count > 0 && _dialogs[^1].Options.DocksAtStart;
+        _dialogPresenter.HorizontalAlignment = docked ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        _dialogPresenter.VerticalAlignment = docked ? VerticalAlignment.Stretch : VerticalAlignment.Center;
         _dialogPresenter.Margin = default;
     }
 
@@ -501,6 +512,13 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
         var width = Math.Max(240, bounds.Width - margin);
         var height = Math.Max(200, bounds.Height - margin);
+
+        if (options.DocksAtStart)
+        {
+            frame.Width = Math.Min(metrics.DrawerWidth, Math.Max(200, bounds.Width - metrics.DrawerRowHeight));
+            frame.Height = bounds.Height;
+            return;
+        }
 
         if (options.FillsWindow)
         {

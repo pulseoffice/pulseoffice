@@ -65,10 +65,22 @@ public sealed class CloseWindowTarget(Window window) : IQuitTarget
 
 public sealed class ApplicationQuitTarget : IQuitTarget
 {
+    private bool _requested;
+
+    public bool IsRequested => _requested;
+
     public void Quit()
     {
-        if (Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => lifetime.TryShutdown());
+        if (_requested) return;
+        if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime lifetime) return;
+        _requested = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => ShutDown(lifetime));
+    }
+
+    private static void ShutDown(IClassicDesktopStyleApplicationLifetime lifetime)
+    {
+        if (lifetime.Windows.Count == 0) return;
+        lifetime.TryShutdown();
     }
 }
 

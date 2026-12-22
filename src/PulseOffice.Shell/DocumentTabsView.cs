@@ -18,6 +18,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
     private readonly StackPanel _tabs;
     private readonly Border _dropIndicator;
     private readonly ScrollViewer _scroller;
+    private readonly OverflowStrip _overflow;
     private readonly TabStripDragGeometry _geometry = new();
     private OpenDocument? _dragged;
     private readonly List<(Control Tab, OpenDocument Document)> _shown = [];
@@ -46,13 +47,9 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         strip.Children.Add(_tabs);
         strip.Children.Add(_dropIndicator);
 
-        _scroller = new ScrollViewer
-        {
-            Content = strip,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-        };
-        Content = _scroller;
+        _overflow = new OverflowStrip(strip, texts["documentTabs.scrollBack"], texts["documentTabs.scrollForward"]);
+        _scroller = _overflow.Scroller;
+        Content = _overflow;
 
         this.Sized(DocumentTabsView.HeightProperty, m => m.ControlHeight + 4);
         _workspace.ActiveChanged += (_, _) => Refresh();
@@ -152,8 +149,16 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         return -1;
     }
 
+    private bool _refreshAfterDrag;
+
     public void Refresh()
     {
+        if (_dragged is not null)
+        {
+            _refreshAfterDrag = true;
+            return;
+        }
+        _refreshAfterDrag = false;
         _tabs.Children.Clear();
         _shown.Clear();
 
@@ -162,7 +167,18 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
             var tab = BuildTab(document);
             _shown.Add((tab, document));
             _tabs.Children.Add(tab);
+            if (ReferenceEquals(_workspace.Active, document)) RevealWhenPlaced(tab);
         }
+    }
+
+    private void RevealWhenPlaced(Control tab)
+    {
+        void Placed(object? sender, EventArgs e)
+        {
+            tab.LayoutUpdated -= Placed;
+            _overflow.Reveal(tab);
+        }
+        tab.LayoutUpdated += Placed;
     }
 
     public IReadOnlyList<PulseOffice.UI.Controls.Ribbon.KeyTipTarget> KeyTipTargets()
@@ -266,7 +282,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         {
             if (e.InitialPressMouseButton != Avalonia.Input.MouseButton.Left || e.Source is Button) return;
             _pressed = null;
-            _dragged = null;
+            EndDrag();
             var screen = this.PointToScreen(e.GetPosition(this));
             if (ReleaseDrag(document, e.GetPosition(this), screen)) return;
             Drop(document, e.GetPosition(_tabs).X);
@@ -275,11 +291,17 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
         {
             if (ReferenceEquals(_pressed, document)) _workspace.Activate(document);
             _pressed = null;
-            _dragged = null;
+            EndDrag();
             HideDropIndicator();
         };
 
         return tab;
+    }
+
+    private void EndDrag()
+    {
+        _dragged = null;
+        if (_refreshAfterDrag) Avalonia.Threading.Dispatcher.UIThread.Post(Refresh);
     }
 
     private ContextMenu TabMenu(OpenDocument document)

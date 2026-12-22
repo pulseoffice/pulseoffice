@@ -17,7 +17,7 @@ public sealed record FlowStep(string Title, Control Body)
     public Func<bool>? Ready { get; init; }
 }
 
-public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwner, IDialogInitialFocus
 {
     private readonly IReadOnlyList<FlowStep> _steps;
     private readonly Func<Task<object?>> _finish;
@@ -78,6 +78,8 @@ public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwn
     public event EventHandler<object?>? Completed;
 
     public Control? Footer => _footer;
+
+    public InputElement? InitialFocus => _body;
 
     public int Current { get; private set; }
 

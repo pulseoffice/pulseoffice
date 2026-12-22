@@ -72,6 +72,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<PulseOffice.Documents.UI.Shell.FolioMailMergeFlow>();
         services.AddSingleton<IRecentCommands>(provider => new RecentCommands(
             provider.GetRequiredService<ILoggerFactory>().CreateLogger<RecentCommands>(), paths.Configuration("recent-commands.json")));
+        services.AddSingleton<ISettingsPaletteEntries, SettingsPaletteEntries>();
         services.AddSingleton<ICommandPaletteSource, CommandPaletteSource>();
         services.AddSingleton<ITemplateLibrary, TemplateLibrary>();
         services.AddSingleton<IStatusZoomSource>(provider => new StatusZoomSource(

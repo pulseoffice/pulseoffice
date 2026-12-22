@@ -69,6 +69,7 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.Shell.FocusedDialogs>();
         services.AddSingleton<IDialogService>(s => s.GetRequiredService<PulseOffice.Shell.FocusedDialogs>());
         services.AddSingleton<PulseOffice.UI.Controls.Popovers.IPromptAnchor, PulseOffice.UI.Controls.Popovers.PromptAnchor>();
+        services.AddSingleton<PulseOffice.UI.Controls.Popovers.IMenuRoom, PulseOffice.UI.Controls.Popovers.MenuRoom>();
         services.AddSingleton<PulseOffice.UI.Controls.Popovers.IPopoverService, PulseOffice.UI.Controls.Popovers.PopoverService>();
         services.AddSingleton<ITabbedForms, TabbedForms>();
         services.AddSingleton<PulseOffice.UI.Controls.Panels.IFormSectionsPanels, PulseOffice.UI.Controls.Panels.FormSectionsPanels>();

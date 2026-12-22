@@ -37,7 +37,7 @@ public sealed class ReadOnlyCellTypingTests
         var writer = new LedgerCellWriter(Workbook, engine, new UndoStack(), status, texts, workspace, grid,
             null, null, null, null);
         var editing = new LedgerCellEditing(Workbook, engine, grid, selection, new Canvas(), status, texts, writer,
-            null, new AutoInput());
+            new AutoInput());
 
         editing.BeginEdit("7");
 

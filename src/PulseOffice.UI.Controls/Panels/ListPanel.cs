@@ -13,6 +13,8 @@ namespace PulseOffice.UI.Controls.Panels;
 
 public sealed class ListPanel : UserControl
 {
+    private const double LeastListHeight = 96;
+
     private readonly ListPanelModel _model;
     private readonly ITextCatalog _texts;
     private readonly IIconCatalog _icons;
@@ -68,7 +70,7 @@ public sealed class ListPanel : UserControl
         _empty.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var frame = new PanelListFrame(_list, _empty);
-        var stack = new FlexibleStack(frame, _ => 0, Search, Actions, frame)
+        var stack = new FlexibleStack(frame, m => m.Scaled(LeastListHeight), Search, Actions, frame)
             .Sized(FlexibleStack.SpacingProperty, m => m.SpacingMedium).Sized(FlexibleStack.MarginProperty, m => new Thickness(m.SpacingSmall));
         if (source.Hint is { Length: > 0 } hint)
             stack.Children.Add(new TextBlock { Text = hint, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)

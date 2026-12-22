@@ -58,6 +58,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private readonly LedgerCellWriter _writer;
     private readonly LedgerSpellingChoices _spelling;
     private readonly LedgerCellEditing _editing;
+    private readonly LedgerCellChoices _choices;
     private readonly LedgerViewLayout _layout;
     private readonly LedgerObjectEditing _objects;
     private readonly LedgerSheetEvents _sheetEvents;
@@ -178,8 +179,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public PulseOffice.UI.Controls.Lists.IChoiceListPopup Choices
     {
-        get => _editing.Choices;
-        init => _editing.Choices = value;
+        get => _choices.Choices;
+        init => _choices.Choices = value;
     }
 
     public IFormEventRunner? FormEvents
@@ -204,7 +205,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public LedgerFormFocus? FormFocus { init => value?.Start(_workbook, _grid); }
 
-    public IPivotPageChoices? PivotPages { init => _editing.PivotPages = value; }
+    public IPivotPageChoices? PivotPages { init => _choices.PivotPages = value; }
 
     public PulseOffice.UI.Controls.Spelling.ISpellingMenu? SpellingMenu { get => _spelling.Menu; init => _spelling.Menu = value; }
 
@@ -270,12 +271,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             action => Avalonia.Threading.Dispatcher.UIThread.Post(action, Avalonia.Threading.DispatcherPriority.Background));
         _globalLinks.Add((_sheetEvents.Link, _sheetEvents.Unlink));
 
-
         _writer = new LedgerCellWriter(_workbook, _engine, _history, _status, _texts, _workspace, _grid,
             validator, autoCorrect, autoCorrectSettings, spelling);
         _spelling = new LedgerSpellingChoices(_workbook, _grid, _selection, _writer, contextMenus, texts);
         _editing = new LedgerCellEditing(_workbook, _engine, _grid, _selection, _overlay, _status, _texts, _writer,
-            validator, autoInput ?? throw new ArgumentNullException(nameof(autoInput)));
+            autoInput ?? throw new ArgumentNullException(nameof(autoInput)));
+        _choices = new LedgerCellChoices(_workbook, _engine, _grid, _selection, _texts, _writer, validator, autoInput, () => { if (_editing.IsEditing) _editing.CommitEditor(); });
         _objects = new LedgerObjectEditing(_workbook, _grid, _history, _status, _texts,
             connectors ?? new SheetConnectors(), binding, _writer);
         _operations = new LedgerCellOperations(_workbook, _engine, _grid, _selection, _history, _status, _texts, _writer, new Outline.OutlineGutter());
@@ -289,6 +290,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _writer.SelectionStale += (_, _) => OnSelectionChanged();
         _writer.RetryRequested += (_, retry) => RetryEntry(retry);
         _editing.SelectionStale += (_, _) => OnSelectionChanged();
+        _choices.SelectionStale += (_, _) => OnSelectionChanged();
         _editing.SheetRequested += (_, index) => SelectSheet(index);
         _operations.SelectionStale += (_, _) => OnSelectionChanged();
         _shapeText.SelectionStale += (_, _) => OnSelectionChanged();
@@ -330,10 +332,9 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _overlay.Children.Add(_editing.CellEditor);
         _overlay.Children.Add(_editing.AnnotatedRange);
         _overlay.Children.Add(_shapeText.Editor);
-        _overlay.Children.Add(_editing.InputNote.Box);
+        _choices.Attach(this, _overlay);
 
         _grid.ZoomChanged += (_, zoom) => ShowZoom(zoom);
-        _grid.ViewportMoved += (_, _) => _editing.AnnounceInputMessage();
         _grid.ApplySheetView();
         ShowZoom(_grid.Zoom);
 
@@ -426,12 +427,6 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _history.Changed += OnHistoryCheckCharts;
         chartTables.AnnounceStanding();
         _grid.EditRequested += (_, _) => _editing.BeginEdit(replaceContent: null);
-        _grid.ChoicesAvailable = _editing.HasChoices;
-        _grid.ChoicesRequested += (_, address) => _editing.ShowChoices(address);
-        AddHandler(KeyDownEvent, (_, args) =>
-        {
-            if (Choices.IsOpen && args.KeyModifiers == KeyModifiers.None && Choices.HandleKey(args.Key)) args.Handled = true;
-        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _grid.AddHandler(KeyDownEvent, (_, args) =>
         {
             if (!_menuKey.Matches(args)) return;
@@ -474,7 +469,11 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         base.OnAttachedToVisualTree(e);
         _texts.LanguageChanged += OnLanguageChanged;
         if (_shownLanguage is { } shown && shown != _texts.Language) OnLanguageChanged(this, EventArgs.Empty);
-        else ShowStatus();
+        else
+        {
+            ShowStatus();
+            if (_editing.IsIdle) OnSelectionChanged();
+        }
         _shownLanguage = _texts.Language;
     }
 
@@ -512,7 +511,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         _shownLanguage = _texts.Language;
-        _layout.NameExpander();
+        _layout.FollowLanguage();
         ShowStatus();
         if (_editing.IsIdle) OnSelectionChanged();
         else _editing.FollowLanguage();
@@ -602,6 +601,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
                 _selection.ExtendTo(range.End);
             },
             Reveal = _grid.EnsureVisible,
+            VisibleCells = _grid.VisibleCells,
+            EditShapeText = _shapeText.Begin,
             PlaceOf = placed => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.ObjectBounds(placed)) : null,
             SelectionPlace = () => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.CellBounds(_selection.Range.End)) : null,
             CommentAnchor = address => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, _grid.NoteBounds(address) ?? _grid.CellBounds(address)) : null,
@@ -647,6 +648,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             ShapeText = _shapeText.Facade(),
             FocusArea = _editing.FocusArea,
             InsertIntoEntry = _editing.InsertIntoEntry,
+            EditEntry = _editing.EditEntry,
         };
 
     private ISheetReferencePickSink? _referencePick;
@@ -671,18 +673,6 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             _grid.PickingReference = false;
             _editing.FormulaBox.IsEnabled = true;
         });
-    }
-
-    private sealed class ReferencePickMode(Action end) : IDisposable
-    {
-        private bool _ended;
-
-        public void Dispose()
-        {
-            if (_ended) return;
-            _ended = true;
-            end();
-        }
     }
 
     private void MoveSheetByDrag(int from, int to)
@@ -799,7 +789,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     {
         var sheet = _workbook.Sheets[_grid.SheetIndex];
         _editing.ShowSelection(sheet);
-        _editing.AnnounceInputMessage();
+        _choices.AnnounceInputMessage();
         _segments.UpdateSummary(sheet);
     }
 

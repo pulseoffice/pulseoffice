@@ -70,7 +70,7 @@ internal sealed class LedgerShapeTextSession
         Editor.SelectionBrush = _host.FindResource("PulseAccent") is ISolidColorBrush accent
             ? new SolidColorBrush(accent.Color, 0.3)
             : new SolidColorBrush(Color.FromArgb(80, 22, 163, 74));
-        Editor.Begin(new ShapeTextEditStart(shape.Id, shape, Placement(request.Placed), _grid.ShapeTextBackdrop) { Typed = request.Typed });
+        Editor.Begin(new ShapeTextEditStart(shape.Id, shape, Placement(request.Placed), _grid.ShapeTextBackdrop) { Typed = request.Typed, Placeholder = request.Placeholder });
         SelectionStale?.Invoke(this, EventArgs.Empty);
     }
 
@@ -167,6 +167,11 @@ internal sealed class LedgerShapeTextSession
         _target = null;
         if (!edited.Changed) return;
         var replacement = _objects.ReplaceShape(target.Sheet, target.Placed, edited.Edited, _texts["history.draw.shapeText"]);
-        if (replacement is not null && ReferenceEquals(target.Sheet, _workbook.Sheets[_grid.SheetIndex])) _grid.SelectObject(replacement);
+        if (replacement is null) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (ReferenceEquals(target.Sheet, _workbook.Sheets[_grid.SheetIndex]) && _grid.SelectedObject?.Id == target.Placed.Id)
+                _grid.SelectObject(replacement);
+        });
     }
 }

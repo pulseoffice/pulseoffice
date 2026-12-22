@@ -38,6 +38,9 @@ public sealed class IconCatalog : IIconCatalog
         ["shell.file.new.documents"] = "module.documents",
         ["shell.file.new.sheets"] = "module.sheets",
         ["shell.file.new.presentations"] = "module.presentations",
+        ["shell.file.templates.documents"] = "shell.file.templates",
+        ["shell.file.templates.sheets"] = "shell.file.templates",
+        ["shell.file.templates.presentations"] = "shell.file.templates",
     };
 
     private static readonly Dictionary<string, IconGeometry> Shapes = new(StringComparer.Ordinal)
@@ -207,6 +210,8 @@ public sealed class IconCatalog : IIconCatalog
         ["ui.close"] = new("M6 6l12 12 M18 6L6 18"),
         ["ui.chevronDown"] = new("M6 9l6 6 6-6"),
         ["ui.chevronUp"] = new("M6 15l6-6 6 6"),
+        ["ui.chevronRight"] = new("M9 6l6 6-6 6"),
+        ["ui.menu"] = new("M4 6h16 M4 12h16 M4 18h16"),
         ["ui.galleryMore"] = new("M6 6h12M6 11l6 6 6-6"),
         ["ui.check"] = new("M5 12.5l4.5 4.5L19 7"),
         ["ui.reset"] = new("M4 12a8 8 0 1 0 2.4-5.7 M4 4v5h5"),

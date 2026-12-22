@@ -29,4 +29,17 @@ public sealed class DistinctControlTitlesTests
 
         Assert.NotEqual(texts["command.folio.format.paragraph.title"].TrimEnd('…', '.'), texts["context.foliotext.format.paragraph"]);
     }
+
+    [Theory]
+    [InlineData(UiLanguage.Italian)]
+    [InlineData(UiLanguage.English)]
+    [InlineData(UiLanguage.German)]
+    [InlineData(UiLanguage.Spanish)]
+    [InlineData(UiLanguage.French)]
+    public void The_view_menu_names_its_panels_and_its_panes_apart(UiLanguage language)
+    {
+        var texts = new TextCatalog(language);
+
+        Assert.NotEqual(texts["menu.view.panels"], texts["menu.view.panes"]);
+    }
 }

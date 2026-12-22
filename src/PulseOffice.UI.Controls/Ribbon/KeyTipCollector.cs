@@ -60,6 +60,9 @@ public sealed class MenuKeyTipRegion(Panel host, KeyTipCollector collector) : IK
     {
         if (!host.IsEffectivelyVisible || !host.IsEffectivelyEnabled) return [];
         var targets = new List<KeyTipTarget>();
+        foreach (var button in host.Children.OfType<Button>())
+            if (button.IsEffectivelyVisible && button.IsEffectivelyEnabled && collector.TitleOf(button) is { Length: > 0 } name)
+                targets.Add(new KeyTipTarget(name, button, new Rect(button.Bounds.Size), () => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent))));
         foreach (var menu in host.Children.OfType<Menu>())
             foreach (var item in menu.Items.OfType<MenuItem>())
             {

@@ -91,6 +91,7 @@ internal static class PrintingAndCloudComposition
         services.AddSingleton<IPaperCatalog, PaperCatalog>();
         services.AddSingleton<IHeaderFooterFields>(_ =>
             new HeaderFooterFields(System.Globalization.CultureInfo.CurrentCulture));
+        services.AddSingleton<IDialogCentering, Win32DialogCentering>();
         services.AddSingleton<IPrinterDriver, WinspoolPrinterDriver>();
         services.AddSingleton<IDeviceModeTicket, DeviceModeTicket>();
         services.AddSingleton<ICupsOptionReader, CupsOptionReader>();

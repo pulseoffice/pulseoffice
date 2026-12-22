@@ -42,7 +42,7 @@ public sealed class ReplaceColoursSection : UserControl
             if (_eyedropper!.IsChecked == true && services.Screen is null && e.GetCurrentPoint(_preview).Properties.IsLeftButtonPressed) Pick(e.GetPosition(_preview));
         };
 
-        _eyedropper = new ToggleButton { Content = services.Texts["format.colours.eyedropper"] }.Sized(ToggleButton.FontSizeProperty, m => m.FontSize);
+        _eyedropper = new ToggleButton { Content = new TextBlock { Text = services.Texts["format.colours.eyedropper"], TextWrapping = Avalonia.Media.TextWrapping.Wrap, TextAlignment = Avalonia.Media.TextAlignment.Center } }.Sized(ToggleButton.FontSizeProperty, m => m.FontSize);
         Avalonia.Automation.AutomationProperties.SetName(_eyedropper, services.Texts["format.colours.eyedropper"]);
         _eyedropper.IsCheckedChanged += (_, _) => _ = Eyedrop();
 

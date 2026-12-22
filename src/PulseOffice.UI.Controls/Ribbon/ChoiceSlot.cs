@@ -79,7 +79,7 @@ public sealed class ChoiceSlot : RibbonSlot
 
         var compact = Form == RibbonForm.Compact && !Spec.KeepsTitle;
 
-        var button = Context.Flat(layout, width: compact ? null : Form == RibbonForm.Compact ? Spec.Width * 0.75 : Spec.Width);
+        var button = Context.Flat(layout, width: compact ? null : Context.Metrics.Scaled(Form == RibbonForm.Compact ? Spec.Width * 0.75 : Spec.Width));
         button.Classes.Add("field");
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);

@@ -92,12 +92,13 @@ public sealed class CommentBalloon(ITextCatalog texts, IMentionPickers? mentions
         {
             PlacementTarget = host,
             Placement = PlacementMode.AnchorAndGravity,
-            PlacementAnchor = PopupAnchor.TopRight,
+            PlacementAnchor = PopupAnchor.BottomLeft,
             PlacementGravity = PopupGravity.BottomRight,
+            PlacementConstraintAdjustment = PopupPositionerConstraintAdjustment.FlipY | PopupPositionerConstraintAdjustment.SlideX,
             PlacementRect = request.Anchor.Target,
             IsLightDismissEnabled = true,
             Child = surface,
-        }.Sized(Popup.HorizontalOffsetProperty, m => m.SpacingSmall);
+        }.Sized(Popup.VerticalOffsetProperty, m => m.SpacingSmall);
         editor.AddHandler(InputElement.KeyDownEvent, (_, args) =>
         {
             if (args.Key == Key.Escape) Cancel();

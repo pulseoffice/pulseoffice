@@ -18269,3 +18269,311 @@ Touch, and the fixes for what it finds.
   find panel looked as the sweep said; the one overlap seen by eye (Settings descriptions running under the fields,
   whose box stayed 220 px) was the one the sweep reported.
 - The screens it cannot reach are listed in docs/gui-battery-density.md, "Look at these first", for the visual battery.
+
+## Density battery fixes, Linux (2026-12-22)
+Fixes for every row of docs/gui-battery/2026-12-22-linux-density.md (first list) and of the second list
+(docs/gui-battery/2026-12-22-linux-density-2.md), made at the shared component or metric:
+- **Paste options button could not be clicked** (medium): the button had no background of its own (the plain button
+  style gives none), so hit testing went through its glyph to the sheet grid underneath, which took the click and kept
+  the glyph drawn over the new selection. It now has a surface and a border from the palette, and its menu hangs below
+  it. Test: `LedgerEditorTests.The_paste_options_button_takes_the_pointer_over_the_grid` (hit test at its centre).
+- **Document tabs that overflow** (medium): the strip sat in a scroll viewer whose bar was squeezed out of its height.
+  The new shared `OverflowStrip` (UI.Controls) hides the bar, shows back and forward arrows only while the strip
+  overflows, turns the mouse wheel into sideways scrolling and reveals the active tab whenever the tabs are rebuilt.
+- **Popovers and menus lifted over their anchor**: `AnchoredPanelPopup` (AutoFilter and the other cell popovers) no
+  longer slides upwards; its height is limited to the room below (or above) the anchor and its width follows the
+  density. The new `MenuRoom` (resolved at start) limits every submenu hanging from the menu bar to the room below it
+  and every context menu to the window, so long menus scroll instead of covering the menu bar; a lifted menu also used
+  to open the submenu under the pointer by itself. At a display scale of 200 % (960 x 520 logical) the cell menu now
+  scrolls, and the ribbon collapses by itself when the window is lower than 560 px (the setting is untouched).
+- **Ribbon**: widths of font, choice and number boxes are compact pixels scaled by the density (they stayed compact,
+  so "Liberation…", "Una colo…" and "100%" read "10(" in Touch); number boxes use a smaller side padding. The ribbon's
+  reduction now gives back room: after the reduction steps that made a tab fit, it undoes them again, latest first,
+  while the tab still fits, and widens narrowed galleries one column at a time (`INarrowingSlot.WidenOne`), which ends
+  the over-reduction of Folio Visualizza and Revisione, Deck Visualizza and Transizioni. The split button's label half
+  is a Touch target. Key tip badges take the density of what they point at, scale their padding and hang below
+  labels instead of covering their lower half.
+- **Side panel**: a draggable `PaneGrip` on its left edge, from 220 to 560 compact pixels, remembered per module in
+  `interface.sidePanelWidth.<module>` (advanced settings, texts in five languages); its pages sit in a scroll viewer
+  through the new `ViewportFill`, which gives a page the viewport height (lists keep filling it) or the page's own
+  minimum height, so a page that does not fit (index entry, find) scrolls to its last button. The review panel asks
+  for room for its list, which was squeezed to 30 px.
+- **Touch targets from shared metrics**: step buttons of numeric fields sit side by side at full field height when the
+  density has a target height (every `NumberBox` and `MeasureField`), border presets and side buttons, fontwork bold
+  and italic, table edge "+" buttons (scaled, icon glyph, the add-row button now under the table) and the header and
+  footer tag (`FolioRegionTags` takes the canvas metrics) grow; the function wizard's argument fields are field high;
+  sheet-tab and template-preview arrows are icon `GlyphButton`s; the "?" help chip is centred and round at every size;
+  the colour palette's swatches are scaled so ten fit their column, and "None" uses the normal font size.
+- **Layouts the sweep found**: page margins editor (eight dialogs) wraps its four fields instead of a fixed grid; the
+  panel action bar puts its trailing group on a second line when both do not fit (review panels); slide size wraps
+  its gallery and settings; table look options keep three columns when measured without a width; data form rows
+  wrap; versions button stretches to the field; sheet-protection passwords, shape-picker search, macro engine line
+  (wraps) and the macro manager's language box (own row) fit; the colour replacer's eyedropper label wraps; PDF export
+  layout names trim with a tooltip; function categories have tooltips.
+- **Other**: the Ledger cell editor follows the zoom, not the density (it covered half the next row in Touch); the
+  comment editor opens below the commented text; the settings search icon is the field's inner content; the start
+  page, Ansicht menu ("Seitenleisten" and "Fensterbereiche" instead of two "Bereiche"); the command palette finds
+  the density (keywords of Settings) and "Gestione nomi", "Proteggi il foglio", "Righe e colonne bloccate", "Ricerca
+  obiettivo" (keywords in five languages); the formula bar shows localized function names right after opening (the
+  view refreshes the active cell once the formula localization is set); the stepped mail merge flow focuses the first
+  control of its step instead of the first text field; the file dialogs start in the isolated data folder when
+  `PULSEOFFICE_DATA_HOME` is set, never in the real home.
+- **A6 memory**: 160 density changes on the open Settings (four rounds of 40) kept the resident size between 340 and
+  343 MB after the first round (352 MB at the start): no leak; the first pass's 53 MB rise was warm-up.
+- **Decided, not changed**: the comment balloons in Folio's margin are drawn in page coordinates and follow the zoom,
+  like the rest of the page (decision 38: document content never depends on the density).
+- **Sweep extended**: an `unreachable` rule (a button whose centre is taken by another element when hit-tested; it
+  would have found the paste options button) and a key-tip surface per ribbon width (badge growth and placement); the
+  overlap rule ignores key tip badges, which overlap their labels by design.
+- **Checked**: the 24 density sweep shards (three modules, eight shards) in report mode at 1000 x 700 (Italian), in
+  German and in French at 1280 x 800, and in Italian at 1280 x 800: no finding left. The `unreachable` rule first
+  reported buttons hit-tested before a frame had been drawn and buttons sharing a scroll viewer with a transition
+  thumbnail; it now ticks two frames first and ignores elements inside the same scroll viewer (overlaps there are the
+  overlap rule's). Live on :92 in Touch and Compact: paste options open their menu, overflowing tabs scroll by arrows
+  and wheel, AutoFilter hangs from its cell whole, the Folio Insert menu hangs and scrolls, key tips, the zoom box,
+  sheet-tab arrows, the side panel grip (width remembered), the 200 % Ledger menu and ribbon, the start page.
+  Tests: `DensityBatteryFixTests` (overflow strip, menu room, side panel width), the paste options hit test,
+  `FolioRegionTagTests` (Touch tag), palette searches for the density, menu titles apart; the tab strip tests skip
+  the overflow arrows.
+- **Left**: the scenarios panel tool bar still wraps its last group (up and down) onto a second line in Touch at the
+  standard panel width; the panel can now be widened.
+
+## Tests no longer touch the real clipboard (2026-12-22)
+
+The user found the word "sweep" pasted in other applications: headless tests on Linux composed the real
+`X11SelectionClipboard`, which takes the desktop's CLIPBOARD selection through `DISPLAY`, and the command sweep put
+its text there. `tools/run-tests.py` now removes `DISPLAY` and `WAYLAND_DISPLAY` from test processes, and
+`UiThreadSession.StartNew` clears them too, for assemblies run by hand.
+
+## No hiding of ribbon, status bar and tabs (2026-12-22)
+
+User decision: the settings "Show the ribbon", "Collapse the ribbon to its tabs", "Show the status bar" and "Show the
+document tabs" hid parts vital to the interface and the UX; they are gone, with every other way to hide or collapse
+those parts (CLAUDE.md, decision 44).
+
+- Settings: the four definitions, their keys in `ShellSettingKeys` and their titles and keywords in the five languages
+  were removed. `SettingsService` reads only defined keys, so an old `settings.json` that carries them loads without
+  error and they have no effect.
+- Commands: `shell.view.statusBar`, `shell.view.collapseRibbon` (Ctrl+F1) and `shell.view.toolbars` (the "Bars" dialog,
+  which only held the three switches) left `ShellInterfaceCommands`, the View menu and View tab layouts, the icon table,
+  the text catalogs and the sweep's surface list. Macros and the agent had no members for them (the agent's tools come
+  from the script catalog), so nothing changed there; the command palette lists only registered commands.
+- Ribbon: `RibbonView` lost `Collapsed`, the collapse chevron, the overlay popup and its dismissal handling, and
+  `CollapseToggleRequested`; `RibbonTabStrip` lost `TabPressed` and `TabDoubleTapped`, used only by the overlay and the
+  collapse. `ShellWindow.ApplyVisibility` shows ribbon and tabs whenever a document is open and the status bar always;
+  the automatic collapse under 560 px of window height ("Density battery fixes, Linux") was removed, so a short window
+  or a 200 % scale keeps the ribbon, which reduces its groups by width as before, and the document area takes the rest.
+- Not affected: side panel, rulers, the shell's full screen (`FullScreenMode` only sets the window state; ribbon, tabs
+  and status bar stay), Deck's full screen and slide show. Folio and Ledger have no focus or reading mode that hides
+  these parts.
+- Tests: `RibbonCollapseTests` became `RibbonTabsTests` (overlay and collapse cases deleted, tab fallback and gallery
+  cases kept); `ShellViewToggleTests` became `ShellChromeAlwaysShownTests`, which writes an old settings file asking to
+  hide all three, composes the shell in a 900 x 420 window, opens a sheet and checks that ribbon (with its groups),
+  status bar and document tabs are shown and that the removed commands are not registered. The palette test in
+  `CompositionTests` searches "Keyboard shortcuts" instead of the removed status-bar command.
+- Docs: `docs/gui-battery.md` S4.2 and `docs/gui-battery-density.md` no longer test the collapse.
+
+
+## Queue block W23 and issue #4 (2026-12-22)
+
+Fixes from the Windows W23 recheck and GitHub issue #4. Built only (the Windows VM was on); tests written, run by the
+coordinator at the join.
+
+- **Two windows broke the interface (blocking)**: moving a document to a new window (palette, tab drag) detached its
+  view from the first window and attached it to the second while the first window's layout manager still had parts of
+  that view queued for arrange. On the next frame the first window arranged them, found their ancestor (now in the new,
+  not yet measured window) invalid and called `InvalidateArrange` on itself for a control rooted elsewhere: Avalonia
+  throws "Attempt to call InvalidateArrange on wrong LayoutManager", every frame after that failed, and both windows
+  lost menus, ribbon, tabs and status bar. Windows shows the new window asynchronously, so the order showed up there;
+  Linux laid the new window out first. `ShellWindowHost.TearOff` and `MoveTo` now settle the source window's layout
+  (`IShellWindowHandle.SettleLayout`, `UpdateLayout`) after the detach and before the view enters the target. The same
+  code is in v0.22.0, so that version is affected too (reasoned from the code, not run). Test:
+  `TornOffWindowLayoutTests`.
+- **Process alive about 30 s after exit**: the exit disposal ran `ServiceProvider.DisposeAsync` blocking the UI
+  thread; the agent server's `DisposeAsync` resumed on the thread pool, so the following disposals ran there and
+  `DensityService.Dispose` touched application resources off the UI thread: a fatal unhandled exception at exit, whose
+  crash reporting kept the process alive. `AgentHttpServer.DisposeAsync` keeps its context, `ApplicationExit` pumps the
+  dispatcher while the disposal completes (at most 5 s), and `DensityService.Dispose` leaves the resources alone off
+  the UI thread. Settings are still flushed first.
+- **Ribbon number boxes (issue #4)**: `NumberBoxSlot` (font size and zoom in the three modules) commits on Enter, Tab
+  and focus loss; Enter and Tab return the focus to the document, focus loss commits without stealing the focus
+  (`RibbonInvocation.KeepFocus`, `RibbonBuildContext.InvokeInPlace`). The font picker commits on Tab like Enter and,
+  when dismissed with an exact family name typed, applies it.
+- **Character dialog with a caret only**: `FolioDialogCommands.CharacterAsync` sends the change to the editor's pending
+  character format when the caret is not inside a word, so spacing, position, scale, kerning and effects apply to the
+  text typed next. Test: `CaretCharacterDialogTests`.
+- **Nested submenus cut to ~200 px**: `MenuRoom.Within` measured a nested submenu against the popup of its parent menu
+  (its own `TopLevel`) instead of the window. It now walks the logical parents to the first non-popup top level. Test:
+  `DensityBatteryFixTests.A_nested_submenu_gets_the_room_of_the_window_not_of_its_parent_menu`.
+- **Interface numbers follow the interface language** (decision 17): `InterfaceCultureFollower` (Localization) sets the
+  process culture to `IInterfaceCulture` at start and on every language change; the system culture is captured once at
+  registration, so a matching system region is still kept. Test: `InterfaceCultureFollowerTests`.
+- **Ledger text box**: no placeholder content any more; a new box opens its text editor at once with the placeholder as
+  a real hint (`ShapeTextEditStart.Placeholder`). New shapes, text boxes and fontwork go to a free visible spot near the
+  selection (`ISheetObjectSpot`, `FreeSheetObjectSpot`: the selection, its right, below it, then a scan of the visible
+  cells, avoiding filled cells and anchored objects). Test: `SheetObjectSpotTests`. A click outside used to leave the
+  box selected: committing its text re-selected the replaced shape even when the click had moved the selection to a
+  cell; the session now re-selects it only while the old shape is still the selection (checked live on Linux).
+  `GridScrollBars.Scrolled` replaces the routed `ScrollEventArgs` the scroll-bar tests raised, which Avalonia 12 no
+  longer accepts (the test project did not compile).
+- **AutoSum on a single cell** stays in edit mode with the summed range selected in the formula, as Excel does
+  (`IActiveSheetContext.EditEntry`); on a range it still fills the totals at once.
+- **Ctrl+= on an Italian keyboard (Ctrl+Shift+0)**: Folio's Ctrl+Shift+0 (text body style) took the key first. The
+  shortcut dispatcher now prefers the `=` meaning when the pressed key types `=` on the current layout. Test:
+  `W22EqualsShortcutTests.The_typed_equals_wins_over_a_shifted_digit_shortcut_on_the_same_key`.
+
+## Touch menu drawer (2026-12-22)
+
+User request for 0.23.0: in Touch density the title-bar menu bar was hard to use with a finger. Design recorded as
+decision 45 in CLAUDE.md.
+
+- **One menu tree**: `CommandSurfaceFactory.MenuTree` builds `MenuEntry`/`MenuBlock` records (title, command, gesture,
+  enabled, checked, description, lazily built children) from the registry and `IMenuPlanner`; the menu bar (still filled
+  lazily per top menu), the macOS native menu, the context menus and the drawer are projections of it.
+  `CommandSurfaceFactory.Invoke` is the one place that routes a menu command to text editing or runs it.
+- **Dialog layer**: `DialogOptions.DocksAtStart` presents a dialog full height at the left edge without corner radius
+  or outer margin, never pinned, sized by `Metrics.DrawerWidth` (288 compact px scaled, at most the window width minus
+  a 48 px strip of veil), with a 140 ms slide in.
+- **`MenuDrawerView`**: search box (palette sections, rows with path or reason), then the menus as accordion rows
+  (`menuDrawerRow`, `menuDrawerGroup`, `expanded` classes in `PulseTheme`), separators and group titles as in the menu
+  bar, wrapped titles, shortcuts, check marks, disabled rows. Keys: Up/Down between rows and the search box, Right
+  expands or enters, Left collapses or goes to the parent, Enter runs, Esc closes (dialog layer); a horizontal drag of
+  64 px to the left closes.
+- **`TitleBarMenus`**: owns the menu host of a window; Touch shows a button of at least 40 px (accessible name and
+  tooltip "Menu", key tip through `MenuKeyTipRegion`, which now also collects buttons); opening is refused while a
+  dialog is open, the interface is locked or the surfaces are blocked.
+- Texts `menuDrawer.title`, `menuDrawer.description`, `menuDrawer.selected` in the five languages; icons `ui.menu`
+  and `ui.chevronRight`.
+- Density sweep: `Menus` opens the drawer in Touch, inspects the button, the closed drawer and every top menu with all
+  its submenus expanded. docs/gui-battery-density.md gained B3b and H3b for the Windows visual pass.
+- Tests (written and compiled, not run here because the Windows VM was on): `MenuDrawerTests` in Desktop.Tests (same
+  menus as the bar, expand in place and choose, checked state, keyboard, search rows and no matches, swipe, Touch swap
+  and run after close, refused over a modal and under the interface lock), and the drawer slice of `DensitySweepShard*`.
+- Seen live on Linux (uiprobe, Touch): 1920 light with Ledger (expand File, keyboard, search "celle" and Enter opens the
+  delete-cells dialog after the drawer closes, Esc, tap on the veil, drag left), 1000 dark with Folio (Format expanded),
+  1280 light with Deck, a second view moved to a new window whose drawer opens and whose key tips show "M".
+
+## Windows density battery fixes (2026-12-22)
+
+Fixes for the FAIL rows of docs/gui-battery/2026-12-22-windows-density.md and the Part B rows of the W23 recheck.
+Built only (the Windows VM was on); tests written and compiled, run by the coordinator at the join. Live checks on
+Linux (uiprobe, Touch, 1280x800).
+
+- **Exit crash**: the guard added earlier today (`DensityService.Dispose` returns when not on the interface thread)
+  covers the reported stack, since the service provider's asynchronous disposal may continue off that thread. No other
+  disposable singleton touches Avalonia objects in its `Dispose` (the rest only unhook plain events).
+- **Ribbon over-reduction** (Folio Revisione at 1280, Deck Visualizza, Deck Transizioni): the widths were already
+  measured, not estimated; the cause was that `RibbonGroupsPanel` compared the measured width with the bare available
+  width while its arrange squeezes the group separators by up to 80 % of their width. A reduction undone by the
+  give-back pass was refused for 11 px that the separators would have absorbed. Reduction and give-back now use the
+  available width plus that squeezable room. Linux live: Revisione at 1280 shows Protezione labelled again.
+- **Table edge "+" buttons**: they were scaled from 18 compact px (22 in Touch on every system, Linux included). Their
+  size is now `TableEdgeChrome.Extent`: at least 80 % of the density's target height (32 in Touch, 24 in Comfortable,
+  18 in Compact). Test: `TableEdgeTargetTests`.
+- **Driver dialogs at the top-left corner**: the driver's properties dialog and the save dialog of a print-to-file
+  driver run on our worker threads, and drivers do not place themselves over their owner. `IDialogCentering`
+  (`Win32DialogCentering`, Platform) installs a thread CBT hook around `DocumentPropertiesW` and `StartDocW` and
+  centres the first top-level window that thread activates over the owner (or the process's foreground window),
+  clamped to the monitor's work area.
+- **Orientation from the driver dialog**: `DeviceMode.Orientation` is read; `WindowsPrinterSettings.EditAsync` returns
+  the ticket with `PrinterTicket.Orientation` when the driver's answer changed it; `PrintPrinterSection` raises
+  `OrientationChosen` and the print surface sets its Orientation field, which drives preview and job. The ticket kept
+  per printer never stores it (orientation still belongs to the app). Test:
+  `WindowsPrinterSettingsTests.An_orientation_chosen_in_the_driver_dialog_comes_back_with_the_ticket`.
+- **Scenari panel tool bar**: `PanelActionBar` buttons are square in Touch, and `ActionRow` narrows the buttons down to
+  75 % of their width before wrapping. Linux live: the eight scenario actions fit one row at the standard panel width.
+- **Key tips**: ribbon tab tips hang fully below the tab (`KeyTipTarget.HangsBelow`); menu tips hang half below
+  their item instead of 80 %, so they no longer cover the tab row.
+- **"Modelli di Deck" without icon**: the three module template commands alias the templates icon. Test:
+  `TableEdgeTargetTests.Every_module_template_command_has_an_icon`.
+- **Quotes and counts, one rule each**: a quoted placeholder uses the language's quotes (Italian and Spanish «»,
+  French « », English “”, German „“; about forty texts normalised); every English text that counts with `{0}` before a plural
+  noun has a `.one` text in all five languages (68 added, among them "1 copia" in the print notification), except an
+  explicit list of texts whose count is never one. Tests: `CountAndQuoteTextsTests`.
+
+## Windows final pass fixes (2026-12-22)
+
+The ten FAILs of `docs/gui-battery/2026-12-22-windows-final.md`. Built only (the Windows VM was on); tests written and
+compiled, to be run at the join.
+
+- **Corrections keep the format** (issue #4 family, major): Folio's autocorrect step deleted the typed word and inserted
+  the replacement at the start of the emptied range, so the first word of a paragraph (automatic capital, replacement,
+  quotes) took the style's font. Every substitution while typing and `FolioEditor.Replace` now go through one rule,
+  `FolioEditingServices.Substitute`: insert the replacement after the replaced text with that text's direct character
+  format, then delete the replaced text. List autoformat only removes a prefix and leaves the text's runs alone. Tests:
+  `FolioCorrectionKeepsFormatTests`.
+- **Quit is idempotent**: `ApplicationQuitTarget` asks once and skips a lifetime that has no window left (closing the
+  last window already shuts the lifetime down, and a second `TryShutdown` threw "Application is already shutting down").
+- **Window left behind by "Move to a New Window"**: `ShellWindow.SettleLayout`, called by the host after the detach while
+  the source still has focus, now claims the active document's context, invalidates its view and refreshes ribbon and
+  menus for the remaining document. Test: `Round307ShellWindowHostTests.The_window_left_behind_settles_on_its_new_active_document_while_it_still_has_focus`.
+- **Dragging a tab of an inactive window**: activation rebuilt the tab strip under the pressed tab, which lost the pointer
+  capture and ended the drag. `DocumentTabsView.Refresh` is deferred while a tab is dragged and runs when the drag ends.
+  A torn-off window takes at most three quarters of the working area (`TornOffWindowSizing`) and opens with the pointer
+  over its tab strip (`WorkAreaPlacement.UnderPointer`). Tests: `Round314TornOffWindowSizingTests`.
+- **Interface culture**: `CultureInfo.CurrentCulture` is an async-local value; `InterfaceCultureFollower` set it inside the
+  asynchronous startup (splash) and inside settings flows, so it was undone when those flows ended and every control
+  formatted with the system region ("1,0" in Folio's line spacing box, centimetres on the ruler). Reproduced on Linux
+  with an Italian locale, an English interface and the splash on; without the splash it did not show. The follower now
+  also hands the culture to `IInterfaceThreadCulture`, whose desktop implementation (`DispatcherRootCulture`) posts it to
+  the dispatcher with execution-context flow suppressed, so the interface thread's root context keeps it. Every control
+  reads `CurrentCulture` when it formats, so no per-control change is needed. Verified live: "1.0". Test:
+  `InterfaceCultureFollowerTests`.
+- **Ctrl+Shift+0 on an Italian layout (Windows)**: works on Linux (verified live with the Italian layout: subscript turns
+  on). The Windows query is split into `IKeyboardLayoutQuery` (`WindowsKeyboardLayoutQuery`: `ToUnicodeEx` with Shift)
+  and `LayoutKeyboardCharacters`, tested with a fake layout (`W22EqualsShortcutTests`), and the dispatcher logs at debug
+  level what a shifted digit gives. Still to check on the VM: Windows reserves Ctrl+Shift+0 as an input-language hot key
+  on many installations (the key never reaches the app, synthetic or real); the debug line tells whether the key arrives.
+- **Settings in the command palette**: `ISettingsPaletteEntries` (`SettingsPaletteEntries`) adds a "Settings" section to
+  the palette (and to the title-bar search and touch drawer, which share it) for every setting whose title, key,
+  description or keywords match; choosing one opens Settings at its page with the advanced switch on when needed and the
+  field focused (`ISettingsDialog.ShowSettingAsync`). Settings search ignores accents and case ("densita" finds
+  "densità"). Verified live. Tests: `CommandPaletteSettingsTests`, `SettingsServiceTests.Search_ignores_accents_so_densita_finds_densita_with_its_accent`.
+- **Touch drawer at the third level**: titles wrap only between words (`WrapWithOverflow`), and from depth 2 the shortcut
+  goes below the title instead of beside it.
+- **British spelling**: English texts used "colour", "centre", "licence" most of the time; 69 texts with American forms
+  (colour, centre, grey, capitalise, customise, maximise, minimise, organisation, centimetre, ...) were changed. Keywords
+  keep both spellings for search, macro API texts keep the identifiers they describe. Test: `BritishSpellingTests`.
+- **Ribbon galleries take the leftover width**: after give-back, a narrowed band gallery whose next column does not fit
+  spreads the remaining width over its tiles (`INarrowingSlot.Stretch`, `RibbonBandPanel.Stretch`); narrowing, widening
+  and reset drop it. Deck Transitions at 1000 px in Touch: three tiles now fill the room (verified live). Tests:
+  `RibbonBandStretchTests`.
+
+Tests to run at the join: `FolioCorrectionKeepsFormatTests`, `Round307ShellWindowHostTests`,
+`Round314TornOffWindowSizingTests`, `InterfaceCultureFollowerTests`, `W22EqualsShortcutTests`,
+`CommandPaletteSettingsTests`, `SettingsServiceTests`, `BritishSpellingTests`, `RibbonBandStretchTests`, plus the
+existing ribbon gallery tests (`RibbonTabsTests`) and any test asserting the changed English texts.
+
+## Join fixes (2026-12-22)
+
+The join run of the day's batch (`--changed main`, 12 failures of 12712) fixed at the root:
+
+- **Type size cap**: `LedgerCellEditing` (811) and `LedgerView` (807). Validation and pivot-page choices and the input
+  message moved to `LedgerCellChoices` (LedgerViewParts), which also wires its grid events, overlay note and the
+  choice-list keys itself; `LedgerCellEditing` no longer takes the validator. `ReferencePickMode` became its own type.
+- **Live language switch**: the side panel's resize grip and Ledger's four sheet-tab arrows kept the old language.
+  `SidePanelView` renames its `PaneGrip` on `LanguageChanged`; `GlyphButton` gained `Rename`, and
+  `LedgerViewLayout.FollowLanguage` renames the arrows together with the formula bar expander.
+- **Ribbon at 1280 px (Compact, Deck Design: 1256 of 1255)**: a stretched gallery spread the leftover as fractional tile
+  widths, and layout rounding added a pixel. The stretch now gives each tile whole pixels (`RibbonBandPanel.Metrics`).
+- **Alt+= left the focus on the menu bar**: after an Alt chord, releasing Alt let the platform put the menu bar into
+  keyboard mode, so AutoSum's in-place edit (single cell, edit mode as in Excel) lost the focus and Enter went to a menu
+  item. `CommandMenuBar` remembers a chord pressed while Alt is down and swallows that Alt release. The W22 test now
+  checks that the editor keeps the focus and commits `=SUM(A1)` with Enter.
+- **Test-only causes**: the menu drawer keyboard test never focused the drawer (the dialog host focuses
+  `InitialFocus`; the test now does too); the Folio correction tests typed whole strings in one input event, which never
+  reaches the word-boundary correction (new `FolioScene.TypeKeystrokes`), and the capitalisation test now registers a
+  capitalising corrector, as the scene's fake only swaps `teh`; the scroll-bar test raised only the `Scroll` event, while
+  a real arrow or page click first moves the bar's value (the bar's maximum stays two pages ahead, so it never stands at
+  its end); the torn-off sizing test used a source taller than three quarters of the working area, the cap added that
+  morning.
+
+## Release checks before 0.23.0 (2026-12-22)
+
+- Windows confirmation (docs/gui-battery/2026-12-22-windows-confirm.md): issue #4 (font kept after an automatic
+  capital or replacement), decimal point in English, the menu drawer, settings in the palette and the singular save
+  message pass. Fixed here: closing every document during a multi-window quit showed the start page again after the
+  services were disposed (ERR at exit); `ShellWindow.ShowWelcome` now does nothing once the application quit is
+  requested. Counts that are not the first argument pick their singular too (`.one1` texts).
+- Left for 0.23.1 (queue): tearing a tab off an inactive window still needs a second drag on Windows; Ctrl+Shift+0 on
+  the Italian keyboard does nothing on Windows (the debug line of the dispatcher is not written by release builds).

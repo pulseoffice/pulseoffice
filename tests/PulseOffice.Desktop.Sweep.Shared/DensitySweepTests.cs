@@ -187,7 +187,7 @@ internal sealed class DensityReport(string? pictures)
 
     private readonly Dictionary<string, Row> _rows = [];
     private readonly ILayoutRule[] _rules =
-        [new CutTextRule(), new OutsideRule(), new OverlapRule(), new ScrollBarRule(), new RowRule(), new TouchTargetRule()];
+        [new CutTextRule(), new OutsideRule(), new OverlapRule(), new ScrollBarRule(), new RowRule(), new TouchTargetRule(), new UnreachableRule()];
     private readonly IDensityGrowthRule _growth = new DensityGrowthRule();
     private readonly Dictionary<string, LayoutScene> _compact = [];
 
@@ -341,6 +341,12 @@ public abstract class DensitySweepTests : IDisposable
                     report.Inspect($"ribbon {width} {context.Name} {strip.Tabs[tab].Title}", stage.Window.GetVisualDescendants().OfType<RibbonView>().Single(), density);
                 }
                 if (context.Name != "typical") continue;
+                var ribbon = stage.Window.GetVisualDescendants().OfType<RibbonView>().Single();
+                ribbon.KeyTips.ShowTabs();
+                stage.Settle();
+                report.Inspect($"key tips {width}", ribbon, density);
+                ribbon.KeyTips.Close();
+                stage.Settle();
                 report.Inspect($"title bar {width}", stage.Window.GetVisualDescendants().OfType<TitleBar>().Single(), density);
                 report.Inspect($"status bar {width}", stage.Window.GetVisualDescendants().OfType<StatusBarView>().Single(), density);
                 report.Inspect($"document {width}", stage.Workspace.Active!.View, density);
@@ -355,6 +361,11 @@ public abstract class DensitySweepTests : IDisposable
         foreach (var density in Densities)
         {
             stage.Apply(density);
+            if (stage.Window.Menus.ShowsDrawerButton)
+            {
+                await Drawer(stage, report, density);
+                continue;
+            }
             var bar = stage.Window.GetVisualDescendants().OfType<Menu>().First();
             foreach (var top in bar.Items.OfType<MenuItem>().ToList())
             {
@@ -374,6 +385,36 @@ public abstract class DensitySweepTests : IDisposable
             }
             bar.Close();
         }
+    }
+
+    private static async Task Drawer(DensityStage stage, DensityReport report, InterfaceDensity density)
+    {
+        report.Inspect("menu drawer button", stage.Window.Menus.DrawerButton, density);
+        var opening = stage.Window.Menus.OpenDrawerAsync();
+        stage.Settle();
+        var drawer = stage.Window.Menus.OpenDrawer ?? throw new InvalidOperationException("the menu drawer did not open");
+        report.Inspect("menu drawer", stage.Dialog()!, density);
+        foreach (var top in drawer.VisibleRows.Where(row => row.IsEffectivelyEnabled).ToList())
+        {
+            Click(top);
+            var branch = (Visual)top.Parent!;
+            for (var pass = 0; pass < 6 && Collapsed(drawer, branch).Count > 0; pass++)
+                foreach (var nested in Collapsed(drawer, branch)) Click(nested);
+            stage.Settle();
+            report.Inspect($"menu drawer {AutomationProperties.GetName(top)}", stage.Dialog()!, density);
+            Click(top);
+        }
+        stage.CloseSurfaces();
+        await opening;
+
+        void Click(Button row)
+        {
+            row.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        static List<Button> Collapsed(PulseOffice.Shell.Surfaces.MenuDrawerView view, Visual branch) =>
+            [.. view.VisibleRows.Where(row => row.IsEffectivelyEnabled && branch.IsVisualAncestorOf(row) && row.Classes.Contains("menuDrawerGroup") && !row.Classes.Contains("expanded"))];
     }
 
     private static void InspectPopups(DensityStage stage, DensityReport report, string name, InterfaceDensity density)

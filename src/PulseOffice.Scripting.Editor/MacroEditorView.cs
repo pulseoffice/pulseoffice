@@ -149,6 +149,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _output.Sized(TextBox.FontSizeProperty, m => m.FontSizeSmall);
         _output.MinHeight = 110;
 
+        _status.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
         _status.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         var run = Button(_texts["run"], async () => await RunAsync());
         _runLabel.Text = _texts["run"];
@@ -168,8 +169,10 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _language.ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed;
         _language.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-        var source = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
-        Grid.SetColumn(_language, _library is null ? 0 : 2);
+        var source = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto") }
+            .Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall).Sized(Grid.RowSpacingProperty, m => m.SpacingSmall);
+        Grid.SetRow(_language, _library is null ? 0 : 1);
+        Grid.SetColumnSpan(_language, 2);
         source.Children.Add(_language);
         if (_library is not null)
         {
