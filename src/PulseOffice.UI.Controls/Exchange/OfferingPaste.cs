@@ -20,7 +20,7 @@ public sealed class OfferingPaste(
         if (!exchange.Receive(module, package, modes[0])) return false;
         if (modes.Count > 1)
             offer.Offer([.. modes.Select(mode => new PasteOption(labels.Label(mode), labels.Description(mode), () => exchange.Receive(module, package, mode)))], 0,
-                places?.FirstOrDefault(place => place.Module == module)?.Current());
+                places?.FirstOrDefault(place => place.Module == module));
         return true;
     }
 }

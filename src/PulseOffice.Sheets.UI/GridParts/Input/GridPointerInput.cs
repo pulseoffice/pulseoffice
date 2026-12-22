@@ -207,13 +207,15 @@ internal sealed class GridPointerInput(
         switch (hit.Part)
         {
             case SheetGridView.GridPart.RowHeader when hit.Row >= 0:
-                selection.SelectRow(hit.Row);
-                surface.Capture(e.Pointer);
+                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) selection.ExtendToRow(hit.Row);
+                else selection.SelectRow(hit.Row);
+                Begin(gestures.HeaderSelection(rows: true), e.Pointer);
                 return;
 
             case SheetGridView.GridPart.ColumnHeader when hit.Column >= 0:
-                selection.SelectColumn(hit.Column);
-                surface.Capture(e.Pointer);
+                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) selection.ExtendToColumn(hit.Column);
+                else selection.SelectColumn(hit.Column);
+                Begin(gestures.HeaderSelection(rows: false), e.Pointer);
                 return;
 
             case SheetGridView.GridPart.Cell when hit.Address is { } pressed:

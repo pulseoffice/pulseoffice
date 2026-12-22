@@ -13,6 +13,8 @@ public sealed class ShowPointerTools
     private readonly IBrush _brush;
     private readonly Ellipse _laser = new() { Width = 18, Height = 18, IsVisible = false, IsHitTestVisible = false };
     private Polyline? _stroke;
+    private readonly Dictionary<int, List<Control>> _inkBySlide = [];
+    private int? _slide;
 
     public ShowPointerTools(IBrush brush)
     {
@@ -42,6 +44,17 @@ public sealed class ShowPointerTools
     public void Erase()
     {
         Ink.Children.Clear();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Arrive(int slideIndex)
+    {
+        if (_slide == slideIndex) return;
+        if (_slide is { } left) _inkBySlide[left] = [.. Ink.Children];
+        Ink.Children.Clear();
+        _stroke = null;
+        _slide = slideIndex;
+        if (_inkBySlide.TryGetValue(slideIndex, out var kept)) Ink.Children.AddRange(kept);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

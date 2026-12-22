@@ -114,6 +114,7 @@ public sealed class RibbonBuildContext(RibbonServices services, Action<RibbonInv
         flyout.Opening += (_, _) => flyout.Content = Surface(content());
         flyout.Opened += (_, _) =>
         {
+            if (flyout.Content is Border surface) FitOpaque(surface);
             _open.Remove(flyout);
             _open.Add(flyout);
             PopoverOpened?.Invoke(this, flyout);
@@ -124,6 +125,14 @@ public sealed class RibbonBuildContext(RibbonServices services, Action<RibbonInv
         };
 
         return flyout;
+    }
+
+    private void FitOpaque(Border surface)
+    {
+        if (TopLevel.GetTopLevel(surface) is not { ActualTransparencyLevel: var level } || level != WindowTransparencyLevel.None) return;
+        surface.Margin = default;
+        surface.CornerRadius = default;
+        surface.BoxShadow = default;
     }
 
     private readonly List<Flyout> _open = [];

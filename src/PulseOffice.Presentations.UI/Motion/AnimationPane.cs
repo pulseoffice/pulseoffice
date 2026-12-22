@@ -314,7 +314,8 @@ public sealed class AnimationPane : UserControl
         var flyout = new Flyout { Placement = PlacementMode.LeftEdgeAlignedTop };
         flyout.Opening += (_, _) =>
         {
-            var gallery = EffectGallery(current);
+            var (columns, height) = Room(flyout.Target);
+            var gallery = EffectGallery(current, columns, height);
             void Choose()
             {
                 if (gallery.SelectedItem is not { } choice) return;
@@ -328,7 +329,22 @@ public sealed class AnimationPane : UserControl
         return flyout;
     }
 
-    public ThumbnailGallery<AnimationPresetChoice> EffectGallery(AnimationEffect? current)
+    private const int TileWidth = 76;
+    private const int MostColumns = 6;
+    private const double MostHeight = 420;
+    private const double RoomMargin = 48;
+
+    public static (int Columns, double Height) RoomFor(double left, double top, double windowHeight) => (
+        Math.Clamp((int)((left - RoomMargin) / TileWidth), 2, MostColumns),
+        Math.Clamp(windowHeight - top - RoomMargin * 3, 160, MostHeight));
+
+    private static (int Columns, double Height) Room(Control? target)
+    {
+        if (target is null || TopLevel.GetTopLevel(target) is not { } top || target.TranslatePoint(default, top) is not { } at) return (MostColumns, MostHeight);
+        return RoomFor(at.X, at.Y + target.Bounds.Height, top.Bounds.Height);
+    }
+
+    public ThumbnailGallery<AnimationPresetChoice> EffectGallery(AnimationEffect? current, int columns = MostColumns, double maxHeight = MostHeight)
     {
         var target = current is not null ? _context.Slide.Find(current.TargetId) : _context.Selection();
         AnimationCategory[] categories =
@@ -345,13 +361,13 @@ public sealed class AnimationPane : UserControl
             _services.Navigator,
             new ThumbnailGalleryOptions
             {
-                TileWidth = 76,
+                TileWidth = TileWidth,
                 ThumbnailWidth = 68,
                 ThumbnailHeight = 44,
                 FrameRadius = m => m.RadiusTight,
-                Columns = 6,
+                Columns = columns,
                 Scrolls = true,
-                MaxViewportHeight = 420,
+                MaxViewportHeight = maxHeight,
                 Filterable = true,
                 FilterPlaceholder = Texts["deck.motion.searchEffects"],
                 EmptyText = Texts["deck.motion.noEffects"],

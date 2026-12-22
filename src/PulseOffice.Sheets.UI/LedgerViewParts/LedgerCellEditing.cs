@@ -335,6 +335,18 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         return true;
     }
 
+    public bool FocusOpenEditor()
+    {
+        if (!IsEditing || !CellEditor.IsVisible) return false;
+
+        var start = CellEditor.SelectionStart;
+        var end = CellEditor.SelectionEnd;
+        CellEditor.Focus();
+        CellEditor.SelectionStart = start;
+        CellEditor.SelectionEnd = end;
+        return true;
+    }
+
     public void FocusArea(SheetInputArea area)
     {
         if (area == SheetInputArea.NameBox)

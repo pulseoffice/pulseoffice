@@ -15,6 +15,8 @@ public interface IPresetPreviewMotion
 public interface IAnimationPresetPreview
 {
     PresetPreviewFrame At(AnimationCategory category, string preset, double progress);
+
+    PresetPreviewFrame Resting(AnimationCategory category, string preset);
 }
 
 public sealed class AnimationPresetPreview(IReadOnlyList<IPresetPreviewMotion> motions) : IAnimationPresetPreview
@@ -43,6 +45,13 @@ public sealed class AnimationPresetPreview(IReadOnlyList<IPresetPreviewMotion> m
         var motion = motions.FirstOrDefault(candidate => candidate.Matches(preset ?? string.Empty)) ?? throw new InvalidOperationException("No preview motion matches the preset.");
         return category == AnimationCategory.Exit ? Reverse(motion.Entering(1 - eased, 1 - t)) : motion.Entering(eased, t);
     }
+
+    public PresetPreviewFrame Resting(AnimationCategory category, string preset) => category switch
+    {
+        AnimationCategory.MotionPath => PresetPreviewFrame.Rest,
+        AnimationCategory.Exit => At(category, preset, 0),
+        _ => At(category, preset, 1),
+    };
 
     private PresetPreviewFrame Reverse(PresetPreviewFrame frame) => frame with { OffsetX = -frame.OffsetX, OffsetY = -frame.OffsetY };
 }

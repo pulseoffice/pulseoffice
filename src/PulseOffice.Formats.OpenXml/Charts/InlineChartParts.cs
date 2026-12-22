@@ -10,6 +10,7 @@ public sealed class InlineChartParts
     private readonly LiteralSeriesSource _literals = new();
     private readonly ChartInlineErrorValues _errors = new();
     private readonly ChartStyleParts _styleParts = new();
+    private readonly ChartDataWorkbook _workbook = new();
 
     public InlineChartParts()
     {
@@ -21,7 +22,10 @@ public sealed class InlineChartParts
     public string Write(OpenXmlPart owner, ChartDefinition chart)
     {
         var chartPart = owner.AddNewPart<ChartPart>();
-        chartPart.ChartSpace = _builder.Build(chart, chart.InlineData ?? ChartData.Empty, _literals);
+        var data = chart.InlineData ?? ChartData.Empty;
+        var referenced = _workbook.Accepts(chart, data);
+        chartPart.ChartSpace = _builder.Build(chart, data, referenced ? new WorkbookSeriesSource(data, chart) : _literals);
+        if (referenced) _workbook.Attach(chartPart, data);
         chartPart.ChartSpace.Save();
         _styleParts.Write(chartPart, chart.Style);
         return owner.GetIdOfPart(chartPart);

@@ -18,6 +18,8 @@ public interface IPasteOptionsOffer
 
     void Offer(IReadOnlyList<PasteOption> options, int chosen, Formatting.ObjectPlace? place = null);
 
+    void Offer(IReadOnlyList<PasteOption> options, int chosen, IPastedContentPlace? place);
+
     bool Choose(int index);
 
     void Dismiss();
@@ -40,18 +42,26 @@ public sealed class PasteOptionsOffer(IPasteHistorySource histories) : IPasteOpt
 
     public bool IsOffered => Options.Count > 1;
 
-    public Formatting.ObjectPlace? Place { get; private set; }
+    private Func<Formatting.ObjectPlace?>? _locate;
+
+    public Formatting.ObjectPlace? Place => _locate?.Invoke();
 
     public event EventHandler? Changed;
 
-    public void Offer(IReadOnlyList<PasteOption> options, int chosen, Formatting.ObjectPlace? place = null)
+    public void Offer(IReadOnlyList<PasteOption> options, int chosen, Formatting.ObjectPlace? place = null) =>
+        Offer(options, chosen, place is null ? null : () => place);
+
+    public void Offer(IReadOnlyList<PasteOption> options, int chosen, IPastedContentPlace? place) =>
+        Offer(options, chosen, place is null ? null : place.Current);
+
+    private void Offer(IReadOnlyList<PasteOption> options, int chosen, Func<Formatting.ObjectPlace?>? locate)
     {
         ArgumentNullException.ThrowIfNull(options);
         if (_choosing) return;
         Follow(histories.Current);
         Options = options;
         Chosen = chosen;
-        Place = place;
+        _locate = locate;
         _pasted = _history?.StatePoint;
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -93,7 +103,7 @@ public sealed class PasteOptionsOffer(IPasteHistorySource histories) : IPasteOpt
         Follow(null);
         Options = [];
         Chosen = -1;
-        Place = null;
+        _locate = null;
         _pasted = null;
         Changed?.Invoke(this, EventArgs.Empty);
     }

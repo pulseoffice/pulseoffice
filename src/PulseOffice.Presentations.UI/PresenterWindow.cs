@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
@@ -25,9 +26,14 @@ public sealed class PresenterWindow : Window
     private readonly TextBlock _elapsed = new TextBlock { FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay);
     private readonly TextBlock _slideClock = new TextBlock().Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay);
     private readonly TextBlock _counter = new TextBlock { Opacity = 0.75 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeHeading);
+    private readonly TextBlock _timeOfDay = new TextBlock().Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay);
+    private readonly TextBlock _mediaState = new() { IsVisible = false, Padding = new Thickness(8, 4), Margin = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
+    private Button _timerButton = null!;
     private readonly TextBlock _nextLabel = new TextBlock { Opacity = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
 
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+    private readonly TimeProvider _time = TimeProvider.System;
+    private bool _mediaPlaying;
     private readonly DispatcherTimer _timer;
     private TimeSpan _slideStart = TimeSpan.Zero;
     private Slide? _shownSlide;
@@ -54,7 +60,20 @@ public sealed class PresenterWindow : Window
         Height = 680;
         Content = BuildLayout();
 
-        Tint(_notes, _elapsed, _slideClock, _counter, _nextLabel);
+        Tint(_notes, _elapsed, _slideClock, _timeOfDay, _counter, _nextLabel, _mediaState);
+        _mediaState.Background = Background;
+        Styles.Add(new Avalonia.Styling.Style(x => x.OfType<Button>().Class("presenter").Class(":disabled").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>())
+        {
+            Setters =
+            {
+                new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Brushes.Transparent),
+                new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, _edge),
+            },
+        });
+        Styles.Add(new Avalonia.Styling.Style(x => x.OfType<Button>().Class("presenter").Class(":disabled"))
+        {
+            Setters = { new Avalonia.Styling.Setter(OpacityProperty, 0.35) },
+        });
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _timer.Tick += (_, _) => Tick();
@@ -67,13 +86,19 @@ public sealed class PresenterWindow : Window
 
     private Control BuildLayout()
     {
-        var currentFrame = Framed(_current);
+        var currentFrame = Framed(new Panel { Children = { _current, _mediaState } });
         var nextFrame = Framed(_next);
 
         var prev = NavButton(InterfaceGlyphs.ChevronLeft, _texts["deck.presenter.previousStep"], _show.BackExternal);
         var advance = NavButton(InterfaceGlyphs.ChevronRight, _texts["deck.presenter.nextStep"], _show.AdvanceExternal);
         var slides = NavButton(InterfaceGlyphs.Slides, _texts["deck.show.allSlides"], () => { });
         _mediaButton = NavButton(InterfaceGlyphs.Play, _texts["deck.presenter.media"], ToggleMedia);
+        var black = NavButton(InterfaceGlyphs.BlackScreen, _texts["deck.presenter.blackScreen"], () => _show.PressKey(Key.B));
+        var white = NavButton(InterfaceGlyphs.WhiteScreen, _texts["deck.presenter.whiteScreen"], () => _show.PressKey(Key.W));
+        var pen = NavButton(InterfaceGlyphs.Pen, _texts["deck.presenter.pen"], () => _show.PressKey(Key.P));
+        var laser = NavButton(InterfaceGlyphs.Pointer, _texts["deck.presenter.laser"], () => _show.PressKey(Key.L));
+        _timerButton = NavButton(InterfaceGlyphs.Pause, _texts["deck.presenter.pauseTimer"], ToggleTimer);
+        var reset = NavButton(InterfaceGlyphs.Restart, _texts["deck.presenter.resetTimer"], ResetTimer);
         _current.PointerPressed += OnCurrentPressed;
         slides.Click += (_, _) => OpenSlidePicker(slides);
 
@@ -81,18 +106,23 @@ public sealed class PresenterWindow : Window
         {
             Orientation = Orientation.Horizontal,
             Spacing = 28,
-            Children = { Labelled("deck.presenter.elapsed", _elapsed), Labelled("deck.presenter.slideTime", _slideClock) },
+            Children = { Labelled("deck.presenter.elapsed", _elapsed), Labelled("deck.presenter.slideTime", _slideClock), Labelled("deck.presenter.clock", _timeOfDay), _timerButton, reset },
         };
+        _timerButton.VerticalAlignment = VerticalAlignment.Bottom;
+        reset.VerticalAlignment = VerticalAlignment.Bottom;
+        var tools = new StackPanel { Orientation = Orientation.Horizontal, Children = { black, white, pen, laser }, Margin = new Thickness(0, 0, 12, 0) };
 
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto") };
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto,Auto") };
         Grid.SetColumn(timerBox, 0);
         var spacer = new Control();
         Grid.SetColumn(spacer, 1);
-        Grid.SetColumn(_counter, 2);
-        Grid.SetColumn(prev, 3);
-        Grid.SetColumn(advance, 4);
-        Grid.SetColumn(slides, 5);
-        Grid.SetColumn(_mediaButton, 6);
+        Grid.SetColumn(tools, 2);
+        Grid.SetColumn(_counter, 3);
+        Grid.SetColumn(prev, 4);
+        Grid.SetColumn(advance, 5);
+        Grid.SetColumn(slides, 6);
+        Grid.SetColumn(_mediaButton, 7);
+        header.Children.Add(tools);
         _counter.VerticalAlignment = VerticalAlignment.Center;
         _counter.Margin = new Thickness(0, 0, 12, 0);
         header.Children.Add(timerBox);
@@ -171,7 +201,44 @@ public sealed class PresenterWindow : Window
     private void ToggleMedia()
     {
         if (_show.CurrentMedia is [var first, ..]) _show.ActivateExternal(first);
+        RefreshMedia();
     }
+
+    public bool TimerRunning => _clock.IsRunning;
+
+    public void ToggleTimer()
+    {
+        if (_clock.IsRunning) _clock.Stop();
+        else _clock.Start();
+        _timerButton.Content = new IconView(_clock.IsRunning ? InterfaceGlyphs.Pause : InterfaceGlyphs.Play, m => m.IconSize + 4) { Foreground = _ink };
+        var name = _texts[_clock.IsRunning ? "deck.presenter.pauseTimer" : "deck.presenter.resumeTimer"];
+        Avalonia.Automation.AutomationProperties.SetName(_timerButton, name);
+        ToolTip.SetTip(_timerButton, name);
+        Tick();
+    }
+
+    public void ResetTimer()
+    {
+        var running = _clock.IsRunning;
+        _clock.Reset();
+        if (running) _clock.Start();
+        _slideStart = TimeSpan.Zero;
+        Tick();
+    }
+
+    private void RefreshMedia()
+    {
+        var session = _show.CurrentSession;
+        var playing = session?.IsPlaying == true;
+        _mediaState.IsVisible = session is not null;
+        if (session is not null)
+            _mediaState.Text = (playing ? "\u25B6 " : "\u275A\u275A ") + Format(session.Elapsed) + " / " + Format(session.Window.Length);
+        if (playing == _mediaPlaying) return;
+        _mediaPlaying = playing;
+        _mediaButton.Content = new IconView(playing ? InterfaceGlyphs.Pause : InterfaceGlyphs.Play, m => m.IconSize + 4) { Foreground = _ink };
+    }
+
+    public bool ShowsMediaPlaying => _mediaPlaying;
 
     private Button NavButton(IconGeometry glyph, string name, Action action)
     {
@@ -185,7 +252,7 @@ public sealed class PresenterWindow : Window
             Margin = new Thickness(4, 0, 0, 0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            Classes = { "swatch" },
+            Classes = { "swatch", "presenter" },
         }.Sized(Button.WidthProperty, m => m.ControlHeight + 20).Sized(Button.HeightProperty, m => m.ControlHeight + 14);
         Avalonia.Automation.AutomationProperties.SetName(button, name);
         ToolTip.SetTip(button, name);
@@ -217,6 +284,15 @@ public sealed class PresenterWindow : Window
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Source is Button && e.Key is Key.Space or Key.Enter) return;
+        if (e.Key is Key.B or Key.W or Key.P or Key.L or Key.E or Key.OemPeriod or Key.OemComma
+            || e.Key is >= Key.D0 and <= Key.D9 or >= Key.NumPad0 and <= Key.NumPad9
+            || e.Key == Key.Enter && (_show.Screen != ShowCurtain.Slide || _show.HasTypedNumber)
+            || e.Key == Key.Escape && _show.PointerTool != ShowPointer.None)
+        {
+            _show.PressKey(e.Key);
+            e.Handled = true;
+            return;
+        }
 
         switch (e.Key)
         {
@@ -261,12 +337,15 @@ public sealed class PresenterWindow : Window
             : _texts["deck.presenter.next"];
         _counter.Text = $"{_show.SlideNumber} / {_show.SlideTotal}";
         _mediaButton.IsEnabled = _show.CurrentMedia.Count > 0;
+        RefreshMedia();
     }
 
     private void Tick()
     {
         _elapsed.Text = Format(_clock.Elapsed);
         _slideClock.Text = Format(_clock.Elapsed - _slideStart);
+        _timeOfDay.Text = _time.GetLocalNow().ToString("t", System.Globalization.CultureInfo.CurrentCulture);
+        RefreshMedia();
     }
 
     private static string Format(TimeSpan span) => $"{(int)span.TotalMinutes:00}:{span.Seconds:00}";

@@ -18,7 +18,7 @@ public sealed class LedgerRibbonCommands(
     ITextCatalog texts,
     PulseOffice.UI.Controls.Services.IRibbonMemory memory,
     PulseOffice.UI.Controls.Prompts.IZoomPrompt zoom,
-    ISystemDateCode systemDates) : LedgerCommandSet(context)
+    ILocaleFormatCodes localeFormats) : LedgerCommandSet(context)
 {
     private static readonly double[] FontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72];
 
@@ -264,9 +264,13 @@ public sealed class LedgerRibbonCommands(
     }
 
     private IEnumerable<(string Key, string Code)> LocalNumberFormats() =>
-        NumberFormats.Select(entry => entry.Key == "shortDate"
-            ? (entry.Key, systemDates.ShortDate(System.Globalization.CultureInfo.CurrentCulture))
-            : entry);
+        NumberFormats.Select(entry => entry.Key switch
+        {
+            "shortDate" => (entry.Key, localeFormats.ShortDate()),
+            "currency" => (entry.Key, localeFormats.Currency()),
+            "accounting" => (entry.Key, localeFormats.Accounting()),
+            _ => entry,
+        });
 
     private string Key(BorderPreset preset) => char.ToLowerInvariant(preset.ToString()[0]) + preset.ToString()[1..];
 

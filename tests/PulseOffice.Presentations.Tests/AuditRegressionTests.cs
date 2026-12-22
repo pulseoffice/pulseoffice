@@ -42,8 +42,10 @@ public sealed class AuditRegressionTests
     {
         var schedule = _scheduler.Schedule([Effect("a", AnimationTrigger.OnClick, AnimationCategory.MotionPath)]);
 
-        Assert.Equal(0, _scheduler.VisualAt("a", schedule, schedule[0].StartMs).OffsetX, 6);
-        Assert.NotEqual(0, _scheduler.VisualAt("a", schedule, schedule[0].EndMs).OffsetX);
+        var start = _scheduler.VisualAt("a", schedule, schedule[0].StartMs);
+        Assert.Equal(0, start.SlideShiftX, 6);
+        Assert.Equal(0, start.SlideShiftY, 6);
+        Assert.NotEqual(0, _scheduler.VisualAt("a", schedule, schedule[0].EndMs).SlideShiftY);
     }
 
     [Fact]

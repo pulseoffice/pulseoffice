@@ -32,6 +32,16 @@ public sealed class FolioEditGate(FolioEditor editor, FolioEditingServices servi
         return Refuses(verdict);
     }
 
+    public bool RefusesFormat(DocumentRange range)
+    {
+        if (editor.ReadOnly()) return RefuseReadOnly();
+        var verdict = new[] { editor.Anchor.ParagraphId, editor.Caret.ParagraphId }
+            .Concat(services.Order.Between(editor.Document, range.Start, range.End).Select(paragraph => paragraph.Id))
+            .Select(id => services.Guard.Check(editor.Document, id))
+            .FirstOrDefault(candidate => candidate is not (EditVerdict.Allowed or EditVerdict.Generated));
+        return Refuses(verdict);
+    }
+
     public bool RefusesDocumentEdit()
     {
         if (editor.ReadOnly()) return RefuseReadOnly();

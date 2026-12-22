@@ -31,6 +31,8 @@ public sealed record TextField(string Key, string Label, string Initial = "", st
     public bool Multiline { get; init; }
 
     public bool Secret { get; init; }
+
+    public Func<IReadOnlyDictionary<string, object>, string?>? Problem { get; init; }
 }
 
 public sealed record NumberField(
@@ -242,7 +244,24 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 box.TextChanged += (_, _) => Touched();
 
                 _fields.Add((field, () => box.Text ?? string.Empty));
-                return new DialogRow(field.Label, box, editorWidth: text.Multiline ? 320 : 240, alignTop: text.Multiline);
+                if (text.Problem is not { } problem)
+                    return new DialogRow(field.Label, box, editorWidth: text.Multiline ? 320 : 240, alignTop: text.Multiline);
+
+                var message = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }
+                    .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                    .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+                AutomationProperties.SetLiveSetting(message, AutomationLiveSetting.Assertive);
+                var checkedRow = new DialogRow(field.Label, new StackPanel { Spacing = 4, Children = { box, message } }, editorWidth: 240, alignTop: true);
+                box.TextChanged += (_, _) => message.IsVisible = false;
+                _validated.Add((checkedRow, () =>
+                {
+                    var found = problem(Collect());
+                    message.Text = found ?? string.Empty;
+                    message.IsVisible = found is not null;
+                    if (found is not null) box.Focus();
+                    return Task.FromResult(found is null);
+                }));
+                return checkedRow;
 
             case PathField path:
                 var pathBox = new TextBox

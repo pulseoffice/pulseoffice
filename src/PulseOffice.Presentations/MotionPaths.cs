@@ -1,0 +1,98 @@
+using System.Globalization;
+
+namespace PulseOffice.Presentations;
+
+public readonly record struct MotionPoint(double X, double Y);
+
+public interface IMotionPaths
+{
+    IReadOnlyList<MotionPoint> Points(AnimationEffect effect);
+
+    MotionPoint At(AnimationEffect effect, double progress);
+
+    string Line(MotionPoint end);
+}
+
+public sealed class MotionPaths : IMotionPaths
+{
+    private const int CurveSamples = 24;
+    private const double DefaultDrop = 0.25;
+
+    public IReadOnlyList<MotionPoint> Points(AnimationEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        if (effect.MotionPath is { Length: > 0 } path && Parse(path) is { Count: > 1 } parsed) return parsed;
+        return effect.Preset == "curve"
+            ? [.. Enumerable.Range(0, CurveSamples + 1).Select(step => (double)step / CurveSamples)
+                .Select(t => new MotionPoint(0.2 * Math.Sin(t * Math.PI), DefaultDrop * t))]
+            : [new MotionPoint(0, 0), new MotionPoint(0, DefaultDrop)];
+    }
+
+    public MotionPoint At(AnimationEffect effect, double progress)
+    {
+        var points = Points(effect);
+        var lengths = new double[points.Count];
+        for (var index = 1; index < points.Count; index++)
+            lengths[index] = lengths[index - 1] + Distance(points[index - 1], points[index]);
+        var total = lengths[^1];
+        if (total <= 0) return points[0];
+        var wanted = Math.Clamp(progress, 0, 1) * total;
+        var segment = 1;
+        while (segment < points.Count - 1 && lengths[segment] < wanted) segment++;
+        var span = lengths[segment] - lengths[segment - 1];
+        var t = span <= 0 ? 0 : (wanted - lengths[segment - 1]) / span;
+        var (from, to) = (points[segment - 1], points[segment]);
+        return new MotionPoint(from.X + (to.X - from.X) * t, from.Y + (to.Y - from.Y) * t);
+    }
+
+    public string Line(MotionPoint end) =>
+        string.Create(CultureInfo.InvariantCulture, $"M 0 0 L {Math.Round(end.X, 5)} {Math.Round(end.Y, 5)} E");
+
+    private static double Distance(MotionPoint a, MotionPoint b) => Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
+
+    private List<MotionPoint>? Parse(string path)
+    {
+        var tokens = path.Replace(",", " ", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var points = new List<MotionPoint>();
+        var current = new MotionPoint(0, 0);
+        var command = 'M';
+        var index = 0;
+        while (index < tokens.Length)
+        {
+            if (tokens[index].Length == 1 && char.IsLetter(tokens[index][0]))
+            {
+                command = char.ToUpperInvariant(tokens[index][0]);
+                var relative = char.IsLower(tokens[index][0]);
+                index++;
+                if (command is 'E' or 'Z') break;
+                if (relative) return null;
+                continue;
+            }
+            var needed = command == 'C' ? 6 : 2;
+            if (index + needed > tokens.Length) return null;
+            var values = new double[needed];
+            for (var at = 0; at < needed; at++)
+                if (!double.TryParse(tokens[index + at], NumberStyles.Float, CultureInfo.InvariantCulture, out values[at])) return null;
+            index += needed;
+            if (command == 'C')
+            {
+                var start = current;
+                for (var step = 1; step <= CurveSamples; step++)
+                {
+                    var t = (double)step / CurveSamples;
+                    var u = 1 - t;
+                    points.Add(new MotionPoint(
+                        u * u * u * start.X + 3 * u * u * t * values[0] + 3 * u * t * t * values[2] + t * t * t * values[4],
+                        u * u * u * start.Y + 3 * u * u * t * values[1] + 3 * u * t * t * values[3] + t * t * t * values[5]));
+                }
+                current = points[^1];
+            }
+            else
+            {
+                current = new MotionPoint(values[0], values[1]);
+                points.Add(current);
+            }
+        }
+        return points;
+    }
+}

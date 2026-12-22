@@ -29,14 +29,16 @@ public sealed class DeckNavigatorSource : INavigatorSource
         if (_context.Target is not { } target) return [];
         var deck = target.Deck;
         if (category == Slides)
-            return [.. deck.Slides.Select((slide, index) => new NavigatorItem(slide.Id, (index + 1).ToString(CultureInfo.CurrentCulture) + ". " + Title(slide), 0) { Movable = true })];
+            return [.. deck.Slides.Select((slide, index) => new NavigatorItem(slide.Id, (index + 1).ToString(CultureInfo.CurrentCulture) + ". " + Title(slide, index), 0) { Movable = true })];
         return [.. deck.Slides.SelectMany((slide, index) => slide.InZOrder().OfType<ObjectElement>()
             .Where(element => element.Content.Name is { Length: > 0 })
             .Select(element => new NavigatorItem(slide.Id + ":" + element.Id, (index + 1).ToString(CultureInfo.CurrentCulture) + " · " + element.Content.Name, 0)))];
     }
 
-    private string Title(Slide slide) =>
-        slide.Placeholder(PlaceholderRole.Title)?.Text.PlainText.Trim() is { Length: > 0 } title ? title : SlideNames.PageName(slide);
+    private string Title(Slide slide, int index) =>
+        slide.Placeholder(PlaceholderRole.Title)?.Text.PlainText.Trim() is { Length: > 0 } title ? title
+        : slide.Name is { Length: > 0 } name ? name
+        : _texts.Format("deck.navigator.slide", index + 1);
 
     public string? Current(string category) =>
         category == Slides && _context.Target is { } target && target.CurrentSlide() is { } slide ? slide.Id : null;

@@ -14,6 +14,7 @@ public sealed class TextFrameDefaults : ITextFrameDefaults
         PlaceholderRole.Title when layout == SlideLayout.TitleSlide => TextFrame.Default with { Anchor = TextAnchor.Bottom },
         PlaceholderRole.Title when layout == SlideLayout.SectionHeader => TextFrame.Default with { Anchor = TextAnchor.Bottom },
         PlaceholderRole.Title => TextFrame.Default with { Anchor = TextAnchor.Middle },
+        PlaceholderRole.Body or PlaceholderRole.Text => TextFrame.Default with { Autofit = TextAutofit.ShrinkText },
         _ => TextFrame.Default,
     };
 }

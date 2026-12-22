@@ -54,7 +54,7 @@ public sealed class ConditionalGallery : IConditionalGallery
             entries.AddRange(catalog.BarColors.Select(colour => new ConditionalGalleryEntry(
                 $"bar.{(gradient ? "gradient" : "solid")}.{colour.TrimStart('#')}", "conditional.kind.dataBar",
                 gradient ? "conditional.bar.gradient" : "conditional.bar.solid",
-                new ConditionalRule { Range = Placeholder, Visual = ConditionalVisual.DataBar, BarColorHex = colour, Bar = DataBarOptions.Default with { Gradient = gradient } },
+                new ConditionalRule { Range = Placeholder, Visual = ConditionalVisual.DataBar, BarColorHex = colour, NegativeBarColorHex = catalog.NegativeBarColor, Bar = DataBarOptions.Default with { Gradient = gradient } },
                 ConditionalValueNeed.None)));
         entries.AddRange(catalog.ScalePresets.Select(preset => new ConditionalGalleryEntry(
             $"scale.{preset.Key}", "conditional.kind.colorScale", $"conditional.scale.{preset.Key}",

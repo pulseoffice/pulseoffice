@@ -13,12 +13,15 @@ internal sealed record ParagraphProperties(
 
     public PulseOffice.Text.Rich.Bidi.TextDirection? Direction { get; init; }
 
+    public ColorRole? ColorRole { get; init; }
+
     public ParagraphProperties Over(ParagraphProperties under) => new(
         Align ?? under.Align, FontSize ?? under.FontSize, Bold ?? under.Bold, Italic ?? under.Italic, Color ?? under.Color,
         LineSpacing ?? under.LineSpacing, SpaceBefore ?? under.SpaceBefore, SpaceAfter ?? under.SpaceAfter,
         MarginLeft ?? under.MarginLeft, Indent ?? under.Indent, MarginRight ?? under.MarginRight, TabStops ?? under.TabStops)
     {
         Direction = Direction ?? under.Direction,
+        ColorRole = Color is not null ? ColorRole : ColorRole ?? under.ColorRole,
     };
 
     public ParagraphFormat Resolve() => new(
@@ -26,6 +29,7 @@ internal sealed record ParagraphProperties(
         SpaceBefore ?? 0, SpaceAfter ?? 0, MarginLeft, Indent, MarginRight, TabStops)
     {
         Direction = Direction,
+        ColorRole = ColorRole,
     };
 }
 
@@ -34,6 +38,10 @@ internal sealed record ParagraphFormat(
     double SpaceBefore, double SpaceAfter, double? MarginLeft, double? Indent, double? MarginRight, IReadOnlyList<TabStop>? TabStops)
 {
     public PulseOffice.Text.Rich.Bidi.TextDirection? Direction { get; init; }
+
+    public ColorRole? ColorRole { get; init; }
+
+    public uint? OwnColor => ColorRole is null ? Color : null;
 }
 
 internal sealed class OdfParagraphLevels(IReadOnlyList<ParagraphProperties> levels, XElement? inheritedList = null)
@@ -50,7 +58,21 @@ internal sealed record SpanProperties(
     double? FontSize, string? Font, bool Bold, bool Italic,
     bool Underline, bool Strikethrough, TextBaseline Baseline, uint? Color,
     bool DoubleUnderline, bool Overline, bool Shadow, bool Outline, bool SmallCaps, uint? Highlight = null,
-    string? AsianFont = null, string? Language = null, string? AsianLanguage = null);
+    string? AsianFont = null, string? Language = null, string? AsianLanguage = null)
+{
+    public ColorRole? ColorRole { get; init; }
+}
+
+internal sealed class OdfColorRoles
+{
+    public static readonly XNamespace Pulse = "urn:pulseoffice:text";
+
+    public XAttribute? Write(uint? color, ColorRole? role) =>
+        color is null ? new XAttribute(Pulse + "color-role", (role ?? ColorRole.Text).ToString()) : null;
+
+    public ColorRole? Read(XElement? properties) =>
+        Enum.TryParse<ColorRole>((string?)properties?.Attribute(Pulse + "color-role"), out var role) && Enum.IsDefined(role) ? role : null;
+}
 
 internal sealed record OdfTextStyles(
     IReadOnlyDictionary<string, ParagraphProperties> Paragraphs,
@@ -70,6 +92,8 @@ internal sealed class OdfFontSizeBounds
 internal sealed class OdfParagraphPropertiesReader(OdfValues values, OdfTextFrameReader frames) : OdfXml
 {
     private readonly OdfFontSizeBounds _sizes = new();
+
+    private readonly OdfColorRoles _roles = new();
 
     private readonly OdfTabStops _tabs = new();
 
@@ -104,6 +128,7 @@ internal sealed class OdfParagraphPropertiesReader(OdfValues values, OdfTextFram
             _tabs.Read(paragraph, length => length is null ? null : values.Length(length)))
         {
             Direction = direction,
+            ColorRole = _roles.Read(text),
         };
     }
 
@@ -121,6 +146,7 @@ internal sealed class ParagraphStyleTable(OdfParagraphPropertiesReader reader) :
 internal sealed class TextStyleTable(OdfValues values, OdfLanguageCodec languages, OdfFontFaceNames faces) : AutomaticStyleTable<SpanProperties>("text")
 {
     private readonly OdfFontSizeBounds _sizes = new();
+    private readonly OdfColorRoles _roles = new();
 
     protected override SpanProperties? Describe(XElement style, XElement automatic)
     {
@@ -145,7 +171,10 @@ internal sealed class TextStyleTable(OdfValues values, OdfLanguageCodec language
             (string?)text?.Attribute(Fo + "background-color") is { } background && background != "transparent" ? values.Color(background) : null,
             faces.Unquoted((string?)text?.Attribute(Style + "font-family-asian")) ?? faces.Family(text, (string?)text?.Attribute(Style + "font-name-asian")),
             languages.Read(text, OdfScript.Western),
-            languages.Read(text, OdfScript.Asian));
+            languages.Read(text, OdfScript.Asian))
+        {
+            ColorRole = _roles.Read(text),
+        };
     }
 }
 

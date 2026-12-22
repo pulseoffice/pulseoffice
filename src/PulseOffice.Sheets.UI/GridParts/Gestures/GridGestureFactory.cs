@@ -22,6 +22,8 @@ internal sealed class GridGestureFactory(
 {
     public GridGesture Selection() => new SelectionGesture(viewport, selection);
 
+    public GridGesture HeaderSelection(bool rows) => new HeaderSelectionGesture(viewport, selection, rows);
+
     public GridGesture ColumnResize(int column, double origin) =>
         new ColumnResizeGesture(viewport.Geometry, surface, notifications, column, origin);
 

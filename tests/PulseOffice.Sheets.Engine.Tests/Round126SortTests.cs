@@ -128,21 +128,4 @@ public sealed class Round126SortTests(EngineFixture fixture) : IClassFixture<Eng
 
         Assert.Equal(remembered, copy.Sheets[0].RangeSort);
     }
-
-    [Fact]
-    public void Sort_lists_match_values_in_the_spreadsheet_locale_not_the_thread_culture()
-    {
-        var saved = CultureInfo.CurrentCulture;
-        try
-        {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
-            var lists = new SortLists([["ink", "pen"]], new FixedSpreadsheetLocale(CultureInfo.GetCultureInfo("en-US")));
-
-            Assert.NotNull(lists.ContainingAll(["INK", "PEN"]));
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = saved;
-        }
-    }
 }

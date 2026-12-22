@@ -39,7 +39,7 @@ public sealed class DeckMotionCommands(
             Surface = CommandSurface.Ribbon | CommandSurface.Palette,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is { } slide && AnimationTarget(t, slide) is not null,
+            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is { } slide && AnimationTargets(t, slide).Count > 0,
             RibbonControl = new ChoiceSpec(AnimationChoices, CurrentAnimation)
             {
                 Look = RibbonChoiceLook.Band,
@@ -61,21 +61,27 @@ public sealed class DeckMotionCommands(
             })),
     ];
 
-    public AnimationEffect? EffectFor(string? key)
+    public AnimationEffect? EffectFor(string? key) => EffectsFor(key) is [var first, ..] ? first : null;
+
+    public IReadOnlyList<AnimationEffect> EffectsFor(string? key)
     {
-        if (key is null || Context.Target is not { } t || t.CurrentSlide() is not { } slide || AnimationTarget(t, slide) is not { } element) return null;
+        if (key is null || Context.Target is not { } t || t.CurrentSlide() is not { } slide) return [];
+        var targets = AnimationTargets(t, slide);
+        if (targets.Count == 0) return [];
         var split = key.IndexOf(':', StringComparison.Ordinal);
-        if (split <= 0 || !Enum.TryParse<AnimationCategory>(key[..split], out var category)) return null;
+        if (split <= 0 || !Enum.TryParse<AnimationCategory>(key[..split], out var category)) return [];
         var preset = key[(split + 1)..];
-        if (!presets.Presets(category).Contains(preset, StringComparer.Ordinal)) return null;
-        return new AnimationEffect
+        if (!presets.Presets(category).Contains(preset, StringComparer.Ordinal)) return [];
+        var firstId = slide.NextAnimationId();
+        return [.. targets.Select((element, index) => new AnimationEffect
         {
-            Id = slide.NextAnimationId(),
+            Id = index == 0 ? firstId : $"{firstId}-{index}",
             TargetId = element.Id,
             Category = category,
             Preset = preset,
-            Trigger = slide.Animations.Count == 0 ? AnimationTrigger.OnClick : AnimationTrigger.AfterPrevious,
-        };
+            Trigger = index > 0 ? AnimationTrigger.WithPrevious
+                : slide.Animations.Count == 0 ? AnimationTrigger.OnClick : AnimationTrigger.AfterPrevious,
+        })];
     }
 
     private string Key(AnimationCategory category, string preset) => $"{category}:{preset}";
@@ -103,18 +109,26 @@ public sealed class DeckMotionCommands(
             t.ShowMotion(DeckMotionPanel.Animations);
             return Task.CompletedTask;
         }
-        if (EffectFor(key) is { } effect)
+        switch (EffectsFor(key))
         {
-            t.Actions.AddAnimation(slide, effect);
-            t.ShowMotion(DeckMotionPanel.Animations);
+            case [var effect]:
+                t.Actions.AddAnimation(slide, effect);
+                t.ShowMotion(DeckMotionPanel.Animations);
+                break;
+            case { Count: > 1 } effects:
+                t.Actions.ReplaceAnimations(slide, [.. slide.Animations, .. effects]);
+                t.ShowMotion(DeckMotionPanel.Animations);
+                break;
         }
         return Task.CompletedTask;
     }
 
-    private SlideElement? AnimationTarget(DeckTarget target, Slide slide) =>
-        target.Selected()
-        ?? slide.InZOrder().FirstOrDefault(element => element is TextElement)
-        ?? slide.InZOrder().FirstOrDefault();
+    private IReadOnlyList<SlideElement> AnimationTargets(DeckTarget target, Slide slide)
+    {
+        var selected = target.SelectedMany().Where(element => slide.Find(element.Id) is not null).OrderBy(element => element.ZOrder).ToList();
+        if (selected.Count > 0) return selected;
+        return (target.Selected() ?? slide.InZOrder().FirstOrDefault(element => element is TextElement) ?? slide.InZOrder().FirstOrDefault()) is { } single ? [single] : [];
+    }
 
     private IReadOnlyList<RibbonChoice> TransitionChoices()
     {

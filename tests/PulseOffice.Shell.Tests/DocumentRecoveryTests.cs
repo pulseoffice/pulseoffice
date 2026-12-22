@@ -212,11 +212,24 @@ public class DocumentRecoveryTests : IDisposable
     }
 
     [Fact]
+    public async Task Round345_a_snapshot_written_with_the_old_extension_is_still_restored()
+    {
+        await Build().SnapshotAsync(Document("Conti", "uno"), Ct);
+        var data = Assert.Single(Directory.GetFiles(_directory, "*.data"));
+        File.Move(data, Path.ChangeExtension(data, ".dati"));
+
+        var later = Build();
+        var restored = await later.RestoreAsync(Assert.Single(later.Pending), Ct);
+
+        Assert.Equal("uno", restored?.Model);
+    }
+
+    [Fact]
     public async Task UnaCopiaSenzaDatiNonSiPropone()
     {
         await Build().SnapshotAsync(Document("Conti", "uno"), Ct);
 
-        foreach (var file in Directory.GetFiles(_directory, "*.dati")) File.Delete(file);
+        foreach (var file in Directory.GetFiles(_directory, "*.data")) File.Delete(file);
 
         Assert.Empty(Build().Pending);
     }

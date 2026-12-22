@@ -29,6 +29,12 @@ public sealed class CellGridConversions : ICellGridConversions
         var covered = grid.CoveredCells();
         var origins = grid.Merges.ToDictionary(merge => (merge.Row, merge.Column));
         var html = new StringBuilder("<html><head><meta charset=\"utf-8\"></head><body>\n<table style=\"border-collapse:collapse\">\n");
+        if (Visible(grid, grid.ColumnCount) is { } widths)
+        {
+            html.Append("<colgroup>");
+            foreach (var width in widths) html.Append(CultureInfo.InvariantCulture, $"<col style=\"width:{width:0.##}pt\">");
+            html.Append("</colgroup>\n");
+        }
         for (var row = 0; row < grid.RowCount; row++)
         {
             html.Append("<tr>");
@@ -84,12 +90,30 @@ public sealed class CellGridConversions : ICellGridConversions
                 Rows = [.. Enumerable.Range(1, rows - 1).Select(row => (IReadOnlyList<object?>)[.. Enumerable.Range(0, columns).Select(column => Value(grid.At(row, column), kinds[column]))])],
             },
             Style = new DataTableStyle { HeaderRow = true, BandedRows = false, Grid = !formatted, OwnLook = formatted },
+            Layout = new TableLayout { ColumnFractions = Fractions(grid, columns) },
             Merges = [.. grid.Merges.Select(merge => new TableMerge(merge.Row + TableCellFormat.HeaderRow, merge.Column, merge.RowSpan, merge.ColumnSpan))],
             CellFormats = formatted ? Formats(grid) : [],
             CellNumbers = Numbers(grid, kinds),
-            NaturalSize = new DocumentSize(Extent(ColumnWidthCm * columns), Extent(RowHeightCm * rows)),
+            NaturalSize = new DocumentSize(Width(grid, columns), Extent(RowHeightCm * rows)),
         };
     }
+
+    private IReadOnlyList<double> Fractions(CellRangeContent grid, int columns)
+    {
+        if (Visible(grid, columns) is not { } widths) return [];
+        var total = widths.Sum();
+        return [.. widths.Select(width => width / total)];
+    }
+
+    private Twip Width(CellRangeContent grid, int columns) =>
+        Visible(grid, columns) is { } widths
+            ? new Twip((int)Math.Min(ExchangeContentGuard.MaximumExtent, Math.Round(widths.Sum() * 20)))
+            : Extent(ColumnWidthCm * columns);
+
+    private IReadOnlyList<double>? Visible(CellRangeContent grid, int columns) =>
+        grid.ColumnWidthsPoints.Count == columns && grid.ColumnWidthsPoints.All(width => double.IsFinite(width) && width > 0)
+            ? grid.ColumnWidthsPoints
+            : null;
 
     public CellRangeContent Grid(DataTableObject table, CultureInfo culture)
     {

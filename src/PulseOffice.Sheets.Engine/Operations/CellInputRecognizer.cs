@@ -11,8 +11,10 @@ public interface ICellInputRecognizer
     RecognizedInput Recognize(string typed);
 }
 
-public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCode systemDates, IDateEpoch epochs) : ICellInputRecognizer
+public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCode systemDates, IDateEpoch epochs, TimeProvider clock) : ICellInputRecognizer
 {
+    public CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCode systemDates, IDateEpoch epochs) : this(locale, systemDates, epochs, TimeProvider.System) { }
+
     public CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCode systemDates) : this(locale, systemDates, new AmbientDateEpoch()) { }
 
     public CellInputRecognizer(ISpreadsheetLocale locale) : this(locale, new SystemDateCode()) { }
@@ -22,9 +24,13 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
     private const NumberStyles PlainStyles =
         NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite |
         NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent;
+    private const string ScientificFormat = "0.00E+00";
+    private const string DayMonthFormat = "d-mmm";
     private const NumberStyles GroupedStyles = PlainStyles | NumberStyles.AllowThousands;
 
     private static readonly string[] IsoDates = ["yyyy-MM-dd", "yyyy-M-d"];
+    private static readonly string[] NamedDayMonths = ["d-MMM", "d MMM", "MMM d", "d-MMMM", "d MMMM", "MMMM d"];
+    private static readonly string[] NamedFullDates = ["d-MMM-yyyy", "d MMM yyyy", "MMM d yyyy", "d-MMMM-yyyy", "d MMMM yyyy", "MMMM d yyyy"];
     private static readonly string[] Times = [@"h\:mm", @"hh\:mm"];
     private static readonly string[] TimesWithSeconds = [@"h\:mm\:ss", @"hh\:mm\:ss"];
 
@@ -50,13 +56,15 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
 
         if (Logical(text, culture) is { } logical) return new RecognizedInput(CellValue.Boolean(logical), null);
         if (double.TryParse(text, PlainStyles, culture, out var plain) && double.IsFinite(plain))
-            return new RecognizedInput(CellValue.Number(plain), null);
+            return new RecognizedInput(CellValue.Number(plain), text.Contains('e', StringComparison.OrdinalIgnoreCase) ? ScientificFormat : null);
 
         return Grouped(text, culture)
             ?? Percent(text, culture)
             ?? Currency(text, culture)
             ?? Time(text)
             ?? Date(text, culture)
+            ?? DayMonth(text, culture)
+            ?? NamedDate(text, culture)
             ?? Moment(text, culture)
             ?? new RecognizedInput(CellValue.Text(typed), null);
     }
@@ -108,7 +116,46 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
             else continue;
 
             if (!double.TryParse(body.Trim(), GroupedStyles, culture, out var number) || !double.IsFinite(number)) continue;
-            return new RecognizedInput(CellValue.Number(number), symbol == Euro ? EuroFormat : $"\"{symbol}\" #,##0.00");
+            return new RecognizedInput(CellValue.Number(number), symbol == Euro && symbol != culture.NumberFormat.CurrencySymbol ? EuroFormat : CurrencyCode(symbol, culture.NumberFormat.CurrencyPositivePattern));
+        }
+        return null;
+    }
+
+    private static string CurrencyCode(string symbol, int pattern) => pattern switch
+    {
+        0 => $"\"{symbol}\"#,##0.00",
+        1 => $"#,##0.00\"{symbol}\"",
+        2 => $"\"{symbol}\" #,##0.00",
+        _ => $"#,##0.00 \"{symbol}\"",
+    };
+
+    private RecognizedInput? DayMonth(string text, CultureInfo culture)
+    {
+        foreach (var separator in new[] { '/', '-' })
+        {
+            var parts = text.Split(separator);
+            if (parts.Length != 2 || !parts.All(part => part.Length is > 0 and <= 2 && part.All(char.IsAsciiDigit))) continue;
+            var first = int.Parse(parts[0], CultureInfo.InvariantCulture);
+            var second = int.Parse(parts[1], CultureInfo.InvariantCulture);
+            var (day, month) = MonthFirst(culture) ? (second, first) : (first, second);
+            var year = clock.GetLocalNow().Year;
+            if (month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month)) return null;
+            return new RecognizedInput(CellValue.Number((new DateTime(year, month, day) - Epoch).TotalDays), DayMonthFormat);
+        }
+        return null;
+    }
+
+    private RecognizedInput? NamedDate(string text, CultureInfo culture)
+    {
+        if (!text.Any(char.IsLetter) || !text.Any(char.IsAsciiDigit)) return null;
+        var spaced = text.Replace(",", " ", StringComparison.Ordinal).Replace("  ", " ", StringComparison.Ordinal);
+        if (DateTime.TryParseExact(spaced, NamedFullDates, culture, DateTimeStyles.AllowWhiteSpaces, out var full))
+            return new RecognizedInput(CellValue.Number((full - Epoch).TotalDays), "d-mmm-yyyy");
+        var year = clock.GetLocalNow().Year.ToString(CultureInfo.InvariantCulture);
+        foreach (var pattern in NamedDayMonths)
+        {
+            if (DateTime.TryParseExact($"{spaced} {year}", pattern + " yyyy", culture, DateTimeStyles.AllowWhiteSpaces, out var date))
+                return new RecognizedInput(CellValue.Number((date - Epoch).TotalDays), DayMonthFormat);
         }
         return null;
     }

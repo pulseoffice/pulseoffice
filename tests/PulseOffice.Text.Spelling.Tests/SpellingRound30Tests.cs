@@ -51,7 +51,7 @@ public sealed class SpellingRound30Tests
     public void ATextFullOfMistakesComputesABoundedNumberOfSuggestions()
     {
         var dictionary = new CountingDictionary();
-        var checker = new SpellChecker(new Provider(dictionary), new NoUserWords(), new WordTokenizer());
+        var checker = new SpellChecker(new Provider(dictionary), new NoUserWords(), new WordTokenizer(), new WordScripts());
         var text = string.Join(' ', Enumerable.Repeat("sbaglio", 5000));
 
         var mistakes = checker.Check(text, LanguageTag.Parse("it"));

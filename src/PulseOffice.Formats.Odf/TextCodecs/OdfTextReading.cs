@@ -178,7 +178,8 @@ internal sealed class RunReader(IOdfFieldKinds fields, IOdfParagraphText text) :
         FontSize = properties.FontSize,
         Bold = properties.Bold,
         Italic = properties.Italic,
-        Color = properties.Color,
+        Color = properties.OwnColor,
+        ColorRole = properties.ColorRole,
     };
 
     private TextRun Styled(XElement span, ParagraphFormat properties, IReadOnlyDictionary<string, SpanProperties> spans)
@@ -199,7 +200,8 @@ internal sealed class RunReader(IOdfFieldKinds fields, IOdfParagraphText text) :
             SmallCaps = style?.SmallCaps ?? false,
             Strikethrough = style?.Strikethrough ?? false,
             Baseline = style?.Baseline ?? TextBaseline.Normal,
-            Color = style?.Color ?? properties.Color,
+            Color = style?.Color is not null ? style.ColorRole is null ? style.Color : null : properties.OwnColor,
+            ColorRole = style?.Color is not null || style?.ColorRole is not null ? style.ColorRole : properties.ColorRole,
             Highlight = style?.Highlight,
             AsianFont = style?.AsianFont,
             Language = style?.Language,
@@ -244,7 +246,8 @@ internal sealed class ParagraphReader(IOdfListPlacement lists, IOdfRunReader run
             FontSize = properties.FontSize,
             Bold = properties.Bold,
             Italic = properties.Italic,
-            Color = properties.Color,
+            Color = properties.OwnColor,
+            ColorRole = properties.ColorRole,
             Bullet = list.Item && !list.Numbered,
             BulletSymbol = list.Item && !list.Numbered ? list.Symbol : null,
             Numbered = list.Item && list.Numbered,

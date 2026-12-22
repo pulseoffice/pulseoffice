@@ -14,8 +14,6 @@ public sealed record ConnectionDescriptor
 
     public string? CredentialKey { get; init; }
 
-    public bool SecretInFile { get; init; }
-
     public string? InsecureSecret { get; init; }
 
     public TimeSpan CommandTimeout { get; init; } = TimeSpan.FromSeconds(30);

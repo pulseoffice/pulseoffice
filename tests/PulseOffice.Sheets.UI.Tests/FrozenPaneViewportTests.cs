@@ -46,7 +46,7 @@ public sealed class FrozenPaneViewportTests
         bounds = viewport.BoundsOf(placed);
 
         Assert.True(bounds.Y < frozenBottom);
-        Assert.Equal(frozenBottom, viewport.ObjectClip(placed).Y);
+        Assert.Equal(frozenBottom, Assert.Single(viewport.ObjectPanes(placed)).Clip.Y);
         Assert.False(viewport.ShowsObjectAt(placed, new Point(bounds.X + 5, frozenBottom - 1)));
         Assert.True(viewport.ShowsObjectAt(placed, new Point(bounds.X + 5, frozenBottom + 1)));
     }

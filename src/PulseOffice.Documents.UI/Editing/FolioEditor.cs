@@ -575,7 +575,7 @@ public sealed class FolioEditor : IDisposable
     public bool Toggle(CharacterToggle toggle)
     {
         var range = HasSelection ? Selection : WordAt(Caret);
-        if (RefusesEdit(range)) return false;
+        if (Gate.RefusesFormat(range)) return false;
         if (range.IsCollapsed)
         {
             _pending.Toggle(toggle, !IsOn(toggle), Caret);
@@ -601,7 +601,7 @@ public sealed class FolioEditor : IDisposable
         ArgumentNullException.ThrowIfNull(properties);
         var range = CharacterRange();
         if (!range.IsCollapsed) return Apply((documents, target) => documents.SetCharacter(Document, History, target, properties), range);
-        if (RefusesEdit(range)) return false;
+        if (Gate.RefusesFormat(range)) return false;
         _pending.Merge(properties, Caret);
         Notify();
         return true;
@@ -613,7 +613,7 @@ public sealed class FolioEditor : IDisposable
 
     public FolioEditingServices Services => _services;
 
-    public bool Apply(Action<IDocumentEditor, DocumentRange> change, DocumentRange range) => !RefusesEdit(range) && Done(() => change(_services.Editor, range));
+    public bool Apply(Action<IDocumentEditor, DocumentRange> change, DocumentRange range) => !Gate.RefusesFormat(range) && Done(() => change(_services.Editor, range));
 
     public bool Change(Action change) => !ReadOnly() && Done(change);
 

@@ -50,6 +50,7 @@ public sealed class FileConnectionDirectory : IConnectionDirectory
     private readonly IConnectionSecretSplitter _splitter;
     private readonly IPrivateFiles _privateFiles;
     private Dictionary<string, ConnectionDescriptor> _connections = [];
+    private Task _migration = Task.CompletedTask;
 
     public FileConnectionDirectory(
         string path, ICredentialStore credentials, IConnectionSecretSplitter? splitter = null, IPrivateFiles? privateFiles = null)
@@ -61,36 +62,43 @@ public sealed class FileConnectionDirectory : IConnectionDirectory
         Reload();
     }
 
+    public Task Migration => _migration;
+
     public IReadOnlyList<ConnectionDescriptor> All => [.. _connections.Values];
 
     public async Task<bool> SaveAsync(
         ConnectionDescriptor connection, string? secret, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(connection);
+        await _migration.ConfigureAwait(false);
 
-        if (!connection.SecretInFile)
+        var split = _splitter.Split(connection.Provider, connection.ConnectionString);
+        if (secret is not { Length: > 0 }) secret = split.Secret;
+        var stored = connection with
         {
-            var split = _splitter.Split(connection.Provider, connection.ConnectionString);
-            connection = connection with { ConnectionString = split.ConnectionString };
-            if (secret is not { Length: > 0 }) secret = split.Secret;
-        }
+            ConnectionString = split.ConnectionString,
+            CredentialKey = connection.CredentialKey ?? connection.Id,
+            InsecureSecret = null,
+        };
 
-        var key = connection.CredentialKey ?? connection.Id;
-        var kept = secret is { Length: > 0 }
-            ? secret
-            : connection.SecretInFile ? _connections.GetValueOrDefault(connection.Id)?.InsecureSecret : null;
-
-        var stored = connection.SecretInFile
-            ? connection with { CredentialKey = null, InsecureSecret = kept }
-            : connection with { CredentialKey = key, InsecureSecret = null };
-
-        var secretKept = true;
-        if (stored.SecretInFile) await _credentials.RemoveAsync(key, ct);
-        else if (secret is { Length: > 0 }) secretKept = await _credentials.SetSecretAsync(key, secret, ct);
+        var secretKept = secret is not { Length: > 0 } || await _credentials.SetSecretAsync(stored.CredentialKey!, secret, ct).ConfigureAwait(false);
 
         _connections[stored.Id] = stored;
-        await WriteAsync(ct);
+        await WriteAsync(ct).ConfigureAwait(false);
         return secretKept;
+    }
+
+    private async Task MigrateSecretsAsync()
+    {
+        var moved = false;
+        foreach (var connection in _connections.Values.Where(connection => connection.InsecureSecret is { Length: > 0 }).ToList())
+        {
+            var key = connection.CredentialKey ?? connection.Id;
+            if (!await _credentials.SetSecretAsync(key, connection.InsecureSecret!, CancellationToken.None).ConfigureAwait(false)) continue;
+            _connections[connection.Id] = connection with { CredentialKey = key, InsecureSecret = null };
+            moved = true;
+        }
+        if (moved) await WriteAsync(CancellationToken.None).ConfigureAwait(false);
     }
 
     public async Task RemoveAsync(string id, CancellationToken ct = default)
@@ -176,9 +184,11 @@ public sealed class FileConnectionDirectory : IConnectionDirectory
                 ConnectionString = text,
                 UserName = entry.UserName,
                 CredentialKey = entry.CredentialKey,
-                SecretInFile = entry.InsecureSecret is { Length: > 0 },
                 InsecureSecret = entry.InsecureSecret,
             };
         }
+
+        if (_connections.Values.Any(connection => connection.InsecureSecret is { Length: > 0 }))
+            _migration = Task.Run(MigrateSecretsAsync);
     }
 }

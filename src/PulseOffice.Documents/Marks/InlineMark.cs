@@ -52,6 +52,8 @@ public sealed record ChangeMark(int Offset, string ChangeId, MarkEdge Edge) : In
 
     public override string Key => "change:" + ChangeId;
 
+    public override bool FollowsPrecedingText => Edge == MarkEdge.Point;
+
     public override bool StaysAtEnd => Edge == MarkEdge.End;
 
     public override bool OpensRange => Edge == MarkEdge.Start;

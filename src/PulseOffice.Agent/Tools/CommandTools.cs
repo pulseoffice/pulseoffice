@@ -29,6 +29,14 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
         [".export", ".print", ".send", ".share", ".publish", ".open", ".save", ".import", ".insertFile", "FromFile", ".link", "imageLink", ".externalEdit", ".remote", ".scan",
          ".refresh", ".provider", ".streams", ".externalLinks", ".xmlSource", ".updateLinks"];
 
+    private readonly IReadOnlySet<string> _emptyDocuments = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "shell.file.newBlank",
+        "shell.file.new.documents",
+        "shell.file.new.sheets",
+        "shell.file.new.presentations",
+    };
+
     private readonly IReadOnlyList<string> _irreversibleFragments =
         [".delete", ".remove", ".close", ".send", ".share", ".publish", ".print", ".clearAll", ".discard", ".revert", ".reload"];
 
@@ -38,6 +46,7 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
     public AgentAccessLevel AccessOf(AgentCommandInfo command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (_emptyDocuments.Contains(command.Id)) return AgentAccessLevel.Edit;
         return command.CategoryKey == "file" || command.RunsDocumentQueries || _fileFragments.Any(fragment => command.Id.Contains(fragment, StringComparison.OrdinalIgnoreCase))
             ? AgentAccessLevel.Files
             : AgentAccessLevel.Edit;

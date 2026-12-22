@@ -23,8 +23,11 @@ public sealed class DocxUtcDates(TimeZoneInfo? zone = null)
         ArgumentNullException.ThrowIfNull(main);
         foreach (var root in Roots(main))
             foreach (var element in root.Descendants().Prepend(root))
-                if (Attribute(element, UtcNamespace, "dateUtc") is { Length: > 0 } utc && Attribute(element, WordNamespace, "date") is not null)
-                    element.SetAttribute(new OpenXmlAttribute("w", "date", WordNamespace, utc));
+            {
+                if (Attribute(element, WordNamespace, "date") is not { } written) continue;
+                var utc = Attribute(element, UtcNamespace, "dateUtc") is { Length: > 0 } recorded ? recorded : FromWallTime(written);
+                if (utc is not null) element.SetAttribute(new OpenXmlAttribute("w", "date", WordNamespace, utc));
+            }
         SettleComments(main);
     }
 
@@ -46,6 +49,15 @@ public sealed class DocxUtcDates(TimeZoneInfo? zone = null)
 
             if (marked) Declare(root);
         }
+    }
+
+    private string? FromWallTime(string written)
+    {
+        var text = written.Trim();
+        if (text.EndsWith('Z') || text.EndsWith('z')) text = text[..^1];
+        if (!DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var wall) || wall.Kind != DateTimeKind.Unspecified) return null;
+        if (Zone.IsInvalidTime(wall)) return null;
+        return TimeZoneInfo.ConvertTimeToUtc(wall, Zone).ToString("yyyy-MM-ddTHH:mm:ss'Z'", CultureInfo.InvariantCulture);
     }
 
     private void SettleComments(MainDocumentPart main)

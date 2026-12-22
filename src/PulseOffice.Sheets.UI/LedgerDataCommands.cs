@@ -61,6 +61,22 @@ public sealed class LedgerDataCommands(
             outline.Group(sheet, StructureAxis.Rows, Context.Selection.Start.Row, Context.Selection.End.Row);
         }),
 
+        Sheet("ledger.outline.group", "data/outline", sheet =>
+        {
+            var range = Context.Selection;
+            if (range.Start.Row == 0 && range.End.Row == CellAddress.MaxRows - 1)
+                outline.Group(sheet, StructureAxis.Columns, range.Start.Column, range.End.Column);
+            else outline.Group(sheet, StructureAxis.Rows, range.Start.Row, range.End.Row);
+        }) with { DefaultGesture = "Alt+Shift+Right" },
+
+        Sheet("ledger.outline.ungroup", "data/outline", sheet =>
+        {
+            var range = Context.Selection;
+            if (range.Start.Row == 0 && range.End.Row == CellAddress.MaxRows - 1)
+                outline.Ungroup(sheet, StructureAxis.Columns, range.Start.Column, range.End.Column);
+            else outline.Ungroup(sheet, StructureAxis.Rows, range.Start.Row, range.End.Row);
+        }) with { DefaultGesture = "Alt+Shift+Left" },
+
         Sheet("ledger.outline.groupColumns", "data/outline", sheet =>
         {
             outline.Group(

@@ -154,7 +154,8 @@ internal sealed class DeckTableCellEditor(DeckViewState state, IDeckTableKeys ke
         if (_session is not { } session || !shapes.Editor.IsEditing) return;
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
-            Cancel();
+            Commit();
+            Reselect(session.Slide, session.ElementId);
             state.Canvas.Focus();
             e.Handled = true;
             return;

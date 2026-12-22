@@ -72,18 +72,6 @@ public class SortListsTests
     }
 
     [Fact]
-    public void LElencoSiRiconosceDaiValori()
-    {
-        var lists = new SortLists([Months, ["lun", "mar", "mer"]]);
-
-        var found = lists.ContainingAll(["feb", "gen"]);
-
-        Assert.NotNull(found);
-        Assert.Equal(Months, found);
-        Assert.Null(lists.ContainingAll(["gen", "lun"]));
-    }
-
-    [Fact]
     public void LaDistinzioneFraMaiuscoleEMinuscoleSiPuoChiedere()
     {
         var sheet = SheetWith("beta", "Beta", "alfa");

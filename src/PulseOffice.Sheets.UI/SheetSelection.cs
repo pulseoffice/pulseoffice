@@ -62,6 +62,26 @@ public sealed class SheetSelection
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    public void ExtendToRow(int row)
+    {
+        if (row < 0 || row >= CellAddress.MaxRows) return;
+
+        _anchor = new CellAddress(_anchor.Row, 0);
+        _corner = new CellAddress(row, CellAddress.MaxColumns - 1);
+        _active = new CellAddress(_active.Row, 0);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ExtendToColumn(int column)
+    {
+        if (column < 0 || column >= CellAddress.MaxColumns) return;
+
+        _anchor = new CellAddress(0, _anchor.Column);
+        _corner = new CellAddress(CellAddress.MaxRows - 1, column);
+        _active = new CellAddress(0, _active.Column);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public void SelectColumn(int column)
     {
         _anchor = new CellAddress(0, column);

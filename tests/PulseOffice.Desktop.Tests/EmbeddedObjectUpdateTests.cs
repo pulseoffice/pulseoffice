@@ -140,7 +140,7 @@ public sealed class EmbeddedObjectUpdateTests : IDisposable
         var formats = suite.Service<ISpreadsheetFormatRegistry>();
         var workbook = formats.Read(packaged.FileName, new MemoryStream(packaged.Data.ToArray())).Value!;
         var first = workbook.Sheets[0].LastUsedRow + 1;
-        for (var row = first; row < first + added; row++) workbook.Sheets[0][new CellAddress(row, 0)] = new Cell { Value = CellValue.Text("Nuova " + row) };
+        for (var row = first; row < first + added; row++) workbook.Sheets[0][new CellAddress(row, 0)] = new Cell { Value = CellValue.Text("N" + row) };
         using var stream = new MemoryStream();
         Assert.True(formats.WriterFor(packaged.FileName)!.Write(workbook, stream).Succeeded);
         return packaged with { Data = stream.ToArray() };

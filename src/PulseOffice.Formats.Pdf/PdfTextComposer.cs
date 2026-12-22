@@ -48,6 +48,12 @@ public sealed class PdfTextComposer
         if (marked) _pieces[^1].Closes = true;
     }
 
+    public string Compose(double size, Func<IPdfFontResource, string> select, string? actualText)
+    {
+        var inner = Compose(size, select);
+        return actualText is { Length: > 0 } ? "/Span << /ActualText " + Hex(actualText) + " >> BDC " + inner + "EMC " : inner;
+    }
+
     public string Compose(double size, Func<IPdfFontResource, string> select)
     {
         ArgumentNullException.ThrowIfNull(select);

@@ -20,6 +20,12 @@ public static class InterfaceGlyphs
 
     public static IconGeometry Play { get; } = new("M8 5v14l11-7z");
 
+    public static IconGeometry Pause { get; } = new("M7 5h3v14H7z M14 5h3v14h-3z");
+
+    public static IconGeometry Restart { get; } = new("M4 12a8 8 0 1 0 2.3-5.7 M4 4v5h5");
+
+    public static IconGeometry WhiteScreen { get; } = new("M3 4h18v12H3z M9 20h6 M12 16v4");
+
     public static IconGeometry Film { get; } = new("M3 5h18v14H3z M7 5v14 M17 5v14 M3 9h4 M3 15h4 M17 9h4 M17 15h4");
 
     public static IconGeometry Note { get; } = new("M9 18V5l10-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z");

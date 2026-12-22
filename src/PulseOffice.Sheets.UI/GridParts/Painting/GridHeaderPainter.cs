@@ -21,6 +21,7 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
         var selectedFill = new SolidColorBrush(accentColor, SelectedFillOpacity);
         var selectedText = new SolidColorBrush(headerBrush is ISolidColorBrush header ? SelectedInk(accentColor, header.Color) : accentColor);
         var range = selection.Range;
+        var filtered = FilteredSpan();
 
         context.FillRectangle(headerBrush, new Rect(0, 0, surface.Width, geometry.ColumnHeaderHeight));
 
@@ -53,8 +54,9 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
 
             if (rowSelected) context.FillRectangle(selectedFill, rowArea);
 
+            var inFilter = filtered is { } span && row > span.Start.Row && row <= span.End.Row;
             DrawCentred(context, (row + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
-                rowSelected ? selectedText : foreground, rowArea);
+                rowSelected || inFilter ? selectedText : foreground, rowArea);
 
             context.DrawLine(pen,
                 new Point(geometry.RowGutterWidth, y + height), new Point(geometry.RowHeaderWidth, y + height));
@@ -111,6 +113,13 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
         contrast.Readable(accent, [SelectedBackground(accent, header)], CellInk.TextContrast);
 
     public Color SelectedBackground(Color accent, Color header) => contrast.Over(header, accent, SelectedFillOpacity);
+
+    internal CellRange? FilteredSpan()
+    {
+        if (viewport.Sheet is not { } sheet) return null;
+        if (sheet.AutoFilter is { Range: { } range, Filters.Count: > 0 }) return range;
+        return sheet.RangeFilter?.Range;
+    }
 
     private void DrawCentred(DrawingContext context, string text, IBrush brush, Rect bounds)
     {

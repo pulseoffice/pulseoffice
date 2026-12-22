@@ -12,7 +12,7 @@ public class SpellingLanguagePickerTests
     {
         var notice = new Notice();
         var prompt = new Prompt(0);
-        var picker = new SpellingLanguagePicker(new Dictionaries([]), notice, prompt, new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English))));
+        var picker = new SpellingLanguagePicker(new Dictionaries([]), notice, prompt, new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English))), new FixedCulture());
 
         Assert.Null(await picker.PickAsync(LanguageTag.Parse("it-IT"), "t", CancellationToken.None));
         Assert.Equal(1, notice.Shown);
@@ -25,13 +25,31 @@ public class SpellingLanguagePickerTests
     public async Task LaLinguaCorrenteEPreselezionataELaVoceInPiuVaInCoda()
     {
         var prompt = new Prompt(2);
-        var picker = new SpellingLanguagePicker(new Dictionaries([LanguageTag.Parse("it-IT"), LanguageTag.Parse("en-US")]), new Notice(), prompt, new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English))));
+        var picker = new SpellingLanguagePicker(new Dictionaries([LanguageTag.Parse("it-IT"), LanguageTag.Parse("en-US")]), new Notice(), prompt, new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.English))), new FixedCulture());
 
         var chosen = await picker.PickAsync(LanguageTag.Parse("it-IT"), "t", new DictionaryLanguage("zxx", "Nessuna"), CancellationToken.None);
 
         Assert.Equal("zxx", chosen);
         Assert.Equal(1, prompt.Current);
         Assert.Equal(["en-US", "it-IT", "zxx"], prompt.Offered.Select(choice => choice.Code));
+    }
+
+    [Fact]
+    public async Task Round343_languages_are_offered_in_the_order_of_their_shown_names()
+    {
+        var prompt = new Prompt(0);
+        var picker = new SpellingLanguagePicker(new Dictionaries([LanguageTag.Parse("de-DE"), LanguageTag.Parse("en-US"), LanguageTag.Parse("fr-FR")]), new Notice(), prompt, new DictionaryLanguageNames(new InterfaceLanguageNames(new TextCatalog(UiLanguage.Italian))), new FixedCulture());
+
+        await picker.PickAsync(LanguageTag.Parse("it-IT"), "t", CancellationToken.None);
+
+        var names = prompt.Offered.Select(choice => choice.Name).ToList();
+        Assert.Equal(names.Order(StringComparer.Create(System.Globalization.CultureInfo.InvariantCulture, System.Globalization.CompareOptions.IgnoreCase)), names);
+        Assert.NotEqual("de-DE", prompt.Offered[0].Code);
+    }
+
+    private sealed class FixedCulture : IInterfaceCulture
+    {
+        public System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.InvariantCulture;
     }
 
     private sealed class Dictionaries(IReadOnlyList<LanguageTag> available) : ISpellDictionaryProvider

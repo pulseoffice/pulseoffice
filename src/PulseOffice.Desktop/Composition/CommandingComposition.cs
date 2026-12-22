@@ -156,6 +156,7 @@ internal static class CommandingComposition
         services.AddSingleton<IOpenDocumentPaths, WindowOpenDocumentPaths>();
         services.AddSingleton<IRecentFileProbe, RecentFileProbe>();
         services.AddSingleton<IWorkSessionPrompts, WorkSessionPrompts>();
+        services.AddSingleton<IWorkSessionRecorder, LiveWorkSessionRecorder>();
         services.AddSingleton<WorkSessionCoordinator>();
         services.AddSingleton<IWorkSessions>(provider => provider.GetRequiredService<WorkSessionCoordinator>());
         services.AddSingleton<IQuitListener>(provider => provider.GetRequiredService<WorkSessionCoordinator>());

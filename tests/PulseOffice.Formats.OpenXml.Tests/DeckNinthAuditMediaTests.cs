@@ -121,7 +121,7 @@ public sealed class DeckNinthAuditMediaTests
     }
 
     [Fact]
-    public void L_anteprima_trasparente_di_riserva_e_un_PNG_valido_e_si_rilegge_come_nessuna_anteprima()
+    public void L_anteprima_di_riserva_e_un_PNG_valido_e_si_rilegge_come_nessuna_anteprima()
     {
         using var buffer = new MemoryStream();
         Assert.True(new PptxWriter().Write(Deck(Video("v1")), buffer).Succeeded);
@@ -138,7 +138,11 @@ public sealed class DeckNinthAuditMediaTests
             using var inflater = new System.IO.Compression.ZLibStream(new MemoryStream(png, 41, length), System.IO.Compression.CompressionMode.Decompress);
             using var pixels = new MemoryStream();
             inflater.CopyTo(pixels);
-            Assert.Equal(5, pixels.Length);
+            var width = (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19];
+            var height = (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23];
+            var channels = png[25] switch { 6 => 4, 2 => 3, 4 => 2, _ => 1 };
+            Assert.Equal(8, png[24]);
+            Assert.Equal(height * (1 + width * channels), pixels.Length);
         }
         buffer.Position = 0;
         Assert.Null(Only(new PptxReader(_themes, _masters).Read(buffer).Value!).PosterData);

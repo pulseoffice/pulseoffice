@@ -166,6 +166,13 @@ public sealed class LedgerFillCommands(
 
     private static bool IsFill(string id) => id.StartsWith("ledger.fill.", StringComparison.Ordinal);
 
+    private bool Formattable(string id, Worksheet sheet) => id switch
+    {
+        "ledger.layout.rowHeight" => sheet.Protection.PermitsRowFormat,
+        "ledger.layout.columnWidth" => sheet.Protection.PermitsColumnFormat,
+        _ => guard.CanFormat(sheet),
+    };
+
     private void Apply(string id, Action<Worksheet, Engine.Recalculation.CalculationEngine> change)
     {
         if (Context.Workbook is not { } workbook) return;
@@ -174,7 +181,7 @@ public sealed class LedgerFillCommands(
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
 
-        if (IsFill(id) ? !guard.CanWrite(workbook, sheet, Context.Selection) : !guard.CanFormat(sheet))
+        if (IsFill(id) ? !guard.CanWrite(workbook, sheet, Context.Selection) : !Formattable(id, sheet))
         {
             status.Report(texts[IsFill(id) ? "status.protection.locked" : "status.protection.format"],
                 NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);

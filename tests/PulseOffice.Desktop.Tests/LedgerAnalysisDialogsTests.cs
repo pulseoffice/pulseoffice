@@ -210,15 +210,16 @@ public sealed class LedgerAnalysisDialogsTests(HeadlessDesktopSession headless)
         var view = new SheetProtectionView(provider.GetRequiredService<LedgerDialogKit>(), SheetProtection.None);
         var window = Show(view);
 
-        Assert.Equal(10, view.Permissions.Count);
+        Assert.Equal(15, view.Permissions.Count);
         view.Password.Text = "abc";
         Dispatcher.UIThread.RunJobs();
         Assert.False(view.CanConfirm);
         view.Confirmation.Text = "abc";
-        view.Permissions[7].IsChecked = true;
+        view.Permissions[9].IsChecked = true;
         Dispatcher.UIThread.RunJobs();
         Assert.True(view.CanConfirm);
         Assert.True(view.Choice.Permissions.AllowSort);
+        Assert.False(view.Choice.Permissions.AllowPivotTables);
 
         var unprotect = new SheetProtectionView(provider.GetRequiredService<LedgerDialogKit>(), SheetProtection.None with { IsEnabled = true });
         Assert.True(unprotect.CanConfirm);

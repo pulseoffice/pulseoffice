@@ -65,10 +65,10 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
 
     public Task<ProtectionRequest?> AskProtectionAsync(string documentName, bool isProtected, OpenPgpKeyProblem problem, CancellationToken ct) =>
         problem == OpenPgpKeyProblem.None
-            ? AskProtectionFormAsync(documentName, isProtected, mismatch: false, ct)
+            ? AskProtectionFormAsync(documentName, isProtected, ct)
             : AskRecipientsAsync(documentName, problem, ct);
 
-    private async Task<ProtectionRequest?> AskProtectionFormAsync(string documentName, bool isProtected, bool mismatch, CancellationToken ct)
+    private async Task<ProtectionRequest?> AskProtectionFormAsync(string documentName, bool isProtected, CancellationToken ct)
     {
         List<Method> methods = [Method.Password, Method.Recipients, .. isProtected ? new[] { Method.Remove } : []];
         var choices = methods.Select(method => method switch
@@ -81,15 +81,20 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
             values.TryGetValue("method", out var value) && Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture) is var index
             && index >= 0 && index < methods.Count && methods[index] == method;
 
-        var explanation = mismatch
-            ? texts.Format("password.save.mismatch", documentName)
-            : texts.Format("encrypt.question", documentName) + Environment.NewLine + texts["encrypt.explanation"];
+        var explanation = texts.Format("encrypt.question", documentName) + Environment.NewLine + texts["encrypt.explanation"];
         var answers = await AskFormAsync(
             explanation,
             [
                 new Choices.IconChoiceField("method", texts["encrypt.method"], choices, icons) { ShowLabels = true, Columns = choices.Count },
                 new TextField("password", texts["password.field"]) { Secret = true, ShownWhen = values => Chosen(values, Method.Password) },
-                new TextField("confirm", texts["password.confirm"]) { Secret = true, ShownWhen = values => Chosen(values, Method.Password) },
+                new TextField("confirm", texts["password.confirm"])
+                {
+                    Secret = true,
+                    ShownWhen = values => Chosen(values, Method.Password),
+                    Problem = values => Equals(values.GetValueOrDefault("password"), values.GetValueOrDefault("confirm"))
+                        ? null
+                        : texts.Format("password.save.mismatch", documentName),
+                },
                 new PathField("keys", texts["openPgp.publicKeys"], string.Empty, BrowseManyAsync, texts["openPgp.publicKeys.placeholder"])
                 {
                     ShownWhen = values => Chosen(values, Method.Recipients),
@@ -102,7 +107,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         if (Chosen(answers, Method.Recipients)) return new RecipientsRequest(Paths(answers));
         var password = answers.GetValueOrDefault("password") as string ?? string.Empty;
         var confirm = answers.GetValueOrDefault("confirm") as string ?? string.Empty;
-        if (password != confirm) return await AskProtectionFormAsync(documentName, isProtected, mismatch: true, ct).ConfigureAwait(true);
+        if (password != confirm) return null;
         return new PasswordRequest(password.Length == 0 ? null : password);
     }
 

@@ -66,7 +66,7 @@ public interface IIndexComposer
     IReadOnlyList<Block> Compose(TextDocument document, IndexDefinition definition, IFieldLayoutFacts facts, EditRecorder recorder);
 }
 
-public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndexStyles styles, Fields.IReferenceTargets targets, Styles.IStyleResolver resolver) : IIndexComposer
+public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndexStyles styles, Fields.IReferenceTargets targets, Styles.IStyleResolver resolver, IDefaultStyleProvision provision) : IIndexComposer
 {
     private readonly IReadOnlyDictionary<IndexKind, IIndexEntrySource> _sources =
         sources.SelectMany(source => source.Kinds.Select(kind => (kind, source))).ToDictionary(pair => pair.kind, pair => pair.source);
@@ -79,6 +79,10 @@ public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndex
         foreach (var entry in _sources[definition.Kind].Collect(document, definition))
             blocks.Add(Paragraph(document, definition, Linked(document, definition, entry, recorder), facts));
         if (blocks.Count == 0) blocks.Add(new ParagraphBlock(document.NextId("p"), string.Empty, styles.Entry(definition, 1)));
+        var paragraphs = blocks.OfType<ParagraphBlock>().ToList();
+        provision.Ensure(document, recorder,
+            paragraphs.Select(paragraph => paragraph.Content.StyleName).OfType<string>(),
+            paragraphs.SelectMany(paragraph => paragraph.Content.Runs).Select(run => run.StyleName).OfType<string>());
         return blocks;
     }
 

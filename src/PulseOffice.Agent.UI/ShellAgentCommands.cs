@@ -11,7 +11,8 @@ public sealed class ShellAgentCommands(
     Func<CommandExecutor> executor,
     IAgentUiThread ui,
     IAgentOperationGate gate,
-    ITextCatalog texts) : IAgentCommands
+    ITextCatalog texts,
+    IAgentProtocolTexts protocol) : IAgentCommands
 {
     private readonly IReadOnlySet<string> _outsideHistory = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -24,7 +25,7 @@ public sealed class ShellAgentCommands(
         var listed = registry.All
             .Where(command => command.IsPresent(context))
             .Select(command => new AgentCommandInfo(
-                command.Id.Value, registry.TitleOf(command), registry.DescriptionOf(command), registry.CategoryOf(command),
+                command.Id.Value, protocol.TitleOf(command), protocol.DescriptionOf(command), protocol.CategoryOf(command),
                 registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries))
             .Where(command => includeDisabled || command.IsEnabled)
             .ToList();

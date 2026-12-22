@@ -486,7 +486,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     {
         _documentTabs.Refresh();
         using var writing = _status.WritingFor(this);
-        _status.ActiveModule = document.Module;
+        _status.ActiveModule = document.IsLoading ? PulseOffice.Foundation.Modules.ModuleKind.Shell : document.Module;
         ShowFormat(document);
 
         var title = TitleOf(document);

@@ -79,17 +79,18 @@ public sealed class OdpRoundTripTests
     }
 
     [Fact]
-    public void TitleFormattingSurvivesAsAbsoluteColour()
+    public void TitleFormattingSurvivesWithItsThemeColourRole()
     {
         var deck = Sample();
-        var expected = deck.Theme.Colors.Resolve(ColorRole.Text);
+        var source = deck.Slides[0].Placeholder(PlaceholderRole.Title)!.Text.Paragraphs[0];
 
         var back = RoundTrip(deck);
         var title = back.Slides[0].Placeholder(PlaceholderRole.Title)!.Text.Paragraphs[0];
 
         Assert.True(title.Bold);
         Assert.Equal(40, title.FontSize);
-        Assert.Equal(expected, title.Color);
+        Assert.Equal(source.ColorRole, title.ColorRole);
+        Assert.Equal(source.Color, title.Color);
     }
 
     [Fact]

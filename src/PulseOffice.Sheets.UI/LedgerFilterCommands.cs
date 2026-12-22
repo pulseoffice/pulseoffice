@@ -54,7 +54,8 @@ public sealed class LedgerFilterCommands(
             RequiredSelection = SelectionKind.Cell | SelectionKind.CellRange,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Workbook is { } workbook
-                && workbook.Sheets[Context.SheetIndex].AutoFilter.Filters.Count > 0,
+                && (workbook.Sheets[Context.SheetIndex].AutoFilter.Filters.Count > 0
+                    || rangeFilters.Stored(workbook, Context.SheetIndex, Context.Selection) is not null),
             Execute = (_, _) =>
             {
                 ClearAll();
@@ -68,12 +69,19 @@ public sealed class LedgerFilterCommands(
         if (Context.Workbook is not { } workbook) return;
 
         var sheet = workbook.Sheets[Context.SheetIndex];
-        if (Refused(sheet) || sheet.AutoFilter.Filters.Count == 0) return;
+        var ranged = rangeFilters.Stored(workbook, Context.SheetIndex, Context.Selection);
+        if (Refused(sheet) || (sheet.AutoFilter.Filters.Count == 0 && ranged is null)) return;
 
-        var before = sheet.AutoFilter.Save();
-        sheet.AutoFilter.Clear();
-        Record(sheet, before);
-        rangeFilters.Refresh(Context, sheet);
+        if (sheet.AutoFilter.Filters.Count > 0)
+        {
+            var before = sheet.AutoFilter.Save();
+            sheet.AutoFilter.Clear();
+            Record(sheet, before);
+        }
+
+        if (ranged is not null)
+            rangeFilters.Store(Context, sheet, ranged.Range, ranged.HasHeader, null, texts["command.ledger.data.filterClear.title"]);
+        else rangeFilters.Refresh(Context, sheet);
         status.Report(texts["filter.cleared"]);
     }
 

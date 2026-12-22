@@ -25,6 +25,8 @@ public sealed class SheetProtectionView : LedgerDialogView
             ("selectLocked", kit.Check("protect.allow.selectLocked", current.AllowSelectLockedCells)),
             ("selectUnlocked", kit.Check("protect.allow.selectUnlocked", current.AllowSelectUnlockedCells)),
             ("format", kit.Check("protect.allow.format", current.AllowFormatCells)),
+            ("formatColumns", kit.Check("protect.allow.formatColumns", current.AllowFormatColumns)),
+            ("formatRows", kit.Check("protect.allow.formatRows", current.AllowFormatRows)),
             ("insertRows", kit.Check("protect.allow.insertRows", current.AllowInsertRows)),
             ("insertColumns", kit.Check("protect.allow.insertColumns", current.AllowInsertColumns)),
             ("deleteRows", kit.Check("protect.allow.deleteRows", current.AllowDeleteRows)),
@@ -32,6 +34,9 @@ public sealed class SheetProtectionView : LedgerDialogView
             ("sort", kit.Check("protect.allow.sort", current.AllowSort)),
             ("filter", kit.Check("protect.allow.filter", current.AllowFilter)),
             ("objects", kit.Check("protect.allow.objects", current.AllowEditObjects)),
+            ("insertHyperlinks", kit.Check("protect.allow.insertHyperlinks", current.AllowInsertHyperlinks)),
+            ("pivotTables", kit.Check("protect.allow.pivotTables", current.AllowPivotTables)),
+            ("scenarios", kit.Check("protect.allow.scenarios", current.AllowEditScenarios)),
         ];
         Current = current;
 
@@ -77,6 +82,11 @@ public sealed class SheetProtectionView : LedgerDialogView
         AllowSort = Allowed("sort"),
         AllowFilter = Allowed("filter"),
         AllowEditObjects = Allowed("objects"),
+        AllowFormatColumns = Allowed("formatColumns"),
+        AllowFormatRows = Allowed("formatRows"),
+        AllowInsertHyperlinks = Allowed("insertHyperlinks"),
+        AllowPivotTables = Allowed("pivotTables"),
+        AllowEditScenarios = Allowed("scenarios"),
     });
 
     protected override object? Result() => Choice;

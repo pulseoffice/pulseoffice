@@ -53,8 +53,10 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     private readonly TextBox _connectionString = new();
     private readonly TextBox _user = new();
     private readonly TextBox _password = new() { PasswordChar = '•' };
-    private readonly CheckBox _secretInFile = new();
-    private readonly TextBlock _secretWarning = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly IDatabaseProviderTraits _traits;
+    private readonly PulseOffice.Platform.IFileDialogService? _files;
+    private Control? _credentials;
+    private Control? _browse;
     private const double OutcomeLines = 4;
 
     private Control? _test;
@@ -62,7 +64,6 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     private readonly TextBlock _outcome = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _caption = new();
 
-    private Border? _warningStrip;
     private string? _editing;
     private string? _removing;
     private readonly StackPanel _removal = new();
@@ -80,8 +81,12 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         IDatabaseProviderNames? providerNames = null,
         IConnectionIds? ids = null,
         ILogger? logger = null,
-        PulseOffice.Platform.IOdbcDataSources? dataSources = null)
+        PulseOffice.Platform.IOdbcDataSources? dataSources = null,
+        PulseOffice.Platform.IFileDialogService? files = null,
+        IDatabaseProviderTraits? traits = null)
     {
+        _files = files;
+        _traits = traits ?? new DatabaseProviderTraits();
         _dataSources = dataSources;
         _logger = logger ?? NullLogger.Instance;
         _providerNames = providerNames ?? new DatabaseProviderNames();
@@ -207,6 +212,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         {
             _connectionString.PlaceholderText = Hint();
             ShowDataSources();
+            ShowProviderFields();
         };
         _dsn.SelectionChanged += (_, _) =>
         {
@@ -219,7 +225,13 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         fields.Children.Add(_parts.Field(_texts["data.connections.provider"], _provider));
         _dsnField = _parts.Field(_texts["data.connections.dsn"], _dsn);
         fields.Children.Add(_dsnField);
-        fields.Children.Add(_parts.Field(_texts["data.connections.string"], _connectionString));
+        var source = new DockPanel { LastChildFill = true };
+        _browse = _parts.Framed(_texts["data.connections.browse"], () => _ = AttemptAsync(BrowseAsync));
+        _browse.Sized(Control.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
+        DockPanel.SetDock(_browse, Dock.Right);
+        source.Children.Add(_browse);
+        source.Children.Add(_connectionString);
+        fields.Children.Add(_parts.Field(_texts["data.connections.string"], source));
         ShowDataSources();
 
         var credentials = new Grid
@@ -236,24 +248,9 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         credentials.Children.Add(user);
         credentials.Children.Add(password);
 
+        _credentials = credentials;
         fields.Children.Add(credentials);
-
-        _secretInFile.Content = _texts["data.connections.infile"];
-        _secretInFile.IsCheckedChanged += (_, _) => UpdateWarning();
-
-        _secretWarning.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
-        _secretWarning.Text = _texts["data.connections.infile.warning"];
-        _secretWarning.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
-
-        _warningStrip = new Border
-        {
-            Child = _secretWarning,
-            IsVisible = false,
-        }
-            .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall))
-            .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
-
-        _warningStrip.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
+        ShowProviderFields();
 
         var actions = new StackPanel
         {
@@ -267,8 +264,6 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         settings.Children.Add(_caption);
         settings.Children.Add(fields);
-        settings.Children.Add(_secretInFile);
-        settings.Children.Add(_warningStrip);
 
         var layout = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(actions, Dock.Bottom);
@@ -291,10 +286,6 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         _connectionString.Text = connection?.ConnectionString ?? string.Empty;
         _user.Text = connection?.UserName ?? string.Empty;
         _password.Text = string.Empty;
-        _secretInFile.IsChecked = connection?.SecretInFile ?? false;
-
-        UpdateWarning();
-
         _outcome.Text = connection is null ? string.Empty : _texts["data.connections.secretkept"];
 
         if (connection is not null)
@@ -312,25 +303,28 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         if (_kinds.Count == 0) _outcome.Text = _texts["data.connections.noprovider"];
     }
 
+    private DatabaseProviderKind? Kind() =>
+        _provider.SelectedIndex >= 0 && _provider.SelectedIndex < _kinds.Count ? _kinds[_provider.SelectedIndex] : null;
+
+    private ConnectionDescriptor Drafted(string id, string name) => new()
+    {
+        Id = id,
+        DisplayName = name,
+        Provider = _kinds[_provider.SelectedIndex],
+        ConnectionString = _connectionString.Text ?? string.Empty,
+        UserName = _user.Text is { Length: > 0 } user && _traits.UsesCredentials(_kinds[_provider.SelectedIndex]) ? user : null,
+        CredentialKey = _connections.Find(id)?.CredentialKey,
+    };
+
     private async Task SaveAsync()
     {
         if (!IsNamed(out var name) || _provider.SelectedIndex < 0) return;
 
         var id = _editing ?? _ids.NewId(name, _connections.All.Select(known => known.Id));
-        var secured = _password.Text is { Length: > 0 } || _connections.Find(id)?.CredentialKey is not null;
+        var typed = _traits.UsesCredentials(_kinds[_provider.SelectedIndex]) ? _password.Text : null;
+        var secured = typed is { Length: > 0 } || _connections.Find(id)?.CredentialKey is not null;
 
-        var secretKept = await _connections.SaveAsync(
-            new ConnectionDescriptor
-            {
-                Id = id,
-                DisplayName = name,
-                Provider = _kinds[_provider.SelectedIndex],
-                ConnectionString = _connectionString.Text ?? string.Empty,
-                UserName = _user.Text is { Length: > 0 } user ? user : null,
-                CredentialKey = _connections.Find(id)?.CredentialKey,
-                SecretInFile = _secretInFile.IsChecked ?? false,
-            },
-            _password.Text).ConfigureAwait(true);
+        var secretKept = await _connections.SaveAsync(Drafted(id, name), typed).ConfigureAwait(true);
 
         _editing = id;
         _password.Text = string.Empty;
@@ -342,13 +336,26 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         _outcome.Text = !secretKept ? _texts["data.connections.saved.refused"]
             : !secured ? _texts["data.connections.saved.plain"]
-            : _secretInFile.IsChecked ?? false ? _texts["data.connections.saved.infile"]
             : _texts["data.connections.saved"];
     }
 
-    private void UpdateWarning()
+    private void ShowProviderFields()
     {
-        if (_warningStrip is not null) _warningStrip.IsVisible = _secretInFile.IsChecked ?? false;
+        var kind = Kind();
+        if (_credentials is not null) _credentials.IsVisible = kind is not { } chosen || _traits.UsesCredentials(chosen);
+        if (_browse is not null) _browse.IsVisible = _files is not null && kind is { } file && _traits.FileExtensions(file).Count > 0;
+    }
+
+    private async Task BrowseAsync()
+    {
+        if (_files is null || Kind() is not { } kind) return;
+        var extensions = _traits.FileExtensions(kind);
+        if (extensions.Count == 0) return;
+        await using var chosen = await _files.OpenFileAsync(_texts["data.connections.browse.title"],
+            [new PulseOffice.Platform.FileFilter(_providerNames.Of(kind), extensions)]).ConfigureAwait(true);
+        if (chosen is null) return;
+        _connectionString.Text = _traits.FileConnectionString(kind, chosen.Path);
+        if (string.IsNullOrWhiteSpace(_name.Text)) _name.Text = System.IO.Path.GetFileNameWithoutExtension(chosen.Path);
     }
 
     private void ShowDataSources()
@@ -381,19 +388,20 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
     private async Task TestAsync()
     {
-        if (!IsNamed(out _) || _provider.SelectedIndex < 0) return;
+        if (!IsNamed(out var name) || _provider.SelectedIndex < 0) return;
 
-        await SaveAsync().ConfigureAwait(true);
-
-        if (_editing is not { } id || _connections.Find(id) is not { } descriptor) return;
+        var id = _editing ?? _ids.NewId(name, _connections.All.Select(known => known.Id));
+        var draft = Drafted(id, name);
+        if (_traits.UsesCredentials(draft.Provider) && _password.Text is { Length: > 0 } typed) draft = draft with { InsecureSecret = typed };
+        var editing = _editing;
 
         _outcome.Text = _texts["data.connections.testing"];
 
-        var provider = _providers.Get(descriptor.Provider);
-        var test = await RunTestAsync(() => provider.TestConnectionAsync(descriptor, CancellationToken.None)).ConfigureAwait(true);
-        if (_editing != id) return;
+        var provider = _providers.Get(draft.Provider);
+        var test = await RunTestAsync(() => provider.TestConnectionAsync(draft, CancellationToken.None)).ConfigureAwait(true);
+        if (_editing != editing) return;
 
-        if (!test.Reachable) _logger.LogWarning("Connection test for provider {Provider} failed: {Failure}", descriptor.Provider, test.Failure ?? "connection not open");
+        if (!test.Reachable) _logger.LogWarning("Connection test for provider {Provider} failed: {Failure}", draft.Provider, test.Failure ?? "connection not open");
         _outcome.Text = test.Reachable
             ? _texts["data.connections.ok"]
             : test.Failure is { Length: > 0 } failure

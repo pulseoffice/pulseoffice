@@ -27,7 +27,8 @@ public sealed class DataImportFlow(
     IDiagnosticTexts diagnostics,
     Microsoft.Extensions.Logging.ILogger<DataImportFlow> logger,
     PulseOffice.UI.Commands.Shortcuts.IGestureNotation notation,
-    PulseOffice.Platform.IOdbcDataSources? dataSources = null) : IDataImportFlow
+    PulseOffice.Platform.IOdbcDataSources? dataSources = null,
+    PulseOffice.Platform.IFileDialogService? files = null) : IDataImportFlow
 {
     public bool HasConnections => connections.All.Count > 0;
 
@@ -56,7 +57,7 @@ public sealed class DataImportFlow(
 
     public Task ManageConnectionsAsync(CancellationToken ct = default) =>
         dialogs.ShowAsync(
-            new ConnectionManagerView(connections, providers, texts, icons, logger: logger, dataSources: dataSources),
+            new ConnectionManagerView(connections, providers, texts, icons, logger: logger, dataSources: dataSources, files: files),
             new DialogOptions { TitleKey = "data.connections.title", PreferredWidth = 720 },
             ct);
 }

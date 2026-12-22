@@ -4,10 +4,11 @@ using PulseOffice.Foundation.Units;
 using PulseOffice.Drawing.Shapes;
 using PulseOffice.Printing;
 using PulseOffice.Formats.Pdf.Fonts;
+using PulseOffice.Typography.Shaping;
 
 namespace PulseOffice.Formats.Pdf;
 
-public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, IArcFlattener? flattener = null, ITextDecorationPainter? decorations = null, IPdfBidiText? bidi = null, PdfMarkedContent? marked = null) : IPageCanvas
+public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, IArcFlattener? flattener = null, ITextDecorationPainter? decorations = null, IPdfBidiText? bidi = null, PdfMarkedContent? marked = null, PulseOffice.Text.Rich.Bidi.IBidiMirroring? mirroring = null) : IPageCanvas
 {
     public void Tag(PrintTag? tag) => marked?.Tag(tag);
 
@@ -57,6 +58,8 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
     }
 
     private readonly ITextDecorationPainter _decorations = decorations ?? new TextDecorationPainter();
+
+    private readonly PulseOffice.Text.Rich.Bidi.IBidiMirroring _mirroring = mirroring ?? new PulseOffice.Text.Rich.Bidi.BidiMirroring();
 
     private readonly PathReplay _replay = new();
 
@@ -379,7 +382,7 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
 
         _content.Append(CultureInfo.InvariantCulture,
             $"BT 1 0 {Number(synthetic ? SlantFor(first, font) : 0)} 1 {Points(new Twip((int)x))} {Points(Flip(new Twip(y)))} Tm ");
-        _content.Append(composer.Compose(font.SizePoints, resource => Select(resource, font)));
+        _content.Append(composer.Compose(font.SizePoints, resource => Select(resource, font), bidi?.Reorders(visible) == true ? visible : null));
         _content.Append("ET\n");
         if (synthetic) _content.Append("0 Tr\n");
         _decorations.Paint(this, new PrintTextSpan(new Twip((int)x).ToPoints(), new Twip(y).ToPoints(), visibleWidth.ToPoints(), font, color));
@@ -394,24 +397,32 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
         var scale = run.HorizontalScale > 0 && double.IsFinite(run.HorizontalScale) ? run.HorizontalScale : 1;
         var composer = new PdfTextComposer();
         var spans = fonts.ComplexSpans(run.Text);
+        var segments = new List<(int Index, int Length, ShapingSpan? Complex)>();
         var next = 0;
         var index = 0;
         while (index < run.Text.Length)
         {
             while (next < spans.Count && spans[next].End <= index) next++;
-            IReadOnlyList<PdfShownText> shown;
-            int length;
             if (next < spans.Count && spans[next].Start == index)
             {
-                length = spans[next].Length;
-                shown = fonts.Show(run.Text, spans[next], run.Font);
+                segments.Add((index, spans[next].Length, spans[next]));
+                index += spans[next].Length;
+                continue;
             }
+            var limit = next < spans.Count && spans[next].Start > index ? spans[next].Start : run.Text.Length;
+            var length = Cluster(run, index, limit);
+            segments.Add((index, length, null));
+            index += length;
+        }
+        if (run.RightToLeft) segments.Reverse();
+        foreach (var (start, length, complex) in segments)
+        {
+            IReadOnlyList<PdfShownText> shown;
+            if (complex is { } span) shown = fonts.Show(run.Text, span, run.Font);
             else
             {
-                var limit = next < spans.Count && spans[next].Start > index ? spans[next].Start : run.Text.Length;
-                length = Cluster(run, index, limit);
-                var element = run.Text.Substring(index, length);
-                shown = char.IsControl(element[0]) || element == "\u00AD" ? [] : fonts.Show(element, run.Font);
+                var element = run.Text.Substring(start, length);
+                shown = char.IsControl(element[0]) || element == "\u00AD" ? [] : fonts.Show(run.RightToLeft ? Mirrored(element) : element, run.Font);
             }
             var standard = 0.0;
             foreach (var part in shown)
@@ -419,9 +430,8 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
                 composer.Add(part);
                 standard += part.Thousandths * size / 1000.0;
             }
-            var advance = run.Advance(index, length);
+            var advance = run.Advance(start, length);
             if (double.IsFinite(advance)) composer.Adjust((standard - advance / scale) * 1000 / size);
-            index += length;
         }
         if (composer.FirstFont is not { } first) return;
         Mark(run);
@@ -432,10 +442,17 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
         var slant = synthetic ? SlantFor(first, run.Font) : 0;
         _content.Append(CultureInfo.InvariantCulture,
             $"BT {Number(scale * cos)} {Number(scale * sin)} {Number(-sin + slant * cos)} {Number(cos + slant * sin)} {Points(Twip.FromPoints(run.X))} {Points(Flip(Twip.FromPoints(run.Baseline)))} Tm ");
-        _content.Append(composer.Compose(size, resource => Select(resource, run.Font)));
+        _content.Append(composer.Compose(size, resource => Select(resource, run.Font), run.RightToLeft ? run.Text : null));
         _content.Append("ET\n");
         if (synthetic) _content.Append("0 Tr\n");
         _decorations.Paint(this, new PrintTextSpan(run.X, run.Baseline, run.Width, run.Font, run.Color, run.RotationDegrees));
+    }
+
+    private string Mirrored(string element)
+    {
+        if (!System.Text.Rune.TryGetRuneAt(element, 0, out var rune)) return element;
+        var mirror = _mirroring.Mirror(rune.Value);
+        return mirror == rune.Value || mirror <= 0 ? element : char.ConvertFromUtf32(mirror) + element[rune.Utf16SequenceLength..];
     }
 
     private int Cluster(PrintGlyphRun run, int index, int limit)

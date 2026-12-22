@@ -450,17 +450,17 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         context.Recent.Remember(path, fileName);
         if (!protectedAsAsked)
         {
-            context.Status.Report(context.Texts.Format("status.save.passwordOdfOnly", fileName), NotificationSeverity.Warning);
+            context.Status.Report(new Notification(context.Texts.Format("status.save.passwordOdfOnly", fileName), NotificationSeverity.Warning) { Succeeded = true });
             return true;
         }
 
-        context.Status.Report(fonts.HasRefusals
+        context.Status.Report(new Notification(fonts.HasRefusals
             ? context.Texts.Format("status.saved.fontsRestricted", fileName, string.Join(", ", fonts.Restricted))
             : fidelity.IsPerfect
                 ? context.Texts.Format("status.saved", fileName)
                 : context.Texts.Format("status.saved.losses", fileName, fidelity.Losses.Count,
                     string.Join("; ", fidelity.Losses.Select(context.DiagnosticTexts.Describe).Select(text => text.TrimEnd('.', ' ')).Distinct(StringComparer.Ordinal)) + "."),
-            fonts.HasRefusals || !fidelity.IsPerfect ? NotificationSeverity.Warning : NotificationSeverity.Info);
+            fonts.HasRefusals || !fidelity.IsPerfect ? NotificationSeverity.Warning : NotificationSeverity.Info) { Succeeded = true });
         return true;
     }
 

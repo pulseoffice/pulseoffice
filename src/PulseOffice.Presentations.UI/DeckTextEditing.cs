@@ -261,7 +261,19 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
             return;
         }
 
+        if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift && ShiftOutlineLevel(e.KeyModifiers == KeyModifiers.Shift ? -1 : 1, onlyEmpty: false))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key != Key.Enter) return;
+
+        if (e.KeyModifiers == KeyModifiers.None && ShiftOutlineLevel(-1, onlyEmpty: true))
+        {
+            e.Handled = true;
+            return;
+        }
 
         var commit = e.KeyModifiers.HasFlag(KeyModifiers.Shift)
             || e.KeyModifiers.HasFlag(KeyModifiers.Control)
@@ -272,6 +284,39 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         CommitEditor();
         e.Handled = true;
     }
+
+    private bool ShiftOutlineLevel(int step, bool onlyEmpty)
+    {
+        if (_editor is not { } editor || _state.Current is not { } slide || LiveEditing() is not { } live) return false;
+        var typed = editor.Text ?? string.Empty;
+        var (start, end) = Span(editor);
+        start = Math.Clamp(start, 0, typed.Length);
+        end = Math.Clamp(end, 0, typed.Length);
+        var first = typed[..start].Count(character => character == '\n');
+        var last = typed[..end].Count(character => character == '\n');
+        var lineStart = start == 0 ? 0 : typed.LastIndexOf('\n', start - 1) + 1;
+        var lineEnd = typed.IndexOf('\n', start) is var found and >= 0 ? found : typed.Length;
+        if (onlyEmpty ? start != end || lineStart != lineEnd : first == last && start != lineStart) return false;
+        var paragraphs = live.Text.Paragraphs;
+        if (last >= paragraphs.Count) return false;
+        var outlined = live.Text.Role is PlaceholderRole.Body or PlaceholderRole.Text;
+        var range = paragraphs.Skip(first).Take(last - first + 1).ToList();
+        if (!range.All(paragraph => outlined || paragraph.Bullet || paragraph.Numbered)) return false;
+        if (onlyEmpty && range[0].BulletLevel == 0) return false;
+        if (step < 0 && range.All(paragraph => paragraph.BulletLevel == 0)) return false;
+        var map = CommitEditor();
+        if (slide.Find(live.Id) is not TextElement committed || committed.Text.Paragraphs.Count != paragraphs.Count) return true;
+        var shifted = committed.Text with
+        {
+            Paragraphs = [.. committed.Text.Paragraphs.Select((paragraph, index) => index < first || index > last ? paragraph
+                : paragraph with { BulletLevel = Math.Clamp(paragraph.BulletLevel + step, 0, OutlineLevels - 1), MarginLeft = null })],
+        };
+        _actions.EditText(slide, live.Id, shifted);
+        if (slide.Find(live.Id) is TextElement edited) Resume(edited, (map.Map(start), map.Map(end)));
+        return true;
+    }
+
+    private const int OutlineLevels = 9;
 
     public void ApplyTextFormat(Func<RichText, (int Start, int End)?, RichText> transform)
     {

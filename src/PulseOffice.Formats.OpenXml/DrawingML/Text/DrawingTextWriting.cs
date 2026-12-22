@@ -28,7 +28,9 @@ internal sealed class RunPropertiesBuilder(OoxmlWriteUnits units, ITextScripts s
         else if (run.Baseline == TextBaseline.Subscript) properties.Baseline = -25000;
 
         var colour = units.Hex(run.Color ?? theme.Resolve(run.ColorRole ?? ColorRole.Text));
-        properties.Append(new D.SolidFill(new D.RgbColorModelHex { Val = colour }));
+        properties.Append(run.Color is null
+            ? new D.SolidFill(new D.SchemeColor { Val = units.Scheme(run.ColorRole ?? ColorRole.Text) })
+            : new D.SolidFill(new D.RgbColorModelHex { Val = colour }));
         if (run.Highlight is { } highlight) properties.Append(new D.Highlight(new D.RgbColorModelHex { Val = units.Hex(highlight) }));
         properties.Append(new D.LatinFont { Typeface = run.Font ?? (run.MajorFont ? "+mj-lt" : "+mn-lt") });
         if (run.AsianFont is { Length: > 0 } asian) properties.Append(new D.EastAsianFont { Typeface = asian });

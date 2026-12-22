@@ -18749,3 +18749,146 @@ The single test pass after joining rounds 338-341 failed 19 tests. Each was sett
   over the carried direct format (Word); Enter within the same style still carries it (issue #4).
 - **Localization**: `diagnostic.csv006` counts always the sheet limits, never one, so it joined the singular-free list;
   the media keywords test matches accent-insensitively, as the command palette's `SearchFolding` does ("vídeo").
+
+## Round 342 (2026-12-22)
+Fixes of the Ledger audit round 342 (twenty findings).
+- Header selection: Shift+click and drag on row and column headers extend whole rows or columns from the anchor
+  (`SheetSelection.ExtendToRow/ExtendToColumn`, `HeaderSelectionGesture`). Ctrl+click adding a range stays open: Ledger
+  has one selection range.
+- Cell editor focus: `LedgerView.FocusDocument` gives focus back to an open cell editor, so Escape and reference
+  picking work after AutoSum from the ribbon or a shortcut.
+- Group and ungroup commands with Alt+Shift+Right/Left; the grid ignores Alt+arrows for navigation.
+- Clear filters also removes a stored standard or advanced range filter.
+- Entry: day-month dates without year (current year, d-mmm), named day-month entries, scientific format for exponent
+  entries, currency codes placed as the culture says, no AutoCorrect on numeric-looking entries.
+- `ILocaleFormatCodes` (Sheets.Formatting): short date, date-time, currency and accounting codes from the spreadsheet
+  locale, used by the ribbon list, the Currency and Date commands and `FormatHints`.
+- Charts: text columns right after the category column are label lanes and get no series (per-series sources).
+- Frozen panes: objects are drawn and hit once per pane they cross (`GridViewport.ObjectPanes`).
+- Shift+wheel scrolls the sheet horizontally.
+- Sheet protection: format columns, format rows, insert hyperlinks, use pivot tables and edit scenarios in the model,
+  dialog, guards, XLSX and ODS (our `urn:pulseoffice:spreadsheet` attributes, which now also carry format cells and
+  sort; the native table-protection element has no tokens for them).
+- User sort lists from Settings join the built-in orders (`UserSortOrders`); the unused engine `ISortLists` is gone.
+- Data bar presets draw negatives in red; filtered row numbers take the accent ink; paste options gain values with
+  source formatting and paste link, follow the pasted range and hide when it scrolls away; the copy marquee clears on
+  any edit that is not a paste; pivot values are bold only on group and total rows, "Grand Total" in English.
+- Left open (docs/audit-queue.md): Ctrl+click multi-area selection, sort list editor in the dialog and AutoFill from the
+  same lists, values with number formats / column widths / picture paste options, two-level chart categories.
+## Round 343 (2026-12-22): Folio fixes from audit 343
+Audit 343 covered Folio (styles, tables, indexes, fields, review, DOCX/ODT round trips). The Linux file chooser hang
+(343-10) is fixed in a separate round. The others:
+
+- **343-8 (serious) formatting across a table of contents**: `FolioEditGate.RefusesFormat` lets format changes (character
+  and paragraph format, styles, lists, language, case, links, bookmarks: every `FolioEditor.Apply`, `Toggle` and
+  `Format`) through paragraphs that are generated content, as Word and the reference suite do; typing and deleting
+  there are still refused, and protected sections, cells and documents still refuse formatting. "Language of all text"
+  reports success only when the change was applied.
+- **343-4 index entry styles**: `IDefaultStyleProvision` (Documents.Styles) copies the default definition of any entry,
+  heading or link style an index uses, with its missing ancestors, into a document that lacks it, in the same undo step
+  as the index insertion or update, so an opened file whose index names undefined "Contents N" styles gets indented
+  levels and the written file defines every style it references.
+- **343-9 rows added under a vertical merge**: `TableEditing` takes the format of a new row's or column's cell from the
+  cell that covers the copied position (borders, padding, background, paragraph style, and now the cell style too)
+  instead of from the empty covered cell.
+- **343-3 DOCX dates without `w16du:dateUtc`**: `DocxUtcDates.Settle` reads such a `w:date` as wall time in the local
+  zone (Word, the reference suite and OnlyOffice write local time with a `Z`), symmetric with `Mark`.
+- **343-5 PAGE fields written as 0**: the file itself carried 0 as the field's text (the ODT writer wrote it too, not 1
+  as reported); the screen substitutes the page at layout. `PageFieldSource` makes "Update fields" store the laid-out
+  page in body page-number fields, so the cached result written to DOCX and ODT is the page shown. Header and footer
+  page fields keep their per-page layout value.
+- **343-6 save with fidelity warning reported as refused**: `Notification.Succeeded` marks a warning raised by an
+  operation that succeeded (save with declared losses, save without password in a format that cannot keep it);
+  `CommandExecutor` no longer counts such notifications as refusals, so macros, the agent and Repeat see the save as run.
+- **343-7 tracked replacement order**: a tracked deletion's point mark now follows the preceding text
+  (`ChangeMark.FollowsPrecedingText` for points), so text typed where a deletion sits goes after the deleted text, as
+  in Word ("~~Plain~~Simple"), and DOCX writes `w:del` before `w:ins`.
+- **343-12 word count in notes and headers**: the status-bar count is always the main text's (`FolioWordStatus` tallies
+  the body), as in Word.
+- **343-13 language picker order**: `SpellingLanguagePicker` sorts the languages by their shown name with the interface
+  culture's comparer (the extra "None" entry stays last).
+- **343-1 ribbon popover on displays without transparency**: a ribbon popover's surface keeps an 18 px shadow margin and
+  rounded corners that only a transparent popup can show; where the popup's `ActualTransparencyLevel` is `None` (an X
+  server without compositing, as the virtual display of the audit) the surface drops margin, corners and shadow, so no
+  square block shows around it.
+- **343-11 "Open read-only" in the insert-image chooser**: not ours. The request sends only the token, `multiple` and
+  the filters; the GTK backend of the desktop portal adds its own read-only choice to every OpenFile request, and the
+  portal API has no option to leave it out. Not a defect.
+- **343-2 quick clicks on gallery tiles**: not a defect of the app. A live check with diagnostics showed that the tile
+  never received the press: `uiprobe click` called `xdotool windowfocus` on the main window before every click, and
+  refocusing the owner window dismisses an open popover. Quick clicks sent straight with xdotool (with or without a
+  50 ms hover) apply the style every time. The harness now refocuses only when the focused window is not the app's.
+
+Tests: `Round343IndexStylesAndPageFieldTests`, `Round343MergedRowAppendTests` (Documents), `Round343FolioIndexFormattingTests`,
+`Round343TrackedReplacementOrderTests`, `Round343WordStatusInNotesTests` (Documents.UI), `Round343DocxWallDatesTests`
+(Formats.OpenXml), `Round343SaveWarningOutcomeTests` (Desktop), `Round343OpaquePopoverTests` and
+`SpellingLanguagePickerTests.Round343_languages_are_offered_in_the_order_of_their_shown_names` (UI.Controls).
+## Round 344 (2026-12-22): Deck fixes
+Fixes for the Deck audit of round 344 (all findings except 344-8, the Linux portal chooser, fixed elsewhere). Details,
+causes and test names per finding are in the round's audit report; the main structural changes:
+- **Theme colours survive a save** (344-25): PPTX runs without an explicit colour are written as `a:schemeClr` of their
+  colour role instead of the resolved RGB; ODP paragraph and span styles carry our `color-role` attribute
+  (`urn:pulseoffice:text`) beside `fo:color`, read back into `ColorRole`. Size and weight of placeholder text remain
+  direct formatting (the model copies the layout seed), queued.
+- **Charts with an embedded workbook** (344-9): category charts with inline data write `ChartDataWorkbook` (Sheet1,
+  categories in column A, one column per series) as an embedded package, `c:externalData` and references with caches
+  (`WorkbookSeriesSource`); scatter, bubble, stock, multi-level and statistical types keep literals. Shared with DOCX.
+- **Motion paths** (344-12): `MotionPaths` reads PowerPoint-style paths in slide fractions (defaults for line and
+  curve); the show moves elements along them (`ElementVisual.SlideShiftX/Y`), the editor draws them for the selected
+  element (`MotionPathOverlay`) and dragging the end rewrites the path as a line.
+- **Right-to-left text in PDF** (344-19): right-to-left glyph runs are drawn in visual order with mirrored brackets inside
+  one `/Span /ActualText` with the logical text, so copy and search give the logical string.
+- **Spelling by script** (344-17): `IWordScripts` makes the shared spell checker skip words written in a script the
+  dictionary's language does not use.
+- **Presenter console** (344-13/14/21): the show's key map (`PresentationWindow.PressKey`) is shared; black/white
+  screen, pen, laser, time of day, timer pause and restart, a dimmed disabled style and the medium's state and time over
+  the current slide.
+- Smaller fixes: Esc keeps table cell text, Tab/Shift+Tab change outline levels in placeholders, plain text takes the
+  placeholder's format, placeholders stay out of groups, one effect per selected shape, ink per slide in the show,
+  effect tiles at rest, effect picker sized to its room, slide tile marks and hidden veil, localized navigator and
+  element names, custom show buttons, charts and tables into the empty content placeholder, shrink on overflow for body
+  placeholders, posters derived for posterless videos (`DeckPosterFill`) and a dark frame instead of a 1x1 picture.
+## Round 345 (2026-12-22)
+Fixes of the cross-cutting audit (macros, agent, exchange, recovery, external data, settings) and of the blocker 344-8.
+- **Linux portal open never returned (344-8, 343-10, 342 note)**: the `Response` signal of the desktop portal arrived,
+  but the handler read `Notification.Exception` before `HasValue`; Tmds.DBus throws there for a value notification, so
+  the answer was dropped and `LockingFileDialogService` kept the interface lock. The handler now settles on a value,
+  completes on a reader failure or a closed connection, and a `NameOwnerChanged` watch ends the wait when the portal
+  leaves the bus. Tested against a private `dbus-daemon` with a fake portal (empty `choices`, `current_filter`).
+- **JavaScript memory limit**: Jint's `LimitMemory` counts allocated bytes; replaced by `LiveMemoryConstraint`
+  (live heap sampled every 4096 checks, a full collection only when over the limit).
+- **Handed-over files**: missing, unsupported and failed files of a second launch, a drop or startup arguments are
+  reported with a notification.
+- **Last session after a crash**: `LiveWorkSessionRecorder` keeps the last session current while documents open, close
+  or change path; the reopen offer leaves out documents already open.
+- **Recovery files** use `.data`; `.dati` snapshots are still read.
+- **Connections**: no clear-text password option (decision 9 restated); older files move their password to the system
+  store. Test checks the form without saving; SQLite hides credentials and has a file picker (`IDatabaseProviderTraits`).
+- **Binary values** of external data show as hexadecimal through one `IDataValueText`.
+- **Agent**: new empty documents need the edit level; tool and command texts are English (`IAgentProtocolTexts`).
+- **Macro editor**: no file-write grant for engines without sandbox.
+- **Settings**: the section list is one Tab stop with Up and Down.
+- **Loading tabs** show no module status items.
+- **Password mismatch** is a field problem of the shared form (`TextField.Problem`).
+- **Ledger ranges** pasted into Deck and Folio keep the sheet column proportions (`CellRangeContent.ColumnWidthsPoints`).
+Open: 345-4 and part of 345-17 (live rechecks) and Markdown as a feature, in docs/audit-queue.md.
+## Join of rounds 342-345: test fixes (2026-12-22)
+The join's single test pass failed ten tests. Code fixes:
+- `AnimationScheduler` and `SlideView` built their motion path services in fields; both take them as optional
+  constructor arguments now (`IMotionPaths`, `IMotionPathOverlay`), as the other services of those types.
+- `Round345AgentProtocolTextsTests` joins the shared headless collection.
+- Charts with an embedded workbook (round 344) wrote an explicit series name as a reference to the workbook's header
+  cell, which reads back as a name taken from the data; `WorkbookSeriesSource` now writes explicit names as literals,
+  as the sheet-referenced source does.
+Tests updated because the rounds changed the behaviour on purpose:
+- Sheet protection has fifteen permissions since round 342; sort is the tenth.
+- Tracked deletion points follow the preceding text since round 343 (343-7), so text typed at a deletion point at
+  offset 0 goes after it and the point stays at 0.
+- ODP titles keep their theme colour role since round 344 (344-25) instead of a resolved absolute colour; the test
+  compares role and colour with the source.
+- Posterless videos get a dark frame poster since round 344; the PNG check reads the size from the IHDR chunk.
+- Motion paths move elements in slide fractions (`SlideShiftX/Y`) since round 344; the default line goes down.
+- Animation target names are numbered localized kinds ("Shape 1") since round 344.
+- Pasted ranges keep the sheet's column widths since round 345 (60 pt default), so the long labels the embedded-sheet
+  update test appended wrapped in the picture and the height grew by more than the row count; the appended labels are
+  short now, which keeps the test about the row count.

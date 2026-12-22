@@ -42,6 +42,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     private double _scale = 1;
 
     private CanvasGesture? _gesture;
+    private readonly IMotionPathOverlay _motionPaths;
 
     private readonly List<SlideElement> _selection = [];
 
@@ -89,8 +90,9 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
     private readonly IObjectStrokeHit _strokes;
 
-    public SlideView(ISlideRenderer renderer, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe? animatedImages = null, IPathAuthoring? authoring = null, IObjectManipulator? manipulator = null, IPathNormalizer? normalizer = null, IPathEditing? pathEditing = null, PulseOffice.UI.Controls.Objects.IBitmapPixels? pixels = null, ISlideGroupUnits? units = null, ISlideGroupEditing? groupEditing = null, PulseOffice.UI.Controls.Shapes.IAdjustHandleChrome? adjusting = null, IObjectSnapping? snapping = null, PulseOffice.UI.Controls.Shapes.IObjectFrameChrome? frame = null, Rendering.ISlideFoundCells? foundCells = null, IObjectStrokeHit? strokes = null)
+    public SlideView(ISlideRenderer renderer, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe? animatedImages = null, IPathAuthoring? authoring = null, IObjectManipulator? manipulator = null, IPathNormalizer? normalizer = null, IPathEditing? pathEditing = null, PulseOffice.UI.Controls.Objects.IBitmapPixels? pixels = null, ISlideGroupUnits? units = null, ISlideGroupEditing? groupEditing = null, PulseOffice.UI.Controls.Shapes.IAdjustHandleChrome? adjusting = null, IObjectSnapping? snapping = null, PulseOffice.UI.Controls.Shapes.IObjectFrameChrome? frame = null, Rendering.ISlideFoundCells? foundCells = null, IObjectStrokeHit? strokes = null, IMotionPathOverlay? motionPaths = null)
     {
+        _motionPaths = motionPaths ?? new MotionPathOverlay(new MotionPaths());
         _strokes = strokes ?? new ObjectStrokeHit(new StrokeHit());
         _foundCells = foundCells ?? new Rendering.SlideFoundCells();
         _snapping = snapping ?? new ObjectSnapping();
@@ -228,6 +230,11 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     public event EventHandler<(ObjectElement Element, FreeformPath Path)>? FreeformPathEdited;
 
     public event EventHandler<(ObjectElement Element, ShapeObject Shape)>? ShapeAdjusted;
+
+    public event EventHandler<(AnimationEffect Effect, string Path)>? MotionPathMoved;
+
+    public IReadOnlyList<DrawnMotionPath> DrawnMotionPaths() =>
+        Editable && SelectedElement is { } chosen && Slide?.Find(chosen.Id) is { } shown ? _motionPaths.Paths(Slide, shown, BoundsOf(shown), _target) : [];
 
     public event EventHandler<(string FromId, ConnectorSite FromSite, string ToId, ConnectorSite ToSite)>? GlueConnectRequested;
 
@@ -479,6 +486,14 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
         if (BeginPointEdit(point, e)) return;
         if (PressGlue(point, e)) return;
+
+        if (_motionPaths.EndAt(DrawnMotionPaths(), point) is { } path)
+        {
+            _gesture = new MotionPathGesture(this, path);
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
 
         if (AdjustableShape() is { } adjustable
             && _adjusting.Grip(adjustable.Shape, AdjustFrameOf(adjustable.Element), point, _manipulator.HandleSize / 2 + 2) is { } grip)
@@ -751,6 +766,8 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
             if (SelectedElement is { } selected && Slide.Find(selected.Id) is not null)
                 DrawSelection(context, LiveText is { } live && live.Id == selected.Id ? live : selected);
             if (Editable) DrawAdjustHandles(context);
+            if (_gesture is MotionPathGesture dragging) _motionPaths.Draw(context, [dragging.Drawn], _helpline, _frameAccent, _guideLine.Brush!);
+            else _motionPaths.Draw(context, DrawnMotionPaths(), _helpline, _frameAccent, _guideLine.Brush!);
         }
 
         if (Editable && TableSelection is { } cells && Slide.Find(cells.ElementId) is { } owner && _tableFrames.Drawn(owner) is ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject selectedTable } cellOwner)
@@ -1238,6 +1255,31 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         public override void Release()
         {
             if (Grip.Changed) View.ShapeAdjusted?.Invoke(View, (element, Grip.Preview));
+        }
+    }
+
+    private sealed class MotionPathGesture : CanvasGesture
+    {
+        private readonly DrawnMotionPath _original;
+
+        public MotionPathGesture(SlideView view, DrawnMotionPath original) : base(view)
+        {
+            _original = original;
+            Drawn = original;
+        }
+
+        public DrawnMotionPath Drawn { get; private set; }
+
+        public override void Move(Point point, KeyModifiers modifiers)
+        {
+            Drawn = Drawn with { Points = [Drawn.Points[0], point] };
+            View.InvalidateVisual();
+        }
+
+        public override void Release()
+        {
+            if (Drawn.Points.Count == 2 && !ReferenceEquals(Drawn, _original))
+                View.MotionPathMoved?.Invoke(View, (_original.Effect, View._motionPaths.Moved(_original, Drawn.Points[1], View._target)));
         }
     }
 

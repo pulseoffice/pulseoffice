@@ -178,6 +178,14 @@ public sealed class SequenceFieldSource(ISequenceNumerals numerals) : IFieldValu
     }
 }
 
+public sealed class PageFieldSource : IFieldValueSource
+{
+    public IReadOnlyCollection<TextFieldKind> Kinds { get; } = [TextFieldKind.PageNumber];
+
+    public FieldValue? Evaluate(TextRun run, FieldContext context) =>
+        context.Facts.PageOf(context.Paragraph.Id) is { Length: > 0 } page ? new FieldValue(page) : null;
+}
+
 public sealed class ChapterFieldSource : IFieldValueSource
 {
     public IReadOnlyCollection<TextFieldKind> Kinds { get; } = [TextFieldKind.Chapter];

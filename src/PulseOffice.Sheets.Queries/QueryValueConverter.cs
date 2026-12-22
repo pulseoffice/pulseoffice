@@ -10,8 +10,10 @@ public interface IQueryValueConverter
     CellValue Convert(object? value) => Convert(value, CalculationSettings.Default);
 }
 
-public sealed class QueryValueConverter(Func<DateTime, double>? toSerial = null) : IQueryValueConverter
+public sealed class QueryValueConverter(Func<DateTime, double>? toSerial = null, PulseOffice.Data.IDataValueText? texts = null) : IQueryValueConverter
 {
+    private readonly PulseOffice.Data.IDataValueText _texts = texts ?? new PulseOffice.Data.DataValueText();
+
     public CellValue Convert(object? value) => Convert(value, CalculationSettings.Default);
 
     public CellValue Convert(object? value, CalculationSettings calculation) => value switch
@@ -26,7 +28,7 @@ public sealed class QueryValueConverter(Func<DateTime, double>? toSerial = null)
         string text => CellValue.Text(text),
         byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal =>
             CellValue.Number(System.Convert.ToDouble(value, CultureInfo.InvariantCulture)),
-        _ => CellValue.Text(value.ToString() ?? string.Empty),
+        _ => CellValue.Text(_texts.Of(value)),
     };
 
     private double Serial(DateTime moment, CalculationSettings calculation) =>

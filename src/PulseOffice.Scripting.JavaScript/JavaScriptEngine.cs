@@ -96,7 +96,7 @@ public sealed class JavaScriptEngine : IScriptEngine
                 using var engine = new Engine(options =>
                 {
                     options.LimitRecursion(256);
-                    options.LimitMemory(context.Permissions.MaxMemoryBytes);
+                    options.Constraint(new LiveMemoryConstraint(context.Permissions.MaxMemoryBytes));
                     options.TimeoutInterval(context.Permissions.Timeout);
                     options.CancellationToken(timeout.Token);
 

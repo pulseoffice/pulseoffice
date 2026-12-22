@@ -189,7 +189,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         if (_writeAccess is not null)
         {
             _writeButton = new MacroWriteAccessButton(_writeAccess, _texts, () => Engine.Language, () => _editor.Text, () => _name.Text,
-                m => new Thickness(m.SpacingMedium, m.SpacingSmall))
+                m => new Thickness(m.SpacingMedium, m.SpacingSmall), () => Engine.IsSandboxed)
             {
                 VerticalAlignment = VerticalAlignment.Top,
             };

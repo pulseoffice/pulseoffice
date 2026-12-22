@@ -75,6 +75,22 @@ public sealed record SheetProtection
 
     public bool AllowEditObjects { get; init; }
 
+    public bool AllowFormatColumns { get; init; }
+
+    public bool AllowFormatRows { get; init; }
+
+    public bool AllowInsertHyperlinks { get; init; }
+
+    public bool AllowPivotTables { get; init; }
+
+    public bool AllowEditScenarios { get; init; }
+
+    public bool PermitsColumnFormat => !IsEnabled || AllowFormatColumns;
+
+    public bool PermitsRowFormat => !IsEnabled || AllowFormatRows;
+
+    public bool PermitsPivotTables => !IsEnabled || AllowPivotTables;
+
     public bool BlocksObjects => IsEnabled && !AllowEditObjects;
 
     public bool Accepts(string? password) =>

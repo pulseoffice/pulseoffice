@@ -13,7 +13,11 @@ public readonly record struct ElementVisual(double Opacity, double OffsetX, doub
 
     public IReadOnlyDictionary<int, ElementVisual>? Paragraphs { get; init; }
 
-    public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole && Paragraphs is null;
+    public double SlideShiftX { get; init; }
+
+    public double SlideShiftY { get; init; }
+
+    public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole && Paragraphs is null && SlideShiftX == 0 && SlideShiftY == 0;
 
     public ElementVisual OfParagraph(int paragraph) =>
         Paragraphs is { } own && own.TryGetValue(paragraph, out var visual) ? visual : Shown;
@@ -53,6 +57,7 @@ public sealed class AnimationScheduler : IAnimationScheduler
     private const int ClickGapMs = 500;
 
     private readonly EffectMotions _motions = new();
+    private readonly IMotionPaths _paths;
     private readonly ITextIterationReveal _iteration;
     private readonly bool _mediaTakeTime;
     private readonly Func<Slide, AnimationEffect, int?>? _mediaLengthMs;
@@ -61,24 +66,26 @@ public sealed class AnimationScheduler : IAnimationScheduler
     {
     }
 
-    public AnimationScheduler(ITextIterationReveal iteration) : this(iteration, mediaTakeTime: true)
+    public AnimationScheduler(ITextIterationReveal iteration, IMotionPaths? paths = null) : this(iteration, paths ?? new MotionPaths(), mediaTakeTime: true)
     {
     }
 
-    private AnimationScheduler(ITextIterationReveal iteration, bool mediaTakeTime, Func<Slide, AnimationEffect, int?>? mediaLengthMs = null)
+    private AnimationScheduler(ITextIterationReveal iteration, IMotionPaths paths, bool mediaTakeTime, Func<Slide, AnimationEffect, int?>? mediaLengthMs = null)
     {
         ArgumentNullException.ThrowIfNull(iteration);
+        ArgumentNullException.ThrowIfNull(paths);
         _iteration = iteration;
+        _paths = paths;
         _mediaTakeTime = mediaTakeTime;
         _mediaLengthMs = mediaLengthMs;
     }
 
-    public IAnimationScheduler ForPictures() => new AnimationScheduler(_iteration, mediaTakeTime: false);
+    public IAnimationScheduler ForPictures() => new AnimationScheduler(_iteration, _paths, mediaTakeTime: false);
 
     public IAnimationScheduler Knowing(Func<Slide, AnimationEffect, int?> mediaLengthMs)
     {
         ArgumentNullException.ThrowIfNull(mediaLengthMs);
-        return new AnimationScheduler(_iteration, _mediaTakeTime, mediaLengthMs);
+        return new AnimationScheduler(_iteration, _paths, _mediaTakeTime, mediaLengthMs);
     }
 
     public IReadOnlyList<ScheduledEffect> Schedule(IReadOnlyList<AnimationEffect> effects)
@@ -295,8 +302,13 @@ public sealed class AnimationScheduler : IAnimationScheduler
         return remainder == 0 ? 1 : (double)remainder / iteration;
     }
 
-    private ElementVisual Apply(AnimationEffect effect, double progress, ElementVisual current) =>
-        _motions.For(effect).Visual(progress, current);
+    private ElementVisual Apply(AnimationEffect effect, double progress, ElementVisual current)
+    {
+        if (effect.Category != AnimationCategory.MotionPath) return _motions.For(effect).Visual(progress, current);
+        var eased = progress <= 0 ? 0 : progress >= 1 ? 1 : progress * progress * (3 - 2 * progress);
+        var point = _paths.At(effect, eased);
+        return current with { SlideShiftX = current.SlideShiftX + point.X, SlideShiftY = current.SlideShiftY + point.Y };
+    }
 }
 
 internal sealed class EffectMotions

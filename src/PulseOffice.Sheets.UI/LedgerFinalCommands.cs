@@ -178,7 +178,7 @@ public sealed class LedgerFinalCommands(
 
         var padding = Convert.ToDouble(values["margin"], System.Globalization.CultureInfo.InvariantCulture);
         var sheet = workbook.Sheets[Context.SheetIndex];
-        if (sheet.Protection.IsEnabled)
+        if (!sheet.Protection.PermitsColumnFormat)
         {
             status.Report(texts["status.protection.format"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;
@@ -222,7 +222,7 @@ public sealed class LedgerFinalCommands(
     private void AutomaticRows(Workbook workbook)
     {
         var sheet = workbook.Sheets[Context.SheetIndex];
-        if (sheet.Protection.IsEnabled)
+        if (!sheet.Protection.PermitsRowFormat)
         {
             status.Report(texts["status.protection.format"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;

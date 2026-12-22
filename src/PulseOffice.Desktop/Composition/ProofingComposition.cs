@@ -82,6 +82,7 @@ internal static class ProofingComposition
         services.AddSingleton<PulseOffice.Settings.ISettingsProvider, PulseOffice.UI.Controls.Spelling.AutoSpellSettingDefinitions>();
         services.AddSingleton<ISheetSpelling, SheetSpelling>();
         services.AddSingleton<PulseOffice.Presentations.IDeckSpelling, PulseOffice.Presentations.DeckSpelling>();
+        services.AddSingleton<IWordScripts, WordScripts>();
         services.AddSingleton<ISpellChecker, SpellChecker>();
         services.AddSingleton<PulseOffice.Foundation.Loading.ILanguageResourcesPreload, SpellingPreload>();
         services.AddSingleton<IGrammarRule, RepeatedWordRule>();

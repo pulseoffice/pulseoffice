@@ -8,7 +8,19 @@ public sealed class OdfProtectionMapper
 {
     private const string Sha256 = "http://www.w3.org/2000/09/xmldsig#sha256";
     private const string Unreadable = "unreadable";
-    private readonly XName _editObjects = XNamespace.Get("urn:pulseoffice:spreadsheet") + "edit-objects";
+    private static readonly XNamespace Ours = "urn:pulseoffice:spreadsheet";
+    private readonly XName _editObjects = Ours + "edit-objects";
+
+    private readonly ProtectionOption[] OwnOptions =
+    [
+        new("format-cells", p => p.AllowFormatCells, (p, v) => p with { AllowFormatCells = v }),
+        new("format-columns", p => p.AllowFormatColumns, (p, v) => p with { AllowFormatColumns = v }),
+        new("format-rows", p => p.AllowFormatRows, (p, v) => p with { AllowFormatRows = v }),
+        new("insert-hyperlinks", p => p.AllowInsertHyperlinks, (p, v) => p with { AllowInsertHyperlinks = v }),
+        new("sort", p => p.AllowSort, (p, v) => p with { AllowSort = v }),
+        new("use-pivot-tables", p => p.AllowPivotTables, (p, v) => p with { AllowPivotTables = v }),
+        new("edit-scenarios", p => p.AllowEditScenarios, (p, v) => p with { AllowEditScenarios = v }),
+    ];
 
     public void Write(Worksheet sheet, XElement table)
     {
@@ -17,6 +29,8 @@ public sealed class OdfProtectionMapper
         table.Add(new XAttribute(Namespaces.Table + "protected", "true"));
         Key(table, sheet.Protection.PasswordHash);
         if (sheet.Protection.AllowEditObjects) table.Add(new XAttribute(_editObjects, "true"));
+        foreach (var option in OwnOptions)
+            if (option.Get(sheet.Protection)) table.Add(new XAttribute(Ours + option.Token, "true"));
 
         var options = new XElement(Namespaces.Loext + "table-protection");
         foreach (var option in Options)
@@ -55,6 +69,8 @@ public sealed class OdfProtectionMapper
             PasswordHash = HashOf(table),
             AllowEditObjects = (string?)table.Attribute(_editObjects) == "true",
         };
+        foreach (var option in OwnOptions)
+            protection = option.Set(protection, (string?)table.Attribute(Ours + option.Token) == "true");
         var options = table.Element(Namespaces.Loext + "table-protection")
             ?? table.Element(Namespaces.Table + "table-protection");
         if (options is not null)

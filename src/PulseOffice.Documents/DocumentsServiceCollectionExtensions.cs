@@ -26,6 +26,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<ICellBorderConflicts, CellBorderConflicts>();
         services.AddSingleton<ITableAppearance, TableAppearance>();
         services.AddSingleton<IDefaultStyleSheetFactory, DefaultStyleSheetFactory>();
+        services.AddSingleton<IDefaultStyleProvision, DefaultStyleProvision>();
         services.AddSingleton<ITextDocumentFactory, TextDocumentFactory>();
         services.AddSingleton<IContentTrails, ContentTrails>();
         services.AddSingleton<IObjectAnchoring, ObjectAnchoring>();
@@ -51,6 +52,7 @@ public static class DocumentsServiceCollectionExtensions
         services.TryAddSingleton<Fields.ISequenceNumerals, Fields.SequenceNumerals>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.SequenceFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.ChapterFieldSource>();
+        services.AddSingleton<Fields.IFieldValueSource, Fields.PageFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.ReferenceFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.NoteReferenceFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.CitationFieldSource>();

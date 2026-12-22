@@ -54,6 +54,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
     private readonly int _initialMonitor;
     private readonly CustomShowsView _shows;
     private readonly PageTabStrip _tabs;
+    private readonly TextBlock _note;
     private readonly DialogScroller _settings;
     private bool _custom;
 
@@ -149,7 +150,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithNote(Texts["deck.setup.explanation"])
+            .WithNote(Note(Tab), out _note)
             .WithAction(Texts["deck.motion.apply"], () => Completed?.Invoke(this, Result()), primary: true);
         BuildCards();
         Refresh();
@@ -208,12 +209,17 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         _screens.SelectedIndex = Math.Clamp(selected, 0, items.Count - 1);
     }
 
+    public string FooterNote => _note.Text ?? string.Empty;
+
+    private string Note(int index) => Texts[index == 0 ? "deck.setup.explanation" : "deck.setup.customShowsExplanation"];
+
     public void ShowTab(int index)
     {
         Tab = index;
         _tabs.Select(index);
         _settings.IsVisible = index == 0;
         _shows.IsVisible = index == 1;
+        if (_note is not null) _note.Text = Note(index);
         if (index == 0) RefreshCustomShows(SelectedShowName());
     }
 

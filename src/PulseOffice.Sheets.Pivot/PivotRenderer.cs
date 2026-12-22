@@ -148,8 +148,10 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
                     WriteItem(destination, new CellAddress(row, body.Column + level), node.Path[level], FieldAt(rowFields, level), styles, labels, sourceFormats);
 
             var indent = definition.Layout == PivotLayout.Compact ? node.Depth : 0;
-            if (node.Kind == PivotNodeKind.Item && indent > 0)
-                destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { Indent = indent, NumberFormatId = itemFormat }));
+            var groupRow = node.Kind == PivotNodeKind.Item && node.Path.Count < rowFields.Count;
+            var rowIsTotal = node.Kind != PivotNodeKind.Item || groupRow;
+            if (node.Kind == PivotNodeKind.Item && (indent > 0 || groupRow))
+                destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { Indent = indent, NumberFormatId = itemFormat, Font = CellFont.Default with { Bold = groupRow } }));
             else if (itemFormat != 0)
                 destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { NumberFormatId = itemFormat }));
             else if (node.Kind != PivotNodeKind.Item)
@@ -165,7 +167,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
                 else if (!value.IsEmpty)
                     destination.SetValue(address, value);
 
-                var isTotal = node.Kind != PivotNodeKind.Item || table.Columns[c].Node.Kind != PivotNodeKind.Item;
+                var isTotal = rowIsTotal || (columnFields.Count > 0 && table.Columns[c].Node.Kind != PivotNodeKind.Item);
                 var formatId = FormatIdOf(table.Columns[c].Field, formats, sourceFormats);
                 if (formatId != 0)
                     destination.SetStyle(address, styles.Intern(CellStyle.Default with

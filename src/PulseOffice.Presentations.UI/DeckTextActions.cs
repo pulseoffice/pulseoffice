@@ -68,7 +68,10 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
         else
         {
             var last = paragraphs[^1];
-            paragraphs[^1] = last.WithRuns([.. last.EffectiveRuns(), run]);
+            var effective = last.EffectiveRuns();
+            var plain = run == new TextRun(run.Text);
+            var added = plain && effective.Count > 0 ? effective[^1] with { Text = run.Text, Field = TextFieldKind.None } : run;
+            paragraphs[^1] = last.WithRuns([.. effective.Where(kept => kept.Text.Length > 0 || kept.Field != TextFieldKind.None), added]);
         }
 
         var before = te;

@@ -189,7 +189,7 @@ public sealed class PresentationWindow : Window, IShowSteering
     private bool Arrive()
     {
         if (_arrivedSlideIndex == _controller.SlideIndex) return false;
-        _pointer.Erase();
+        _pointer.Arrive(_controller.SlideIndex);
         _arrivedSlideIndex = _controller.SlideIndex;
         _media.Enter(_controller.Current);
         _media.Arrive(_controller.Current?.Transition);
@@ -300,13 +300,16 @@ public sealed class PresentationWindow : Window, IShowSteering
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (Suspended) return;
-        if (!_loopClock.AllowsKey(e.Key) || HandleScreenKey(e.Key))
-        {
-            e.Handled = true;
-            return;
-        }
+        PressKey(e.Key);
+        e.Handled = true;
+    }
 
-        switch (e.Key)
+    public void PressKey(Key key)
+    {
+        if (Suspended) return;
+        if (!_loopClock.AllowsKey(key) || HandleScreenKey(key)) return;
+
+        switch (key)
         {
             case Key.Escape:
                 if (_pointer.Tool != ShowPointer.None) _pointer.Choose(_pointer.Tool);
@@ -334,9 +337,14 @@ public sealed class PresentationWindow : Window, IShowSteering
                 LastExternal();
                 break;
         }
-
-        e.Handled = true;
     }
+
+    public ShowPointer PointerTool => _pointer.Tool;
+
+    public bool HasTypedNumber => _keypad.Typed.Length > 0;
+
+    public PulseOffice.Platform.Media.MediaSession? CurrentSession =>
+        CurrentMedia is [var first, ..] ? _media.SessionOf(first.Id) : null;
 
     void IShowSteering.Previous() => BackExternal();
 

@@ -30,8 +30,10 @@ public sealed class LedgerChartCommands(
     PulseOffice.UI.Controls.Formatting.IFormatPanelOpener format,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus parts,
     PulseOffice.Sheets.Formatting.ISpreadsheetLocale? locale = null,
-    IChartSelectionShape? selectionShape = null) : LedgerCommandSet(context)
+    IChartSelectionShape? selectionShape = null,
+    IChartSourceLayout? sourceLayout = null) : LedgerCommandSet(context)
 {
+    private readonly IChartSourceLayout _sourceLayout = sourceLayout ?? new ChartSourceLayout();
     private readonly IChartSelectionShape _selectionShape = selectionShape ?? new ChartSelectionShape();
     private readonly PulseOffice.Sheets.Formatting.ISpreadsheetLocale _locale = locale ?? new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale();
 
@@ -160,7 +162,7 @@ public sealed class LedgerChartCommands(
         var sheet = workbook.Sheets[Context.SheetIndex];
         var layout = _selectionShape.Detect(sheet, Context.Selection).For(type);
 
-        return new ChartDefinition
+        var draft = new ChartDefinition
         {
             Id = Guid.NewGuid().ToString("N"),
             Type = type,
@@ -171,6 +173,9 @@ public sealed class LedgerChartCommands(
             FirstColumnIsCategory = layout.FirstColumnIsCategory,
             SeriesInColumns = layout.SeriesInColumns,
         };
+        return layout.LabelLanes > 0
+            ? draft with { SeriesSources = [.. _sourceLayout.Expand(draft).Skip(layout.LabelLanes)] }
+            : draft;
     }
 
     private ChartDefinition Retyped(ChartDefinition draft, ChartDefinition chosen) =>

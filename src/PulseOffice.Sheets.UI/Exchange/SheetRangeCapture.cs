@@ -48,6 +48,7 @@ public sealed class SheetRangeCapture(ICellPresenter presenter, ISpreadsheetForm
             RowCount = range.RowCount,
             ColumnCount = range.ColumnCount,
             Rows = rows,
+            ColumnWidthsPoints = [.. Enumerable.Range(range.Start.Column, range.ColumnCount).Select(column => sheet.Layout.ColumnWidth(column).Value / 20.0)],
             Merges = [.. sheet.Merges.All
                 .Where(region => range.Contains(region.Start) && range.Contains(region.End))
                 .Select(region => new ExchangeMerge(region.Start.Row - range.Start.Row, region.Start.Column - range.Start.Column, region.RowCount, region.ColumnCount))],

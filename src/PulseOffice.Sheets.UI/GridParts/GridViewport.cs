@@ -403,17 +403,39 @@ internal sealed class GridViewport
             GridGeometry.ToPixels(placed.Size.Height));
     }
 
-    public Rect ObjectClip(PlacedObject placed)
+    public IEnumerable<(Rect Bounds, Rect Clip)> ObjectPanes(PlacedObject placed)
     {
         var area = GridArea();
-        var left = placed.Anchor.Column >= Geometry.FrozenColumns ? area.X + Geometry.FrozenWidth : area.X;
-        var top = placed.Anchor.Row >= Geometry.FrozenRows ? area.Y + Geometry.FrozenHeight : area.Y;
-        return new Rect(left, top, Math.Max(area.Right - left, 0), Math.Max(area.Bottom - top, 0));
+        var (x, y, _, _) = Geometry.CellBounds(placed.Anchor);
+        var width = GridGeometry.ToPixels(placed.Size.Width);
+        var height = GridGeometry.ToPixels(placed.Size.Height);
+        var left = Geometry.RowHeaderWidth + x + GridGeometry.ToPixels(placed.OffsetX);
+        var top = Geometry.ColumnHeaderHeight + y + GridGeometry.ToPixels(placed.OffsetY);
+        var split = new Point(area.X + Geometry.FrozenWidth, area.Y + Geometry.FrozenHeight);
+
+        foreach (var frozenRows in new[] { true, false })
+        {
+            if (frozenRows && Geometry.FrozenRows == 0) continue;
+            foreach (var frozenColumns in new[] { true, false })
+            {
+                if (frozenColumns && Geometry.FrozenColumns == 0) continue;
+                var clipLeft = frozenColumns ? area.X : split.X;
+                var clipTop = frozenRows ? area.Y : split.Y;
+                var clip = new Rect(clipLeft, clipTop,
+                    Math.Max((frozenColumns ? split.X : area.Right) - clipLeft, 0),
+                    Math.Max((frozenRows ? split.Y : area.Bottom) - clipTop, 0));
+                var bounds = new Rect(
+                    left - (frozenColumns ? PaneScroll.X : Scroll.X),
+                    top - (frozenRows ? PaneScroll.Y : Scroll.Y),
+                    width, height);
+                if (bounds.Intersects(clip)) yield return (bounds, clip);
+            }
+        }
     }
 
     public bool ShowsObjectAt(PlacedObject placed, Point point) =>
-        BoundsOf(placed) is var bounds && bounds.Contains(point) && ObjectClip(placed).Contains(point)
-        && _strokes.Hits(placed.Content, new StrokeFrame(bounds.X, bounds.Y, bounds.Width, bounds.Height), point.X, point.Y, new StrokeHolder(false, false, RotationOf(placed)));
+        ObjectPanes(placed).Any(pane => pane.Bounds.Contains(point) && pane.Clip.Contains(point)
+            && _strokes.Hits(placed.Content, new StrokeFrame(pane.Bounds.X, pane.Bounds.Y, pane.Bounds.Width, pane.Bounds.Height), point.X, point.Y, new StrokeHolder(false, false, RotationOf(placed))));
 
     public double RotationOf(PlacedObject placed) => placed.Content switch
     {

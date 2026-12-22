@@ -47,6 +47,7 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IAgentCommands, ShellAgentCommands>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
         services.AddSingleton<IAgentScripts, ModuleAgentScripts>();
+        services.AddSingleton<IAgentProtocolTexts>(_ => new AgentProtocolTexts(new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)));
         services.AddSingleton<IAgentScriptCatalog, ScriptApiAgentCatalog>();
         services.AddSingleton<IAgentConfirmation, DialogAgentConfirmation>();
 

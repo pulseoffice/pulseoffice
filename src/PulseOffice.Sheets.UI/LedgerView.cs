@@ -795,7 +795,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _segments.UpdateSummary(sheet);
     }
 
-    public void FocusDocument() => _grid.Focus();
+    public void FocusDocument()
+    {
+        if (!_editing.FocusOpenEditor()) _grid.Focus();
+    }
 
     public void AimDrop(Point point)
     {

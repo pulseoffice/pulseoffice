@@ -110,7 +110,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
             case ExchangePasteMode.Image when package.BytesOf(ExchangeFlavor.Png) is { } png:
                 return !Refused(workbook, sheet, services.Context.Selection) && services.Images.InsertRaster(png, Guid.NewGuid().ToString("N"), "image.png");
             case ExchangePasteMode.Native or ExchangePasteMode.Cells:
-                return PasteCells(workbook, sheet, package, request);
+                using (services.Marquee.Pasting()) return PasteCells(workbook, sheet, package, request);
             default:
                 return false;
         }

@@ -1278,9 +1278,33 @@ preview at once.
   command palette.
 - 338b-16, 338b-17: fill options glyph and page-break preview to be checked live.
 
+## Leftovers of round 342 (2026-12-22)
+- 342-15: Ctrl+click on headers or cells adding a second range needs a multi-area selection model (Ledger keeps one
+  range).
+- 342-2: a list editor inside the sort dialog, and AutoFill from the user sort lists.
+- 342-14: paste options "values and number formats", "keep source column widths", "picture" and "linked picture" need
+  new paste parts.
+- 342-7: two text columns at the left of a chart selection should become two-level categories as in Excel; now the
+  second is dropped.
+## Leftovers of round 344 (2026-12-22)
+- 344-25: placeholder size and weight are still written as direct formatting because the model copies the layout seed
+  into each placeholder paragraph; master and layout edits do not reach reopened slides. Needs placeholder text that
+  inherits from its layout (model change).
+- 344-5: a group is animated through one effect per member (With previous); a group as an animation target (PPTX spTgt
+  on the grpSp, ODP draw:g id) is not in the model.
+- 344-12: motion path direction options in the effect options; curve paths become lines when their end is dragged.
+- 344-21: the presenter preview shows the medium's state and time, not its frames.
+- 344-7: ink is not offered to be kept on the slides at the end of the show.
+## Leftovers of round 345 (2026-12-22)
+- Markdown import and export for Folio (345-8): no reader or writer exists; a missing feature, not a defect.
+- Macro editor language combo (345-4): recheck live with a real keyboard whether Return in the open list closes it.
+- Ledger range pasted into Deck (345-17): ids of the first column seen left aligned; not reproduced from the code,
+  recheck live after the column-width fix.
+- JavaScript macros: a timeout or memory stop reports position 1:1, since Jint gives no location without debug mode.
+
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 4 (rounds 338-341, 2026-12-22). Next release after 20.
+rule 2-quater): 8 (rounds 338-345, 2026-12-22). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.

@@ -176,7 +176,9 @@ Central package management in `Directory.Packages.props`: **versions are never w
    contextual projections of a single command registry.
 9. **External data**: generic ODBC plus four native drivers (SQL Server, PostgreSQL, MySQL, SQLite), one per
    project; Oracle only via ODBC, because the Oracle driver has a GPL-incompatible license (2026-11-02). Credentials
-   never enter the document: they live in the operating system's store.
+   never enter the document nor any file of ours: they live in the operating system's store. The former option to keep
+   a connection password in clear text in the connections file was removed (round 345, 2026-12-22); a password found
+   in an older connections file is moved to the system store when the file is read.
 10. **Cross-app objects**: charts, images, shapes, tables and sheet ranges are
     `EmbeddedObject`, belong to no module, and are exchanged **only** via `PulseOffice.Exchange`
     (since 2026-10-16): a neutral `ExchangePackage` (objects or sheet range + native JSON, ODF, OOXML,

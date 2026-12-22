@@ -95,6 +95,8 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
     {
         var sidebar = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") }.Sized(Grid.WidthProperty, m => NavigationWidth * m.DialogScale);
         var searchBox = SearchBox();
+        Avalonia.Input.KeyboardNavigation.SetTabNavigation(_navigation, Avalonia.Input.KeyboardNavigationMode.Once);
+        _navigation.KeyDown += OnNavigationKey;
         var navigation = new ScrollViewer
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
@@ -216,8 +218,27 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
                 moduleCaption = true;
             }
 
-            _navigation.Children.Add(NavigationItem(page));
+            var item = NavigationItem(page);
+            _navigation.Children.Add(item);
+            if (page.Id == _pageId) Avalonia.Input.KeyboardNavigation.SetTabOnceActiveElement(_navigation, item);
         }
+    }
+
+    private void OnNavigationKey(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        var step = e.Key switch
+        {
+            Avalonia.Input.Key.Down => 1,
+            Avalonia.Input.Key.Up => -1,
+            _ => 0,
+        };
+        if (step == 0 || _pages.Count == 0) return;
+        var index = _pages.ToList().FindIndex(page => page.Id == _pageId);
+        var next = Math.Clamp(index + step, 0, _pages.Count - 1);
+        e.Handled = true;
+        if (next == index) return;
+        Select(_pages[next].Id);
+        _navigation.Children.OfType<Button>().FirstOrDefault(button => button.Classes.Contains("selected"))?.Focus(Avalonia.Input.NavigationMethod.Directional);
     }
 
     private Button NavigationItem(SettingsPage page)

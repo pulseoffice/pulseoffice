@@ -280,6 +280,9 @@ internal sealed class LedgerCellWriter(
             undo: () => owner.SetArrayFormula(anchor, area, formula)));
     }
 
+    private static bool LooksNumeric(string text) =>
+        text.Trim() is { Length: > 0 } trimmed && trimmed.All(character => char.IsAsciiDigit(character) || character is '/' or '-' or '.' or ',' or ' ');
+
     private Cell Entered(Cell previous, string text, Worksheet sheet, CellAddress address)
     {
         var input = Inputs.Recognize(text);
@@ -291,7 +294,7 @@ internal sealed class LedgerCellWriter(
     }
 
     private string Corrected(string text, Worksheet sheet, CellAddress address) =>
-        autoCorrect is { } corrector && autoCorrectSettings is { Enabled: true } settings
+        !LooksNumeric(text) && autoCorrect is { } corrector && autoCorrectSettings is { Enabled: true } settings
             ? corrector.Apply(text, settings.Options with
             {
                 Language = TextLanguage(sheet, address),

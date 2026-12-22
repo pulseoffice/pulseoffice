@@ -38,13 +38,17 @@ internal sealed class GridObjectPainter(
         foreach (var placed in ordering.Drawn(sheet))
         {
             var bounds = viewport.BoundsOf(placed);
+            var shown = false;
 
-            var clip = viewport.ObjectClip(placed);
-            if (!bounds.Intersects(clip)) continue;
+            foreach (var (paneBounds, clip) in viewport.ObjectPanes(placed))
+            {
+                shown = true;
+                using (context.PushClip(clip))
+                using (viewport.Unmirrored(context, paneBounds))
+                    PaintContent(context, Previewed(placed, gesture), paneBounds, gesture);
+            }
 
-            using (context.PushClip(clip))
-            using (viewport.Unmirrored(context, bounds))
-                PaintContent(context, Previewed(placed, gesture), bounds, gesture);
+            if (!shown) continue;
 
             if (!objects.Contains(placed)) continue;
 

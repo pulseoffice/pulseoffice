@@ -40,12 +40,19 @@ public sealed class PasteOptionsButton : Button
     {
         base.OnAttachedToVisualTree(e);
         _offer.Changed += OnOfferChanged;
+        _tracker.Tick += OnTrack;
         Follow();
     }
+
+    private void OnTrack(object? sender, EventArgs e) => Settle();
+
+    private readonly Avalonia.Threading.DispatcherTimer _tracker = new() { Interval = TimeSpan.FromMilliseconds(120) };
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _offer.Changed -= OnOfferChanged;
+        _tracker.Tick -= OnTrack;
+        _tracker.Stop();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -66,11 +73,16 @@ public sealed class PasteOptionsButton : Button
         IsVisible = _offer.IsOffered;
         if (!IsVisible) _flyout.Hide();
         Settle();
+        _tracker.IsEnabled = IsVisible && _offer.Place is not null;
     }
 
     private void Settle()
     {
-        var spot = IsVisible && _offer.Place is { } place && Parent is Visual parent
+        var current = IsVisible ? _offer.Place : null;
+        var inView = current is null || current.Bounds.Intersects(new Rect(current.Host.Bounds.Size));
+        Opacity = inView ? 1 : 0;
+        IsHitTestVisible = inView;
+        var spot = current is { } place && Parent is Visual parent
             ? place.Host.TranslatePoint(place.Bounds.BottomRight, parent)
             : null;
         if (spot is not { } at || Parent is not Control area)

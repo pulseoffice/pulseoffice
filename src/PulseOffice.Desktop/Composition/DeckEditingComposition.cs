@@ -182,6 +182,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.IMediaStarts, PulseOffice.Presentations.MediaStarts>();
         services.AddSingleton<PulseOffice.Presentations.UI.IMediaLengths, PulseOffice.Presentations.UI.MediaLengths>();
         services.AddSingleton<PulseOffice.Presentations.UI.IMediaFirstLook, PulseOffice.Presentations.UI.MediaFirstLook>();
+        services.AddSingleton<PulseOffice.Presentations.UI.IDeckPosterFill, PulseOffice.Presentations.UI.DeckPosterFill>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckMediaStarts, PulseOffice.Presentations.UI.DeckMediaStarts>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMediaPlaybackCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckLinkCommands>();

@@ -83,7 +83,7 @@ public interface ISpellChecker
 }
 
 public sealed class SpellChecker(
-    ISpellDictionaryProvider dictionaries, IUserDictionary user, IWordTokenizer tokenizer) : ISpellChecker
+    ISpellDictionaryProvider dictionaries, IUserDictionary user, IWordTokenizer tokenizer, IWordScripts scripts) : ISpellChecker
 {
     public const int MaximumSuggestedMistakes = 64;
 
@@ -101,7 +101,7 @@ public sealed class SpellChecker(
 
         foreach (var word in tokenizer.Words(text))
         {
-            if (Known(dictionary, word.Text)) continue;
+            if (!scripts.Covers(language, word.Text) || Known(dictionary, word.Text)) continue;
 
             var offered = suggestions > 0 && suggested < MaximumSuggestedMistakes;
             if (offered) suggested++;
@@ -118,7 +118,7 @@ public sealed class SpellChecker(
     {
         ArgumentNullException.ThrowIfNull(language);
 
-        return dictionaries.For(language) is not { } dictionary || Known(dictionary, word);
+        return dictionaries.For(language) is not { } dictionary || !scripts.Covers(language, word) || Known(dictionary, word);
     }
 
     private bool Known(ISpellDictionary dictionary, string word)

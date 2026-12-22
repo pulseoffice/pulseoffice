@@ -20,12 +20,14 @@ internal interface IOdfStyleSink
 internal sealed class ParagraphStyleBuilder(OdfUnits units, OdfTextFrameWriter frames) : OdfXml
 {
     private readonly OdfTabStops _tabs = new();
+    private readonly OdfColorRoles _roles = new();
 
     public XElement Build(string name, TextParagraph paragraph, ITextTheme theme, bool indentedByList)
     {
         var text = new XElement(Style + "text-properties",
             new XAttribute(Fo + "font-size", units.Pt(paragraph.FontSize)),
             new XAttribute(Fo + "color", units.Hex(paragraph.Color ?? theme.Resolve(paragraph.ColorRole ?? ColorRole.Text))),
+            _roles.Write(paragraph.Color, paragraph.ColorRole),
             new XAttribute(Style + "font-name", paragraph.MajorFont ? theme.MajorFont : theme.MinorFont));
         text.Add(new XAttribute(Fo + "font-weight", paragraph.Bold ? "bold" : "normal"));
         text.Add(new XAttribute(Fo + "font-style", paragraph.Italic ? "italic" : "normal"));
@@ -56,11 +58,14 @@ internal sealed class SpanStyleBuilder(OdfUnits units, OdfLanguageCodec language
     {
     }
 
+    private readonly OdfColorRoles _roles = new();
+
     public XElement Build(string name, TextRun run, ITextTheme theme)
     {
         var text = new XElement(Style + "text-properties",
             new XAttribute(Fo + "font-size", units.Pt(run.FontSize ?? 18)),
             new XAttribute(Fo + "color", units.Hex(run.Color ?? theme.Resolve(run.ColorRole ?? ColorRole.Text))),
+            _roles.Write(run.Color, run.ColorRole),
             new XAttribute(Style + "font-name", run.Font ?? (run.MajorFont ? theme.MajorFont : theme.MinorFont)));
 
         foreach (var attribute in Effects(run)) text.Add(attribute);

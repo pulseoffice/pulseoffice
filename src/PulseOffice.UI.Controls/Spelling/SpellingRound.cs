@@ -60,7 +60,8 @@ public sealed class SpellingLanguagePicker(
     ISpellDictionaryProvider dictionaries,
     IDictionaryNotice notice,
     ILanguagePrompt prompt,
-    IDictionaryLanguageNames choices) : ISpellingLanguagePicker
+    IDictionaryLanguageNames choices,
+    PulseOffice.Localization.IInterfaceCulture culture) : ISpellingLanguagePicker
 {
     public Task<string?> PickAsync(LanguageTag current, string titleKey, CancellationToken ct) => Offer(current, titleKey, null, ct);
 
@@ -79,12 +80,13 @@ public sealed class SpellingLanguagePicker(
             return null;
         }
 
-        var names = available.Select(tag => tag.Canonical).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToList();
-        var index = names.IndexOf(current.Canonical) is var exact and >= 0
+        var byName = StringComparer.Create(culture.Culture, System.Globalization.CompareOptions.IgnoreCase);
+        List<DictionaryLanguage> offered = [.. available.Select(tag => tag.Canonical).Distinct(StringComparer.Ordinal).Select(choices.For)
+            .OrderBy(choice => choice.Name, byName).ThenBy(choice => choice.Code, StringComparer.Ordinal)];
+        var index = offered.FindIndex(choice => choice.Code == current.Canonical) is var exact and >= 0
             ? exact
-            : names.FindIndex(name => LanguageTag.Parse(name).Matches(current));
+            : offered.FindIndex(choice => LanguageTag.Parse(choice.Code).Matches(current));
 
-        List<DictionaryLanguage> offered = [.. names.Select(choices.For)];
         if (extra is not null) offered.Add(extra);
         var choice = await prompt.AskAsync(offered, Math.Max(0, index), titleKey, ct).ConfigureAwait(true);
         return choice is { } picked ? offered[Math.Clamp(picked, 0, offered.Count - 1)].Code : null;

@@ -205,7 +205,7 @@ public sealed class SlideRenderer : ISlideRenderer
             target.Y + element.Bounds.Top.Value * scale,
             element.Bounds.Width.Value * scale,
             element.Bounds.Height.Value * scale);
-        var placement = new ElementPlacement(bounds, scale);
+        var placement = new ElementPlacement(bounds, scale, target.Size);
 
         using var opacity = visual.IsIdentity ? default : context.PushOpacity(visual.Opacity);
         using var animation = visual.IsIdentity ? default : context.PushTransform(placement.Animated(visual));
@@ -274,14 +274,14 @@ public sealed class SlideRenderer : ISlideRenderer
     private PulseOffice.Text.Rich.RichText Isolated(TextElement element, HashSet<int> shown, Theme theme) =>
         _iteration.Reveal(element.Text, new TextReveal(TextIterationUnit.Paragraph, false, false, 0, 0, Layer: shown), theme);
 
-    private readonly record struct ElementPlacement(Rect Bounds, double Scale)
+    private readonly record struct ElementPlacement(Rect Bounds, double Scale, Size Slide = default)
     {
         public Matrix Animated(ElementVisual visual) => Animated(visual, Bounds.Center);
 
         public Matrix Animated(ElementVisual visual, Point centre)
         {
-            var dx = visual.OffsetX * Scale;
-            var dy = visual.OffsetY * Scale;
+            var dx = visual.OffsetX * Scale + visual.SlideShiftX * Slide.Width;
+            var dy = visual.OffsetY * Scale + visual.SlideShiftY * Slide.Height;
             if (visual.Scale == 1) return Matrix.CreateTranslation(dx, dy);
 
             return Matrix.CreateTranslation(-centre.X, -centre.Y)

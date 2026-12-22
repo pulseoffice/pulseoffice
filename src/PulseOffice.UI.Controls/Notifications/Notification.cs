@@ -45,6 +45,8 @@ public sealed record Notification(string Message, NotificationSeverity Severity,
 {
     public bool IsProminent => Severity != NotificationSeverity.Info;
 
+    public bool Succeeded { get; init; }
+
     public bool SameAs(Notification other) =>
         Severity == other.Severity && string.Equals(Message, other.Message, StringComparison.Ordinal);
 }

@@ -21,6 +21,8 @@ public interface IConditionalRuleCatalog
 
     IReadOnlyList<string> BarColors { get; }
 
+    string NegativeBarColor { get; }
+
     IReadOnlyList<ConditionOperator> Operators(ConditionalRuleKind kind);
 
     ConditionalRuleKind KindOf(ConditionalRule rule);
@@ -64,6 +66,8 @@ public sealed class ConditionalRuleCatalog : IConditionalRuleCatalog
     ];
 
     public IReadOnlyList<string> BarColors { get; } = ["#638EC6", "#63C384", "#FF555A", "#FFB628", "#008AEF", "#D6007B"];
+
+    public string NegativeBarColor => "#FF0000";
 
     public IReadOnlyList<ConditionOperator> Operators(ConditionalRuleKind kind) => kind switch
     {

@@ -89,6 +89,7 @@ public static class SheetsEngineServiceCollectionExtensions
         services.TryAddSingleton<INameAnchoring, ActiveCellNameAnchoring>();
         services.TryAddSingleton<Evaluator>();
         services.TryAddSingleton<PulseOffice.Sheets.Formatting.IFormatKindClassifier, PulseOffice.Sheets.Formatting.FormatKindClassifier>();
+        services.TryAddSingleton<PulseOffice.Sheets.Formatting.ILocaleFormatCodes, PulseOffice.Sheets.Formatting.LocaleFormatCodes>();
         services.TryAddSingleton<PulseOffice.Sheets.Formatting.IFormatHints, PulseOffice.Sheets.Formatting.FormatHints>();
         services.TryAddSingleton<Formats.IFunctionFormatRules, Formats.FunctionFormatRules>();
         services.TryAddSingleton<Formats.IFormulaFormatInference, Formats.FormulaFormatInference>();

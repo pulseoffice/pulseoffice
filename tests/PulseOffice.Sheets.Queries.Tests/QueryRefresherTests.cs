@@ -509,55 +509,39 @@ public class ConnessioniInChiaroTests : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private static ConnectionDescriptor Descrittore(bool inFile) => new()
+    private static ConnectionDescriptor Descrittore() => new()
     {
         Id = "magazzino",
         DisplayName = "Magazzino",
         Provider = DatabaseProviderKind.PostgreSql,
         ConnectionString = "Host=127.0.0.1;Database=shop",
         UserName = "gogosql",
-        SecretInFile = inFile,
     };
 
     [Fact]
-    public async Task ScegliendoIlFileLaPasswordCiFinisceDavvero()
+    public async Task Round345_the_password_never_goes_into_the_file()
     {
         var directory = new FileConnectionDirectory(_path, _credentials);
-        await directory.SaveAsync(Descrittore(inFile: true), "GoGoSql2026", TestContext.Current.CancellationToken);
-
-        var contenuto = await File.ReadAllTextAsync(_path, TestContext.Current.CancellationToken);
-
-        Assert.Contains("GoGoSql2026", contenuto, StringComparison.Ordinal);
-        Assert.Empty(_credentials.Secrets);
-
-        var riletta = new FileConnectionDirectory(_path, _credentials).Find("magazzino");
-
-        Assert.True(riletta!.SecretInFile);
-        Assert.Equal("GoGoSql2026", riletta.InsecureSecret);
-    }
-
-    [Fact]
-    public async Task SalvandoDiNuovoSenzaRiscrivereLaPasswordNonLaPerde()
-    {
-        var directory = new FileConnectionDirectory(_path, _credentials);
-        await directory.SaveAsync(Descrittore(inFile: true), "GoGoSql2026", TestContext.Current.CancellationToken);
-        await directory.SaveAsync(Descrittore(inFile: true), null, TestContext.Current.CancellationToken);
-
-        Assert.Equal("GoGoSql2026", directory.Find("magazzino")!.InsecureSecret);
-    }
-
-    [Fact]
-    public async Task TogliendoLaSceltaLaPasswordTornaNelPortachiavi()
-    {
-        var directory = new FileConnectionDirectory(_path, _credentials);
-        await directory.SaveAsync(Descrittore(inFile: true), "GoGoSql2026", TestContext.Current.CancellationToken);
-        await directory.SaveAsync(Descrittore(inFile: false), "GoGoSql2026", TestContext.Current.CancellationToken);
+        await directory.SaveAsync(Descrittore(), "GoGoSql2026", TestContext.Current.CancellationToken);
 
         var contenuto = await File.ReadAllTextAsync(_path, TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain("GoGoSql2026", contenuto, StringComparison.Ordinal);
         Assert.Equal("GoGoSql2026", _credentials.Secrets["magazzino"]);
-        Assert.Null(directory.Find("magazzino")!.InsecureSecret);
     }
 
+    [Fact]
+    public async Task Round345_a_clear_password_of_an_older_file_moves_to_the_system_store()
+    {
+        await File.WriteAllTextAsync(_path,
+            """[{"id":"magazzino","name":"Magazzino","provider":"PostgreSql","connectionString":"Host=db","password":"GoGoSql2026"}]""",
+            TestContext.Current.CancellationToken);
+
+        var directory = new FileConnectionDirectory(_path, _credentials);
+        await directory.Migration;
+
+        Assert.Equal("GoGoSql2026", _credentials.Secrets["magazzino"]);
+        Assert.Null(directory.Find("magazzino")!.InsecureSecret);
+        Assert.DoesNotContain("GoGoSql2026", await File.ReadAllTextAsync(_path, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
 }

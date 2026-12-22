@@ -15,32 +15,6 @@ public sealed record SortKey(int ColumnOffset, bool Ascending = true)
     public bool Natural { get; init; }
 }
 
-public interface ISortLists
-{
-    IReadOnlyList<IReadOnlyList<string>> All { get; }
-
-    IReadOnlyList<string>? ContainingAll(IEnumerable<string> values);
-}
-
-public sealed class SortLists(IReadOnlyList<IReadOnlyList<string>>? lists = null, ISpreadsheetLocale? locale = null) : ISortLists
-{
-    public IReadOnlyList<IReadOnlyList<string>> All { get; } = lists ?? [];
-
-    private readonly ISpreadsheetLocale? _locale = locale;
-
-    public IReadOnlyList<string>? ContainingAll(IEnumerable<string> values)
-    {
-        ArgumentNullException.ThrowIfNull(values);
-
-        var wanted = values.Where(value => value.Length > 0).ToList();
-        if (wanted.Count == 0) return null;
-        var compare = (_locale?.Culture ?? CultureInfo.CurrentCulture).CompareInfo;
-
-        return All.FirstOrDefault(list =>
-            wanted.All(value => list.Any(item => compare.Compare(item, value, CompareOptions.IgnoreCase) == 0)));
-    }
-}
-
 public interface ISheetSort
 {
     void Sort(

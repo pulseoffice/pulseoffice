@@ -176,8 +176,9 @@ public sealed class FolioSpellingCommands(
             LanguageScope.Paragraph => Paragraphs(editor),
             _ => Body(editor),
         };
-        if (range.IsCollapsed && scope != LanguageScope.All) editor.Format(new CharacterProperties { Language = chosen });
-        else editor.Apply((documents, target) =>
+        var applied = range.IsCollapsed && scope != LanguageScope.All
+            ? editor.Format(new CharacterProperties { Language = chosen })
+            : editor.Apply((documents, target) =>
         {
             using var transaction = editor.History.BeginTransaction("language");
             if (scope == LanguageScope.All && chosen != FolioLanguages.NoProofing)
@@ -188,6 +189,7 @@ public sealed class FolioSpellingCommands(
             }
             if (!target.IsCollapsed) documents.MapRuns(editor.Document, editor.History, target, "language", run => run with { Language = chosen });
         }, range);
+        if (!applied) return;
         editor.Refresh();
         status.Report(texts.Format("folio.language.set", chosen == FolioLanguages.NoProofing ? texts["folio.language.none"] : dictionaryLanguages.For(chosen).Name));
     }

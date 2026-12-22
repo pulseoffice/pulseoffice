@@ -99,7 +99,7 @@ public sealed class AnimationPresetThumbnail : UserControl
         Content = new Border { Width = size.Width, Height = size.Height, ClipToBounds = true, Child = _actor }
             .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
-        ShowAt(1);
+        ShowRest();
         PointerEntered += (_, _) => Play();
         PointerExited += (_, _) => Stop();
         DetachedFromVisualTree += (_, _) => Stop();
@@ -111,9 +111,13 @@ public sealed class AnimationPresetThumbnail : UserControl
 
     public PresetPreviewFrame Frame { get; private set; } = PresetPreviewFrame.Rest;
 
-    public void ShowAt(double progress)
+    public void ShowRest() => Show(_preview.Resting(_choice.Category, _choice.Preset));
+
+    public void ShowAt(double progress) => Show(_preview.At(_choice.Category, _choice.Preset, progress));
+
+    private void Show(PresetPreviewFrame frame)
     {
-        Frame = _preview.At(_choice.Category, _choice.Preset, progress);
+        Frame = frame;
         _actor.Opacity = Math.Clamp(Frame.Opacity, 0, 1);
         _actor.RenderTransform = new TransformGroup
         {
@@ -147,7 +151,7 @@ public sealed class AnimationPresetThumbnail : UserControl
         if (_timer is null) return;
         _timer.Stop();
         _timer = null;
-        ShowAt(1);
+        ShowRest();
     }
 }
 

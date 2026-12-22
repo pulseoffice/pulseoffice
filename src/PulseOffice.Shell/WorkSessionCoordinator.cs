@@ -117,6 +117,7 @@ public sealed class WorkSessionCoordinator(
     ISettingsService settings,
     IStatusBarService status,
     ITextCatalog texts,
+    IWorkSessionRecorder recorder,
     ILogger<WorkSessionCoordinator> logger) : IWorkSessions, IQuitListener
 {
     private bool _recordedAtQuit;
@@ -125,6 +126,7 @@ public sealed class WorkSessionCoordinator(
     {
         if (_recordedAtQuit) return;
         _recordedAtQuit = true;
+        recorder.Stop();
         RecordLast();
     }
 
@@ -139,7 +141,20 @@ public sealed class WorkSessionCoordinator(
 
     public async Task OfferLastAsync(bool startupOpenedFiles, CancellationToken ct = default)
     {
-        var last = store.Last.Where(files.Exists).ToList();
+        try
+        {
+            await OfferAsync(startupOpenedFiles, ct).ConfigureAwait(true);
+        }
+        finally
+        {
+            recorder.Start();
+        }
+    }
+
+    private async Task OfferAsync(bool startupOpenedFiles, CancellationToken ct)
+    {
+        var already = open.Current().ToHashSet(StringComparer.Ordinal);
+        var last = store.Last.Where(files.Exists).Where(path => !already.Contains(path)).ToList();
         if (last.Count == 0 || startupOpenedFiles) return;
         var mode = settings.Get<string>(WorkSessionSettingKeys.Reopen);
         if (mode == WorkSessionSettingKeys.Never) return;

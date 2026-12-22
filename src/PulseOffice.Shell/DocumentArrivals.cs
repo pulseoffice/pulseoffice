@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.Logging;
+using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Notifications;
 
 namespace PulseOffice.Shell;
 
@@ -22,8 +24,12 @@ public interface IDocumentArrivals
     void AcceptDrops(Window window);
 }
 
-public sealed class DocumentArrivals(IDocumentOpenRouter router, TimeProvider time, ILogger<DocumentArrivals> logger) : IDocumentArrivals, IDisposable
+public sealed class DocumentArrivals(
+    IDocumentOpenRouter router, TimeProvider time, INotificationCenter notifications, ITextCatalog texts, ILogger<DocumentArrivals> logger)
+    : IDocumentArrivals, IDisposable
 {
+    private readonly List<string> _refusedAtStartup = [];
+
     private readonly SemaphoreSlim _sequence = new(1, 1);
 
     private readonly HashSet<string> _startup = new(StringComparer.Ordinal);
@@ -36,7 +42,9 @@ public sealed class DocumentArrivals(IDocumentOpenRouter router, TimeProvider ti
 
     public void ExpectStartup(IEnumerable<string?> candidates)
     {
-        foreach (var path in Openable(candidates)) _startup.Add(path);
+        var arguments = candidates.ToList();
+        foreach (var path in Openable(arguments)) _startup.Add(path);
+        _refusedAtStartup.AddRange(Refused(arguments));
     }
 
     public bool StartupPending => _startup.Count > 0;
@@ -47,6 +55,8 @@ public sealed class DocumentArrivals(IDocumentOpenRouter router, TimeProvider ti
         _startup.Clear();
         foreach (var path in pending) _deliveredAtStartup.Add(path);
         _startupDeliveredAt = time.GetTimestamp();
+        Report(_refusedAtStartup);
+        _refusedAtStartup.Clear();
         return OpenPathsAsync(pending, ct);
     }
 
@@ -64,16 +74,39 @@ public sealed class DocumentArrivals(IDocumentOpenRouter router, TimeProvider ti
             .Distinct(StringComparer.Ordinal)];
     }
 
+    private IEnumerable<string> Refused(IEnumerable<string?> candidates) =>
+        candidates.OfType<string>()
+            .Where(candidate => candidate.Length > 0 && !candidate.StartsWith('-'))
+            .Select(Path.GetFullPath)
+            .Where(path => !File.Exists(path) || !router.CanOpen(path))
+            .Distinct(StringComparer.Ordinal);
+
+    private void Report(IEnumerable<string> refused)
+    {
+        foreach (var path in refused)
+        {
+            var missing = !File.Exists(path);
+            logger.LogWarning("Arrived document {Path} not opened: {Reason}", path, missing ? "file not found" : "unsupported file type");
+            notifications.Post(new Notification(
+                texts.Format(missing ? "shell.arrivals.missing" : "shell.arrivals.unsupported", Path.GetFileName(path)),
+                NotificationSeverity.Warning));
+        }
+    }
+
     public async Task OpenAsync(IEnumerable<string?> candidates, CancellationToken ct = default)
     {
-        var paths = Openable(candidates);
+        var arguments = candidates.ToList();
+        Report(Refused(arguments));
+        var paths = Openable(arguments);
         foreach (var path in paths) _startup.Remove(path);
         await OpenPathsAsync(paths, ct).ConfigureAwait(true);
     }
 
     public Task OpenActivatedAsync(IEnumerable<string?> candidates, CancellationToken ct = default)
     {
-        var paths = Openable(candidates);
+        var arguments = candidates.ToList();
+        Report(Refused(arguments));
+        var paths = Openable(arguments);
         if (time.GetElapsedTime(_startupDeliveredAt) > RepeatedStartupDelivery) _deliveredAtStartup.Clear();
         return OpenAsync(paths.Where(path => !_deliveredAtStartup.Remove(path)).ToList(), ct);
     }
@@ -94,6 +127,7 @@ public sealed class DocumentArrivals(IDocumentOpenRouter router, TimeProvider ti
                 catch (Exception failure) when (failure is not OutOfMemoryException and not OperationCanceledException)
                 {
                     logger.LogError(failure, "Opening arrived document {Path} failed", path);
+                    notifications.Post(new Notification(texts.Format("shell.arrivals.failed", Path.GetFileName(path)), NotificationSeverity.Error));
                 }
             }
         }

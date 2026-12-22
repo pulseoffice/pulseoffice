@@ -6,8 +6,10 @@ namespace PulseOffice.Sheets.Engine.Operations;
 
 public sealed record ChartSelectionLayout(CellRange Range, bool FirstRowIsHeader, bool FirstColumnIsCategory, bool SeriesInColumns)
 {
+    public int LabelLanes { get; init; }
+
     public int SeriesCount => SeriesInColumns
-        ? Range.ColumnCount - (FirstColumnIsCategory ? 1 : 0)
+        ? Range.ColumnCount - (FirstColumnIsCategory ? 1 : 0) - LabelLanes
         : Range.RowCount - (FirstRowIsHeader ? 1 : 0);
 
     public ChartSelectionLayout For(ChartType type) =>
@@ -40,7 +42,19 @@ public sealed class ChartSelectionShape(ISheetRegions regions) : IChartSelection
         var categories = range.ColumnCount > 1 && (corner || Labels(sheet, range.Start.Row + (header ? 1 : 0), range.End.Row, range.Start.Column, range.Start.Column));
         var dataRows = range.RowCount - (header ? 1 : 0);
         var dataColumns = range.ColumnCount - (categories ? 1 : 0);
-        return new ChartSelectionLayout(range, header, categories, dataRows >= dataColumns);
+        var inColumns = dataRows >= dataColumns;
+        return new ChartSelectionLayout(range, header, categories, inColumns)
+        {
+            LabelLanes = categories && inColumns ? LabelLanes(sheet, range, header) : 0,
+        };
+    }
+
+    private static int LabelLanes(Worksheet sheet, CellRange range, bool header)
+    {
+        var top = range.Start.Row + (header ? 1 : 0);
+        var lanes = 0;
+        for (var column = range.Start.Column + 1; column < range.End.Column && Labels(sheet, top, range.End.Row, column, column); column++) lanes++;
+        return lanes;
     }
 
     private static bool Labels(Worksheet sheet, int top, int bottom, int left, int right)

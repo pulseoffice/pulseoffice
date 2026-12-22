@@ -1,4 +1,5 @@
 using PulseOffice.Foundation.Units;
+using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations;
 
@@ -34,7 +35,7 @@ public sealed class SlideGroupEditing(ISlideGroupUnits units) : ISlideGroupEditi
         ArgumentNullException.ThrowIfNull(slide);
         ArgumentNullException.ThrowIfNull(selection);
         var members = new List<string>();
-        foreach (var element in selection.Where(element => slide.Find(element.Id) is not null).OrderBy(element => element.ZOrder))
+        foreach (var element in selection.Where(element => slide.Find(element.Id) is { } found && !IsPlaceholder(found)).OrderBy(element => element.ZOrder))
         {
             var unit = units.UnitGroup(slide, element.Id, openGroupId)?.Id ?? element.Id;
             if (!members.Contains(unit, StringComparer.Ordinal)) members.Add(unit);
@@ -45,6 +46,9 @@ public sealed class SlideGroupEditing(ISlideGroupUnits units) : ISlideGroupEditi
         result.Add(created);
         return result;
     }
+
+    private static bool IsPlaceholder(SlideElement element) =>
+        element is TextElement { Text.Role: not PlaceholderRole.Free };
 
     public IReadOnlyList<SlideGroup> Dissolve(Slide slide, SlideGroup group)
     {

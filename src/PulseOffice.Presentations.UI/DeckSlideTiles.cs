@@ -10,8 +10,14 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class SlideTile(Slide slide, Border frame, Border edge, TextBlock number, PulseOffice.UI.Controls.Panels.ViewportDeferredHost picture)
+internal sealed class SlideTile(Slide slide, Border frame, Border edge, TextBlock number, PulseOffice.UI.Controls.Panels.ViewportDeferredHost picture, TextBlock motion, TextBlock timing, Border veil)
 {
+    public TextBlock Motion => motion;
+
+    public TextBlock Timing => timing;
+
+    public Border Veil => veil;
+
     public Slide Slide => slide;
 
     public Border Frame => frame;
@@ -51,19 +57,26 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
             Text = (index + 1).ToString(CultureInfo.CurrentCulture),
             TextAlignment = TextAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            TextDecorations = slide.Hidden ? _decorations.Strikethrough() : null,
         }
-            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
-            .Sized(TextBlock.WidthProperty, m => Math.Ceiling(digits * m.FontSizeSmall * DigitShare))
-            .Sized(TextBlock.MarginProperty, m => new Thickness(0, 2, m.SpacingSmall, 0));
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
 
         SlideTile? tile = null;
         var deferred = new PulseOffice.UI.Controls.Panels.ViewportDeferredHost(() => Picture(tile!), (double)deck.Size.Height.Value / deck.Size.Width.Value);
-        var edge = new Border { Child = deferred, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Top };
+        var veil = new Border { Opacity = VeilOpacity, IsHitTestVisible = false }.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
+        var motion = new TextBlock { Text = "\u2605", TextAlignment = TextAlignment.Right }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        var timing = new TextBlock { TextAlignment = TextAlignment.Right }
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1)
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        var marks = new StackPanel { Children = { number, motion, timing } }
+            .Sized(StackPanel.WidthProperty, m => Math.Max(Math.Ceiling(digits * m.FontSizeSmall * DigitShare), m.FontSizeSmall * 2.4))
+            .Sized(StackPanel.MarginProperty, m => new Thickness(0, 2, m.SpacingSmall, 0));
+        var edge = new Border { Child = new Panel { Children = { deferred, veil } }, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Top };
 
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         Grid.SetColumn(edge, 1);
-        row.Children.Add(number);
+        row.Children.Add(marks);
         row.Children.Add(edge);
 
         var frame = new Border
@@ -74,7 +87,7 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
         }
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall / 2))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
-        tile = new SlideTile(slide, frame, edge, number, deferred);
+        tile = new SlideTile(slide, frame, edge, number, deferred, motion, timing, veil);
         Mark(tile);
         return tile;
     }
@@ -97,15 +110,7 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
         };
         thumb.Show(slide);
         tile.RealizedThumb = thumb;
-        if (!slide.Hidden) return thumb;
-        return new Panel
-        {
-            Children =
-            {
-                thumb,
-                new Border { Opacity = VeilOpacity, IsHitTestVisible = false }.Themed(Border.BackgroundProperty, Palette.Keys.Surface),
-            },
-        };
+        return thumb;
     }
 
     public void Mark(SlideTile tile)
@@ -118,6 +123,16 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
         tile.Edge.Margin = new Thickness(chosen ? 0 : 1);
         tile.Number.FontWeight = current ? FontWeight.SemiBold : FontWeight.Normal;
         tile.Number.Themed(TextBlock.ForegroundProperty, chosen ? AccentService.AccentTextKey : Palette.Keys.TextSecondary);
+        var slide = tile.Slide;
+        tile.Veil.IsVisible = slide.Hidden;
+        tile.Number.TextDecorations = slide.Hidden ? _decorations.Strikethrough() : null;
+        tile.Motion.IsVisible = !slide.Transition.IsNone || slide.Animations.Count > 0;
+        tile.Timing.IsVisible = slide.Transition.AdvancesAfterTime && slide.Transition.AdvanceAfterMs > 0;
+        if (tile.Timing.IsVisible)
+        {
+            var advance = TimeSpan.FromMilliseconds(slide.Transition.AdvanceAfterMs);
+            tile.Timing.Text = $"{(int)advance.TotalMinutes:00}:{advance.Seconds:00}";
+        }
         var chrome = state.ChromeFor(tile.Slide);
         if (tile.RealizedThumb is { } thumb && thumb.Chrome != chrome) thumb.Chrome = chrome;
     }

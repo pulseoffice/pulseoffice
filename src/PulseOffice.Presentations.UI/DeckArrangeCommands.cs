@@ -113,7 +113,7 @@ public sealed class DeckArrangeCommands : DeckCommandSet
                 if (Context.Target is { } t && t.CurrentSlide() is { } slide
                     && editing.Group(slide, t.SelectedMany(), t.Options.OpenGroup?.SlideGroupId, t.Deck.NextId()) is { } groups)
                 {
-                    var selection = t.SelectedMany().ToList();
+                    var selection = t.SelectedMany().Where(element => element is not TextElement { Text.Role: not PulseOffice.Text.Rich.PlaceholderRole.Free }).ToList();
                     t.Actions.ReplaceGroups(slide, groups, "deck.action.group");
                     t.Select(selection);
                 }

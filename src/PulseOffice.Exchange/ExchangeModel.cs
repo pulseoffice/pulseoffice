@@ -191,6 +191,8 @@ public sealed record CellRangeContent : ExchangeContent
 
     public IReadOnlyList<ExchangeMerge> Merges { get; init; } = [];
 
+    public IReadOnlyList<double> ColumnWidthsPoints { get; init; } = [];
+
     public SheetRangeLink? Source { get; init; }
 
     public bool[] CoveredCells()

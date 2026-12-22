@@ -9,11 +9,11 @@ public sealed class DeckRound80MotionTests
     public void Animation_target_names_are_localized_and_never_a_type_name()
     {
         var texts = new FakeTextCatalog();
-        texts.Add("deck.placeholder.free", "Oggetto");
+        texts.Add("deck.element.shape", "Forma {0}");
         var slide = new Slide("s1", SlideLayout.Blank);
         slide.Add(new ObjectElement { Id = "box", Content = new PulseOffice.Drawing.Shapes.ShapeObject { Id = "box", Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle } });
 
-        Assert.Equal("Oggetto", new PulseOffice.Presentations.UI.Motion.DeckElementNames(texts).Of(slide, "box"));
+        Assert.Equal("Forma 1", new PulseOffice.Presentations.UI.Motion.DeckElementNames(texts).Of(slide, "box"));
     }
 
     [Fact]

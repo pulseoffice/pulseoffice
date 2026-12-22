@@ -137,7 +137,7 @@ public sealed class SpellCheckerTests
     }
 
     private static SpellChecker Checker(ISpellDictionary? dictionary, params string[] userWords) =>
-        new(new Provider(dictionary), new UserWords(userWords), new WordTokenizer());
+        new(new Provider(dictionary), new UserWords(userWords), new WordTokenizer(), new WordScripts());
 
     [Fact]
     public void LeParoleSconosciuteDiventanoErrori()

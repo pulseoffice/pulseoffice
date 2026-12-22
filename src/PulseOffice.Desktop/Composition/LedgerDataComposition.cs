@@ -123,7 +123,12 @@ internal static class LedgerDataComposition
         services.AddSingleton<LedgerSelectionCommands>();
         services.AddSingleton<ISheetRegions, SheetRegions>();
         services.AddSingleton<PulseOffice.UI.Controls.Sorting.ISortLevelsDialog, PulseOffice.UI.Controls.Sorting.SortLevelsDialog>();
-        services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ICustomSortOrders, PulseOffice.Sheets.UI.DataDialogs.CultureSortOrders>();
+        services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.CultureSortOrders>();
+        services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ISortListText, PulseOffice.Sheets.UI.DataDialogs.SortListText>();
+        services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ICustomSortOrders>(provider => new PulseOffice.Sheets.UI.DataDialogs.UserSortOrders(
+            provider.GetRequiredService<PulseOffice.Sheets.UI.DataDialogs.CultureSortOrders>(),
+            provider.GetRequiredService<PulseOffice.Settings.ISettingsService>(),
+            provider.GetRequiredService<PulseOffice.Sheets.UI.DataDialogs.ISortListText>()));
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.IHeaderRowDetector, PulseOffice.Sheets.UI.DataDialogs.HeaderRowDetector>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ILocaleSortOrders, PulseOffice.Sheets.UI.DataDialogs.LocaleSortOrders>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.IQuickSortPlanner, PulseOffice.Sheets.UI.DataDialogs.QuickSortPlanner>();

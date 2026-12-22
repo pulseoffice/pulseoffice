@@ -32,6 +32,7 @@ public sealed class MacroWriteAccessButton : Button
     private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _tint = new() { Opacity = 0.14, IsHitTestVisible = false };
     private readonly Func<string?> _name;
+    private readonly Func<bool> _sandboxed;
     private bool _asking;
 
     protected override Type StyleKeyOverride => typeof(Button);
@@ -42,8 +43,10 @@ public sealed class MacroWriteAccessButton : Button
         Func<ScriptLanguage> language,
         Func<string> source,
         Func<string?> name,
-        Func<DesignTokens.Metrics, Thickness> padding)
+        Func<DesignTokens.Metrics, Thickness> padding,
+        Func<bool> sandboxed)
     {
+        _sandboxed = sandboxed ?? throw new ArgumentNullException(nameof(sandboxed));
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _language = language ?? throw new ArgumentNullException(nameof(language));
@@ -82,7 +85,8 @@ public sealed class MacroWriteAccessButton : Button
 
     public void Refresh()
     {
-        IsGranted = _access.IsGranted(_language(), _source());
+        IsVisible = _sandboxed();
+        IsGranted = IsVisible && _access.IsGranted(_language(), _source());
         var tone = IsGranted ? Palette.Keys.Warning : Palette.Keys.TextSecondary;
         _label.Text = IsGranted ? _texts["fileWrite.on"] : _texts["fileWrite.off"];
         _label.Themed(TextBlock.ForegroundProperty, tone);
@@ -96,7 +100,7 @@ public sealed class MacroWriteAccessButton : Button
 
     private async Task ToggleAsync()
     {
-        if (_asking) return;
+        if (_asking || !_sandboxed()) return;
         _asking = true;
 
         try

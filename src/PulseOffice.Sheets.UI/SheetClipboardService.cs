@@ -45,7 +45,7 @@ public sealed class SheetClipboardService(
             offer.Offer([.. Choices.Select(choice => new PulseOffice.UI.Controls.Exchange.PasteOption(
                 texts["ledger.pasteOption." + choice.Key], texts["ledger.pasteOption." + choice.Key + ".description"],
                 () => ledger.Receive(package, mode, choice.Request)))], 0,
-                places?.FirstOrDefault(place => place.Module == ModuleKind.Sheets)?.Current());
+                places?.FirstOrDefault(place => place.Module == ModuleKind.Sheets));
     }
 
     private bool PastesCells(ExchangePackage package, ExchangePasteMode mode) =>
@@ -56,8 +56,10 @@ public sealed class SheetClipboardService(
         ("everything", new PasteRequest { Parts = PasteParts.Everything }),
         ("formulas", new PasteRequest { Parts = PasteParts.Values | PasteParts.Formulas }),
         ("values", new PasteRequest { Parts = PasteParts.ValuesOnly }),
+        ("valuesAndFormatting", new PasteRequest { Parts = PasteParts.Values | PasteParts.Styles }),
         ("formatting", new PasteRequest { Parts = PasteParts.StylesOnly }),
         ("transpose", new PasteRequest { Parts = PasteParts.Everything, Transpose = true }),
+        ("link", new PasteRequest { Link = true }),
         ("noFormatting", new PasteRequest { Parts = PasteParts.Values | PasteParts.Formulas | PasteParts.Comments | PasteParts.Validation }),
     ];
 }

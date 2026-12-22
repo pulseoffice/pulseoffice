@@ -63,7 +63,11 @@ public sealed class XlsxWriter
                 {
                     Sheet = true,
                     Objects = sheet.Protection.AllowEditObjects ? null : true,
-                    Scenarios = true,
+                    Scenarios = sheet.Protection.AllowEditScenarios ? null : true,
+                    FormatColumns = !sheet.Protection.AllowFormatColumns,
+                    FormatRows = !sheet.Protection.AllowFormatRows,
+                    InsertHyperlinks = !sheet.Protection.AllowInsertHyperlinks,
+                    PivotTables = !sheet.Protection.AllowPivotTables,
                     FormatCells = !sheet.Protection.AllowFormatCells,
                     InsertRows = !sheet.Protection.AllowInsertRows,
                     InsertColumns = !sheet.Protection.AllowInsertColumns,

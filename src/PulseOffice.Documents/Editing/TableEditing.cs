@@ -54,7 +54,7 @@ public sealed class TableEditing(IStoryCatalog stories, IRangeDeletion deletion)
         var width = table.Rows[at.Row].Cells.Count;
         var source = table.Rows[at.Row];
         var heading = at.Row < table.HeaderRows && index >= table.HeaderRows;
-        var row = new TableRow(Enumerable.Range(0, width).Select(column => Like(document, column < source.Cells.Count && !heading ? source.Cells[column] : null)))
+        var row = new TableRow(Enumerable.Range(0, width).Select(column => Like(document, column < source.Cells.Count && !heading ? Template(table, at.Row, column) : null)))
         {
             Height = source.Height,
             MinimumHeight = source.MinimumHeight,
@@ -81,7 +81,7 @@ public sealed class TableEditing(IStoryCatalog stories, IRangeDeletion deletion)
         for (var row = 0; row < table.Rows.Count; row++)
         {
             var cells = table.Rows[row].Cells;
-            var cell = Like(document, at.Column < cells.Count ? cells[at.Column] : null);
+            var cell = Like(document, at.Column < cells.Count ? Template(table, row, at.Column) : null);
             if (index < table.Rows[row].Cells.Count && Origin(table, row, index) is { } origin && origin.Column < index)
             {
                 if (widened.Add(origin.Cell)) origin.Cell.ColumnSpan++;
@@ -256,6 +256,12 @@ public sealed class TableEditing(IStoryCatalog stories, IRangeDeletion deletion)
     private TableCell Heir(TableCell origin, int columnSpan, int rowSpan) =>
         new(origin.Content) { ColumnSpan = columnSpan, RowSpan = rowSpan, StyleName = origin.StyleName, Background = origin.Background, VerticalAlign = origin.VerticalAlign, Borders = origin.Borders, Formula = origin.Formula, Protected = origin.Protected, NumberFormat = origin.NumberFormat, TextDirection = origin.TextDirection, Padding = origin.Padding };
 
+    private TableCell Template(TableBlock table, int row, int column)
+    {
+        var cell = table.Rows[row].Cells[column];
+        return cell.Covered && Origin(table, row, column) is { } origin ? origin.Cell : cell;
+    }
+
     private TableCell Like(TextDocument document, TableCell? model)
     {
         var style = model?.Content.Blocks.OfType<ParagraphBlock>().FirstOrDefault()?.StyleName ?? DefaultStyleNames.TableContents;
@@ -266,6 +272,7 @@ public sealed class TableEditing(IStoryCatalog stories, IRangeDeletion deletion)
             VerticalAlign = model?.VerticalAlign ?? CellVerticalAlign.Top,
             TextDirection = model?.TextDirection ?? CellTextDirection.Horizontal,
             Padding = model?.Padding,
+            StyleName = model?.StyleName,
         };
     }
 }

@@ -62,7 +62,8 @@ public sealed class DeckDocumentFactory(
     PulseOffice.Document.Forms.IFormFocusOrder? focusOrder = null,
     PulseOffice.UI.Controls.Review.ICommentInPlace? commentInPlace = null,
     PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
-    ICommandRecorder? recorder = null) : IDeckDocumentFactory, IDocumentViewSource
+    ICommandRecorder? recorder = null,
+    IDeckPosterFill? posters = null) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -126,6 +127,8 @@ public sealed class DeckDocumentFactory(
             PrimarySelection = primarySelection,
             Recorder = recorder,
         };
+        if (posters is not null)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = posters.FillAsync(deck), Avalonia.Threading.DispatcherPriority.Background);
         return view;
     }
 }

@@ -42,7 +42,9 @@ wait_for_window() {
 }
 
 focus_window() {
-  local window
+  local window focused
+  focused="$(on_display xdotool getwindowfocus 2>/dev/null || true)"
+  if [[ -n "$focused" ]] && [[ "$(on_display xdotool getwindowpid "$focused" 2>/dev/null)" == "$(cat "$STATE/app.pid")" ]]; then return 0; fi
   window="$(main_window || true)"
   [[ -n "$window" ]] && on_display xdotool windowfocus --sync "$window" 2>/dev/null || true
 }

@@ -208,6 +208,8 @@ public sealed record PrintGlyphRun(string Text, double X, double Baseline, Print
 
     public double RotationDegrees { get; init; }
 
+    public bool RightToLeft { get; init; }
+
     public double Advance(int index, int length)
     {
         var total = 0.0;

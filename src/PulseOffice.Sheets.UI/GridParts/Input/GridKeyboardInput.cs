@@ -52,6 +52,8 @@ internal sealed class GridKeyboardInput(
             return true;
         }
 
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Up or Key.Down or Key.Left or Key.Right) return false;
+
         if (objects.Count > 0 && nudges.Read(PulseOffice.Foundation.Modules.ModuleKind.Sheets, e.Key, e.KeyModifiers) is { } nudge)
         {
             Nudge(nudge);

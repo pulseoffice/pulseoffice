@@ -70,6 +70,9 @@ public sealed class CustomShowsView : UserControl, IDialogContent
     private readonly TextBlock _empty;
 
     private WorkingShow? _current;
+    private readonly List<Button> _showButtons = [];
+
+    public IReadOnlyList<Button> ShowButtons => _showButtons;
 
     public CustomShowsView(
         Presentation deck, ITextCatalog texts, Motion.IDeckSlidePictures pictures, ICustomShowEditing editing, ICustomShowNaming? naming = null)
@@ -121,6 +124,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         var copyButton = TextButton(_texts["deck.customShows.copy"], CopyShow);
         var deleteButton = TextButton(_texts["deck.customShows.delete"], DeleteShow);
         var presentButton = TextButton(_texts["deck.customShows.present"], PresentShow);
+        _showButtons.AddRange([copyButton, deleteButton, presentButton]);
 
         var leftButtons = new StackPanel
         {
@@ -232,6 +236,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         _current = index >= 0 && index < _shows.Count ? _shows[index] : null;
         _editorHost.Children[0].IsVisible = _current is null;
         _editorHost.Children[1].IsVisible = _current is not null;
+        foreach (var button in _showButtons) button.IsEnabled = _current is not null;
 
         if (_current is null) return;
 

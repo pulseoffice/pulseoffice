@@ -314,7 +314,7 @@ public sealed class DeckInsertCommands(
         if (await charts.CreateAsync(NewId(), cultures.For(deck.Deck.TextLanguage), ct).ConfigureAwait(true) is not { } chart) return;
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
 
-        InsertContent(t, slide, chart, 14, 9);
+        InsertContent(t, slide, chart, 14, 9, intoPlaceholder: true);
     }
 
     private TableInsertLimits TableLimits { get; } = new(100, 30);
@@ -337,7 +337,7 @@ public sealed class DeckInsertCommands(
                 Rows = [.. Enumerable.Range(0, body).Select(_ => (IReadOnlyList<object?>)[.. Enumerable.Repeat<object?>(string.Empty, choice.Columns)])],
             },
         };
-        InsertContent(t, slide, tableLooks.Apply(table, choice.Look, choice.HeaderRow, choice.Banding), 16, 0);
+        InsertContent(t, slide, tableLooks.Apply(table, choice.Look, choice.HeaderRow, choice.Banding), 16, 0, intoPlaceholder: true);
     }
 
     private CommandDefinition Insert(string id, Func<DeckTarget, EmbeddedObject> build, double widthCm, double heightCm) =>
@@ -376,6 +376,9 @@ public sealed class DeckInsertCommands(
         t.EditText(element.Id);
     }
 
+    private static TextElement? EmptyContentPlaceholder(Slide slide) =>
+        slide.InZOrder().OfType<TextElement>().FirstOrDefault(text => text.Text.Role is PlaceholderRole.Body or PlaceholderRole.Text && text.Text.IsEmpty);
+
     private DocumentRect FreeArea(DeckTarget t, Slide slide, Twip width, Twip height) =>
         placement.Place(
             new DocumentSize(t.Deck.Size.Width, t.Deck.Size.Height),
@@ -398,12 +401,28 @@ public sealed class DeckInsertCommands(
         InsertContent(t, slide, new FormulaObject { Id = NewId(), Expression = expression, NaturalSize = FormulaObject.StandardSize }, 8, 3);
     }
 
-    private void InsertContent(DeckTarget t, Slide slide, EmbeddedObject content, double widthCm, double heightCm)
+    private void InsertContent(DeckTarget t, Slide slide, EmbeddedObject content, double widthCm, double heightCm, bool intoPlaceholder = false)
     {
         if (heightCm <= 0 && content is DataTableObject table)
             heightCm = TableMetrics.TotalHeight(table) / 72.0 * 2.54;
         var w = Twip.FromCentimeters(widthCm);
         var h = Twip.FromCentimeters(heightCm);
+
+        if (intoPlaceholder && EmptyContentPlaceholder(slide) is { } placeholder)
+        {
+            var box = placeholder.Bounds;
+            var height = content is DataTableObject ? new Twip(Math.Min(h.Value, box.Height.Value)) : box.Height;
+            var taking = new ObjectElement
+            {
+                Id = content.Id,
+                Bounds = new DocumentRect(box.Left, box.Top, box.Width, height),
+                ZOrder = placeholder.ZOrder,
+                Content = content,
+            };
+            t.Actions.ReplaceElementsWith(slide, [placeholder.Id], taking, "deck.action.insertObject");
+            t.Select([taking]);
+            return;
+        }
 
         var element = new ObjectElement
         {

@@ -2,7 +2,7 @@ using Tmds.DBus.Protocol;
 
 namespace PulseOffice.Platform.Linux;
 
-public sealed class XdgPortalFileChooser(PortalRequestNaming naming) : IPortalFileChooser
+public sealed class XdgPortalFileChooser(PortalRequestNaming naming, string? busAddress = null) : IPortalFileChooser
 {
     private const string Service = "org.freedesktop.portal.Desktop";
     private const string ObjectPath = "/org/freedesktop/portal/desktop";
@@ -21,9 +21,9 @@ public sealed class XdgPortalFileChooser(PortalRequestNaming naming) : IPortalFi
         }
     }
 
-    private static async Task<DBusConnection?> Connect()
+    private async Task<DBusConnection?> Connect()
     {
-        if (DBusAddress.Session is not { Length: > 0 } address) return null;
+        if ((busAddress ?? DBusAddress.Session) is not { Length: > 0 } address) return null;
         var connection = new DBusConnection(address);
         try
         {
@@ -37,7 +37,7 @@ public sealed class XdgPortalFileChooser(PortalRequestNaming naming) : IPortalFi
         }
     }
 
-    public bool IsAvailable => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS"));
+    public bool IsAvailable => !string.IsNullOrEmpty(busAddress ?? Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS"));
 
     public async Task<PortalOpenResult?> OpenFileAsync(PortalOpenRequest request, CancellationToken ct = default)
     {
@@ -62,15 +62,38 @@ public sealed class XdgPortalFileChooser(PortalRequestNaming naming) : IPortalFi
                 bool? writable = results.TryGetValue("writable", out var flag) ? flag.GetBool() : null;
                 return naming.Answer(response, uris, writable);
             },
+            notification => Settle(answered, notification),
+            false, ObserverFlags.EmitOnReaderFailed | ObserverFlags.EmitOnConnectionClosed, null).ConfigureAwait(false);
+        using var vanished = await connection.AddMatchAsync(new MatchRule
+            {
+                Type = MessageType.Signal,
+                Sender = "org.freedesktop.DBus",
+                Interface = "org.freedesktop.DBus",
+                Member = "NameOwnerChanged",
+                Arg0 = Service,
+            },
+            (message, _) =>
+            {
+                var reader = message.GetBodyReader();
+                reader.ReadString();
+                reader.ReadString();
+                return reader.ReadString();
+            },
             notification =>
             {
-                if (notification.Exception is { } exception) answered.TrySetException(exception);
-                else if (notification.HasValue) answered.TrySetResult(notification.Value);
+                if (notification is { HasValue: true, Value.Length: 0 }) answered.TrySetResult(null);
             },
-            true, ObserverFlags.None, null).ConfigureAwait(false);
-        await connection.CallMethodAsync(Call(connection, request, token), (message, _) => message.GetBodyReader().ReadObjectPath().ToString(), null).ConfigureAwait(false);
+            false, ObserverFlags.None, null).ConfigureAwait(false);
         using var cancelled = ct.Register(() => answered.TrySetCanceled(ct));
+        await connection.CallMethodAsync(Call(connection, request, token), (message, _) => message.GetBodyReader().ReadObjectPath().ToString(), null).ConfigureAwait(false);
         return await answered.Task.ConfigureAwait(false);
+    }
+
+    private static void Settle(TaskCompletionSource<PortalOpenResult?> answered, Notification<PortalOpenResult?> notification)
+    {
+        if (notification.HasValue) answered.TrySetResult(notification.Value);
+        else if (notification.IsCompletion && notification.Exception is { } exception) answered.TrySetException(exception);
+        else if (notification.IsCompletion) answered.TrySetResult(null);
     }
 
     private MessageBuffer Call(DBusConnection connection, PortalOpenRequest request, string token)

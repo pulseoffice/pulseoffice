@@ -611,11 +611,15 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
             return;
         }
 
-        if (!(Geometry.PanesAreSplit && Viewport.ScrollPane(Local(e), e.Delta))) Viewport.ScrollBy(e.Delta);
+        var delta = WheelDelta(e.Delta, e.KeyModifiers);
+        if (!(Geometry.PanesAreSplit && Viewport.ScrollPane(Local(e), delta))) Viewport.ScrollBy(delta);
 
         InvalidateVisual();
         e.Handled = true;
     }
+
+    internal static Vector WheelDelta(Vector delta, KeyModifiers modifiers) =>
+        modifiers.HasFlag(KeyModifiers.Shift) && delta.X == 0 ? new Vector(delta.Y, 0) : delta;
 
     protected override void OnKeyDown(KeyEventArgs e)
     {

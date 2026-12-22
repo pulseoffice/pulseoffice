@@ -4,7 +4,9 @@ using PulseOffice.Scripting.Editor;
 
 namespace PulseOffice.Agent.UI;
 
-public sealed class ScriptApiAgentCatalog(IScriptApiProvider provider) : IAgentScriptCatalog
+public sealed class ScriptApiAgentCatalog(IEnumerable<IScriptApiSection> sections, IAgentProtocolTexts texts) : IAgentScriptCatalog
 {
-    public ScriptApiCatalog Catalog => provider.Catalog;
+    private readonly ScriptApiProvider _provider = new(sections, texts.Catalog);
+
+    public ScriptApiCatalog Catalog => _provider.Catalog;
 }

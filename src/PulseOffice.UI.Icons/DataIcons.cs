@@ -21,6 +21,8 @@ public sealed class DataIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.data.random", "M4 4h16v16H4z M8 8h.01 M16 8h.01 M12 12h.01 M8 16h.01 M16 16h.01"),
         ("ledger.data.shuffle", "M4 7h4l8 10h4 M4 17h4l3-4 M16 3l4 4-4 4 M16 13l4 4-4 4"),
         ("ledger.outline.groupRows", "M4 5h16 M4 10h16 M4 15h16 M4 20h16 M21 5v15 M21 5h-3 M21 20h-3"),
+        ("ledger.outline.group", "M4 5h12 M4 10h12 M4 15h12 M4 20h12 M20 5v15 M20 5h-2 M20 20h-2"),
+        ("ledger.outline.ungroup", "M4 6h14 M4 12h14 M4 18h14 M19 9l3 3-3 3"),
         ("ledger.outline.groupColumns", "M5 4v16 M10 4v16 M15 4v16 M20 4v16 M5 21h15 M5 21v-3 M20 21v-3"),
         ("ledger.outline.ungroupRows", "M4 6h16 M4 12h16 M4 18h16 M19 3l3 3-3 3"),
         ("ledger.outline.auto", "M4 5h16 M4 11h12 M4 17h8 M20 14l2 3-2 3 M22 17h-6"),

@@ -1,3 +1,4 @@
+using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Services;
@@ -20,9 +21,11 @@ public sealed class FolioWordStatus : IFolioWordStatus
     private readonly ITextCatalog _texts;
     private readonly IStatusBarService _status;
     private readonly FolioWindowWatch _windows;
+    private readonly IBlockTree _tree;
 
-    public FolioWordStatus(IActiveFolioContext context, IStatusBarService status, IDocumentStatisticsCounter statistics, IFolioWordTally tally, ITextCatalog texts)
+    public FolioWordStatus(IActiveFolioContext context, IStatusBarService status, IDocumentStatisticsCounter statistics, IFolioWordTally tally, ITextCatalog texts, IBlockTree tree)
     {
+        _tree = tree;
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(status);
         _status = status;
@@ -50,8 +53,7 @@ public sealed class FolioWordStatus : IFolioWordStatus
             Segment.IsVisible = false;
             return;
         }
-        var story = editor.Services.Order.StoryOf(editor.Document, editor.Caret.ParagraphId);
-        var whole = _tally.Words(editor.Document, story);
+        var whole = _tally.Words(editor.Document, [.. _tree.Paragraphs(editor.Document.Body)]);
         Segment.IsVisible = true;
         Segment.Text = editor.HasSelection
             ? _texts.Format("folio.words.selected", _statistics.Count(editor.SelectedText().Split('\n')).Words, whole)

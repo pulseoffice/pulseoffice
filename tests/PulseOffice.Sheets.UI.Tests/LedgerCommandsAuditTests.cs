@@ -60,7 +60,7 @@ public class LedgerCommandsAuditTests
         var formatting = new CapturingFormatting();
         formatting.Style = formatting.Style with { NumberFormatId = workbook.NumberFormats.Register(code) };
 
-        var command = new LedgerCellFormatCommands(formatting, context, new NumberFormatCodeEditor(), new Formatting.SystemDateCode(), new Formatting.CellPresenter(new Formatting.NumberFormatter(System.Globalization.CultureInfo.InvariantCulture, serial => DateTime.FromOADate(serial)))).GetCommands().Single(c => c.Id == commandId);
+        var command = new LedgerCellFormatCommands(formatting, context, new NumberFormatCodeEditor(), new Formatting.LocaleFormatCodes(Formatting.FixedSpreadsheetLocale.Invariant(), new Formatting.SystemDateCode()), new Formatting.CellPresenter(new Formatting.NumberFormatter(System.Globalization.CultureInfo.InvariantCulture, serial => DateTime.FromOADate(serial)))).GetCommands().Single(c => c.Id == commandId);
         command.Execute(null!, CancellationToken.None).GetAwaiter().GetResult();
 
         return workbook.NumberFormats.Get(formatting.Style.NumberFormatId).Code;

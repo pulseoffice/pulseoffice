@@ -39,6 +39,7 @@ public sealed class LedgerProtectionGuard(
             after.Cells.TryGetValue(address, out var current);
             if (Equals(old, current)) continue;
             if (workbook.Styles.Get(old?.StyleId ?? sheet.StyleIdAt(address)).Locked) return "status.protection.locked";
+            if (!sheet.Protection.AllowInsertHyperlinks && old?.Hyperlink != current?.Hyperlink) return "status.protection.locked";
         }
         return null;
     }

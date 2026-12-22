@@ -72,6 +72,9 @@ public sealed class ShowMediaStage
 
     public bool Handles(SlideElement? element) => element is MediaElement && _options is not null;
 
+    public PulseOffice.Platform.Media.MediaSession? SessionOf(string mediaId) =>
+        _shown.TryGetValue((_slide, mediaId), out var medium) ? medium.View?.Session : null;
+
     public bool IsShown(string mediaId) => _shown.ContainsKey((_slide, mediaId));
 
     public bool Conceals(Slide? slide, string elementId) =>

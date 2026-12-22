@@ -344,7 +344,7 @@ public class LedgerRound6bAuditTests
     private static LedgerRibbonCommands Ribbon(Scene scene, ISheetFormattingService formatting) =>
         new(scene.Context, formatting, Fake<ICellFormatDialog>(), Fake<PulseOffice.UI.Controls.IColorDialog>(), new Styling.BorderPresets(),
             Fake<PulseOffice.UI.Commands.IRibbonPaletteBuilder>(), Fake<Formatting.INumberFormatParser>(), Fake<Formatting.INumberFormatter>(), Texts,
-            Fake<PulseOffice.UI.Controls.Services.IRibbonMemory>(), Fake<PulseOffice.UI.Controls.Prompts.IZoomPrompt>(), new Formatting.SystemDateCode());
+            Fake<PulseOffice.UI.Controls.Services.IRibbonMemory>(), Fake<PulseOffice.UI.Controls.Prompts.IZoomPrompt>(), new Formatting.LocaleFormatCodes(Formatting.FixedSpreadsheetLocale.Invariant(), new Formatting.SystemDateCode()));
 
     [Theory]
     [InlineData(1e9, 409)]

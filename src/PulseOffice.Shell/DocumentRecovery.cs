@@ -13,7 +13,9 @@ public sealed record RecoverySnapshot(
     string Id, ModuleKind Module, string Title, string? OriginalPath, DateTimeOffset SavedAt, bool ReadOnly = false,
     RecoveryOwner? Owner = null)
 {
-    public string DataFileName => Id + ".dati";
+    public string DataFileName => Id + ".data";
+
+    public string LegacyDataFileName => Id + ".dati";
 }
 
 public interface IRecoveryCapture
@@ -197,8 +199,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
         var provider = _providers.FirstOrDefault(p => p.Module == snapshot.Module);
         if (provider is null) return null;
 
-        var data = Path.Combine(_directory, snapshot.DataFileName);
-        if (!File.Exists(data)) return null;
+        if (StoredData(snapshot) is not { } data) return null;
 
         try
         {
@@ -242,12 +243,18 @@ public sealed class DocumentRecovery : IDocumentRecovery
         foreach (var path in new[]
                  {
                      Path.Combine(_directory, id + ".json"),
+                     Path.Combine(_directory, id + ".data"),
                      Path.Combine(_directory, id + ".dati"),
                  })
             TryDelete(path);
 
         Pending = [.. Pending.Where(s => s.Id != id)];
     }
+
+    private string? StoredData(RecoverySnapshot snapshot) =>
+        new[] { snapshot.DataFileName, snapshot.LegacyDataFileName }
+            .Select(name => Path.Combine(_directory, name))
+            .FirstOrDefault(File.Exists);
 
     public void DiscardFor(OpenDocument document)
     {
@@ -295,7 +302,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
                 var snapshot = JsonSerializer.Deserialize<RecoverySnapshot>(File.ReadAllText(file));
 
                 if (snapshot is not null && IsIdentifier(snapshot.Id) && snapshot.Title is not null
-                    && File.Exists(Path.Combine(_directory, snapshot.DataFileName))
+                    && StoredData(snapshot) is not null
                     && !HeldByAnotherRunningInstance(snapshot))
                     found.Add(snapshot);
             }

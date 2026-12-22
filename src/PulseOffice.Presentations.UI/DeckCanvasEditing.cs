@@ -49,6 +49,11 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
             if (_connectors.Connect(_state.Current, from, to, Guid.NewGuid().ToString("N"), PulseOffice.Drawing.Shapes.ConnectorKind.Elbow, glue.FromSite, glue.ToSite) is { } element)
                 _actions.InsertObject(_state.Current, element);
         };
+        _canvas.MotionPathMoved += (_, moved) =>
+        {
+            if (_state.Current is not { } slide) return;
+            _actions.ReplaceAnimations(slide, [.. slide.Animations.Select(effect => effect.Id == moved.Effect.Id ? effect with { MotionPath = moved.Path } : effect)]);
+        };
         _canvas.ShapeAdjusted += (_, edit) =>
         {
             if (_state.Current is null) return;

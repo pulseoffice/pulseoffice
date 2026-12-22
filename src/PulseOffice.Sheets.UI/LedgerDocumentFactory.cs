@@ -151,6 +151,7 @@ public sealed class LedgerDocumentFactory(
 
     private LedgerView CreateView(Workbook workbook, CalculationEngine engine, PulseOffice.Document.Commands.UndoStack history)
     {
+        copyMarquee.Follow(history);
         var view = new LedgerView(
             workbook, engine, presenter, conditional, sheetContext, workspace, history, status, texts,
             validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, autoInput: autoInput, formBinding: formBinding, linkTips: linkTips, nudges: nudges)

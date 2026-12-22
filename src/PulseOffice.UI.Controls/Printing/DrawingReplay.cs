@@ -127,6 +127,7 @@ public sealed class DrawingReplay(IPageImageCapture images) : IDrawingReplay
         {
             HorizontalScale = vertical > 0 ? horizontal / vertical : 1,
             RotationDegrees = -Math.Atan2(transform.M12, transform.M11) * 180 / Math.PI,
+            RightToLeft = !run.IsLeftToRight,
         });
     }
 

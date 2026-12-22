@@ -12,6 +12,10 @@ public interface ISheetCopyMarquee
 
     CellRange? RangeOn(Workbook workbook, int sheetIndex);
 
+    void Follow(PulseOffice.Document.Commands.UndoStack history);
+
+    IDisposable Pasting();
+
     event EventHandler? Changed;
 }
 
@@ -22,6 +26,8 @@ public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>?
     private bool _listening;
 
     private bool _markedSincePublish;
+
+    private int _pasting;
 
     private (WeakReference<Workbook> Workbook, WeakReference<Worksheet> Sheet, CellRange Range)? _marked;
 
@@ -77,6 +83,33 @@ public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>?
         _marked = null;
         Watch(false);
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Follow(PulseOffice.Document.Commands.UndoStack history)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        history.Changed += (_, _) =>
+        {
+            if (_pasting == 0) Clear();
+        };
+    }
+
+    public IDisposable Pasting()
+    {
+        _pasting++;
+        return new PasteScope(this);
+    }
+
+    private sealed class PasteScope(SheetCopyMarquee owner) : IDisposable
+    {
+        private bool _ended;
+
+        public void Dispose()
+        {
+            if (_ended) return;
+            _ended = true;
+            owner._pasting--;
+        }
     }
 
     public CellRange? RangeOn(Workbook workbook, int sheetIndex)

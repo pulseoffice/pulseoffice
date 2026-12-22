@@ -119,7 +119,7 @@ public sealed class LedgerPivotCommands(
     {
         if (Context.Workbook is not { } workbook || workbook.Pivots.FirstOrDefault(pivot => pivot.Id == pivotId) is not { } current)
             return texts["pivot.panel.gone"];
-        if (workbook.FindSheet(current.DestinationSheet)?.Protection.IsEnabled == true) return texts["status.protection.locked"];
+        if (workbook.FindSheet(current.DestinationSheet)?.Protection.PermitsPivotTables == false) return texts["status.protection.locked"];
 
         var updated = options.ApplyTo(current with { Fields = fields });
         if (updated.Fields.SequenceEqual(current.Fields) && updated with { Fields = current.Fields } == current) return null;
@@ -141,7 +141,7 @@ public sealed class LedgerPivotCommands(
     {
         ArgumentNullException.ThrowIfNull(field);
         if (Context.Workbook is not { } workbook || workbook.Pivots.FirstOrDefault(pivot => pivot.Id == pivotId) is not { } current) return texts["pivot.panel.gone"];
-        if (workbook.FindSheet(current.DestinationSheet)?.Protection.IsEnabled == true) return texts["status.protection.locked"];
+        if (workbook.FindSheet(current.DestinationSheet)?.Protection.PermitsPivotTables == false) return texts["status.protection.locked"];
         if (excluded.ToHashSet(StringComparer.Ordinal).SetEquals(field.ExcludedValues)) return null;
 
         var updated = current with { Fields = [.. current.Fields.Select(known => known == field ? known with { ExcludedValues = excluded } : known)] };
@@ -178,7 +178,7 @@ public sealed class LedgerPivotCommands(
     {
         if (Context.Workbook is not { } workbook || workbook.Pivots.FirstOrDefault(pivot => pivot.Id == pivotId) is not { } current)
             return texts["pivot.panel.gone"];
-        if (workbook.FindSheet(current.DestinationSheet)?.Protection.IsEnabled == true) return texts["status.protection.locked"];
+        if (workbook.FindSheet(current.DestinationSheet)?.Protection.PermitsPivotTables == false) return texts["status.protection.locked"];
         var home = workbook.FindSheet(current.SourceSheet) is { } homeSheet ? workbook.IndexOf(homeSheet) : Context.SheetIndex;
         if (current.IsExternal || _references.Parse(workbook, reference, home) is not { } parsed
             || parsed.Range.End.Row <= parsed.Range.Start.Row)

@@ -45,11 +45,13 @@ public sealed class SheetTableNumberText(PulseOffice.Sheets.Formatting.INumberFo
     public SheetTableNumberText() : this(new PulseOffice.Sheets.Formatting.NumberFormatParser()) { }
 }
 
-public sealed class TableCellDrafts(ITableNumberText numbers) : ITableCellDrafts
+public sealed class TableCellDrafts(ITableNumberText numbers, IDataValueText values) : ITableCellDrafts
 {
     private readonly ITableNumberText _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
 
-    public TableCellDrafts() : this(new SheetTableNumberText()) { }
+    public TableCellDrafts() : this(new SheetTableNumberText(), new DataValueText()) { }
+
+    public TableCellDrafts(ITableNumberText numbers) : this(numbers, new DataValueText()) { }
 
     public IEnumerable<TableCellDraft> Of(DataTableObject table, CultureInfo culture)
     {
@@ -74,7 +76,7 @@ public sealed class TableCellDrafts(ITableNumberText numbers) : ITableCellDrafts
         bool flag => flag.ToString(culture),
         IFormattable number when kind == DataValueKind.Number =>
             number.ToString("0.########", culture),
-        _ => value.ToString() ?? string.Empty,
+        _ => values.Of(value),
     };
 
     private TableCellDraft Draft(DataTableObject table, TableCellIndex index, int row, int column, int offset, CultureInfo culture)
@@ -85,7 +87,7 @@ public sealed class TableCellDrafts(ITableNumberText numbers) : ITableCellDrafts
         var value = !header && column < snapshot.Rows[row].Count ? snapshot.Rows[row][column] : null;
         var numbered = header ? null : index.Shown(row, column, value) ?? Reformatted(index, row, column, value, culture);
         var plain = header ? snapshot.Columns[column].Name : numbered ?? Shown(value, kind, culture);
-        var raw = header ? snapshot.Columns[column].Name : numbered ?? value?.ToString();
+        var raw = header ? snapshot.Columns[column].Name : numbered ?? (value is null or DBNull ? null : values.Of(value));
         var rich = index.Text(row, column, raw);
         var format = index.Format(row, column);
         var origin = index.Origin(row, column);

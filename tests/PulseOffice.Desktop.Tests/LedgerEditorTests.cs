@@ -498,6 +498,38 @@ public sealed class LedgerEditorTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task Round345_the_file_write_grant_is_not_offered_for_an_engine_without_sandbox() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open();
+        ledger.Start("ledger.macro.editor");
+        Dispatcher.UIThread.RunJobs();
+        var button = Assert.Single(ledger.Find<PulseOffice.Scripting.Editor.MacroWriteAccessButton>());
+        var editor = Assert.Single(ledger.Find<PulseOffice.Scripting.Editor.MacroEditorView>());
+        var language = editor.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().First(combo => combo.ItemCount > 1);
+        Assert.True(button.IsVisible);
+
+        var open = Enumerable.Range(0, language.ItemCount).First(index =>
+        {
+            language.SelectedIndex = index;
+            Dispatcher.UIThread.RunJobs();
+            return !button.IsVisible;
+        });
+
+        Assert.True(open > 0);
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task Round345_a_loading_tab_shows_no_module_status_items() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open();
+        var workspace = ledger.Service<IDocumentWorkspace>();
+        workspace.Open(new OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Documents, "loading", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { IsLoading = true });
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(PulseOffice.Foundation.Modules.ModuleKind.Shell, ledger.Service<PulseOffice.UI.Controls.Services.IStatusBarService>().ActiveModule);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Il_pulsante_Scrittura_file_chiede_conferma_e_concede_il_permesso() => Session.Dispatch(async () =>
     {
         await using var ledger = await Open();
@@ -787,7 +819,7 @@ public sealed class LedgerEditorTests : IDisposable
             Thread.Sleep(5);
         }
         Assert.True(idle.IsCompleted);
-        Assert.NotEmpty(Directory.GetFiles(_dataHome, "*.dati", SearchOption.AllDirectories));
+        Assert.NotEmpty(Directory.GetFiles(_dataHome, "*.data", SearchOption.AllDirectories));
     }, CancellationToken.None);
 
     [Fact]

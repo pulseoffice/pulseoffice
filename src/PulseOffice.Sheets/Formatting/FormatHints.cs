@@ -59,15 +59,21 @@ public interface IFormatHints
     int Resolve(FormatHint hint, NumberFormatCatalog formats);
 }
 
-public sealed class FormatHints(IFormatKindClassifier classifier) : IFormatHints
+public sealed class FormatHints(IFormatKindClassifier classifier, ILocaleFormatCodes locale) : IFormatHints
 {
-    private readonly Dictionary<FormatKind, string> _defaults = new()
+    public FormatHints(IFormatKindClassifier classifier)
+        : this(classifier, new LocaleFormatCodes(FixedSpreadsheetLocale.Invariant(), new SystemDateCode()))
     {
-        [FormatKind.Date] = "dd/mm/yyyy",
-        [FormatKind.Time] = "hh:mm:ss",
-        [FormatKind.DateTime] = "dd/mm/yyyy hh:mm",
-        [FormatKind.Duration] = "[hh]:mm:ss",
-        [FormatKind.Percent] = "0.00%",
+    }
+
+    private string? DefaultCode(FormatKind kind) => kind switch
+    {
+        FormatKind.Date => locale.ShortDate(),
+        FormatKind.Time => "hh:mm:ss",
+        FormatKind.DateTime => locale.DateTime(),
+        FormatKind.Duration => "[hh]:mm:ss",
+        FormatKind.Percent => "0.00%",
+        _ => null,
     };
 
     public FormatHint Of(int formatId, NumberFormatCatalog formats)
@@ -83,6 +89,6 @@ public sealed class FormatHints(IFormatKindClassifier classifier) : IFormatHints
         ArgumentNullException.ThrowIfNull(hint);
         ArgumentNullException.ThrowIfNull(formats);
         if (hint.FormatId != 0) return hint.FormatId;
-        return _defaults.TryGetValue(hint.Kind, out var code) ? formats.Register(code) : 0;
+        return DefaultCode(hint.Kind) is { } code ? formats.Register(code) : 0;
     }
 }

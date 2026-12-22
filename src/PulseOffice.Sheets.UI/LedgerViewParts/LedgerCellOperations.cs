@@ -99,7 +99,7 @@ internal sealed class LedgerCellOperations(
 
         if (!writer.CanEdit()) return;
 
-        if (sheet.Protection is { IsEnabled: true, AllowFormatCells: false })
+        if (request.IsColumn ? !sheet.Protection.PermitsColumnFormat : !sheet.Protection.PermitsRowFormat)
         {
             status.Report(texts["status.protection.format"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             grid.Refresh();

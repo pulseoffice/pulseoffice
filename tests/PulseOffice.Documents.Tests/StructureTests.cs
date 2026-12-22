@@ -204,7 +204,7 @@ public sealed class ObjectAndChangeTests
         Assert.Equal("tolto", ((ParagraphBlock)((Deletion)_f.Document.Changes.Find("ct2")!).Removed[0]).Text);
 
         _f.Editor.InsertText(_f.Document, _f.History, _f.At(0, 0), "nuovo");
-        Assert.Equal([0, 5, 5], _f.First.Marks.Select(m => m.Offset));
+        Assert.Equal([0, 5, 0], _f.First.Marks.Select(m => m.Offset));
     }
 }
 

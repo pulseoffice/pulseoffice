@@ -10,6 +10,8 @@ namespace PulseOffice.Formats.Pdf;
 public interface IPdfBidiText
 {
     IReadOnlyList<PdfShownText> Show(string text, PrintFont font, IPdfFontSet fonts);
+
+    bool Reorders(string text);
 }
 
 public sealed class PdfBidiText(IBidiAlgorithm algorithm, IBidiReordering reordering, IBidiMirroring mirroring) : IPdfBidiText
@@ -17,6 +19,8 @@ public sealed class PdfBidiText(IBidiAlgorithm algorithm, IBidiReordering reorde
     public PdfBidiText() : this(new BidiAlgorithm(), new BidiReordering(), new BidiMirroring())
     {
     }
+
+    public bool Reorders(string text) => !string.IsNullOrEmpty(text) && text.Any(Strong);
 
     public IReadOnlyList<PdfShownText> Show(string text, PrintFont font, IPdfFontSet fonts)
     {

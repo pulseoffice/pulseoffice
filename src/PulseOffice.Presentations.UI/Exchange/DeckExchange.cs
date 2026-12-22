@@ -144,6 +144,12 @@ public sealed class DeckExchange(
                 return true;
             case ExchangePasteMode.UnformattedText when package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } text:
                 var lines = text.ReplaceLineEndings("\n").Split('\n');
+                if (lines.Length > 1 && target.TypeAtCaret(string.Join("\n", lines))) return true;
+                if (lines.Length > 1 && !target.IsTyping() && target.Selected() is TextElement { } destination)
+                {
+                    target.Actions.EditText(slide, destination.Id, destination.Text.WithPlainText(destination.Text.PlainText + string.Join("\n", lines)), PasteLabel);
+                    return true;
+                }
                 if (lines.Length == 1) insertion.Insert(target, new TextRun(lines[0]), FreeFontSize, PasteLabel);
                 else insertion.Insert(target, [.. lines.Select(line => new TextParagraph(line))], FreeFontSize, PasteLabel);
                 return true;

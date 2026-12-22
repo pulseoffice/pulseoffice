@@ -106,7 +106,6 @@ public class ConnectionDirectoryTests : IDisposable
                 DisplayName = "Negozio",
                 Provider = DatabaseProviderKind.PostgreSql,
                 ConnectionString = "Host=db",
-                SecretInFile = true,
             },
             secret: "segreto",
             TestContext.Current.CancellationToken);
@@ -228,22 +227,5 @@ public class ConnectionDirectoryTests : IDisposable
 
         Assert.DoesNotContain("s;e", await File.ReadAllTextAsync(_path, TestContext.Current.CancellationToken), StringComparison.Ordinal);
         Assert.Equal("s;e", await credentials.GetSecretAsync("o", TestContext.Current.CancellationToken));
-    }
-
-    [Fact]
-    public async Task ConLaSceltaInChiaroLaStringaNonSiTocca()
-    {
-        var directory = new FileConnectionDirectory(_path, new MemoryCredentials());
-
-        await directory.SaveAsync(new ConnectionDescriptor
-        {
-            Id = "c",
-            DisplayName = "C",
-            Provider = DatabaseProviderKind.SqlServer,
-            ConnectionString = "Server=x;Password=chiara",
-            SecretInFile = true,
-        }, null, TestContext.Current.CancellationToken);
-
-        Assert.Contains("chiara", directory.Find("c")!.ConnectionString, StringComparison.Ordinal);
     }
 }
