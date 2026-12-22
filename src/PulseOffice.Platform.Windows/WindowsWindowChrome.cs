@@ -15,4 +15,6 @@ public sealed class WindowsWindowChrome : IWindowChrome
     public bool DrawsCaptionButtons => true;
 
     public bool DrawsWindowShadow => false;
+
+    public IReservedChordInput? ReservedChords { get; } = new WindowsReservedChordInput(new ImeHotKeyTable());
 }

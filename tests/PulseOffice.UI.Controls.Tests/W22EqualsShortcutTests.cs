@@ -76,4 +76,29 @@ public sealed class W22EqualsShortcutTests
         Assert.Null(layout.OfShiftedDigit(1));
         Assert.Equal("test.body", Resolve(Key.D0, KeyModifiers.Control | KeyModifiers.Shift, keyboard: layout));
     }
+
+    private sealed class CountingLogger : Microsoft.Extensions.Logging.ILogger<ShortcutDispatcher>
+    {
+        public int Informations { get; private set; }
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == Microsoft.Extensions.Logging.LogLevel.Information) Informations++;
+        }
+    }
+
+    [Fact]
+    public void What_a_shifted_digit_gives_is_logged_once_per_digit()
+    {
+        var logger = new CountingLogger();
+        var dispatcher = new ShortcutDispatcher(new CommandRegistry(new TextCatalog(UiLanguage.English)), new ItalianKeyboard(), logger);
+        var context = new CommandContext(ModuleKind.Shell, SelectionKind.None, DocumentState.None);
+        KeyEventArgs Zero() => new() { RoutedEvent = InputElement.KeyDownEvent, Key = Key.D0, KeyModifiers = KeyModifiers.Control | KeyModifiers.Shift };
+
+        dispatcher.Resolve(Zero(), context);
+        dispatcher.Resolve(Zero(), context);
+
+        Assert.Equal(1, logger.Informations);
+    }
 }

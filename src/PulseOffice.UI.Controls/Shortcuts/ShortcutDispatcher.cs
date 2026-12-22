@@ -17,6 +17,7 @@ public sealed class ShortcutDispatcher(
 {
     private readonly CommandRegistry _registry = registry ?? throw new ArgumentNullException(nameof(registry));
     private readonly Dictionary<string, ShortcutGesture?> _parsed = [];
+    private readonly HashSet<Key> _reportedDigits = [];
 
     public CommandDefinition? Resolve(KeyEventArgs key, CommandContext context)
     {
@@ -45,7 +46,8 @@ public sealed class ShortcutDispatcher(
         if (key.KeySymbol == "=") return true;
         if (!key.KeyModifiers.HasFlag(KeyModifiers.Shift) || key.Key is not (>= Key.D0 and <= Key.D9)) return false;
         var shifted = characters?.OfShiftedDigit(key.Key - Key.D0);
-        logger?.LogDebug("Shortcut key {Key} with {Modifiers}, symbol {Symbol}, shifted digit gives {Shifted}", key.Key, key.KeyModifiers, key.KeySymbol, shifted);
+        if (_reportedDigits.Add(key.Key))
+            logger?.LogInformation("Shortcut key {Key} with {Modifiers}, symbol {Symbol}, shifted digit gives {Shifted}", key.Key, key.KeyModifiers, key.KeySymbol, shifted);
         return shifted == '=';
     }
 

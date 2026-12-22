@@ -36,8 +36,19 @@ public sealed class SettingsPaletteEntries(ISettingsService settings, ISettingsD
             Module = ModuleKind.Shell,
             IconKey = "shell.tools.options",
             TitleOverride = $"{texts[SettingCategoryPath.TitleKeyOf(page)]} › {texts[definition.TitleKey]}",
+            Keywords = [.. Keywords(definition)],
             Surface = CommandSurface.Palette,
             Execute = (_, ct) => dialog.ShowSettingAsync(definition.Key, ct),
         };
+    }
+
+    private IEnumerable<string> Keywords(SettingDefinition definition)
+    {
+        yield return definition.Key;
+        if (texts.Contains(definition.DescriptionKey)) yield return texts[definition.DescriptionKey];
+        foreach (var keyword in definition.Keywords) yield return keyword;
+        if (texts.Contains(definition.KeywordsKey))
+            foreach (var keyword in texts[definition.KeywordsKey].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                yield return keyword;
     }
 }

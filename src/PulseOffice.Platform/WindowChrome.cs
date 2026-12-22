@@ -26,6 +26,8 @@ public interface IWindowChrome
     IWindowShadowExtents? ShadowExtents => null;
 
     IWindowTiledEdges? TiledEdges => null;
+
+    IReservedChordInput? ReservedChords => null;
 }
 
 [Flags]

@@ -114,6 +114,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<PulseOffice.Platform.KeyboardCharactersProvider>();
         services.AddSingleton<PulseOffice.Platform.IKeyboardCharacters>(provider => provider.GetRequiredService<PulseOffice.Platform.KeyboardCharactersProvider>().Current);
         services.AddSingleton<IShortcutDispatcher, ShortcutDispatcher>();
+        services.AddSingleton<IReservedChordRelay, ReservedChordRelay>();
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IGestureNotation>(
             provider => PulseOffice.UI.Commands.Shortcuts.GestureNotation.ForSystem(provider.GetRequiredService<PulseOffice.Platform.IHostSystem>().IsMacOS));
         services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IReservedShortcuts>(

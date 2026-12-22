@@ -265,6 +265,13 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
             .Select(x => x.Command);
     }
 
+    public int Relevance(CommandDefinition command, string query)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (string.IsNullOrWhiteSpace(query)) return 0;
+        return Score(command, query, query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+    }
+
     private bool IsExactTitle(CommandDefinition command, string query) =>
         string.Compare(
             TitleOf(command).TrimEnd('…', '.', ' '),

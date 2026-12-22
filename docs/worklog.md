@@ -18577,3 +18577,31 @@ The join run of the day's batch (`--changed main`, 12 failures of 12712) fixed a
   requested. Counts that are not the first argument pick their singular too (`.one1` texts).
 - Left for 0.23.1 (queue): tearing a tab off an inactive window still needs a second drag on Windows; Ctrl+Shift+0 on
   the Italian keyboard does nothing on Windows (the debug line of the dispatcher is not written by release builds).
+
+## 0.23.1 fixes (2026-12-22)
+
+The three items queued for 0.23.1, each confirmed on the Windows 11 VM with a release build.
+
+- **Dragging a tab of an inactive window**: logging on the VM showed that the press never reached the tab: activating
+  the window made the workspace raise its active-document events, `DocumentTabsView.Refresh` cleared and rebuilt every
+  tab, and the press that had activated the window arrived before the next layout pass, so it hit the empty tab
+  scroller instead of a tab (the deferral added earlier only helps once a drag has started). `Refresh` now compares the
+  strip's state (documents, labels, titles, paths, active document, interface language) with the one it last built and
+  does nothing when it is unchanged, so activation keeps the laid-out tabs. On the VM one drag now tears the tab off.
+  Test: `DocumentTabsViewTests.A_refresh_that_changes_nothing_keeps_the_tabs_so_a_press_during_window_activation_still_hits_one`.
+- **Ctrl+Shift+0 on Windows**: the app never received the 0 key (Ctrl and Shift arrived, Ctrl+Shift+1 and +9 arrived).
+  Windows registers Ctrl+Shift+0 as an input-method hot key (id 0x104, switch to the Japanese input method) on every
+  installation, and swallows the key even when that input method is not installed. Raw input still sees it, so
+  `IWindowChrome.ReservedChords` (`IReservedChordInput`; on Windows `WindowsReservedChordInput` over `ImeHotKeyTable`,
+  which reads the input-method hot keys with `ImmGetHotKey` and keeps those whose target layout is not installed)
+  registers keyboard raw input for the process, and `ReservedChordRelay` (Shell, attached to every `ShellWindow`
+  through a window procedure hook) raises a key-down event on the focused element for such a chord. Only chords the
+  system swallows are relayed, so no key is handled twice; a hot key whose input method is installed keeps working. The
+  shortcut dispatcher logs at information level, once per digit, what a shifted digit gives. On the VM Ctrl+Shift+0
+  turns subscript on in Folio. Tests: `ReservedChordRelayTests`, `W22EqualsShortcutTests.What_a_shifted_digit_gives_is_logged_once_per_digit`.
+- **Settings first in the palette**: the settings section always came after the commands. Setting entries now carry
+  their key, description and keywords as command keywords, `CommandRegistry.Relevance` scores any entry with the
+  palette's scorer, and `CommandPaletteSource` puts the settings section first when its best entry scores higher than
+  every command found ("densita": "Aspetto › Densità dell'interfaccia" above "Impostazioni"). Seen on the VM. Test:
+  `CommandPaletteSettingsTests.A_setting_that_matches_better_than_any_command_comes_first`.
+

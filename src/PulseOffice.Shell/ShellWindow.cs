@@ -91,8 +91,10 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         PulseOffice.UI.Controls.Services.IToolTipDismissal toolTips,
         IFullScreenMode fullScreen,
         PulseOffice.UI.Controls.Popovers.IPromptAnchor? promptAnchor = null,
-        PulseOffice.UI.Controls.Exchange.IPasteOptionsOffer? pasteOffer = null)
+        PulseOffice.UI.Controls.Exchange.IPasteOptionsOffer? pasteOffer = null,
+        IReservedChordRelay? reservedChords = null)
     {
+        reservedChords?.Attach(this);
         _promptAnchor = promptAnchor;
         _modules = modules ?? throw new ArgumentNullException(nameof(modules));
         _windowHost = windowHost ?? throw new ArgumentNullException(nameof(windowHost));

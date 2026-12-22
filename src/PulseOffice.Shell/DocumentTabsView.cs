@@ -159,6 +159,10 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
             return;
         }
         _refreshAfterDrag = false;
+        var state = StripState();
+        if (state.SequenceEqual(_builtState) && _builtLanguage == _texts.Language) return;
+        _builtState = state;
+        _builtLanguage = _texts.Language;
         _tabs.Children.Clear();
         _shown.Clear();
 
@@ -170,6 +174,12 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
             if (ReferenceEquals(_workspace.Active, document)) RevealWhenPlaced(tab);
         }
     }
+
+    private List<(OpenDocument Document, string Label, string Title, string? Path, bool Active)> StripState() =>
+        [.. _workspace.Documents.Select(document => (document, LabelOf(document), document.Title, document.Path, ReferenceEquals(_workspace.Active, document)))];
+
+    private List<(OpenDocument Document, string Label, string Title, string? Path, bool Active)> _builtState = [];
+    private UiLanguage? _builtLanguage;
 
     private void RevealWhenPlaced(Control tab)
     {

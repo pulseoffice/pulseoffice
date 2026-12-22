@@ -673,12 +673,20 @@ native macOS menu, modal service, settings schema.
    piece of work (these local commits need no request). Only when the user says so, the branch is squashed into a
    single commit and merged into `main`; pushing still follows rule 2 and needs `tools/run-tests.py --changed main` green first (the full suite only when the user asks).
 2-quater. **Releases are made only by the user** (2026-11-17): versions, tags and GitHub releases are created only by the user with `pulse-cmd.py`; agents never bump, tag or release.
-2-quinquies. **Audit cycle of four** (2026-11-17): audits run four at a time, one agent per area in its own worktree.
-   When all four have finished and applied their fixes, their branches are joined into `work`, the tests of the areas
-   touched by all four run once (`tools/run-tests.py --changed <commit before the merges>`), and `work` is squashed onto
-   `main`. The cycle repeats while any audit still reports medium or serious defects. Audit agents run **no tests and no
-   builds** (user correction, 2026-11-18): they audit, fix, write the tests and commit; all tests run once, at the join
-   (`--changed`), and the coordinator fixes what fails there. Every open item a round reports, minor ones included, is queued in
+   Exception (user rule, 2026-12-22): **every 20 audits** (five complete audit cycles of four, each with its fixes, join
+   and test run done), the coordinator squashes `work` onto `main`, runs `pulse-cmd.py bump patch --push`, follows the
+   packages workflow until it succeeds (fixing and restarting with the same tag on a failure), publishes the release,
+   and then starts the audit cycles again. The count of audits since the last such release is kept in
+   [docs/audit-queue.md](docs/audit-queue.md), "Audit count".
+2-quinquies. **Audit cycle in two phases** (2026-11-17; restructured by the user on 2026-12-22): first **four audit
+   agents in parallel only look for errors, problems and other defects**, one area each, and write them down (severity,
+   steps, cause where found, file and line); they change no code, run no tests and no builds. When all four have
+   reported, **four fixing agents in parallel** fix everything found (minor and cosmetic included), each on its own
+   worktree, writing fast tests without running them. Only then the coordinator joins the branches and does all the rest
+   once: visual checks, one test run of what changed across all areas (`tools/run-tests.py --changed <commit before the
+   merges>`), fixes of what fails, squash onto `main`. Finding first and fixing together finds more and lets one test
+   run cover the changes of every area instead of one run per small batch. The cycle repeats while the audits still
+   report medium or serious defects. Every open item, minor ones included, is queued in
    [docs/audit-queue.md](docs/audit-queue.md) and assigned to the next cycle (user rule, 2026-11-18).
 2-bis. **Restructure instead of patching**: if a change requires redoing the
    structure, it is redone. A sequence of minimal patches on a structure that no longer holds

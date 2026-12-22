@@ -1261,3 +1261,14 @@ preview at once.
 - Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio; release builds do not write the
   dispatcher's debug line, so log it at information level once when a shifted digit maps to a character.
 - The command palette's first result for "densita" is "Impostazioni" (opens at Generale); the setting entry should rank first.
+- Release 0.23.1, by the agent this once (user, 2026-12-22): when the three items above are fixed and their tests are
+  green, squash onto main, run `pulse-cmd.py bump patch --push`, follow the packages workflow until it succeeds, publish
+  the release 0.23.1, then start the audit cycle (four areas, one test pass at the join).
+
+## Audit count
+Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
+rule 2-quater): 0. Next release after 20.
+- ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
+  fixes (2026-12-22)".
+- ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
+- ~~The command palette's first result for "densita" is "Impostazioni"~~: done 2026-12-22, same log.
